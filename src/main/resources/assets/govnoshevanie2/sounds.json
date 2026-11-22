@@ -11,13 +11,16 @@
       "govnoshevanie2:phaseleon_zombie/disappear"
     ]
   },
-  "entity.phaseleon_zombie.teleport": {
-    "subtitle": "subtitles.govnoshevanie2.phaseleon_zombie.teleport",
+  "entity.phaseleon_zombie.teleport_mob": {
+    "subtitle": "subtitles.govnoshevanie2.phaseleon_zombie.teleport_mob",
     "sounds": [
-      "govnoshevanie2:phaseleon_zombie/teleport_1",
-      "govnoshevanie2:phaseleon_zombie/teleport_2",
-      "govnoshevanie2:phaseleon_zombie/teleport_3",
-      "govnoshevanie2:phaseleon_zombie/teleport_4"
+      "govnoshevanie2:phaseleon_zombie/teleport_mob"
+    ]
+  },
+  "entity.phaseleon_zombie.teleport_player": {
+    "subtitle": "subtitles.govnoshevanie2.phaseleon_zombie.teleport_player",
+    "sounds": [
+      "govnoshevanie2:phaseleon_zombie/teleport_player"
     ]
   },
   "entity.phaseleon_zombie.ambient": {

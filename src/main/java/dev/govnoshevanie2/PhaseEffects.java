@@ -8,6 +8,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -122,10 +124,17 @@ public final class PhaseEffects {
                     || request.avoid != null && destination.distanceTo(request.avoid.position()) < request.minimumAvoid) continue;
             if (!SafeTeleport.isSafe(request.level, entity, destination)) continue;
             Vec3 before = entity.position();
-            if (entity.teleportTo(request.level, destination.x, destination.y, destination.z,
-                    java.util.Set.of(), entity.getYRot(), entity.getXRot(), true) && entity instanceof Zombie zombie) {
+            if (!entity.teleportTo(request.level, destination.x, destination.y, destination.z,
+                    java.util.Set.of(), entity.getYRot(), entity.getXRot(), true)) continue;
+            if (entity instanceof Zombie) {
                 request.level.playSound(null, before.x, before.y, before.z,
-                        Content.PHASE_TELEPORT, SoundSource.HOSTILE, 1, 1);
+                        Content.PHASE_TELEPORT_MOB, SoundSource.HOSTILE, 1, 1);
+            } else if (entity instanceof ServerPlayer player) {
+                var viewer = VIEWERS.get(player);
+                if (viewer != null) flushAttackSilence(player, viewer);
+                player.connection.send(new ClientboundSoundPacket(Holder.direct(Content.PHASE_TELEPORT_PLAYER),
+                        SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(), 1, 1,
+                        player.getRandom().nextLong()));
             }
         }
         for (Iterator<Echo> iterator = ECHOES.iterator(); iterator.hasNext();) {
@@ -145,10 +154,7 @@ public final class PhaseEffects {
                 continue;
             }
             boolean changed = false;
-            if (state.stopAt != 0 && ticks >= state.stopAt) {
-                player.connection.send(new ClientboundStopSoundPacket(null, null));
-                state.stopAt = 0;
-            }
+            flushAttackSilence(player, state);
             if (state.screenOwned && ticks >= state.screenUntil) {
                 changed |= player.removePostEffect(state.screen);
                 state.screenOwned = false;
@@ -156,6 +162,13 @@ public final class PhaseEffects {
             }
             if (changed) player.sendPostEffects();
             if (!state.screenOwned && state.stopAt == 0) viewers.remove();
+        }
+    }
+
+    private static void flushAttackSilence(ServerPlayer player, Viewer state) {
+        if (state.stopAt != 0 && ticks >= state.stopAt) {
+            player.connection.send(new ClientboundStopSoundPacket(null, null));
+            state.stopAt = 0;
         }
     }
 

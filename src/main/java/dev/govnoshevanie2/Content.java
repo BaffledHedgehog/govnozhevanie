@@ -25,7 +25,8 @@ public final class Content {
     public static final Item PHASE_ECHO = simpleItem("phaseleon_echo");
     public static final SoundEvent PHASE_APPEAR = sound("entity.phaseleon_zombie.appear");
     public static final SoundEvent PHASE_DISAPPEAR = sound("entity.phaseleon_zombie.disappear");
-    public static final SoundEvent PHASE_TELEPORT = sound("entity.phaseleon_zombie.teleport");
+    public static final SoundEvent PHASE_TELEPORT_MOB = sound("entity.phaseleon_zombie.teleport_mob");
+    public static final SoundEvent PHASE_TELEPORT_PLAYER = sound("entity.phaseleon_zombie.teleport_player");
     public static final SoundEvent PHASE_AMBIENT = sound("entity.phaseleon_zombie.ambient");
     public static final SoundEvent PHASE_HURT = sound("entity.phaseleon_zombie.hurt");
     public static final SoundEvent PHASE_DEATH = sound("entity.phaseleon_zombie.death");
