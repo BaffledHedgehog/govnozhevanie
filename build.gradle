@@ -29,3 +29,8 @@ tasks.register('generationRulesTest', JavaExec) {
     mainClass = 'dev.serenoteny.GenerationRulesTest'
 }
 check.dependsOn generationRulesTest
+tasks.register('contentRulesTest', Exec) {
+    dependsOn jar
+    commandLine 'python', 'scripts/check-mod.py', '--jar', tasks.jar.archiveFile.get().asFile.absolutePath
+}
+check.dependsOn contentRulesTest

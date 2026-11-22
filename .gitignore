@@ -23,4 +23,5 @@ server/config/GrimAC/*.db*
 server/config/GrimAC/data/
 test-server/
 server/config/bStats/
+server/server.properties
 *.tmp

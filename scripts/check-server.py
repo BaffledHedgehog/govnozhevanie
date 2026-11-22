@@ -31,6 +31,8 @@ REQUIRED_ASSETS = {
     "assets/serenoteny/textures/block/serenotenous_ore.png",
     "assets/serenoteny/textures/item/serenotenous_shard.png",
     "assets/serenoteny/textures/item/serenotenous_orb.png",
+    "assets/serenoteny/textures/block/serenotenous_ore.png.mcmeta",
+    "assets/serenoteny/textures/item/serenotenous_orb.png.mcmeta",
     "assets/serenoteny/lang/en_us.json",
     "assets/serenoteny/lang/ru_ru.json",
 }
@@ -134,12 +136,42 @@ def validate_assets(pack: zipfile.ZipFile) -> dict:
     invalid_json: list[str] = []
     missing_refs: list[str] = []
 
-    for name in sorted(n for n in names if n.startswith("assets/serenoteny/") and n.endswith(".json")):
+    for name in sorted(n for n in names if n.startswith("assets/serenoteny/")
+                       and n.endswith((".json", ".mcmeta"))):
         try:
             document = json.loads(pack.read(name).decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             invalid_json.append(f"{name}: {exc}")
             continue
+
+        if name.endswith(".png.mcmeta") and "animation" in document:
+            texture = name.removesuffix(".mcmeta")
+            if texture not in names:
+                missing_refs.append(f"{name} -> {texture}")
+            else:
+                try:
+                    data = pack.read(texture)
+                    if data[:8] != b"\x89PNG\r\n\x1a\n":
+                        raise ValueError("not a PNG texture")
+                    width, height = struct.unpack(">II", data[16:24])
+                    animation = document["animation"]
+                    frame_width = animation.get("width", min(width, height))
+                    frame_height = animation.get("height", min(width, height))
+                    if (not isinstance(frame_width, int) or not isinstance(frame_height, int)
+                            or frame_width <= 0 or frame_height <= 0
+                            or width % frame_width or height % frame_height):
+                        raise ValueError("invalid animation frame dimensions")
+                    count = (width // frame_width) * (height // frame_height)
+                    if animation.get("frametime", 1) <= 0:
+                        raise ValueError("nonpositive frame time")
+                    for frame in animation.get("frames", range(count)):
+                        index = frame.get("index") if isinstance(frame, dict) else frame
+                        if not isinstance(index, int) or not 0 <= index < count:
+                            raise ValueError(f"frame {index} outside texture's {count} frames")
+                        if isinstance(frame, dict) and frame.get("time", 1) <= 0:
+                            raise ValueError("nonpositive frame time")
+                except (ValueError, TypeError, KeyError, struct.error) as exc:
+                    invalid_json.append(f"{name}: {exc}")
 
         def walk(node: object, parent_key: str = "") -> None:
             if isinstance(node, dict):

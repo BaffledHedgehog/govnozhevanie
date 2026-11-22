@@ -22,6 +22,8 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -59,58 +61,83 @@ public final class VerificationCommand {
     }
 
     private static int verify(CommandSourceStack source) {
-        var failures = new ArrayList<String>();
+        var failures = new ArrayList<Component>();
         checkRegistryEntries(failures);
         checkHarvestTools(failures);
+        checkOreMovement(failures);
         checkLootTable(source.getServer(), source.getLevel(), failures);
-        checkSmeltingRecipe(source.getServer(), failures);
+        checkSmeltingRecipe(source.getServer(), source.getLevel(), failures);
         checkCraftingRecipe(source.getServer(), source.getLevel(), failures);
         checkPolymerState(failures);
 
         if (failures.isEmpty()) {
-            source.sendSuccess(() -> Component.literal("Serenoteny verify: PASS - registry, loot (" + LOOT_SAMPLES
-                    + " samples per tool mode), harvest tools, smelting + nine-shard crafting recipes, and Polymer client state."), false);
+            source.sendSuccess(() -> Component.translatable("serenoteny.command.verify.pass", LOOT_SAMPLES), false);
             return 1;
         }
 
-        source.sendFailure(Component.literal("Serenoteny verify: FAIL - " + String.join("; ", failures)));
+        var details = Component.empty();
+        for (int i = 0; i < failures.size(); i++) {
+            if (i > 0) details.append(Component.translatable("serenoteny.command.list_separator"));
+            details.append(failures.get(i));
+        }
+        source.sendFailure(Component.translatable("serenoteny.command.verify.fail", details));
         return 0;
     }
 
-    private static void checkRegistryEntries(List<String> failures) {
+    private static void checkRegistryEntries(List<Component> failures) {
         if (BuiltInRegistries.BLOCK.getOptional(Serenoteny.id("serenotenous_ore")).orElse(null) != Content.ORE) {
-            failures.add("ore block registry entry missing/mismatched");
+            failures.add(Component.translatable("serenoteny.verify.registry_ore_block"));
         }
         if (BuiltInRegistries.ITEM.getOptional(Serenoteny.id("serenotenous_ore")).orElse(null) != Content.ORE_ITEM) {
-            failures.add("ore item registry entry missing/mismatched");
+            failures.add(Component.translatable("serenoteny.verify.registry_ore_item"));
         }
         if (BuiltInRegistries.ITEM.getOptional(Serenoteny.id("serenotenous_shard")).orElse(null) != Content.SHARD) {
-            failures.add("shard item registry entry missing/mismatched");
+            failures.add(Component.translatable("serenoteny.verify.registry_shard"));
         }
         if (BuiltInRegistries.ITEM.getOptional(Serenoteny.id("serenotenous_orb")).orElse(null) != Content.ORB) {
-            failures.add("orb item registry entry missing/mismatched");
+            failures.add(Component.translatable("serenoteny.verify.registry_orb"));
         }
     }
 
-    private static void checkHarvestTools(List<String> failures) {
+    private static void checkHarvestTools(List<Component> failures) {
         var state = Content.ORE.defaultBlockState();
         if (!new ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(state)
                 || !new ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(state)
                 || new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(state)
                 || new ItemStack(Items.DIAMOND_AXE).isCorrectToolForDrops(state)) {
-            failures.add("ore must require a stone-or-better pickaxe");
+            failures.add(Component.translatable("serenoteny.verify.harvest_tools"));
         }
         if (!Content.ORE_ITEM.getDescriptionId().equals(Content.ORE.getDescriptionId())) {
-            failures.add("ore item must use the localized block name");
+            failures.add(Component.translatable("serenoteny.verify.ore_item_name"));
         }
     }
 
-    private static void checkLootTable(MinecraftServer server, ServerLevel level, List<String> failures) {
+    private static void checkOreMovement(List<Component> failures) {
+        if (!Content.ORE.defaultBlockState().isRandomlyTicking()) {
+            failures.add(Component.translatable("serenoteny.verify.ore_random_ticks"));
+        }
+        Block[] hosts = {Blocks.STONE, Blocks.DEEPSLATE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE, Blocks.TUFF};
+        for (Block host : hosts) {
+            if (!OreMovement.isHost(host.defaultBlockState())) {
+                failures.add(Component.translatable("serenoteny.verify.ore_host_missing", host.getName()));
+                break;
+            }
+        }
+        Block[] rejected = {Blocks.AIR, Blocks.WATER, Blocks.CHEST, Content.ORE};
+        for (Block block : rejected) {
+            if (OreMovement.isHost(block.defaultBlockState())) {
+                failures.add(Component.translatable("serenoteny.verify.ore_host_rejected", block.getName()));
+                break;
+            }
+        }
+    }
+
+    private static void checkLootTable(MinecraftServer server, ServerLevel level, List<Component> failures) {
         ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE,
                 Serenoteny.id("blocks/serenotenous_ore"));
         LootTable table = server.reloadableRegistries().getLootTable(key);
         if (table == LootTable.EMPTY) {
-            failures.add("block loot table missing");
+            failures.add(Component.translatable("serenoteny.verify.loot_missing"));
             return;
         }
 
@@ -144,7 +171,7 @@ public final class VerificationCommand {
                 onlyShards &= drop.getItem() == Content.SHARD;
             }
             if (!onlyShards || shardCount < 1 || shardCount > 3) {
-                failures.add("no-tool loot sample " + i + " was not 1-3 shards only");
+                failures.add(Component.translatable("serenoteny.verify.loot_normal_sample", i));
                 break;
             }
 
@@ -156,44 +183,49 @@ public final class VerificationCommand {
                 oreCount += drop.getCount();
             }
             if (!onlyOre || oreCount != 1) {
-                failures.add("silk-touch loot sample " + i + " was not exactly one ore item only");
+                failures.add(Component.translatable("serenoteny.verify.loot_silk_sample", i));
                 break;
             }
         }
     }
 
-    private static void checkSmeltingRecipe(MinecraftServer server, List<String> failures) {
+    private static void checkSmeltingRecipe(MinecraftServer server, ServerLevel level, List<Component> failures) {
         ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> key = ResourceKey.create(Registries.RECIPE,
                 Serenoteny.id("serenotenous_ore_smelting"));
         RecipeHolder<?> holder = server.getRecipeManager().byKey(key).orElse(null);
         if (holder == null || !(holder.value() instanceof AbstractCookingRecipe recipe)) {
-            failures.add("smelting recipe missing or not a cooking recipe");
+            failures.add(Component.translatable("serenoteny.verify.smelting_missing"));
             return;
         }
-        ItemStack result = recipe.assemble(new SingleRecipeInput(new ItemStack(Content.ORE_ITEM)));
+        SingleRecipeInput input = new SingleRecipeInput(new ItemStack(Content.ORE_ITEM));
+        if (!recipe.matches(input, level)) {
+            failures.add(Component.translatable("serenoteny.verify.smelting_ingredient"));
+            return;
+        }
+        ItemStack result = recipe.assemble(input);
         if (result.isEmpty() || result.getItem() != Content.ORB || result.getCount() != 1) {
-            failures.add("smelting recipe result is not one Serenotenous Orb");
+            failures.add(Component.translatable("serenoteny.verify.smelting_result"));
         }
     }
 
-    private static void checkCraftingRecipe(MinecraftServer server, ServerLevel level, List<String> failures) {
+    private static void checkCraftingRecipe(MinecraftServer server, ServerLevel level, List<Component> failures) {
         ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> key = ResourceKey.create(Registries.RECIPE,
                 Serenoteny.id("serenotenous_orb_from_shards"));
         RecipeHolder<?> holder = server.getRecipeManager().byKey(key).orElse(null);
         if (holder == null || !(holder.value() instanceof ShapedRecipe recipe)) {
-            failures.add("shard orb crafting recipe missing or not shaped");
+            failures.add(Component.translatable("serenoteny.verify.crafting_missing"));
             return;
         }
         var ingredients = new ArrayList<ItemStack>(9);
         for (int i = 0; i < 9; i++) ingredients.add(new ItemStack(Content.SHARD));
         CraftingInput input = CraftingInput.of(3, 3, ingredients);
         if (recipe.getWidth() != 3 || recipe.getHeight() != 3 || !recipe.matches(input, level)) {
-            failures.add("shard orb recipe does not accept a full 3x3 shard grid");
+            failures.add(Component.translatable("serenoteny.verify.crafting_ingredient"));
             return;
         }
         ItemStack result = recipe.assemble(input);
         if (result.isEmpty() || result.getItem() != Content.ORB || result.getCount() != 1) {
-            failures.add("nine-shard crafting result is not one Serenotenous Orb");
+            failures.add(Component.translatable("serenoteny.verify.crafting_result"));
         }
     }
 
@@ -207,7 +239,7 @@ public final class VerificationCommand {
         int oreChunks = 0;
         int invalidBiomeCount = 0;
         int invalidDepthCount = 0;
-        int invalidChunkCount = 0;
+        int outsideNaturalSize = 0;
         int minDepth = Integer.MAX_VALUE;
         int maxDepth = Integer.MIN_VALUE;
         int minChunkOreCount = Integer.MAX_VALUE;
@@ -254,36 +286,30 @@ public final class VerificationCommand {
                     oreChunks++;
                     minChunkOreCount = Math.min(minChunkOreCount, chunkOreCount);
                     maxChunkOreCount = Math.max(maxChunkOreCount, chunkOreCount);
-                    if (chunkOreCount < 15 || chunkOreCount > 30) invalidChunkCount++;
+                    if (chunkOreCount < 15 || chunkOreCount > 30) outsideNaturalSize++;
                 }
             }
         }
 
-        String depthSummary = oreCount == 0 ? "no ore found" : "depth=" + minDepth + ".." + maxDepth;
-        String chunkSummary = oreChunks == 0 ? "no ore-bearing chunks"
-                : "ore-bearing chunk count=" + oreChunks + ", per-chunk ore=" + minChunkOreCount + ".." + maxChunkOreCount;
-        String message = "Serenoteny scan: radius=" + SCAN_RADIUS + " chunks, loaded chunks=" + chunksScanned
-                + ", ore blocks=" + oreCount + ", invalid biome=" + invalidBiomeCount + ", invalid depth="
-                + invalidDepthCount + ", invalid per-chunk size=" + invalidChunkCount + ", " + depthSummary
-                + ", " + chunkSummary
-                + ". No chunks were loaded or generated by this scan.";
-        if (invalidBiomeCount == 0 && invalidDepthCount == 0 && invalidChunkCount == 0) {
-            source.sendSuccess(() -> Component.literal(message), false);
-            return 1;
-        }
-        source.sendFailure(Component.literal(message));
-        return 0;
+        Component depthSummary = oreCount == 0 ? Component.translatable("serenoteny.scan.no_ore")
+                : Component.translatable("serenoteny.scan.depth", minDepth, maxDepth);
+        Component chunkSummary = oreChunks == 0 ? Component.translatable("serenoteny.scan.no_ore_chunks")
+                : Component.translatable("serenoteny.scan.ore_chunks", oreChunks, minChunkOreCount, maxChunkOreCount);
+        Component summary = Component.translatable("serenoteny.scan.summary", SCAN_RADIUS, chunksScanned,
+                oreCount, invalidBiomeCount, invalidDepthCount, outsideNaturalSize, depthSummary, chunkSummary);
+        source.sendSuccess(() -> summary, false);
+        return 1;
     }
 
-    private static void checkPolymerState(List<String> failures) {
+    private static void checkPolymerState(List<Component> failures) {
         if (!(Content.ORE instanceof PolymerTexturedBlock polymerBlock)) {
-            failures.add("ore block is not registered as a Polymer textured block");
+            failures.add(Component.translatable("serenoteny.verify.polymer_type"));
             return;
         }
         BlockState clientState = polymerBlock.getPolymerBlockState(Content.ORE.defaultBlockState(), null);
         if (clientState == null || clientState.isAir()
                 || !"minecraft".equals(BuiltInRegistries.BLOCK.getKey(clientState.getBlock()).getNamespace())) {
-            failures.add("Polymer client block state is missing or not vanilla-compatible");
+            failures.add(Component.translatable("serenoteny.verify.polymer_state"));
         }
     }
 }

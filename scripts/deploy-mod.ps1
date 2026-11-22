@@ -1,7 +1,8 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [Parameter(Mandatory)][string]$JarPath,
-    [string]$ModId = 'serenoteny'
+    [string]$ModId = 'serenoteny',
+    [ValidateRange(1, 10)][int]$KeepBackups = 1
 )
 $ErrorActionPreference = 'Stop'
 if ($ModId -notmatch '^[a-z][a-z0-9_-]*$') { throw 'ModId must be a simple registry namespace.' }
@@ -9,14 +10,36 @@ $root = Split-Path -Parent $PSScriptRoot
 $mods = Join-Path $root 'server\mods'
 $source = (Resolve-Path -LiteralPath $JarPath).Path
 if ([IO.Path]::GetExtension($source) -ne '.jar') { throw 'JarPath must point to a .jar file.' }
+if (Get-CimInstance Win32_Process -Filter "Name = 'java.exe'" | Where-Object {
+    $_.CommandLine -like "*$root*" -and $_.CommandLine -like '*fabric-server-launch*'
+}) { throw 'Stop the server and wait for world/Ledger saves before deploying.' }
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$backup = Join-Path $root "server\backups\mods\$stamp"
-New-Item -ItemType Directory -Force -Path $backup | Out-Null
+$backupRoot = Join-Path $root 'server\backups\mods'
+$backup = Join-Path $backupRoot $stamp
+if ($PSCmdlet.ShouldProcess($backup, 'Create mod backup directory')) {
+    New-Item -ItemType Directory -Force -Path $backup | Out-Null
+}
 Get-ChildItem -LiteralPath $mods -Filter "$ModId*.jar" -File | ForEach-Object {
     if ($PSCmdlet.ShouldProcess($_.FullName, 'Back up existing mod jar')) {
         Move-Item -LiteralPath $_.FullName -Destination $backup
     }
 }
 $dest = Join-Path $mods ([IO.Path]::GetFileName($source))
-if ($PSCmdlet.ShouldProcess($dest, 'Deploy mod jar')) { Copy-Item -LiteralPath $source -Destination $dest -Force }
-Write-Host "Deployed $source to $dest. Restart the server before expecting it to load."
+if ($PSCmdlet.ShouldProcess($dest, 'Deploy mod jar')) {
+    Copy-Item -LiteralPath $source -Destination $dest -Force
+    Write-Host "Deployed $source to $dest. Start the server with start.bat."
+}
+if (Test-Path -LiteralPath $backupRoot) {
+    $allowedRoot = [IO.Path]::GetFullPath($backupRoot).TrimEnd('\') + '\'
+    Get-ChildItem -LiteralPath $backupRoot -Directory |
+        Where-Object Name -Match '^\d{8}-\d{6}$' |
+        Sort-Object Name -Descending | Select-Object -Skip $KeepBackups | ForEach-Object {
+            $targetPath = [IO.Path]::GetFullPath($_.FullName)
+            if (!$targetPath.StartsWith($allowedRoot, [StringComparison]::OrdinalIgnoreCase)) {
+                throw "Backup cleanup escaped the mod backup directory: $targetPath"
+            }
+            if ($PSCmdlet.ShouldProcess($targetPath, 'Remove old mod backup')) {
+                Remove-Item -LiteralPath $targetPath -Recurse -Force
+            }
+        }
+}

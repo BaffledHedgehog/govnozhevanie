@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import java.util.ArrayList;
@@ -41,8 +40,6 @@ public final class SurfaceOreFeature implements Feature {
         if (!level.getBiome(pos).is(OreGeneration.BIOMES)) return false;
         int depth = SurfaceProfile.at(surface, pos) - pos.getY();
         if (depth < 0 || depth > 10) return false;
-        var state = level.getBlockState(pos);
-        return state.is(Blocks.STONE) || state.is(Blocks.DEEPSLATE) || state.is(Blocks.GRANITE)
-                || state.is(Blocks.DIORITE) || state.is(Blocks.ANDESITE) || state.is(Blocks.TUFF);
+        return OreMovement.isHost(level.getBlockState(pos));
     }
 }

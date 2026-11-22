@@ -15,7 +15,8 @@ import java.util.function.Function;
 
 /** Register new daily content here; all visual/network conversion stays in reusable types. */
 public final class Content {
-    public static final Block ORE = block("serenotenous_ore", p -> new TexturedBlock(p, "serenotenous_ore"));
+    public static final Block ORE = block("serenotenous_ore",
+            p -> new TexturedBlock(p.randomTicks(), "serenotenous_ore", OreMovement.HOST_BLOCKS));
     public static final Item ORE_ITEM = blockItem("serenotenous_ore", ORE);
     public static final Item SHARD = simpleItem("serenotenous_shard");
     public static final Item ORB = simpleItem("serenotenous_orb");
