@@ -1,0 +1,60 @@
+[
+  {
+    "slug": "spark",
+    "version": "1.10.187-fabric",
+    "dependencies": [],
+    "file": {
+      "id": "dUlQPHpm",
+      "hashes": {
+        "sha512": "c74bf5d5a16b2445ec6ea717eac756412b272a8015e91f91a7bf5a27e6f2f99c4a11878d434510f941f37b0344b3a7d1ba0dd6c34e80642762c48fb6e9a93894",
+        "sha1": "0940b4089affdfca37d6b6d0ea5ecae4dbd8fe98"
+      },
+      "url": "https://cdn.modrinth.com/data/l6YH9Als/versions/e3hsPc1o/spark-1.10.187-fabric.jar",
+      "filename": "spark-1.10.187-fabric.jar",
+      "primary": true,
+      "size": 3838499,
+      "file_type": null
+    }
+  },
+  {
+    "slug": "packetevents",
+    "version": "2.14.0+fabric",
+    "dependencies": [],
+    "file": {
+      "id": "xdaEGq1r",
+      "hashes": {
+        "sha1": "e6a2bf088cde39390fc1ba688a436b949d604b23",
+        "sha512": "f8cb1f09dc4e7fea702b487440d1c4b9d1337044c1eb4a94afebcf9a9913ea0736936ce4210c3477f4ffc5b0c848bcfabef51cf8a0a1412fb82b297d562d4fcd"
+      },
+      "url": "https://cdn.modrinth.com/data/HYKaKraK/versions/uNhDZuZ6/packetevents-fabric-2.14.0.jar",
+      "filename": "packetevents-fabric-2.14.0.jar",
+      "primary": true,
+      "size": 5056272,
+      "file_type": null
+    }
+  },
+  {
+    "slug": "grimac",
+    "version": "2.3.75-1299a2a",
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ],
+    "file": {
+      "id": "k5kh2gjP",
+      "hashes": {
+        "sha1": "31677606867fd71eea594b06ab96642e7fc2c8d8",
+        "sha512": "b87447fb2891da49328e34b4590442390d645ce485013f29be919a29a225d7c3a9ccfc9a65712bb8618c6fc74c6cd6dc42ce5123b4fb84903cd3e72ff1a22708"
+      },
+      "url": "https://cdn.modrinth.com/data/LJNGWSvH/versions/7l2zjPkM/grimac-fabric-2.3.75-1299a2a.jar",
+      "filename": "grimac-fabric-2.3.75-1299a2a.jar",
+      "primary": true,
+      "size": 15089777,
+      "file_type": null
+    }
+  }
+]

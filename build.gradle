@@ -1,0 +1,31 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.17.21'
+}
+version = '0.1.0'
+group = 'dev.serenoteny'
+repositories {
+    maven { url = uri('.tools/maven') }
+    maven { url = 'https://maven.nucleoid.xyz/' }
+}
+dependencies {
+    minecraft 'com.mojang:minecraft:26.3'
+    // Exact verified upstream jars, prepared by bootstrap.py from mods.lock.json.
+    // These are server-provided APIs and are never shaded into the content mod.
+    compileOnly fileTree(dir: '.tools/compile-libs', include: ['*.jar'])
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8' }
+processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand version: project.version } }
+sourceSets {
+    rulesTest {
+        java.srcDir 'src/rulesTest/java'
+        compileClasspath = sourceSets.main.output
+        runtimeClasspath = output + compileClasspath
+    }
+}
+tasks.register('generationRulesTest', JavaExec) {
+    dependsOn rulesTestClasses
+    classpath = sourceSets.rulesTest.runtimeClasspath
+    mainClass = 'dev.serenoteny.GenerationRulesTest'
+}
+check.dependsOn generationRulesTest

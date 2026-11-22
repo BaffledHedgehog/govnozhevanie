@@ -1,0 +1,8 @@
+[mcp_servers.serenoteny_code]
+command = 'C:\Users\yarik_temp\AppData\Local\Programs\Python\Python313\python.exe'
+args = ['C:\Users\yarik_temp\Desktop\govnozhevanie\scripts\codebase_mcp.py', 'C:\Users\yarik_temp\Desktop\govnozhevanie']
+startup_timeout_sec = 10
+tool_timeout_sec = 30
+
+[mcp_servers.serenoteny_code.env]
+RG_PATH = "c:\\Users\\yarik_temp\\.vscode\\extensions\\openai.chatgpt-26.1021.22027-win32-x64\\bin\\windows-x86_64\\rg.exe"

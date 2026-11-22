@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "serenoteny",
+  "version": "${version}",
+  "name": "Serenoteny",
+  "description": "Vanilla-compatible server content powered by Polymer.",
+  "environment": "server",
+  "entrypoints": { "main": ["dev.serenoteny.Serenoteny"] },
+  "depends": {
+    "fabricloader": ">=0.20.1", "minecraft": "26.3", "java": ">=25",
+    "fabric-api": "*", "polymer-core": ">=0.18.5", "polymer-blocks": ">=0.18.5", "polymer-resource-pack": ">=0.18.5"
+  }
+}

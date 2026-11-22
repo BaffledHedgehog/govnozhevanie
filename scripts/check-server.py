@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""Read-only live checks for Minecraft status and the exact Polymer-hosted pack."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import socket
+import struct
+import sys
+import time
+import urllib.error
+import urllib.request
+import zipfile
+from pathlib import Path, PurePosixPath
+from urllib.parse import quote
+
+
+ROOT = Path(__file__).resolve().parent.parent
+PACK_PATH = Path("polymer/resource_pack.zip")
+EXPECTED_PROTOCOL = 777
+REQUIRED_ASSETS = {
+    "assets/serenoteny/items/serenotenous_ore.json",
+    "assets/serenoteny/items/serenotenous_shard.json",
+    "assets/serenoteny/items/serenotenous_orb.json",
+    "assets/serenoteny/models/block/serenotenous_ore.json",
+    "assets/serenoteny/models/item/serenotenous_ore.json",
+    "assets/serenoteny/models/item/serenotenous_shard.json",
+    "assets/serenoteny/models/item/serenotenous_orb.json",
+    "assets/serenoteny/textures/block/serenotenous_ore.png",
+    "assets/serenoteny/textures/item/serenotenous_shard.png",
+    "assets/serenoteny/textures/item/serenotenous_orb.png",
+    "assets/serenoteny/lang/en_us.json",
+    "assets/serenoteny/lang/ru_ru.json",
+}
+
+
+def encode_varint(value: int) -> bytes:
+    value &= 0xFFFFFFFF
+    encoded = bytearray()
+    while value & ~0x7F:
+        encoded.append((value & 0x7F) | 0x80)
+        value >>= 7
+    encoded.append(value)
+    return bytes(encoded)
+
+
+def read_varint(stream: socket.socket) -> int:
+    value = 0
+    for position in range(5):
+        current = read_exact(stream, 1)[0]
+        value |= (current & 0x7F) << (7 * position)
+        if current & 0x80 == 0:
+            return value
+    raise ValueError("invalid Minecraft VarInt (longer than 5 bytes)")
+
+
+def read_exact(stream: socket.socket, count: int) -> bytes:
+    result = bytearray()
+    while len(result) < count:
+        piece = stream.recv(count - len(result))
+        if not piece:
+            raise ConnectionError("server closed connection during status response")
+        result.extend(piece)
+    return bytes(result)
+
+
+def packet(payload: bytes) -> bytes:
+    return encode_varint(len(payload)) + payload
+
+
+def encode_string(value: str) -> bytes:
+    raw = value.encode("utf-8")
+    return encode_varint(len(raw)) + raw
+
+
+def minecraft_status(host: str, port: int, timeout: float) -> dict:
+    with socket.create_connection((host, port), timeout=timeout) as conn:
+        conn.settimeout(timeout)
+        handshake = encode_varint(0) + encode_varint(-1) + encode_string(host) + struct.pack(">H", port) + encode_varint(1)
+        conn.sendall(packet(handshake))
+        conn.sendall(packet(encode_varint(0)))
+
+        frame_size = read_varint(conn)
+        if frame_size <= 0 or frame_size > 1_048_576:
+            raise ValueError(f"invalid status frame size: {frame_size}")
+        frame = read_exact(conn, frame_size)
+        packet_id, cursor = decode_varint_bytes(frame, 0)
+        if packet_id != 0:
+            raise ValueError(f"unexpected status packet id: {packet_id}")
+        string_size, cursor = decode_varint_bytes(frame, cursor)
+        payload = frame[cursor : cursor + string_size]
+        if len(payload) != string_size or cursor + string_size != len(frame):
+            raise ValueError("malformed status JSON string")
+        status = json.loads(payload.decode("utf-8"))
+        version = status.get("version")
+        if not isinstance(version, dict):
+            raise ValueError("status response has no version object")
+        protocol = version.get("protocol")
+        if isinstance(protocol, bool) or not isinstance(protocol, int) or protocol < 0:
+            raise ValueError(f"invalid protocol value: {protocol!r}")
+        if version.get("name") != "26.3":
+            raise ValueError(f"server reports version {version.get('name')!r}, expected '26.3'")
+        if protocol != EXPECTED_PROTOCOL:
+            raise ValueError(f"server reports protocol {protocol}, expected {EXPECTED_PROTOCOL} for Minecraft 26.3")
+        return {
+            "version": version["name"],
+            "protocol": protocol,
+            "players": status.get("players"),
+            "description": status.get("description"),
+        }
+
+
+def decode_varint_bytes(data: bytes, start: int) -> tuple[int, int]:
+    value = 0
+    for position in range(5):
+        if start + position >= len(data):
+            raise ValueError("truncated VarInt in status frame")
+        current = data[start + position]
+        value |= (current & 0x7F) << (7 * position)
+        if current & 0x80 == 0:
+            return value, start + position + 1
+    raise ValueError("invalid VarInt in status frame")
+
+
+def asset_path(namespace: str, path: str, kind: str, suffix: str) -> str:
+    return f"assets/{namespace}/{kind}/{path}{suffix}"
+
+
+def validate_assets(pack: zipfile.ZipFile) -> dict:
+    names = {name for name in pack.namelist() if not name.endswith("/")}
+    missing = sorted(REQUIRED_ASSETS - names)
+    invalid_json: list[str] = []
+    missing_refs: list[str] = []
+
+    for name in sorted(n for n in names if n.startswith("assets/serenoteny/") and n.endswith(".json")):
+        try:
+            document = json.loads(pack.read(name).decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            invalid_json.append(f"{name}: {exc}")
+            continue
+
+        def walk(node: object, parent_key: str = "") -> None:
+            if isinstance(node, dict):
+                for key, value in node.items():
+                    if key == "parent" and isinstance(value, str):
+                        namespace, _, model = value.partition(":")
+                        if not model:
+                            namespace, model = "minecraft", namespace
+                        if namespace == "serenoteny":
+                            reference = asset_path(namespace, model, "models", ".json")
+                            if reference not in names:
+                                missing_refs.append(f"{name} -> {reference}")
+                    elif key == "model" and isinstance(value, str):
+                        namespace, _, model = value.partition(":")
+                        if not model:
+                            namespace, model = "minecraft", namespace
+                        if namespace == "serenoteny":
+                            reference = asset_path(namespace, model, "models", ".json")
+                            if reference not in names:
+                                missing_refs.append(f"{name} -> {reference}")
+                    elif key == "textures" and isinstance(value, dict):
+                        for texture in value.values():
+                            if not isinstance(texture, str) or texture.startswith("#"):
+                                continue
+                            namespace, _, texture_name = texture.partition(":")
+                            if not texture_name:
+                                namespace, texture_name = "minecraft", namespace
+                            reference = asset_path(namespace, texture_name, "textures", ".png")
+                            if reference not in names:
+                                missing_refs.append(f"{name} -> {reference}")
+                    else:
+                        walk(value, key)
+            elif isinstance(node, list):
+                for value in node:
+                    walk(value, parent_key)
+
+        walk(document)
+
+    return {
+        "zip_entries": len(names),
+        "required_assets": len(REQUIRED_ASSETS),
+        "missing_assets": missing,
+        "invalid_json": invalid_json,
+        "missing_references": sorted(set(missing_refs)),
+    }
+
+
+def polymer_pack_check(host: str, port: int, timeout: float, pack_file: Path) -> dict:
+    data = pack_file.read_bytes()
+    sha1 = hashlib.sha1(data).hexdigest()
+    path = f"/eu.pb4.polymer.autohost/polymer/resources+{sha1}.zip"
+    host_for_url = f"[{host}]" if ":" in host and not host.startswith("[") else host
+    url = f"http://{host_for_url}:{port}{quote(path, safe='/+')}"
+    request = urllib.request.Request(url, headers={"User-Agent": "SerenotenyHealthCheck/1.0"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        body = response.read()
+        status = response.status
+        content_type = response.headers.get("Content-Type")
+    if status != 200:
+        raise ValueError(f"Polymer pack endpoint returned HTTP {status}")
+    if body != data:
+        raise ValueError("HTTP pack bytes differ from server/polymer/resource_pack.zip")
+    with zipfile.ZipFile(pack_file) as archive:
+        assets = validate_assets(archive)
+    if assets["missing_assets"] or assets["invalid_json"] or assets["missing_references"]:
+        raise ValueError("resource pack has missing or invalid assets: " + json.dumps(assets, ensure_ascii=False))
+    return {
+        "url": url,
+        "http_status": status,
+        "content_type": content_type,
+        "sha1": sha1,
+        "bytes": len(body),
+        "exact_match": True,
+        "assets": assets,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", default="127.0.0.1", help="Minecraft and Polymer host (default: localhost)")
+    parser.add_argument("--port", type=int, default=25565)
+    parser.add_argument("--timeout", type=float, default=5.0)
+    parser.add_argument("--server-dir", type=Path, default=ROOT / "server")
+    parser.add_argument("--output", type=Path, default=ROOT / ".tools" / "network-check.json")
+    args = parser.parse_args()
+
+    checks: dict[str, object] = {"host": args.host, "port": args.port, "checked_at_unix": int(time.time())}
+    errors: list[str] = []
+    pack_file = args.server_dir / PACK_PATH
+    try:
+        checks["minecraft_status"] = minecraft_status(args.host, args.port, args.timeout)
+    except Exception as exc:  # retain a full machine-readable report on connection/protocol failures
+        errors.append(f"minecraft_status: {type(exc).__name__}: {exc}")
+    try:
+        checks["polymer_pack"] = polymer_pack_check(args.host, args.port, args.timeout, pack_file)
+    except Exception as exc:
+        errors.append(f"polymer_pack: {type(exc).__name__}: {exc}")
+    checks["errors"] = errors
+    checks["passed"] = not errors
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(checks, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps(checks, indent=2, ensure_ascii=False))
+    print(f"Report: {args.output}")
+    return 0 if not errors else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

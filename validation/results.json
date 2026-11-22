@@ -1,0 +1,133 @@
+{
+  "date": "2026-10-31",
+  "timezone": "Europe/Moscow",
+  "minecraft": "26.3",
+  "fabric_loader": "0.20.1",
+  "mod_jar": "build\\libs\\serenoteny-0.1.0.jar",
+  "mod_sha256": "f108df4d4e3d02dcfa7782f9b16843ba205dde921f70634ea04dc20c6c2451f9",
+  "build": "PASS",
+  "generation_rules": {
+    "plans_checked": 197589,
+    "deposits": 10783,
+    "passed": true
+  },
+  "runtime_content": {
+    "passed": true,
+    "loot_samples_per_tool_mode": 256,
+    "checks": [
+      "registries",
+      "1-3 shards",
+      "silk touch ore",
+      "stone/iron pickaxes accepted",
+      "wooden pickaxe and diamond axe rejected",
+      "localized ore item name",
+      "smelting",
+      "9 shard crafting",
+      "vanilla Polymer client block state"
+    ]
+  },
+  "natural_worldgen": [
+    {
+      "loaded_chunks": 81,
+      "ore_blocks": 0,
+      "invalid_biome": 0,
+      "invalid_depth": 0,
+      "invalid_patch_size": 0,
+      "area": "taiga_spawn"
+    },
+    {
+      "loaded_chunks": 81,
+      "ore_blocks": 17,
+      "invalid_biome": 0,
+      "invalid_depth": 0,
+      "invalid_patch_size": 0,
+      "area": "savanna"
+    },
+    {
+      "loaded_chunks": 81,
+      "ore_blocks": 18,
+      "invalid_biome": 0,
+      "invalid_depth": 0,
+      "invalid_patch_size": 0,
+      "area": "ocean"
+    },
+    {
+      "loaded_chunks": 81,
+      "ore_blocks": 22,
+      "invalid_biome": 0,
+      "invalid_depth": 0,
+      "invalid_patch_size": 0,
+      "area": "snowy_plains"
+    },
+    {
+      "loaded_chunks": 81,
+      "ore_blocks": 25,
+      "invalid_biome": 0,
+      "invalid_depth": 0,
+      "invalid_patch_size": 0,
+      "area": "taiga_east"
+    },
+    {
+      "loaded_chunks": 81,
+      "ore_blocks": 0,
+      "invalid_biome": 0,
+      "invalid_depth": 0,
+      "invalid_patch_size": 0,
+      "area": "plains_control"
+    }
+  ],
+  "network": {
+    "host": "127.0.0.1",
+    "port": 25565,
+    "checked_at_unix": 1793479545,
+    "minecraft_status": {
+      "version": "26.3",
+      "protocol": 777,
+      "players": {
+        "max": 20,
+        "online": 0
+      },
+      "description": "Serenoteny | Fabric 26.3"
+    },
+    "polymer_pack": {
+      "url": "http://127.0.0.1:25565/eu.pb4.polymer.autohost/polymer/resources+128f31dd767d17467579060ae04b5f3621482208.zip",
+      "http_status": 200,
+      "content_type": "application/zip",
+      "sha1": "128f31dd767d17467579060ae04b5f3621482208",
+      "bytes": 6880,
+      "exact_match": true,
+      "assets": {
+        "zip_entries": 16,
+        "required_assets": 12,
+        "missing_assets": [],
+        "invalid_json": [],
+        "missing_references": []
+      }
+    },
+    "errors": [],
+    "passed": true
+  },
+  "idle_tick_ms_after_generation": 2.1,
+  "temporary_forceloads_removed": true,
+  "shutdown": "graceful, database queue drained",
+  "limitations": [
+    "No authenticated vanilla client/visual/anti-xray packet playtest",
+    "No real-client elytra, mounts or riptide false-positive test",
+    "No representative multiplayer load benchmark; mass forced generation caused tick stalls",
+    "C2ME 26.3 is alpha and does not provide region ticks",
+    "Ledger is not full CoreProtect feature parity"
+  ],
+  "antixray_config": {
+    "file": "server\\config\\antixray.toml",
+    "enabled": true,
+    "overworld_height": 320,
+    "custom_ore_hidden": true
+  },
+  "mcp": {
+    "server": "serenoteny_code",
+    "initialize": "PASS",
+    "bounded_search": "PASS",
+    "workspace_trusted": true
+  },
+  "final_restart_with_antixray_config": "PASS"
+}

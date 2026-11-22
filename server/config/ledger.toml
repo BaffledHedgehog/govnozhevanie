@@ -1,0 +1,30 @@
+[database]
+queueTimeoutMin = 5
+queueCheckDelaySec = 10
+autoPurgeDays = -1
+batchSize = 1000
+batchDelay = 10
+logSQL = false
+updateSchema = false
+
+[search]
+pageSize = 8
+purgePermissionLevel = 4
+timeZone = "Europe/Moscow"
+maxRange = 100
+
+[color]
+primary = "#009688"
+primaryVariant = "#52c7b8"
+secondary = "#1e88e5"
+secondaryVariant = "#6ab7ff"
+light = "#c5d6f0"
+
+[actions]
+typeBlacklist = []
+worldBlacklist = []
+objectBlacklist = []
+sourceBlacklist = []
+
+[networking]
+networking = true

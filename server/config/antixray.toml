@@ -1,0 +1,21 @@
+# AntiXray settings for this server. AntiXray operates on packets sent to clients.
+enabled = true
+usePermission = false
+
+[overworld]
+enabled = true
+engineMode = 3
+maxBlockHeight = 320
+updateRadius = 2
+lavaObscures = false
+# The namespaced mod ore is explicitly included because it is outside #c:ores.
+hiddenBlocks = ["#c:ores", "raw_copper_block", "raw_iron_block", "raw_gold_block", "serenoteny:serenotenous_ore", "!#antixray:hidden_only_ores"]
+replacementBlocks = ["#antixray:hidden_only_ores", "stone", "deepslate", "andesite", "calcite", "diorite", "dirt", "granite", "gravel", "sand", "tuff", "mossy_cobblestone", "obsidian", "clay", "infested_stone", "amethyst_block", "budding_amethyst", "chest"]
+
+[the_nether]
+enabled = true
+engineMode = 1
+maxBlockHeight = 128
+updateRadius = 2
+lavaObscures = true
+hiddenBlocks = ["ancient_debris", "nether_quartz_ore", "nether_gold_ore", "gold_block", "gilded_blackstone"]
