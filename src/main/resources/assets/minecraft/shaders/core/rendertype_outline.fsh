@@ -7,7 +7,7 @@ uniform sampler2D Sampler0;
 
 layout(location = 0) in vec4 vertexColor;
 layout(location = 1) in vec2 texCoord0;
-layout(location = 2) flat in float phaseDistance;
+layout(location = 2) in float phaseDistance;
 layout(location = 0) out vec4 fragColor;
 
 const ivec2 PHASE_MARKER_PIXEL = ivec2(63, 63);

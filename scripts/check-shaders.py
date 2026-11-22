@@ -34,6 +34,48 @@ class UnsupportedGL(Exception):
     pass
 
 
+_INTERFACE_DECLARATION = re.compile(
+    r"^\s*layout\s*\(\s*location\s*=\s*(\d+)[^)]*\)\s*"
+    r"(?:(flat|smooth|noperspective)\s+)?(in|out)\s+"
+    r"[A-Za-z_]\w*(?:\s*\[[^]]*\])?\s+[A-Za-z_]\w*\s*;\s*$",
+    re.MULTILINE,
+)
+
+
+def interface_qualifiers(source: str, direction: str) -> dict[int, set[str]]:
+    """Collect possible interpolation qualifiers, including declarations in #if branches."""
+    source = re.sub(r"/\*.*?\*/|//[^\n]*", "", source, flags=re.DOTALL)
+    slots: dict[int, set[str]] = {}
+    for match in _INTERFACE_DECLARATION.finditer(source):
+        if match.group(3) == direction:
+            slots.setdefault(int(match.group(1)), set()).add(match.group(2) or "smooth")
+    return slots
+
+
+def validate_interpolation_interface(label: str, vertex_source: str, fragment_source: str) -> None:
+    vertex_outputs = interface_qualifiers(vertex_source, "out")
+    fragment_inputs = interface_qualifiers(fragment_source, "in")
+    for location in vertex_outputs.keys() & fragment_inputs.keys():
+        if vertex_outputs[location] != fragment_inputs[location]:
+            raise ShaderCheckError(
+                f"{label}: interpolation mismatch at location {location}: "
+                f"vertex {sorted(vertex_outputs[location])}, fragment {sorted(fragment_inputs[location])}"
+            )
+
+
+def check_interpolation_regression() -> None:
+    vertex = "layout(location = 2) smooth out vec2 uv;"
+    bad_fragment = "layout(location = 2) flat in vec2 uv;"
+    good_fragment = "layout(location = 2) in vec2 uv;"
+    try:
+        validate_interpolation_interface("regression", vertex, bad_fragment)
+    except ShaderCheckError:
+        pass
+    else:
+        raise ShaderCheckError("interpolation regression invariant failed to reject smooth/flat mismatch")
+    validate_interpolation_interface("regression", vertex, good_fragment)
+
+
 class IncludeResolver:
     def __init__(self, resource_root: Path, minecraft_jar: Path):
         self.resource_root = resource_root
@@ -336,6 +378,7 @@ class ShaderCompiler:
         return shader
 
     def check_program(self, label: str, vertex_source: str, fragment_source: str) -> None:
+        validate_interpolation_interface(label, vertex_source, fragment_source)
         vertex = self.compile(GL_VERTEX_SHADER, vertex_source, f"{label} vertex")
         fragment = self.compile(GL_FRAGMENT_SHADER, fragment_source, f"{label} fragment")
         program = self.gl["glCreateProgram"]()
@@ -478,6 +521,7 @@ def main() -> int:
     context = None
     compiler = None
     try:
+        check_interpolation_regression()
         resolver = IncludeResolver(source_root, jar)
         jobs = build_jobs(source_root, jar, resolver)
         context = create_gl_context()

@@ -24,7 +24,7 @@ REQUIRED_ASSETS = {
     "assets/govnoshevanie2/items/phaseleon_echo.json",
     "assets/govnoshevanie2/models/item/phaseleon_echo.json",
     "assets/govnoshevanie2/textures/entity/phaseleon_zombie.png",
-    "assets/govnoshevanie2/textures/entity/phaseleon_echo.png",
+    "assets/govnoshevanie2/textures/item/phaseleon_echo.png",
     "assets/govnoshevanie2/post_effect/phase_ghost.json",
     "assets/govnoshevanie2/post_effect/phase_ghost_alt.json",
     "assets/govnoshevanie2/sounds.json",

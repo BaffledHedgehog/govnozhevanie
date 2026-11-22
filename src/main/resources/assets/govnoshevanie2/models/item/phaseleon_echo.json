@@ -1,7 +1,7 @@
 {
   "textures": {
-    "skin": "govnoshevanie2:entity/phaseleon_echo",
-    "particle": "govnoshevanie2:entity/phaseleon_echo"
+    "skin": "govnoshevanie2:item/phaseleon_echo",
+    "particle": "govnoshevanie2:item/phaseleon_echo"
   },
   "elements": [
     {

@@ -13,6 +13,48 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def validate_item_atlas(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
+    """Ensure custom textures referenced by item models are emitted by the item atlas."""
+    cached_jar = Path.home() / ".gradle/caches/fabric-loom/26.3/minecraft-client.jar"
+    atlas_textures: set[str] = set()
+    for atlas_name in ("assets/minecraft/atlases/items.json", "assets/minecraft/atlases/blocks.json"):
+        try:
+            if atlas_name in names:
+                atlas = json.loads(archive.read(atlas_name))
+            else:
+                with zipfile.ZipFile(cached_jar) as vanilla:
+                    atlas = json.loads(vanilla.read(atlas_name))
+        except (OSError, KeyError, zipfile.BadZipFile, json.JSONDecodeError) as exc:
+            errors.append(f"Cannot read Minecraft 26.3 atlas {atlas_name} from {cached_jar}: {exc}")
+            return
+        for source in atlas.get("sources", []):
+            if source.get("type", "").rsplit(":", 1)[-1] != "directory":
+                continue
+            directory = source.get("source")
+            if not isinstance(directory, str):
+                continue
+            asset_prefix = "assets/"
+            texture_marker = "/textures/" + directory.strip("/") + "/"
+            prefix = source.get("prefix", "")
+            for texture_file in names:
+                if texture_file.startswith(asset_prefix) and texture_marker in texture_file and texture_file.endswith(".png"):
+                    namespace, relative = texture_file[len(asset_prefix):].split(texture_marker, 1)
+                    atlas_textures.add(f"{namespace}:{prefix}{relative[:-4]}")
+
+    for name in sorted(n for n in names if n.startswith("assets/govnoshevanie2/models/item/") and n.endswith(".json")):
+        model = json.loads(archive.read(name))
+        textures = model.get("textures", {})
+        for texture in textures.values():
+            if not isinstance(texture, str) or texture.startswith("#"):
+                continue
+            namespace, _, path = texture.partition(":")
+            if not path:
+                namespace, path = "minecraft", namespace
+            texture_id = f"{namespace}:{path}"
+            if namespace == "govnoshevanie2" and texture_id not in atlas_textures:
+                errors.append(f"Item model texture is outside the item atlas: {name} -> {texture_id}")
+
+
 def class_methods(data: bytes) -> set[tuple[str, str]]:
     """Inspect method descriptors directly, without loading Minecraft or using reflection."""
     offset = 8
@@ -88,6 +130,20 @@ def validate_post_graphs(archive: zipfile.ZipFile, names: set[str], errors: list
             source = archive if name in names else vanilla
             return source.read(name).decode("utf-8")
 
+        # RenderPearl checks interpolation more strictly than the OpenGL driver.
+        # Reuse the same CPU check in every build, without creating a GL context.
+        spec = importlib.util.spec_from_file_location("shader_checks", ROOT / "scripts/check-shaders.py")
+        shader_checks = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(shader_checks)
+        shader_checks.check_interpolation_regression()
+        for program in ("entity", "item", "rendertype_outline"):
+            identifier = f"minecraft:core/{program}"
+            try:
+                shader_checks.validate_interpolation_interface(identifier,
+                        shader(identifier, "vsh"), shader(identifier, "fsh"))
+            except shader_checks.ShaderCheckError as exc:
+                errors.append(str(exc))
+
         for name in sorted(n for n in names if "/post_effect/" in n and n.endswith(".json")):
             graph = json.loads(archive.read(name))
             external = {"minecraft:main"}
@@ -138,6 +194,7 @@ def main() -> int:
         for key in ("missing_assets", "invalid_json", "missing_references"):
             errors.extend(assets[key])
         names = set(archive.namelist())
+        validate_item_atlas(archive, names, errors)
         for name in sorted(names):
             if name.endswith(".json"):
                 try:
