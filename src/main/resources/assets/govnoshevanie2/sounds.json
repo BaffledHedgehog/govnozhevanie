@@ -1,0 +1,59 @@
+{
+  "entity.phaseleon_zombie.appear": {
+    "subtitle": "subtitles.govnoshevanie2.phaseleon_zombie.appear",
+    "sounds": [
+      "govnoshevanie2:phaseleon_zombie/appear"
+    ]
+  },
+  "entity.phaseleon_zombie.disappear": {
+    "subtitle": "subtitles.govnoshevanie2.phaseleon_zombie.disappear",
+    "sounds": [
+      "govnoshevanie2:phaseleon_zombie/disappear"
+    ]
+  },
+  "entity.phaseleon_zombie.teleport": {
+    "subtitle": "subtitles.govnoshevanie2.phaseleon_zombie.teleport",
+    "sounds": [
+      "govnoshevanie2:phaseleon_zombie/teleport_1",
+      "govnoshevanie2:phaseleon_zombie/teleport_2",
+      "govnoshevanie2:phaseleon_zombie/teleport_3",
+      "govnoshevanie2:phaseleon_zombie/teleport_4"
+    ]
+  },
+  "entity.phaseleon_zombie.ambient": {
+    "subtitle": "subtitles.govnoshevanie2.phaseleon_zombie.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.zombie.ambient",
+        "type": "event"
+      }
+    ]
+  },
+  "entity.phaseleon_zombie.hurt": {
+    "subtitle": "subtitles.govnoshevanie2.phaseleon_zombie.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.zombie.hurt",
+        "type": "event"
+      }
+    ]
+  },
+  "entity.phaseleon_zombie.death": {
+    "subtitle": "subtitles.govnoshevanie2.phaseleon_zombie.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.zombie.death",
+        "type": "event"
+      }
+    ]
+  },
+  "entity.phaseleon_zombie.step": {
+    "subtitle": "subtitles.govnoshevanie2.phaseleon_zombie.step",
+    "sounds": [
+      {
+        "name": "minecraft:entity.zombie.step",
+        "type": "event"
+      }
+    ]
+  }
+}

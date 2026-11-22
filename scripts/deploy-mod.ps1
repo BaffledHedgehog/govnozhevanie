@@ -1,7 +1,7 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [Parameter(Mandatory)][string]$JarPath,
-    [string]$ModId = 'serenoteny',
+    [string]$ModId = 'govnoshevanie2',
     [ValidateRange(1, 10)][int]$KeepBackups = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -19,7 +19,13 @@ $backup = Join-Path $backupRoot $stamp
 if ($PSCmdlet.ShouldProcess($backup, 'Create mod backup directory')) {
     New-Item -ItemType Directory -Force -Path $backup | Out-Null
 }
-Get-ChildItem -LiteralPath $mods -Filter "$ModId*.jar" -File | ForEach-Object {
+$oldNames = @("$ModId*.jar")
+# One-way rename: never leave the previous content mod beside its replacement.
+if ($ModId -eq 'govnoshevanie2') { $oldNames += 'serenoteny*.jar' }
+Get-ChildItem -LiteralPath $mods -File | Where-Object {
+    $fileName = $_.Name
+    @($oldNames | Where-Object { $fileName -like $_ }).Count -gt 0
+} | ForEach-Object {
     if ($PSCmdlet.ShouldProcess($_.FullName, 'Back up existing mod jar')) {
         Move-Item -LiteralPath $_.FullName -Destination $backup
     }

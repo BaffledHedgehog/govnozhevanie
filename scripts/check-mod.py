@@ -7,9 +7,122 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import struct
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def class_methods(data: bytes) -> set[tuple[str, str]]:
+    """Inspect method descriptors directly, without loading Minecraft or using reflection."""
+    offset = 8
+    def u2() -> int:
+        nonlocal offset
+        value = struct.unpack_from(">H", data, offset)[0]
+        offset += 2
+        return value
+    pool = [None] * u2()
+    index = 1
+    while index < len(pool):
+        tag = data[offset]
+        offset += 1
+        if tag == 1:
+            size = u2()
+            pool[index] = data[offset:offset + size].decode("utf-8", errors="replace")
+            offset += size
+        else:
+            offset += {3: 4, 4: 4, 5: 8, 6: 8, 7: 2, 8: 2, 9: 4, 10: 4, 11: 4,
+                       12: 4, 15: 3, 16: 2, 17: 4, 18: 4, 19: 2, 20: 2}[tag]
+        index += 2 if tag in (5, 6) else 1
+    offset += 6
+    interface_count = u2()
+    offset += interface_count * 2
+    def member() -> tuple[str, str]:
+        nonlocal offset
+        u2()
+        name, descriptor = pool[u2()], pool[u2()]
+        for _ in range(u2()):
+            u2()
+            size = struct.unpack_from(">I", data, offset)[0]
+            offset += 4 + size
+        return name, descriptor
+    for _ in range(u2()):
+        member()
+    return {member() for _ in range(u2())}
+
+
+def validate_mixins(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
+    manifest = json.loads(archive.read("fabric.mod.json"))
+    for config_name in manifest.get("mixins", []):
+        config = json.loads(archive.read(config_name))
+        for mixin in config.get("mixins", []):
+            path = config["package"].replace(".", "/") + "/" + mixin + ".class"
+            if path not in names:
+                errors.append(f"Missing compiled mixin {path}")
+    damage = "(Lnet/minecraft/world/damagesource/DamageSource;)Lnet/minecraft/sounds/SoundEvent;"
+    sound = "()Lnet/minecraft/sounds/SoundEvent;"
+    targets = {
+        "world/entity/monster/zombie/Zombie": {(name, sound) for name in
+                    ("getAmbientSound", "getDeathSound", "getStepSound")}
+                    | {("getHurtSound", damage), ("convertsInWater", "()Z")},
+        "world/entity/player/Player": {("getHurtSound", damage)},
+        "world/entity/Entity": {("getTypeName", "()Lnet/minecraft/network/chat/Component;")},
+        "world/entity/decoration/Mannequin": {("setHideDescription", "(Z)V")},
+        "resources/Identifier": {(name, "(Ljava/lang/String;)Lnet/minecraft/resources/Identifier;")
+                                 for name in ("parse", "tryParse")},
+    }
+    with zipfile.ZipFile(Path.home() / ".gradle/caches/fabric-loom/26.3/minecraft-merged.jar") as vanilla:
+        for target, required in targets.items():
+            missing = required - class_methods(vanilla.read(f"net/minecraft/{target}.class"))
+            for method in missing:
+                errors.append(f"Mixin target absent in Minecraft 26.3: {target}.{method}")
+
+
+def validate_post_graphs(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
+    """Check the real target contracts: player effects get main, outline gets main + outline."""
+    vanilla_path = Path.home() / ".gradle/caches/fabric-loom/26.3/minecraft-client.jar"
+    with zipfile.ZipFile(vanilla_path) as vanilla:
+        def shader(identifier: str, stage: str) -> str:
+            namespace, path = identifier.split(":", 1)
+            name = f"assets/{namespace}/shaders/{path}.{stage}"
+            source = archive if name in names else vanilla
+            return source.read(name).decode("utf-8")
+
+        for name in sorted(n for n in names if "/post_effect/" in n and n.endswith(".json")):
+            graph = json.loads(archive.read(name))
+            external = {"minecraft:main"}
+            if name == "assets/minecraft/post_effect/entity_outline.json":
+                external.add("minecraft:entity_outline")
+            allowed = set(graph.get("targets", {})) | external
+            for index, effect_pass in enumerate(graph["passes"]):
+                label = f"{name} pass {index}"
+                output = effect_pass["output"]
+                if output not in allowed:
+                    errors.append(f"{label}: unavailable output {output}")
+                try:
+                    shader(effect_pass["vertex_shader"], "vsh")
+                    fragment = shader(effect_pass["fragment_shader"], "fsh")
+                except KeyError as exc:
+                    errors.append(f"{label}: missing shader {exc}")
+                    continue
+                for sampler in effect_pass.get("inputs", []):
+                    target = sampler.get("target")
+                    if target not in allowed:
+                        errors.append(f"{label}: unavailable input {target}")
+                    if target == output and not sampler.get("use_depth_buffer", False):
+                        errors.append(f"{label}: texture read/write feedback on {output}")
+                    uniform = sampler["sampler_name"] + "Sampler"
+                    if not re.search(r"uniform\s+sampler\w+\s+" + re.escape(uniform) + r"\s*;", fragment):
+                        errors.append(f"{label}: missing sampler uniform {uniform}")
+                for block, uniforms in effect_pass.get("uniforms", {}).items():
+                    declaration = re.search(r"uniform\s+" + re.escape(block) + r"\s*\{([^}]+)\}", fragment)
+                    if not declaration:
+                        errors.append(f"{label}: missing uniform block {block}")
+                        continue
+                    for uniform in uniforms:
+                        field = re.escape(uniform["type"]) + r"\s+" + re.escape(uniform["name"]) + r"\s*;"
+                        if not re.search(field, declaration[1]):
+                            errors.append(f"{label}: invalid uniform {block}.{uniform['name']}")
 
 
 def main() -> int:
@@ -34,7 +147,7 @@ def main() -> int:
             if name.startswith("data/") and any(part in name.split("/") for part in
                     ("recipes", "loot_tables", "configured_feature", "block_tags")):
                 errors.append(f"Obsolete data directory: {name}")
-        languages = {lang: json.loads(archive.read(f"assets/serenoteny/lang/{lang}.json"))
+        languages = {lang: json.loads(archive.read(f"assets/govnoshevanie2/lang/{lang}.json"))
                      for lang in ("en_us", "ru_ru")}
         if languages["en_us"].keys() != languages["ru_ru"].keys():
             errors.append("Translation key sets differ between en_us and ru_ru")
@@ -43,19 +156,38 @@ def main() -> int:
             if re.search(r"java\.lang\.reflect|Class\.forName\s*\(|getDeclared(?:Field|Method)", text):
                 errors.append(f"Forbidden reflection: {source.relative_to(ROOT)}")
             for key in re.findall(r'Component\.translatable\("([^"]+)"', text):
-                if key.startswith("serenoteny.") and key not in languages["en_us"]:
+                if key.startswith(("govnoshevanie2.", "entity.govnoshevanie2.", "item.govnoshevanie2.")) and key not in languages["en_us"]:
                     errors.append(f"Missing translation: {key}")
-        hosts_path = "data/serenoteny/tags/block/serenotenous_ore_hosts.json"
+        hosts_path = "data/govnoshevanie2/tags/block/serenotenous_ore_hosts.json"
         hosts = json.loads(archive.read(hosts_path))["values"]
         expected = {"minecraft:" + block for block in
                     ("stone", "deepslate", "granite", "diorite", "andesite", "tuff")}
         if not expected.issubset(hosts):
             errors.append("Ore host tag omits an existing generation substrate")
+        if any(name.startswith(("assets/serenoteny/", "data/serenoteny/", "dev/serenoteny/")) for name in names):
+            errors.append("Old namespace content remains packaged")
+        validate_post_graphs(archive, names, errors)
+        validate_mixins(archive, names, errors)
+        for name in sorted(n for n in names if n.startswith("assets/govnoshevanie2/models/") and n.endswith(".json")):
+            for element in json.loads(archive.read(name)).get("elements", []):
+                for face in element.get("faces", {}).values():
+                    if any(not 0 <= coordinate <= 16 for coordinate in face.get("uv", [])):
+                        errors.append(f"Model UV escapes its atlas sprite: {name}")
+        for event, config in json.loads(archive.read("assets/govnoshevanie2/sounds.json")).items():
+            if config.get("subtitle") not in languages["en_us"]:
+                errors.append(f"Missing sound subtitle: {event}")
+            for sound in config["sounds"]:
+                sound = {"name": sound} if isinstance(sound, str) else sound
+                if sound.get("type", "file") == "file":
+                    namespace, path = sound["name"].split(":", 1)
+                    name = f"assets/{namespace}/sounds/{path}.ogg"
+                    if name not in names or not archive.read(name).startswith(b"OggS"):
+                        errors.append(f"Missing or invalid Ogg sound: {name}")
     if errors:
         for error in errors:
             print(f"FAIL: {error}")
         return 1
-    print("ContentRulesTest PASS: packaged JSON, models, textures, animation frames, translations, host tag, no reflection.")
+    print("ContentRulesTest PASS: JSON, models/UVs, textures, animations, sounds, translations, post targets/uniforms, 26.3 mixin descriptors, namespace, host tag, no reflection.")
     return 0
 
 

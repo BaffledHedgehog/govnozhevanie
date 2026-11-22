@@ -1,13 +1,15 @@
 {
   "schemaVersion": 1,
-  "id": "serenoteny",
+  "id": "govnoshevanie2",
   "version": "${version}",
-  "name": "Serenoteny",
+  "name": "Govnoshevanie2",
   "description": "Vanilla-compatible server content powered by Polymer.",
   "environment": "server",
-  "entrypoints": { "main": ["dev.serenoteny.Serenoteny"] },
+  "entrypoints": { "main": ["dev.govnoshevanie2.Govnoshevanie2"] },
+  "mixins": ["govnoshevanie2.mixins.json"],
   "depends": {
     "fabricloader": ">=0.20.1", "minecraft": "26.3", "java": ">=25",
-    "fabric-api": "*", "polymer-core": ">=0.18.5", "polymer-blocks": ">=0.18.5", "polymer-resource-pack": ">=0.18.5"
+    "fabric-api": "*", "polymer-core": ">=0.18.5", "polymer-blocks": ">=0.18.5", "polymer-resource-pack": ">=0.18.5",
+    "polymer-virtual-entity": ">=0.18.5"
   }
 }

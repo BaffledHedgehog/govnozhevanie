@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "govnoshevanie2:serenotenous_shard"
+  },
+  "result": {
+    "id": "govnoshevanie2:serenotenous_orb"
+  }
+}

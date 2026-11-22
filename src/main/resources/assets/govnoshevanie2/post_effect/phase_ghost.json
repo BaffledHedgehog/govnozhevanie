@@ -1,0 +1,83 @@
+{
+  "targets": {
+    "phase_ghost_scene": {},
+    "phase_ghost_history_next": {},
+    "phase_ghost_previous_next": {},
+    "phase_ghost_history": {
+      "persistent": true,
+      "clear_color": 0
+    },
+    "phase_ghost_previous_live": {
+      "persistent": true,
+      "clear_color": 0
+    }
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "govnoshevanie2:post/phase_ghost",
+      "inputs": [
+        { "sampler_name": "In", "target": "minecraft:main" },
+        { "sampler_name": "History", "target": "phase_ghost_history" }
+      ],
+      "output": "phase_ghost_scene"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "govnoshevanie2:post/phase_ghost_update",
+      "inputs": [
+        { "sampler_name": "In", "target": "minecraft:main" },
+        { "sampler_name": "History", "target": "phase_ghost_history" },
+        { "sampler_name": "PreviousLive", "target": "phase_ghost_previous_live" }
+      ],
+      "output": "phase_ghost_history_next"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        { "sampler_name": "In", "target": "phase_ghost_history_next" }
+      ],
+      "output": "phase_ghost_history",
+      "uniforms": {
+        "BlitConfig": [
+          { "name": "ColorModulate", "type": "vec4", "value": [1, 1, 1, 1] }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "govnoshevanie2:post/phase_ghost_live_copy",
+      "inputs": [
+        { "sampler_name": "In", "target": "minecraft:main" }
+      ],
+      "output": "phase_ghost_previous_next"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        { "sampler_name": "In", "target": "phase_ghost_previous_next" }
+      ],
+      "output": "phase_ghost_previous_live",
+      "uniforms": {
+        "BlitConfig": [
+          { "name": "ColorModulate", "type": "vec4", "value": [1, 1, 1, 1] }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        { "sampler_name": "In", "target": "phase_ghost_scene" }
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [
+          { "name": "ColorModulate", "type": "vec4", "value": [1, 1, 1, 1] }
+        ]
+      }
+    }
+  ]
+}

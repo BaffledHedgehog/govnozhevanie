@@ -1,0 +1,44 @@
+#version 330
+#extension GL_ARB_separate_shader_objects : require
+
+#include <minecraft:dynamictransforms.glsl>
+
+uniform sampler2D Sampler0;
+
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) in vec2 texCoord0;
+layout(location = 2) flat in float phaseDistance;
+layout(location = 0) out vec4 fragColor;
+
+const ivec2 PHASE_MARKER_PIXEL = ivec2(63, 63);
+const ivec4 PHASE_MARKER_RGBA = ivec4(184, 30, 255, 253);
+
+void main() {
+    vec4 textureColor = texture(Sampler0, texCoord0);
+    if (textureColor.a == 0.0) discard;
+
+    bool markedSkin = false;
+    if (all(equal(textureSize(Sampler0, 0), ivec2(64, 64)))) {
+        ivec4 marker = ivec4(round(texelFetch(Sampler0, PHASE_MARKER_PIXEL, 0) * 255.0));
+        markedSkin = all(equal(marker, PHASE_MARKER_RGBA));
+    }
+    int surfaceAlpha = int(round(textureColor.a * 255.0));
+    bool markedEcho = surfaceAlpha == 253 &&
+        all(equal(ivec3(round(vertexColor.rgb * 255.0)), ivec3(213, 62, 255)));
+    if (markedEcho) {
+        fragColor = vec4(textureColor.rgb, 253.0 / 255.0);
+        return;
+    }
+    if (markedSkin) {
+        float normalizedDistance = clamp((phaseDistance - 5.0) / 2.0, 0.0, 1.0);
+        float bloom = sin(normalizedDistance * 3.14159265359);
+        float fade = 1.0 - smoothstep(5.0, 7.0, phaseDistance);
+        // Bloom uses the whole silhouette: dithering it by body opacity would
+        // shift its aggregate intensity peak away from the 6-block midpoint.
+        if (fade <= 0.0 || bloom <= 0.0) discard;
+        fragColor = vec4(vec3(184.0, 30.0, 255.0) / 255.0, bloom);
+        return;
+    }
+
+    fragColor = vec4(ColorModulator.rgb * vertexColor.rgb, ColorModulator.a);
+}

@@ -57,7 +57,7 @@ MOJANG_MANIFEST_URL = "https://launchermeta.mojang.com/mc/game/version_manifest_
 FABRIC_PROFILE_URL = (
     "https://meta.fabricmc.net/v2/versions/loader/26.3/0.20.1/server/json"
 )
-USER_AGENT = "SerenotenyBootstrap/1.0 (+local reproducible setup)"
+USER_AGENT = "Govnoshevanie2Bootstrap/1.0 (+local reproducible setup)"
 
 
 def log(message: str) -> None:

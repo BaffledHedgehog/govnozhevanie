@@ -1,4 +1,4 @@
-# Serenoteny
+# Govnoshevanie2
 
 Fabric 26.3 dedicated server, vanilla clients, Polymer. Java 25 is local in `.tools`.
 
@@ -10,11 +10,11 @@ Fabric 26.3 dedicated server, vanilla clients, Polymer. Java 25 is local in `.to
 - Keep CPU, RAM and disk usage bounded. Avoid unnecessary scans, allocations, background processes, caches and retained builds. Do not load chunks for ore movement. Keep only a bounded deployment backup outside `server/mods`.
 - No reflection in our mod. No shared mutable state or cross-chunk writes in world generation. `SurfaceProfile` and `OrePlacementPlan` are shared generation helpers.
 - Minecraft 26.3 uses unobfuscated names, `Identifier`, feature `MapCodec`s in `FEATURE_TYPE`, singular `recipe`/`loot_table`/`tags/block` paths, and singular loot `condition`/`modifier` fields. Verify new data against this version, not old tutorials.
-- Vanilla harvesting tags belong in `data/minecraft/tags/block`. Content biome tags belong in `data/serenoteny/tags/worldgen/biome`.
+- Vanilla harvesting tags belong in `data/minecraft/tags/block`. Content biome tags belong in `data/govnoshevanie2/tags/worldgen/biome`.
 - Build with `powershell -File scripts/build.ps1 -Offline`. `build` includes `generationRulesTest`; do not replace it with `assemble` to bypass a failure.
 - Deploy only after `stop` and completion of world/ledger saves. Use `scripts/deploy-mod.ps1`; backups belong outside `server/mods`.
 - The user starts the server with root `start.bat`. Do not start a server (foreground or background) unless the user explicitly authorizes it in a later instruction. Do not leave background servers or test worlds running.
-- Every complete patch must pass the full offline build and applicable server checks. Prepare `/serenoteny verify` and `python scripts/check-server.py` for the user's launch; never claim runtime checks passed if the server was not run. `/serenoteny scan` inspects only loaded chunks; natural-generation limits do not apply to ore subsequently moved by random ticks. Remove temporary forceloads before shutdown.
+- Every complete patch must pass the full offline build and applicable server checks. Verification commands/scripts are the agent's internal tools: do not add more player-facing test commands or ask the user to run technical checks. The user checks final gameplay. Never claim runtime checks passed if the server was not run. The existing scan inspects only loaded chunks; natural-generation limits do not apply to ore subsequently moved by random ticks. Remove temporary forceloads before shutdown.
 - Do not claim gameplay/client movement verification from status or HTTP checks. Test vanilla mounts, elytra and riptide with a real client before asserting absence of anticheat false positives.
 - C2ME currently has only alpha releases for 26.3. It parallelizes chunk tasks, not region ticks. Ledger is a maintained logging/rollback alternative, not a promise of every CoreProtect feature. These limitations must remain explicit.
 - Maintain this Git repository and commit completed changes with short, simple commit messages. Never commit worlds, downloaded tools, binary dependencies, runtime credentials, caches or temporary artifacts.

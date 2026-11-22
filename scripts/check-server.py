@@ -21,20 +21,32 @@ ROOT = Path(__file__).resolve().parent.parent
 PACK_PATH = Path("polymer/resource_pack.zip")
 EXPECTED_PROTOCOL = 777
 REQUIRED_ASSETS = {
-    "assets/serenoteny/items/serenotenous_ore.json",
-    "assets/serenoteny/items/serenotenous_shard.json",
-    "assets/serenoteny/items/serenotenous_orb.json",
-    "assets/serenoteny/models/block/serenotenous_ore.json",
-    "assets/serenoteny/models/item/serenotenous_ore.json",
-    "assets/serenoteny/models/item/serenotenous_shard.json",
-    "assets/serenoteny/models/item/serenotenous_orb.json",
-    "assets/serenoteny/textures/block/serenotenous_ore.png",
-    "assets/serenoteny/textures/item/serenotenous_shard.png",
-    "assets/serenoteny/textures/item/serenotenous_orb.png",
-    "assets/serenoteny/textures/block/serenotenous_ore.png.mcmeta",
-    "assets/serenoteny/textures/item/serenotenous_orb.png.mcmeta",
-    "assets/serenoteny/lang/en_us.json",
-    "assets/serenoteny/lang/ru_ru.json",
+    "assets/govnoshevanie2/items/phaseleon_echo.json",
+    "assets/govnoshevanie2/models/item/phaseleon_echo.json",
+    "assets/govnoshevanie2/textures/entity/phaseleon_zombie.png",
+    "assets/govnoshevanie2/textures/entity/phaseleon_echo.png",
+    "assets/govnoshevanie2/post_effect/phase_ghost.json",
+    "assets/govnoshevanie2/post_effect/phase_ghost_alt.json",
+    "assets/govnoshevanie2/sounds.json",
+    "assets/minecraft/post_effect/entity_outline.json",
+    "assets/minecraft/shaders/core/entity.fsh",
+    "assets/minecraft/shaders/core/item.fsh",
+    "assets/minecraft/shaders/core/rendertype_outline.vsh",
+    "assets/minecraft/shaders/core/rendertype_outline.fsh",
+    "assets/govnoshevanie2/items/serenotenous_ore.json",
+    "assets/govnoshevanie2/items/serenotenous_shard.json",
+    "assets/govnoshevanie2/items/serenotenous_orb.json",
+    "assets/govnoshevanie2/models/block/serenotenous_ore.json",
+    "assets/govnoshevanie2/models/item/serenotenous_ore.json",
+    "assets/govnoshevanie2/models/item/serenotenous_shard.json",
+    "assets/govnoshevanie2/models/item/serenotenous_orb.json",
+    "assets/govnoshevanie2/textures/block/serenotenous_ore.png",
+    "assets/govnoshevanie2/textures/item/serenotenous_shard.png",
+    "assets/govnoshevanie2/textures/item/serenotenous_orb.png",
+    "assets/govnoshevanie2/textures/block/serenotenous_ore.png.mcmeta",
+    "assets/govnoshevanie2/textures/item/serenotenous_orb.png.mcmeta",
+    "assets/govnoshevanie2/lang/en_us.json",
+    "assets/govnoshevanie2/lang/ru_ru.json",
 }
 
 
@@ -136,7 +148,7 @@ def validate_assets(pack: zipfile.ZipFile) -> dict:
     invalid_json: list[str] = []
     missing_refs: list[str] = []
 
-    for name in sorted(n for n in names if n.startswith("assets/serenoteny/")
+    for name in sorted(n for n in names if n.startswith("assets/govnoshevanie2/")
                        and n.endswith((".json", ".mcmeta"))):
         try:
             document = json.loads(pack.read(name).decode("utf-8"))
@@ -180,7 +192,7 @@ def validate_assets(pack: zipfile.ZipFile) -> dict:
                         namespace, _, model = value.partition(":")
                         if not model:
                             namespace, model = "minecraft", namespace
-                        if namespace == "serenoteny":
+                        if namespace == "govnoshevanie2":
                             reference = asset_path(namespace, model, "models", ".json")
                             if reference not in names:
                                 missing_refs.append(f"{name} -> {reference}")
@@ -188,7 +200,7 @@ def validate_assets(pack: zipfile.ZipFile) -> dict:
                         namespace, _, model = value.partition(":")
                         if not model:
                             namespace, model = "minecraft", namespace
-                        if namespace == "serenoteny":
+                        if namespace == "govnoshevanie2":
                             reference = asset_path(namespace, model, "models", ".json")
                             if reference not in names:
                                 missing_refs.append(f"{name} -> {reference}")
@@ -225,7 +237,7 @@ def polymer_pack_check(host: str, port: int, timeout: float, pack_file: Path) ->
     path = f"/eu.pb4.polymer.autohost/polymer/resources+{sha1}.zip"
     host_for_url = f"[{host}]" if ":" in host and not host.startswith("[") else host
     url = f"http://{host_for_url}:{port}{quote(path, safe='/+')}"
-    request = urllib.request.Request(url, headers={"User-Agent": "SerenotenyHealthCheck/1.0"})
+    request = urllib.request.Request(url, headers={"User-Agent": "Govnoshevanie2HealthCheck/1.0"})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         body = response.read()
         status = response.status
