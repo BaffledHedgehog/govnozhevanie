@@ -27,6 +27,13 @@ import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
+import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
+import net.minecraft.network.protocol.common.ClientboundPostEffectsPacket;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.network.protocol.game.GameProtocols;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
@@ -73,6 +80,11 @@ public final class ProtocolProbe implements AutoCloseable {
     private final Map<Integer, EntityType<?>> entities = new HashMap<>();
     private int entityPackets;
     private int metadataPackets;
+    private int stopSounds;
+    private int postEffects;
+    private int ownPlayerId = -1;
+    private int ordinaryPhaseHits;
+    private final Map<String, Integer> sounds = new java.util.TreeMap<>();
     private final int durationSeconds;
     private final Map<UUID, String> expected = new HashMap<>();
     private final Map<UUID, String> observedExpected = new HashMap<>();
@@ -167,6 +179,7 @@ public final class ProtocolProbe implements AutoCloseable {
                 for (Packet<?> child : bundle.subPackets()) inspect(child);
             } else inspect(packet);
             if (packet instanceof ClientboundLoginPacket) {
+                ownPlayerId = ((ClientboundLoginPacket)packet).playerId();
                 sendGame( new ServerboundPlayerLoadedPacket());
             } else if (packet instanceof ClientboundResourcePackPushPacket pack) {
                 validatePack(pack, false);
@@ -190,16 +203,42 @@ public final class ProtocolProbe implements AutoCloseable {
         if (!expected.isEmpty() && observedExpected.size() != expected.size()) {
             throw new IOException("expected entities not observed: " + expected.keySet().stream().filter(id -> !observedExpected.containsKey(id)).toList());
         }
+        var soundJson = sounds.entrySet().stream().map(entry -> "\"" + escape(entry.getKey()) + "\":" + entry.getValue())
+                .collect(java.util.stream.Collectors.joining(","));
         System.out.println("{\"result\":\"ok\",\"seconds\":" + durationSeconds + ",\"entityPackets\":" + entityPackets
-                + ",\"metadataPackets\":" + metadataPackets + ",\"expectedEntities\":" + observedExpected.size() + "}");
+                + ",\"metadataPackets\":" + metadataPackets + ",\"expectedEntities\":" + observedExpected.size()
+                + ",\"stopSounds\":" + stopSounds + ",\"postEffects\":" + postEffects
+                + ",\"ordinaryPhaseHits\":" + ordinaryPhaseHits + ",\"sounds\":{" + soundJson + "}}");
     }
 
     private void inspect(Packet<?> packet) throws IOException {
+        if (packet instanceof ClientboundDamageEventPacket damage && damage.entityId() == ownPlayerId
+                && entities.get(damage.sourceCauseId()) == net.minecraft.world.entity.EntityTypes.MANNEQUIN) {
+            ordinaryPhaseHits++;
+            System.out.println("{\"event\":\"ordinary_phase_hit\",\"count\":" + ordinaryPhaseHits + "}");
+        }
+        if (packet instanceof ClientboundSoundPacket sound) {
+            inspectSound(sound.getSound().value().location().toString());
+        } else if (packet instanceof ClientboundSoundEntityPacket sound) {
+            inspectSound(sound.getSound().value().location().toString());
+        } else if (packet instanceof ClientboundStopSoundPacket) {
+            stopSounds++;
+        } else if (packet instanceof ClientboundPostEffectsPacket effects) {
+            postEffects++;
+            System.out.println("{\"event\":\"post_effects\",\"active\":\"" + escape(effects.postEffects().toString()) + "\"}");
+        } else if (packet instanceof ClientboundLevelEventPacket event && (event.getType() == 2001 || event.getType() == 2014)) {
+            System.out.println("{\"event\":\"block_break\",\"type\":" + event.getType() + ",\"state\":\""
+                    + escape(Block.stateById(event.getData()).toString()) + "\"}");
+        }
         if (packet instanceof ClientboundAddEntityPacket spawn) {
             entities.put(spawn.getId(), spawn.getType());
             entityPackets++;
             String type = String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(spawn.getType()));
             String required = expected.get(spawn.getUUID());
+            if (spawn.getType() == net.minecraft.world.entity.EntityTypes.ITEM_DISPLAY) {
+                System.out.println("{\"event\":\"world_display\",\"id\":" + spawn.getId() + ",\"x\":" + spawn.getX()
+                        + ",\"y\":" + spawn.getY() + ",\"z\":" + spawn.getZ() + "}");
+            }
             if (required != null) {
                 System.out.println("{\"event\":\"spawn\",\"id\":" + spawn.getId() + ",\"uuid\":\"" + spawn.getUUID() + "\",\"type\":\"" + escape(type) + "\"}");
                 if (!type.equals(required) && !type.endsWith(":" + required)) throw new IOException("UUID " + spawn.getUUID() + " expected " + required + " but spawned " + type);
@@ -209,6 +248,14 @@ public final class ProtocolProbe implements AutoCloseable {
             metadataPackets++;
             EntityType<?> type = entities.get(metadata.id());
             for (SynchedEntityData.DataValue<?> value : metadata.packedItems()) {
+                if (type == net.minecraft.world.entity.EntityTypes.ITEM_DISPLAY
+                        && value.value() instanceof net.minecraft.world.item.ItemStack item) {
+                    var tint = item.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+                    if (tint != null && !tint.colors().isEmpty()) {
+                        System.out.println("{\"event\":\"echo_tint\",\"id\":" + metadata.id()
+                                + ",\"color\":" + tint.colors().getFirst() + "}");
+                    }
+                }
                 if (type == net.minecraft.world.entity.EntityTypes.FISHING_BOBBER && value.id() == 9 && value.value() instanceof Float) {
                     throw new IOException("wire type mismatch: FISHING_BOBBER entity " + metadata.id() + " field 9 is Float");
                 }
@@ -216,6 +263,14 @@ public final class ProtocolProbe implements AutoCloseable {
                     throw new IOException("wire type mismatch: ZOMBIE entity " + metadata.id() + " field 15 is HumanoidArm");
                 }
             }
+        }
+    }
+
+    private void inspectSound(String name) {
+        if (name.contains("phaseleon") || name.contains("block.stone") || name.contains("block.wood")
+                || name.equals("minecraft:entity.player.hurt")) {
+            sounds.merge(name, 1, Integer::sum);
+            System.out.println("{\"event\":\"sound\",\"name\":\"" + escape(name) + "\"}");
         }
     }
 

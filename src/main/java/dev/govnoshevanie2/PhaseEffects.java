@@ -6,19 +6,23 @@ import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -31,9 +35,13 @@ public final class PhaseEffects {
     private static final Identifier SCREEN = Identifier.parse("govnoshevanie2:phase_ghost");
     private static final Identifier SCREEN_ALTERNATE = Identifier.parse("govnoshevanie2:phase_ghost_alt");
     private static final int MAX_PENDING = 128;
-    private static final int MAX_ECHOES = 128;
+    private static final int MAX_ECHOES = 64;
+    private static final int CAPTURE_TICKS = 4;
+    private static final int SCREEN_TICKS = 124; // Shader is fully transparent at four seconds.
+    private static final int ECHO_TICKS = 42;
     private static final IdentityHashMap<ServerPlayer, Viewer> VIEWERS = new IdentityHashMap<>();
-    private static final IdentityHashMap<LivingEntity, Teleport> PENDING = new IdentityHashMap<>();
+    private static final IdentityHashMap<ServerPlayer, Teleport> PENDING = new IdentityHashMap<>();
+    private static final IdentityHashMap<ServerPlayer, Attack> ATTACKS = new IdentityHashMap<>();
     private static final ArrayList<Echo> ECHOES = new ArrayList<>();
     private static long ticks;
 
@@ -42,13 +50,17 @@ public final class PhaseEffects {
         boolean screenOwned;
         Identifier screen;
     }
-    private record Teleport(ServerLevel level, Vec3 destination, long due, double radius, double minimumTravel,
-                            Entity avoid, double minimumAvoid) {}
-    private record Echo(ElementHolder holder, long until) {}
+    private record Teleport(ServerLevel level, Vec3 destination, long due) {}
+    private record Echo(ElementHolder holder, ItemDisplayElement display, long born, long until) {}
+    private record Attack(DamageSource source, Vec3 destination) {}
 
     private PhaseEffects() {}
 
     public static void initialize() {
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim, source, damage) -> {
+            if (victim instanceof ServerPlayer player) prepareAttack(player, source, damage);
+            return true;
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> tick());
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> clearEffects(handler.player, true));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> clearEffects(handler.player, false));
@@ -61,18 +73,40 @@ public final class PhaseEffects {
             ECHOES.clear();
             PENDING.clear();
             VIEWERS.clear();
+            ATTACKS.clear();
             ticks = 0;
         });
     }
 
-    public static void stopAttackSounds(ServerPlayer player) {
-        VIEWERS.computeIfAbsent(player, ignored -> new Viewer()).stopAt = ticks + 1;
+    private static void prepareAttack(ServerPlayer player, DamageSource source, float damage) {
+        ATTACKS.remove(player);
+        if (damage <= 0 || !source.is(DamageTypes.MOB_ATTACK)
+                || !(source.getEntity() instanceof Zombie zombie) || !PhaseleonZombie.isPhase(zombie)
+                || !player.isAlive() || PENDING.containsKey(player) || PENDING.size() >= MAX_PENDING
+                || ATTACKS.size() >= MAX_PENDING || !zombie.getRandom().nextBoolean()) return;
+        var destination = SafeTeleport.find(player.level(), player, 25, 5, null, 0);
+        if (destination != null) ATTACKS.put(player, new Attack(source, destination));
     }
 
-    public static void teleportPlayer(ServerPlayer player, Vec3 destination) {
-        if (PENDING.size() >= MAX_PENDING) return;
+    public static boolean isSilentAttack(ServerPlayer player, DamageSource source) {
+        var attack = ATTACKS.get(player);
+        return attack != null && attack.source == source;
+    }
+
+    public static boolean isSilentAttack(ServerPlayer player) { return ATTACKS.containsKey(player); }
+
+    public static void afterPlayerDamage(ServerPlayer player, DamageSource source, float damage, boolean blocked) {
+        var attack = ATTACKS.remove(player);
+        if (attack == null || attack.source != source || blocked || damage <= 0 || !player.isAlive()) return;
+        if (!teleportPlayer(player, attack.destination)) return;
+        player.connection.send(new ClientboundStopSoundPacket(null, null));
+        VIEWERS.get(player).stopAt = ticks + 1;
+    }
+
+    private static boolean teleportPlayer(ServerPlayer player, Vec3 destination) {
+        if (PENDING.size() >= MAX_PENDING) return false;
         var state = VIEWERS.computeIfAbsent(player, ignored -> new Viewer());
-        state.screenUntil = ticks + 62;
+        state.screenUntil = ticks + SCREEN_TICKS;
         if (!PENDING.containsKey(player)) {
             // The client caches PostChain objects and may coalesce same-frame remove/add packets.
             // Switching between two generated identities actually releases the previous history.
@@ -82,17 +116,21 @@ public final class PhaseEffects {
             state.screenOwned = player.addPostEffect(next);
             player.sendPostEffects();
         }
-        PENDING.put(player, new Teleport(player.level(), destination, ticks + 2, 25, 5, null, 0));
+        PENDING.put(player, new Teleport(player.level(), destination, ticks + CAPTURE_TICKS));
+        return true;
     }
 
-    public static void teleportZombie(Zombie zombie, Vec3 destination, Entity attacker) {
-        if (PENDING.size() >= MAX_PENDING) return;
+    public static void teleportZombie(Zombie zombie, Vec3 destination) {
+        var level = (ServerLevel)zombie.level();
+        // The mob moves immediately. The actual model, rather than cached screen pixels, stays here.
+        Vec3 before = zombie.position();
+        if (!SafeTeleport.isSafe(level, zombie, destination) || !zombie.teleportTo(level,
+                destination.x, destination.y, destination.z, java.util.Set.of(),
+                zombie.getYRot(), zombie.getXRot(), true)) return;
         if (ECHOES.size() == MAX_ECHOES) ECHOES.removeFirst().holder.destroy();
-        var display = new ItemDisplayElement(new ItemStack(Content.PHASE_ECHO));
+        var display = new ItemDisplayElement(echoItem(1));
         display.setItemDisplayContext(ItemDisplayContext.NONE);
-        display.setGlowing(true);
-        display.setGlowColorOverride(0xD53EFF);
-        display.setDisplaySize(0, 0);
+        display.setDisplaySize(1, 2.5f);
         display.setViewRange(1);
         display.setYaw(zombie.yBodyRot);
         float scale = zombie.getScale() * .9375f; // Match the native Avatar renderer's model scale.
@@ -100,14 +138,24 @@ public final class PhaseEffects {
         display.setTranslation(new Vector3f(0, scale * .5f, 0));
         var holder = new ElementHolder();
         holder.addElement(display);
-        var level = (ServerLevel)zombie.level();
-        ChunkAttachment.of(holder, level, zombie.position());
-        ECHOES.add(new Echo(holder, ticks + 42));
-        PENDING.put(zombie, new Teleport(level, destination, ticks + 2, 15, 1, attacker, 7));
+        ChunkAttachment.of(holder, level, before);
+        ECHOES.add(new Echo(holder, display, ticks, ticks + ECHO_TICKS));
+        level.playSound(null, before.x, before.y, before.z,
+                Content.PHASE_TELEPORT_MOB, SoundSource.HOSTILE, 1, 1);
+    }
+
+    private static ItemStack echoItem(float opacity) {
+        var stack = new ItemStack(Content.PHASE_ECHO);
+        int green = 62 + Math.round(193 * (1 - opacity));
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(java.util.List.of(),
+                java.util.List.of(), java.util.List.of(), java.util.List.of((213 << 16) | (green << 8) | 255)));
+        return stack;
     }
 
     private static void tick() {
         ticks++;
+        // Early-returning/blocked damage paths do not always fire AFTER_DAMAGE.
+        ATTACKS.clear();
         if (PENDING.isEmpty() && ECHOES.isEmpty() && VIEWERS.isEmpty()) return;
         var pending = PENDING.entrySet().iterator();
         while (pending.hasNext()) {
@@ -118,30 +166,38 @@ public final class PhaseEffects {
             pending.remove();
             if (!entity.isAlive() || entity.isRemoved() || entity.level() != request.level) continue;
             Vec3 destination = request.destination;
-            if (destination.distanceToSqr(entity.position()) > request.radius * request.radius
+            if (destination.distanceToSqr(entity.position()) > 25 * 25
                     || Math.abs(destination.y - entity.getY()) > 3.01
-                    || destination.distanceTo(entity.position()) < request.minimumTravel
-                    || request.avoid != null && destination.distanceTo(request.avoid.position()) < request.minimumAvoid) continue;
-            if (!SafeTeleport.isSafe(request.level, entity, destination)) continue;
-            Vec3 before = entity.position();
-            if (!entity.teleportTo(request.level, destination.x, destination.y, destination.z,
-                    java.util.Set.of(), entity.getYRot(), entity.getXRot(), true)) continue;
-            if (entity instanceof Zombie) {
-                request.level.playSound(null, before.x, before.y, before.z,
-                        Content.PHASE_TELEPORT_MOB, SoundSource.HOSTILE, 1, 1);
-            } else if (entity instanceof ServerPlayer player) {
-                var viewer = VIEWERS.get(player);
-                if (viewer != null) flushAttackSilence(player, viewer);
-                player.connection.send(new ClientboundSoundPacket(Holder.direct(Content.PHASE_TELEPORT_PLAYER),
-                        SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(), 1, 1,
-                        player.getRandom().nextLong()));
+                    || destination.distanceTo(entity.position()) < 5) {
+                cancelledTeleport(entity);
+                continue;
             }
+            if (!SafeTeleport.isSafe(request.level, entity, destination)) {
+                cancelledTeleport(entity);
+                continue;
+            }
+            if (!entity.teleportTo(request.level, destination.x, destination.y, destination.z,
+                    java.util.Set.of(), entity.getYRot(), entity.getXRot(), true)) {
+                cancelledTeleport(entity);
+                continue;
+            }
+            var viewer = VIEWERS.get(entity);
+            if (viewer != null) flushAttackSilence(entity, viewer);
+            entity.connection.send(new ClientboundSoundPacket(Holder.direct(Content.PHASE_TELEPORT_PLAYER),
+                    SoundSource.PLAYERS, entity.getX(), entity.getY(), entity.getZ(), 1, 1,
+                    entity.getRandom().nextLong()));
         }
         for (Iterator<Echo> iterator = ECHOES.iterator(); iterator.hasNext();) {
             var echo = iterator.next();
             if (ticks >= echo.until) {
                 echo.holder.destroy();
                 iterator.remove();
+            } else if (((ticks - echo.born) & 1) == 0) {
+                float age = (float)(ticks - echo.born) / ECHO_TICKS;
+                float fade = Math.clamp((age - .1f) / .9f, 0, 1);
+                float opacity = 1 - fade * fade * (3 - 2 * fade);
+                echo.display.setItem(echoItem(opacity));
+                echo.holder.tick();
             }
         }
         var viewers = VIEWERS.entrySet().iterator();
@@ -172,10 +228,18 @@ public final class PhaseEffects {
         }
     }
 
+    private static void cancelledTeleport(ServerPlayer player) {
+        clearEffects(player, true);
+        player.connection.send(new ClientboundSoundPacket(Holder.direct(SoundEvents.PLAYER_HURT),
+                SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(), 1, 1,
+                player.getRandom().nextLong()));
+    }
+
     private static void clearEffects(ServerPlayer player, boolean send) {
         boolean changed = player.removePostEffect(SCREEN) | player.removePostEffect(SCREEN_ALTERNATE);
         if (send && changed) player.sendPostEffects();
         VIEWERS.remove(player);
         PENDING.remove(player);
+        ATTACKS.remove(player);
     }
 }

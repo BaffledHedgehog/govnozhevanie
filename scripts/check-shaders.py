@@ -17,6 +17,18 @@ GL_FRAGMENT_SHADER = 0x8B30
 GL_COMPILE_STATUS = 0x8B81
 GL_LINK_STATUS = 0x8B82
 GL_INFO_LOG_LENGTH = 0x8B84
+GL_TRIANGLES = 0x0004
+GL_RGBA = 0x1908
+GL_UNSIGNED_BYTE = 0x1401
+GL_DITHER = 0x0BD0
+GL_FRAMEBUFFER = 0x8D40
+GL_COLOR_ATTACHMENT0 = 0x8CE0
+GL_FRAMEBUFFER_COMPLETE = 0x8CD5
+GL_TEXTURE_2D = 0x0DE1
+GL_TEXTURE_MIN_FILTER = 0x2801
+GL_TEXTURE_MAG_FILTER = 0x2800
+GL_NEAREST = 0x2600
+GL_RGBA8 = 0x8058
 GL_VERSION = 0x1F02
 GL_VENDOR = 0x1F00
 GL_RENDERER = 0x1F01
@@ -302,14 +314,50 @@ def create_gl_context():
                 "glGetProgramiv": (None, [ctypes.c_uint, ctypes.c_uint, ctypes.POINTER(ctypes.c_int)]),
                 "glGetProgramInfoLog": (None, [ctypes.c_uint, ctypes.c_int, ctypes.POINTER(ctypes.c_int), ctypes.c_char_p]),
                 "glDeleteProgram": (None, [ctypes.c_uint]),
+                "glUseProgram": (None, [ctypes.c_uint]),
+                "glGetUniformLocation": (ctypes.c_int, [ctypes.c_uint, ctypes.c_char_p]),
+                "glUniform1f": (None, [ctypes.c_int, ctypes.c_float]),
+                "glUniform1i": (None, [ctypes.c_int, ctypes.c_int]),
+                "glUniform2i": (None, [ctypes.c_int, ctypes.c_int, ctypes.c_int]),
+                "glUniform3f": (None, [ctypes.c_int, ctypes.c_float, ctypes.c_float, ctypes.c_float]),
+                "glUniform4f": (None, [ctypes.c_int, ctypes.c_float, ctypes.c_float, ctypes.c_float,
+                                       ctypes.c_float]),
+                "glDrawArrays": (None, [ctypes.c_uint, ctypes.c_int, ctypes.c_int]),
+                "glReadPixels": (None, [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                         ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p]),
+                "glReadBuffer": (None, [ctypes.c_uint]),
+                "glViewport": (None, [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int]),
+                "glDisable": (None, [ctypes.c_uint]),
+                "glGenVertexArrays": (None, [ctypes.c_int, ctypes.POINTER(ctypes.c_uint)]),
+                "glBindVertexArray": (None, [ctypes.c_uint]),
+                "glDeleteVertexArrays": (None, [ctypes.c_int, ctypes.POINTER(ctypes.c_uint)]),
+                "glGenFramebuffers": (None, [ctypes.c_int, ctypes.POINTER(ctypes.c_uint)]),
+                "glBindFramebuffer": (None, [ctypes.c_uint, ctypes.c_uint]),
+                "glFramebufferTexture2D": (None, [ctypes.c_uint, ctypes.c_uint, ctypes.c_uint,
+                                                  ctypes.c_uint, ctypes.c_int]),
+                "glCheckFramebufferStatus": (ctypes.c_uint, [ctypes.c_uint]),
+                "glDeleteFramebuffers": (None, [ctypes.c_int, ctypes.POINTER(ctypes.c_uint)]),
+                "glGenTextures": (None, [ctypes.c_int, ctypes.POINTER(ctypes.c_uint)]),
+                "glBindTexture": (None, [ctypes.c_uint, ctypes.c_uint]),
+                "glTexImage2D": (None, [ctypes.c_uint, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                        ctypes.c_int, ctypes.c_int, ctypes.c_uint, ctypes.c_uint,
+                                        ctypes.c_void_p]),
+                "glTexParameteri": (None, [ctypes.c_uint, ctypes.c_uint, ctypes.c_int]),
+                "glDeleteTextures": (None, [ctypes.c_int, ctypes.POINTER(ctypes.c_uint)]),
             }
             result = {}
             for name, (restype, argtypes) in signatures.items():
                 address = opengl32.wglGetProcAddress(name.encode("ascii"))
                 if not self._valid_proc(address):
-                    raise UnsupportedGL(f"OpenGL entry point {name} is unavailable")
-                function_type = ctypes.WINFUNCTYPE(restype, *argtypes)
-                result[name] = function_type(address)
+                    native_function = getattr(opengl32, name, None)
+                    if native_function is None:
+                        raise UnsupportedGL(f"OpenGL entry point {name} is unavailable")
+                    native_function.restype = restype
+                    native_function.argtypes = argtypes
+                    result[name] = native_function
+                else:
+                    function_type = ctypes.WINFUNCTYPE(restype, *argtypes)
+                    result[name] = function_type(address)
             return result
 
         def close(self):
@@ -377,7 +425,8 @@ class ShaderCompiler:
             raise ShaderCheckError(f"{label}: compile failed\n{self._log(shader, False)}")
         return shader
 
-    def check_program(self, label: str, vertex_source: str, fragment_source: str) -> None:
+    def check_program(self, label: str, vertex_source: str, fragment_source: str,
+                      keep: bool = False) -> int:
         validate_interpolation_interface(label, vertex_source, fragment_source)
         vertex = self.compile(GL_VERTEX_SHADER, vertex_source, f"{label} vertex")
         fragment = self.compile(GL_FRAGMENT_SHADER, fragment_source, f"{label} fragment")
@@ -392,12 +441,15 @@ class ShaderCompiler:
         self.gl["glGetProgramiv"](program, GL_LINK_STATUS, ctypes.byref(status))
         if not status.value:
             raise ShaderCheckError(f"{label}: link failed\n{self._log(program, True)}")
-        self.gl["glDeleteProgram"](program)
-        self.programs.remove(program)
         self.gl["glDeleteShader"](vertex)
         self.shaders.remove(vertex)
         self.gl["glDeleteShader"](fragment)
         self.shaders.remove(fragment)
+        if not keep:
+            self.gl["glDeleteProgram"](program)
+            self.programs.remove(program)
+            return 0
+        return program
 
     def close(self):
         for program in self.programs:
@@ -499,6 +551,154 @@ def build_jobs(source_root: Path, jar: Path, resolver: IncludeResolver):
     return jobs
 
 
+def check_phase_history_readback(context, compiler: ShaderCompiler, resolver: IncludeResolver) -> None:
+    """Exercise the real shared GLSL state helpers through a 1x1 RGBA8 framebuffer."""
+    include = resolver.expand(
+        "#include <govnoshevanie2:phase_history.glsl>", "phase helper readback"
+    )
+    vertex = """#version 330
+    void main() {
+        vec2 p = gl_VertexID == 0 ? vec2(-1.0, -1.0) :
+                 gl_VertexID == 1 ? vec2(3.0, -1.0) : vec2(-1.0, 3.0);
+        gl_Position = vec4(p, 0.0, 1.0);
+    }
+    """
+    fragment = """#version 330
+    uniform float TestGameTime;
+    #define GameTime TestGameTime
+    """ + include + """
+    uniform int TestMode;
+    uniform vec4 Held;
+    uniform vec3 Current;
+    uniform ivec2 Pixel;
+    uniform float Epsilon;
+    uniform float UpdateChance;
+    uniform vec4 Age;
+    layout(location = 0) out vec4 fragColor;
+    void main() {
+        if (TestMode == 0) {
+            fragColor = phase_history_update(Held, Current, Pixel, Epsilon, UpdateChance);
+        } else if (TestMode == 1) {
+            uint stamp = phase_clock_stamp();
+            fragColor = vec4(float(stamp & 255u), float((stamp >> 8u) & 255u),
+                float((stamp >> 16u) & 255u), 255.0) / 255.0;
+        } else if (TestMode == 2) {
+            float seconds = phase_age_seconds(Age);
+            fragColor = vec4(seconds / 8.0, 0.0, 0.0, 1.0);
+        } else {
+            fragColor = vec4(phase_screen_opacity(Age), 0.0, 0.0, 1.0);
+        }
+    }
+    """
+    program = compiler.check_program("phase helper GPU readback", vertex, fragment, keep=True)
+    gl = context.functions
+    vao = ctypes.c_uint()
+    framebuffer = ctypes.c_uint()
+    texture = ctypes.c_uint()
+    gl["glGenVertexArrays"](1, ctypes.byref(vao))
+    if not vao.value:
+        raise UnsupportedGL("OpenGL could not allocate a VAO for phase helper readback")
+    gl["glGenFramebuffers"](1, ctypes.byref(framebuffer))
+    gl["glGenTextures"](1, ctypes.byref(texture))
+    if not framebuffer.value or not texture.value:
+        raise UnsupportedGL("OpenGL could not allocate the phase helper readback framebuffer")
+    try:
+        gl["glBindVertexArray"](vao.value)
+        gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
+        gl["glBindTexture"](GL_TEXTURE_2D, texture.value)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA,
+                           GL_UNSIGNED_BYTE, None)
+        gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                      GL_TEXTURE_2D, texture.value, 0)
+        status = gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER)
+        if status != GL_FRAMEBUFFER_COMPLETE:
+            raise UnsupportedGL(f"RGBA8 1x1 test framebuffer is incomplete (0x{status:04x})")
+        gl["glViewport"](0, 0, 1, 1)
+        gl["glDisable"](GL_DITHER)
+        gl["glReadBuffer"](GL_COLOR_ATTACHMENT0)
+        gl["glUseProgram"](program)
+
+        def uniform(name: str) -> int:
+            location = gl["glGetUniformLocation"](program, name.encode("ascii"))
+            if location < 0:
+                raise ShaderCheckError(f"phase helper readback: missing uniform {name}")
+            return location
+
+        locations = {name: uniform(name) for name in (
+            "TestMode", "TestGameTime", "Held", "Current",
+            "Pixel", "Epsilon", "UpdateChance", "Age",
+        )}
+
+        def draw(mode: int, game_time: float, held=(0.0, 0.0, 0.0, 0.0),
+                 current=(0.0, 0.0, 0.0), chance=0.0,
+                 age=(0.0, 0.0, 0.0, 0.0)) -> tuple[float, ...]:
+            gl["glUniform1i"](locations["TestMode"], mode)
+            gl["glUniform1f"](locations["TestGameTime"], game_time)
+            gl["glUniform4f"](locations["Held"], *held)
+            gl["glUniform4f"](locations["Age"], *age)
+            gl["glUniform2i"](locations["Pixel"], 0, 0)
+            gl["glUniform1f"](locations["Epsilon"], 1.0 / 255.0)
+            gl["glUniform1f"](locations["UpdateChance"], chance)
+            gl["glUniform3f"](locations["Current"], *current)
+            gl["glDrawArrays"](GL_TRIANGLES, 0, 3)
+            pixel = (ctypes.c_ubyte * 4)()
+            gl["glReadPixels"](0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel)
+            return tuple(component / 255.0 for component in pixel)
+
+        def expect(condition: bool, detail: str) -> None:
+            if not condition:
+                raise ShaderCheckError(f"phase helper GPU readback failed: {detail}")
+
+        time0 = 100.0 / 24000.0
+        initial = draw(0, time0, current=(0.2, 0.4, 0.6))
+        expect(initial[3] > 0.99 and max(abs(initial[i] - (0.2, 0.4, 0.6)[i])
+               for i in range(3)) <= 1.0 / 255.0,
+               f"uninitialized pixel captures current color (read {initial})")
+        unchanged = draw(0, time0 + 1.0 / 24000.0, held=initial,
+                         current=(0.2, 0.4, 0.6), chance=1.0)
+        expect(unchanged[3] > 0.99 and unchanged[:3] == initial[:3],
+               "unchanged live pixel retains its frozen color")
+        released = draw(0, time0 + 2.0 / 24000.0, held=initial,
+                        current=(0.8, 0.3, 0.1), chance=1.0)
+        expect(0.49 <= released[3] <= 0.51 and
+               max(abs(released[i] - (0.8, 0.3, 0.1)[i]) for i in range(3)) <= 1.0 / 255.0,
+               "eligible color change permanently releases to live color")
+        live_next = draw(0, time0 + 3.0 / 24000.0, held=released,
+                         current=(0.1, 0.7, 0.9), chance=1.0)
+        expect(0.49 <= live_next[3] <= 0.51 and
+               max(abs(live_next[i] - (0.1, 0.7, 0.9)[i]) for i in range(3)) <= 1.0 / 255.0,
+               "released pixel remains live on later color changes")
+        retained = draw(0, time0 + 4.0 / 24000.0, held=initial,
+                        current=(0.8, 0.3, 0.1), chance=0.0)
+        expect(retained[3] > 0.99 and retained[:3] == initial[:3],
+               "zero random chance retains the frozen pixel")
+
+        packed = draw(1, time0)
+        age = (packed[0], packed[1], packed[2], 1.0)
+        age_now = draw(2, time0, age=age)[0] * 8.0
+        expect(age_now <= 1.0 / 255.0, "clock age starts at zero")
+        opacity0 = draw(3, time0, age=age)[0]
+        opacity_warmup = draw(3, time0 + 7.0 / 24000.0, age=age)[0]
+        opacity_mid = draw(3, time0 + 40.0 / 24000.0, age=age)[0]
+        opacity_end = draw(3, time0 + 82.0 / 24000.0, age=age)[0]
+        age_mid = draw(2, time0 + 40.0 / 24000.0, age=age)[0] * 8.0
+        expect(opacity0 >= 0.99, "screen opacity starts at one")
+        expect(0.90 <= opacity_warmup <= 1.0, "fade is held through the 0.35 second warmup")
+        expect(0.0 < opacity_mid < opacity_warmup, "screen opacity decreases smoothly mid-fade")
+        expect(opacity_end <= 1.0 / 255.0, "screen opacity reaches zero by 4.1 seconds")
+        expect(abs(age_mid - 2.0) <= 0.08, "packed timestamp preserves sub-tick elapsed seconds")
+        print("PASS: phase history and clock helpers passed 1x1 GPU readback cases")
+    finally:
+        gl["glUseProgram"](0)
+        gl["glBindVertexArray"](0)
+        gl["glBindFramebuffer"](GL_FRAMEBUFFER, 0)
+        gl["glDeleteVertexArrays"](1, ctypes.byref(vao))
+        gl["glDeleteFramebuffers"](1, ctypes.byref(framebuffer))
+        gl["glDeleteTextures"](1, ctypes.byref(texture))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     project_root = Path(__file__).resolve().parents[1]
@@ -529,6 +729,7 @@ def main() -> int:
         print(f"OpenGL {context.version} | {context.vendor} | {context.renderer}")
         for label, vertex, fragment in jobs:
             compiler.check_program(label, vertex, fragment)
+        check_phase_history_readback(context, compiler, resolver)
         print(f"PASS: {len(jobs)} GLSL program variants compiled and linked")
         return 0
     except UnsupportedGL as exc:

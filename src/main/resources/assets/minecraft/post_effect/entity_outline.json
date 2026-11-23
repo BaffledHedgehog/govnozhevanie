@@ -1,20 +1,5 @@
 {
   "targets": {
-    "phase_entity_echo_next": {},
-    "phase_entity_echo_age_next": {},
-    "phase_entity_echo_history": {
-      "persistent": true,
-      "clear_color": 0
-    },
-    "phase_entity_echo_previous_next": {},
-    "phase_entity_echo_previous_live": {
-      "persistent": true,
-      "clear_color": 0
-    },
-    "phase_entity_echo_age": {
-      "persistent": true,
-      "clear_color": 0
-    },
     "phase_entity_glow_source": {},
     "phase_entity_glow_h": {},
     "phase_entity_glow_v": {},
@@ -27,77 +12,12 @@
   "passes": [
     {
       "vertex_shader": "minecraft:core/screenquad",
-      "fragment_shader": "govnoshevanie2:post/phase_entity_echo_capture",
-      "inputs": [
-        { "sampler_name": "Scene", "target": "minecraft:main" },
-        { "sampler_name": "Outline", "target": "minecraft:entity_outline" },
-        { "sampler_name": "History", "target": "phase_entity_echo_history" },
-        { "sampler_name": "Age", "target": "phase_entity_echo_age" },
-        { "sampler_name": "PreviousLive", "target": "phase_entity_echo_previous_live" }
-      ],
-      "output": "phase_entity_echo_next"
-    },
-    {
-      "vertex_shader": "minecraft:core/screenquad",
-      "fragment_shader": "govnoshevanie2:post/phase_entity_echo_age",
-      "inputs": [
-        { "sampler_name": "Outline", "target": "minecraft:entity_outline" },
-        { "sampler_name": "Age", "target": "phase_entity_echo_age" }
-      ],
-      "output": "phase_entity_echo_age_next"
-    },
-    {
-      "vertex_shader": "minecraft:core/screenquad",
-      "fragment_shader": "minecraft:post/blit",
-      "inputs": [
-        { "sampler_name": "In", "target": "phase_entity_echo_next" }
-      ],
-      "output": "phase_entity_echo_history",
-      "uniforms": {
-        "BlitConfig": [
-          { "name": "ColorModulate", "type": "vec4", "value": [1, 1, 1, 1] }
-        ]
-      }
-    },
-    {
-      "vertex_shader": "minecraft:core/screenquad",
-      "fragment_shader": "minecraft:post/blit",
-      "inputs": [
-        { "sampler_name": "In", "target": "phase_entity_echo_age_next" }
-      ],
-      "output": "phase_entity_echo_age",
-      "uniforms": {
-        "BlitConfig": [
-          { "name": "ColorModulate", "type": "vec4", "value": [1, 1, 1, 1] }
-        ]
-      }
-    },
-    {
-      "vertex_shader": "minecraft:core/screenquad",
-      "fragment_shader": "govnoshevanie2:post/phase_entity_live_copy",
-      "inputs": [
-        { "sampler_name": "In", "target": "minecraft:main" }
-      ],
-      "output": "phase_entity_echo_previous_next"
-    },
-    {
-      "vertex_shader": "minecraft:core/screenquad",
-      "fragment_shader": "minecraft:post/blit",
-      "inputs": [
-        { "sampler_name": "In", "target": "phase_entity_echo_previous_next" }
-      ],
-      "output": "phase_entity_echo_previous_live",
-      "uniforms": {
-        "BlitConfig": [
-          { "name": "ColorModulate", "type": "vec4", "value": [1, 1, 1, 1] }
-        ]
-      }
-    },
-    {
-      "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "govnoshevanie2:post/phase_entity_glow_extract",
       "inputs": [
-        { "sampler_name": "Outline", "target": "minecraft:entity_outline" }
+        {
+          "sampler_name": "Outline",
+          "target": "minecraft:entity_outline"
+        }
       ],
       "output": "phase_entity_glow_source"
     },
@@ -105,12 +25,23 @@
       "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "govnoshevanie2:post/phase_entity_blur",
       "inputs": [
-        { "sampler_name": "Diffuse", "target": "phase_entity_glow_source", "bilinear": true }
+        {
+          "sampler_name": "Diffuse",
+          "target": "phase_entity_glow_source",
+          "bilinear": true
+        }
       ],
       "output": "phase_entity_glow_h",
       "uniforms": {
         "BlitConfig": [
-          { "name": "BlurDir", "type": "vec2", "value": [1, 0] }
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [
+              1,
+              0
+            ]
+          }
         ]
       }
     },
@@ -118,12 +49,23 @@
       "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "govnoshevanie2:post/phase_entity_blur",
       "inputs": [
-        { "sampler_name": "Diffuse", "target": "phase_entity_glow_h", "bilinear": true }
+        {
+          "sampler_name": "Diffuse",
+          "target": "phase_entity_glow_h",
+          "bilinear": true
+        }
       ],
       "output": "phase_entity_glow_v",
       "uniforms": {
         "BlitConfig": [
-          { "name": "BlurDir", "type": "vec2", "value": [0, 1] }
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [
+              0,
+              1
+            ]
+          }
         ]
       }
     },
@@ -131,7 +73,10 @@
       "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "govnoshevanie2:post/phase_entity_outline_filter",
       "inputs": [
-        { "sampler_name": "In", "target": "minecraft:entity_outline" }
+        {
+          "sampler_name": "In",
+          "target": "minecraft:entity_outline"
+        }
       ],
       "output": "phase_outline_input"
     },
@@ -139,7 +84,10 @@
       "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "minecraft:post/entity_sobel",
       "inputs": [
-        { "sampler_name": "In", "target": "phase_outline_input" }
+        {
+          "sampler_name": "In",
+          "target": "phase_outline_input"
+        }
       ],
       "output": "phase_outline_edge"
     },
@@ -147,13 +95,28 @@
       "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "minecraft:post/entity_outline_box_blur",
       "inputs": [
-        { "sampler_name": "In", "target": "phase_outline_edge", "bilinear": true }
+        {
+          "sampler_name": "In",
+          "target": "phase_outline_edge",
+          "bilinear": true
+        }
       ],
       "output": "phase_outline_blur_h",
       "uniforms": {
         "BlurConfig": [
-          { "name": "BlurDir", "type": "vec2", "value": [1, 0] },
-          { "name": "Radius", "type": "float", "value": 2 }
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [
+              1,
+              0
+            ]
+          },
+          {
+            "name": "Radius",
+            "type": "float",
+            "value": 2
+          }
         ]
       }
     },
@@ -161,13 +124,28 @@
       "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "minecraft:post/entity_outline_box_blur",
       "inputs": [
-        { "sampler_name": "In", "target": "phase_outline_blur_h", "bilinear": true }
+        {
+          "sampler_name": "In",
+          "target": "phase_outline_blur_h",
+          "bilinear": true
+        }
       ],
       "output": "phase_outline_blur_v",
       "uniforms": {
         "BlurConfig": [
-          { "name": "BlurDir", "type": "vec2", "value": [0, 1] },
-          { "name": "Radius", "type": "float", "value": 2 }
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [
+              0,
+              1
+            ]
+          },
+          {
+            "name": "Radius",
+            "type": "float",
+            "value": 2
+          }
         ]
       }
     },
@@ -175,9 +153,15 @@
       "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "govnoshevanie2:post/phase_entity_glow_composite",
       "inputs": [
-        { "sampler_name": "Scene", "target": "minecraft:main" },
-        { "sampler_name": "Bloom", "target": "phase_entity_glow_v", "bilinear": true },
-        { "sampler_name": "Echo", "target": "phase_entity_echo_history" }
+        {
+          "sampler_name": "Scene",
+          "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "Bloom",
+          "target": "phase_entity_glow_v",
+          "bilinear": true
+        }
       ],
       "output": "phase_entity_scene"
     },
@@ -185,12 +169,24 @@
       "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "minecraft:post/blit",
       "inputs": [
-        { "sampler_name": "In", "target": "phase_entity_scene" }
+        {
+          "sampler_name": "In",
+          "target": "phase_entity_scene"
+        }
       ],
       "output": "minecraft:main",
       "uniforms": {
         "BlitConfig": [
-          { "name": "ColorModulate", "type": "vec4", "value": [1, 1, 1, 1] }
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
         ]
       }
     },
@@ -198,12 +194,24 @@
       "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "minecraft:post/blit",
       "inputs": [
-        { "sampler_name": "In", "target": "phase_outline_blur_v" }
+        {
+          "sampler_name": "In",
+          "target": "phase_outline_blur_v"
+        }
       ],
       "output": "minecraft:entity_outline",
       "uniforms": {
         "BlitConfig": [
-          { "name": "ColorModulate", "type": "vec4", "value": [1, 1, 1, 1] }
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
         ]
       }
     }

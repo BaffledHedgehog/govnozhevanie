@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Predict the allocated cube state and let the placing client play its sound once. */
+/** Predict the allocated cube state; the server supplies the correct custom-block sound. */
 public final class TexturedBlockItem extends PolymerBlockItem {
     private final BlockItemStateProperties prediction;
     public TexturedBlockItem(Block block, Item.Properties properties) {
@@ -37,7 +37,8 @@ public final class TexturedBlockItem extends PolymerBlockItem {
 
     @Override public boolean isIgnoringBlockInteractionPlaySoundExceptedEntity(BlockState state,
             ServerPlayer player, InteractionHand hand, ItemStack stack, ServerLevel level, BlockHitResult hit) {
-        // The placing client already predicts the placement sound.
-        return false;
+        // The predicted NoteBlock wood event is silenced by Polymer Sound Patcher;
+        // include the placer in the server's actual block-sound packet.
+        return true;
     }
 }

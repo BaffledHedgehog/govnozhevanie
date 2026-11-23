@@ -1,0 +1,101 @@
+{
+  "completed_at": "2026-11-23T14:18:21+03:00",
+  "full_build_passed": true,
+  "skin": {
+    "before": "Packaged legacy skin failed: transparent left leg at 20,48",
+    "after": "All base face texels of head, torso, two arms and two legs are opaque; shader marker preserved.",
+    "generated_server_pack_passed": true
+  },
+  "gpu": {
+    "vendor": "NVIDIA",
+    "renderer": "RTX 4080 SUPER",
+    "shader_variants_passed": 43,
+    "readback": "1x1 RGBA8",
+    "cases": [
+      "capture original frame",
+      "unchanged frozen pixel retained",
+      "changed pixel releases probabilistically",
+      "released pixel stays live",
+      "zero probability retains original",
+      "clock decode",
+      "smooth fade reaches zero after four seconds"
+    ]
+  },
+  "block_runtime": {
+    "ore_placement_sound": "minecraft:block.stone.place",
+    "ore_break_sound": "minecraft:block.stone.break",
+    "survival_mining_hits": "minecraft:block.stone.hit",
+    "survival_mining_passed": true,
+    "vanilla_wood_placement_preserved": "polymer-sp:minecraft.block.wood.place",
+    "particle_packet": "note_block[instrument=harp,note=1,powered=false]",
+    "particle_variant": [
+      {
+        "model": "govnoshevanie2:block/serenotenous_ore",
+        "x": 0,
+        "y": 0,
+        "uvlock": false,
+        "weight": 1
+      }
+    ],
+    "particle_texture": "govnoshevanie2:block/serenotenous_ore"
+  },
+  "phase_runtime": {
+    "connection_seconds": 90,
+    "entity_packets": 143,
+    "metadata_packets": 515,
+    "ordinary_hurt_packets_received": 4,
+    "special_player_teleport_sounds": 5,
+    "stop_sound_packets": 10,
+    "world_display_positions": [
+      [
+        -608.5,
+        66,
+        470.5
+      ],
+      [
+        -620.5,
+        64,
+        469.5
+      ],
+      [
+        -619.5,
+        63,
+        458.5
+      ],
+      [
+        -612.5,
+        63,
+        461.5
+      ],
+      [
+        -599.5,
+        63,
+        464.5
+      ]
+    ],
+    "echo_tint_updates_observed": true,
+    "screen_chain_cleanup_observed": true
+  },
+  "final_survival_connection": {
+    "seconds": 30,
+    "entity_packets": 48,
+    "metadata_packets": 160,
+    "stone_hit_packets": 3,
+    "stone_break_packets": 1,
+    "protocol_errors": 0
+  },
+  "hosted_pack": {
+    "sha1": "3198a5fea7ead707e70f625d9b1c6042f0d00d7a",
+    "exact_match": true,
+    "passed": true
+  },
+  "cleanup": {
+    "test_entities_removed": true,
+    "temporary_platform_restored_to_air": true,
+    "temporary_forceloads": 0,
+    "test_profiles_archived_outside_world": true,
+    "server_stopped_after_world_and_ledger_saves": true
+  },
+  "jar_sha256": "bf494f776be32e76aa14c689cc437c8fb7eff81364a69a5a47065105cdb9e494",
+  "measurement_limit": "GPU readback tests shader logic and compilation; TCP probes decode actual packets without a renderer or audio device. A full visual/audio check in the user client is not asserted."
+}

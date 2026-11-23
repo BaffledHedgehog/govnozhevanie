@@ -4,8 +4,9 @@
     "model": "govnoshevanie2:item/phaseleon_echo",
     "tints": [
       {
-        "type": "minecraft:constant",
-        "value": 13975295
+        "type": "minecraft:custom_model_data",
+        "index": 0,
+        "default": 13975295
       }
     ]
   }

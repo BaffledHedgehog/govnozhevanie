@@ -3,7 +3,7 @@
   "package": "dev.govnoshevanie2.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": ["ZombieMixin", "MannequinAccessor", "EntityNameMixin", "PlayerHurtSoundMixin", "LegacyIdentifierMixin",
-    "EntityTrackingMixin", "BlockBreakEventMixin", "TexturedBlockInteractionMixin",
+    "EntityTrackingMixin", "TexturedBlockInteractionMixin", "PlayerDamagePacketMixin",
     "PolymerBlockResourceAccess", "PolymerBlockResourceAccess$States"],
   "injectors": { "defaultRequire": 1 }
 }

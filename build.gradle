@@ -17,11 +17,23 @@ java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() 
 tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8' }
 processResources {
     inputs.property 'version', project.version
+    inputs.file('scripts/java/PrepareSkin.java')
     filesMatching('fabric.mod.json') { expand version: project.version }
     // Two bounded chain identities reset cached history on repeated hits; one source implementation.
     from('src/main/resources/assets/govnoshevanie2/post_effect/phase_ghost.json') {
         into 'assets/govnoshevanie2/post_effect'
         rename { 'phase_ghost_alt.json' }
+    }
+    doLast {
+        def skinPath = 'assets/govnoshevanie2/textures/entity/phaseleon_zombie.png'
+        def javaPath = javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(25)
+        }.get().executablePath.asFile.absolutePath
+        def exit = new ProcessBuilder(javaPath, '-Xmx128m', '-Djava.awt.headless=true',
+                file('scripts/java/PrepareSkin.java').absolutePath,
+                file('src/main/resources/' + skinPath).absolutePath,
+                new File(destinationDir, skinPath).absolutePath).inheritIO().start().waitFor()
+        if (exit != 0) throw new GradleException('Legacy skin conversion failed')
     }
 }
 sourceSets {
@@ -42,3 +54,12 @@ tasks.register('contentRulesTest', Exec) {
     commandLine 'python', 'scripts/check-mod.py', '--jar', tasks.jar.archiveFile.get().asFile.absolutePath
 }
 check.dependsOn contentRulesTest
+tasks.register('skinRulesTest', Exec) {
+    dependsOn jar
+    executable = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(25)
+    }.get().executablePath.asFile.absolutePath
+    args '-Xmx128m', '-Djava.awt.headless=true', file('scripts/java/PrepareSkin.java').absolutePath,
+            '--verify', tasks.jar.archiveFile.get().asFile.absolutePath
+}
+check.dependsOn skinRulesTest

@@ -1,6 +1,7 @@
 package dev.govnoshevanie2.mixin;
 
-import dev.govnoshevanie2.PhaseleonZombie;
+import dev.govnoshevanie2.PhaseEffects;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -15,7 +16,7 @@ public abstract class PlayerHurtSoundMixin {
     @Inject(method = "getHurtSound", at = @At("HEAD"), cancellable = true)
     private void phaseleonSilentHit(DamageSource source, CallbackInfoReturnable<SoundEvent> result) {
         // Suppress before emission too, rather than letting an audio thread race the stop packet.
-        if (source.getEntity() != null && source.is(DamageTypes.MOB_ATTACK)
-                && PhaseleonZombie.isPhase(source.getEntity())) result.setReturnValue(null);
+        if ((Object)this instanceof ServerPlayer player && source.is(DamageTypes.MOB_ATTACK)
+                && PhaseEffects.isSilentAttack(player, source)) result.setReturnValue(null);
     }
 }

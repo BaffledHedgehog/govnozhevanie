@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "govnoshevanie2:block/serenotenous_ore"
+    "all": "govnoshevanie2:block/serenotenous_ore",
+    "particle": "govnoshevanie2:block/serenotenous_ore"
   }
 }

@@ -113,6 +113,8 @@ def validate_mixins(archive: zipfile.ZipFile, names: set[str], errors: list[str]
                                  for name in ("parse", "tryParse")},
         "server/level/ServerLevel$EntityCallbacks": {
             ("onTrackingStart", "(Lnet/minecraft/world/entity/Entity;)V")},
+        "server/network/ServerCommonPacketListenerImpl": {("send",
+            "(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;)V")},
         "network/protocol/game/ClientboundLevelEventPacket": {
             ("write", "(Lnet/minecraft/network/FriendlyByteBuf;)V")},
         "server/level/ServerPlayerGameMode": {("useItemOn",

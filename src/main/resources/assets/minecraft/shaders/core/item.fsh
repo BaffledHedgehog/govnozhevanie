@@ -56,18 +56,27 @@ vec4 calculateFinalColor(vec4 color) {
 
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
+    vec4 materialColor = vertexColor;
     // Private model tint + alpha tag. Do not discard unrelated semi-opaque item pixels.
     bool phaseEchoTint = vertexColor.b > 0.02 &&
-        abs(vertexColor.r / vertexColor.b - 213.0 / 255.0) < 0.005 &&
-        abs(vertexColor.g / vertexColor.b - 62.0 / 255.0) < 0.005;
-    if (phaseEchoTint && int(round(color.a * 255.0)) == 253) discard;
+        abs(vertexColor.r / vertexColor.b - 213.0 / 255.0) < 0.005;
+    if (phaseEchoTint && int(round(color.a * 255.0)) == 253) {
+        // Green carries the display's fade; red/blue identify this private tint family.
+        float opacity = 1.0 - clamp((vertexColor.g / vertexColor.b * 255.0 - 62.0) / 193.0, 0.0, 1.0);
+        uint noise = uint(gl_FragCoord.x) * 1664525u + uint(gl_FragCoord.y) * 1013904223u;
+        noise ^= noise >> 16u;
+        noise *= 2246822519u;
+        if (opacity <= 0.0 || float(noise & 65535u) / 65535.0 > opacity) discard;
+        color.a = 1.0;
+        materialColor.rgb = vertexColor.b * vec3(213.0, 62.0, 255.0) / 255.0;
+    }
     #ifdef ALPHA_CUTOUT
     if (color.a < ALPHA_CUTOUT) {
         discard;
     }
     #endif
 
-    color *= vertexColor * ColorModulator;
+    color *= materialColor * ColorModulator;
 
     #ifdef GLINT
     color.a = max(color.a, GlintAlpha);

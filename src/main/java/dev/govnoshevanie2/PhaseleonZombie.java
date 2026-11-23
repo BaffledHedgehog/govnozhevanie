@@ -6,10 +6,8 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -50,22 +48,13 @@ public final class PhaseleonZombie {
         PolymerEntityUtils.registerPolymerEntityConstructor(EntityTypes.ZOMBIE,
                 zombie -> isPhase(zombie) ? new PhaseleonPresentation(zombie) : null);
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, damage, blocked) -> {
+            if (victim instanceof ServerPlayer player) PhaseEffects.afterPlayerDamage(player, source, damage, blocked);
             if (damage <= 0 || blocked || !(victim.level() instanceof ServerLevel level)) return;
             if (victim instanceof Zombie zombie && isPhase(zombie) && zombie.isAlive()
                     && zombie.getRandom().nextBoolean()) {
                 Entity attacker = source.getEntity() instanceof ServerPlayer ? source.getEntity() : null;
                 var destination = SafeTeleport.find(level, zombie, 15, 1, attacker, 7);
-                if (destination != null) PhaseEffects.teleportZombie(zombie, destination, attacker);
-            }
-            if (victim instanceof ServerPlayer player && source.getEntity() instanceof Zombie zombie
-                    && isPhase(zombie) && source.is(DamageTypes.MOB_ATTACK)) {
-                // Sent after the damage sound/event packet, then once more after the attack completes.
-                player.connection.send(new ClientboundStopSoundPacket(null, null));
-                PhaseEffects.stopAttackSounds(player);
-                if (player.isAlive() && zombie.getRandom().nextBoolean()) {
-                    var destination = SafeTeleport.find(level, player, 25, 5, null, 0);
-                    if (destination != null) PhaseEffects.teleportPlayer(player, destination);
-                }
+                if (destination != null) PhaseEffects.teleportZombie(zombie, destination);
             }
         });
         PhaseEffects.initialize();

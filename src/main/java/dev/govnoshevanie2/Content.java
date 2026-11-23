@@ -2,6 +2,7 @@ package dev.govnoshevanie2;
 
 import eu.pb4.polymer.core.api.item.SimplePolymerItem;
 import eu.pb4.polymer.core.api.other.PolymerSoundEvent;
+import eu.pb4.polymer.soundpatcher.api.SoundPatcher;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,6 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import java.util.function.Function;
 import java.util.function.Consumer;
@@ -36,6 +38,11 @@ public final class Content {
     public static final SoundEvent PHASE_STEP = sound("entity.phaseleon_zombie.step");
     private Content() {}
     public static void initialize() {
+        // The vanilla client predicts NoteBlock (wood) sounds for our allocated model state.
+        // Move wood events to server-only aliases so local predictions are silent while real
+        // vanilla wood sounds remain available through the aliases and custom blocks can
+        // emit their actual server-side stone sound exactly once.
+        SoundPatcher.convertIntoServerSound(SoundType.WOOD);
         summonMob("phaseleon_zombie", EntityTypes.ZOMBIE, PhaseleonZombie::prepareSummon);
         MobSummons.initialize();
     }
