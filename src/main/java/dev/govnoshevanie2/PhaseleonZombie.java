@@ -2,11 +2,11 @@ package dev.govnoshevanie2;
 
 import com.mojang.serialization.Codec;
 import eu.pb4.polymer.core.api.entity.PolymerEntityUtils;
+import eu.pb4.polymer.core.api.entity.PolymerEntity;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,19 +34,22 @@ public final class PhaseleonZombie {
                 && Boolean.TRUE.equals(((AttachmentTarget)entity).getAttached(VARIANT));
     }
 
+    /** Called before ChunkMap can pair this entity with any client. */
+    public static void prepareTracking(Entity entity) {
+        if (entity.getType() != EntityTypes.ZOMBIE || !(entity instanceof Zombie zombie)) return;
+        // FALSE is persisted too. Reloading a normal zombie never grants a second roll.
+        var data = (AttachmentTarget)entity;
+        if (!data.hasAttached(VARIANT)) data.setAttached(VARIANT, zombie.getRandom().nextInt(100) == 0);
+        if (isPhase(zombie)) {
+            PolymerEntityUtils.setPolymerEntity(zombie, new PhaseleonPresentation(zombie));
+        }
+    }
+
     public static void initialize() {
-        PolymerEntityUtils.registerPolymerEntityConstructor(EntityTypes.ZOMBIE,
-                zombie -> isPhase(zombie) ? new PhaseleonPresentation(zombie) : null);
-        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-            if (entity.getType() != EntityTypes.ZOMBIE || !(entity instanceof Zombie zombie)) return;
-            // FALSE is persisted too. Reloading a normal zombie never grants a second roll.
-            var data = (AttachmentTarget)entity;
-            if (!data.hasAttached(VARIANT)) data.setAttached(VARIANT, zombie.getRandom().nextInt(100) == 0);
-            if (isPhase(zombie)) {
-                PolymerEntityUtils.setPolymerEntity(zombie, new PhaseleonPresentation(zombie));
-                PolymerEntityUtils.refreshEntity(zombie);
-            }
-        });
+        // Preserve the native type for ordinary zombies; the per-entity provider selects MANNEQUIN.
+        PolymerEntityUtils.registerOverlay(EntityTypes.ZOMBIE, (original, context) -> EntityTypes.ZOMBIE,
+                (java.util.function.Function<Zombie, PolymerEntity>) zombie ->
+                        isPhase(zombie) ? new PhaseleonPresentation(zombie) : null);
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, damage, blocked) -> {
             if (damage <= 0 || blocked || !(victim.level() instanceof ServerLevel level)) return;
             if (victim instanceof Zombie zombie && isPhase(zombie) && zombie.isAlive()

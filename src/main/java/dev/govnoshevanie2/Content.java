@@ -1,6 +1,5 @@
 package dev.govnoshevanie2;
 
-import eu.pb4.polymer.core.api.item.PolymerBlockItem;
 import eu.pb4.polymer.core.api.item.SimplePolymerItem;
 import eu.pb4.polymer.core.api.other.PolymerSoundEvent;
 import net.minecraft.sounds.SoundEvent;
@@ -52,7 +51,7 @@ public final class Content {
         return item(name, p -> new SimplePolymerItem(p, Items.AMETHYST_SHARD, true));
     }
     public static Item blockItem(String name, Block block) {
-        return item(name, p -> new PolymerBlockItem(block, p.useBlockDescriptionPrefix(), Items.STONE, true));
+        return item(name, p -> new TexturedBlockItem(block, p.useBlockDescriptionPrefix()));
     }
     public static Item item(String name, Function<Item.Properties, Item> factory) {
         var id = Govnoshevanie2.id(name);

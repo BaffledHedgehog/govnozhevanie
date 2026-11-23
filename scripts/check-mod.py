@@ -55,8 +55,8 @@ def validate_item_atlas(archive: zipfile.ZipFile, names: set[str], errors: list[
                 errors.append(f"Item model texture is outside the item atlas: {name} -> {texture_id}")
 
 
-def class_methods(data: bytes) -> set[tuple[str, str]]:
-    """Inspect method descriptors directly, without loading Minecraft or using reflection."""
+def class_members(data: bytes) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
+    """Inspect field/method descriptors without loading Minecraft or using reflection."""
     offset = 8
     def u2() -> int:
         nonlocal offset
@@ -88,9 +88,8 @@ def class_methods(data: bytes) -> set[tuple[str, str]]:
             size = struct.unpack_from(">I", data, offset)[0]
             offset += 4 + size
         return name, descriptor
-    for _ in range(u2()):
-        member()
-    return {member() for _ in range(u2())}
+    fields = {member() for _ in range(u2())}
+    return fields, {member() for _ in range(u2())}
 
 
 def validate_mixins(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
@@ -112,12 +111,32 @@ def validate_mixins(archive: zipfile.ZipFile, names: set[str], errors: list[str]
         "world/entity/decoration/Mannequin": {("setHideDescription", "(Z)V")},
         "resources/Identifier": {(name, "(Ljava/lang/String;)Lnet/minecraft/resources/Identifier;")
                                  for name in ("parse", "tryParse")},
+        "server/level/ServerLevel$EntityCallbacks": {
+            ("onTrackingStart", "(Lnet/minecraft/world/entity/Entity;)V")},
+        "network/protocol/game/ClientboundLevelEventPacket": {
+            ("write", "(Lnet/minecraft/network/FriendlyByteBuf;)V")},
+        "server/level/ServerPlayerGameMode": {("useItemOn",
+            "(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/level/Level;"
+            "Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;"
+            "Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;")},
     }
     with zipfile.ZipFile(Path.home() / ".gradle/caches/fabric-loom/26.3/minecraft-merged.jar") as vanilla:
         for target, required in targets.items():
-            missing = required - class_methods(vanilla.read(f"net/minecraft/{target}.class"))
+            _, methods = class_members(vanilla.read(f"net/minecraft/{target}.class"))
+            missing = required - methods
             for method in missing:
                 errors.append(f"Mixin target absent in Minecraft 26.3: {target}.{method}")
+
+    # These startup-only accessors intentionally use the installed Polymer allocator.
+    # Fail the build on an incompatible dependency, before an accessor can fail on the server.
+    with zipfile.ZipFile(ROOT / ".tools/compile-libs/polymer-blocks-0.18.5+26.3.jar") as polymer:
+        for target, field in (
+            ("PolymerBlockResourceUtils", ("CREATOR", "Leu/pb4/polymer/blocks/api/BlockResourceCreator;")),
+            ("BlockResourceCreator", ("states", "Ljava/util/Map;")),
+        ):
+            fields, _ = class_members(polymer.read(f"eu/pb4/polymer/blocks/api/{target}.class"))
+            if field not in fields:
+                errors.append(f"Polymer palette accessor target absent: {target}.{field}")
 
 
 def validate_post_graphs(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:

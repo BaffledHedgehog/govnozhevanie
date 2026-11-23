@@ -1,16 +1,29 @@
 package dev.govnoshevanie2;
 
 import eu.pb4.polymer.blocks.api.*;
+import dev.govnoshevanie2.mixin.PolymerBlockResourceAccess;
+import eu.pb4.polymer.core.api.block.PolymerBlockUtils;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContextProvider;
+import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.block.NoteBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
-import java.util.Objects;
+import net.minecraft.world.phys.BlockHitResult;
 
-/** One client state per model; optional vanilla random ticks, no entities or global ticker. */
+/** One note family per model; optional vanilla random ticks, no entities or global ticker. */
 public final class TexturedBlock extends Block implements PolymerTexturedBlock {
     private final BlockState clientState;
     private final TagKey<Block> movementHosts;
@@ -20,10 +33,60 @@ public final class TexturedBlock extends Block implements PolymerTexturedBlock {
     public TexturedBlock(Properties properties, String model, TagKey<Block> movementHosts) {
         super(properties);
         this.movementHosts = movementHosts;
-        clientState = Objects.requireNonNull(PolymerBlockResourceUtils.requestBlock(BlockModelType.FULL_BLOCK,
-                PolymerBlockModel.of(Govnoshevanie2.id("block/" + model))), "Polymer FULL_BLOCK palette exhausted");
+        clientState = allocateModel(model);
     }
+
+    private static BlockState allocateModel(String model) {
+        // Neighbor prediction can change INSTRUMENT and POWERED. Reserve the whole note family
+        // in Polymer's shared allocator so those states never turn into another custom block.
+        var creator = PolymerBlockResourceAccess.govnoshevanie2$creator();
+        var available = ((PolymerBlockResourceAccess.States)(Object)creator)
+                .govnoshevanie2$available().get(BlockModelType.FULL_BLOCK);
+        var polymerModel = PolymerBlockModel.of(Govnoshevanie2.id("block/" + model));
+        for (int note = 1; note <= 24; note++) {
+            int value = note;
+            var family = Blocks.NOTE_BLOCK.getStateDefinition().getPossibleStates().stream()
+                    .filter(state -> state.getValue(NoteBlock.NOTE) == value).toList();
+            if (!available.containsAll(family)) continue;
+            for (var state : family) {
+                if (creator.requestBlock(BlockModelType.FULL_BLOCK, state::equals, polymerModel) != state) {
+                    throw new IllegalStateException("Polymer note family reservation changed for " + model);
+                }
+            }
+            return Blocks.NOTE_BLOCK.defaultBlockState().setValue(NoteBlock.NOTE, value);
+        }
+        throw new IllegalStateException("No complete Polymer note-block family available for " + model);
+    }
+
     @Override public BlockState getPolymerBlockState(BlockState state, PacketContext context) { return clientState; }
+
+    @Override public boolean isIgnoringBlockInteractionPlaySoundExceptedEntity(BlockState state,
+            ServerPlayer player, InteractionHand hand, ItemStack stack, ServerLevel level, BlockHitResult hit) {
+        // A non-crouched click is consumed by the client's note block before item prediction.
+        return !player.isSecondaryUseActive();
+    }
+
+    @Override public boolean isPolymerBlockInteraction(BlockState state, ServerPlayer player,
+            InteractionHand hand, ItemStack stack, ServerLevel level, BlockHitResult hit, InteractionResult result) {
+        // A native PASS already tried both hands; do not replay it at the end of the client tick.
+        return result != InteractionResult.PASS;
+    }
+
+    @Override public void spawnDestroyByEntityParticles(Level level, Entity entity, BlockPos pos, BlockState state) {
+        // Keep vanilla's observer exclusion: creative/instant mining already predicts this event.
+        level.levelEvent(entity, LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, pos, Block.getId(state));
+        if (entity instanceof ServerPlayer player && !player.getAbilities().instabuild
+                && PolymerBlockUtils.shouldMineServerSide(player, pos, state)) {
+            var context = ((PacketContextProvider)player.connection).getPacketContext();
+            var client = PolymerBlockUtils.getPolymerBlockState(state, context);
+            // Slower server-controlled mining never reaches the client's destroyBlock path.
+            if (client.getDestroyProgress(player, level, pos) < 1) {
+                player.connection.send(new ClientboundLevelEventPacket(
+                        LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, pos, Block.getId(state), false));
+            }
+        }
+    }
+
     @Override protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (movementHosts != null) OreMovement.randomTick(state, level, pos, random, movementHosts);
     }
