@@ -2,7 +2,6 @@ package dev.govnoshevanie2;
 
 import com.mojang.serialization.Codec;
 import eu.pb4.polymer.core.api.entity.PolymerEntityUtils;
-import eu.pb4.polymer.core.api.entity.PolymerEntity;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
@@ -46,10 +45,10 @@ public final class PhaseleonZombie {
     }
 
     public static void initialize() {
-        // Preserve the native type for ordinary zombies; the per-entity provider selects MANNEQUIN.
-        PolymerEntityUtils.registerOverlay(EntityTypes.ZOMBIE, (original, context) -> EntityTypes.ZOMBIE,
-                (java.util.function.Function<Zombie, PolymerEntity>) zombie ->
-                        isPhase(zombie) ? new PhaseleonPresentation(zombie) : null);
+        // An overlay marks the registry entry server-only. Never overlay a vanilla entity type:
+        // registry sync would omit ZOMBIE and shift the client's remaining entity type IDs.
+        PolymerEntityUtils.registerPolymerEntityConstructor(EntityTypes.ZOMBIE,
+                zombie -> isPhase(zombie) ? new PhaseleonPresentation(zombie) : null);
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, damage, blocked) -> {
             if (damage <= 0 || blocked || !(victim.level() instanceof ServerLevel level)) return;
             if (victim instanceof Zombie zombie && isPhase(zombie) && zombie.isAlive()

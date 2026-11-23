@@ -1,0 +1,64 @@
+{
+  "completed_at": "2026-11-23T13:32:17+03:00",
+  "minecraft": "26.3",
+  "carpet": "26.3+v260915",
+  "regression_before": {
+    "reproduced": true,
+    "message": "wire type mismatch: FISHING_BOBBER entity 462 field 9 is Float",
+    "cause": "Vanilla Zombie registry overlay reordered entity type IDs."
+  },
+  "fixed_connections": [
+    {
+      "duration_seconds": 45,
+      "entity_packets": 164,
+      "metadata_packets": 392,
+      "expected_types": [
+        "minecraft:mannequin",
+        "minecraft:cow",
+        "minecraft:zombie"
+      ],
+      "passed": true
+    },
+    {
+      "duration_seconds": 45,
+      "entity_packets": 125,
+      "metadata_packets": 208,
+      "same_three_expected_types": true,
+      "passed": true
+    },
+    {
+      "duration_seconds": 15,
+      "entity_packets": 88,
+      "metadata_packets": 105,
+      "final_jar_with_user_audio": true,
+      "passed": true
+    }
+  ],
+  "carpet_checks": {
+    "spawn_and_remove": true,
+    "custom_ore_place": true,
+    "custom_ore_break": true,
+    "offhand_placement_on_custom_ore": true
+  },
+  "variant_after_save_and_restart": {
+    "phase": true,
+    "ordinary_zombie": false
+  },
+  "full_offline_build": true,
+  "live_content_verify": true,
+  "hosted_pack": {
+    "sha1": "1b2d08473cc4d3b97f07de0c77ffe54a7fe04200",
+    "bytes": 336146,
+    "exact_match": true,
+    "passed": true
+  },
+  "cleanup": {
+    "entities_and_platform_removed": true,
+    "temporary_forceloads": 0,
+    "players_online_at_shutdown": 0,
+    "test_profiles_archived_outside_world": ".tools/protocol-test-players",
+    "server_stopped_and_ledger_drained": true
+  },
+  "deployed_jar_sha256": "e3409a4132401ceb9e3b0e16c87d03eb8296e4f7465df04527852c466a3fd4a2",
+  "measurement_limit": "TCP probe uses vanilla 26.3 codecs without a renderer. Pack SHA-1 and ZIP are validated and loading acknowledgement is simulated. Carpet checks run native server actions. Visual shaders, audio playback and real-client movement/anticheat are not asserted."
+}

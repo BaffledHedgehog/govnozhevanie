@@ -1,6 +1,6 @@
 ﻿# Эксплуатация Fabric-сервера
 
-Сервер собран под Minecraft 26.3, Fabric Loader 0.20.1 и Java 25. В `server/mods` установлены мод Govnoshevanie2, Polymer 0.18.5, Fabric API, Lithium, FerriteCore, C2ME, Ledger, AntiXray, стабильный GrimAC 2.3.74 со встроенным PacketEvents, Fabric Language Kotlin и ServerCore. Точные версии и хеши зависимостей закреплены в `server/mods.lock.json`. Конфликтующие Spark и отдельный PacketEvents, а также alpha-сборка Grim сохранены в `server/optional-mods` и не загружаются.
+Сервер собран под Minecraft 26.3, Fabric Loader 0.20.1 и Java 25. В `server/mods` установлены мод Govnoshevanie2, Polymer 0.18.5, Fabric API, Lithium, FerriteCore, C2ME, Ledger, AntiXray, стабильный GrimAC 2.3.74 со встроенным PacketEvents, Fabric Language Kotlin и ServerCore. Точные версии и хеши зависимостей закреплены в `server/mods.lock.json`. Также установлен Carpet 26.3+v260915. Фейковые игроки подходят для серверных проверок механик, но не проверяют реальное TCP-подключение клиента и его движение, включая поведение античита. Конфликтующие Spark и отдельный PacketEvents, а также alpha-сборка Grim сохранены в `server/optional-mods` и не загружаются.
 
 Polymer автоматически собирает обязательный ресурспак и отдаёт его на том же TCP-порту 25565. Клиентский мод не нужен. `server/config/polymer/auto-host.json` уже настроен; при прямом подключении `forced_address` оставьте пустым. Если будете ставить прокси, задайте публичный адрес хостинга по [документации Polymer](https://polymer.pb4.eu/latest/user/resource-pack-hosting/).
 
@@ -37,6 +37,8 @@ EULA принята с вашего явного согласия в этом ч
 ## Проверки разработки
 
 Служебные проверки выполняет агент; пользователь проверяет готовую игру. Offline build и компиляция GLSL не заменяют вход настоящим клиентом. Сервер агентом не запускается без нового явного разрешения.
+
+Внутренний `ProtocolProbe` подключается по TCP с ванильными кодеками 26.3, проходит login/configuration/play и сверяет типы тестовых сущностей по UUID. Это обнаруживает ошибки реестра и несовместимые данные сущностей, которые не видны проверке status или Carpet-ботам. Он не запускает рендерер и не подтверждает визуальные эффекты или клиентскую физику. Ванильный `EntityTypes.ZOMBIE` нельзя регистрировать как Polymer registry overlay: вариант назначает только индивидуальное оформление до первого пакета появления.
 
 ## Смена пространства имён
 
