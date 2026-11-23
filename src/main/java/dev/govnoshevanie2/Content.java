@@ -14,6 +14,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import java.util.function.Function;
+import java.util.function.Consumer;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 
 /** Register new daily content here; all visual/network conversion stays in reusable types. */
 public final class Content {
@@ -32,7 +36,13 @@ public final class Content {
     public static final SoundEvent PHASE_DEATH = sound("entity.phaseleon_zombie.death");
     public static final SoundEvent PHASE_STEP = sound("entity.phaseleon_zombie.step");
     private Content() {}
-    public static void initialize() {}
+    public static void initialize() {
+        summonMob("phaseleon_zombie", EntityTypes.ZOMBIE, PhaseleonZombie::prepareSummon);
+        MobSummons.initialize();
+    }
+    public static void summonMob(String name, EntityType<?> type, Consumer<CompoundTag> prepare) {
+        MobSummons.register(name, type, prepare);
+    }
     public static SoundEvent sound(String path) {
         var id = Govnoshevanie2.id(path);
         return PolymerSoundEvent.registerOverlay(Registry.register(BuiltInRegistries.SOUND_EVENT, id,

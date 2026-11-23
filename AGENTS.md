@@ -6,6 +6,7 @@ Fabric 26.3 dedicated server, vanilla clients, Polymer. Java 25 is local in `.to
 - Read `README.md` and relevant sources; do not ingest `.tools`, `upstream`, world files or all dependency sources into context.
 - Use the project MCP `serenoteny_code` for bounded search/read. Its project configuration is `.codex/config.toml`; reconnect Codex after changing MCP configuration.
 - Register content through `Content` helpers. Reuse item/block classes and helpers instead of duplicating implementations. Use Polymer models and resource-pack assets; ordinary full cubes must not create display entities or block entities. Only blocks with an explicit random-tick mechanic may opt into vanilla random ticks; never add a global per-tick block scan.
+- Every new mob or mob variant must have a `/summon gv2:<name>` entry with tab completion, optional vanilla coordinates/NBT and guaranteed selection of that variant. Register it with `Content.summonMob`; reuse `MobSummons` and vanilla summon processing rather than duplicating spawn logic.
 - All player-facing translatable text must use translation keys with `en_us` and `ru_ru` resource-pack entries, including command results and failures.
 - Keep CPU, RAM and disk usage bounded. Avoid unnecessary scans, allocations, background processes, caches and retained builds. Do not load chunks for ore movement. Keep only a bounded deployment backup outside `server/mods`.
 - No reflection in our mod. No shared mutable state or cross-chunk writes in world generation. `SurfaceProfile` and `OrePlacementPlan` are shared generation helpers.

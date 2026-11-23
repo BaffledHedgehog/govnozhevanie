@@ -14,6 +14,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.nbt.CompoundTag;
 
 /** Persistent variant of the original zombie: no replacement entity, UUID or AI reset. */
 public final class PhaseleonZombie {
@@ -21,6 +22,12 @@ public final class PhaseleonZombie {
             Govnoshevanie2.id("phaseleon_zombie"), Codec.BOOL);
 
     private PhaseleonZombie() {}
+
+    public static void prepareSummon(CompoundTag data) {
+        var attachments = data.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY);
+        attachments.putBoolean(VARIANT.identifier().toString(), true);
+        data.put(AttachmentTarget.NBT_ATTACHMENT_KEY, attachments);
+    }
 
     public static boolean isPhase(Entity entity) {
         return entity.getType() == EntityTypes.ZOMBIE
