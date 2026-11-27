@@ -51,6 +51,18 @@ public final class Content {
     public static final Item REACTING_SPYGLASS = item("reacting_spyglass", p ->
             new ReactingSpyglassItem(described(p.stacksTo(1), "reacting_spyglass")));
     public static final Item SCOPE_CONTROL = simpleItem("scope_control");
+    public static final Item ALCHEMIST_JOURNAL = item("alchemist_journal", p ->
+            new StoryBookItem(StoryBooks.properties(p, "alchemist")));
+    public static final Item LIBRARIAN_JOURNAL = item("librarian_journal", p ->
+            new StoryBookItem(StoryBooks.properties(p, "librarian")));
+    public static final Item LIBRARIAN_JOURNAL_II = item("librarian_journal_ii", p ->
+            new StoryBookItem(StoryBooks.properties(p, "librarian_ii")));
+    public static final Item MAGNETIC_GENERATOR_INSTRUCTION = item("magnetic_generator_instruction", p ->
+            new StoryMapItem(p.stacksTo(1)));
+    public static final Item STORM_SAFETY_INSTRUCTION = item("storm_safety_instruction", p ->
+            new StoryMapItem(p.stacksTo(1)));
+    public static final Item PLATINUM_DEPOSITS_MAP = item("platinum_deposits_map", p ->
+            new StoryMapItem(p.stacksTo(1)));
     public static final Item PHANTOM_ENDER_PEARL = item("phantom_ender_pearl", p -> new SimplePolymerItem(
             p.component(DataComponents.LORE, new ItemLore(List.of(
                     description("item.govnoshevanie2.phantom_ender_pearl.description"),
@@ -60,14 +72,11 @@ public final class Content {
             new TexturedBlock(p.sound(SoundType.COPPER), "mechanism_heart"));
     public static final Item MECHANISM_HEART_ITEM = blockItem("mechanism_heart", MECHANISM_HEART,
             "block.govnoshevanie2.mechanism_heart.description", "block.govnoshevanie2.mechanism_heart.description.2",
-            "block.govnoshevanie2.mechanism_heart.description.3", "block.govnoshevanie2.mechanism_heart.description.4",
-            "block.govnoshevanie2.mechanism_heart.description.5", "block.govnoshevanie2.mechanism_heart.description.6",
-            "block.govnoshevanie2.mechanism_heart.description.7", "block.govnoshevanie2.mechanism_heart.description.8");
+            "block.govnoshevanie2.mechanism_heart.description.5", "block.govnoshevanie2.mechanism_heart.description.6");
     public static final Block MINER_CORE = block("miner_core", p -> new MinerCoreBlock(p.sound(SoundType.METAL)));
     public static final Item MINER_CORE_ITEM = blockItem("miner_core", MINER_CORE,
             "block.govnoshevanie2.miner_core.description", "block.govnoshevanie2.miner_core.description.2",
-            "block.govnoshevanie2.miner_core.description.3", "block.govnoshevanie2.miner_core.description.4",
-            "block.govnoshevanie2.miner_core.description.5", "block.govnoshevanie2.miner_core.description.6");
+            "block.govnoshevanie2.miner_core.description.3", "block.govnoshevanie2.miner_core.description.4");
     public static final Block LIVING_DRILL = block("living_drill", LivingDrillBlock::new);
     public static final Item LIVING_DRILL_ITEM = blockItem("living_drill", LIVING_DRILL,
             "block.govnoshevanie2.living_drill.description");
@@ -100,6 +109,9 @@ public final class Content {
         TelescopeVision.initialize();
         PhantomPearls.initialize();
         OreOrigins.initialize();
+        DrillProductionData.initialize();
+        StoryLoot.initialize();
+        StoryMaps.initialize();
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> LivingDrillBlockEntity.loadedChunk(level, chunk));
     }
     static Component description(String translationKey) {

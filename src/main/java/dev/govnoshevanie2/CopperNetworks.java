@@ -97,6 +97,7 @@ public final class CopperNetworks {
     static float contactDamage(int voltage) { return .1f + (voltage - 10) * .012f; }
     private static int nodeFlags(BlockState state) {
         if (state.is(Content.MECHANISM_HEART)) return HEART;
+        if (state.is(Content.MINER_CORE)) return RESPONSIVE;
         if (!state.is(WIRES)) return -1;
         return state.hasProperty(BlockStateProperties.POWERED) ? RESPONSIVE : 0;
     }
@@ -434,7 +435,11 @@ public final class CopperNetworks {
                     if (flags<0) { retire(members.get(packed)); continue; }
                     retire(members.get(packed)); putNode(packed,flags); current.nodes.add(packed); current.chunks.add(chunkKey(packed));
                     if ((flags&HEART)!=0) current.hearts++;
-                    if ((flags&RESPONSIVE)!=0) { current.endpoints.put(packed,0); rememberTerminal(packed,0); }
+                    if ((flags&RESPONSIVE)!=0) {
+                        int portFlags = Math.max(0, terminal(pos));
+                        current.endpoints.put(packed, portFlags);
+                        rememberTerminal(packed, portFlags);
+                    }
                     for (var direction:Direction.values()) {
                         var neighbor=pos.relative(direction);
                         if (level.isOutsideBuildHeight(neighbor) || !level.getWorldBorder().isWithinBounds(neighbor)) continue;

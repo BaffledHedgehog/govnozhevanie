@@ -112,3 +112,13 @@ Polymer показывает его ванильному клиенту как �
 Команда `/govnoshevanie2 scan` рассматривает только уже загруженные чанки в радиусе четырёх чанков вокруг источника команды. Команда `/govnoshevanie2 verify` проверяет registry, рецепты, дроп, random-tick флаг, общий тег пород и Polymer-состояние. Отсутствие руды в сканируемых чанках не означает ошибку: генерация имеет разреженный шанс и работает только на новых чанках. Полная сборка дополнительно проверяет 197589 планов генерации, все 8192 варианта выбора соседей, ссылки ресурсов, кадры анимаций и ключи переводов без запуска сервера.
 
 Результаты первоначального серверного прогона — в `validation/results.json` и `validation/server-checks.log`. Жизнескоп дополнительно проверен настоящим игровым клиентом: вход, загрузка ресурспака, рамка линзы, FoV, рудная подсветка перед стеной и сквозь неё, отключение при отпускании ПКМ. Эти результаты не проверяют физику элитр, маунтов и трезубца. Региональные игровые тики уровня Folia и полное повторение функциональности CoreProtect в этой сборке не реализованы.
+
+## Story journals and mechanism instructions
+
+Village chests add the alchemist journal after vanilla loot: 100% before a player first obtains it, 0% while carried, otherwise 10%. Acquisition history is persistent and survives death. Librarian and cartographer offers guide players from the lens to the ore-biome explorer map and the second research journal. The cartographer returns journal I after purchase.
+
+Armorers, toolsmiths and weaponsmiths keep one random instruction offer for one copper ingot. Instruction screenshots are loaded from src/main/resources/data/govnoshevanie2/map_images/magnetic_generator.png and storm_safety.png; images are resized to 128x128 and converted to the native map palette. /reload refreshes existing copies; their native map data is locked.
+
+The mechanism heart, miner core and living drill all conduct copper power. The drill does not require energy. Pistons can move lodestone and up to 256 blocks, and refuse moves into unloaded destination chunks.
+
+Vanilla pearl lore uses a plain Polymer overlay, preserving the native registry entry. A server-only overlay would remove ender pearl from the client ID table and shift later item IDs (including written books and lodestone).

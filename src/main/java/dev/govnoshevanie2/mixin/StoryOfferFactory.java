@@ -1,0 +1,18 @@
+package dev.govnoshevanie2.mixin;
+
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Invoker;
+import java.util.Optional;
+
+@Mixin(MerchantOffer.class)
+public interface StoryOfferFactory {
+    @Invoker("<init>")
+    static MerchantOffer govnoshevanie2$offer(ItemCost first, Optional<ItemCost> second, ItemStack result,
+                                             int uses, int maxUses, boolean rewardExp, int specialPrice,
+                                             int xp, float priceMultiplier, int demand) {
+        throw new AssertionError();
+    }
+}

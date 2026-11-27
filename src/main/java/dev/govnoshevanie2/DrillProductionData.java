@@ -35,6 +35,8 @@ public final class DrillProductionData {
             Govnoshevanie2.id("living_drill_production"), CODEC);
     private DrillProductionData() {}
 
+    static void initialize() { /* Register the persistent chunk attachment before chunks load. */ }
+
     private static LevelChunk ownerChunk(ServerLevel level, long patch) {
         BlockPos pos = BlockPos.of(patch);
         return level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);

@@ -1,7 +1,8 @@
 package dev.govnoshevanie2;
 
 import eu.pb4.polymer.core.api.item.PolymerItem;
-import eu.pb4.polymer.core.api.item.PolymerItemUtils;
+import eu.pb4.polymer.core.api.utils.PolymerSyncedObject;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.component.DataComponents;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
@@ -33,7 +34,8 @@ public final class PhantomPearls {
     private PhantomPearls() {}
 
     public static void initialize() {
-        PolymerItemUtils.registerOverlay(Items.ENDER_PEARL, new PolymerItem() {
+        // Preserve the vanilla registry entry: registerOverlay hides its ID from vanilla clients.
+        PolymerSyncedObject.setPlainSyncedObject(BuiltInRegistries.ITEM, Items.ENDER_PEARL, new PolymerItem() {
             @Override public net.minecraft.world.item.Item getPolymerItem(ItemStack stack, PacketContext context) {
                 return Items.ENDER_PEARL;
             }

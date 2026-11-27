@@ -1,11 +1,17 @@
 package dev.govnoshevanie2.mixin;
 
+import dev.govnoshevanie2.PistonChunkGuard;
+
 import dev.govnoshevanie2.OreOrigins;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.SignalGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,6 +28,55 @@ abstract class PistonBaseBlockMixin {
                                                        boolean extending, CallbackInfoReturnable<Boolean> cir) {
         OreOrigins.beginPistonMove(level);
         dev.govnoshevanie2.CopperNetworks.beginPiston();
+    }
+
+    @Inject(method = "isPushable(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;ZLnet/minecraft/core/Direction;)Z",
+            at = @At("HEAD"), cancellable = true)
+    private static void govnoshevanie2$allowLodestone(BlockState state, Level level, BlockPos pos,
+                                                       Direction movementDirection, boolean destroyBlocks,
+                                                       Direction pistonDirection, CallbackInfoReturnable<Boolean> cir) {
+        if (!state.is(Blocks.LODESTONE)) return;
+
+        int y = pos.getY();
+        if (y < level.getMinY() || y > level.getMaxY() || !level.getWorldBorder().isWithinBounds(pos)
+                || movementDirection == Direction.DOWN && y == level.getMinY()
+                || movementDirection == Direction.UP && y == level.getMaxY()
+                || state.getDestroySpeed(level, pos) == -1.0F) return;
+
+        // Lodestone is registered with PushReaction.IMMOVEABLE. Keep vanilla's bounds and
+        // unbreakable checks, but allow pistons to move this ordinary block.
+        cir.setReturnValue(true);
+    }
+
+    @Redirect(method = {
+            "moveBlocks(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Z)Z",
+            "triggerEvent(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;II)Z",
+            "checkIfExtend(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V"
+    },
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"))
+    private BlockState govnoshevanie2$readWithoutLoadingChunks(Level level, BlockPos pos) {
+        if (!PistonChunkGuard.isLoaded(level, pos)) return Blocks.OBSIDIAN.defaultBlockState();
+        return level.getBlockState(pos);
+    }
+
+    @Redirect(method = "getNeighborSignal(Lnet/minecraft/world/level/SignalGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/SignalGetter;hasSignal(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z"))
+    private boolean govnoshevanie2$ignoreSignalFromUnloadedChunk(SignalGetter getter, BlockPos pos, Direction direction) {
+        if (getter instanceof Level level && !PistonChunkGuard.isLoaded(level, pos)) return false;
+        return getter.hasSignal(pos, direction);
+    }
+
+    @Redirect(method = {
+            "moveBlocks(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Z)Z",
+            "triggerEvent(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;II)Z",
+            "checkIfExtend(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V"
+    }, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/Level;getBlockEntity(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;"))
+    private BlockEntity govnoshevanie2$getBlockEntityWithoutLoading(Level level, BlockPos pos) {
+        if (!PistonChunkGuard.isLoaded(level, pos)) return null;
+        return level.getBlockEntity(pos);
     }
 
     @Redirect(method = "moveBlocks(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Z)Z",
