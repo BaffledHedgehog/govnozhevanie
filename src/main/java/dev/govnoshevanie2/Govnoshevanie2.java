@@ -3,12 +3,20 @@ package dev.govnoshevanie2;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
+import com.mojang.serialization.Codec;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
+import java.util.List;
 
 public final class Govnoshevanie2 implements ModInitializer {
     public static final String ID = "govnoshevanie2";
+    private static final MetadataSectionType<List<String>> SODIUM_METADATA = new MetadataSectionType<>(
+            "sodium", Codec.STRING.listOf().fieldOf("ignored_shaders").codec());
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
     @Override public void onInitialize() {
         PolymerResourcePackUtils.addModAssets(ID);
+        // Sodium uses the adapter in assets/sodium; terrain.fsh remains for vanilla clients.
+        PolymerResourcePackUtils.RESOURCE_PACK_CREATION_EVENT.register(builder ->
+                builder.getPackMcMetaBuilder().custom(SODIUM_METADATA, List.of("terrain.fsh")));
         PolymerResourcePackUtils.markAsRequired();
         Content.initialize();
         OreGeneration.initialize();

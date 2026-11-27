@@ -89,6 +89,19 @@ def validate_telescope_content(archive: zipfile.ZipFile, names: set[str], errors
                 or recipe.get("result", {}).get("id") != "govnoshevanie2:reacting_spyglass"):
             errors.append(f"Unexpected reacting spyglass recipe contract: {recipe_path}")
 
+    sodium_vertex = "assets/sodium/shaders/blocks/block_layer_opaque.vsh"
+    sodium_fragment = "assets/sodium/shaders/blocks/block_layer_opaque.fsh"
+    for path in (sodium_vertex, sodium_fragment):
+        if path not in names:
+            errors.append(f"Missing Sodium terrain adapter: {path}")
+    if sodium_vertex in names and sodium_fragment in names:
+        vertex = archive.read(sodium_vertex).decode("utf-8")
+        fragment = archive.read(sodium_fragment).decode("utf-8")
+        if "#ifndef USE_VERTEX_COMPRESSION" not in vertex or "position -= u_CameraOffset" not in vertex:
+            errors.append("Sodium adapter lost the old/new camera-offset branch")
+        if "<govnoshevanie2:scope_spiral.glsl>" not in fragment or "if (reactingOre) fragColor.rgb = mix" not in fragment:
+            errors.append("Sodium adapter lost the shared reacting-ore overlay")
+
     ore_metadata = "assets/govnoshevanie2/textures/block/serenotenous_ore.png.mcmeta"
     reacting_metadata = "assets/govnoshevanie2/textures/block/serenotenous_ore_reacting.png.mcmeta"
     reacting_texture = "assets/govnoshevanie2/textures/block/serenotenous_ore_reacting.png"

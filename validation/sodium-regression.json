@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-27",
+  "minecraft": "26.3",
+  "original_client_error": "Resource pack replaces unsupported terrain.fsh",
+  "offline_build": "PASS",
+  "mod_sha256": "417e2f7f9191b24ee73bf000cb245d72ba733a9883cdfcaaf0a337c3eae500bc",
+  "tested_sodium": [
+    {
+      "version": "0.9.2+mc26.3",
+      "sha256": "87a5bb39f7e6e41106e77f122f82fc93f9d3bc0b6ebcb746b314172a446a287a",
+      "native_includes_and_pipeline_defines": "PASS",
+      "gpu_tagged_ore_overlay_readback": "PASS",
+      "gpu_ordinary_terrain_unchanged_readback": "PASS"
+    },
+    {
+      "version": "0.9.4-beta.2+mc26.3",
+      "sha256": "aaf60d3a2fd05afd3d5bf1f69c8d9b5e75d0728453a8063ac28a91bb66fbe2c7",
+      "native_includes_and_pipeline_defines": "PASS",
+      "gpu_tagged_ore_overlay_readback": "PASS",
+      "gpu_ordinary_terrain_unchanged_readback": "PASS"
+    }
+  ],
+  "compiled_glsl_program_variants": 74,
+  "native_content_verify": "PASS",
+  "hosted_pack": {
+    "url": "http://127.0.0.1:25565/eu.pb4.polymer.autohost/polymer/resources+0858ff7e651fb2f6679f63e8240db3b237541b86.zip",
+    "http_status": 200,
+    "content_type": "application/zip",
+    "sha1": "0858ff7e651fb2f6679f63e8240db3b237541b86",
+    "bytes": 359015,
+    "exact_match": true,
+    "assets": {
+      "zip_entries": 77,
+      "required_assets": 36,
+      "missing_assets": [],
+      "invalid_json": [],
+      "missing_references": []
+    }
+  },
+  "pack_metadata": {
+    "sodium": {
+      "ignored_shaders": [
+        "terrain.fsh"
+      ]
+    }
+  },
+  "vanilla_shader_manager": "Unreferenced Sodium shader sources are stored without preprocessing; only registered pipelines compile. No Sodium includes required on a vanilla client.",
+  "server_stopped_and_ledger_drained": true,
+  "rendered_minecraft_client_tested": false,
+  "limitations": [
+    "Nvidium and Voxy use separate terrain pipelines; their terrain highlighting is not covered.",
+    "Sodium internal shader interfaces can change; other versions require separate checks."
+  ],
+  "sources": [
+    "https://github.com/CaffeineMC/sodium/releases/tag/mc26.3-0.9.4-beta.2",
+    "https://github.com/CaffeineMC/sodium/blob/mc26.3-0.9.4-beta.2/common/src/main/java/net/caffeinemc/mods/sodium/client/render/chunk/ShaderChunkRenderer.java"
+  ]
+}

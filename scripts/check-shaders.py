@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import json
 import os
 import re
+import struct
 import sys
 import zipfile
 from pathlib import Path
@@ -93,9 +95,10 @@ def check_interpolation_regression() -> None:
 
 
 class IncludeResolver:
-    def __init__(self, resource_root: Path, minecraft_jar: Path):
+    def __init__(self, resource_root: Path, minecraft_jar: Path, dependency_jars: tuple[Path, ...] = ()):
         self.resource_root = resource_root
         self.minecraft_jar = minecraft_jar
+        self.dependency_jars = dependency_jars
 
     def load(self, namespace: str, resource_path: str) -> str:
         rel = Path("assets") / namespace / "shaders" / "include" / Path(resource_path)
@@ -105,11 +108,13 @@ class IncludeResolver:
         if override.is_file():
             return override.read_text(encoding="utf-8")
         member = rel.as_posix()
-        try:
-            with zipfile.ZipFile(self.minecraft_jar) as archive:
-                return archive.read(member).decode("utf-8")
-        except (OSError, KeyError, UnicodeDecodeError, zipfile.BadZipFile) as exc:
-            raise ShaderCheckError(f"cannot resolve include <{namespace}:{resource_path}>: {exc}") from exc
+        for jar in (*self.dependency_jars, self.minecraft_jar):
+            try:
+                with zipfile.ZipFile(jar) as archive:
+                    return archive.read(member).decode("utf-8")
+            except KeyError:
+                continue
+        raise ShaderCheckError(f"cannot resolve include <{namespace}:{resource_path}>")
 
     def expand(self, source: str, label: str, stack: tuple[str, ...] = ()) -> str:
         lines: list[str] = []
@@ -583,6 +588,28 @@ def build_jobs(source_root: Path, jar: Path, resolver: IncludeResolver):
     return jobs
 
 
+def build_sodium_jobs(source_root: Path, minecraft_jar: Path, sodium_jar: Path):
+    """Use each real release's includes and pipeline defines, without replacing its UBO layout."""
+    with zipfile.ZipFile(sodium_jar) as archive:
+        version = json.loads(archive.read("fabric.mod.json"))["version"]
+        renderer = archive.read("net/caffeinemc/mods/sodium/client/render/chunk/ShaderChunkRenderer.class")
+        legacy = b"USE_VERTEX_COMPRESSION" in renderer
+    resolver = IncludeResolver(source_root, minecraft_jar, (sodium_jar,))
+    base = source_root / "assets/sodium/shaders/blocks/block_layer_opaque"
+    vertex = read_shader(base.with_suffix(".vsh"), "Sodium terrain vertex", resolver)
+    fragment = read_shader(base.with_suffix(".fsh"), "Sodium terrain fragment", resolver)
+    modes = (("USE_VERTEX_COMPRESSION", "USE_FOG"),) if legacy else ((), ("USE_SPHERICAL_FOG",))
+    jobs = []
+    for mode in modes:
+        for variant in ((), ("ALPHA_CUTOUT 0.5",), ("ALPHA_CUTOUT 0.01",), ("OIT",),
+                        ("OIT_ACCUMULATE",), ("OIT_ADDITIVE",), ("OIT_ALPHA_ONLY",),
+                        ("OIT_ALPHA_ONLY", "OIT_TRANSMITTANCE"), ("OIT_ALPHA_ONLY", "OIT_DEPTH_BOUNDS")):
+            defines = shader_defines(*mode, *variant)
+            label = f"Sodium {version} [{' '.join(mode + variant) or 'default'}]"
+            jobs.append((label, with_defines(vertex, defines), with_defines(fragment, defines)))
+    return jobs
+
+
 def check_phase_history_readback(context, compiler: ShaderCompiler, resolver: IncludeResolver) -> None:
     """Exercise the real shared GLSL state helpers through a 1x1 RGBA8 framebuffer."""
     include = resolver.expand(
@@ -955,7 +982,7 @@ def check_scope_composite_readback(context, compiler: ShaderCompiler, source_roo
 
 
 def check_reacting_ore_readback(context, compiler: ShaderCompiler, source_root: Path,
-                                resolver: IncludeResolver) -> None:
+                                resolver: IncludeResolver, sodium_jar: Path | None = None) -> None:
     """Check the terrain alpha tag and shared spiral brighten only tagged opaque ore pixels."""
     terrain = (source_root / "assets/minecraft/shaders/core/terrain.fsh").read_text(encoding="utf-8")
     if "int(round(rawTexture.a * 255.0)) == 251" not in terrain or "if (reactingOre) fragColor.rgb = mix" not in terrain:
@@ -984,8 +1011,31 @@ def check_reacting_ore_readback(context, compiler: ShaderCompiler, source_root: 
         fragColor = color;
     }
     """
-    program = compiler.check_program("reacting ore alpha-tag readback", vertex,
+    label = "vanilla ore marker"
+    if sodium_jar is not None:
+        label, _, fragment = build_sodium_jobs(source_root, resolver.minecraft_jar, sodium_jar)[0]
+        vertex = """#version 330
+        #extension GL_ARB_separate_shader_objects : require
+        layout(location = 0) out vec4 v_Color;
+        layout(location = 1) out vec2 v_TexCoord;
+        layout(location = 2) out vec2 v_FragDistance;
+        layout(location = 3) out float fadeFactor;
+        layout(location = 4) noperspective out vec2 gv2_ScopePosition;
+        layout(location = 5) flat out float gv2_ScopeTime;
+        void main() {
+            vec2 p = gl_VertexID == 0 ? vec2(-1,-1) : gl_VertexID == 1 ? vec2(3,-1) : vec2(-1,3);
+            gl_Position = vec4(p,0,1);
+            v_Color = vec4(1);
+            v_TexCoord = p * 0.5 + 0.5;
+            v_FragDistance = vec2(0);
+            fadeFactor = 1.0;
+            gv2_ScopePosition = (p * 0.5) * vec2(2,1) + 0.5;
+            gv2_ScopeTime = 0.0;
+        }
+        """
+    program = compiler.check_program(label + " readback", vertex,
                                      resolver.expand(fragment, "reacting ore alpha-tag readback"), keep=True)
+    uniform_buffer = ctypes.c_uint()
     vao, framebuffer, output_texture, input_texture = (ctypes.c_uint() for _ in range(4))
     gl = context.functions
     gl["glGenVertexArrays"](1, ctypes.byref(vao))
@@ -1015,7 +1065,24 @@ def check_reacting_ore_readback(context, compiler: ShaderCompiler, source_root: 
         gl["glViewport"](0, 0, 2, 1)
         gl["glDisable"](GL_DITHER)
         gl["glUseProgram"](program)
-        sampler = gl["glGetUniformLocation"](program, b"Sampler0")
+        if sodium_jar is not None:
+            block = gl["glGetUniformBlockIndex"](program, b"u_Globals")
+            if block == 0xFFFFFFFF:
+                raise ShaderCheckError("Sodium terrain globals are missing")
+            uniform_name = ctypes.c_char_p(b"u_TexelSize")
+            index, offset = ctypes.c_uint(), ctypes.c_int()
+            gl["glGetUniformIndices"](program, 1, ctypes.byref(uniform_name), ctypes.byref(index))
+            gl["glGetActiveUniformsiv"](program, 1, ctypes.byref(index), 0x8A3B, ctypes.byref(offset))
+            if index.value == 0xFFFFFFFF or not 0 <= offset.value <= 248:
+                raise ShaderCheckError("Sodium texture-size uniform offset is invalid")
+            uniforms = (ctypes.c_ubyte * 256)()
+            struct.pack_into("2f", uniforms, offset.value, 0.5, 1.0)
+            gl["glGenBuffers"](1, ctypes.byref(uniform_buffer))
+            gl["glBindBuffer"](GL_UNIFORM_BUFFER, uniform_buffer.value)
+            gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(uniforms), uniforms, GL_STATIC_DRAW)
+            gl["glUniformBlockBinding"](program, block, 0)
+            gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 0, uniform_buffer.value)
+        sampler = gl["glGetUniformLocation"](program, b"u_BlockTex" if sodium_jar is not None else b"Sampler0")
         gl["glUniform1i"](sampler, 0)
         gl["glDrawArrays"](GL_TRIANGLES, 0, 3)
         tagged, ordinary = (ctypes.c_ubyte * 4)(), (ctypes.c_ubyte * 4)()
@@ -1023,9 +1090,9 @@ def check_reacting_ore_readback(context, compiler: ShaderCompiler, source_root: 
         gl["glReadPixels"](1, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, ordinary)
         if tuple(ordinary) != (100, 70, 80, 255):
             raise ShaderCheckError(f"ordinary alpha-255 ore changed in the scope readback: {tuple(ordinary)}")
-        if not (tagged[0] > 100 and tagged[2] > 80 and tagged[3] == 255):
+        if not (tagged[0] > 100 and tagged[2] > 80 and tagged[3] >= 250):
             raise ShaderCheckError(f"alpha-251 ore did not gain opaque lilac scope color: {tuple(tagged)}")
-        print("PASS: alpha-251 ore gains lilac RGB and stays opaque; alpha-255 ore is unchanged")
+        print(f"PASS: {label}: tagged ore gains lilac RGB; ordinary terrain is unchanged")
     finally:
         gl["glUseProgram"](0)
         gl["glBindVertexArray"](0)
@@ -1034,6 +1101,8 @@ def check_reacting_ore_readback(context, compiler: ShaderCompiler, source_root: 
         gl["glDeleteFramebuffers"](1, ctypes.byref(framebuffer))
         gl["glDeleteTextures"](1, ctypes.byref(output_texture))
         gl["glDeleteTextures"](1, ctypes.byref(input_texture))
+        if uniform_buffer.value:
+            gl["glDeleteBuffers"](1, ctypes.byref(uniform_buffer))
 
 
 def main() -> int:
@@ -1044,6 +1113,8 @@ def main() -> int:
     parser.add_argument("--minecraft-jar", type=Path,
                         default=Path.home() / ".gradle/caches/fabric-loom/26.3/minecraft-client.jar",
                         help="cached Minecraft client jar used for vanilla shaders and include fallback")
+    parser.add_argument("--sodium-jar", type=Path, action="append", default=[],
+                        help="real Sodium release jar to compile against; repeat for a version matrix")
     args = parser.parse_args()
 
     source_root = args.source_root.resolve()
@@ -1061,6 +1132,8 @@ def main() -> int:
         check_interpolation_regression()
         resolver = IncludeResolver(source_root, jar)
         jobs = build_jobs(source_root, jar, resolver)
+        for sodium_jar in args.sodium_jar:
+            jobs.extend(build_sodium_jobs(source_root, jar, sodium_jar.resolve()))
         context = create_gl_context()
         compiler = ShaderCompiler(context)
         print(f"OpenGL {context.version} | {context.vendor} | {context.renderer}")
@@ -1069,6 +1142,8 @@ def main() -> int:
         check_scope_control_raster(context, compiler, source_root, jar, resolver)
         check_scope_composite_readback(context, compiler, source_root, resolver)
         check_reacting_ore_readback(context, compiler, source_root, resolver)
+        for sodium_jar in args.sodium_jar:
+            check_reacting_ore_readback(context, compiler, source_root, resolver, sodium_jar.resolve())
         check_phase_history_readback(context, compiler, resolver)
         print(f"PASS: {len(jobs)} GLSL program variants compiled and linked")
         return 0

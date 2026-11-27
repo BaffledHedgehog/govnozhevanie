@@ -30,6 +30,8 @@ REQUIRED_ASSETS = {
     "assets/govnoshevanie2/textures/block/serenotenous_ore_reacting.png",
     "assets/govnoshevanie2/textures/block/serenotenous_ore_reacting.png.mcmeta",
     "assets/minecraft/shaders/core/terrain.fsh",
+    "assets/sodium/shaders/blocks/block_layer_opaque.vsh",
+    "assets/sodium/shaders/blocks/block_layer_opaque.fsh",
     "assets/govnoshevanie2/items/phaseleon_echo.json",
     "assets/govnoshevanie2/models/item/phaseleon_echo.json",
     "assets/govnoshevanie2/textures/entity/phaseleon_zombie.png",
@@ -150,11 +152,18 @@ def asset_path(namespace: str, path: str, kind: str, suffix: str) -> str:
     return f"assets/{namespace}/{kind}/{path}{suffix}"
 
 
-def validate_assets(pack: zipfile.ZipFile) -> dict:
+def validate_assets(pack: zipfile.ZipFile, *, require_pack_metadata: bool = False) -> dict:
     names = {name for name in pack.namelist() if not name.endswith("/")}
     missing = sorted(REQUIRED_ASSETS - names)
     invalid_json: list[str] = []
     missing_refs: list[str] = []
+    if require_pack_metadata:
+        try:
+            metadata = json.loads(pack.read("pack.mcmeta"))
+            if metadata.get("sodium", {}).get("ignored_shaders") != ["terrain.fsh"]:
+                invalid_json.append("pack.mcmeta: missing targeted Sodium terrain compatibility metadata")
+        except (KeyError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            invalid_json.append(f"pack.mcmeta: {exc}")
 
     for name in sorted(n for n in names if n.startswith("assets/govnoshevanie2/")
                        and n.endswith((".json", ".mcmeta"))):
@@ -255,7 +264,7 @@ def polymer_pack_check(host: str, port: int, timeout: float, pack_file: Path) ->
     if body != data:
         raise ValueError("HTTP pack bytes differ from server/polymer/resource_pack.zip")
     with zipfile.ZipFile(pack_file) as archive:
-        assets = validate_assets(archive)
+        assets = validate_assets(archive, require_pack_metadata=True)
     if assets["missing_assets"] or assets["invalid_json"] or assets["missing_references"]:
         raise ValueError("resource pack has missing or invalid assets: " + json.dumps(assets, ensure_ascii=False))
     return {
