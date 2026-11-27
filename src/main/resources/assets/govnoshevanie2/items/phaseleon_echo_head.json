@@ -1,0 +1,13 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "govnoshevanie2:item/phaseleon_echo_head",
+    "tints": [
+      {
+        "type": "minecraft:custom_model_data",
+        "index": 0,
+        "default": 13975295
+      }
+    ]
+  }
+}

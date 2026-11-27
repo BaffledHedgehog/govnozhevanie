@@ -100,8 +100,11 @@ class IncludeResolver:
         self.minecraft_jar = minecraft_jar
         self.dependency_jars = dependency_jars
 
-    def load(self, namespace: str, resource_path: str) -> str:
-        rel = Path("assets") / namespace / "shaders" / "include" / Path(resource_path)
+    def load(self, namespace: str, resource_path: str, *, direct: bool = False) -> str:
+        rel = Path("assets") / namespace / "shaders"
+        if not direct:
+            rel /= "include"
+        rel /= Path(resource_path)
         if rel.is_absolute() or ".." in rel.parts:
             raise ShaderCheckError(f"unsafe shader include path: {namespace}:{resource_path}")
         override = self.resource_root / rel
@@ -118,7 +121,7 @@ class IncludeResolver:
 
     def expand(self, source: str, label: str, stack: tuple[str, ...] = ()) -> str:
         lines: list[str] = []
-        include_re = re.compile(r"^\s*#include\s*<([a-z0-9_.-]+):([^>]+)>\s*$")
+        include_re = re.compile(r"^\s*#(include|import)\s*<([a-z0-9_.-]+):([^>]+)>\s*$")
         for line_number, line in enumerate(source.splitlines(), 1):
             match = include_re.match(line)
             if not match:
@@ -126,12 +129,13 @@ class IncludeResolver:
                     raise ShaderCheckError(f"unsupported include directive in {label}:{line_number}: {line.strip()}")
                 lines.append(line)
                 continue
-            key = f"{match.group(1)}:{match.group(2)}"
+            directive, namespace, resource_path = match.groups()
+            key = f"{namespace}:{resource_path}"
             if key in stack:
                 chain = " -> ".join((*stack, key))
                 raise ShaderCheckError(f"cyclic shader include: {chain}")
-            included = self.load(*key.split(":", 1))
-            lines.append(f"// begin include <{key}> from {label}:{line_number}")
+            included = self.load(namespace, resource_path, direct=directive == "import")
+            lines.append(f"// begin {directive} <{key}> from {label}:{line_number}")
             lines.append(self.expand(included, key, (*stack, key)))
             lines.append(f"// end include <{key}>")
         return "\n".join(lines) + "\n"
@@ -610,6 +614,62 @@ def build_sodium_jobs(source_root: Path, minecraft_jar: Path, sodium_jar: Path):
     return jobs
 
 
+def build_nvidium_jobs(source_root: Path, minecraft_jar: Path, nvidium_jar: Path,
+                       sodium_jar: Path):
+    """Compile the resource-pack adapter against the selected installed mod shaders."""
+    try:
+        with zipfile.ZipFile(nvidium_jar) as archive:
+            nvidium_version = json.loads(archive.read("fabric.mod.json"))["version"]
+        with zipfile.ZipFile(sodium_jar) as archive:
+            sodium_version = json.loads(archive.read("fabric.mod.json"))["version"]
+    except (KeyError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ShaderCheckError(f"cannot read Nvidium/Sodium mod metadata: {exc}") from exc
+
+    resolver = IncludeResolver(source_root, minecraft_jar, (nvidium_jar, sodium_jar))
+    fragment_path = source_root / "assets/nvidium/shaders/terrain/frag.frag"
+    fragment = read_shader(fragment_path, "Nvidium terrain fragment adapter", resolver)
+    jobs = []
+    oit_jobs = []
+    oit_variants = ((), ("OIT_ACCUMULATE",), ("OIT_ALPHA_ONLY",))
+    for sodium_format in (False, True):
+        for fog in (False, True):
+            for barycentric in (False, True):
+                for cutout in (False, True):
+                    for oit in oit_variants:
+                        # ShaderLoader.parse injects this constant in addition to config flags.
+                        defines = ["TEXTURE_MAX_SCALE 32768"]
+                        if sodium_format:
+                            defines.append("USE_SODIUM_VERTEX_FORMAT")
+                        if fog:
+                            defines.append("RENDER_FOG")
+                        if barycentric:
+                            defines.append("USE_NV_FRAGMENT_SHADER_BARYCENTRIC")
+                        if cutout:
+                            defines.append("ALPHA_CUTOUT")
+                        defines.extend(oit)
+                        defines = shader_defines(*defines)
+                        suffix = " ".join(defines) or "default"
+                        vertex = """#version 460
+                        #ifdef RENDER_FOG
+                        layout(location = 1) out Interpolants { vec2 v_FragDistance; vec2 uv; vec3 v_colour; } OUT;
+                        #else
+                        layout(location = 1) out Interpolants { vec2 uv; vec3 v_colour; } OUT;
+                        #endif
+                        void main() {
+                            vec2 p = gl_VertexID == 0 ? vec2(-1.0, -1.0) : gl_VertexID == 1 ? vec2(3.0, -1.0) : vec2(-1.0, 3.0);
+                            gl_Position = vec4(p, 0.0, 1.0);
+                        }
+                        """
+                        job = (f"Nvidium {nvidium_version} / Sodium {sodium_version} [{suffix}]",
+                               with_defines(vertex, defines), with_defines(fragment, defines))
+                        if oit:
+                            oit_jobs.append(job)
+                        else:
+                            jobs.append(job)
+    # Keep native OIT include failures last so non-OIT adapter variants still compile.
+    return jobs + oit_jobs
+
+
 def check_phase_history_readback(context, compiler: ShaderCompiler, resolver: IncludeResolver) -> None:
     """Exercise the real shared GLSL state helpers through a 1x1 RGBA8 framebuffer."""
     include = resolver.expand(
@@ -982,7 +1042,8 @@ def check_scope_composite_readback(context, compiler: ShaderCompiler, source_roo
 
 
 def check_reacting_ore_readback(context, compiler: ShaderCompiler, source_root: Path,
-                                resolver: IncludeResolver, sodium_jar: Path | None = None) -> None:
+                                resolver: IncludeResolver, sodium_jar: Path | None = None,
+                                nvidium_jar: Path | None = None) -> None:
     """Check the terrain alpha tag and shared spiral brighten only tagged opaque ore pixels."""
     terrain = (source_root / "assets/minecraft/shaders/core/terrain.fsh").read_text(encoding="utf-8")
     if "int(round(rawTexture.a * 255.0)) == 251" not in terrain or "if (reactingOre) fragColor.rgb = mix" not in terrain:
@@ -1012,7 +1073,16 @@ def check_reacting_ore_readback(context, compiler: ShaderCompiler, source_root: 
     }
     """
     label = "vanilla ore marker"
-    if sodium_jar is not None:
+    if nvidium_jar is not None:
+        label, _, fragment = build_nvidium_jobs(source_root, resolver.minecraft_jar, nvidium_jar, sodium_jar)[0]
+        vertex = """#version 460
+        layout(location = 1) out Interpolants { vec2 uv; vec3 v_colour; };
+        void main() {
+            vec2 p = gl_VertexID == 0 ? vec2(-1,-1) : gl_VertexID == 1 ? vec2(3,-1) : vec2(-1,3);
+            gl_Position = vec4(p,0,1); uv = p * 0.5 + 0.5; v_colour = vec3(1);
+        }
+        """
+    elif sodium_jar is not None:
         label, _, fragment = build_sodium_jobs(source_root, resolver.minecraft_jar, sodium_jar)[0]
         vertex = """#version 330
         #extension GL_ARB_separate_shader_objects : require
@@ -1066,23 +1136,28 @@ def check_reacting_ore_readback(context, compiler: ShaderCompiler, source_root: 
         gl["glDisable"](GL_DITHER)
         gl["glUseProgram"](program)
         if sodium_jar is not None:
-            block = gl["glGetUniformBlockIndex"](program, b"u_Globals")
+            block = gl["glGetUniformBlockIndex"](program, b"SceneData" if nvidium_jar else b"u_Globals")
             if block == 0xFFFFFFFF:
                 raise ShaderCheckError("Sodium terrain globals are missing")
-            uniform_name = ctypes.c_char_p(b"u_TexelSize")
-            index, offset = ctypes.c_uint(), ctypes.c_int()
-            gl["glGetUniformIndices"](program, 1, ctypes.byref(uniform_name), ctypes.byref(index))
-            gl["glGetActiveUniformsiv"](program, 1, ctypes.byref(index), 0x8A3B, ctypes.byref(offset))
-            if index.value == 0xFFFFFFFF or not 0 <= offset.value <= 248:
-                raise ShaderCheckError("Sodium texture-size uniform offset is invalid")
-            uniforms = (ctypes.c_ubyte * 256)()
-            struct.pack_into("2f", uniforms, offset.value, 0.5, 1.0)
+            uniforms = (ctypes.c_ubyte * 1024)()
+            fields = [(b"texelSize" if nvidium_jar else b"u_TexelSize", (0.5, 1.0))]
+            if nvidium_jar:
+                fields.append((b"screenSize", (1.0, 0.5)))
+            for field, values in fields:
+                uniform_name = ctypes.c_char_p(field)
+                index, offset = ctypes.c_uint(), ctypes.c_int()
+                gl["glGetUniformIndices"](program, 1, ctypes.byref(uniform_name), ctypes.byref(index))
+                gl["glGetActiveUniformsiv"](program, 1, ctypes.byref(index), 0x8A3B, ctypes.byref(offset))
+                if index.value == 0xFFFFFFFF or not 0 <= offset.value <= 1016:
+                    raise ShaderCheckError(f"Terrain uniform offset is invalid: {field}")
+                struct.pack_into("2f", uniforms, offset.value, *values)
             gl["glGenBuffers"](1, ctypes.byref(uniform_buffer))
             gl["glBindBuffer"](GL_UNIFORM_BUFFER, uniform_buffer.value)
             gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(uniforms), uniforms, GL_STATIC_DRAW)
             gl["glUniformBlockBinding"](program, block, 0)
             gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 0, uniform_buffer.value)
-        sampler = gl["glGetUniformLocation"](program, b"u_BlockTex" if sodium_jar is not None else b"Sampler0")
+        sampler_name = b"tex_diffuse" if nvidium_jar else b"u_BlockTex" if sodium_jar else b"Sampler0"
+        sampler = gl["glGetUniformLocation"](program, sampler_name)
         gl["glUniform1i"](sampler, 0)
         gl["glDrawArrays"](GL_TRIANGLES, 0, 3)
         tagged, ordinary = (ctypes.c_ubyte * 4)(), (ctypes.c_ubyte * 4)()
@@ -1115,6 +1190,8 @@ def main() -> int:
                         help="cached Minecraft client jar used for vanilla shaders and include fallback")
     parser.add_argument("--sodium-jar", type=Path, action="append", default=[],
                         help="real Sodium release jar to compile against; repeat for a version matrix")
+    parser.add_argument("--nvidium-jar", type=Path,
+                        help="installed Nvidium jar for compiling its resource-pack shader adapter")
     args = parser.parse_args()
 
     source_root = args.source_root.resolve()
@@ -1125,26 +1202,57 @@ def main() -> int:
     if not jar.is_file():
         print(f"ERROR: Minecraft client jar not found: {jar}", file=sys.stderr)
         return 1
+    sodium_jars = [path.resolve() for path in args.sodium_jar]
+    nvidium_jar = args.nvidium_jar.resolve() if args.nvidium_jar else None
+    if nvidium_jar is not None and not sodium_jars:
+        sodium_jars = sorted(nvidium_jar.parent.glob("sodium-fabric*.jar"))
+        if len(sodium_jars) != 1:
+            print("ERROR: --nvidium-jar needs one sibling sodium-fabric jar or an explicit --sodium-jar",
+                  file=sys.stderr)
+            return 1
+        sodium_jars = [path.resolve() for path in sodium_jars]
+    for dependency in (*sodium_jars, *((nvidium_jar,) if nvidium_jar else ())):
+        if not dependency.is_file():
+            print(f"ERROR: shader dependency jar not found: {dependency}", file=sys.stderr)
+            return 1
 
     context = None
     compiler = None
+    nvidium_oit_failures = []
     try:
         check_interpolation_regression()
         resolver = IncludeResolver(source_root, jar)
         jobs = build_jobs(source_root, jar, resolver)
-        for sodium_jar in args.sodium_jar:
-            jobs.extend(build_sodium_jobs(source_root, jar, sodium_jar.resolve()))
+        for sodium_jar in sodium_jars:
+            jobs.extend(build_sodium_jobs(source_root, jar, sodium_jar))
+            if nvidium_jar is not None:
+                jobs.extend(build_nvidium_jobs(source_root, jar, nvidium_jar, sodium_jar))
         context = create_gl_context()
         compiler = ShaderCompiler(context)
         print(f"OpenGL {context.version} | {context.vendor} | {context.renderer}")
         for label, vertex, fragment in jobs:
-            compiler.check_program(label, vertex, fragment)
+            try:
+                compiler.check_program(label, vertex, fragment)
+            except ShaderCheckError as exc:
+                if label.startswith("Nvidium") and "OIT " in label:
+                    nvidium_oit_failures.append((label, str(exc)))
+                    continue
+                raise
         check_scope_control_raster(context, compiler, source_root, jar, resolver)
         check_scope_composite_readback(context, compiler, source_root, resolver)
         check_reacting_ore_readback(context, compiler, source_root, resolver)
-        for sodium_jar in args.sodium_jar:
-            check_reacting_ore_readback(context, compiler, source_root, resolver, sodium_jar.resolve())
+        for sodium_jar in sodium_jars:
+            check_reacting_ore_readback(context, compiler, source_root, resolver, sodium_jar)
+            if nvidium_jar is not None:
+                check_reacting_ore_readback(context, compiler, source_root, resolver, sodium_jar, nvidium_jar)
         check_phase_history_readback(context, compiler, resolver)
+        if nvidium_oit_failures:
+            label, detail = nvidium_oit_failures[0]
+            diagnostic = next((line.strip() for line in detail.splitlines() if "error C" in line),
+                              detail.splitlines()[0])
+            print(f"FAIL: {len(nvidium_oit_failures)} Nvidium OIT variants failed; first: {label}: {diagnostic}",
+                  file=sys.stderr)
+            return 1
         print(f"PASS: {len(jobs)} GLSL program variants compiled and linked")
         return 0
     except UnsupportedGL as exc:

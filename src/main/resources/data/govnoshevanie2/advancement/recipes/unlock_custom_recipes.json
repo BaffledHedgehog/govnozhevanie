@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "joined_world": {"trigger": "minecraft:tick"}
+  },
+  "rewards": {
+    "recipes": [
+      "govnoshevanie2:reacting_spyglass",
+      "govnoshevanie2:mechanism_heart",
+      "govnoshevanie2:miner_core",
+      "govnoshevanie2:living_drill",
+      "govnoshevanie2:serenotenous_orb_from_shards"
+    ]
+  }
+}

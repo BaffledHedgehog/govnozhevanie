@@ -1,8 +1,6 @@
 package dev.govnoshevanie2;
 
-import eu.pb4.polymer.virtualentity.api.ElementHolder;
 import eu.pb4.polymer.virtualentity.api.attachment.ChunkAttachment;
-import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -11,7 +9,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,11 +17,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -51,7 +44,7 @@ public final class PhaseEffects {
         Identifier screen;
     }
     private record Teleport(ServerLevel level, Vec3 destination, long due) {}
-    private record Echo(ElementHolder holder, ItemDisplayElement display, long born, long until) {}
+    private record Echo(PhaseEcho image, long born, long until) {}
     private record Attack(DamageSource source, Vec3 destination) {}
 
     private PhaseEffects() {}
@@ -69,7 +62,7 @@ public final class PhaseEffects {
             for (var player : server.getPlayerList().getPlayers()) clearEffects(player, false);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-            for (var echo : ECHOES) echo.holder.destroy();
+            for (var echo : ECHOES) echo.image.holder.destroy();
             ECHOES.clear();
             PENDING.clear();
             VIEWERS.clear();
@@ -124,32 +117,18 @@ public final class PhaseEffects {
         var level = (ServerLevel)zombie.level();
         // The mob moves immediately. The actual model, rather than cached screen pixels, stays here.
         Vec3 before = zombie.position();
-        if (!SafeTeleport.isSafe(level, zombie, destination) || !zombie.teleportTo(level,
+        if (!SafeTeleport.isSafe(level, zombie, destination)) return;
+        var image = new PhaseEcho(zombie);
+        if (!zombie.teleportTo(level,
                 destination.x, destination.y, destination.z, java.util.Set.of(),
-                zombie.getYRot(), zombie.getXRot(), true)) return;
-        if (ECHOES.size() == MAX_ECHOES) ECHOES.removeFirst().holder.destroy();
-        var display = new ItemDisplayElement(echoItem(1));
-        display.setItemDisplayContext(ItemDisplayContext.NONE);
-        display.setDisplaySize(1, 2.5f);
-        display.setViewRange(1);
-        display.setYaw(zombie.yBodyRot);
-        float scale = zombie.getScale() * .9375f; // Match the native Avatar renderer's model scale.
-        display.setScale(new Vector3f(scale));
-        display.setTranslation(new Vector3f(0, scale * .5f, 0));
-        var holder = new ElementHolder();
-        holder.addElement(display);
-        ChunkAttachment.of(holder, level, before);
-        ECHOES.add(new Echo(holder, display, ticks, ticks + ECHO_TICKS));
+                zombie.getYRot(), zombie.getXRot(), true)) { image.holder.destroy(); return; }
+        if (eu.pb4.polymer.core.api.entity.PolymerEntity.get(zombie) instanceof PhaseleonPresentation presentation)
+            presentation.echoTeleported();
+        if (ECHOES.size() == MAX_ECHOES) ECHOES.removeFirst().image.holder.destroy();
+        ChunkAttachment.of(image.holder, level, before);
+        ECHOES.add(new Echo(image, ticks, ticks + ECHO_TICKS));
         level.playSound(null, before.x, before.y, before.z,
                 Content.PHASE_TELEPORT_MOB, SoundSource.HOSTILE, 1, 1);
-    }
-
-    private static ItemStack echoItem(float opacity) {
-        var stack = new ItemStack(Content.PHASE_ECHO);
-        int green = 62 + Math.round(193 * (1 - opacity));
-        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(java.util.List.of(),
-                java.util.List.of(), java.util.List.of(), java.util.List.of((213 << 16) | (green << 8) | 255)));
-        return stack;
     }
 
     private static void tick() {
@@ -190,14 +169,13 @@ public final class PhaseEffects {
         for (Iterator<Echo> iterator = ECHOES.iterator(); iterator.hasNext();) {
             var echo = iterator.next();
             if (ticks >= echo.until) {
-                echo.holder.destroy();
+                echo.image.holder.destroy();
                 iterator.remove();
             } else if (((ticks - echo.born) & 1) == 0) {
                 float age = (float)(ticks - echo.born) / ECHO_TICKS;
                 float fade = Math.clamp((age - .1f) / .9f, 0, 1);
                 float opacity = 1 - fade * fade * (3 - 2 * fade);
-                echo.display.setItem(echoItem(opacity));
-                echo.holder.tick();
+                echo.image.opacity(opacity);
             }
         }
         var viewers = VIEWERS.entrySet().iterator();

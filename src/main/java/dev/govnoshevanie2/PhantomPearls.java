@@ -4,7 +4,6 @@ import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -37,7 +36,7 @@ public final class PhantomPearls {
             if (!original.is(Items.ENDER_PEARL)) return client;
             client = client.copy();
             var lore = new ArrayList<>(client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
-            lore.add(Component.translatable("item.minecraft.ender_pearl.description"));
+            lore.add(Content.description("item.minecraft.ender_pearl.description"));
             client.set(DataComponents.LORE, new ItemLore(lore));
             return client;
         });

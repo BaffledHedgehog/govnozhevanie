@@ -122,6 +122,55 @@ def validate_telescope_content(archive: zipfile.ZipFile, names: set[str], errors
             errors.append("Reacting ore animation metadata differs from the source ore metadata")
 
 
+def validate_echo_models(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
+    """Ensure the six echo item models share the generated skin and tint contract."""
+    skin = "govnoshevanie2:item/phaseleon_echo"
+    if "assets/govnoshevanie2/textures/item/phaseleon_echo.png" not in names:
+        errors.append("Missing generated phaseleon echo skin")
+    bounds = {"head": ([4, 8, 4], [12, 16, 12]), "body": ([4, -4, 6], [12, 8, 10]),
+              "right_arm": ([7, -2, 6], [11, 10, 10]), "left_arm": ([5, -2, 6], [9, 10, 10]),
+              "right_leg": ([6, -4, 6], [10, 8, 10]), "left_leg": ([6, -4, 6], [10, 8, 10])}
+    for part in ("head", "body", "right_arm", "left_arm", "right_leg", "left_leg"):
+        item_path = f"assets/govnoshevanie2/items/phaseleon_echo_{part}.json"
+        model_path = f"assets/govnoshevanie2/models/item/phaseleon_echo_{part}.json"
+        if item_path not in names or model_path not in names:
+            errors.append(f"Missing phaseleon echo {part} item definition/model")
+            continue
+        definition = json.loads(archive.read(item_path))
+        model_data = definition.get("model", {})
+        if (model_data.get("model") != f"govnoshevanie2:item/phaseleon_echo_{part}"
+                or model_data.get("tints") != [{"type": "minecraft:custom_model_data", "index": 0, "default": 13975295}]):
+            errors.append(f"Unexpected phaseleon echo item definition: {item_path}")
+        model = json.loads(archive.read(model_path))
+        if (model.get("textures", {}).get("skin") != skin
+                or model.get("textures", {}).get("particle") != skin
+                or len(model.get("elements", [])) != 1
+                or any(face.get("tintindex") != 0 for face in model["elements"][0].get("faces", {}).values())):
+            errors.append(f"Unexpected phaseleon echo part model: {model_path}")
+        elif ((model["elements"][0].get("from"), model["elements"][0].get("to")) != bounds[part]
+              or set(model["elements"][0].get("faces", {})) != {"north", "south", "east", "west", "up", "down"}):
+            errors.append(f"Echo bone geometry/pivot differs from the native avatar: {model_path}")
+
+
+def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
+    path = "data/govnoshevanie2/advancement/recipes/unlock_custom_recipes.json"
+    if path not in names:
+        errors.append("Missing recipe-book unlock advancement")
+        return
+    advancement = json.loads(archive.read(path))
+    expected = set()
+    prefix = "data/govnoshevanie2/recipe/"
+    for name in names:
+        if name.startswith(prefix) and name.endswith(".json"):
+            recipe = json.loads(archive.read(name))
+            if recipe.get("type", "").startswith("minecraft:crafting_"):
+                expected.add("govnoshevanie2:" + name[len(prefix):-5])
+    if set(advancement.get("rewards", {}).get("recipes", [])) != expected:
+        errors.append("Recipe book does not unlock every custom crafting recipe")
+    if advancement.get("criteria", {}).get("joined_world", {}).get("trigger") != "minecraft:tick":
+        errors.append("Recipe-book unlocks are not available to new and existing players on tick")
+
+
 def class_members(data: bytes) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
     """Inspect field/method descriptors without loading Minecraft or using reflection."""
     offset = 8
@@ -340,14 +389,17 @@ def main() -> int:
         names = set(archive.namelist())
         validate_item_atlas(archive, names, errors)
         validate_telescope_content(archive, names, errors)
+        validate_echo_models(archive, names, errors)
+        validate_recipe_book(archive, names, errors)
         for name in sorted(names):
             if name.endswith(".json"):
                 try:
                     json.loads(archive.read(name))
                 except (ValueError, UnicodeDecodeError) as exc:
                     errors.append(f"{name}: {exc}")
-            if name.startswith("data/") and any(part in name.split("/") for part in
-                    ("recipes", "loot_tables", "configured_feature", "block_tags")):
+            parts = name.split("/")
+            if (len(parts) > 2 and parts[0] == "data" and parts[2] in
+                    ("recipes", "loot_tables", "configured_feature", "block_tags", "advancements")):
                 errors.append(f"Obsolete data directory: {name}")
         languages = {lang: json.loads(archive.read(f"assets/govnoshevanie2/lang/{lang}.json"))
                      for lang in ("en_us", "ru_ru")}

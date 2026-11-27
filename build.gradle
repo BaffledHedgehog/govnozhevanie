@@ -37,6 +37,13 @@ processResources {
                 new File(destinationDir, skinPath).absolutePath).inheritIO().start().waitFor()
         if (exit != 0) throw new GradleException('Legacy skin conversion failed')
 
+        def echoSkinPath = 'assets/govnoshevanie2/textures/item/phaseleon_echo.png'
+        exit = new ProcessBuilder(javaPath, '-Xmx128m', '-Djava.awt.headless=true',
+                file('scripts/java/PrepareSkin.java').absolutePath,
+                '--echo-skin', new File(destinationDir, skinPath).absolutePath,
+                new File(destinationDir, echoSkinPath).absolutePath).inheritIO().start().waitFor()
+        if (exit != 0) throw new GradleException('Echo skin texture generation failed')
+
         def reactingOrePath = 'assets/govnoshevanie2/textures/block/serenotenous_ore_reacting.png'
         exit = new ProcessBuilder(javaPath, '-Xmx128m', '-Djava.awt.headless=true',
                 file('scripts/java/PrepareSkin.java').absolutePath,

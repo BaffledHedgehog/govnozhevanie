@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -48,16 +47,15 @@ public final class VerificationCommand {
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 dispatcher.register(literal("govnoshevanie2")
+                        .requires(VerificationCommand::isConsole)
                         .then(literal("verify")
-                                .requires(VerificationCommand::isAdmin)
                                 .executes(context -> verify(context.getSource())))
                         .then(literal("scan")
-                                .requires(VerificationCommand::isAdmin)
                                 .executes(context -> scanLoaded(context.getSource())))));
     }
 
-    private static boolean isAdmin(CommandSourceStack source) {
-        return source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+    private static boolean isConsole(CommandSourceStack source) {
+        return source.getEntity() == null && "Server".equals(source.getTextName());
     }
 
     private static int verify(CommandSourceStack source) {
@@ -72,31 +70,31 @@ public final class VerificationCommand {
         checkPolymerState(failures);
 
         if (failures.isEmpty()) {
-            source.sendSuccess(() -> Component.translatable("govnoshevanie2.command.verify.pass", LOOT_SAMPLES), false);
+            source.sendSuccess(() -> Diagnostics.message("govnoshevanie2.command.verify.pass", LOOT_SAMPLES), false);
             return 1;
         }
 
         var details = Component.empty();
         for (int i = 0; i < failures.size(); i++) {
-            if (i > 0) details.append(Component.translatable("govnoshevanie2.command.list_separator"));
+            if (i > 0) details.append(Component.literal("; "));
             details.append(failures.get(i));
         }
-        source.sendFailure(Component.translatable("govnoshevanie2.command.verify.fail", details));
+        source.sendFailure(Diagnostics.message("govnoshevanie2.command.verify.fail", details));
         return 0;
     }
 
     private static void checkRegistryEntries(List<Component> failures) {
         if (BuiltInRegistries.BLOCK.getOptional(Govnoshevanie2.id("serenotenous_ore")).orElse(null) != Content.ORE) {
-            failures.add(Component.translatable("govnoshevanie2.verify.registry_ore_block"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.registry_ore_block"));
         }
         if (BuiltInRegistries.ITEM.getOptional(Govnoshevanie2.id("serenotenous_ore")).orElse(null) != Content.ORE_ITEM) {
-            failures.add(Component.translatable("govnoshevanie2.verify.registry_ore_item"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.registry_ore_item"));
         }
         if (BuiltInRegistries.ITEM.getOptional(Govnoshevanie2.id("serenotenous_shard")).orElse(null) != Content.SHARD) {
-            failures.add(Component.translatable("govnoshevanie2.verify.registry_shard"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.registry_shard"));
         }
         if (BuiltInRegistries.ITEM.getOptional(Govnoshevanie2.id("serenotenous_orb")).orElse(null) != Content.ORB) {
-            failures.add(Component.translatable("govnoshevanie2.verify.registry_orb"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.registry_orb"));
         }
     }
 
@@ -106,28 +104,28 @@ public final class VerificationCommand {
                 || !new ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(state)
                 || new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(state)
                 || new ItemStack(Items.DIAMOND_AXE).isCorrectToolForDrops(state)) {
-            failures.add(Component.translatable("govnoshevanie2.verify.harvest_tools"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.harvest_tools"));
         }
         if (!Content.ORE_ITEM.getDescriptionId().equals(Content.ORE.getDescriptionId())) {
-            failures.add(Component.translatable("govnoshevanie2.verify.ore_item_name"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.ore_item_name"));
         }
     }
 
     private static void checkOreMovement(List<Component> failures) {
         if (!Content.ORE.defaultBlockState().isRandomlyTicking()) {
-            failures.add(Component.translatable("govnoshevanie2.verify.ore_random_ticks"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.ore_random_ticks"));
         }
         Block[] hosts = {Blocks.STONE, Blocks.DEEPSLATE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE, Blocks.TUFF};
         for (Block host : hosts) {
             if (!OreMovement.isHost(host.defaultBlockState())) {
-                failures.add(Component.translatable("govnoshevanie2.verify.ore_host_missing", host.getName()));
+                failures.add(Diagnostics.message("govnoshevanie2.verify.ore_host_missing", host.getName()));
                 break;
             }
         }
         Block[] rejected = {Blocks.AIR, Blocks.WATER, Blocks.CHEST, Content.ORE};
         for (Block block : rejected) {
             if (OreMovement.isHost(block.defaultBlockState())) {
-                failures.add(Component.translatable("govnoshevanie2.verify.ore_host_rejected", block.getName()));
+                failures.add(Diagnostics.message("govnoshevanie2.verify.ore_host_rejected", block.getName()));
                 break;
             }
         }
@@ -138,7 +136,7 @@ public final class VerificationCommand {
                 Govnoshevanie2.id("blocks/serenotenous_ore"));
         LootTable table = server.reloadableRegistries().getLootTable(key);
         if (table == LootTable.EMPTY) {
-            failures.add(Component.translatable("govnoshevanie2.verify.loot_missing"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.loot_missing"));
             return;
         }
 
@@ -172,7 +170,7 @@ public final class VerificationCommand {
                 onlyShards &= drop.getItem() == Content.SHARD;
             }
             if (!onlyShards || shardCount < 1 || shardCount > 3) {
-                failures.add(Component.translatable("govnoshevanie2.verify.loot_normal_sample", i));
+                failures.add(Diagnostics.message("govnoshevanie2.verify.loot_normal_sample", i));
                 break;
             }
 
@@ -184,7 +182,7 @@ public final class VerificationCommand {
                 oreCount += drop.getCount();
             }
             if (!onlyOre || oreCount != 1) {
-                failures.add(Component.translatable("govnoshevanie2.verify.loot_silk_sample", i));
+                failures.add(Diagnostics.message("govnoshevanie2.verify.loot_silk_sample", i));
                 break;
             }
         }
@@ -195,17 +193,17 @@ public final class VerificationCommand {
                 Govnoshevanie2.id("serenotenous_ore_smelting"));
         RecipeHolder<?> holder = server.getRecipeManager().byKey(key).orElse(null);
         if (holder == null || !(holder.value() instanceof AbstractCookingRecipe recipe)) {
-            failures.add(Component.translatable("govnoshevanie2.verify.smelting_missing"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.smelting_missing"));
             return;
         }
         SingleRecipeInput input = new SingleRecipeInput(new ItemStack(Content.ORE_ITEM));
         if (!recipe.matches(input, level)) {
-            failures.add(Component.translatable("govnoshevanie2.verify.smelting_ingredient"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.smelting_ingredient"));
             return;
         }
         ItemStack result = recipe.assemble(input);
         if (result.isEmpty() || result.getItem() != Content.ORB || result.getCount() != 1) {
-            failures.add(Component.translatable("govnoshevanie2.verify.smelting_result"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.smelting_result"));
         }
     }
 
@@ -214,19 +212,19 @@ public final class VerificationCommand {
                 Govnoshevanie2.id("serenotenous_orb_from_shards"));
         RecipeHolder<?> holder = server.getRecipeManager().byKey(key).orElse(null);
         if (holder == null || !(holder.value() instanceof ShapedRecipe recipe)) {
-            failures.add(Component.translatable("govnoshevanie2.verify.crafting_missing"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.crafting_missing"));
             return;
         }
         var ingredients = new ArrayList<ItemStack>(9);
         for (int i = 0; i < 9; i++) ingredients.add(new ItemStack(Content.SHARD));
         CraftingInput input = CraftingInput.of(3, 3, ingredients);
         if (recipe.getWidth() != 3 || recipe.getHeight() != 3 || !recipe.matches(input, level)) {
-            failures.add(Component.translatable("govnoshevanie2.verify.crafting_ingredient"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.crafting_ingredient"));
             return;
         }
         ItemStack result = recipe.assemble(input);
         if (result.isEmpty() || result.getItem() != Content.ORB || result.getCount() != 1) {
-            failures.add(Component.translatable("govnoshevanie2.verify.crafting_result"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.crafting_result"));
         }
     }
 
@@ -254,7 +252,7 @@ public final class VerificationCommand {
         if (holder == null || !(holder.value() instanceof ShapedRecipe recipe)
                 || !recipe.matches(input, level) || !recipe.assemble(input).is(expected)
                 || recipe.assemble(input).getCount() != 1) {
-            failures.add(Component.translatable("govnoshevanie2.verify.machine_recipe", id));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.machine_recipe", id));
         }
     }
 
@@ -320,11 +318,11 @@ public final class VerificationCommand {
             }
         }
 
-        Component depthSummary = oreCount == 0 ? Component.translatable("govnoshevanie2.scan.no_ore")
-                : Component.translatable("govnoshevanie2.scan.depth", minDepth, maxDepth);
-        Component chunkSummary = oreChunks == 0 ? Component.translatable("govnoshevanie2.scan.no_ore_chunks")
-                : Component.translatable("govnoshevanie2.scan.ore_chunks", oreChunks, minChunkOreCount, maxChunkOreCount);
-        Component summary = Component.translatable("govnoshevanie2.scan.summary", SCAN_RADIUS, chunksScanned,
+        Component depthSummary = oreCount == 0 ? Diagnostics.message("govnoshevanie2.scan.no_ore")
+                : Diagnostics.message("govnoshevanie2.scan.depth", minDepth, maxDepth);
+        Component chunkSummary = oreChunks == 0 ? Diagnostics.message("govnoshevanie2.scan.no_ore_chunks")
+                : Diagnostics.message("govnoshevanie2.scan.ore_chunks", oreChunks, minChunkOreCount, maxChunkOreCount);
+        Component summary = Diagnostics.message("govnoshevanie2.scan.summary", SCAN_RADIUS, chunksScanned,
                 oreCount, invalidBiomeCount, invalidDepthCount, outsideNaturalSize, depthSummary, chunkSummary);
         source.sendSuccess(() -> summary, false);
         return 1;
@@ -332,13 +330,13 @@ public final class VerificationCommand {
 
     private static void checkPolymerState(List<Component> failures) {
         if (!(Content.ORE instanceof PolymerTexturedBlock polymerBlock)) {
-            failures.add(Component.translatable("govnoshevanie2.verify.polymer_type"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.polymer_type"));
             return;
         }
         BlockState clientState = polymerBlock.getPolymerBlockState(Content.ORE.defaultBlockState(), null);
         if (clientState == null || clientState.isAir()
                 || !"minecraft".equals(BuiltInRegistries.BLOCK.getKey(clientState.getBlock()).getNamespace())) {
-            failures.add(Component.translatable("govnoshevanie2.verify.polymer_state"));
+            failures.add(Diagnostics.message("govnoshevanie2.verify.polymer_state"));
         }
     }
 }

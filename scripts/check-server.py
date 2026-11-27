@@ -32,6 +32,7 @@ REQUIRED_ASSETS = {
     "assets/minecraft/shaders/core/terrain.fsh",
     "assets/sodium/shaders/blocks/block_layer_opaque.vsh",
     "assets/sodium/shaders/blocks/block_layer_opaque.fsh",
+    "assets/nvidium/shaders/terrain/frag.frag",
     "assets/govnoshevanie2/items/phaseleon_echo.json",
     "assets/govnoshevanie2/models/item/phaseleon_echo.json",
     "assets/govnoshevanie2/textures/entity/phaseleon_zombie.png",
@@ -58,6 +59,11 @@ REQUIRED_ASSETS = {
     "assets/govnoshevanie2/lang/en_us.json",
     "assets/govnoshevanie2/lang/ru_ru.json",
 }
+REQUIRED_ASSETS.update(
+    f"assets/govnoshevanie2/{category}/phaseleon_echo_{part}.json"
+    for category in ("items", "models/item")
+    for part in ("head", "body", "right_arm", "left_arm", "right_leg", "left_leg")
+)
 
 
 def encode_varint(value: int) -> bytes:
@@ -164,6 +170,11 @@ def validate_assets(pack: zipfile.ZipFile, *, require_pack_metadata: bool = Fals
                 invalid_json.append("pack.mcmeta: missing targeted Sodium terrain compatibility metadata")
         except (KeyError, UnicodeDecodeError, json.JSONDecodeError) as exc:
             invalid_json.append(f"pack.mcmeta: {exc}")
+        for language in ("en_us", "ru_ru"):
+            translations = json.loads(pack.read(f"assets/govnoshevanie2/lang/{language}.json"))
+            if any(key.startswith(("govnoshevanie2.verify.", "govnoshevanie2.scan.", "govnoshevanie2.command.verify."))
+                   for key in translations):
+                invalid_json.append(f"{language}: internal diagnostic strings leaked into the resource pack")
 
     for name in sorted(n for n in names if n.startswith("assets/govnoshevanie2/")
                        and n.endswith((".json", ".mcmeta"))):

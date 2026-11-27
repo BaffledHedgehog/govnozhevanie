@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-27",
+  "minecraft": "26.3",
+  "mod_sha256": "db7931d670a57af1fd885e87404b1b94a4245728eb9311424e68167bc9224c37",
+  "offline_build": "PASS",
+  "native_avatar_reference": {
+    "pose_cases": 128,
+    "joint_transforms": "PASS",
+    "item_display_basis_and_positive_culling": "PASS"
+  },
+  "gpu": {
+    "program_variants": 170,
+    "vanilla_sodium_0_9_2_sodium_beta_0_9_4_beta2": "PASS",
+    "nvidium_0_4_4_beta7_with_both_sodium_versions": "PASS",
+    "marked_ore_lilac_and_ordinary_terrain_unchanged_readbacks": "PASS"
+  },
+  "native_server_probe": {
+    "status": "PASS",
+    "echo_parts": 6,
+    "pose_frozen": true,
+    "positive_culling": true,
+    "recipe_book_unlocks": 5,
+    "white_nonitalic_descriptions": true
+  },
+  "native_content_verify": "PASS",
+  "resource_pack": {
+    "url": "http://127.0.0.1:25565/eu.pb4.polymer.autohost/polymer/resources+50ea38cc9245631fba96a7d857147de0353adfe3.zip",
+    "http_status": 200,
+    "content_type": "application/zip",
+    "sha1": "50ea38cc9245631fba96a7d857147de0353adfe3",
+    "bytes": 364845,
+    "exact_match": true,
+    "assets": {
+      "zip_entries": 90,
+      "required_assets": 49,
+      "missing_assets": [],
+      "invalid_json": [],
+      "missing_references": []
+    }
+  },
+  "client_language_diagnostics_removed": true,
+  "server_only_diagnostic_commands": true,
+  "cleanup": {
+    "temporary_server_mod_removed": true,
+    "probe_world_entities_or_blocks_created": false,
+    "temporary_forceloads": 0,
+    "server_stopped": true,
+    "ledger_queue_drained": true
+  },
+  "limitations": [
+    "Client-side frame/subtick timing is not available to a vanilla server; echo animation follows movement packets and native pose formulas.",
+    "Voxy far-LOD cached terrain cannot be targeted as server-tracked mobs.",
+    "A rendered Minecraft client was not used for gameplay verification."
+  ]
+}

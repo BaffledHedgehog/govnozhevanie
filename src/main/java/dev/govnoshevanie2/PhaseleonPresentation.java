@@ -9,6 +9,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket.AttributeSnapshot;
+import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerPlayerConnection;
@@ -32,6 +34,7 @@ import java.util.UUID;
 /** Polymer changes only the client representation; the native zombie keeps its AI and UUID. */
 public final class PhaseleonPresentation implements PolymerEntity {
     private final Zombie zombie;
+    private final PhaseEcho.Motion echoMotion;
     private final List<SynchedEntityData.DataValue<?>> metadata;
     private final HashMap<UUID, Viewer> viewers = new HashMap<>();
     private static final class Viewer {
@@ -61,11 +64,26 @@ public final class PhaseleonPresentation implements PolymerEntity {
 
     public PhaseleonPresentation(Zombie zombie) {
         this.zombie = zombie;
+        echoMotion = new PhaseEcho.Motion(zombie);
         metadata = new Model(zombie).getEntityData().getNonDefaultValues().stream()
                 .filter(value -> value.id() >= Model.FIRST_FIELD).toList();
     }
 
     @Override public EntityType<?> getPolymerEntityType(PacketContext context) { return EntityTypes.MANNEQUIN; }
+
+    @Override public void beforeEntityTrackerTick(Set<ServerPlayerConnection> connections) {
+        if (!connections.isEmpty()) echoMotion.tick(zombie);
+    }
+
+    HumanoidPose.Part[] captureEchoPose() { return echoMotion.snapshot(zombie); }
+
+    @Override public void onEntityPacketSent(java.util.function.Consumer<Packet<?>> consumer, Packet<?> packet) {
+        if (packet instanceof ClientboundMoveEntityPacket movement && movement.hasPosition())
+            echoMotion.receiveMovement(zombie);
+        consumer.accept(packet);
+    }
+
+    void echoTeleported() { echoMotion.teleported(zombie); }
 
     @Override public void modifyRawTrackedData(List<SynchedEntityData.DataValue<?>> data, ServerPlayer viewer,
                                                boolean initial) {

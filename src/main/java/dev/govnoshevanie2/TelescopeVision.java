@@ -40,7 +40,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Recipient-only projection. Work is bounded and runs only while this spyglass is in use. */
 public final class TelescopeVision {
-    private static final int RANGE = 96, MAX_MOBS = 128, MAX_ORES = 2048;
+    private static final int ORE_RANGE = 96, MAX_MOBS = 128, MAX_ORES = 2048;
     private static final double COS = Math.cos(Math.toRadians(20));
     private static final ConcurrentHashMap<ServerPlayer, Session> ACTIVE = new ConcurrentHashMap<>();
     private static BlockState reactingOre;
@@ -139,23 +139,32 @@ public final class TelescopeVision {
                 ClientboundSetPlayerTeamPacket.createPlayerPacket(team, mob.getStringUUID(), ClientboundSetPlayerTeamPacket.Action.ADD));
     }
 
-    private static boolean inCone(Vec3 eye, Vec3 look, double x, double y, double z, double radius) {
+    private static double mobRange(ServerPlayer player) {
+        // Entity tracking is capped by the recipient's chunk tracking view. The client's
+        // entity-distance slider does not arrive as a separate server-side setting.
+        if (player.getChunkTrackingView() instanceof net.minecraft.server.level.ChunkTrackingView.Positioned view)
+            return (view.viewDistance() + 1) * 16;
+        return Math.min(player.requestedViewDistance(), player.level().getServer().getPlayerList().getViewDistance()) * 16;
+    }
+
+    private static boolean inCone(Vec3 eye, Vec3 look, double x, double y, double z, double radius, double range) {
         double dx = x-eye.x, dy = y-eye.y, dz = z-eye.z;
         double distance = Math.sqrt(dx*dx + dy*dy + dz*dz);
-        return distance <= RANGE + radius && dx*look.x + dy*look.y + dz*look.z >= COS*distance-radius;
+        return distance <= range + radius && dx*look.x + dy*look.y + dz*look.z >= COS*distance-radius;
     }
 
     private static void scan(Session session) {
         var player = session.player;
         Vec3 eye = player.getEyePosition(), look = player.getLookAngle();
+        double range = mobRange(player);
         if ((BlockPos.containing(session.anchor).getX() >> 4) != (player.blockPosition().getX() >> 4)
                 || (BlockPos.containing(session.anchor).getZ() >> 4) != (player.blockPosition().getZ() >> 4)) {
             session.anchor = eye;
             session.holder.tick();
         }
         session.candidates.clear();
-        session.level.getEntities(EntityTypeTest.forClass(Mob.class), new AABB(eye, eye.add(look.scale(RANGE))).inflate(36),
-                mob -> mob.isAlive() && inCone(eye, look, mob.getX(), mob.getY()+mob.getBbHeight()*.5, mob.getZ(), mob.getBbWidth())
+        session.level.getEntities(EntityTypeTest.forClass(Mob.class), new AABB(eye, eye.add(look.scale(range))).inflate(range * .4 + 2),
+                mob -> mob.isAlive() && inCone(eye, look, mob.getX(), mob.getY()+mob.getBbHeight()*.5, mob.getZ(), mob.getBbWidth(), range)
                         && PlayerLookup.tracking(mob).contains(player), session.candidates, MAX_MOBS);
         var next = session.spareMobs;
         next.clear();
@@ -178,15 +187,15 @@ public final class TelescopeVision {
 
         var found = session.scratch;
         found.clear();
-        int minX = ((int)Math.floor(eye.x)-RANGE)>>4, maxX = ((int)Math.floor(eye.x)+RANGE)>>4;
-        int minZ = ((int)Math.floor(eye.z)-RANGE)>>4, maxZ = ((int)Math.floor(eye.z)+RANGE)>>4;
+        int minX = ((int)Math.floor(eye.x)-ORE_RANGE)>>4, maxX = ((int)Math.floor(eye.x)+ORE_RANGE)>>4;
+        int minZ = ((int)Math.floor(eye.z)-ORE_RANGE)>>4, maxZ = ((int)Math.floor(eye.z)+ORE_RANGE)>>4;
         outer: for (int x=minX; x<=maxX; x++) for (int z=minZ; z<=maxZ; z++) {
             if (!player.getChunkTrackingView().contains(x,z)) continue;
             var chunk = session.level.getChunkSource().getChunkNow(x,z);
             if (chunk == null) continue;
             for (long packed : OreIndex.get(chunk).positions) {
                 var pos = BlockPos.of(packed);
-                if (inCone(eye,look,pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,.9)) found.add(packed);
+                if (inCone(eye,look,pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,.9,ORE_RANGE)) found.add(packed);
                 if (found.size() >= MAX_ORES) break outer;
             }
         }

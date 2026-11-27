@@ -26,6 +26,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 import java.util.List;
 import java.util.Set;
 
@@ -44,8 +45,8 @@ public final class Content {
     public static final Item SCOPE_CONTROL = simpleItem("scope_control");
     public static final Item PHANTOM_ENDER_PEARL = item("phantom_ender_pearl", p -> new SimplePolymerItem(
             p.component(DataComponents.LORE, new ItemLore(List.of(
-                    Component.translatable("item.govnoshevanie2.phantom_ender_pearl.description"),
-                    Component.translatable("item.govnoshevanie2.phantom_ender_pearl.description.2")))),
+                    description("item.govnoshevanie2.phantom_ender_pearl.description"),
+                    description("item.govnoshevanie2.phantom_ender_pearl.description.2")))),
             Items.AMETHYST_SHARD, true));
     public static final Block MECHANISM_HEART = block("mechanism_heart", p ->
             new TexturedBlock(p.sound(SoundType.COPPER), "mechanism_heart"));
@@ -78,9 +79,13 @@ public final class Content {
         OreOrigins.initialize();
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> LivingDrillBlockEntity.loadedChunk(level, chunk));
     }
+    static Component description(String translationKey) {
+        return Component.translatable(translationKey)
+                .withStyle(style -> style.withColor(ChatFormatting.WHITE).withItalic(false));
+    }
     private static Item.Properties described(Item.Properties properties, String name) {
         return properties.component(DataComponents.LORE,
-                new ItemLore(List.of(Component.translatable("item." + Govnoshevanie2.ID + "." + name + ".description"))));
+                new ItemLore(List.of(description("item." + Govnoshevanie2.ID + "." + name + ".description"))));
     }
     public static void summonMob(String name, EntityType<?> type, Consumer<CompoundTag> prepare) {
         MobSummons.register(name, type, prepare);

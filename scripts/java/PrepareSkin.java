@@ -11,6 +11,7 @@ public final class PrepareSkin {
     private static final String REACTING_ORE = "assets/govnoshevanie2/textures/block/serenotenous_ore_reacting.png";
     private static final String SCOPE_CONTROL = "assets/govnoshevanie2/textures/item/scope_control.png";
     private static final String PHANTOM_PEARL = "assets/govnoshevanie2/textures/item/phantom_ender_pearl.png";
+    private static final String ECHO_SKIN = "assets/govnoshevanie2/textures/item/phaseleon_echo.png";
     private static final String VANILLA_PEARL = "assets/minecraft/textures/item/ender_pearl.png";
     private static final String[] PARTS = {"head", "body", "right leg", "right arm", "left leg", "left arm"};
     // Each base cuboid has two end faces and a strip of four side faces. Overlay layers are excluded.
@@ -39,6 +40,9 @@ public final class PrepareSkin {
                 var entry = jar.getEntry(SKIN);
                 if (entry == null) throw new IOException("Missing packaged skin: " + SKIN);
                 try (var input = jar.getInputStream(entry)) { verify(ImageIO.read(input)); }
+                var convertedSkin = read(jar, SKIN);
+                var echoSkin = read(jar, ECHO_SKIN);
+                verifyEchoSkin(convertedSkin, echoSkin);
                 var ore = read(jar, ORE);
                 var reactingOre = read(jar, REACTING_ORE);
                 verifyReactingOre(ore, reactingOre);
@@ -55,7 +59,19 @@ public final class PrepareSkin {
                     }
                 }
             }
-            System.out.println("Texture markers PASS: skin, reacting ore, scope control, and phantom pearl RGBA.");
+            System.out.println("Texture markers PASS: skin, echo skin, reacting ore, scope control, and phantom pearl RGBA.");
+            return;
+        }
+        if (args.length == 3 && args[0].equals("--echo-skin")) {
+            var source = ImageIO.read(Path.of(args[1]).toFile());
+            checkSize(source);
+            var output = new BufferedImage(source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_ARGB);
+            for (int y = 0; y < source.getHeight(); y++) for (int x = 0; x < source.getWidth(); x++) {
+                int pixel = source.getRGB(x, y);
+                output.setRGB(x, y, (pixel & 0x00FFFFFF) | ((pixel >>> 24) == 0 ? 0 : 253 << 24));
+            }
+            verifyEchoSkin(source, output);
+            write(output, args[2]);
             return;
         }
         if (args.length == 2 && args[0].equals("--phantom-pearl")) {
@@ -87,7 +103,7 @@ public final class PrepareSkin {
             return;
         }
         if (args.length != 2) throw new IllegalArgumentException(
-                "source.png output.png | --reacting-ore source.png output.png | --scope-control output.png | --verify mod.jar");
+                "source.png output.png | --echo-skin source.png output.png | --reacting-ore source.png output.png | --scope-control output.png | --verify mod.jar");
         var image = ImageIO.read(Path.of(args[0]).toFile());
         checkSize(image);
         if (transparent(image, 4) && transparent(image, 5)) {
@@ -193,5 +209,26 @@ public final class PrepareSkin {
             }
         }
         if (image.getRGB(63, 63) != 0xFDB81EFF) throw new IOException("Phase shader marker changed");
+    }
+
+    private static void verifyEchoSkin(BufferedImage source, BufferedImage output) throws IOException {
+        checkSize(source);
+        checkSize(output);
+        for (int y = 0; y < source.getHeight(); y++) for (int x = 0; x < source.getWidth(); x++) {
+            int before = source.getRGB(x, y);
+            int after = output.getRGB(x, y);
+            int expectedAlpha = (before >>> 24) == 0 ? 0 : 253;
+            if ((after & 0x00FFFFFF) != (before & 0x00FFFFFF) || (after >>> 24) != expectedAlpha) {
+                throw new IOException("Echo skin RGBA mismatch at " + x + "," + y);
+            }
+        }
+        for (int part = 0; part < FACES.length; part++) for (var face : FACES[part]) {
+            for (int y = face[1]; y < face[1] + face[3]; y++) for (int x = face[0]; x < face[0] + face[2]; x++) {
+                int pixel = output.getRGB(x, y);
+                if ((pixel >>> 24) != 253 || (pixel & 0x00FFFFFF) != (source.getRGB(x, y) & 0x00FFFFFF)) {
+                    throw new IOException("Echo base skin face mismatch: " + PARTS[part] + " at " + x + "," + y);
+                }
+            }
+        }
     }
 }

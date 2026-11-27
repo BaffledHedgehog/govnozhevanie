@@ -1,0 +1,83 @@
+{
+  "textures": {
+    "skin": "govnoshevanie2:item/phaseleon_echo",
+    "particle": "govnoshevanie2:item/phaseleon_echo"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        -2,
+        6
+      ],
+      "to": [
+        9,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            13.0,
+            9.0,
+            16.0
+          ],
+          "texture": "#skin",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            12.0,
+            13.0,
+            11.0,
+            16.0
+          ],
+          "texture": "#skin",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            11.0,
+            13.0,
+            10.0,
+            16.0
+          ],
+          "texture": "#skin",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            9.0,
+            13.0,
+            8.0,
+            16.0
+          ],
+          "texture": "#skin",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            10.0,
+            12.0,
+            9.0,
+            13.0
+          ],
+          "texture": "#skin",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            11.0,
+            12.0,
+            10.0,
+            13.0
+          ],
+          "texture": "#skin",
+          "tintindex": 0
+        }
+      },
+      "shade": false
+    }
+  ]
+}
