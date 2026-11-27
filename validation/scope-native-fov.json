@@ -1,0 +1,52 @@
+{
+  "sodium_stable": {
+    "version": "0.9.2",
+    "nvidium": "0.4.4-beta7",
+    "actual_client": true,
+    "states": {
+      "before-use": "scoping=false using=false cameraFov=120.99999 walkingSpeed=0.1 flyingSpeed=0.05 flying=true movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 474.5) hand=1 minecraft:amethyst_shard",
+      "active-before-capture": "scoping=false using=true cameraFov=55.0 walkingSpeed=-1.1 flyingSpeed=0.05 flying=true movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 474.5) hand=1 minecraft:amethyst_shard",
+      "movement-start": "scoping=false using=true cameraFov=55.0 walkingSpeed=-1.1 flyingSpeed=0.05 flying=true movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 474.5) hand=1 minecraft:amethyst_shard",
+      "movement-end": "scoping=false using=true cameraFov=55.0 walkingSpeed=-1.1 flyingSpeed=0.05 flying=true movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 474.9166436297037) hand=1 minecraft:amethyst_shard",
+      "idle-before-capture": "scoping=false using=false cameraFov=120.99981 walkingSpeed=0.1 flyingSpeed=0.05 flying=true movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 475.52527375113397) hand=1 minecraft:amethyst_shard",
+      "ground-before-use": "scoping=false using=false cameraFov=110.00004 walkingSpeed=0.1 flyingSpeed=0.05 flying=false movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 475.5560152462411) hand=1 minecraft:amethyst_shard",
+      "ground-active": "scoping=false using=true cameraFov=55.0 walkingSpeed=3.4028235E38 flyingSpeed=0.05 flying=false movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 475.5560152462411) hand=1 minecraft:amethyst_shard",
+      "ground-restored": "scoping=false using=false cameraFov=110.0 walkingSpeed=0.1 flyingSpeed=0.05 flying=false movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 475.5560152462411) hand=1 minecraft:amethyst_shard",
+      "vanilla-overlay-reference": "scoping=true using=true cameraFov=11.000001 walkingSpeed=0.1 flyingSpeed=0.05 flying=false movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 475.5560152462411) hand=1 minecraft:spyglass"
+    }
+  },
+  "sodium_beta": {
+    "version": "0.9.4-beta.2",
+    "nvidium": null,
+    "actual_client": true,
+    "states": {
+      "before-use": "scoping=false using=false cameraFov=120.99999 walkingSpeed=0.1 flyingSpeed=0.05 flying=true movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 474.5) hand=1 minecraft:amethyst_shard",
+      "active-before-capture": "scoping=false using=true cameraFov=55.0 walkingSpeed=-1.1 flyingSpeed=0.05 flying=true movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 474.5) hand=1 minecraft:amethyst_shard",
+      "movement-start": "scoping=false using=true cameraFov=55.0 walkingSpeed=-1.1 flyingSpeed=0.05 flying=true movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 474.5) hand=1 minecraft:amethyst_shard",
+      "movement-end": "scoping=false using=true cameraFov=55.0 walkingSpeed=-1.1 flyingSpeed=0.05 flying=true movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 474.9166436297037) hand=1 minecraft:amethyst_shard",
+      "idle-before-capture": "scoping=false using=false cameraFov=120.99982 walkingSpeed=0.1 flyingSpeed=0.05 flying=true movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 475.52527375113397) hand=1 minecraft:amethyst_shard",
+      "ground-before-use": "scoping=false using=false cameraFov=110.00002 walkingSpeed=0.1 flyingSpeed=0.05 flying=false movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 475.5560152462411) hand=1 minecraft:amethyst_shard",
+      "ground-active": "scoping=false using=true cameraFov=55.0 walkingSpeed=3.4028235E38 flyingSpeed=0.05 flying=false movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 475.5560152462411) hand=1 minecraft:amethyst_shard",
+      "ground-restored": "scoping=false using=false cameraFov=110.0 walkingSpeed=0.1 flyingSpeed=0.05 flying=false movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 475.5560152462411) hand=1 minecraft:amethyst_shard",
+      "vanilla-overlay-reference": "scoping=true using=true cameraFov=11.000001 walkingSpeed=0.1 flyingSpeed=0.05 flying=false movementAttribute=0.10000000149011612 position=(-600.5, 250.0, 475.5560152462411) hand=1 minecraft:spyglass"
+    }
+  },
+  "checks": {
+    "native_camera_ground_fov": 55.0,
+    "native_camera_ground_base_fov": 110.0,
+    "native_camera_flight_fov": 55.0,
+    "native_camera_fov_restored": true,
+    "movement_attribute_unchanged": true,
+    "flying_speed_unchanged": true,
+    "movement_exercised_in_actual_client": true,
+    "scene_pixel_scaling_in_postshader": false,
+    "overlay_source": "Vanilla 26.3 spyglass_scope.png",
+    "overlay_sampling": "nearest texel",
+    "vanilla_spyglass_reference_captured": true,
+    "shader_program_variants": 171,
+    "offline_build": "passed",
+    "server_verify": "passed",
+    "deployed_jar_sha256": "560ee24a47760a36d7964f7ff7745c66ac0bd44f39b718c6d825d192279570ff",
+    "pixel_origin": "native top-left GUI integer rounding"
+  }
+}

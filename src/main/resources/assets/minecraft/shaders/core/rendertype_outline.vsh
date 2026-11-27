@@ -21,8 +21,7 @@ void main() {
         gl_Position = vec4(corner * (4.0 / ScreenSize) - 2.0 / ScreenSize, 0.0, 1.0);
         vertexColor = Color;
         texCoord0 = UV0;
-        // The projection scale carries the local client's actual vertical FoV.
-        phaseDistance = ProjMat[1][1];
+        phaseDistance = 0.0;
         return;
     }
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);

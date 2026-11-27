@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpyglassItem;
 import net.minecraft.world.level.Level;
 
-/** Native use animation with a recipient-only mild zoom, without the hardcoded spyglass FOV. */
+/** Native use animation; recipient-only abilities adjust the camera FOV. */
 public final class ReactingSpyglassItem extends SpyglassItem implements PolymerItem {
     public ReactingSpyglassItem(Item.Properties properties) {
         super(properties.component(net.minecraft.core.component.DataComponents.CONSUMABLE,

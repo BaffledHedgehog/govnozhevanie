@@ -54,12 +54,16 @@ public final class TelescopeVision {
         final ScopeOres ores;
         volatile Set<Integer> ids = Set.of();
         volatile boolean refreshMobs;
+        volatile float movementSpeed;
+        boolean flying;
         Vec3 anchor;
         Session(ServerPlayer player) {
             this.player = player;
             level = player.level();
             ores = new ScopeOres(player, holder);
             anchor = player.getEyePosition();
+            movementSpeed = (float) player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            flying = player.getAbilities().flying;
             team.setColor(Optional.of(TeamColor.LIGHT_PURPLE));
             var control = new ItemStack(Content.SCOPE_CONTROL);
             control.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(),List.of(),List.of(),List.of(0x11E9C7)));
@@ -83,6 +87,12 @@ public final class TelescopeVision {
                 if (!p.isAlive() || p.isRemoved() || p.level() != session.level || !p.isUsingItem()
                         || !p.getUseItem().is(Content.REACTING_SPYGLASS)) stop(p, true);
                 else {
+                    float speed = (float) p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+                    if (session.movementSpeed != speed || session.flying != p.getAbilities().flying) {
+                        session.movementSpeed = speed;
+                        session.flying = p.getAbilities().flying;
+                        p.connection.send(new ClientboundPlayerAbilitiesPacket(p.getAbilities()));
+                    }
                     if ((server.getTickCount() & 3) == 0) scan(session);
                     session.ores.tick();
                 }
@@ -98,6 +108,7 @@ public final class TelescopeVision {
         stop(player, true);
         var session = new Session(player);
         ACTIVE.put(player, session);
+        player.connection.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
         if (player.addPostEffect(ZOOM)) player.sendPostEffects();
         player.connection.send(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(session.team, true));
         session.holder.startWatching(player);
@@ -110,6 +121,7 @@ public final class TelescopeVision {
         if (player.removePostEffect(ZOOM) && send) player.sendPostEffects();
         if (session == null) return;
         if (send) {
+            player.connection.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
             player.connection.send(ClientboundSetPlayerTeamPacket.createRemovePacket(session.team));
             for (var mob : session.mobs.values()) {
                 restoreTeam(player, mob);
@@ -197,6 +209,7 @@ public final class TelescopeVision {
     public static Packet<?> beforeSend(ServerPlayer player, Packet<?> packet) {
         var session = ACTIVE.get(player);
         if (session == null) return packet;
+        if (packet instanceof ClientboundPlayerAbilitiesPacket abilities) return scopeAbilities(abilities, session.movementSpeed);
         if (packet instanceof ClientboundSetPlayerTeamPacket team && !team.getName().equals(session.team.getName()))
             session.refreshMobs = true;
         if (!session.level.getServer().isSameThread()) {
@@ -221,5 +234,21 @@ public final class TelescopeVision {
             }
         }
         return packet;
+    }
+
+    /** Client-only FOV denominator; authoritative abilities and movement attributes stay untouched. */
+    private static ClientboundPlayerAbilitiesPacket scopeAbilities(ClientboundPlayerAbilitiesPacket packet, float speed) {
+        var abilities = new net.minecraft.world.entity.player.Abilities();
+        abilities.invulnerable = packet.isInvulnerable();
+        abilities.flying = packet.isFlying();
+        abilities.mayfly = packet.canFly();
+        abilities.instabuild = packet.canInstabuild();
+        abilities.setFlyingSpeed(packet.getFlyingSpeed());
+        // Native FOV: flyingFactor * (movementSpeed / walkingSpeed + 1) / 2.
+        // A finite large denominator rounds the grounded result to exactly 0.5f.
+        // In flight, -11*S cancels the native 1.1 multiplier, also producing 0.5f.
+        // The vanilla client's movement uses MOVEMENT_SPEED, not this denominator.
+        abilities.setWalkingSpeed(packet.isFlying() && speed > 0 ? -11 * speed : Float.MAX_VALUE);
+        return new ClientboundPlayerAbilitiesPacket(abilities);
     }
 }

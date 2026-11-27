@@ -20,14 +20,6 @@ void main() {
     bool scopeActive = all(lessThan(abs(control.rgb - vec3(17.0, 233.0, 199.0) / 255.0), vec3(1.5 / 255.0))) &&
         abs(control.a - 250.0 / 255.0) < 0.0015;
     vec4 outline = texelFetch(OutlineSampler, pixel, 0);
-    if (scopeActive && all(equal(pixel, headerOrigin))) {
-        fragColor = control;
-        return;
-    }
-    if (scopeActive && all(equal(pixel, headerOrigin + ivec2(1, 0)))) {
-        fragColor = texelFetch(OutlineSampler, headerOrigin + ivec2(1, 0), 0);
-        return;
-    }
     bool scopeTeam = all(lessThan(abs(outline.rgb - SCOPE_TEAM), vec3(1.5 / 255.0)));
     bool privateOreMarker = scopeTeam && abs(outline.a - SCOPE_ORE_MARKER_ALPHA) < 0.0015;
     bool scopeTarget = scopeTeam && abs(outline.a - 1.0) < 0.0015;

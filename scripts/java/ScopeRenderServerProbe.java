@@ -46,6 +46,8 @@ public final class ScopeRenderServerProbe implements ModInitializer {
                 var front = new BlockPos(-602, 251, 489);
                 var rear = new BlockPos(-600, 251, 492);
                 guard(front); guard(rear);
+                for (int x = -601; x <= -599; x++) for (int z = 473; z <= 475; z++)
+                    guard(new BlockPos(x, 249, z));
                 for (int y = 250; y <= 253; y++) for (int x = -600; x <= -598; x++)
                     guard(new BlockPos(x, y, 491));
                 level.setBlock(front, Content.ORE.defaultBlockState(), 3);
@@ -59,6 +61,7 @@ public final class ScopeRenderServerProbe implements ModInitializer {
                 player.teleportTo(level, -600.5, 250, 474.5, java.util.Set.of(), 0, 0, false);
                 player.getInventory().setSelectedSlot(0);
                 player.getInventory().setItem(0, new ItemStack(Content.REACTING_SPYGLASS));
+                player.getInventory().setItem(1, new ItemStack(net.minecraft.world.item.Items.SPYGLASS));
                 player.inventoryMenu.broadcastChanges();
                 player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket(0));
                 ready = true;

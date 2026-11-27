@@ -15,7 +15,7 @@ public final class ScopeRenderClientProbe implements ClientModInitializer {
     private static final int ACTIVE_CAPTURE_AT = 140;
     private static final int RELEASE_AT = 160;
     private static final int IDLE_CAPTURE_AT = 180;
-    private static final int STOP_AT = 240;
+    private static final int STOP_AT = 460;
     private static final Identifier REACTING_SPYGLASS_MODEL = Identifier.fromNamespaceAndPath(
             "govnoshevanie2", "reacting_spyglass");
 
@@ -63,13 +63,14 @@ public final class ScopeRenderClientProbe implements ClientModInitializer {
         }
         if (!minecraft.level.hasChunkAt(minecraft.player.blockPosition())) return;
         var selected = minecraft.player.getMainHandItem();
-        if (!selected.is(Items.AMETHYST_SHARD) || !REACTING_SPYGLASS_MODEL.equals(selected.get(DataComponents.ITEM_MODEL))) {
+        if (readyTicks < 359 && (!selected.is(Items.AMETHYST_SHARD) || !REACTING_SPYGLASS_MODEL.equals(selected.get(DataComponents.ITEM_MODEL)))) {
             if (waitLogTicks % 100 == 0) System.out.println("[scope-render-probe] waiting for selected reactive spyglass carrier and item model");
             return;
         }
 
         readyTicks++;
         if (readyTicks == START_USE_AT) {
+            logState(minecraft, "before-use");
             minecraft.options.keyUse.setDown(true);
             minecraft.gameMode.useItem(minecraft.player, InteractionHand.MAIN_HAND);
             started = true;
@@ -90,7 +91,15 @@ public final class ScopeRenderClientProbe implements ClientModInitializer {
             }
             capture(minecraft, "scope-active.png", () -> activeCaptureComplete = true);
         }
-        if (readyTicks >= RELEASE_AT && started && minecraft.player.isUsingItem()) {
+        if (readyTicks == 145) {
+            minecraft.options.keyUp.setDown(true);
+            logState(minecraft, "movement-start");
+        }
+        if (readyTicks == 155) {
+            minecraft.options.keyUp.setDown(false);
+            logState(minecraft, "movement-end");
+        }
+        if (readyTicks == RELEASE_AT && started && minecraft.player.isUsingItem()) {
             minecraft.options.keyUse.setDown(false);
             minecraft.gameMode.releaseUsingItem(minecraft.player);
             logState(minecraft, "release-requested");
@@ -99,6 +108,37 @@ public final class ScopeRenderClientProbe implements ClientModInitializer {
             idleCaptureRequested = true;
             logState(minecraft, "idle-before-capture");
             capture(minecraft, "scope-idle.png", () -> idleCaptureComplete = true);
+        }
+        if (readyTicks == 200) {
+            minecraft.player.getAbilities().flying = false;
+            minecraft.player.onUpdateAbilities();
+        }
+        if (readyTicks == 220) {
+            logState(minecraft, "ground-before-use");
+            minecraft.options.keyUse.setDown(true);
+            minecraft.gameMode.useItem(minecraft.player, InteractionHand.MAIN_HAND);
+        }
+        if (readyTicks == 280) {
+            logState(minecraft, "ground-active");
+            capture(minecraft, "scope-ground.png", () -> {});
+        }
+        if (readyTicks == 300) {
+            minecraft.options.keyUse.setDown(false);
+            minecraft.gameMode.releaseUsingItem(minecraft.player);
+        }
+        if (readyTicks == 340) logState(minecraft, "ground-restored");
+        if (readyTicks == 360) {
+            minecraft.player.getInventory().setSelectedSlot(1);
+            minecraft.options.keyUse.setDown(true);
+            minecraft.gameMode.useItem(minecraft.player, InteractionHand.MAIN_HAND);
+        }
+        if (readyTicks == 420) {
+            logState(minecraft, "vanilla-overlay-reference");
+            capture(minecraft, "scope-vanilla.png", () -> {});
+        }
+        if (readyTicks == 440) {
+            minecraft.options.keyUse.setDown(false);
+            minecraft.gameMode.releaseUsingItem(minecraft.player);
         }
         if (readyTicks >= STOP_AT && activeCaptureComplete && idleCaptureComplete) {
             stopped = true;
@@ -120,6 +160,11 @@ public final class ScopeRenderClientProbe implements ClientModInitializer {
                 + " scoping=" + minecraft.player.isScoping()
                 + " using=" + minecraft.player.isUsingItem()
                 + " cameraFov=" + minecraft.gameRenderer.mainCamera().getFov()
+                + " walkingSpeed=" + minecraft.player.getAbilities().getWalkingSpeed()
+                + " flyingSpeed=" + minecraft.player.getAbilities().getFlyingSpeed()
+                + " flying=" + minecraft.player.getAbilities().flying
+                + " movementAttribute=" + minecraft.player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)
+                + " position=" + minecraft.player.position()
                 + " hand=" + minecraft.player.getMainHandItem());
     }
 }

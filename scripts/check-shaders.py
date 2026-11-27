@@ -829,12 +829,17 @@ def check_phase_history_readback(context, compiler: ShaderCompiler, resolver: In
 
 def check_scope_control_raster(context, compiler: ShaderCompiler, source_root: Path,
                                jar: Path, resolver: IncludeResolver) -> None:
-    """Render the native controller branch and round-trip real projection FoVs on the GPU."""
+    """Render and verify the centered 2x2 native scope controller marker."""
     gl = context.functions
     vertex = read_minecraft_shader(source_root, jar, "shaders/core/rendertype_outline.vsh", resolver)
     vertex = vertex.replace("gl_VertexIndex", "gl_VertexID")
+    # Match Minecraft's indexed quad triangles: vertices 0,1,2,2,3,0.
+    vertex = vertex.replace(
+        "int vertex = gl_VertexID & 3;",
+        "int vertex = gl_VertexID == 3 ? 2 : (gl_VertexID == 4 ? 3 : (gl_VertexID == 5 ? 0 : gl_VertexID));",
+    )
     fragment = read_minecraft_shader(source_root, jar, "shaders/core/rendertype_outline.fsh", resolver)
-    program = compiler.check_program("scope controller FoV raster readback", vertex, fragment, keep=True)
+    program = compiler.check_program("scope controller raster readback", vertex, fragment, keep=True)
     vao, framebuffer, texture, sample_texture, uniform_buffer = (ctypes.c_uint() for _ in range(5))
     gl["glGenVertexArrays"](1, ctypes.byref(vao))
     gl["glGenFramebuffers"](1, ctypes.byref(framebuffer))
@@ -842,7 +847,7 @@ def check_scope_control_raster(context, compiler: ShaderCompiler, source_root: P
     gl["glGenTextures"](1, ctypes.byref(sample_texture))
     gl["glGenBuffers"](1, ctypes.byref(uniform_buffer))
     if not all((vao.value, framebuffer.value, texture.value, sample_texture.value, uniform_buffer.value)):
-        raise UnsupportedGL("OpenGL could not allocate scope controller FoV readback objects")
+        raise UnsupportedGL("OpenGL could not allocate scope controller readback objects")
     try:
         gl["glBindVertexArray"](vao.value)
         gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
@@ -853,7 +858,7 @@ def check_scope_control_raster(context, compiler: ShaderCompiler, source_root: P
         gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
                                       GL_TEXTURE_2D, texture.value, 0)
         if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
-            raise UnsupportedGL("scope controller FoV framebuffer is incomplete")
+            raise UnsupportedGL("scope controller framebuffer is incomplete")
         gl["glViewport"](0, 0, 8, 8)
         gl["glDisable"](GL_DITHER)
         gl["glActiveTexture"](GL_TEXTURE0)
@@ -890,31 +895,23 @@ def check_scope_control_raster(context, compiler: ShaderCompiler, source_root: P
         gl["glVertexAttrib4f"](1, 17.0 / 255.0, 233.0 / 255.0, 199.0 / 255.0, 1.0)
         gl["glVertexAttrib4f"](0, 0.0, 0.0, 0.0, 1.0)
         gl["glVertexAttrib4f"](2, 0.0, 0.0, 0.0, 1.0)
-        for angle in (30.0, 70.0, 110.0):
-            uniforms = (ctypes.c_float * 32)(*([0.0] * 32))
-            for index in range(4):
-                uniforms[index * 5] = 1.0
-            uniforms[5] = 1.0 / math.tan(math.radians(angle) * 0.5)
-            screen_size = (ctypes.c_float * 2)(8.0, 8.0)
-            ctypes.memmove(ctypes.byref(uniforms, screen_offset.value), screen_size, ctypes.sizeof(screen_size))
-            gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(uniforms),
-                                ctypes.cast(uniforms, ctypes.c_void_p), GL_STATIC_DRAW)
-            gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 0, uniform_buffer.value)
-            gl["glClearColor"](0.0, 0.0, 0.0, 0.0)
-            gl["glClear"](GL_COLOR_BUFFER_BIT)
-            gl["glDrawArrays"](GL_TRIANGLES, 0, 6)
-            marker = pixel(3, 3)
-            payload = pixel(4, 3)
-            clear = pixel(0, 0)
-            encoded = (payload[0] << 8) | payload[1]
-            decoded = encoded / 65535.0 * 180.0
-            if marker != (17, 233, 199, 250):
-                raise ShaderCheckError(f"native controller flag changed at FoV {angle}: {marker}")
-            if payload[2:] != (51, 249) or abs(decoded - angle) > 0.01:
-                raise ShaderCheckError(f"projection FoV {angle} did not round-trip through outline pixels: {payload}, {decoded}")
-            if clear != (0, 0, 0, 0):
-                raise ShaderCheckError(f"controller escaped its 2x2 flag square: {clear}")
-        print("PASS: centered native outline controller round-trips projection FoVs 30/70/110 degrees")
+        uniforms = (ctypes.c_float * 32)(*([0.0] * 32))
+        screen_size = (ctypes.c_float * 2)(8.0, 8.0)
+        ctypes.memmove(ctypes.byref(uniforms, screen_offset.value), screen_size, ctypes.sizeof(screen_size))
+        gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(uniforms),
+                            ctypes.cast(uniforms, ctypes.c_void_p), GL_STATIC_DRAW)
+        gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 0, uniform_buffer.value)
+        gl["glClearColor"](0.0, 0.0, 0.0, 0.0)
+        gl["glClear"](GL_COLOR_BUFFER_BIT)
+        gl["glDrawArrays"](GL_TRIANGLES, 0, 6)
+        marker = (17, 233, 199, 250)
+        for point in ((3, 3), (4, 3), (3, 4), (4, 4)):
+            if pixel(*point) != marker:
+                raise ShaderCheckError(f"native controller marker changed at {point}: {pixel(*point)}")
+        for point in ((0, 0), (2, 3), (5, 4), (4, 5)):
+            if pixel(*point) != (0, 0, 0, 0):
+                raise ShaderCheckError(f"controller escaped its centered 2x2 flag square at {point}: {pixel(*point)}")
+        print("PASS: centered native controller emits the same marker in all four reserved pixels")
     finally:
         gl["glUseProgram"](0)
         gl["glBindVertexArray"](0)
@@ -1199,20 +1196,24 @@ def read_scope_png(path: Path) -> tuple[int, int, bytes]:
 
 
 def check_scope_zoom_readback(context, compiler: ShaderCompiler, source_root: Path) -> None:
-    """Read the actual scope zoom shader back at multiple client projection FoVs."""
+    """Verify pixel-exact scene preservation and native spyglass texel mapping."""
     fragment_path = source_root / "assets/govnoshevanie2/shaders/post/scope_zoom.fsh"
     fragment = fragment_path.read_text(encoding="utf-8")
     effect = json.loads((source_root / "assets/govnoshevanie2/post_effect/scope_zoom.json").read_text(encoding="utf-8"))
     texture_inputs = [value for value in effect["passes"][0]["inputs"] if "location" in value]
-    if texture_inputs != [{"sampler_name": "Scope", "location": "govnoshevanie2:spyglass_scope",
-                          "width": 256, "height": 256, "bilinear": True}]:
-        raise ShaderCheckError("scope post effect must sample the generated 256x256 spyglass overlay")
+    expected_input = {"sampler_name": "Scope", "location": "govnoshevanie2:spyglass_scope",
+                      "width": 256, "height": 256, "bilinear": False}
+    if texture_inputs != [expected_input]:
+        raise ShaderCheckError("scope post effect must point-sample the generated native 256x256 overlay")
     generated_scope = source_root.parents[2] / "build/resources/main/assets/govnoshevanie2/textures/effect/spyglass_scope.png"
     scope_width, scope_height, scope_pixels = read_scope_png(generated_scope)
-    if ("ScopeSampler" not in fragment or "lensSize = min(size.x, size.y) * 1.125" not in fragment
-            or "1.0 - lensUv.y" not in fragment or "textureSizePx / 2 - ivec2(1)" not in fragment
-            or "uv.x += 3.0 / size.x" not in fragment):
-        raise ShaderCheckError("scope shader lost the native centered spyglass overlay geometry")
+    required_shader_ops = (
+        "texelFetch(InSampler, pixel, 0)", "texelFetch(ScopeSampler, sourcePixel, 0)",
+        "int(float(min(screenSize.x, screenSize.y)) * 1.125)",
+        "screenSize.y - 1 - pixel.y", "sourcePixel.y = min(255",
+    )
+    if any(operation not in fragment for operation in required_shader_ops) or "fovPayload" in fragment or "crop" in fragment:
+        raise ShaderCheckError("scope shader must preserve same-pixel scene color and map the native centered overlay")
     vertex = """#version 330
     void main() {
         vec2 p = gl_VertexID == 0 ? vec2(-1.0, -1.0) :
@@ -1220,8 +1221,7 @@ def check_scope_zoom_readback(context, compiler: ShaderCompiler, source_root: Pa
         gl_Position = vec4(p, 0.0, 1.0);
     }
     """
-    program = compiler.check_program("scope zoom readback", vertex, fragment, keep=True)
-    width, height = 960, 540
+    program = compiler.check_program("scope native overlay readback", vertex, fragment, keep=True)
     gl = context.functions
     vao, framebuffer, output_texture, input_texture, scope_texture = (ctypes.c_uint() for _ in range(5))
     gl["glGenVertexArrays"](1, ctypes.byref(vao))
@@ -1230,121 +1230,81 @@ def check_scope_zoom_readback(context, compiler: ShaderCompiler, source_root: Pa
     gl["glGenTextures"](1, ctypes.byref(input_texture))
     gl["glGenTextures"](1, ctypes.byref(scope_texture))
     if not all((vao.value, framebuffer.value, output_texture.value, input_texture.value, scope_texture.value)):
-        raise UnsupportedGL("OpenGL could not allocate scope zoom readback objects")
+        raise UnsupportedGL("OpenGL could not allocate scope native overlay readback objects")
     try:
         gl["glBindVertexArray"](vao.value)
         gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
         gl["glBindTexture"](GL_TEXTURE_2D, output_texture.value)
         gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
         gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
-        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, None)
-        gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
-                                      GL_TEXTURE_2D, output_texture.value, 0)
-        if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
-            raise UnsupportedGL("scope zoom readback framebuffer is incomplete")
+        gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, output_texture.value, 0)
         gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
         gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
         gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
-        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA,
-                           GL_UNSIGNED_BYTE, None)
-        source = bytearray(width * height * 4)
-        for y in range(height):
-            for x in range(width):
-                offset = (y * width + x) * 4
-                source[offset:offset + 4] = bytes((x & 255, y & 255, 113, 255))
         gl["glActiveTexture"](GL_TEXTURE0 + 1)
         gl["glBindTexture"](GL_TEXTURE_2D, scope_texture.value)
-        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR)
-        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
         scope_upload = (ctypes.c_ubyte * len(scope_pixels)).from_buffer_copy(scope_pixels)
         gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, scope_width, scope_height, 0, GL_RGBA,
                            GL_UNSIGNED_BYTE, scope_upload)
-        gl["glViewport"](0, 0, width, height)
-        gl["glDisable"](GL_DITHER)
+        gl["glActiveTexture"](GL_TEXTURE0)
         gl["glUseProgram"](program)
-        gl["glActiveTexture"](GL_TEXTURE0)
-        gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
-        sampler = gl["glGetUniformLocation"](program, b"InSampler")
-        gl["glUniform1i"](sampler, 0)
-        scope_sampler = gl["glGetUniformLocation"](program, b"ScopeSampler")
-        gl["glUniform1i"](scope_sampler, 1)
-        gl["glActiveTexture"](GL_TEXTURE0)
+        gl["glUniform1i"](gl["glGetUniformLocation"](program, b"InSampler"), 0)
+        gl["glUniform1i"](gl["glGetUniformLocation"](program, b"ScopeSampler"), 1)
+        gl["glDisable"](GL_DITHER)
 
-        def draw(control: tuple[int, int, int, int], payload: tuple[int, int, int, int]) -> None:
-            pixels = bytearray(source)
-            header_origin_x, header_origin_y = width // 2 - 1, height // 2 - 1
-            header_offset = (header_origin_y * width + header_origin_x) * 4
-            pixels[header_offset:header_offset + 4] = bytes(control)
-            pixels[header_offset + 4:header_offset + 8] = bytes(payload)
-            upload = (ctypes.c_ubyte * len(pixels)).from_buffer_copy(pixels)
-            gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA,
-                               GL_UNSIGNED_BYTE, upload)
+        for width, height in ((960, 540), (540, 960)):
+            gl["glBindTexture"](GL_TEXTURE_2D, output_texture.value)
+            gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, None)
+            if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
+                raise UnsupportedGL("scope native overlay framebuffer is incomplete")
+            gl["glActiveTexture"](GL_TEXTURE0)
+            gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
+            source = bytearray(width * height * 4)
+            for y in range(height):
+                for x in range(width):
+                    offset = (y * width + x) * 4
+                    source[offset:offset + 4] = bytes((x & 255, y & 255, (x * 13 + y * 7) & 255, 255))
+            upload = (ctypes.c_ubyte * len(source)).from_buffer_copy(source)
+            gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, upload)
+            gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, output_texture.value, 0)
+            if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
+                raise UnsupportedGL("scope native overlay framebuffer is incomplete")
+            gl["glViewport"](0, 0, width, height)
             gl["glDrawArrays"](GL_TRIANGLES, 0, 3)
 
-        def pixel(x: int, y: int) -> tuple[int, int, int, int]:
-            result = (ctypes.c_ubyte * 4)()
-            gl["glReadPixels"](x, y, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, result)
-            return tuple(result)
-
-        def expected_pixel(x: int, y: int, crop: float) -> tuple[int, int, int, int]:
-            frag_x, frag_y = x + 0.5, y + 0.5
-            world_u = (frag_x / width - 0.5) * crop + 0.5
-            world_v = (frag_y / height - 0.5) * crop + 0.5
-            header_x, header_y = width // 2 - 1, height // 2 - 1
-            sampled_x, sampled_y = int(world_u * width), int(world_v * height)
-            if header_x <= sampled_x < header_x + 2 and header_y <= sampled_y < header_y + 2:
-                world_u += 3.0 / width
-            world_x = min(width - 1, max(0, int(world_u * width)))
-            world_y = min(height - 1, max(0, int(world_v * height)))
-            world = [world_x & 255, world_y & 255, 113]
-            lens_size = min(width, height) * 1.125
-            lens_u = (frag_x - (width - lens_size) * 0.5) / lens_size
-            lens_v = 1.0 - (frag_y - (height - lens_size) * 0.5) / lens_size
-            px, py = lens_u * scope_width - 0.5, lens_v * scope_height - 0.5
-            x0, y0 = math.floor(px), math.floor(py)
-            fx, fy = px - x0, py - y0
-
-            def texel(tx: int, ty: int, channel: int) -> int:
-                tx = min(scope_width - 1, max(0, tx))
-                ty = min(scope_height - 1, max(0, ty))
-                return scope_pixels[(ty * scope_width + tx) * 4 + channel]
-
-            overlay = []
-            for channel in range(4):
-                top = texel(x0, y0, channel) * (1 - fx) + texel(x0 + 1, y0, channel) * fx
-                bottom = texel(x0, y0 + 1, channel) * (1 - fx) + texel(x0 + 1, y0 + 1, channel) * fx
-                overlay.append(top * (1 - fy) + bottom * fy)
-            alpha = overlay[3] / 255.0
-            return tuple(round(c * (1 - alpha) + overlay[i] * alpha) for i, c in enumerate(world)) + (255,)
-
-        def assert_sample(x: int, y: int, crop: float, label: str) -> None:
-            actual, expected = pixel(x, y), expected_pixel(x, y, crop)
-            if any(abs(a - e) > 2 for a, e in zip(actual, expected)):
-                raise ShaderCheckError(f"{label} sampled {actual}, expected native overlay composite near {expected}")
-
-        output_x, output_y = 400, 270
-        center_x, center_y = width // 2, height // 2
-        for angle in (30.0, 70.0, 110.0):
-            encoded = round(angle / 180.0 * 65535.0)
-            crop = math.tan(math.radians(angle * 0.25)) / math.tan(math.radians(angle * 0.5))
-            for marker_alpha, payload_alpha in ((250, 249), (255, 255)):
-                marker = (17, 233, 199, marker_alpha)
-                header = (encoded >> 8, encoded & 255, 51, payload_alpha)
-                draw(marker, header)
-                alpha_label = "opaque header" if marker_alpha == 255 else "legacy alpha header"
-                assert_sample(output_x, output_y, crop, f"scope zoom at {angle} degrees with {alpha_label}")
-                assert_sample(center_x, center_y, crop, f"scope zoom center at {angle} degrees with {alpha_label}")
-
-        draw((0, 0, 0, 0), (17, 233, 51, 0))
-        fallback_crop = 0.5
-        assert_sample(output_x, output_y, fallback_crop, "scope fallback without controller header")
-        if pixel(0, center_y) != (0, 0, 0, 255):
-            raise ShaderCheckError("scope overlay was hidden before the controller header arrived")
-        draw((17, 233, 199, 250), (17, 233, 52, 249))
-        assert_sample(output_x, output_y, fallback_crop, "scope fallback with invalid payload")
-        if pixel(0, center_y) != (0, 0, 0, 255):
-            raise ShaderCheckError("scope overlay did not black the widescreen margins")
-        print("PASS: scope zoom readback samples the generated native overlay, maps FoV 30/70/110 to 50% angular FoV, and uses fallback FoV")
+            extent = int(min(width, height) * 1.125)
+            origin_x, origin_y = int((width - extent) / 2), int((height - extent) / 2)
+            test_points = {
+                (0, 0), (width - 1, height - 1), (width // 2, height // 2),
+                (max(0, origin_x - 1), height // 2), (max(0, origin_x), height // 2),
+                (min(width - 1, origin_x + extent - 1), height // 2),
+                (min(width - 1, origin_x + extent), height // 2),
+                (width // 2, max(0, origin_y)),
+                (width // 2, min(height - 1, origin_y + extent - 1)),
+            }
+            for x, y in test_points:
+                top_y = height - 1 - y
+                local_x, local_y = x - origin_x, top_y - origin_y
+                if local_x < 0 or local_y < 0 or local_x >= extent or local_y >= extent:
+                    expected = (0, 0, 0, 255)
+                else:
+                    sx = min(255, ((local_x * 2 + 1) * scope_width) // (extent * 2))
+                    sy = min(255, ((local_y * 2 + 1) * scope_height) // (extent * 2))
+                    texel = (sy * scope_width + sx) * 4
+                    alpha = scope_pixels[texel + 3] / 255.0
+                    world = (x & 255, y & 255, (x * 13 + y * 7) & 255)
+                    expected = tuple(round(world[i] * (1.0 - alpha) + scope_pixels[texel + i] * alpha)
+                                     for i in range(3)) + (255,)
+                actual_buffer = (ctypes.c_ubyte * 4)()
+                gl["glReadPixels"](x, y, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, actual_buffer)
+                actual = tuple(actual_buffer)
+                if any(abs(a - e) > 1 for a, e in zip(actual, expected)):
+                    raise ShaderCheckError(
+                        f"scope overlay {width}x{height} at {(x, y)} sampled {actual}, expected {expected}"
+                    )
+        print("PASS: scope overlay preserves same-pixel scene color and point-samples native PNG in landscape and portrait")
     finally:
         gl["glUseProgram"](0)
         gl["glBindVertexArray"](0)
@@ -1397,12 +1357,12 @@ def check_scope_composite_readback(context, compiler: ShaderCompiler, source_roo
         for offset in range(0, 256, 4):
             scene[offset:offset + 4] = (26, 13, 38, 255)
             bloom[offset:offset + 4] = (127, 127, 127, 255)
-        header_offset = (3 * 8 + 3) * 4
-        outline[header_offset:header_offset + 4] = (17, 233, 199, 250)  # Centered scope control marker.
-        outline[header_offset + 4:header_offset + 8] = (128, 0, 51, 249)  # Encoded FoV header.
-        target = (4 * 8 + 4) * 4
-        outline[target:target + 4] = (255, 85, 255, 255)  # LIGHT_PURPLE team outline at (4, 4).
-        ore_target = (5 * 8 + 4) * 4
+        header_pixels = tuple(((y * 8 + x) * 4) for x, y in ((3, 3), (4, 3), (3, 4), (4, 4)))
+        for offset in header_pixels:
+            outline[offset:offset + 4] = (17, 233, 199, 250)
+        target = (5 * 8 + 4) * 4
+        outline[target:target + 4] = (255, 85, 255, 255)  # LIGHT_PURPLE team outline outside the reservation.
+        ore_target = (5 * 8 + 5) * 4
         outline[ore_target:ore_target + 4] = (255, 85, 255, 248)  # Active-only private ore mask.
         images = (scene, bloom, outline)
         gl["glViewport"](0, 0, 8, 8)
@@ -1420,7 +1380,7 @@ def check_scope_composite_readback(context, compiler: ShaderCompiler, source_roo
         gl["glReadPixels"](3, 3, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, diagnostic)
         if tuple(diagnostic) != (17, 233, 199, 250):
             raise ShaderCheckError(f"scope outline control marker upload mismatch: {tuple(diagnostic)}")
-        gl["glReadPixels"](4, 4, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, diagnostic)
+        gl["glReadPixels"](4, 5, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, diagnostic)
         if tuple(diagnostic) != (255, 85, 255, 255):
             raise ShaderCheckError(f"scope team-outline marker upload mismatch: {tuple(diagnostic)}")
         gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
@@ -1448,14 +1408,14 @@ def check_scope_composite_readback(context, compiler: ShaderCompiler, source_roo
                             ctypes.cast(uniforms, ctypes.c_void_p), GL_STATIC_DRAW)
         gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 0, uniform_buffer.value)
 
-        def draw(control_enabled: bool, x: int = 4, y: int = 4) -> tuple[int, int, int, int]:
+        def draw(control_enabled: bool, x: int = 4, y: int = 5) -> tuple[int, int, int, int]:
             outline[target:target + 4] = (255, 85, 255, 255)
             if not control_enabled:
-                outline[header_offset:header_offset + 4] = (0, 0, 0, 0)
-                outline[header_offset + 4:header_offset + 8] = (0, 0, 0, 0)
+                for offset in header_pixels:
+                    outline[offset:offset + 4] = (0, 0, 0, 0)
             else:
-                outline[header_offset:header_offset + 4] = (17, 233, 199, 250)
-                outline[header_offset + 4:header_offset + 8] = (128, 0, 51, 249)
+                for offset in header_pixels:
+                    outline[offset:offset + 4] = (17, 233, 199, 250)
             gl["glActiveTexture"](GL_TEXTURE0 + 2)
             gl["glBindTexture"](GL_TEXTURE_2D, inputs[2])
             gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 8, 8, 0, GL_RGBA,
@@ -1465,14 +1425,18 @@ def check_scope_composite_readback(context, compiler: ShaderCompiler, source_roo
             gl["glReadPixels"](x, y, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, result)
             return tuple(result)
 
-        if draw(True, 3, 3) != (17, 233, 199, 250):
-            raise ShaderCheckError("scope composite did not preserve the centered active controller flag")
-        if draw(True, 4, 3) != (128, 0, 51, 249):
-            raise ShaderCheckError("scope composite did not preserve the centered encoded FoV payload")
+        center_scene = draw(True, 3, 3)
+        if center_scene != (round((26 / 255 + 127 / 255 * 0.85) * 255),
+                            round((13 / 255 + 127 / 255 * 0.85) * 255),
+                            round((38 / 255 + 127 / 255 * 0.85) * 255), 255):
+            raise ShaderCheckError(f"scope composite altered center scene for the controller marker: {center_scene}")
+        for point in ((4, 3), (3, 4), (4, 4)):
+            if draw(True, *point) != center_scene:
+                raise ShaderCheckError(f"scope composite altered scene under reserved marker pixel {point}")
         scope_pixel = draw(True)
         ordinary_pixel = draw(False)
         inactive_header = draw(False, 3, 3)
-        ore_pixel = draw(False, 4, 5)
+        ore_pixel = draw(False, 5, 5)
         # At (4,4) the exact spiral helper is bright. This distinguishes its lilac fill
         # from both the normal scene+bloom value and a scope pixel with bloom added.
         expected_normal = (round((26 / 255 + 127 / 255 * 0.85) * 255),
