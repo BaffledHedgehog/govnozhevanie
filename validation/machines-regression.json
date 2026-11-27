@@ -1,0 +1,95 @@
+{
+  "date": "2026-11-27",
+  "minecraft": "26.3",
+  "mod_sha256": "badc6ff034191d9bac5cab04317ed3f92f27a76e4c4e5badb57ee4d347ba5368",
+  "offline_build": "PASS",
+  "server_memory_limit_gb": 2,
+  "machine_probe": {
+    "status": "PASS",
+    "checks": [
+      "mixed diagonal 26-neighbour ore patch has exactly eight natural blocks",
+      "ore patch snapshot invalidates after provenance revision changes",
+      "rebuilt ore patch sees the restored natural eight-block component",
+      "placed ore bridge does not join two natural four-block patches",
+      "furnace catches up three native smelts",
+      "furnace consumes bounded fuel and input",
+      "furnace fresh resources do not inherit an old empty interval",
+      "blast furnace catches up three native smelts",
+      "blast furnace consumes bounded fuel and input",
+      "blast furnace fresh resources do not inherit an old empty interval",
+      "smoker catches up three native smelts",
+      "smoker consumes bounded fuel and input",
+      "smoker fresh resources do not inherit an old empty interval",
+      "brewing stand catches up three water bottles to awkward potions",
+      "campfire catches up food and drops at most four cooked items",
+      "fresh campfire food does not inherit an old empty interval",
+      "living drill placement rejects a placed ore bridge",
+      "living drill accepts natural eight-ore patch and faces east",
+      "chunk load replaces saved relative drill delay with an immediate wake",
+      "living drill completes three due rolls and ejects raw iron east",
+      "piston preserves natural ore provenance",
+      "piston preserves placed ore provenance",
+      "Q then use, one pearl",
+      "use then Q, one pearl",
+      "Q then use, stack of three",
+      "use then Q, stack of three",
+      "Q-all then use, stack of three",
+      "use then Q-all, stack of three",
+      "repeated Q preserves one native drop and one paired throw",
+      "hotbar switch flushes old Q without pairing a new slot's throw"
+    ],
+    "failures": []
+  },
+  "native_content_verify": "PASS",
+  "network_status_and_pack": {
+    "host": "127.0.0.1",
+    "port": 25565,
+    "checked_at_unix": 1795772400,
+    "minecraft_status": {
+      "version": "26.3",
+      "protocol": 777,
+      "players": {
+        "max": 200,
+        "online": 0
+      },
+      "description": "Govnoshevanie2 | Fabric 26.3"
+    },
+    "polymer_pack": {
+      "url": "http://127.0.0.1:25565/eu.pb4.polymer.autohost/polymer/resources+9ef472df1b50a945d36fbe7e40dc75c1a0141ed7.zip",
+      "http_status": 200,
+      "content_type": "application/zip",
+      "sha1": "9ef472df1b50a945d36fbe7e40dc75c1a0141ed7",
+      "bytes": 352782,
+      "exact_match": true,
+      "assets": {
+        "zip_entries": 74,
+        "required_assets": 34,
+        "missing_assets": [],
+        "invalid_json": [],
+        "missing_references": []
+      }
+    },
+    "errors": [],
+    "passed": true
+  },
+  "vanilla_protocol_probe": {
+    "result": "PASS",
+    "seconds": 8,
+    "entity_packets": 26,
+    "metadata_packets": 53,
+    "rendered": false
+  },
+  "gpu_shader_variants": "47 PASS",
+  "cleanup": {
+    "fixture_blocks_restored": true,
+    "probe_entities_removed": true,
+    "temporary_forceloads_removed": true,
+    "world_saved": true,
+    "ledger_queue_drained": true,
+    "server_stopped": true
+  },
+  "limitations": [
+    "Machine probes invoke native APIs with a Fabric FakePlayer; the protocol probe separately checks login and packet decoding.",
+    "Rendered gameplay and real client movement were not tested."
+  ]
+}

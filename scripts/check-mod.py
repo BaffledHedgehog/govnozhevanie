@@ -178,6 +178,57 @@ def validate_mixins(archive: zipfile.ZipFile, names: set[str], errors: list[str]
             "Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;"
             "Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;")},
     }
+    def mc(path: str) -> str:
+        return f"Lnet/minecraft/{path};"
+
+    def signature(arguments: list[str], result: str = "V") -> str:
+        return "(" + "".join(arguments) + ")" + result
+
+    level, server_level = mc("world/level/Level"), mc("server/level/ServerLevel")
+    pos, state = mc("core/BlockPos"), mc("world/level/block/state/BlockState")
+    stack, holder = mc("world/item/ItemStack"), mc("world/item/crafting/RecipeHolder")
+    furnace = mc("world/level/block/entity/AbstractFurnaceBlockEntity")
+    brewing = mc("world/level/block/entity/BrewingStandBlockEntity")
+    campfire = mc("world/level/block/entity/CampfireBlockEntity")
+    moving = mc("world/level/block/piston/PistonMovingBlockEntity")
+    targets.update({
+        "world/item/EnderpearlItem": {("use", signature([level, mc("world/entity/player/Player"),
+                                                       mc("world/InteractionHand")], mc("world/InteractionResult")))},
+        "server/level/ServerPlayer": {("drop", "(Z)V")},
+        "server/network/ServerGamePacketListenerImpl": {("handlePlayerAction", signature([
+            mc("network/protocol/game/ServerboundPlayerActionPacket")]))},
+        "world/level/block/piston/PistonBaseBlock": {("moveBlocks", signature([level, pos, mc("core/Direction"), "Z"], "Z"))},
+        "world/level/block/piston/PistonMovingBlockEntity": {("setLevel", signature([level])),
+            ("finalTick", "()V"), ("tick", signature([level, pos, state, moving]))},
+        "world/level/block/entity/BlockEntity": {("setBlockState", signature([state]))},
+        "world/level/block/entity/BaseContainerBlockEntity": {("getItem", "(I)" + stack),
+            ("removeItem", "(II)" + stack), ("removeItemNoUpdate", "(I)" + stack),
+            ("setItem", "(I" + stack + ")V"), ("clearContent", "()V")},
+        "world/level/block/entity/AbstractFurnaceBlockEntity": {
+            ("serverTick", signature([server_level, pos, state, furnace])),
+            ("consumeFuel", signature([server_level, pos, mc("core/NonNullList"), stack])),
+            ("canBurn", signature([mc("core/NonNullList"), "I", stack], "Z")),
+            ("burn", signature([mc("core/NonNullList"), stack, stack])),
+            ("getTotalCookTime", signature([holder, furnace], "I")),
+            ("getTotalCookTime", signature([server_level, furnace], "I")),
+            ("getBurnDuration", signature([server_level, stack], "I")),
+            ("getSpeedMultiplier", signature([server_level, stack], "F")),
+            ("setRecipeUsed", signature([holder])), ("setItem", "(I" + stack + ")V")},
+        "world/level/block/entity/BrewingStandBlockEntity": {
+            ("serverTick", signature([server_level, pos, state, brewing])),
+            ("isBrewable", signature([server_level, brewing], "Z")),
+            ("doBrew", signature([server_level, pos, brewing])),
+            ("getUses", signature([server_level, mc("world/item/component/BrewingFuel")], "I")),
+            ("getSpeedMultiplier", signature([server_level, mc("world/item/component/BrewingFuel")], "F"))},
+        "world/level/block/entity/CampfireBlockEntity": {
+            ("cookTick", signature([server_level, pos, state, campfire, mc("world/item/crafting/RecipeManager$CachedCheck")])),
+            ("cooldownTick", signature([level, pos, state, campfire])), ("clearContent", "()V"),
+            ("placeFood", signature([server_level, mc("world/entity/LivingEntity"), stack], "Z"))},
+    })
+    for target in ("AbstractFurnaceBlockEntity", "BrewingStandBlockEntity", "CampfireBlockEntity"):
+        targets["world/level/block/entity/" + target].update({
+            ("loadAdditional", signature([mc("world/level/storage/ValueInput")])),
+            ("saveAdditional", signature([mc("world/level/storage/ValueOutput")]))})
     with zipfile.ZipFile(Path.home() / ".gradle/caches/fabric-loom/26.3/minecraft-merged.jar") as vanilla:
         fields, _ = class_members(vanilla.read("net/minecraft/world/entity/Entity.class"))
         if ("DATA_SHARED_FLAGS_ID", "Lnet/minecraft/network/syncher/EntityDataAccessor;") not in fields:
@@ -289,12 +340,16 @@ def main() -> int:
                      for lang in ("en_us", "ru_ru")}
         if languages["en_us"].keys() != languages["ru_ru"].keys():
             errors.append("Translation key sets differ between en_us and ru_ru")
+        for language, entries in languages.items():
+            for key, value in entries.items():
+                if isinstance(value, str) and "???" in value:
+                    errors.append(f"Corrupted translation in {language}: {key}")
         for source in (ROOT / "src/main/java").rglob("*.java"):
             text = source.read_text(encoding="utf-8")
             if re.search(r"java\.lang\.reflect|Class\.forName\s*\(|getDeclared(?:Field|Method)", text):
                 errors.append(f"Forbidden reflection: {source.relative_to(ROOT)}")
             for key in re.findall(r'Component\.translatable\("([^"]+)"', text):
-                if key.startswith(("govnoshevanie2.", "entity.govnoshevanie2.", "item.govnoshevanie2.")) and key not in languages["en_us"]:
+                if key.startswith(("govnoshevanie2.", "entity.govnoshevanie2.", "item.govnoshevanie2.", "block.govnoshevanie2.")) and key not in languages["en_us"]:
                     errors.append(f"Missing translation: {key}")
         hosts_path = "data/govnoshevanie2/tags/block/serenotenous_ore_hosts.json"
         hosts = json.loads(archive.read(hosts_path))["values"]

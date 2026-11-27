@@ -3,6 +3,7 @@ package dev.govnoshevanie2;
 import eu.pb4.polymer.core.api.item.SimplePolymerItem;
 import eu.pb4.polymer.core.api.other.PolymerSoundEvent;
 import eu.pb4.polymer.soundpatcher.api.SoundPatcher;
+import eu.pb4.polymer.core.api.block.PolymerBlockUtils;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,6 +15,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import java.util.function.Function;
 import java.util.function.Consumer;
 import net.minecraft.nbt.CompoundTag;
@@ -23,6 +27,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.network.chat.Component;
 import java.util.List;
+import java.util.Set;
 
 /** Register new daily content here; all visual/network conversion stays in reusable types. */
 public final class Content {
@@ -37,6 +42,20 @@ public final class Content {
     public static final Item REACTING_SPYGLASS = item("reacting_spyglass", p ->
             new ReactingSpyglassItem(described(p.stacksTo(1), "reacting_spyglass")));
     public static final Item SCOPE_CONTROL = simpleItem("scope_control");
+    public static final Item PHANTOM_ENDER_PEARL = item("phantom_ender_pearl", p -> new SimplePolymerItem(
+            p.component(DataComponents.LORE, new ItemLore(List.of(
+                    Component.translatable("item.govnoshevanie2.phantom_ender_pearl.description"),
+                    Component.translatable("item.govnoshevanie2.phantom_ender_pearl.description.2")))),
+            Items.AMETHYST_SHARD, true));
+    public static final Block MECHANISM_HEART = block("mechanism_heart", p ->
+            new TexturedBlock(p.sound(SoundType.COPPER), "mechanism_heart"));
+    public static final Item MECHANISM_HEART_ITEM = blockItem("mechanism_heart", MECHANISM_HEART);
+    public static final Block MINER_CORE = block("miner_core", p -> new TexturedBlock(p.sound(SoundType.METAL), "miner_core"));
+    public static final Item MINER_CORE_ITEM = blockItem("miner_core", MINER_CORE);
+    public static final Block LIVING_DRILL = block("living_drill", LivingDrillBlock::new);
+    public static final Item LIVING_DRILL_ITEM = blockItem("living_drill", LIVING_DRILL);
+    public static final BlockEntityType<LivingDrillBlockEntity> LIVING_DRILL_ENTITY = blockEntity("living_drill",
+            new BlockEntityType<>(LivingDrillBlockEntity::new, Set.of(LIVING_DRILL)));
     public static final SoundEvent PHASE_APPEAR = sound("entity.phaseleon_zombie.appear");
     public static final SoundEvent PHASE_DISAPPEAR = sound("entity.phaseleon_zombie.disappear");
     public static final SoundEvent PHASE_TELEPORT_MOB = sound("entity.phaseleon_zombie.teleport_mob");
@@ -55,6 +74,9 @@ public final class Content {
         summonMob("phaseleon_zombie", EntityTypes.ZOMBIE, PhaseleonZombie::prepareSummon);
         MobSummons.initialize();
         TelescopeVision.initialize();
+        PhantomPearls.initialize();
+        OreOrigins.initialize();
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> LivingDrillBlockEntity.loadedChunk(level, chunk));
     }
     private static Item.Properties described(Item.Properties properties, String name) {
         return properties.component(DataComponents.LORE,
@@ -82,5 +104,10 @@ public final class Content {
         var id = Govnoshevanie2.id(name);
         return Registry.register(BuiltInRegistries.BLOCK, id, factory.apply(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)
                 .setId(ResourceKey.create(Registries.BLOCK, id))));
+    }
+    private static <T extends BlockEntity> BlockEntityType<T> blockEntity(String name, BlockEntityType<T> type) {
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Govnoshevanie2.id(name), type);
+        PolymerBlockUtils.registerBlockEntity(type);
+        return type;
     }
 }

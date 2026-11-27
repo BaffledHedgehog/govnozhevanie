@@ -44,5 +44,18 @@
   "item.govnoshevanie2.transforming_lens.description": "Connects with a spyglass.",
   "item.govnoshevanie2.reacting_spyglass": "Reactive Spyglass",
   "item.govnoshevanie2.reacting_spyglass.description": "Helps search for life.",
-  "item.govnoshevanie2.scope_control": "Scope Control"
+  "item.govnoshevanie2.scope_control": "Scope Control",
+  "item.govnoshevanie2.mechanism_heart": "Mechanism Heart",
+  "item.govnoshevanie2.phantom_ender_pearl.description": "Material.",
+  "item.govnoshevanie2.phantom_ender_pearl": "Phantom Ender Pearl",
+  "item.govnoshevanie2.phantom_ender_pearl.description.2": "Needed to access parallel worlds.",
+  "item.minecraft.ender_pearl.description": "Drop and use it in the same tick.",
+  "item.govnoshevanie2.miner_core": "Miner Core",
+  "block.govnoshevanie2.mechanism_heart": "Mechanism Heart",
+  "item.govnoshevanie2.living_drill": "Living Drill",
+  "block.govnoshevanie2.miner_core": "Drilling Mechanical Core",
+  "block.govnoshevanie2.living_drill": "Living Drill",
+  "block.govnoshevanie2.living_drill.requires_patch": "Place on a connected patch of at least 8 naturally generated ore blocks.",
+  "block.govnoshevanie2.living_drill.unloaded": "The ore patch must be loaded.",
+  "govnoshevanie2.verify.machine_recipe": "Missing or incorrect machine recipe: %s"
 }

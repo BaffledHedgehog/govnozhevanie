@@ -68,6 +68,7 @@ public final class VerificationCommand {
         checkLootTable(source.getServer(), source.getLevel(), failures);
         checkSmeltingRecipe(source.getServer(), source.getLevel(), failures);
         checkCraftingRecipe(source.getServer(), source.getLevel(), failures);
+        checkMachineRecipes(source.getServer(), source.getLevel(), failures);
         checkPolymerState(failures);
 
         if (failures.isEmpty()) {
@@ -226,6 +227,34 @@ public final class VerificationCommand {
         ItemStack result = recipe.assemble(input);
         if (result.isEmpty() || result.getItem() != Content.ORB || result.getCount() != 1) {
             failures.add(Component.translatable("govnoshevanie2.verify.crafting_result"));
+        }
+    }
+
+    private static void checkMachineRecipes(MinecraftServer server, ServerLevel level, List<Component> failures) {
+        var copper = BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.withDefaultNamespace("chiseled_copper")).orElseThrow();
+        checkShaped(server, level, "mechanism_heart", Content.MECHANISM_HEART_ITEM, new net.minecraft.world.item.Item[]{
+                copper, copper, copper,
+                copper, Items.COMPARATOR, copper,
+                copper, copper, copper}, failures);
+        checkShaped(server, level, "miner_core", Content.MINER_CORE_ITEM, new net.minecraft.world.item.Item[]{
+                Items.COPPER_INGOT, Items.IRON_PICKAXE, Items.COPPER_INGOT,
+                Items.IRON_PICKAXE, Content.MECHANISM_HEART_ITEM, Items.IRON_PICKAXE,
+                Items.COPPER_INGOT, Items.IRON_PICKAXE, Items.COPPER_INGOT}, failures);
+        checkShaped(server, level, "living_drill", Content.LIVING_DRILL_ITEM, new net.minecraft.world.item.Item[]{
+                Items.COBBLESTONE, Content.ORB, Items.COBBLESTONE,
+                Items.COBBLESTONE, Content.MINER_CORE_ITEM, Items.COBBLESTONE,
+                Items.IRON_INGOT, Content.PHANTOM_ENDER_PEARL, Items.IRON_INGOT}, failures);
+    }
+
+    private static void checkShaped(MinecraftServer server, ServerLevel level, String id,
+            net.minecraft.world.item.Item expected, net.minecraft.world.item.Item[] items, List<Component> failures) {
+        var key = ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id(id));
+        var holder = server.getRecipeManager().byKey(key).orElse(null);
+        var input = CraftingInput.of(3, 3, java.util.Arrays.stream(items).map(ItemStack::new).toList());
+        if (holder == null || !(holder.value() instanceof ShapedRecipe recipe)
+                || !recipe.matches(input, level) || !recipe.assemble(input).is(expected)
+                || recipe.assemble(input).getCount() != 1) {
+            failures.add(Component.translatable("govnoshevanie2.verify.machine_recipe", id));
         }
     }
 

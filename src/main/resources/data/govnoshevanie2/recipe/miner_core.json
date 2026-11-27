@@ -1,0 +1,11 @@
+﻿{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["323", "212", "323"],
+  "key": {
+    "1": "govnoshevanie2:mechanism_heart",
+    "2": "minecraft:iron_pickaxe",
+    "3": "minecraft:copper_ingot"
+  },
+  "result": {"id": "govnoshevanie2:miner_core"}
+}

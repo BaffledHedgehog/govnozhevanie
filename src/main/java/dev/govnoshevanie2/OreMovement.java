@@ -51,11 +51,16 @@ public final class OreMovement {
         // Stone-family cubes keep their shape. Vanilla neighbour shape callbacks would
         // read unloaded neighbours at chunk edges; update the clients without that work.
         // A failed second write restores the first: never duplicate or delete ore.
-        if (host == null || !level.setBlock(target, ore, SWAP_FLAGS)) return;
+        if (host == null) return;
+        boolean natural = OreOrigins.isNatural(level, origin, ore);
+        if (!level.setBlock(target, ore, SWAP_FLAGS)) return;
         if (!level.setBlock(origin, host, SWAP_FLAGS)) {
             level.setBlock(target, host, SWAP_FLAGS);
+            if (natural) OreOrigins.markNatural(level, origin);
             return;
         }
+        if (natural) OreOrigins.markNatural(level, target);
+        else OreOrigins.markPlaced(level, target);
     }
 
     private static boolean touchesAir(ServerLevel level, BlockPos pos, BlockPos.MutableBlockPos probe) {

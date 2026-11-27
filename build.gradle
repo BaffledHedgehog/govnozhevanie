@@ -52,6 +52,12 @@ processResources {
                 .inheritIO().start().waitFor()
         if (exit != 0) throw new GradleException('Scope control texture generation failed')
 
+        exit = new ProcessBuilder(javaPath, '-Xmx128m', '-Djava.awt.headless=true',
+                file('scripts/java/PrepareSkin.java').absolutePath, '--phantom-pearl',
+                new File(destinationDir, 'assets/govnoshevanie2/textures/item/phantom_ender_pearl.png').absolutePath)
+                .inheritIO().start().waitFor()
+        if (exit != 0) throw new GradleException('Phantom pearl texture generation failed')
+
         def reactingOreMetadata = new File(destinationDir, reactingOrePath + '.mcmeta')
         java.nio.file.Files.copy(
                 file('src/main/resources/assets/govnoshevanie2/textures/block/serenotenous_ore.png.mcmeta').toPath(),

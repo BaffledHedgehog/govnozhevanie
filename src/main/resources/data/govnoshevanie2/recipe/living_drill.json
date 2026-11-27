@@ -1,0 +1,13 @@
+﻿{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["515", "525", "434"],
+  "key": {
+    "1": "govnoshevanie2:serenotenous_orb",
+    "2": "govnoshevanie2:miner_core",
+    "3": "govnoshevanie2:phantom_ender_pearl",
+    "4": "minecraft:iron_ingot",
+    "5": "minecraft:cobblestone"
+  },
+  "result": {"id": "govnoshevanie2:living_drill"}
+}

@@ -26,7 +26,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** One note family per model; optional vanilla random ticks, no entities or global ticker. */
-public final class TexturedBlock extends Block implements PolymerTexturedBlock {
+public class TexturedBlock extends Block implements PolymerTexturedBlock {
     public static final BooleanProperty REACTING = BooleanProperty.create("reacting");
     private final BlockState clientState;
     private final BlockState reactingClientState;
@@ -50,12 +50,15 @@ public final class TexturedBlock extends Block implements PolymerTexturedBlock {
     }
 
     private static BlockState allocateModel(String model) {
+        return allocateModel(PolymerBlockModel.of(Govnoshevanie2.id("block/" + model)));
+    }
+
+    protected static BlockState allocateModel(PolymerBlockModel polymerModel) {
         // Neighbor prediction can change INSTRUMENT and POWERED. Reserve the whole note family
         // in Polymer's shared allocator so those states never turn into another custom block.
         var creator = PolymerBlockResourceAccess.govnoshevanie2$creator();
         var available = ((PolymerBlockResourceAccess.States)(Object)creator)
                 .govnoshevanie2$available().get(BlockModelType.FULL_BLOCK);
-        var polymerModel = PolymerBlockModel.of(Govnoshevanie2.id("block/" + model));
         for (int note = 1; note <= 24; note++) {
             int value = note;
             var family = Blocks.NOTE_BLOCK.getStateDefinition().getPossibleStates().stream()
@@ -63,12 +66,12 @@ public final class TexturedBlock extends Block implements PolymerTexturedBlock {
             if (!available.containsAll(family)) continue;
             for (var state : family) {
                 if (creator.requestBlock(BlockModelType.FULL_BLOCK, state::equals, polymerModel) != state) {
-                    throw new IllegalStateException("Polymer note family reservation changed for " + model);
+                    throw new IllegalStateException("Polymer note family reservation changed for " + polymerModel);
                 }
             }
             return Blocks.NOTE_BLOCK.defaultBlockState().setValue(NoteBlock.NOTE, value);
         }
-        throw new IllegalStateException("No complete Polymer note-block family available for " + model);
+        throw new IllegalStateException("No complete Polymer note-block family available for " + polymerModel);
     }
 
     @Override public BlockState getPolymerBlockState(BlockState state, PacketContext context) {

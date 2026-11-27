@@ -4,12 +4,14 @@ import java.nio.file.Path;
 import java.util.zip.ZipFile;
 import javax.imageio.ImageIO;
 
-/** Build-time legacy zombie -> wide player skin conversion; no work in server ticks or shaders. */
+/** Build-time skin conversion and tagged texture preparation; source artwork stays unchanged. */
 public final class PrepareSkin {
     private static final String SKIN = "assets/govnoshevanie2/textures/entity/phaseleon_zombie.png";
     private static final String ORE = "assets/govnoshevanie2/textures/block/serenotenous_ore.png";
     private static final String REACTING_ORE = "assets/govnoshevanie2/textures/block/serenotenous_ore_reacting.png";
     private static final String SCOPE_CONTROL = "assets/govnoshevanie2/textures/item/scope_control.png";
+    private static final String PHANTOM_PEARL = "assets/govnoshevanie2/textures/item/phantom_ender_pearl.png";
+    private static final String VANILLA_PEARL = "assets/minecraft/textures/item/ender_pearl.png";
     private static final String[] PARTS = {"head", "body", "right leg", "right arm", "left leg", "left arm"};
     // Each base cuboid has two end faces and a strip of four side faces. Overlay layers are excluded.
     private static final int[][][] FACES = {
@@ -41,8 +43,31 @@ public final class PrepareSkin {
                 var reactingOre = read(jar, REACTING_ORE);
                 verifyReactingOre(ore, reactingOre);
                 verifyScopeControl(read(jar, SCOPE_CONTROL));
+                var pearl = read(jar, PHANTOM_PEARL);
+                try (var vanilla = new ZipFile(clientJar().toFile())) {
+                    var source = read(vanilla, VANILLA_PEARL);
+                    if (pearl.getWidth() != source.getWidth() || pearl.getHeight() != source.getHeight())
+                        throw new IOException("Phantom pearl dimensions changed");
+                    for (int y = 0; y < pearl.getHeight(); y++) for (int x = 0; x < pearl.getWidth(); x++) {
+                        int pixel = source.getRGB(x, y);
+                        int expected = (pixel & 0x00FFFFFF) | ((pixel >>> 24) == 0 ? 0 : 20 << 24);
+                        if (pearl.getRGB(x, y) != expected) throw new IOException("Phantom pearl RGBA contract changed");
+                    }
+                }
             }
-            System.out.println("Texture markers PASS: skin, reacting ore, and scope control.");
+            System.out.println("Texture markers PASS: skin, reacting ore, scope control, and phantom pearl RGBA.");
+            return;
+        }
+        if (args.length == 2 && args[0].equals("--phantom-pearl")) {
+            try (var vanilla = new ZipFile(clientJar().toFile())) {
+                var source = read(vanilla, VANILLA_PEARL);
+                var image = new BufferedImage(source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_ARGB);
+                for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++) {
+                    int pixel = source.getRGB(x, y);
+                    image.setRGB(x, y, (pixel & 0x00FFFFFF) | ((pixel >>> 24) == 0 ? 0 : 20 << 24));
+                }
+                write(image, args[1]);
+            }
             return;
         }
         if (args.length == 3 && args[0].equals("--reacting-ore")) {
@@ -77,6 +102,10 @@ public final class PrepareSkin {
         }
         verify(image);
         write(image, args[1]);
+    }
+
+    private static Path clientJar() {
+        return Path.of(System.getProperty("user.home"), ".gradle", "caches", "fabric-loom", "26.3", "minecraft-client.jar");
     }
 
     private static BufferedImage read(ZipFile jar, String path) throws IOException {

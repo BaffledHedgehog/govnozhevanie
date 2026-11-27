@@ -44,5 +44,18 @@
   "item.govnoshevanie2.transforming_lens.description": "Соединяется с подзорной трубой.",
   "item.govnoshevanie2.reacting_spyglass": "Реагирующий телескоп",
   "item.govnoshevanie2.reacting_spyglass.description": "Помогает искать жизнь.",
-  "item.govnoshevanie2.scope_control": "Управление прицелом"
+  "item.govnoshevanie2.scope_control": "Управление прицелом",
+  "item.govnoshevanie2.mechanism_heart": "Сердце механизмов",
+  "item.govnoshevanie2.phantom_ender_pearl.description": "Материал.",
+  "item.govnoshevanie2.phantom_ender_pearl": "Фантомный жемчуг Эндера",
+  "item.govnoshevanie2.phantom_ender_pearl.description.2": "Нужен для доступа в параллельные миры.",
+  "item.minecraft.ender_pearl.description": "Нужно выкинуть и бросить одновременно.",
+  "item.govnoshevanie2.miner_core": "Буровое механическое ядро",
+  "block.govnoshevanie2.mechanism_heart": "Сердце механизмов",
+  "item.govnoshevanie2.living_drill": "Живой бур",
+  "block.govnoshevanie2.miner_core": "Буровое механическое ядро",
+  "block.govnoshevanie2.living_drill": "Живой бур",
+  "block.govnoshevanie2.living_drill.requires_patch": "Установите на связный патч из 8 и более природных блоков руды.",
+  "block.govnoshevanie2.living_drill.unloaded": "Патч руды должен быть прогружен.",
+  "govnoshevanie2.verify.machine_recipe": "Рецепт механизма отсутствует или неверен: %s"
 }

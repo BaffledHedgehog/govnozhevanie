@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "govnoshevanie2:serenotenous_ore"
+    "govnoshevanie2:serenotenous_ore",
+    "govnoshevanie2:mechanism_heart",
+    "govnoshevanie2:miner_core",
+    "govnoshevanie2:living_drill"
   ]
 }

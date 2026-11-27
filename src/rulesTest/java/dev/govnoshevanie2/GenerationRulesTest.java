@@ -6,6 +6,7 @@ public final class GenerationRulesTest {
     public static void main(String[] args) {
         MovementRulesTest.run();
         PhaseSoundRulesTest.run();
+        ProcessingClockRulesTest.run();
         int plans = 0;
         for (long seed = -10; seed <= 10; seed++) {
             for (int cx = -48; cx <= 48; cx++) for (int cz = -48; cz <= 48; cz++) {

@@ -57,6 +57,20 @@ vec4 calculateFinalColor(vec4 color) {
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
     vec4 materialColor = vertexColor;
+    // The material's actual sprite alpha is 20/255. Dither its coverage so cutout item
+    // pipelines can show it too; leave unrelated low-alpha textures untouched.
+    bool phantomPearl = vertexColor.b > 0.02 &&
+        abs(vertexColor.r / vertexColor.b - 85.0 / 255.0) < 0.001 &&
+        abs(vertexColor.g / vertexColor.b - 204.0 / 255.0) < 0.001 &&
+        int(round(color.a * 255.0)) == 20;
+    if (phantomPearl) {
+        uint sampleId = uint(gl_FragCoord.x) * 1664525u + uint(gl_FragCoord.y) * 1013904223u;
+        sampleId ^= sampleId >> 16u;
+        sampleId *= 2246822519u;
+        if (float(sampleId & 65535u) / 65535.0 >= 20.0 / 255.0) discard;
+        color.a = 1.0;
+        materialColor.rgb = vec3(vertexColor.b);
+    }
     bool scopeControlTint = vertexColor.b > 0.02 &&
         abs(vertexColor.r / vertexColor.b - 17.0 / 199.0) < 0.001 &&
         abs(vertexColor.g / vertexColor.b - 233.0 / 199.0) < 0.001;

@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "govnoshevanie2:item/phantom_ender_pearl",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 5623039
+      }
+    ]
+  }
+}
