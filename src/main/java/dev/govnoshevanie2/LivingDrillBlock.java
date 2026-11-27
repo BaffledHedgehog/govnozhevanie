@@ -4,7 +4,7 @@ import eu.pb4.polymer.blocks.api.PolymerBlockModel;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -38,20 +38,17 @@ public final class LivingDrillBlock extends TexturedBlock implements EntityBlock
         return models.get(state.getValue(BlockStateProperties.HORIZONTAL_FACING));
     }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
-        if (!(context.getLevel() instanceof ServerLevel level)) return null;
-        var status = OrePatch.placement(level, context.getClickedPos().below());
-        if (status != OrePatch.Status.READY) {
-            if (context.getPlayer() != null) context.getPlayer().sendOverlayMessage(Component.translatable(
-                    status == OrePatch.Status.UNLOADED ? "block.govnoshevanie2.living_drill.unloaded"
-                            : "block.govnoshevanie2.living_drill.requires_patch"));
-            return null;
-        }
         return defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, context.getHorizontalDirection().getOpposite());
     }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new LivingDrillBlockEntity(pos, state); }
     @Override protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState previous, boolean moved) {
         super.onPlace(state, level, pos, previous, moved);
-        if (!previous.is(this) && level instanceof ServerLevel server) server.scheduleTick(pos, this, 1);
+        if (!previous.is(this) && level instanceof ServerLevel server) {
+            server.scheduleTick(pos, this, 1);
+            var sound = OrePatch.placement(server, pos.below()) == OrePatch.Status.READY
+                    ? Content.DRILL_PLACE_FINE : Content.DRILL_PLACE_NOT_FINE;
+            server.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
     }
     @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.getBlockEntity(pos) instanceof LivingDrillBlockEntity drill) drill.wake(level);

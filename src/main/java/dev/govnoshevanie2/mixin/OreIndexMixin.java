@@ -1,6 +1,7 @@
 package dev.govnoshevanie2.mixin;
 
 import dev.govnoshevanie2.OreIndex;
+import dev.govnoshevanie2.DrillProductionData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -16,5 +17,6 @@ abstract class OreIndexMixin {
     private void govnoshevanie2$updateOreIndex(BlockPos pos, BlockState state, int flags,
                                                 CallbackInfoReturnable<BlockState> cir) {
         OreIndex.changed((LevelChunk) (Object) this, pos, cir.getReturnValue(), state);
+        DrillProductionData.changed((LevelChunk)(Object)this, pos, cir.getReturnValue(), state);
     }
 }

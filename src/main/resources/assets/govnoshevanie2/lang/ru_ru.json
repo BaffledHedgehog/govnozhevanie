@@ -28,5 +28,9 @@
   "block.govnoshevanie2.miner_core": "Буровое механическое ядро",
   "block.govnoshevanie2.living_drill": "Живой бур",
   "block.govnoshevanie2.living_drill.requires_patch": "Установите на связный патч из 8 и более природных блоков руды.",
-  "block.govnoshevanie2.living_drill.unloaded": "Патч руды должен быть прогружен."
+  "block.govnoshevanie2.living_drill.unloaded": "Патч руды должен быть прогружен.",
+  "subtitles.govnoshevanie2.scope_open": "Телескоп открывается",
+  "subtitles.govnoshevanie2.drill_place_fine": "Бур подключается к руде",
+  "subtitles.govnoshevanie2.drill_place_not_fine": "Бур без рудного патча",
+  "subtitles.govnoshevanie2.drill_loot": "Бур добывает предметы"
 }

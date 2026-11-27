@@ -65,6 +65,10 @@ public final class Content {
     public static final SoundEvent PHASE_HURT = sound("entity.phaseleon_zombie.hurt");
     public static final SoundEvent PHASE_DEATH = sound("entity.phaseleon_zombie.death");
     public static final SoundEvent PHASE_STEP = sound("entity.phaseleon_zombie.step");
+    public static final SoundEvent SCOPE_OPEN = sound("scope_open");
+    public static final SoundEvent DRILL_PLACE_FINE = sound("drill_place_fine");
+    public static final SoundEvent DRILL_PLACE_NOT_FINE = sound("drill_place_not_fine");
+    public static final SoundEvent DRILL_LOOT = sound("drill_loot");
     private Content() {}
     public static void initialize() {
         // The vanilla client predicts NoteBlock (wood) sounds for our allocated model state.
@@ -72,6 +76,7 @@ public final class Content {
         // vanilla wood sounds remain available through the aliases and custom blocks can
         // emit their actual server-side stone sound exactly once.
         SoundPatcher.convertIntoServerSound(SoundType.WOOD);
+        SoundPatcher.convertIntoServerSound(net.minecraft.sounds.SoundEvents.SPYGLASS_USE);
         summonMob("phaseleon_zombie", EntityTypes.ZOMBIE, PhaseleonZombie::prepareSummon);
         MobSummons.initialize();
         TelescopeVision.initialize();

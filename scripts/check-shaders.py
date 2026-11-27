@@ -913,6 +913,147 @@ def check_scope_control_raster(context, compiler: ShaderCompiler, source_root: P
         gl["glDeleteBuffers"](1, ctypes.byref(uniform_buffer))
 
 
+def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_root: Path,
+                                    jar: Path, resolver: IncludeResolver) -> None:
+    """Check the real item and outline fragments against the private pink alpha-250 marker."""
+    gl = context.functions
+    item_fragment = read_minecraft_shader(source_root, jar, "shaders/core/item.fsh", resolver)
+    outline_fragment = read_minecraft_shader(source_root, jar, "shaders/core/rendertype_outline.fsh", resolver)
+    item_vertex = """#version 330
+    #extension GL_ARB_separate_shader_objects : require
+    layout(location = 0) out float sphericalVertexDistance;
+    layout(location = 1) out float cylindricalVertexDistance;
+    layout(location = 2) out vec4 vertexColor;
+    layout(location = 3) out vec4 lightMapColor;
+    layout(location = 4) out vec4 overlayColor;
+    layout(location = 5) out vec2 texCoord0;
+    void main() {
+        vec2 p = gl_VertexID == 0 ? vec2(-1.0, -1.0) :
+                 gl_VertexID == 1 ? vec2(3.0, -1.0) : vec2(-1.0, 3.0);
+        gl_Position = vec4(p, 0.0, 1.0);
+        sphericalVertexDistance = 0.0;
+        cylindricalVertexDistance = 0.0;
+        vertexColor = vec4(1.0, 85.0 / 255.0, 1.0, 1.0);
+        lightMapColor = vec4(1.0);
+        overlayColor = vec4(0.0, 0.0, 0.0, 1.0);
+        texCoord0 = p * 0.5 + 0.5;
+    }
+    """
+    outline_vertex = """#version 330
+    #extension GL_ARB_separate_shader_objects : require
+    layout(location = 0) out vec4 vertexColor;
+    layout(location = 1) out vec2 texCoord0;
+    layout(location = 2) out float phaseDistance;
+    void main() {
+        vec2 p = gl_VertexID == 0 ? vec2(-1.0, -1.0) :
+                 gl_VertexID == 1 ? vec2(3.0, -1.0) : vec2(-1.0, 3.0);
+        gl_Position = vec4(p, 0.0, 1.0);
+        vertexColor = vec4(1.0, 85.0 / 255.0, 1.0, 1.0);
+        texCoord0 = p * 0.5 + 0.5;
+        phaseDistance = 0.0;
+    }
+    """
+    item_program = compiler.check_program(
+        "outline-only ore item readback", item_vertex,
+        resolver.expand(item_fragment, "outline-only ore item readback"), keep=True)
+    outline_program = compiler.check_program(
+        "outline-only ore outline readback", outline_vertex,
+        resolver.expand(outline_fragment, "outline-only ore outline readback"), keep=True)
+    vao, framebuffer, output_texture, input_texture = (ctypes.c_uint() for _ in range(4))
+    transform_buffer, fog_buffer = (ctypes.c_uint() for _ in range(2))
+    gl["glGenVertexArrays"](1, ctypes.byref(vao))
+    gl["glGenFramebuffers"](1, ctypes.byref(framebuffer))
+    gl["glGenTextures"](1, ctypes.byref(output_texture))
+    gl["glGenTextures"](1, ctypes.byref(input_texture))
+    gl["glGenBuffers"](1, ctypes.byref(transform_buffer))
+    gl["glGenBuffers"](1, ctypes.byref(fog_buffer))
+    if not all((vao.value, framebuffer.value, output_texture.value, input_texture.value,
+                transform_buffer.value, fog_buffer.value)):
+        raise UnsupportedGL("OpenGL could not allocate outline-only ore readback objects")
+    try:
+        gl["glBindVertexArray"](vao.value)
+        gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
+        gl["glBindTexture"](GL_TEXTURE_2D, output_texture.value)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 4, 4, 0, GL_RGBA, GL_UNSIGNED_BYTE, None)
+        gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                      GL_TEXTURE_2D, output_texture.value, 0)
+        if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
+            raise UnsupportedGL("outline-only ore framebuffer is incomplete")
+
+        source_pixels = (ctypes.c_ubyte * (4 * 4 * 4))()
+        for x, alpha in ((2, 250), (3, 255)):
+            offset = (2 * 4 + x) * 4
+            source_pixels[offset:offset + 4] = (255, 255, 255, alpha)
+        gl["glActiveTexture"](GL_TEXTURE0)
+        gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
+        gl["glTexParameteri"](GL_TEXTURE_2D, 0x2802, 0x812F)  # CLAMP_TO_EDGE
+        gl["glTexParameteri"](GL_TEXTURE_2D, 0x2803, 0x812F)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 4, 4, 0, GL_RGBA,
+                           GL_UNSIGNED_BYTE, source_pixels)
+        gl["glViewport"](0, 0, 4, 4)
+        gl["glDisable"](GL_DITHER)
+
+        # Minecraft's DynamicTransforms std140 layout places ColorModulator after two matrices.
+        transforms = (ctypes.c_float * 40)(*([0.0] * 40))
+        transforms[32:36] = (1.0, 1.0, 1.0, 1.0)
+        gl["glBindBuffer"](GL_UNIFORM_BUFFER, transform_buffer.value)
+        gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(transforms), transforms, GL_STATIC_DRAW)
+        fog = (ctypes.c_float * 12)(*([0.0] * 12))
+        gl["glBindBuffer"](GL_UNIFORM_BUFFER, fog_buffer.value)
+        gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(fog), fog, GL_STATIC_DRAW)
+
+        def draw(program: int, *, item: bool) -> tuple[tuple[int, int, int, int], tuple[int, int, int, int]]:
+            gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
+            gl["glClearColor"](0.0, 0.0, 0.0, 0.0)
+            gl["glClear"](GL_COLOR_BUFFER_BIT)
+            gl["glUseProgram"](program)
+            dynamic = gl["glGetUniformBlockIndex"](program, b"DynamicTransforms")
+            if dynamic == 0xFFFFFFFF:
+                raise ShaderCheckError("private ore shader lost its DynamicTransforms block")
+            gl["glUniformBlockBinding"](program, dynamic, 0)
+            gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 0, transform_buffer.value)
+            if item:
+                fog_index = gl["glGetUniformBlockIndex"](program, b"Fog")
+                if fog_index == 0xFFFFFFFF:
+                    raise ShaderCheckError("item shader lost its Fog block")
+                gl["glUniformBlockBinding"](program, fog_index, 1)
+                gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 1, fog_buffer.value)
+            sampler = gl["glGetUniformLocation"](program, b"Sampler0")
+            gl["glUniform1i"](sampler, 0)
+            gl["glDrawArrays"](GL_TRIANGLES, 0, 3)
+            results = []
+            for x in (2, 3):
+                pixel = (ctypes.c_ubyte * 4)()
+                gl["glReadPixels"](x, 2, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel)
+                results.append(tuple(pixel))
+            return results[0], results[1]
+
+        item_marker, item_ordinary = draw(item_program, item=True)
+        if item_marker != (0, 0, 0, 0):
+            raise ShaderCheckError(f"alpha-250 private pink item marker was not discarded: {item_marker}")
+        if item_ordinary != (255, 85, 255, 255):
+            raise ShaderCheckError(f"ordinary alpha-255 pink item changed: {item_ordinary}")
+
+        outline_marker, _ = draw(outline_program, item=False)
+        if outline_marker != (255, 85, 255, 255):
+            raise ShaderCheckError(f"alpha-250 private pink outline marker did not produce its mask: {outline_marker}")
+        print("PASS: private pink alpha-250 ore is hidden in item rendering and emits the lilac outline mask")
+    finally:
+        gl["glUseProgram"](0)
+        gl["glBindVertexArray"](0)
+        gl["glBindFramebuffer"](GL_FRAMEBUFFER, 0)
+        gl["glDeleteVertexArrays"](1, ctypes.byref(vao))
+        gl["glDeleteFramebuffers"](1, ctypes.byref(framebuffer))
+        gl["glDeleteTextures"](1, ctypes.byref(output_texture))
+        gl["glDeleteTextures"](1, ctypes.byref(input_texture))
+        gl["glDeleteBuffers"](1, ctypes.byref(transform_buffer))
+        gl["glDeleteBuffers"](1, ctypes.byref(fog_buffer))
+
+
 def check_scope_composite_readback(context, compiler: ShaderCompiler, source_root: Path,
                                    resolver: IncludeResolver) -> None:
     """Exercise controller gating, team-color scope fill, and bloom bypass in the real composite."""
@@ -1239,6 +1380,7 @@ def main() -> int:
                     continue
                 raise
         check_scope_control_raster(context, compiler, source_root, jar, resolver)
+        check_outline_only_ore_readback(context, compiler, source_root, jar, resolver)
         check_scope_composite_readback(context, compiler, source_root, resolver)
         check_reacting_ore_readback(context, compiler, source_root, resolver)
         for sodium_jar in sodium_jars:

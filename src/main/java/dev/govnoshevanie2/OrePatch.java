@@ -21,6 +21,10 @@ public final class OrePatch {
     private final Long2ObjectOpenHashMap<ChunkSnapshot> chunks = new Long2ObjectOpenHashMap<>();
     private final BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
     public final LongArrayList positions = new LongArrayList();
+    /** Drill block positions directly above ores in this component, collected incrementally. */
+    public final LongArrayList drills = new LongArrayList();
+    public final LongOpenHashSet drillPositions = new LongOpenHashSet();
+    private long patchKey = Long.MAX_VALUE;
     private boolean unloaded;
 
     public OrePatch(ServerLevel level, BlockPos start, boolean minimumOnly) {
@@ -34,7 +38,26 @@ public final class OrePatch {
         }
     }
 
-    private void add(long packed) { seen.add(packed); queue.enqueue(packed); positions.add(packed); }
+    private void add(long packed) {
+        seen.add(packed);
+        queue.enqueue(packed);
+        positions.add(packed);
+        if (packed < patchKey) patchKey = packed;
+        if (!minimumOnly) {
+            BlockPos ore = BlockPos.of(packed);
+            if (ore.getY() < level.getMaxY() - 1) {
+                BlockPos drillPos = ore.above();
+                LevelChunk chunk = level.getChunkSource().getChunkNow(drillPos.getX() >> 4, drillPos.getZ() >> 4);
+                if (chunk != null && chunk.getBlockEntity(drillPos) instanceof LivingDrillBlockEntity) {
+                    drills.add(drillPos.asLong());
+                    drillPositions.add(drillPos.asLong());
+                }
+            }
+        }
+    }
+
+    /** Stable for every complete scan of the same component, regardless of its starting ore. */
+    public long patchKey() { return patchKey; }
 
     /** Validates all chunk observations without loading or creating attachment data. */
     public Status validate() {
@@ -45,7 +68,8 @@ public final class OrePatch {
             LevelChunk current = level.getChunkSource().getChunkNow(chunkX, chunkZ);
             if (current == null) return Status.UNLOADED;
             ChunkSnapshot snapshot = entry.getValue();
-            if (current != snapshot.chunk || OreOrigins.revision(current) != snapshot.revision) return Status.CHANGED;
+            if (current != snapshot.chunk || OreOrigins.revision(current) != snapshot.oreRevision
+                    || DrillProductionData.machineRevision(current) != snapshot.machineRevision) return Status.CHANGED;
         }
         return Status.READY;
     }
@@ -84,15 +108,16 @@ public final class OrePatch {
         long key = chunkKey(chunkX, chunkZ);
         ChunkSnapshot previous = chunks.get(key);
         if (previous == null) {
-            chunks.put(key, new ChunkSnapshot(chunk, OreOrigins.revision(chunk)));
+            chunks.put(key, new ChunkSnapshot(chunk, OreOrigins.revision(chunk), DrillProductionData.machineRevision(chunk)));
             return true;
         }
-        return previous.chunk == chunk && previous.revision == OreOrigins.revision(chunk);
+        return previous.chunk == chunk && previous.oreRevision == OreOrigins.revision(chunk)
+                && previous.machineRevision == DrillProductionData.machineRevision(chunk);
     }
 
     private static long chunkKey(int chunkX, int chunkZ) {
         return ((long)chunkX << 32) | (chunkZ & 0xFFFF_FFFFL);
     }
 
-    private record ChunkSnapshot(LevelChunk chunk, long revision) {}
+    private record ChunkSnapshot(LevelChunk chunk, long oreRevision, long machineRevision) {}
 }

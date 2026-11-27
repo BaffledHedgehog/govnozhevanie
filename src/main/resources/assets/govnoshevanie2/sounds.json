@@ -58,5 +58,29 @@
         "type": "event"
       }
     ]
+  },
+  "scope_open": {
+    "subtitle": "subtitles.govnoshevanie2.scope_open",
+    "sounds": [
+      "govnoshevanie2:scope_open"
+    ]
+  },
+  "drill_place_fine": {
+    "subtitle": "subtitles.govnoshevanie2.drill_place_fine",
+    "sounds": [
+      "govnoshevanie2:drill_place_fine"
+    ]
+  },
+  "drill_place_not_fine": {
+    "subtitle": "subtitles.govnoshevanie2.drill_place_not_fine",
+    "sounds": [
+      "govnoshevanie2:drill_place_not_fine"
+    ]
+  },
+  "drill_loot": {
+    "subtitle": "subtitles.govnoshevanie2.drill_loot",
+    "sounds": [
+      "govnoshevanie2:drill_loot"
+    ]
   }
 }

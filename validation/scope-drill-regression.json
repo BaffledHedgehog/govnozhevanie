@@ -1,0 +1,90 @@
+{
+  "status": "PASS",
+  "minecraft": "26.3",
+  "checked_at": "2026-11-27T15:09:04+03:00",
+  "build": "full offline build: contentRulesTest, generationRulesTest, skinRulesTest",
+  "jar_sha256": "906ea177ba727237526f388c003e3de83ee80ca11599de35762a8807e07a0727",
+  "machine": {
+    "status": "PASS",
+    "checks": [
+      "mixed diagonal 26-neighbour ore patch has exactly eight natural blocks",
+      "ore patch snapshot invalidates after provenance revision changes",
+      "rebuilt ore patch sees the restored natural eight-block component",
+      "placed ore bridge does not join two natural four-block patches",
+      "scope scans tracked ore 511 blocks away without loading chunks",
+      "scope removes ore volumes when chunks leave the viewer's tracking view",
+      "furnace catches up three native smelts",
+      "furnace consumes bounded fuel and input",
+      "furnace fresh resources do not inherit an old empty interval",
+      "blast furnace catches up three native smelts",
+      "blast furnace consumes bounded fuel and input",
+      "blast furnace fresh resources do not inherit an old empty interval",
+      "smoker catches up three native smelts",
+      "smoker consumes bounded fuel and input",
+      "smoker fresh resources do not inherit an old empty interval",
+      "brewing stand catches up three water bottles to awkward potions",
+      "campfire catches up food and drops at most four cooked items",
+      "fresh campfire food does not inherit an old empty interval",
+      "piston preserves natural ore provenance",
+      "piston preserves placed ore provenance",
+      "Q then use, one pearl",
+      "use then Q, one pearl",
+      "Q then use, stack of three",
+      "use then Q, stack of three",
+      "Q-all then use, stack of three",
+      "use then Q-all, stack of three",
+      "repeated Q preserves one native drop and one paired throw",
+      "hotbar switch flushes old Q without pairing a new slot's throw",
+      "living drill placement is allowed off a valid patch",
+      "off-patch living drill stays inert",
+      "valid drill placement faces east",
+      "shared patch cursor is aged by three production intervals",
+      "three drills share three catch-up rolls for one patch",
+      "shared drill output faces east",
+      "new drill joins the existing patch cursor",
+      "shared patch elects exactly one loaded drill",
+      "serialized patch cursor survives reload",
+      "serialized random winner survives reload",
+      "breaking a drill invalidates the cached patch candidate list",
+      "removed election winner falls back to one remaining drill",
+      "remaining drills complete the pending shared interval once"
+    ],
+    "failures": []
+  },
+  "presentation": {
+    "status": "PASS",
+    "echo_parts": 6,
+    "pose_frozen": true,
+    "positive_culling": true,
+    "ore_through_wall_volume": true,
+    "ore_range_test": 511,
+    "private_proxy_cleanup": true,
+    "recipe_book_unlocks": 5,
+    "white_nonitalic_descriptions": true
+  },
+  "shaders": {
+    "status": "PASS",
+    "program_variants": 170,
+    "gpu_readbacks": [
+      "private alpha-250 pink item discard and outline mask",
+      "scope controller and lilac composite",
+      "vanilla/Sodium/Nvidium ore tags",
+      "phase history"
+    ],
+    "sodium": [
+      "0.9.2",
+      "0.9.4-beta.2"
+    ],
+    "nvidium": "0.4.4-beta7-26.3"
+  },
+  "network": {
+    "passed": true,
+    "protocol": 777,
+    "pack_sha1": "94b81b4ca11980369ac48a94db670dc38a9b1b7f",
+    "pack_exact_match": true
+  },
+  "server_verify": "PASS",
+  "fixture_cleanup": "blocks, item/projectile entities, production record and scheduled drill ticks restored; temporary force-load flags restored",
+  "shutdown": "world saves complete; Ledger queue drained",
+  "real_client_gameplay_rendering": "not tested"
+}

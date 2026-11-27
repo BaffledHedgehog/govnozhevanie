@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.ticks.LevelChunkTicks;
@@ -16,13 +17,13 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.ArrayList;
 
-/** Cursor advances only for completed loot rolls; unload/restart never resets elapsed work. */
+/** Patch-level persistent production prevents multiple drills from multiplying throughput. */
 public final class LivingDrillBlockEntity extends BlockEntity {
     private static final long PERIOD = 600;
     private static final ItemStack TOOL = new ItemStack(Items.NETHERITE_PICKAXE);
-    private long cursor = -1;
     private OrePatch search;
     private boolean patchReady;
+    private long previousPatch = Long.MIN_VALUE, legacyCursor = -1;
     public LivingDrillBlockEntity(BlockPos pos, BlockState state) { super(Content.LIVING_DRILL_ENTITY, pos, state); }
 
     /** Saved native tick delays are relative. Replace only drill jobs when a chunk returns. */
@@ -50,20 +51,18 @@ public final class LivingDrillBlockEntity extends BlockEntity {
     }
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        cursor = input.getLongOr("gv2_production_cursor", -1);
+        previousPatch = input.getLongOr("gv2_production_patch", Long.MIN_VALUE);
+        legacyCursor = input.getLongOr("gv2_production_cursor", -1);
     }
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.putLong("gv2_production_cursor", cursor);
+        if (previousPatch != Long.MIN_VALUE) output.putLong("gv2_production_patch", previousPatch);
+        if (legacyCursor >= 0) output.putLong("gv2_production_cursor", legacyCursor);
     }
-
     private void schedule(ServerLevel level, int delay) { level.scheduleTick(worldPosition, getBlockState().getBlock(), delay); }
 
     public void wake(ServerLevel level) {
         long now = level.getGameTime();
-        if (cursor < 0 || cursor > now) { cursor = now; setChanged(); }
-        long due = ProcessingClock.due(now, cursor, PERIOD);
-        if (due == 0) { search = null; patchReady = false; schedule(level, (int)(PERIOD - (now - cursor))); return; }
         if (search != null && patchReady) {
             var status = search.validate();
             if (status != OrePatch.Status.READY) {
@@ -80,29 +79,52 @@ public final class LivingDrillBlockEntity extends BlockEntity {
             if (status == OrePatch.Status.MORE) { schedule(level, 1); return; }
             if (status != OrePatch.Status.READY) {
                 search = null;
-                if (status != OrePatch.Status.UNLOADED && status != OrePatch.Status.CHANGED) { cursor = now; setChanged(); }
                 schedule(level, status == OrePatch.Status.UNLOADED ? 20 : status == OrePatch.Status.CHANGED ? 1 : 600);
                 return;
             }
             patchReady = true;
         }
+        if (search.drills.isEmpty()) { search = null; patchReady = false; schedule(level, 600); return; }
+
+        long patchKey = search.patchKey();
+        if (previousPatch != patchKey || legacyCursor >= 0) {
+            DrillProductionData.adopt(level, previousPatch, patchKey, now, legacyCursor);
+            previousPatch = patchKey; legacyCursor = -1; setChanged();
+        }
+        long cursor = DrillProductionData.cursor(level, patchKey, now);
+        if (cursor < 0) { schedule(level, 20); return; }
+        long due = ProcessingClock.due(now, cursor, PERIOD);
+        if (due == 0) {
+            schedule(level, (int)(PERIOD - (now - cursor)));
+            return;
+        }
+        // All drills on this component agree on the persisted random winner for each interval.
+        if (!DrillProductionData.selected(level, patchKey, cursor, worldPosition.asLong(), search.drills, search.drillPositions, level.getRandom())) {
+            schedule(level, 20);
+            return;
+        }
         int rolls = Math.min((int)Math.min(due, 32), MachineWorkBudget.claim(level, 256) / 8);
         if (rolls == 0) { schedule(level, 1); return; }
         var output = new ArrayList<ItemStack>();
         for (int i = 0; i < rolls; i++) {
+            cursor = DrillProductionData.cursor(level, patchKey, now);
+            if (ProcessingClock.due(now, cursor, PERIOD) == 0
+                    || !DrillProductionData.selected(level, patchKey, cursor, worldPosition.asLong(), search.drills, search.drillPositions, level.getRandom())) break;
             var pos = BlockPos.of(search.positions.getLong(level.getRandom().nextInt(search.positions.size())));
             var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
             if (chunk == null) { search = null; patchReady = false; break; }
             var state = chunk.getBlockState(pos);
             if (!OreOrigins.isNatural(level, pos, state)) { search = null; patchReady = false; break; }
             for (var stack : Block.getDrops(state, level, pos, null, null, TOOL)) merge(output, stack);
-            cursor += PERIOD;
+            if (!DrillProductionData.advance(level, patchKey, cursor, PERIOD)) break;
         }
         var facing = getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         for (var stack : output) Block.popResourceFromFace(level, worldPosition, facing, stack);
-        setChanged();
-        if (search == null || ProcessingClock.due(level.getGameTime(), cursor, PERIOD) > 0) schedule(level, 1);
-        else { search = null; patchReady = false; schedule(level, (int)(PERIOD - (level.getGameTime() - cursor))); }
+        if (!output.isEmpty()) level.playSound(null, worldPosition, Content.DRILL_LOOT, SoundSource.BLOCKS, 1.0F, 1.0F);
+        long nextCursor = DrillProductionData.cursor(level, patchKey, level.getGameTime());
+        if (nextCursor < 0) { schedule(level, 20); return; }
+        if (search == null || ProcessingClock.due(level.getGameTime(), nextCursor, PERIOD) > 0) schedule(level, 1);
+        else schedule(level, (int)(PERIOD - (level.getGameTime() - nextCursor)));
     }
 
     private static void merge(ArrayList<ItemStack> output, ItemStack incoming) {

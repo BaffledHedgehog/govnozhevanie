@@ -26,7 +26,11 @@ public final class ReactingSpyglassItem extends SpyglassItem implements PolymerI
     }
 
     @Override public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        var result = super.use(level, player, hand);
+        // SpyglassItem.use plays its open event directly. Use its vanilla start-use
+        // helper here to substitute the sound without playing both open events.
+        player.playSound(Content.SCOPE_OPEN, 1, 1);
+        player.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(this));
+        var result = net.minecraft.world.item.ItemUtils.startUsingInstantly(level, player, hand);
         if (player instanceof ServerPlayer serverPlayer && player.isUsingItem()) TelescopeVision.start(serverPlayer);
         return result;
     }

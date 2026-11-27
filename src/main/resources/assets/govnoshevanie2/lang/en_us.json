@@ -28,5 +28,9 @@
   "block.govnoshevanie2.miner_core": "Drilling Mechanical Core",
   "block.govnoshevanie2.living_drill": "Living Drill",
   "block.govnoshevanie2.living_drill.requires_patch": "Place on a connected patch of at least 8 naturally generated ore blocks.",
-  "block.govnoshevanie2.living_drill.unloaded": "The ore patch must be loaded."
+  "block.govnoshevanie2.living_drill.unloaded": "The ore patch must be loaded.",
+  "subtitles.govnoshevanie2.scope_open": "Scope opens",
+  "subtitles.govnoshevanie2.drill_place_fine": "Drill connects to ore",
+  "subtitles.govnoshevanie2.drill_place_not_fine": "Drill has no ore patch",
+  "subtitles.govnoshevanie2.drill_loot": "Drill produces loot"
 }

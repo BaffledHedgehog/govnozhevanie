@@ -74,7 +74,12 @@ void main() {
     bool scopeControlTint = vertexColor.b > 0.02 &&
         abs(vertexColor.r / vertexColor.b - 17.0 / 199.0) < 0.001 &&
         abs(vertexColor.g / vertexColor.b - 233.0 / 199.0) < 0.001;
-    if (scopeControlTint && int(round(color.a * 255.0)) == 250) discard;
+    bool scopeOreTint = vertexColor.b > 0.02 &&
+        abs(vertexColor.r / vertexColor.b - 1.0) < 0.001 &&
+        abs(vertexColor.g / vertexColor.b - 85.0 / 255.0) < 0.001;
+    // Outline-only ore volumes share the private control texture. Their outline
+    // pass stays visible through terrain; the normal/depth/OIT passes draw nothing.
+    if ((scopeControlTint || scopeOreTint) && int(round(color.a * 255.0)) == 250) discard;
     // Private model tint + alpha tag. Do not discard unrelated semi-opaque item pixels.
     bool phaseEchoTint = vertexColor.b > 0.02 &&
         abs(vertexColor.r / vertexColor.b - 213.0 / 255.0) < 0.005;

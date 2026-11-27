@@ -76,7 +76,13 @@ public final class MachineProbe implements ModInitializer {
     private static final BlockPos DRILL_ORE = new BlockPos(-604, 99, 488);
     private static final BlockPos FAILED_DRILL_POS = new BlockPos(-604, 100, 480);
     private static final BlockPos DRILL_POS = new BlockPos(-604, 100, 488);
+    private static final BlockPos DRILL_POS_2 = new BlockPos(-603, 100, 488);
+    private static final BlockPos DRILL_POS_3 = new BlockPos(-602, 100, 488);
+    private static final BlockPos DRILL_POS_4 = new BlockPos(-601, 100, 488);
+    private static final List<BlockPos> DRILL_BLOCK_POSITIONS = List.of(
+            FAILED_DRILL_POS, DRILL_POS, DRILL_POS_2, DRILL_POS_3, DRILL_POS_4);
     private static final BlockPos FURNACE_POS = new BlockPos(-594, 100, 470);
+    private static final BlockPos SCOPE_ORE_POS = new BlockPos(-594, 100, 494);
     private static final BlockPos BLAST_POS = new BlockPos(-594, 100, 472);
     private static final BlockPos SMOKER_POS = new BlockPos(-594, 100, 474);
     private static final BlockPos BREWING_POS = new BlockPos(-594, 100, 480);
@@ -123,6 +129,8 @@ public final class MachineProbe implements ModInitializer {
         private CompletableFuture<Void> ledgerReady;
         private Set<UUID> initialEntities;
         private int waitedTicks;
+        private int fixturePhase = -1;
+        private DrillFallback fallback;
 
         ProbeSession(MinecraftServer server) {
             this.server = server;
@@ -160,7 +168,23 @@ public final class MachineProbe implements ModInitializer {
         }
 
         private void onEndServerTick(MinecraftServer tickingServer) {
-            if (tickingServer != server || claimed.get()) return;
+            if (tickingServer != server) return;
+            if (claimed.get()) {
+                if (fixturePhase < 0) return;
+                try {
+                    if (fixturePhase == 0) { fixturePhase = 1; probeLivingDrill(report, level); }
+                    else if (fixturePhase == 1) { fallback = probeDrillFallback(report, level); fixturePhase = 2; }
+                    else if (verifyDrillFallback(report, level, fallback)) { fixturePhase = -1; finishWithFixtures(); }
+                    else if (++fixturePhase > 14) {
+                        report.failures.add("pending drill interval did not finish within the work budget over 12 ticks");
+                        fixturePhase = -1; finishWithFixtures();
+                    }
+                } catch (Throwable failure) {
+                    report.failures.add("drill probe failed: " + failure);
+                    fixturePhase = -1; finishWithFixtures();
+                }
+                return;
+            }
             waitedTicks++;
             if (ledgerReady.isCompletedExceptionally() || ledgerReady.isCancelled()) {
                 if (claimed.compareAndSet(false, true)) {
@@ -193,14 +217,14 @@ public final class MachineProbe implements ModInitializer {
                 fixture.guardAndSnapshot();
                 placeOreFixtures(level);
                 probeOrePatch(report, level);
+                probeScopeOres(report, level);
                 probeNativeMachines(report, level);
-                probeLivingDrill(report, level);
                 probePiston(report, level, true);
                 probePiston(report, level, false);
                 probePearls(report, level);
+                fixturePhase = 0;
             } catch (Throwable failure) {
                 report.failures.add("probe aborted: " + failure.getClass().getSimpleName() + ": " + failure.getMessage());
-            } finally {
                 finishWithFixtures();
             }
         }
@@ -373,52 +397,187 @@ public final class MachineProbe implements ModInitializer {
                 "fresh output=" + furnace.getItem(2));
     }
 
+    private static void probeScopeOres(ProbeReport report, ServerLevel level) {
+        level.setBlock(SCOPE_ORE_POS, Content.ORE.defaultBlockState(), 3);
+        var player = fakePlayer(level);
+        var oldPosition = player.position();
+        var oldView = player.getChunkTrackingView();
+        var holder = new eu.pb4.polymer.virtualentity.api.ElementHolder();
+        try {
+            player.setPos(SCOPE_ORE_POS.getX()+.5, SCOPE_ORE_POS.getY()+.5-player.getEyeHeight(), SCOPE_ORE_POS.getZ()+.5-511);
+            player.setYRot(0); player.setXRot(0);
+            player.setChunkTrackingView(net.minecraft.server.level.ChunkTrackingView.of(
+                    ChunkPos.containing(player.blockPosition()), 32));
+            new eu.pb4.polymer.virtualentity.api.attachment.ManualAttachment(holder, level, player::position);
+            holder.startWatching(player);
+            var scope = new ScopeOres(player, holder);
+            for (int step = 0; step < 100; step++) scope.tick();
+            boolean found = holder.getElements().stream().anyMatch(element ->
+                    element instanceof eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement display
+                    && Govnoshevanie2.id("scope_ore_marker").equals(display.getItem().get(DataComponents.ITEM_MODEL))
+                    && display.getOverridePos().equals(Vec3.atCenterOf(SCOPE_ORE_POS)));
+            report.check("scope scans tracked ore 511 blocks away without loading chunks", found,
+                    "markers=" + holder.getElements().size());
+            player.setChunkTrackingView(net.minecraft.server.level.ChunkTrackingView.EMPTY);
+            scope.tick();
+            report.check("scope removes ore volumes when chunks leave the viewer's tracking view",
+                    holder.getElements().isEmpty(), "remaining markers=" + holder.getElements().size());
+        } finally {
+            holder.destroy();
+            player.setPos(oldPosition); player.setChunkTrackingView(oldView);
+        }
+    }
+
     private static void probeLivingDrill(ProbeReport report, ServerLevel level) {
         FakePlayer placer = fakePlayer(level);
         placer.setYRot(90.0f); // Looks west; the block stores the opposite direction, east.
         ItemStack drillItem = new ItemStack(Content.LIVING_DRILL_ITEM);
         placer.setItemInHand(InteractionHand.MAIN_HAND, drillItem);
+        BlockState offPatchState = Content.LIVING_DRILL.getStateForPlacement(
+                context(placer, drillItem, FAILED_DRILL_POS));
+        report.check("living drill placement is allowed off a valid patch", offPatchState != null,
+                String.valueOf(offPatchState));
+        if (offPatchState == null) return;
+        level.setBlock(FAILED_DRILL_POS, offPatchState, 3);
+        BlockEntity offPatchRaw = level.getBlockEntity(FAILED_DRILL_POS);
+        if (!(offPatchRaw instanceof LivingDrillBlockEntity offPatchDrill))
+            throw new ProbeAbort("off-patch living drill block entity missing");
+        Set<UUID> beforeOffPatchWake = entityIds(level);
+        offPatchDrill.wake(level);
+        report.check("off-patch living drill stays inert", count(newItems(level, beforeOffPatchWake), Items.RAW_IRON) == 0,
+                "off-patch drill produced raw iron");
+        report.check("valid drill placement faces east", offPatchState
+                        .getValue(BlockStateProperties.HORIZONTAL_FACING) == Direction.EAST,
+                String.valueOf(offPatchState));
 
-        BlockState failed = Content.LIVING_DRILL.getStateForPlacement(context(placer, drillItem, FAILED_DRILL_POS));
-        report.check("living drill placement rejects a placed ore bridge", failed == null,
-                String.valueOf(failed));
+        List<BlockPos> initialDrills = List.of(DRILL_POS, DRILL_POS_2, DRILL_POS_3);
+        for (BlockPos pos : initialDrills) level.setBlock(pos, offPatchState, 3);
+        for (BlockPos pos : initialDrills) if (!(level.getBlockEntity(pos) instanceof LivingDrillBlockEntity))
+            throw new ProbeAbort("living drill block entity missing at " + pos);
 
-        BlockState placed = Content.LIVING_DRILL.getStateForPlacement(context(placer, drillItem, DRILL_POS));
-        report.check("living drill accepts natural eight-ore patch and faces east", placed != null
-                        && placed.getValue(BlockStateProperties.HORIZONTAL_FACING) == Direction.EAST,
-                String.valueOf(placed));
-        if (placed == null) return;
-
-        level.setBlock(DRILL_POS, placed, 3);
-        BlockEntity raw = level.getBlockEntity(DRILL_POS);
-        if (!(raw instanceof LivingDrillBlockEntity drill)) throw new ProbeAbort("living drill block entity missing");
         long now = level.getGameTime();
-        CompoundTag saved = drill.saveWithoutMetadata(level.registryAccess());
-        saved.putLong("gv2_production_cursor", now - 1_800);
-        drill.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
-        var chunk = level.getChunkAt(DRILL_POS);
-        if (chunk.getBlockTicks() instanceof LevelChunkTicks<?> ticks) {
-            ticks.removeIf(tick -> tick.type() == Content.LIVING_DRILL && tick.pos().equals(DRILL_POS));
-            chunk.getBlockTicks().schedule(level.createTick(DRILL_POS, Content.LIVING_DRILL, 600));
-            LivingDrillBlockEntity.loadedChunk(level, chunk);
-            report.check("chunk load replaces saved relative drill delay with an immediate wake",
-                    ticks.getAll().anyMatch(tick -> tick.type() == Content.LIVING_DRILL
-                            && tick.pos().equals(DRILL_POS) && tick.triggerTick() <= now + 1), "no immediate wake");
-        }
-        Set<UUID> beforeWake = entityIds(level);
-        for (int i = 0; i < 4 && drillCursor(drill, level) < now; i++) drill.wake(level);
+        OrePatch initialPatch = new OrePatch(level, DRILL_ORE, false);
+        OrePatch.Status patchStatus = initialPatch.step(256);
+        if (patchStatus != OrePatch.Status.READY || initialPatch.positions.size() != 8)
+            throw new ProbeAbort("drill fixture failed to form a natural eight-ore patch: "
+                    + patchStatus + ", size=" + initialPatch.positions.size());
+        long patchKey = initialPatch.patchKey();
+        long agedCursor = DrillProductionData.cursor(level, patchKey, now - 1_800);
+        report.check("shared patch cursor is aged by three production intervals", agedCursor == now - 1_800,
+                "cursor=" + agedCursor + ", expected=" + (now - 1_800));
 
-        List<ItemEntity> rawIron = newItems(level, beforeWake);
-        int amountEast = countEastOf(rawIron, Items.RAW_IRON, DRILL_POS);
-        long cursor = drillCursor(drill, level);
-        report.check("living drill completes three due rolls and ejects raw iron east",
-                cursor == now && amountEast >= 3,
-                "cursor=" + cursor + ", expected=" + now + ", east raw iron=" + amountEast);
+        Set<UUID> beforeCatchup = entityIds(level);
+        int wakePasses = 0;
+        while (DrillProductionData.cursor(level, patchKey, now) < now && wakePasses++ < 24) {
+            for (BlockPos pos : initialDrills) ((LivingDrillBlockEntity)level.getBlockEntity(pos)).wake(level);
+        }
+        List<ItemEntity> catchupDrops = newItems(level, beforeCatchup);
+        int totalCatchupIron = count(catchupDrops, Items.RAW_IRON);
+        int eastCatchupIron = countEastOf(catchupDrops, Items.RAW_IRON, DRILL_POS);
+        long caughtUpCursor = DrillProductionData.cursor(level, patchKey, now);
+        report.check("three drills share three catch-up rolls for one patch",
+                caughtUpCursor == now && totalCatchupIron == 3,
+                "cursor=" + caughtUpCursor + ", expected=" + now + ", raw iron=" + totalCatchupIron
+                        + ", passes=" + wakePasses);
+        report.check("shared drill output faces east", eastCatchupIron == totalCatchupIron,
+                "east raw iron=" + eastCatchupIron + ", total=" + totalCatchupIron);
+
+        // A later drill joins the existing patch record without resetting shared progress.
+        level.setBlock(DRILL_POS_4, offPatchState, 3);
+        OrePatch joinedPatch = new OrePatch(level, DRILL_ORE, false);
+        OrePatch.Status joinedStatus = joinedPatch.step(256);
+        long joinedCursor = DrillProductionData.cursor(level, patchKey, now);
+        report.check("new drill joins the existing patch cursor", joinedStatus == OrePatch.Status.READY
+                        && joinedPatch.drills.contains(DRILL_POS_4.asLong()) && joinedCursor == now,
+                "status=" + joinedStatus + ", candidate=" + joinedPatch.drills.contains(DRILL_POS_4.asLong())
+                        + ", cursor=" + joinedCursor);
+
+    }
+
+    private static DrillFallback probeDrillFallback(ProbeReport report, ServerLevel level) {
+        long now = level.getGameTime();
+        var patch = new OrePatch(level, DRILL_ORE, false);
+        if (patch.step(256) != OrePatch.Status.READY) throw new ProbeAbort("fallback patch not ready");
+        long patchKey = patch.patchKey();
+        // Force one pending interval, persist its winner, then remove that drill. The revision hook
+        // must invalidate the old scan, and the next election must choose a remaining active drill.
+        List<BlockPos> allDrills = List.of(DRILL_POS, DRILL_POS_2, DRILL_POS_3, DRILL_POS_4);
+        long fallbackCursor = DrillProductionData.cursor(level, patchKey, now - 600);
+        OrePatch electionPatch = new OrePatch(level, DRILL_ORE, false);
+        OrePatch.Status electionStatus = electionPatch.step(256);
+        BlockPos selected = null;
+        int selectedCount = 0;
+        for (BlockPos pos : allDrills) if (DrillProductionData.selected(level, patchKey, fallbackCursor,
+                pos.asLong(), electionPatch.drills, electionPatch.drillPositions, level.getRandom())) {
+            selected = pos;
+            selectedCount++;
+        }
+        report.check("shared patch elects exactly one loaded drill", electionStatus == OrePatch.Status.READY
+                        && selectedCount == 1,
+                "status=" + electionStatus + ", selected=" + selectedCount);
+        var productionType = net.fabricmc.fabric.impl.attachment.AttachmentRegistryImpl.get(
+                Govnoshevanie2.id("living_drill_production"));
+        var productionTarget = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget)level.getChunkAt(DRILL_ORE);
+        roundTripProduction(productionTarget, productionType, null);
+        report.check("serialized patch cursor survives reload",
+                DrillProductionData.cursor(level, patchKey, now) == fallbackCursor, "shared cursor changed");
+        if (selected != null) report.check("serialized random winner survives reload",
+                DrillProductionData.selected(level, patchKey, fallbackCursor, selected.asLong(),
+                        electionPatch.drills, electionPatch.drillPositions, level.getRandom()), "winner changed");
+        if (selected != null) {
+            level.setBlock(selected, Blocks.AIR.defaultBlockState(), 3);
+            report.check("breaking a drill invalidates the cached patch candidate list",
+                    electionPatch.validate() == OrePatch.Status.CHANGED, electionPatch.validate().toString());
+            OrePatch fallbackPatch = new OrePatch(level, DRILL_ORE, false);
+            OrePatch.Status fallbackStatus = fallbackPatch.step(256);
+            BlockPos fallback = null;
+            int fallbackCount = 0;
+            for (BlockPos pos : allDrills) if (!pos.equals(selected)
+                    && DrillProductionData.selected(level, patchKey, fallbackCursor, pos.asLong(),
+                    fallbackPatch.drills, fallbackPatch.drillPositions, level.getRandom())) {
+                fallback = pos;
+                fallbackCount++;
+            }
+            report.check("removed election winner falls back to one remaining drill",
+                    fallbackStatus == OrePatch.Status.READY && fallbackCount == 1 && fallback != null,
+                    "status=" + fallbackStatus + ", fallback count=" + fallbackCount);
+        }
+        return new DrillFallback(patchKey, now, count(newItems(level, Set.of()), Items.RAW_IRON));
+    }
+
+    private record DrillFallback(long patch, long expectedCursor, int initialIron) {}
+
+    private static boolean verifyDrillFallback(ProbeReport report, ServerLevel level, DrillFallback state) {
+        // Respect the shared work allowance: cached scans can consume this tick's budget.
+        // Observe across native ticks and count stack totals so item merges cannot hide output.
+        for (var pos : List.of(DRILL_POS, DRILL_POS_2, DRILL_POS_3, DRILL_POS_4))
+            if (level.getBlockEntity(pos) instanceof LivingDrillBlockEntity drill) drill.wake(level);
+        long cursor = DrillProductionData.cursor(level, state.patch, level.getGameTime());
+        if (cursor < state.expectedCursor) return false;
+        int output = count(newItems(level, Set.of()), Items.RAW_IRON) - state.initialIron;
+        report.check("remaining drills complete the pending shared interval once",
+                cursor == state.expectedCursor && output == 1, "cursor=" + cursor + ", raw iron=" + output);
+        return true;
     }
 
     private static BlockPlaceContext context(FakePlayer player, ItemStack stack, BlockPos pos) {
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
         return new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, hit);
+    }
+
+    private static <T> void roundTripProduction(net.fabricmc.fabric.api.attachment.v1.AttachmentTarget target,
+            net.fabricmc.fabric.api.attachment.v1.AttachmentType<T> type, Long removePatch) {
+        T value = target.getAttached(type);
+        if (value == null) return;
+        var codec = type.persistenceCodec();
+        var encoded = codec.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, value).getOrThrow();
+        if (removePatch != null) {
+            var records = encoded.getAsJsonArray();
+            for (int i = records.size() - 1; i >= 0; i--)
+                if (records.get(i).getAsJsonObject().get("patch").getAsLong() == removePatch) records.remove(i);
+            if (records.isEmpty()) { target.removeAttached(type); return; }
+        }
+        target.setAttached(type, codec.parse(com.mojang.serialization.JsonOps.INSTANCE, encoded).getOrThrow());
     }
 
     private static void probePiston(ProbeReport report, ServerLevel level, boolean natural) {
@@ -545,10 +704,6 @@ public final class MachineProbe implements ModInitializer {
         blockEntity.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
     }
 
-    private static long drillCursor(LivingDrillBlockEntity drill, ServerLevel level) {
-        return drill.saveWithoutMetadata(level.registryAccess()).getLongOr("gv2_production_cursor", -1L);
-    }
-
     private static int count(List<ItemEntity> entities, net.minecraft.world.item.Item item) {
         int count = 0;
         for (ItemEntity entity : entities) if (entity.getItem().is(item)) count += entity.getItem().getCount();
@@ -645,8 +800,9 @@ public final class MachineProbe implements ModInitializer {
             }
             orePositions.add(BRIDGE_ORE.offset(4, 0, 0));
             written.addAll(orePositions);
-            written.addAll(List.of(FAILED_DRILL_POS, DRILL_POS, FURNACE_POS, BLAST_POS, SMOKER_POS,
+            written.addAll(List.of(SCOPE_ORE_POS, FURNACE_POS, BLAST_POS, SMOKER_POS,
                     BREWING_POS, CAMPFIRE_POS, PISTON_POS, PISTON_POS.below(), PISTON_POS.east(), PISTON_POS.east(2)));
+            written.addAll(DRILL_BLOCK_POSITIONS);
         }
 
         void guardAndSnapshot() {
@@ -680,10 +836,16 @@ public final class MachineProbe implements ModInitializer {
                 if (state != null && !level.getBlockState(pos).equals(state)) level.setBlock(pos, state, 3);
             }
             if (original.containsKey(DRILL_POS)) {
-                var chunk = level.getChunkSource().getChunkNow(DRILL_POS.getX() >> 4, DRILL_POS.getZ() >> 4);
-                if (chunk != null && chunk.getBlockTicks() instanceof LevelChunkTicks<?> ticks) {
-                    ticks.removeIf(tick -> tick.pos().equals(DRILL_POS) && tick.type() == Content.LIVING_DRILL);
-                }
+                var type = net.fabricmc.fabric.impl.attachment.AttachmentRegistryImpl.get(
+                        Govnoshevanie2.id("living_drill_production"));
+                roundTripProduction((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget)level.getChunkAt(DRILL_ORE),
+                        type, DRILL_ORE.asLong());
+            }
+            for (BlockPos drillPos : DRILL_BLOCK_POSITIONS) {
+                if (!original.containsKey(drillPos)) continue;
+                var chunk = level.getChunkSource().getChunkNow(drillPos.getX() >> 4, drillPos.getZ() >> 4);
+                if (chunk != null && chunk.getBlockTicks() instanceof LevelChunkTicks<?> ticks)
+                    ticks.removeIf(tick -> tick.pos().equals(drillPos) && tick.type() == Content.LIVING_DRILL);
             }
         }
 

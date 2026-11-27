@@ -80,6 +80,29 @@ public final class PresentationProbe implements ModInitializer {
                             && line.getStyle().getColor() != null && line.getStyle().getColor().getValue() == 0xFFFFFF,
                             "description is not white/nonitalic");
                 }
+                // Scope geometry has no distance cutoff, and runs preserve exactly the ore voxels.
+                var ores = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+                for (int x = 0; x < 8; x++) ores.add(net.minecraft.core.BlockPos.asLong(x, 100, 511));
+                ores.add(net.minecraft.core.BlockPos.asLong(0, 100, -511));
+                var runs = ScopeOres.runs(ores, new net.minecraft.world.phys.Vec3(0, 100, 0),
+                        new net.minecraft.world.phys.Vec3(0, 0, 1));
+                require(runs.size() == 1 && runs.get(net.minecraft.core.BlockPos.asLong(0, 100, 511)) == 8,
+                        "far ore was clipped or adjacent ore runs were not coalesced");
+                var oreMarker = ScopeOres.createMarker(net.minecraft.core.BlockPos.asLong(0, 100, 511), 8, 16);
+                require(oreMarker.getOverridePos().equals(new net.minecraft.world.phys.Vec3(4, 100.5, 511.5))
+                        && oreMarker.getScale().equals(new Vector3f(8, 1, 1)) && oreMarker.getViewRange() == 16,
+                        "ore volume is not fixed in world space or view distance is capped");
+                require(oreMarker.getGlowColorOverride() == 0xFF55FF, "ore mask cannot share the scope spiral");
+                var scopeHolder = new eu.pb4.polymer.virtualentity.api.ElementHolder();
+                scopeHolder.addElement(oreMarker);
+                final var anchor = new net.minecraft.world.phys.Vec3[1]; anchor[0] = player.position();
+                new eu.pb4.polymer.virtualentity.api.attachment.ManualAttachment(scopeHolder, level, () -> anchor[0]);
+                scopeHolder.startWatching(player);
+                require(scopeHolder.getWatchingPlayers().size() == 1, "ore proxy is not private to its viewer");
+                anchor[0] = new net.minecraft.world.phys.Vec3(40, 90, -40); scopeHolder.tick();
+                require(oreMarker.getCurrentPos().equals(oreMarker.getOverridePos()), "holder movement moved the ore");
+                scopeHolder.destroy();
+                require(scopeHolder.getWatchingPlayers().isEmpty(), "ore proxy watcher leaked after stop");
                 var advancement = server.getAdvancements().get(Govnoshevanie2.id("recipes/unlock_custom_recipes"));
                 require(advancement != null, "recipe-book advancement did not load");
                 // Fabric FakePlayer intentionally suppresses recipe awards. Exercise the actual
@@ -94,7 +117,7 @@ public final class PresentationProbe implements ModInitializer {
                         "serenotenous_orb_from_shards"}) require(recipePlayer.getRecipeBook().contains(
                                 ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id(recipe))), "book did not unlock " + recipe);
                 result = "{\"status\":\"PASS\",\"echo_parts\":6,\"pose_frozen\":true,\"positive_culling\":true,"
-                        + "\"recipe_book_unlocks\":5,\"white_nonitalic_descriptions\":true}";
+                        + "\"ore_through_wall_volume\":true,\"ore_range_test\":511,\"private_proxy_cleanup\":true,\"recipe_book_unlocks\":5,\"white_nonitalic_descriptions\":true}";
             } catch (Throwable failure) {
                 failure.printStackTrace();
                 result = "{\"status\":\"FAIL\"}";

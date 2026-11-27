@@ -14,18 +14,25 @@ public final class OreIndex {
             Govnoshevanie2.id("ore_index"));
 
     final LongOpenHashSet positions = new LongOpenHashSet();
+    private int nextSection;
 
-    private OreIndex(LevelChunk chunk) {
+    private OreIndex() {}
+
+    /** At most allowance populated sections (4096 block reads each); palettes skip empty ones. */
+    int advance(LevelChunk chunk, int allowance) {
         var sections = chunk.getSections();
         int minX = chunk.getPos().getMinBlockX();
         int minY = chunk.getMinY();
         int minZ = chunk.getPos().getMinBlockZ();
 
-        for (int sectionIndex = 0; sectionIndex < sections.length; sectionIndex++) {
-            LevelChunkSection section = sections[sectionIndex];
-            if (section == null || !section.maybeHas(state -> state.is(Content.ORE))) continue;
+        int spent = 0;
+        while (nextSection < sections.length) {
+            LevelChunkSection section = sections[nextSection];
+            if (section == null || !section.maybeHas(state -> state.is(Content.ORE))) { nextSection++; continue; }
+            if (spent == allowance) break;
+            spent++;
 
-            int sectionY = minY + sectionIndex * 16;
+            int sectionY = minY + nextSection++ * 16;
             for (int y = 0; y < 16; y++) {
                 for (int z = 0; z < 16; z++) {
                     for (int x = 0; x < 16; x++) {
@@ -36,10 +43,13 @@ public final class OreIndex {
                 }
             }
         }
+        return spent;
     }
 
+    boolean ready(LevelChunk chunk) { return nextSection == chunk.getSections().length; }
+
     public static OreIndex get(LevelChunk chunk) {
-        return ((AttachmentTarget) chunk).getAttachedOrCreate(ATTACHMENT, () -> new OreIndex(chunk));
+        return ((AttachmentTarget) chunk).getAttachedOrCreate(ATTACHMENT, OreIndex::new);
     }
 
     public static void changed(LevelChunk chunk, BlockPos pos,

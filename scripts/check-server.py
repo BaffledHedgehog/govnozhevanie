@@ -24,6 +24,8 @@ REQUIRED_ASSETS = {
     "assets/govnoshevanie2/items/reacting_spyglass.json",
     "assets/govnoshevanie2/items/transforming_lens.json",
     "assets/govnoshevanie2/items/scope_control.json",
+    "assets/govnoshevanie2/items/scope_ore_marker.json",
+    "assets/govnoshevanie2/models/item/scope_ore_marker.json",
     "assets/govnoshevanie2/textures/item/shade_oculus.png",
     "assets/govnoshevanie2/textures/item/shade_spyglass.png",
     "assets/govnoshevanie2/textures/item/scope_control.png",
