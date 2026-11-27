@@ -1,0 +1,59 @@
+package dev.govnoshevanie2;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Dimension-local durable topology. Unloaded wire remains part of the same graph. */
+final class CopperData extends SavedData {
+    record Node(long pos, int flags) {
+        static final Codec<Node> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.LONG.fieldOf("pos").forGetter(Node::pos), Codec.INT.fieldOf("flags").forGetter(Node::flags)).apply(i, Node::new));
+    }
+    record Terminal(long pos, int flags) {
+        static final Codec<Terminal> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.LONG.fieldOf("pos").forGetter(Terminal::pos), Codec.INT.fieldOf("flags").forGetter(Terminal::flags)).apply(i, Terminal::new));
+    }
+    record Pulse(long anchor, long until) {
+        static final Codec<Pulse> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.LONG.fieldOf("anchor").forGetter(Pulse::anchor), Codec.LONG.fieldOf("until").forGetter(Pulse::until)).apply(i, Pulse::new));
+    }
+    record Miner(long pos, MechanismMiner.State state) {
+        static final Codec<Miner> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.LONG.fieldOf("pos").forGetter(Miner::pos), MechanismMiner.CODEC.fieldOf("state").forGetter(Miner::state)).apply(i, Miner::new));
+    }
+    static final Codec<CopperData> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Node.CODEC.listOf().optionalFieldOf("nodes", List.of()).forGetter(d -> List.copyOf(d.nodes.values())),
+            Terminal.CODEC.listOf().optionalFieldOf("terminals", List.of()).forGetter(d -> List.copyOf(d.terminals.values())),
+            Pulse.CODEC.listOf().optionalFieldOf("pulses", List.of()).forGetter(d -> List.copyOf(d.pulses)),
+            Miner.CODEC.listOf().optionalFieldOf("miners", List.of()).forGetter(d -> {
+                var out = new ArrayList<Miner>(d.miners.size());
+                for (var e : d.miners.long2ObjectEntrySet()) out.add(new Miner(e.getLongKey(), e.getValue()));
+                return out;
+            }),
+            Codec.LONG.listOf().optionalFieldOf("tickets", List.of()).forGetter(d -> new ArrayList<>(d.tickets))
+    ).apply(i, CopperData::new));
+    static final SavedDataType<CopperData> TYPE = new SavedDataType<>(Govnoshevanie2.id("copper_networks"), CopperData::new, CODEC, DataFixTypes.LEVEL);
+
+    final Long2ObjectOpenHashMap<Node> nodes = new Long2ObjectOpenHashMap<>();
+    final Long2ObjectOpenHashMap<Terminal> terminals = new Long2ObjectOpenHashMap<>();
+    final ArrayList<Pulse> pulses = new ArrayList<>();
+    final Long2ObjectOpenHashMap<MechanismMiner.State> miners = new Long2ObjectOpenHashMap<>();
+    final LongOpenHashSet tickets = new LongOpenHashSet();
+
+    private CopperData() {}
+    private CopperData(List<Node> nodes, List<Terminal> terminals, List<Pulse> pulses, List<Miner> miners, List<Long> tickets) {
+        for (var node : nodes) this.nodes.put(node.pos, node);
+        for (var terminal : terminals) this.terminals.put(terminal.pos, terminal);
+        this.pulses.addAll(pulses);
+        for (var miner : miners) this.miners.put(miner.pos, miner.state);
+        this.tickets.addAll(tickets);
+    }
+}

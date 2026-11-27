@@ -43,7 +43,9 @@ public final class Content {
     public static final Item DRILLING_SUSPENSION = item("drilling_suspension", p -> new DrillingSuspensionItem(
             p.component(DataComponents.LORE, new ItemLore(List.of(
                     description("item.govnoshevanie2.drilling_suspension.action").copy().withStyle(ChatFormatting.YELLOW)
-                            .append(description("item.govnoshevanie2.drilling_suspension.description")))))));
+                            .append(description("item.govnoshevanie2.drilling_suspension.description")),
+                    description("item.govnoshevanie2.drilling_suspension.brewing"))))));
+    public static final Item OBSCENE_BALL = item("obscene_ball", p -> new ObsceneBallItem(described(p.stacksTo(1), "obscene_ball")));
     public static final Item TRANSFORMING_LENS = item("transforming_lens", p ->
             new SimplePolymerItem(described(p, "transforming_lens"), Items.AMETHYST_SHARD, true));
     public static final Item REACTING_SPYGLASS = item("reacting_spyglass", p ->
@@ -56,9 +58,16 @@ public final class Content {
             Items.AMETHYST_SHARD, true));
     public static final Block MECHANISM_HEART = block("mechanism_heart", p ->
             new TexturedBlock(p.sound(SoundType.COPPER), "mechanism_heart"));
-    public static final Item MECHANISM_HEART_ITEM = blockItem("mechanism_heart", MECHANISM_HEART);
-    public static final Block MINER_CORE = block("miner_core", p -> new TexturedBlock(p.sound(SoundType.METAL), "miner_core"));
-    public static final Item MINER_CORE_ITEM = blockItem("miner_core", MINER_CORE);
+    public static final Item MECHANISM_HEART_ITEM = blockItem("mechanism_heart", MECHANISM_HEART,
+            "block.govnoshevanie2.mechanism_heart.description", "block.govnoshevanie2.mechanism_heart.description.2",
+            "block.govnoshevanie2.mechanism_heart.description.3", "block.govnoshevanie2.mechanism_heart.description.4",
+            "block.govnoshevanie2.mechanism_heart.description.5", "block.govnoshevanie2.mechanism_heart.description.6",
+            "block.govnoshevanie2.mechanism_heart.description.7", "block.govnoshevanie2.mechanism_heart.description.8");
+    public static final Block MINER_CORE = block("miner_core", p -> new MinerCoreBlock(p.sound(SoundType.METAL)));
+    public static final Item MINER_CORE_ITEM = blockItem("miner_core", MINER_CORE,
+            "block.govnoshevanie2.miner_core.description", "block.govnoshevanie2.miner_core.description.2",
+            "block.govnoshevanie2.miner_core.description.3", "block.govnoshevanie2.miner_core.description.4",
+            "block.govnoshevanie2.miner_core.description.5", "block.govnoshevanie2.miner_core.description.6");
     public static final Block LIVING_DRILL = block("living_drill", LivingDrillBlock::new);
     public static final Item LIVING_DRILL_ITEM = blockItem("living_drill", LIVING_DRILL);
     public static final BlockEntityType<LivingDrillBlockEntity> LIVING_DRILL_ENTITY = blockEntity("living_drill",
@@ -110,8 +119,13 @@ public final class Content {
     public static Item simpleItem(String name) {
         return item(name, p -> new SimplePolymerItem(p, Items.AMETHYST_SHARD, true));
     }
-    public static Item blockItem(String name, Block block) {
-        return item(name, p -> new TexturedBlockItem(block, p.useBlockDescriptionPrefix()));
+    public static Item blockItem(String name, Block block, String... descriptions) {
+        return item(name, p -> {
+            p.useBlockDescriptionPrefix();
+            if (descriptions.length > 0) p.component(DataComponents.LORE,
+                    new ItemLore(java.util.Arrays.stream(descriptions).map(Content::description).toList()));
+            return new TexturedBlockItem(block, p);
+        });
     }
     public static Item item(String name, Function<Item.Properties, Item> factory) {
         var id = Govnoshevanie2.id(name);

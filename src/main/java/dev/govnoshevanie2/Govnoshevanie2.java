@@ -22,6 +22,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         OreGeneration.initialize();
         PhaseleonZombie.initialize();
         ResonantCreeper.initialize();
+        CopperNetworks.initialize();
         VerificationCommand.register();
     }
 }

@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:brewing",
+  "input": { "item": "govnoshevanie2:drilling_suspension" },
+  "reagent": { "item": "minecraft:slime_ball" },
+  "output": { "id": "govnoshevanie2:obscene_ball" }
+}

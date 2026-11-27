@@ -1,0 +1,126 @@
+{
+  "checked_at": "2026-11-27T17:28:47+03:00",
+  "minecraft": "26.3",
+  "jar_sha256": "6d451f20b044b70ba5bdd97310684bccf697cba2a6e59093b63582ab960547f1",
+  "offline_build": "PASS",
+  "machine_checks": {
+    "status": "PASS",
+    "checks": [
+      "mixed diagonal 26-neighbour ore patch has exactly eight natural blocks",
+      "ore patch snapshot invalidates after provenance revision changes",
+      "rebuilt ore patch sees the restored natural eight-block component",
+      "placed ore bridge does not join two natural four-block patches",
+      "right-click throws a collectible item entity at speed 1.5 and consumes only outside creative",
+      "native brewing recipe accepts three suspension inputs and produces three obscene balls",
+      "obscene ball bounces on block impact and survives its own and external explosions",
+      "scope scans tracked ore 511 blocks away without loading chunks",
+      "scope removes ore volumes when chunks leave the viewer's tracking view",
+      "furnace catches up three native smelts",
+      "furnace consumes bounded fuel and input",
+      "furnace fresh resources do not inherit an old empty interval",
+      "blast furnace catches up three native smelts",
+      "blast furnace consumes bounded fuel and input",
+      "blast furnace fresh resources do not inherit an old empty interval",
+      "smoker catches up three native smelts",
+      "smoker consumes bounded fuel and input",
+      "smoker fresh resources do not inherit an old empty interval",
+      "brewing stand catches up three water bottles to awkward potions",
+      "campfire catches up food and drops at most four cooked items",
+      "fresh campfire food does not inherit an old empty interval",
+      "piston preserves natural ore provenance",
+      "piston preserves placed ore provenance",
+      "Q then use, one pearl",
+      "use then Q, one pearl",
+      "Q then use, stack of three",
+      "use then Q, stack of three",
+      "Q-all then use, stack of three",
+      "use then Q-all, stack of three",
+      "repeated Q preserves one native drop and one paired throw",
+      "hotbar switch flushes old Q without pairing a new slot's throw",
+      "living drill placement is allowed off a valid patch",
+      "off-patch living drill stays inert",
+      "valid drill placement faces east",
+      "shared patch cursor is aged by three production intervals",
+      "three drills share three catch-up rolls for one patch",
+      "shared drill output faces east",
+      "new drill joins the existing patch cursor",
+      "shared patch elects exactly one loaded drill",
+      "serialized patch cursor survives reload",
+      "serialized random winner survives reload",
+      "breaking a drill invalidates the cached patch candidate list",
+      "removed election winner falls back to one remaining drill",
+      "remaining drills complete the pending shared interval once"
+    ],
+    "failures": []
+  },
+  "copper_network": {
+    "status": "PASS",
+    "checks": [
+      "six-face copper network connects across z=479/480 with no source",
+      "heart and copper path remain one native network",
+      "powered lightning rod supplies 1000 points",
+      "native signal getters power a lamp and repeater input",
+      "removing the seam wire splits the heart circuit",
+      "restoring the seam wire rejoins the circuit",
+      "powered core breaks one stone and routes its drop to the nearest chest",
+      "native network tick consumes 50 once and stores the current world tick cursor",
+      "miner cursor, world tick and owner survive codec round trip",
+      "copper SavedData codec contains the miner state",
+      "one 25-point pulse cannot mine or preserve energy into an earlier tick",
+      "two same-tick pulses provide exactly 50 and mine one block"
+    ]
+  },
+  "copper_restart": {
+    "status": "PASS",
+    "checks": [
+      "restored_graph_zero_supply_and_owns_both_tickets",
+      "powered_rod_produced_1000_after_restart",
+      "fixture_removed"
+    ],
+    "failures": []
+  },
+  "resource_pack": {
+    "host": "127.0.0.1",
+    "port": 25565,
+    "checked_at_unix": 1795789723,
+    "minecraft_status": {
+      "version": "26.3",
+      "protocol": 777,
+      "players": {
+        "max": 200,
+        "online": 0
+      },
+      "description": "Govnoshevanie2 | Fabric 26.3"
+    },
+    "polymer_pack": {
+      "url": "http://127.0.0.1:25565/eu.pb4.polymer.autohost/polymer/resources+c953ded921e47ec0526590442849f387f756c0fb.zip",
+      "http_status": 200,
+      "content_type": "application/zip",
+      "sha1": "c953ded921e47ec0526590442849f387f756c0fb",
+      "bytes": 645067,
+      "exact_match": true,
+      "assets": {
+        "zip_entries": 118,
+        "required_assets": 72,
+        "missing_assets": [],
+        "invalid_json": [],
+        "missing_references": []
+      }
+    },
+    "errors": [],
+    "passed": true
+  },
+  "cleanup": {
+    "server_stopped": true,
+    "ledger_drained": true,
+    "probe_mod_removed": true,
+    "fixtures_restored": true,
+    "temporary_force_flags_restored": true
+  },
+  "client_rendering_verified": false,
+  "notes": [
+    "Restart probe used no manual forceload in its restore process.",
+    "No unlimited-network load stress test was performed.",
+    "Temporary reference clone and PNG preview removal was blocked by tool policy."
+  ]
+}

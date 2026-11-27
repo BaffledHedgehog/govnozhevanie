@@ -23,6 +23,7 @@ abstract class PistonMovingBlockEntityMixin {
         Level level = moving.getLevel();
         if (level != null) {
             OreOrigins.finishPistonMove(level, moving.getBlockPos(), moving.getMovedState(), moving);
+            dev.govnoshevanie2.CopperNetworks.finishedPiston(moving);
         }
     }
 
@@ -31,5 +32,6 @@ abstract class PistonMovingBlockEntityMixin {
     private static void govnoshevanie2$restoreCompletedOreOrigin(Level level, BlockPos pos, BlockState state,
                                                                    PistonMovingBlockEntity moving, CallbackInfo ci) {
         OreOrigins.finishPistonMove(level, pos, moving.getMovedState(), moving);
+        dev.govnoshevanie2.CopperNetworks.finishedPiston(moving);
     }
 }

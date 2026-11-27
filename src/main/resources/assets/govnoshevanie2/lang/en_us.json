@@ -36,5 +36,22 @@
   "entity.govnoshevanie2.resonant_creeper": "Iranian Monster",
   "item.govnoshevanie2.drilling_suspension": "Drilling Suspension",
   "item.govnoshevanie2.drilling_suspension.action": "Right-click a block: ",
-  "item.govnoshevanie2.drilling_suspension.description": "mines all ores in a 5x5 area below the activation point with a vibroblast"
+  "item.govnoshevanie2.drilling_suspension.description": "mines all ores in a 5x5 area below the activation point with a vibroblast",
+  "item.govnoshevanie2.drilling_suspension.brewing": "Can be brewed with slime in a brewing stand",
+  "item.govnoshevanie2.obscene_ball": "Obscene Ball",
+  "item.govnoshevanie2.obscene_ball.description": "Can be thrown - explodes on contact with a surface",
+  "block.govnoshevanie2.mechanism_heart.description": "Connects face-adjacent copper into an electrical circuit.",
+  "block.govnoshevanie2.mechanism_heart.description.2": "Points never accumulate: sources supply them afresh each tick.",
+  "block.govnoshevanie2.mechanism_heart.description.3": "Piston-moved lodestone: +25 for 5 ticks on connection and disconnection.",
+  "block.govnoshevanie2.mechanism_heart.description.4": "An active lightning rod supplies 1000 points while glowing white.",
+  "block.govnoshevanie2.mechanism_heart.description.5": "At least 1 remaining point powers adjacent redstone mechanisms.",
+  "block.govnoshevanie2.mechanism_heart.description.6": "Above 10 points, contact deals lightning damage every 0.5 seconds.",
+  "block.govnoshevanie2.mechanism_heart.description.7": "Damage: 0.1 at 10 points, then +0.012 per extra point.",
+  "block.govnoshevanie2.mechanism_heart.description.8": "Cores spend 50 per block; the circuit persists and keeps its chunks loaded.",
+  "block.govnoshevanie2.miner_core.description": "Runs on the Mechanism Heart's copper circuit.",
+  "block.govnoshevanie2.miner_core.description.2": "Consumes 50 points per block, at most one block each tick.",
+  "block.govnoshevanie2.miner_core.description.3": "Mines 7x7 beneath itself, layer by layer down to world bottom.",
+  "block.govnoshevanie2.miner_core.description.4": "Loot goes to the nearest available circuit container, or below the core.",
+  "block.govnoshevanie2.miner_core.description.5": "Piston lodestone: +25 for 5 ticks; active lightning rod: +1000.",
+  "block.govnoshevanie2.miner_core.description.6": "Energy never accumulates; surplus powers redstone and shocks above 10."
 }

@@ -73,7 +73,8 @@ public final class PresentationProbe implements ModInitializer {
                             "echo pose changed while fading");
                     require(models.contains(display.getItem().get(DataComponents.ITEM_MODEL)), "fade lost part model");
                 }
-                for (Item item : new Item[]{Content.TRANSFORMING_LENS, Content.REACTING_SPYGLASS, Content.PHANTOM_ENDER_PEARL}) {
+                for (Item item : new Item[]{Content.TRANSFORMING_LENS, Content.REACTING_SPYGLASS, Content.PHANTOM_ENDER_PEARL,
+                        Content.OBSCENE_BALL, Content.MECHANISM_HEART_ITEM, Content.MINER_CORE_ITEM}) {
                     var lore = item.getDefaultInstance().getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
                     require(!lore.lines().isEmpty(), "item description missing");
                     for (var line : lore.lines()) require(Boolean.FALSE.equals(line.getStyle().isItalic())

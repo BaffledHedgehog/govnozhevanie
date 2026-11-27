@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import struct
 import zipfile
+import zlib
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -236,30 +237,111 @@ def validate_creeper_drill_models(archive: zipfile.ZipFile, names: set[str], err
         errors.append(f"Living drill model has no elements: {drill_path}")
         return
 
-    # The silhouette is the 8x8 painted circle, represented as pixel-stepped octagon rows.
-    aperture_rows = {4: (6, 10), 5: (5, 11), 6: (4, 12), 7: (4, 12),
-                     8: (4, 12), 9: (4, 12), 10: (5, 11), 11: (6, 10)}
-    aperture = {(x, 15 - texture_y) for texture_y, (left, right) in aperture_rows.items()
-                for x in range(left, right)}
-    front_faces = []
+    # Read the 16x16 indexed front texture so the bore follows its actual dark-gray center.
+    front_texture_path = "assets/govnoshevanie2/textures/block/living_drill_front.png"
+    if front_texture_path not in names:
+        errors.append(f"Missing living drill front texture: {front_texture_path}")
+        return
+    png = archive.read(front_texture_path)
+    if len(png) < 33 or png[:8] != b"\x89PNG\r\n\x1a\n":
+        errors.append(f"Living drill front texture is not a valid PNG: {front_texture_path}")
+        return
+    width, height, bit_depth, color_type, compression, filtering, interlace = struct.unpack(">IIBBBBB", png[16:29])
+    if (width, height, bit_depth, color_type, compression, filtering, interlace) != (16, 16, 4, 3, 0, 0, 0):
+        errors.append(f"Living drill front texture must be a 16x16 indexed PNG: {front_texture_path}")
+        return
+    palette: bytes | None = None
+    compressed = bytearray()
+    offset = 8
+    while offset + 12 <= len(png):
+        length = struct.unpack_from(">I", png, offset)[0]
+        kind = png[offset + 4:offset + 8]
+        payload = png[offset + 8:offset + 8 + length]
+        if kind == b"PLTE":
+            palette = payload
+        elif kind == b"IDAT":
+            compressed.extend(payload)
+        elif kind == b"IEND":
+            break
+        offset += length + 12
+    if palette is None or len(palette) % 3 or len(palette) < 3:
+        errors.append(f"Living drill front texture has no valid palette: {front_texture_path}")
+        return
+    try:
+        scanlines = zlib.decompress(compressed)
+    except zlib.error:
+        errors.append(f"Living drill front texture has invalid image data: {front_texture_path}")
+        return
+    stride = width // 2
+    decoded: list[list[int]] = []
+    previous = bytearray(stride)
+    read_offset = 0
+    for _ in range(height):
+        filter_type = scanlines[read_offset]
+        read_offset += 1
+        row = bytearray(scanlines[read_offset:read_offset + stride])
+        read_offset += stride
+        for index in range(stride):
+            left = row[index - 1] if index else 0
+            above = previous[index]
+            upper_left = previous[index - 1] if index else 0
+            if filter_type == 1:
+                row[index] = (row[index] + left) & 255
+            elif filter_type == 2:
+                row[index] = (row[index] + above) & 255
+            elif filter_type == 3:
+                row[index] = (row[index] + ((left + above) // 2)) & 255
+            elif filter_type == 4:
+                estimate = left + above - upper_left
+                distances = (abs(estimate - left), abs(estimate - above), abs(estimate - upper_left))
+                predictor = left if distances[0] <= distances[1] and distances[0] <= distances[2] else (
+                    above if distances[1] <= distances[2] else upper_left)
+                row[index] = (row[index] + predictor) & 255
+            elif filter_type != 0:
+                errors.append(f"Living drill front texture uses an unsupported PNG filter: {front_texture_path}")
+                return
+        decoded.append([channel for byte in row for channel in (byte >> 4, byte & 15)])
+        previous = row
+    colors = [tuple(palette[index:index + 3]) for index in range(0, len(palette), 3)]
+    pixel_rgb = {(x, y): colors[decoded[y][x]] for y in range(height) for x in range(width)}
+    aperture_texture = {
+        (x, texture_y) for texture_y in range(4, 12) for x in range(4, 12)
+        if max(pixel_rgb[x, texture_y]) - min(pixel_rgb[x, texture_y]) <= 8
+        and max(pixel_rgb[x, texture_y]) < 200
+    }
+    expected_aperture_texture = {(x, y) for x in range(6, 10) for y in range(6, 10)}
+    if aperture_texture != expected_aperture_texture:
+        errors.append(f"Living drill front texture's inner gray aperture changed: {front_texture_path}")
+    aperture = {(x, 15 - texture_y) for x, texture_y in aperture_texture}
+    aperture_wall_uv = [7, 7, 8, 8]
+
+    front_coverage: dict[tuple[int, int], int] = {}
     for element in elements:
         low, high = element.get("from", []), element.get("to", [])
         for side, face in element.get("faces", {}).items():
-            if side == "north" and face.get("texture") == "#front":
-                front_faces.append((low, high, face))
-                if (len(low) != 3 or len(high) != 3 or low[2] != 0 or high[2] != 0
-                        or low[0] >= high[0] or low[1] >= high[1]):
-                    errors.append(f"Living drill front piece is not a flat pixel-mapped face: {drill_path}")
-                    continue
-                x0, y0, _ = low
-                x1, y1, _ = high
-                if face.get("uv") != [x0, 16 - y1, x1, 16 - y0]:
-                    errors.append(f"Living drill front UV is stretched or shifted: {drill_path}")
-                for x, y in aperture:
-                    if x0 <= x < x1 and y0 <= y < y1:
-                        errors.append(f"Living drill front face covers its aperture at pixel {(x, y)}: {drill_path}")
+            if side != "north" or face.get("texture") != "#front":
+                continue
+            if len(low) != 3 or len(high) != 3:
+                errors.append(f"Living drill front piece is not a flat pixel-mapped face: {drill_path}")
+                continue
+            if low[2] == 2 and high[2] == 2:
+                continue
+            if (low[2] != 0 or high[2] != 0 or low[0] >= high[0] or low[1] >= high[1]):
+                errors.append(f"Living drill front piece is not a flat pixel-mapped face: {drill_path}")
+                continue
+            x0, y0, _ = low
+            x1, y1, _ = high
+            if face.get("uv") != [x0, 16 - y1, x1, 16 - y0]:
+                errors.append(f"Living drill front UV is stretched or shifted: {drill_path}")
+            for x in range(int(x0), int(x1)):
+                for y in range(int(y0), int(y1)):
+                    key = (x, 15 - y)
+                    front_coverage[key] = front_coverage.get(key, 0) + 1
+    expected_front = {(x, y) for x in range(16) for y in range(16)} - aperture_texture
+    if front_coverage != {pixel: 1 for pixel in expected_front}:
+        errors.append(f"Living drill front does not preserve every face pixel outside its gray aperture: {drill_path}")
 
-    # Every exposed aperture edge must have exactly one inward-facing #side face.
+    # Every exposed aperture edge must have exactly one inward-facing face sampled from gray front pixels.
     expected_edges: dict[tuple[str, tuple[float, ...], tuple[float, ...]], int] = {}
     for x, y in aperture:
         if (x - 1, y) not in aperture:
@@ -272,20 +354,25 @@ def validate_creeper_drill_models(archive: zipfile.ZipFile, names: set[str], err
             expected_edges[("down", (x, y + 1, 0), (x + 1, y + 1, 2))] = 1
     actual_edges: dict[tuple[str, tuple[float, ...], tuple[float, ...]], int] = {}
     back_planes = 0
+    min_x, max_x = min(x for x, _ in aperture), max(x for x, _ in aperture) + 1
+    min_y, max_y = min(y for _, y in aperture), max(y for _, y in aperture) + 1
+    min_texture_y, max_texture_y = min(y for _, y in aperture_texture), max(y for _, y in aperture_texture) + 1
     for element in elements:
         low, high = element.get("from", []), element.get("to", [])
         for side, face in element.get("faces", {}).items():
-            if side in {"east", "west", "up", "down"} and face.get("texture") == "#side":
+            if side in {"east", "west", "up", "down"}:
                 key = (side, tuple(low), tuple(high))
                 if key in expected_edges:
-                    actual_edges[key] = actual_edges.get(key, 0) + 1
-            if (side == "north" and face.get("texture") == "#side"
-                    and low == [4, 4, 2] and high == [12, 12, 2]):
-                back_planes += 1
+                    if face.get("texture") == "#front" and face.get("uv") == aperture_wall_uv:
+                        actual_edges[key] = actual_edges.get(key, 0) + 1
+            if side == "north" and face.get("texture") == "#front":
+                if (low == [min_x, min_y, 2] and high == [max_x, max_y, 2]
+                        and face.get("uv") == [min_x, min_texture_y, max_x, max_texture_y]):
+                    back_planes += 1
     if actual_edges != expected_edges:
-        errors.append(f"Living drill bore contour faces are missing, duplicated, or not side-textured: {drill_path}")
+        errors.append(f"Living drill bore walls must match the gray front contour and palette: {drill_path}")
     if back_planes != 1:
-        errors.append(f"Living drill bore must have exactly one side-textured back plane at z=2: {drill_path}")
+        errors.append(f"Living drill bore back must show the front texture's gray center: {drill_path}")
 
 
 def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:

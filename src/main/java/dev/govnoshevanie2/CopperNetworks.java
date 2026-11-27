@@ -1,0 +1,477 @@
+package dev.govnoshevanie2;
+
+import com.mojang.authlib.GameProfile;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.longs.*;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.tags.TagKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightningRodBlock;
+import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
+
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+/** Event-driven persistent circuits: no wire scan on ordinary ticks and no simulated current packets. */
+public final class CopperNetworks {
+    private static final TagKey<net.minecraft.world.level.block.Block> WIRES = TagKey.create(Registries.BLOCK,
+            Govnoshevanie2.id("copper_conductors"));
+    private static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE,
+            Govnoshevanie2.id("mechanism_network"), new TicketType(TicketType.NO_TIMEOUT, TicketType.FORCED.flags()));
+    private static final IdentityHashMap<ServerLevel, Network> WORLDS = new IdentityHashMap<>();
+    private static final ThreadLocal<Integer> PISTON_DEPTH = new ThreadLocal<>();
+    private static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Boolean> PISTON_PULSE =
+            net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(Govnoshevanie2.id("mechanism_piston_pulse"));
+    private static final int HEART = 1, RESPONSIVE = 2, CONTAINER = 1, CORE = 2, ROD = 4, POWERED = 8;
+    private CopperNetworks() {}
+
+    public static void initialize() {
+        ServerLevelEvents.LOAD.register((server, level) -> WORLDS.put(level, new Network(level)));
+        ServerLevelEvents.UNLOAD.register((server, level) -> WORLDS.remove(level));
+        ServerTickEvents.END_LEVEL_TICK.register(level -> { var network = WORLDS.get(level); if (network != null) network.tick(); });
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> { var network = WORLDS.get(level); if (network != null) network.loaded(chunk); });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> WORLDS.clear());
+    }
+
+    static Network get(ServerLevel level) { return WORLDS.get(level); }
+
+    /** -1 lets vanilla handle blocks outside an established heart circuit. */
+    public static int signal(ServerLevel level, BlockPos pos) {
+        var network = WORLDS.get(level);
+        if (network == null) return -1;
+        var component = network.members.get(pos.asLong());
+        if (component == null || component.hearts == 0 || !network.data.nodes.containsKey(pos.asLong())) return -1;
+        return !component.dirty && component.voltage > 0 ? 15 : 0;
+    }
+    public static int voltage(ServerLevel level, BlockPos pos) {
+        var network = WORLDS.get(level);
+        var component = network == null ? null : network.members.get(pos.asLong());
+        return component == null || component.dirty ? 0 : component.voltage;
+    }
+    public static void setMinerOwner(ServerLevel level, BlockPos pos, GameProfile owner) {
+        var network = WORLDS.get(level);
+        if (network == null) return;
+        network.data.miners.computeIfAbsent(pos.asLong(), ignored -> new MechanismMiner.State()).setOwner(owner);
+        network.data.setDirty();
+    }
+    public static void changed(LevelChunk chunk, BlockPos pos, BlockState oldState, BlockState state) {
+        if (oldState == null || oldState == state || !(chunk.getLevel() instanceof ServerLevel level)
+                || !level.getServer().isSameThread()) return;
+        var network = WORLDS.get(level);
+        if (network != null) network.changed(pos, oldState, state);
+    }
+    public static void beginPiston() { var depth = PISTON_DEPTH.get(); PISTON_DEPTH.set(depth == null ? 1 : depth + 1); }
+    public static void endPiston() {
+        var depth = PISTON_DEPTH.get();
+        if (depth == null || depth <= 1) PISTON_DEPTH.remove(); else PISTON_DEPTH.set(depth - 1);
+    }
+    public static void finishedPiston(PistonMovingBlockEntity moving) {
+        if (!(moving.getLevel() instanceof ServerLevel level) || !moving.getMovedState().is(Blocks.LODESTONE)) return;
+        var chunk = level.getChunkSource().getChunkNow(moving.getBlockPos().getX() >> 4, moving.getBlockPos().getZ() >> 4);
+        if (chunk == null || !chunk.getBlockState(moving.getBlockPos()).is(Blocks.LODESTONE)) return;
+        var target = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget)moving;
+        if (Boolean.TRUE.equals(target.getAttached(PISTON_PULSE))) return;
+        target.setAttached(PISTON_PULSE, true);
+        var network = WORLDS.get(level); if (network != null) network.pulse(moving.getBlockPos());
+    }
+    static float contactDamage(int voltage) { return .1f + (voltage - 10) * .012f; }
+    private static int nodeFlags(BlockState state) {
+        if (state.is(Content.MECHANISM_HEART)) return HEART;
+        if (!state.is(WIRES)) return -1;
+        return state.hasProperty(BlockStateProperties.POWERED) ? RESPONSIVE : 0;
+    }
+    private static long chunkKey(long packed) {
+        var pos = BlockPos.of(packed); return ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4);
+    }
+
+    static final class Component {
+        final LongOpenHashSet nodes = new LongOpenHashSet();
+        final LongOpenHashSet chunks = new LongOpenHashSet();
+        final Long2IntOpenHashMap endpoints = new Long2IntOpenHashMap();
+        final LongOpenHashSet cores = new LongOpenHashSet();
+        final ArrayList<CopperData.Pulse> pulses = new ArrayList<>();
+        List<MechanismMiner.Port> containers = List.of();
+        long[] corePositions = new long[0];
+        int hearts, rods, voltage, rotation;
+        boolean dirty;
+    }
+
+    static final class Network {
+        final ServerLevel level;
+        final CopperData data;
+        final Long2ObjectOpenHashMap<Component> members = new Long2ObjectOpenHashMap<>();
+        final LinkedHashSet<Component> components = new LinkedHashSet<>(), active = new LinkedHashSet<>();
+        final Long2ObjectOpenHashMap<LongOpenHashSet> indexedChunks = new Long2ObjectOpenHashMap<>();
+        final Long2ObjectOpenHashMap<LongOpenHashSet> waiting = new Long2ObjectOpenHashMap<>();
+        final LongLinkedOpenHashSet seeds = new LongLinkedOpenHashSet(), notifications = new LongLinkedOpenHashSet();
+        final LongOpenHashSet desiredTickets = new LongOpenHashSet(), installedTickets = new LongOpenHashSet();
+        final LongOpenHashSet pendingPorts = new LongOpenHashSet();
+        final LongLinkedOpenHashSet addTickets = new LongLinkedOpenHashSet(), removeTickets = new LongLinkedOpenHashSet();
+        final java.util.ArrayDeque<long[]> heartSections = new java.util.ArrayDeque<>();
+        Rebuild rebuild;
+        long revision;
+        boolean ticketsDirty;
+
+        Network(ServerLevel level) {
+            this.level = level; data = level.getDataStorage().computeIfAbsent(CopperData.TYPE);
+            for (long pos : data.nodes.keySet()) { index(pos); seeds.add(pos); }
+            for (long pos : data.terminals.keySet()) index(pos);
+            desiredTickets.addAll(data.tickets);
+            installedTickets.addAll(data.tickets); addTickets.addAll(data.tickets);
+            ticketsDirty = data.nodes.isEmpty();
+        }
+        private void index(long pos) { indexedChunks.computeIfAbsent(chunkKey(pos), ignored -> new LongOpenHashSet()).add(pos); }
+        private void unindex(long pos) {
+            if (data.nodes.containsKey(pos) || data.terminals.containsKey(pos)) return;
+            long key = chunkKey(pos); var positions = indexedChunks.get(key);
+            if (positions != null && positions.remove(pos) && positions.isEmpty()) indexedChunks.remove(key);
+        }
+        private LevelChunk chunk(BlockPos pos) { return level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4); }
+        private void putNode(long pos, int flags) {
+            var old = data.nodes.put(pos, new CopperData.Node(pos, flags));
+            if (old == null) index(pos);
+            if (old == null || old.flags() != flags) data.setDirty();
+        }
+        private void removeNode(long pos) { if (data.nodes.remove(pos) != null) { unindex(pos); data.setDirty(); } }
+        private int terminal(BlockPos pos) {
+            var chunk = chunk(pos);
+            if (chunk == null) { var cached = data.terminals.get(pos.asLong()); return cached == null ? -1 : cached.flags(); }
+            var state = chunk.getBlockState(pos);
+            if (state.isAir()) return -1;
+            int flags = 0;
+            if (state.is(Content.MINER_CORE)) flags |= CORE;
+            if (state.getBlock() instanceof LightningRodBlock) flags |= ROD | (state.getValue(BlockStateProperties.POWERED) ? POWERED : 0);
+            var entity = chunk.getBlockEntity(pos);
+            if (entity instanceof Container || entity == null && state.hasBlockEntity() && !state.is(Blocks.MOVING_PISTON)) flags |= CONTAINER;
+            return flags;
+        }
+        private void rememberTerminal(long pos, int flags) {
+            if (flags < 0) { if (data.terminals.remove(pos) != null) { unindex(pos); data.setDirty(); } return; }
+            var old = data.terminals.put(pos, new CopperData.Terminal(pos, flags));
+            if (old == null) index(pos);
+            if (old == null || old.flags() != flags) data.setDirty();
+        }
+        private void invalidate(Component component) {
+            if (component == null || component.dirty) return;
+            component.dirty = true;
+            if (component.voltage > 0) notifications.addAll(component.endpoints.keySet());
+            component.voltage = 0; seeds.addAll(component.nodes); active.remove(component);
+        }
+        private void scheduleAround(BlockPos pos) {
+            invalidate(members.get(pos.asLong()));
+            for (var direction : Direction.values()) invalidate(members.get(pos.relative(direction).asLong()));
+            if (data.nodes.containsKey(pos.asLong())) seeds.add(pos.asLong());
+            revision++;
+        }
+        void changed(BlockPos pos, BlockState old, BlockState state) {
+            int before = nodeFlags(old), after = nodeFlags(state);
+            if (old.is(Blocks.LODESTONE) && !state.is(Blocks.LODESTONE) && PISTON_DEPTH.get() != null) pulse(pos);
+            if (old.is(Content.MINER_CORE) && !state.is(Content.MINER_CORE)) { data.miners.remove(pos.asLong()); data.setDirty(); }
+            if (before != after) {
+                boolean relevant = data.nodes.containsKey(pos.asLong()) || after == HEART;
+                for (var direction : Direction.values()) relevant |= members.containsKey(pos.relative(direction).asLong());
+                if (!relevant) return;
+                if (after < 0) removeNode(pos.asLong()); else putNode(pos.asLong(), after);
+                scheduleAround(pos);
+            } else if (before < 0 && (old.getBlock() != state.getBlock()
+                    || state.getBlock() instanceof LightningRodBlock)) {
+                updatePort(pos);
+                if (state.hasBlockEntity() && data.terminals.containsKey(pos.asLong())) pendingPorts.add(pos.asLong());
+            }
+        }
+        private void updatePort(BlockPos pos) {
+            var touching = new LinkedHashSet<Component>();
+            var own = members.get(pos.asLong());
+            if (own != null) touching.add(own);
+            for (var direction : Direction.values()) { var c = members.get(pos.relative(direction).asLong()); if (c != null) touching.add(c); }
+            if (touching.isEmpty()) return;
+            int flags = terminal(pos); rememberTerminal(pos.asLong(), flags);
+            if (rebuild != null) pendingPorts.add(pos.asLong());
+            for (var component : touching) {
+                int previous = component.endpoints.containsKey(pos.asLong()) ? component.endpoints.get(pos.asLong()) : -1;
+                if (previous == flags) continue;
+                if ((previous & ROD) != 0 && previous >= 0 && (previous & POWERED) != 0) component.rods--;
+                if ((flags & ROD) != 0 && flags >= 0 && (flags & POWERED) != 0) component.rods++;
+                if (flags < 0) component.endpoints.remove(pos.asLong()); else component.endpoints.put(pos.asLong(), flags);
+                if ((((previous < 0 ? 0 : previous) ^ (flags < 0 ? 0 : flags)) & (CONTAINER | CORE)) != 0) refreshPorts(component);
+                if (component.rods > 0 || component.voltage > 0 || !component.pulses.isEmpty()) active.add(component);
+            }
+        }
+        private void refreshPorts(Component component) {
+            var ports = new ArrayList<MechanismMiner.Port>();
+            var oldCores = new LongOpenHashSet(component.cores); component.cores.clear();
+            for (var entry : component.endpoints.long2IntEntrySet()) {
+                long packed = entry.getLongKey(); int flags = entry.getIntValue();
+                if ((flags & CORE) != 0) component.cores.add(packed);
+                if ((flags & CONTAINER) != 0) {
+                    var pos = BlockPos.of(packed);
+                    for (var direction : Direction.values()) if (component.nodes.contains(pos.relative(direction).asLong()))
+                        ports.add(new MechanismMiner.Port(pos, direction));
+                }
+            }
+            component.containers = List.copyOf(ports);
+            component.corePositions = component.cores.toLongArray();
+            if (!oldCores.equals(component.cores)) ticketsDirty = true;
+        }
+        void pulse(BlockPos lodestone) {
+            var seen = new LinkedHashSet<Component>();
+            for (var direction : Direction.values()) {
+                long anchor = lodestone.relative(direction).asLong(); var component = members.get(anchor);
+                if (component == null || component.hearts == 0 || !seen.add(component)) continue;
+                var pulse = new CopperData.Pulse(anchor, level.getGameTime() + 5);
+                data.pulses.add(pulse); component.pulses.add(pulse); active.add(component); data.setDirty();
+            }
+        }
+        void loaded(LevelChunk chunk) {
+            long key = chunk.getPos().pack();
+            var known = indexedChunks.get(key);
+            if (known != null) for (long packed : known.toLongArray()) {
+                var pos = BlockPos.of(packed); var node = data.nodes.get(packed);
+                if (node != null && node.flags() != nodeFlags(chunk.getBlockState(pos))) {
+                    int flags = nodeFlags(chunk.getBlockState(pos));
+                    if (flags < 0) removeNode(packed); else putNode(packed, flags);
+                    scheduleAround(pos);
+                }
+                if (data.terminals.containsKey(packed)) updatePort(pos);
+            }
+            var frontier = waiting.remove(key);
+            if (frontier != null) for (long packed : frontier) {
+                var pos = BlockPos.of(packed); int flags = nodeFlags(chunk.getBlockState(pos));
+                if (flags >= 0) putNode(packed, flags);
+                scheduleAround(pos);
+            }
+            if (frontier != null) ticketsDirty = true;
+            for (int section = 0; section < chunk.getSections().length; section++) {
+                if (chunk.getSections()[section].maybeHas(state -> state.is(Content.MECHANISM_HEART)))
+                    heartSections.addLast(new long[]{key, section});
+            }
+        }
+
+        private void scanHearts() {
+            for (int count = 0; count < 2 && !heartSections.isEmpty(); count++) {
+                var scan = heartSections.removeFirst();
+                var chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(scan[0]), ChunkPos.getZ(scan[0]));
+                if (chunk == null) continue;
+                int index = (int)scan[1], sy = chunk.getMinY() + index * 16;
+                var section = chunk.getSections()[index];
+                for (int y=0;y<16;y++) for (int z=0;z<16;z++) for (int x=0;x<16;x++)
+                    if (section.getBlockState(x,y,z).is(Content.MECHANISM_HEART)) {
+                        var pos = new BlockPos(chunk.getPos().getMinBlockX()+x,sy+y,chunk.getPos().getMinBlockZ()+z);
+                        if (!data.nodes.containsKey(pos.asLong())) { putNode(pos.asLong(),HEART); scheduleAround(pos); }
+                    }
+            }
+        }
+        private void explore(BlockPos pos) {
+            long key = ChunkPos.pack(pos.getX()>>4,pos.getZ()>>4);
+            waiting.computeIfAbsent(key, ignored -> new LongOpenHashSet()).add(pos.asLong());
+            if (desiredTickets.add(key)) { addTickets.add(key); removeTickets.remove(key); }
+        }
+        private void refreshTickets() {
+            var next = new LongOpenHashSet();
+            for (var component : components) if (component.hearts > 0) {
+                for (long packed : component.nodes) {
+                    var pos = BlockPos.of(packed); next.add(chunkKey(packed));
+                    // Adjacent I/O cells at a chunk border must tick too.
+                    for (var d : Direction.Plane.HORIZONTAL) next.add(chunkKey(pos.relative(d).asLong()));
+                }
+                for (long packed : component.cores) {
+                    var core = BlockPos.of(packed);
+                    for (int x=(core.getX()-3)>>4;x<=(core.getX()+3)>>4;x++)
+                        for (int z=(core.getZ()-3)>>4;z<=(core.getZ()+3)>>4;z++) next.add(ChunkPos.pack(x,z));
+                }
+            }
+            var iterator = waiting.long2ObjectEntrySet().iterator();
+            while (iterator.hasNext()) {
+                var entry = iterator.next();
+                entry.getValue().removeIf((long packed) -> {
+                    var pos = BlockPos.of(packed);
+                    for (var d : Direction.values()) if (members.containsKey(pos.relative(d).asLong())) return false;
+                    return true;
+                });
+                if (entry.getValue().isEmpty()) iterator.remove(); else next.add(entry.getLongKey());
+            }
+            for (long key : installedTickets) if (!next.contains(key)) removeTickets.add(key);
+            addTickets.removeIf((long key) -> !next.contains(key));
+            for (long key : next) if (!installedTickets.contains(key)) addTickets.add(key);
+            desiredTickets.clear(); desiredTickets.addAll(next); ticketsDirty = false;
+        }
+        private void processTickets() {
+            for (int work=0;work<4 && !removeTickets.isEmpty();work++) {
+                long key=removeTickets.removeFirstLong();
+                if (desiredTickets.contains(key)) continue;
+                level.getChunkSource().removeTicketWithRadius(TICKET,ChunkPos.unpack(key),2);
+                installedTickets.remove(key); data.tickets.remove(key); data.setDirty();
+            }
+            for (int work=0;work<4 && !addTickets.isEmpty();work++) {
+                long key=addTickets.removeFirstLong();
+                if (!desiredTickets.contains(key)) continue;
+                level.getChunkSource().addTicketWithRadius(TICKET,ChunkPos.unpack(key),2);
+                installedTickets.add(key); data.tickets.add(key); data.setDirty();
+            }
+        }
+        void tick() {
+            scanHearts();
+            if (rebuild != null && rebuild.revisionAtStart != revision) {
+                seeds.addAll(rebuild.visited); seeds.addAll(rebuild.workSeeds);
+                while (!rebuild.frontier.isEmpty()) seeds.add(rebuild.frontier.dequeueLong());
+                rebuild=null;
+            }
+            if (rebuild == null && !seeds.isEmpty()) { rebuild=new Rebuild(); seeds.clear(); }
+            if (rebuild != null && rebuild.step(2048)) { rebuild.commit(); rebuild=null; }
+            if (rebuild == null) {
+                for (int count=0;count<128 && !pendingPorts.isEmpty();count++) {
+                    long pos=pendingPorts.iterator().nextLong(); pendingPorts.remove(pos); updatePort(BlockPos.of(pos));
+                }
+                if (ticketsDirty) refreshTickets();
+            }
+            processTickets();
+            long now=level.getGameTime();
+            for (var component : active.toArray(Component[]::new)) {
+                if (component.dirty || component.hearts==0) continue;
+                int before=component.voltage;
+                component.pulses.removeIf(pulse -> pulse.until()<=now);
+                long supplied=(long)component.rods*1000 + (long)component.pulses.size()*25;
+                int available=(int)Math.min(Integer.MAX_VALUE,supplied);
+                long[] cores=component.corePositions;
+                for (int i=0;i<cores.length && available>=50;i++) {
+                    long packed=cores[(i+component.rotation)%cores.length];
+                    var pos=BlockPos.of(packed); var chunk=chunk(pos);
+                    if (chunk==null || !chunk.getBlockState(pos).is(Content.MINER_CORE)) continue;
+                    var state=data.miners.computeIfAbsent(packed, ignored -> new MechanismMiner.State());
+                    if (MechanismMiner.work(level,pos,state,component.containers)) available-=50;
+                    data.setDirty();
+                    if (component.dirty) break;
+                }
+                if (cores.length>0) component.rotation=(component.rotation+1)%cores.length;
+                component.voltage=component.dirty ? 0 : available;
+                if ((before>0)!=(component.voltage>0)) notifications.addAll(component.endpoints.keySet());
+                if (supplied==0) active.remove(component);
+            }
+            if (data.pulses.removeIf(pulse -> pulse.until()<=now)) data.setDirty();
+            if (now%10==0 && !active.isEmpty()) shock();
+            for (int count=0;count<256 && !notifications.isEmpty();count++) {
+                long packed=notifications.removeFirstLong(); var pos=BlockPos.of(packed);
+                if (chunk(pos)!=null) {
+                    level.neighborChanged(pos,Content.MECHANISM_HEART,null);
+                    level.updateNeighborsAt(pos,Content.MECHANISM_HEART);
+                }
+            }
+        }
+        private void shock() {
+            var chunks=new LongOpenHashSet();
+            for (var component:active) if (!component.dirty && component.voltage>10) chunks.addAll(component.chunks);
+            var seen=new IntOpenHashSet();
+            for (long key:chunks) {
+                int x=ChunkPos.getX(key),z=ChunkPos.getZ(key);
+                if (level.getChunkSource().getChunkNow(x,z)==null) continue;
+                var bounds=new AABB(x*16-.02,level.getMinY(),z*16-.02,(x+1)*16+.02,level.getMaxY(),(z+1)*16+.02);
+                for (var entity:level.getEntitiesOfClass(Entity.class,bounds,e -> !e.isRemoved() && !e.isSpectator())) {
+                    if (!seen.add(entity.getId())) continue;
+                    int voltage=0; var box=entity.getBoundingBox().inflate(.005);
+                    for (int bx=(int)Math.floor(box.minX);bx<=Math.floor(box.maxX);bx++)
+                        for (int by=(int)Math.floor(box.minY);by<=Math.floor(box.maxY);by++)
+                            for (int bz=(int)Math.floor(box.minZ);bz<=Math.floor(box.maxZ);bz++) {
+                                var c=members.get(BlockPos.asLong(bx,by,bz));
+                                if (c!=null && !c.dirty) voltage=Math.max(voltage,c.voltage);
+                            }
+                    if (voltage>10) entity.hurtServer(level,level.damageSources().lightningBolt(),contactDamage(voltage));
+                }
+            }
+        }
+
+        final class Rebuild {
+            final long revisionAtStart=revision;
+            final LongLinkedOpenHashSet workSeeds=new LongLinkedOpenHashSet(seeds);
+            final LongArrayFIFOQueue frontier=new LongArrayFIFOQueue();
+            final LongOpenHashSet queued=new LongOpenHashSet(),visited=new LongOpenHashSet();
+            final LinkedHashSet<Component> retired=new LinkedHashSet<>();
+            final ArrayList<Component> built=new ArrayList<>();
+            Component current;
+            private int kind(BlockPos pos) {
+                if (level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos)) return -1;
+                var chunk=chunk(pos);
+                if (chunk!=null) return nodeFlags(chunk.getBlockState(pos));
+                var node=data.nodes.get(pos.asLong()); return node==null ? -1 : node.flags();
+            }
+            private void retire(Component old) {
+                if (old==null || !retired.add(old)) return;
+                old.dirty=true;
+                if (old.voltage>0) notifications.addAll(old.endpoints.keySet());
+                old.voltage=0; active.remove(old); workSeeds.addAll(old.nodes);
+            }
+            boolean step(int allowance) {
+                while (allowance-->0) {
+                    if (frontier.isEmpty()) {
+                        current=null;
+                        if (workSeeds.isEmpty()) return true;
+                        long seed=workSeeds.removeFirstLong();
+                        if (visited.contains(seed) || kind(BlockPos.of(seed))<0) { retire(members.get(seed)); continue; }
+                        current=new Component(); built.add(current); frontier.enqueue(seed); queued.add(seed);
+                    }
+                    long packed=frontier.dequeueLong();
+                    if (!visited.add(packed)) continue;
+                    var pos=BlockPos.of(packed); int flags=kind(pos);
+                    if (flags<0) { retire(members.get(packed)); continue; }
+                    retire(members.get(packed)); putNode(packed,flags); current.nodes.add(packed); current.chunks.add(chunkKey(packed));
+                    if ((flags&HEART)!=0) current.hearts++;
+                    if ((flags&RESPONSIVE)!=0) { current.endpoints.put(packed,0); rememberTerminal(packed,0); }
+                    for (var direction:Direction.values()) {
+                        var neighbor=pos.relative(direction);
+                        if (level.isOutsideBuildHeight(neighbor) || !level.getWorldBorder().isWithinBounds(neighbor)) continue;
+                        long next=neighbor.asLong();
+                        if (kind(neighbor)>=0) {
+                            if (queued.add(next)) frontier.enqueue(next);
+                        } else {
+                            int terminal=terminal(neighbor);
+                            if (terminal>=0) { current.endpoints.put(next,terminal); rememberTerminal(next,terminal); }
+                            else if (chunk(neighbor)==null && !data.terminals.containsKey(next)) explore(neighbor);
+                        }
+                    }
+                }
+                return false;
+            }
+            void commit() {
+                for (var old:retired) {
+                    components.remove(old); active.remove(old);
+                    for (long packed:old.nodes) if (members.get(packed)==old) members.remove(packed);
+                }
+                for (var component:built) {
+                    if (component.hearts==0) { for (long packed:component.nodes) removeNode(packed); continue; }
+                    components.add(component);
+                    for (long packed:component.nodes) members.put(packed,component);
+                    for (int flags:component.endpoints.values()) if ((flags&(ROD|POWERED))==(ROD|POWERED)) component.rods++;
+                    refreshPorts(component); notifications.addAll(component.endpoints.keySet());
+                }
+                for (var component:components) component.pulses.clear();
+                for (var pulse:data.pulses) {
+                    var component=members.get(pulse.anchor()); if (component!=null) component.pulses.add(pulse);
+                }
+                for (var component:components) if (component.rods>0 || !component.pulses.isEmpty()) active.add(component);
+                var used=new LongOpenHashSet();
+                for (var component:components) used.addAll(component.endpoints.keySet());
+                for (long pos : data.terminals.keySet().toLongArray()) if (!used.contains(pos)) rememberTerminal(pos, -1);
+                ticketsDirty=true; data.setDirty();
+            }
+        }
+    }
+}

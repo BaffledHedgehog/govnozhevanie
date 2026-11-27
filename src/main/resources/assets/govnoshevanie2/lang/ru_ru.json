@@ -36,5 +36,22 @@
   "entity.govnoshevanie2.resonant_creeper": "Чудище Иранское",
   "item.govnoshevanie2.drilling_suspension": "Буровая суспензия",
   "item.govnoshevanie2.drilling_suspension.action": "ПКМ по блоку: ",
-  "item.govnoshevanie2.drilling_suspension.description": "вибровзрывом добывает все руды в области 5x5 ниже точки срабатывания"
+  "item.govnoshevanie2.drilling_suspension.description": "вибровзрывом добывает все руды в области 5x5 ниже точки срабатывания",
+  "item.govnoshevanie2.drilling_suspension.brewing": "Можно сварить с слизью в варочной стойке",
+  "item.govnoshevanie2.obscene_ball": "Непристойный шар",
+  "item.govnoshevanie2.obscene_ball.description": "Можно метнуть - взрывается при контакте с поверхностью",
+  "block.govnoshevanie2.mechanism_heart.description": "Объединяет соприкасающуюся гранями медь в электрическую цепь.",
+  "block.govnoshevanie2.mechanism_heart.description.2": "Поинты не копятся: источники дают их заново каждый тик.",
+  "block.govnoshevanie2.mechanism_heart.description.3": "Магнетит поршнем: +25 на 5 тиков за присоединение и отсоединение.",
+  "block.govnoshevanie2.mechanism_heart.description.4": "Активный громоотвод даёт 1000 поинтов, пока горит белым.",
+  "block.govnoshevanie2.mechanism_heart.description.5": "Остаток от 1 поинта включает соседние редстоун-механизмы.",
+  "block.govnoshevanie2.mechanism_heart.description.6": "Выше 10 поинтов контакт бьёт молнией каждые 0,5 секунды.",
+  "block.govnoshevanie2.mechanism_heart.description.7": "Урон: 0,1 при 10 поинтах, затем +0,012 за каждый поинт.",
+  "block.govnoshevanie2.mechanism_heart.description.8": "Ядра тратят 50 за блок; цепь сохраняется и прогружает свои чанки.",
+  "block.govnoshevanie2.miner_core.description": "Работает от медной цепи сердца механизмов.",
+  "block.govnoshevanie2.miner_core.description.2": "Расходует 50 поинтов за блок, не чаще одного блока в тик.",
+  "block.govnoshevanie2.miner_core.description.3": "Копает 7x7 под собой слоями сверху вниз до дна мира.",
+  "block.govnoshevanie2.miner_core.description.4": "Добыча — в ближайший свободный контейнер цепи, иначе под ядро.",
+  "block.govnoshevanie2.miner_core.description.5": "Магнетит поршнем: +25 на 5 тиков; активный громоотвод: +1000.",
+  "block.govnoshevanie2.miner_core.description.6": "Энергия не копится; остаток питает редстоун и выше 10 бьёт током."
 }

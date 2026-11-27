@@ -67,7 +67,7 @@ public final class MachineProbe implements ModInitializer {
     private static final AtomicBoolean STARTED = new AtomicBoolean();
     private static final String CLOCK_KEY = "govnoshevanie2_last_processed_game_time";
     private static final long MACHINE_AGE = 12_000;
-    private static final int STARTUP_WAIT_LIMIT = 100;
+    private static final int STARTUP_WAIT_LIMIT = 400;
     private static final List<ChunkPos> FIXTURE_CHUNKS = List.of(new ChunkPos(-38, 29), new ChunkPos(-38, 30));
     private static final GameProfile PROBE_ACTOR = new GameProfile(
             UUID.nameUUIDFromBytes("Govnoshevanie2MachineProbe".getBytes(StandardCharsets.UTF_8)), "GV2MachineProbe");
@@ -217,7 +217,9 @@ public final class MachineProbe implements ModInitializer {
                 fixture.guardAndSnapshot();
                 placeOreFixtures(level);
                 probeOrePatch(report, level);
+                CopperNetworkChecks.run(level, fakePlayer(level));
                 ResonanceChecks.run(level, fakePlayer(level));
+                report.checks.addAll(BallChecks.run(level, fakePlayer(level)));
                 probeScopeOres(report, level);
                 probeNativeMachines(report, level);
                 probePiston(report, level, true);
