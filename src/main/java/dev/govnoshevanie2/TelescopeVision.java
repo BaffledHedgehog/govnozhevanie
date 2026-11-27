@@ -38,6 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Recipient-only projection. Work is bounded and runs only while this spyglass is in use. */
 public final class TelescopeVision {
     private static final net.minecraft.resources.Identifier ZOOM = Govnoshevanie2.id("scope_zoom");
+    private static final float SCOPE_FOV = 0.2f;
     private static final int MAX_MOBS = 128;
     // Client FOV/aspect ratio are not sent to the server. Keep a conservative front
     // cone; the client's projection clips the private masks to its actual viewport.
@@ -245,10 +246,10 @@ public final class TelescopeVision {
         abilities.instabuild = packet.canInstabuild();
         abilities.setFlyingSpeed(packet.getFlyingSpeed());
         // Native FOV: flyingFactor * (movementSpeed / walkingSpeed + 1) / 2.
-        // A finite large denominator rounds the grounded result to exactly 0.5f.
-        // In flight, -11*S cancels the native 1.1 multiplier, also producing 0.5f.
+        // Solve that formula for the requested camera multiplier in either flight state.
         // The vanilla client's movement uses MOVEMENT_SPEED, not this denominator.
-        abilities.setWalkingSpeed(packet.isFlying() && speed > 0 ? -11 * speed : Float.MAX_VALUE);
+        float ratio = 2 * SCOPE_FOV / (packet.isFlying() ? 1.1f : 1) - 1;
+        abilities.setWalkingSpeed(speed > 0 && ratio != 0 ? speed / ratio : Float.MAX_VALUE);
         return new ClientboundPlayerAbilitiesPacket(abilities);
     }
 }

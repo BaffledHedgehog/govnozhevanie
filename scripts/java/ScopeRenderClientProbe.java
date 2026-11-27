@@ -51,6 +51,9 @@ public final class ScopeRenderClientProbe implements ClientModInitializer {
         }
 
         if (minecraft.player == null || minecraft.level == null) return;
+        if (minecraft.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) {
+            minecraft.gui.setScreen(null);
+        }
         if (minecraft.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen && waitLogTicks % 20 == 0) {
             minecraft.player.respawn();
             return;

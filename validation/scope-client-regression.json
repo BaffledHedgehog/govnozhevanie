@@ -1,18 +1,17 @@
 {
   "implementation": {
     "camera_zoom": "native vanilla FOV through recipient-only abilities",
-    "fov_multiplier": 0.5,
+    "fov_multiplier": 0.2,
     "post_effect": "vanilla spyglass PNG only, same scene texel, nearest texture sampling",
     "server_abilities_and_movement_attributes": "unchanged"
   },
   "actual_game_clients": [
-    "Sodium 0.9.2 + Nvidium 0.4.4-beta7",
-    "Sodium 0.9.4-beta.2 without Nvidium"
+    "Sodium 0.9.2 + Nvidium 0.4.4-beta7"
   ],
-  "camera_ground_fov_degrees": 55.0,
+  "camera_ground_fov_degrees": 22.0,
   "ground_base_fov_degrees": 110.0,
   "ground_restored_fov_degrees": 110.0,
-  "camera_flight_fov_degrees": 55.0,
+  "camera_flight_fov_degrees": 22.0,
   "movement_exercised": true,
   "scope_ore_visible_through_wall": true,
   "vanilla_overlay_reference": "scope-vanilla-reference.png",
@@ -25,6 +24,8 @@
     "test_scene_restored": true,
     "temporary_forceloads_restored": true,
     "probe_mod_removed_from_server": true,
-    "scratch_cleanup": "Automatic review rejected direct literal-path deletion of .tools/scope-render-client, .tools/scope-render-server and .tools/stop-current-server.ps1: blocked by policy"
+    "scratch_cleanup": "Automatic review rejected direct literal-path deletion of .tools/scope-render-client, .tools/scope-render-server and .tools/stop-current-server.ps1: blocked by policy",
+    "shader_sources_unchanged_since_previous_171_variant_check": true,
+    "sodium_beta_previous_fov_multiplier": 0.5
   }
 }
