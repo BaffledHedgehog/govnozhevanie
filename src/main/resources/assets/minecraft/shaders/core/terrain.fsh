@@ -6,7 +6,6 @@
 #include <minecraft:texture_sampling.glsl>
 #include <minecraft:oit.glsl>
 #include <minecraft:terrainglobals.glsl>
-#include <govnoshevanie2:scope_spiral.glsl>
 #ifndef MULTIDRAW_TERRAIN
     #include <minecraft:chunksection.glsl>
 #endif
@@ -34,8 +33,6 @@ vec4 calculateFinalColor(vec4 color) {
 }
 
 void main() {
-    vec4 rawTexture = texture(Sampler0, texCoord0);
-    bool reactingOre = int(round(rawTexture.a * 255.0)) == 251;
     vec4 color = (UseRgss == 1 ? sampleRGSS(Sampler0, texCoord0, 1.0f / TextureSize) : sampleNearest(Sampler0, texCoord0, 1.0f / TextureSize)) * vertexColor;
     #ifndef OIT_ALPHA_ONLY
     color = mix(FogColor * vec4(1, 1, 1, color.a), color, chunkVisibility);
@@ -50,6 +47,5 @@ void main() {
     executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
     #else
     fragColor = calculateFinalColor(color);
-    if (reactingOre) fragColor.rgb = mix(fragColor.rgb, vec3(0.88, 0.42, 1.0), scope_spiral(gl_FragCoord.xy, ScreenSize, GameTime));
     #endif
 }

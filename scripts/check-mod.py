@@ -101,8 +101,8 @@ def validate_telescope_content(archive: zipfile.ZipFile, names: set[str], errors
         fragment = archive.read(sodium_fragment).decode("utf-8")
         if "#ifndef USE_VERTEX_COMPRESSION" not in vertex or "position -= u_CameraOffset" not in vertex:
             errors.append("Sodium adapter lost the old/new camera-offset branch")
-        if "<govnoshevanie2:scope_spiral.glsl>" not in fragment or "if (reactingOre) fragColor.rgb = mix" not in fragment:
-            errors.append("Sodium adapter lost the shared reacting-ore overlay")
+        if "reactingOre" in fragment or "scope_spiral" in fragment:
+            errors.append("Sodium terrain must not apply the private scope effect to ordinary alpha pixels")
 
     ore_metadata = "assets/govnoshevanie2/textures/block/serenotenous_ore.png.mcmeta"
     reacting_metadata = "assets/govnoshevanie2/textures/block/serenotenous_ore_reacting.png.mcmeta"

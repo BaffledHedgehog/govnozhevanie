@@ -104,6 +104,29 @@ public final class PresentationProbe implements ModInitializer {
                 require(oreMarker.getCurrentPos().equals(oreMarker.getOverridePos()), "holder movement moved the ore");
                 scopeHolder.destroy();
                 require(scopeHolder.getWatchingPlayers().isEmpty(), "ore proxy watcher leaked after stop");
+                var packetContext = ((net.fabricmc.fabric.api.networking.v1.context.PacketContextProvider)player.connection).getPacketContext();
+                var clientMarker = eu.pb4.polymer.core.api.item.PolymerItemUtils.getPolymerItemStack(
+                        oreMarker.getItem(), packetContext, level.registryAccess());
+                require(Govnoshevanie2.id("scope_ore_marker").equals(clientMarker.get(DataComponents.ITEM_MODEL)),
+                        "Polymer replaced the private ore cube with the controller model");
+                var scope = new net.minecraft.world.item.ItemStack(Content.REACTING_SPYGLASS);
+                var clientScope = eu.pb4.polymer.core.api.item.PolymerItemUtils.getPolymerItemStack(
+                        scope, packetContext, level.registryAccess());
+                require(!clientScope.is(net.minecraft.world.item.Items.SPYGLASS)
+                                && clientScope.has(DataComponents.CONSUMABLE), "client still applies the hardcoded 0.1 spyglass FOV");
+                var previousHand = player.getMainHandItem();
+                try {
+                    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, scope);
+                    Content.REACTING_SPYGLASS.use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
+                    require(player.isUsingItem() && player.getPostEffects().contains(Govnoshevanie2.id("scope_zoom")),
+                            "air use did not enable the private scope zoom");
+                    player.releaseUsingItem();
+                    require(!player.getPostEffects().contains(Govnoshevanie2.id("scope_zoom")), "scope zoom leaked after release");
+                } finally {
+                    TelescopeVision.stop(player, true);
+                    player.stopUsingItem();
+                    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, previousHand);
+                }
                 var advancement = server.getAdvancements().get(Govnoshevanie2.id("recipes/unlock_custom_recipes"));
                 require(advancement != null, "recipe-book advancement did not load");
                 // Fabric FakePlayer intentionally suppresses recipe awards. Exercise the actual

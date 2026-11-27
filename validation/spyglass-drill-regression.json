@@ -1,0 +1,152 @@
+{
+  "minecraft": "26.3",
+  "checked_at": "2026-11-27T18:17:30+03:00",
+  "jar_sha256": "d9fb851760310f82ae0b1469dbdf4a070de86f00777396aa7f631dd106bf01f3",
+  "offline_build": "PASS",
+  "gpu": {
+    "program_variants": 171,
+    "sodium": [
+      "0.9.2",
+      "0.9.4-beta.2"
+    ],
+    "nvidium": "0.4.4-beta7",
+    "checks": [
+      "OpenGL 3.3.0 NVIDIA 616.92 | NVIDIA Corporation | NVIDIA GeForce RTX 4080 SUPER/PCIe/SSE2",
+      "PASS: native outline projection FoVs 30/70/110 degrees round-trip through controller pixels",
+      "PASS: academy warning sphere preserves orange RGB and 20% opacity",
+      "PASS: real private ore marker PNG is hidden in item rendering and emits the lilac outline mask",
+      "PASS: ordinary semitransparent alpha-251 item keeps its original pixels",
+      "PASS: controller gates lilac team-outline fill; normal outline keeps its existing bloom composite",
+      "PASS: active-only private ore mask remains lilac without relying on the controller gate",
+      "PASS: scope zoom readback maps FoV 30/70/110 to 80% angular FoV and safely bypasses bad headers",
+      "PASS: ordinary terrain alpha cannot activate the scope spiral while idle",
+      "PASS: phase history and clock helpers passed 1x1 GPU readback cases",
+      "PASS: 171 GLSL program variants compiled and linked"
+    ]
+  },
+  "machine": {
+    "status": "PASS",
+    "checks": [
+      "mixed diagonal 26-neighbour ore patch has exactly eight natural blocks",
+      "ore patch snapshot invalidates after provenance revision changes",
+      "rebuilt ore patch sees the restored natural eight-block component",
+      "placed ore bridge does not join two natural four-block patches",
+      "pearl overlay lore",
+      "exact custom recipe ingredients",
+      "serialized display govnoshevanie2:serenotenous_orb",
+      "serialized display govnoshevanie2:miner_core",
+      "serialized display govnoshevanie2:phantom_ender_pearl",
+      "right-click throws a collectible item entity at speed 1.5 and consumes only outside creative",
+      "native brewing recipe accepts three suspension inputs and produces three obscene balls",
+      "obscene ball bounces on block impact and survives its own and external explosions",
+      "scope scans tracked ore 511 blocks away without loading chunks",
+      "scope removes ore volumes when chunks leave the viewer's tracking view",
+      "furnace catches up three native smelts",
+      "furnace consumes bounded fuel and input",
+      "furnace fresh resources do not inherit an old empty interval",
+      "blast furnace catches up three native smelts",
+      "blast furnace consumes bounded fuel and input",
+      "blast furnace fresh resources do not inherit an old empty interval",
+      "smoker catches up three native smelts",
+      "smoker consumes bounded fuel and input",
+      "smoker fresh resources do not inherit an old empty interval",
+      "brewing stand catches up three water bottles to awkward potions",
+      "campfire catches up food and drops at most four cooked items",
+      "fresh campfire food does not inherit an old empty interval",
+      "piston preserves natural ore provenance",
+      "piston preserves placed ore provenance",
+      "Q then use, one pearl",
+      "use then Q, one pearl",
+      "Q then use, stack of three",
+      "use then Q, stack of three",
+      "Q-all then use, stack of three",
+      "use then Q-all, stack of three",
+      "repeated Q preserves one native drop and one paired throw",
+      "hotbar switch flushes old Q without pairing a new slot's throw",
+      "pending Q settles before disconnect inventory save without duplicating a pearl",
+      "drill rate scales with ore count and preserves progress across speed changes",
+      "living drill placement is allowed off a valid patch",
+      "off-patch living drill stays inert",
+      "valid drill placement faces east",
+      "shared patch cursor is aged by three production intervals",
+      "eight ores accumulate one roll per 600 ticks",
+      "three drills share three catch-up rolls for one patch",
+      "shared drill output faces east",
+      "new drill joins the existing patch cursor",
+      "shared patch elects exactly one loaded drill",
+      "serialized patch roll sequence survives reload",
+      "serialized random winner survives reload",
+      "breaking a drill invalidates the cached patch candidate list",
+      "removed election winner falls back to one remaining drill",
+      "removed election winner falls back without duplicating patch output",
+      "16-ore patch emits one loot roll and native XP after 300 world ticks"
+    ],
+    "failures": []
+  },
+  "presentation": {
+    "status": "PASS",
+    "echo_parts": 6,
+    "pose_frozen": true,
+    "positive_culling": true,
+    "ore_through_wall_volume": true,
+    "ore_range_test": 511,
+    "private_proxy_cleanup": true,
+    "recipe_book_unlocks": 5,
+    "white_nonitalic_descriptions": true
+  },
+  "protocol": {
+    "result": "ok",
+    "seconds": 10,
+    "entityPackets": 30,
+    "metadataPackets": 84,
+    "expectedEntities": 0,
+    "stopSounds": 0,
+    "postEffects": 3,
+    "ordinaryPhaseHits": 0,
+    "sounds": {
+      "govnoshevanie2:drilling_suspension_use": 1,
+      "govnoshevanie2:scope_open": 1
+    }
+  },
+  "pack": {
+    "host": "127.0.0.1",
+    "port": 25565,
+    "checked_at_unix": 1795792585,
+    "minecraft_status": {
+      "version": "26.3",
+      "protocol": 777,
+      "players": {
+        "max": 200,
+        "online": 0
+      },
+      "description": "Govnoshevanie2 | Fabric 26.3"
+    },
+    "polymer_pack": {
+      "url": "http://127.0.0.1:25565/eu.pb4.polymer.autohost/polymer/resources+43287bf225124343874a8700bc76ca46517a06b0.zip",
+      "http_status": 200,
+      "content_type": "application/zip",
+      "sha1": "43287bf225124343874a8700bc76ca46517a06b0",
+      "bytes": 665662,
+      "exact_match": true,
+      "assets": {
+        "zip_entries": 121,
+        "required_assets": 75,
+        "missing_assets": [],
+        "invalid_json": [],
+        "missing_references": []
+      }
+    },
+    "errors": [],
+    "passed": true
+  },
+  "cleanup": {
+    "server_stopped": true,
+    "ledger_drained": true,
+    "fixture_blocks_and_entities_restored": true,
+    "temporary_forceload_flags_restored": true,
+    "probe_mod_removed": true,
+    "temporary_tools_cleanup": "blocked by tool policy; compiled probes and preview remain under .tools"
+  },
+  "game_client_rendering_tested": false,
+  "render_method": "Native shader GPU framebuffer readbacks, plus native vanilla packet codec connection; no full game client launched."
+}

@@ -337,7 +337,9 @@ public final class ProtocolProbe implements AutoCloseable {
 
     private void inspectSound(String name) {
         if (name.contains("phaseleon") || name.contains("block.stone") || name.contains("block.wood")
-                || name.equals("minecraft:entity.player.hurt")) {
+                || name.equals("minecraft:entity.player.hurt")
+                || name.equals("govnoshevanie2:scope_open")
+                || name.equals("govnoshevanie2:drilling_suspension_use")) {
             sounds.merge(name, 1, Integer::sum);
             System.out.println("{\"event\":\"sound\",\"name\":\"" + escape(name) + "\"}");
         }

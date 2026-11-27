@@ -53,5 +53,7 @@
   "block.govnoshevanie2.miner_core.description.3": "Mines 7x7 beneath itself, layer by layer down to world bottom.",
   "block.govnoshevanie2.miner_core.description.4": "Loot goes to the nearest available circuit container, or below the core.",
   "block.govnoshevanie2.miner_core.description.5": "Piston lodestone: +25 for 5 ticks; active lightning rod: +1000.",
-  "block.govnoshevanie2.miner_core.description.6": "Energy never accumulates; surplus powers redstone and shocks above 10."
+  "block.govnoshevanie2.miner_core.description.6": "Energy never accumulates; surplus powers redstone and shocks above 10.",
+  "block.govnoshevanie2.living_drill.description": "Place on a patch of at least 8 ore blocks",
+  "subtitles.govnoshevanie2.drilling_suspension_use": "Suspension vibroblast"
 }

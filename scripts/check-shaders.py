@@ -6,11 +6,13 @@ from __future__ import annotations
 import argparse
 import ctypes
 import json
+import math
 import os
 import re
 import struct
 import sys
 import zipfile
+import zlib
 from pathlib import Path
 
 
@@ -820,20 +822,20 @@ def check_phase_history_readback(context, compiler: ShaderCompiler, resolver: In
 
 def check_scope_control_raster(context, compiler: ShaderCompiler, source_root: Path,
                                jar: Path, resolver: IncludeResolver) -> None:
-    """Run the real outline vertex shader and verify its private marker reaches pixel (0, 0)."""
+    """Render the native controller branch and round-trip real projection FoVs on the GPU."""
     gl = context.functions
     vertex = read_minecraft_shader(source_root, jar, "shaders/core/rendertype_outline.vsh", resolver)
     vertex = vertex.replace("gl_VertexIndex", "gl_VertexID")
     fragment = read_minecraft_shader(source_root, jar, "shaders/core/rendertype_outline.fsh", resolver)
-    program = compiler.check_program("scope control raster readback", vertex, fragment, keep=True)
+    program = compiler.check_program("scope controller FoV raster readback", vertex, fragment, keep=True)
     vao, framebuffer, texture, sample_texture, uniform_buffer = (ctypes.c_uint() for _ in range(5))
     gl["glGenVertexArrays"](1, ctypes.byref(vao))
     gl["glGenFramebuffers"](1, ctypes.byref(framebuffer))
     gl["glGenTextures"](1, ctypes.byref(texture))
     gl["glGenTextures"](1, ctypes.byref(sample_texture))
     gl["glGenBuffers"](1, ctypes.byref(uniform_buffer))
-    if not vao.value or not framebuffer.value or not texture.value or not sample_texture.value or not uniform_buffer.value:
-        raise UnsupportedGL("OpenGL could not allocate scope control raster readback objects")
+    if not all((vao.value, framebuffer.value, texture.value, sample_texture.value, uniform_buffer.value)):
+        raise UnsupportedGL("OpenGL could not allocate scope controller FoV readback objects")
     try:
         gl["glBindVertexArray"](vao.value)
         gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
@@ -844,7 +846,7 @@ def check_scope_control_raster(context, compiler: ShaderCompiler, source_root: P
         gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
                                       GL_TEXTURE_2D, texture.value, 0)
         if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
-            raise UnsupportedGL("scope control raster framebuffer is incomplete")
+            raise UnsupportedGL("scope controller FoV framebuffer is incomplete")
         gl["glViewport"](0, 0, 8, 8)
         gl["glDisable"](GL_DITHER)
         gl["glActiveTexture"](GL_TEXTURE0)
@@ -854,54 +856,58 @@ def check_scope_control_raster(context, compiler: ShaderCompiler, source_root: P
         sample_pixel = (ctypes.c_ubyte * 4)(255, 255, 255, 250)
         gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA,
                            GL_UNSIGNED_BYTE, sample_pixel)
-        gl["glClearColor"](0.0, 0.0, 0.0, 0.0)
-        gl["glClear"](GL_COLOR_BUFFER_BIT)
         gl["glUseProgram"](program)
         sampler = gl["glGetUniformLocation"](program, b"Sampler0")
         gl["glUniform1i"](sampler, 0)
-        identity = (ctypes.c_float * 16)(1, 0, 0, 0, 0, 1, 0, 0,
-                                          0, 0, 1, 0, 0, 0, 0, 1)
-        for name in ("ProjMat", "ModelViewMat"):
-            location = gl["glGetUniformLocation"](program, name.encode("ascii"))
-            if location >= 0:
-                gl["glUniformMatrix4fv"](location, 1, 0, identity)
-        block = gl["glGetUniformBlockIndex"](program, b"Globals")
-        if block == 0xFFFFFFFF:
-            raise ShaderCheckError("scope control raster shader lost its Globals block")
-        gl["glUniformBlockBinding"](program, block, 0)
-        uniforms = (ctypes.c_float * 32)(*([0.0] * 32))
-        screen_size = (ctypes.c_float * 2)(8.0, 8.0)
-        screen_size_name = (ctypes.c_char_p * 1)(b"ScreenSize")
-        screen_size_index = (ctypes.c_uint * 1)()
-        gl["glGetUniformIndices"](program, 1, screen_size_name, screen_size_index)
-        if screen_size_index[0] == 0xFFFFFFFF:
-            raise ShaderCheckError("scope control Globals.ScreenSize uniform was not found")
-        screen_size_offset = ctypes.c_int()
-        gl["glGetActiveUniformsiv"](program, 1, screen_size_index, 0x8A3B,
-                                    ctypes.byref(screen_size_offset))
-        ctypes.memmove(ctypes.byref(uniforms, screen_size_offset.value), screen_size,
-                       ctypes.sizeof(screen_size))
+
+        globals_block = gl["glGetUniformBlockIndex"](program, b"Globals")
+        projection_block = gl["glGetUniformBlockIndex"](program, b"Projection")
+        if 0xFFFFFFFF in (globals_block, projection_block):
+            raise ShaderCheckError("scope controller lost Globals or Projection uniform block")
+        gl["glUniformBlockBinding"](program, globals_block, 0)
+        gl["glUniformBlockBinding"](program, projection_block, 0)
+        screen_name = (ctypes.c_char_p * 1)(b"ScreenSize")
+        screen_index = (ctypes.c_uint * 1)()
+        gl["glGetUniformIndices"](program, 1, screen_name, screen_index)
+        if screen_index[0] == 0xFFFFFFFF:
+            raise ShaderCheckError("scope controller Globals.ScreenSize uniform was not found")
+        screen_offset = ctypes.c_int()
+        gl["glGetActiveUniformsiv"](program, 1, screen_index, 0x8A3B, ctypes.byref(screen_offset))
         gl["glBindBuffer"](GL_UNIFORM_BUFFER, uniform_buffer.value)
-        gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(uniforms),
-                            ctypes.cast(uniforms, ctypes.c_void_p), GL_STATIC_DRAW)
-        gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 0, uniform_buffer.value)
-        gl["glVertexAttrib4f"](1, 17.0 / 255.0, 233.0 / 255.0, 199.0 / 255.0, 1.0)
-        gl["glVertexAttrib4f"](0, 0.0, 0.0, 0.0, 1.0)
-        gl["glVertexAttrib4f"](2, 0.0, 0.0, 0.0, 1.0)
-        gl["glDrawArrays"](GL_TRIANGLES, 0, 6)
 
         def pixel(x: int, y: int) -> tuple[int, int, int, int]:
             result = (ctypes.c_ubyte * 4)()
             gl["glReadPixels"](x, y, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, result)
             return tuple(result)
 
-        marker = pixel(0, 0)
-        clear = pixel(4, 4)
-        if marker != (17, 233, 199, 250):
-            raise ShaderCheckError(f"scope controller did not rasterize at framebuffer pixel (0, 0): {marker}")
-        if clear != (0, 0, 0, 0):
-            raise ShaderCheckError(f"scope controller escaped its 2x2 flag square: pixel (4, 4) was {clear}")
-        print("PASS: outline vertex shader rasterizes the private scope marker at framebuffer origin")
+        gl["glVertexAttrib4f"](1, 17.0 / 255.0, 233.0 / 255.0, 199.0 / 255.0, 1.0)
+        gl["glVertexAttrib4f"](0, 0.0, 0.0, 0.0, 1.0)
+        gl["glVertexAttrib4f"](2, 0.0, 0.0, 0.0, 1.0)
+        for angle in (30.0, 70.0, 110.0):
+            uniforms = (ctypes.c_float * 32)(*([0.0] * 32))
+            for index in range(4):
+                uniforms[index * 5] = 1.0
+            uniforms[5] = 1.0 / math.tan(math.radians(angle) * 0.5)
+            screen_size = (ctypes.c_float * 2)(8.0, 8.0)
+            ctypes.memmove(ctypes.byref(uniforms, screen_offset.value), screen_size, ctypes.sizeof(screen_size))
+            gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(uniforms),
+                                ctypes.cast(uniforms, ctypes.c_void_p), GL_STATIC_DRAW)
+            gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 0, uniform_buffer.value)
+            gl["glClearColor"](0.0, 0.0, 0.0, 0.0)
+            gl["glClear"](GL_COLOR_BUFFER_BIT)
+            gl["glDrawArrays"](GL_TRIANGLES, 0, 6)
+            marker = pixel(0, 0)
+            payload = pixel(1, 0)
+            clear = pixel(4, 4)
+            encoded = (payload[0] << 8) | payload[1]
+            decoded = encoded / 65535.0 * 180.0
+            if marker != (17, 233, 199, 250):
+                raise ShaderCheckError(f"native controller flag changed at FoV {angle}: {marker}")
+            if payload[2:] != (51, 249) or abs(decoded - angle) > 0.01:
+                raise ShaderCheckError(f"projection FoV {angle} did not round-trip through outline pixels: {payload}, {decoded}")
+            if clear != (0, 0, 0, 0):
+                raise ShaderCheckError(f"controller escaped its 2x2 flag square: {clear}")
+        print("PASS: native outline projection FoVs 30/70/110 degrees round-trip through controller pixels")
     finally:
         gl["glUseProgram"](0)
         gl["glBindVertexArray"](0)
@@ -915,7 +921,7 @@ def check_scope_control_raster(context, compiler: ShaderCompiler, source_root: P
 
 def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_root: Path,
                                     jar: Path, resolver: IncludeResolver) -> None:
-    """Check the real item and outline fragments against the private pink alpha-250 marker."""
+    """Render the actual private marker PNG through item and outline fragment shaders."""
     gl = context.functions
     item_fragment = read_minecraft_shader(source_root, jar, "shaders/core/item.fsh", resolver)
     outline_fragment = read_minecraft_shader(source_root, jar, "shaders/core/rendertype_outline.fsh", resolver)
@@ -982,10 +988,57 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
             raise UnsupportedGL("outline-only ore framebuffer is incomplete")
 
+        marker_model = json.loads((source_root / "assets/govnoshevanie2/models/item/scope_ore_marker.json").read_text(encoding="utf-8"))
+        marker_name = marker_model["textures"]["marker"]
+        if not marker_name.startswith("govnoshevanie2:"):
+            raise ShaderCheckError(f"private ore marker has unexpected texture namespace: {marker_name}")
+        marker_relative = Path(marker_name.split(":", 1)[1] + ".png")
+        if marker_relative.is_absolute() or ".." in marker_relative.parts:
+            raise ShaderCheckError(f"unsafe private ore marker texture path: {marker_name}")
+        texture_relative = Path("assets/govnoshevanie2/textures") / marker_relative
+        marker_path = source_root / texture_relative
+        if not marker_path.is_file():
+            project_root = Path(__file__).resolve().parents[1]
+            generated_roots = (project_root / "build/resources/main", project_root / "bin/main")
+            marker_path = next((root / texture_relative for root in generated_roots
+                                if (root / texture_relative).is_file()), marker_path)
+        png = marker_path.read_bytes()
+        if not png.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ShaderCheckError(f"private ore marker texture is not PNG: {marker_path}")
+        width = height = bit_depth = color_type = None
+        compressed = bytearray()
+        cursor = 8
+        while cursor < len(png):
+            length = struct.unpack_from(">I", png, cursor)[0]
+            kind = png[cursor + 4:cursor + 8]
+            data = png[cursor + 8:cursor + 8 + length]
+            cursor += length + 12
+            if kind == b"IHDR":
+                width, height, bit_depth, color_type = struct.unpack_from(">IIBB", data)
+            elif kind == b"IDAT":
+                compressed.extend(data)
+            elif kind == b"IEND":
+                break
+        if (width, height, bit_depth, color_type) != (16, 16, 8, 6):
+            raise ShaderCheckError("generated scope-control texture must remain 16x16 RGBA8")
+        decoded = zlib.decompress(compressed)
+        row_bytes = width * 4
+        if len(decoded) != height * (row_bytes + 1):
+            raise ShaderCheckError("generated scope-control texture has an invalid decoded size")
+        for row in range(height):
+            offset = row * (row_bytes + 1)
+            if decoded[offset] != 0:
+                raise ShaderCheckError("generated scope-control texture must use PNG filter 0")
+            if any(decoded[offset + 1 + column:offset + 5 + column] != bytes((255, 255, 255, 250))
+                   for column in range(0, row_bytes, 4)):
+                raise ShaderCheckError("generated scope-control texels must remain white with alpha 250")
+        marker_pixel = decoded[1:5]
         source_pixels = (ctypes.c_ubyte * (4 * 4 * 4))()
-        for x, alpha in ((2, 250), (3, 255)):
-            offset = (2 * 4 + x) * 4
-            source_pixels[offset:offset + 4] = (255, 255, 255, alpha)
+        marker_offset = (2 * 4 + 2) * 4
+        source_pixels[marker_offset:marker_offset + 4] = marker_pixel
+        # A normal semitransparent texture may use alpha 251; it must render unchanged.
+        ordinary_offset = (2 * 4 + 3) * 4
+        source_pixels[ordinary_offset:ordinary_offset + 4] = (100, 70, 80, 251)
         gl["glActiveTexture"](GL_TEXTURE0)
         gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
         gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
@@ -1035,11 +1088,11 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         item_marker, item_ordinary = draw(item_program, item=True)
         if item_marker != (0, 0, 0, 0):
             raise ShaderCheckError(f"alpha-250 private pink item marker was not discarded: {item_marker}")
-        if item_ordinary != (255, 85, 255, 255):
-            raise ShaderCheckError(f"ordinary alpha-255 pink item changed: {item_ordinary}")
+        if item_ordinary != (100, 23, 80, 251):
+            raise ShaderCheckError(f"ordinary semitransparent alpha-251 item changed: {item_ordinary}")
 
         outline_marker, _ = draw(outline_program, item=False)
-        if outline_marker != (255, 85, 255, 255):
+        if outline_marker != (255, 85, 255, 248):
             raise ShaderCheckError(f"alpha-250 private pink outline marker did not produce its mask: {outline_marker}")
         # The adapted academy sphere has its own exact RGBA material and translucency.
         warning_offset = (2 * 4 + 2) * 4
@@ -1050,7 +1103,8 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         if warning != (255, 142, 50, 51):
             raise ShaderCheckError(f"academy sphere lost its orange 20% opacity material: {warning}")
         print("PASS: academy warning sphere preserves orange RGB and 20% opacity")
-        print("PASS: private pink alpha-250 ore is hidden in item rendering and emits the lilac outline mask")
+        print("PASS: real private ore marker PNG is hidden in item rendering and emits the lilac outline mask")
+        print("PASS: ordinary semitransparent alpha-251 item keeps its original pixels")
     finally:
         gl["glUseProgram"](0)
         gl["glBindVertexArray"](0)
@@ -1061,6 +1115,103 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         gl["glDeleteTextures"](1, ctypes.byref(input_texture))
         gl["glDeleteBuffers"](1, ctypes.byref(transform_buffer))
         gl["glDeleteBuffers"](1, ctypes.byref(fog_buffer))
+
+
+def check_scope_zoom_readback(context, compiler: ShaderCompiler, source_root: Path) -> None:
+    """Read the actual scope zoom shader back at multiple client projection FoVs."""
+    fragment_path = source_root / "assets/govnoshevanie2/shaders/post/scope_zoom.fsh"
+    fragment = fragment_path.read_text(encoding="utf-8")
+    vertex = """#version 330
+    void main() {
+        vec2 p = gl_VertexID == 0 ? vec2(-1.0, -1.0) :
+                 gl_VertexID == 1 ? vec2(3.0, -1.0) : vec2(-1.0, 3.0);
+        gl_Position = vec4(p, 0.0, 1.0);
+    }
+    """
+    program = compiler.check_program("scope zoom readback", vertex, fragment, keep=True)
+    size = 512
+    gl = context.functions
+    vao, framebuffer, output_texture, input_texture = (ctypes.c_uint() for _ in range(4))
+    gl["glGenVertexArrays"](1, ctypes.byref(vao))
+    gl["glGenFramebuffers"](1, ctypes.byref(framebuffer))
+    gl["glGenTextures"](1, ctypes.byref(output_texture))
+    gl["glGenTextures"](1, ctypes.byref(input_texture))
+    if not all((vao.value, framebuffer.value, output_texture.value, input_texture.value)):
+        raise UnsupportedGL("OpenGL could not allocate scope zoom readback objects")
+    try:
+        gl["glBindVertexArray"](vao.value)
+        gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
+        gl["glBindTexture"](GL_TEXTURE_2D, output_texture.value)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, size, size, 0, GL_RGBA, GL_UNSIGNED_BYTE, None)
+        gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                      GL_TEXTURE_2D, output_texture.value, 0)
+        if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
+            raise UnsupportedGL("scope zoom readback framebuffer is incomplete")
+        gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, size, size, 0, GL_RGBA,
+                           GL_UNSIGNED_BYTE, None)
+        source = bytearray(size * size * 4)
+        for y in range(size):
+            for x in range(size):
+                offset = (y * size + x) * 4
+                source[offset:offset + 4] = bytes((x & 255, y & 255, 113, 255))
+        gl["glViewport"](0, 0, size, size)
+        gl["glDisable"](GL_DITHER)
+        gl["glUseProgram"](program)
+        gl["glActiveTexture"](GL_TEXTURE0)
+        gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
+        sampler = gl["glGetUniformLocation"](program, b"InSampler")
+        gl["glUniform1i"](sampler, 0)
+
+        def draw(control: tuple[int, int, int, int], payload: tuple[int, int, int, int]) -> None:
+            pixels = bytearray(source)
+            pixels[0:4] = bytes(control)
+            pixels[4:8] = bytes(payload)
+            upload = (ctypes.c_ubyte * len(pixels)).from_buffer_copy(pixels)
+            gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, size, size, 0, GL_RGBA,
+                               GL_UNSIGNED_BYTE, upload)
+            gl["glDrawArrays"](GL_TRIANGLES, 0, 3)
+
+        def pixel(x: int, y: int) -> tuple[int, int, int, int]:
+            result = (ctypes.c_ubyte * 4)()
+            gl["glReadPixels"](x, y, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, result)
+            return tuple(result)
+
+        output_x, output_y = 400, 256
+        center_x = size // 2
+        for angle in (30.0, 70.0, 110.0):
+            encoded = round(angle / 180.0 * 65535.0)
+            marker = (17, 233, 199, 250)
+            header = (encoded >> 8, encoded & 255, 51, 249)
+            draw(marker, header)
+            crop = math.tan(math.radians(angle * 0.4)) / math.tan(math.radians(angle * 0.5))
+            sample_x = min(size - 1, max(0, int(((output_x + 0.5) / size - 0.5) * crop * size + size * 0.5)))
+            expected = (sample_x & 255, output_y & 255, 113, 255)
+            actual = pixel(output_x, output_y)
+            if actual != expected:
+                raise ShaderCheckError(f"scope zoom at {angle} degrees sampled {actual}, expected {expected}")
+            if pixel(center_x, center_x) != (center_x & 255, center_x & 255, 113, 255):
+                raise ShaderCheckError(f"scope zoom at {angle} degrees shifted the image center")
+
+        draw((0, 0, 0, 0), (17, 233, 51, 249))
+        if pixel(output_x, output_y) != (output_x & 255, output_y & 255, 113, 255):
+            raise ShaderCheckError("scope zoom cropped the image without the active controller flag")
+        draw((17, 233, 199, 250), (17, 233, 52, 249))
+        if pixel(output_x, output_y) != (output_x & 255, output_y & 255, 113, 255):
+            raise ShaderCheckError("scope zoom cropped the image with an invalid FoV payload")
+        print("PASS: scope zoom readback maps FoV 30/70/110 to 80% angular FoV and safely bypasses bad headers")
+    finally:
+        gl["glUseProgram"](0)
+        gl["glBindVertexArray"](0)
+        gl["glBindFramebuffer"](GL_FRAMEBUFFER, 0)
+        gl["glDeleteVertexArrays"](1, ctypes.byref(vao))
+        gl["glDeleteFramebuffers"](1, ctypes.byref(framebuffer))
+        gl["glDeleteTextures"](1, ctypes.byref(output_texture))
+        gl["glDeleteTextures"](1, ctypes.byref(input_texture))
 
 
 def check_scope_composite_readback(context, compiler: ShaderCompiler, source_root: Path,
@@ -1105,8 +1256,11 @@ def check_scope_composite_readback(context, compiler: ShaderCompiler, source_roo
             scene[offset:offset + 4] = (26, 13, 38, 255)
             bloom[offset:offset + 4] = (127, 127, 127, 255)
         outline[0:4] = (17, 233, 199, 250)  # Scope control marker at pixel (0, 0).
+        outline[4:8] = (128, 0, 51, 249)  # Encoded FoV header at pixel (1, 0).
         target = (2 * 4 + 2) * 4
         outline[target:target + 4] = (255, 85, 255, 255)  # LIGHT_PURPLE team outline at (2, 2).
+        ore_target = (2 * 4 + 3) * 4
+        outline[ore_target:ore_target + 4] = (255, 85, 255, 248)  # Active-only private ore mask.
         images = (scene, bloom, outline)
         gl["glViewport"](0, 0, 4, 4)
         gl["glDisable"](GL_DITHER)
@@ -1151,21 +1305,31 @@ def check_scope_composite_readback(context, compiler: ShaderCompiler, source_roo
                             ctypes.cast(uniforms, ctypes.c_void_p), GL_STATIC_DRAW)
         gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 0, uniform_buffer.value)
 
-        def draw(control_enabled: bool) -> tuple[int, int, int, int]:
+        def draw(control_enabled: bool, x: int = 2, y: int = 2) -> tuple[int, int, int, int]:
             outline[target:target + 4] = (255, 85, 255, 255)
             if not control_enabled:
                 outline[0:4] = (0, 0, 0, 0)
+                outline[4:8] = (0, 0, 0, 0)
+            else:
+                outline[0:4] = (17, 233, 199, 250)
+                outline[4:8] = (128, 0, 51, 249)
             gl["glActiveTexture"](GL_TEXTURE0 + 2)
             gl["glBindTexture"](GL_TEXTURE_2D, inputs[2])
             gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 4, 4, 0, GL_RGBA,
                                GL_UNSIGNED_BYTE, outline)
             gl["glDrawArrays"](GL_TRIANGLES, 0, 3)
             result = (ctypes.c_ubyte * 4)()
-            gl["glReadPixels"](2, 2, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, result)
+            gl["glReadPixels"](x, y, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, result)
             return tuple(result)
 
+        if draw(True, 0, 0) != (17, 233, 199, 250):
+            raise ShaderCheckError("scope composite did not preserve the active controller frame-edge flag")
+        if draw(True, 1, 0) != (128, 0, 51, 249):
+            raise ShaderCheckError("scope composite did not preserve the encoded FoV frame-edge payload")
         scope_pixel = draw(True)
         ordinary_pixel = draw(False)
+        inactive_header = draw(False, 0, 0)
+        ore_pixel = draw(False, 3)
         # At (2,2) the exact spiral helper is bright. This distinguishes its lilac fill
         # from both the normal scene+bloom value and a scope pixel with bloom added.
         expected_normal = (round((26 / 255 + 127 / 255 * 0.85) * 255),
@@ -1173,13 +1337,22 @@ def check_scope_composite_readback(context, compiler: ShaderCompiler, source_roo
                            round((38 / 255 + 127 / 255 * 0.85) * 255), 255)
         if any(abs(ordinary_pixel[i] - expected_normal[i]) > 1 for i in range(4)):
             raise ShaderCheckError(f"without a scope control pixel normal scene+bloom changed: {ordinary_pixel}")
+        if inactive_header == (17, 233, 199, 250):
+            raise ShaderCheckError("scope composite leaked the controller header while inactive")
         if not (26 < scope_pixel[0] < ordinary_pixel[0] and
                 13 < scope_pixel[1] < ordinary_pixel[1] and
                 38 < scope_pixel[2] < ordinary_pixel[2]):
             raise ShaderCheckError(
                 f"scope target did not become lilac scene fill without adding bloom: {scope_pixel}"
             )
+        if not (26 < ore_pixel[0] < ordinary_pixel[0] and
+                13 < ore_pixel[1] < ordinary_pixel[1] and
+                38 < ore_pixel[2] < ordinary_pixel[2]):
+            raise ShaderCheckError(
+                f"private ore mask was not highlighted without a controller pixel: {ore_pixel}"
+            )
         print("PASS: controller gates lilac team-outline fill; normal outline keeps its existing bloom composite")
+        print("PASS: active-only private ore mask remains lilac without relying on the controller gate")
     finally:
         gl["glUseProgram"](0)
         gl["glBindVertexArray"](0)
@@ -1191,143 +1364,18 @@ def check_scope_composite_readback(context, compiler: ShaderCompiler, source_roo
         gl["glDeleteBuffers"](1, ctypes.byref(uniform_buffer))
 
 
-def check_reacting_ore_readback(context, compiler: ShaderCompiler, source_root: Path,
-                                resolver: IncludeResolver, sodium_jar: Path | None = None,
-                                nvidium_jar: Path | None = None) -> None:
-    """Check the terrain alpha tag and shared spiral brighten only tagged opaque ore pixels."""
-    terrain = (source_root / "assets/minecraft/shaders/core/terrain.fsh").read_text(encoding="utf-8")
-    if "int(round(rawTexture.a * 255.0)) == 251" not in terrain or "if (reactingOre) fragColor.rgb = mix" not in terrain:
-        raise ShaderCheckError("terrain shader no longer connects the alpha-251 marker to the scope spiral")
-    resolver.expand("#include <govnoshevanie2:scope_spiral.glsl>", "ore spiral readback")
-    vertex = """#version 330
-    void main() {
-        vec2 p = gl_VertexID == 0 ? vec2(-1.0, -1.0) :
-                 gl_VertexID == 1 ? vec2(3.0, -1.0) : vec2(-1.0, 3.0);
-        gl_Position = vec4(p, 0.0, 1.0);
-    }
-    """
-    fragment = """#version 330
-    #extension GL_ARB_separate_shader_objects : require
-    uniform sampler2D Sampler0;
-    #include <govnoshevanie2:scope_spiral.glsl>
-    layout(location = 0) out vec4 fragColor;
-    void main() {
-        ivec2 pixel = ivec2(gl_FragCoord.xy);
-        vec4 rawTexture = texelFetch(Sampler0, pixel, 0);
-        bool reactingOre = int(round(rawTexture.a * 255.0)) == 251;
-        vec4 color = rawTexture;
-        color.a = 1.0;
-        if (reactingOre) color.rgb = mix(color.rgb, vec3(0.88, 0.42, 1.0),
-            scope_spiral(gl_FragCoord.xy, vec2(2.0, 1.0), 0.0));
-        fragColor = color;
-    }
-    """
-    label = "vanilla ore marker"
-    if nvidium_jar is not None:
-        label, _, fragment = build_nvidium_jobs(source_root, resolver.minecraft_jar, nvidium_jar, sodium_jar)[0]
-        vertex = """#version 460
-        layout(location = 1) out Interpolants { vec2 uv; vec3 v_colour; };
-        void main() {
-            vec2 p = gl_VertexID == 0 ? vec2(-1,-1) : gl_VertexID == 1 ? vec2(3,-1) : vec2(-1,3);
-            gl_Position = vec4(p,0,1); uv = p * 0.5 + 0.5; v_colour = vec3(1);
-        }
-        """
-    elif sodium_jar is not None:
-        label, _, fragment = build_sodium_jobs(source_root, resolver.minecraft_jar, sodium_jar)[0]
-        vertex = """#version 330
-        #extension GL_ARB_separate_shader_objects : require
-        layout(location = 0) out vec4 v_Color;
-        layout(location = 1) out vec2 v_TexCoord;
-        layout(location = 2) out vec2 v_FragDistance;
-        layout(location = 3) out float fadeFactor;
-        layout(location = 4) noperspective out vec2 gv2_ScopePosition;
-        layout(location = 5) flat out float gv2_ScopeTime;
-        void main() {
-            vec2 p = gl_VertexID == 0 ? vec2(-1,-1) : gl_VertexID == 1 ? vec2(3,-1) : vec2(-1,3);
-            gl_Position = vec4(p,0,1);
-            v_Color = vec4(1);
-            v_TexCoord = p * 0.5 + 0.5;
-            v_FragDistance = vec2(0);
-            fadeFactor = 1.0;
-            gv2_ScopePosition = (p * 0.5) * vec2(2,1) + 0.5;
-            gv2_ScopeTime = 0.0;
-        }
-        """
-    program = compiler.check_program(label + " readback", vertex,
-                                     resolver.expand(fragment, "reacting ore alpha-tag readback"), keep=True)
-    uniform_buffer = ctypes.c_uint()
-    vao, framebuffer, output_texture, input_texture = (ctypes.c_uint() for _ in range(4))
-    gl = context.functions
-    gl["glGenVertexArrays"](1, ctypes.byref(vao))
-    gl["glGenFramebuffers"](1, ctypes.byref(framebuffer))
-    gl["glGenTextures"](1, ctypes.byref(output_texture))
-    gl["glGenTextures"](1, ctypes.byref(input_texture))
-    if not vao.value or not framebuffer.value or not output_texture.value or not input_texture.value:
-        raise UnsupportedGL("OpenGL could not allocate reacting ore readback objects")
-    try:
-        gl["glBindVertexArray"](vao.value)
-        gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
-        gl["glBindTexture"](GL_TEXTURE_2D, output_texture.value)
-        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
-        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
-        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 2, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, None)
-        gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
-                                      GL_TEXTURE_2D, output_texture.value, 0)
-        if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
-            raise UnsupportedGL("reacting ore framebuffer is incomplete")
-        source_pixels = (ctypes.c_ubyte * 8)(100, 70, 80, 251, 100, 70, 80, 255)
-        gl["glActiveTexture"](GL_TEXTURE0)
-        gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
-        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
-        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
-        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 2, 1, 0, GL_RGBA,
-                           GL_UNSIGNED_BYTE, source_pixels)
-        gl["glViewport"](0, 0, 2, 1)
-        gl["glDisable"](GL_DITHER)
-        gl["glUseProgram"](program)
-        if sodium_jar is not None:
-            block = gl["glGetUniformBlockIndex"](program, b"SceneData" if nvidium_jar else b"u_Globals")
-            if block == 0xFFFFFFFF:
-                raise ShaderCheckError("Sodium terrain globals are missing")
-            uniforms = (ctypes.c_ubyte * 1024)()
-            fields = [(b"texelSize" if nvidium_jar else b"u_TexelSize", (0.5, 1.0))]
-            if nvidium_jar:
-                fields.append((b"screenSize", (1.0, 0.5)))
-            for field, values in fields:
-                uniform_name = ctypes.c_char_p(field)
-                index, offset = ctypes.c_uint(), ctypes.c_int()
-                gl["glGetUniformIndices"](program, 1, ctypes.byref(uniform_name), ctypes.byref(index))
-                gl["glGetActiveUniformsiv"](program, 1, ctypes.byref(index), 0x8A3B, ctypes.byref(offset))
-                if index.value == 0xFFFFFFFF or not 0 <= offset.value <= 1016:
-                    raise ShaderCheckError(f"Terrain uniform offset is invalid: {field}")
-                struct.pack_into("2f", uniforms, offset.value, *values)
-            gl["glGenBuffers"](1, ctypes.byref(uniform_buffer))
-            gl["glBindBuffer"](GL_UNIFORM_BUFFER, uniform_buffer.value)
-            gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(uniforms), uniforms, GL_STATIC_DRAW)
-            gl["glUniformBlockBinding"](program, block, 0)
-            gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 0, uniform_buffer.value)
-        sampler_name = b"tex_diffuse" if nvidium_jar else b"u_BlockTex" if sodium_jar else b"Sampler0"
-        sampler = gl["glGetUniformLocation"](program, sampler_name)
-        gl["glUniform1i"](sampler, 0)
-        gl["glDrawArrays"](GL_TRIANGLES, 0, 3)
-        tagged, ordinary = (ctypes.c_ubyte * 4)(), (ctypes.c_ubyte * 4)()
-        gl["glReadPixels"](0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, tagged)
-        gl["glReadPixels"](1, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, ordinary)
-        if tuple(ordinary) != (100, 70, 80, 255):
-            raise ShaderCheckError(f"ordinary alpha-255 ore changed in the scope readback: {tuple(ordinary)}")
-        if not (tagged[0] > 100 and tagged[2] > 80 and tagged[3] >= 250):
-            raise ShaderCheckError(f"alpha-251 ore did not gain opaque lilac scope color: {tuple(tagged)}")
-        print(f"PASS: {label}: tagged ore gains lilac RGB; ordinary terrain is unchanged")
-    finally:
-        gl["glUseProgram"](0)
-        gl["glBindVertexArray"](0)
-        gl["glBindFramebuffer"](GL_FRAMEBUFFER, 0)
-        gl["glDeleteVertexArrays"](1, ctypes.byref(vao))
-        gl["glDeleteFramebuffers"](1, ctypes.byref(framebuffer))
-        gl["glDeleteTextures"](1, ctypes.byref(output_texture))
-        gl["glDeleteTextures"](1, ctypes.byref(input_texture))
-        if uniform_buffer.value:
-            gl["glDeleteBuffers"](1, ctypes.byref(uniform_buffer))
+def check_terrain_ore_marker_disabled(source_root: Path) -> None:
+    """Reject global alpha-based ore effects; private scope displays own their outline state."""
+    paths = (
+        source_root / "assets/minecraft/shaders/core/terrain.fsh",
+        source_root / "assets/sodium/shaders/blocks/block_layer_opaque.fsh",
+        source_root / "assets/nvidium/shaders/terrain/frag.frag",
+    )
+    for path in paths:
+        source = path.read_text(encoding="utf-8")
+        if "scope_spiral" in source or "reactingOre" in source:
+            raise ShaderCheckError(f"global ore-alpha effect remains in terrain shader: {path}")
+    print("PASS: ordinary terrain alpha cannot activate the scope spiral while idle")
 
 
 def main() -> int:
@@ -1391,11 +1439,8 @@ def main() -> int:
         check_scope_control_raster(context, compiler, source_root, jar, resolver)
         check_outline_only_ore_readback(context, compiler, source_root, jar, resolver)
         check_scope_composite_readback(context, compiler, source_root, resolver)
-        check_reacting_ore_readback(context, compiler, source_root, resolver)
-        for sodium_jar in sodium_jars:
-            check_reacting_ore_readback(context, compiler, source_root, resolver, sodium_jar)
-            if nvidium_jar is not None:
-                check_reacting_ore_readback(context, compiler, source_root, resolver, sodium_jar, nvidium_jar)
+        check_scope_zoom_readback(context, compiler, source_root)
+        check_terrain_ore_marker_disabled(source_root)
         check_phase_history_readback(context, compiler, resolver)
         if nvidium_oit_failures:
             label, detail = nvidium_oit_failures[0]

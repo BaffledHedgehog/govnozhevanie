@@ -10,8 +10,6 @@ layout(location = 0) out vec4 v_Color;
 layout(location = 1) out vec2 v_TexCoord;
 layout(location = 2) out vec2 v_FragDistance;
 layout(location = 3) out float fadeFactor;
-layout(location = 4) noperspective out vec2 gv2_ScopePosition;
-layout(location = 5) flat out float gv2_ScopeTime;
 
 uniform isamplerBuffer u_SectionTimeInfo;
 #ifdef VULKAN
@@ -48,9 +46,4 @@ void main() {
     v_Color = _vert_color;
     #endif
     v_TexCoord = _vert_tex_diffuse_coord_bias * u_TexCoordShrink + _vert_tex_diffuse_coord;
-    // Reconstruct screen coordinates in units of viewport height, without adding UBOs
-    // or push constants to Sodium's native pipeline layout.
-    float aspect = abs(u_ProjectionMatrix[1][1] / u_ProjectionMatrix[0][0]);
-    gv2_ScopePosition = gl_Position.xy / gl_Position.w * vec2(aspect, 1.0) * 0.5 + 0.5;
-    gv2_ScopeTime = float(u_CurrentTime) / 1200000.0;
 }

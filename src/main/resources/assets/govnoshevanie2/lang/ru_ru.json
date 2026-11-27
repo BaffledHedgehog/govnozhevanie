@@ -53,5 +53,7 @@
   "block.govnoshevanie2.miner_core.description.3": "Копает 7x7 под собой слоями сверху вниз до дна мира.",
   "block.govnoshevanie2.miner_core.description.4": "Добыча — в ближайший свободный контейнер цепи, иначе под ядро.",
   "block.govnoshevanie2.miner_core.description.5": "Магнетит поршнем: +25 на 5 тиков; активный громоотвод: +1000.",
-  "block.govnoshevanie2.miner_core.description.6": "Энергия не копится; остаток питает редстоун и выше 10 бьёт током."
+  "block.govnoshevanie2.miner_core.description.6": "Энергия не копится; остаток питает редстоун и выше 10 бьёт током.",
+  "block.govnoshevanie2.living_drill.description": "Установите на патч хотя бы из 8 рудных блоков",
+  "subtitles.govnoshevanie2.drilling_suspension_use": "Вибровзрыв суспензии"
 }

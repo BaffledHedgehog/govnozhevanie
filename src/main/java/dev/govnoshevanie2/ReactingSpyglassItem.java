@@ -15,11 +15,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpyglassItem;
 import net.minecraft.world.level.Level;
 
-/** Retain vanilla zoom, use animation, sounds and duration; Polymer supplies the custom model. */
+/** Native use animation with a recipient-only mild zoom, without the hardcoded spyglass FOV. */
 public final class ReactingSpyglassItem extends SpyglassItem implements PolymerItem {
-    public ReactingSpyglassItem(Item.Properties properties) { super(properties); }
+    public ReactingSpyglassItem(Item.Properties properties) {
+        super(properties.component(net.minecraft.core.component.DataComponents.CONSUMABLE,
+                net.minecraft.world.item.component.Consumable.builder().consumeSeconds(3600)
+                        .animation(net.minecraft.world.item.ItemUseAnimation.SPYGLASS)
+                        .sound(net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvents.EMPTY))
+                        .hasConsumeParticles(false).build()));
+    }
 
-    @Override public Item getPolymerItem(ItemStack stack, PacketContext context) { return Items.SPYGLASS; }
+    @Override public Item getPolymerItem(ItemStack stack, PacketContext context) { return Items.AMETHYST_SHARD; }
+
+    @Override public int getUseDuration(ItemStack stack, LivingEntity entity) { return 72_000; }
 
     @Override public Identifier getPolymerItemModel(ItemStack stack, PacketContext context, HolderLookup.Provider lookup) {
         return Govnoshevanie2.id("reacting_spyglass");
@@ -28,10 +36,14 @@ public final class ReactingSpyglassItem extends SpyglassItem implements PolymerI
     @Override public InteractionResult use(Level level, Player player, InteractionHand hand) {
         // SpyglassItem.use plays its open event directly. Use its vanilla start-use
         // helper here to substitute the sound without playing both open events.
-        player.playSound(Content.SCOPE_OPEN, 1, 1);
         player.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(this));
         var result = net.minecraft.world.item.ItemUtils.startUsingInstantly(level, player, hand);
-        if (player instanceof ServerPlayer serverPlayer && player.isUsingItem()) TelescopeVision.start(serverPlayer);
+        if (player instanceof ServerPlayer serverPlayer && player.isUsingItem()) {
+            serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                    net.minecraft.core.Holder.direct(Content.SCOPE_OPEN), net.minecraft.sounds.SoundSource.PLAYERS,
+                    player.getX(), player.getY(), player.getZ(), 1, 1, level.getRandom().nextLong()));
+            TelescopeVision.start(serverPlayer);
+        }
         return result;
     }
 

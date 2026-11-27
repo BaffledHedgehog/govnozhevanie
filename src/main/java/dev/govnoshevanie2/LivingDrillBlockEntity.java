@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.ticks.LevelChunkTicks;
@@ -19,7 +20,6 @@ import java.util.ArrayList;
 
 /** Patch-level persistent production prevents multiple drills from multiplying throughput. */
 public final class LivingDrillBlockEntity extends BlockEntity {
-    private static final long PERIOD = 600;
     private static final ItemStack TOOL = new ItemStack(Items.NETHERITE_PICKAXE);
     private OrePatch search;
     private boolean patchReady;
@@ -91,40 +91,48 @@ public final class LivingDrillBlockEntity extends BlockEntity {
             DrillProductionData.adopt(level, previousPatch, patchKey, now, legacyCursor);
             previousPatch = patchKey; legacyCursor = -1; setChanged();
         }
-        long cursor = DrillProductionData.cursor(level, patchKey, now);
-        if (cursor < 0) { schedule(level, 20); return; }
-        long due = ProcessingClock.due(now, cursor, PERIOD);
+        var production = DrillProductionData.update(level, patchKey, now, search.positions.size());
+        if (production == null) { schedule(level, 20); return; }
+        long sequence = production.sequence();
+        long due = production.due();
         if (due == 0) {
-            schedule(level, (int)(PERIOD - (now - cursor)));
+            long missing = DrillProductionData.WORK_PER_ROLL - production.credit();
+            schedule(level, (int)Math.max(1, Math.min(Integer.MAX_VALUE,
+                    (missing + production.rate() - 1) / production.rate())));
             return;
         }
         // All drills on this component agree on the persisted random winner for each interval.
-        if (!DrillProductionData.selected(level, patchKey, cursor, worldPosition.asLong(), search.drills, search.drillPositions, level.getRandom())) {
-            schedule(level, 20);
+        if (!DrillProductionData.selected(level, patchKey, sequence, worldPosition.asLong(), search.drills, search.drillPositions, level.getRandom())) {
+            schedule(level, 1);
             return;
         }
         int rolls = Math.min((int)Math.min(due, 32), MachineWorkBudget.claim(level, 256) / 8);
         if (rolls == 0) { schedule(level, 1); return; }
         var output = new ArrayList<ItemStack>();
         for (int i = 0; i < rolls; i++) {
-            cursor = DrillProductionData.cursor(level, patchKey, now);
-            if (ProcessingClock.due(now, cursor, PERIOD) == 0
-                    || !DrillProductionData.selected(level, patchKey, cursor, worldPosition.asLong(), search.drills, search.drillPositions, level.getRandom())) break;
+            production = DrillProductionData.update(level, patchKey, level.getGameTime(), search.positions.size());
+            sequence = production.sequence();
+            if (production.due() == 0
+                    || !DrillProductionData.selected(level, patchKey, sequence, worldPosition.asLong(), search.drills, search.drillPositions, level.getRandom())) break;
             var pos = BlockPos.of(search.positions.getLong(level.getRandom().nextInt(search.positions.size())));
             var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
             if (chunk == null) { search = null; patchReady = false; break; }
             var state = chunk.getBlockState(pos);
             if (!OreOrigins.isNatural(level, pos, state)) { search = null; patchReady = false; break; }
             for (var stack : Block.getDrops(state, level, pos, null, null, TOOL)) merge(output, stack);
-            if (!DrillProductionData.advance(level, patchKey, cursor, PERIOD)) break;
+            try (var scope = MiningDrops.open(level, Vec3.atCenterOf(worldPosition), ignored -> true)) {
+                state.spawnAfterBreak(level, pos, TOOL, true);
+            }
+            if (!DrillProductionData.advance(level, patchKey, sequence)) break;
         }
         var facing = getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         for (var stack : output) Block.popResourceFromFace(level, worldPosition, facing, stack);
         if (!output.isEmpty()) level.playSound(null, worldPosition, Content.DRILL_LOOT, SoundSource.BLOCKS, 1.0F, 1.0F);
-        long nextCursor = DrillProductionData.cursor(level, patchKey, level.getGameTime());
-        if (nextCursor < 0) { schedule(level, 20); return; }
-        if (search == null || ProcessingClock.due(level.getGameTime(), nextCursor, PERIOD) > 0) schedule(level, 1);
-        else schedule(level, (int)(PERIOD - (level.getGameTime() - nextCursor)));
+        var next = DrillProductionData.update(level, patchKey, level.getGameTime(), search == null ? 8 : search.positions.size());
+        if (next == null) { schedule(level, 20); return; }
+        if (search == null || next.due() > 0) schedule(level, 1);
+        else schedule(level, (int)Math.max(1, Math.min(Integer.MAX_VALUE,
+                (DrillProductionData.WORK_PER_ROLL - next.credit() + next.rate() - 1) / next.rate())));
     }
 
     private static void merge(ArrayList<ItemStack> output, ItemStack incoming) {

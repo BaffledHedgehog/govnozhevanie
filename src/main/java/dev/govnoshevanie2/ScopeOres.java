@@ -20,7 +20,7 @@ import java.util.List;
 
 /** Private, outline-only ore volumes. No world entities, block spoofing or chunk loads. */
 final class ScopeOres {
-    private static final double COS = Math.cos(Math.toRadians(20));
+    private static final double COS = TelescopeVision.COS;
     private static final int CHUNKS_PER_TICK = 128, SECTIONS_PER_TICK = 4, CHANGES_PER_TICK = 64;
     private final ServerPlayer player;
     private final ElementHolder holder;

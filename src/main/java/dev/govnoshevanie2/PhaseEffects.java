@@ -56,7 +56,7 @@ public final class PhaseEffects {
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> tick());
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> clearEffects(handler.player, true));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> clearEffects(handler.player, false));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> server.execute(() -> clearEffects(handler.player, false)));
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, player, alive) -> clearEffects(player, true));
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             for (var player : server.getPlayerList().getPlayers()) clearEffects(player, false);

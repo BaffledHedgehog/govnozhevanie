@@ -278,6 +278,10 @@ public final class ResonanceChecks {
                 var delta=entity.position().subtract(activation);
                 if (!(Math.abs(delta.x)<=1.50001 && Math.abs(delta.z)<=1.50001 && delta.horizontalDistance()<=2.00001
                         && delta.y>=-1e-5 && delta.y<=4.00001)) throw new AssertionError("drop outside activation scatter: "+entity.position());
+                var motion = entity.getDeltaMovement();
+                if (!(Math.abs(motion.x)<=1.50001 && Math.abs(motion.z)<=1.50001 && motion.horizontalDistance()<=2.00001
+                        && motion.y>=0 && motion.y<=4.00001 && motion.lengthSqr()>0))
+                    throw new AssertionError("drop has no requested launch motion: " + motion);
                 if(entity instanceof ItemEntity)items++;else experience++;
             }
             require(items>0 && experience>0, gameType + ": both drops and native XP appear at the activation point");

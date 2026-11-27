@@ -69,7 +69,8 @@ public final class Content {
             "block.govnoshevanie2.miner_core.description.3", "block.govnoshevanie2.miner_core.description.4",
             "block.govnoshevanie2.miner_core.description.5", "block.govnoshevanie2.miner_core.description.6");
     public static final Block LIVING_DRILL = block("living_drill", LivingDrillBlock::new);
-    public static final Item LIVING_DRILL_ITEM = blockItem("living_drill", LIVING_DRILL);
+    public static final Item LIVING_DRILL_ITEM = blockItem("living_drill", LIVING_DRILL,
+            "block.govnoshevanie2.living_drill.description");
     public static final BlockEntityType<LivingDrillBlockEntity> LIVING_DRILL_ENTITY = blockEntity("living_drill",
             new BlockEntityType<>(LivingDrillBlockEntity::new, Set.of(LIVING_DRILL)));
     public static final SoundEvent PHASE_APPEAR = sound("entity.phaseleon_zombie.appear");
@@ -84,6 +85,7 @@ public final class Content {
     public static final SoundEvent DRILL_PLACE_FINE = sound("drill_place_fine");
     public static final SoundEvent DRILL_PLACE_NOT_FINE = sound("drill_place_not_fine");
     public static final SoundEvent DRILL_LOOT = sound("drill_loot");
+    public static final SoundEvent SUSPENSION_USE = sound("drilling_suspension_use");
     private Content() {}
     public static void initialize() {
         // The vanilla client predicts NoteBlock (wood) sounds for our allocated model state.

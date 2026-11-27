@@ -8,6 +8,6 @@
     "FurnaceClockMixin", "BrewingClockMixin", "CampfireClockMixin", "MachineInventoryClockMixin", "MachineStateClockMixin",
     "PolymerBlockResourceAccess", "PolymerBlockResourceAccess$States", "ResonantCreeperMixin", "VariantMobLootMixin",
     "DrillingSuspensionCaptureMixin", "DrillingSuspensionExperienceMixin", "CreeperPresentationAccessor",
-    "ObsceneBallEntityMixin", "CopperSignalMixin"],
+    "ObsceneBallEntityMixin", "CopperSignalMixin", "CreativePearlSyncMixin", "RecipeSlotDisplayMixin", "PearlDisconnectMixin"],
   "injectors": { "defaultRequire": 1 }
 }

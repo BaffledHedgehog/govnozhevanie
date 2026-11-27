@@ -8,6 +8,9 @@ uniform sampler2D OutlineSampler;
 #include <govnoshevanie2:scope_spiral.glsl>
 layout(location = 0) out vec4 fragColor;
 
+const vec3 SCOPE_TEAM = vec3(1.0, 85.0 / 255.0, 1.0);
+const float SCOPE_ORE_MARKER_ALPHA = 248.0 / 255.0;
+
 void main() {
     ivec2 pixel = ivec2(gl_FragCoord.xy);
     vec4 scene = texelFetch(SceneSampler, pixel, 0);
@@ -16,7 +19,22 @@ void main() {
     bool scopeActive = all(lessThan(abs(control.rgb - vec3(17.0, 233.0, 199.0) / 255.0), vec3(1.5 / 255.0))) &&
         abs(control.a - 250.0 / 255.0) < 0.0015;
     vec4 outline = texelFetch(OutlineSampler, pixel, 0);
-    bool scopeTarget = all(lessThan(abs(outline.rgb - vec3(1.0, 85.0 / 255.0, 1.0)), vec3(1.5 / 255.0)));
+    if (scopeActive && all(equal(pixel, ivec2(0, 0)))) {
+        fragColor = control;
+        return;
+    }
+    if (scopeActive && all(equal(pixel, ivec2(1, 0)))) {
+        fragColor = texelFetch(OutlineSampler, ivec2(1, 0), 0);
+        return;
+    }
+    bool scopeTeam = all(lessThan(abs(outline.rgb - SCOPE_TEAM), vec3(1.5 / 255.0)));
+    bool privateOreMarker = scopeTeam && abs(outline.a - SCOPE_ORE_MARKER_ALPHA) < 0.0015;
+    bool scopeTarget = scopeTeam && abs(outline.a - 1.0) < 0.0015;
+    if (privateOreMarker) {
+        float opacity = scope_spiral(gl_FragCoord.xy, ScreenSize, GameTime);
+        fragColor = vec4(mix(scene.rgb, vec3(0.88, 0.42, 1.0), opacity), scene.a);
+        return;
+    }
     if (scopeActive && scopeTarget) {
         float opacity = scope_spiral(gl_FragCoord.xy, ScreenSize, GameTime);
         fragColor = vec4(mix(scene.rgb, vec3(0.88, 0.42, 1.0), opacity), scene.a);

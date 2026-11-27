@@ -23,7 +23,6 @@ int gv2_oit_clamp(int value, int low, int high) { return clamp(value, low, high)
 #define clamp gv2_oit_clamp
 #import <minecraft:include/oit.glsl>
 #undef clamp
-#import <govnoshevanie2:include/scope_spiral.glsl>
 #ifdef RENDER_FOG
 #define USE_FOG
 #import <sodium:include/fog.glsl>
@@ -64,7 +63,6 @@ void main() {
     vec2 uv0 = decodeVertexUV(V0), uvp = decodeVertexUV(Vp), uv2 = decodeVertexUV(V2), uvRaw = gl_BaryCoordNV.x * uv0 + gl_BaryCoordNV.y * uvp + gl_BaryCoordNV.z * uv2;
     vec2 uv = clamp(uvRaw, min(min(uv0, uv2), uvp) + halfShift, max(max(uv0, uv2), uvp) - halfShift);
     #endif
-    bool reactingOre = int(round(texture(tex_diffuse, uv).a * 255.0)) == 251;
     vec4 color = useRGSS() ? sampleRGSS(tex_diffuse, uv, texelSize) : sampleNearest(tex_diffuse, uv, texelSize);
     #ifdef USE_NV_FRAGMENT_SHADER_BARYCENTRIC
     computeOutputColour(color.rgb);
@@ -87,9 +85,5 @@ void main() {
         applyFog(color, fogColor);
         #endif
     fragColor = color;
-    if (reactingOre) {
-        float scopeTime = float(frameId) * (6.28318530718 / (256.0 * 1200.0 * 2.6));
-        fragColor.rgb = mix(fragColor.rgb, vec3(0.88, 0.42, 1.0), scope_spiral(gl_FragCoord.xy, screenSize * 2.0, scopeTime));
-    }
     #endif
 }

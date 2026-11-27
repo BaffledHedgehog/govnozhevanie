@@ -20,14 +20,28 @@ void main() {
     bool scopeController = all(equal(ivec3(round(vertexColor.rgb * 255.0)), SCOPE_CONTROL_RGB));
     if (scopeController) {
         if (int(round(textureColor.a * 255.0)) != 250) discard;
-        fragColor = vec4(vec3(SCOPE_CONTROL_RGB) / 255.0, 250.0 / 255.0);
+        ivec2 pixel = ivec2(gl_FragCoord.xy);
+        if (all(equal(pixel, ivec2(0, 0)))) {
+            fragColor = vec4(vec3(SCOPE_CONTROL_RGB) / 255.0, 250.0 / 255.0);
+        } else if (all(equal(pixel, ivec2(1, 0)))) {
+            float verticalFov = 2.0 * atan(1.0 / max(phaseDistance, 0.000001)) / 3.14159265359;
+            uint encodedFov = uint(round(clamp(verticalFov, 0.0, 1.0) * 65535.0));
+            fragColor = vec4(float(encodedFov >> 8u) / 255.0,
+                             float(encodedFov & 255u) / 255.0,
+                             51.0 / 255.0, 249.0 / 255.0);
+        } else {
+            discard;
+        }
         return;
     }
     if (all(lessThan(ivec2(gl_FragCoord.xy), ivec2(2)))) discard;
     if (textureColor.a == 0.0) discard;
 
     if (all(equal(ivec3(round(vertexColor.rgb * 255.0)), SCOPE_TEAM_RGB))) {
-        fragColor = vec4(vec3(SCOPE_TEAM_RGB) / 255.0, 1.0);
+        int markerAlpha = int(round(textureColor.a * 255.0));
+        fragColor = markerAlpha == 250
+            ? vec4(vec3(SCOPE_TEAM_RGB) / 255.0, 248.0 / 255.0)
+            : vec4(vec3(SCOPE_TEAM_RGB) / 255.0, 1.0);
         return;
     }
 

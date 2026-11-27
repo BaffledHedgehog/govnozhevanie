@@ -37,8 +37,11 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Recipient-only projection. Work is bounded and runs only while this spyglass is in use. */
 public final class TelescopeVision {
+    private static final net.minecraft.resources.Identifier ZOOM = Govnoshevanie2.id("scope_zoom");
     private static final int MAX_MOBS = 128;
-    private static final double COS = Math.cos(Math.toRadians(20));
+    // Client FOV/aspect ratio are not sent to the server. Keep a conservative front
+    // cone; the client's projection clips the private masks to its actual viewport.
+    static final double COS = Math.cos(Math.toRadians(80));
     private static final ConcurrentHashMap<ServerPlayer, Session> ACTIVE = new ConcurrentHashMap<>();
 
     private static final class Session {
@@ -85,7 +88,7 @@ public final class TelescopeVision {
                 }
             }
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> stop(handler.player, false));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> server.execute(() -> stop(handler.player, false)));
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             for (var player : ACTIVE.keySet()) stop(player, false);
         });
@@ -95,6 +98,7 @@ public final class TelescopeVision {
         stop(player, true);
         var session = new Session(player);
         ACTIVE.put(player, session);
+        if (player.addPostEffect(ZOOM)) player.sendPostEffects();
         player.connection.send(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(session.team, true));
         session.holder.startWatching(player);
         scan(session);
@@ -103,6 +107,7 @@ public final class TelescopeVision {
 
     public static void stop(ServerPlayer player, boolean send) {
         var session = ACTIVE.remove(player);
+        if (player.removePostEffect(ZOOM) && send) player.sendPostEffects();
         if (session == null) return;
         if (send) {
             player.connection.send(ClientboundSetPlayerTeamPacket.createRemovePacket(session.team));
@@ -165,7 +170,7 @@ public final class TelescopeVision {
             session.holder.tick();
         }
         session.candidates.clear();
-        session.level.getEntities(EntityTypeTest.forClass(Mob.class), new AABB(eye, eye.add(look.scale(range))).inflate(range * .4 + 2),
+        session.level.getEntities(EntityTypeTest.forClass(Mob.class), new AABB(eye, eye).inflate(range + 2),
                 mob -> mob.isAlive() && inCone(eye, look, mob.getX(), mob.getY()+mob.getBbHeight()*.5, mob.getZ(), mob.getBbWidth(), range)
                         && PlayerLookup.tracking(mob).contains(player), session.candidates, MAX_MOBS);
         var next = session.spareMobs;

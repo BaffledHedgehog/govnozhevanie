@@ -1,9 +1,11 @@
 package dev.govnoshevanie2;
 
+import eu.pb4.polymer.core.api.item.PolymerItem;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.component.DataComponents;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -31,24 +33,48 @@ public final class PhantomPearls {
     private PhantomPearls() {}
 
     public static void initialize() {
-        PolymerItemUtils.CONTEXT_ITEM_CHECK.register((item, context) -> item.is(Items.ENDER_PEARL));
-        PolymerItemUtils.ITEM_MODIFICATION_EVENT.register((original, client, context) -> {
-            if (!original.is(Items.ENDER_PEARL)) return client;
-            client = client.copy();
-            var lore = new ArrayList<>(client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
-            lore.add(Content.description("item.minecraft.ender_pearl.description"));
-            client.set(DataComponents.LORE, new ItemLore(lore));
-            return client;
+        PolymerItemUtils.registerOverlay(Items.ENDER_PEARL, new PolymerItem() {
+            @Override public net.minecraft.world.item.Item getPolymerItem(ItemStack stack, PacketContext context) {
+                return Items.ENDER_PEARL;
+            }
+
+            @Override public void modifyBasePolymerItemStack(ItemStack client, ItemStack original,
+                    PacketContext context, HolderLookup.Provider registries) {
+                appendPearlLore(client);
+            }
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (ACTIONS.isEmpty()) return;
             for (var entry : ACTIONS.entrySet()) flush(entry.getKey(), entry.getValue());
             ACTIONS.clear();
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            var action = ACTIONS.remove(handler.player);
-            if (action != null) flush(handler.player, action);
-        });
+    }
+
+    /** Native player removal runs on the server thread, before its inventory is saved. */
+    public static void disconnected(ServerPlayer player) {
+        var action = ACTIONS.remove(player);
+        if (action != null) flush(player, action);
+    }
+
+    /** Replaces the optimistic creative-slot echo after vanilla accepts a raw creative stack. */
+    public static void syncCreativePearl(ServerPlayer player, int slot) {
+        if (slot < 0 || slot >= player.inventoryMenu.slots.size()) return;
+        var menuSlot = player.inventoryMenu.getSlot(slot);
+        if (menuSlot.container != player.getInventory()) return;
+        var stack = menuSlot.getItem();
+        if (!stack.is(Items.ENDER_PEARL)) return;
+        var clientStack = stack.copy();
+        appendPearlLore(clientStack);
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket(
+                menuSlot.getContainerSlot(), clientStack));
+    }
+
+    private static void appendPearlLore(ItemStack client) {
+        var lore = new ArrayList<>(client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+        var hint = Content.description("item.minecraft.ender_pearl.description");
+        if (lore.contains(hint)) return;
+        lore.add(hint);
+        client.set(DataComponents.LORE, new ItemLore(lore));
     }
 
     /** Called at the native drop invocation, after vanilla packet checks. */

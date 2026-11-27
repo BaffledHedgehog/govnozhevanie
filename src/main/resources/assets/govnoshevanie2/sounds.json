@@ -82,5 +82,11 @@
     "sounds": [
       "govnoshevanie2:drill_loot"
     ]
+  },
+  "drilling_suspension_use": {
+    "subtitle": "subtitles.govnoshevanie2.drilling_suspension_use",
+    "sounds": [
+      "govnoshevanie2:drilling_suspension_use"
+    ]
   }
 }

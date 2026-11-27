@@ -35,6 +35,10 @@ public final class DrillingSuspensionItem extends eu.pb4.polymer.core.api.item.S
 
         ItemStack consumed = context.getItemInHand();
         Vec3 activation = context.getClickLocation();
+        serverLevel.playSound(null, activation.x, activation.y, activation.z, Content.SUSPENSION_USE,
+                net.minecraft.sounds.SoundSource.PLAYERS, 1, 1);
+        serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER,
+                activation.x, activation.y, activation.z, 1, 0, 0, 0, 0);
         scanAndBreak(serverLevel, serverPlayer, context.getClickedPos(), activation);
         if (!serverPlayer.getAbilities().instabuild) consumed.shrink(1);
         return InteractionResult.SUCCESS;
@@ -47,7 +51,7 @@ public final class DrillingSuspensionItem extends eu.pb4.polymer.core.api.item.S
         miningTool.set(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE);
         player.getInventory().setSelectedItem(miningTool);
         try (MiningDrops.Scope ignored = MiningDrops.open(level,
-                () -> randomDropPosition(level, activation), stack -> false)) {
+                () -> randomDropPosition(level, activation), () -> randomDropPosition(level, Vec3.ZERO), stack -> false)) {
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
             int minY = level.getMinY();
             for (int y = minY; y <= clicked.getY(); y++) {

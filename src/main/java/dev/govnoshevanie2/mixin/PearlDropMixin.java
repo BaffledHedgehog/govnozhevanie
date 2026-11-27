@@ -13,3 +13,12 @@ abstract class PearlDropMixin {
             target = "Lnet/minecraft/server/level/ServerPlayer;drop(Z)V"))
     private void govnoshevanie2$pearlDrop(ServerPlayer player, boolean all) { PhantomPearls.drop(player, all); }
 }
+
+@Mixin(net.minecraft.server.players.PlayerList.class)
+abstract class PearlDisconnectMixin {
+    @org.spongepowered.asm.mixin.injection.Inject(method = "remove", at = @At("HEAD"))
+    private void govnoshevanie2$flushBeforeSave(ServerPlayer player,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        PhantomPearls.disconnected(player);
+    }
+}

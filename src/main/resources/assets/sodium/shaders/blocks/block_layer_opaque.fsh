@@ -4,7 +4,6 @@
 
 #include <sodium:globals.glsl>
 #include <sodium:fog.glsl>
-#include <govnoshevanie2:scope_spiral.glsl>
 #include <minecraft:oit.glsl>
 
 layout(location = 0) in vec4 v_Color; // The interpolated vertex color
@@ -100,7 +99,6 @@ vec4 sampleRGSS(sampler2D source, vec2 uv, vec2 pixelSize) {
 }
 
 void main() {
-    bool reactingOre = int(round(texture(u_BlockTex, v_TexCoord).a * 255.0)) == 251;
     vec4 color = u_UseRGSS ? sampleRGSS(u_BlockTex, v_TexCoord, u_TexelSize) : sampleNearest(u_BlockTex, v_TexCoord, u_TexelSize);
     color *= v_Color; // Apply per-vertex color modulator
 
@@ -114,7 +112,5 @@ void main() {
     executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
     #else
     fragColor = calculateFinalColor(color);
-    if (reactingOre) fragColor.rgb = mix(fragColor.rgb, vec3(0.88, 0.42, 1.0),
-        scope_spiral(gv2_ScopePosition, vec2(1.0), gv2_ScopeTime));
     #endif
 }
