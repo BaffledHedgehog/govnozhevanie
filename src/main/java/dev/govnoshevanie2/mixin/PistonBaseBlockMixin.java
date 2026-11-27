@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.PushReaction;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,6 +23,20 @@ import java.util.List;
 
 @Mixin(PistonBaseBlock.class)
 abstract class PistonBaseBlockMixin {
+    @Inject(method = "triggerEvent", at = @At("HEAD"), cancellable = true)
+    private void govnoshevanie2$keepHeadInLoadedChunk(BlockState state, Level level, BlockPos pos,
+            int event, int data, CallbackInfoReturnable<Boolean> cir) {
+        if (!PistonChunkGuard.isLoaded(level, pos)
+                || !PistonChunkGuard.isLoaded(level, pos.relative(state.getValue(PistonBaseBlock.FACING))))
+            cir.setReturnValue(false);
+    }
+
+    @Redirect(method = "triggerEvent", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/block/state/BlockState;getPistonPushReaction()Lnet/minecraft/world/level/material/PushReaction;"))
+    private PushReaction govnoshevanie2$pullLodestone(BlockState state) {
+        return state.is(Blocks.LODESTONE) ? PushReaction.PUSH_PULL : state.getPistonPushReaction();
+    }
+
     @Inject(method = "moveBlocks(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Z)Z",
             at = @At("HEAD"))
     private void govnoshevanie2$beginOreOriginCapture(Level level, BlockPos pos, Direction direction,

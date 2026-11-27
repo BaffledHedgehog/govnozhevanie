@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 
 import java.util.ArrayList;
 
@@ -24,7 +25,29 @@ public final class LivingDrillBlockEntity extends BlockEntity {
     private OrePatch search;
     private boolean patchReady;
     private long previousPatch = Long.MIN_VALUE, legacyCursor = -1;
-    public LivingDrillBlockEntity(BlockPos pos, BlockState state) { super(Content.LIVING_DRILL_ENTITY, pos, state); }
+    private final DrillCracks cracks = new DrillCracks();
+    private long crackLeader = Long.MIN_VALUE;
+    static {
+        ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
+            for (var entity : chunk.getBlockEntities().values())
+                if (entity instanceof LivingDrillBlockEntity drill) drill.onChunkUnloaded(level);
+        });
+    }
+
+    public LivingDrillBlockEntity(BlockPos pos, BlockState state) {
+        super(Content.LIVING_DRILL_ENTITY, pos, state);
+        cracks.bind(pos);
+    }
+
+    private void onChunkUnloaded(ServerLevel level) {
+        cracks.reset(level);
+        crackLeader = Long.MIN_VALUE;
+    }
+
+    @Override public void setRemoved() {
+        if (level instanceof ServerLevel server) cracks.remove(server);
+        super.setRemoved();
+    }
 
     /** Saved native tick delays are relative. Replace only drill jobs when a chunk returns. */
     public static void loadedChunk(ServerLevel level, LevelChunk chunk) {
@@ -66,6 +89,8 @@ public final class LivingDrillBlockEntity extends BlockEntity {
         if (search != null && patchReady) {
             var status = search.validate();
             if (status != OrePatch.Status.READY) {
+                cracks.reset(level);
+                crackLeader = Long.MIN_VALUE;
                 search = null;
                 patchReady = false;
                 if (status == OrePatch.Status.UNLOADED) { schedule(level, 20); return; }
@@ -84,7 +109,10 @@ public final class LivingDrillBlockEntity extends BlockEntity {
             }
             patchReady = true;
         }
-        if (search.drills.isEmpty()) { search = null; patchReady = false; schedule(level, 600); return; }
+        if (search.drills.isEmpty()) {
+            cracks.reset(level); crackLeader = Long.MIN_VALUE;
+            search = null; patchReady = false; schedule(level, 600); return;
+        }
 
         long patchKey = search.patchKey();
         if (previousPatch != patchKey || legacyCursor >= 0) {
@@ -93,12 +121,31 @@ public final class LivingDrillBlockEntity extends BlockEntity {
         }
         var production = DrillProductionData.update(level, patchKey, now, search.positions.size());
         if (production == null) { schedule(level, 20); return; }
+        long currentLeader = crackLeader(level, search);
+        long formerLeader = crackLeader;
+        if (crackLeader != currentLeader && cracks.hasVisual()) cracks.reset(level);
+        crackLeader = currentLeader;
+        boolean ownsCracks = currentLeader == worldPosition.asLong();
+        if (ownsCracks && formerLeader != currentLeader) {
+            for (int i = 0; i < search.drills.size(); i++) {
+                long candidate = search.drills.getLong(i);
+                if (candidate == currentLeader) continue;
+                BlockPos candidatePos = BlockPos.of(candidate);
+                var candidateChunk = level.getChunkSource().getChunkNow(candidatePos.getX() >> 4, candidatePos.getZ() >> 4);
+                if (candidateChunk != null && candidateChunk.getBlockEntity(candidatePos) instanceof LivingDrillBlockEntity other)
+                    other.stopCracksForLeadershipLoss(level, currentLeader);
+            }
+        }
+        int crackDelay = ownsCracks
+                ? cracks.update(level, patchKey, search.positions, production.credit(), production.rate())
+                : Integer.MAX_VALUE;
         long sequence = production.sequence();
         long due = production.due();
         if (due == 0) {
             long missing = DrillProductionData.WORK_PER_ROLL - production.credit();
-            schedule(level, (int)Math.max(1, Math.min(Integer.MAX_VALUE,
-                    (missing + production.rate() - 1) / production.rate())));
+            int workDelay = (int)Math.max(1, Math.min(Integer.MAX_VALUE,
+                    (missing + production.rate() - 1) / production.rate()));
+            schedule(level, Math.min(workDelay, crackDelay));
             return;
         }
         // All drills on this component agree on the persisted random winner for each interval.
@@ -124,15 +171,39 @@ public final class LivingDrillBlockEntity extends BlockEntity {
                 state.spawnAfterBreak(level, pos, TOOL, true);
             }
             if (!DrillProductionData.advance(level, patchKey, sequence)) break;
+            if (ownsCracks) cracks.cycleComplete(level);
         }
         var facing = getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         for (var stack : output) Block.popResourceFromFace(level, worldPosition, facing, stack);
         if (!output.isEmpty()) level.playSound(null, worldPosition, Content.DRILL_LOOT, SoundSource.BLOCKS, 1.0F, 1.0F);
         var next = DrillProductionData.update(level, patchKey, level.getGameTime(), search == null ? 8 : search.positions.size());
         if (next == null) { schedule(level, 20); return; }
-        if (search == null || next.due() > 0) schedule(level, 1);
-        else schedule(level, (int)Math.max(1, Math.min(Integer.MAX_VALUE,
-                (DrillProductionData.WORK_PER_ROLL - next.credit() + next.rate() - 1) / next.rate())));
+        if (search == null) { cracks.reset(level); schedule(level, 1); }
+        else if (next.due() > 0) schedule(level, 1);
+        else {
+            int workDelay = (int)Math.max(1, Math.min(Integer.MAX_VALUE,
+                    (DrillProductionData.WORK_PER_ROLL - next.credit() + next.rate() - 1) / next.rate()));
+            if (ownsCracks) crackDelay = cracks.update(level, patchKey, search.positions, next.credit(), next.rate());
+            schedule(level, Math.min(workDelay, crackDelay));
+        }
+    }
+
+    private long crackLeader(ServerLevel level, OrePatch patch) {
+        long leader = Long.MAX_VALUE;
+        for (int i = 0; i < patch.drills.size(); i++) {
+            long packed = patch.drills.getLong(i);
+            if (packed >= leader) continue;
+            BlockPos pos = BlockPos.of(packed);
+            if (!level.isPositionEntityTicking(pos)) continue;
+            var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+            if (chunk != null && chunk.getBlockEntity(pos) instanceof LivingDrillBlockEntity) leader = packed;
+        }
+        return leader;
+    }
+
+    private void stopCracksForLeadershipLoss(ServerLevel level, long newLeader) {
+        if (cracks.hasVisual()) cracks.reset(level);
+        crackLeader = newLeader;
     }
 
     private static void merge(ArrayList<ItemStack> output, ItemStack incoming) {

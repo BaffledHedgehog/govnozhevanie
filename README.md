@@ -122,3 +122,17 @@ Armorers, toolsmiths and weaponsmiths keep one random instruction offer for one 
 The mechanism heart, miner core and living drill all conduct copper power. The drill does not require energy. Pistons can move lodestone and up to 256 blocks, and refuse moves into unloaded destination chunks.
 
 Vanilla pearl lore uses a plain Polymer overlay, preserving the native registry entry. A server-only overlay would remove ender pearl from the client ID table and shift later item IDs (including written books and lodestone).
+
+## Copper shapes, stacks and drill timing
+
+Non-oxidized, exposed and weathered copper shapes conduct, including waxed variants. Fully oxidized copper breaks the circuit. Copper torches, lanterns and chests do not conduct; containers still work as network I/O. Slabs, stairs, doors and trapdoors connect only where their faces overlap with positive area. Bars use their connected sides and vertical ends, and chains use their axis ends. Wax prevents electric contact damage. Hearts, miner cores and living drills also conduct.
+
+Each grate passes at most one point per tick, shared across all consumers and branches. Parallel grates add capacity, and an unrestricted copper path bypasses their limit. Unlimited copper regions are compressed when topology changes; ordinary ticks do not simulate current through every wire. Geometry and network membership persist through unloading and restart.
+
+Requested stack families use native `MAX_STACK_SIZE=64` defaults, synchronized through Polymer, including creative inventory slots. Wolf armor keeps stack size 1 and durability because the native client rejects damageable items stacked above 1. Native stair recipes that produced 4 now produce 8, including the corresponding stonecutter recipes; recipes producing 1 stay unchanged. Recipe-book displays use the same adjusted output.
+
+Living drills show native destruction stages on every ore in their patch as a timer until the next loot cycle. One drill sends the shared patch animation; stages reset after production and clear when the fixture is removed or unloaded. Visual packets have a separate bounded budget so they cannot consume production work allowance.
+
+`storm_safety.png` is a 128x128 native-palette map image with adaptive error-diffusion dithering. `scripts/convert-map-image.py` prepares replacement screenshots with the same palette.
+
+The full offline build and dedicated-server probes passed. Native checks cover stack defaults, stair outputs, copper geometry, grate flow, saved state and 256-block piston push/pull limits, including lodestone retraction and unloaded destinations. A real 26.3 client checked 64-item stacks, durable wolf armor, the instruction map, eight simultaneous ore cracks, their clearing and their restart from stage 0. Reports and captured frames are in `validation/mechanics-*`, `validation/copper-shapes.json` and `validation/piston-rules.json`.

@@ -58,19 +58,6 @@ public final class PhantomPearls {
         if (action != null) flush(player, action);
     }
 
-    /** Replaces the optimistic creative-slot echo after vanilla accepts a raw creative stack. */
-    public static void syncCreativePearl(ServerPlayer player, int slot) {
-        if (slot < 0 || slot >= player.inventoryMenu.slots.size()) return;
-        var menuSlot = player.inventoryMenu.getSlot(slot);
-        if (menuSlot.container != player.getInventory()) return;
-        var stack = menuSlot.getItem();
-        if (!stack.is(Items.ENDER_PEARL)) return;
-        var clientStack = stack.copy();
-        appendPearlLore(clientStack);
-        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket(
-                menuSlot.getContainerSlot(), clientStack));
-    }
-
     private static void appendPearlLore(ItemStack client) {
         var lore = new ArrayList<>(client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
         var hint = Content.description("item.minecraft.ender_pearl.description");

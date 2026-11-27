@@ -13,8 +13,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
-import net.minecraft.tags.TagKey;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -34,15 +32,13 @@ import java.util.Set;
 
 /** Event-driven persistent circuits: no wire scan on ordinary ticks and no simulated current packets. */
 public final class CopperNetworks {
-    private static final TagKey<net.minecraft.world.level.block.Block> WIRES = TagKey.create(Registries.BLOCK,
-            Govnoshevanie2.id("copper_conductors"));
     private static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE,
             Govnoshevanie2.id("mechanism_network"), new TicketType(TicketType.NO_TIMEOUT, TicketType.FORCED.flags()));
     private static final IdentityHashMap<ServerLevel, Network> WORLDS = new IdentityHashMap<>();
     private static final ThreadLocal<Integer> PISTON_DEPTH = new ThreadLocal<>();
     private static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Boolean> PISTON_PULSE =
             net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(Govnoshevanie2.id("mechanism_piston_pulse"));
-    private static final int HEART = 1, RESPONSIVE = 2, CONTAINER = 1, CORE = 2, ROD = 4, POWERED = 8;
+    static final int HEART = 1, RESPONSIVE = 2, CONTAINER = 1, CORE = 2, ROD = 4, POWERED = 8;
     private CopperNetworks() {}
 
     public static void initialize() {
@@ -61,12 +57,22 @@ public final class CopperNetworks {
         if (network == null) return -1;
         var component = network.members.get(pos.asLong());
         if (component == null || component.hearts == 0 || !network.data.nodes.containsKey(pos.asLong())) return -1;
-        return !component.dirty && component.voltage > 0 ? 15 : 0;
+        return !component.dirty && powerAt(component, pos.asLong()) > 0 ? 15 : 0;
+    }
+    public static int signal(ServerLevel level, BlockPos pos, Direction towardSource) {
+        int power = signal(level, pos);
+        if (power <= 0) return power;
+        var network = WORLDS.get(level);
+        Direction face = towardSource.getOpposite();
+        return network.contact(pos.asLong(), pos.relative(face).asLong(), face) ? power : 0;
     }
     public static int voltage(ServerLevel level, BlockPos pos) {
         var network = WORLDS.get(level);
         var component = network == null ? null : network.members.get(pos.asLong());
-        return component == null || component.dirty ? 0 : component.voltage;
+        return component == null || component.dirty ? 0 : powerAt(component, pos.asLong());
+    }
+    private static int powerAt(Component component, long pos) {
+        return component.power == null ? component.voltage : component.power.voltage(pos);
     }
     public static void setMinerOwner(ServerLevel level, BlockPos pos, GameProfile owner) {
         var network = WORLDS.get(level);
@@ -98,7 +104,7 @@ public final class CopperNetworks {
     private static int nodeFlags(BlockState state) {
         if (state.is(Content.MECHANISM_HEART)) return HEART;
         if (state.is(Content.MINER_CORE)) return RESPONSIVE;
-        if (!state.is(WIRES)) return -1;
+        if (!CopperContacts.isConductor(state)) return -1;
         return state.hasProperty(BlockStateProperties.POWERED) ? RESPONSIVE : 0;
     }
     private static long chunkKey(long packed) {
@@ -110,6 +116,8 @@ public final class CopperNetworks {
         final LongOpenHashSet chunks = new LongOpenHashSet();
         final Long2IntOpenHashMap endpoints = new Long2IntOpenHashMap();
         final LongOpenHashSet cores = new LongOpenHashSet();
+        final Long2ObjectOpenHashMap<LongArrayList> links = new Long2ObjectOpenHashMap<>();
+        CopperPower power;
         final ArrayList<CopperData.Pulse> pulses = new ArrayList<>();
         List<MechanismMiner.Port> containers = List.of();
         long[] corePositions = new long[0];
@@ -148,10 +156,27 @@ public final class CopperNetworks {
             if (positions != null && positions.remove(pos) && positions.isEmpty()) indexedChunks.remove(key);
         }
         private LevelChunk chunk(BlockPos pos) { return level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4); }
+        BlockState stateAt(BlockPos pos) {
+            var loaded = chunk(pos);
+            if (loaded != null) return loaded.getBlockState(pos);
+            var node = data.nodes.get(pos.asLong());
+            if (node != null) return node.state();
+            var port = data.terminals.get(pos.asLong());
+            return port == null ? null : port.state();
+        }
+        boolean contact(long conductor, long other, Direction direction) {
+            var first = stateAt(BlockPos.of(conductor)); var second = stateAt(BlockPos.of(other));
+            if (first == null || second == null) return false;
+            var port = data.terminals.get(other);
+            boolean container = port != null ? (port.flags() & CONTAINER) != 0
+                    : second.hasBlockEntity() && !second.is(Content.LIVING_DRILL) && !second.is(Blocks.MOVING_PISTON);
+            return CopperContacts.faceContact(first, direction, false, second, direction.getOpposite(), container);
+        }
         private void putNode(long pos, int flags) {
-            var old = data.nodes.put(pos, new CopperData.Node(pos, flags));
+            var state = stateAt(BlockPos.of(pos));
+            var old = data.nodes.put(pos, new CopperData.Node(pos, flags, state));
             if (old == null) index(pos);
-            if (old == null || old.flags() != flags) data.setDirty();
+            if (old == null || old.flags() != flags || old.state() != state) data.setDirty();
         }
         private void removeNode(long pos) { if (data.nodes.remove(pos) != null) { unindex(pos); data.setDirty(); } }
         private int terminal(BlockPos pos) {
@@ -168,9 +193,10 @@ public final class CopperNetworks {
         }
         private void rememberTerminal(long pos, int flags) {
             if (flags < 0) { if (data.terminals.remove(pos) != null) { unindex(pos); data.setDirty(); } return; }
-            var old = data.terminals.put(pos, new CopperData.Terminal(pos, flags));
+            var state = stateAt(BlockPos.of(pos));
+            var old = data.terminals.put(pos, new CopperData.Terminal(pos, flags, state));
             if (old == null) index(pos);
-            if (old == null || old.flags() != flags) data.setDirty();
+            if (old == null || old.flags() != flags || old.state() != state) data.setDirty();
         }
         private void invalidate(Component component) {
             if (component == null || component.dirty) return;
@@ -188,14 +214,16 @@ public final class CopperNetworks {
             int before = nodeFlags(old), after = nodeFlags(state);
             if (old.is(Blocks.LODESTONE) && !state.is(Blocks.LODESTONE) && PISTON_DEPTH.get() != null) pulse(pos);
             if (old.is(Content.MINER_CORE) && !state.is(Content.MINER_CORE)) { data.miners.remove(pos.asLong()); data.setDirty(); }
-            if (before != after) {
+            if (before == after && after >= 0 && CopperContacts.sameTopology(old, state)) {
+                putNode(pos.asLong(), after);
+                if (state.getBlock() instanceof LightningRodBlock) updatePort(pos);
+            } else if (before != after || after >= 0) {
                 boolean relevant = data.nodes.containsKey(pos.asLong()) || after == HEART;
                 for (var direction : Direction.values()) relevant |= members.containsKey(pos.relative(direction).asLong());
                 if (!relevant) return;
                 if (after < 0) removeNode(pos.asLong()); else putNode(pos.asLong(), after);
                 scheduleAround(pos);
-            } else if (before < 0 && (old.getBlock() != state.getBlock()
-                    || state.getBlock() instanceof LightningRodBlock)) {
+            } else if (before < 0 && old != state) {
                 updatePort(pos);
                 if (state.hasBlockEntity() && data.terminals.containsKey(pos.asLong())) pendingPorts.add(pos.asLong());
             }
@@ -206,15 +234,25 @@ public final class CopperNetworks {
             if (own != null) touching.add(own);
             for (var direction : Direction.values()) { var c = members.get(pos.relative(direction).asLong()); if (c != null) touching.add(c); }
             if (touching.isEmpty()) return;
+            var previousState = data.terminals.get(pos.asLong());
             int flags = terminal(pos); rememberTerminal(pos.asLong(), flags);
             if (rebuild != null) pendingPorts.add(pos.asLong());
             for (var component : touching) {
+                boolean attached = component.nodes.contains(pos.asLong());
+                for (var direction : Direction.values()) {
+                    long wire = pos.relative(direction).asLong();
+                    if (component.nodes.contains(wire) && contact(wire, pos.asLong(), direction.getOpposite())) attached = true;
+                }
+                int attachedFlags = attached ? flags : -1;
                 int previous = component.endpoints.containsKey(pos.asLong()) ? component.endpoints.get(pos.asLong()) : -1;
-                if (previous == flags) continue;
+                boolean geometryChanged = previousState != null && previousState.state() != null
+                        && stateAt(pos) != null && !CopperContacts.sameTopology(previousState.state(), stateAt(pos));
+                if (previous == attachedFlags && !geometryChanged) continue;
                 if ((previous & ROD) != 0 && previous >= 0 && (previous & POWERED) != 0) component.rods--;
-                if ((flags & ROD) != 0 && flags >= 0 && (flags & POWERED) != 0) component.rods++;
-                if (flags < 0) component.endpoints.remove(pos.asLong()); else component.endpoints.put(pos.asLong(), flags);
-                if ((((previous < 0 ? 0 : previous) ^ (flags < 0 ? 0 : flags)) & (CONTAINER | CORE)) != 0) refreshPorts(component);
+                if ((attachedFlags & ROD) != 0 && attachedFlags >= 0 && (attachedFlags & POWERED) != 0) component.rods++;
+                if (attachedFlags < 0) component.endpoints.remove(pos.asLong()); else component.endpoints.put(pos.asLong(), attachedFlags);
+                if (geometryChanged || (((previous < 0 ? 0 : previous) ^ (attachedFlags < 0 ? 0 : attachedFlags))
+                        & (CONTAINER | CORE | ROD)) != 0) refreshPorts(component);
                 if (component.rods > 0 || component.voltage > 0 || !component.pulses.isEmpty()) active.add(component);
             }
         }
@@ -226,19 +264,28 @@ public final class CopperNetworks {
                 if ((flags & CORE) != 0) component.cores.add(packed);
                 if ((flags & CONTAINER) != 0) {
                     var pos = BlockPos.of(packed);
-                    for (var direction : Direction.values()) if (component.nodes.contains(pos.relative(direction).asLong()))
+                    for (var direction : Direction.values()) if (component.nodes.contains(pos.relative(direction).asLong())
+                            && contact(pos.relative(direction).asLong(), packed, direction.getOpposite()))
                         ports.add(new MechanismMiner.Port(pos, direction));
                 }
             }
             component.containers = List.copyOf(ports);
             component.corePositions = component.cores.toLongArray();
             if (!oldCores.equals(component.cores)) ticketsDirty = true;
+            boolean limited = false;
+            for (long node : component.nodes) {
+                var state = stateAt(BlockPos.of(node));
+                if (state != null && CopperContacts.capacity(state) == 1) { limited = true; break; }
+            }
+            component.power = limited ? new CopperPower(this, component) : null;
         }
         void pulse(BlockPos lodestone) {
             var seen = new LinkedHashSet<Component>();
             for (var direction : Direction.values()) {
                 long anchor = lodestone.relative(direction).asLong(); var component = members.get(anchor);
-                if (component == null || component.hearts == 0 || !seen.add(component)) continue;
+                var state = stateAt(BlockPos.of(anchor));
+                if (component == null || component.hearts == 0 || state == null
+                        || !CopperContacts.supportsFace(state, direction.getOpposite()) || !seen.add(component)) continue;
                 var pulse = new CopperData.Pulse(anchor, level.getGameTime() + 5);
                 data.pulses.add(pulse); component.pulses.add(pulse); active.add(component); data.setDirty();
             }
@@ -248,10 +295,10 @@ public final class CopperNetworks {
             var known = indexedChunks.get(key);
             if (known != null) for (long packed : known.toLongArray()) {
                 var pos = BlockPos.of(packed); var node = data.nodes.get(packed);
-                if (node != null && node.flags() != nodeFlags(chunk.getBlockState(pos))) {
+                if (node != null && (node.flags() != nodeFlags(chunk.getBlockState(pos)) || node.state() != chunk.getBlockState(pos))) {
                     int flags = nodeFlags(chunk.getBlockState(pos));
                     if (flags < 0) removeNode(packed); else putNode(packed, flags);
-                    scheduleAround(pos);
+                    if (node.state() == null || flags != node.flags() || !CopperContacts.sameTopology(node.state(), chunk.getBlockState(pos))) scheduleAround(pos);
                 }
                 if (data.terminals.containsKey(packed)) updatePort(pos);
             }
@@ -353,19 +400,25 @@ public final class CopperNetworks {
                 component.pulses.removeIf(pulse -> pulse.until()<=now);
                 long supplied=(long)component.rods*1000 + (long)component.pulses.size()*25;
                 int available=(int)Math.min(Integer.MAX_VALUE,supplied);
+                if (component.power != null) component.power.begin(component);
                 long[] cores=component.corePositions;
                 for (int i=0;i<cores.length && available>=50;i++) {
                     long packed=cores[(i+component.rotation)%cores.length];
                     var pos=BlockPos.of(packed); var chunk=chunk(pos);
                     if (chunk==null || !chunk.getBlockState(pos).is(Content.MINER_CORE)) continue;
+                    if (component.power != null && !component.power.reserve(packed)) continue;
                     var state=data.miners.computeIfAbsent(packed, ignored -> new MechanismMiner.State());
-                    if (MechanismMiner.work(level,pos,state,component.containers)) available-=50;
+                    if (MechanismMiner.work(level,pos,state,component.containers)) {
+                        available-=50;
+                        if (component.power != null) component.power.consumed(packed);
+                    } else if (component.power != null) component.power.cancel();
                     data.setDirty();
                     if (component.dirty) break;
                 }
                 if (cores.length>0) component.rotation=(component.rotation+1)%cores.length;
                 component.voltage=component.dirty ? 0 : available;
-                if ((before>0)!=(component.voltage>0)) notifications.addAll(component.endpoints.keySet());
+                boolean localChanged = component.power != null && component.power.finish();
+                if (localChanged || (before>0)!=(component.voltage>0)) notifications.addAll(component.endpoints.keySet());
                 if (supplied==0) active.remove(component);
             }
             if (data.pulses.removeIf(pulse -> pulse.until()<=now)) data.setDirty();
@@ -392,8 +445,12 @@ public final class CopperNetworks {
                     for (int bx=(int)Math.floor(box.minX);bx<=Math.floor(box.maxX);bx++)
                         for (int by=(int)Math.floor(box.minY);by<=Math.floor(box.maxY);by++)
                             for (int bz=(int)Math.floor(box.minZ);bz<=Math.floor(box.maxZ);bz++) {
-                                var c=members.get(BlockPos.asLong(bx,by,bz));
-                                if (c!=null && !c.dirty) voltage=Math.max(voltage,c.voltage);
+                                long packed = BlockPos.asLong(bx,by,bz);
+                                var c=members.get(packed);
+                                var state=stateAt(new BlockPos(bx,by,bz));
+                                if (c!=null && !c.dirty && state!=null && !CopperContacts.isInsulated(state)
+                                        && CopperContacts.touches(state,bx,by,bz,box))
+                                    voltage=Math.max(voltage,powerAt(c,packed));
                             }
                     if (voltage>10) entity.hurtServer(level,level.damageSources().lightningBolt(),contactDamage(voltage));
                 }
@@ -412,7 +469,9 @@ public final class CopperNetworks {
                 if (level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos)) return -1;
                 var chunk=chunk(pos);
                 if (chunk!=null) return nodeFlags(chunk.getBlockState(pos));
-                var node=data.nodes.get(pos.asLong()); return node==null ? -1 : node.flags();
+                var node=data.nodes.get(pos.asLong());
+                if (node!=null && node.state()==null) explore(pos);
+                return node==null || node.state()==null ? -1 : node.flags();
             }
             private void retire(Component old) {
                 if (old==null || !retired.add(old)) return;
@@ -445,10 +504,14 @@ public final class CopperNetworks {
                         if (level.isOutsideBuildHeight(neighbor) || !level.getWorldBorder().isWithinBounds(neighbor)) continue;
                         long next=neighbor.asLong();
                         if (kind(neighbor)>=0) {
+                            if (!contact(packed,next,direction)) continue;
+                            current.links.computeIfAbsent(packed, ignored -> new LongArrayList()).add(next);
                             if (queued.add(next)) frontier.enqueue(next);
                         } else {
                             int terminal=terminal(neighbor);
-                            if (terminal>=0) { current.endpoints.put(next,terminal); rememberTerminal(next,terminal); }
+                            if (terminal>=0 && contact(packed,next,direction)) {
+                                current.endpoints.put(next,terminal); rememberTerminal(next,terminal);
+                            }
                             else if (chunk(neighbor)==null && !data.terminals.containsKey(next)) explore(neighbor);
                         }
                     }

@@ -18,14 +18,14 @@ public interface CopperSignalMixin {
     @Inject(method = {"getSignal", "getDirectSignal"}, at = @At("HEAD"), cancellable = true)
     private void gv2$signal(BlockPos pos, Direction direction, CallbackInfoReturnable<Integer> result) {
         if ((Object)this instanceof ServerLevel level) {
-            int signal = PistonChunkGuard.isLoaded(level, pos) ? CopperNetworks.signal(level,pos) : 0;
+            int signal = PistonChunkGuard.isLoaded(level, pos) ? CopperNetworks.signal(level,pos,direction) : 0;
             if (signal >= 0) result.setReturnValue(signal);
         }
     }
     @Inject(method = "getControlInputSignal", at = @At("HEAD"), cancellable = true)
     private void gv2$controlSignal(BlockPos pos, Direction direction, boolean requireDiode, CallbackInfoReturnable<Integer> result) {
         if ((Object)this instanceof ServerLevel level) {
-            int signal = PistonChunkGuard.isLoaded(level, pos) ? CopperNetworks.signal(level,pos) : 0;
+            int signal = PistonChunkGuard.isLoaded(level, pos) ? CopperNetworks.signal(level,pos,direction) : 0;
             if (signal >= 0) result.setReturnValue(signal);
         }
     }

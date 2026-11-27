@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.piston.PistonStructureResolver;
 import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.PistonType;
 import net.minecraft.world.level.Level;
 
 import java.nio.file.Files;
@@ -108,7 +109,9 @@ public final class PistonRulesProbe implements ModInitializer {
             snapshotEmptyLoaded(fixture, "main piston fixture");
 
             probeNativePushLimits(piston, y);
+            probeNativePullLimits(piston, y);
             probeLodestoneMovement(piston, support, y);
+            probeStickyLodestoneRetraction(piston, y);
             probeUnloadedBoundary(y);
         }
 
@@ -126,6 +129,31 @@ public final class PistonRulesProbe implements ModInitializer {
                             "native resolver accepts and collects " + length + " pushed blocks");
                 } else {
                     require(!resolved, "native resolver rejects 257 blocks above the 256-block limit");
+                }
+            }
+            clearLine(start, MAX_LINE + 1);
+        }
+
+        private void probeNativePullLimits(BlockPos piston, int y) {
+            BlockPos start = piston.relative(Direction.EAST, 2);
+            clearLine(start, MAX_LINE + 1);
+            level.setBlock(start, Blocks.STONE.defaultBlockState(), 2);
+            PistonStructureResolver ordinary = new PistonStructureResolver(level, piston, Direction.EAST, false);
+            require(ordinary.resolve() && ordinary.getToPush().size() == 1,
+                    "native sticky-piston pull moves one ordinary stone block");
+
+            for (int length : new int[] {13, 256, 257}) {
+                clearLine(start, MAX_LINE + 1);
+                for (int i = 0; i < length; i++) {
+                    level.setBlock(start.offset(i, 0, 0), Blocks.SLIME_BLOCK.defaultBlockState(), 2);
+                }
+                PistonStructureResolver resolver = new PistonStructureResolver(level, piston, Direction.EAST, false);
+                boolean resolved = resolver.resolve();
+                if (length < 257) {
+                    require(resolved && resolver.getToPush().size() == length,
+                            "native resolver accepts and collects " + length + " sticky-pulled blocks");
+                } else {
+                    require(!resolved, "native resolver rejects 257 sticky-pulled blocks above the 256-block limit");
                 }
             }
             clearLine(start, MAX_LINE + 1);
@@ -149,6 +177,31 @@ public final class PistonRulesProbe implements ModInitializer {
             clearLine(source, 2);
             level.setBlock(piston, Blocks.AIR.defaultBlockState(), 2);
             level.setBlock(support, Blocks.AIR.defaultBlockState(), 2);
+        }
+
+        private void probeStickyLodestoneRetraction(BlockPos piston, int y) {
+            BlockPos head = piston.east();
+            BlockPos source = head.east();
+            BlockState pistonState = Blocks.STICKY_PISTON.defaultBlockState()
+                    .setValue(BlockStateProperties.FACING, Direction.EAST)
+                    .setValue(BlockStateProperties.EXTENDED, true);
+            BlockState headState = Blocks.PISTON_HEAD.defaultBlockState()
+                    .setValue(BlockStateProperties.FACING, Direction.EAST)
+                    .setValue(BlockStateProperties.PISTON_TYPE, PistonType.STICKY)
+                    .setValue(BlockStateProperties.SHORT, false);
+            level.setBlock(piston, pistonState, 2);
+            level.setBlock(head, headState, 2);
+            level.setBlock(source, Blocks.LODESTONE.defaultBlockState(), 2);
+
+            boolean triggered = pistonState.triggerEvent(level, piston, 1, Direction.EAST.get3DDataValue());
+            var moving = level.getBlockEntity(head);
+            if (moving instanceof PistonMovingBlockEntity entity) entity.finalTick();
+            require(triggered && level.getBlockState(head).is(Blocks.LODESTONE)
+                            && level.getBlockState(source).isAir(),
+                    "sticky-piston retraction pulls lodestone from its source into the head position");
+            level.setBlock(head, Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(source, Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(piston, Blocks.AIR.defaultBlockState(), 2);
         }
 
         private void probeUnloadedBoundary(int y) {
@@ -178,7 +231,14 @@ public final class PistonRulesProbe implements ModInitializer {
             require(!resolved, "resolver refuses a push whose destination enters an unloaded chunk");
             require(level.getChunkSource().getChunkNow(x, unloadedZ) == null,
                     "resolver did not load the target chunk");
-            level.setBlock(source, Blocks.AIR.defaultBlockState(), 2);
+            var extended = Blocks.STICKY_PISTON.defaultBlockState()
+                    .setValue(BlockStateProperties.FACING, Direction.SOUTH)
+                    .setValue(BlockStateProperties.EXTENDED, true);
+            level.setBlock(source, extended, 18);
+            boolean retracted = extended.triggerEvent(level, source, 1, Direction.SOUTH.get3DDataValue());
+            require(!retracted && level.getChunkSource().getChunkNow(x, unloadedZ) == null,
+                    "sticky retraction leaves an unloaded head chunk untouched");
+            level.setBlock(source, Blocks.AIR.defaultBlockState(), 18);
         }
 
         private void snapshotEmptyLoaded(Iterable<BlockPos> positions, String fixtureName) {

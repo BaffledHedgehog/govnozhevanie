@@ -108,6 +108,7 @@ public final class Content {
         MobSummons.initialize();
         TelescopeVision.initialize();
         PhantomPearls.initialize();
+        StackAndStairs.initialize();
         OreOrigins.initialize();
         DrillProductionData.initialize();
         StoryLoot.initialize();

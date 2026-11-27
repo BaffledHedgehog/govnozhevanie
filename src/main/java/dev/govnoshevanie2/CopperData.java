@@ -7,19 +7,26 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /** Dimension-local durable topology. Unloaded wire remains part of the same graph. */
 final class CopperData extends SavedData {
-    record Node(long pos, int flags) {
+    record Node(long pos, int flags, BlockState state) {
+        Node(long pos, int flags) { this(pos, flags, null); }
         static final Codec<Node> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.LONG.fieldOf("pos").forGetter(Node::pos), Codec.INT.fieldOf("flags").forGetter(Node::flags)).apply(i, Node::new));
+                Codec.LONG.fieldOf("pos").forGetter(Node::pos), Codec.INT.fieldOf("flags").forGetter(Node::flags),
+                BlockState.CODEC.optionalFieldOf("state").forGetter(n -> java.util.Optional.ofNullable(n.state)))
+                .apply(i, (pos, flags, state) -> new Node(pos, flags, state.orElse(null))));
     }
-    record Terminal(long pos, int flags) {
+    record Terminal(long pos, int flags, BlockState state) {
+        Terminal(long pos, int flags) { this(pos, flags, null); }
         static final Codec<Terminal> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.LONG.fieldOf("pos").forGetter(Terminal::pos), Codec.INT.fieldOf("flags").forGetter(Terminal::flags)).apply(i, Terminal::new));
+                Codec.LONG.fieldOf("pos").forGetter(Terminal::pos), Codec.INT.fieldOf("flags").forGetter(Terminal::flags),
+                BlockState.CODEC.optionalFieldOf("state").forGetter(n -> java.util.Optional.ofNullable(n.state)))
+                .apply(i, (pos, flags, state) -> new Terminal(pos, flags, state.orElse(null))));
     }
     record Pulse(long anchor, long until) {
         static final Codec<Pulse> CODEC = RecordCodecBuilder.create(i -> i.group(
