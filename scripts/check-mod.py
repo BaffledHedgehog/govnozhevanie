@@ -44,7 +44,8 @@ def validate_item_atlas(archive: zipfile.ZipFile, names: set[str], errors: list[
     for name in sorted(n for n in names if n.startswith("assets/govnoshevanie2/models/item/") and n.endswith(".json")):
         model = json.loads(archive.read(name))
         textures = model.get("textures", {})
-        for texture in textures.values():
+        for texture_value in textures.values():
+            texture = texture_value.get("sprite") if isinstance(texture_value, dict) else texture_value
             if not isinstance(texture, str) or texture.startswith("#"):
                 continue
             namespace, _, path = texture.partition(":")
@@ -150,6 +151,141 @@ def validate_echo_models(archive: zipfile.ZipFile, names: set[str], errors: list
         elif ((model["elements"][0].get("from"), model["elements"][0].get("to")) != bounds[part]
               or set(model["elements"][0].get("faces", {})) != {"north", "south", "east", "west", "up", "down"}):
             errors.append(f"Echo bone geometry/pivot differs from the native avatar: {model_path}")
+
+
+def validate_creeper_drill_models(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
+    """Check the native creeper skin parts and the living drill's cropped bore geometry."""
+    skin_path = "assets/govnoshevanie2/textures/item/resonant_creeper.png"
+    skin_id = "govnoshevanie2:item/resonant_creeper"
+    if skin_path not in names:
+        errors.append(f"Missing native resonant creeper skin: {skin_path}")
+    else:
+        data = archive.read(skin_path)
+        if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", data[16:24]) != (64, 32):
+            errors.append(f"Resonant creeper skin must be a 64x32 PNG: {skin_path}")
+
+    part_bounds = {
+        "head": ([4, 8, 4], [12, 16, 12]),
+        "body": ([4, -4, 6], [12, 8, 10]),
+        "right_hind_leg": ([6, 2, 6], [10, 8, 10]),
+        "left_hind_leg": ([6, 2, 6], [10, 8, 10]),
+        "right_front_leg": ([6, 2, 6], [10, 8, 10]),
+        "left_front_leg": ([6, 2, 6], [10, 8, 10]),
+    }
+
+    def expected_skin_uvs(u: int, v: int, sx: int, sy: int, sz: int) -> dict[str, list[float]]:
+        # Native 64x32 skin pixel coordinates are normalized to the item model's 16x16 sprite.
+        rects = {
+            "north": (u + sz, v + sz, u + sz + sx, v + sz + sy),
+            "south": (u + sz + sx + sz, v + sz, u + sz + sx + sz + sx, v + sz + sy),
+            "west": (u, v + sz, u + sz, v + sz + sy),
+            "east": (u + sz + sx, v + sz, u + sz + sx + sz, v + sz + sy),
+            "up": (u + sz, v, u + sz + sx, v + sz),
+            "down": (u + sz + sx, v, u + sz + sx + sx, v + sz),
+        }
+        return {side: [x2 / 4, y1 / 2, x1 / 4, y2 / 2]
+                for side, (x1, y1, x2, y2) in rects.items()}
+
+    for part, bounds in part_bounds.items():
+        item_path = f"assets/govnoshevanie2/items/resonant_creeper_{part}.json"
+        model_path = f"assets/govnoshevanie2/models/item/resonant_creeper_{part}.json"
+        if item_path not in names or model_path not in names:
+            errors.append(f"Missing resonant creeper {part} item/model")
+            continue
+        definition = json.loads(archive.read(item_path))
+        model_ref = definition.get("model", {}).get("model")
+        if model_ref != f"govnoshevanie2:item/resonant_creeper_{part}":
+            errors.append(f"Unexpected resonant creeper item model id: {item_path} -> {model_ref}")
+        model = json.loads(archive.read(model_path))
+        textures = model.get("textures", {})
+        elements = model.get("elements", [])
+        if (textures.get("skin") != skin_id or textures.get("particle") != skin_id
+                or len(elements) != 1):
+            errors.append(f"Unexpected resonant creeper skin/model structure: {model_path}")
+            continue
+        element = elements[0]
+        low, high = element.get("from"), element.get("to")
+        valid_bounds = (isinstance(low, list) and isinstance(high, list)
+                        and len(low) == 3 and len(high) == 3
+                        and all(isinstance(low[i], (int, float)) and isinstance(high[i], (int, float))
+                                and low[i] < high[i] for i in range(3)))
+        if (low, high) != bounds or not valid_bounds:
+            errors.append(f"Resonant creeper {part} bounds differ from the native pivot: {model_path}")
+            continue
+        sx, sy, sz = high[0] - low[0], high[1] - low[1], high[2] - low[2]
+        u, v = (0, 0) if part == "head" else ((16, 16) if part == "body" else (0, 16))
+        expected_uvs = expected_skin_uvs(u, v, sx, sy, sz)
+        faces = element.get("faces", {})
+        if set(faces) != set(expected_uvs):
+            errors.append(f"Resonant creeper {part} has incomplete skin faces: {model_path}")
+            continue
+        for side, face in faces.items():
+            if face.get("texture") != "#skin" or face.get("uv") != expected_uvs[side]:
+                errors.append(f"Resonant creeper {part} {side} face has incorrect native skin UVs: {model_path}")
+
+    drill_path = "assets/govnoshevanie2/models/block/living_drill.json"
+    if drill_path not in names:
+        errors.append(f"Missing living drill model: {drill_path}")
+        return
+    drill = json.loads(archive.read(drill_path))
+    if drill.get("textures", {}).get("front") != "govnoshevanie2:block/living_drill_front" or drill.get("textures", {}).get("side") != "govnoshevanie2:block/living_drill":
+        errors.append(f"Unexpected living drill texture references: {drill_path}")
+        return
+    elements = drill.get("elements", [])
+    if not elements:
+        errors.append(f"Living drill model has no elements: {drill_path}")
+        return
+
+    # The silhouette is the 8x8 painted circle, represented as pixel-stepped octagon rows.
+    aperture_rows = {4: (6, 10), 5: (5, 11), 6: (4, 12), 7: (4, 12),
+                     8: (4, 12), 9: (4, 12), 10: (5, 11), 11: (6, 10)}
+    aperture = {(x, 15 - texture_y) for texture_y, (left, right) in aperture_rows.items()
+                for x in range(left, right)}
+    front_faces = []
+    for element in elements:
+        low, high = element.get("from", []), element.get("to", [])
+        for side, face in element.get("faces", {}).items():
+            if side == "north" and face.get("texture") == "#front":
+                front_faces.append((low, high, face))
+                if (len(low) != 3 or len(high) != 3 or low[2] != 0 or high[2] != 0
+                        or low[0] >= high[0] or low[1] >= high[1]):
+                    errors.append(f"Living drill front piece is not a flat pixel-mapped face: {drill_path}")
+                    continue
+                x0, y0, _ = low
+                x1, y1, _ = high
+                if face.get("uv") != [x0, 16 - y1, x1, 16 - y0]:
+                    errors.append(f"Living drill front UV is stretched or shifted: {drill_path}")
+                for x, y in aperture:
+                    if x0 <= x < x1 and y0 <= y < y1:
+                        errors.append(f"Living drill front face covers its aperture at pixel {(x, y)}: {drill_path}")
+
+    # Every exposed aperture edge must have exactly one inward-facing #side face.
+    expected_edges: dict[tuple[str, tuple[float, ...], tuple[float, ...]], int] = {}
+    for x, y in aperture:
+        if (x - 1, y) not in aperture:
+            expected_edges[("east", (x, y, 0), (x, y + 1, 2))] = 1
+        if (x + 1, y) not in aperture:
+            expected_edges[("west", (x + 1, y, 0), (x + 1, y + 1, 2))] = 1
+        if (x, y - 1) not in aperture:
+            expected_edges[("up", (x, y, 0), (x + 1, y, 2))] = 1
+        if (x, y + 1) not in aperture:
+            expected_edges[("down", (x, y + 1, 0), (x + 1, y + 1, 2))] = 1
+    actual_edges: dict[tuple[str, tuple[float, ...], tuple[float, ...]], int] = {}
+    back_planes = 0
+    for element in elements:
+        low, high = element.get("from", []), element.get("to", [])
+        for side, face in element.get("faces", {}).items():
+            if side in {"east", "west", "up", "down"} and face.get("texture") == "#side":
+                key = (side, tuple(low), tuple(high))
+                if key in expected_edges:
+                    actual_edges[key] = actual_edges.get(key, 0) + 1
+            if (side == "north" and face.get("texture") == "#side"
+                    and low == [4, 4, 2] and high == [12, 12, 2]):
+                back_planes += 1
+    if actual_edges != expected_edges:
+        errors.append(f"Living drill bore contour faces are missing, duplicated, or not side-textured: {drill_path}")
+    if back_planes != 1:
+        errors.append(f"Living drill bore must have exactly one side-textured back plane at z=2: {drill_path}")
 
 
 def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
@@ -390,6 +526,7 @@ def main() -> int:
         validate_item_atlas(archive, names, errors)
         validate_telescope_content(archive, names, errors)
         validate_echo_models(archive, names, errors)
+        validate_creeper_drill_models(archive, names, errors)
         validate_recipe_book(archive, names, errors)
         for name in sorted(names):
             if name.endswith(".json"):

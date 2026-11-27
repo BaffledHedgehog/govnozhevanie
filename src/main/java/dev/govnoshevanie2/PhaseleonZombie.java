@@ -1,10 +1,6 @@
 package dev.govnoshevanie2;
 
-import com.mojang.serialization.Codec;
 import eu.pb4.polymer.core.api.entity.PolymerEntityUtils;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,39 +15,27 @@ import net.minecraft.world.level.gamerules.GameRules;
 
 /** Persistent variant of the original zombie: no replacement entity, UUID or AI reset. */
 public final class PhaseleonZombie {
-    private static final AttachmentType<Boolean> VARIANT = AttachmentRegistry.createPersistent(
-            Govnoshevanie2.id("phaseleon_zombie"), Codec.BOOL);
-    private static final AttachmentType<Boolean> HEALTH_INITIALIZED = AttachmentRegistry.createPersistent(
-            Govnoshevanie2.id("phaseleon_health_initialized"), Codec.BOOL);
+    private static final MobVariant VARIANT = new MobVariant("phaseleon_zombie", "phaseleon_health_initialized", EntityTypes.ZOMBIE);
 
     private PhaseleonZombie() {}
 
     public static void prepareSummon(CompoundTag data) {
-        var attachments = data.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY);
-        attachments.putBoolean(VARIANT.identifier().toString(), true);
-        data.put(AttachmentTarget.NBT_ATTACHMENT_KEY, attachments);
+        VARIANT.prepareSummon(data);
     }
 
     public static boolean isPhase(Entity entity) {
-        return entity.getType() == EntityTypes.ZOMBIE
-                && Boolean.TRUE.equals(((AttachmentTarget)entity).getAttached(VARIANT));
+        return VARIANT.matches(entity);
     }
 
     /** Called before ChunkMap can pair this entity with any client. */
     public static void prepareTracking(Entity entity) {
         if (entity.getType() != EntityTypes.ZOMBIE || !(entity instanceof Zombie zombie)) return;
         // FALSE is persisted too. Reloading a normal zombie never grants a second roll.
-        var data = (AttachmentTarget)entity;
-        if (!data.hasAttached(VARIANT)) data.setAttached(VARIANT, zombie.getRandom().nextInt(100) == 0);
-        if (isPhase(zombie)) {
-            float healthRatio = zombie.getHealth() / zombie.getMaxHealth();
+        if (VARIANT.select(zombie)) {
+            float ratio = zombie.getHealth() / zombie.getMaxHealth();
             var maximum = zombie.getAttribute(Attributes.MAX_HEALTH);
             maximum.removeModifier(Identifier.withDefaultNamespace("leader_zombie_bonus"));
-            maximum.setBaseValue(40);
-            if (!Boolean.TRUE.equals(data.getAttached(HEALTH_INITIALIZED))) {
-                zombie.setHealth(Math.min(zombie.getMaxHealth(), healthRatio * zombie.getMaxHealth()));
-                data.setAttached(HEALTH_INITIALIZED, true);
-            }
+            VARIANT.health(zombie, 40, ratio);
             PolymerEntityUtils.setPolymerEntity(zombie, new PhaseleonPresentation(zombie));
         }
     }

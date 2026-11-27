@@ -217,6 +217,7 @@ public final class MachineProbe implements ModInitializer {
                 fixture.guardAndSnapshot();
                 placeOreFixtures(level);
                 probeOrePatch(report, level);
+                ResonanceChecks.run(level, fakePlayer(level));
                 probeScopeOres(report, level);
                 probeNativeMachines(report, level);
                 probePiston(report, level, true);

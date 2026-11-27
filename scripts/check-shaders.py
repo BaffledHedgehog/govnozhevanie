@@ -1041,6 +1041,15 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         outline_marker, _ = draw(outline_program, item=False)
         if outline_marker != (255, 85, 255, 255):
             raise ShaderCheckError(f"alpha-250 private pink outline marker did not produce its mask: {outline_marker}")
+        # The adapted academy sphere has its own exact RGBA material and translucency.
+        warning_offset = (2 * 4 + 2) * 4
+        source_pixels[warning_offset:warning_offset + 4] = (255, 142, 50, 249)
+        gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 4, 4, 0, GL_RGBA, GL_UNSIGNED_BYTE, source_pixels)
+        warning, _ = draw(item_program, item=True)
+        if warning != (255, 142, 50, 51):
+            raise ShaderCheckError(f"academy sphere lost its orange 20% opacity material: {warning}")
+        print("PASS: academy warning sphere preserves orange RGB and 20% opacity")
         print("PASS: private pink alpha-250 ore is hidden in item rendering and emits the lilac outline mask")
     finally:
         gl["glUseProgram"](0)

@@ -1,0 +1,53 @@
+package dev.govnoshevanie2;
+
+import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+
+/** A persisted negative result is as important as a persisted rare variant. */
+final class MobVariant {
+    private final EntityType<?> type;
+    private final AttachmentType<Boolean> selected, healthInitialized;
+
+    MobVariant(String name, String healthKey, EntityType<?> type) {
+        this.type = type;
+        selected = AttachmentRegistry.createPersistent(Govnoshevanie2.id(name), Codec.BOOL);
+        healthInitialized = AttachmentRegistry.createPersistent(Govnoshevanie2.id(healthKey), Codec.BOOL);
+    }
+
+    void prepareSummon(CompoundTag data) {
+        var attachments = data.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY);
+        attachments.putBoolean(selected.identifier().toString(), true);
+        data.put(AttachmentTarget.NBT_ATTACHMENT_KEY, attachments);
+    }
+
+    boolean matches(Entity entity) {
+        return entity.getType() == type && Boolean.TRUE.equals(((AttachmentTarget)entity).getAttached(selected));
+    }
+
+    boolean select(Mob mob) {
+        if (mob.getType() != type) return false;
+        var data = (AttachmentTarget)mob;
+        if (!data.hasAttached(selected)) data.setAttached(selected, mob.getRandom().nextInt(100) == 0);
+        return matches(mob);
+    }
+
+    void health(Mob mob, double maximum) {
+        health(mob, maximum, mob.getHealth() / mob.getMaxHealth());
+    }
+
+    void health(Mob mob, double maximum, float ratio) {
+        mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(maximum);
+        var data = (AttachmentTarget)mob;
+        if (!Boolean.TRUE.equals(data.getAttached(healthInitialized))) {
+            mob.setHealth(Math.min(mob.getMaxHealth(), ratio * mob.getMaxHealth()));
+            data.setAttached(healthInitialized, true);
+        }
+    }
+}

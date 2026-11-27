@@ -6,6 +6,7 @@
     "EntityTrackingMixin", "TexturedBlockInteractionMixin", "PlayerDamagePacketMixin", "EntityFlagsAccess", "OreIndexMixin",
     "OreOriginsMixin", "PistonBaseBlockMixin", "PistonMovingBlockEntityMixin", "PearlUseMixin", "PearlDropMixin",
     "FurnaceClockMixin", "BrewingClockMixin", "CampfireClockMixin", "MachineInventoryClockMixin", "MachineStateClockMixin",
-    "PolymerBlockResourceAccess", "PolymerBlockResourceAccess$States"],
+    "PolymerBlockResourceAccess", "PolymerBlockResourceAccess$States", "ResonantCreeperMixin", "VariantMobLootMixin",
+    "DrillingSuspensionCaptureMixin", "DrillingSuspensionExperienceMixin", "CreeperPresentationAccessor"],
   "injectors": { "defaultRequire": 1 }
 }

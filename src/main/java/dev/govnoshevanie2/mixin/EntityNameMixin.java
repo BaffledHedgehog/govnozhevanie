@@ -16,5 +16,7 @@ public abstract class EntityNameMixin {
         if (PhaseleonZombie.isPhase((Entity)(Object)this)) {
             result.setReturnValue(Component.translatable("entity.govnoshevanie2.phaseleon_zombie"));
         }
+        if (dev.govnoshevanie2.ResonantCreeper.isResonant((Entity)(Object)this))
+            result.setReturnValue(Component.translatable("entity.govnoshevanie2.resonant_creeper"));
     }
 }

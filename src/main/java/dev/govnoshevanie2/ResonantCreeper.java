@@ -1,0 +1,209 @@
+package dev.govnoshevanie2;
+
+import eu.pb4.polymer.core.api.entity.PolymerEntity;
+import eu.pb4.polymer.core.api.entity.PolymerEntityUtils;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.SwellGoal;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+
+/** Native creeper identity and targeting; persistent selection, ranged AI and visual-only blasts. */
+public final class ResonantCreeper {
+    private static final MobVariant VARIANT = new MobVariant("resonant_creeper", "resonant_health_initialized", EntityTypes.CREEPER);
+    static final AttachmentType<State> STATE = AttachmentRegistry.create(Govnoshevanie2.id("resonant_runtime"));
+    private static final net.minecraft.resources.Identifier SPEED = Govnoshevanie2.id("resonant_speed");
+    public static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE,
+            Govnoshevanie2.id("entities/resonant_creeper"));
+    private ResonantCreeper() {}
+
+    public static boolean isResonant(Entity entity) { return VARIANT.matches(entity); }
+    public static void prepareSummon(CompoundTag data) { VARIANT.prepareSummon(data); }
+
+    public static void prepareTracking(Entity entity) {
+        if (!(entity instanceof Creeper creeper) || !VARIANT.select(creeper)) return;
+        VARIANT.health(creeper, 75);
+        var speed = creeper.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (!speed.hasModifier(SPEED)) speed.addPermanentModifier(new AttributeModifier(SPEED, 2,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        creeper.getGoalSelector().removeAllGoals(goal -> goal instanceof SwellGoal
+                || goal instanceof MeleeAttackGoal || goal instanceof RangeGoal);
+        creeper.getGoalSelector().addGoal(2, new RangeGoal(creeper));
+        var data = (AttachmentTarget)creeper;
+        var old = data.getAttached(STATE);
+        if (old != null) old.close();
+        data.setAttached(STATE, new State(creeper));
+        if (PolymerEntity.get(creeper) instanceof ResonantCreeperPresentation presentation) presentation.close();
+        PolymerEntityUtils.setPolymerEntity(creeper, new ResonantCreeperPresentation(creeper));
+    }
+
+    public static void initialize() {
+        PolymerEntityUtils.registerPolymerEntityConstructor(EntityTypes.CREEPER,
+                creeper -> isResonant(creeper) ? new ResonantCreeperPresentation(creeper) : null);
+        ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+            if (!isResonant(entity)) return;
+            var state = ((AttachmentTarget)entity).getAttached(STATE);
+            if (state != null) state.close();
+            if (PolymerEntity.get(entity) instanceof ResonantCreeperPresentation presentation) presentation.close();
+        });
+    }
+
+    public static void tick(Creeper creeper) {
+        var state = ((AttachmentTarget)creeper).getAttached(STATE);
+        if (state != null) state.tick();
+    }
+
+    private static ServerPlayer target(Creeper creeper) {
+        return creeper.isAlive() && !creeper.isNoAi() && creeper.getTarget() instanceof ServerPlayer player
+                && player.isAlive() && !player.isSpectator() && !player.isCreative()
+                && player.level() == creeper.level() ? player : null;
+    }
+
+    private static final class RangeGoal extends Goal {
+        private final Creeper creeper;
+        private int pathCooldown;
+        RangeGoal(Creeper creeper) { this.creeper = creeper; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canUse() { return target(creeper) != null; }
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public void stop() { creeper.getNavigation().stop(); }
+        @Override public void tick() {
+            var player = target(creeper);
+            if (player == null) return;
+            creeper.getLookControl().setLookAt(player, 30, 30);
+            if (--pathCooldown > 0) return;
+            pathCooldown = 10;
+            double distance = creeper.position().subtract(player.position()).horizontalDistance();
+            if (distance < 12) {
+                creeper.getNavigation().stop();
+                var away = DefaultRandomPos.getPosAway(creeper, 16, 7, player.position());
+                if (away != null && away.subtract(player.position()).horizontalDistance() >= 10)
+                    creeper.getNavigation().moveTo(away.x, away.y, away.z, 1);
+            } else if (distance > 16) {
+                var away = creeper.position().subtract(player.position()).multiply(1, 0, 1).normalize().scale(13);
+                var destination = player.position().add(away);
+                creeper.getNavigation().moveTo(destination.x, destination.y, destination.z, 1);
+            }
+            else creeper.getNavigation().stop();
+        }
+    }
+
+    static final class State implements AutoCloseable {
+        final Creeper creeper;
+        final ArrayList<WarningSphere> warnings = new ArrayList<>(3);
+        ServerPlayer victim;
+        Vec3 anchor, direction;
+        int waveTick;
+        State(Creeper creeper) { this.creeper = creeper; }
+        void tick() {
+            var player = target(creeper);
+            if (player == null || !creeper.getSensing().hasLineOfSight(player)) { close(); return; }
+            if (victim != player) { close(); victim = player; }
+            var level = (ServerLevel)creeper.level();
+            for (int i = warnings.size()-1; i >= 0; i--) {
+                var warning = warnings.get(i);
+                if (warning.tick()) {
+                    warnings.remove(i); warning.close(); blast(level, warning.center(), creeper);
+                    if (!creeper.isAlive()) { close(); return; }
+                }
+            }
+            if (waveTick == 0) {
+                anchor = player.position();
+                double angle = creeper.getRandom().nextDouble() * Math.PI * 2;
+                direction = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+            }
+            if (waveTick % 20 == 0) {
+                var at = anchor.add(direction.scale(10 - waveTick / 20 * 5));
+                Vec3 center = surfaceCenter(level, at);
+                if (center != null) warnings.add(new WarningSphere(level, center));
+            }
+            waveTick = (waveTick + 1) % 100;
+        }
+        @Override public void close() {
+            for (var warning : warnings) warning.close();
+            warnings.clear(); victim = null; waveTick = 0;
+        }
+    }
+
+    /** Search the seven-block vertical interval in already loaded chunks, including partial top faces. */
+    static Vec3 surfaceCenter(ServerLevel level, Vec3 playerPlane) {
+        double start = playerPlane.y + 6, bottom = start - 6;
+        int x = (int)Math.floor(playerPlane.x), z = (int)Math.floor(playerPlane.z);
+        var chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+        if (chunk == null) return null;
+        for (int y = Math.min((int)Math.floor(start), level.getMaxY()-1);
+                y >= Math.max((int)Math.floor(bottom)-1, level.getMinY()); y--) {
+            var pos = new BlockPos(x, y, z);
+            if (!level.getWorldBorder().isWithinBounds(pos)) return null;
+            var state = chunk.getBlockState(pos);
+            double surface = Double.NEGATIVE_INFINITY;
+            for (var box : state.getCollisionShape(level, pos).toAabbs()) {
+                double px = playerPlane.x - x, pz = playerPlane.z - z, top = y + box.maxY;
+                if (px >= box.minX && px <= box.maxX && pz >= box.minZ && pz <= box.maxZ
+                        && top <= start + 1e-6 && top >= bottom - 1e-6)
+                    surface = Math.max(surface, top);
+            }
+            if (surface != Double.NEGATIVE_INFINITY) return new Vec3(playerPlane.x, surface + 1, playerPlane.z);
+        }
+        return playerPlane.add(0, 1, 0);
+    }
+
+    static float damage(double distance) { return (float)(16 - 14 * Math.clamp(distance / 2, 0, 1)); }
+
+    static void blast(ServerLevel level, Vec3 center, Creeper owner) {
+        var source = new CenteredExplosion(level.damageSources().explosion(owner, owner), owner, center);
+        // Geometry query only: walls never attenuate this explicitly telegraphed blast.
+        for (var entity : level.getEntities((Entity)null, new AABB(center, center).inflate(2),
+                entity -> !entity.isRemoved() && !entity.isSpectator())) {
+            var box = entity.getBoundingBox();
+            double dx = Math.max(box.minX-center.x, Math.max(0, center.x-box.maxX));
+            double dy = Math.max(box.minY-center.y, Math.max(0, center.y-box.maxY));
+            double dz = Math.max(box.minZ-center.z, Math.max(0, center.z-box.maxZ));
+            double distance = Math.sqrt(dx*dx + dy*dy + dz*dz);
+            if (distance > 2) continue;
+            var motion = entity.getDeltaMovement();
+            entity.hurtServer(level, source, damage(distance));
+            if (entity.isRemoved()) continue;
+            var direction = box.getCenter().subtract(center);
+            direction = direction.lengthSqr() < 1e-8 ? new Vec3(0, 1, 0) : direction.normalize();
+            entity.setDeltaMovement(motion.add(direction.scale(1 - distance / 2)).add(0, 1, 0));
+            entity.syncVelocity = true;
+            if (entity instanceof ServerPlayer player) player.connection.send(new ClientboundSetEntityMotionPacket(entity));
+        }
+        level.sendParticles(ParticleTypes.EXPLOSION, center.x, center.y, center.z, 8, .7, .7, .7, .05);
+        level.playSound(null, BlockPos.containing(center), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE,
+                1, .9f + level.getRandom().nextFloat() * .2f);
+    }
+
+    private static final class CenteredExplosion extends DamageSource {
+        private final Vec3 center;
+        CenteredExplosion(DamageSource original, Entity owner, Vec3 center) {
+            super(original.typeHolder(), owner, owner); this.center = center;
+        }
+        @Override public Vec3 getSourcePosition() { return center; }
+    }
+}

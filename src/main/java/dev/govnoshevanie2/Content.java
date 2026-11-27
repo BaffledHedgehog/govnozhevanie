@@ -38,6 +38,12 @@ public final class Content {
     public static final Item SHARD = simpleItem("serenotenous_shard");
     public static final Item ORB = simpleItem("serenotenous_orb");
     public static final Item PHASE_ECHO = simpleItem("phaseleon_echo");
+    // All six creeper parts reuse the existing server-only display-model carrier.
+    public static final Item RESONANT_CREEPER_MODEL = PHASE_ECHO;
+    public static final Item DRILLING_SUSPENSION = item("drilling_suspension", p -> new DrillingSuspensionItem(
+            p.component(DataComponents.LORE, new ItemLore(List.of(
+                    description("item.govnoshevanie2.drilling_suspension.action").copy().withStyle(ChatFormatting.YELLOW)
+                            .append(description("item.govnoshevanie2.drilling_suspension.description")))))));
     public static final Item TRANSFORMING_LENS = item("transforming_lens", p ->
             new SimplePolymerItem(described(p, "transforming_lens"), Items.AMETHYST_SHARD, true));
     public static final Item REACTING_SPYGLASS = item("reacting_spyglass", p ->
@@ -78,6 +84,7 @@ public final class Content {
         SoundPatcher.convertIntoServerSound(SoundType.WOOD);
         SoundPatcher.convertIntoServerSound(net.minecraft.sounds.SoundEvents.SPYGLASS_USE);
         summonMob("phaseleon_zombie", EntityTypes.ZOMBIE, PhaseleonZombie::prepareSummon);
+        summonMob("resonant_creeper", EntityTypes.CREEPER, ResonantCreeper::prepareSummon);
         MobSummons.initialize();
         TelescopeVision.initialize();
         PhantomPearls.initialize();

@@ -24,6 +24,12 @@ REQUIRED_ASSETS = {
     "assets/govnoshevanie2/items/reacting_spyglass.json",
     "assets/govnoshevanie2/items/transforming_lens.json",
     "assets/govnoshevanie2/items/scope_control.json",
+    "assets/govnoshevanie2/items/drilling_suspension.json",
+    "assets/govnoshevanie2/textures/item/drilling_suspension.png",
+    "assets/govnoshevanie2/textures/item/resonant_creeper.png",
+    "assets/govnoshevanie2/items/warning_sphere.json",
+    "assets/govnoshevanie2/models/item/warning_sphere.json",
+    "assets/govnoshevanie2/textures/item/warning_sphere.png",
     "assets/govnoshevanie2/items/scope_ore_marker.json",
     "assets/govnoshevanie2/models/item/scope_ore_marker.json",
     "assets/govnoshevanie2/textures/item/shade_oculus.png",
@@ -65,6 +71,11 @@ REQUIRED_ASSETS.update(
     f"assets/govnoshevanie2/{category}/phaseleon_echo_{part}.json"
     for category in ("items", "models/item")
     for part in ("head", "body", "right_arm", "left_arm", "right_leg", "left_leg")
+)
+REQUIRED_ASSETS.update(
+    f"assets/govnoshevanie2/{category}/resonant_creeper_{part}.json"
+    for category in ("items", "models/item")
+    for part in ("head", "body", "right_hind_leg", "left_hind_leg", "right_front_leg", "left_front_leg")
 )
 
 
@@ -236,6 +247,8 @@ def validate_assets(pack: zipfile.ZipFile, *, require_pack_metadata: bool = Fals
                                 missing_refs.append(f"{name} -> {reference}")
                     elif key == "textures" and isinstance(value, dict):
                         for texture in value.values():
+                            if isinstance(texture, dict):
+                                texture = texture.get("sprite")
                             if not isinstance(texture, str) or texture.startswith("#"):
                                 continue
                             namespace, _, texture_name = texture.partition(":")

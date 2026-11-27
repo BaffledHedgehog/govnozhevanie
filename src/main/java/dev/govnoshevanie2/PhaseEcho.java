@@ -4,9 +4,6 @@ import eu.pb4.polymer.core.api.entity.PolymerEntity;
 import eu.pb4.polymer.virtualentity.api.ElementHolder;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.WalkAnimationState;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -24,40 +21,12 @@ public final class PhaseEcho {
 
     /** Mirrors the native avatar walk filter; updated only for an already tracked phase zombie. */
     public static final class Motion {
-        private final WalkAnimationState walk = new WalkAnimationState();
-        private double x, z, targetX, targetZ;
-        private int lastTick, interpolationTicks, age;
-        public Motion(Zombie zombie) { resetPosition(zombie); targetX = x; targetZ = z; }
-        private void resetPosition(Zombie zombie) {
-            x = zombie.getX(); z = zombie.getZ(); lastTick = zombie.tickCount;
-        }
-        public void tick(Zombie zombie) {
-            if (lastTick == zombie.tickCount) return;
-            if (zombie.tickCount - lastTick > 2) {
-                walk.stop(); age = 0; resetPosition(zombie); targetX = x; targetZ = z;
-            }
-            double dx = interpolationTicks > 0 ? (targetX - x) / interpolationTicks : 0;
-            double dz = interpolationTicks > 0 ? (targetZ - z) / interpolationTicks : 0;
-            x += dx; z += dz;
-            if (interpolationTicks > 0) interpolationTicks--;
-            if (zombie.isPassenger() || !zombie.isAlive()) walk.stop();
-            else walk.update(Math.min((float)Math.sqrt(dx * dx + dz * dz) * 4, 1), .4f, 1);
-            lastTick = zombie.tickCount;
-            age++;
-        }
-        public void receiveMovement(Zombie zombie) {
-            targetX = zombie.getX(); targetZ = zombie.getZ(); interpolationTicks = 3;
-        }
-        public void teleported(Zombie zombie) {
-            resetPosition(zombie); targetX = x; targetZ = z; interpolationTicks = 0;
-        }
-        public HumanoidPose.Part[] snapshot(Zombie zombie) {
-            var swing = zombie.getCurrentSwing();
-            boolean left = swing != null && swing.hand().asArm(zombie.getMainArm()) == HumanoidArm.LEFT;
-            return HumanoidPose.capture(Mth.wrapDegrees(zombie.yHeadRot - zombie.yBodyRot) * Mth.DEG_TO_RAD,
-                    zombie.getXRot() * Mth.DEG_TO_RAD, walk.position(), walk.speed(), age,
-                    zombie.getSwingAnimation(1), left, zombie.isCrouching(), zombie.isPassenger());
-        }
+        private final TrackedMobMotion motion;
+        public Motion(Zombie zombie) { motion = new TrackedMobMotion(zombie); }
+        public void tick(Zombie zombie) { motion.tick(zombie); }
+        public void receiveMovement(Zombie zombie) { motion.receiveMovement(zombie); }
+        public void teleported(Zombie zombie) { motion.teleported(zombie); }
+        public HumanoidPose.Part[] snapshot(Zombie zombie) { return motion.snapshot(zombie); }
     }
 
     public PhaseEcho(Zombie zombie) {

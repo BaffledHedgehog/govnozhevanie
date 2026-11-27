@@ -121,10 +121,16 @@ public final class TelescopeVision {
 
     public static byte visibleFlags(byte flags) { return (byte)((flags & ~0x20) | 0x40); }
 
+    private static byte visibleFlags(Mob mob, byte flags) {
+        // This mob's real client creeper supplies only the outline/hitbox; its custom
+        // textured body is a virtual model, including when viewed through the scope.
+        return mob != null && ResonantCreeper.isResonant(mob) ? (byte)(flags | 0x60) : visibleFlags(flags);
+    }
+
     private static void sendFlags(ServerPlayer player, Mob mob) {
         var accessor = EntityFlagsAccess.govnoshevanie2$flags();
         byte flags = mob.getEntityData().get(accessor);
-        if (isTarget(player, mob)) flags = visibleFlags(flags);
+        if (isTarget(player, mob)) flags = visibleFlags(mob, flags);
         var packet = new ClientboundSetEntityDataPacket(mob.getId(), List.of(SynchedEntityData.DataValue.create(accessor, flags)));
         PolymerEntityUtils.setEntityContext(packet, mob);
         player.connection.send(packet);
@@ -193,12 +199,13 @@ public final class TelescopeVision {
             return packet;
         }
         if (packet instanceof ClientboundSetEntityDataPacket data && session.ids.contains(data.id())) {
+            var target = session.mobs.get(data.id());
             int id = EntityFlagsAccess.govnoshevanie2$flags().id();
             var values = new ArrayList<SynchedEntityData.DataValue<?>>(data.packedItems());
             boolean changed = false;
             for (int i=0; i<values.size(); i++) if (values.get(i).id() == id
-                    && (Byte)values.get(i).value() != visibleFlags((Byte)values.get(i).value())) {
-                values.set(i,SynchedEntityData.DataValue.create(EntityFlagsAccess.govnoshevanie2$flags(), visibleFlags((Byte)values.get(i).value())));
+                    && (Byte)values.get(i).value() != visibleFlags(target, (Byte)values.get(i).value())) {
+                values.set(i,SynchedEntityData.DataValue.create(EntityFlagsAccess.govnoshevanie2$flags(), visibleFlags(target, (Byte)values.get(i).value())));
                 changed = true;
             }
             if (changed) {

@@ -32,5 +32,9 @@
   "subtitles.govnoshevanie2.scope_open": "Телескоп открывается",
   "subtitles.govnoshevanie2.drill_place_fine": "Бур подключается к руде",
   "subtitles.govnoshevanie2.drill_place_not_fine": "Бур без рудного патча",
-  "subtitles.govnoshevanie2.drill_loot": "Бур добывает предметы"
+  "subtitles.govnoshevanie2.drill_loot": "Бур добывает предметы",
+  "entity.govnoshevanie2.resonant_creeper": "Чудище Иранское",
+  "item.govnoshevanie2.drilling_suspension": "Буровая суспензия",
+  "item.govnoshevanie2.drilling_suspension.action": "ПКМ по блоку: ",
+  "item.govnoshevanie2.drilling_suspension.description": "вибровзрывом добывает все руды в области 5x5 ниже точки срабатывания"
 }

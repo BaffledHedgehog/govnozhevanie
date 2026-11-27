@@ -32,5 +32,9 @@
   "subtitles.govnoshevanie2.scope_open": "Scope opens",
   "subtitles.govnoshevanie2.drill_place_fine": "Drill connects to ore",
   "subtitles.govnoshevanie2.drill_place_not_fine": "Drill has no ore patch",
-  "subtitles.govnoshevanie2.drill_loot": "Drill produces loot"
+  "subtitles.govnoshevanie2.drill_loot": "Drill produces loot",
+  "entity.govnoshevanie2.resonant_creeper": "Iranian Monster",
+  "item.govnoshevanie2.drilling_suspension": "Drilling Suspension",
+  "item.govnoshevanie2.drilling_suspension.action": "Right-click a block: ",
+  "item.govnoshevanie2.drilling_suspension.description": "mines all ores in a 5x5 area below the activation point with a vibroblast"
 }

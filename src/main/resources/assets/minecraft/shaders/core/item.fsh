@@ -57,6 +57,12 @@ vec4 calculateFinalColor(vec4 color) {
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
     vec4 materialColor = vertexColor;
+    // Adapted academy warning sphere material: preserve its translucent orange shell.
+    // Exact RGBA distinguishes it from ordinary item textures and our other alpha tags.
+    if (all(equal(ivec4(round(color * 255.0)), ivec4(255, 142, 50, 249)))) {
+        color.a = 0.20;
+        materialColor.rgb = vec3(1.0);
+    }
     // The material's actual sprite alpha is 20/255. Dither its coverage so cutout item
     // pipelines can show it too; leave unrelated low-alpha textures untouched.
     bool phantomPearl = vertexColor.b > 0.02 &&
