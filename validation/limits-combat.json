@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "stored_enchantment_level": 512,
+  "wire_enchantment_level": 255,
+  "polymer_restored_level": 512,
+  "movement_attribute": 2048,
+  "melee_direction": [
+    "up",
+    "down"
+  ],
+  "native_verify": "PASS",
+  "temporary_forceloads": 0,
+  "ledger_queue_drained": true
+}

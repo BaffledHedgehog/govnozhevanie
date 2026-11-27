@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "checks": [
+    "saved_owner_and_native_tickets_restored_after_restart",
+    "last_owner_removal_releases_tickets"
+  ],
+  "failures": [],
+  "before_restart_checks": [
+    "far_patch_frontier_initially_unloaded",
+    "missing_frontier_requests_short_lease",
+    "two_drills_own_the_valid_natural_patch_across_chunk_seams",
+    "no_copper_heart_or_core_ticket_in_fixture_chunks",
+    "shared_ticket_survives_first_owner_removal"
+  ]
+}

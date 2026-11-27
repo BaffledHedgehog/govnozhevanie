@@ -51,6 +51,8 @@ public final class DrillProductionData {
     public static void changed(LevelChunk chunk, BlockPos pos, BlockState oldState, BlockState newState) {
         if (oldState == null || !(chunk.getLevel() instanceof ServerLevel level) || !level.getServer().isSameThread()) return;
         if (!oldState.is(Content.LIVING_DRILL) && (newState == null || !newState.is(Content.LIVING_DRILL))) return;
+        if (oldState.is(Content.LIVING_DRILL) && (newState == null || !newState.is(Content.LIVING_DRILL)))
+            LivingDrillChunks.deactivate(level, pos.asLong());
         data(chunk).machineRevision++;
         chunk.markUnsaved();
     }

@@ -5,6 +5,7 @@ import dev.govnoshevanie2.PistonChunkGuard;
 import dev.govnoshevanie2.OreOrigins;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.SignalGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -97,8 +98,11 @@ abstract class PistonBaseBlockMixin {
     @Redirect(method = "moveBlocks(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Z)Z",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/block/piston/PistonStructureResolver;getToPush()Ljava/util/List;"))
-    private List<BlockPos> govnoshevanie2$captureOreOrigins(PistonStructureResolver resolver) {
-        return OreOrigins.capturePistonSources(resolver.getToPush());
+    private List<BlockPos> govnoshevanie2$captureOreOrigins(PistonStructureResolver resolver,
+            @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) Level level) {
+        var sources = OreOrigins.capturePistonSources(resolver.getToPush());
+        if (level instanceof ServerLevel server) dev.govnoshevanie2.PistonMotion.prepare(server, sources);
+        return sources;
     }
 
     @Inject(method = "moveBlocks(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Z)Z",

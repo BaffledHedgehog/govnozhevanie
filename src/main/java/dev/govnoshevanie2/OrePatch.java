@@ -16,6 +16,7 @@ public final class OrePatch {
     public enum Status { MORE, READY, TOO_SMALL, UNLOADED, TOO_LARGE, CHANGED }
     private final ServerLevel level;
     private final boolean minimumOnly;
+    private final long machineOwner;
     private final LongOpenHashSet seen = new LongOpenHashSet();
     private final LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
     private final Long2ObjectOpenHashMap<ChunkSnapshot> chunks = new Long2ObjectOpenHashMap<>();
@@ -28,10 +29,18 @@ public final class OrePatch {
     private boolean unloaded;
 
     public OrePatch(ServerLevel level, BlockPos start, boolean minimumOnly) {
+        this(level, start, minimumOnly, Long.MIN_VALUE);
+    }
+
+    public OrePatch(ServerLevel level, BlockPos start, boolean minimumOnly, long machineOwner) {
         this.level = level;
         this.minimumOnly = minimumOnly;
+        this.machineOwner = machineOwner;
         var chunk = level.getChunkSource().getChunkNow(start.getX() >> 4, start.getZ() >> 4);
-        if (chunk == null) unloaded = true;
+        if (chunk == null) {
+            unloaded = true;
+            request(start.getX() >> 4, start.getZ() >> 4);
+        }
         else {
             remember(start.getX() >> 4, start.getZ() >> 4, chunk);
             if (OreOrigins.isNatural(chunk, start, chunk.getBlockState(start))) add(start.asLong());
@@ -58,6 +67,24 @@ public final class OrePatch {
 
     /** Stable for every complete scan of the same component, regardless of its starting ore. */
     public long patchKey() { return patchKey; }
+
+    /** Chunk anchors sampled while traversing this patch, including empty border chunks. */
+    LongOpenHashSet observedChunks() {
+        var result = new LongOpenHashSet(chunks.size());
+        for (long key : chunks.keySet())
+            result.add(net.minecraft.world.level.ChunkPos.pack((int)(key >> 32), (int)key));
+        return result;
+    }
+
+    /** Requests missing chunks found by validation before this transient scan is discarded. */
+    void requestMissingChunks() {
+        if (minimumOnly || machineOwner == Long.MIN_VALUE) return;
+        for (var entry : chunks.long2ObjectEntrySet()) {
+            long key = entry.getLongKey();
+            int chunkX = (int)(key >> 32), chunkZ = (int)key;
+            if (level.getChunkSource().getChunkNow(chunkX, chunkZ) == null) request(chunkX, chunkZ);
+        }
+    }
 
     /** Validates all chunk observations without loading or creating attachment data. */
     public Status validate() {
@@ -86,7 +113,11 @@ public final class OrePatch {
                 long packed = probe.asLong();
                 if (seen.contains(packed)) continue;
                 var chunk = level.getChunkSource().getChunkNow(probe.getX() >> 4, probe.getZ() >> 4);
-                if (chunk == null) { unloaded = true; continue; }
+                if (chunk == null) {
+                    unloaded = true;
+                    request(probe.getX() >> 4, probe.getZ() >> 4);
+                    continue;
+                }
                 if (!remember(probe.getX() >> 4, probe.getZ() >> 4, chunk)) return Status.CHANGED;
                 var state = chunk.getBlockState(probe);
                 if (!OreOrigins.isNatural(chunk, probe, state)) continue;
@@ -113,6 +144,11 @@ public final class OrePatch {
         }
         return previous.chunk == chunk && previous.oreRevision == OreOrigins.revision(chunk)
                 && previous.machineRevision == DrillProductionData.machineRevision(chunk);
+    }
+
+    private void request(int chunkX, int chunkZ) {
+        if (!minimumOnly && machineOwner != Long.MIN_VALUE)
+            LivingDrillChunks.request(level, machineOwner, chunkX, chunkZ);
     }
 
     private static long chunkKey(int chunkX, int chunkZ) {

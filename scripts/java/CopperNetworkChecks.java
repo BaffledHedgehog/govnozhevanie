@@ -137,12 +137,21 @@ public final class CopperNetworkChecks {
             var miner = data.miners.get(CORE.asLong());
             Container near = HopperBlockEntity.getContainerAt(level, NEAR_CHEST);
             Container far = HopperBlockEntity.getContainerAt(level, FAR_CHEST);
+            require(level.getBlockState(TARGET).is(Blocks.STONE) && count(near, Items.COBBLESTONE) == 0,
+                    "first paid tick preserves a partially mined stone block");
+            for (int tick = 1; tick < 6; tick++) {
+                // This synchronous fixture represents separate ticks without changing world time.
+                data.miners.put(CORE.asLong(), new MechanismMiner.State(miner.cursor(), -1, 0,
+                        java.util.Optional.of(actor.getGameProfile().id()), java.util.Optional.of(actor.getGameProfile().name())));
+                network.tick();
+                miner = data.miners.get(CORE.asLong());
+            }
             require(level.getBlockState(TARGET).isAir() && count(near, Items.COBBLESTONE) == 1
                             && count(far, Items.COBBLESTONE) == 0,
-                    "powered core breaks one stone and routes its drop to the nearest chest");
+                    "six diamond-tool ticks break stone and route its drop to the nearest chest");
             require(miner != null && miner.lastGameTick() == level.getGameTime() && miner.cursor() > 0
                             && CopperNetworks.voltage(level, WIRE_QUERY) == 950,
-                    "native network tick consumes 50 once and stores the current world tick cursor");
+                    "each productive network tick consumes 50 and stores the current world tick cursor");
 
             var encoded = MechanismMiner.CODEC.encodeStart(NbtOps.INSTANCE, miner).getOrThrow();
             var decoded = MechanismMiner.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
@@ -165,9 +174,9 @@ public final class CopperNetworkChecks {
                     "one 25-point pulse cannot mine or preserve energy into an earlier tick");
             network.pulse(LODESTONE);
             network.tick();
-            require(CopperNetworks.voltage(level, WIRE_QUERY) == 0 && level.getBlockState(TARGET).isAir()
-                            && count(near, Items.COBBLESTONE) == 2,
-                    "two same-tick pulses provide exactly 50 and mine one block");
+            require(CopperNetworks.voltage(level, WIRE_QUERY) == 0 && level.getBlockState(TARGET).is(Blocks.STONE)
+                            && count(near, Items.COBBLESTONE) == 1,
+                    "two same-tick pulses provide exactly one paid diamond-tool tick");
             status = "PASS";
         } finally {
             for (BlockPos pos : List.of(NEAR_CHEST, FAR_CHEST)) clearContainer(level, pos);

@@ -91,26 +91,38 @@ public final class LivingDrillBlockEntity extends BlockEntity {
             if (status != OrePatch.Status.READY) {
                 cracks.reset(level);
                 crackLeader = Long.MIN_VALUE;
+                LivingDrillChunks.deactivate(level, worldPosition.asLong());
+                if (status == OrePatch.Status.UNLOADED) search.requestMissingChunks();
                 search = null;
                 patchReady = false;
                 if (status == OrePatch.Status.UNLOADED) { schedule(level, 20); return; }
             }
         }
-        if (search == null) { search = new OrePatch(level, worldPosition.below(), false); patchReady = false; }
+        if (search == null) {
+            search = new OrePatch(level, worldPosition.below(), false, worldPosition.asLong());
+            patchReady = false;
+        }
         if (!patchReady) {
             int allowance = MachineWorkBudget.claim(level, 256);
             if (allowance == 0) { schedule(level, 1); return; }
             var status = search.step(allowance);
             if (status == OrePatch.Status.MORE) { schedule(level, 1); return; }
             if (status != OrePatch.Status.READY) {
+                if (status == OrePatch.Status.UNLOADED) search.requestMissingChunks();
+                else LivingDrillChunks.deactivate(level, worldPosition.asLong());
                 search = null;
                 schedule(level, status == OrePatch.Status.UNLOADED ? 20 : status == OrePatch.Status.CHANGED ? 1 : 600);
+                return;
+            }
+            if (!LivingDrillChunks.activate(level, worldPosition.asLong(), search.observedChunks())) {
+                schedule(level, 20);
                 return;
             }
             patchReady = true;
         }
         if (search.drills.isEmpty()) {
             cracks.reset(level); crackLeader = Long.MIN_VALUE;
+            LivingDrillChunks.deactivate(level, worldPosition.asLong());
             search = null; patchReady = false; schedule(level, 600); return;
         }
 
@@ -178,7 +190,7 @@ public final class LivingDrillBlockEntity extends BlockEntity {
         if (!output.isEmpty()) level.playSound(null, worldPosition, Content.DRILL_LOOT, SoundSource.BLOCKS, 1.0F, 1.0F);
         var next = DrillProductionData.update(level, patchKey, level.getGameTime(), search == null ? 8 : search.positions.size());
         if (next == null) { schedule(level, 20); return; }
-        if (search == null) { cracks.reset(level); schedule(level, 1); }
+        if (search == null) { cracks.reset(level); LivingDrillChunks.deactivate(level, worldPosition.asLong()); schedule(level, 1); }
         else if (next.due() > 0) schedule(level, 1);
         else {
             int workDelay = (int)Math.max(1, Math.min(Integer.MAX_VALUE,

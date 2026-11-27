@@ -43,7 +43,12 @@
     "PistonStructureResolverMixin",
     "ItemPropertiesAccessor",
     "ItemStackDefaultsMixin",
-    "StairsOutputMixin"
+    "StairsOutputMixin",
+    "MovementSpeedAttributeMixin",
+    "MovementPacketLimitMixin",
+    "ItemEnchantmentsLevelCodecMixin",
+    "ItemEnchantmentsMutableMixin",
+    "DirectionalMeleeKnockbackMixin"
   ],
   "injectors": {
     "defaultRequire": 1

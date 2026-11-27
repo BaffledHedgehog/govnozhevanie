@@ -12,7 +12,6 @@ import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,8 +44,8 @@ public final class MechanismMiner {
     private MechanismMiner() {}
 
     /**
-     * Examines at most 64 positions and breaks at most one block. Returns true only after
-     * a successful native break, so callers can charge the core's energy exactly once.
+     * Examines at most 64 positions and performs one diamond-tool work tick.
+     * A productive tick consumes energy even before the block finally breaks.
      */
     public static boolean work(ServerLevel level, BlockPos core, State state, List<Port> containers) {
         long gameTick = level.getGameTime();
@@ -91,21 +90,22 @@ public final class MechanismMiner {
                 continue;
             }
 
-            BlockEntity blockEntity = level.getBlockEntity(target);
             if (MachineWorkBudget.claim(level, 8) < 8) return false;
-            if (destroyOne(level, target, blockState, blockEntity, state, core, orderedContainers)) {
-                state.advance(totalPositions, gameTick);
-                state.lastGameTick = gameTick;
-                return true;
+            var chunk = level.getChunkSource().getChunkNow(target.getX() >> 4, target.getZ() >> 4);
+            var progress = MiningDamage.get(chunk, target, blockState);
+            state.lastGameTick = gameTick;
+            if (progress.hit(level, target, blockState)) {
+                if (destroyOne(level, target, blockState, level.getBlockEntity(target), state, core,
+                        orderedContainers, progress.tool)) state.advance(totalPositions, gameTick);
             }
-            if (state.advance(totalPositions, gameTick)) return false;
+            return true;
         }
         return false;
     }
 
     private static boolean destroyOne(ServerLevel level, BlockPos pos, BlockState state, BlockEntity blockEntity,
-                                      State machine, BlockPos core, List<Port> containers) {
-        ItemStack miningTool = new ItemStack(Items.NETHERITE_PICKAXE);
+                                      State machine, BlockPos core, List<Port> containers, ItemStack tool) {
+        ItemStack miningTool = tool.copy();
         miningTool.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
         Vec3 output = new Vec3(core.getX() + 0.5, core.getY() - 0.25, core.getZ() + 0.5);
         try (MiningDrops.Scope ignored = MiningDrops.open(level, output,
@@ -129,7 +129,7 @@ public final class MechanismMiner {
             }
 
             // Unowned/setblock-placed machines do not invent an actor. Supply the normal
-            // netherite-pick loot context explicitly after vanilla removes the block.
+            // diamond-tool loot context explicitly after vanilla removes the block.
             if (!level.destroyBlock(pos, false, (Entity) null)) return false;
             Block.dropResources(state, level, pos, blockEntity, null, miningTool);
             return true;

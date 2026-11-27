@@ -29,7 +29,7 @@ public final class StackAndStairs {
         var menuSlot = player.inventoryMenu.getSlot(slot);
         if (menuSlot.container != player.getInventory()) return;
         var stack = menuSlot.getItem();
-        if (!STACKED.contains(stack.getItem())) return;
+        if (!STACKED.contains(stack.getItem()) && !EnchantmentLevels.hasHighLevels(stack)) return;
         player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket(
                 menuSlot.getContainerSlot(), stack.copy()));
     }
@@ -37,7 +37,8 @@ public final class StackAndStairs {
     public static boolean usesStackSize64(ResourceKey<Item> key) {
         if (key == null) return false;
         var id = key.identifier();
-        if (!id.getNamespace().equals("minecraft")) return id.toString().equals("govnoshevanie2:phantom_ender_pearl");
+        if (!id.getNamespace().equals("minecraft")) return id.toString().equals("govnoshevanie2:phantom_ender_pearl")
+                || id.toString().equals("govnoshevanie2:obscene_ball");
         String path = id.getPath();
         return switch (path) {
             case "ender_pearl", "snowball", "egg", "blue_egg", "brown_egg", "minecart", "chest_minecart",

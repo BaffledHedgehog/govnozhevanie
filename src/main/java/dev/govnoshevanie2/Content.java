@@ -45,7 +45,7 @@ public final class Content {
                     description("item.govnoshevanie2.drilling_suspension.action").copy().withStyle(ChatFormatting.YELLOW)
                             .append(description("item.govnoshevanie2.drilling_suspension.description")),
                     description("item.govnoshevanie2.drilling_suspension.brewing"))))));
-    public static final Item OBSCENE_BALL = item("obscene_ball", p -> new ObsceneBallItem(described(p.stacksTo(1), "obscene_ball")));
+    public static final Item OBSCENE_BALL = item("obscene_ball", p -> new ObsceneBallItem(described(p.stacksTo(64), "obscene_ball")));
     public static final Item TRANSFORMING_LENS = item("transforming_lens", p ->
             new SimplePolymerItem(described(p, "transforming_lens"), Items.AMETHYST_SHARD, true));
     public static final Item REACTING_SPYGLASS = item("reacting_spyglass", p ->
@@ -70,6 +70,9 @@ public final class Content {
             Items.AMETHYST_SHARD, true));
     public static final Block MECHANISM_HEART = block("mechanism_heart", p ->
             new TexturedBlock(p.sound(SoundType.COPPER), "mechanism_heart"));
+    /** Packet-only stand-in: the vanilla client may push this state's lodestone model. */
+    public static final Block PISTON_LODESTONE_VISUAL = block("piston_lodestone_visual", p ->
+            new TexturedBlock(p, "piston_lodestone_visual"));
     public static final Item MECHANISM_HEART_ITEM = blockItem("mechanism_heart", MECHANISM_HEART,
             "block.govnoshevanie2.mechanism_heart.description", "block.govnoshevanie2.mechanism_heart.description.2",
             "block.govnoshevanie2.mechanism_heart.description.5", "block.govnoshevanie2.mechanism_heart.description.6");
@@ -109,6 +112,7 @@ public final class Content {
         TelescopeVision.initialize();
         PhantomPearls.initialize();
         StackAndStairs.initialize();
+        EnchantmentLevels.initialize();
         OreOrigins.initialize();
         DrillProductionData.initialize();
         StoryLoot.initialize();

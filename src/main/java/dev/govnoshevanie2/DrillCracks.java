@@ -203,7 +203,7 @@ final class DrillCracks {
         return true;
     }
 
-    private static int allocateBreakerId() {
+    static int allocateBreakerId() {
         int result = nextBreakerId--;
         if (nextBreakerId == -1 || nextBreakerId >= 0) nextBreakerId = -2;
         return result;
