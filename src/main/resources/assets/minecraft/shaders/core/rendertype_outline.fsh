@@ -12,10 +12,24 @@ layout(location = 0) out vec4 fragColor;
 
 const ivec2 PHASE_MARKER_PIXEL = ivec2(63, 63);
 const ivec4 PHASE_MARKER_RGBA = ivec4(184, 30, 255, 253);
+const ivec3 SCOPE_CONTROL_RGB = ivec3(17, 233, 199);
+const ivec3 SCOPE_TEAM_RGB = ivec3(255, 85, 255);
 
 void main() {
     vec4 textureColor = texture(Sampler0, texCoord0);
+    bool scopeController = all(equal(ivec3(round(vertexColor.rgb * 255.0)), SCOPE_CONTROL_RGB));
+    if (scopeController) {
+        if (int(round(textureColor.a * 255.0)) != 250) discard;
+        fragColor = vec4(vec3(SCOPE_CONTROL_RGB) / 255.0, 250.0 / 255.0);
+        return;
+    }
+    if (all(lessThan(ivec2(gl_FragCoord.xy), ivec2(2)))) discard;
     if (textureColor.a == 0.0) discard;
+
+    if (all(equal(ivec3(round(vertexColor.rgb * 255.0)), SCOPE_TEAM_RGB))) {
+        fragColor = vec4(vec3(SCOPE_TEAM_RGB) / 255.0, 1.0);
+        return;
+    }
 
     bool markedSkin = false;
     if (all(equal(textureSize(Sampler0, 0), ivec2(64, 64)))) {

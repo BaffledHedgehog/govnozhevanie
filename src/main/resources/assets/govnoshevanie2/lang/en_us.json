@@ -39,5 +39,10 @@
   "govnoshevanie2.scan.depth": "depth=%s..%s",
   "govnoshevanie2.scan.no_ore_chunks": "no ore bearing chunks",
   "govnoshevanie2.scan.ore_chunks": "ore bearing chunks=%s, ore per chunk=%s..%s",
-  "govnoshevanie2.scan.summary": "Govnoshevanie2 scan: radius=%s chunks, loaded chunks=%s, ore blocks=%s, outside natural biome=%s, outside natural depth=%s, outside natural vein size=%s, %s, %s. Moved ore can leave its natural generation biome, depth, or vein size. This scan did not load or generate chunks."
+  "govnoshevanie2.scan.summary": "Govnoshevanie2 scan: radius=%s chunks, loaded chunks=%s, ore blocks=%s, outside natural biome=%s, outside natural depth=%s, outside natural vein size=%s, %s, %s. Moved ore can leave its natural generation biome, depth, or vein size. This scan did not load or generate chunks.",
+  "item.govnoshevanie2.transforming_lens": "Transforming Lens",
+  "item.govnoshevanie2.transforming_lens.description": "Connects with a spyglass.",
+  "item.govnoshevanie2.reacting_spyglass": "Reactive Spyglass",
+  "item.govnoshevanie2.reacting_spyglass.description": "Helps search for life.",
+  "item.govnoshevanie2.scope_control": "Scope Control"
 }

@@ -55,6 +55,60 @@ def validate_item_atlas(archive: zipfile.ZipFile, names: set[str], errors: list[
                 errors.append(f"Item model texture is outside the item atlas: {name} -> {texture_id}")
 
 
+def validate_telescope_content(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
+    """Check the lens, spyglass recipe, and generated marker textures in the packaged JAR."""
+    expected_models = {
+        "transforming_lens": "govnoshevanie2:item/shade_oculus",
+        "reacting_spyglass": "govnoshevanie2:item/shade_spyglass",
+        "scope_control": "govnoshevanie2:item/scope_control",
+    }
+    for item, texture in expected_models.items():
+        item_path = f"assets/govnoshevanie2/items/{item}.json"
+        model_path = f"assets/govnoshevanie2/models/item/{item}.json"
+        if item_path not in names or model_path not in names:
+            errors.append(f"Missing packaged item definition/model for {item}")
+            continue
+        definition = json.loads(archive.read(item_path))
+        model_data = definition.get("model")
+        model_id = model_data.get("model") if isinstance(model_data, dict) else None
+        if model_id != f"govnoshevanie2:item/{item}":
+            errors.append(f"Unexpected item model id: {item_path} -> {model_id}")
+        model = json.loads(archive.read(model_path))
+        if model.get("parent") != "minecraft:item/generated" or model.get("textures", {}).get("layer0") != texture:
+            errors.append(f"Unexpected item texture model: {model_path}")
+
+    recipe_path = "data/govnoshevanie2/recipe/reacting_spyglass.json"
+    if recipe_path not in names:
+        errors.append(f"Missing packaged recipe: {recipe_path}")
+    else:
+        recipe = json.loads(archive.read(recipe_path))
+        if (recipe.get("type") != "minecraft:crafting_shapeless"
+                or recipe.get("category") != "misc"
+                or recipe.get("ingredients") != [
+                    "govnoshevanie2:transforming_lens", "minecraft:spyglass"]
+                or recipe.get("result", {}).get("id") != "govnoshevanie2:reacting_spyglass"):
+            errors.append(f"Unexpected reacting spyglass recipe contract: {recipe_path}")
+
+    ore_metadata = "assets/govnoshevanie2/textures/block/serenotenous_ore.png.mcmeta"
+    reacting_metadata = "assets/govnoshevanie2/textures/block/serenotenous_ore_reacting.png.mcmeta"
+    reacting_texture = "assets/govnoshevanie2/textures/block/serenotenous_ore_reacting.png"
+    reacting_model = "assets/govnoshevanie2/models/block/serenotenous_ore_reacting.json"
+    for path in (reacting_metadata, reacting_texture, reacting_model,
+                 "assets/govnoshevanie2/textures/item/scope_control.png"):
+        if path not in names:
+            errors.append(f"Missing packaged generated asset: {path}")
+    if reacting_model in names:
+        model = json.loads(archive.read(reacting_model))
+        textures = model.get("textures", {})
+        if (model.get("parent") != "minecraft:block/cube_all"
+                or textures.get("all") != "govnoshevanie2:block/serenotenous_ore_reacting"
+                or textures.get("particle") != "govnoshevanie2:block/serenotenous_ore_reacting"):
+            errors.append(f"Unexpected reacting ore block model contract: {reacting_model}")
+    if ore_metadata in names and reacting_metadata in names:
+        if archive.read(ore_metadata) != archive.read(reacting_metadata):
+            errors.append("Reacting ore animation metadata differs from the source ore metadata")
+
+
 def class_members(data: bytes) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
     """Inspect field/method descriptors without loading Minecraft or using reflection."""
     offset = 8
@@ -113,6 +167,8 @@ def validate_mixins(archive: zipfile.ZipFile, names: set[str], errors: list[str]
                                  for name in ("parse", "tryParse")},
         "server/level/ServerLevel$EntityCallbacks": {
             ("onTrackingStart", "(Lnet/minecraft/world/entity/Entity;)V")},
+        "world/level/chunk/LevelChunk": {("setBlockState",
+            "(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Lnet/minecraft/world/level/block/state/BlockState;")},
         "server/network/ServerCommonPacketListenerImpl": {("send",
             "(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;)V")},
         "network/protocol/game/ClientboundLevelEventPacket": {
@@ -123,6 +179,9 @@ def validate_mixins(archive: zipfile.ZipFile, names: set[str], errors: list[str]
             "Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;")},
     }
     with zipfile.ZipFile(Path.home() / ".gradle/caches/fabric-loom/26.3/minecraft-merged.jar") as vanilla:
+        fields, _ = class_members(vanilla.read("net/minecraft/world/entity/Entity.class"))
+        if ("DATA_SHARED_FLAGS_ID", "Lnet/minecraft/network/syncher/EntityDataAccessor;") not in fields:
+            errors.append("Entity shared flags accessor target absent")
         for target, required in targets.items():
             _, methods = class_members(vanilla.read(f"net/minecraft/{target}.class"))
             missing = required - methods
@@ -216,6 +275,7 @@ def main() -> int:
             errors.extend(assets[key])
         names = set(archive.namelist())
         validate_item_atlas(archive, names, errors)
+        validate_telescope_content(archive, names, errors)
         for name in sorted(names):
             if name.endswith(".json"):
                 try:

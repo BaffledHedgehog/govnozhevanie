@@ -1,0 +1,50 @@
+{
+  "completed_on": "2026-11-27",
+  "minecraft": "26.3",
+  "full_offline_build_passed": true,
+  "gpu": {
+    "shader_variants": 47,
+    "control_marker_rasterization_passed": true,
+    "controller_gates_lilac_fill_passed": true,
+    "scope_fill_has_no_additive_bloom": true,
+    "normal_composite_preserved_without_controller": true,
+    "ore_alpha_marker_readback_passed": true,
+    "ore_readback_uses_focused_marker_fixture": true,
+    "actual_terrain_variants_compile_and_link": true
+  },
+  "runtime_2026_11_23": {
+    "vanilla_protocol_connections": 2,
+    "seconds_per_connection": 100,
+    "both_connections_completed_without_decode_failure": true,
+    "observer_received_expected_phaseleon_as_mannequin": true,
+    "observer_received_no_private_scope_team_or_control": true,
+    "phaseleon_client_flags_before_during_after": [32, 64, 32],
+    "invisible_pig_client_flags_before_during_after": [32, 64, 32],
+    "invisibility_effect_remained_on_server": true,
+    "ore_client_note_during_after": [2, 1],
+    "newly_placed_ore_enters_active_index": true,
+    "max_health": 40,
+    "new_full_health": 40,
+    "wounded_health_preserved_across_restart": 22,
+    "lens_drop_count": 1
+  },
+  "final_server_2026_11_27": {
+    "startup_passed": true,
+    "existing_server_verification_passed": true,
+    "status_and_exact_hosted_resource_pack_passed": true,
+    "required_pack_assets": 34,
+    "test_blocks_and_tagged_entities_removed": true,
+    "temporary_forceloads_removed": 6,
+    "test_profiles_archived_outside_world": true,
+    "world_and_ledger_saves_completed": true,
+    "server_left_stopped": true
+  },
+  "recipe": {
+    "packaged_shapeless_lens_and_spyglass_contract_passed": true,
+    "manual_client_crafting_not_tested": true
+  },
+  "limitations": {
+    "visual_gameplay_review_with_rendering_client": false,
+    "movement_anticheat_gameplay_check": false
+  }
+}

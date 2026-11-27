@@ -39,5 +39,10 @@
   "govnoshevanie2.scan.depth": "глубина=%s..%s",
   "govnoshevanie2.scan.no_ore_chunks": "чанки с рудой не найдены",
   "govnoshevanie2.scan.ore_chunks": "чанков с рудой=%s, руды в чанке=%s..%s",
-  "govnoshevanie2.scan.summary": "Сканирование Govnoshevanie2: радиус=%s чанков, загружено чанков=%s, блоков руды=%s, вне естественного биома=%s, вне естественной глубины=%s, вне естественного размера жилы=%s, %s, %s. Перемещённая руда может оказаться вне биома, глубины или размера естественной генерации. Сканирование не загружало и не создавало чанки."
+  "govnoshevanie2.scan.summary": "Сканирование Govnoshevanie2: радиус=%s чанков, загружено чанков=%s, блоков руды=%s, вне естественного биома=%s, вне естественной глубины=%s, вне естественного размера жилы=%s, %s, %s. Перемещённая руда может оказаться вне биома, глубины или размера естественной генерации. Сканирование не загружало и не создавало чанки.",
+  "item.govnoshevanie2.transforming_lens": "Преобразующая линза",
+  "item.govnoshevanie2.transforming_lens.description": "Соединяется с подзорной трубой.",
+  "item.govnoshevanie2.reacting_spyglass": "Реагирующий телескоп",
+  "item.govnoshevanie2.reacting_spyglass.description": "Помогает искать жизнь.",
+  "item.govnoshevanie2.scope_control": "Управление прицелом"
 }

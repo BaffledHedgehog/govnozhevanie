@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "govnoshevanie2:item/scope_control",
+    "tints": [{ "type": "minecraft:custom_model_data", "index": 0, "default": 1173959 }]
+  }
+}

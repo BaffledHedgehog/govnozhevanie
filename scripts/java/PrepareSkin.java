@@ -7,6 +7,9 @@ import javax.imageio.ImageIO;
 /** Build-time legacy zombie -> wide player skin conversion; no work in server ticks or shaders. */
 public final class PrepareSkin {
     private static final String SKIN = "assets/govnoshevanie2/textures/entity/phaseleon_zombie.png";
+    private static final String ORE = "assets/govnoshevanie2/textures/block/serenotenous_ore.png";
+    private static final String REACTING_ORE = "assets/govnoshevanie2/textures/block/serenotenous_ore_reacting.png";
+    private static final String SCOPE_CONTROL = "assets/govnoshevanie2/textures/item/scope_control.png";
     private static final String[] PARTS = {"head", "body", "right leg", "right arm", "left leg", "left arm"};
     // Each base cuboid has two end faces and a strip of four side faces. Overlay layers are excluded.
     private static final int[][][] FACES = {
@@ -29,16 +32,37 @@ public final class PrepareSkin {
     };
 
     public static void main(String[] args) throws IOException {
-        if (args.length != 2) throw new IllegalArgumentException("source.png output.png | --verify mod.jar");
-        if (args[0].equals("--verify")) {
+        if (args.length == 2 && args[0].equals("--verify")) {
             try (var jar = new ZipFile(args[1])) {
                 var entry = jar.getEntry(SKIN);
                 if (entry == null) throw new IOException("Missing packaged skin: " + SKIN);
                 try (var input = jar.getInputStream(entry)) { verify(ImageIO.read(input)); }
+                var ore = read(jar, ORE);
+                var reactingOre = read(jar, REACTING_ORE);
+                verifyReactingOre(ore, reactingOre);
+                verifyScopeControl(read(jar, SCOPE_CONTROL));
             }
-            System.out.println("Skin UV PASS: six complete opaque base cuboids and shader marker.");
+            System.out.println("Texture markers PASS: skin, reacting ore, and scope control.");
             return;
         }
+        if (args.length == 3 && args[0].equals("--reacting-ore")) {
+            var source = ImageIO.read(Path.of(args[1]).toFile());
+            var output = transformReactingOre(source);
+            verifyReactingOre(source, output);
+            write(output, args[2]);
+            return;
+        }
+        if (args.length == 2 && args[0].equals("--scope-control")) {
+            var output = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) output.setRGB(x, y, 0xFAFFFFFF);
+            }
+            verifyScopeControl(output);
+            write(output, args[1]);
+            return;
+        }
+        if (args.length != 2) throw new IllegalArgumentException(
+                "source.png output.png | --reacting-ore source.png output.png | --scope-control output.png | --verify mod.jar");
         var image = ImageIO.read(Path.of(args[0]).toFile());
         checkSize(image);
         if (transparent(image, 4) && transparent(image, 5)) {
@@ -52,7 +76,61 @@ public final class PrepareSkin {
             }
         }
         verify(image);
-        if (!ImageIO.write(image, "png", Path.of(args[1]).toFile())) throw new IOException("PNG encoder unavailable");
+        write(image, args[1]);
+    }
+
+    private static BufferedImage read(ZipFile jar, String path) throws IOException {
+        var entry = jar.getEntry(path);
+        if (entry == null) throw new IOException("Missing packaged texture: " + path);
+        try (var input = jar.getInputStream(entry)) {
+            var image = ImageIO.read(input);
+            if (image == null) throw new IOException("Invalid packaged PNG: " + path);
+            return image;
+        }
+    }
+
+    private static void write(BufferedImage image, String path) throws IOException {
+        if (!ImageIO.write(image, "png", Path.of(path).toFile())) throw new IOException("PNG encoder unavailable");
+    }
+
+    private static BufferedImage transformReactingOre(BufferedImage source) throws IOException {
+        if (source == null) throw new IOException("Invalid source ore PNG");
+        var output = new BufferedImage(source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < source.getHeight(); y++) {
+            for (int x = 0; x < source.getWidth(); x++) {
+                int pixel = source.getRGB(x, y);
+                if ((pixel >>> 24) == 255) pixel = (pixel & 0x00FFFFFF) | (251 << 24);
+                output.setRGB(x, y, pixel);
+            }
+        }
+        return output;
+    }
+
+    private static void verifyReactingOre(BufferedImage source, BufferedImage output) throws IOException {
+        if (source == null || output == null || source.getWidth() != output.getWidth()
+                || source.getHeight() != output.getHeight()) throw new IOException("Reacting ore dimensions changed");
+        for (int y = 0; y < source.getHeight(); y++) {
+            for (int x = 0; x < source.getWidth(); x++) {
+                int before = source.getRGB(x, y);
+                int after = output.getRGB(x, y);
+                int alpha = before >>> 24;
+                int expectedAlpha = alpha == 255 ? 251 : alpha;
+                if ((after & 0x00FFFFFF) != (before & 0x00FFFFFF) || (after >>> 24) != expectedAlpha) {
+                    throw new IOException("Reacting ore marker mismatch at " + x + "," + y);
+                }
+            }
+        }
+    }
+
+    private static void verifyScopeControl(BufferedImage image) throws IOException {
+        if (image == null || image.getWidth() != 16 || image.getHeight() != 16) {
+            throw new IOException("Scope control marker must be 16x16");
+        }
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++) {
+                if (image.getRGB(x, y) != 0xFAFFFFFF) throw new IOException("Scope control marker changed at " + x + "," + y);
+            }
+        }
     }
 
     private static boolean transparent(BufferedImage image, int part) {

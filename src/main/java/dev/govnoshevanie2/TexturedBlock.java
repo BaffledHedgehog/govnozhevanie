@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.NoteBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
@@ -25,15 +27,26 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** One note family per model; optional vanilla random ticks, no entities or global ticker. */
 public final class TexturedBlock extends Block implements PolymerTexturedBlock {
+    public static final BooleanProperty REACTING = BooleanProperty.create("reacting");
     private final BlockState clientState;
+    private final BlockState reactingClientState;
     private final TagKey<Block> movementHosts;
     public TexturedBlock(Properties properties, String model) {
         this(properties, model, null);
     }
     public TexturedBlock(Properties properties, String model, TagKey<Block> movementHosts) {
+        this(properties, model, movementHosts, null);
+    }
+    public TexturedBlock(Properties properties, String model, TagKey<Block> movementHosts, String reactingModel) {
         super(properties);
         this.movementHosts = movementHosts;
         clientState = allocateModel(model);
+        reactingClientState = reactingModel == null ? clientState : allocateModel(reactingModel);
+        registerDefaultState(stateDefinition.any().setValue(REACTING, false));
+    }
+
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(REACTING);
     }
 
     private static BlockState allocateModel(String model) {
@@ -58,7 +71,9 @@ public final class TexturedBlock extends Block implements PolymerTexturedBlock {
         throw new IllegalStateException("No complete Polymer note-block family available for " + model);
     }
 
-    @Override public BlockState getPolymerBlockState(BlockState state, PacketContext context) { return clientState; }
+    @Override public BlockState getPolymerBlockState(BlockState state, PacketContext context) {
+        return state.getValue(REACTING) ? reactingClientState : clientState;
+    }
 
     @Override public boolean isIgnoringBlockInteractionPlaySoundExceptedEntity(BlockState state,
             ServerPlayer player, InteractionHand hand, ItemStack stack, ServerLevel level, BlockHitResult hit) {

@@ -18,6 +18,8 @@ tasks.withType(JavaCompile).configureEach { options.release = 25; options.encodi
 processResources {
     inputs.property 'version', project.version
     inputs.file('scripts/java/PrepareSkin.java')
+    inputs.file('src/main/resources/assets/govnoshevanie2/textures/block/serenotenous_ore.png')
+    inputs.file('src/main/resources/assets/govnoshevanie2/textures/block/serenotenous_ore.png.mcmeta')
     filesMatching('fabric.mod.json') { expand version: project.version }
     // Two bounded chain identities reset cached history on repeated hits; one source implementation.
     from('src/main/resources/assets/govnoshevanie2/post_effect/phase_ghost.json') {
@@ -34,6 +36,26 @@ processResources {
                 file('src/main/resources/' + skinPath).absolutePath,
                 new File(destinationDir, skinPath).absolutePath).inheritIO().start().waitFor()
         if (exit != 0) throw new GradleException('Legacy skin conversion failed')
+
+        def reactingOrePath = 'assets/govnoshevanie2/textures/block/serenotenous_ore_reacting.png'
+        exit = new ProcessBuilder(javaPath, '-Xmx128m', '-Djava.awt.headless=true',
+                file('scripts/java/PrepareSkin.java').absolutePath,
+                '--reacting-ore',
+                file('src/main/resources/assets/govnoshevanie2/textures/block/serenotenous_ore.png').absolutePath,
+                new File(destinationDir, reactingOrePath).absolutePath).inheritIO().start().waitFor()
+        if (exit != 0) throw new GradleException('Reacting ore texture generation failed')
+
+        def scopeControlPath = 'assets/govnoshevanie2/textures/item/scope_control.png'
+        exit = new ProcessBuilder(javaPath, '-Xmx128m', '-Djava.awt.headless=true',
+                file('scripts/java/PrepareSkin.java').absolutePath,
+                '--scope-control', new File(destinationDir, scopeControlPath).absolutePath)
+                .inheritIO().start().waitFor()
+        if (exit != 0) throw new GradleException('Scope control texture generation failed')
+
+        def reactingOreMetadata = new File(destinationDir, reactingOrePath + '.mcmeta')
+        java.nio.file.Files.copy(
+                file('src/main/resources/assets/govnoshevanie2/textures/block/serenotenous_ore.png.mcmeta').toPath(),
+                reactingOreMetadata.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
     }
 }
 sourceSets {

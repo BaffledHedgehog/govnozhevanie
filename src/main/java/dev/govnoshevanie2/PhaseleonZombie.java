@@ -12,11 +12,17 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gamerules.GameRules;
 
 /** Persistent variant of the original zombie: no replacement entity, UUID or AI reset. */
 public final class PhaseleonZombie {
     private static final AttachmentType<Boolean> VARIANT = AttachmentRegistry.createPersistent(
             Govnoshevanie2.id("phaseleon_zombie"), Codec.BOOL);
+    private static final AttachmentType<Boolean> HEALTH_INITIALIZED = AttachmentRegistry.createPersistent(
+            Govnoshevanie2.id("phaseleon_health_initialized"), Codec.BOOL);
 
     private PhaseleonZombie() {}
 
@@ -38,6 +44,14 @@ public final class PhaseleonZombie {
         var data = (AttachmentTarget)entity;
         if (!data.hasAttached(VARIANT)) data.setAttached(VARIANT, zombie.getRandom().nextInt(100) == 0);
         if (isPhase(zombie)) {
+            float healthRatio = zombie.getHealth() / zombie.getMaxHealth();
+            var maximum = zombie.getAttribute(Attributes.MAX_HEALTH);
+            maximum.removeModifier(Identifier.withDefaultNamespace("leader_zombie_bonus"));
+            maximum.setBaseValue(40);
+            if (!Boolean.TRUE.equals(data.getAttached(HEALTH_INITIALIZED))) {
+                zombie.setHealth(Math.min(zombie.getMaxHealth(), healthRatio * zombie.getMaxHealth()));
+                data.setAttached(HEALTH_INITIALIZED, true);
+            }
             PolymerEntityUtils.setPolymerEntity(zombie, new PhaseleonPresentation(zombie));
         }
     }
@@ -58,5 +72,11 @@ public final class PhaseleonZombie {
             }
         });
         PhaseEffects.initialize();
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (isPhase(entity) && entity.level() instanceof ServerLevel level
+                    && level.getGameRules().get(GameRules.MOB_DROPS)) {
+                entity.spawnAtLocation(level, new ItemStack(Content.TRANSFORMING_LENS));
+            }
+        });
     }
 }

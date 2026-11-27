@@ -100,6 +100,7 @@ public final class PhaseleonPresentation implements PolymerEntity {
     }
 
     private byte flags(ServerPlayer viewer, byte original) {
+        if (TelescopeVision.isTarget(viewer, zombie)) return TelescopeVision.visibleFlags(original);
         double distance = distanceSquared(viewer);
         // Native invisibility also hides shadows/stuck arrows beyond the shader's end.
         // Do not let a separate vanilla fire layer reveal the spectral form.

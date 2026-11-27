@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "govnoshevanie2:transforming_lens",
+    "minecraft:spyglass"
+  ],
+  "result": {
+    "id": "govnoshevanie2:reacting_spyglass"
+  }
+}

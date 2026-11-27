@@ -21,6 +21,15 @@ ROOT = Path(__file__).resolve().parent.parent
 PACK_PATH = Path("polymer/resource_pack.zip")
 EXPECTED_PROTOCOL = 777
 REQUIRED_ASSETS = {
+    "assets/govnoshevanie2/items/reacting_spyglass.json",
+    "assets/govnoshevanie2/items/transforming_lens.json",
+    "assets/govnoshevanie2/items/scope_control.json",
+    "assets/govnoshevanie2/textures/item/shade_oculus.png",
+    "assets/govnoshevanie2/textures/item/shade_spyglass.png",
+    "assets/govnoshevanie2/textures/item/scope_control.png",
+    "assets/govnoshevanie2/textures/block/serenotenous_ore_reacting.png",
+    "assets/govnoshevanie2/textures/block/serenotenous_ore_reacting.png.mcmeta",
+    "assets/minecraft/shaders/core/terrain.fsh",
     "assets/govnoshevanie2/items/phaseleon_echo.json",
     "assets/govnoshevanie2/models/item/phaseleon_echo.json",
     "assets/govnoshevanie2/textures/entity/phaseleon_zombie.png",
@@ -44,7 +53,6 @@ REQUIRED_ASSETS = {
     "assets/govnoshevanie2/textures/item/serenotenous_shard.png",
     "assets/govnoshevanie2/textures/item/serenotenous_orb.png",
     "assets/govnoshevanie2/textures/block/serenotenous_ore.png.mcmeta",
-    "assets/govnoshevanie2/textures/item/serenotenous_orb.png.mcmeta",
     "assets/govnoshevanie2/lang/en_us.json",
     "assets/govnoshevanie2/lang/ru_ru.json",
 }

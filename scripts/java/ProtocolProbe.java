@@ -27,6 +27,9 @@ import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
@@ -36,6 +39,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.network.protocol.game.GameProtocols;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
@@ -46,6 +51,10 @@ import net.minecraft.network.protocol.login.LoginProtocols;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.network.protocol.login.ServerboundLoginAcknowledgedPacket;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.packs.resources.ResourceProvider;
@@ -88,6 +97,10 @@ public final class ProtocolProbe implements AutoCloseable {
     private final int durationSeconds;
     private final Map<UUID, String> expected = new HashMap<>();
     private final Map<UUID, String> observedExpected = new HashMap<>();
+    private boolean scopeProbe;
+    private long playStartedNanos;
+    private boolean scopeUseSent;
+    private boolean scopeReleaseSent;
 
     private ProtocolProbe(String host, int port, int durationSeconds) throws IOException {
         this.durationSeconds = durationSeconds;
@@ -106,6 +119,10 @@ public final class ProtocolProbe implements AutoCloseable {
         Bootstrap.bootStrap();
         try (ProtocolProbe probe = new ProtocolProbe(host, port, seconds)) {
             for (int i = 4; i < args.length; i++) {
+                if (args[i].equals("--scope")) {
+                    probe.scopeProbe = true;
+                    continue;
+                }
                 String[] pair = args[i].split(":", 2);
                 if (pair.length != 2) throw new IllegalArgumentException("expected UUID:type, got " + args[i]);
                 probe.expected.put(UUID.fromString(pair[0]), pair[1].toLowerCase());
@@ -126,7 +143,7 @@ public final class ProtocolProbe implements AutoCloseable {
         while ((System.nanoTime() - started) / 1_000_000_000L < durationSeconds) {
             byte[] frame;
             try { frame = readFrame(); }
-            catch (java.net.SocketTimeoutException timeout) { continue; }
+            catch (java.net.SocketTimeoutException timeout) { sendScheduledScopeActions(); continue; }
             if (frame == null) throw new IOException("server closed connection");
             ByteBuf peek = Unpooled.wrappedBuffer(frame);
             int packetId = readVarInt(peek);
@@ -170,6 +187,7 @@ public final class ProtocolProbe implements AutoCloseable {
                     send(ConfigurationProtocols.SERVERBOUND, ServerboundFinishConfigurationPacket.INSTANCE);
                     inConfiguration = false;
                     inPlay = true;
+                    playStartedNanos = System.nanoTime();
                     System.out.println("{\"event\":\"play\",\"protocol\":\"" + ConnectionProtocol.PLAY.id() + "\"}");
                 }
                 continue;
@@ -178,6 +196,7 @@ public final class ProtocolProbe implements AutoCloseable {
             if (packet instanceof ClientboundBundlePacket bundle) {
                 for (Packet<?> child : bundle.subPackets()) inspect(child);
             } else inspect(packet);
+            sendScheduledScopeActions();
             if (packet instanceof ClientboundLoginPacket) {
                 ownPlayerId = ((ClientboundLoginPacket)packet).playerId();
                 sendGame( new ServerboundPlayerLoadedPacket());
@@ -212,6 +231,18 @@ public final class ProtocolProbe implements AutoCloseable {
     }
 
     private void inspect(Packet<?> packet) throws IOException {
+        if (scopeProbe && packet instanceof ClientboundSetPlayerTeamPacket team
+                && team.getName().equals("gv2_scope")) {
+            System.out.println("{\"event\":\"scope_team\",\"name\":\"" + escape(team.getName())
+                    + "\",\"method\":\"" + team.getTeamAction() + "\",\"playerAction\":\""
+                    + team.getPlayerAction() + "\",\"members\":[" + team.getPlayers().stream()
+                    .map(member -> "\"" + escape(member) + "\"").collect(java.util.stream.Collectors.joining(",")) + "]}");
+        }
+        if (scopeProbe && packet instanceof ClientboundBlockUpdatePacket block) {
+            logScopeBlock(block.getPos(), block.getBlockState());
+        } else if (scopeProbe && packet instanceof ClientboundSectionBlocksUpdatePacket section) {
+            section.runUpdates(this::logScopeBlock);
+        }
         if (packet instanceof ClientboundDamageEventPacket damage && damage.entityId() == ownPlayerId
                 && entities.get(damage.sourceCauseId()) == net.minecraft.world.entity.EntityTypes.MANNEQUIN) {
             ordinaryPhaseHits++;
@@ -248,6 +279,20 @@ public final class ProtocolProbe implements AutoCloseable {
             metadataPackets++;
             EntityType<?> type = entities.get(metadata.id());
             for (SynchedEntityData.DataValue<?> value : metadata.packedItems()) {
+                if (scopeProbe && value.id() == 0 && value.value() instanceof Byte flags
+                        && (type == net.minecraft.world.entity.EntityTypes.MANNEQUIN
+                        || type == net.minecraft.world.entity.EntityTypes.ZOMBIE
+                        || type == net.minecraft.world.entity.EntityTypes.PIG
+                        || type == net.minecraft.world.entity.EntityTypes.COW)) {
+                    System.out.println("{\"event\":\"scope_flags\",\"id\":" + metadata.id() + ",\"type\":\""
+                            + escape(String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(type))) + "\",\"flags\":" + (flags & 0xff) + "}");
+                }
+                if (scopeProbe && type == net.minecraft.world.entity.EntityTypes.ITEM_DISPLAY
+                        && value.value() instanceof net.minecraft.world.item.ItemStack item) {
+                    var itemModel = item.get(DataComponents.ITEM_MODEL);
+                    if (itemModel != null) System.out.println("{\"event\":\"scope_control_model\",\"id\":"
+                            + metadata.id() + ",\"model\":\"" + escape(itemModel.toString()) + "\"}");
+                }
                 if (type == net.minecraft.world.entity.EntityTypes.ITEM_DISPLAY
                         && value.value() instanceof net.minecraft.world.item.ItemStack item) {
                     var tint = item.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
@@ -263,6 +308,30 @@ public final class ProtocolProbe implements AutoCloseable {
                     throw new IOException("wire type mismatch: ZOMBIE entity " + metadata.id() + " field 15 is HumanoidArm");
                 }
             }
+        }
+    }
+
+    private void sendScheduledScopeActions() throws IOException {
+        if (!scopeProbe || playStartedNanos == 0) return;
+        long elapsedSeconds = (System.nanoTime() - playStartedNanos) / 1_000_000_000L;
+        if (!scopeUseSent && elapsedSeconds >= 10) {
+            sendGame(new ServerboundUseItemPacket(InteractionHand.MAIN_HAND, 1, 0.0f, 0.0f));
+            scopeUseSent = true;
+            System.out.println("{\"event\":\"scope_use\",\"elapsedSeconds\":" + elapsedSeconds + "}");
+        }
+        if (scopeUseSent && !scopeReleaseSent && elapsedSeconds >= 25) {
+            sendGame(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.RELEASE_USE_ITEM,
+                    BlockPos.ZERO, Direction.DOWN, 2));
+            scopeReleaseSent = true;
+            System.out.println("{\"event\":\"scope_release\",\"elapsedSeconds\":" + elapsedSeconds + "}");
+        }
+    }
+
+    private void logScopeBlock(BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        if (pos.getX() >= -606 && pos.getX() <= -600 && pos.getY() >= 99 && pos.getY() <= 104
+                && pos.getZ() >= 469 && pos.getZ() <= 485) {
+            System.out.println("{\"event\":\"scope_block\",\"x\":" + pos.getX() + ",\"y\":" + pos.getY()
+                    + ",\"z\":" + pos.getZ() + ",\"state\":\"" + escape(state.toString()) + "\"}");
         }
     }
 

@@ -161,6 +161,10 @@
           "sampler_name": "Bloom",
           "target": "phase_entity_glow_v",
           "bilinear": true
+        },
+        {
+          "sampler_name": "Outline",
+          "target": "minecraft:entity_outline"
         }
       ],
       "output": "phase_entity_scene"
