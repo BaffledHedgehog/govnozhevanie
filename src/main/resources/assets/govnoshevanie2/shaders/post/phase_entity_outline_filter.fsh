@@ -11,9 +11,14 @@ const float SCOPE_ORE_MARKER_ALPHA = 248.0 / 255.0;
 
 void main() {
     vec4 pixel = texelFetch(InSampler, ivec2(gl_FragCoord.xy), 0);
-    vec4 control = texelFetch(InSampler, ivec2(0), 0);
+    ivec2 headerOrigin = textureSize(InSampler, 0) / 2 - ivec2(1);
+    vec4 control = texelFetch(InSampler, headerOrigin, 0);
     bool scopeActive = all(lessThan(abs(control.rgb - SCOPE_CONTROL), vec3(1.5 / 255.0))) &&
         abs(control.a - 250.0 / 255.0) < 0.0015;
+    ivec2 pixelPosition = ivec2(gl_FragCoord.xy);
+    bool reservedHeaderPixel = scopeActive &&
+        all(greaterThanEqual(pixelPosition, headerOrigin)) &&
+        all(lessThan(pixelPosition, headerOrigin + ivec2(2)));
     bool controlPixel = all(lessThan(abs(pixel.rgb - SCOPE_CONTROL), vec3(1.5 / 255.0))) &&
         abs(pixel.a - 250.0 / 255.0) < 0.0015;
     bool privateOreMarker = all(lessThan(abs(pixel.rgb - SCOPE_TEAM), vec3(1.5 / 255.0))) &&
@@ -21,7 +26,7 @@ void main() {
     bool scopeMobOutline = scopeActive &&
         all(lessThan(abs(pixel.rgb - SCOPE_TEAM), vec3(1.5 / 255.0))) &&
         abs(pixel.a - 1.0) < 0.0015;
-    if (controlPixel || privateOreMarker || scopeMobOutline) {
+    if (reservedHeaderPixel || controlPixel || privateOreMarker || scopeMobOutline) {
         fragColor = vec4(0.0);
         return;
     }

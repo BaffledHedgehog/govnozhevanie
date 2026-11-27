@@ -579,7 +579,14 @@ def validate_post_graphs(archive: zipfile.ZipFile, names: set[str], errors: list
                     continue
                 for sampler in effect_pass.get("inputs", []):
                     target = sampler.get("target")
-                    if target not in allowed:
+                    if "location" in sampler:
+                        namespace, texture_path = sampler["location"].split(":", 1)
+                        texture_name = f"assets/{namespace}/textures/effect/{texture_path}.png"
+                        if texture_name not in names and texture_name not in vanilla.namelist():
+                            errors.append(f"{label}: unavailable texture {texture_name}")
+                        if sampler.get("width", 0) <= 0 or sampler.get("height", 0) <= 0:
+                            errors.append(f"{label}: invalid texture size")
+                    elif target not in allowed:
                         errors.append(f"{label}: unavailable input {target}")
                     if target == output and not sampler.get("use_depth_buffer", False):
                         errors.append(f"{label}: texture read/write feedback on {output}")

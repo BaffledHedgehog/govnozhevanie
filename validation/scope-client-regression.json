@@ -1,0 +1,92 @@
+{
+  "sodium_stable": {
+    "frames": {
+      "active": {
+        "wall_bounds": [
+          383,
+          203,
+          467,
+          314
+        ],
+        "occluded_ore_purple_pixels": 648,
+        "exposed_ore_purple_pixels": 1089
+      },
+      "idle": {
+        "wall_bounds": [
+          448,
+          248,
+          474,
+          284
+        ],
+        "occluded_ore_purple_pixels": 0,
+        "exposed_ore_purple_pixels": 0
+      }
+    },
+    "native_vertical_fov": 120.99999,
+    "measured_zoom": 3.027027027027027,
+    "expected_zoom_at_fov_half": 3.0307717314479405,
+    "half_fov_passed": true,
+    "actual_game_client": true,
+    "minecraft": "26.3",
+    "sodium": "0.9.2",
+    "nvidium": "0.4.4-beta7",
+    "resolution": [
+      960,
+      540
+    ],
+    "overlay_vanilla_texture": true,
+    "ore_through_wall": true,
+    "stops_when_closed": true
+  },
+  "sodium_beta": {
+    "frames": {
+      "active": {
+        "wall_bounds": [
+          383,
+          203,
+          467,
+          314
+        ],
+        "occluded_ore_purple_pixels": 534,
+        "exposed_ore_purple_pixels": 1089
+      },
+      "idle": {
+        "wall_bounds": [
+          448,
+          248,
+          474,
+          284
+        ],
+        "occluded_ore_purple_pixels": 0,
+        "exposed_ore_purple_pixels": 0
+      }
+    },
+    "native_vertical_fov": 120.99999,
+    "measured_zoom": 3.027027027027027,
+    "expected_zoom_at_fov_half": 3.0307717314479405,
+    "half_fov_passed": true,
+    "actual_game_client": true,
+    "minecraft": "26.3",
+    "sodium": "0.9.4-beta.2",
+    "nvidium": null,
+    "resolution": [
+      960,
+      540
+    ],
+    "overlay_vanilla_texture": true,
+    "ore_through_wall": true,
+    "stops_when_closed": true
+  },
+  "nvidium_requirement": "Nvidium 0.4.4-beta7 requires Sodium 0.9.2; beta tested without Nvidium",
+  "validation": {
+    "offline_build": "passed",
+    "server_verify": "passed",
+    "shader_program_variants": 171,
+    "deployed_jar_sha256": "97db80bef5375349ce7f819a738cf1204177a7692d15b400785207179c68022a",
+    "test_scene_restored": true,
+    "temporary_forceloads_restored": true,
+    "probe_mod_removed_from_server": true,
+    "server_stopped_cleanly": true,
+    "scratch_cleanup": "Automatic approval review rejected deletion of .tools/scope-render-client and .tools/scope-render-server: blocked by policy"
+  }
+}

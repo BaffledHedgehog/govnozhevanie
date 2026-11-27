@@ -13,6 +13,7 @@ public final class PrepareSkin {
     private static final String PHANTOM_PEARL = "assets/govnoshevanie2/textures/item/phantom_ender_pearl.png";
     private static final String ECHO_SKIN = "assets/govnoshevanie2/textures/item/phaseleon_echo.png";
     private static final String VANILLA_PEARL = "assets/minecraft/textures/item/ender_pearl.png";
+    private static final String VANILLA_SCOPE = "assets/minecraft/textures/misc/spyglass_scope.png";
     private static final String[] PARTS = {"head", "body", "right leg", "right arm", "left leg", "left arm"};
     // Each base cuboid has two end faces and a strip of four side faces. Overlay layers are excluded.
     private static final int[][][] FACES = {
@@ -83,6 +84,12 @@ public final class PrepareSkin {
                     image.setRGB(x, y, (pixel & 0x00FFFFFF) | ((pixel >>> 24) == 0 ? 0 : 20 << 24));
                 }
                 write(image, args[1]);
+            }
+            return;
+        }
+        if (args.length == 2 && args[0].equals("--scope-overlay")) {
+            try (var vanilla = new ZipFile(clientJar().toFile())) {
+                write(read(vanilla, VANILLA_SCOPE), args[1]);
             }
             return;
         }

@@ -15,16 +15,17 @@ void main() {
     ivec2 pixel = ivec2(gl_FragCoord.xy);
     vec4 scene = texelFetch(SceneSampler, pixel, 0);
     vec3 bloom = texelFetch(BloomSampler, pixel, 0).rgb;
-    vec4 control = texelFetch(OutlineSampler, ivec2(0), 0);
+    ivec2 headerOrigin = textureSize(OutlineSampler, 0) / 2 - ivec2(1);
+    vec4 control = texelFetch(OutlineSampler, headerOrigin, 0);
     bool scopeActive = all(lessThan(abs(control.rgb - vec3(17.0, 233.0, 199.0) / 255.0), vec3(1.5 / 255.0))) &&
         abs(control.a - 250.0 / 255.0) < 0.0015;
     vec4 outline = texelFetch(OutlineSampler, pixel, 0);
-    if (scopeActive && all(equal(pixel, ivec2(0, 0)))) {
+    if (scopeActive && all(equal(pixel, headerOrigin))) {
         fragColor = control;
         return;
     }
-    if (scopeActive && all(equal(pixel, ivec2(1, 0)))) {
-        fragColor = texelFetch(OutlineSampler, ivec2(1, 0), 0);
+    if (scopeActive && all(equal(pixel, headerOrigin + ivec2(1, 0)))) {
+        fragColor = texelFetch(OutlineSampler, headerOrigin + ivec2(1, 0), 0);
         return;
     }
     bool scopeTeam = all(lessThan(abs(outline.rgb - SCOPE_TEAM), vec3(1.5 / 255.0)));

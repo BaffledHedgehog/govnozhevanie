@@ -42,6 +42,11 @@ final class ScopeOres {
             tracking = currentView;
             view.clear();
             tracking.forEach(pos -> view.add(pos.pack()));
+            // Tracking views enumerate from their far corner. Index the viewer's
+            // neighbourhood first so nearby ore does not wait behind the entire view.
+            int centerX = player.blockPosition().getX() >> 4, centerZ = player.blockPosition().getZ() >> 4;
+            view.sort((it.unimi.dsi.fastutil.longs.LongComparator) (a, b) -> Long.compare(
+                    chunkDistance(a, centerX, centerZ), chunkDistance(b, centerX, centerZ)));
             cursor = 0;
             // Include the far corners and vertical world extent. The vanilla display
             // distance is 64 * view_range; this follows the actual sent chunk view.
@@ -94,6 +99,11 @@ final class ScopeOres {
             cursor++;
         }
         if (pending != null) reconcile(changes);
+    }
+
+    private static long chunkDistance(long key, int x, int z) {
+        long dx = (long) ChunkPos.getX(key) - x, dz = (long) ChunkPos.getZ(key) - z;
+        return dx * dx + dz * dz;
     }
 
     private void clearChunk(long key) {

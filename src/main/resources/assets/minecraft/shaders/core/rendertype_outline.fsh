@@ -2,6 +2,7 @@
 #extension GL_ARB_separate_shader_objects : require
 
 #include <minecraft:dynamictransforms.glsl>
+#include <minecraft:globals.glsl>
 
 uniform sampler2D Sampler0;
 
@@ -15,15 +16,25 @@ const ivec4 PHASE_MARKER_RGBA = ivec4(184, 30, 255, 253);
 const ivec3 SCOPE_CONTROL_RGB = ivec3(17, 233, 199);
 const ivec3 SCOPE_TEAM_RGB = ivec3(255, 85, 255);
 
+ivec2 scopeHeaderOrigin() {
+    return ivec2(ScreenSize * 0.5) - ivec2(1);
+}
+
+bool inScopeHeader(ivec2 pixel) {
+    ivec2 origin = scopeHeaderOrigin();
+    return all(greaterThanEqual(pixel, origin)) && all(lessThan(pixel, origin + ivec2(2)));
+}
+
 void main() {
     vec4 textureColor = texture(Sampler0, texCoord0);
     bool scopeController = all(equal(ivec3(round(vertexColor.rgb * 255.0)), SCOPE_CONTROL_RGB));
     if (scopeController) {
         if (int(round(textureColor.a * 255.0)) != 250) discard;
         ivec2 pixel = ivec2(gl_FragCoord.xy);
-        if (all(equal(pixel, ivec2(0, 0)))) {
+        ivec2 headerPixel = pixel - scopeHeaderOrigin();
+        if (all(equal(headerPixel, ivec2(0, 0)))) {
             fragColor = vec4(vec3(SCOPE_CONTROL_RGB) / 255.0, 250.0 / 255.0);
-        } else if (all(equal(pixel, ivec2(1, 0)))) {
+        } else if (all(equal(headerPixel, ivec2(1, 0)))) {
             float verticalFov = 2.0 * atan(1.0 / max(phaseDistance, 0.000001)) / 3.14159265359;
             uint encodedFov = uint(round(clamp(verticalFov, 0.0, 1.0) * 65535.0));
             fragColor = vec4(float(encodedFov >> 8u) / 255.0,
@@ -34,7 +45,7 @@ void main() {
         }
         return;
     }
-    if (all(lessThan(ivec2(gl_FragCoord.xy), ivec2(2)))) discard;
+    if (inScopeHeader(ivec2(gl_FragCoord.xy))) discard;
     if (textureColor.a == 0.0) discard;
 
     if (all(equal(ivec3(round(vertexColor.rgb * 255.0)), SCOPE_TEAM_RGB))) {

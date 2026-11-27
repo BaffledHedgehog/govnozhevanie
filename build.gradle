@@ -59,6 +59,14 @@ processResources {
                 .inheritIO().start().waitFor()
         if (exit != 0) throw new GradleException('Scope control texture generation failed')
 
+        // PostChain static texture locations resolve below textures/effect/, not textures/misc/.
+        def scopeOverlay = new File(destinationDir, 'assets/govnoshevanie2/textures/effect/spyglass_scope.png')
+        scopeOverlay.parentFile.mkdirs()
+        exit = new ProcessBuilder(javaPath, '-Xmx128m', '-Djava.awt.headless=true',
+                file('scripts/java/PrepareSkin.java').absolutePath,
+                '--scope-overlay', scopeOverlay.absolutePath).inheritIO().start().waitFor()
+        if (exit != 0) throw new GradleException('Scope overlay texture generation failed')
+
         exit = new ProcessBuilder(javaPath, '-Xmx128m', '-Djava.awt.headless=true',
                 file('scripts/java/PrepareSkin.java').absolutePath, '--phantom-pearl',
                 new File(destinationDir, 'assets/govnoshevanie2/textures/item/phantom_ender_pearl.png').absolutePath)

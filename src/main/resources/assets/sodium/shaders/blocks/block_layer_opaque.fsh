@@ -10,9 +10,6 @@ layout(location = 0) in vec4 v_Color; // The interpolated vertex color
 layout(location = 1) in vec2 v_TexCoord; // The interpolated block texture coordinates
 layout(location = 2) in vec2 v_FragDistance; // The fragment's distance from the camera (cylindrical and spherical)
 layout(location = 3) in float fadeFactor;
-layout(location = 4) noperspective in vec2 gv2_ScopePosition;
-layout(location = 5) flat in float gv2_ScopeTime;
-
 uniform sampler2D u_BlockTex; // The block texture
 
 #ifndef OIT_ALPHA_ONLY

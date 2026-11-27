@@ -10,6 +10,13 @@
         {
           "sampler_name": "In",
           "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "Scope",
+          "location": "govnoshevanie2:spyglass_scope",
+          "width": 256,
+          "height": 256,
+          "bilinear": true
         }
       ],
       "output": "scope_zoom_scene"
