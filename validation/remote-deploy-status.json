@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "version": {
+    "name": "26.3",
+    "protocol": 777
+  },
+  "online": 0,
+  "max_players": 20
+}

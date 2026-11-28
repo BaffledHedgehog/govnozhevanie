@@ -1,5 +1,9 @@
-[20:44:34] [main/INFO]: Loading Minecraft 26.3 with Fabric Loader 0.20.1
-[20:44:51] [Server thread/INFO]: Done (0.778s)! For help, type "help"
-[20:44:51] [Server thread/INFO]: Started 1 locating thread(s)
-[20:44:52] [Server thread/INFO]: Starting LSS LOD request processing service
-[20:44:54] [Server thread/INFO]: System chat: [Polymer] Resource pack created successfully! You can find it in game folder as polymer/resource_pack.zip
+[23:08:26] [main/INFO]: Loading Minecraft 26.3 with Fabric Loader 0.20.1
+ - Mod 'GrimAC (Fabric, official mappings)' (grimac-fabric-official) 2.3.75-f319e16 recommends any version of luckperms, which is missing!
+	   |-- grimac-fabric-official 2.3.75-f319e16
+[23:08:41] [Server thread/INFO]: Loading 0 persistent chunks...
+[23:08:41] [Server thread/INFO]: Done (0.632s)! For help, type "help"
+[23:08:43] [Server thread/INFO]: System chat: [Polymer] Resource pack created successfully! You can find it in game folder as polymer/resource_pack.zip
+[23:08:43] [Server thread/ERROR]: Trying to schedule tick in not loaded position BlockPos{x=-494, y=74, z=1760}
+[23:08:43] [Server thread/ERROR]: Trying to schedule tick in not loaded position BlockPos{x=-460, y=5, z=1788}
+[23:08:43] [Server thread/ERROR]: Trying to schedule tick in not loaded position BlockPos{x=-459, y=5, z=1788}

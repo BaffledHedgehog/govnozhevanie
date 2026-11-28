@@ -1,0 +1,43 @@
+{
+  "status": "RUNNING_WITH_STARTUP_ERRORS",
+  "payloads": [
+    {
+      "file": "govnoshevanie2-0.1.0.jar",
+      "sha256": "7352ab1340ad0410131d38771238af86f5d4af7e047f352d6367386fbb902388"
+    },
+    {
+      "file": "grimac-fabric-2.3.75-f319e16.jar",
+      "sha256": "c399bba591f54746b2dc5b75c11948dad76eb773c25bc7d76224f4344cdf9f01"
+    }
+  ],
+  "previous_jars": [
+    "govnoshevanie2-0.1.0.jar",
+    "grimac-fabric-2.3.74.jar"
+  ],
+  "backup": "backups/gv2-mod-previous",
+  "clean_shutdown_before_upload": true,
+  "grim_version": "2.3.75-f319e16",
+  "deployed_at": "2026-11-28T23:10:48.791428+03:00",
+  "source_commit": "43ccf4acb1a946906365e6aeb90a6a4a5d3a3929",
+  "full_offline_build": "PASS",
+  "remote_hashes_verified_after_install": true,
+  "resource_pack_generated": true,
+  "resource_pack_bytes": 767558,
+  "minecraft_status": {
+    "status": "PASS",
+    "version": {
+      "name": "26.3",
+      "protocol": 777
+    },
+    "online": 0,
+    "max_players": 20
+  },
+  "startup_errors": [
+    "[23:08:43] [Server thread/ERROR]: Trying to schedule tick in not loaded position BlockPos{x=-494, y=74, z=1760}",
+    "[23:08:43] [Server thread/ERROR]: Trying to schedule tick in not loaded position BlockPos{x=-460, y=5, z=1788}",
+    "[23:08:43] [Server thread/ERROR]: Trying to schedule tick in not loaded position BlockPos{x=-459, y=5, z=1788}"
+  ],
+  "startup_error_count": 3,
+  "startup_error_followup": "Likely copper-network neighbor notification at chunk boundaries; diagnosis not proven, no suppression or untested code change applied. No additional occurrences in follow-up log inspection.",
+  "remote_gameplay_verification": false
+}
