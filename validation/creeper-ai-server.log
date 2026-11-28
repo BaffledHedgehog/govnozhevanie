@@ -1,0 +1,16 @@
+[12:45:27] [Server thread/INFO]: Done (0.530s)! For help, type "help"
+[12:45:27] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[12:45:27] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[12:45:27] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[12:45:49] [Server thread/INFO]: [STDOUT]: GV2_CREEPER_FIXTURE ready native_id=608
+[12:46:06] [Server thread/INFO]: [STDOUT]: GV2_CREEPER_FIXTURE checks passed; waiting for client observations
+[12:46:09] [Server thread/INFO]: [STDOUT]: GV2_CREEPER_FIXTURE {"status":"PASS","checks":["native blast damages through walls and its owner, adds vertical knockback and preserves blocks","summon selects a live 75 HP variant","movement attribute is three times vanilla","summoned mob has native AI enabled","player moved beyond ranged holding distance to test approach","native target selector acquired the real survival player","native AI moved at least three blocks without manual ticking","AI retreated beyond ten blocks when the player was too close","AI approached after the player moved beyond holding distance","the native creeper hitbox receives player damage","native mob remains alive with AI enabled","creeper never starts a native fuse","five warnings are emitted ten actual server ticks apart","at least five warnings detonate after forty actual server ticks","next five-shot wave begins after five seconds","blasts never destroy the arena floor"],"failures":[],"movement":15.864309355209627,"warning_start_ticks":[2,12,22,32,42,102,112,122,132,142,202,212,222,232,242,302,312,322,332,342,402],"detonation_ticks":[42,52,62,72,82,142,152,162,172,182,242,252,262,272,282,342,352,362,372,382],"initial_approach_distance":15.499999046325684,"nearest_approach_distance":13.684564590454102}
+[12:46:31] [Server thread/INFO]: System chat: Govnoshevanie2 verify: PASS - registry, loot (256 samples per tool mode), harvest tools, smelting and nine shard crafting recipes, ore movement settings, and Polymer client state.
+[12:46:31] [Server thread/INFO]: System chat: Unmarked all force loaded chunks in minecraft:overworld
+[12:46:31] [Server thread/INFO]: System chat: No force loaded chunks were found in minecraft:overworld
+[12:46:31] [Server thread/INFO]: System chat: Stopping the server
+[12:46:31] [Server thread/INFO]: Stopping server
+[12:46:31] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[12:46:31] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[12:46:31] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[12:46:32] [Server thread/INFO]: Successfully drained database queue

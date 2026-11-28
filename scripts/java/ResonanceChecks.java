@@ -158,7 +158,7 @@ public final class ResonanceChecks {
         } finally { close(creeper); close(copy); close(ordinary); }
     }
 
-    private static void blast(ServerLevel level) {
+    static void blast(ServerLevel level) {
         var center = new Vec3(-600.5, 108, 480.5);
         var wall = new BlockPos(-600,108,480);
         var original = level.getBlockState(wall);
@@ -215,7 +215,7 @@ public final class ResonanceChecks {
                     if (Math.abs(first.radius()-2)>1e-6) throw new AssertionError("warning did not reach/hold radius two after 1.5 seconds");
                 }
             }
-            require(ticks.equals(List.of(0,20,40,60,80)), "five warnings begin exactly one second apart");
+            require(ticks.equals(List.of(0,10,20,30,40)), "five warnings begin exactly half a second apart");
             require(true, "warning reaches radius two in 1.5 seconds, holds, and detonates at two seconds");
             require(centers.size()==5 && centers.get(2).distanceTo(position.add(0,1,0))<1e-6,
                     "the middle explosion crosses the snapshotted player position");

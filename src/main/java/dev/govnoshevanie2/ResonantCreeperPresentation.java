@@ -86,7 +86,9 @@ public final class ResonantCreeperPresentation implements PolymerEntity {
             for (var connection : connections) visibleConnections.add(connection.getPlayer().connection);
         }
         attachment.updateCurrentlyTracking(visibleConnections);
-        attachment.tick();
+        // EntityAttachment.of is not auto-ticking: its tick() deliberately does nothing.
+        // Flush both the real mob position and changed limb transforms to its viewers.
+        holder.tick();
     }
 
     @Override

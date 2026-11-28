@@ -35,6 +35,7 @@ import java.util.EnumSet;
 
 /** Native creeper identity and targeting; persistent selection, ranged AI and visual-only blasts. */
 public final class ResonantCreeper {
+    static final int WAVE_PERIOD = 100, SHOT_INTERVAL = 10, SHOTS = 5;
     private static final MobVariant VARIANT = new MobVariant("resonant_creeper", "resonant_health_initialized", EntityTypes.CREEPER);
     static final AttachmentType<State> STATE = AttachmentRegistry.create(Govnoshevanie2.id("resonant_runtime"));
     private static final net.minecraft.resources.Identifier SPEED = Govnoshevanie2.id("resonant_speed");
@@ -103,7 +104,7 @@ public final class ResonantCreeper {
                 var away = DefaultRandomPos.getPosAway(creeper, 16, 7, player.position());
                 if (away != null && away.subtract(player.position()).horizontalDistance() >= 10)
                     creeper.getNavigation().moveTo(away.x, away.y, away.z, 1);
-            } else if (distance > 16) {
+            } else if (distance > 14) {
                 var away = creeper.position().subtract(player.position()).multiply(1, 0, 1).normalize().scale(13);
                 var destination = player.position().add(away);
                 creeper.getNavigation().moveTo(destination.x, destination.y, destination.z, 1);
@@ -114,7 +115,7 @@ public final class ResonantCreeper {
 
     static final class State implements AutoCloseable {
         final Creeper creeper;
-        final ArrayList<WarningSphere> warnings = new ArrayList<>(3);
+        final ArrayList<WarningSphere> warnings = new ArrayList<>(4);
         ServerPlayer victim;
         Vec3 anchor, direction;
         int waveTick;
@@ -136,12 +137,12 @@ public final class ResonantCreeper {
                 double angle = creeper.getRandom().nextDouble() * Math.PI * 2;
                 direction = new Vec3(Math.cos(angle), 0, Math.sin(angle));
             }
-            if (waveTick % 20 == 0) {
-                var at = anchor.add(direction.scale(10 - waveTick / 20 * 5));
+            if (waveTick < SHOT_INTERVAL * SHOTS && waveTick % SHOT_INTERVAL == 0) {
+                var at = anchor.add(direction.scale(10 - waveTick / SHOT_INTERVAL * 5));
                 Vec3 center = surfaceCenter(level, at);
                 if (center != null) warnings.add(new WarningSphere(level, center));
             }
-            waveTick = (waveTick + 1) % 100;
+            waveTick = (waveTick + 1) % WAVE_PERIOD;
         }
         @Override public void close() {
             for (var warning : warnings) warning.close();
