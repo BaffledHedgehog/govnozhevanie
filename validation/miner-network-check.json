@@ -1,0 +1,31 @@
+{
+  "host": "127.0.0.1",
+  "port": 25565,
+  "checked_at_unix": 1795857956,
+  "minecraft_status": {
+    "version": "26.3",
+    "protocol": 777,
+    "players": {
+      "max": 200,
+      "online": 0
+    },
+    "description": "Govnoshevanie2 | Fabric 26.3"
+  },
+  "polymer_pack": {
+    "url": "http://127.0.0.1:25565/eu.pb4.polymer.autohost/polymer/resources+b316bfb9a058580e12329019c58920fe3f403f84.zip",
+    "http_status": 200,
+    "content_type": "application/zip",
+    "sha1": "b316bfb9a058580e12329019c58920fe3f403f84",
+    "bytes": 670103,
+    "exact_match": true,
+    "assets": {
+      "zip_entries": 126,
+      "required_assets": 75,
+      "missing_assets": [],
+      "invalid_json": [],
+      "missing_references": []
+    }
+  },
+  "errors": [],
+  "passed": true
+}

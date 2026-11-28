@@ -1,0 +1,18 @@
+[12:25:42] [Server thread/INFO]: Done (0.625s)! For help, type "help"
+[12:25:42] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[12:25:42] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[12:25:43] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[12:25:44] [Server thread/INFO]: [STDOUT]: GV2_COPPER_SIGNAL waiting for fixture chunk -38,30
+[12:25:44] [Server thread/INFO]: [STDOUT]: GV2_COPPER_SIGNAL fixture ready at BlockPos{x=-600, y=311, z=485}
+[12:25:44] [Server thread/INFO]: [STDOUT]: GV2_MINING_WORK PASS
+[12:25:44] [Server thread/INFO]: [STDOUT]: GV2_COPPER_SIGNAL {"status":"PASS","pulseVoltages":[1,1,1,1,1],"failures":[]}
+[12:25:55] [Server thread/INFO]: System chat: Govnoshevanie2 verify: PASS - registry, loot (256 samples per tool mode), harvest tools, smelting and nine shard crafting recipes, ore movement settings, and Polymer client state.
+[12:25:55] [Server thread/INFO]: System chat: Unmarked all force loaded chunks in minecraft:overworld
+[12:25:55] [Server thread/INFO]: System chat: No force loaded chunks were found in minecraft:overworld
+[12:26:08] [Server thread/INFO]: System chat: Stopping the server
+[12:26:08] [Server thread/INFO]: [STDOUT]: GV2_MINER_LASER_FIXTURE cleaned
+[12:26:08] [Server thread/INFO]: Stopping server
+[12:26:08] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[12:26:09] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[12:26:09] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[12:26:10] [Server thread/INFO]: Successfully drained database queue

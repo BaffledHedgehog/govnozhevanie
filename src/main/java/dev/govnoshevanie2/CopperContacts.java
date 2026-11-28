@@ -26,6 +26,7 @@ final class CopperContacts {
     private static final Set<Block> WAXED = waxedBlocks();
     private static final Set<Block> EXCLUDED = excludedBlocks();
     private static final Set<Block> GRATINGS = blocks(Blocks.COPPER_GRATE);
+    private static final Set<Block> COPPER_ACTUATORS = copperActuators();
     private static final IdentityHashMap<BlockState, long[]> FACES = new IdentityHashMap<>();
     private static final IdentityHashMap<BlockState, java.util.List<AABB>> BOXES = new IdentityHashMap<>();
     private static final long[] FULL_CUBE = fullCubeFaces();
@@ -44,6 +45,29 @@ final class CopperContacts {
 
     static boolean isInsulated(BlockState state) {
         return WAXED.contains(state.getBlock());
+    }
+
+    static boolean isCopperActuator(BlockState state) {
+        return COPPER_ACTUATORS.contains(state.getBlock());
+    }
+
+    /** Native receiver families include inputs without a POWERED state, such as pistons and TNT. */
+    static boolean isRedstoneReceiver(BlockState state) {
+        var block = state.getBlock();
+        return state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)
+                || state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWER)
+                || state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.TRIGGERED)
+                || state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.ENABLED)
+                || block instanceof net.minecraft.world.level.block.piston.PistonBaseBlock
+                || block instanceof net.minecraft.world.level.block.AbstractSkullBlock
+                || block instanceof net.minecraft.world.level.block.BigDripleafBlock
+                || block instanceof net.minecraft.world.level.block.RedstoneLampBlock
+                || block instanceof net.minecraft.world.level.block.RedstoneTorchBlock
+                || block instanceof net.minecraft.world.level.block.GameMasterBlock
+                || block instanceof net.minecraft.world.level.block.ShelfBlock
+                || block instanceof net.minecraft.world.level.block.TestBlock
+                || block instanceof net.minecraft.world.level.block.TntBlock
+                || block instanceof net.minecraft.world.level.block.BaseRailBlock;
     }
 
     static boolean sameTopology(BlockState first, BlockState second) {
@@ -188,6 +212,18 @@ final class CopperContacts {
         blocks.addAll(blocks(Blocks.COPPER_CHEST));
         blocks.addAll(blocks(Blocks.COPPER_LANTERN));
         return Collections.unmodifiableSet(blocks);
+    }
+
+    private static Set<Block> copperActuators() {
+        Set<Block> blocks = Collections.newSetFromMap(new IdentityHashMap<>());
+        addActuators(blocks, Blocks.COPPER_DOOR);
+        addActuators(blocks, Blocks.COPPER_TRAPDOOR);
+        return Collections.unmodifiableSet(blocks);
+    }
+
+    private static void addActuators(Set<Block> blocks, WeatheringCopperCollection<Block> collection) {
+        blocks.addAll(collection.asList());
+        collection.waxed().forEach(blocks::add);
     }
 
     private static Set<Block> blocks(WeatheringCopperCollection<Block> collection) {

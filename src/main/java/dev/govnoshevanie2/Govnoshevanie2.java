@@ -24,6 +24,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         ResonantCreeper.initialize();
         CopperNetworks.initialize();
         LivingDrillChunks.initialize();
+        MinerLaser.initialize();
         VerificationCommand.register();
     }
 }

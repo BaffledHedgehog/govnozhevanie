@@ -58,9 +58,10 @@ public final class Content {
     public static final Item LIBRARIAN_JOURNAL_II = item("librarian_journal_ii", p ->
             new StoryBookItem(StoryBooks.properties(p, "librarian_ii")));
     public static final Item MAGNETIC_GENERATOR_INSTRUCTION = item("magnetic_generator_instruction", p ->
-            new StoryMapItem(p.stacksTo(1)));
+            new StoryMapItem(described(p.stacksTo(1), "magnetic_generator_instruction")));
     public static final Item STORM_SAFETY_INSTRUCTION = item("storm_safety_instruction", p ->
-            new StoryMapItem(p.stacksTo(1)));
+            new StoryMapItem(described(p.stacksTo(1), "storm_safety_instruction")));
+    public static final Item MINER_LASER = simpleItem("miner_laser");
     public static final Item PLATINUM_DEPOSITS_MAP = item("platinum_deposits_map", p ->
             new StoryMapItem(p.stacksTo(1)));
     public static final Item PHANTOM_ENDER_PEARL = item("phantom_ender_pearl", p -> new SimplePolymerItem(

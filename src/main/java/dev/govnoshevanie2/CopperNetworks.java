@@ -36,6 +36,7 @@ public final class CopperNetworks {
             Govnoshevanie2.id("mechanism_network"), new TicketType(TicketType.NO_TIMEOUT, TicketType.FORCED.flags()));
     private static final IdentityHashMap<ServerLevel, Network> WORLDS = new IdentityHashMap<>();
     private static final ThreadLocal<Integer> PISTON_DEPTH = new ThreadLocal<>();
+    private static final ThreadLocal<Boolean> VANILLA_SIGNAL = new ThreadLocal<>();
     private static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Boolean> PISTON_PULSE =
             net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(Govnoshevanie2.id("mechanism_piston_pulse"));
     static final int HEART = 1, RESPONSIVE = 2, CONTAINER = 1, CORE = 2, ROD = 4, POWERED = 8;
@@ -53,6 +54,7 @@ public final class CopperNetworks {
 
     /** -1 lets vanilla handle blocks outside an established heart circuit. */
     public static int signal(ServerLevel level, BlockPos pos) {
+        if (VANILLA_SIGNAL.get() != null) return -1;
         var network = WORLDS.get(level);
         if (network == null) return -1;
         var component = network.members.get(pos.asLong());
@@ -64,13 +66,21 @@ public final class CopperNetworks {
         if (power <= 0) return power;
         var network = WORLDS.get(level);
         Direction face = towardSource.getOpposite();
-        return network.contact(pos.asLong(), pos.relative(face).asLong(), face) ? power : 0;
+        BlockPos receiver = pos.relative(face);
+        BlockState receiverState = network.stateAt(receiver);
+        if (receiverState != null && CopperContacts.isCopperActuator(receiverState)) return 0;
+        return network.contact(pos.asLong(), receiver.asLong(), face) ? power : 0;
     }
     public static int voltage(ServerLevel level, BlockPos pos) {
         var network = WORLDS.get(level);
         var component = network == null ? null : network.members.get(pos.asLong());
         return component == null || component.dirty ? 0 : powerAt(component, pos.asLong());
     }
+    public static boolean passiveActuator(ServerLevel level, BlockPos pos) {
+        return VANILLA_SIGNAL.get() == null && CopperContacts.isCopperActuator(level.getBlockState(pos));
+    }
+    public static void beginVanillaSignal() { VANILLA_SIGNAL.set(Boolean.TRUE); }
+    public static void endVanillaSignal() { VANILLA_SIGNAL.remove(); }
     private static int powerAt(Component component, long pos) {
         return component.power == null ? component.voltage : component.power.voltage(pos);
     }
@@ -170,7 +180,8 @@ public final class CopperNetworks {
             var port = data.terminals.get(other);
             boolean container = port != null ? (port.flags() & CONTAINER) != 0
                     : second.hasBlockEntity() && !second.is(Content.LIVING_DRILL) && !second.is(Blocks.MOVING_PISTON);
-            return CopperContacts.faceContact(first, direction, false, second, direction.getOpposite(), container);
+            boolean fullReceiver = container || !CopperContacts.isConductor(second);
+            return CopperContacts.faceContact(first, direction, false, second, direction.getOpposite(), fullReceiver);
         }
         private void putNode(long pos, int flags) {
             var state = stateAt(BlockPos.of(pos));
@@ -213,7 +224,11 @@ public final class CopperNetworks {
         void changed(BlockPos pos, BlockState old, BlockState state) {
             int before = nodeFlags(old), after = nodeFlags(state);
             if (old.is(Blocks.LODESTONE) && !state.is(Blocks.LODESTONE) && PISTON_DEPTH.get() != null) pulse(pos);
-            if (old.is(Content.MINER_CORE) && !state.is(Content.MINER_CORE)) { data.miners.remove(pos.asLong()); data.setDirty(); }
+            if (old.is(Content.MINER_CORE) && !state.is(Content.MINER_CORE)) {
+                var miner = data.miners.remove(pos.asLong());
+                if (miner != null) miner.stopLaser();
+                data.setDirty();
+            }
             if (before == after && after >= 0 && CopperContacts.sameTopology(old, state)) {
                 putNode(pos.asLong(), after);
                 if (state.getBlock() instanceof LightningRodBlock) updatePort(pos);
@@ -251,12 +266,16 @@ public final class CopperNetworks {
                 if ((previous & ROD) != 0 && previous >= 0 && (previous & POWERED) != 0) component.rods--;
                 if ((attachedFlags & ROD) != 0 && attachedFlags >= 0 && (attachedFlags & POWERED) != 0) component.rods++;
                 if (attachedFlags < 0) component.endpoints.remove(pos.asLong()); else component.endpoints.put(pos.asLong(), attachedFlags);
-                if (geometryChanged || (((previous < 0 ? 0 : previous) ^ (attachedFlags < 0 ? 0 : attachedFlags))
-                        & (CONTAINER | CORE | ROD)) != 0) refreshPorts(component);
+                int previousEffective = previous < 0 ? 0 : previous;
+                int currentEffective = attachedFlags < 0 ? 0 : attachedFlags;
+                int changedFlags = previousEffective ^ currentEffective;
+                if ((changedFlags & (CONTAINER | CORE | ROD | POWERED)) != 0
+                        || geometryChanged && (currentEffective & CONTAINER) != 0)
+                    refreshPorts(component, (changedFlags & (ROD | POWERED)) != 0);
                 if (component.rods > 0 || component.voltage > 0 || !component.pulses.isEmpty()) active.add(component);
             }
         }
-        private void refreshPorts(Component component) {
+        private void refreshPorts(Component component, boolean powerSourcesChanged) {
             var ports = new ArrayList<MechanismMiner.Port>();
             var oldCores = new LongOpenHashSet(component.cores); component.cores.clear();
             for (var entry : component.endpoints.long2IntEntrySet()) {
@@ -272,12 +291,14 @@ public final class CopperNetworks {
             component.containers = List.copyOf(ports);
             component.corePositions = component.cores.toLongArray();
             if (!oldCores.equals(component.cores)) ticketsDirty = true;
-            boolean limited = false;
-            for (long node : component.nodes) {
-                var state = stateAt(BlockPos.of(node));
-                if (state != null && CopperContacts.capacity(state) == 1) { limited = true; break; }
+            if (powerSourcesChanged || component.power == null) {
+                boolean limited = false;
+                for (long node : component.nodes) {
+                    var state = stateAt(BlockPos.of(node));
+                    if (state != null && CopperContacts.capacity(state) == 1) { limited = true; break; }
+                }
+                component.power = limited ? new CopperPower(this, component) : null;
             }
-            component.power = limited ? new CopperPower(this, component) : null;
         }
         void pulse(BlockPos lodestone) {
             var seen = new LinkedHashSet<Component>();
@@ -509,7 +530,9 @@ public final class CopperNetworks {
                             if (queued.add(next)) frontier.enqueue(next);
                         } else {
                             int terminal=terminal(neighbor);
-                            if (terminal>=0 && contact(packed,next,direction)) {
+                            var neighborState=stateAt(neighbor);
+                            boolean receiver=neighborState!=null && CopperContacts.isRedstoneReceiver(neighborState);
+                            if (terminal>=0 && (terminal!=0 || receiver) && contact(packed,next,direction)) {
                                 current.endpoints.put(next,terminal); rememberTerminal(next,terminal);
                             }
                             else if (chunk(neighbor)==null && !data.terminals.containsKey(next)) explore(neighbor);
@@ -528,7 +551,7 @@ public final class CopperNetworks {
                     components.add(component);
                     for (long packed:component.nodes) members.put(packed,component);
                     for (int flags:component.endpoints.values()) if ((flags&(ROD|POWERED))==(ROD|POWERED)) component.rods++;
-                    refreshPorts(component); notifications.addAll(component.endpoints.keySet());
+                    refreshPorts(component, true); notifications.addAll(component.endpoints.keySet());
                 }
                 for (var component:components) component.pulses.clear();
                 for (var pulse:data.pulses) {

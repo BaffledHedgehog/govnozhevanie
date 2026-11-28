@@ -86,8 +86,61 @@ public final class MiningWorkProbe implements ModInitializer {
         level.setBlock(TARGET, Blocks.DIRT.defaultBlockState(), 3);
         var dirt = MiningDamage.get(chunk, TARGET, level.getBlockState(TARGET));
         require(dirt.damage == 0 && dirt.tool.is(Items.DIAMOND_SHOVEL), "dirt selects diamond shovel");
+        verifyFluids();
+        for (var item : List.of(Content.MAGNETIC_GENERATOR_INSTRUCTION, Content.STORM_SAFETY_INSTRUCTION)) {
+            var lore = new net.minecraft.world.item.ItemStack(item).get(net.minecraft.core.component.DataComponents.LORE);
+            require(lore != null && !lore.lines().isEmpty(), "instruction has generator output lore");
+            var style = lore.lines().getFirst().getStyle();
+            require(style.getColor() != null && style.getColor().getValue() == 0xFFFFFF && !style.isItalic(),
+                    "instruction generator output is white without italic");
+        }
         verifyCoreArea();
         finish(null);
+    }
+
+    private void verifyFluids() {
+        for (int dy = 1; dy <= 2; dy++) {
+            var cell = TARGET.above(dy);
+            originals.putIfAbsent(cell, level.getBlockState(cell));
+            for (var direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                var side = cell.relative(direction);
+                if (!level.getBlockState(side).isAir()) throw new IllegalStateException("fluid fixture occupied: " + side);
+                originals.putIfAbsent(side, level.getBlockState(side));
+                level.setBlock(side, Blocks.GLASS.defaultBlockState(), 3);
+            }
+        }
+        level.setBlock(TARGET, Blocks.STONE.defaultBlockState(), 3);
+        level.setBlock(TARGET.above(), Blocks.WATER.defaultBlockState(), 3);
+        require(MiningDamage.fluidSpeed(level, TARGET) == 1F, "one liquid cell does not slow mining");
+        level.setBlock(TARGET.above(2), Blocks.WATER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LEVEL, 4), 3);
+        require(MiningDamage.fluidSpeed(level, TARGET) == .2F, "source and flowing water together slow mining fivefold");
+        var chunk = level.getChunkSource().getChunkNow(TARGET.getX() >> 4, TARGET.getZ() >> 4);
+        var submerged = MiningDamage.get(chunk, TARGET, level.getBlockState(TARGET));
+        for (int tick = 1; tick <= 28; tick++) require(!submerged.hit(level, TARGET, level.getBlockState(TARGET)),
+                "submerged stone survives tick " + tick);
+        require(submerged.hit(level, TARGET, level.getBlockState(TARGET)), "submerged stone reaches full damage on tick 29");
+        level.setBlock(TARGET.above(), Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(TARGET.above(2), Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(TARGET.above(), Blocks.LAVA.defaultBlockState(), 3);
+        level.setBlock(TARGET.above(2), Blocks.LAVA.defaultBlockState(), 3);
+        require(MiningDamage.fluidSpeed(level, TARGET) == .2F, "two lava cells slow mining fivefold");
+        level.setBlock(TARGET.above(), Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(TARGET.above(2), Blocks.AIR.defaultBlockState(), 3);
+        var next = TARGET.east();
+        if (!level.getBlockState(next).isAir()) throw new IllegalStateException("fluid-skip target occupied");
+        originals.put(next, level.getBlockState(next));
+        for (var fluid : List.of(Blocks.WATER, Blocks.LAVA, Blocks.BUBBLE_COLUMN)) {
+            level.setBlock(TARGET, fluid.defaultBlockState(), 2);
+            level.setBlock(next, Blocks.AIR.defaultBlockState(), 3);
+            level.setBlock(next, Blocks.STONE.defaultBlockState(), 3);
+            var worker = new MechanismMiner.State();
+            require(MechanismMiner.work(level, CORE, worker, List.of()) && worker.cursor() == 1,
+                    "miner skips " + fluid + " and works on the next solid block");
+        }
+        for (var entry : originals.entrySet()) {
+            if (!entry.getKey().equals(CORE)) level.setBlock(entry.getKey(), entry.getValue(), 3);
+        }
     }
 
     private void verifyCoreArea() {

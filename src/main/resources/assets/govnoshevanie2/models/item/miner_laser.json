@@ -1,0 +1,22 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "ray": "govnoshevanie2:item/miner_laser",
+    "particle": "govnoshevanie2:item/miner_laser"
+  },
+  "elements": [
+    {
+      "shade": false,
+      "from": [7, 7, 0],
+      "to": [9, 9, 8],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#ray"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#ray"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#ray"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#ray"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#ray"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#ray"}
+      }
+    }
+  ]
+}

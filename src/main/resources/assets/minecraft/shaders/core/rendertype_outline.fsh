@@ -15,6 +15,9 @@ const ivec2 PHASE_MARKER_PIXEL = ivec2(63, 63);
 const ivec4 PHASE_MARKER_RGBA = ivec4(184, 30, 255, 253);
 const ivec3 SCOPE_CONTROL_RGB = ivec3(17, 233, 199);
 const ivec3 SCOPE_TEAM_RGB = ivec3(255, 85, 255);
+const ivec3 MINER_LASER_GLOW_RGB = ivec3(19, 236, 129);
+const ivec4 MINER_LASER_TEXTURE_RGBA = ivec4(105, 218, 82, 254);
+const ivec3 MINER_LASER_BLOOM_RGB = ivec3(105, 218, 82);
 
 ivec2 scopeHeaderOrigin() {
     return ivec2(ScreenSize * 0.5) - ivec2(1);
@@ -41,6 +44,13 @@ void main() {
         fragColor = markerAlpha == 250
             ? vec4(vec3(SCOPE_TEAM_RGB) / 255.0, 248.0 / 255.0)
             : vec4(vec3(SCOPE_TEAM_RGB) / 255.0, 1.0);
+        return;
+    }
+
+    ivec4 minerLaserTexel = ivec4(round(textureColor * 255.0));
+    if (all(equal(ivec3(round(vertexColor.rgb * 255.0)), MINER_LASER_GLOW_RGB)) &&
+        all(equal(minerLaserTexel, MINER_LASER_TEXTURE_RGBA))) {
+        fragColor = vec4(vec3(MINER_LASER_BLOOM_RGB) / 255.0, 254.0 / 255.0);
         return;
     }
 

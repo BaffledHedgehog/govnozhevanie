@@ -951,6 +951,7 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
     """
     outline_vertex = """#version 330
     #extension GL_ARB_separate_shader_objects : require
+    uniform vec4 TestVertexColor;
     layout(location = 0) out vec4 vertexColor;
     layout(location = 1) out vec2 texCoord0;
     layout(location = 2) out float phaseDistance;
@@ -958,7 +959,7 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         vec2 p = gl_VertexID == 0 ? vec2(-1.0, -1.0) :
                  gl_VertexID == 1 ? vec2(3.0, -1.0) : vec2(-1.0, 3.0);
         gl_Position = vec4(p, 0.0, 1.0);
-        vertexColor = vec4(1.0, 85.0 / 255.0, 1.0, 1.0);
+        vertexColor = TestVertexColor;
         texCoord0 = p * 0.5 + 0.5;
         phaseDistance = 0.0;
     }
@@ -969,6 +970,24 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
     outline_program = compiler.check_program(
         "outline-only ore outline readback", outline_vertex,
         resolver.expand(outline_fragment, "outline-only ore outline readback"), keep=True)
+    glow_extract_fragment = read_shader(
+        source_root / "assets/govnoshevanie2/shaders/post/phase_entity_glow_extract.fsh",
+        "miner laser glow extract readback", resolver)
+    outline_filter_fragment = read_shader(
+        source_root / "assets/govnoshevanie2/shaders/post/phase_entity_outline_filter.fsh",
+        "miner laser outline filter readback", resolver)
+    post_vertex = """#version 330
+    #extension GL_ARB_separate_shader_objects : require
+    void main() {
+        vec2 p = gl_VertexID == 0 ? vec2(-1.0, -1.0) :
+                 gl_VertexID == 1 ? vec2(3.0, -1.0) : vec2(-1.0, 3.0);
+        gl_Position = vec4(p, 0.0, 1.0);
+    }
+    """
+    glow_extract_program = compiler.check_program(
+        "miner laser glow extract readback", post_vertex, glow_extract_fragment, keep=True)
+    outline_filter_program = compiler.check_program(
+        "miner laser outline filter readback", post_vertex, outline_filter_fragment, keep=True)
     vao, framebuffer, output_texture, input_texture = (ctypes.c_uint() for _ in range(4))
     transform_buffer, fog_buffer = (ctypes.c_uint() for _ in range(2))
     gl["glGenVertexArrays"](1, ctypes.byref(vao))
@@ -1063,24 +1082,33 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         gl["glBindBuffer"](GL_UNIFORM_BUFFER, fog_buffer.value)
         gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(fog), fog, GL_STATIC_DRAW)
 
-        def draw(program: int, *, item: bool) -> tuple[tuple[int, int, int, int], tuple[int, int, int, int]]:
+        def upload() -> None:
+            gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
+            gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 4, 4, 0, GL_RGBA,
+                               GL_UNSIGNED_BYTE, source_pixels)
+
+        def draw(program: int, *, item: bool, sampler_name: str = "Sampler0",
+                 vertex_color: tuple[int, int, int] = (255, 85, 255)) -> tuple[tuple[int, int, int, int], tuple[int, int, int, int]]:
             gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
             gl["glClearColor"](0.0, 0.0, 0.0, 0.0)
             gl["glClear"](GL_COLOR_BUFFER_BIT)
             gl["glUseProgram"](program)
             dynamic = gl["glGetUniformBlockIndex"](program, b"DynamicTransforms")
-            if dynamic == 0xFFFFFFFF:
-                raise ShaderCheckError("private ore shader lost its DynamicTransforms block")
-            gl["glUniformBlockBinding"](program, dynamic, 0)
-            gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 0, transform_buffer.value)
+            if dynamic != 0xFFFFFFFF:
+                gl["glUniformBlockBinding"](program, dynamic, 0)
+                gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 0, transform_buffer.value)
             if item:
                 fog_index = gl["glGetUniformBlockIndex"](program, b"Fog")
                 if fog_index == 0xFFFFFFFF:
                     raise ShaderCheckError("item shader lost its Fog block")
                 gl["glUniformBlockBinding"](program, fog_index, 1)
                 gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 1, fog_buffer.value)
-            sampler = gl["glGetUniformLocation"](program, b"Sampler0")
-            gl["glUniform1i"](sampler, 0)
+            sampler = gl["glGetUniformLocation"](program, sampler_name.encode("ascii"))
+            if sampler >= 0:
+                gl["glUniform1i"](sampler, 0)
+            test_color = gl["glGetUniformLocation"](program, b"TestVertexColor")
+            if test_color >= 0:
+                gl["glUniform4f"](test_color, *(channel / 255.0 for channel in vertex_color), 1.0)
             gl["glDrawArrays"](GL_TRIANGLES, 0, 3)
             results = []
             for x in (2, 3):
@@ -1098,6 +1126,54 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         outline_marker, _ = draw(outline_program, item=False)
         if outline_marker != (255, 85, 255, 248):
             raise ShaderCheckError(f"alpha-250 private pink outline marker did not produce its mask: {outline_marker}")
+
+        # The miner beam requires both its private outline tint and exact lime RGBA texel.
+        beam_vertex_color = (19, 236, 129)
+        beam_pixel = (105, 218, 82, 254)
+        beam_offset = (2 * 4 + 2) * 4
+        source_pixels[beam_offset:beam_offset + 4] = beam_pixel
+        upload()
+        beam_outline, _ = draw(outline_program, item=False, vertex_color=beam_vertex_color)
+        if beam_outline != beam_pixel:
+            raise ShaderCheckError(f"private miner laser outline did not emit lime alpha-254 marker: {beam_outline}")
+
+        # Either half of the private signature changing must disable the shader marker.
+        source_pixels[beam_offset:beam_offset + 4] = (104, 218, 82, 254)
+        upload()
+        near_color, _ = draw(outline_program, item=False, vertex_color=beam_vertex_color)
+        if near_color == beam_pixel:
+            raise ShaderCheckError("near-match miner laser texture was accepted as private glow marker")
+        source_pixels[beam_offset:beam_offset + 4] = beam_pixel
+        upload()
+        unrelated_color, _ = draw(outline_program, item=False, vertex_color=(18, 236, 129))
+        if unrelated_color == beam_pixel:
+            raise ShaderCheckError("unrelated outline color was accepted as private glow marker")
+
+        glow, _ = draw(glow_extract_program, item=False, sampler_name="OutlineSampler")
+        premultiplied_beam = (105, 217, 82, 254)
+        if glow != premultiplied_beam:
+            raise ShaderCheckError(f"private miner laser outline did not emit lime bloom: {glow}")
+        source_pixels[beam_offset:beam_offset + 4] = (104, 218, 82, 254)
+        upload()
+        near_glow, _ = draw(glow_extract_program, item=False, sampler_name="OutlineSampler")
+        if near_glow != (0, 0, 0, 0):
+            raise ShaderCheckError(f"near-match outline leaked into miner laser bloom: {near_glow}")
+        source_pixels[beam_offset:beam_offset + 4] = (105, 218, 82, 253)
+        upload()
+        unrelated_alpha, _ = draw(glow_extract_program, item=False, sampler_name="OutlineSampler")
+        if unrelated_alpha != (0, 0, 0, 0):
+            raise ShaderCheckError(f"ordinary alpha-253 green outline leaked into miner laser bloom: {unrelated_alpha}")
+
+        source_pixels[beam_offset:beam_offset + 4] = beam_pixel
+        upload()
+        filtered_marker, _ = draw(outline_filter_program, item=False, sampler_name="InSampler")
+        if filtered_marker != (0, 0, 0, 0):
+            raise ShaderCheckError(f"private miner laser marker escaped outline filtering: {filtered_marker}")
+        source_pixels[beam_offset:beam_offset + 4] = (105, 218, 82, 255)
+        upload()
+        ordinary_green, _ = draw(outline_filter_program, item=False, sampler_name="InSampler")
+        if ordinary_green != (105, 218, 82, 255):
+            raise ShaderCheckError(f"ordinary green outline was removed by miner laser filter: {ordinary_green}")
         # The adapted academy sphere has its own exact RGBA material and translucency.
         warning_offset = (2 * 4 + 2) * 4
         source_pixels[warning_offset:warning_offset + 4] = (255, 142, 50, 249)
@@ -1108,6 +1184,7 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
             raise ShaderCheckError(f"academy sphere lost its orange 20% opacity material: {warning}")
         print("PASS: academy warning sphere preserves orange RGB and 20% opacity")
         print("PASS: real private ore marker PNG is hidden in item rendering and emits the lilac outline mask")
+        print("PASS: miner laser private outline blooms lime and rejects near matches without filtering ordinary green outlines")
         print("PASS: ordinary semitransparent alpha-251 item keeps its original pixels")
     finally:
         gl["glUseProgram"](0)

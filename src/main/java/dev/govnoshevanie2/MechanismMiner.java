@@ -84,7 +84,8 @@ public final class MechanismMiner {
             if (!level.hasChunkAt(target)) return false;
 
             BlockState blockState = level.getBlockState(target);
-            if (blockState.isAir() || blockState.is(Blocks.BEDROCK)
+            if (blockState.isAir() || blockState.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock
+                    || blockState.is(Blocks.BUBBLE_COLUMN) || blockState.is(Blocks.BEDROCK)
                     || blockState.getDestroySpeed(level, target) < 0) {
                 if (state.advance(totalPositions, gameTick)) return false;
                 continue;
@@ -94,9 +95,12 @@ public final class MechanismMiner {
             var chunk = level.getChunkSource().getChunkNow(target.getX() >> 4, target.getZ() >> 4);
             var progress = MiningDamage.get(chunk, target, blockState);
             state.lastGameTick = gameTick;
+            state.showLaser(level, core, target);
             if (progress.hit(level, target, blockState)) {
-                if (destroyOne(level, target, blockState, level.getBlockEntity(target), state, core,
-                        orderedContainers, progress.tool)) state.advance(totalPositions, gameTick);
+                // A denied native break must not trap the cursor at full damage forever.
+                destroyOne(level, target, blockState, level.getBlockEntity(target), state, core,
+                        orderedContainers, progress.tool);
+                state.advance(totalPositions, gameTick);
             }
             return true;
         }
@@ -184,6 +188,16 @@ public final class MechanismMiner {
         private String ownerName;
         private transient List<Port> portSnapshot = List.of();
         private transient List<Port> orderedPorts = List.of();
+        private transient MinerLaser laser;
+
+        private void showLaser(ServerLevel level, BlockPos core, BlockPos target) {
+            if (laser == null || !laser.isAlive()) laser = new MinerLaser(level, core);
+            laser.target(target);
+        }
+
+        void stopLaser() {
+            if (laser != null) { laser.destroy(); laser = null; }
+        }
 
         private long nextRescanGameTime;
         public State(int cursor, long lastGameTick, long nextRescanGameTime, java.util.Optional<UUID> ownerId,

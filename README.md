@@ -121,6 +121,10 @@ Armorers, toolsmiths and weaponsmiths keep one random instruction offer for one 
 
 The mechanism heart, miner core and living drill all conduct copper power. The drill does not require energy. Pistons can move lodestone and up to 256 blocks, and refuse moves into unloaded destination chunks.
 
+The miner skips water, lava and bubble columns, and advances after a refused native break. Two water/lava cells immediately above its target reduce mining speed to one fifth. Its full-bright lime laser connects block centers, has no shadow, and interpolates target changes over five ticks. Instruction maps describe generator output in white, non-italic lore: magnetite supplies 25 energy for five ticks per connection/disconnection, and lightning supplies 1000 for each eight-tick rod pulse.
+
+Copper doors and trapdoors remain conductors but ignore circuit voltage, including power forwarded through their support blocks. Ordinary redstone still operates them. Receiver state changes retain the circuit's power calculation, so five-tick pulses hold steady and redstone torches and lamps follow native delays.
+
 Vanilla pearl lore uses a plain Polymer overlay, preserving the native registry entry. A server-only overlay would remove ender pearl from the client ID table and shift later item IDs (including written books and lodestone).
 
 ## Copper shapes, stacks and drill timing

@@ -53,7 +53,8 @@ public final class MiningDamage {
             float hardness = state.getDestroySpeed(level, pos);
             if (hardness < 0) return false;
             damage = hardness == 0 ? 1 : Math.min(1, damage + tool.getDestroySpeed(state)
-                    / hardness / (!state.requiresCorrectToolForDrops() || tool.isCorrectToolForDrops(state) ? 30 : 100));
+                    / hardness / (!state.requiresCorrectToolForDrops() || tool.isCorrectToolForDrops(state) ? 30 : 100)
+                    * fluidSpeed(level, pos));
             int next = Math.min(9, (int)(damage * 10));
             long now = level.getGameTime();
             // Native client expires stale crack entries after 400 ticks.
@@ -64,5 +65,14 @@ public final class MiningDamage {
             }
             return damage >= 1;
         }
+    }
+
+    /** The two cells immediately above the target correspond to a submerged unenchanted miner. */
+    static float fluidSpeed(ServerLevel level, BlockPos pos) {
+        return miningFluid(level.getFluidState(pos.above())) && miningFluid(level.getFluidState(pos.above(2))) ? 0.2F : 1F;
+    }
+
+    private static boolean miningFluid(net.minecraft.world.level.material.FluidState fluid) {
+        return fluid.is(net.minecraft.tags.FluidTags.WATER) || fluid.is(net.minecraft.tags.FluidTags.LAVA);
     }
 }
