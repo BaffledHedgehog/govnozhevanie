@@ -28,6 +28,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         MinerLaser.initialize();
         NetherRoofSafety.initialize();
         PlayerCorpses.initialize();
+        TabStats.initialize();
         VerificationCommand.register();
     }
 }

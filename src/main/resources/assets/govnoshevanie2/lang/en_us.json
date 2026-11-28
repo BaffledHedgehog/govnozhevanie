@@ -88,5 +88,11 @@
   "commands.govnoshevanie2.corpse.count": "Found corpses (up to 100): %s",
   "commands.govnoshevanie2.corpse.brought": "Corpse %s teleported to you.",
   "commands.govnoshevanie2.corpse.missing": "Corpse not found or already collected.",
-  "commands.govnoshevanie2.corpse.storage_error": "Could not read or save the corpse database."
+  "commands.govnoshevanie2.corpse.storage_error": "Could not read or save the corpse database.",
+  "item.govnoshevanie2.engineer_notes": "Engineer's Notes",
+  "story.govnoshevanie2.engineer.before": "A smith can explain how to work with the special energy of storms and a unique kind of machinery. Be sure to ",
+  "story.govnoshevanie2.engineer.hint": "Trade with different smiths",
+  "story.govnoshevanie2.engineer.after": ", he knows a great deal ",
+  "story.govnoshevanie2.engineer.note": "(The villager whose profession uses a smithing table has several new trades)",
+  "text.govnoshevanie2.tab.tps": "TPS: "
 }

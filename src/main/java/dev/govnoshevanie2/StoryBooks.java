@@ -23,6 +23,11 @@ public final class StoryBooks {
                     .append(text("alchemist.hint.lens", ChatFormatting.YELLOW))
                     .append(text("alchemist.hint.between", ChatFormatting.RED))
                     .append(text("alchemist.hint.scope", ChatFormatting.YELLOW)));
+        } else if (journal.equals("engineer")) {
+            pages.add(text("engineer.before", ChatFormatting.BLACK)
+                    .append(text("engineer.hint", ChatFormatting.RED))
+                    .append(text("engineer.after", ChatFormatting.WHITE)));
+            pages.add(text("engineer.note", ChatFormatting.GRAY));
         } else {
             pages.add(text("librarian.page.1", ChatFormatting.BLACK));
             pages.add(text("librarian.page.2", ChatFormatting.BLACK)

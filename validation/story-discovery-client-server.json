@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "before_items_all_three_locked": true,
+    "engineer_cursor_acquisition_recorded": true,
+    "engineer_pickup_recorded": true,
+    "lens_unlocks_scope": true,
+    "shard_unlocks_orb": true,
+    "orb_unlocks_drill": true,
+    "alchemy_pickup_recorded": true
+  },
+  "status": "PASS"
+}

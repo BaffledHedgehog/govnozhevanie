@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "obtained_transforming_lens": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [{"items": "govnoshevanie2:transforming_lens"}]
+      }
+    }
+  },
+  "rewards": {"recipes": ["govnoshevanie2:reacting_spyglass"]}
+}

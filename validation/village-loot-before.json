@@ -1,0 +1,8 @@
+{
+  "status": "Reproduced before fix",
+  "native_village_tables": 16,
+  "failures": [
+    "breaking an unopened village chest drops the first journal: java.lang.AssertionError: no journal in broken chest drops",
+    "journal on menu cursor suppresses duplicate bonus: java.lang.AssertionError: bonus while holding journal on cursor"
+  ]
+}

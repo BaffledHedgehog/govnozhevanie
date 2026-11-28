@@ -60,7 +60,8 @@
     "CorpseDropCaptureMixin",
     "CorpseExperienceCaptureMixin",
     "CorpseProtectionMixin",
-    "CorpseDamageProtectionMixin"
+    "CorpseDamageProtectionMixin",
+    "StoryCursorMixin"
   ],
   "injectors": {
     "defaultRequire": 1

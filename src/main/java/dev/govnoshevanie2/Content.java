@@ -55,6 +55,8 @@ public final class Content {
             new StoryBookItem(StoryBooks.properties(p, "alchemist")));
     public static final Item LIBRARIAN_JOURNAL = item("librarian_journal", p ->
             new StoryBookItem(StoryBooks.properties(p, "librarian")));
+    public static final Item ENGINEER_NOTES = item("engineer_notes", p ->
+            new StoryBookItem(StoryBooks.properties(p, "engineer")));
     public static final Item LIBRARIAN_JOURNAL_II = item("librarian_journal_ii", p ->
             new StoryBookItem(StoryBooks.properties(p, "librarian_ii")));
     public static final Item MAGNETIC_GENERATOR_INSTRUCTION = item("magnetic_generator_instruction", p ->

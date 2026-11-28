@@ -389,9 +389,15 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             if recipe.get("type", "").startswith("minecraft:crafting_"):
                 expected.add("govnoshevanie2:" + name[len(prefix):-5])
     book_gated = {"govnoshevanie2:mechanism_heart", "govnoshevanie2:miner_core"}
+    discovery_gates = {
+        "reacting_spyglass": ("transforming_lens", "obtained_transforming_lens"),
+        "serenotenous_orb_from_shards": ("serenotenous_shard", "obtained_serenotenous_shard"),
+        "living_drill": ("serenotenous_orb", "obtained_serenotenous_orb"),
+    }
     if not book_gated <= expected:
         errors.append("Knowledge-book-gated recipes are missing from the custom crafting recipe set")
     expected -= book_gated
+    expected -= {f"govnoshevanie2:{name}" for name in discovery_gates}
     awarded = set(advancement.get("rewards", {}).get("recipes", []))
     if awarded != expected:
         errors.append("Recipe book does not unlock every custom crafting recipe")
@@ -399,6 +405,23 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
         errors.append("Knowledge-book-gated recipes are still automatically unlocked")
     if advancement.get("criteria", {}).get("joined_world", {}).get("trigger") != "minecraft:tick":
         errors.append("Recipe-book unlocks are not available to new and existing players on tick")
+    for recipe, (item, criterion) in discovery_gates.items():
+        path = f"data/govnoshevanie2/advancement/recipes/{recipe}.json"
+        if path not in names:
+            errors.append(f"Missing inventory discovery advancement: {path}")
+            continue
+        gate = json.loads(archive.read(path))
+        if set(gate.get("rewards", {}).get("recipes", [])) != {f"govnoshevanie2:{recipe}"}:
+            errors.append(f"Discovery advancement must unlock only its matching recipe: {path}")
+        criteria = gate.get("criteria", {})
+        if set(criteria) != {criterion}:
+            errors.append(f"Discovery advancement has unexpected criteria: {path}")
+            continue
+        trigger = criteria[criterion]
+        found_items = trigger.get("conditions", {}).get("items", [])
+        if (trigger.get("trigger") != "minecraft:inventory_changed"
+                or found_items != [{"items": f"govnoshevanie2:{item}"}]):
+            errors.append(f"Discovery advancement must be gated by obtaining govnoshevanie2:{item}: {path}")
 
 
 def class_members(data: bytes) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:

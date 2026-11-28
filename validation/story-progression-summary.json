@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "offline_build": "Full build including contentRulesTest, generationRulesTest and skinRulesTest passed",
+  "village_tables": 16,
+  "journals": "Alchemist and Engineer independent 100/0/10 percent histories",
+  "loot_coverage_checks": 55,
+  "native_recipe_discovery_and_real_respawn": "PASS",
+  "existing_knowledge_book_and_smith_trade_checks": "PASS",
+  "story_books_maps_and_librarian_cartographer_progression": "PASS",
+  "real_client": "PASS: chest packets, cursor, both engineer pages, all three inventory discoveries, TAB font and ping",
+  "renderer": "Minecraft 26.3 with Sodium 0.9.2",
+  "tab_frame": "tab-health-ping-tps.png",
+  "test_limitation": "One Carpet fake-player chunk send logged an upstream Polymer/AntiXray missing packet-context error; subsequent real-client checks passed without that warning. This does not establish universal compatibility.",
+  "remote_deployment": false,
+  "artifact_sha256": "a74d86f4362c72b725db9bc3636e25ab8e084071634f2dbe56445a65eca7eafa",
+  "runtime_artifact_sha256": "c2be6dcbd0799d6a6d159bff1032d3f12e1416ea279e1e3138b294330471061b",
+  "local_server": "Stopped cleanly; worlds and Ledger saved, temporary forceloads removed",
+  "post_runtime_change": "Removed one unused import; test fixture renamed to preserve the preexisting fixture. No behavior change."
+}

@@ -1,0 +1,7 @@
+[15:08:03] [Server thread/INFO]: [STDOUT]: GV2_RECIPE_DISCOVERY_PROBE PASS
+[15:08:03] [Server thread/INFO]: [STDOUT]: GV2_STORY_RECIPE_PROBE PASS
+[15:08:03] [Server thread/INFO]: [STDOUT]: GV2_STORY_SERVER_PROBE {"status":"PASS","books":true,"instruction_maps":2,"toolsmith_offer":true,"platinum_map":true,"librarian_progression":true,"map_trade_journal_return":true,"loot_history":true}
+[15:09:04] [Server thread/INFO]: [STDOUT]: GV2_STORY_REAL_CLIENT PASS {before_items_all_three_locked=true, engineer_cursor_acquisition_recorded=true, engineer_pickup_recorded=true, lens_unlocks_scope=true, shard_unlocks_orb=true, orb_unlocks_drill=true, alchemy_pickup_recorded=true}
+[15:11:28] [Server thread/INFO]: System chat: Govnoshevanie2 verify: PASS - registry, loot (256 samples per tool mode), harvest tools, smelting and nine shard crafting recipes, ore movement settings, and Polymer client state.
+[15:11:28] [Server thread/INFO]: System chat: No force loaded chunks were found in minecraft:overworld
+[15:11:33] [Server thread/INFO]: Successfully drained database queue

@@ -5,8 +5,11 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
@@ -16,11 +19,19 @@ import java.util.Optional;
 
 /** One-time removal of the two recipes that older versions granted to every player. */
 public final class StoryRecipeMigration {
-    private static final AttachmentType<Boolean> MIGRATED = AttachmentRegistry.createPersistent(
-            Govnoshevanie2.id("story_recipe_migration"), Codec.BOOL);
+    static final AttachmentType<Boolean> MIGRATED = AttachmentRegistry.create(
+            Govnoshevanie2.id("story_recipe_migration"), builder -> builder.persistent(Codec.BOOL).copyOnDeath());
     private static final List<ResourceKey<Recipe<?>>> GATED_RECIPES = List.of(
             ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id("mechanism_heart")),
             ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id("miner_core")));
+    static final AttachmentType<Boolean> DISCOVERY_MIGRATED = AttachmentRegistry.create(
+            Govnoshevanie2.id("story_recipe_discovery_migration_v1"),
+            builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+    private record DiscoveryGate(String advancement, String criterion, String recipe, Item item) {}
+    private static final List<DiscoveryGate> DISCOVERY_GATES = List.of(
+            new DiscoveryGate("recipes/reacting_spyglass", "obtained_transforming_lens", "reacting_spyglass", Content.TRANSFORMING_LENS),
+            new DiscoveryGate("recipes/serenotenous_orb_from_shards", "obtained_serenotenous_shard", "serenotenous_orb_from_shards", Content.SHARD),
+            new DiscoveryGate("recipes/living_drill", "obtained_serenotenous_orb", "living_drill", Content.ORB));
 
     private StoryRecipeMigration() {}
 
@@ -32,13 +43,39 @@ public final class StoryRecipeMigration {
 
     static void migrateOnce(net.minecraft.server.level.ServerPlayer player) {
         AttachmentTarget target = (AttachmentTarget) player;
-        if (Boolean.TRUE.equals(target.getAttached(MIGRATED))) return;
-        Collection<RecipeHolder<?>> recipes = GATED_RECIPES.stream()
-                .map(player.level().recipeAccess()::byKey)
-                .flatMap(Optional::stream)
-                .toList();
-        player.getRecipeBook().removeRecipes(recipes, player);
-        target.setAttached(MIGRATED, true);
+        if (!Boolean.TRUE.equals(target.getAttached(MIGRATED))) {
+            Collection<RecipeHolder<?>> recipes = GATED_RECIPES.stream()
+                    .map(player.level().recipeAccess()::byKey)
+                    .flatMap(Optional::stream)
+                    .toList();
+            player.getRecipeBook().removeRecipes(recipes, player);
+            target.setAttached(MIGRATED, true);
+        }
+        migrateDiscoveryRecipes(player);
+    }
+
+    private static void migrateDiscoveryRecipes(ServerPlayer player) {
+        AttachmentTarget target = (AttachmentTarget) player;
+        if (Boolean.TRUE.equals(target.getAttached(DISCOVERY_MIGRATED))) return;
+        for (DiscoveryGate gate : DISCOVERY_GATES) {
+            AdvancementHolder advancement = player.level().getServer().getAdvancements().get(Govnoshevanie2.id(gate.advancement()));
+            boolean alreadyLearned = advancement != null
+                    && player.getAdvancements().getOrStartProgress(advancement).isDone();
+            boolean currentlyHeld = hasItem(player, gate.item());
+            if (!alreadyLearned && !currentlyHeld) {
+                ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id(gate.recipe()));
+                player.level().recipeAccess().byKey(key).ifPresent(recipe ->
+                        player.getRecipeBook().removeRecipes(List.of(recipe), player));
+            }
+            if (currentlyHeld && advancement != null) {
+                player.getAdvancements().award(advancement, gate.criterion());
+            }
+        }
+        target.setAttached(DISCOVERY_MIGRATED, true);
+    }
+
+    private static boolean hasItem(ServerPlayer player, Item item) {
+        return player.getInventory().contains(stack -> stack.is(item));
     }
 
     public static boolean isBookGated(ResourceKey<Recipe<?>> recipe) {

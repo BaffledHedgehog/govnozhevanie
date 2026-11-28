@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "obtained_serenotenous_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [{"items": "govnoshevanie2:serenotenous_shard"}]
+      }
+    }
+  },
+  "rewards": {"recipes": ["govnoshevanie2:serenotenous_orb_from_shards"]}
+}

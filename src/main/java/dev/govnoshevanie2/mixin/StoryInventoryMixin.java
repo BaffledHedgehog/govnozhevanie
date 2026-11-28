@@ -2,7 +2,6 @@ package dev.govnoshevanie2.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import dev.govnoshevanie2.Content;
 import dev.govnoshevanie2.StoryLoot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -25,9 +24,10 @@ abstract class StoryInventoryMixin {
 
     @WrapMethod(method = "add(ILnet/minecraft/world/item/ItemStack;)Z")
     private boolean govnoshevanie2$pickedUpJournal(int slot, ItemStack stack, Operation<Boolean> original) {
-        boolean journal = stack.is(Content.ALCHEMIST_JOURNAL);
+        net.minecraft.world.item.Item item = stack.getItem();
+        boolean journal = StoryLoot.isJournal(stack);
         boolean added = original.call(slot, stack);
-        if (journal && added && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) StoryLoot.found(serverPlayer);
+        if (journal && added && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) StoryLoot.found(serverPlayer, item);
         return added;
     }
 }

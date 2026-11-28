@@ -88,5 +88,11 @@
   "commands.govnoshevanie2.corpse.count": "Найдено трупов (до 100): %s",
   "commands.govnoshevanie2.corpse.brought": "Труп %s телепортирован к вам.",
   "commands.govnoshevanie2.corpse.missing": "Труп не найден или уже собран.",
-  "commands.govnoshevanie2.corpse.storage_error": "Не удалось прочитать или сохранить БД трупов."
+  "commands.govnoshevanie2.corpse.storage_error": "Не удалось прочитать или сохранить БД трупов.",
+  "item.govnoshevanie2.engineer_notes": "Пометки Инженера",
+  "story.govnoshevanie2.engineer.before": "Кузнец может подсказать как работать с особой энергией грозы, с уникальным видом механизмов, обязательно ",
+  "story.govnoshevanie2.engineer.hint": "Поторгуйте с разными кузнецами",
+  "story.govnoshevanie2.engineer.after": ", он многое знает ",
+  "story.govnoshevanie2.engineer.note": "(У жителя с профессией от кузнечного стола есть ряд новых обменов)",
+  "text.govnoshevanie2.tab.tps": "ТПС: "
 }

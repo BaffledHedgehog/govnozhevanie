@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "obtained_serenotenous_orb": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [{"items": "govnoshevanie2:serenotenous_orb"}]
+      }
+    }
+  },
+  "rewards": {"recipes": ["govnoshevanie2:living_drill"]}
+}
