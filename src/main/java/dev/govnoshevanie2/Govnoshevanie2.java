@@ -18,6 +18,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         PolymerResourcePackUtils.RESOURCE_PACK_CREATION_EVENT.register(builder ->
                 builder.getPackMcMetaBuilder().custom(SODIUM_METADATA, List.of("terrain.fsh")));
         PolymerResourcePackUtils.markAsRequired();
+        PolymerPackTrafficLimiter.initialize();
         Content.initialize();
         OreGeneration.initialize();
         PhaseleonZombie.initialize();

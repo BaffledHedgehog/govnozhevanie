@@ -1,0 +1,17 @@
+{
+  "source": "login.jfr; compact filtered summary",
+  "recorded_at": "2026-11-28 20:58:30 to 20:59:05 Europe/Moscow",
+  "join_and_full_http_pack_download": "20:58:43 to 20:58:45 Europe/Moscow",
+  "server_tick_time_average_ms": {
+    "20:58:43.233": 1.53,
+    "20:58:44.271": 1.07,
+    "20:58:45.294": 1.36
+  },
+  "server_thread_execution_samples_in_join_window": 47,
+  "sampled_server_thread_work": "World/chunk processing and XrayMaskFilter section masking; no EasyAuth JDBC, Polymer HTTP handler, or pack-file read stack was sampled on Server thread.",
+  "file_read_events_in_join_window": {
+    "Netty NIO IO thread": 6,
+    "C2ME storage worker": 53
+  },
+  "interpretation": "No main-thread tick stall was captured in the join/download window. The tick-time values are periodic averages, not a maximum or per-tick histogram. JFR sampling cannot prove that unsampled brief work never occurred."
+}

@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "checks": [
+    "native network ticket restored across restart",
+    "ordinary chiseled copper restored",
+    "exhausted miner restored",
+    "five-tick pulses between world-clock samples deal repeated contact damage",
+    "contact hits are at least ten ticks apart",
+    "contact hits are at least ten ticks apart",
+    "contact hits are at least ten ticks apart",
+    "contact hits are at least ten ticks apart",
+    "exhausted miner does not consume magnetite supply",
+    "waxed chiseled copper remains safe under sustained power",
+    "idle bedrock miner leaves 1000 points available",
+    "ordinary chiseled copper deals damage under sustained power",
+    "grate-limited chiseled copper has one point despite full redstone signal",
+    "one-point downstream copper does not shock"
+  ],
+  "hit_ticks": [
+    172,
+    182,
+    192,
+    202,
+    212,
+    246,
+    256,
+    266
+  ],
+  "failures": [],
+  "scope": "copper-only checks; separate dispenser assertion failed and was corrected in the final full run",
+  "original_combined_fixture_status": "FAIL",
+  "unrelated_fixture_failure": "Scaffolding test incorrectly expected failed placement despite a support block; corrected in the final full run."
+}

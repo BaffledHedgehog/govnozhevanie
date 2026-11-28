@@ -1,0 +1,8 @@
+{
+  "status": "REPRODUCED",
+  "cause": "five-tick pulses missed by fixed now%10 shock sampling",
+  "pulse_hits": 0,
+  "native_ticket_restored": true,
+  "ordinary_chiseled_restored": true,
+  "note": "Sustained-rod controls in the initial fixture auto-expired; corrected in final fixture."
+}

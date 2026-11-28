@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "local_only": true,
+  "jar_sha256": "d339420affb765621fc9910d31b94670baeaf41b08d2b8b87008cdfc161faeb2",
+  "full_offline_build": "PASS (including generationRulesTest)",
+  "native_checks": "copper-shock-and-dispenser.json",
+  "full_process_restart": "copper-shock-restart.json (copper-only scope; final combined fixture passed separately)",
+  "pack_bandwidth": "pack-bandwidth.json (six exact HTTP responses and concurrent protocol login/configuration/play)",
+  "jfr": "login-profile.json (periodic averages; no observed join stall in this window)",
+  "clean_shutdown": true
+}

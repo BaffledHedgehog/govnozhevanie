@@ -1,0 +1,52 @@
+{
+  "protocol": "login/configuration/play PASS",
+  "status": "PASS",
+  "downloads": [
+    {
+      "bytes": 758372,
+      "seconds": 2.776,
+      "checksum_match": true
+    },
+    {
+      "bytes": 758372,
+      "seconds": 1.609,
+      "checksum_match": true
+    },
+    {
+      "bytes": 758372,
+      "seconds": 1.608,
+      "checksum_match": true
+    },
+    {
+      "bytes": 758372,
+      "seconds": 2.743,
+      "checksum_match": true
+    },
+    {
+      "bytes": 758372,
+      "seconds": 1.608,
+      "checksum_match": true
+    },
+    {
+      "bytes": 758372,
+      "seconds": 1.608,
+      "checksum_match": true
+    }
+  ],
+  "concurrent_status_roundtrips_ms": [
+    124.42,
+    1.74,
+    1.96,
+    1.77,
+    1.83,
+    2.0,
+    1.97,
+    1.88,
+    2.17,
+    1.95,
+    1.88,
+    1.92
+  ],
+  "max_status_ms": 124.42,
+  "note": "Status responsiveness is transport only; JFR is separate, and this does not assert client movement/render correctness."
+}

@@ -1,0 +1,9 @@
+[21:15:35] [Server thread/INFO]: Done (0.468s)! For help, type "help"
+[21:15:35] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[21:15:35] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[21:15:35] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[21:15:56] [Server thread/INFO]: [STDOUT]: GV2_COPPER_SHOCK PASS []
+[21:15:56] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[21:15:58] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[21:15:58] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[21:15:58] [Server thread/INFO]: Successfully drained database queue
