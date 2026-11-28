@@ -80,13 +80,19 @@
   "creaper_charge_sphere": {
     "subtitle": "subtitles.govnoshevanie2.creaper_charge_sphere",
     "sounds": [
-      { "name": "govnoshevanie2:creaper_charge_sphere", "preload": true }
+      {
+        "name": "govnoshevanie2:creaper_charge_sphere",
+        "preload": true
+      }
     ]
   },
   "drill_ambient": {
     "subtitle": "subtitles.govnoshevanie2.drill_ambient",
     "sounds": [
-      { "name": "govnoshevanie2:drill_ambient", "preload": true }
+      {
+        "name": "govnoshevanie2:drill_ambient",
+        "preload": true
+      }
     ]
   },
   "drill_loot": {
@@ -99,6 +105,24 @@
     "subtitle": "subtitles.govnoshevanie2.drilling_suspension_use",
     "sounds": [
       "govnoshevanie2:drilling_suspension_use"
+    ]
+  },
+  "cartographer_loop": {
+    "subtitle": "subtitles.govnoshevanie2.cartographer_loop",
+    "sounds": [
+      {
+        "name": "govnoshevanie2:cartographer_loop",
+        "preload": true
+      }
+    ]
+  },
+  "crimson_attack": {
+    "subtitle": "subtitles.govnoshevanie2.crimson_attack",
+    "sounds": [
+      {
+        "name": "govnoshevanie2:crimson_attack",
+        "preload": true
+      }
     ]
   }
 }

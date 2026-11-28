@@ -393,7 +393,41 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             recipe = json.loads(archive.read(name))
             if recipe.get("type", "").startswith("minecraft:crafting_"):
                 expected.add("govnoshevanie2:" + name[len(prefix):-5])
-    book_gated = {"govnoshevanie2:mechanism_heart", "govnoshevanie2:miner_core"}
+    book_gated = {"govnoshevanie2:mechanism_heart", "govnoshevanie2:miner_core", "govnoshevanie2:cartographic_scanner"}
+    vanilla_gates = set()
+    def ingredient_ids(value):
+        if isinstance(value, str):
+            yield value if ":" in value else "minecraft:" + value
+        elif isinstance(value, list):
+            for child in value:
+                yield from ingredient_ids(child)
+    for name in sorted(names):
+        if not name.startswith(prefix + "vanilla/") or not name.endswith(".json"):
+            continue
+        recipe_id = "govnoshevanie2:" + name[len(prefix):-5]
+        vanilla_gates.add(recipe_id)
+        recipe = json.loads(archive.read(name))
+        inputs = recipe.get("ingredients", recipe.get("ingredient", list(recipe.get("key", {}).values())))
+        expected_inputs = set(ingredient_ids(inputs))
+        gate_path = "data/govnoshevanie2/advancement/recipes/" + name[len(prefix):]
+        if gate_path not in names:
+            errors.append(f"Missing ingredient discovery advancement: {gate_path}")
+            continue
+        gate = json.loads(archive.read(gate_path))
+        criteria = gate.get("criteria", {})
+        found_inputs = set()
+        for criterion in criteria.values():
+            if criterion.get("trigger") != "minecraft:inventory_changed":
+                errors.append(f"Recipe discovery must use native inventory events: {gate_path}")
+            predicates = criterion.get("conditions", {}).get("items", [])
+            for predicate in predicates:
+                found_inputs.update(ingredient_ids(predicate.get("items", [])))
+        if not expected_inputs or expected_inputs != found_inputs:
+            errors.append(f"Recipe discovery ingredient mismatch: {gate_path}")
+        if gate.get("requirements") != [list(criteria)]:
+            errors.append(f"Any one ingredient must unlock recipe (one OR group): {gate_path}")
+        if gate.get("rewards", {}).get("recipes") != [recipe_id]:
+            errors.append(f"Recipe discovery reward mismatch: {gate_path}")
     discovery_gates = {
         "reacting_spyglass": ("transforming_lens", "obtained_transforming_lens"),
         "serenotenous_orb_from_shards": ("serenotenous_shard", "obtained_serenotenous_shard"),
@@ -402,12 +436,16 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
     if not book_gated <= expected:
         errors.append("Knowledge-book-gated recipes are missing from the custom crafting recipe set")
     expected -= book_gated
+    expected -= vanilla_gates
     expected -= {f"govnoshevanie2:{name}" for name in discovery_gates}
     awarded = set(advancement.get("rewards", {}).get("recipes", []))
     if awarded != expected:
         errors.append("Recipe book does not unlock every custom crafting recipe")
     if awarded & book_gated:
         errors.append("Knowledge-book-gated recipes are still automatically unlocked")
+    for old_unlock in (path, "data/govnoshevanie2/advancement/recipes/unlock_blasting_recipes.json"):
+        if old_unlock in names and vanilla_gates.intersection(json.loads(archive.read(old_unlock)).get("rewards", {}).get("recipes", [])):
+            errors.append("Ingredient-gated vanilla recipes are still granted automatically")
     if advancement.get("criteria", {}).get("joined_world", {}).get("trigger") != "minecraft:tick":
         errors.append("Recipe-book unlocks are not available to new and existing players on tick")
     for recipe, (item, criterion) in discovery_gates.items():

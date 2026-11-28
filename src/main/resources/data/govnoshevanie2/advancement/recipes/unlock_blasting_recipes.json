@@ -1,13 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "joined_world": {"trigger": "minecraft:tick"}
+    "joined_world": {
+      "trigger": "minecraft:tick"
+    }
   },
   "rewards": {
-    "recipes": [
-      "govnoshevanie2:vanilla/copper_block_from_raw_copper_block",
-      "govnoshevanie2:vanilla/gold_block_from_raw_gold_block",
-      "govnoshevanie2:vanilla/iron_block_from_raw_iron_block"
-    ]
+    "recipes": []
   }
 }

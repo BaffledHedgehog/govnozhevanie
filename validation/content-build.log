@@ -1,0 +1,51 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+
+> Configure project :
+Fabric Loom: 1.17.21
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources
+> Task :classes
+> Task :processIncludeJars UP-TO-DATE
+> Task :jar
+> Task :sourcesJar
+> Task :assemble
+
+> Task :contentRulesTest
+ContentRulesTest PASS: JSON, models/UVs, textures, animations, sounds, translations, post targets/uniforms, 26.3 mixin descriptors, namespace, host tag, no reflection.
+
+> Task :compileRulesTestJava UP-TO-DATE
+> Task :processRulesTestResources NO-SOURCE
+> Task :rulesTestClasses UP-TO-DATE
+
+> Task :generationRulesTest
+MovementRulesTest PASS: 8192 neighbourhoods; host-only movement, air preference, no burial, uniform choice.
+PhaseSoundRulesTest PASS: threshold jitter, endpoint arming, alternating sounds, teleport jumps.
+ProcessingClockRulesTest PASS: legacy, adjacent, delayed, backwards and large elapsed times.
+CopperFlowRulesTest PASS: grate capacity, parallel paths, bypasses and consumer transactions.
+TpsHistoryRulesTest PASS: real 5/60/900-second windows, warmup, lag gaps, rollover and variable tick rates.
+CrimsonPatternsRulesTest PASS: star, exact curved target, fixed steps, compressed arcs, triangle radii and cylinder hitboxes.
+GenerationRulesTest PASS: 197589 chunk plans, 10783 deposits; spacing, bounds, negative coordinates and determinism.
+
+> Task :skinRulesTest
+Texture markers PASS: skin, echo skin, reacting ore, scope control, and phantom pearl RGBA.
+
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+> Task :build
+
+[Incubating] Problems report is available at: file:///E:/servers_mew/govnozhevanie/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 11s
+9 actionable tasks: 6 executed, 3 up-to-date

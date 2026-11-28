@@ -111,14 +111,14 @@ public final class StoryTrades {
     private static void addKnowledgeBookUnlessPresent(MerchantOffers offers, ServerLevel level) {
         if (offers.stream().anyMatch(offer -> isStoryKnowledgeBook(offer.getResult()))) return;
 
-        boolean heart = level.getRandom().nextBoolean();
+        var names = StoryRecipeMigration.BOOK_RECIPES;
+        String name = names.get(level.getRandom().nextInt(names.size()));
         ResourceKey<Recipe<?>> recipe = ResourceKey.create(Registries.RECIPE,
-                Govnoshevanie2.id(heart ? "mechanism_heart" : "miner_core"));
+                Govnoshevanie2.id(name));
         ItemStack book = new ItemStack(Items.KNOWLEDGE_BOOK);
         book.set(DataComponents.RECIPES, List.of(recipe));
-        book.set(DataComponents.CUSTOM_NAME, Component.translatable(heart
-                ? "item.govnoshevanie2.mechanism_heart_knowledge_book"
-                : "item.govnoshevanie2.miner_core_knowledge_book")
+        String titleKey = "item.govnoshevanie2." + name + "_knowledge_book";
+        book.set(DataComponents.CUSTOM_NAME, Component.translatable(titleKey)
                 .withStyle(style -> style.withColor(ChatFormatting.WHITE).withItalic(false)));
         book.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(Content.description(
                 "item.govnoshevanie2.knowledge_book.description"))));
@@ -128,9 +128,7 @@ public final class StoryTrades {
     private static boolean isStoryKnowledgeBook(ItemStack stack) {
         if (!stack.is(Items.KNOWLEDGE_BOOK)) return false;
         List<ResourceKey<Recipe<?>>> recipes = stack.get(DataComponents.RECIPES);
-        return recipes != null && recipes.stream().anyMatch(recipe ->
-                recipe.identifier().equals(Govnoshevanie2.id("mechanism_heart"))
-                        || recipe.identifier().equals(Govnoshevanie2.id("miner_core")));
+        return recipes != null && recipes.stream().anyMatch(StoryRecipeMigration::isBookGated);
     }
 
     private static void addUnlessPresent(MerchantOffers offers, Item resultItem, MerchantOffer offer) {

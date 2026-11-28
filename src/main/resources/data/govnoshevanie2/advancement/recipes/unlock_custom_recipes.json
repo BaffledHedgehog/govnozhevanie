@@ -1,16 +1,14 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "joined_world": {"trigger": "minecraft:tick"},
-    "vanilla_recipes_v2": {"trigger": "minecraft:tick"}
+    "joined_world": {
+      "trigger": "minecraft:tick"
+    },
+    "vanilla_recipes_v2": {
+      "trigger": "minecraft:tick"
+    }
   },
   "rewards": {
-    "recipes": [
-      "govnoshevanie2:vanilla/amethyst_shard_from_amethyst_block",
-      "govnoshevanie2:vanilla/black_dye_from_cmy",
-      "govnoshevanie2:vanilla/black_dye_from_rgb",
-      "govnoshevanie2:vanilla/brown_dye_from_red_and_green",
-      "govnoshevanie2:vanilla/green_dye_from_ukraine"
-    ]
+    "recipes": []
   }
 }

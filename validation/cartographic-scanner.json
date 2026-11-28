@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "checks": [
+    "map-edge chunk starts missing beyond the forced chunk halo",
+    "fresh unlocked same-dimension map accepted",
+    "different dimension rejected",
+    "locked map rejected",
+    "scanner outside map bounds rejected",
+    "scanner without a map frame does no work",
+    "fixture_map_id=13",
+    "each actual raster work tick advances no more than 50 cursor pixels",
+    "fresh map raster reaches completion",
+    "asynchronous edge request reaches a FULL chunk before scanning finishes",
+    "pixels in the initially missing edge chunk are painted after loading",
+    "saved scanner progress survives an NBT codec round trip",
+    "initial_map_cursor=16384,edge_pixels=64",
+    "1000-point rod budget spends exactly 10 on one scanner work tick",
+    "real copper network advanced scanner pixels within the 50-pixel cap",
+    "completed map leaves the full 1000-point budget idle",
+    "scanner input frame survives repeated charged-circuit contact checks",
+    "unpowered scanner receives no work and no 50-point miner charge",
+    "no_power_voltage=0",
+    "last_cursor=0,map=14,frame_alive=true,frame_item=1 minecraft:filled_map"
+  ],
+  "failures": []
+}

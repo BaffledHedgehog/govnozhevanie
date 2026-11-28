@@ -18,5 +18,7 @@ public abstract class EntityNameMixin {
         }
         if (dev.govnoshevanie2.ResonantCreeper.isResonant((Entity)(Object)this))
             result.setReturnValue(Component.translatable("entity.govnoshevanie2.resonant_creeper"));
+        if (dev.govnoshevanie2.CrimsonWitherSkeleton.isCrimson((Entity)(Object)this))
+            result.setReturnValue(Component.translatable("entity.govnoshevanie2.crimson_wither_skeleton"));
     }
 }

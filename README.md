@@ -99,7 +99,7 @@ Polymer показывает его ванильному клиенту как �
 
 ## Служебные проверки
 
-Все пять модовых крафтов открываются в книге рецептов на первом тике нового или уже существующего игрока. Описания предметов используют общий `Content.description`, белый цвет и явный `italic=false`. Модели блоков наследуют ванильные преобразования GUI и руки через `minecraft:block/block`.
+Жизнескоп, орб и живой бур открываются при получении линзы, осколка и орба соответственно. Сердце механизмов, буровое ядро и картографический сканер открываются книгами кузнеца. Дополнительные рецепты из `recipe/vanilla` открываются при нахождении любого своего ингредиента; правила находятся в соседних JSON-достижениях `advancement/recipes/vanilla`. Для уже игравших персонажей предусмотрен переход с прежней автоматической выдачи. Описания предметов используют общий `Content.description` с явным `italic=false`. Модели блоков наследуют ванильные преобразования GUI и руки через `minecraft:block/block`.
 
 Внутренние `verify` и `scan` доступны только локальной серверной консоли. Их сообщения находятся в `diagnostics/messages.json` внутри мода и не входят в клиентские языковые файлы.
 
@@ -174,6 +174,16 @@ The server movement-speed attribute cap and native player, flying-player and veh
 Stored enchantments can exceed 255 on the server and in saved items. Vanilla clients reject larger component levels, so their wire view is clamped to 255; Polymer retains the original server component for inventory and creative roundtrips. Enchantment definitions keep their vanilla-compatible declared max level, including ordinary `/enchant` command rules. Obscene balls now stack to 64.
 
 The magnetic-generator instruction was resampled to 128x128 with adaptive dithering and the exact native map palette (166 colors).
+
+## Cartographic scanner, anvil and crimson skeleton
+
+`cartographic_scanner` is a full cube and a 10-point copper consumer. Attach a native item frame containing an unlocked, filled map of its dimension; the scanner chunk must overlap the mapped area. It samples up to 50 previously blank pixels per paid tick in radial order. Missing chunks are generated asynchronously, with two requests in flight and a bounded cache of 64 recently sampled chunks. Progress is saved with the copper network. Finished maps, missing frames and unpowered scanners do no work. The smith's random recipe-book pool now includes its recipe. Placeholder textures are `textures/block/cartographic_scanner_top.png` and `cartographic_scanner_side.png`; the latter also covers the bottom. `sounds/cartographer_loop.ogg` has a 202-tick loop, with an explicit stop when work ends.
+
+Anvil renaming is free, including the rename portion of a combined operation. Other operations charge the experience points required to reach their native level price from level zero: a price of 10 costs 160 XP at any current level. The native level-40 restriction is removed. The actual XP price appears in the action bar; server authority checks the balance again on pickup.
+
+`/summon gv2:crimson_wither_skeleton` guarantees the 60-health variant; ordinary wither skeletons roll its persistent 1% selection once. Its old custom head and crimson equipment textures are retained, together with native skeleton AI. Seven attack patterns rotate every five seconds while targeting a survival player. Circles charge for 32 ticks, aligned with the rise in `sounds/crimson_attack.ogg`, then inflict 7 damage and Wither II for eight seconds inside their cylinder. The sixth pattern emits 20 triangles, or 60 circles. The extra drop is `crimson_heart`, whose original model and texture are retained.
+
+Recipes in `recipe/vanilla` use individual native inventory advancements, unlocking after any input ingredient is discovered. Existing players are migrated once, including their currently held ingredients; mechanical recipe books remain the only unlock source for the heart, miner core and scanner.
 
 ## Parallel tick compatibility review
 

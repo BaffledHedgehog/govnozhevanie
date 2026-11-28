@@ -100,5 +100,15 @@
   "govnoshevanie2.async_structure.locating": "Поиск %s в фоне...",
   "govnoshevanie2.async_structure.failed": "Не удалось завершить поиск %s.",
   "govnoshevanie2.async_structure.busy": "Очередь поиска занята. Попробуйте немного позже.",
-  "govnoshevanie2.async_structure.map_pending": "Идёт поиск структуры..."
+  "govnoshevanie2.async_structure.map_pending": "Идёт поиск структуры...",
+  "block.govnoshevanie2.cartographic_scanner": "Картографический сканер",
+  "block.govnoshevanie2.cartographic_scanner.description": "Поместите в рамку на блоке открытую карту этой местности. 10 энергии: 50 пикселей за тик.",
+  "item.govnoshevanie2.cartographic_scanner_knowledge_book": "Знания о картографическом сканере",
+  "entity.govnoshevanie2.crimson_wither_skeleton": "Багровый визер-скелет",
+  "item.govnoshevanie2.crimson_heart": "Багровое сердце",
+  "subtitles.govnoshevanie2.cartographer_loop": "Сканер составляет карту",
+  "subtitles.govnoshevanie2.crimson_attack": "Багровая атака заряжается",
+  "text.govnoshevanie2.anvil.points": "Стоимость наковальни: %s ед. опыта",
+  "container.repair.expensive": "",
+  "container.repair.cost": ""
 }

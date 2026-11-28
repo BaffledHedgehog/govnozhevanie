@@ -21,9 +21,11 @@ import java.util.Optional;
 public final class StoryRecipeMigration {
     static final AttachmentType<Boolean> MIGRATED = AttachmentRegistry.create(
             Govnoshevanie2.id("story_recipe_migration"), builder -> builder.persistent(Codec.BOOL).copyOnDeath());
-    private static final List<ResourceKey<Recipe<?>>> GATED_RECIPES = List.of(
-            ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id("mechanism_heart")),
-            ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id("miner_core")));
+    static final List<String> BOOK_RECIPES = List.of("mechanism_heart", "miner_core", "cartographic_scanner");
+    private static final List<ResourceKey<Recipe<?>>> GATED_RECIPES = BOOK_RECIPES.stream()
+            .<ResourceKey<Recipe<?>>>map(name -> ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id(name))).toList();
+    private static final AttachmentType<Boolean> VANILLA_DISCOVERY_MIGRATED = AttachmentRegistry.create(
+            Govnoshevanie2.id("vanilla_recipe_discovery_v1"), builder -> builder.persistent(Codec.BOOL).copyOnDeath());
     static final AttachmentType<Boolean> DISCOVERY_MIGRATED = AttachmentRegistry.create(
             Govnoshevanie2.id("story_recipe_discovery_migration_v1"),
             builder -> builder.persistent(Codec.BOOL).copyOnDeath());
@@ -52,6 +54,27 @@ public final class StoryRecipeMigration {
             target.setAttached(MIGRATED, true);
         }
         migrateDiscoveryRecipes(player);
+        migrateVanillaRecipes(player);
+    }
+
+    /** Reuse the native predicates and event for items already held when discovery rules are installed. */
+    private static void migrateVanillaRecipes(ServerPlayer player) {
+        var target = (AttachmentTarget) player;
+        if (Boolean.TRUE.equals(target.getAttached(VANILLA_DISCOVERY_MIGRATED))) return;
+        for (var advancement : player.level().getServer().getAdvancements().getAllAdvancements()) {
+            var id = advancement.id();
+            if (!id.getNamespace().equals(Govnoshevanie2.ID) || !id.getPath().startsWith("recipes/vanilla/")) continue;
+            if (player.getAdvancements().getOrStartProgress(advancement).isDone()) continue;
+            var recipes = advancement.value().rewards().recipes().stream()
+                    .map(player.level().recipeAccess()::byKey).flatMap(Optional::stream).toList();
+            player.getRecipeBook().removeRecipes(recipes, player);
+        }
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            var stack = inventory.getItem(slot);
+            if (!stack.isEmpty()) net.minecraft.advancements.triggers.CriteriaTriggers.INVENTORY_CHANGED.trigger(player, inventory, stack);
+        }
+        target.setAttached(VANILLA_DISCOVERY_MIGRATED, true);
     }
 
     private static void migrateDiscoveryRecipes(ServerPlayer player) {

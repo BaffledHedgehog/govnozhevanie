@@ -89,9 +89,11 @@ final class CopperPower {
         flow.reset(supplied);
     }
 
-    boolean reserve(long core) { return flow.reserve(vertices.get(core), 50); }
+    boolean reserve(long core) { return reserve(core, 50); }
+    boolean reserve(long consumer, int amount) { return flow.reserve(vertices.get(consumer), amount); }
     void cancel() { flow.cancel(); }
-    void consumed(long core) { consumed[vertices.get(core)] += 50; }
+    void consumed(long core) { consumed(core, 50); }
+    void consumed(long consumer, int amount) { consumed[vertices.get(consumer)] += amount; }
 
     boolean finish() {
         if (!first && Arrays.equals(supplied, oldSupply) && Arrays.equals(consumed, oldConsumption)) return false;

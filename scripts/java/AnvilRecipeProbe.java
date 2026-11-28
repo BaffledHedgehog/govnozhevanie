@@ -1,0 +1,261 @@
+package dev.govnoshevanie2;
+
+import com.mojang.authlib.GameProfile;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.GameType;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** Short, console-only server probe for the anvil price mixin and discovery advancement semantics. */
+public final class AnvilRecipeProbe implements ModInitializer {
+    private record VanillaGate(String path, net.minecraft.world.item.Item ingredient) {}
+    private static final List<VanillaGate> VANILLA_GATES = List.of(
+            new VanillaGate("iron_block_from_raw_iron_block", Items.RAW_IRON_BLOCK),
+            new VanillaGate("green_dye_from_ukraine", net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("yellow_dye"))),
+            new VanillaGate("gold_block_from_raw_gold_block", Items.RAW_GOLD_BLOCK),
+            new VanillaGate("copper_block_from_raw_copper_block", Items.RAW_COPPER_BLOCK),
+            new VanillaGate("brown_dye_from_red_and_green", net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("red_dye"))),
+            new VanillaGate("black_dye_from_rgb", net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("red_dye"))),
+            new VanillaGate("black_dye_from_coal", Items.COAL),
+            new VanillaGate("black_dye_from_cmy", net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("cyan_dye"))),
+            new VanillaGate("black_dye_from_charcoal", Items.CHARCOAL),
+            new VanillaGate("amethyst_shard_from_amethyst_block", Items.AMETHYST_BLOCK));
+    private static final List<String> RESULTS = new ArrayList<>();
+    private static int ticks;
+    private static boolean complete;
+
+    @Override public void onInitialize() {
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> ServerTickEvents.END_SERVER_TICK.register(ticked -> {
+            if (ticked != server || complete || ++ticks < 40) return;
+            complete = true;
+            run(server);
+        }));
+    }
+
+    private static void run(MinecraftServer server) {
+        try {
+            ServerLevel level = server.overworld();
+            anvilChecks(level);
+            discoveryChecks(level);
+        } catch (Throwable failure) {
+            failure.printStackTrace();
+            check("probe_exception", false, failure.toString());
+        } finally {
+            String json = json();
+            System.out.println("GV2_ANVIL_RECIPE_PROBE " + json);
+            String output = System.getProperty("gv2.anvilRecipeOutput");
+            if (output != null && !output.isBlank()) try {
+                Path path = Path.of(output).toAbsolutePath().normalize();
+                if (path.getParent() != null) Files.createDirectories(path.getParent());
+                Files.writeString(path, json + System.lineSeparator(), StandardCharsets.UTF_8);
+            } catch (Exception failure) { failure.printStackTrace(); }
+        }
+    }
+
+    private static void anvilChecks(ServerLevel level) {
+        ServerPlayer player = fake(level, "AnvilRecipeProbe");
+        player.initInventoryMenu();
+        player.setGameMode(GameType.SURVIVAL);
+
+        AnvilMenu rename = menu(player);
+        ItemStack named = new ItemStack(Items.IRON_SWORD);
+        named.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Old"));
+        rename.getSlot(0).set(named);
+        rename.setItemName("New");
+        check("rename_free_at_level_zero", rename.getSlot(2).hasItem()
+                && price(rename) == 0 && AnvilExperience.canPay(player, price(rename)), "rename output/price");
+        rename.clicked(2, 0, ContainerInput.PICKUP, player);
+        check("rename_taken_without_xp", player.experienceLevel == 0 && rename.getCarried().has(DataComponents.CUSTOM_NAME)
+                && rename.getCarried().get(DataComponents.CUSTOM_NAME).getString().equals("New"), "rename pickup");
+        int cursorCount = rename.getCarried().getCount();
+        rename.clicked(2, 0, ContainerInput.PICKUP, player);
+        check("repeat_pickup_no_duplicate", rename.getCarried().getCount() == cursorCount, "second pickup duplicated output");
+
+        AnvilMenu unchanged = menu(player);
+        ItemStack sameName = new ItemStack(Items.IRON_SWORD);
+        sameName.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Same"));
+        unchanged.getSlot(0).set(sameName);
+        unchanged.setItemName("Same");
+        check("unchanged_name_has_no_output", !unchanged.getSlot(2).hasItem(), "same-name result slot nonempty");
+
+        AnvilMenu combinedRename = menu(player);
+        ItemStack damaged = new ItemStack(Items.IRON_SWORD);
+        damaged.setDamageValue(100);
+        combinedRename.getSlot(0).set(damaged);
+        combinedRename.getSlot(1).set(new ItemStack(Items.IRON_INGOT));
+        combinedRename.setItemName("Repaired");
+        long combined = price(combinedRename);
+        ItemStack combinedOutput = combinedRename.getSlot(2).getItem();
+        check("combined_rename_free_contribution", combinedOutput.has(DataComponents.CUSTOM_NAME)
+                && combined > 0 && combined == AnvilExperience.pointsAtLevel(1), "combined price=" + combined);
+
+        AnvilMenu levelTen = menu(player);
+        ItemStack ten = new ItemStack(Items.IRON_SWORD);
+        ten.setDamageValue(100);
+        ten.set(DataComponents.REPAIR_COST, 9);
+        levelTen.getSlot(0).set(ten);
+        levelTen.getSlot(1).set(new ItemStack(Items.IRON_INGOT));
+        long tenPrice = price(levelTen);
+        check("native_level_ten_cost_160", levelTen.getSlot(2).hasItem()
+                && tenPrice == AnvilExperience.pointsAtLevel(10), "price=" + tenPrice);
+        setXp(player, 9, 24f / 25f);
+        check("159_points_rejected", !levelTen.getSlot(2).mayPickup(player), "159-point player allowed");
+        setXp(player, 10, 0);
+        levelTen.clicked(2, 0, ContainerInput.PICKUP, player);
+        check("160_points_charged_exactly", player.experienceLevel == 0 && AnvilExperience.available(player) < .001
+                && levelTen.getCarried().is(Items.IRON_SWORD), "post-payment level="+player.experienceLevel
+                +",progress="+player.experienceProgress+",cursor="+levelTen.getCarried());
+
+        AnvilMenu highLevel = menu(player);
+        ItemStack high = new ItemStack(Items.IRON_SWORD);
+        high.setDamageValue(100);
+        high.set(DataComponents.REPAIR_COST, 9);
+        highLevel.getSlot(0).set(high);
+        highLevel.getSlot(1).set(new ItemStack(Items.IRON_INGOT));
+        setXp(player, 100, .5f);
+        float oldProgress = player.experienceProgress;
+        int next = player.getXpNeededForNextLevel();
+        highLevel.clicked(2, 0, ContainerInput.PICKUP, player);
+        check("same_absolute_charge_at_high_level", player.experienceLevel == 100
+                && Math.abs(player.experienceProgress - (oldProgress - 160f / next)) < .0001f,
+                "progress=" + player.experienceProgress + " expected=" + (oldProgress - 160f / next));
+
+        AnvilMenu expensive = menu(player);
+        ItemStack costly = new ItemStack(Items.IRON_SWORD);
+        costly.setDamageValue(100);
+        costly.set(DataComponents.REPAIR_COST, 100);
+        expensive.getSlot(0).set(costly);
+        expensive.getSlot(1).set(new ItemStack(Items.IRON_INGOT));
+        long expensivePrice = price(expensive);
+        check("over_40_result_and_native_cost", expensive.getSlot(2).hasItem()
+                && expensivePrice > AnvilExperience.pointsAtLevel(40), "price=" + expensivePrice);
+        setXp(player, 0, 0);
+        check("over_40_insufficient_rejected", !expensive.getSlot(2).mayPickup(player), "zero XP allowed");
+        long once = price(expensive);
+        check("price_stable_without_input_change", price(expensive) == once, "price changed");
+    }
+
+    private static void discoveryChecks(ServerLevel level) {
+        ServerPlayer discovery = fake(level, "AnvilRecipeProbeDiscovery");
+        discovery.initInventoryMenu();
+        var advancement = advancement(discovery, "recipes/vanilla/black_dye_from_cmy");
+        ResourceKey<Recipe<?>> recipe = recipe("vanilla/black_dye_from_cmy");
+        check("any_one_cmy_ingredient_starts_locked", !discovery.getRecipeBook().contains(recipe), "recipe initially unlocked");
+        ItemStack cyan = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("cyan_dye")));
+        discovery.getInventory().add(cyan);
+        CriteriaTriggers.INVENTORY_CHANGED.trigger(discovery, discovery.getInventory(), discovery.getInventory().getItem(0));
+        check("one_of_multiple_ingredients_unlocks", discovery.getAdvancements().getOrStartProgress(advancement).isDone()
+                && discovery.getRecipeBook().contains(recipe), "one ingredient failed OR criterion");
+
+        ServerPlayer unrelated = fake(level, "AnvilRecipeProbeUnrelated");
+        unrelated.initInventoryMenu();
+        ItemStack dirt = new ItemStack(Items.DIRT);
+        unrelated.getInventory().add(dirt);
+        CriteriaTriggers.INVENTORY_CHANGED.trigger(unrelated, unrelated.getInventory(), dirt);
+        var noIngredientAdvancement = advancement(unrelated, "recipes/vanilla/black_dye_from_cmy");
+        check("unrelated_item_leaves_recipe_locked", !unrelated.getAdvancements().getOrStartProgress(noIngredientAdvancement).isDone()
+                && !unrelated.getRecipeBook().contains(recipe), "unrelated item unlocked recipe");
+
+        for (VanillaGate gate : VANILLA_GATES) {
+            ServerPlayer held = fake(level, "AnvilRecipeProbeHeld_" + gate.path());
+            held.initInventoryMenu();
+            ((AttachmentTarget) held).setAttached(StoryRecipeMigration.MIGRATED, true);
+            ItemStack ingredient = new ItemStack(gate.ingredient());
+            held.getInventory().add(ingredient);
+            StoryRecipeMigration.migrateOnce(held);
+            var gateAdvancement = advancement(held, "recipes/vanilla/" + gate.path());
+            check("legacy_hold_relearns_" + gate.path(), gateAdvancement != null
+                    && held.getAdvancements().getOrStartProgress(gateAdvancement).isDone()
+                    && held.getRecipeBook().contains(recipe("vanilla/" + gate.path())),
+                    "held ingredient did not complete and reward recipe");
+        }
+
+        ServerPlayer legacy = fake(level, "AnvilRecipeProbeLegacy");
+        legacy.initInventoryMenu();
+        StoryRecipeMigration.migrateOnce(legacy);
+        check("book_gated_scanner_starts_locked", !legacy.getRecipeBook().contains(recipe("cartographic_scanner")), "scanner unlocked");
+        ItemStack scannerBook = new ItemStack(Items.KNOWLEDGE_BOOK);
+        scannerBook.set(DataComponents.RECIPES, List.of(recipe("cartographic_scanner")));
+        legacy.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, scannerBook);
+        Items.KNOWLEDGE_BOOK.use(level, legacy, net.minecraft.world.InteractionHand.MAIN_HAND);
+        check("scanner_book_unlocks_only_scanner", legacy.getRecipeBook().contains(recipe("cartographic_scanner"))
+                && !legacy.getRecipeBook().contains(recipe("mechanism_heart")), "scanner book membership");
+    }
+
+    private static AnvilMenu menu(ServerPlayer player) {
+        return new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.NULL);
+    }
+
+    private static long price(AnvilMenu menu) { return ((AnvilExperience.Menu) menu).experiencePrice(); }
+
+    private static void setXp(ServerPlayer player, int level, float progress) {
+        player.experienceLevel = level;
+        player.experienceProgress = progress;
+        player.totalExperience = (int) Math.min(Integer.MAX_VALUE,
+                AnvilExperience.pointsAtLevel(level) + (double) progress * player.getXpNeededForNextLevel());
+    }
+
+    private static ServerPlayer fake(ServerLevel level, String name) {
+        ServerPlayer player = new ServerPlayer(level.getServer(), level,
+                new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name.substring(0, Math.min(16, name.length()))),
+                net.minecraft.server.level.ClientInformation.createDefault());
+        player.connection = new net.fabricmc.fabric.impl.event.interaction.FakePlayerPacketListener(player);
+        player.setGameMode(GameType.SURVIVAL);
+        return player;
+    }
+
+    private static AdvancementHolder advancement(ServerPlayer player, String path) {
+        return player.level().getServer().getAdvancements().get(Govnoshevanie2.id(path));
+    }
+
+    private static ResourceKey<Recipe<?>> recipe(String path) {
+        return ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id(path));
+    }
+
+    private static void check(String name, boolean passed, String detail) {
+        Map<String, Object> value = new LinkedHashMap<>();
+        value.put("name", name);
+        value.put("passed", passed);
+        value.put("detail", detail);
+        RESULTS.add(object(value));
+        System.out.println("GV2_ANVIL_RECIPE_CHECK " + name + " " + (passed ? "PASS" : "FAIL") + " " + detail);
+    }
+
+    private static String json() {
+        long failed = RESULTS.stream().filter(value -> value.contains("\"passed\":false")).count();
+        return "{\"passed\":" + (failed == 0) + ",\"checks\":[" + String.join(",", RESULTS) + "]}";
+    }
+
+    private static String object(Map<String, Object> values) {
+        return "{\"name\":\"" + escape(values.get("name").toString()) + "\",\"passed\":" + values.get("passed")
+                + ",\"detail\":\"" + escape(values.get("detail").toString()) + "\"}";
+    }
+
+    private static String escape(String value) {
+        return value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r");
+    }
+}

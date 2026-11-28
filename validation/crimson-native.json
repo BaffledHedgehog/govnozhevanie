@@ -1,0 +1,24 @@
+{
+  "failures": [],
+  "checks": [
+    "pattern 1 emits 11 actual=11",
+    "pattern 2 emits 8 actual=8",
+    "pattern 3 emits 56 actual=56",
+    "pattern 4 emits 1 actual=1",
+    "pattern 5 emits 20 actual=20",
+    "pattern 6 emits 60 actual=60",
+    "pattern 7 emits 32 actual=32",
+    "circle has no early damage",
+    "circle applies seven damage at attack onset",
+    "wither II for eight seconds",
+    "cylinder excludes corner and above six blocks",
+    "red flash disappears the following tick",
+    "native summon guarantees variant and sixty health",
+    "old head model installed",
+    "variant and health persist without healing on reload",
+    "negative selection never rerolls",
+    "native death drops one crimson heart",
+    "native wither skeleton AI moves toward its aggro target"
+  ],
+  "status": "PASS"
+}

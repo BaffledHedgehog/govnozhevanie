@@ -1,0 +1,35 @@
+{
+  "reason": "completed",
+  "client_ticks": 430,
+  "settled_ticks": 265,
+  "native_crimson_wither_skeleton_seen": true,
+  "head_item_model_correct": true,
+  "chest_equipment_asset_correct": true,
+  "ring_display_count_max": 1,
+  "charge_display_count_max": 1,
+  "flash_display_seen": true,
+  "main_screenshot_requested": true,
+  "flash_screenshot_requested": true,
+  "camera_position_correct": true,
+  "camera_rotation_set": true,
+  "first_loop_tick": 157,
+  "loop_start_count": 3,
+  "loop_start_ticks": [
+    157,
+    165,
+    367
+  ],
+  "loop_start_intervals_ticks": [
+    8,
+    202
+  ],
+  "audio_gaps": [],
+  "stop_flag_written": true,
+  "third_start_tick": 367,
+  "stop_flag_tick": 397,
+  "stopped_within_10_ticks_before_natural_eof": true,
+  "idle_30_ticks_after_stop": true,
+  "stop_wait_ticks_max": 3,
+  "main_screenshot": "screenshots/content-visual-crimson.png",
+  "flash_screenshot": "screenshots/content-visual-flash.png"
+}

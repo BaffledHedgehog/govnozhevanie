@@ -37,6 +37,7 @@ public final class Content {
     public static final Item ORE_ITEM = blockItem("serenotenous_ore", ORE);
     public static final Item SHARD = simpleItem("serenotenous_shard");
     public static final Item ORB = simpleItem("serenotenous_orb");
+    public static final Item CRIMSON_HEART = simpleItem("crimson_heart");
     public static final Item PHASE_ECHO = simpleItem("phaseleon_echo");
     // All six creeper parts reuse the existing server-only display-model carrier.
     public static final Item RESONANT_CREEPER_MODEL = PHASE_ECHO;
@@ -80,6 +81,10 @@ public final class Content {
             "block.govnoshevanie2.mechanism_heart.description", "block.govnoshevanie2.mechanism_heart.description.2",
             "block.govnoshevanie2.mechanism_heart.description.5", "block.govnoshevanie2.mechanism_heart.description.6");
     public static final Block MINER_CORE = block("miner_core", p -> new MinerCoreBlock(p.sound(SoundType.METAL)));
+    public static final Block CARTOGRAPHIC_SCANNER = block("cartographic_scanner", p ->
+            new TexturedBlock(p.sound(SoundType.COPPER), "cartographic_scanner"));
+    public static final Item CARTOGRAPHIC_SCANNER_ITEM = blockItem("cartographic_scanner", CARTOGRAPHIC_SCANNER,
+            "block.govnoshevanie2.cartographic_scanner.description");
     public static final Item MINER_CORE_ITEM = blockItem("miner_core", MINER_CORE,
             "block.govnoshevanie2.miner_core.description", "block.govnoshevanie2.miner_core.description.2",
             "block.govnoshevanie2.miner_core.description.3", "block.govnoshevanie2.miner_core.description.4");
@@ -103,6 +108,8 @@ public final class Content {
     public static final SoundEvent DRILL_AMBIENT = sound("drill_ambient");
     public static final SoundEvent CREEPER_CHARGE_SPHERE = sound("creaper_charge_sphere");
     public static final SoundEvent SUSPENSION_USE = sound("drilling_suspension_use");
+    public static final SoundEvent CARTOGRAPHER_LOOP = sound("cartographer_loop");
+    public static final SoundEvent CRIMSON_ATTACK = sound("crimson_attack");
     private Content() {}
     public static void initialize() {
         // The vanilla client predicts NoteBlock (wood) sounds for our allocated model state.
@@ -113,6 +120,7 @@ public final class Content {
         SoundPatcher.convertIntoServerSound(net.minecraft.sounds.SoundEvents.SPYGLASS_USE);
         summonMob("phaseleon_zombie", EntityTypes.ZOMBIE, PhaseleonZombie::prepareSummon);
         summonMob("resonant_creeper", EntityTypes.CREEPER, ResonantCreeper::prepareSummon);
+        summonMob("crimson_wither_skeleton", EntityTypes.WITHER_SKELETON, CrimsonWitherSkeleton::prepareSummon);
         summonMob("player_corpse", EntityTypes.MANNEQUIN, PlayerCorpses::prepareSummon);
         MobSummons.initialize();
         TelescopeVision.initialize();

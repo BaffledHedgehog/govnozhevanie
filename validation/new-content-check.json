@@ -1,0 +1,13 @@
+{
+  "jar_sha256": "efc1cc1193f5683615496e840622178ab9afbf42e989d59049aef0c2c4d634a6",
+  "full_offline_build": "PASS",
+  "native_anvil_and_recipe_checks": "PASS",
+  "native_scanner_generation_energy_persistence_and_frame_survival": "PASS",
+  "native_crimson_patterns_ai_loot_and_persistence": "PASS",
+  "real_client": "26.3 + Sodium 0.9.2",
+  "client_anvil_rename_payment_and_repeat_pickup": "PASS",
+  "client_crimson_model_circle_and_flash": "PASS",
+  "client_scanner_audio": "3 sound starts; no observed inactive ticks; stopped in 3 ticks; idle for 30 ticks",
+  "client_artifact_note": "Client-tested runtime classes and crimson/anvil assets are identical; final scanner cube additionally has native cullface flags. Final JAR passed native checks again.",
+  "remote_deployed": false
+}

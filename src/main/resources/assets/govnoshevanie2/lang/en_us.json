@@ -100,5 +100,15 @@
   "govnoshevanie2.async_structure.locating": "Locating %s in the background...",
   "govnoshevanie2.async_structure.failed": "The search for %s failed.",
   "govnoshevanie2.async_structure.busy": "The search queue is busy. Try again shortly.",
-  "govnoshevanie2.async_structure.map_pending": "Locating structure..."
+  "govnoshevanie2.async_structure.map_pending": "Locating structure...",
+  "block.govnoshevanie2.cartographic_scanner": "Cartographic Scanner",
+  "block.govnoshevanie2.cartographic_scanner.description": "Place an unlocked local map in an attached frame. 10 energy: 50 pixels per tick.",
+  "item.govnoshevanie2.cartographic_scanner_knowledge_book": "Cartographic Scanner Knowledge",
+  "entity.govnoshevanie2.crimson_wither_skeleton": "Crimson Wither Skeleton",
+  "item.govnoshevanie2.crimson_heart": "Crimson Heart",
+  "subtitles.govnoshevanie2.cartographer_loop": "Scanner maps terrain",
+  "subtitles.govnoshevanie2.crimson_attack": "Crimson attack charges",
+  "text.govnoshevanie2.anvil.points": "Anvil cost: %s XP points",
+  "container.repair.expensive": "",
+  "container.repair.cost": ""
 }

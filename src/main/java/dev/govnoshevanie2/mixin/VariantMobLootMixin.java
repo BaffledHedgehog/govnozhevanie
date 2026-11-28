@@ -13,6 +13,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Mob.class)
 abstract class VariantMobLootMixin {
+    @Inject(method = "dropFromLootTable", at = @At("TAIL"))
+    private void gv2$crimsonHeart(ServerLevel level, DamageSource source, boolean playerKill, CallbackInfo result) {
+        var mob = (Mob) (Object) this;
+        if (dev.govnoshevanie2.CrimsonWitherSkeleton.isCrimson(mob))
+            mob.dropFromLootTable(level, source, playerKill, dev.govnoshevanie2.CrimsonWitherSkeleton.LOOT);
+    }
     @Inject(method = "getBaseExperienceReward", at = @At("HEAD"), cancellable = true)
     private void gv2$experience(ServerLevel level, CallbackInfoReturnable<Integer> result) {
         var mob = (Mob)(Object)this;

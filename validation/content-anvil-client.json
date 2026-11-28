@@ -1,0 +1,16 @@
+{
+  "rename_client_level_zero": true,
+  "no_native_level_cost": true,
+  "free_rename_authoritative_cursor": true,
+  "rename_consumed_no_experience": true,
+  "repeated_pickup_no_duplicate": true,
+  "points_before": 31155.5,
+  "paid_native_cost_hidden": true,
+  "points_after": 30995.50000077486,
+  "charged_160_points_at_level_100": true,
+  "shift_pickup_no_duplicate": true,
+  "repeated_shift_does_not_charge": true,
+  "status": "PASS",
+  "failures": [],
+  "ticks": 302
+}

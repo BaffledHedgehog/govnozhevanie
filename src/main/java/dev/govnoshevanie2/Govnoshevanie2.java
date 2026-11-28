@@ -20,10 +20,14 @@ public final class Govnoshevanie2 implements ModInitializer {
         PolymerResourcePackUtils.markAsRequired();
         PolymerPackTrafficLimiter.initialize();
         Content.initialize();
+        AnvilExperience.initialize();
         OreGeneration.initialize();
         PhaseleonZombie.initialize();
         ResonantCreeper.initialize();
+        CrimsonWitherSkeleton.initialize();
         CopperNetworks.initialize();
+        CartographicScanner.initialize();
+        WorkSoundLoop.initialize();
         StoryRecipeMigration.initialize();
         LivingDrillChunks.initialize();
         MinerLaser.initialize();

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "345",
+    "121",
+    "111"
+  ],
+  "key": {
+    "1": "minecraft:copper_ingot",
+    "2": "minecraft:cartography_table",
+    "3": "minecraft:comparator",
+    "4": "minecraft:spyglass",
+    "5": "minecraft:compass"
+  },
+  "result": {
+    "id": "govnoshevanie2:cartographic_scanner"
+  }
+}

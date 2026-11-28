@@ -1,0 +1,140 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "rename_free_at_level_zero",
+      "passed": true,
+      "detail": "rename output/price"
+    },
+    {
+      "name": "rename_taken_without_xp",
+      "passed": true,
+      "detail": "rename pickup"
+    },
+    {
+      "name": "repeat_pickup_no_duplicate",
+      "passed": true,
+      "detail": "second pickup duplicated output"
+    },
+    {
+      "name": "unchanged_name_has_no_output",
+      "passed": true,
+      "detail": "same-name result slot nonempty"
+    },
+    {
+      "name": "combined_rename_free_contribution",
+      "passed": true,
+      "detail": "combined price=7"
+    },
+    {
+      "name": "native_level_ten_cost_160",
+      "passed": true,
+      "detail": "price=160"
+    },
+    {
+      "name": "159_points_rejected",
+      "passed": true,
+      "detail": "159-point player allowed"
+    },
+    {
+      "name": "160_points_charged_exactly",
+      "passed": true,
+      "detail": "post-payment level=0,progress=1.847744E-6,cursor=1 minecraft:iron_sword"
+    },
+    {
+      "name": "same_absolute_charge_at_high_level",
+      "passed": true,
+      "detail": "progress=0.28436658 expected=0.28436658"
+    },
+    {
+      "name": "over_40_result_and_native_cost",
+      "passed": true,
+      "detail": "price=31712"
+    },
+    {
+      "name": "over_40_insufficient_rejected",
+      "passed": true,
+      "detail": "zero XP allowed"
+    },
+    {
+      "name": "price_stable_without_input_change",
+      "passed": true,
+      "detail": "price changed"
+    },
+    {
+      "name": "any_one_cmy_ingredient_starts_locked",
+      "passed": true,
+      "detail": "recipe initially unlocked"
+    },
+    {
+      "name": "one_of_multiple_ingredients_unlocks",
+      "passed": true,
+      "detail": "one ingredient failed OR criterion"
+    },
+    {
+      "name": "unrelated_item_leaves_recipe_locked",
+      "passed": true,
+      "detail": "unrelated item unlocked recipe"
+    },
+    {
+      "name": "legacy_hold_relearns_iron_block_from_raw_iron_block",
+      "passed": true,
+      "detail": "held ingredient did not complete and reward recipe"
+    },
+    {
+      "name": "legacy_hold_relearns_green_dye_from_ukraine",
+      "passed": true,
+      "detail": "held ingredient did not complete and reward recipe"
+    },
+    {
+      "name": "legacy_hold_relearns_gold_block_from_raw_gold_block",
+      "passed": true,
+      "detail": "held ingredient did not complete and reward recipe"
+    },
+    {
+      "name": "legacy_hold_relearns_copper_block_from_raw_copper_block",
+      "passed": true,
+      "detail": "held ingredient did not complete and reward recipe"
+    },
+    {
+      "name": "legacy_hold_relearns_brown_dye_from_red_and_green",
+      "passed": true,
+      "detail": "held ingredient did not complete and reward recipe"
+    },
+    {
+      "name": "legacy_hold_relearns_black_dye_from_rgb",
+      "passed": true,
+      "detail": "held ingredient did not complete and reward recipe"
+    },
+    {
+      "name": "legacy_hold_relearns_black_dye_from_coal",
+      "passed": true,
+      "detail": "held ingredient did not complete and reward recipe"
+    },
+    {
+      "name": "legacy_hold_relearns_black_dye_from_cmy",
+      "passed": true,
+      "detail": "held ingredient did not complete and reward recipe"
+    },
+    {
+      "name": "legacy_hold_relearns_black_dye_from_charcoal",
+      "passed": true,
+      "detail": "held ingredient did not complete and reward recipe"
+    },
+    {
+      "name": "legacy_hold_relearns_amethyst_shard_from_amethyst_block",
+      "passed": true,
+      "detail": "held ingredient did not complete and reward recipe"
+    },
+    {
+      "name": "book_gated_scanner_starts_locked",
+      "passed": true,
+      "detail": "scanner unlocked"
+    },
+    {
+      "name": "scanner_book_unlocks_only_scanner",
+      "passed": true,
+      "detail": "scanner book membership"
+    }
+  ]
+}
