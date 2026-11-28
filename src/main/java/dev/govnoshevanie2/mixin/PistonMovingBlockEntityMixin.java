@@ -17,7 +17,7 @@ abstract class PistonMovingBlockEntityMixin {
         if (!level.isClientSide()) OreOrigins.capturePistonOrigin((PistonMovingBlockEntity) (Object) this);
     }
 
-    @Inject(method = "finalTick()V", at = @At("TAIL"))
+    @Inject(method = "finalTick()V", at = @At("RETURN"))
     private void govnoshevanie2$restoreForcedOreOrigin(CallbackInfo ci) {
         PistonMovingBlockEntity moving = (PistonMovingBlockEntity) (Object) this;
         Level level = moving.getLevel();
@@ -28,7 +28,7 @@ abstract class PistonMovingBlockEntityMixin {
     }
 
     @Inject(method = "tick(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/piston/PistonMovingBlockEntity;)V",
-            at = @At("TAIL"))
+            at = @At("RETURN"))
     private static void govnoshevanie2$restoreCompletedOreOrigin(Level level, BlockPos pos, BlockState state,
                                                                    PistonMovingBlockEntity moving, CallbackInfo ci) {
         OreOrigins.finishPistonMove(level, pos, moving.getMovedState(), moving);

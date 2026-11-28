@@ -1,0 +1,19 @@
+{
+  "asset": "src/main/resources/assets/govnoshevanie2/sounds/drill_ambient.ogg",
+  "codec": "Vorbis",
+  "sample_rate_hz": 48000,
+  "channels": 1,
+  "packet_frames": 79200,
+  "packet_duration_seconds": 1.65,
+  "repeat_period_frames": 72000,
+  "repeat_period_ticks": 30,
+  "repeat_period_seconds": 1.5,
+  "overlap_frames": 7200,
+  "overlap_duration_seconds": 0.15,
+  "decoded_repeat_boundary_sample_jump": 0.0032149448816198856,
+  "decoded_repeat_boundary_slope_jump": -0.007149007290308873,
+  "decoded_rms_10ms_before_repeat": 0.012615912316369637,
+  "decoded_rms_10ms_after_repeat": 0.01591414794409792,
+  "decoded_repeat_boundary_window_rms_ratio": 1.261434571279375,
+  "decoded_overlap_rms": 0.015092600520864708
+}

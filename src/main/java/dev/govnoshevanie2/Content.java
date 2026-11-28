@@ -98,6 +98,8 @@ public final class Content {
     public static final SoundEvent DRILL_PLACE_FINE = sound("drill_place_fine");
     public static final SoundEvent DRILL_PLACE_NOT_FINE = sound("drill_place_not_fine");
     public static final SoundEvent DRILL_LOOT = sound("drill_loot");
+    public static final SoundEvent DRILL_AMBIENT = sound("drill_ambient");
+    public static final SoundEvent CREEPER_CHARGE_SPHERE = sound("creaper_charge_sphere");
     public static final SoundEvent SUSPENSION_USE = sound("drilling_suspension_use");
     private Content() {}
     public static void initialize() {

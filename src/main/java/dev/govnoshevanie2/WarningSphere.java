@@ -36,6 +36,8 @@ final class WarningSphere implements AutoCloseable {
         holder.addElement(display);
         new ManualAttachment(holder, level, () -> center);
         refreshViewers(); holder.tick();
+        level.playSound(null, center.x, center.y, center.z, Content.CREEPER_CHARGE_SPHERE,
+                net.minecraft.sounds.SoundSource.HOSTILE, 1F, 1F);
     }
 
     boolean tick() {

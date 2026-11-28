@@ -1,0 +1,54 @@
+{
+  "method": "Actual Minecraft WASAPI default-output loopback capture",
+  "sample_rate": 48000,
+  "channels": 2,
+  "duration_seconds": 13.0,
+  "checked_after_initial_fade_seconds": 0.3,
+  "median_10ms_rms": 0.000313218857627362,
+  "min_10ms_rms": 0.00014801896759308875,
+  "min_to_median": 0.4725736081600189,
+  "quiet_10ms_windows_below_ten_percent": 0,
+  "seams": [
+    {
+      "seconds_into_capture": 1.0277189,
+      "min_10ms_rms": 0.0001974644692381844,
+      "min_to_median": 0.6304360628128052
+    },
+    {
+      "seconds_into_capture": 2.5289052,
+      "min_10ms_rms": 0.00014801896759308875,
+      "min_to_median": 0.4725736081600189
+    },
+    {
+      "seconds_into_capture": 4.0317864,
+      "min_10ms_rms": 0.00016216385120060295,
+      "min_to_median": 0.5177333354949951
+    },
+    {
+      "seconds_into_capture": 5.5335605,
+      "min_10ms_rms": 0.0004559768713079393,
+      "min_to_median": 1.4557771682739258
+    },
+    {
+      "seconds_into_capture": 7.0347379,
+      "min_10ms_rms": 0.000295476580504328,
+      "min_to_median": 0.9433550238609314
+    },
+    {
+      "seconds_into_capture": 8.536949,
+      "min_10ms_rms": 0.00018303049728274345,
+      "min_to_median": 0.5843533873558044
+    },
+    {
+      "seconds_into_capture": 10.0380007,
+      "min_10ms_rms": 0.00021143635967746377,
+      "min_to_median": 0.675043523311615
+    },
+    {
+      "seconds_into_capture": 11.5388067,
+      "min_10ms_rms": 0.00019966476247645915,
+      "min_to_median": 0.6374608874320984
+    }
+  ],
+  "passed": true
+}

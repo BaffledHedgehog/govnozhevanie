@@ -77,6 +77,18 @@
       "govnoshevanie2:drill_place_not_fine"
     ]
   },
+  "creaper_charge_sphere": {
+    "subtitle": "subtitles.govnoshevanie2.creaper_charge_sphere",
+    "sounds": [
+      { "name": "govnoshevanie2:creaper_charge_sphere", "preload": true }
+    ]
+  },
+  "drill_ambient": {
+    "subtitle": "subtitles.govnoshevanie2.drill_ambient",
+    "sounds": [
+      { "name": "govnoshevanie2:drill_ambient", "preload": true }
+    ]
+  },
   "drill_loot": {
     "subtitle": "subtitles.govnoshevanie2.drill_loot",
     "sounds": [

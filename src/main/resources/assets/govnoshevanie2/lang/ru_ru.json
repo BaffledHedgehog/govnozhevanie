@@ -75,7 +75,9 @@
   "story.govnoshevanie2.librarian_ii.after": " будет способен видеть руду, я смогу подтвердить теорию",
   "story.govnoshevanie2.librarian.reply": "<Библиотекарь> Необычный материал, думаю, картограф сможет вам помочь. У меня есть некоторые записи...",
   "story.govnoshevanie2.cartographer.reply": "<Картограф> Первый раз слышу о такой руде, но уж где платину найти я знаю. Может вам это поможет?",
-  "item.govnoshevanie2.magnetic_generator_instruction.description": "Выход: 25 энергии на 5 тиков (0,25 с) за присоединение или отсоединение.",
+  "item.govnoshevanie2.magnetic_generator_instruction.description": "Выход: 25 энергии на 5 тиков (0,25 с) за присоединение.",
   "item.govnoshevanie2.storm_safety_instruction.description": "Выход: 1000 энергии на 8 тиков (0,4 с) за импульс молнии.",
-  "item.govnoshevanie2.miner_laser": "Лазер бурового ядра"
+  "item.govnoshevanie2.miner_laser": "Лазер бурового ядра",
+  "subtitles.govnoshevanie2.drill_ambient": "Бур работает",
+  "subtitles.govnoshevanie2.creaper_charge_sphere": "Резонансная сфера появляется"
 }

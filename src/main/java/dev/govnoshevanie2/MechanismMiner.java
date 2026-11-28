@@ -31,6 +31,8 @@ import java.util.UUID;
 public final class MechanismMiner {
     private static final int CELLS_PER_LAYER = 49;
     private static final int MAX_SCAN_WORK_PER_WAKE = 64;
+    // The 1.65-second sample overlaps its next instance by 150 ms, with complementary fades.
+    static final int AMBIENT_PERIOD = 30;
     private static final Codec<UUID> UUID_CODEC = Codec.STRING.xmap(UUID::fromString, UUID::toString);
 
     public static final Codec<State> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -95,7 +97,7 @@ public final class MechanismMiner {
             var chunk = level.getChunkSource().getChunkNow(target.getX() >> 4, target.getZ() >> 4);
             var progress = MiningDamage.get(chunk, target, blockState);
             state.lastGameTick = gameTick;
-            state.showLaser(level, core, target);
+            state.workEffects(level, core, target, gameTick);
             if (progress.hit(level, target, blockState)) {
                 // A denied native break must not trap the cursor at full damage forever.
                 destroyOne(level, target, blockState, level.getBlockEntity(target), state, core,
@@ -189,10 +191,15 @@ public final class MechanismMiner {
         private transient List<Port> portSnapshot = List.of();
         private transient List<Port> orderedPorts = List.of();
         private transient MinerLaser laser;
+        private transient long nextAmbientGameTime = Long.MIN_VALUE;
 
-        private void showLaser(ServerLevel level, BlockPos core, BlockPos target) {
+        private void workEffects(ServerLevel level, BlockPos core, BlockPos target, long gameTick) {
             if (laser == null || !laser.isAlive()) laser = new MinerLaser(level, core);
             laser.target(target);
+            if (gameTick >= nextAmbientGameTime) {
+                level.playSound(null, core, Content.DRILL_AMBIENT, net.minecraft.sounds.SoundSource.BLOCKS, .65F, 1F);
+                nextAmbientGameTime = gameTick + AMBIENT_PERIOD;
+            }
         }
 
         void stopLaser() {

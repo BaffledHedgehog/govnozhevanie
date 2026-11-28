@@ -43,7 +43,6 @@ abstract class PistonBaseBlockMixin {
     private void govnoshevanie2$beginOreOriginCapture(Level level, BlockPos pos, Direction direction,
                                                        boolean extending, CallbackInfoReturnable<Boolean> cir) {
         OreOrigins.beginPistonMove(level);
-        dev.govnoshevanie2.CopperNetworks.beginPiston();
     }
 
     @Inject(method = "isPushable(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;ZLnet/minecraft/core/Direction;)Z",
@@ -110,6 +109,5 @@ abstract class PistonBaseBlockMixin {
     private void govnoshevanie2$endOreOriginCapture(Level level, BlockPos pos, Direction direction,
                                                      boolean extending, CallbackInfoReturnable<Boolean> cir) {
         OreOrigins.endPistonMove();
-        dev.govnoshevanie2.CopperNetworks.endPiston();
     }
 }

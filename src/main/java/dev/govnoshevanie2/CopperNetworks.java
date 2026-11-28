@@ -35,7 +35,6 @@ public final class CopperNetworks {
     private static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE,
             Govnoshevanie2.id("mechanism_network"), new TicketType(TicketType.NO_TIMEOUT, TicketType.FORCED.flags()));
     private static final IdentityHashMap<ServerLevel, Network> WORLDS = new IdentityHashMap<>();
-    private static final ThreadLocal<Integer> PISTON_DEPTH = new ThreadLocal<>();
     private static final ThreadLocal<Boolean> VANILLA_SIGNAL = new ThreadLocal<>();
     private static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Boolean> PISTON_PULSE =
             net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(Govnoshevanie2.id("mechanism_piston_pulse"));
@@ -95,11 +94,6 @@ public final class CopperNetworks {
                 || !level.getServer().isSameThread()) return;
         var network = WORLDS.get(level);
         if (network != null) network.changed(pos, oldState, state);
-    }
-    public static void beginPiston() { var depth = PISTON_DEPTH.get(); PISTON_DEPTH.set(depth == null ? 1 : depth + 1); }
-    public static void endPiston() {
-        var depth = PISTON_DEPTH.get();
-        if (depth == null || depth <= 1) PISTON_DEPTH.remove(); else PISTON_DEPTH.set(depth - 1);
     }
     public static void finishedPiston(PistonMovingBlockEntity moving) {
         if (!(moving.getLevel() instanceof ServerLevel level) || !moving.getMovedState().is(Blocks.LODESTONE)) return;
@@ -223,7 +217,6 @@ public final class CopperNetworks {
         }
         void changed(BlockPos pos, BlockState old, BlockState state) {
             int before = nodeFlags(old), after = nodeFlags(state);
-            if (old.is(Blocks.LODESTONE) && !state.is(Blocks.LODESTONE) && PISTON_DEPTH.get() != null) pulse(pos);
             if (old.is(Content.MINER_CORE) && !state.is(Content.MINER_CORE)) {
                 var miner = data.miners.remove(pos.asLong());
                 if (miner != null) miner.stopLaser();
