@@ -27,6 +27,12 @@ public final class ReactingSpyglassItem extends SpyglassItem implements PolymerI
 
     @Override public Item getPolymerItem(ItemStack stack, PacketContext context) { return Items.AMETHYST_SHARD; }
 
+    @Override public void modifyBasePolymerItemStack(ItemStack out, ItemStack source, PacketContext context,
+                                                       HolderLookup.Provider lookup) {
+        var consumable = source.get(net.minecraft.core.component.DataComponents.CONSUMABLE);
+        if (consumable != null) out.set(net.minecraft.core.component.DataComponents.CONSUMABLE, consumable);
+    }
+
     @Override public int getUseDuration(ItemStack stack, LivingEntity entity) { return 72_000; }
 
     @Override public Identifier getPolymerItemModel(ItemStack stack, PacketContext context, HolderLookup.Provider lookup) {

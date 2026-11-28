@@ -3,12 +3,14 @@ package dev.govnoshevanie2;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
 
-/** Bootstrap defaults and recipe result adjustment for the requested stack and stair changes. */
+/** Bootstrap defaults and explicit wire components for the requested item stack changes. */
 public final class StackAndStairs {
+    private static final int STACK_SIZE = 64;
     private static final java.util.Set<Item> STACKED = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
     private StackAndStairs() {}
 
@@ -58,12 +60,22 @@ public final class StackAndStairs {
         };
     }
 
-    public static ItemStackTemplate stairsCraftingResult(ItemStackTemplate result) {
-        if (result == null || result.count() != 4) return result;
-        Item item = result.item().value();
-        if (item instanceof BlockItem blockItem && blockItem.getBlock() instanceof StairBlock) {
-            return result.withCount(8);
+    /** Makes custom stack limits explicit in wire templates, whose vanilla client item defaults may differ. */
+    public static DataComponentPatch explicitStackSize64Patch(Holder<Item> item, DataComponentPatch patch) {
+        if (!overridesStackSize64(item)
+                || Integer.valueOf(STACK_SIZE).equals(patch.get(DataComponentMap.EMPTY, DataComponents.MAX_STACK_SIZE))) {
+            return patch;
         }
-        return result;
+
+        var parts = patch.split();
+        var normalized = DataComponentPatch.builder().set(parts.added());
+        parts.removed().forEach(normalized::remove);
+        return normalized.set(DataComponents.MAX_STACK_SIZE, STACK_SIZE).build();
     }
+
+    public static boolean overridesStackSize64(Holder<Item> item) {
+        return usesStackSize64(item.unwrapKey().orElse(null))
+                || item.value() instanceof StoryBookItem || item.value() instanceof StoryMapItem;
+    }
+
 }

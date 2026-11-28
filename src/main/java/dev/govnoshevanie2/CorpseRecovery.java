@@ -19,9 +19,11 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 
 /** Recreates missing visual corpse handles only when their destination chunks are already loaded. */
@@ -31,12 +33,14 @@ public final class CorpseRecovery {
     private static final int RECOVERIES_PER_TICK = 4;
 
     private static final Map<UUID, CorpseStore.Metadata> METADATA = new HashMap<>();
+    private static final Map<UUID, CorpseStore.Metadata> LATEST_BY_OWNER = new HashMap<>();
     private static final Map<Identifier, Map<Long, Set<UUID>>> BY_CHUNK = new HashMap<>();
     private static final PriorityQueue<Task> QUEUE = new PriorityQueue<>(
             Comparator.comparingLong(Task::dueTick).thenComparing(task -> task.key.id()));
     private static final Set<TaskKey> QUEUED = new HashSet<>();
     private static long tick;
     private static MinecraftServer activeServer;
+    private static boolean indexReady;
 
     private CorpseRecovery() {}
 
@@ -54,9 +58,24 @@ public final class CorpseRecovery {
     /** Updates the metadata-only index after a corpse is created or moved. */
     public static void add(CorpseStore.Entry entry) {
         MetadataLocation next = location(entry);
-        CorpseStore.Metadata previous = METADATA.put(entry.id(), metadata(entry));
-        if (previous != null) unindex(previous);
+        CorpseStore.Metadata current = metadata(entry);
+        CorpseStore.Metadata previous = METADATA.put(entry.id(), current);
+        if (previous != null) {
+            unindex(previous);
+            if (!previous.owner().equals(current.owner())) {
+                var previousLatest = LATEST_BY_OWNER.get(previous.owner());
+                if (previous.id().equals(previousLatest == null ? null : previousLatest.id()))
+                    refreshLatest(previous.owner());
+            }
+        }
         index(entry.id(), next);
+        if (previous != null && !previous.owner().equals(current.owner())) {
+            var previousLatest = LATEST_BY_OWNER.get(previous.owner());
+            if (previous.id().equals(previousLatest == null ? null : previousLatest.id())) refreshLatest(previous.owner());
+        }
+        var latest = LATEST_BY_OWNER.get(current.owner());
+        if (latest == null || latest.id().equals(current.id()) || newer(current, latest))
+            LATEST_BY_OWNER.put(current.owner(), current);
         MinecraftServer server = activeServer;
         if (server != null) {
             ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, next.dimension));
@@ -67,7 +86,29 @@ public final class CorpseRecovery {
     /** Removes a claimed corpse from the index; pending tasks become harmless stale queue entries. */
     public static void remove(UUID id) {
         CorpseStore.Metadata previous = METADATA.remove(id);
-        if (previous != null) unindex(previous);
+        if (previous != null) {
+            unindex(previous);
+            var latest = LATEST_BY_OWNER.get(previous.owner());
+            if (previous.id().equals(latest == null ? null : latest.id())) refreshLatest(previous.owner());
+        }
+    }
+
+    /** Latest unclaimed corpse from the metadata-only index; no corpse file is opened. */
+    public static CorpseStore.Metadata latestUnclaimed(UUID owner) { return LATEST_BY_OWNER.get(owner); }
+
+    public static boolean indexReady() { return indexReady; }
+
+    /** Bounded UUID suggestions from the metadata index. */
+    public static List<String> suggestCorpseIds(String prefix) {
+        String normalized = prefix.toLowerCase(Locale.ROOT);
+        TreeSet<String> suggestions = new TreeSet<>();
+        for (UUID id : METADATA.keySet()) {
+            String value = id.toString();
+            if (!value.startsWith(normalized)) continue;
+            suggestions.add(value);
+            if (suggestions.size() > 100) suggestions.pollLast();
+        }
+        return List.copyOf(suggestions);
     }
 
     private static void loadIndex(MinecraftServer server) {
@@ -77,7 +118,9 @@ public final class CorpseRecovery {
             for (CorpseStore.Metadata metadata : PlayerCorpses.database().list()) {
                 METADATA.put(metadata.id(), metadata);
                 index(metadata.id(), location(metadata));
+                rememberLatest(metadata);
             }
+            indexReady = true;
         } catch (IOException failure) {
             LOG.error("Cannot load corpse recovery index", failure);
             return;
@@ -127,6 +170,25 @@ public final class CorpseRecovery {
                 .computeIfAbsent(location.chunk, ignored -> new HashSet<>()).add(id);
     }
 
+    private static void rememberLatest(CorpseStore.Metadata candidate) {
+        CorpseStore.Metadata previous = LATEST_BY_OWNER.get(candidate.owner());
+        if (previous == null || newer(candidate, previous)) LATEST_BY_OWNER.put(candidate.owner(), candidate);
+    }
+
+    private static void refreshLatest(UUID owner) {
+        CorpseStore.Metadata latest = null;
+        for (CorpseStore.Metadata metadata : METADATA.values()) {
+            if (metadata.owner().equals(owner) && (latest == null || newer(metadata, latest))) latest = metadata;
+        }
+        if (latest == null) LATEST_BY_OWNER.remove(owner);
+        else LATEST_BY_OWNER.put(owner, latest);
+    }
+
+    private static boolean newer(CorpseStore.Metadata candidate, CorpseStore.Metadata current) {
+        int created = Long.compare(candidate.created(), current.created());
+        return created > 0 || created == 0 && candidate.id().compareTo(current.id()) > 0;
+    }
+
     private static void unindex(CorpseStore.Metadata metadata) {
         MetadataLocation location = location(metadata);
         Map<Long, Set<UUID>> chunks = BY_CHUNK.get(location.dimension);
@@ -162,10 +224,12 @@ public final class CorpseRecovery {
 
     private static void clear() {
         METADATA.clear();
+        LATEST_BY_OWNER.clear();
         BY_CHUNK.clear();
         QUEUE.clear();
         QUEUED.clear();
         activeServer = null;
+        indexReady = false;
         tick = 0;
     }
 

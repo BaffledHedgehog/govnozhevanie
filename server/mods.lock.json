@@ -163,7 +163,7 @@
   },
   {
     "slug": "grimac",
-    "version": "2.3.74",
+    "version": "2.3.75-f319e16",
     "dependencies": [
       {
         "version_id": null,
@@ -173,15 +173,15 @@
       }
     ],
     "file": {
-      "id": "GJCpeUZD",
+      "id": "lfhXgKjo",
       "hashes": {
-        "sha1": "38ed6d20e15821c9e96ddf19d082e520c5c4ec84",
-        "sha512": "26dd646ec414ab593e93def90140bd0935ef85c6684cd6d588effaa744ed26097179d6528421ec58e08df4b7d96891a571afd4e05752072e471555a799d5b161"
+        "sha1": "85dea92823a0501cdb3961412f529c165cd26e94",
+        "sha512": "339c4edcdc340fe470d8ea114c88ea1490f5665b0b2aa656a85a2d9428ed34ba68fe7be0368aa5f4110b6054d037f9d8060d76be0bb657f863ebfc711de4c33f"
       },
-      "url": "https://cdn.modrinth.com/data/LJNGWSvH/versions/FNJlsq5U/grimac-fabric-2.3.74.jar",
-      "filename": "grimac-fabric-2.3.74.jar",
+      "url": "https://cdn.modrinth.com/data/LJNGWSvH/versions/B3Rhy7uU/grimac-fabric-2.3.75-f319e16.jar",
+      "filename": "grimac-fabric-2.3.75-f319e16.jar",
       "primary": true,
-      "size": 15083524,
+      "size": 15073428,
       "file_type": null
     }
   },

@@ -5,6 +5,7 @@
   "mixins": [
     "ZombieMixin",
     "MannequinAccessor",
+    "NetherPortalBlockMixin",
     "EntityNameMixin",
     "PlayerHurtSoundMixin",
     "LegacyIdentifierMixin",
@@ -47,7 +48,6 @@
     "PistonStructureResolverMixin",
     "ItemPropertiesAccessor",
     "ItemStackDefaultsMixin",
-    "StairsOutputMixin",
     "DispenserBlockPlacementMixin",
     "MovementSpeedAttributeMixin",
     "MovementPacketLimitMixin",
@@ -71,6 +71,7 @@
     "ContainerClickPublicationMixin",
     "ContainerSlotSyncMixin",
     "StackSizeComponentWireMixin",
+    "StackSizeTemplateWireMixin",
     "async.DolphinAccessor",
     "async.DolphinSwimToTreasureGoalMixin",
     "async.EnderEyeItemMixin",

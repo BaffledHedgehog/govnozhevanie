@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "minecraft": "26.3",
+  "java": "25",
+  "full_offline_build": "PASS including ContentRulesTest, generationRulesTest, skinRulesTest and TPS windows",
+  "jar_sha256": "706cd36360ba401968ac4c9b7bbda9e3c88935c72e68fca817eaba20554eab84",
+  "native_checks": {
+    "village_journals": {
+      "status": "PASS",
+      "tables": 16,
+      "checks": 59,
+      "report": "village-journal-reopen.json"
+    },
+    "corpse_commands": {
+      "status": "PASS",
+      "probe": "CorpseCommandsProbe",
+      "scope": "normal-player own latest; operator-only other commands; independent owners; indexed UUID suggestions; copy/translated-hover; removal reveals previous unclaimed corpse"
+    },
+    "recipes": {
+      "status": "PASS",
+      "crafting_stair_overrides": 97,
+      "copper_stairs": "six cut copper -> eight stairs",
+      "copper_slabs": "three cut copper -> six slabs",
+      "stonecutter": "native counts, including copper block -> four stairs and cut copper -> one stair",
+      "report": "recipes-and-stack-defaults.json"
+    },
+    "nether_portals": {
+      "status": "PASS",
+      "report": "portal-return.json",
+      "limitations": "unloaded endpoint not exercised because native portal tickets retained source chunk; player NBT round-trip tested, not process restart"
+    },
+    "bundle_codec": "PASS",
+    "clean_world_ledger_shutdown": true,
+    "temporary_forceloads_removed": true
+  },
+  "real_client_checks": {
+    "version": "26.3 with Sodium 0.9.2",
+    "bundle_and_third_person_scope": "PASS; bundle-scope-client.json and scope-third-person.png",
+    "bridge": "36 ordinary blocks across three materials at 150 ms RTT; all retained, no extra corrections beyond setup teleports",
+    "block_removal": "accepted placed wall removed by server, client walked through resulting air without extra corrections",
+    "limitations": "controlled old-Grim baseline did not reproduce reported field lagback; these checks do not prove all mount/elytra/riptide/latency scenarios"
+  },
+  "grim": {
+    "version": "2.3.75-f319e16",
+    "channel": "alpha",
+    "source_fixes": [
+      "https://github.com/GrimAnticheat/Grim/pull/3020",
+      "https://github.com/GrimAnticheat/Grim/pull/2966"
+    ],
+    "candidate_sha512_verified_against_lock": true,
+    "tested_in_isolated_server": true,
+    "normal_running_local_server_unchanged": true
+  },
+  "remote_deployed": false
+}

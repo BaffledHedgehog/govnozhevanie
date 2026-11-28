@@ -1,0 +1,12 @@
+[22:59:33] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[22:59:34] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[22:59:34] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[22:59:35] [Server thread/INFO]: [STDOUT]: GV2_CORPSE_COMMANDS_PROBE PASS
+[22:59:35] [Server thread/INFO]: [STDOUT]: [bundle-weight-probe] PASS: single, codec, duplicate, and nested weights
+[23:00:14] [Server thread/INFO]: System chat: Unmarked all force loaded chunks in minecraft:overworld
+[23:00:15] [Server thread/INFO]: Stopping server
+[23:00:15] [Server thread/INFO]: Saving worlds
+[23:00:15] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[23:00:15] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[23:00:15] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[23:00:16] [Server thread/INFO]: Successfully drained database queue

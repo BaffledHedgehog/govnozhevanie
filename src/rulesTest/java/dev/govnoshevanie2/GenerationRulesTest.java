@@ -8,6 +8,7 @@ public final class GenerationRulesTest {
         PhaseSoundRulesTest.run();
         ProcessingClockRulesTest.run();
         CopperFlowRulesTest.run();
+        TpsHistoryRulesTest.run();
         int plans = 0;
         for (long seed = -10; seed <= 10; seed++) {
             for (int cx = -48; cx <= 48; cx++) for (int cz = -48; cz <= 48; cz++) {

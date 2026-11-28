@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "failures": [],
+  "checks": [
+    "X-axis portal frames are complete and canonicalized",
+    "test route spans more than 128 vertical blocks",
+    "native Nether POI search after two end ticks: BlockPos{x\u003d512, y\u003d72, z\u003d512}",
+    "first player enters shared Nether portal destination: minecraft:the_nether (512.5, 70.0, 512.5) expected BlockPos{x\u003d512, y\u003d70, z\u003d512}",
+    "first player enters shared Nether portal executes natively",
+    "per-player route survives player NBT save/load",
+    "saved first-player route returns to its high Overworld portal destination: minecraft:overworld (4096.5, 200.0, 4096.5) expected BlockPos{x\u003d4096, y\u003d200, z\u003d4096}",
+    "saved first-player route returns to its high Overworld portal executes natively",
+    "unloaded endpoint case unavailable: POI/ticket kept source chunk loaded",
+    "second player shares the Nether portal destination: minecraft:the_nether (512.5, 70.0, 512.5) expected BlockPos{x\u003d512, y\u003d70, z\u003d512}",
+    "second player shares the Nether portal executes natively",
+    "second player returns to its independent Overworld origin destination: minecraft:overworld (4160.5, 200.0, 4096.5) expected BlockPos{x\u003d4160, y\u003d200, z\u003d4096}",
+    "second player returns to its independent Overworld origin executes natively",
+    "border case seeds a fresh route destination: minecraft:the_nether (512.5, 70.0, 512.5) expected BlockPos{x\u003d512, y\u003d70, z\u003d512}",
+    "border case seeds a fresh route executes natively",
+    "out-of-border linked portal is rejected so vanilla can select an in-border fallback",
+    "broken-frame case seeds a fresh route destination: minecraft:the_nether (512.5, 70.0, 512.5) expected BlockPos{x\u003d512, y\u003d70, z\u003d512}",
+    "broken-frame case seeds a fresh route executes natively",
+    "portal with a missing frame block is rejected so vanilla can select a fallback"
+  ]
+}

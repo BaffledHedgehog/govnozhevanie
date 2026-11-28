@@ -35,14 +35,9 @@ public final class TabStats {
     private static final int[] NUMBER_ADVANCES = advances("numbers");
     private static final int NUMBER_CELL = Arrays.stream(NUMBER_ADVANCES).max().orElseThrow();
     private static final long UPDATE_NANOS = 1_000_000_000L;
-    private static final int WINDOW_TICKS = 20;
-    private static final long[] TICK_INTERVALS = new long[WINDOW_TICKS];
+    private static final TpsHistory TPS = new TpsHistory();
     private static final Map<ServerGamePacketListenerImpl, Component> HEADERS = new IdentityHashMap<>();
     private static final Map<UUID, DisplayState> SCORES = new HashMap<>();
-    private static int intervalCount;
-    private static int intervalIndex;
-    private static long intervalSum;
-    private static long previousTick;
     private static long lastUpdate;
     private static Component header;
     private static MinecraftServer owner;
@@ -79,26 +74,13 @@ public final class TabStats {
     private static void tick(MinecraftServer server) {
         long now = System.nanoTime();
         if (owner != server) resetFor(server, now);
-        long elapsed = now - previousTick;
-        previousTick = now;
-        if (elapsed > 0) {
-            if (intervalCount == WINDOW_TICKS) intervalSum -= TICK_INTERVALS[intervalIndex];
-            else intervalCount++;
-            TICK_INTERVALS[intervalIndex] = elapsed;
-            intervalSum += elapsed;
-            intervalIndex = (intervalIndex + 1) % WINDOW_TICKS;
-        }
+        TPS.tick(now);
         if (now - lastUpdate < UPDATE_NANOS) return;
         lastUpdate = now;
 
         double target = server.tickRateManager().isFrozen() ? 0.0 : server.tickRateManager().tickrate();
-        double tps = intervalCount == 0 || intervalSum == 0 ? target
-                : Math.min(target, intervalCount * 1_000_000_000.0 / intervalSum);
-        ChatFormatting color = target <= 0 ? ChatFormatting.GRAY
-                : tps >= target * .9 ? ChatFormatting.GREEN
-                : tps >= target * .75 ? ChatFormatting.YELLOW : ChatFormatting.RED;
-        header = Component.translatable("text.govnoshevanie2.tab.tps").withStyle(ChatFormatting.AQUA)
-                .append(Component.literal(String.format(Locale.ROOT, "%.1f", tps)).withStyle(color));
+        header = Component.translatable("text.govnoshevanie2.tab.tps",
+                tpsValue(0, target), tpsValue(1, target), tpsValue(2, target)).withStyle(ChatFormatting.AQUA);
 
         HEADERS.keySet().removeIf(connection -> connection.player.connection != connection
                 || server.getPlayerList().getPlayer(connection.player.getUUID()) != connection.player);
@@ -128,7 +110,8 @@ public final class TabStats {
     private static void resetFor(MinecraftServer server, long now) {
         clear();
         owner = server;
-        previousTick = now;
+        TPS.reset(now);
+        lastUpdate = now;
         var board = server.getScoreboard();
         Objective objective = board.getObjective("gv2_tab_stats");
         if (objective == null) objective = board.addObjective("gv2_tab_stats", ObjectiveCriteria.DUMMY,
@@ -139,10 +122,18 @@ public final class TabStats {
     private static void clear() {
         HEADERS.clear();
         SCORES.clear();
-        intervalCount = intervalIndex = 0;
-        intervalSum = previousTick = lastUpdate = 0;
+        TPS.reset(0);
+        lastUpdate = 0;
         header = null;
         owner = null;
+    }
+
+    private static Component tpsValue(int window, double target) {
+        double value = Math.min(target, TPS.average(window));
+        ChatFormatting color = target <= 0 ? ChatFormatting.GRAY
+                : value >= target * .9 ? ChatFormatting.GREEN
+                : value >= target * .75 ? ChatFormatting.YELLOW : ChatFormatting.RED;
+        return Component.literal(String.format(Locale.ROOT, "%.1f", value)).withStyle(color);
     }
 
     private static void glyph(StringBuilder text, int index) { text.append((char) (0xE000 + index)); }

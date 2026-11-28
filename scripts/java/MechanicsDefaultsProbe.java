@@ -28,7 +28,7 @@ import java.util.Map;
 
 /** Bounded runtime check of bootstrap item components and loaded crafting recipe results. */
 public final class MechanicsDefaultsProbe implements ModInitializer {
-    private static final Path RESULT = Path.of("../.tools/mechanics-defaults-result.json");
+    private static final Path RESULT = Path.of(System.getProperty("gv2.mechanicsDefaultsOutput", "../.tools/mechanics-defaults-result.json"));
     private static final List<String> EXPLICIT_ITEMS = List.of(
             "minecraft:snowball", "minecraft:bamboo_raft", "minecraft:bamboo_chest_raft",
             "minecraft:bucket", "minecraft:water_bucket", "minecraft:lava_bucket",
@@ -81,6 +81,16 @@ public final class MechanicsDefaultsProbe implements ModInitializer {
         }
 
         List<String> craftingStairResults = new ArrayList<>();
+        List<String> craftingSlabResults = new ArrayList<>();
+        ItemStack copper = new ItemStack(itemsById.get("minecraft:cut_copper"));
+        checkCopperCraft(server, "cut_copper_slab", CraftingInput.of(3, 1,
+                List.of(copper.copy(), copper.copy(), copper.copy())),
+                itemsById.get("minecraft:cut_copper_slab"), 6, failures);
+        checkCopperCraft(server, "cut_copper_stairs", CraftingInput.of(3, 3,
+                List.of(copper.copy(), ItemStack.EMPTY, ItemStack.EMPTY,
+                        copper.copy(), copper.copy(), ItemStack.EMPTY,
+                        copper.copy(), copper.copy(), copper.copy())),
+                itemsById.get("minecraft:cut_copper_stairs"), 8, failures);
         int shapedShapelessChecked = 0;
         int stairEightResults = 0;
         for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
@@ -88,6 +98,12 @@ public final class MechanicsDefaultsProbe implements ModInitializer {
             if (!(recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe)) continue;
             shapedShapelessChecked++;
             ItemStack result = ((Recipe) recipe).assemble(CraftingInput.EMPTY);
+            if (result.getItem() instanceof BlockItem blockItem
+                    && blockItem.getBlock() instanceof net.minecraft.world.level.block.SlabBlock) {
+                craftingSlabResults.add(holder.id().identifier() + "=" + result.getCount());
+                if (result.getCount() != 6 && result.getCount() != 1)
+                    failures.add(holder.id().identifier() + " slab crafting output changed to " + result.getCount());
+            }
             if (!isStairs(result)) continue;
             String id = holder.id().identifier().toString();
             craftingStairResults.add(id + "=" + result.getCount());
@@ -109,7 +125,7 @@ public final class MechanicsDefaultsProbe implements ModInitializer {
             ItemStack result = holder.value().assemble(new SingleRecipeInput(new ItemStack(input)));
             if (isStairs(result)) {
                 stonecutterStairResults.add(holder.id().identifier() + "=" + result.getCount());
-                if (result.getCount() != 1 && result.getCount() != 8) {
+                if (result.getCount() != 1 && result.getCount() != 4) {
                     failures.add(holder.id().identifier() + " stonecutter stairs assemble to unexpected count "
                             + result.getCount());
                 }
@@ -128,6 +144,7 @@ public final class MechanicsDefaultsProbe implements ModInitializer {
         report.put("craftingStairResults", craftingStairResults);
         report.put("stonecutterRecipesChecked", stonecutterRecipesChecked);
         report.put("stonecutterStairResults", stonecutterStairResults);
+        report.put("craftingSlabResults", craftingSlabResults);
         report.put("failures", failures);
 
         try {
@@ -145,5 +162,17 @@ public final class MechanicsDefaultsProbe implements ModInitializer {
     private static boolean isStairs(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() instanceof BlockItem blockItem
                 && blockItem.getBlock() instanceof StairBlock;
+    }
+
+    private static void checkCopperCraft(MinecraftServer server, String id, CraftingInput input,
+                                        Item expected, int count, List<String> failures) {
+        var key = net.minecraft.resources.ResourceKey.<Recipe<?>>create(
+                net.minecraft.core.registries.Registries.RECIPE,
+                net.minecraft.resources.Identifier.withDefaultNamespace(id));
+        var holder = server.overworld().recipeAccess().byKey(key).orElseThrow();
+        var recipe = (ShapedRecipe) holder.value();
+        ItemStack result = recipe.assemble(input);
+        if (!recipe.matches(input, server.overworld()) || !result.is(expected) || result.getCount() != count)
+            failures.add(id + " native ingredients/result mismatch: " + result);
     }
 }

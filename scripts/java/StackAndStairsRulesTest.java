@@ -4,10 +4,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.Items;
 
-/** Bounded rules probe for bootstrap stack defaults and shared stair recipe outputs. */
+/** Bounded rules probe for bootstrap stack defaults. Recipe outputs are checked natively. */
 public final class StackAndStairsRulesTest {
     private StackAndStairsRulesTest() {}
 
@@ -34,15 +32,7 @@ public final class StackAndStairsRulesTest {
         expectStack("minecraft:enchanted_book", true);
         expectStack("minecraft:diamond_sword", false);
 
-        var fourStairs = new ItemStackTemplate(Items.OAK_STAIRS, 4);
-        if (StackAndStairs.stairsCraftingResult(fourStairs).count() != 8) {
-            throw new AssertionError("Crafting stairs output was not doubled");
-        }
-        if (StackAndStairs.stairsCraftingResult(new ItemStackTemplate(Items.OAK_STAIRS, 1)).count() != 1
-                || StackAndStairs.stairsCraftingResult(new ItemStackTemplate(Items.OAK_PLANKS, 4)).count() != 4) {
-            throw new AssertionError("Nonmatching result count changed");
-        }
-        System.out.println("StackAndStairsRulesTest PASS: requested item groups and crafting result boundaries.");
+        System.out.println("StackAndStairsRulesTest PASS: requested item groups.");
     }
 
     private static void expectStack(String id, boolean expected) {
