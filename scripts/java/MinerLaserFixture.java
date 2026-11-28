@@ -21,6 +21,7 @@ public final class MinerLaserFixture implements ModInitializer {
     private static final BlockPos CORE = new BlockPos(-600, 308, 484);
     private static final BlockPos FIRST = new BlockPos(-602, 303, 485);
     private static final BlockPos SECOND = new BlockPos(-598, 303, 485);
+    private static final BlockPos BLOCKER = new BlockPos(-600, 306, 480);
     private final LinkedHashMap<BlockPos, BlockState> originals = new LinkedHashMap<>();
     private MinecraftServer server;
     private ServerLevel level, previousLevel;
@@ -51,7 +52,7 @@ public final class MinerLaserFixture implements ModInitializer {
         if (++ticks > 6000) { System.err.println("GV2_MINER_LASER_FIXTURE timeout"); cleanup(); return; }
         try {
             if (player == null) {
-                player = server.getPlayerList().getPlayerByName("GV2RenderTest");
+                player = server.getPlayerList().getPlayerByName("GV2LaserTest");
                 if (player == null) return;
                 previousLevel = player.level(); previousPosition = player.position();
                 previousYaw = player.getYRot(); previousPitch = player.getXRot();
@@ -67,10 +68,14 @@ public final class MinerLaserFixture implements ModInitializer {
                         for (int y = 303; y <= 308; y++)
                             if (!level.getBlockState(new BlockPos(x, y, z)).isAir())
                                 throw new IllegalStateException("laser fixture is occupied");
-                for (var pos : List.of(CORE, FIRST, SECOND)) originals.put(pos, level.getBlockState(pos));
+                if (!level.getBlockState(BLOCKER).isAir())
+                    throw new IllegalStateException("laser fixture blocker position is occupied");
+                for (var pos : List.of(CORE, FIRST, SECOND, BLOCKER)) originals.put(pos, level.getBlockState(pos));
                 level.setBlock(CORE, Content.MINER_CORE.defaultBlockState(), 3);
                 level.setBlock(FIRST, Blocks.OBSIDIAN.defaultBlockState(), 3);
                 level.setBlock(SECOND, Blocks.OBSIDIAN.defaultBlockState(), 3);
+                // The near block hides the middle of the beam while leaving its upper and lower ends visible.
+                level.setBlock(BLOCKER, Blocks.OBSIDIAN.defaultBlockState(), 3);
                 int cursor = (CORE.getY() - 1 - FIRST.getY()) * 49
                         + (FIRST.getZ() - CORE.getZ() + 3) * 7 + FIRST.getX() - CORE.getX() + 3;
                 miner = new MechanismMiner.State(cursor, -1, 0, java.util.Optional.empty(), java.util.Optional.empty());

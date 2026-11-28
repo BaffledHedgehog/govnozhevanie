@@ -1,0 +1,1 @@
+{"status":"PASS","queueCapacity":32,"queueHeartbeatTicks":6,"mapRestartPendingId":"87e0b051-dbe3-4ecb-b5cf-34e48319b93a","referenceCountBefore":0,"referenceCountAfter":1,"legacyGetterBefore":1,"legacyGetterAfter":1,"referenceObservedCalls":1,"legacyGetterAtMainHead":1,"legacyGetterAtMainTail":1,"failures":[]}

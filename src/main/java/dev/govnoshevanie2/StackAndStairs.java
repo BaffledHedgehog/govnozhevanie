@@ -14,7 +14,8 @@ public final class StackAndStairs {
 
     public static void initialize() {
         for (var entry : BuiltInRegistries.ITEM.entrySet()) {
-            if (!usesStackSize64(entry.getKey())) continue;
+            if (!usesStackSize64(entry.getKey()) && !(entry.getValue() instanceof StoryBookItem)
+                    && !(entry.getValue() instanceof StoryMapItem)) continue;
             STACKED.add(entry.getValue());
             eu.pb4.polymer.core.api.item.PolymerItemUtils.syncDefaultComponent(entry.getValue(),
                     net.minecraft.core.component.DataComponents.MAX_STACK_SIZE);
@@ -43,7 +44,7 @@ public final class StackAndStairs {
         return switch (path) {
             case "ender_pearl", "snowball", "egg", "blue_egg", "brown_egg", "minecart", "chest_minecart",
                     "furnace_minecart", "tnt_minecart", "hopper_minecart", "command_block_minecart",
-                    "bucket", "writable_book", "goat_horn", "saddle", "totem_of_undying", "cake",
+                    "bucket", "writable_book", "written_book", "goat_horn", "saddle", "totem_of_undying", "cake",
                     "potion", "splash_potion", "lingering_potion", "ominous_bottle",
                     "mushroom_stew", "rabbit_stew", "beetroot_soup", "suspicious_stew",
                     "enchanted_book", "hay_block" -> true;

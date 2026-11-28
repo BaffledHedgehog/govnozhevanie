@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "gv2_collision_sync_trace",
+  "version": "1.0.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.govnoshevanie2.CollisionSyncFixture"],
+    "client": ["dev.govnoshevanie2.CollisionSyncClientProbe"]
+  },
+  "mixins": ["collision-sync-client.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "26.3",
+    "fabric-api": "*"
+  }
+}

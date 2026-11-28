@@ -94,5 +94,9 @@
   "story.govnoshevanie2.engineer.hint": "Trade with different smiths",
   "story.govnoshevanie2.engineer.after": ", he knows a great deal ",
   "story.govnoshevanie2.engineer.note": "(The villager whose profession uses a smithing table has several new trades)",
-  "text.govnoshevanie2.tab.tps": "TPS: "
+  "text.govnoshevanie2.tab.tps": "TPS: ",
+  "govnoshevanie2.async_structure.locating": "Locating %s in the background...",
+  "govnoshevanie2.async_structure.failed": "The search for %s failed.",
+  "govnoshevanie2.async_structure.busy": "The search queue is busy. Try again shortly.",
+  "govnoshevanie2.async_structure.map_pending": "Locating structure..."
 }

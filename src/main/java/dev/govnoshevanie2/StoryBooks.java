@@ -41,7 +41,7 @@ public final class StoryBooks {
             }
         }
         List<Filterable<Component>> filtered = pages.stream().map(Filterable::passThrough).toList();
-        return properties.stacksTo(1)
+        return properties.stacksTo(64)
                 .component(DataComponents.WRITTEN_BOOK_CONTENT,
                         new WrittenBookContent(Filterable.passThrough(""), "", 0, filtered, true))
                 .component(DataComponents.TOOLTIP_DISPLAY,

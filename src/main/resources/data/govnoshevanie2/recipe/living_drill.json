@@ -1,6 +1,6 @@
-﻿{
+{
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
+  "category": "redstone",
   "pattern": ["515", "525", "434"],
   "key": {
     "1": "govnoshevanie2:serenotenous_orb",

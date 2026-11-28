@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.govnoshevanie2.collisionprobe.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["CollisionSyncClientMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

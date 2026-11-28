@@ -27,3 +27,5 @@ server/server.properties
 *.tmp
 /sftp.txt
 server/config/EasyAuth/*.db*
+
+server/.lss/

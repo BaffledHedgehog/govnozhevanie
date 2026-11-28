@@ -94,5 +94,9 @@
   "story.govnoshevanie2.engineer.hint": "Поторгуйте с разными кузнецами",
   "story.govnoshevanie2.engineer.after": ", он многое знает ",
   "story.govnoshevanie2.engineer.note": "(У жителя с профессией от кузнечного стола есть ряд новых обменов)",
-  "text.govnoshevanie2.tab.tps": "ТПС: "
+  "text.govnoshevanie2.tab.tps": "ТПС: ",
+  "govnoshevanie2.async_structure.locating": "Поиск %s в фоне...",
+  "govnoshevanie2.async_structure.failed": "Не удалось завершить поиск %s.",
+  "govnoshevanie2.async_structure.busy": "Очередь поиска занята. Попробуйте немного позже.",
+  "govnoshevanie2.async_structure.map_pending": "Идёт поиск структуры..."
 }

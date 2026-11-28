@@ -1,0 +1,10 @@
+{
+  "threads": 1,
+  "locateCommand": true,
+  "eyeOfEnder": true,
+  "dolphinTreasure": true,
+  "chestExplorationMaps": true,
+  "merchantExplorationMaps": true,
+  "removeTradeWhenNothingFound": false,
+  "logSearches": true
+}

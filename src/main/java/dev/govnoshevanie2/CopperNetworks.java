@@ -62,12 +62,17 @@ public final class CopperNetworks {
     }
     public static int signal(ServerLevel level, BlockPos pos, Direction towardSource) {
         int power = signal(level, pos);
-        if (power <= 0) return power;
+        // A zero/dirty mechanism network must not mask ordinary redstone conduction
+        // through its copper blocks while vanilla is powering a piston or repeater.
+        if (power <= 0) return -1;
         var network = WORLDS.get(level);
         Direction face = towardSource.getOpposite();
         BlockPos receiver = pos.relative(face);
         BlockState receiverState = network.stateAt(receiver);
         if (receiverState != null && CopperContacts.isCopperActuator(receiverState)) return 0;
+        // Redstone wire reads neighboring conductors as full signal sources even though
+        // its thin outline does not overlap the conductor's face-contact mask.
+        if (receiverState != null && receiverState.is(Blocks.REDSTONE_WIRE)) return power;
         return network.contact(pos.asLong(), receiver.asLong(), face) ? power : 0;
     }
     public static int voltage(ServerLevel level, BlockPos pos) {
@@ -206,7 +211,9 @@ public final class CopperNetworks {
         private void invalidate(Component component) {
             if (component == null || component.dirty) return;
             component.dirty = true;
-            if (component.voltage > 0) notifications.addAll(component.endpoints.keySet());
+            if (component.voltage > 0) {
+                notifications.addAll(component.endpoints.keySet());
+            }
             component.voltage = 0; seeds.addAll(component.nodes); active.remove(component);
         }
         private void scheduleAround(BlockPos pos) {
@@ -246,10 +253,13 @@ public final class CopperNetworks {
             int flags = terminal(pos); rememberTerminal(pos.asLong(), flags);
             if (rebuild != null) pendingPorts.add(pos.asLong());
             for (var component : touching) {
+                BlockState portState = stateAt(pos);
+                boolean redstoneWire = portState != null && portState.is(Blocks.REDSTONE_WIRE);
                 boolean attached = component.nodes.contains(pos.asLong());
                 for (var direction : Direction.values()) {
                     long wire = pos.relative(direction).asLong();
-                    if (component.nodes.contains(wire) && contact(wire, pos.asLong(), direction.getOpposite())) attached = true;
+                    if (component.nodes.contains(wire) && (redstoneWire
+                            || contact(wire, pos.asLong(), direction.getOpposite()))) attached = true;
                 }
                 int attachedFlags = attached ? flags : -1;
                 int previous = component.endpoints.containsKey(pos.asLong()) ? component.endpoints.get(pos.asLong()) : -1;
@@ -524,8 +534,11 @@ public final class CopperNetworks {
                         } else {
                             int terminal=terminal(neighbor);
                             var neighborState=stateAt(neighbor);
-                            boolean receiver=neighborState!=null && CopperContacts.isRedstoneReceiver(neighborState);
-                            if (terminal>=0 && (terminal!=0 || receiver) && contact(packed,next,direction)) {
+                            boolean redstoneWire = neighborState != null && neighborState.is(Blocks.REDSTONE_WIRE);
+                            boolean receiver = redstoneWire
+                                    || neighborState != null && CopperContacts.isRedstoneReceiver(neighborState);
+                            if (terminal>=0 && (terminal!=0 || receiver)
+                                    && (redstoneWire || contact(packed,next,direction))) {
                                 current.endpoints.put(next,terminal); rememberTerminal(next,terminal);
                             }
                             else if (chunk(neighbor)==null && !data.terminals.containsKey(next)) explore(neighbor);

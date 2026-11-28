@@ -1,6 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
+  "category": "equipment",
   "ingredients": [
     "govnoshevanie2:transforming_lens",
     "minecraft:spyglass"

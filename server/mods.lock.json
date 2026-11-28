@@ -278,5 +278,29 @@
       "size": 286794,
       "file_type": null
     }
+  },
+  {
+    "slug": "lod-server-support",
+    "version": "v0.24.0+fabric+mc26.3",
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ],
+    "file": {
+      "id": "mCHBjssg",
+      "hashes": {
+        "sha512": "d2033fb2b8e46c9711b9b72097f64f080ec2b243b5bdcdb56acf775be20ed7d059aa2bfa918c65546e707c043f633c11de70168195d274d320d0185ab349ca0f",
+        "sha1": "4a2a66fc9ce14658ddfb8cd796ee8237136e01e0"
+      },
+      "url": "https://cdn.modrinth.com/data/lKiXKLvv/versions/mCHBjssg/lod-server-support-fabric-0.24.0%2B26.3.jar",
+      "filename": "lod-server-support-fabric-0.24.0+26.3.jar",
+      "primary": true,
+      "size": 9482367,
+      "file_type": null
+    }
   }
 ]

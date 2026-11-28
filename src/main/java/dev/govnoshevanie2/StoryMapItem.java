@@ -11,7 +11,7 @@ import net.minecraft.world.item.Items;
 /** Uses the native filled-map model and client representation for a map-themed item. */
 public final class StoryMapItem extends net.minecraft.world.item.MapItem implements PolymerItem {
     public StoryMapItem(Properties properties) {
-        super(properties);
+        super(properties.stacksTo(64));
     }
 
     @Override

@@ -125,7 +125,7 @@ public final class Content {
         StoryMaps.initialize();
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> LivingDrillBlockEntity.loadedChunk(level, chunk));
     }
-    static Component description(String translationKey) {
+    public static Component description(String translationKey) {
         return Component.translatable(translationKey)
                 .withStyle(style -> style.withColor(ChatFormatting.WHITE).withItalic(false));
     }

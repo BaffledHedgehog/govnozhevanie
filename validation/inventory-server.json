@@ -1,0 +1,69 @@
+{
+  "clicks": {
+    "expected": {
+      "engineer_notes": 64,
+      "filled_map": 96,
+      "healing_potion": 32,
+      "lingering_potion": 64,
+      "splash_potion": 64,
+      "water_potion": 64,
+      "written_book": 96
+    },
+    "passed": true,
+    "totals": {
+      "engineer_notes": 64,
+      "filled_map": 96,
+      "healing_potion": 32,
+      "lingering_potion": 64,
+      "splash_potion": 64,
+      "water_potion": 64,
+      "written_book": 96
+    }
+  },
+  "drink": {
+    "expected": {
+      "engineer_notes": 64,
+      "filled_map": 96,
+      "glass_bottle": 1,
+      "healing_potion": 32,
+      "lingering_potion": 64,
+      "splash_potion": 64,
+      "water_potion": 63,
+      "written_book": 96
+    },
+    "passed": true,
+    "totals": {
+      "engineer_notes": 64,
+      "filled_map": 96,
+      "glass_bottle": 1,
+      "healing_potion": 32,
+      "lingering_potion": 64,
+      "splash_potion": 64,
+      "water_potion": 63,
+      "written_book": 96
+    }
+  },
+  "throw": {
+    "expected": {
+      "engineer_notes": 64,
+      "filled_map": 96,
+      "glass_bottle": 1,
+      "healing_potion": 32,
+      "lingering_potion": 63,
+      "splash_potion": 63,
+      "water_potion": 63,
+      "written_book": 96
+    },
+    "passed": true,
+    "totals": {
+      "engineer_notes": 64,
+      "filled_map": 96,
+      "glass_bottle": 1,
+      "healing_potion": 32,
+      "lingering_potion": 63,
+      "splash_potion": 63,
+      "water_potion": 63,
+      "written_book": 96
+    }
+  }
+}

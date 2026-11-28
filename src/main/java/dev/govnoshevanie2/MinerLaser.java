@@ -56,8 +56,6 @@ final class MinerLaser {
         display.setBrightness(Brightness.FULL_BRIGHT);
         display.setShadowRadius(0);
         display.setShadowStrength(0);
-        display.setGlowing(true);
-        display.setGlowColorOverride(0x13EC81);
         // Native display bounds grow upward from its position; this ray extends downward.
         display.setDisplaySize(0, 0);
         display.setViewRange(Math.max(1F, (level.getHeight() + 16F) / 64F));

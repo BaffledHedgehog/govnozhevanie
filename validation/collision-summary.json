@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "checks": {
+    "four_expected_setup_teleports_only": true,
+    "piston_displaces_player": true,
+    "redstone_wire_itself_has_no_collision": true,
+    "walks_through_grass": true,
+    "solid_wall_still_blocks": true,
+    "no_grim_simulation_alerts": true,
+    "no_vanilla_moved_wrongly": true,
+    "grim_lodestone_is_movable": true,
+    "ledger_drained": true
+  },
+  "server_rows": 246,
+  "client_rows": 251
+}

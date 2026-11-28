@@ -1,0 +1,9 @@
+[16:14:29] [LSS Store Backfill/INFO]: Store backfill complete: 6 regions, 994 deposited, 2408 skipped, 0 errors, 0 pauses
+[16:14:59] [Server thread/INFO]: LSS handshake received from GV2VoxyTest (protocol v20, capabilities=15)
+[16:14:59] [Server thread/INFO]: Player GV2VoxyTest registered for LSS LOD request processing (caps=15)
+[16:15:12] [Server thread/INFO]: System chat: GV2VoxyTest: handshake=yes, sent=796 sections (24,9 MB), pending_sync=0, pending_gen=0, send_queue=175, requests=1027
+[16:15:12] [Server thread/INFO]: System chat: Sources (total): in_mem=962, disk=2, up_to_date=0, gen=0, re_resolved=0, grace_skipped=0
+[16:15:12] [Server thread/INFO]: System chat: Generation: disabled
+[16:15:12] [Server thread/INFO]: System chat: Bandwidth: 3,0 MB/s / 12,0 MB/s global (24,9 MB total, 3,2 MB wire, cols zstd=971 raw=0)
+[16:15:12] [Server thread/INFO]: System chat:   GV2VoxyTest: sq=175/128, psync=0, pgen=0, sent=796 (24,9 MB), rate=4/s, obuf=2,0 KB/10,7 KB, pingf=1,00, yielded=0, paced=91
+[16:15:12] [Server thread/INFO]: System chat: Compression: 796 column packets sent without a second compression

@@ -142,9 +142,11 @@ public final class StoryRecipeProbe implements ModInitializer {
         CraftingMenu menu = new CraftingMenu(0, player.getInventory(),
                 ContainerLevelAccess.create(level, player.blockPosition()));
         var grid = menu.getInputGridSlots();
-        for (int i = 0; i < 9; i++) {
-            grid.get(i).set(i == 4 ? new ItemStack(Items.COMPARATOR)
-                    : new ItemStack(Items.CHISELED_COPPER.weathering().unaffected()));
+        var heart = (net.minecraft.world.item.crafting.ShapedRecipe) level.recipeAccess().byKey(HEART).orElseThrow().value();
+        for (int i = 0; i < 9; i++) grid.get(i).set(ItemStack.EMPTY);
+        for (int y = 0; y < heart.getHeight(); y++) for (int x = 0; x < heart.getWidth(); x++) {
+            var ingredient = heart.getIngredients().get(y * heart.getWidth() + x);
+            grid.get(y * 3 + x).set(ingredient.map(value -> new ItemStack(value.items().findFirst().orElseThrow())).orElse(ItemStack.EMPTY));
         }
         require(menu.getResultSlot().getItem().isEmpty(),
                 "manual crafting exposed the recipe before knowledge-book unlock");

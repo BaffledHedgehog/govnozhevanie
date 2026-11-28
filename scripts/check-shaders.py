@@ -1127,53 +1127,28 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         if outline_marker != (255, 85, 255, 248):
             raise ShaderCheckError(f"alpha-250 private pink outline marker did not produce its mask: {outline_marker}")
 
-        # The miner beam requires both its private outline tint and exact lime RGBA texel.
-        beam_vertex_color = (19, 236, 129)
+        # Lime remains the beam's ordinary item texture, but it no longer enters the
+        # through-wall outline target or the custom entity bloom path.
         beam_pixel = (105, 218, 82, 254)
         beam_offset = (2 * 4 + 2) * 4
         source_pixels[beam_offset:beam_offset + 4] = beam_pixel
         upload()
-        beam_outline, _ = draw(outline_program, item=False, vertex_color=beam_vertex_color)
-        if beam_outline != beam_pixel:
-            raise ShaderCheckError(f"private miner laser outline did not emit lime alpha-254 marker: {beam_outline}")
-
-        # Either half of the private signature changing must disable the shader marker.
-        source_pixels[beam_offset:beam_offset + 4] = (104, 218, 82, 254)
-        upload()
-        near_color, _ = draw(outline_program, item=False, vertex_color=beam_vertex_color)
-        if near_color == beam_pixel:
-            raise ShaderCheckError("near-match miner laser texture was accepted as private glow marker")
-        source_pixels[beam_offset:beam_offset + 4] = beam_pixel
-        upload()
-        unrelated_color, _ = draw(outline_program, item=False, vertex_color=(18, 236, 129))
-        if unrelated_color == beam_pixel:
-            raise ShaderCheckError("unrelated outline color was accepted as private glow marker")
-
         glow, _ = draw(glow_extract_program, item=False, sampler_name="OutlineSampler")
-        premultiplied_beam = (105, 217, 82, 254)
-        if glow != premultiplied_beam:
-            raise ShaderCheckError(f"private miner laser outline did not emit lime bloom: {glow}")
-        source_pixels[beam_offset:beam_offset + 4] = (104, 218, 82, 254)
-        upload()
-        near_glow, _ = draw(glow_extract_program, item=False, sampler_name="OutlineSampler")
-        if near_glow != (0, 0, 0, 0):
-            raise ShaderCheckError(f"near-match outline leaked into miner laser bloom: {near_glow}")
+        if glow != (0, 0, 0, 0):
+            raise ShaderCheckError(f"ordinary lime outline unexpectedly entered the phase bloom: {glow}")
+
+        filtered_lime, _ = draw(outline_filter_program, item=False, sampler_name="InSampler")
+        if filtered_lime != beam_pixel:
+            raise ShaderCheckError(f"ordinary lime outline was altered by the outline filter: {filtered_lime}")
+
         source_pixels[beam_offset:beam_offset + 4] = (105, 218, 82, 253)
         upload()
         unrelated_alpha, _ = draw(glow_extract_program, item=False, sampler_name="OutlineSampler")
         if unrelated_alpha != (0, 0, 0, 0):
-            raise ShaderCheckError(f"ordinary alpha-253 green outline leaked into miner laser bloom: {unrelated_alpha}")
-
-        source_pixels[beam_offset:beam_offset + 4] = beam_pixel
-        upload()
-        filtered_marker, _ = draw(outline_filter_program, item=False, sampler_name="InSampler")
-        if filtered_marker != (0, 0, 0, 0):
-            raise ShaderCheckError(f"private miner laser marker escaped outline filtering: {filtered_marker}")
-        source_pixels[beam_offset:beam_offset + 4] = (105, 218, 82, 255)
-        upload()
-        ordinary_green, _ = draw(outline_filter_program, item=False, sampler_name="InSampler")
-        if ordinary_green != (105, 218, 82, 255):
-            raise ShaderCheckError(f"ordinary green outline was removed by miner laser filter: {ordinary_green}")
+            raise ShaderCheckError(f"alpha-253 green outline leaked into the phase bloom: {unrelated_alpha}")
+        if any(marker in source for source in (outline_fragment, glow_extract_fragment, outline_filter_fragment)
+               for marker in ("MINER_LASER", "minerLaser")):
+            raise ShaderCheckError("a private miner-laser outline/bloom shader marker remains")
         # The adapted academy sphere has its own exact RGBA material and translucency.
         warning_offset = (2 * 4 + 2) * 4
         source_pixels[warning_offset:warning_offset + 4] = (255, 142, 50, 249)
@@ -1184,7 +1159,7 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
             raise ShaderCheckError(f"academy sphere lost its orange 20% opacity material: {warning}")
         print("PASS: academy warning sphere preserves orange RGB and 20% opacity")
         print("PASS: real private ore marker PNG is hidden in item rendering and emits the lilac outline mask")
-        print("PASS: miner laser private outline blooms lime and rejects near matches without filtering ordinary green outlines")
+        print("PASS: miner laser adds no outline/bloom; ordinary lime outlines and phase filtering remain intact")
         print("PASS: ordinary semitransparent alpha-251 item keeps its original pixels")
     finally:
         gl["glUseProgram"](0)

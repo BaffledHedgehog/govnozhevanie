@@ -26,9 +26,7 @@ void main() {
     bool scopeMobOutline = scopeActive &&
         all(lessThan(abs(pixel.rgb - SCOPE_TEAM), vec3(1.5 / 255.0))) &&
         abs(pixel.a - 1.0) < 0.0015;
-    ivec4 minerLaserPixel = ivec4(round(pixel * 255.0));
-    bool minerLaserMarker = all(equal(minerLaserPixel, ivec4(105, 218, 82, 254)));
-    if (reservedHeaderPixel || controlPixel || privateOreMarker || scopeMobOutline || minerLaserMarker) {
+    if (reservedHeaderPixel || controlPixel || privateOreMarker || scopeMobOutline) {
         fragColor = vec4(0.0);
         return;
     }

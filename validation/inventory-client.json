@@ -1,0 +1,20 @@
+{
+  "checks": {
+    "potion_wire_limit_64": true,
+    "cursor_64": true,
+    "split_32": true,
+    "drag_split_no_reset": true,
+    "books_merge_64": true,
+    "different_books_swap": true,
+    "same_maps_merge_64": true,
+    "different_map_ids_swap": true,
+    "custom_journals_merge_64": true,
+    "drink_decrements_stack": true,
+    "splash_decrements_stack": true,
+    "lingering_decrements_stack": true,
+    "reopened_stacks_intact": true
+  },
+  "reason": "completed",
+  "phase": 30,
+  "status": "PASS"
+}

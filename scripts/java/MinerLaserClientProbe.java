@@ -12,6 +12,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Display;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -24,6 +25,7 @@ import java.util.List;
 public final class MinerLaserClientProbe implements ClientModInitializer {
     private static final Vec3 CAMERA = new Vec3(-600.0, 305.0, 478.0);
     private static final BlockPos CORE_BLOCK = new BlockPos(-600, 308, 484);
+    private static final BlockPos BLOCKER = new BlockPos(-600, 306, 480);
     private static final Vec3 CORE = center(-600, 308, 484);
     private static final Vec3 TARGET_1 = center(-602, 303, 485);
     private static final Vec3 TARGET_2 = center(-598, 303, 485);
@@ -46,7 +48,8 @@ public final class MinerLaserClientProbe implements ClientModInitializer {
     private boolean sourceCorrect;
     private boolean fullBright;
     private boolean noShadow;
-    private boolean glowMarker;
+    private boolean glowDisabled;
+    private boolean depthBlockerPresent;
     private boolean cameraCorrect;
     private Vec3 lastSource;
     private Vec3 lastEndpoint;
@@ -109,7 +112,8 @@ public final class MinerLaserClientProbe implements ClientModInitializer {
         fullBright = render.brightnessOverride() == net.minecraft.util.Brightness.FULL_BRIGHT.pack();
         noShadow = Math.abs(render.shadowRadius().get(progress)) < 0.001F
                 && Math.abs(render.shadowStrength().get(progress)) < 0.001F;
-        glowMarker = beam.isCurrentlyGlowing() && render.glowColorOverride() == 0x13EC81;
+        glowDisabled = !beam.isCurrentlyGlowing();
+        depthBlockerPresent = minecraft.level.getBlockState(BLOCKER).is(Blocks.OBSIDIAN);
 
         boolean atTarget1 = sourceCorrect && endpoint.distanceTo(TARGET_1) < 0.12 && progress >= 0.999F;
         boolean atTarget2 = sourceCorrect && endpoint.distanceTo(TARGET_2) < 0.12 && progress >= 0.999F;
@@ -117,7 +121,7 @@ public final class MinerLaserClientProbe implements ClientModInitializer {
             target1Stable = true;
             if (++target1Frames >= 10 && !initialCaptureRequested) {
                 initialCaptureRequested = true;
-                capture(minecraft, "miner-laser-target1.png", () -> initialCaptureComplete = true);
+                capture(minecraft, "miner-laser-depth-occlusion.png", () -> initialCaptureComplete = true);
             }
         }
 
@@ -155,7 +159,8 @@ public final class MinerLaserClientProbe implements ClientModInitializer {
 
     private boolean allChecksPass() {
         return target1Stable && transitionObserved && interpolationObserved && target2Stable
-                && displayCount > 0 && sourceCorrect && fullBright && noShadow && glowMarker && cameraCorrect
+                && displayCount > 0 && sourceCorrect && fullBright && noShadow && glowDisabled
+                && depthBlockerPresent && cameraCorrect
                 && lastEndpoint != null && lastEndpoint.distanceTo(TARGET_2) < 0.12;
     }
 
@@ -184,7 +189,8 @@ public final class MinerLaserClientProbe implements ClientModInitializer {
         result.addProperty("stable_target2_seen", target2Stable);
         result.addProperty("full_bright", fullBright);
         result.addProperty("shadow_disabled", noShadow);
-        result.addProperty("private_glow_marker", glowMarker);
+        result.addProperty("glow_disabled", glowDisabled);
+        result.addProperty("depth_blocker_present", depthBlockerPresent);
         result.add("camera_position", minecraft.player == null ? null : vectorJson(minecraft.player.position()));
         result.add("expected_camera_position", vectorJson(CAMERA));
         result.add("expected_source", vectorJson(CORE));
@@ -193,7 +199,7 @@ public final class MinerLaserClientProbe implements ClientModInitializer {
         if (lastSource != null) result.add("last_source", vectorJson(lastSource));
         if (lastEndpoint != null) result.add("last_endpoint", vectorJson(lastEndpoint));
         result.addProperty("last_interpolation_progress", lastProgress);
-        result.addProperty("screenshots", "screenshots/miner-laser-target1.png, screenshots/miner-laser-transition.png");
+        result.addProperty("screenshots", "screenshots/miner-laser-depth-occlusion.png, screenshots/miner-laser-transition.png");
         result.add("samples", samples);
         System.out.println("GV2_MINER_LASER_CLIENT " + result);
         Screenshot.grab(minecraft.gameDirectory, "miner-laser-final.png", minecraft.gameRenderer.mainRenderTarget(), 1,

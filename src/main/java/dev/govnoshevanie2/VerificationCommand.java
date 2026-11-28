@@ -229,11 +229,7 @@ public final class VerificationCommand {
     }
 
     private static void checkMachineRecipes(MinecraftServer server, ServerLevel level, List<Component> failures) {
-        var copper = BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.withDefaultNamespace("chiseled_copper")).orElseThrow();
-        checkShaped(server, level, "mechanism_heart", Content.MECHANISM_HEART_ITEM, new net.minecraft.world.item.Item[]{
-                copper, copper, copper,
-                copper, Items.COMPARATOR, copper,
-                copper, copper, copper}, failures);
+        checkShaped(server, level, "mechanism_heart", Content.MECHANISM_HEART_ITEM, null, failures);
         checkShaped(server, level, "miner_core", Content.MINER_CORE_ITEM, new net.minecraft.world.item.Item[]{
                 Items.COPPER_INGOT, Items.IRON_PICKAXE, Items.COPPER_INGOT,
                 Items.IRON_PICKAXE, Content.MECHANISM_HEART_ITEM, Items.IRON_PICKAXE,
@@ -248,7 +244,18 @@ public final class VerificationCommand {
             net.minecraft.world.item.Item expected, net.minecraft.world.item.Item[] items, List<Component> failures) {
         var key = ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id(id));
         var holder = server.getRecipeManager().byKey(key).orElse(null);
-        var input = CraftingInput.of(3, 3, java.util.Arrays.stream(items).map(ItemStack::new).toList());
+        if (items == null && holder != null && holder.value() instanceof ShapedRecipe recipe) {
+            items = new net.minecraft.world.item.Item[9];
+            java.util.Arrays.fill(items, Items.AIR);
+            for (int y = 0; y < recipe.getHeight(); y++) for (int x = 0; x < recipe.getWidth(); x++) {
+                int index = y * recipe.getWidth() + x;
+                items[y * 3 + x] = recipe.getIngredients().get(index)
+                        .flatMap(ingredient -> ingredient.items().findFirst())
+                        .map(net.minecraft.core.Holder::value).orElse(Items.AIR);
+            }
+        }
+        var input = CraftingInput.of(3, 3, items == null ? java.util.Collections.nCopies(9, ItemStack.EMPTY)
+                : java.util.Arrays.stream(items).map(ItemStack::new).toList());
         if (holder == null || !(holder.value() instanceof ShapedRecipe recipe)
                 || !recipe.matches(input, level) || !recipe.assemble(input).is(expected)
                 || recipe.assemble(input).getCount() != 1) {

@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "local_only": true,
+  "jar_sha256": "8a74295623da9610508dbc215f6c94132f82499ba138f4c3906de4e3678816a3",
+  "offline_build": "PASS (includes generationRulesTest)",
+  "shader_validation": {
+    "status": "PASS",
+    "glsl_variants": 75,
+    "gpu": "RTX 4080 SUPER",
+    "driver": "616.92",
+    "sodium": [
+      "0.9.2",
+      "0.9.4-beta.2"
+    ]
+  },
+  "stack_codec_items": 188,
+  "native_probes": {
+    "async-structures.json": "PASS",
+    "copper-multiheart.json": "PASS",
+    "redstone-dust.json": "PASS",
+    "copper-piston-rebuild.json": "PASS"
+  },
+  "real_client": {
+    "inventory_checks": 13,
+    "inventory": "PASS",
+    "boat_dismount": "PASS (native hull sync, no extra correction)",
+    "laser_depth": "PASS (visible segment and occlusion screenshots)",
+    "collision": {
+      "four_expected_setup_teleports_only": true,
+      "piston_displaces_player": true,
+      "redstone_wire_itself_has_no_collision": true,
+      "walks_through_grass": true,
+      "solid_wall_still_blocks": true,
+      "no_grim_simulation_alerts": true,
+      "no_vanilla_moved_wrongly": true,
+      "grim_lodestone_is_movable": true,
+      "ledger_drained": true
+    },
+    "voxy_lss": {
+      "columns": 796,
+      "decoded_bytes_approx": 24900000,
+      "wire_bytes_approx": 3200000,
+      "generated_columns": 0,
+      "errors": 0
+    }
+  },
+  "limitations": [
+    "Real-client checks cover recorded fixtures, not every movement scenario.",
+    "C2ME alpha parallelizes chunk tasks, not region ticks.",
+    "Voxy LSS requires the client addon and transfers generated terrain within its configured radius."
+  ],
+  "shutdown": "clean world saves and Ledger queue drained"
+}

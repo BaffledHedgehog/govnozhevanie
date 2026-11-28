@@ -1,6 +1,6 @@
-﻿{
+{
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
+  "category": "redstone",
   "pattern": ["323", "212", "323"],
   "key": {
     "1": "govnoshevanie2:mechanism_heart",

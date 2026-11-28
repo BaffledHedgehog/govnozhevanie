@@ -85,11 +85,16 @@ def validate_telescope_content(archive: zipfile.ZipFile, names: set[str], errors
     else:
         recipe = json.loads(archive.read(recipe_path))
         if (recipe.get("type") != "minecraft:crafting_shapeless"
-                or recipe.get("category") != "misc"
+                or recipe.get("category") != "equipment"
                 or recipe.get("ingredients") != [
                     "govnoshevanie2:transforming_lens", "minecraft:spyglass"]
                 or recipe.get("result", {}).get("id") != "govnoshevanie2:reacting_spyglass"):
             errors.append(f"Unexpected reacting spyglass recipe contract: {recipe_path}")
+
+    for machine in ("mechanism_heart", "miner_core", "living_drill"):
+        path = f"data/govnoshevanie2/recipe/{machine}.json"
+        if path in names and json.loads(archive.read(path)).get("category") != "redstone":
+            errors.append(f"Machine recipe must be in the redstone category: {path}")
 
     sodium_vertex = "assets/sodium/shaders/blocks/block_layer_opaque.vsh"
     sodium_fragment = "assets/sodium/shaders/blocks/block_layer_opaque.fsh"
@@ -466,7 +471,7 @@ def validate_mixins(archive: zipfile.ZipFile, names: set[str], errors: list[str]
     for config_name in manifest.get("mixins", []):
         config = json.loads(archive.read(config_name))
         for mixin in config.get("mixins", []):
-            path = config["package"].replace(".", "/") + "/" + mixin + ".class"
+            path = (config["package"] + "." + mixin).replace(".", "/") + ".class"
             if path not in names:
                 errors.append(f"Missing compiled mixin {path}")
     damage = "(Lnet/minecraft/world/damagesource/DamageSource;)Lnet/minecraft/sounds/SoundEvent;"

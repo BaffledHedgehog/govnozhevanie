@@ -1,0 +1,41 @@
+config_version: 1
+service:
+  enabled: true
+  require_permission: false
+lod:
+  distance:
+    default_chunks: 2048
+    by_dimension:
+      "minecraft:overworld": 2048
+      "minecraft:the_nether": 2048
+      "minecraft:the_end": 2048
+generation:
+  enabled: false
+  concurrency:
+    global: 2
+    per_player: 1
+  timeout_ticks: 1200
+network:
+  bandwidth:
+    per_player_mib_per_second: 3
+    global_mib_per_second: 12
+  send_queue_limit_per_player: 128
+  ping_backstop: true
+  send_pacing: true
+  yield_to_vanilla: true
+storage:
+  disk:
+    reader_threads: 2
+    max_concurrent_reads: 2
+    background_priority: true
+    split_background_reads: true
+  lod_store:
+    enabled: true
+    max_size_mib: 2048
+    resweep_interval_seconds: 0
+    backfill:
+      enabled: true
+      columns_per_second: 25
+privacy:
+  xray:
+    mode: "auto"
