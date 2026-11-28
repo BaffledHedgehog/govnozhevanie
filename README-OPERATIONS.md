@@ -27,7 +27,7 @@ EULA принята с вашего явного согласия в этом ч
 
 ## Authentication and skins
 
-EasyAuth stores accounts in `server/config/EasyAuth/easyauth.db`. Players register with `/register <password> <password>` and subsequently use `/login <password>`. The password minimum is 0 and the maximum is 2147483647; there is no separate complexity check. Native command/protocol limits still apply. Before login, gameplay, movement, inventory actions and chat are blocked. IP sessions and operator bypasses are disabled; login-attempt protection remains enabled.
+EasyAuth stores accounts in `server/config/EasyAuth/easyauth.db`. Players register with `/register <password> <password>` and subsequently use `/login <password>`. The password minimum is 0 and the maximum is 2147483647; there is no separate complexity check. Native command/protocol limits still apply. Before login, gameplay, movement, inventory actions and chat are blocked. Same-IP sessions are effectively permanent: `session-timeout=31536000000000` seconds (1,000,000 years; EasyAuth 3.5.2 has no infinite-timeout sentinel). Changing IP still requires authentication. Operator bypasses are disabled; login-attempt protection remains enabled.
 
 SkinRestorer automatically fetches Mojang skins and stores its cache inside the world. Manual selection uses `/skin set mojang <name>`. A real non-operator client verified registration and login with a one-character password, pre-login movement/chat blocking and successful skin application. Password logging and DEBUG remain disabled. `/auth remove <name>` removes an account; it does not remove the player's world data.
 
