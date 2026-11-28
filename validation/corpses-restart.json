@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "checks": [
+    "uncollected loot survives full process restart",
+    "missing mannequin handle automatically recovered from DB after restart",
+    "last ground survives full process restart",
+    "operator locate works for unloaded/offline owner",
+    "operator brings corpse from durable DB",
+    "brought corpse actually reaches operator",
+    "persisted corpse can be collected once after restart",
+    "repeated collection after restart cannot duplicate"
+  ],
+  "failures": []
+}

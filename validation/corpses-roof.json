@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "failures": [],
+  "checks": [
+    "async rescue begins in an unloaded Nether chunk",
+    "temporary loading ticket finds a safe floor in previously unloaded chunk",
+    "rescue tickets cannot persist across a crash or restart",
+    "falling corpse survives native cross-dimension void rescue",
+    "cross-dimension rescued corpse retains one claimable inventory"
+  ]
+}

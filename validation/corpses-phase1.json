@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "checks": [
+    "last onGround remembered",
+    "ground attachment survives player NBT reload",
+    "exactly one record from real player death",
+    "inventory, armor, offhand, cursor and crafting contents captured once",
+    "vanilla death XP captured without immediate orb payout",
+    "dead player has no duplicate inventory or cursor",
+    "death produced no loose items or XP",
+    "native invulnerable mannequin spawned",
+    "void damage cannot hurt corpse",
+    "kill cannot remove corpse",
+    "corpse below world rescued to remembered safe ground",
+    "first interaction claims corpse",
+    "second interaction cannot claim it again",
+    "single native scatter contains exact captured quantities",
+    "exact vanilla XP paid once",
+    "collected corpse content removed from database",
+    "stale chunk copy with consumed ID discarded",
+    "keepInventory retains items without creating a duplicate corpse",
+    "void death persists one corpse",
+    "far End void death goes directly to last ground across dimensions",
+    "new DB instance reads pending contents from disk",
+    "roof rescue chooses highest valid floor in same column",
+    "lava feet are never safe",
+    "one air block is insufficient",
+    "blocked column uses a nearby safe floor instead of roof or lava"
+  ],
+  "failures": []
+}

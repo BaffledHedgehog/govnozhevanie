@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "offline_build": "Full offline build, generationRulesTest, contentRulesTest, skinRulesTest passed",
+  "death_and_duplication": "corpses-phase1.json",
+  "restart_and_orphan_recovery": "corpses-restart.json",
+  "unloaded_nether_and_cross_dimension_void": "corpses-roof.json",
+  "real_client": "corpses-client.json",
+  "renderer": "Minecraft 26.3, Sodium 0.9.2, no Nvidium",
+  "client_frame": "corpses-render.png",
+  "database": "Atomic per-corpse compressed NBT records under world/govnoshevanie2/corpses",
+  "remote_deployment": false,
+  "artifact_sha256": "e050792970aab693813d6cd88fd81ee183aea6211b59e1d792e6185849599a08",
+  "server_verify": "PASS",
+  "local_test_server": "stopped; worlds and Ledger saved; temporary forceloads removed"
+}

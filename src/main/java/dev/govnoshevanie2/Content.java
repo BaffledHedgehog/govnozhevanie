@@ -111,6 +111,7 @@ public final class Content {
         SoundPatcher.convertIntoServerSound(net.minecraft.sounds.SoundEvents.SPYGLASS_USE);
         summonMob("phaseleon_zombie", EntityTypes.ZOMBIE, PhaseleonZombie::prepareSummon);
         summonMob("resonant_creeper", EntityTypes.CREEPER, ResonantCreeper::prepareSummon);
+        summonMob("player_corpse", EntityTypes.MANNEQUIN, PlayerCorpses::prepareSummon);
         MobSummons.initialize();
         TelescopeVision.initialize();
         PhantomPearls.initialize();

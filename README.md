@@ -115,6 +115,16 @@ Polymer показывает его ванильному клиенту как �
 
 Результаты первоначального серверного прогона — в `validation/results.json` и `validation/server-checks.log`. Жизнескоп дополнительно проверен настоящим игровым клиентом: вход, загрузка ресурспака, рамка линзы, FoV, рудная подсветка перед стеной и сквозь неё, отключение при отпускании ПКМ. Эти результаты не проверяют физику элитр, маунтов и трезубца. Региональные игровые тики уровня Folia и полное повторение функциональности CoreProtect в этой сборке не реализованы.
 
+## Player corpses and Nether roof
+
+Players above the Nether roof are returned below it to a safe floor, preferring the same column. If necessary, a nearby search continues across ticks, with temporary chunk tickets released after the rescue. A landing requires two literal air blocks above a sturdy, dry, non-hazardous floor.
+
+With `keepInventory` disabled, native player death drops (inventory, equipment, cursor, crafting contents and vanilla death XP) go into an invulnerable native mannequin corpse. Right-clicking releases that loot once with vanilla item scatter. `keepInventory` retains normal vanilla behavior. Corpses use the player's profile and a lying pose, fall normally, and reject damage, `/kill` and vanilla void destruction.
+
+The player's last safe grounded position is a persistent attachment copied through respawn. Each corpse also retains that fallback independently of the owner. Void deaths and corpses falling below the world return to the saved safe floor, even across dimensions; an invalidated floor uses a nearby safe surface or the world spawn. The database is `<world>/govnoshevanie2/corpses/`: one compressed NBT record per uncollected corpse, written via atomic replacement. Inventories are not stored on mannequins. Claiming removes the record before releasing loot, so repeated interactions and stale entity saves cannot pay twice. A metadata index recreates missing mannequin handles when their chunks load, without permanently loading corpse chunks.
+
+Operators can use `/corpse list [player]`, `/corpse locate <UUID>` and `/corpse bring <UUID>`. Owner names work while offline; `bring` can recover a corpse from an unloaded chunk. `/summon gv2:player_corpse` creates an empty protected mannequin through the shared summon helper.
+
 ## Story journals and mechanism instructions
 
 Smiths also keep one persistent random knowledge-book offer for the mechanism heart or miner core, costing 2–16 copper ingots. These two recipes require the matching book before crafting; other custom recipes still unlock automatically. Existing players lose the former automatic unlock once, then retain recipes learned from books. All custom villager trades work for every villager biome type, including with the trade-rebalance experiment enabled.

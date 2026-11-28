@@ -53,7 +53,14 @@
     "LedgerActionFactoryMixin",
     "LedgerBlockChangeActionMixin",
     "LedgerActionData",
-    "ItemExplosionOwnerMixin"
+    "ItemExplosionOwnerMixin",
+    "PlayerSaveAccess",
+    "CorpseDeathLootAccess",
+    "PlayerCorpseDeathMixin",
+    "CorpseDropCaptureMixin",
+    "CorpseExperienceCaptureMixin",
+    "CorpseProtectionMixin",
+    "CorpseDamageProtectionMixin"
   ],
   "injectors": {
     "defaultRequire": 1

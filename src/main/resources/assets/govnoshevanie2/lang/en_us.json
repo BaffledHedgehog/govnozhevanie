@@ -82,5 +82,11 @@
   "subtitles.govnoshevanie2.drilling_suspension_use": "Suspension vibroblast",
   "item.govnoshevanie2.mechanism_heart_knowledge_book": "Mechanism Heart Knowledge",
   "item.govnoshevanie2.miner_core_knowledge_book": "Miner Core Knowledge",
-  "item.govnoshevanie2.knowledge_book.description": "Use to unlock its crafting recipe."
+  "item.govnoshevanie2.knowledge_book.description": "Use to unlock its crafting recipe.",
+  "entity.govnoshevanie2.player_corpse": "Corpse of %s",
+  "commands.govnoshevanie2.corpse.location": "%s | %s | %s: %s %s %s",
+  "commands.govnoshevanie2.corpse.count": "Found corpses (up to 100): %s",
+  "commands.govnoshevanie2.corpse.brought": "Corpse %s teleported to you.",
+  "commands.govnoshevanie2.corpse.missing": "Corpse not found or already collected.",
+  "commands.govnoshevanie2.corpse.storage_error": "Could not read or save the corpse database."
 }

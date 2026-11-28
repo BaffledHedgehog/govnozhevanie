@@ -82,5 +82,11 @@
   "subtitles.govnoshevanie2.creaper_charge_sphere": "Резонансная сфера появляется",
   "item.govnoshevanie2.mechanism_heart_knowledge_book": "Знания о сердце механизмов",
   "item.govnoshevanie2.miner_core_knowledge_book": "Знания о ядре шахтёра",
-  "item.govnoshevanie2.knowledge_book.description": "Используйте, чтобы открыть его рецепт."
+  "item.govnoshevanie2.knowledge_book.description": "Используйте, чтобы открыть его рецепт.",
+  "entity.govnoshevanie2.player_corpse": "Труп %s",
+  "commands.govnoshevanie2.corpse.location": "%s | %s | %s: %s %s %s",
+  "commands.govnoshevanie2.corpse.count": "Найдено трупов (до 100): %s",
+  "commands.govnoshevanie2.corpse.brought": "Труп %s телепортирован к вам.",
+  "commands.govnoshevanie2.corpse.missing": "Труп не найден или уже собран.",
+  "commands.govnoshevanie2.corpse.storage_error": "Не удалось прочитать или сохранить БД трупов."
 }

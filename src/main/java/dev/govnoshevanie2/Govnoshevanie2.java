@@ -26,6 +26,8 @@ public final class Govnoshevanie2 implements ModInitializer {
         StoryRecipeMigration.initialize();
         LivingDrillChunks.initialize();
         MinerLaser.initialize();
+        NetherRoofSafety.initialize();
+        PlayerCorpses.initialize();
         VerificationCommand.register();
     }
 }
