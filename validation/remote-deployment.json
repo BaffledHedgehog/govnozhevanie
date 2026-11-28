@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "minecraft": "26.3",
+  "java": 25,
+  "address": "135.181.237.57:25916",
+  "seed": "7174113392652596466",
+  "origin_biome": "minecraft:plains",
+  "spawn": [
+    0,
+    65,
+    0
+  ],
+  "features": [
+    "minecraft:vanilla",
+    "minecraft:trade_rebalance",
+    "minecraft:minecart_improvements"
+  ],
+  "artifact_sha256": "cbd79b677844855e8ca4277cc1a98efb4975e8c635f4a73abffd0de00ae3560a",
+  "mods": [
+    "antixray-fabric-1.4.17+26.3.jar",
+    "c2me-fabric-mc26.3-0.4.2-alpha.0.114.jar",
+    "easyauth-mc26.3-3.5.2.jar",
+    "fabric-api-0.165.0+26.3.jar",
+    "fabric-carpet-26.3+v260915.jar",
+    "fabric-language-kotlin-1.14.2+kotlin.2.4.21.jar",
+    "ferritecore-9.0.0-fabric.jar",
+    "govnoshevanie2-0.1.0.jar",
+    "grimac-fabric-2.3.74.jar",
+    "ledger-1.3.25.jar",
+    "lithium-fabric-0.26.3+mc26.3.jar",
+    "polymer-bundled-0.18.5+26.3.jar",
+    "servercore-fabric-1.5.20+26.3.jar",
+    "skinrestorer-2.11.1+26.3-fabric.jar"
+  ],
+  "password_min_length": 0,
+  "password_max_length": 2147483647,
+  "password_complexity_check": false,
+  "coreprotect_features": "Ledger alternative; not complete CoreProtect parity",
+  "world_regenerated": true,
+  "offline_build": "PASS: build, contentRulesTest, generationRulesTest, skinRulesTest",
+  "server_verify": "PASS",
+  "ledger_rollback": "PASS: miner core, suspension, obscene ball; player attribution and natural ore provenance",
+  "smith_trades": "PASS: 7 villager types x 3 smith professions, persistence, survival knowledge books and recipe gating",
+  "motd_status_protocol": "PASS: valid Cyrillic, no replacement characters",
+  "local_test_server": "stopped cleanly; world and Ledger saved",
+  "remote_server": "running",
+  "checks_date": "2026-11-28"
+}

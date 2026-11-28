@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Ledger restored custom natural ore from miner_core action 1 attributed to its player",
+    "Ledger restored custom natural ore from drilling_suspension action 2 attributed to its player",
+    "Ledger restored custom natural ore from obscene_ball action 3 attributed to its player"
+  ],
+  "failures": []
+}

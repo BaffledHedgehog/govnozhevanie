@@ -65,7 +65,8 @@ public final class DrillingSuspensionItem extends eu.pb4.polymer.core.api.item.S
                                 || !state.isCollisionShapeFullBlock(level, pos))) continue;
                         var blockEntity = level.getBlockEntity(pos);
                         // This vanilla path preserves break permissions, Fabric break events and player attribution.
-                        boolean broken = player.gameMode.destroyBlock(pos);
+                        // Event/log consumers retain this position after the scan advances its cursor.
+                        boolean broken = player.gameMode.destroyBlock(pos.immutable());
                         // The ability promises mining drops in creative as well. Native creative
                         // removal handles permissions, but deliberately skips its loot and XP path.
                         if (broken && player.isCreative()) Block.dropResources(state, level, pos, blockEntity, player, miningTool);

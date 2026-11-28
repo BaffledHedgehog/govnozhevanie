@@ -388,8 +388,15 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             recipe = json.loads(archive.read(name))
             if recipe.get("type", "").startswith("minecraft:crafting_"):
                 expected.add("govnoshevanie2:" + name[len(prefix):-5])
-    if set(advancement.get("rewards", {}).get("recipes", [])) != expected:
+    book_gated = {"govnoshevanie2:mechanism_heart", "govnoshevanie2:miner_core"}
+    if not book_gated <= expected:
+        errors.append("Knowledge-book-gated recipes are missing from the custom crafting recipe set")
+    expected -= book_gated
+    awarded = set(advancement.get("rewards", {}).get("recipes", []))
+    if awarded != expected:
         errors.append("Recipe book does not unlock every custom crafting recipe")
+    if awarded & book_gated:
+        errors.append("Knowledge-book-gated recipes are still automatically unlocked")
     if advancement.get("criteria", {}).get("joined_world", {}).get("trigger") != "minecraft:tick":
         errors.append("Recipe-book unlocks are not available to new and existing players on tick")
 

@@ -79,5 +79,8 @@
   "item.govnoshevanie2.storm_safety_instruction.description": "Выход: 1000 энергии на 8 тиков (0,4 с) за импульс молнии.",
   "item.govnoshevanie2.miner_laser": "Лазер бурового ядра",
   "subtitles.govnoshevanie2.drill_ambient": "Бур работает",
-  "subtitles.govnoshevanie2.creaper_charge_sphere": "Резонансная сфера появляется"
+  "subtitles.govnoshevanie2.creaper_charge_sphere": "Резонансная сфера появляется",
+  "item.govnoshevanie2.mechanism_heart_knowledge_book": "Знания о сердце механизмов",
+  "item.govnoshevanie2.miner_core_knowledge_book": "Знания о ядре шахтёра",
+  "item.govnoshevanie2.knowledge_book.description": "Используйте, чтобы открыть его рецепт."
 }

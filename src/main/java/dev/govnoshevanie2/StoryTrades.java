@@ -1,7 +1,11 @@
 package dev.govnoshevanie2;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -13,8 +17,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
+import net.minecraft.world.item.crafting.Recipe;
 
 import java.util.Optional;
+import java.util.List;
 
 /** Adds durable, per-villager story offers when a player opens their trade screen. */
 public final class StoryTrades {
@@ -30,6 +36,7 @@ public final class StoryTrades {
         if (profession.is(VillagerProfession.ARMORER)
                 || profession.is(VillagerProfession.TOOLSMITH)
                 || profession.is(VillagerProfession.WEAPONSMITH)) {
+            addKnowledgeBookUnlessPresent(offers, level);
             if (!hasResult(offers, Content.MAGNETIC_GENERATOR_INSTRUCTION)
                     && !hasResult(offers, Content.STORM_SAFETY_INSTRUCTION)) {
                 Item instructionItem = level.getRandom().nextBoolean()
@@ -83,6 +90,7 @@ public final class StoryTrades {
             Item result = offer.getResult().getItem();
             if (result == Content.MAGNETIC_GENERATOR_INSTRUCTION
                     || result == Content.STORM_SAFETY_INSTRUCTION
+                    || isStoryKnowledgeBook(offer.getResult())
                     || result == Content.LIBRARIAN_JOURNAL
                     || result == Content.LIBRARIAN_JOURNAL_II
                     || result == Content.PLATINUM_DEPOSITS_MAP) {
@@ -98,6 +106,31 @@ public final class StoryTrades {
     private static MerchantOffer offer(ItemCost first, Optional<ItemCost> second, ItemStack result) {
         return dev.govnoshevanie2.mixin.StoryOfferFactory.govnoshevanie2$offer(
                 first, second, result, 0, MAX_USES, false, 0, 0, 0, 0);
+    }
+
+    private static void addKnowledgeBookUnlessPresent(MerchantOffers offers, ServerLevel level) {
+        if (offers.stream().anyMatch(offer -> isStoryKnowledgeBook(offer.getResult()))) return;
+
+        boolean heart = level.getRandom().nextBoolean();
+        ResourceKey<Recipe<?>> recipe = ResourceKey.create(Registries.RECIPE,
+                Govnoshevanie2.id(heart ? "mechanism_heart" : "miner_core"));
+        ItemStack book = new ItemStack(Items.KNOWLEDGE_BOOK);
+        book.set(DataComponents.RECIPES, List.of(recipe));
+        book.set(DataComponents.CUSTOM_NAME, Component.translatable(heart
+                ? "item.govnoshevanie2.mechanism_heart_knowledge_book"
+                : "item.govnoshevanie2.miner_core_knowledge_book")
+                .withStyle(style -> style.withColor(ChatFormatting.WHITE).withItalic(false)));
+        book.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(Content.description(
+                "item.govnoshevanie2.knowledge_book.description"))));
+        offers.add(offer(new ItemCost(Items.COPPER_INGOT, level.getRandom().nextInt(2, 17)), book));
+    }
+
+    private static boolean isStoryKnowledgeBook(ItemStack stack) {
+        if (!stack.is(Items.KNOWLEDGE_BOOK)) return false;
+        List<ResourceKey<Recipe<?>>> recipes = stack.get(DataComponents.RECIPES);
+        return recipes != null && recipes.stream().anyMatch(recipe ->
+                recipe.identifier().equals(Govnoshevanie2.id("mechanism_heart"))
+                        || recipe.identifier().equals(Govnoshevanie2.id("miner_core")));
     }
 
     private static void addUnlessPresent(MerchantOffers offers, Item resultItem, MerchantOffer offer) {

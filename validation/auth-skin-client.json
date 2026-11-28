@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "reason": "completed",
+  "username": "GV2DeployTest",
+  "username_matches_expected": true,
+  "client_ticks": 468,
+  "ticks_after_join": 288,
+  "pre_auth_chat_blocked": true,
+  "pre_auth_chat_echo": false,
+  "pre_auth_movement_blocked": true,
+  "pre_auth_movement_distance": 0.0,
+  "movement_start": {
+    "x": -647.5,
+    "y": 68.0,
+    "z": 221.5
+  },
+  "movement_end": {
+    "x": -647.5,
+    "y": 68.0,
+    "z": 221.5
+  },
+  "register_command_sent": true,
+  "post_register_chat_echo": true,
+  "logout_command_sent": true,
+  "login_command_sent": true,
+  "post_login_chat_echo": true,
+  "skin_command": "/skin set mojang Notch",
+  "skin_command_sent": true,
+  "skin_textures_before_command": false,
+  "skin_textures_present": true,
+  "resource_pack_enabled": true
+}

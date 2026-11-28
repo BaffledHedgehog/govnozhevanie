@@ -1,0 +1,7 @@
+[13:54:27] [Server thread/INFO]: [STDOUT]: GV2_SEED_ORIGIN 7174113392652596466 BlockPos{x=0, y=65, z=0} minecraft:plains
+[13:54:28] [Server thread/INFO]: [STDOUT]: GV2_STORY_RECIPE_PROBE PASS
+[13:54:30] [Server thread/INFO]: [STDOUT]: GV2_LEDGER_ROLLBACK {"status":"PASS","checks":["Ledger restored custom natural ore from miner_core action 1 attributed to its player","Ledger restored custom natural ore from drilling_suspension action 2 attributed to its player","Ledger restored custom natural ore from obscene_ball action 3 attributed to its player"],"failures":[]}
+[13:54:57] [Server thread/INFO]: System chat: Govnoshevanie2 verify: PASS - registry, loot (256 samples per tool mode), harvest tools, smelting and nine shard crafting recipes, ore movement settings, and Polymer client state.
+[13:54:57] [Server thread/INFO]: System chat: No force loaded chunks were found in minecraft:overworld
+[13:54:57] [Server thread/INFO]: Saving worlds
+[13:54:59] [Server thread/INFO]: Successfully drained database queue

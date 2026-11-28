@@ -218,5 +218,65 @@
       "size": 901416,
       "file_type": null
     }
+  },
+  {
+    "slug": "easyauth",
+    "version": "3.5.2",
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      },
+      {
+        "version_id": null,
+        "project_id": "UL4bJFDY",
+        "file_name": null,
+        "dependency_type": "optional"
+      },
+      {
+        "version_id": null,
+        "project_id": "Vebnzrzj",
+        "file_name": null,
+        "dependency_type": "optional"
+      }
+    ],
+    "file": {
+      "id": "Bcj93d5H",
+      "hashes": {
+        "sha512": "3aab89fea548ad83fbb0703ac6824a90053a8bfc6adbf431287a69ea1110c1f1bf309d019c8fbc6d2ab1dbd9034d3b570b3c0879fbd0b5bf9575c215131cc5a6",
+        "sha1": "44981e6ada14224cccb6cd4098657051b06cd4c4"
+      },
+      "url": "https://cdn.modrinth.com/data/aZj58GfX/versions/tg9zq3cP/easyauth-mc26.3-3.5.2.jar",
+      "filename": "easyauth-mc26.3-3.5.2.jar",
+      "primary": true,
+      "size": 24230600,
+      "file_type": null
+    }
+  },
+  {
+    "slug": "skinrestorer",
+    "version": "2.11.1+26.3-fabric",
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "optional"
+      }
+    ],
+    "file": {
+      "id": "1nKGufxf",
+      "hashes": {
+        "sha1": "452e7c5cf7686986edfb3339e5439ac971908080",
+        "sha512": "5420ca98c018d4b1ef60329c983b8e73ccb034e29175a7660442ca2b24e706c64a15d0afa54a3dc55b188d67623e981aef5e61be36cc57d2fc11d6177b935d3b"
+      },
+      "url": "https://cdn.modrinth.com/data/ghrZDhGW/versions/uPYFkQMi/skinrestorer-2.11.1%2B26.3-fabric.jar",
+      "filename": "skinrestorer-2.11.1+26.3-fabric.jar",
+      "primary": true,
+      "size": 286794,
+      "file_type": null
+    }
   }
 ]

@@ -117,6 +117,10 @@ Polymer показывает его ванильному клиенту как �
 
 ## Story journals and mechanism instructions
 
+Smiths also keep one persistent random knowledge-book offer for the mechanism heart or miner core, costing 2–16 copper ingots. These two recipes require the matching book before crafting; other custom recipes still unlock automatically. Existing players lose the former automatic unlock once, then retain recipes learned from books. All custom villager trades work for every villager biome type, including with the trade-rebalance experiment enabled.
+
+The server example enables minecart improvements and villager trade rebalance. Seed `7174113392652596466` has ordinary plains at `(0,65,0)`, verified in the actual 26.3 server; the remote world's spawn is set there. Russian MOTD characters are written as Java-properties Unicode escapes.
+
 Village chests add the alchemist journal after vanilla loot: 100% before a player first obtains it, 0% while carried, otherwise 10%. Acquisition history is persistent and survives death. Librarian and cartographer offers guide players from the lens to the ore-biome explorer map and the second research journal. The cartographer returns journal I after purchase.
 
 Armorers, toolsmiths and weaponsmiths keep one random instruction offer for one copper ingot. Instruction screenshots are loaded from src/main/resources/data/govnoshevanie2/map_images/magnetic_generator.png and storm_safety.png; images are resized to 128x128 and converted to the native map palette. /reload refreshes existing copies; their native map data is locked.

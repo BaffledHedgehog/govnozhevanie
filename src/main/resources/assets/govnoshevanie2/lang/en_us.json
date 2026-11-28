@@ -79,5 +79,8 @@
   "block.govnoshevanie2.miner_core.description.3": "Mines 7x7 beneath itself, layer by layer down to world bottom.",
   "block.govnoshevanie2.miner_core.description.4": "Loot goes to the nearest available circuit container, or below the core.",
   "block.govnoshevanie2.living_drill.description": "Place on a patch of at least 8 ore blocks",
-  "subtitles.govnoshevanie2.drilling_suspension_use": "Suspension vibroblast"
+  "subtitles.govnoshevanie2.drilling_suspension_use": "Suspension vibroblast",
+  "item.govnoshevanie2.mechanism_heart_knowledge_book": "Mechanism Heart Knowledge",
+  "item.govnoshevanie2.miner_core_knowledge_book": "Miner Core Knowledge",
+  "item.govnoshevanie2.knowledge_book.description": "Use to unlock its crafting recipe."
 }

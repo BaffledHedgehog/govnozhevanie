@@ -21,9 +21,15 @@ EULA принята с вашего явного согласия в этом ч
 ## Защита и аудит
 
 - AntiXray включён глобально и для overworld; там скрываются ванильные руды плюс `govnoshevanie2:serenotenous_ore` до высоты 320, engine mode 3. Конфиг находится в `server/config/antixray.toml`. Список применим только к блоку с указанным registry ID. Убедитесь, что мод регистрирует руду именно под этим ID. Если custom ore имеет частицы/особые визуальные эффекты, проверьте его в игре: AntiXray меняет отправляемые клиенту блоки, а не блоки в мире.
-- Ledger записывает изменения мира в локальную базу SQLite по умолчанию внутри каталога мира. Команды поиска: `/ledger search`; перед откатом используйте `/ledger preview source:ИмяИгрока after:1d range:5`, затем `/ledger rollback source:ИмяИгрока after:1d range:5`. Выполняйте откат сначала на тестовой копии и держите независимые бэкапы: Ledger журналирует поддерживаемые действия, но не является полной заменой CoreProtect и не гарантирует запись каждого типа изменения/модового действия.
+- Ledger keeps its SQLite history inside the world directory. At the damaged house, use `/ledger search range:30 after:2h`, then `/ledger preview rollback range:30 after:2h`. Apply with `/ledger preview apply` or cancel with `/ledger preview cancel`. Add `source:PlayerName` to select one player. `/ledger restore range:30 after:2h` reverses a rollback. Only previously logged changes can be restored. Actual server checks cover miner-core, suspension and obscene-ball block rollback, including player attribution and natural ore provenance. Ledger is a separate mod and does not implement every CoreProtect feature.
 - GrimAC — обнаружение нарушений, а не безошибочная истина. В `server/config/GrimAC/punishments.yml` положена политика только с `[alert]` для `Simulation`; автоматического бана/кика нет. Просматривайте алерты и подтверждайте полёт другими данными; лаги, высокая задержка и необычная физика могут давать ложные срабатывания. Учитывайте разрешённые механики и операторские права.
 - Перед обновлением или изменением конфигов делайте резервные копии. Не выполняйте резкие массовые откаты на единственном экземпляре мира.
+
+## Authentication and skins
+
+EasyAuth stores accounts in `server/config/EasyAuth/easyauth.db`. Players register with `/register <password> <password>` and subsequently use `/login <password>`. The password minimum is 0 and the maximum is 2147483647; there is no separate complexity check. Native command/protocol limits still apply. Before login, gameplay, movement, inventory actions and chat are blocked. IP sessions and operator bypasses are disabled; login-attempt protection remains enabled.
+
+SkinRestorer automatically fetches Mojang skins and stores its cache inside the world. Manual selection uses `/skin set mojang <name>`. A real non-operator client verified registration and login with a one-character password, pre-login movement/chat blocking and successful skin application. Password logging and DEBUG remain disabled. `/auth remove <name>` removes an account; it does not remove the player's world data.
 
 ## Производительность и региональные тики
 
@@ -36,7 +42,7 @@ EULA принята с вашего явного согласия в этом ч
 
 ## Проверки разработки
 
-Служебные проверки выполняет агент; пользователь проверяет готовую игру. Offline build и компиляция GLSL не заменяют вход настоящим клиентом. Сервер агентом не запускается без нового явного разрешения.
+Служебные проверки выполняет агент; пользователь проверяет готовую игру. Offline build и компиляция GLSL не заменяют вход настоящим клиентом. Короткие серверные проверки разрешены пользователем; после них агент останавливает локальный сервер и дожидается сохранения мира и Ledger.
 
 Внутренний `ProtocolProbe` подключается по TCP с ванильными кодеками 26.3, проходит login/configuration/play и сверяет типы тестовых сущностей по UUID. Это обнаруживает ошибки реестра и несовместимые данные сущностей, которые не видны проверке status или Carpet-ботам. Он не запускает рендерер и не подтверждает визуальные эффекты или клиентскую физику. Ванильный `EntityTypes.ZOMBIE` нельзя регистрировать как Polymer registry overlay: вариант назначает только индивидуальное оформление до первого пакета появления.
 

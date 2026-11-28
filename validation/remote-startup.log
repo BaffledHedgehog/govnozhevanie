@@ -1,0 +1,5 @@
+[13:56:44] [Server thread/INFO]: Done (11.989s)! For help, type "help"
+[13:56:58] [Server thread/INFO]: System chat: There are 9 data pack(s) enabled: [vanilla (built-in)], [antixray (Fabric mod)], [easyauth (Fabric mod)], [fabric-convention-tags-v2 (Fabric mod)], [govnoshevanie2 (Fabric mod)], [ledger (Fabric mod)], [server_translations_api (Fabric mod)], [minecart_improvements (feature)], [trade_rebalance (feature)]
+[13:56:59] [Server thread/INFO]: System chat: Govnoshevanie2 verify: PASS - registry, loot (256 samples per tool mode), harvest tools, smelting and nine shard crafting recipes, ore movement settings, and Polymer client state.
+[13:56:59] [Server thread/INFO]: System chat: No force loaded chunks were found in minecraft:overworld
+[13:57:21] [Server thread/INFO]: System chat: Saved the game

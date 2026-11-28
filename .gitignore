@@ -25,3 +25,5 @@ test-server/
 server/config/bStats/
 server/server.properties
 *.tmp
+/sftp.txt
+server/config/EasyAuth/*.db*

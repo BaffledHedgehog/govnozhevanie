@@ -123,6 +123,26 @@ public final class OreOrigins {
         setData(chunk, current);
     }
 
+    /** Restores the natural/placed bit carried by an optional Ledger block-action payload. */
+    public static void restoreLedgerProvenance(ServerLevel level, BlockPos pos, boolean natural) {
+        if (!level.getServer().isSameThread()) {
+            level.getServer().execute(() -> restoreLedgerProvenance(level, pos, natural));
+            return;
+        }
+        LevelChunk chunk = loadedChunk(level, pos);
+        if (chunk == null || !isOre(chunk.getBlockState(pos))) return;
+        Data current = attachedData(chunk);
+        long key = localKey(pos);
+        current.placedPositions().remove(key);
+        current.naturalPositions().remove(key);
+        if (natural) {
+            if (!current.generationTracked()) current.naturalPositions().add(key);
+        } else {
+            current.placedPositions().add(key);
+        }
+        setData(chunk, current);
+    }
+
     /** Opens a runtime-only context around vanilla piston movement; nested moves restore their parent context. */
     public static void beginPistonMove(Level level) {
         PistonCapture current = PISTON_CAPTURE.get();

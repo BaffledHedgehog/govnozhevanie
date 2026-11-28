@@ -1,0 +1,20 @@
+{
+  "storage": {
+    "location": "world"
+  },
+  "join": {
+    "refreshSkin": true,
+    "skipRefreshProviders": [],
+    "applyDelay": 0,
+    "autoFetch": {
+      "enabled": true,
+      "overrideExisting": false,
+      "providers": ["mojang"]
+    }
+  },
+  "request": {
+    "proxy": "",
+    "timeout": 10,
+    "userAgent": ""
+  }
+}
