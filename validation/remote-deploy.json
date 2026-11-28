@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "mod_sha256": "ab46f76a36d8bd6dd8f9a91f1404c06664ab268b37d1c7eaef4b0a3b1c4bad01",
+  "lss_sha256": "d7dccb4c01035cc8fc1c28bdc91d7f4fc4c18112ab7960e8df765ddd928a6b87",
+  "backup": "backups/gv2-deploy-previous.tar.gz",
+  "backup_bytes": 141110382,
+  "clean_shutdown": true,
+  "source_commit": "66f2eb9",
+  "config_commit": "7883639",
+  "build": "full offline build PASS",
+  "remote_startup": "PASS",
+  "protocol_login_configuration_play": "PASS (5 seconds; render not tested)",
+  "resource_pack": {
+    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+d412677fdb6e3702a19cf94cb85a09f7ab042d39.zip",
+    "http_status": 200,
+    "content_type": "application/zip",
+    "sha1": "d412677fdb6e3702a19cf94cb85a09f7ab042d39",
+    "bytes": 767416,
+    "exact_match": true,
+    "assets": {
+      "zip_entries": 129,
+      "required_assets": 75,
+      "missing_assets": [],
+      "invalid_json": [],
+      "missing_references": []
+    }
+  },
+  "session_timeout_seconds": 31536000000000,
+  "remote_session_readback": true,
+  "errors": []
+}
