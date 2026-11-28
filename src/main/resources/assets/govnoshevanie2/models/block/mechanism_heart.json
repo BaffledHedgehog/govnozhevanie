@@ -1,1 +1,7 @@
-{"parent":"minecraft:block/cube_all","textures":{"all":"govnoshevanie2:block/mechanism_heart"}}
+{
+    "parent": "minecraft:block/cube_all",
+    "textures": {
+        "all": "govnoshevanie2:block/mechanism_heart",
+        "particle": "govnoshevanie2:block/mechanism_heart"
+    }
+}

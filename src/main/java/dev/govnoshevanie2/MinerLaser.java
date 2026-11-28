@@ -74,7 +74,7 @@ final class MinerLaser {
         Vec3 delta = Vec3.atCenterOf(target).subtract(origin);
         float length = (float) delta.length();
         var unit = delta.scale(1 / length);
-        display.setInterpolationDuration(first ? 0 : 5);
+        display.setInterpolationDuration(first ? 0 : 2);
         display.setLeftRotation(new Quaternionf().rotationTo(0, 0, 1, (float)unit.x, (float)unit.y, (float)unit.z));
         display.setScale(new Vector3f(.4F, .4F, 2 * length));
         display.startInterpolation();

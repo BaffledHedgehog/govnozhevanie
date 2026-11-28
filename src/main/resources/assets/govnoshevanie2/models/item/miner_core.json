@@ -1,1 +1,3 @@
-{"parent":"govnoshevanie2:block/miner_core"}
+{
+    "parent": "govnoshevanie2:block/miner_core"
+}

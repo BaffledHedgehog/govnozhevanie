@@ -20,13 +20,13 @@ public final class StoryBooks {
         if (journal.equals("alchemist")) {
             for (int page = 1; page <= 4; page++) pages.add(text("alchemist.page." + page, ChatFormatting.BLACK));
             pages.add(text("alchemist.hint.before", ChatFormatting.RED)
-                    .append(text("alchemist.hint.lens", ChatFormatting.YELLOW))
+                    .append(text("alchemist.hint.lens", ChatFormatting.GREEN))
                     .append(text("alchemist.hint.between", ChatFormatting.RED))
-                    .append(text("alchemist.hint.scope", ChatFormatting.YELLOW)));
+                    .append(text("alchemist.hint.scope", ChatFormatting.GREEN)));
         } else if (journal.equals("engineer")) {
             pages.add(text("engineer.before", ChatFormatting.BLACK)
                     .append(text("engineer.hint", ChatFormatting.RED))
-                    .append(text("engineer.after", ChatFormatting.WHITE)));
+                    .append(text("engineer.after", ChatFormatting.BLACK)));
             pages.add(text("engineer.note", ChatFormatting.GRAY));
         } else {
             pages.add(text("librarian.page.1", ChatFormatting.BLACK));

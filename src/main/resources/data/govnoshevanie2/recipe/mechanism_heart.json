@@ -1,1 +1,17 @@
-﻿{"type":"minecraft:crafting_shaped","category":"redstone","pattern":["111","121","111"],"key":{"1":"minecraft:chiseled_copper","2":"minecraft:comparator"},"result":{"id":"govnoshevanie2:mechanism_heart"}}
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "redstone",
+    "pattern": [
+        " 3 ",
+        " 2 ",
+        " 1 "
+    ],
+    "key": {
+        "1": "minecraft:chiseled_copper",
+        "2": "minecraft:comparator",
+        "3": "minecraft:repeater"
+    },
+    "result": {
+        "id": "govnoshevanie2:mechanism_heart"
+    }
+}
