@@ -81,7 +81,7 @@
   "block.govnoshevanie2.living_drill.description": "Установите на патч хотя бы из 8 рудных блоков",
   "subtitles.govnoshevanie2.drilling_suspension_use": "Вибровзрыв суспензии",
   "item.govnoshevanie2.mechanism_heart_knowledge_book": "Знания о сердце механизмов",
-  "item.govnoshevanie2.miner_core_knowledge_book": "Знания о ядре шахтёра",
+  "item.govnoshevanie2.miner_core_knowledge_book": "Знания о буровом механическом ядре",
   "item.govnoshevanie2.knowledge_book.description": "Используйте, чтобы открыть рецепт.",
   "entity.govnoshevanie2.player_corpse": "Труп %s",
   "commands.govnoshevanie2.corpse.location": "%s | %s | %s: %s %s %s",

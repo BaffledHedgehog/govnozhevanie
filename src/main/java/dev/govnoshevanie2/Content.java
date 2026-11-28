@@ -127,7 +127,7 @@ public final class Content {
     }
     public static Component description(String translationKey) {
         return Component.translatable(translationKey)
-                .withStyle(style -> style.withColor(ChatFormatting.WHITE).withItalic(false));
+                .withStyle(style -> style.withColor(ChatFormatting.AQUA).withItalic(false));
     }
     private static Item.Properties described(Item.Properties properties, String name) {
         return properties.component(DataComponents.LORE,
