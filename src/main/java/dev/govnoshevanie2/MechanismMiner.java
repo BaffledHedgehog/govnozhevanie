@@ -9,14 +9,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
-import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.Unit;
@@ -146,32 +144,11 @@ public final class MechanismMiner {
         for (Port port : ports) {
             if (port.pos().equals(breaking)) continue;
             if (!level.hasChunkAt(port.pos())) continue;
-            Container container = HopperBlockEntity.getContainerAt(level, port.pos());
+            Container container = MachineInventory.containerAt(level, port.pos());
             if (container == null) continue;
             Direction face = port.faceFromContainerToCopper();
-            int[] slots;
-            if (container instanceof WorldlyContainer sided && face != null) {
-                slots = sided.getSlotsForFace(face);
-            } else {
-                slots = new int[container.getContainerSize()];
-                for (int i = 0; i < slots.length; i++) slots[i] = i;
-            }
-            for (int slot : slots) {
-                if (slot < 0 || slot >= container.getContainerSize() || !container.canPlaceItem(slot, stack)) continue;
-                if (container instanceof WorldlyContainer sided && face != null
-                        && !sided.canPlaceItemThroughFace(slot, stack, face)) continue;
-                ItemStack existing = container.getItem(slot);
-                if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, stack)) continue;
-                int maximum = Math.min(container.getMaxStackSize(), stack.getMaxStackSize());
-                int available = maximum - existing.getCount();
-                if (available <= 0) continue;
-                int moved = Math.min(available, stack.getCount());
-                if (existing.isEmpty()) container.setItem(slot, stack.copyWithCount(moved));
-                else existing.grow(moved);
-                stack.shrink(moved);
-                container.setChanged();
-                if (stack.isEmpty()) return true;
-            }
+            MachineInventory.insert(container, stack, face);
+            if (stack.isEmpty()) return true;
         }
         // The capture scope places any remaining stack at the core's output position.
         return stack.isEmpty();

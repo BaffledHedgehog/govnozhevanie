@@ -25,8 +25,8 @@ network:
   yield_to_vanilla: true
 storage:
   disk:
-    reader_threads: 2
-    max_concurrent_reads: 2
+    reader_threads: 1
+    max_concurrent_reads: 1
     background_priority: true
     split_background_reads: true
   lod_store:

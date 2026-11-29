@@ -132,8 +132,25 @@ public final class CopperNetworks {
         final ArrayList<CopperData.Pulse> pulses = new ArrayList<>();
         List<MechanismMiner.Port> containers = List.of();
         long[] corePositions = new long[0];
+        ContactArea[] contactAreas = new ContactArea[0];
         int hearts, rods, voltage, rotation;
         boolean dirty;
+    }
+
+    private record ContactArea(long chunkKey, AABB bounds) {}
+
+    /** Mutable only while a rebuild commits; one finalized query box per occupied section. */
+    private static final class ContactAreaBuilder {
+        double minX, minY, minZ, maxX, maxY, maxZ;
+        ContactAreaBuilder(BlockPos pos) {
+            minX = pos.getX(); minY = pos.getY(); minZ = pos.getZ();
+            maxX = minX + 1; maxY = minY + 1; maxZ = minZ + 1;
+        }
+        void include(BlockPos pos) {
+            minX = Math.min(minX, pos.getX()); minY = Math.min(minY, pos.getY()); minZ = Math.min(minZ, pos.getZ());
+            maxX = Math.max(maxX, pos.getX() + 1); maxY = Math.max(maxY, pos.getY() + 1); maxZ = Math.max(maxZ, pos.getZ() + 1);
+        }
+        AABB finish() { return new AABB(minX - .02, minY - .02, minZ - .02, maxX + .02, maxY + .02, maxZ + .02); }
     }
 
     static final class Network {
@@ -496,11 +513,10 @@ public final class CopperNetworks {
             shockSeen.clear();
             shockTargets.clear();
             shockLimits.clear();
-            for (long key:component.chunks) {
-                int x=ChunkPos.getX(key),z=ChunkPos.getZ(key);
+            for (var area:component.contactAreas) {
+                int x=ChunkPos.getX(area.chunkKey), z=ChunkPos.getZ(area.chunkKey);
                 if (level.getChunkSource().getChunkNow(x,z)==null) continue;
-                var bounds=new AABB(x*16-.02,level.getMinY(),z*16-.02,(x+1)*16+.02,level.getMaxY(),(z+1)*16+.02);
-                for (var entity:level.getEntitiesOfClass(Entity.class,bounds,e -> e.isAlive() && !e.isSpectator()
+                for (var entity:level.getEntitiesOfClass(Entity.class,area.bounds,e -> e.isAlive() && !e.isSpectator()
                         && (e instanceof net.minecraft.world.entity.Mob || e instanceof net.minecraft.world.entity.player.Player))) {
                     if (!shockSeen.add(entity.getId())) continue;
                     int limit=0; var box=entity.getBoundingBox().inflate(.005);
@@ -613,6 +629,23 @@ public final class CopperNetworks {
                 }
                 for (var component:built) {
                     if (component.hearts==0) { for (long packed:component.nodes) removeNode(packed); continue; }
+                    var sections = new Long2ObjectOpenHashMap<ContactAreaBuilder>();
+                    for (long packed : component.nodes) {
+                        var pos = BlockPos.of(packed);
+                        int sx = pos.getX() >> 4, sy = pos.getY() >> 4, sz = pos.getZ() >> 4;
+                        long section = net.minecraft.core.SectionPos.asLong(sx, sy, sz);
+                        var bounds = sections.get(section);
+                        if (bounds == null) sections.put(section, new ContactAreaBuilder(pos));
+                        else bounds.include(pos);
+                    }
+                    component.contactAreas = new ContactArea[sections.size()];
+                    int areaIndex = 0;
+                    for (var entry : sections.long2ObjectEntrySet()) {
+                        long section = entry.getLongKey();
+                        component.contactAreas[areaIndex++] = new ContactArea(
+                                ChunkPos.pack(net.minecraft.core.SectionPos.x(section), net.minecraft.core.SectionPos.z(section)),
+                                entry.getValue().finish());
+                    }
                     components.add(component);
                     for (long packed:component.nodes) members.put(packed,component);
                     for (int flags:component.endpoints.values()) if ((flags&(ROD|POWERED))==(ROD|POWERED)) component.rods++;

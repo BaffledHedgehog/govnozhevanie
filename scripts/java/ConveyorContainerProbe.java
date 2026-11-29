@@ -1,0 +1,262 @@
+package dev.govnoshevanie2;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.phys.Vec3;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+
+/** Bounded native inventory fixture for conveyor output. */
+public final class ConveyorContainerProbe implements ModInitializer {
+    private static final BlockPos ORIGIN = new BlockPos(100, 80, 100);
+    private ServerLevel level;
+    private boolean done;
+    private int warmupTicks;
+    private final List<String> checks = new ArrayList<>();
+
+    @Override public void onInitialize() {
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            level = server.overworld();
+            level.setChunkForced(6, 6, true);
+            level.setChunkForced(7, 6, true);
+            level.setChunkForced(6, 7, true);
+            level.setChunkForced(7, 7, true);
+            level.getChunk(6, 6);
+            level.getChunk(7, 6);
+            level.getChunk(6, 7);
+            level.getChunk(7, 7);
+        });
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (done || level == null) return;
+            if (++warmupTicks < 6) return;
+            try {
+                for (Direction direction : Direction.values()) directional(direction);
+                partialChest();
+                sidedContainerFaces();
+                componentCompatibility();
+                nonStandardMaxStack();
+                fullAndFarStayOutside();
+                finish(null);
+            } catch (Throwable error) {
+                finish(error);
+            }
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            if (!done) finish(new AssertionError("server stopped before conveyor container checks"));
+        });
+    }
+
+    private void directional(Direction direction) {
+        // Give each fixture an independent, collision-free lane in the same forced chunk.
+        BlockPos belt = new BlockPos(100 + direction.ordinal() * 3, 80, 100);
+        BlockPos output = belt.relative(direction);
+        if (direction.getAxis().isHorizontal()) output = output.above();
+        placeBelt(belt, direction);
+        level.setBlock(output, Blocks.BARREL.defaultBlockState(), 3);
+        ItemEntity item = itemAtContact(belt, direction, new ItemStack(Items.DIRT, 5));
+        require(Conveyors.work(level, belt, level.getBlockState(belt)), "conveyor reports work for " + direction);
+        var container = HopperBlockEntity.getContainerAt(level, output);
+        if (container == null || container.getItem(0).getCount() != 5) {
+            var outputState = level.getBlockState(output);
+            var shape = outputState.getCollisionShape(level, output).bounds();
+            var helperContainer = MachineInventory.containerAt(level, output);
+            throw new AssertionError("item insertion failed on " + direction + "; belt=" + belt
+                    + ", itemPos=" + item.position() + ", itemBox=" + item.getBoundingBox()
+                    + ", itemDelta=" + item.getDeltaMovement() + ", output=" + output
+                    + ", outputState=" + outputState + ", localShape=" + shape
+                    + ", outputChunkLoaded=" + level.hasChunkAt(output)
+                    + ", helperContainer=" + (helperContainer == null ? "null"
+                    : helperContainer.getClass().getName() + " size=" + helperContainer.getContainerSize())
+                    + ", lookedUpContainer=" + (container == null ? "null"
+                    : container.getClass().getName() + " size=" + container.getContainerSize())
+                    + ", slot0=" + (container == null ? "null" : container.getItem(0)));
+        }
+        checks.add("item enters adjacent container on " + direction);
+        require(item.isRemoved(), "fully inserted item entity is removed once on " + direction);
+    }
+
+    private void partialChest() {
+        BlockPos belt = new BlockPos(100, 80, 108), output = belt.east().above();
+        placeBelt(belt, Direction.EAST);
+        var firstHalf = Blocks.CHEST.defaultBlockState()
+                .setValue(ChestBlock.FACING, Direction.NORTH)
+                .setValue(ChestBlock.TYPE, ChestType.LEFT);
+        BlockPos secondPos = ChestBlock.getConnectedBlockPos(output, firstHalf);
+        var secondHalf = firstHalf.setValue(ChestBlock.TYPE, ChestType.RIGHT);
+        level.setBlock(output, firstHalf, 3);
+        level.setBlock(secondPos, secondHalf, 3);
+        var chest = HopperBlockEntity.getContainerAt(level, output);
+        require(chest != null && chest.getContainerSize() == 54,
+                "native container lookup joins the double chest at conveyor output");
+        for (int i = 0; i < chest.getContainerSize(); i++) chest.setItem(i, new ItemStack(Items.DIRT, 64));
+        chest.setItem(0, new ItemStack(Items.DIRT, 60));
+        ItemEntity item = itemAtContact(belt, Direction.EAST, new ItemStack(Items.DIRT, 10));
+        int entityId = item.getId();
+        Conveyors.work(level, belt, level.getBlockState(belt));
+        require(chest.getItem(0).getCount() == 64 && item.isAlive() && item.getId() == entityId
+                        && item.getItem().getCount() == 6,
+                "partial insertion fills chest and preserves remainder in the same entity");
+    }
+
+    private void componentCompatibility() {
+        var named = new ItemStack(Items.DIRT);
+        named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("fixture"));
+        var incoming = named.copyWithCount(2);
+        BlockPos pos = new BlockPos(108, 80, 108);
+        level.setBlock(pos, Blocks.BARREL.defaultBlockState(), 3);
+        var container = HopperBlockEntity.getContainerAt(level, pos);
+        for (int i = 1; i < container.getContainerSize(); i++) container.setItem(i, new ItemStack(Items.DIRT, 64));
+        container.setItem(0, named.copyWithCount(63));
+        int moved = MachineInventory.insert(container, incoming, null);
+        require(moved == 1 && container.getItem(0).getCount() == 64 && incoming.getCount() == 1,
+                "matching components merge only to the effective stack maximum");
+        ItemStack different = new ItemStack(Items.DIRT, 1);
+        int rejected = MachineInventory.insert(container, different, null);
+        require(rejected == 0 && different.getCount() == 1,
+                "items with different components do not merge");
+    }
+
+    private void sidedContainerFaces() {
+        BlockPos pos = new BlockPos(108, 80, 112);
+        level.setBlock(pos, Blocks.FURNACE.defaultBlockState(), 3);
+        var furnace = HopperBlockEntity.getContainerAt(level, pos);
+        ItemStack rejected = new ItemStack(Items.DIRT);
+        require(MachineInventory.insert(furnace, rejected, Direction.EAST) == 0
+                        && furnace.isEmpty() && !rejected.isEmpty(),
+                "sided container rejects dirt through a fuel-only face");
+        ItemStack accepted = new ItemStack(Items.DIRT);
+        require(MachineInventory.insert(furnace, accepted, Direction.UP) == 1
+                        && furnace.getItem(0).getItem() == Items.DIRT,
+                "sided container accepts an item through its input face");
+    }
+
+    private void nonStandardMaxStack() {
+        BlockPos pos = new BlockPos(112, 80, 108);
+        level.setBlock(pos, Blocks.BARREL.defaultBlockState(), 3);
+        var container = HopperBlockEntity.getContainerAt(level, pos);
+        for (int i = 0; i < container.getContainerSize(); i++) container.setItem(i, new ItemStack(Items.DIRT, 64));
+        container.setItem(0, ItemStack.EMPTY);
+        ItemStack incoming = new ItemStack(Items.EGG, 64);
+        incoming.set(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, 16);
+        int moved = MachineInventory.insert(container, incoming, null);
+        require(moved == 16 && container.getItem(0).getCount() == 16 && incoming.getCount() == 48,
+                "oversized input respects the item's native 16-item maximum");
+    }
+
+    private void fullAndFarStayOutside() {
+        BlockPos belt = new BlockPos(116, 80, 108), output = belt.east().above();
+        placeBelt(belt, Direction.EAST);
+        level.setBlock(output, Blocks.BARREL.defaultBlockState(), 3);
+        var container = HopperBlockEntity.getContainerAt(level, output);
+        for (int i = 0; i < container.getContainerSize(); i++) container.setItem(i, new ItemStack(Items.DIRT, 64));
+        ItemEntity full = new ItemEntity(level, belt.getX() + .5, 81, belt.getZ() + .5,
+                new ItemStack(Items.DIRT));
+        full.setNoGravity(true);
+        level.addFreshEntity(full);
+        full.move(MoverType.SELF, new Vec3(.375, 0, 0));
+        Conveyors.work(level, belt, level.getBlockState(belt));
+        require(full.isAlive() && full.getItem().getCount() == 1, "full container leaves item entity intact");
+        container.setItem(0, ItemStack.EMPTY);
+        ItemEntity arriving = new ItemEntity(level, belt.getX() + .5, 81, belt.getZ() + .5,
+                new ItemStack(Items.DIRT));
+        arriving.setNoGravity(true);
+        level.addFreshEntity(arriving);
+        arriving.move(MoverType.SELF, new Vec3(.375, 0, 0));
+        Conveyors.work(level, belt, level.getBlockState(belt));
+        require(arriving.isRemoved() && container.getItem(0).getCount() == 1,
+                "collided item enters the barrel on its contact face despite zeroed motion");
+
+        BlockPos farBelt = new BlockPos(120, 80, 108), farOutput = farBelt.east().above();
+        placeBelt(farBelt, Direction.EAST);
+        level.setBlock(farOutput, Blocks.BARREL.defaultBlockState(), 3);
+        var farContainer = HopperBlockEntity.getContainerAt(level, farOutput);
+        ItemEntity far = new ItemEntity(level, farBelt.getX() + .5, 81, farBelt.getZ() + .5,
+                new ItemStack(Items.DIRT));
+        far.setNoGravity(true);
+        far.setDeltaMovement(.1, 0, 0);
+        level.addFreshEntity(far);
+        require(Conveyors.work(level, farBelt, level.getBlockState(farBelt))
+                        && far.isAlive() && far.getItem().getCount() == 1 && farContainer.isEmpty(),
+                "far item is not inserted before reaching the output face");
+    }
+
+    private void placeBelt(BlockPos pos, Direction direction) {
+        level.setBlock(pos, Content.MECHANICAL_CONVEYOR.defaultBlockState()
+                .setValue(BlockStateProperties.FACING, direction), 3);
+    }
+
+    private ItemEntity itemAtContact(BlockPos belt, Direction direction, ItemStack stack) {
+        BlockPos output = belt.relative(direction);
+        if (direction.getAxis().isHorizontal()) output = output.above();
+        var shape = level.getBlockState(output).getCollisionShape(level, output).bounds();
+        ItemEntity item = new ItemEntity(level, belt.getX() + .5, belt.getY() + 1, belt.getZ() + .5, stack);
+        double x = output.getX() + shape.minX + (shape.maxX - shape.minX) / 2;
+        double y = output.getY() + shape.minY;
+        double z = output.getZ() + shape.minZ + (shape.maxZ - shape.minZ) / 2;
+        if (direction.getAxis() == Direction.Axis.X) {
+            double face = output.getX() + (direction == Direction.EAST ? shape.minX : shape.maxX);
+            x = face - direction.getStepX() * item.getBbWidth() / 2;
+        } else if (direction.getAxis() == Direction.Axis.Z) {
+            double face = output.getZ() + (direction == Direction.SOUTH ? shape.minZ : shape.maxZ);
+            z = face - direction.getStepZ() * item.getBbWidth() / 2;
+        } else if (direction == Direction.UP) {
+            y = output.getY() + shape.minY - item.getBbHeight();
+        } else {
+            y = output.getY() + shape.maxY;
+        }
+        item.setPos(x, y, z);
+        item.setNoGravity(true);
+        item.setDeltaMovement(direction.getStepX() * .1, direction.getStepY() * .1, direction.getStepZ() * .1);
+        level.addFreshEntity(item);
+        return item;
+    }
+
+    private void require(boolean ok, String description) {
+        if (!ok) throw new AssertionError(description);
+        checks.add(description);
+    }
+
+    private void finish(Throwable error) {
+        if (done) return;
+        done = true;
+        if (error != null) error.printStackTrace();
+        if (level != null) {
+            for (var entity : level.getEntitiesOfClass(ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(ORIGIN).inflate(40, 8, 16))) entity.discard();
+            for (int x = 99; x <= 122; x++) for (int y = 79; y <= 81; y++) for (int z = 99; z <= 114; z++)
+                level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+            level.setChunkForced(6, 6, false);
+            level.setChunkForced(7, 6, false);
+            level.setChunkForced(6, 7, false);
+            level.setChunkForced(7, 7, false);
+        }
+        try {
+            var result = new LinkedHashMap<String, Object>();
+            result.put("status", error == null ? "PASS" : "FAIL");
+            result.put("checks", checks);
+            if (error != null) result.put("error", error.toString());
+            Files.writeString(Path.of(System.getProperty("gv2.beamWork"), "conveyor-container.json"),
+                    new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(result));
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+}

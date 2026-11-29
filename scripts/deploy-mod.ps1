@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory)][string]$JarPath,
     [string]$ModId = 'govnoshevanie2',
-    [ValidateRange(1, 10)][int]$KeepBackups = 1
+    [ValidateRange(1, 10)][int]$KeepBackups = 1,
+    [switch]$Remote
 )
 $ErrorActionPreference = 'Stop'
 if ($ModId -notmatch '^[a-z][a-z0-9_-]*$') { throw 'ModId must be a simple registry namespace.' }
@@ -10,6 +11,14 @@ $root = Split-Path -Parent $PSScriptRoot
 $mods = Join-Path $root 'server\mods'
 $source = (Resolve-Path -LiteralPath $JarPath).Path
 if ([IO.Path]::GetExtension($source) -ne '.jar') { throw 'JarPath must point to a .jar file.' }
+if ($Remote) {
+    if ($KeepBackups -ne 1) { throw 'Remote deployments retain one backup.' }
+    if ($PSCmdlet.ShouldProcess('remote mods directory', 'Deploy verified jar after world/Ledger saves')) {
+        & python (Join-Path $PSScriptRoot 'remote-deploy.py') --jar $source --mod-id $ModId
+        if ($LASTEXITCODE -ne 0) { throw 'Remote deployment failed; inspect the reported stage.' }
+    }
+    return
+}
 if (Get-CimInstance Win32_Process -Filter "Name = 'java.exe'" | Where-Object {
     $_.CommandLine -like "*$root*" -and $_.CommandLine -like '*fabric-server-launch*'
 }) { throw 'Stop the server and wait for world/Ledger saves before deploying.' }

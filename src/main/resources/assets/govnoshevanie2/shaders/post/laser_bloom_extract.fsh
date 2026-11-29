@@ -1,5 +1,6 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
+#include <govnoshevanie2:laser_material.glsl>
 
 uniform sampler2D SceneSampler;
 layout(location = 0) out vec4 fragColor;
@@ -19,10 +20,10 @@ void main() {
             ivec2 p = min(sourceBegin + ivec2(x, y), sceneSize - ivec2(1));
             vec4 pixel = texelFetch(SceneSampler, p, 0);
             int marker = int(round(pixel.a * 255.0));
-            if (marker == 247) {
+            if (marker == RED_LASER_SCENE_TAG) {
                 float strength = clamp((pixel.r - max(pixel.g, pixel.b)) / (220.0 / 255.0), 0.0, 1.0);
                 selected = max(selected, vec3(1.0, 35.0 / 255.0, 30.0 / 255.0) * strength);
-            } else if (marker == 246) {
+            } else if (marker == CYAN_LASER_SCENE_TAG) {
                 float strength = clamp((min(pixel.g, pixel.b) - pixel.r) / (210.0 / 255.0), 0.0, 1.0);
                 selected = max(selected, vec3(15.0 / 255.0, 225.0 / 255.0, 1.0) * strength);
             }

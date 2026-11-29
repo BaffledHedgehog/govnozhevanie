@@ -17,13 +17,19 @@ public final class BeamBloomClientProbe implements ClientModInitializer {
     private final Map<String,Object> checks=new LinkedHashMap<>();
     private int ticks,phase,age,settled;private boolean done;private Path work;
     private int burstSeen=-1;
+    private boolean authenticated;
     private final Map<Integer,List<List<Integer>>> waveSamples=new TreeMap<>();
     private final Set<Integer> castColors=new TreeSet<>();private int castCount,castPeakAt=-1;private boolean castShot;
     private static final Identifier NATIVE=Identifier.withDefaultNamespace("end_of_frame"),OFF=Identifier.fromNamespaceAndPath("gv2_beam_probe","off");
     public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(this::tick);}
-    private void tick(Minecraft mc){if(done)return;if(++ticks>1200){finish(mc,"TIMEOUT");return;}
+    private void tick(Minecraft mc){if(done)return;if(++ticks>1800){finish(mc,"TIMEOUT");return;}
         var server=mc.getCurrentServer();if(server!=null)server.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
         if(mc.player==null||mc.level==null||mc.gui.screen()!=null||mc.gui.overlay()!=null){settled=0;return;}
+        if(!authenticated){
+            mc.player.connection.sendCommand("register gv2-isolated-render gv2-isolated-render");
+            mc.player.connection.sendCommand("login gv2-isolated-render");
+            authenticated=true;
+        }
         if(++settled<30)return;work=mc.gameDirectory.toPath().getParent();mc.player.setYRot(0);mc.player.setXRot(-10);age++;
         try{
             if(phase==0&&Files.exists(work.resolve("beam-ready"))){GameRenderer.END_OF_FRAME_POST_EFFECT=OFF;next();}
@@ -78,8 +84,17 @@ public final class BeamBloomClientProbe implements ClientModInitializer {
                     }
                 }
                 if(!castShot&&castPeakAt>=0&&age>=castPeakAt+2){shot(mc,"crimson-casting-star.png");castShot=true;}
-                if(age>30&&Files.exists(work.resolve("cast-finished"))){checks.put("cast_star_frames",castCount);checks.put("cast_star_pulse_values",castColors);finish(mc,"CAPTURED");}
+                if(age>30&&Files.exists(work.resolve("cast-finished"))){checks.put("cast_star_frames",castCount);checks.put("cast_star_pulse_values",castColors);Files.writeString(work.resolve("ocean-prepare"),"ready");next();}
             }
+            else if(phase==13&&Files.exists(work.resolve("ocean-ready"))&&age>30){
+                mc.player.setYRot(0);mc.player.setXRot(0);mc.player.setOldRot();
+                checks.put("ocean_player_in_water",mc.player.isInWater());
+                checks.put("ocean_warm_biome",mc.level.getBiome(mc.player.blockPosition()).is(net.minecraft.world.level.biome.Biomes.WARM_OCEAN));
+                GameRenderer.END_OF_FRAME_POST_EFFECT=OFF;next();
+            }
+            else if(phase==14&&age>20){shot(mc,"ocean-off.png");GameRenderer.END_OF_FRAME_POST_EFFECT=NATIVE;next();}
+            else if(phase==15&&age>20){shot(mc,"ocean-on.png");GameRenderer.END_OF_FRAME_POST_EFFECT=Identifier.fromNamespaceAndPath("gv2_beam_probe","mask");next();}
+            else if(phase==16&&age>15){shot(mc,"ocean-mask.png");finish(mc,"CAPTURED");}
         }catch(Throwable e){checks.put("error",e.toString());finish(mc,"FAIL");}
     }
     private void next(){phase++;age=0;}

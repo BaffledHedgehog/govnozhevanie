@@ -1,5 +1,6 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
+#include <govnoshevanie2:laser_material.glsl>
 
 uniform sampler2D SceneSampler;
 uniform sampler2D BloomSampler;
@@ -10,6 +11,6 @@ void main() {
     vec4 scene = texelFetch(SceneSampler, pixel, 0);
     vec3 bloom = texture(BloomSampler, gl_FragCoord.xy / vec2(textureSize(SceneSampler, 0))).rgb;
     int marker = int(round(scene.a * 255.0));
-    float alpha = marker == 247 || marker == 246 ? 1.0 : scene.a;
+    float alpha = marker == RED_LASER_SCENE_TAG || marker == CYAN_LASER_SCENE_TAG ? 1.0 : scene.a;
     fragColor = vec4(scene.rgb + bloom * 1.3, alpha);
 }

@@ -28,7 +28,9 @@ public final class CopperContactPriorityProbe implements ModInitializer {
                         .setValue(BlockStateProperties.POWERED,true);
                 if(!level.getBlockState(ROD).equals(rod))level.setBlock(ROD,rod,3);
             }
-            if(first!=null){double y=phase==3?90:81;first.setPos(41.5,y,40.25);second.setPos(41.5,y,40.75);
+            // Centers lie outside the whole network's Z bounds; only their boxes touch
+            // the wire's north/south faces, without contacting the heart or conveyor.
+            if(first!=null){double y=phase==3?90:80.4;first.setPos(41.5,y,39.6);second.setPos(41.5,y,41.4);
                 first.setDeltaMovement(Vec3.ZERO);second.setDeltaMovement(Vec3.ZERO);}
         });
         ServerTickEvents.END_SERVER_TICK.register(server->{if(done)return;try{
@@ -40,7 +42,7 @@ public final class CopperContactPriorityProbe implements ModInitializer {
                 phase=1;return;}
             var c=CopperNetworks.get(level).members.get(WIRE.asLong());
             if(c==null||c.dirty)return;
-            if(phase==1){first=cow(41.5,40.25);second=cow(41.5,40.75);
+            if(phase==1){first=cow(41.5,39.6);second=cow(41.5,41.4);
                 item=new ItemEntity(level,42.5,81,40.5,new ItemStack(Items.DIRT));item.setNoGravity(true);item.setDeltaMovement(Vec3.ZERO);level.addFreshEntity(item);
                 phase=2;age=0;return;}
             age++;

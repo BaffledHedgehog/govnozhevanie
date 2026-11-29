@@ -23,6 +23,7 @@ public final class BeamBloomFixture implements ModInitializer {
     private WorldBeam exchange;private MinerLaser miner;
     private CrimsonCircle circle;private net.minecraft.world.entity.monster.skeleton.WitherSkeleton circleOwner;private int circleTicks;
     private CrimsonWitherSkeleton.State casting;private int castTicks;
+    private boolean oceanPrepared;
     public void onInitialize(){
         PolymerResourcePackUtils.addModAssets("gv2_beam_probe");
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->{if(handler.player.getGameProfile().name().equals("GV2BloomTest")){viewer=handler.player;ticks=0;}});
@@ -61,7 +62,7 @@ public final class BeamBloomFixture implements ModInitializer {
             }
             if(!wave&&Files.exists(WORK.resolve("wave-prepare"))){
                 var level=viewer.level();viewer.teleportTo(level,.5,80,.5,Set.of(),0,0,true);
-                viewer.setGameMode(GameType.SURVIVAL);viewer.getAbilities().flying=true;viewer.onUpdateAbilities();
+                viewer.setGameMode(GameType.SURVIVAL);viewer.getAbilities().mayfly=true;viewer.getAbilities().flying=true;viewer.onUpdateAbilities();
                 for(int z:new int[]{15,55,95,145}){
                     var c=new net.minecraft.world.level.ChunkPos(0,z>>4);forced.add(c);level.setChunkForced(c.x(),c.z(),true);
                     var p=new BlockPos(0,81,z);blocks.add(p);level.setBlock(p,Blocks.IRON_ORE.defaultBlockState(),3);
@@ -93,6 +94,34 @@ public final class BeamBloomFixture implements ModInitializer {
                 casting.tick();
                 if(castTicks>=18){casting.close();casting=null;Files.writeString(WORK.resolve("cast-finished"),"ready");}
             }
+            if(!oceanPrepared&&Files.exists(WORK.resolve("ocean-prepare"))){
+                var level=viewer.level();
+                var warm=level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME)
+                        .getOrThrow(net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
+                var biomeChunks=new ArrayList<net.minecraft.world.level.chunk.LevelChunk>();
+                for(int cx=-1;cx<=0;cx++)for(int cz=-1;cz<=0;cz++){
+                    var chunk=level.getChunkSource().getChunkNow(cx,cz);
+                    if(chunk==null)throw new AssertionError("ocean fixture chunk not loaded");
+                    chunk.fillBiomesFromNoise((x,y,z)->warm);chunk.markUnsaved();biomeChunks.add(chunk);
+                }
+                // Use the normal chunk packet path so AntiXray binds its serialization context.
+                for(var chunk:biomeChunks)viewer.connection.send(new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(
+                        chunk,level.getLightEngine(),null,null));
+                for(int x=-4;x<=4;x++)for(int z=-1;z<=9;z++){
+                    place(level,new BlockPos(x,79,z),Blocks.GLASS);
+                    for(int y=80;y<=86;y++)if(x==-4||x==4||z==-1||z==9||y==86)
+                        place(level,new BlockPos(x,y,z),Blocks.GLASS);
+                }
+                for(int x=-3;x<=3;x++)for(int z=0;z<=8;z++)for(int y=80;y<=85;y++)
+                    place(level,new BlockPos(x,y,z),Blocks.WATER);
+                for(int x:new int[]{-2,0,2})for(int z:new int[]{3,5,7}){
+                    for(int y=80;y<84;y++)place(level,new BlockPos(x,y,z),Blocks.KELP_PLANT);
+                    place(level,new BlockPos(x,84,z),Blocks.KELP);
+                }
+                viewer.setGameMode(GameType.CREATIVE);viewer.getAbilities().flying=true;viewer.onUpdateAbilities();
+                viewer.teleportTo(level,.5,81,.5,Set.of(),0,0,true);
+                oceanPrepared=true;Files.writeString(WORK.resolve("ocean-ready"),"ready");
+            }
         }catch(Exception e){throw new RuntimeException(e);}});
     }
     private void cleanup(){
@@ -101,5 +130,8 @@ public final class BeamBloomFixture implements ModInitializer {
         if(exchange!=null){exchange.close();exchange=null;}if(miner!=null){miner.destroy();miner=null;}
         if(viewer!=null){for(var p:wall)viewer.level().setBlock(p,Blocks.AIR.defaultBlockState(),3);for(var p:blocks)viewer.level().setBlock(p,Blocks.AIR.defaultBlockState(),3);for(var c:forced)viewer.level().setChunkForced(c.x(),c.z(),false);}
         wall.clear();blocks.clear();viewer=null;
+    }
+    private void place(net.minecraft.server.level.ServerLevel level,BlockPos pos,net.minecraft.world.level.block.Block block){
+        blocks.add(pos);level.setBlock(pos,block.defaultBlockState(),3);
     }
 }

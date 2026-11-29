@@ -71,10 +71,10 @@ public final class PhantomPearls {
 
     private static void appendPearlLore(ItemStack client) {
         var lore = new ArrayList<>(client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+        lore.removeIf(line -> line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text
+                && text.getKey().equals("item.minecraft.ender_pearl.description.2"));
         var hint = Content.description("item.minecraft.ender_pearl.description");
         if (!lore.contains(hint)) lore.add(hint);
-        var lastPearlHint = Content.description("item.minecraft.ender_pearl.description.2");
-        if (!lore.contains(lastPearlHint)) lore.add(lastPearlHint);
         client.set(DataComponents.LORE, new ItemLore(lore));
     }
 

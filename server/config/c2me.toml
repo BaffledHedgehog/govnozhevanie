@@ -61,7 +61,7 @@ threadPoolPriorityPreset = "default"
 applyBoostingForRenderThread = "default"
 # ================================================================
 # (Default: 8) Configures the parallelism of global executor
-globalExecutorParallelism = 2
+globalExecutorParallelism = 1
 
 [fixes]
 	# ================================================================

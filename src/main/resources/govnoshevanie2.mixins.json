@@ -69,6 +69,7 @@
     "CorpseDamageProtectionMixin",
     "StoryCursorMixin",
     "BoatDismountSyncMixin",
+    "BoatPlacementSurfaceMixin",
     "ContainerClickPublicationMixin",
     "ContainerSlotSyncMixin",
     "StackSizeComponentWireMixin",

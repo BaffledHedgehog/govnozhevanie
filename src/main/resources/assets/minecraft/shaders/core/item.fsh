@@ -7,6 +7,7 @@
 #include <minecraft:fog.glsl>
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:oit.glsl>
+#include <govnoshevanie2:laser_material.glsl>
 
 uniform sampler2D Sampler0;
 
@@ -130,8 +131,8 @@ void main() {
     // Carry private beam IDs in alpha to the always-run end-of-frame effect.
     // The scene remains fully depth tested; the post pass only blooms visible pixels.
     #ifndef OIT_ACCUMULATE
-        if (exchangerLaser || castingStar) fragColor.a = 247.0 / 255.0;
-        else if (minerLaser) fragColor.a = 246.0 / 255.0;
+        if (exchangerLaser || castingStar) fragColor.a = float(RED_LASER_SCENE_TAG) / 255.0;
+        else if (minerLaser) fragColor.a = float(CYAN_LASER_SCENE_TAG) / 255.0;
     #endif
     #endif
 }
