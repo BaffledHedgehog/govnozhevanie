@@ -1,10 +1,12 @@
 {
   "replace": false,
   "values": [
-    "govnoshevanie2:serenotenous_ore",
+    "govnoshevanie2:cartographic_scanner",
+    "govnoshevanie2:laser_exchanger",
+    "govnoshevanie2:living_drill",
+    "govnoshevanie2:mechanical_conveyor",
     "govnoshevanie2:mechanism_heart",
     "govnoshevanie2:miner_core",
-    "govnoshevanie2:living_drill",
-    "govnoshevanie2:cartographic_scanner"
+    "govnoshevanie2:serenotenous_ore"
   ]
 }

@@ -124,5 +124,14 @@
         "preload": true
       }
     ]
+  },
+  "resonator_use": {
+    "subtitle": "subtitles.govnoshevanie2.resonator_use",
+    "sounds": [
+      {
+        "name": "govnoshevanie2:resonator_use",
+        "preload": true
+      }
+    ]
   }
 }

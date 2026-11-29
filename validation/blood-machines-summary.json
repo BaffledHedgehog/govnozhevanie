@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "offline_build": "full build including generationRulesTest, exit 0",
+  "native_checks": "two-process restart and final artifact server checks passed",
+  "client": "Sodium 0.9.2 real client, native hold use/cooldown/private wave and visual review",
+  "scope": "Local isolated server only; production server and remote server unchanged",
+  "artifact_sha256": "5d9dfbff41d73f82e25d930499fe3a5398070025d101d10f6eee1c056b3dfbe7",
+  "shutdown": "Clean server stop, all dimensions saved and Ledger database queue drained",
+  "source_review": "Independent bounded source review found no confirmed correctness defects"
+}

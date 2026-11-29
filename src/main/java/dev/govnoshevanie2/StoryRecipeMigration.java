@@ -21,9 +21,11 @@ import java.util.Optional;
 public final class StoryRecipeMigration {
     static final AttachmentType<Boolean> MIGRATED = AttachmentRegistry.create(
             Govnoshevanie2.id("story_recipe_migration"), builder -> builder.persistent(Codec.BOOL).copyOnDeath());
-    static final List<String> BOOK_RECIPES = List.of("mechanism_heart", "miner_core", "cartographic_scanner");
+    static final List<String> BOOK_RECIPES = List.of("mechanism_heart", "miner_core", "cartographic_scanner", "mechanical_conveyor", "laser_exchanger", "voltmeter");
     private static final List<ResourceKey<Recipe<?>>> GATED_RECIPES = BOOK_RECIPES.stream()
-            .<ResourceKey<Recipe<?>>>map(name -> ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id(name))).toList();
+            .flatMap(name -> bookRecipes(name).stream()).toList();
+    private static final AttachmentType<Boolean> NEW_DISCOVERY_MIGRATED = AttachmentRegistry.create(
+            Govnoshevanie2.id("crimson_mechanism_discovery_v1"),builder->builder.persistent(Codec.BOOL).copyOnDeath());
     private static final AttachmentType<Boolean> VANILLA_DISCOVERY_MIGRATED = AttachmentRegistry.create(
             Govnoshevanie2.id("vanilla_recipe_discovery_v1"), builder -> builder.persistent(Codec.BOOL).copyOnDeath());
     static final AttachmentType<Boolean> DISCOVERY_MIGRATED = AttachmentRegistry.create(
@@ -55,6 +57,16 @@ public final class StoryRecipeMigration {
         }
         migrateDiscoveryRecipes(player);
         migrateVanillaRecipes(player);
+        if(!Boolean.TRUE.equals(target.getAttached(NEW_DISCOVERY_MIGRATED))){
+            var inventory=player.getInventory();
+            for(int slot=0;slot<inventory.getContainerSize();slot++)if(!inventory.getItem(slot).isEmpty())
+                net.minecraft.advancements.triggers.CriteriaTriggers.INVENTORY_CHANGED.trigger(player,inventory,inventory.getItem(slot));
+            target.setAttached(NEW_DISCOVERY_MIGRATED,true);
+        }
+    }
+    static List<ResourceKey<Recipe<?>>> bookRecipes(String name){
+        var names=name.equals("voltmeter")?Voltmeters.WOODS.stream().map(wood->wood+"_voltmeter").toList():List.of(name);
+        return names.stream().<ResourceKey<Recipe<?>>>map(id->ResourceKey.create(Registries.RECIPE,Govnoshevanie2.id(id))).toList();
     }
 
     /** Reuse the native predicates and event for items already held when discovery rules are installed. */

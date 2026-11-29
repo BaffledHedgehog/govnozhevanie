@@ -11,6 +11,7 @@ const float SCOPE_ORE_MARKER_ALPHA = 248.0 / 255.0;
 
 void main() {
     vec4 pixel = texelFetch(InSampler, ivec2(gl_FragCoord.xy), 0);
+    if (abs(pixel.a - 245.0 / 255.0) < 0.0015) { fragColor = vec4(0.0); return; }
     ivec2 headerOrigin = textureSize(InSampler, 0) / 2 - ivec2(1);
     vec4 control = texelFetch(InSampler, headerOrigin, 0);
     bool scopeActive = all(lessThan(abs(control.rgb - SCOPE_CONTROL), vec3(1.5 / 255.0))) &&

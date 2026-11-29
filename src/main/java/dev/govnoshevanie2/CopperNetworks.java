@@ -40,7 +40,7 @@ public final class CopperNetworks {
             net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(Govnoshevanie2.id("mechanism_piston_pulse"));
     private static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Long> SHOCK_UNTIL =
             net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(Govnoshevanie2.id("copper_shock_until"));
-    static final int HEART = 1, RESPONSIVE = 2, CONTAINER = 1, CORE = 2, ROD = 4, POWERED = 8, SCANNER = 16;
+    static final int HEART = 1, RESPONSIVE = 2, CONTAINER = 1, CORE = 2, ROD = 4, POWERED = 8, SCANNER = 16, CONVEYOR = 32;
     private CopperNetworks() {}
 
     public static void initialize() {
@@ -114,7 +114,7 @@ public final class CopperNetworks {
     static float contactDamage(int voltage) { return .1f + (voltage - 10) * .012f; }
     private static int nodeFlags(BlockState state) {
         if (state.is(Content.MECHANISM_HEART)) return HEART;
-        if (state.is(Content.MINER_CORE) || state.is(Content.CARTOGRAPHIC_SCANNER)) return RESPONSIVE;
+        if (state.is(Content.MINER_CORE) || state.is(Content.CARTOGRAPHIC_SCANNER) || state.is(Content.MECHANICAL_CONVEYOR)) return RESPONSIVE;
         if (!CopperContacts.isConductor(state)) return -1;
         return state.hasProperty(BlockStateProperties.POWERED) ? RESPONSIVE : 0;
     }
@@ -202,6 +202,7 @@ public final class CopperNetworks {
             int flags = 0;
             if (state.is(Content.MINER_CORE)) flags |= CORE;
             if (state.is(Content.CARTOGRAPHIC_SCANNER)) flags |= SCANNER;
+            if (state.is(Content.MECHANICAL_CONVEYOR)) flags |= CONVEYOR;
             if (state.getBlock() instanceof LightningRodBlock) flags |= ROD | (state.getValue(BlockStateProperties.POWERED) ? POWERED : 0);
             var entity = chunk.getBlockEntity(pos);
             if (entity instanceof Container || entity == null && state.hasBlockEntity() && !state.is(Blocks.MOVING_PISTON)) flags |= CONTAINER;
@@ -228,7 +229,13 @@ public final class CopperNetworks {
             if (data.nodes.containsKey(pos.asLong())) seeds.add(pos.asLong());
             revision++;
         }
+        void remoteChanged(BlockPos pos) {
+            var state=stateAt(pos);
+            if(state!=null&&nodeFlags(state)>=0)putNode(pos.asLong(),nodeFlags(state));
+            scheduleAround(pos);
+        }
         void changed(BlockPos pos, BlockState old, BlockState state) {
+            if (old.is(Content.LASER_EXCHANGER) && !state.is(Content.LASER_EXCHANGER)) LaserExchangers.removed(level,pos);
             int before = nodeFlags(old), after = nodeFlags(state);
             if (old.is(Content.MINER_CORE) && !state.is(Content.MINER_CORE)) {
                 var miner = data.miners.remove(pos.asLong());
@@ -283,7 +290,7 @@ public final class CopperNetworks {
                 int previousEffective = previous < 0 ? 0 : previous;
                 int currentEffective = attachedFlags < 0 ? 0 : attachedFlags;
                 int changedFlags = previousEffective ^ currentEffective;
-                if ((changedFlags & (CONTAINER | CORE | ROD | POWERED | SCANNER)) != 0
+                if ((changedFlags & (CONTAINER | CORE | ROD | POWERED | SCANNER | CONVEYOR)) != 0
                         || geometryChanged && (currentEffective & CONTAINER) != 0)
                     refreshPorts(component, (changedFlags & (ROD | POWERED)) != 0);
                 if (component.rods > 0 || component.voltage > 0 || !component.pulses.isEmpty()) active.add(component);
@@ -294,7 +301,7 @@ public final class CopperNetworks {
             var oldCores = new LongOpenHashSet(component.cores); component.cores.clear();
             for (var entry : component.endpoints.long2IntEntrySet()) {
                 long packed = entry.getLongKey(); int flags = entry.getIntValue();
-                if ((flags & (CORE | SCANNER)) != 0) component.cores.add(packed);
+                if ((flags & (CORE | SCANNER | CONVEYOR)) != 0) component.cores.add(packed);
                 if ((flags & CONTAINER) != 0) {
                     var pos = BlockPos.of(packed);
                     for (var direction : Direction.values()) if (component.nodes.contains(pos.relative(direction).asLong())
@@ -440,16 +447,19 @@ public final class CopperNetworks {
                 int available=(int)Math.min(Integer.MAX_VALUE,supplied);
                 if (component.power != null) component.power.begin(component);
                 long[] cores=component.corePositions;
-                for (int i=0;i<cores.length && available>=10;i++) {
+                for (int i=0;i<cores.length && available>=1;i++) {
                     long packed=cores[(i+component.rotation)%cores.length];
                     var pos=BlockPos.of(packed); var chunk=chunk(pos);
                     if (chunk==null) continue;
-                    boolean scanner = chunk.getBlockState(pos).is(Content.CARTOGRAPHIC_SCANNER);
-                    if (!scanner && !chunk.getBlockState(pos).is(Content.MINER_CORE)) continue;
-                    int price = scanner ? 10 : 50;
+                    var blockState = chunk.getBlockState(pos);
+                    boolean scanner = blockState.is(Content.CARTOGRAPHIC_SCANNER), conveyor = blockState.is(Content.MECHANICAL_CONVEYOR);
+                    if (!scanner && !conveyor && !blockState.is(Content.MINER_CORE)) continue;
+                    int price = conveyor ? 1 : scanner ? 10 : 50;
                     if (available < price || component.power != null && !component.power.reserve(packed, price)) continue;
                     boolean worked;
-                    if (scanner) {
+                    if (conveyor) {
+                        worked = Conveyors.work(level,pos,blockState);
+                    } else if (scanner) {
                         var state = data.scanners.computeIfAbsent(packed, ignored -> new CartographicScanner.State());
                         worked = CartographicScanner.work(level, pos, state);
                     } else {
@@ -492,6 +502,7 @@ public final class CopperNetworks {
                 if (level.getChunkSource().getChunkNow(x,z)==null) continue;
                 var bounds=new AABB(x*16-.02,level.getMinY(),z*16-.02,(x+1)*16+.02,level.getMaxY(),(z+1)*16+.02);
                 for (var entity:level.getEntitiesOfClass(Entity.class,bounds,e -> !e.isRemoved() && !e.isSpectator())) {
+                    if (entity instanceof net.minecraft.world.entity.item.ItemEntity) continue;
                     if (entity instanceof net.minecraft.world.entity.decoration.ItemFrame frame
                             && CartographicScanner.protectsFrame(frame)) continue;
                     if (!shockSeen.add(entity.getId())) continue;
@@ -579,6 +590,14 @@ public final class CopperNetworks {
                             }
                             else if (chunk(neighbor)==null && !data.terminals.containsKey(next)) explore(neighbor);
                         }
+                    }
+                    long peer = LaserExchangers.peer(level,packed);
+                    if (peer != Long.MIN_VALUE) {
+                        var remote = BlockPos.of(peer);
+                        if (kind(remote)>=0) {
+                            current.links.computeIfAbsent(packed,ignored->new LongArrayList()).add(peer);
+                            if (queued.add(peer)) frontier.enqueue(peer);
+                        } else if (chunk(remote)==null) explore(remote);
                     }
                 }
                 return false;

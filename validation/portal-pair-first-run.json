@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "Overworld and Nether loaded",
+    "first Overworld endpoint pairs with shared Nether portal transition: minecraft:the_nether (23.5, 70.0, 24.5)",
+    "first Overworld endpoint pairs with shared Nether portal native teleport applied",
+    "second Overworld endpoint pairs with shared Nether portal transition: minecraft:the_nether (23.5, 70.0, 24.5)",
+    "second Overworld endpoint pairs with shared Nether portal native teleport applied",
+    "player B NBT saved while in Nether after vanilla outbound transition",
+    "player B remains at shared Nether portal for restart",
+    "phase one player NBT artifact written"
+  ],
+  "failures": [],
+  "status": "PASS"
+}

@@ -89,7 +89,12 @@
     "async.ServerPlayerMixin",
     "async.SlotMixin",
     "async.StructureCheckMixin",
-    "async.StructureManagerMixin"
+    "async.StructureManagerMixin",
+    "BloodWandDamageMixin",
+    "MendingExperienceMixin",
+    "VoltmeterDropsMixin",
+    "BloodLootingMixin",
+    "BloodLootChanceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

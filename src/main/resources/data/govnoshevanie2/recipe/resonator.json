@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": ["232", "212", " 1 "],
+  "key": {
+    "1": "minecraft:iron_ingot",
+    "2": "minecraft:echo_shard",
+    "3": "govnoshevanie2:crimson_heart"
+  },
+  "result": {"id": "govnoshevanie2:resonator"}
+}

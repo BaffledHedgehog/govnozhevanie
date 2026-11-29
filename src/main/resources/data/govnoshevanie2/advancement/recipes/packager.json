@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "copper_ingot": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "minecraft:copper_ingot"}]}},
+    "iron_block": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "minecraft:iron_block"}]}},
+    "quartz": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "minecraft:quartz"}]}},
+    "polished_deepslate": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "minecraft:polished_deepslate"}]}}
+  },
+  "requirements": [["copper_ingot", "iron_block", "quartz", "polished_deepslate"]],
+  "rewards": {"recipes": ["govnoshevanie2:packager"]}
+}

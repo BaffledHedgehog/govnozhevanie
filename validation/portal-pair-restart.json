@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "failures": [],
+  "checks": [
+    "phase one passed and root restarted the server",
+    "Overworld and Nether loaded after restart",
+    "Overworld endpoint A chunk is cold before any endpoint block reads",
+    "Overworld endpoint B chunk is cold before any endpoint block reads",
+    "saved player B restored in the Nether after process restart",
+    "restored player B is near shared Nether endpoint",
+    "global pair and saved per-player preference return to B after restart transition: minecraft:overworld (256.5, 160.0, 128.5)",
+    "global pair and saved per-player preference return to B after restart native teleport applied",
+    "linked cold endpoint B loaded by native transition validation",
+    "new player without route attachment resolves one-to-many global pairs by scaled proximity to A",
+    "global-only linked cold endpoint A loaded by native transition validation"
+  ]
+}

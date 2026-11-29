@@ -1,0 +1,17 @@
+{
+  "key": {
+    "2": "minecraft:copper_ingot",
+    "1": "minecraft:pale_oak_sign",
+    "3": "minecraft:iron_ingot"
+  },
+  "category": "equipment",
+  "pattern": [
+    "   ",
+    "213",
+    "   "
+  ],
+  "result": {
+    "id": "govnoshevanie2:pale_oak_voltmeter"
+  },
+  "type": "minecraft:crafting_shaped"
+}

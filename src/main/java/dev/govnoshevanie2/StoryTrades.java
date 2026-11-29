@@ -113,10 +113,8 @@ public final class StoryTrades {
 
         var names = StoryRecipeMigration.BOOK_RECIPES;
         String name = names.get(level.getRandom().nextInt(names.size()));
-        ResourceKey<Recipe<?>> recipe = ResourceKey.create(Registries.RECIPE,
-                Govnoshevanie2.id(name));
         ItemStack book = new ItemStack(Items.KNOWLEDGE_BOOK);
-        book.set(DataComponents.RECIPES, List.of(recipe));
+        book.set(DataComponents.RECIPES, StoryRecipeMigration.bookRecipes(name));
         String titleKey = "item.govnoshevanie2." + name + "_knowledge_book";
         book.set(DataComponents.CUSTOM_NAME, Component.translatable(titleKey)
                 .withStyle(style -> style.withColor(ChatFormatting.WHITE).withItalic(false)));

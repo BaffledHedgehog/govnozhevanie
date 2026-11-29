@@ -18,6 +18,7 @@ def validate_item_atlas(archive: zipfile.ZipFile, names: set[str], errors: list[
     """Ensure custom textures referenced by item models are emitted by the item atlas."""
     cached_jar = Path.home() / ".gradle/caches/fabric-loom/26.3/minecraft-client.jar"
     atlas_textures: set[str] = set()
+    block_atlas_textures: set[str] = set()
     for atlas_name in ("assets/minecraft/atlases/items.json", "assets/minecraft/atlases/blocks.json"):
         try:
             if atlas_name in names:
@@ -41,6 +42,8 @@ def validate_item_atlas(archive: zipfile.ZipFile, names: set[str], errors: list[
                 if texture_file.startswith(asset_prefix) and texture_marker in texture_file and texture_file.endswith(".png"):
                     namespace, relative = texture_file[len(asset_prefix):].split(texture_marker, 1)
                     atlas_textures.add(f"{namespace}:{prefix}{relative[:-4]}")
+                    if atlas_name.endswith("/blocks.json"):
+                        block_atlas_textures.add(f"{namespace}:{prefix}{relative[:-4]}")
 
     for name in sorted(n for n in names if n.startswith("assets/govnoshevanie2/models/item/") and n.endswith(".json")):
         model = json.loads(archive.read(name))
@@ -55,6 +58,16 @@ def validate_item_atlas(archive: zipfile.ZipFile, names: set[str], errors: list[
             texture_id = f"{namespace}:{path}"
             if namespace == "govnoshevanie2" and texture_id not in atlas_textures:
                 errors.append(f"Item model texture is outside the item atlas: {name} -> {texture_id}")
+    for name in sorted(n for n in names if n.startswith("assets/govnoshevanie2/models/block/") and n.endswith(".json")):
+        for texture in json.loads(archive.read(name)).get("textures", {}).values():
+            if isinstance(texture, dict):
+                texture = texture.get("sprite")
+            if isinstance(texture, str) and texture.startswith("govnoshevanie2:") and texture not in block_atlas_textures:
+                errors.append(f"Block model texture is outside the block atlas: {name} -> {texture}")
+    for model in ("packager_empty", "packager_full"):
+        name = f"assets/govnoshevanie2/models/item/{model}.json"
+        if name in names and "particle" not in json.loads(archive.read(name)).get("textures", {}):
+            errors.append(f"Packager model lacks its native particle sprite: {name}")
 
 
 def validate_telescope_content(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
@@ -393,7 +406,8 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             recipe = json.loads(archive.read(name))
             if recipe.get("type", "").startswith("minecraft:crafting_"):
                 expected.add("govnoshevanie2:" + name[len(prefix):-5])
-    book_gated = {"govnoshevanie2:mechanism_heart", "govnoshevanie2:miner_core", "govnoshevanie2:cartographic_scanner"}
+    book_gated = {"govnoshevanie2:" + name for name in ("mechanism_heart", "miner_core", "cartographic_scanner", "mechanical_conveyor", "laser_exchanger")}
+    book_gated |= {name for name in expected if name.endswith("_voltmeter")}
     vanilla_gates = set()
     def ingredient_ids(value):
         if isinstance(value, str):
@@ -438,6 +452,15 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
     expected -= book_gated
     expected -= vanilla_gates
     expected -= {f"govnoshevanie2:{name}" for name in discovery_gates}
+    for recipe in ("blood_wand", "resonator", "packager"):
+        gate_path = f"data/govnoshevanie2/advancement/recipes/{recipe}.json"
+        gate = json.loads(archive.read(gate_path)) if gate_path in names else {}
+        criteria = gate.get("criteria", {})
+        if (not criteria or any(c.get("trigger") != "minecraft:inventory_changed" for c in criteria.values())
+                or gate.get("requirements") != [list(criteria)]
+                or gate.get("rewards", {}).get("recipes") != [f"govnoshevanie2:{recipe}"]):
+            errors.append(f"Invalid native ingredient discovery gate: {recipe}")
+        expected.discard(f"govnoshevanie2:{recipe}")
     awarded = set(advancement.get("rewards", {}).get("recipes", []))
     if awarded != expected:
         errors.append("Recipe book does not unlock every custom crafting recipe")

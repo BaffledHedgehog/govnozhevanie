@@ -1,0 +1,28 @@
+{
+  "real_client_continuous_hold": true,
+  "real_client_wand_circles": true,
+  "native_incoming_damage_modifiers": true,
+  "frame_has_outline": true,
+  "resonator_near_marker_received": true,
+  "resonator_far_marker_received": true,
+  "resonator_wave_progresses_near_to_far": true,
+  "native_five_second_cooldown": true,
+  "near_marker_tick": 3,
+  "far_marker_tick": 19,
+  "long_beam_visible_with_both_endpoints_thousands_of_blocks_away": true,
+  "nearby_beam_segments": 27,
+  "status": "PASS",
+  "failures": [],
+  "ticks": 473,
+  "filled_white_overlay_through_solid_wall": {
+    "status": "PASS",
+    "samples": 49,
+    "overlay_mean": 202.77,
+    "adjacent_stone_mean": 104.4
+  },
+  "visual_review": [
+    "Native client with Sodium 0.9.2 and FOV 110: filled white metal overlay visible through a solid wall",
+    "Blood wand circles and imported item texture visible",
+    "Long green exchanger beam visible at midpoint with endpoints thousands of blocks away, and hidden behind stone"
+  ]
+}

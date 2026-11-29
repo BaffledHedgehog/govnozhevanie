@@ -1,0 +1,115 @@
+package dev.govnoshevanie2;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.longs.*;
+import net.fabricmc.fabric.api.attachment.v1.*;
+import net.fabricmc.fabric.api.event.lifecycle.v1.*;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.*;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.saveddata.*;
+import net.minecraft.world.phys.Vec3;
+import java.util.*;
+
+/** Durable remote graph edges. Only endpoint chunks are loaded, never the space between them. */
+public final class LaserExchangers {
+    private record Link(long first,long second){
+        static final Codec<Link> CODEC=RecordCodecBuilder.create(i->i.group(Codec.LONG.fieldOf("first").forGetter(Link::first),Codec.LONG.fieldOf("second").forGetter(Link::second)).apply(i,Link::new));
+    }
+    private static final class Data extends SavedData {
+        static final Codec<Data> CODEC=RecordCodecBuilder.create(i->i.group(Link.CODEC.listOf().optionalFieldOf("links",List.of()).forGetter(Data::links)).apply(i,Data::new));
+        static final SavedDataType<Data> TYPE=new SavedDataType<>(Govnoshevanie2.id("laser_links"),()->new Data(List.of()),CODEC,DataFixTypes.LEVEL);
+        final Long2LongOpenHashMap peers=new Long2LongOpenHashMap();
+        Data(List<Link> links){peers.defaultReturnValue(Long.MIN_VALUE);for(var link:links){peers.put(link.first,link.second);peers.put(link.second,link.first);}}
+        List<Link> links(){var result=new ArrayList<Link>();for(var e:peers.long2LongEntrySet())if(e.getLongKey()<e.getLongValue())result.add(new Link(e.getLongKey(),e.getLongValue()));return result;}
+    }
+    private static final AttachmentType<GlobalPos> PENDING=AttachmentRegistry.create(Govnoshevanie2.id("laser_pending"),b->b.persistent(GlobalPos.CODEC).copyOnDeath());
+    private static final TicketType TICKET=Registry.register(BuiltInRegistries.TICKET_TYPE,Govnoshevanie2.id("laser_endpoint"),new TicketType(TicketType.NO_TIMEOUT,TicketType.FORCED.flags()));
+    private static final TicketType CHECK=Registry.register(BuiltInRegistries.TICKET_TYPE,Govnoshevanie2.id("laser_check"),new TicketType(100,TicketType.FLAG_LOADING));
+    private static final IdentityHashMap<ServerLevel,Runtime> WORLDS=new IdentityHashMap<>();
+    private static final Set<ServerPlayer> PENDING_PLAYERS=Collections.newSetFromMap(new IdentityHashMap<>()),CONNECTING=Collections.newSetFromMap(new IdentityHashMap<>());
+    private LaserExchangers(){}
+    private static final class Source implements AutoCloseable {
+        final IdentityHashMap<ServerPlayer,WorldBeam> views=new IdentityHashMap<>();
+        void update(ServerLevel level,Vec3 first,Vec3 second,boolean linked){
+            var iterator=views.entrySet().iterator();while(iterator.hasNext()){var e=iterator.next();if(e.getKey().isRemoved()||e.getKey().level()!=level||!WorldBeam.inRange(e.getKey(),first,second)){e.getValue().close();iterator.remove();}}
+            for(var player:level.players())if(WorldBeam.inRange(player,first,second))views.computeIfAbsent(player,p->new WorldBeam(p,linked)).update(first,second);
+        }
+        public void close(){views.values().forEach(WorldBeam::close);views.clear();}
+    }
+    private static final class Runtime implements AutoCloseable {
+        final ServerLevel level;final Data data;final Long2IntOpenHashMap chunks=new Long2IntOpenHashMap();
+        final Long2ObjectOpenHashMap<LongOpenHashSet> endpoints=new Long2ObjectOpenHashMap<>();
+        final Long2ObjectOpenHashMap<Source> beams=new Long2ObjectOpenHashMap<>();
+        final IdentityHashMap<ServerPlayer,Source> pendingBeams=new IdentityHashMap<>();
+        Runtime(ServerLevel level){this.level=level;data=level.getDataStorage().computeIfAbsent(Data.TYPE);for(long pos:data.peers.keySet())ticket(pos,true);}
+        void ticket(long packed,boolean add){
+            var pos=BlockPos.of(packed);long key=ChunkPos.pack(pos.getX()>>4,pos.getZ()>>4);
+            if(add){if(chunks.addTo(key,1)==0)level.getChunkSource().addTicketWithRadius(TICKET,ChunkPos.unpack(key),0);endpoints.computeIfAbsent(key,k->new LongOpenHashSet()).add(packed);}
+            else{var set=endpoints.get(key);if(set!=null){set.remove(packed);if(set.isEmpty())endpoints.remove(key);}if(chunks.addTo(key,-1)==1){chunks.remove(key);level.getChunkSource().removeTicketWithRadius(TICKET,ChunkPos.unpack(key),0);}}
+        }
+        void tick(){
+            if(level.players().isEmpty()){
+                beams.values().forEach(Source::close);beams.clear();pendingBeams.values().forEach(Source::close);pendingBeams.clear();return;
+            }
+            if(level.getGameTime()%5==0)for(var entry:data.peers.long2LongEntrySet())if(entry.getLongKey()<entry.getLongValue())
+                beams.computeIfAbsent(entry.getLongKey(),p->new Source()).update(level,Vec3.atCenterOf(BlockPos.of(entry.getLongKey())),Vec3.atCenterOf(BlockPos.of(entry.getLongValue())),true);
+            var iterator=pendingBeams.entrySet().iterator();while(iterator.hasNext()){
+                var entry=iterator.next();var player=entry.getKey();var pending=((AttachmentTarget)player).getAttached(PENDING);
+                if(player.isRemoved()||pending==null||!pending.dimension().equals(level.dimension())||player.level()!=level){entry.getValue().close();iterator.remove();continue;}
+                var chunk=level.getChunkSource().getChunkNow(pending.pos().getX()>>4,pending.pos().getZ()>>4);
+                if(chunk!=null&&!chunk.getBlockState(pending.pos()).is(Content.LASER_EXCHANGER)){
+                    ((AttachmentTarget)player).removeAttached(PENDING);PENDING_PLAYERS.remove(player);entry.getValue().close();iterator.remove();continue;
+                }
+                entry.getValue().update(level,player.getBoundingBox().getCenter(),Vec3.atCenterOf(pending.pos()),false);
+            }
+        }
+        @Override public void close(){beams.values().forEach(Source::close);pendingBeams.values().forEach(Source::close);for(long chunk:chunks.keySet())level.getChunkSource().removeTicketWithRadius(TICKET,ChunkPos.unpack(chunk),0);}
+    }
+    public static void initialize(){
+        ServerLevelEvents.LOAD.register((server,level)->WORLDS.put(level,new Runtime(level)));
+        ServerLevelEvents.UNLOAD.register((server,level)->{var runtime=WORLDS.remove(level);if(runtime!=null)runtime.close();});
+        ServerTickEvents.END_LEVEL_TICK.register(level->{var runtime=WORLDS.get(level);if(runtime!=null)runtime.tick();});
+        ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->{var runtime=WORLDS.get(level);if(runtime==null)return;var endpoints=runtime.endpoints.get(chunk.getPos().pack());if(endpoints!=null)for(long packed:endpoints.toLongArray())if(!chunk.getBlockState(BlockPos.of(packed)).is(Content.LASER_EXCHANGER))removed(level,BlockPos.of(packed));});
+        ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->resume(handler.player));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->server.execute(()->{PENDING_PLAYERS.remove(handler.player);CONNECTING.remove(handler.player);}));
+        ServerTickEvents.END_SERVER_TICK.register(server->{for(var player:PENDING_PLAYERS)resume(player);});
+        ServerLifecycleEvents.SERVER_STOPPED.register(server->{PENDING_PLAYERS.clear();CONNECTING.clear();WORLDS.clear();});
+    }
+    private static void resume(ServerPlayer player){var pending=((AttachmentTarget)player).getAttached(PENDING);if(pending!=null){PENDING_PLAYERS.add(player);var runtime=WORLDS.get(player.level());if(runtime!=null&&pending.dimension().equals(player.level().dimension()))runtime.pendingBeams.computeIfAbsent(player,p->new Source());}}
+    static long peer(ServerLevel level,long packed){var runtime=WORLDS.get(level);return runtime==null?Long.MIN_VALUE:runtime.data.peers.get(packed);}
+    static void placed(ServerPlayer player,BlockPos position){
+        var marker=(AttachmentTarget)player;var first=marker.getAttached(PENDING);var level=player.level();var runtime=WORLDS.get(level);
+        if(first==null||!first.dimension().equals(level.dimension())||peer(level,first.pos().asLong())!=Long.MIN_VALUE){
+            marker.setAttached(PENDING,GlobalPos.of(level.dimension(),position.immutable()));resume(player);
+            player.sendSystemMessage(Component.translatable("text.govnoshevanie2.laser.first").withStyle(ChatFormatting.YELLOW));return;
+        }
+        if(first.pos().equals(position)||!CONNECTING.add(player))return;
+        level.getChunkSource().addTicketAndLoadWithRadius(CHECK,ChunkPos.containing(first.pos()),0).whenCompleteAsync((loaded,failure)->{
+            CONNECTING.remove(player);
+            if(failure!=null||player.isRemoved()||!first.equals(marker.getAttached(PENDING)))return;
+            if(!level.getBlockState(first.pos()).is(Content.LASER_EXCHANGER)||!level.getBlockState(position).is(Content.LASER_EXCHANGER)
+                    ||runtime.data.peers.containsKey(first.pos().asLong())||runtime.data.peers.containsKey(position.asLong()))return;
+            connect(level,first.pos(),position);marker.removeAttached(PENDING);PENDING_PLAYERS.remove(player);
+            player.sendSystemMessage(Component.translatable("text.govnoshevanie2.laser.connected").withStyle(ChatFormatting.GREEN));
+        },level.getServer());
+    }
+    static void connect(ServerLevel level,BlockPos first,BlockPos second){
+        var runtime=WORLDS.get(level);long a=first.asLong(),b=second.asLong();
+        if(a==b||runtime.data.peers.containsKey(a)||runtime.data.peers.containsKey(b))throw new IllegalArgumentException("Exchanger already linked");
+        runtime.data.peers.put(a,b);runtime.data.peers.put(b,a);runtime.ticket(a,true);runtime.ticket(b,true);runtime.data.setDirty();
+        var network=CopperNetworks.get(level);if(network!=null){network.remoteChanged(first);network.remoteChanged(second);}
+    }
+    static void removed(ServerLevel level,BlockPos pos){
+        var runtime=WORLDS.get(level);if(runtime==null)return;long a=pos.asLong(),b=runtime.data.peers.remove(a);if(b==Long.MIN_VALUE)return;
+        runtime.data.peers.remove(b);runtime.ticket(a,false);runtime.ticket(b,false);runtime.data.setDirty();
+        var beam=runtime.beams.remove(Math.min(a,b));if(beam!=null)beam.close();
+        var network=CopperNetworks.get(level);if(network!=null){network.remoteChanged(pos);network.remoteChanged(BlockPos.of(b));}
+    }
+}

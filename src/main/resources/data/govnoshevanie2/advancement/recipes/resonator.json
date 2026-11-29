@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "crimson_heart": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:crimson_heart"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "govnoshevanie2:resonator"
+    ]
+  },
+  "requirements": [
+    [
+      "crimson_heart"
+    ]
+  ]
+}

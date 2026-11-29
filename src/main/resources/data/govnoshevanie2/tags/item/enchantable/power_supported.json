@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:enchantable/bow",
+    "govnoshevanie2:blood_wand"
+  ]
+}

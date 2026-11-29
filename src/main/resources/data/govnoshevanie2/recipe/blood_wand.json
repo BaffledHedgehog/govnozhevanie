@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [" 21", " 32", "3  "],
+  "key": {
+    "1": "govnoshevanie2:crimson_heart",
+    "2": "govnoshevanie2:serenotenous_orb",
+    "3": "minecraft:blaze_rod"
+  },
+  "result": {"id": "govnoshevanie2:blood_wand"}
+}

@@ -27,6 +27,10 @@ bool inScopeHeader(ivec2 pixel) {
 
 void main() {
     vec4 textureColor = texture(Sampler0, texCoord0);
+    if (all(equal(ivec4(round(textureColor * 255.0)), ivec4(91, 174, 203, 245)))) {
+        fragColor = vec4(vertexColor.rgb, 245.0 / 255.0);
+        return;
+    }
     bool scopeController = all(equal(ivec3(round(vertexColor.rgb * 255.0)), SCOPE_CONTROL_RGB));
     if (scopeController) {
         if (int(round(textureColor.a * 255.0)) != 250) discard;

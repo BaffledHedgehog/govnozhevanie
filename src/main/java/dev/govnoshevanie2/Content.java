@@ -37,7 +37,14 @@ public final class Content {
     public static final Item ORE_ITEM = blockItem("serenotenous_ore", ORE);
     public static final Item SHARD = simpleItem("serenotenous_shard");
     public static final Item ORB = simpleItem("serenotenous_orb");
-    public static final Item CRIMSON_HEART = simpleItem("crimson_heart");
+    public static final Item CRIMSON_HEART = item("crimson_heart", p ->
+            new SimplePolymerItem(described(p, "crimson_heart"), Items.AMETHYST_SHARD, true));
+    public static final Item BLOOD_WAND = item("blood_wand", p -> new BloodWandItem(withDescriptions(p.durability(5000).enchantable(15),
+            "item.govnoshevanie2.blood_wand.description", "item.govnoshevanie2.blood_wand.description.2",
+            "item.govnoshevanie2.blood_wand.description.3", "item.govnoshevanie2.blood_wand.description.4",
+            "item.govnoshevanie2.blood_wand.description.5", "item.govnoshevanie2.blood_wand.description.6")));
+    public static final Item RESONATOR = item("resonator", p -> new ResonatorItem(described(p.stacksTo(1), "resonator")));
+    public static final Item PACKAGER = item("packager", p -> new PackagerItem(described(p.stacksTo(1), "packager")));
     public static final Item PHASE_ECHO = simpleItem("phaseleon_echo");
     // All six creeper parts reuse the existing server-only display-model carrier.
     public static final Item RESONANT_CREEPER_MODEL = PHASE_ECHO;
@@ -58,6 +65,8 @@ public final class Content {
             new StoryBookItem(StoryBooks.properties(p, "librarian")));
     public static final Item ENGINEER_NOTES = item("engineer_notes", p ->
             new StoryBookItem(StoryBooks.properties(p, "engineer")));
+    public static final Item NECROMANCER_NOTES = item("necromancer_notes", p ->
+            new StoryBookItem(StoryBooks.properties(p, "necromancer")));
     public static final Item LIBRARIAN_JOURNAL_II = item("librarian_journal_ii", p ->
             new StoryBookItem(StoryBooks.properties(p, "librarian_ii")));
     public static final Item MAGNETIC_GENERATOR_INSTRUCTION = item("magnetic_generator_instruction", p ->
@@ -85,6 +94,13 @@ public final class Content {
             new TexturedBlock(p.sound(SoundType.COPPER), "cartographic_scanner"));
     public static final Item CARTOGRAPHIC_SCANNER_ITEM = blockItem("cartographic_scanner", CARTOGRAPHIC_SCANNER,
             "block.govnoshevanie2.cartographic_scanner.description");
+    public static final Block MECHANICAL_CONVEYOR = block("mechanical_conveyor", ConveyorBlock::new);
+    public static final Item MECHANICAL_CONVEYOR_ITEM = blockItem("mechanical_conveyor", MECHANICAL_CONVEYOR,
+            "block.govnoshevanie2.mechanical_conveyor.description");
+    public static final Block LASER_EXCHANGER = block("laser_exchanger", LaserExchangerBlock::new);
+    public static final Item LASER_EXCHANGER_ITEM = blockItem("laser_exchanger", LASER_EXCHANGER,
+            "block.govnoshevanie2.laser_exchanger.description");
+    public static final java.util.Map<String, Item> VOLTMETERS = Voltmeters.registerItems();
     public static final Item MINER_CORE_ITEM = blockItem("miner_core", MINER_CORE,
             "block.govnoshevanie2.miner_core.description", "block.govnoshevanie2.miner_core.description.2",
             "block.govnoshevanie2.miner_core.description.3", "block.govnoshevanie2.miner_core.description.4");
@@ -110,6 +126,7 @@ public final class Content {
     public static final SoundEvent SUSPENSION_USE = sound("drilling_suspension_use");
     public static final SoundEvent CARTOGRAPHER_LOOP = sound("cartographer_loop");
     public static final SoundEvent CRIMSON_ATTACK = sound("crimson_attack");
+    public static final SoundEvent RESONATOR_USE = sound("resonator_use");
     private Content() {}
     public static void initialize() {
         // The vanilla client predicts NoteBlock (wood) sounds for our allocated model state.
@@ -138,8 +155,10 @@ public final class Content {
                 .withStyle(style -> style.withColor(ChatFormatting.AQUA).withItalic(false));
     }
     private static Item.Properties described(Item.Properties properties, String name) {
-        return properties.component(DataComponents.LORE,
-                new ItemLore(List.of(description("item." + Govnoshevanie2.ID + "." + name + ".description"))));
+        return withDescriptions(properties,"item." + Govnoshevanie2.ID + "." + name + ".description");
+    }
+    public static Item.Properties withDescriptions(Item.Properties properties,String... keys){
+        return properties.component(DataComponents.LORE,new ItemLore(java.util.Arrays.stream(keys).map(Content::description).toList()));
     }
     public static void summonMob(String name, EntityType<?> type, Consumer<CompoundTag> prepare) {
         MobSummons.register(name, type, prepare);
@@ -155,8 +174,7 @@ public final class Content {
     public static Item blockItem(String name, Block block, String... descriptions) {
         return item(name, p -> {
             p.useBlockDescriptionPrefix();
-            if (descriptions.length > 0) p.component(DataComponents.LORE,
-                    new ItemLore(java.util.Arrays.stream(descriptions).map(Content::description).toList()));
+            if (descriptions.length > 0) withDescriptions(p,descriptions);
             return new TexturedBlockItem(block, p);
         });
     }

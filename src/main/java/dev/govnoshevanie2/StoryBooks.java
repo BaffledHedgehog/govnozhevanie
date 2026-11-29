@@ -23,6 +23,19 @@ public final class StoryBooks {
                     .append(text("alchemist.hint.lens", ChatFormatting.GREEN))
                     .append(text("alchemist.hint.between", ChatFormatting.RED))
                     .append(text("alchemist.hint.scope", ChatFormatting.GREEN)));
+        } else if (journal.equals("necromancer")) {
+            pages.add(text("necromancer.page.1",ChatFormatting.BLACK));
+            pages.add(text("necromancer.page.2",ChatFormatting.BLACK));
+            pages.add(text("necromancer.page.3.before",ChatFormatting.BLACK)
+                    .append(text("necromancer.page.3.mob",ChatFormatting.RED))
+                    .append(text("necromancer.page.3.between",ChatFormatting.BLACK))
+                    .append(text("necromancer.page.3.fortress",ChatFormatting.RED)));
+            pages.add(text("necromancer.page.4.before",ChatFormatting.BLACK)
+                    .append(text("necromancer.page.4.skeleton",ChatFormatting.RED))
+                    .append(text("necromancer.page.4.between",ChatFormatting.BLACK))
+                    .append(text("necromancer.page.4.rarity",ChatFormatting.RED))
+                    .append(text("necromancer.page.4.after",ChatFormatting.BLACK)));
+            pages.add(text("necromancer.page.5",ChatFormatting.BLACK));
         } else if (journal.equals("engineer")) {
             pages.add(text("engineer.before", ChatFormatting.BLACK)
                     .append(text("engineer.hint", ChatFormatting.RED))

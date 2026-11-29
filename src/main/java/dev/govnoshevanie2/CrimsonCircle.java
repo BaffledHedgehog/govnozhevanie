@@ -11,6 +11,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -20,7 +22,11 @@ final class CrimsonCircle implements AutoCloseable {
     static final int CHARGE_TICKS = 32;
     private static final BlockParticleOption REDSTONE = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState());
     private static final BlockParticleOption WART = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.NETHER_WART.defaultBlockState());
-    private final WitherSkeleton owner;
+    private final LivingEntity owner;
+    private final DamageSource source;
+    private final float damage;
+    private final boolean flame;
+    private final int knockback;
     private final ServerLevel level;
     private final Vec3 center;
     private final double radius;
@@ -29,7 +35,13 @@ final class CrimsonCircle implements AutoCloseable {
     private int age;
 
     CrimsonCircle(WitherSkeleton owner, Vec3 center, double radius) {
+        this(owner,center,radius,owner.level().damageSources().mobAttack(owner),7,false,0);
+    }
+
+    CrimsonCircle(LivingEntity owner, Vec3 center, double radius, DamageSource source,
+            float damage, boolean flame, int knockback) {
         this.owner = owner; this.level = (ServerLevel) owner.level(); this.center = center; this.radius = radius;
+        this.source = source; this.damage = damage; this.flame = flame; this.knockback = knockback;
         effect = new WorldEffect(level, center);
         outline = effect.model("crimson_ring", new Vector3f((float) radius * 2, 1, (float) radius * 2));
         fill = effect.model("crimson_charge", new Vector3f(.001f, 1, .001f));
@@ -62,8 +74,15 @@ final class CrimsonCircle implements AutoCloseable {
             var box = entity.getBoundingBox();
             if (!CrimsonPatterns.intersects(center.x, center.y, center.z, radius,
                     box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ)) continue;
-            if (entity.hurtServer(level, level.damageSources().mobAttack(owner), 7) && entity instanceof LivingEntity living)
-                living.addEffect(new MobEffectInstance(MobEffects.WITHER, 160, 1), owner);
+            if (entity.hurtServer(level, source, damage)) {
+                if (entity instanceof LivingEntity living) living.addEffect(new MobEffectInstance(MobEffects.WITHER, 160, 1), owner);
+                if (flame) entity.igniteForSeconds(5);
+                if (knockback > 0) {
+                    entity.setDeltaMovement(entity.getDeltaMovement().add(0, .75 * knockback, 0));
+                    entity.syncVelocity = true;
+                    if (entity instanceof net.minecraft.server.level.ServerPlayer player) player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(entity));
+                }
+            }
         }
         for (int i = 0; i < 50; i++) {
             double angle = level.getRandom().nextDouble() * Math.PI * 2;

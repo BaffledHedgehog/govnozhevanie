@@ -183,7 +183,21 @@ Anvil renaming is free, including the rename portion of a combined operation. Ot
 
 `/summon gv2:crimson_wither_skeleton` guarantees the 60-health variant; ordinary wither skeletons roll its persistent 1% selection once. Its old custom head and crimson equipment textures are retained, together with native skeleton AI. Seven attack patterns rotate every five seconds while targeting a survival player. Circles charge for 32 ticks, aligned with the rise in `sounds/crimson_attack.ogg`, then inflict 7 damage and Wither II for eight seconds inside their cylinder. The sixth pattern emits 20 triangles, or 60 circles. The extra drop is `crimson_heart`, whose original model and texture are retained.
 
-Recipes in `recipe/vanilla` use individual native inventory advancements, unlocking after any input ingredient is discovered. Existing players are migrated once, including their currently held ingredients; mechanical recipe books remain the only unlock source for the heart, miner core and scanner.
+Recipes in `recipe/vanilla` use individual native inventory advancements, unlocking after any input ingredient is discovered. Existing players are migrated once, including their currently held ingredients. The smith's additional knowledge book chooses between the heart, miner core, scanner, conveyor, laser exchanger and the complete wooden voltmeter family; these recipes remain book-gated.
+
+## Blood tools and connected devices
+
+Crimson skeleton loot now guarantees a skull and a material heart, plus 32–64 coal and 8–16 bones, increased by Looting. Its native experience reward is 500.
+
+Hold use with the blood wand to begin after 20 ticks, creating three warning circles every two ticks around the mob nearest the aim point (within five blocks). The ray follows loaded terrain without a fixed range cap. Each circle costs one of 5000 durability and retains the firing player's weapon/enchantments. Power adds one damage per level; Flame burns, Looting affects native loot functions, and Knockback adds 0.75 upward velocity per level. Incoming damage while using is multiplied by `max(1, 5 - 0.5 * Efficiency)`. Normal durability enchantments and Vanishing are supported through native enchantment data. Player circles use a projectile damage type that respects armor/protection and bypasses damage cooldown.
+
+Mending globally costs two XP per durability (four times vanilla). A saved one-point credit on the item handles small orbs; full repair returns unused XP. Its native enchantment effect also declares the new rate.
+
+Conveyors are six-direction full cubes consuming one energy per tick. They apply native velocity, clear lateral inertia on turns and lift/lower items on vertical sides. Laser exchangers persist undirected endpoint pairs and merge the existing copper graph, requiring only one heart. Only endpoint/network chunks receive tickets. Nearby virtual ray segments follow each observer's tracking range; no midpoint chunks are loaded for rendering, and native depth hides the beam behind terrain. Wooden voltmeters use native standing/wall signs, read only their supporting block, and keep an allocation-free 100-tick min/max/average window. Unchanged readings do not resend sign text. Electrical contact excludes item entities.
+
+The old packager transfers native container contents, preserves slot positions and item components through saves, requires an empty compatible destination, and rejects nested packagers. Its recipe unlocks from any ingredient. The resonator unlocks from the crimson heart: a recipient-only white pulse advances ten blocks per tick in a 10-degree cone up to 200 blocks, queries only loaded sections with metal palettes, and fades after the scan. Its native cooldown group lasts five seconds. Edit `tags/block/resonator_metals.json` to change detected blocks; `textures/item/resonator.png` is a placeholder.
+
+Nether portal links now also live in overworld SavedData, including shared one-to-many pairs. A saved player route takes precedence; otherwise the paired endpoint nearest the scaled position is selected. Endpoint chunks begin loading during the native portal charge. Shape validation and the actual transition still use vanilla processing. The necromancer notes reuse the existing per-player village journal discovery and chest refill rules.
 
 ## Parallel tick compatibility review
 

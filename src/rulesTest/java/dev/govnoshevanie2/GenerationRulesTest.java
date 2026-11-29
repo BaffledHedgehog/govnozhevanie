@@ -9,6 +9,7 @@ public final class GenerationRulesTest {
         ProcessingClockRulesTest.run();
         CopperFlowRulesTest.run();
         TpsHistoryRulesTest.run();
+        VoltageHistoryRulesTest.run();
         CrimsonPatternsRulesTest.run();
         int plans = 0;
         for (long seed = -10; seed <= 10; seed++) {

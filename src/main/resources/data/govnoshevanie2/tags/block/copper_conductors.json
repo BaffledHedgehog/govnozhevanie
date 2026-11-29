@@ -1,9 +1,12 @@
 {
   "replace": false,
   "values": [
+    "govnoshevanie2:cartographic_scanner",
+    "govnoshevanie2:laser_exchanger",
+    "govnoshevanie2:living_drill",
+    "govnoshevanie2:mechanical_conveyor",
     "govnoshevanie2:mechanism_heart",
     "govnoshevanie2:miner_core",
-    "govnoshevanie2:living_drill",
     "minecraft:chiseled_copper",
     "minecraft:copper_bars",
     "minecraft:copper_block",
@@ -81,7 +84,6 @@
     "minecraft:weathered_cut_copper",
     "minecraft:weathered_cut_copper_slab",
     "minecraft:weathered_cut_copper_stairs",
-    "minecraft:weathered_lightning_rod",
-    "govnoshevanie2:cartographic_scanner"
+    "minecraft:weathered_lightning_rod"
   ]
 }

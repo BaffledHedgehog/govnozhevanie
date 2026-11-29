@@ -43,9 +43,12 @@ public final class StoryLoot {
             Govnoshevanie2.id("village_journal_offers"), OFFERED_CODEC);
     private static final AttachmentType<Boolean> ENGINEER_FOUND = AttachmentRegistry.create(
             Govnoshevanie2.id("found_engineer_notes"), builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+    private static final AttachmentType<Boolean> NECROMANCER_FOUND = AttachmentRegistry.create(
+            Govnoshevanie2.id("found_necromancer_notes"), builder -> builder.persistent(Codec.BOOL).copyOnDeath());
     private record Journal(Item item, AttachmentType<Boolean> found, int index) {}
     private static final List<Journal> JOURNALS = List.of(
-            new Journal(Content.ALCHEMIST_JOURNAL, FOUND, 0), new Journal(Content.ENGINEER_NOTES, ENGINEER_FOUND, 1));
+            new Journal(Content.ALCHEMIST_JOURNAL, FOUND, 0), new Journal(Content.ENGINEER_NOTES, ENGINEER_FOUND, 1),
+            new Journal(Content.NECROMANCER_NOTES, NECROMANCER_FOUND, 2));
 
     private StoryLoot() {}
     public static void initialize() {

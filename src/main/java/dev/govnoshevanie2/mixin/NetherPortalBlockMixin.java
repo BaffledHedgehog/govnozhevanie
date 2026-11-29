@@ -20,6 +20,10 @@ import java.util.Optional;
 /** Reuses the last successful player route while leaving vanilla to build the actual transition. */
 @Mixin(targets = "net.minecraft.world.level.block.NetherPortalBlock")
 abstract class NetherPortalBlockMixin {
+    @org.spongepowered.asm.mixin.injection.Inject(method="entityInside",at=@At("HEAD"))
+    private void gv2$warmup(net.minecraft.world.level.block.state.BlockState state,net.minecraft.world.level.Level level,
+            BlockPos pos,Entity entity,net.minecraft.world.entity.InsideBlockEffectApplier applier,boolean flag,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfo callback){NetherPortalLinks.warmup(entity,pos);}
     @WrapOperation(method = "getExitPortal", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/portal/PortalForcer;findClosestPortalPosition(Lnet/minecraft/core/BlockPos;ZLnet/minecraft/world/level/border/WorldBorder;)Ljava/util/Optional;"))
     private Optional<BlockPos> gv2$findLinkedReturn(PortalForcer forcer, BlockPos destinationSearch,
@@ -37,8 +41,6 @@ abstract class NetherPortalBlockMixin {
             TeleportTransition.PostTeleportTransition postTeleport, Operation<TeleportTransition> original) {
         TeleportTransition transition = original.call(entity, sourcePortal, destinationRectangle,
                 destinationLevel, postTeleport);
-        if (!(entity instanceof ServerPlayer)) return transition;
-
         NetherPortalLinks.Endpoint source = NetherPortalLinks.sourceEndpoint(entity, sourcePortal);
         NetherPortalLinks.Endpoint destination = NetherPortalLinks.endpoint(destinationLevel, destinationRectangle);
         if (source == null || destination == null) return transition;

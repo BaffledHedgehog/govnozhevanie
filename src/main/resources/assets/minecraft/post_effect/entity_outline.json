@@ -196,11 +196,26 @@
     },
     {
       "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "govnoshevanie2:post/resonator_outline",
+      "inputs": [
+        {
+          "sampler_name": "Edges",
+          "target": "phase_outline_blur_v"
+        },
+        {
+          "sampler_name": "Mask",
+          "target": "minecraft:entity_outline"
+        }
+      ],
+      "output": "phase_entity_scene"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "minecraft:post/blit",
       "inputs": [
         {
           "sampler_name": "In",
-          "target": "phase_outline_blur_v"
+          "target": "phase_entity_scene"
         }
       ],
       "output": "minecraft:entity_outline",
