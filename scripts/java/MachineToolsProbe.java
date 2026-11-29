@@ -139,7 +139,7 @@ public final class MachineToolsProbe implements ModInitializer {
                 count++;var recipes=offer.getResult().get(DataComponents.RECIPES);for(var recipe:recipes)found.add(recipe.identifier().getPath());
                 require(offer.getBaseCostA().getCount()>=2&&offer.getBaseCostA().getCount()<=16,"smith recipe price stays between two and sixteen copper");
             }
-            require(count==1,"each smith keeps exactly one bonus recipe book");
+            require(count==3,"each smith keeps exactly three bonus recipe books");
         }
         require(found.containsAll(List.of("mechanical_conveyor","laser_exchanger","oak_voltmeter","pale_oak_voltmeter","cartographic_scanner")),"smith pool includes all new device books and voltmeter woods");
         var chestPos=new BlockPos(22,80,20);level.setBlock(chestPos,Blocks.CHEST.defaultBlockState(),3);var chest=(ChestBlockEntity)level.getBlockEntity(chestPos);

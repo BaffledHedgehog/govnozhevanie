@@ -1,6 +1,5 @@
 package dev.govnoshevanie2;
 
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.world.entity.player.Player;
 
 /** XP prices have the value of a level reached from zero, independent of the buyer's level. */
@@ -9,14 +8,6 @@ public final class AnvilExperience {
 
     public interface Menu {
         long experiencePrice();
-        void updateExperiencePrice();
-    }
-
-    public static void initialize() {
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
-            for (var player : server.getPlayerList().getPlayers())
-                if (player.containerMenu instanceof Menu menu) menu.updateExperiencePrice();
-        });
     }
 
     public static long pointsAtLevel(int level) {

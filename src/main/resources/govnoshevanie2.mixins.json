@@ -94,7 +94,8 @@
     "MendingExperienceMixin",
     "VoltmeterDropsMixin",
     "BloodLootingMixin",
-    "BloodLootChanceMixin"
+    "BloodLootChanceMixin",
+    "LocalRedirectMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -26,7 +26,7 @@ public final class AnvilPointClientProbe implements ClientModInitializer {
     @Override public void onInitializeClient() { ClientTickEvents.END_CLIENT_TICK.register(this::tick); }
     private void tick(Minecraft mc) {
         if(done)return;
-        if(++ticks>1200){failures.add("timeout phase="+phase);finish(mc);return;}
+        if(++ticks>800){failures.add("timeout phase="+phase);finish(mc);return;}
         var server=mc.getCurrentServer();if(server!=null)server.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
         if(mc.player==null||mc.level==null||mc.gui.overlay()!=null)return;
         if(!(mc.player.containerMenu instanceof AnvilMenu menu))return;
@@ -52,7 +52,7 @@ public final class AnvilPointClientProbe implements ClientModInitializer {
                 Files.writeString(mc.gameDirectory.toPath().resolve("anvil-paid.flag"),"ready");next();
             } else if(phase==5 && menu.containerId!=firstMenu && menu.getSlot(2).hasItem() && mc.player.experienceLevel==100) {
                 before=points(mc);checks.put("points_before",before);
-                check("paid_native_cost_hidden",menu.getCost()==0);
+                check("paid_native_level_cost_visible",menu.getCost()==10);
                 Screenshot.grab(mc.gameDirectory,"anvil-paid.png",mc.gameRenderer.mainRenderTarget(),1,c->{});
                 mc.gameMode.handleContainerInput(menu.containerId,2,0,ContainerInput.QUICK_MOVE,mc.player);next();
             } else if(phase==6 && !menu.getSlot(2).hasItem() && swords(mc,menu)==2 && phaseTick>=30) {

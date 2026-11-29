@@ -36,7 +36,7 @@ public final class StoryTrades {
         if (profession.is(VillagerProfession.ARMORER)
                 || profession.is(VillagerProfession.TOOLSMITH)
                 || profession.is(VillagerProfession.WEAPONSMITH)) {
-            addKnowledgeBookUnlessPresent(offers, level);
+            addKnowledgeBooksUnlessPresent(offers, level);
             if (!hasResult(offers, Content.MAGNETIC_GENERATOR_INSTRUCTION)
                     && !hasResult(offers, Content.STORM_SAFETY_INSTRUCTION)) {
                 Item instructionItem = level.getRandom().nextBoolean()
@@ -108,11 +108,21 @@ public final class StoryTrades {
                 first, second, result, 0, MAX_USES, false, 0, 0, 0, 0);
     }
 
-    private static void addKnowledgeBookUnlessPresent(MerchantOffers offers, ServerLevel level) {
-        if (offers.stream().anyMatch(offer -> isStoryKnowledgeBook(offer.getResult()))) return;
+    private static void addKnowledgeBooksUnlessPresent(MerchantOffers offers, ServerLevel level) {
+        var remaining = new java.util.ArrayList<>(StoryRecipeMigration.BOOK_RECIPES);
+        int existing = 0;
+        for (var offer : offers) if (isStoryKnowledgeBook(offer.getResult())) {
+            existing++;
+            var recipes = offer.getResult().get(DataComponents.RECIPES);
+            remaining.removeIf(name -> StoryRecipeMigration.bookRecipes(name).stream().anyMatch(recipes::contains));
+        }
+        while (existing < 3 && !remaining.isEmpty()) {
+            addKnowledgeBook(offers, level, remaining.remove(level.getRandom().nextInt(remaining.size())));
+            existing++;
+        }
+    }
 
-        var names = StoryRecipeMigration.BOOK_RECIPES;
-        String name = names.get(level.getRandom().nextInt(names.size()));
+    private static void addKnowledgeBook(MerchantOffers offers, ServerLevel level, String name) {
         ItemStack book = new ItemStack(Items.KNOWLEDGE_BOOK);
         book.set(DataComponents.RECIPES, StoryRecipeMigration.bookRecipes(name));
         String titleKey = "item.govnoshevanie2." + name + "_knowledge_book";

@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "checks": {
+    "GV2TransferTest": {
+      "transfer_before_resource_pack": true,
+      "host": "127.0.0.1",
+      "port": 25578,
+      "configuration_packets": [
+        4,
+        1,
+        5,
+        5,
+        4,
+        1,
+        5,
+        12
+      ]
+    },
+    "baffledhedgehog": {
+      "transfer_before_resource_pack": true,
+      "host": "127.0.0.1",
+      "port": 25578,
+      "configuration_packets": [
+        4,
+        1,
+        5,
+        5,
+        4,
+        1,
+        5,
+        12
+      ]
+    }
+  }
+}

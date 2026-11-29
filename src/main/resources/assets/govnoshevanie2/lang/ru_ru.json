@@ -102,15 +102,13 @@
   "govnoshevanie2.async_structure.busy": "Очередь поиска занята. Попробуйте немного позже.",
   "govnoshevanie2.async_structure.map_pending": "Идёт поиск структуры...",
   "block.govnoshevanie2.cartographic_scanner": "Картографический сканер",
-  "block.govnoshevanie2.cartographic_scanner.description": "Поместите в рамку на блоке открытую карту этой местности. 10 энергии: 50 пикселей за тик.",
+  "block.govnoshevanie2.cartographic_scanner.description": "Если установить в обычную рамку на этот блок открытую карту местности - она станет постепенно рисоваться.",
   "item.govnoshevanie2.cartographic_scanner_knowledge_book": "Знания о картографическом сканере",
   "entity.govnoshevanie2.crimson_wither_skeleton": "Багровый визер-скелет",
   "item.govnoshevanie2.crimson_heart": "Багровое сердце",
   "subtitles.govnoshevanie2.cartographer_loop": "Сканер составляет карту",
   "subtitles.govnoshevanie2.crimson_attack": "Багровая атака заряжается",
-  "text.govnoshevanie2.anvil.points": "Стоимость наковальни: %s ед. опыта",
   "container.repair.expensive": "",
-  "container.repair.cost": "",
   "item.govnoshevanie2.crimson_heart.description": "Материал.",
   "item.govnoshevanie2.blood_wand": "Кровавый жезл",
   "item.govnoshevanie2.blood_wand.description": "Удерживайте ПКМ: через секунду создаёт атакующие круги у точки прицеливания.",
@@ -167,5 +165,6 @@
   "item.govnoshevanie2.bamboo_voltmeter": "Бамбуковый вольтметр",
   "item.govnoshevanie2.crimson_voltmeter": "Багровый вольтметр",
   "item.govnoshevanie2.warped_voltmeter": "Искажённый вольтметр",
-  "item.govnoshevanie2.pale_oak_voltmeter": "Бледно-дубовый вольтметр"
+  "item.govnoshevanie2.pale_oak_voltmeter": "Бледно-дубовый вольтметр",
+  "block.govnoshevanie2.cartographic_scanner.description.2": "Требует 10 энергии"
 }

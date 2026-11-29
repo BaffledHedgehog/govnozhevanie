@@ -1,0 +1,13 @@
+{
+    "result":  "PASS",
+    "announcementCaptured":  true,
+    "port":  4445,
+    "destination":  "224.0.2.60",
+    "payload":  "[MOTD]§bГовножевание§f | §a26.3§f | §cС каждым днём всё дальше[/MOTD][AD]25565[/AD]",
+    "utf8BytesMatch":  true,
+    "sectionSignAndCyrillicRoundTrip":  true,
+    "launcherParses":  true,
+    "serverStarted":  false,
+    "leftoverJobs":  0,
+    "leftoverPowerShellProcesses":  0
+}

@@ -4,10 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.govnoshevanie2.AnvilExperience;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.DataSlot;
@@ -27,10 +24,6 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
     @Shadow @Final private DataSlot cost;
     @Shadow private boolean onlyRenaming;
     @Unique private long gv2$price;
-    @Unique private long gv2$announced = -1;
-    @Unique private boolean gv2$affordable;
-    @Unique private int gv2$nextAnnouncement;
-    @Unique private boolean gv2$clientPriceDirty;
 
     protected AnvilExperienceMixin(net.minecraft.world.inventory.MenuType<?> type, int id,
             net.minecraft.world.entity.player.Inventory inventory,
@@ -49,12 +42,10 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
         var input = menu.getSlot(0).getItem();
         var output = menu.getSlot(2).getItem();
         boolean rename = !Objects.equals(input.get(DataComponents.CUSTOM_NAME), output.get(DataComponents.CUSTOM_NAME));
-        gv2$price = output.isEmpty() || onlyRenaming ? 0
-                : AnvilExperience.pointsAtLevel(Math.max(0, cost.get() - (rename ? 1 : 0)));
-        // The vanilla screen otherwise hard-codes both level charging and the 40-level warning.
-        // Clicks are still sent at zero: only the server authorizes and synchronizes extraction.
-        cost.set(0);
-        gv2$clientPriceDirty = true;
+        int levels = output.isEmpty() || onlyRenaming ? 0 : Math.max(0, cost.get() - (rename ? 1 : 0));
+        gv2$price = AnvilExperience.pointsAtLevel(levels);
+        // Preserve the native level requirement; only the actual charge uses absolute XP.
+        cost.set(levels);
     }
 
     @Inject(method = "mayPickup", at = @At("HEAD"), cancellable = true)
@@ -71,21 +62,4 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
 
     @Override public long experiencePrice() { return gv2$price; }
 
-    @Override public void updateExperiencePrice() {
-        if (!(player instanceof ServerPlayer user) || user.containerMenu != (Object) this) return;
-        // Publish after native input-slot updates, whose client prediction recalculates a level price.
-        if (gv2$clientPriceDirty) {
-            user.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket(
-                    ((AnvilMenu) (Object) this).containerId, 0, 0));
-            gv2$clientPriceDirty = false;
-        }
-        boolean affordable = AnvilExperience.canPay(user, gv2$price);
-        if (gv2$announced == gv2$price && gv2$affordable == affordable && user.tickCount < gv2$nextAnnouncement) return;
-        gv2$announced = gv2$price; gv2$affordable = affordable; gv2$nextAnnouncement = user.tickCount + 20;
-        Component text = ((AnvilMenu) (Object) this).getSlot(2).hasItem()
-                ? Component.translatable("text.govnoshevanie2.anvil.points", gv2$price)
-                    .withStyle(affordable ? ChatFormatting.GREEN : ChatFormatting.RED)
-                : Component.empty();
-        user.connection.send(new net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket(text));
-    }
 }

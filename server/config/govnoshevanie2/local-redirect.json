@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "host": "d8.joinserver.xyz",
+  "port": 25916,
+  "excludedUsernames": [
+    "BaffledHedgehog"
+  ],
+  "motd": "§bГовножевание§f | §a26.3§f | §cС каждым днём всё дальше",
+  "lanAnnouncementPort": 25565
+}

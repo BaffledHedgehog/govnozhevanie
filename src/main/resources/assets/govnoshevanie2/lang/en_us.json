@@ -102,15 +102,13 @@
   "govnoshevanie2.async_structure.busy": "The search queue is busy. Try again shortly.",
   "govnoshevanie2.async_structure.map_pending": "Locating structure...",
   "block.govnoshevanie2.cartographic_scanner": "Cartographic Scanner",
-  "block.govnoshevanie2.cartographic_scanner.description": "Place an unlocked local map in an attached frame. 10 energy: 50 pixels per tick.",
+  "block.govnoshevanie2.cartographic_scanner.description": "Place an unlocked map of this area in an item frame on the block to draw it automatically.",
   "item.govnoshevanie2.cartographic_scanner_knowledge_book": "Cartographic Scanner Knowledge",
   "entity.govnoshevanie2.crimson_wither_skeleton": "Crimson Wither Skeleton",
   "item.govnoshevanie2.crimson_heart": "Crimson Heart",
   "subtitles.govnoshevanie2.cartographer_loop": "Scanner maps terrain",
   "subtitles.govnoshevanie2.crimson_attack": "Crimson attack charges",
-  "text.govnoshevanie2.anvil.points": "Anvil cost: %s XP points",
   "container.repair.expensive": "",
-  "container.repair.cost": "",
   "item.govnoshevanie2.crimson_heart.description": "Material.",
   "item.govnoshevanie2.blood_wand": "Blood Wand",
   "item.govnoshevanie2.blood_wand.description": "Hold use: after one second, creates attack circles around the aim point.",
@@ -167,5 +165,6 @@
   "item.govnoshevanie2.bamboo_voltmeter": "Bamboo Voltmeter",
   "item.govnoshevanie2.crimson_voltmeter": "Crimson Voltmeter",
   "item.govnoshevanie2.warped_voltmeter": "Warped Voltmeter",
-  "item.govnoshevanie2.pale_oak_voltmeter": "Pale Oak Voltmeter"
+  "item.govnoshevanie2.pale_oak_voltmeter": "Pale Oak Voltmeter",
+  "block.govnoshevanie2.cartographic_scanner.description.2": "Requires 10 energy."
 }

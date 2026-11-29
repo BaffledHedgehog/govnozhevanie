@@ -1,0 +1,8 @@
+{
+  "all_three_smith_professions_96_villagers": true,
+  "three_distinct_books_stable_on_reopen": true,
+  "legacy_one_book_upgraded_without_replacing_original": true,
+  "vanilla_offers_and_instruction_preserved": true,
+  "all_six_groups_and_prices_2_to_16": true,
+  "status": "PASS"
+}

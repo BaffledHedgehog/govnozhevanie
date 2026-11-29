@@ -93,7 +93,8 @@ public final class Content {
     public static final Block CARTOGRAPHIC_SCANNER = block("cartographic_scanner", p ->
             new TexturedBlock(p.sound(SoundType.COPPER), "cartographic_scanner"));
     public static final Item CARTOGRAPHIC_SCANNER_ITEM = blockItem("cartographic_scanner", CARTOGRAPHIC_SCANNER,
-            "block.govnoshevanie2.cartographic_scanner.description");
+            "block.govnoshevanie2.cartographic_scanner.description",
+            "block.govnoshevanie2.cartographic_scanner.description.2");
     public static final Block MECHANICAL_CONVEYOR = block("mechanical_conveyor", ConveyorBlock::new);
     public static final Item MECHANICAL_CONVEYOR_ITEM = blockItem("mechanical_conveyor", MECHANICAL_CONVEYOR,
             "block.govnoshevanie2.mechanical_conveyor.description");
