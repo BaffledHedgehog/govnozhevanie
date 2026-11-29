@@ -19,14 +19,11 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayDeque;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.IdentityHashMap;
 
 /** A copper consumer, with saved map progress and a bounded asynchronous chunk-request pipeline. */
 public final class CartographicScanner {
     static final int PIXELS_PER_TICK = 50;
-    private static final int[] ORDER = pixelOrder();
     private static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE,
             Govnoshevanie2.id("cartographic_scanner"), new TicketType(200L, TicketType.FLAG_LOADING));
     private static final IdentityHashMap<ServerLevel, Pool> POOLS = new IdentityHashMap<>();
@@ -36,16 +33,22 @@ public final class CartographicScanner {
         static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("map", -1).forGetter(s -> s.mapId),
                 Codec.intRange(0, 16384).optionalFieldOf("cursor", 0).forGetter(s -> s.cursor),
-                Codec.LONG.optionalFieldOf("last_work", -1L).forGetter(s -> s.lastWork)
+                Codec.LONG.optionalFieldOf("last_work", -1L).forGetter(s -> s.lastWork),
+                Codec.intRange(-1, 16383).optionalFieldOf("origin", -1).forGetter(s -> s.origin),
+                Codec.intRange(0, MapScanOrder.LENGTH).optionalFieldOf("radial_cursor", 0).forGetter(s -> s.radialCursor)
         ).apply(i, State::new));
-        int mapId, cursor;
+        int mapId, cursor, origin, radialCursor;
         long lastWork;
         transient ItemFrame frame;
         transient long nextFrameSearch;
         final transient Long2ObjectOpenHashMap<Job> held = new Long2ObjectOpenHashMap<>();
         final transient MapRaster.Sample current = new MapRaster.Sample(), north = new MapRaster.Sample();
         State() { this(-1, 0, -1); }
-        State(int mapId, int cursor, long lastWork) { this.mapId = mapId; this.cursor = cursor; this.lastWork = lastWork; }
+        State(int mapId, int cursor, long lastWork) { this(mapId, cursor, lastWork, -1, 0); }
+        State(int mapId, int cursor, long lastWork, int origin, int radialCursor) {
+            this.mapId = mapId; this.cursor = cursor; this.lastWork = lastWork;
+            this.origin = origin; this.radialCursor = radialCursor;
+        }
         void close(ServerLevel level) {
             var pool = POOLS.get(level);
             if (pool != null) held.values().forEach(pool::release);
@@ -103,20 +106,29 @@ public final class CartographicScanner {
         }
         if (map == null) { state.close(level); return false; }
         int mapId = state.frame.getItem().get(DataComponents.MAP_ID).id();
-        if (mapId != state.mapId) {
+        int scale = 1 << map.scale;
+        int origin = MapScanOrder.origin(scanner.getX(), map.centerX, scale)
+                | MapScanOrder.origin(scanner.getZ(), map.centerZ, scale) << 7;
+        if (mapId != state.mapId || origin != state.origin) {
             var frame = state.frame;
             state.close(level); state.frame = frame; state.mapId = mapId; state.cursor = 0;
+            state.origin = origin; state.radialCursor = 0;
         }
-        if (state.cursor == ORDER.length) return false;
+        if (state.cursor == MapScanOrder.PIXELS) return false;
         var pool = POOLS.computeIfAbsent(level, Pool::new);
         pool.lastWork = now;
         for (var job : state.held.values()) job.lastTouch = now;
-        int scale = 1 << map.scale, written = 0, checked = 0;
-        while (state.cursor < ORDER.length && written < PIXELS_PER_TICK && checked++ < 4096) {
-            int pixel = ORDER[state.cursor], px = pixel & 127, pz = pixel >> 7;
-            if ((map.colors[pixel] & 255) / 4 != 0) { state.cursor++; continue; }
+        int written = 0, checked = 0;
+        while (state.radialCursor < MapScanOrder.LENGTH && state.cursor < MapScanOrder.PIXELS
+                && written < PIXELS_PER_TICK && checked++ < 4096) {
+            int pixel = MapScanOrder.pixel(state.radialCursor, origin);
+            if (pixel < 0) { state.radialCursor++; continue; }
+            int px = pixel & 127, pz = pixel >> 7;
+            if ((map.colors[pixel] & 255) / 4 != 0) { state.cursor++; state.radialCursor++; continue; }
             int x = map.centerX + (px - 64) * scale, z = map.centerZ + (pz - 64) * scale;
-            if (!level.getWorldBorder().isWithinBounds(new BlockPos(x, scanner.getY(), z))) { state.cursor++; continue; }
+            if (!level.getWorldBorder().isWithinBounds(new BlockPos(x, scanner.getY(), z))) {
+                state.cursor++; state.radialCursor++; continue;
+            }
             int northZ = pz == 0 ? z : z - scale;
             var chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
             var northChunk = level.getChunkSource().getChunkNow(x >> 4, northZ >> 4);
@@ -130,27 +142,17 @@ public final class CartographicScanner {
             pool.used(x >> 4, z >> 4);
             pool.used(x >> 4, northZ >> 4);
             map.updateColor(px, pz, MapRaster.packed(map, px, pz, state.current, state.north));
-            state.cursor++; written++;
+            state.cursor++; state.radialCursor++; written++;
             for (var job : state.held.values()) pool.release(job);
             state.held.clear();
         }
-        if (state.cursor < ORDER.length && (written != 0 || !state.held.isEmpty()))
+        if (state.cursor < MapScanOrder.PIXELS && (written != 0 || !state.held.isEmpty()))
             WorkSoundLoop.touch(level, scanner, Content.CARTOGRAPHER_LOOP, 202, .65F);
-        if (state.cursor == ORDER.length) {
+        if (state.cursor == MapScanOrder.PIXELS) {
             for (var job : state.held.values()) pool.release(job);
             state.held.clear();
         }
         return written != 0;
-    }
-
-    private static int[] pixelOrder() {
-        Integer[] pixels = new Integer[16384];
-        Arrays.setAll(pixels, i -> i);
-        Arrays.sort(pixels, Comparator.<Integer>comparingInt(i -> {
-            int x = (i & 127) * 2 - 127, z = (i >> 7) * 2 - 127;
-            return x * x + z * z;
-        }).thenComparingInt(i -> i));
-        return Arrays.stream(pixels).mapToInt(Integer::intValue).toArray();
     }
 
     private static final class Job {

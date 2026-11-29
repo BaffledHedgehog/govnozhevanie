@@ -4,6 +4,7 @@ import java.util.Objects;
 
 public final class GenerationRulesTest {
     public static void main(String[] args) {
+        MapScanOrderRulesTest.run();
         MovementRulesTest.run();
         PhaseSoundRulesTest.run();
         ProcessingClockRulesTest.run();
