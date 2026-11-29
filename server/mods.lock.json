@@ -302,5 +302,29 @@
       "size": 9482367,
       "file_type": null
     }
+  },
+  {
+    "slug": "ping-wheel",
+    "version": "1.12.2",
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ],
+    "file": {
+      "id": "gNGWHQZS",
+      "hashes": {
+        "sha512": "7195d283a6fda15da5c9c3c09c2a687bb7ecac9fb477989d38e474c7fd8860b72a39d0796442da9b1b9073e2527ed43395d46b2b690086b512a922df726d9e1c",
+        "sha1": "c6bf0ce0d3c0d0cda01864754b9aa5571b8278b1"
+      },
+      "url": "https://cdn.modrinth.com/data/QQXAdCzh/versions/3o7Yk0qP/Ping-Wheel-1.12.2-fabric-26.3.jar",
+      "filename": "Ping-Wheel-1.12.2-fabric-26.3.jar",
+      "primary": true,
+      "size": 154123,
+      "file_type": null
+    }
   }
 ]
