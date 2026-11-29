@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "checks": [
+    "size=1,drop_first=true,all=false",
+    "size=1,drop_first=true,all=true",
+    "size=1,drop_first=false,all=false",
+    "size=1,drop_first=false,all=true",
+    "size=2,drop_first=true,all=false",
+    "size=2,drop_first=true,all=true",
+    "size=2,drop_first=false,all=false",
+    "size=2,drop_first=false,all=true",
+    "size=3,drop_first=true,all=false",
+    "size=3,drop_first=true,all=true",
+    "size=3,drop_first=false,all=false",
+    "size=3,drop_first=false,all=true",
+    "repeated Q and disconnect keep exactly one regular pearl",
+    "slot switch does not pair a different stack",
+    "cooldown failure remains a regular drop"
+  ]
+}

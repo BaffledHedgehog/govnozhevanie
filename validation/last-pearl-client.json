@@ -1,0 +1,71 @@
+{
+  "ticks": 411,
+  "stage": 7,
+  "status": "PASS",
+  "phase": 3,
+  "cases": [
+    {
+      "case": 0,
+      "held": 0,
+      "phantom": 1,
+      "regular_drop": 0,
+      "thrown": 1,
+      "status": "PASS",
+      "scenario": "last pearl, native Q and held use"
+    },
+    {
+      "case": 1,
+      "held": 1,
+      "phantom": 1,
+      "regular_drop": 0,
+      "thrown": 1,
+      "status": "PASS",
+      "scenario": "two pearls, native Q and held use"
+    },
+    {
+      "case": 2,
+      "held": 0,
+      "phantom": 0,
+      "regular_drop": 1,
+      "thrown": 0,
+      "status": "PASS",
+      "scenario": "last pearl, Q only"
+    },
+    {
+      "case": 3,
+      "held": 0,
+      "phantom": 1,
+      "regular_drop": 0,
+      "thrown": 1,
+      "status": "PASS",
+      "scenario": "last pearl, use then Q"
+    },
+    {
+      "case": 4,
+      "held": 0,
+      "phantom": 0,
+      "regular_drop": 1,
+      "thrown": 0,
+      "status": "PASS",
+      "scenario": "last pearl, tap use without holding stays ordinary drop"
+    },
+    {
+      "case": 5,
+      "held": 0,
+      "phantom": 0,
+      "regular_drop": 1,
+      "thrown": 0,
+      "status": "PASS",
+      "scenario": "last pearl, repeated Q"
+    },
+    {
+      "case": 6,
+      "held": 0,
+      "phantom": 1,
+      "regular_drop": 0,
+      "thrown": 1,
+      "status": "PASS",
+      "scenario": "last pearl, drop all and held use"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "offline_build": "Full offline build including generationRulesTest, exit 0",
+  "client": "Real 26.3 client, native Q/use processing, Sodium 0.9.2",
+  "mechanic": "Single real pearl temporarily echoed; held use retries within ping-adjusted window of 6 to 20 ticks",
+  "ordinary_drop": "Q alone and released use remain one ordinary pearl drop",
+  "native": "12 combinations of counts 1/2/3, both orders, Q/Ctrl-Q; repeated Q, disconnect, slot switch and cooldown failure",
+  "source_review": "No concrete duplicate-drop, ownership or reentrancy defect found",
+  "remote_deployment": false,
+  "shutdown": "Clean stop, all dimensions saved and Ledger queue drained; temporary forceload removed"
+}

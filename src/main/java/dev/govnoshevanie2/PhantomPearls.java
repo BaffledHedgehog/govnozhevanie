@@ -17,18 +17,22 @@ import net.minecraft.util.Prediction;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 
-/** Pair successful main-hand throws with Q in the same server tick, in either packet order. */
+/** Pair successful main-hand throws with Q; compensate the client's empty-hand prediction for the last pearl. */
 public final class PhantomPearls {
     private static final IdentityHashMap<ServerPlayer, Action> ACTIONS = new IdentityHashMap<>();
     private static final class Action {
         final long tick;
         final int slot;
+        final net.minecraft.server.level.ServerLevel level;
+        long expires;
         ItemStack pendingStack;
         ItemStack usedStack;
         boolean pendingAll, used, paired;
         Action(ServerPlayer player) {
             tick = player.level().getGameTime();
             slot = player.getInventory().getSelectedSlot();
+            level = player.level();
+            expires = tick;
         }
     }
     private PhantomPearls() {}
@@ -47,8 +51,15 @@ public final class PhantomPearls {
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (ACTIONS.isEmpty()) return;
-            for (var entry : ACTIONS.entrySet()) flush(entry.getKey(), entry.getValue());
-            ACTIONS.clear();
+            var iterator = ACTIONS.entrySet().iterator();
+            while (iterator.hasNext()) {
+                var entry = iterator.next();
+                var player = entry.getKey(); var action = entry.getValue();
+                if (player.isRemoved() || !current(player, action) || player.level().getGameTime() >= action.expires) {
+                    iterator.remove();
+                    flush(player, action);
+                }
+            }
         });
     }
 
@@ -61,8 +72,9 @@ public final class PhantomPearls {
     private static void appendPearlLore(ItemStack client) {
         var lore = new ArrayList<>(client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
         var hint = Content.description("item.minecraft.ender_pearl.description");
-        if (lore.contains(hint)) return;
-        lore.add(hint);
+        if (!lore.contains(hint)) lore.add(hint);
+        var lastPearlHint = Content.description("item.minecraft.ender_pearl.description.2");
+        if (!lore.contains(lastPearlHint)) lore.add(lastPearlHint);
         client.set(DataComponents.LORE, new ItemLore(lore));
     }
 
@@ -70,8 +82,7 @@ public final class PhantomPearls {
     public static void drop(ServerPlayer player, boolean all) {
         var stack = player.getMainHandItem();
         var action = ACTIONS.get(player);
-        if (action != null && (action.tick != player.level().getGameTime()
-                || action.slot != player.getInventory().getSelectedSlot())) {
+        if (action != null && !current(player, action)) {
             flush(player, action);
             ACTIONS.remove(player);
             action = null;
@@ -82,26 +93,43 @@ public final class PhantomPearls {
             if (all && stack.is(Items.ENDER_PEARL)) player.drop(true);
             return;
         }
+        if (action != null && action.pendingStack != null) {
+            ACTIONS.remove(player);
+            flush(player, action);
+            stack = player.getMainHandItem();
+        }
         if (!stack.is(Items.ENDER_PEARL)) { player.drop(all); return; }
-        if (action != null && action.pendingStack != null) flush(player, action);
         action = new Action(player);
         action.pendingStack = stack;
         action.pendingAll = all;
         ACTIONS.put(player, action);
+        if (stack.getCount() == 1) {
+            // Vanilla processes Q before use and sends no air-use packet from an empty hand.
+            // Echo the real slot, then allow the held use key's four-tick retry plus one round trip.
+            action.expires += Math.clamp(6L + (Math.max(0, player.connection.latency()) + 49L) / 50, 6, 20);
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket(
+                    action.slot, stack.copy()));
+        }
     }
 
-    public static void used(ServerPlayer player, InteractionHand hand) {
+    private static boolean current(ServerPlayer player, Action action) {
+        long now = player.level().getGameTime();
+        return action.level == player.level() && action.slot == player.getInventory().getSelectedSlot()
+                && now >= action.tick && now <= action.expires;
+    }
+
+    public static void used(ServerPlayer player, InteractionHand hand, ItemStack thrownStack) {
         if (hand != InteractionHand.MAIN_HAND) return;
         var action = ACTIONS.get(player);
-        if (action == null || action.tick != player.level().getGameTime()
-                || action.slot != player.getInventory().getSelectedSlot()
-                || (action.pendingStack != null && action.pendingStack != player.getMainHandItem())) {
+        if (action == null || !current(player, action)
+                || (action.pendingStack != null && action.pendingStack != thrownStack)) {
             if (action != null) flush(player, action);
             action = new Action(player);
             ACTIONS.put(player, action);
         }
         action.used = true;
-        action.usedStack = player.getMainHandItem();
+        action.usedStack = thrownStack;
+        action.expires = player.level().getGameTime();
         if (action.pendingStack != null && !action.paired) {
             boolean all = action.pendingAll;
             action.pendingStack = null;
