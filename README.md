@@ -169,7 +169,7 @@ Active living drills own persistent tickets covering their complete natural ore 
 
 Lodestone remains a native server lodestone. Immediately before a piston event, clients receive a movable Polymer state with the vanilla lodestone model. The native client creates and interpolates its own moving block entity for extension and sticky retraction. The packet-only visual block is never placed into the server world and has no item or entity.
 
-The server movement-speed attribute cap and native player, flying-player and vehicle moved-too-quickly thresholds are removed. Collision checks, finite-coordinate validation and Grim remain separate. Direct melee knockback follows the attacker's full view vector and respects knockback resistance. This patch does not assert movement compatibility for mounts, elytra or riptide.
+The server movement-speed attribute cap and native player, flying-player and vehicle moved-too-quickly thresholds are removed. Collision checks, finite-coordinate validation and Grim remain separate. Direct melee knockback uses the unmodified vanilla implementation, including its horizontal direction, grounded lift and knockback resistance. This patch does not assert movement compatibility for mounts, elytra or riptide.
 
 Stored enchantments can exceed 255 on the server and in saved items. Vanilla clients reject larger component levels, so their wire view is clamped to 255; Polymer retains the original server component for inventory and creative roundtrips. Enchantment definitions keep their vanilla-compatible declared max level, including ordinary `/enchant` command rules. Obscene balls now stack to 64.
 

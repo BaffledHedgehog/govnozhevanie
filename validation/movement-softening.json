@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "grim_version": "2.3.74 (locally installed JAR)",
+  "offline_build": "full offline build including generationRulesTest, exit 0",
+  "native_knockback": [
+    "grounded impulse (0, 0.4, -1)",
+    "pitch -75 and +75 produce identical impulse",
+    "airborne vertical velocity preserved",
+    "full knockback resistance prevents movement and sync flag"
+  ],
+  "client_scenario": "native sneak bridging with stone, note block and miner core, then removing a wall",
+  "phases": [
+    {
+      "phase": 0,
+      "placed_blocks": 12,
+      "minimum_y": 201.0
+    },
+    {
+      "phase": 1,
+      "placed_blocks": 12,
+      "minimum_y": 201.0
+    },
+    {
+      "phase": 2,
+      "placed_blocks": 12,
+      "minimum_y": 201.0
+    }
+  ],
+  "blocks_intact": 36,
+  "position_packets": 5,
+  "expected_fixture_teleports": 5,
+  "unexpected_position_corrections": 0,
+  "simulation_alerts": 1,
+  "simulation_alert_without_setback": true,
+  "limitations": "No claim about untested mounts, elytra, riptide or every movement scenario. Remote server unchanged.",
+  "shutdown": "clean stop, all dimension saves completed, Ledger queue drained, temporary forceloads removed"
+}

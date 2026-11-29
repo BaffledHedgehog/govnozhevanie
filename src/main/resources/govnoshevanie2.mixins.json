@@ -56,7 +56,6 @@
     "PolymerAutoHostTrafficMixin",
     "ItemEnchantmentsLevelCodecMixin",
     "ItemEnchantmentsMutableMixin",
-    "DirectionalMeleeKnockbackMixin",
     "LedgerActionFactoryMixin",
     "LedgerBlockChangeActionMixin",
     "LedgerActionData",

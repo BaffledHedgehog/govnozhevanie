@@ -27,7 +27,7 @@ import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
-/** Dev-only native server probe for movement, enchantment and directional melee limits. */
+/** Dev-only native server probe for movement, enchantment and vanilla melee knockback. */
 public final class LimitsCombatProbe implements ModInitializer {
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> server.execute(() -> {
@@ -74,22 +74,35 @@ public final class LimitsCombatProbe implements ModInitializer {
                         .getOrThrow(DamageTypes.PLAYER_ATTACK), attacker);
 
                 attacker.setXRot(-75.0f);
+                victim.setOnGround(true);
                 victim.setDeltaMovement(Vec3.ZERO);
                 victim.knockback(1.0, 0, 1.0, melee, 0.0f, false);
                 Vec3 upward = victim.getDeltaMovement();
-                require(victim.needsSync, "directional knockback must mark velocity for sync");
-                require(upward.y > Math.abs(upward.x) && upward.y > Math.abs(upward.z), "looking upward must produce dominant upward impulse");
+                require(victim.needsSync, "native knockback must mark velocity for sync");
+                require(upward.distanceTo(new Vec3(0, .4, -1)) < 1e-9,
+                        "grounded melee must retain vanilla horizontal impulse and 0.4 upward cap");
 
                 attacker.setXRot(75.0f);
                 victim.setDeltaMovement(Vec3.ZERO);
                 victim.needsSync = false;
                 victim.knockback(1.0, 0, 1.0, melee, 0.0f, false);
                 Vec3 downward = victim.getDeltaMovement();
-                require(downward.y < -Math.abs(downward.x) && downward.y < -Math.abs(downward.z), "looking downward must produce dominant downward impulse");
-                require(victim.needsSync, "downward knockback must mark velocity for sync");
+                require(downward.distanceTo(upward) < 1e-9, "attacker pitch must not change native knockback");
+                require(victim.needsSync, "native knockback must mark velocity for sync");
+                victim.setOnGround(false);
+                victim.setDeltaMovement(0, -.2, 0);
+                victim.knockback(1.0, 0, 1.0, melee, 0.0f, false);
+                require(victim.getDeltaMovement().distanceTo(new Vec3(0, -.2, -1)) < 1e-9,
+                        "airborne melee must preserve existing vertical motion");
+                victim.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+                victim.setDeltaMovement(Vec3.ZERO);
+                victim.needsSync = false;
+                victim.knockback(1.0, 0, 1.0, melee, 0.0f, false);
+                require(victim.getDeltaMovement().equals(Vec3.ZERO) && !victim.needsSync,
+                        "full native knockback resistance must prevent velocity changes");
                 victim.discard();
                 attacker.discard();
-                System.out.println("GV2_LIMITS_COMBAT_OK stored=512 wire=255 speed=2048 knockback=up/down");
+                System.out.println("GV2_LIMITS_COMBAT_OK stored=512 wire=255 speed=2048 knockback=vanilla pitch-independent grounded/airborne/resistance");
             } catch (Throwable error) {
                 System.err.println("GV2_LIMITS_COMBAT_FAILED " + error);
                 throw new IllegalStateException("GV2 limits/combat probe failed", error);

@@ -1,0 +1,3 @@
+[12:31:44] [Server thread/INFO]: [STDOUT]: GV2_LIMITS_COMBAT_OK stored=512 wire=255 speed=2048 knockback=vanilla pitch-independent grounded/airborne/resistance
+[12:33:01] [Netty NIO IO #1/INFO]: System chat: Grim » GV2BridgeTest failed Simulation (x1) 0,119414 /gl 1
+[12:33:02] [Server thread/INFO]: [STDOUT]: GV2_BRIDGE_SYNC_SERVER DISCONNECTED age=1013 placed=36 intact=true wallStoneCount=63 wallRemoved=true

@@ -63,33 +63,35 @@ cancel-duplicate-packet: true
 # Whether or not to ignore the rotation in duplicate packets
 ignore-duplicate-packet-rotation: false
 
+# Relaxed movement correction policy: tolerate small prediction errors without accumulating
+# long-lived debt. Checks and collision protection remain enabled; punishments stay alert-only.
 Simulation:
     # How much should we multiply total advantage by when the player is legit
     # This is what the default config looks like (x axis = seconds, y axis = 1/1000 block): https://www.desmos.com/calculator/d4ufgxrxer
-    setback-decay-multiplier: 0.999
+    setback-decay-multiplier: 0.98
     # How large of an offset from the player's movement should we create a violation for?
     # Measured in blocks from the possible movement
     # We account for Optifine by switching trig tables but dropping this to 0.001 will reduce FastMath
     # flagging the anticheat if this compensation doesn't work...
-    threshold: 0.001
+    threshold: 0.03
     # How large of a violation in a tick before the player gets immediately setback?
     # -1 to disable
-    immediate-setback-threshold: 0.1
+    immediate-setback-threshold: 0.75
     # How large of an advantage over all ticks before we start to setback?
     # -1 to disable
-    max-advantage: 1
-    # After 50 seconds with default config, the player will go from 4 blocks -> 1 block of advantage
+    max-advantage: 3
+    # Current decay is faster than the upstream default to clear transient desynchronization.
     # This is to stop the player from gathering too many violations and never being able to clear them all
     # Default advantage ceiling (x axis = seconds, y axis = 1/1000 block): https://www.desmos.com/calculator/4lovswdarj
-    max-ceiling: 4
+    max-ceiling: 6
     # Violation level threshold for setback
     # 1 for old behavior
-    setback-violation-threshold: 1
+    setback-violation-threshold: 10
 
 # Checks to see if a player entered a block during a movement
 Phase:
-    setbackvl: 1 # Glitching into blocks can allow wall climbing, plus this check is relatively stable
-    decay: 0.005
+    setbackvl: 10 # Glitching into blocks can allow wall climbing, plus this check is relatively stable
+    decay: 0.05
 
 AirLiquidPlace:
     cancelvl: 0
@@ -113,30 +115,30 @@ NoSlow:
     # How much of an offset is "cheating"
     # By default this is lower than other offs
     # Flags by 0.03-0.2 consistently with NoSlow on
-    threshold: 0.001
-    # Setback fast on the first item to remove any advantage NoSlow gives
-    setbackvl: 5
+    threshold: 0.03
+    # Allow repeated discrepancies before correcting item-use movement.
+    setbackvl: 15
     # Decay's when the player uses an item AND is slowed by it
     decay: 0.05
 
 Knockback:
     # How much should we multiply total advantage by when the player is legit
-    setback-decay-multiplier: 0.999
+    setback-decay-multiplier: 0.98
     # How large of an offset from the player's velocity should we create a violation for?
     # Measured in blocks from the possible velocity
-    threshold: 0.001
+    threshold: 0.03
     # How large of a violation in a tick before the player gets immediately setback?
     # -1 to disable
-    immediate-setback-threshold: 0.1
+    immediate-setback-threshold: 0.75
     # How large of an advantage over all ticks before we start to setback?
     # -1 to disable
-    max-advantage: 1
+    max-advantage: 3
     # This is to stop the player from gathering too many violations and never being able to clear them all
-    max-ceiling: 4
+    max-ceiling: 6
 
 Explosion:
-    threshold: 0.001
-    setbackvl: 3
+    threshold: 0.03
+    setbackvl: 10
 
 TimerA:
     setbackvl: 10
