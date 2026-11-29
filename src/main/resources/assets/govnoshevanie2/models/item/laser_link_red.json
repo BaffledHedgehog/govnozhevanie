@@ -1,8 +1,8 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "ray": "govnoshevanie2:item/laser_link_green",
-    "particle": "govnoshevanie2:item/laser_link_green"
+    "ray": "govnoshevanie2:item/laser_link_red",
+    "particle": "govnoshevanie2:item/laser_link_red"
   },
   "elements": [
     {

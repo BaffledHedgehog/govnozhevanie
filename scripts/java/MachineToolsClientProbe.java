@@ -73,7 +73,7 @@ public final class MachineToolsClientProbe implements ClientModInitializer {
             }else if(phase==3&&Files.exists(work.resolve("client-beam-ready.flag"))&&mc.player.getX()>4900){
                 mc.player.setYRot(0);mc.player.setXRot(12);
                 if(age>50){
-                    for(var entity:mc.level.entitiesForRendering())if(entity instanceof Display.ItemDisplay display&&model(display.itemRenderState()==null?null:display.itemRenderState().itemStack(),"laser_link_green"))beamCount++;
+                    for(var entity:mc.level.entitiesForRendering())if(entity instanceof Display.ItemDisplay display&&model(display.itemRenderState()==null?null:display.itemRenderState().itemStack(),"laser_link_red"))beamCount++;
                     capture(mc,"machines-long-beam.png");
                     check("long_beam_visible_with_both_endpoints_thousands_of_blocks_away",beamCount>0);
                     results.put("nearby_beam_segments",beamCount);finish(mc);

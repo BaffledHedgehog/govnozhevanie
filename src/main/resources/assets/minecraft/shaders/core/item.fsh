@@ -56,7 +56,18 @@ vec4 calculateFinalColor(vec4 color) {
 
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
+    ivec4 laserTexel = ivec4(round(color * 255.0));
+    bool exchangerLaser = all(equal(laserTexel, ivec4(255, 35, 30, 255)));
+    bool minerLaser = all(equal(laserTexel, ivec4(15, 225, 255, 255)));
+    bool castingStar = all(equal(laserTexel, ivec4(254, 35, 30, 255)));
     vec4 materialColor = vertexColor;
+    if (exchangerLaser || minerLaser) materialColor.rgb = vec3(1.0);
+    if (castingStar) {
+        float pulse = vertexColor.r > 0.001 ? clamp(vertexColor.g / vertexColor.r, 0.0, 1.0) : 0.0;
+        if (pulse <= 0.001) discard;
+        color.rgb = vec3(1.0, 35.0 / 255.0, 30.0 / 255.0);
+        materialColor.rgb = vec3(pulse);
+    }
     if (all(equal(ivec4(round(color * 255.0)), ivec4(91, 174, 203, 245)))) discard;
     // Adapted academy warning sphere material: preserve its translucent orange shell.
     // Exact RGBA distinguishes it from ordinary item textures and our other alpha tags.
@@ -116,5 +127,11 @@ void main() {
     executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
     #else
     fragColor = calculateFinalColor(color);
+    // Carry private beam IDs in alpha to the always-run end-of-frame effect.
+    // The scene remains fully depth tested; the post pass only blooms visible pixels.
+    #ifndef OIT_ACCUMULATE
+        if (exchangerLaser || castingStar) fragColor.a = 247.0 / 255.0;
+        else if (minerLaser) fragColor.a = 246.0 / 255.0;
+    #endif
     #endif
 }

@@ -45,19 +45,26 @@ public final class Resonance {
         if(p.getCooldowns().isOnCooldown(stack))return InteractionResult.SUCCESS;
         p.getCooldowns().addCooldown(stack,100);
         var previous=ACTIVE.put(p,new Session(p));if(previous!=null)previous.close();
+        stack.hurtAndBreak(1,p,hand==InteractionHand.MAIN_HAND?net.minecraft.world.entity.EquipmentSlot.MAINHAND:net.minecraft.world.entity.EquipmentSlot.OFFHAND);
         p.level().playSound(null,p.getX(),p.getY(),p.getZ(),Content.RESONATOR_USE,net.minecraft.sounds.SoundSource.PLAYERS,1,1);
         return InteractionResult.SUCCESS;
     }
-    private record Mask(ItemDisplayElement display,int strength){}
+    private record Mask(ItemDisplayElement display,int strength,int layer){}
     private static final class Session {
         final ServerPlayer player;final net.minecraft.server.level.ServerLevel level;
         final Vec3 eye,look;final ElementHolder holder=new ElementHolder();final ArrayList<Mask> masks=new ArrayList<>();
         int age;
         Session(ServerPlayer player){this.player=player;level=player.level();eye=player.getEyePosition();look=player.getLookAngle();new ManualAttachment(holder,level,()->eye);holder.startWatching(player);}
         boolean tick(){
-            if(player.isRemoved()||!player.isAlive()||player.level()!=level||age>=120)return true;
+            if(player.isRemoved()||!player.isAlive()||player.level()!=level||age>=100)return true;
             if(age<20)addSlice(age*10,(age+1)*10);
-            if(age>=100&&(age&1)==0)for(var mask:masks){int v=(int)(mask.strength*(120-age)/20.0);mask.display.setGlowColorOverride(v*0x010101);}
+            for(var mask:masks){
+                double in=smoothstep((age-mask.layer)/5.0);
+                // Even the furthest layer finishes fading before the next allowed pulse.
+                double out=1-smoothstep((age-(70+mask.layer))/10.0);
+                int value=(int)Math.round(mask.strength*in*out);
+                mask.display.setGlowColorOverride(value*0x010101);
+            }
             holder.tick();age++;return false;
         }
         void addSlice(int from,int to){
@@ -92,10 +99,11 @@ public final class Resonance {
                 var display=ScopeOres.createMarker(packed,length,8);
                 var stack=display.getItem().copy();stack.set(DataComponents.ITEM_MODEL,Govnoshevanie2.id("resonator_marker"));
                 stack.set(DataComponents.CUSTOM_MODEL_DATA,new CustomModelData(List.of(),List.of(),List.of(),List.of(0xFFFFFF)));
-                display.setItem(stack);display.setGlowColorOverride(strength*0x010101);
-                holder.addElement(display);masks.add(new Mask(display,strength));
+                display.setItem(stack);display.setGlowColorOverride(0);
+                holder.addElement(display);masks.add(new Mask(display,strength,from/10));
             }
         }
+        private static double smoothstep(double t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
         void close(){holder.destroy();}
     }
 }

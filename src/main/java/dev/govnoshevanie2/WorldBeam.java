@@ -21,7 +21,7 @@ final class WorldBeam implements AutoCloseable {
     private Vec3 lastStart,lastEnd;
     WorldBeam(ServerPlayer viewer,boolean connected){
         this.viewer=viewer;model=new ItemStack(Content.MINER_LASER);
-        model.set(DataComponents.ITEM_MODEL,Govnoshevanie2.id(connected?"laser_link_green":"laser_link_yellow"));
+        model.set(DataComponents.ITEM_MODEL,Govnoshevanie2.id(connected?"laser_link_red":"laser_link_yellow"));
         new ManualAttachment(holder,viewer.level(),viewer::position);holder.startWatching(viewer);
     }
     void update(Vec3 start,Vec3 end){

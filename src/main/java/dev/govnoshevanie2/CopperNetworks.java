@@ -133,7 +133,6 @@ public final class CopperNetworks {
         List<MechanismMiner.Port> containers = List.of();
         long[] corePositions = new long[0];
         int hearts, rods, voltage, rotation;
-        long nextShock;
         boolean dirty;
     }
 
@@ -147,8 +146,9 @@ public final class CopperNetworks {
         final LongLinkedOpenHashSet seeds = new LongLinkedOpenHashSet(), notifications = new LongLinkedOpenHashSet();
         final LongOpenHashSet desiredTickets = new LongOpenHashSet(), installedTickets = new LongOpenHashSet();
         final LongOpenHashSet pendingPorts = new LongOpenHashSet();
-        final LongOpenHashSet shockChunks = new LongOpenHashSet();
         final IntOpenHashSet shockSeen = new IntOpenHashSet();
+        final ArrayList<Entity> shockTargets = new ArrayList<>();
+        final it.unimi.dsi.fastutil.ints.IntArrayList shockLimits = new it.unimi.dsi.fastutil.ints.IntArrayList();
         final LongLinkedOpenHashSet addTickets = new LongLinkedOpenHashSet(), removeTickets = new LongLinkedOpenHashSet();
         final java.util.ArrayDeque<long[]> heartSections = new java.util.ArrayDeque<>();
         Rebuild rebuild;
@@ -438,7 +438,6 @@ public final class CopperNetworks {
             }
             processTickets();
             long now=level.getGameTime();
-            shockChunks.clear();
             for (var component : active.toArray(Component[]::new)) {
                 if (component.dirty || component.hearts==0) continue;
                 int before=component.voltage;
@@ -446,8 +445,13 @@ public final class CopperNetworks {
                 long supplied=(long)component.rods*1000 + (long)component.pulses.size()*25;
                 int available=(int)Math.min(Integer.MAX_VALUE,supplied);
                 if (component.power != null) component.power.begin(component);
+                // Contact takes the component's whole energy budget before any machine can reserve it.
+                // Redstone continues to read the untouched circuit flow below.
+                boolean contactPriority = supplied > 0
+                        && shock(component, available, now);
+                if (contactPriority) available = 0;
                 long[] cores=component.corePositions;
-                for (int i=0;i<cores.length && available>=1;i++) {
+                for (int i=0;i<cores.length && available>=1 && !contactPriority;i++) {
                     long packed=cores[(i+component.rotation)%cores.length];
                     var pos=BlockPos.of(packed); var chunk=chunk(pos);
                     if (chunk==null) continue;
@@ -475,18 +479,11 @@ public final class CopperNetworks {
                 }
                 if (cores.length>0) component.rotation=(component.rotation+1)%cores.length;
                 component.voltage=component.dirty ? 0 : available;
-                // Short magnetite pulses must not fall between fixed world-clock samples.
-                // An unpowered circuit leaves its deadline pending until power returns.
-                if (component.voltage > 10 && now >= component.nextShock) {
-                    component.nextShock = now + 10;
-                    shockChunks.addAll(component.chunks);
-                }
                 boolean localChanged = component.power != null && component.power.finish();
                 if (localChanged || (before>0)!=(component.voltage>0)) notifications.addAll(component.endpoints.keySet());
                 if (supplied==0) active.remove(component);
             }
             if (data.pulses.removeIf(pulse -> pulse.until()<=now)) data.setDirty();
-            if (!shockChunks.isEmpty()) shock(now);
             for (int count=0;count<256 && !notifications.isEmpty();count++) {
                 long packed=notifications.removeFirstLong(); var pos=BlockPos.of(packed);
                 if (chunk(pos)!=null) {
@@ -495,37 +492,44 @@ public final class CopperNetworks {
                 }
             }
         }
-        private void shock(long now) {
+        private boolean shock(Component component, int energy, long now) {
             shockSeen.clear();
-            for (long key:shockChunks) {
+            shockTargets.clear();
+            shockLimits.clear();
+            for (long key:component.chunks) {
                 int x=ChunkPos.getX(key),z=ChunkPos.getZ(key);
                 if (level.getChunkSource().getChunkNow(x,z)==null) continue;
                 var bounds=new AABB(x*16-.02,level.getMinY(),z*16-.02,(x+1)*16+.02,level.getMaxY(),(z+1)*16+.02);
-                for (var entity:level.getEntitiesOfClass(Entity.class,bounds,e -> !e.isRemoved() && !e.isSpectator())) {
-                    if (entity instanceof net.minecraft.world.entity.item.ItemEntity) continue;
-                    if (entity instanceof net.minecraft.world.entity.decoration.ItemFrame frame
-                            && CartographicScanner.protectsFrame(frame)) continue;
+                for (var entity:level.getEntitiesOfClass(Entity.class,bounds,e -> e.isAlive() && !e.isSpectator()
+                        && (e instanceof net.minecraft.world.entity.Mob || e instanceof net.minecraft.world.entity.player.Player))) {
                     if (!shockSeen.add(entity.getId())) continue;
-                    var target = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) entity;
-                    long until = target.getAttachedOrElse(SHOCK_UNTIL, 0L);
-                    if (now < until && until <= now + 10) continue;
-                    int voltage=0; var box=entity.getBoundingBox().inflate(.005);
+                    int limit=0; var box=entity.getBoundingBox().inflate(.005);
                     for (int bx=(int)Math.floor(box.minX);bx<=Math.floor(box.maxX);bx++)
                         for (int by=(int)Math.floor(box.minY);by<=Math.floor(box.maxY);by++)
                             for (int bz=(int)Math.floor(box.minZ);bz<=Math.floor(box.maxZ);bz++) {
                                 long packed = BlockPos.asLong(bx,by,bz);
                                 var c=members.get(packed);
+                                if(c!=component||c.dirty)continue;
                                 var state=stateAt(new BlockPos(bx,by,bz));
-                                if (c!=null && !c.dirty && state!=null && !CopperContacts.isInsulated(state)
+                                if (state!=null && !CopperContacts.isInsulated(state)
                                         && CopperContacts.touches(state,bx,by,bz,box))
-                                    voltage=Math.max(voltage,powerAt(c,packed));
+                                    limit=Math.max(limit,component.power==null?energy:component.power.available(packed));
                             }
-                    if (voltage>10) {
-                        target.setAttached(SHOCK_UNTIL, now + 10);
-                        entity.hurtServer(level,level.damageSources().lightningBolt(),contactDamage(voltage));
-                    }
+                    if (limit>0){shockTargets.add(entity);shockLimits.add(limit);}
                 }
             }
+            if (shockTargets.isEmpty()) return false;
+            for (int i=0;i<shockTargets.size();i++) {
+                var entity = shockTargets.get(i);
+                if (energy<=10||shockLimits.getInt(i)<=10) continue;
+                float damage=Math.min(contactDamage(energy)/shockTargets.size(),contactDamage(shockLimits.getInt(i)));
+                var target = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) entity;
+                long until = target.getAttachedOrElse(SHOCK_UNTIL, 0L);
+                if (now < until) continue;
+                target.setAttached(SHOCK_UNTIL, now + 10);
+                entity.hurtServer(level,level.damageSources().lightningBolt(),damage);
+            }
+            return true;
         }
 
         final class Rebuild {

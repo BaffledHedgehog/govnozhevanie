@@ -90,6 +90,7 @@ final class CopperPower {
     }
 
     boolean reserve(long core) { return reserve(core, 50); }
+    int available(long conductor) { return flow.available(vertices.get(conductor), CopperFlow.UNLIMITED); }
     boolean reserve(long consumer, int amount) { return flow.reserve(vertices.get(consumer), amount); }
     void cancel() { flow.cancel(); }
     void consumed(long core) { consumed(core, 50); }

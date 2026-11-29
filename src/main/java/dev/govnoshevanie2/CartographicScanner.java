@@ -50,9 +50,23 @@ public final class CartographicScanner {
             this.origin = origin; this.radialCursor = radialCursor;
         }
         void close(ServerLevel level) {
+            releaseJobs(level); frame = null;
+        }
+        void releaseJobs(ServerLevel level) {
+            if (held.isEmpty()) return;
             var pool = POOLS.get(level);
             if (pool != null) held.values().forEach(pool::release);
-            held.clear(); frame = null;
+            held.clear();
+        }
+    }
+
+    /** Shared traversal for copies of one map whose scanners start in the same map pixel. */
+    private static final class Frontier {
+        int cursor, radialCursor;
+        long lastTouch;
+        Frontier(State state) { cursor = state.cursor; radialCursor = state.radialCursor; }
+        void save(State state, long now) {
+            cursor = state.cursor; radialCursor = state.radialCursor; lastTouch = now;
         }
     }
 
@@ -116,6 +130,16 @@ public final class CartographicScanner {
         }
         if (state.cursor == MapScanOrder.PIXELS) return false;
         var pool = POOLS.computeIfAbsent(level, Pool::new);
+        long frontierKey = (long) mapId << 14 | origin;
+        var frontier = pool.frontiers.get(frontierKey);
+        if (frontier == null) {
+            frontier = new Frontier(state); pool.frontiers.put(frontierKey, frontier);
+        } else if (frontier.radialCursor > state.radialCursor) {
+            state.releaseJobs(level);
+            state.cursor = frontier.cursor; state.radialCursor = frontier.radialCursor;
+        }
+        frontier.lastTouch = now;
+        if (state.cursor == MapScanOrder.PIXELS) return false;
         pool.lastWork = now;
         for (var job : state.held.values()) job.lastTouch = now;
         int written = 0, checked = 0;
@@ -143,14 +167,13 @@ public final class CartographicScanner {
             pool.used(x >> 4, northZ >> 4);
             map.updateColor(px, pz, MapRaster.packed(map, px, pz, state.current, state.north));
             state.cursor++; state.radialCursor++; written++;
-            for (var job : state.held.values()) pool.release(job);
-            state.held.clear();
+            state.releaseJobs(level);
         }
+        frontier.save(state, now);
         if (state.cursor < MapScanOrder.PIXELS && (written != 0 || !state.held.isEmpty()))
             WorkSoundLoop.touch(level, scanner, Content.CARTOGRAPHER_LOOP, 202, .65F);
         if (state.cursor == MapScanOrder.PIXELS) {
-            for (var job : state.held.values()) pool.release(job);
-            state.held.clear();
+            state.releaseJobs(level);
         }
         return written != 0;
     }
@@ -166,6 +189,7 @@ public final class CartographicScanner {
     private static final class Pool implements AutoCloseable {
         final ServerLevel level;
         final Long2ObjectOpenHashMap<Job> jobs = new Long2ObjectOpenHashMap<>();
+        final Long2ObjectOpenHashMap<Frontier> frontiers = new Long2ObjectOpenHashMap<>();
         final ArrayDeque<Job> queue = new ArrayDeque<>();
         int running;
         long lastWork;
@@ -193,6 +217,7 @@ public final class CartographicScanner {
 
         void tick() {
             long now = level.getGameTime();
+            if (now % 100 == 0) frontiers.values().removeIf(frontier -> now - frontier.lastTouch > 200);
             if (now - lastWork > 1) {
                 for (var job : jobs.values().toArray(Job[]::new)) discard(job);
                 queue.clear();
@@ -251,6 +276,7 @@ public final class CartographicScanner {
             closed = true;
             for (var job : jobs.values().toArray(Job[]::new)) discard(job);
             queue.clear();
+            frontiers.clear();
         }
     }
 }

@@ -87,10 +87,13 @@ final class CrimsonCircle implements AutoCloseable {
         for (int i = 0; i < 50; i++) {
             double angle = level.getRandom().nextDouble() * Math.PI * 2;
             double r = radius * (.9 + level.getRandom().nextDouble() * .1);
-            level.sendParticles((i & 1) == 0 ? REDSTONE : WART,
-                    center.x + Math.cos(angle) * r, center.y, center.z + Math.sin(angle) * r,
-                    0, 0, .2 + level.getRandom().nextDouble() * 1.3, 0, 1);
+            debris((i & 1) == 0 ? REDSTONE : WART,center.x + Math.cos(angle) * r,center.z + Math.sin(angle) * r);
         }
+        for(int i=0;i<20;i++)debris((i&1)==0?REDSTONE:WART,center.x,center.z);
+    }
+
+    private void debris(BlockParticleOption type,double x,double z){
+        level.sendParticles(type,x,center.y,z,0,0,.2+level.getRandom().nextDouble()*1.3,0,1);
     }
 
     @Override public void close() { effect.close(); }

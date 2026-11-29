@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {"particle": "govnoshevanie2:item/crimson_cast_star", "texture": "govnoshevanie2:item/crimson_cast_star"},
+  "elements": [{"from": [0, 8, 0], "to": [16, 8, 16], "shade": false,
+    "faces": {"up": {"texture": "#texture", "tintindex": 0}, "down": {"texture": "#texture", "tintindex": 0}}
+  }]
+}

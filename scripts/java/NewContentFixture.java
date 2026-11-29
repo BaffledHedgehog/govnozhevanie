@@ -154,7 +154,7 @@ public final class NewContentFixture implements ModInitializer {
         var target = FakePlayer.get(level,new GameProfile(UUID.nameUUIDFromBytes("CrimsonTarget".getBytes(StandardCharsets.UTF_8)),"CrimsonTarget"));
         target.setGameMode(GameType.SURVIVAL); target.setPos(8,80,8); owner.setPos(0,80,0); owner.setTarget(target);
         try {
-            int[] expected = {11,8,56,1,20,60,32}, lengths = {35,70,105,35,112,154,105};
+            int[] expected = {11,40,56,1,20,60,32}, lengths = {35,80,105,35,112,154,105};
             for (int pattern=0;pattern<7;pattern++) {
                 var state = new CrimsonWitherSkeleton.State(owner); state.nextPattern=pattern;
                 var seen = Collections.newSetFromMap(new IdentityHashMap<CrimsonCircle,Boolean>());

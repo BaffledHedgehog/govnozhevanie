@@ -1,0 +1,119 @@
+{
+  "targets": {
+    "gv2_laser_bloom_source": {
+      "width": 768,
+      "height": 432
+    },
+    "gv2_laser_bloom_h": {
+      "width": 768,
+      "height": 432
+    },
+    "gv2_laser_bloom_v": {
+      "width": 768,
+      "height": 432
+    },
+    "gv2_laser_bloom_scene": {}
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "govnoshevanie2:post/laser_bloom_extract",
+      "inputs": [
+        {
+          "sampler_name": "Scene",
+          "target": "minecraft:main"
+        }
+      ],
+      "output": "gv2_laser_bloom_source"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "govnoshevanie2:post/phase_entity_blur",
+      "inputs": [
+        {
+          "sampler_name": "Diffuse",
+          "target": "gv2_laser_bloom_source",
+          "bilinear": true
+        }
+      ],
+      "output": "gv2_laser_bloom_h",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [
+              1,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "govnoshevanie2:post/phase_entity_blur",
+      "inputs": [
+        {
+          "sampler_name": "Diffuse",
+          "target": "gv2_laser_bloom_h",
+          "bilinear": true
+        }
+      ],
+      "output": "gv2_laser_bloom_v",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "BlurDir",
+            "type": "vec2",
+            "value": [
+              0,
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "govnoshevanie2:post/laser_bloom_composite",
+      "inputs": [
+        {
+          "sampler_name": "Scene",
+          "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "Bloom",
+          "target": "gv2_laser_bloom_v",
+          "bilinear": true
+        }
+      ],
+      "output": "gv2_laser_bloom_scene"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "gv2_laser_bloom_scene"
+        }
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

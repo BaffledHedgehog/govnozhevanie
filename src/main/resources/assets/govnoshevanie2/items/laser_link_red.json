@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "govnoshevanie2:item/laser_link_green"
+    "model": "govnoshevanie2:item/laser_link_red"
   }
 }

@@ -21,11 +21,21 @@ final class WorldEffect implements AutoCloseable {
     final ElementHolder holder = new ElementHolder();
     private final ServerLevel level;
     private final ChunkPos chunk;
+    private final net.minecraft.world.entity.Entity owner;
 
     WorldEffect(ServerLevel level, Vec3 center) {
+        this(level,center,null);
+    }
+
+    WorldEffect(net.minecraft.world.entity.Entity owner){
+        this((ServerLevel)owner.level(),owner.position(),owner);
+    }
+
+    private WorldEffect(ServerLevel level,Vec3 center,net.minecraft.world.entity.Entity owner){
         this.level = level;
+        this.owner=owner;
         this.chunk = ChunkPos.containing(BlockPos.containing(center));
-        new ManualAttachment(holder, level, () -> center);
+        new ManualAttachment(holder, level, owner==null?()->center:owner::position);
     }
 
     ItemDisplayElement model(String model, Vector3f scale) {
@@ -49,7 +59,7 @@ final class WorldEffect implements AutoCloseable {
     }
 
     private void viewers() {
-        var players = PlayerLookup.tracking(level, chunk);
+        var players = PlayerLookup.tracking(level, owner==null?chunk:ChunkPos.containing(owner.blockPosition()));
         for (var connection : List.copyOf(holder.getWatchingPlayers()))
             if (!players.contains(connection.player)) holder.stopWatching(connection);
         for (var player : players) holder.startWatching(player);

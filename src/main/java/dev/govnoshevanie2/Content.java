@@ -43,8 +43,11 @@ public final class Content {
             "item.govnoshevanie2.blood_wand.description", "item.govnoshevanie2.blood_wand.description.2",
             "item.govnoshevanie2.blood_wand.description.3", "item.govnoshevanie2.blood_wand.description.4",
             "item.govnoshevanie2.blood_wand.description.5", "item.govnoshevanie2.blood_wand.description.6")));
-    public static final Item RESONATOR = item("resonator", p -> new ResonatorItem(described(p.stacksTo(1), "resonator")));
-    public static final Item PACKAGER = item("packager", p -> new PackagerItem(described(p.stacksTo(1), "packager")));
+    public static final Item RESONATOR = item("resonator", p -> new ResonatorItem(withDescriptions(p.durability(52),
+            "item.govnoshevanie2.resonator.description", "item.govnoshevanie2.resonator.description.2")));
+    public static final Item PACKAGER = item("packager", p -> new PackagerItem(withDescriptions(p.stacksTo(1),
+            "item.govnoshevanie2.packager.description", "item.govnoshevanie2.packager.description.2",
+            "item.govnoshevanie2.packager.description.3")));
     public static final Item PHASE_ECHO = simpleItem("phaseleon_echo");
     // All six creeper parts reuse the existing server-only display-model carrier.
     public static final Item RESONANT_CREEPER_MODEL = PHASE_ECHO;
@@ -97,10 +100,12 @@ public final class Content {
             "block.govnoshevanie2.cartographic_scanner.description.2");
     public static final Block MECHANICAL_CONVEYOR = block("mechanical_conveyor", ConveyorBlock::new);
     public static final Item MECHANICAL_CONVEYOR_ITEM = blockItem("mechanical_conveyor", MECHANICAL_CONVEYOR,
-            "block.govnoshevanie2.mechanical_conveyor.description");
+            "block.govnoshevanie2.mechanical_conveyor.description",
+            "block.govnoshevanie2.mechanical_conveyor.description.2");
     public static final Block LASER_EXCHANGER = block("laser_exchanger", LaserExchangerBlock::new);
     public static final Item LASER_EXCHANGER_ITEM = blockItem("laser_exchanger", LASER_EXCHANGER,
-            "block.govnoshevanie2.laser_exchanger.description");
+            "block.govnoshevanie2.laser_exchanger.description",
+            "block.govnoshevanie2.laser_exchanger.description.2");
     public static final java.util.Map<String, Item> VOLTMETERS = Voltmeters.registerItems();
     public static final Item MINER_CORE_ITEM = blockItem("miner_core", MINER_CORE,
             "block.govnoshevanie2.miner_core.description", "block.govnoshevanie2.miner_core.description.2",

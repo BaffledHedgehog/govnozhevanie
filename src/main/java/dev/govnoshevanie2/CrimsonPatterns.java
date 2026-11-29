@@ -10,6 +10,8 @@ final class CrimsonPatterns {
         double distance(Point other) { return Math.hypot(x - other.x, z - other.z); }
     }
     static final int[] ARC_OFFSETS = {-8, -5, -2, 1, 4, 6, 8, 10};
+    static final int TENTACLE_COUNT = 5, TENTACLE_LAUNCH_INTERVAL = 15, TENTACLE_CIRCLES = 8;
+    static final double TENTACLE_STEP = 3;
     static final List<Point> STAR = star();
     private CrimsonPatterns() {}
 
@@ -25,25 +27,32 @@ final class CrimsonPatterns {
         return List.copyOf(points);
     }
 
-    /** Eight exactly three-block steps; one selected vertex hits the target exactly. */
-    static List<Point> curvedChain(Point start, Point target, int hitIndex, boolean clockwise) {
-        hitIndex = Math.clamp(hitIndex, 2, 7);
-        double distance = start.distance(target);
-        if (distance > hitIndex * 3) hitIndex = 7;
-        double turn;
-        if (distance >= hitIndex * 3 - 1e-8) turn = 0;
-        else {
-            double low = 0, high = 2 * Math.PI / hitIndex;
-            for (int i = 0; i < 48; i++) {
-                double mid = (low + high) * .5;
-                double length = 3 * Math.sin(hitIndex * mid * .5) / Math.sin(mid * .5);
-                if (length > distance) low = mid; else high = mid;
-            }
-            turn = (low + high) * .5 * (clockwise ? 1 : -1);
+    /** Interpolating quadratic through start, middle and target; continue past target along its tangent. */
+    static List<Point> tentacle(Point start, Point middle, Point target) {
+        double cx=2*middle.x-(start.x+target.x)*.5,cz=2*middle.z-(start.z+target.z)*.5;
+        final int samples=128;
+        double[] xs=new double[samples+1],zs=new double[samples+1],lengths=new double[samples+1];
+        xs[0]=start.x;zs[0]=start.z;
+        for(int i=1;i<=samples;i++){
+            double t=i/(double)samples,u=1-t;
+            xs[i]=u*u*start.x+2*u*t*cx+t*t*target.x;
+            zs[i]=u*u*start.z+2*u*t*cz+t*t*target.z;
+            lengths[i]=lengths[i-1]+Math.hypot(xs[i]-xs[i-1],zs[i]-zs[i-1]);
         }
-        double angle = Math.atan2(target.z - start.z, target.x - start.x) - (hitIndex - 1) * turn * .5;
-        var result = new ArrayList<Point>(8); result.add(start);
-        for (int i = 0; i < 7; i++) result.add(result.getLast().add(polar(angle + i * turn, 3)));
+        double total=lengths[samples],dx=target.x-cx,dz=target.z-cz,norm=Math.hypot(dx,dz);
+        if(norm<1e-9){dx=target.x-start.x;dz=target.z-start.z;norm=Math.hypot(dx,dz);}
+        if(norm<1e-9){dx=1;dz=0;norm=1;}
+        var result=new ArrayList<Point>(TENTACLE_CIRCLES);
+        int at=1;
+        for(int i=0;i<TENTACLE_CIRCLES;i++){
+            double distance=i*TENTACLE_STEP;
+            if(distance>=total){double extra=distance-total;result.add(new Point(target.x+dx/norm*extra,target.z+dz/norm*extra));}
+            else{
+                while(at<samples&&lengths[at]<distance)at++;
+                double span=lengths[at]-lengths[at-1],t=span<1e-12?0:(distance-lengths[at-1])/span;
+                result.add(new Point(xs[at-1]+(xs[at]-xs[at-1])*t,zs[at-1]+(zs[at]-zs[at-1])*t));
+            }
+        }
         return result;
     }
 

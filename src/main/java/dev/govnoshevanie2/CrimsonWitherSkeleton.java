@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -30,6 +32,7 @@ import java.util.List;
 /** The old native skeleton equipment visual, with persistent selection and server-owned danmaku. */
 public final class CrimsonWitherSkeleton {
     private static final MobVariant VARIANT = new MobVariant("crimson_wither_skeleton", "crimson_health_initialized", EntityTypes.WITHER_SKELETON);
+    private static final net.minecraft.resources.Identifier SPEED = Govnoshevanie2.id("crimson_speed");
     private static final IdentityHashMap<ServerLevel, IdentityHashMap<WitherSkeleton, State>> ACTIVE = new IdentityHashMap<>();
     public static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE,
             Govnoshevanie2.id("entities/crimson_wither_skeleton"));
@@ -40,6 +43,9 @@ public final class CrimsonWitherSkeleton {
     public static void prepareTracking(Entity entity) {
         if (!(entity instanceof WitherSkeleton skeleton) || !VARIANT.select(skeleton)) return;
         VARIANT.health(skeleton, 60);
+        var speed = skeleton.getAttribute(Attributes.MOVEMENT_SPEED);
+        if(!speed.hasModifier(SPEED))speed.addPermanentModifier(new AttributeModifier(SPEED,-.3,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        skeleton.getAttribute(Attributes.ARMOR).setBaseValue(20);
         var head = new ItemStack(Items.STICK);
         head.set(DataComponents.ITEM_MODEL, Govnoshevanie2.id("crimson_skeleton_head"));
         var armor = new ItemStack(Items.STICK);
@@ -48,7 +54,8 @@ public final class CrimsonWitherSkeleton {
                 .setDamageOnHurt(false).build());
         skeleton.setItemSlot(EquipmentSlot.HEAD, head);
         skeleton.setItemSlot(EquipmentSlot.CHEST, armor);
-        skeleton.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        if(!skeleton.getMainHandItem().is(Items.NETHERITE_SWORD))
+            skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_SWORD));
         skeleton.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
         skeleton.setDropChance(EquipmentSlot.HEAD, 0);
         skeleton.setDropChance(EquipmentSlot.CHEST, 0);
@@ -93,6 +100,10 @@ public final class CrimsonWitherSkeleton {
         final ArrayList<Decoration> decorations = new ArrayList<>(2);
         ServerPlayer target;
         int activeTicks, nextPattern;
+        private WorldEffect cast;
+        private eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement castStar;
+        private ItemStack[] castFrames;
+        private int castPulse;
         State(WitherSkeleton skeleton) { this.skeleton = skeleton; }
 
         void tick() {
@@ -108,17 +119,50 @@ public final class CrimsonWitherSkeleton {
             if (activeTicks++ % 100 == 0) sequences.add(new Sequence(nextPattern++ % 7));
             for (int i = sequences.size() - 1; i >= 0; i--)
                 if (sequences.get(i).tick(this)) sequences.remove(i);
+            castTick();
         }
 
         void circle(CrimsonPatterns.Point at, double radius, double referenceY) {
             var center = AttackSurface.find((ServerLevel) skeleton.level(), new Vec3(at.x(), referenceY, at.z()));
-            if (center != null) circles.add(new CrimsonCircle(skeleton, center, radius));
+            if (center != null) {
+                circles.add(new CrimsonCircle(skeleton, center, radius));
+                if(cast==null){
+                    cast=new WorldEffect(skeleton);
+                    castStar=cast.model("crimson_cast_star",new Vector3f(3,3,3));
+                    castStar.setTranslation(new Vector3f(0,skeleton.getBbHeight()+.5f,0));
+                    castStar.setDisplaySize(0,0);castStar.setInterpolationDuration(1);castStar.setTeleportDuration(1);
+                    if(castFrames==null){
+                        castFrames=new ItemStack[6];
+                        for(int i=0;i<castFrames.length;i++){
+                            var frame=castStar.getItem().copy();
+                            int tint=0xFF00FE|((int)Math.round(i*255.0/5)<<8);
+                            frame.set(DataComponents.CUSTOM_MODEL_DATA,new net.minecraft.world.item.component.CustomModelData(
+                                    List.of(),List.of(),List.of(),List.of(tint)));
+                            castFrames[i]=frame;
+                        }
+                    }
+                }
+                castPulse=5;
+            }
+        }
+
+        private void castTick(){
+            if(cast==null)return;
+            castStar.setItem(castFrames[castPulse]);
+            if(castPulse==0){cast.close();cast=null;castStar=null;return;}
+            float t=activeTicks;
+            castStar.setLeftRotation(new Quaternionf().rotationYXZ(t*.05f,.35f+(float)Math.sin(t*.02)*.15f,(float)Math.cos(t*.03)*.2f));
+            castStar.setRightRotation(new Quaternionf().rotationY(t*.12f));
+            castStar.startInterpolation();
+            cast.tick(castPulse==5?0:activeTicks);
+            castPulse--;
         }
 
         @Override public void close() {
             circles.forEach(CrimsonCircle::close); circles.clear();
             decorations.forEach(Decoration::close); decorations.clear();
             sequences.clear(); target = null; activeTicks = 0;
+            if(cast!=null){cast.close();cast=null;castStar=null;}
         }
     }
 
@@ -128,12 +172,15 @@ public final class CrimsonWitherSkeleton {
         double angle;
         CrimsonPatterns.Point triangleCenter;
         List<CrimsonPatterns.Point> chain;
+        double tentacleY;
+        int tentacleCount;
+        int nextTentacleEmission;
         Sequence(int pattern) { this.pattern = pattern; }
         boolean tick(State state) {
             var player = state.target;
             var owner = state.skeleton;
             var random = owner.getRandom();
-            int interval = switch (pattern) { case 1 -> 5; case 2, 6 -> 10; case 4 -> 4; case 5 -> 2; default -> 1; };
+            int interval = switch (pattern) { case 2, 6 -> 10; case 4 -> 4; case 5 -> 2; default -> 1; };
             if (age++ % interval != 0) return false;
             switch (pattern) {
                 case 0 -> {
@@ -144,17 +191,29 @@ public final class CrimsonWitherSkeleton {
                 }
                 case 1 -> {
                     if (chain == null) {
+                        if (tentacleCount > 0 && (age - 1) % CrimsonPatterns.TENTACLE_LAUNCH_INTERVAL != 0) return false;
                         var start = point(owner).add(CrimsonPatterns.polar(random.nextDouble() * Math.PI * 2,
                                 Math.sqrt(random.nextDouble()) * 7));
-                        if (start.distance(point(player)) > 21) {
-                            double toward = Math.atan2(player.getZ() - owner.getZ(), player.getX() - owner.getX());
-                            start = point(owner).add(CrimsonPatterns.polar(toward, 7));
-                        }
-                        int minimum = Math.clamp((int) Math.ceil(start.distance(point(player)) / 3), 2, 7);
-                        chain = CrimsonPatterns.curvedChain(start, point(player), random.nextInt(minimum, 8), random.nextBoolean());
+                        var target = point(player);
+                        tentacleY = player.getY();
+                        double dx=target.x()-start.x(),dz=target.z()-start.z(),distance=Math.hypot(dx,dz);
+                        double fraction=.25+random.nextDouble()*.5;
+                        double bend=(random.nextBoolean()?1:-1)*(.15+random.nextDouble()*.2)*Math.min(16,distance);
+                        var middle=new CrimsonPatterns.Point(start.x()+dx*fraction-dz/Math.max(distance,1e-9)*bend,
+                                start.z()+dz*fraction+dx/Math.max(distance,1e-9)*bend);
+                        chain = CrimsonPatterns.tentacle(start, middle, target);
+                        emitted = 0;
+                        tentacleCount++;
+                        nextTentacleEmission = age;
                     }
-                    state.circle(chain.get(emitted++), 2, player.getY());
-                    return emitted == 8;
+                    if (age < nextTentacleEmission) return false;
+                    state.circle(chain.get(emitted++), 2, tentacleY);
+                    nextTentacleEmission += 2;
+                    if (emitted == CrimsonPatterns.TENTACLE_CIRCLES) {
+                        chain = null;
+                        return tentacleCount == CrimsonPatterns.TENTACLE_COUNT;
+                    }
+                    return false;
                 }
                 case 2 -> {
                     for (var at : CrimsonPatterns.arc(point(owner), point(player), CrimsonPatterns.ARC_OFFSETS[emitted]))
