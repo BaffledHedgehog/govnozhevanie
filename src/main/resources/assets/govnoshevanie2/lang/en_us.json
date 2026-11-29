@@ -171,5 +171,10 @@
   "item.govnoshevanie2.crimson_voltmeter": "Crimson Voltmeter",
   "item.govnoshevanie2.warped_voltmeter": "Warped Voltmeter",
   "item.govnoshevanie2.pale_oak_voltmeter": "Pale Oak Voltmeter",
-  "block.govnoshevanie2.cartographic_scanner.description.2": "Requires 10 energy."
+  "block.govnoshevanie2.cartographic_scanner.description.2": "Requires 10 energy.",
+  "item.govnoshevanie2.hopper_enhancer": "Hopper Enhancer",
+  "item.govnoshevanie2.hopper_enhancer.description": "Place on a hopper to make it work instantly.",
+  "item.govnoshevanie2.unloading_frame": "Unloading Item Frame",
+  "item.govnoshevanie2.unloading_frame.description": "Attach to a container: ejects one stack per second.",
+  "item.govnoshevanie2.unloading_frame.description.2": "The displayed item filters matching items and components."
 }

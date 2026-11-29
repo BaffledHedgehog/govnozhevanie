@@ -37,6 +37,10 @@ public final class Content {
     public static final Item ORE_ITEM = blockItem("serenotenous_ore", ORE);
     public static final Item SHARD = simpleItem("serenotenous_shard");
     public static final Item ORB = simpleItem("serenotenous_orb");
+    public static final Item UNLOADING_FRAME = item("unloading_frame", p -> new UnloadingFrameItem(withDescriptions(p,
+            "item.govnoshevanie2.unloading_frame.description", "item.govnoshevanie2.unloading_frame.description.2")));
+    public static final Item HOPPER_ENHANCER = item("hopper_enhancer", p -> new HopperEnhancerItem(withDescriptions(p,
+            "item.govnoshevanie2.hopper_enhancer.description")));
     public static final Item CRIMSON_HEART = item("crimson_heart", p ->
             new SimplePolymerItem(described(p, "crimson_heart"), Items.AMETHYST_SHARD, true));
     public static final Item BLOOD_WAND = item("blood_wand", p -> new BloodWandItem(withDescriptions(p.durability(5000).enchantable(15),
@@ -158,7 +162,7 @@ public final class Content {
     }
     public static Component description(String translationKey) {
         return Component.translatable(translationKey)
-                .withStyle(style -> style.withColor(ChatFormatting.AQUA).withItalic(false));
+                .withStyle(style -> style.withColor(ChatFormatting.WHITE).withItalic(false));
     }
     private static Item.Properties described(Item.Properties properties, String name) {
         return withDescriptions(properties,"item." + Govnoshevanie2.ID + "." + name + ".description");

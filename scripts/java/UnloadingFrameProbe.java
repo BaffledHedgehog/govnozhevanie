@@ -1,0 +1,334 @@
+package dev.govnoshevanie2;
+
+import com.google.gson.GsonBuilder;
+import com.mojang.authlib.GameProfile;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/** Console-only, two-process native frame placement, conservation and persistence checks. */
+public final class UnloadingFrameProbe implements ModInitializer {
+    private static final Path WORK = Path.of(System.getProperty("gv2.unloadingWork"));
+    private static final BlockPos CLOCK = new BlockPos(120, 90, 120);
+    private static final BlockPos PERSISTENT_HOPPER = new BlockPos(108, 90, 124);
+    private static final AABB AREA = new AABB(96, 75, 96, 128, 97, 128);
+    private static final boolean RESTART = Boolean.getBoolean("gv2.unloadingRestart");
+    public static boolean rejectNextItem;
+    public static Container changeSourceOnSpawn;
+    private final List<String> checks = new ArrayList<>();
+    private final LinkedHashMap<BlockPos, BlockState> originals = new LinkedHashMap<>();
+    private final List<ItemFrame> frames = new ArrayList<>();
+    private final List<net.minecraft.world.level.ChunkPos> forced = new ArrayList<>();
+    private ServerLevel level;
+    private ServerPlayer actor;
+    private ItemFrame clock;
+    private long start;
+    private int ticks;
+    private boolean finished, prepared;
+    private boolean hopperChecked;
+
+    @Override public void onInitialize() {
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            level = server.overworld();
+            for (int x = 6; x <= 7; x++) for (int z = 6; z <= 7; z++) {
+                if (level.setChunkForced(x, z, true)) forced.add(new net.minecraft.world.level.ChunkPos(x, z));
+                level.getChunk(x, z);
+            }
+        });
+        ServerTickEvents.END_SERVER_TICK.register(this::tick);
+    }
+
+    private void tick(MinecraftServer server) {
+        if (finished || level == null || ++ticks < 8) return;
+        try {
+            if (RESTART) { restartChecks(); finish(server, null, false); return; }
+            if (!prepared) {
+                prepared = true;
+                var profile = new GameProfile(UUID.nameUUIDFromBytes("GV2Unloading".getBytes()), "GV2Unloading");
+                ProbeActors.create(level, profile); // Initialize Ledger identity, as for a normal login.
+                actor = new ServerPlayer(server, level, profile, net.minecraft.server.level.ClientInformation.createDefault());
+                actor.connection = new net.fabricmc.fabric.impl.event.interaction.FakePlayerPacketListener(actor);
+                actor.initInventoryMenu();
+                actor.setGameMode(GameType.SURVIVAL);
+                recipeAndWire();
+                HopperEnhancerChecks.run(level, actor, checks);
+                // EasyAuth intentionally rejects unauthenticated native players. Use the Fabric
+                // automation actor for interaction tests; advancement tests above use a real tracker.
+                actor = ProbeActors.create(level, profile);
+                actor.setGameMode(GameType.SURVIVAL);
+                for (Direction face : Direction.values()) direction(face);
+                filtersAndFailure();
+                doubleChest();
+                sided();
+                unloadedMate();
+                nativeBreak();
+                restoreBlocks();
+                clearDrops();
+                clock = place(CLOCK, Direction.SOUTH, true);
+                var template = namedDirt();
+                clock.setItem(template, false);
+                for (int slot = 0; slot < 4; slot++) MachineInventory.containerAt(level, CLOCK).setItem(slot, template.copyWithCount(64));
+                put(PERSISTENT_HOPPER, Blocks.HOPPER.defaultBlockState().setValue(net.minecraft.world.level.block.HopperBlock.FACING, Direction.EAST));
+                HopperEnhancers.install((net.minecraft.world.level.block.entity.HopperBlockEntity) level.getBlockEntity(PERSISTENT_HOPPER));
+                start = level.getGameTime();
+                return;
+            }
+            long age = level.getGameTime() - start;
+            if (!hopperChecked && HopperEnhancerChecks.tick(level)) {
+                hopperChecked = true;
+                HopperEnhancerChecks.cleanup(level);
+                clearDrops();
+            }
+            int count = countStored(MachineInventory.containerAt(level, CLOCK));
+            require(count == 256 - age / UnloadingFrames.INTERVAL * 64, "native ticks eject exactly one stack per second");
+            if (age < 46) return;
+            var saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            clock.saveWithoutId(saved);
+            var loaded = new ItemFrame(EntityTypes.ITEM_FRAME, level);
+            loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
+            require(UnloadingFrames.isUnloading(loaded) && ItemStack.isSameItemSameComponents(loaded.getItem(), namedDirt()),
+                    "native entity NBT roundtrip preserves variant and filter");
+            require(((AttachmentTarget) loaded).getAttached(UnloadingFrameItem.NEXT_WORK)
+                    .equals(((AttachmentTarget) clock).getAttached(UnloadingFrameItem.NEXT_WORK)), "native NBT preserves the pending work time");
+            var state = new LinkedHashMap<String, Object>();
+            state.put("count", count); state.put("game_time", level.getGameTime());
+            Files.createDirectories(WORK);
+            Files.writeString(WORK.resolve("restart.json"), new GsonBuilder().create().toJson(state));
+            finish(server, null, true);
+        } catch (Throwable error) { finish(server, error, false); }
+    }
+
+    private void recipeAndWire() {
+        var id = ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id("unloading_frame"));
+        var holder = level.recipeAccess().byKey(id).orElseThrow();
+        var recipe = (net.minecraft.world.item.crafting.CraftingRecipe) holder.value();
+        var input = CraftingInput.of(2, 1, List.of(new ItemStack(Items.HOPPER), new ItemStack(Items.ITEM_FRAME)));
+        require(recipe.matches(input, level) && recipe.assemble(input).is(Content.UNLOADING_FRAME), "native shapeless crafting recipe uses frame and hopper");
+        var advancement = level.getServer().getAdvancements().get(Govnoshevanie2.id("recipes/unlock_custom_recipes"));
+        actor.getAdvancements().award(advancement, "joined_world");
+        actor.getAdvancements().award(advancement, "vanilla_recipes_v2");
+        require(!actor.getRecipeBook().contains(id), "old completed recipe criteria alone do not satisfy the added criterion");
+        CriteriaTriggers.TICK.trigger(actor);
+        require(actor.getRecipeBook().contains(id), "new tick criterion grants the native recipe to existing players");
+        var wire = eu.pb4.polymer.core.api.item.PolymerItemUtils.getPolymerItemStack(new ItemStack(Content.UNLOADING_FRAME),
+                net.fabricmc.fabric.api.networking.v1.context.PacketContext.get(), level.registryAccess());
+        require(wire.is(Items.ITEM_FRAME), "Polymer sends a native item frame to vanilla clients");
+        for (var line : new ItemStack(Content.UNLOADING_FRAME).get(DataComponents.LORE).lines())
+            require(line.getStyle().getColor().getValue() == 0xffffff && !line.getStyle().isItalic(), "frame lore is white and non-italic");
+    }
+
+    private ItemFrame place(BlockPos support, Direction face, boolean custom) {
+        put(support, Blocks.BARREL.defaultBlockState());
+        actor.teleportTo(level, support.getX() + .5 + face.getStepX() * 2, support.getY() + face.getStepY() * 2,
+                support.getZ() + .5 + face.getStepZ() * 2, Set.of(), 0, 0, true);
+        actor.setShiftKeyDown(true);
+        var held = new ItemStack(custom ? Content.UNLOADING_FRAME : Items.ITEM_FRAME, 2);
+        actor.setItemInHand(InteractionHand.MAIN_HAND, held);
+        var hit = new BlockHitResult(Vec3.atCenterOf(support).relative(face, .5), face, support, false);
+        var result = actor.gameMode.useItemOn(actor, level, held, InteractionHand.MAIN_HAND, hit);
+        require(result.consumesAction() && actor.getMainHandItem().getCount() == 1,
+                "native placement consumes one frame on " + face + ": result=" + result + ", held=" + actor.getMainHandItem());
+        var frame = level.getEntitiesOfClass(ItemFrame.class, new AABB(support).inflate(2)).stream()
+                .filter(f -> !f.isRemoved() && f.getPos().equals(support.relative(face))).findFirst().orElseThrow();
+        require(frame.getDirection() == face && UnloadingFrames.isUnloading(frame) == custom, "placement preserves facing and variant on " + face);
+        frames.add(frame);
+        return frame;
+    }
+
+    private void direction(Direction face) {
+        var pos = new BlockPos(103 + face.ordinal() * 3, 90, 103);
+        var frame = place(pos, face, true);
+        var source = MachineInventory.containerAt(level, pos);
+        source.setItem(0, new ItemStack(Items.DIRT, 5));
+        require(UnloadingFrames.unload(level, frame) && source.getItem(0).isEmpty(), "whole source stack ejected on " + face);
+        var drops = dropsNear(pos);
+        require(drops.size() == 1 && drops.getFirst().getItem().getCount() == 5, "one world entity carries the whole stack on " + face);
+        var motion = drops.getFirst().getDeltaMovement();
+        require(motion.x * face.getStepX() + motion.y * face.getStepY() + motion.z * face.getStepZ() > 0, "item travels outward on " + face);
+        frame.discard(); drops.forEach(ItemEntity::discard);
+    }
+
+    private void filtersAndFailure() {
+        var pos = new BlockPos(104, 90, 109);
+        var ordinary = place(pos, Direction.NORTH, false);
+        var source = MachineInventory.containerAt(level, pos);
+        source.setItem(0, new ItemStack(Items.DIRT, 3));
+        UnloadingFrames.tick(ordinary);
+        require(source.getItem(0).getCount() == 3 && dropsNear(pos).isEmpty(), "ordinary vanilla frames never unload");
+        ordinary.discard();
+        var frame = place(pos, Direction.NORTH, true);
+        source = MachineInventory.containerAt(level, pos);
+        source.setItem(0, new ItemStack(Items.DIRT, 3));
+        source.setItem(1, new ItemStack(Items.STONE, 3));
+        actor.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 2));
+        frame.interact(actor, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        require(actor.getMainHandItem().getCount() == 1 && frame.getItem().is(Items.STONE), "native frame interaction inserts one filter item");
+        frame.setRotation(3);
+        require(UnloadingFrames.unload(level, frame) && source.getItem(0).getCount() == 3 && source.getItem(1).isEmpty()
+                && frame.getItem().getCount() == 1, "rotation preserves filter and filter item is not consumed by unloading");
+        dropsNear(pos).forEach(ItemEntity::discard);
+        source.setItem(1, namedDirt().copyWithCount(5));
+        frame.setItem(new ItemStack(Items.DIRT), false);
+        source.setItem(0, ItemStack.EMPTY);
+        require(!UnloadingFrames.unload(level, frame), "same item with different components does not pass an exact filter");
+        frame.setItem(namedDirt(), false);
+        put(frame.getPos(), Blocks.STONE.defaultBlockState());
+        require(!UnloadingFrames.unload(level, frame) && source.getItem(1).getCount() == 5, "blocked output never consumes inventory");
+        put(frame.getPos(), Blocks.AIR.defaultBlockState());
+        rejectNextItem = true;
+        require(!UnloadingFrames.unload(level, frame) && !rejectNextItem && source.getItem(1).getCount() == 5
+                && dropsNear(pos).isEmpty(), "refused entity registration leaves inventory and filter intact");
+        changeSourceOnSpawn = source;
+        require(!UnloadingFrames.unload(level, frame) && changeSourceOnSpawn == null && source.getItem(1).getCount() == 4
+                && dropsNear(pos).isEmpty(), "source change during spawn discards preview without a second extraction");
+        frame.setItem(ItemStack.EMPTY, false);
+        require(frame.getPickResult().is(Content.UNLOADING_FRAME), "empty-frame pick block preserves the unloading item");
+        frame.discard();
+    }
+
+    private void doubleChest() {
+        var pos = new BlockPos(110, 90, 110);
+        var frame = place(pos, Direction.NORTH, true);
+        var left = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.LEFT);
+        put(pos, left);
+        put(ChestBlock.getConnectedBlockPos(pos, left), left.setValue(ChestBlock.TYPE, ChestType.RIGHT));
+        var source = MachineInventory.containerAt(level, pos);
+        require(source != null && source.getContainerSize() == 54, "native double chest resolves both halves");
+        source.setItem(53, new ItemStack(Items.DIAMOND, 2));
+        require(UnloadingFrames.unload(level, frame) && source.getItem(53).isEmpty(), "frame unloads from the other chest half");
+        frame.discard(); dropsNear(pos).forEach(ItemEntity::discard);
+    }
+
+    private void sided() {
+        var pos = new BlockPos(116, 90, 110);
+        var frame = place(pos, Direction.EAST, true);
+        put(pos, Blocks.FURNACE.defaultBlockState());
+        var source = MachineInventory.containerAt(level, pos);
+        source.setItem(0, new ItemStack(Items.RAW_IRON, 3)); source.setItem(1, new ItemStack(Items.COAL, 3));
+        source.setItem(2, new ItemStack(Items.IRON_INGOT, 3)); frame.setItem(new ItemStack(Items.IRON_INGOT), false);
+        require(!UnloadingFrames.unload(level, frame), "side frame cannot take furnace output through a fuel face");
+        frame.setItem(new ItemStack(Items.COAL), false);
+        require(UnloadingFrames.unload(level, frame) && source.getItem(1).isEmpty() && source.getItem(2).getCount() == 3,
+                "side frame extracts only the slots exposed on its face");
+        frame.discard(); dropsNear(pos).forEach(ItemEntity::discard);
+    }
+
+    private void unloadedMate() {
+        var pos = new BlockPos(1615, 90, 1608);
+        level.getChunk(pos);
+        var state = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.LEFT);
+        var mate = ChestBlock.getConnectedBlockPos(pos, state);
+        require(!level.hasChunkAt(mate), "boundary fixture partner chunk starts unloaded");
+        originals.put(pos, level.getBlockState(pos)); level.setBlock(pos, state, 18);
+        require(MachineInventory.containerAt(level, pos) == null && !level.hasChunkAt(mate), "double chest lookup never loads an absent partner chunk");
+    }
+
+    private void nativeBreak() {
+        var pos = new BlockPos(110, 90, 116);
+        var frame = place(pos, Direction.NORTH, true);
+        frame.setItem(new ItemStack(Items.DIAMOND), false);
+        frame.hurtServer(level, level.damageSources().playerAttack(actor), 1);
+        require(!frame.isRemoved() && frame.getItem().isEmpty() && countNear(pos, Items.DIAMOND) == 1, "first native hit releases only the filter");
+        frame.hurtServer(level, level.damageSources().playerAttack(actor), 1);
+        require(frame.isRemoved() && countNear(pos, Content.UNLOADING_FRAME) == 1 && countNear(pos, Items.ITEM_FRAME) == 0,
+                "breaking the empty frame drops exactly one custom frame");
+        dropsNear(pos).forEach(ItemEntity::discard);
+    }
+
+    private void restartChecks() throws Exception {
+        var state = com.google.gson.JsonParser.parseString(Files.readString(WORK.resolve("restart.json"))).getAsJsonObject();
+        clock = level.getEntitiesOfClass(ItemFrame.class, new AABB(CLOCK).inflate(2)).stream()
+                .filter(UnloadingFrames::isUnloading).findFirst().orElseThrow();
+        require(ItemStack.isSameItemSameComponents(clock.getItem(), namedDirt()), "full server restart preserves the frame and filter");
+        var source = MachineInventory.containerAt(level, CLOCK);
+        int before = state.get("count").getAsInt(), after = countStored(source);
+        long elapsed = level.getGameTime() - state.get("game_time").getAsLong();
+        require(after <= before && before - after <= (elapsed / UnloadingFrames.INTERVAL + 1) * 64 && (before - after) % 64 == 0,
+                "restart resumes bounded work without an unloaded-time burst");
+        require(countNear(CLOCK, Items.DIRT) + after == 256, "world drops plus stored items conserve all inventory across restart");
+        clock.hurtServer(level, level.damageSources().explosion(null, null), 1);
+        require(countNear(CLOCK, Content.UNLOADING_FRAME) == 1 && countNear(CLOCK, Items.DIRT) + after == 257,
+                "native explosion break after restart returns one frame and one filter");
+        level.setBlock(CLOCK, Blocks.AIR.defaultBlockState(), 3);
+        var hopper = (net.minecraft.world.level.block.entity.HopperBlockEntity) level.getBlockEntity(PERSISTENT_HOPPER);
+        require(hopper != null && HopperEnhancers.enhanced(hopper), "hopper upgrade survives a full server restart");
+        require(((AttachmentTarget) hopper).getAttached(HopperEnhancers.VISUAL) != null,
+                "Polymer upgrade visual is recreated after a full server restart");
+        put(PERSISTENT_HOPPER.east(), Blocks.BARREL.defaultBlockState());
+        hopper.setItem(0, new ItemStack(Items.GOLD_INGOT, 64));
+        net.minecraft.world.level.block.entity.HopperBlockEntity.pushItemsTick(level, PERSISTENT_HOPPER, hopper.getBlockState(), hopper);
+        require(hopper.isEmpty() && MachineInventory.containerAt(level, PERSISTENT_HOPPER.east()).getItem(0).getCount() == 64,
+                "restored upgraded hopper resumes whole-stack transfers");
+        level.setBlock(PERSISTENT_HOPPER, Blocks.AIR.defaultBlockState(), 3);
+        require(countNear(PERSISTENT_HOPPER, Content.HOPPER_ENHANCER) == 1,
+                "destroying the upgraded hopper returns exactly one accelerator");
+    }
+
+    private static ItemStack namedDirt() {
+        var stack = new ItemStack(Items.DIRT); stack.set(DataComponents.CUSTOM_NAME, Component.literal("Frame filter fixture")); return stack;
+    }
+    private void put(BlockPos pos, BlockState state) { originals.putIfAbsent(pos, level.getBlockState(pos)); level.setBlock(pos, state, 3); }
+    private List<ItemEntity> dropsNear(BlockPos pos) { return level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(5, 16, 5), e -> !e.isRemoved()); }
+    private int countNear(BlockPos pos, net.minecraft.world.item.Item item) { return dropsNear(pos).stream().filter(e -> e.getItem().is(item)).mapToInt(e -> e.getItem().getCount()).sum(); }
+    private static int countStored(Container source) { int count = 0; for (int i = 0; i < source.getContainerSize(); i++) count += source.getItem(i).getCount(); return count; }
+    private void require(boolean value, String message) { if (!value) throw new AssertionError(message); if (!checks.contains(message)) checks.add(message); }
+    private void restoreBlocks() { for (var entry : originals.entrySet()) level.setBlock(entry.getKey(), entry.getValue(), 18); originals.clear(); }
+    private void clearDrops() { for (var e : level.getEntitiesOfClass(ItemEntity.class, AREA)) e.discard(); }
+
+    private void finish(MinecraftServer server, Throwable error, boolean preserve) {
+        if (finished) return; finished = true;
+        try {
+            for (var frame : frames) if (!preserve || frame != clock) frame.discard();
+            if (preserve) { originals.remove(CLOCK); originals.remove(PERSISTENT_HOPPER); }
+            HopperEnhancerChecks.cleanup(level);
+            restoreBlocks();
+            if (!preserve) clearDrops();
+            for (var chunk : forced) level.setChunkForced(chunk.x(), chunk.z(), false);
+            var result = new LinkedHashMap<String, Object>(); result.put("status", error == null ? "PASS" : "FAIL");
+            result.put("restart", RESTART); result.put("checks", checks);
+            if (error != null) { result.put("error", error.toString()); error.printStackTrace(); }
+            Files.createDirectories(WORK);
+            Files.writeString(WORK.resolve(RESTART ? "phase2.json" : "phase1.json"), new GsonBuilder().setPrettyPrinting().create().toJson(result));
+            System.out.println("GV2_UNLOADING_FRAME " + result);
+        } catch (Throwable cleanup) { cleanup.printStackTrace(); }
+        finally { server.halt(false); }
+    }
+}

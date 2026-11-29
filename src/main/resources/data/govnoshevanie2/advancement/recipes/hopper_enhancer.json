@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_recipe_material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:hopper",
+              "minecraft:gold_ingot",
+              "minecraft:redstone_block"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [["has_recipe_material"]],
+  "rewards": {
+    "recipes": ["govnoshevanie2:hopper_enhancer"]
+  }
+}

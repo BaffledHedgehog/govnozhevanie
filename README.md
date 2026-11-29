@@ -212,3 +212,15 @@ A direct executor around `ServerLevel.tick` would bypass this mod's server-threa
 `start.bat` advertises the local server using Minecraft LAN multicast announcements. Its local-only `server/config/govnoshevanie2/local-redirect.json` redirects every exact username except `BaffledHedgehog` to the hosted endpoint before local resource-pack configuration. Server/native-client probes cover the exact-name exemption, transfer packets, three distinct stable book offers for all smith professions, and native level-10 display with a 160-XP charge. The destination already accepts native transfer connections. The local whitelist is disabled so joining players can reach the redirect. Disabling or removing the redirect configuration leaves the content mod inactive as a gateway; the hosted server does not receive this local configuration.
 
 The launcher copies the hosted MOTD from the local configuration into Java property Unicode escapes, applies an available newer local build through the existing deployment helper before startup, and stops its bounded multicast job when Java exits. It never deploys or restarts the remote server. The broadcaster uses the native LAN announcement protocol because LANBroadcaster's plugin build does not run on Fabric.
+
+## Разгружающая рамка
+
+`unloading_frame` крафтится без формы из обычной рамки и воронки. Рецепт открывается в книге и у новых, и у существующих игроков. Рамка использует ванильные установку на шесть сторон, вращение, снятие предмета и разрушение; после снятия выпадает тот же специальный предмет.
+
+На контейнере рамка выгружает наружу один стак раз в секунду без питания. Пустая рамка принимает любые предметы, вставленный предмет фильтрует точное совпадение типа и компонентов (имя, чары, содержимое и т. п.) и сам не расходуется. Двойные сундуки и ограничения сторон контейнеров обрабатываются общим `MachineInventory`. Заблокированный выход или отказ регистрации предмета не расходуют содержимое. Метка и время следующей операции сохраняются в Fabric attachment; выгруженная рамка не работает и не создаёт пачку предметов задним числом при возвращении. Глобального поиска рамок и загрузки соседних чанков нет.
+
+## Ускоритель воронки
+
+`hopper_enhancer` переносит старые название, описание, обе текстуры и модель. Крафт `232 / 313 / 232`: 1 — воронка, 2 — золотой слиток, 3 — блок редстоуна. Рецепт открывается при получении любого из этих материалов. Для установки используйте Shift + ПКМ по верхней стороне воронки; повторная установка не расходует предмет.
+
+Ускоренная ванильная воронка передаёт до одного стака наружу и принимает до одного стака за тик. Стороны контейнеров, заполненность, компоненты предметов и блокировка редстоуном по-прежнему учитываются. Частичная передача расходует только реально перемещённое количество. Модель прикреплена к чанку через Polymer и не нуждается в отдельном тике. Улучшение сохраняется с block entity; при разрушении воронки выпадает один ускоритель.

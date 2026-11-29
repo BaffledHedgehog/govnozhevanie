@@ -171,5 +171,10 @@
   "item.govnoshevanie2.crimson_voltmeter": "Багровый вольтметр",
   "item.govnoshevanie2.warped_voltmeter": "Искажённый вольтметр",
   "item.govnoshevanie2.pale_oak_voltmeter": "Бледно-дубовый вольтметр",
-  "block.govnoshevanie2.cartographic_scanner.description.2": "Требует 10 энергии"
+  "block.govnoshevanie2.cartographic_scanner.description.2": "Требует 10 энергии",
+  "item.govnoshevanie2.hopper_enhancer": "Ускоритель воронки",
+  "item.govnoshevanie2.hopper_enhancer.description": "Разместите на воронку, чтобы та работала мгновенно.",
+  "item.govnoshevanie2.unloading_frame": "Разгружающая рамка",
+  "item.govnoshevanie2.unloading_frame.description": "На контейнере: выгружает стак раз в секунду.",
+  "item.govnoshevanie2.unloading_frame.description.2": "Предмет в рамке — фильтр по предмету и его данным."
 }

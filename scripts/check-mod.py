@@ -452,7 +452,7 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
     expected -= book_gated
     expected -= vanilla_gates
     expected -= {f"govnoshevanie2:{name}" for name in discovery_gates}
-    for recipe in ("blood_wand", "resonator", "packager"):
+    for recipe in ("blood_wand", "resonator", "packager", "hopper_enhancer"):
         gate_path = f"data/govnoshevanie2/advancement/recipes/{recipe}.json"
         gate = json.loads(archive.read(gate_path)) if gate_path in names else {}
         criteria = gate.get("criteria", {})
