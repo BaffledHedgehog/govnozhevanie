@@ -3,6 +3,7 @@
 #include <govnoshevanie2:laser_material.glsl>
 
 uniform sampler2D SceneSampler;
+uniform sampler2D DepthSampler;
 layout(location = 0) out vec4 fragColor;
 
 const ivec2 BLOOM_SIZE = ivec2(768, 432);
@@ -18,6 +19,8 @@ void main() {
         for (int x = 0; x < 8; ++x) {
             if (x >= sourceCount.x) break;
             ivec2 p = min(sourceBegin + ivec2(x, y), sceneSize - ivec2(1));
+            // 26.3 uses reversed depth: clear depth 0 is sky, never an opaque laser surface.
+            if (texelFetch(DepthSampler, p, 0).r <= 0.0) continue;
             vec4 pixel = texelFetch(SceneSampler, p, 0);
             int marker = int(round(pixel.a * 255.0));
             if (marker == RED_LASER_SCENE_TAG) {

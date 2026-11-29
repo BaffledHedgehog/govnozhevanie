@@ -23,7 +23,7 @@ public final class BeamBloomFixture implements ModInitializer {
     private WorldBeam exchange;private MinerLaser miner;
     private CrimsonCircle circle;private net.minecraft.world.entity.monster.skeleton.WitherSkeleton circleOwner;private int circleTicks;
     private CrimsonWitherSkeleton.State casting;private int castTicks;
-    private boolean oceanPrepared;
+    private boolean oceanPrepared,horizonNoonPrepared,horizonSunsetPrepared;
     public void onInitialize(){
         PolymerResourcePackUtils.addModAssets("gv2_beam_probe");
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->{if(handler.player.getGameProfile().name().equals("GV2BloomTest")){viewer=handler.player;ticks=0;}});
@@ -121,6 +121,20 @@ public final class BeamBloomFixture implements ModInitializer {
                 viewer.setGameMode(GameType.CREATIVE);viewer.getAbilities().flying=true;viewer.onUpdateAbilities();
                 viewer.teleportTo(level,.5,81,.5,Set.of(),0,0,true);
                 oceanPrepared=true;Files.writeString(WORK.resolve("ocean-ready"),"ready");
+            }
+            if(!horizonNoonPrepared&&Files.exists(WORK.resolve("horizon-noon-prepare"))){
+                var level=viewer.level();
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"time set 6000");
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"weather clear 1000000");
+                viewer.setGameMode(GameType.CREATIVE);viewer.getAbilities().flying=true;viewer.onUpdateAbilities();
+                viewer.getInventory().clearContent();viewer.inventoryMenu.broadcastFullState();
+                viewer.teleportTo(level,40.5,85.1,.5,Set.of(),0,0,true);
+                horizonNoonPrepared=true;Files.writeString(WORK.resolve("horizon-noon-ready"),"ready");
+            }
+            if(horizonNoonPrepared&&!horizonSunsetPrepared&&Files.exists(WORK.resolve("horizon-sunset-prepare"))){
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"time set 12000");
+                viewer.teleportTo(viewer.level(),40.5,85.1,.5,Set.of(),0,0,true);
+                horizonSunsetPrepared=true;Files.writeString(WORK.resolve("horizon-sunset-ready"),"ready");
             }
         }catch(Exception e){throw new RuntimeException(e);}});
     }

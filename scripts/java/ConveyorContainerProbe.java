@@ -49,7 +49,7 @@ public final class ConveyorContainerProbe implements ModInitializer {
             try {
                 for (Direction direction : Direction.values()) directional(direction);
                 partialChest();
-                sidedContainerFaces();
+                furnaceInputs();
                 componentCompatibility();
                 nonStandardMaxStack();
                 fullAndFarStayOutside();
@@ -134,18 +134,49 @@ public final class ConveyorContainerProbe implements ModInitializer {
                 "items with different components do not merge");
     }
 
-    private void sidedContainerFaces() {
+    private void furnaceInputs() {
         BlockPos pos = new BlockPos(108, 80, 112);
+        for (var block : java.util.List.of(Blocks.FURNACE, Blocks.BLAST_FURNACE, Blocks.SMOKER)) {
+            level.setBlock(pos, block.defaultBlockState(), 3);
+            var furnace = HopperBlockEntity.getContainerAt(level, pos);
+            var ingredient = block == Blocks.SMOKER ? Items.BEEF : Items.RAW_IRON;
+            for (Direction face : Direction.values()) {
+                furnace.clearContent();
+                var fuel = new ItemStack(Items.COAL, 7);
+                require(MachineInventory.insert(furnace, fuel, face) == 7 && furnace.getItem(1).getCount() == 7
+                        && furnace.getItem(0).isEmpty() && furnace.getItem(2).isEmpty(),
+                        block + " routes fuel only to fuel slot from " + face);
+                var input = new ItemStack(ingredient, 5);
+                require(MachineInventory.insert(furnace, input, face) == 5 && furnace.getItem(0).is(ingredient)
+                        && furnace.getItem(2).isEmpty(), block + " routes its native recipe ingredient from " + face);
+                var dirt = new ItemStack(Items.DIRT);
+                require(MachineInventory.insert(furnace, dirt, face) == 0 && dirt.getCount() == 1,
+                        block + " rejects items without fuel/recipe from " + face);
+            }
+            furnace.clearContent();
+            var wrong = new ItemStack(block == Blocks.SMOKER ? Items.RAW_IRON : Items.BEEF);
+            if (block != Blocks.FURNACE)
+                require(MachineInventory.insert(furnace, wrong, Direction.UP) == 0 && furnace.isEmpty(),
+                        block + " rejects a recipe belonging to a different furnace type");
+            furnace.setItem(1, new ItemStack(Items.COAL, 62));
+            var extra = new ItemStack(Items.COAL, 8);
+            require(MachineInventory.insert(furnace, extra, Direction.UP) == 2 && extra.getCount() == 6
+                    && furnace.getItem(1).getCount() == 64 && furnace.getItem(0).isEmpty(),
+                    block + " keeps partial fuel remainder and never spills fuel into input");
+        }
         level.setBlock(pos, Blocks.FURNACE.defaultBlockState(), 3);
         var furnace = HopperBlockEntity.getContainerAt(level, pos);
-        ItemStack rejected = new ItemStack(Items.DIRT);
-        require(MachineInventory.insert(furnace, rejected, Direction.EAST) == 0
-                        && furnace.isEmpty() && !rejected.isEmpty(),
-                "sided container rejects dirt through a fuel-only face");
-        ItemStack accepted = new ItemStack(Items.DIRT);
-        require(MachineInventory.insert(furnace, accepted, Direction.UP) == 1
-                        && furnace.getItem(0).getItem() == Items.DIRT,
-                "sided container accepts an item through its input face");
+        furnace.clearContent();
+        var log = new ItemStack(Items.OAK_LOG);
+        require(MachineInventory.insert(furnace, log, Direction.UP) == 1 && furnace.getItem(1).is(Items.OAK_LOG)
+                        && furnace.getItem(0).isEmpty(), "fuel takes precedence for an item that can also be smelted");
+        BlockPos belt = new BlockPos(116, 80, 112), output = belt.east().above();
+        placeBelt(belt, Direction.EAST);
+        level.setBlock(output, Blocks.FURNACE.defaultBlockState(), 3);
+        var actual = itemAtContact(belt, Direction.EAST, new ItemStack(Items.RAW_IRON, 9));
+        require(Conveyors.work(level, belt, level.getBlockState(belt)) && actual.isRemoved()
+                        && HopperBlockEntity.getContainerAt(level, output).getItem(0).getCount() == 9,
+                "real horizontal conveyor inserts smelting ingredient into input rather than fuel slot");
     }
 
     private void nonStandardMaxStack() {

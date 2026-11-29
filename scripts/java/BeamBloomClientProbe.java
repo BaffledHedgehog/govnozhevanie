@@ -30,7 +30,7 @@ public final class BeamBloomClientProbe implements ClientModInitializer {
             mc.player.connection.sendCommand("login gv2-isolated-render");
             authenticated=true;
         }
-        if(++settled<30)return;work=mc.gameDirectory.toPath().getParent();mc.player.setYRot(0);mc.player.setXRot(-10);age++;
+        if(++settled<30)return;work=mc.gameDirectory.toPath().getParent();mc.player.setYRot(0);mc.player.setXRot(phase>=17?0:-10);age++;
         try{
             if(phase==0&&Files.exists(work.resolve("beam-ready"))){GameRenderer.END_OF_FRAME_POST_EFFECT=OFF;next();}
             else if(phase==1&&age>20){shot(mc,"beam-idle-off.png");GameRenderer.END_OF_FRAME_POST_EFFECT=NATIVE;next();}
@@ -94,7 +94,21 @@ public final class BeamBloomClientProbe implements ClientModInitializer {
             }
             else if(phase==14&&age>20){shot(mc,"ocean-off.png");GameRenderer.END_OF_FRAME_POST_EFFECT=NATIVE;next();}
             else if(phase==15&&age>20){shot(mc,"ocean-on.png");GameRenderer.END_OF_FRAME_POST_EFFECT=Identifier.fromNamespaceAndPath("gv2_beam_probe","mask");next();}
-            else if(phase==16&&age>15){shot(mc,"ocean-mask.png");finish(mc,"CAPTURED");}
+            else if(phase==16&&age>15){shot(mc,"ocean-mask.png");Files.writeString(work.resolve("horizon-noon-prepare"),"ready");next();}
+            else if(phase==17&&Files.exists(work.resolve("horizon-noon-ready"))&&age>20){
+                checks.put("horizon_noon_position",mc.player.position().toString());checks.put("horizon_noon_day_time",mc.level.getOverworldClockTime());
+                GameRenderer.END_OF_FRAME_POST_EFFECT=OFF;next();
+            }
+            else if(phase==18&&age>20){shot(mc,"horizon-noon-off.png");GameRenderer.END_OF_FRAME_POST_EFFECT=NATIVE;next();}
+            else if(phase==19&&age>20){shot(mc,"horizon-noon-on.png");GameRenderer.END_OF_FRAME_POST_EFFECT=Identifier.fromNamespaceAndPath("gv2_beam_probe","mask");next();}
+            else if(phase==20&&age>15){shot(mc,"horizon-noon-mask.png");Files.writeString(work.resolve("horizon-sunset-prepare"),"ready");next();}
+            else if(phase==21&&Files.exists(work.resolve("horizon-sunset-ready"))&&age>20){
+                checks.put("horizon_sunset_position",mc.player.position().toString());checks.put("horizon_sunset_day_time",mc.level.getOverworldClockTime());
+                GameRenderer.END_OF_FRAME_POST_EFFECT=OFF;next();
+            }
+            else if(phase==22&&age>20){shot(mc,"horizon-sunset-off.png");GameRenderer.END_OF_FRAME_POST_EFFECT=NATIVE;next();}
+            else if(phase==23&&age>20){shot(mc,"horizon-sunset-on.png");GameRenderer.END_OF_FRAME_POST_EFFECT=Identifier.fromNamespaceAndPath("gv2_beam_probe","mask");next();}
+            else if(phase==24&&age>15){shot(mc,"horizon-sunset-mask.png");finish(mc,"CAPTURED");}
         }catch(Throwable e){checks.put("error",e.toString());finish(mc,"FAIL");}
     }
     private void next(){phase++;age=0;}

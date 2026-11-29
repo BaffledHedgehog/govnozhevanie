@@ -12,6 +12,11 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 
 /** Shared native slot insertion rules for machine output. */
 public final class MachineInventory {
+    /** Machines with distinct ingredient/fuel roles can route automatic input independently of its approach face. */
+    public interface Input {
+        int machineInputSlot(ItemStack stack);
+    }
+
     private MachineInventory() {}
 
     /** Uses vanilla container lookup without allowing a double chest to load its other half. */
@@ -72,12 +77,15 @@ public final class MachineInventory {
     /** Inserts as much as possible and returns the moved item count. */
     static int insert(Container container, ItemStack stack, Direction face) {
         if (stack.isEmpty()) return 0;
+        Input routing = container instanceof Input input ? input : null;
+        int selected = routing == null ? -1 : routing.machineInputSlot(stack);
+        if (routing != null && (selected < 0 || selected >= container.getContainerSize())) return 0;
         int inserted = 0;
-        WorldlyContainer sided = container instanceof WorldlyContainer worldly && face != null ? worldly : null;
+        WorldlyContainer sided = routing == null && container instanceof WorldlyContainer worldly && face != null ? worldly : null;
         int[] exposedSlots = sided == null ? null : sided.getSlotsForFace(face);
-        int slotCount = exposedSlots == null ? container.getContainerSize() : exposedSlots.length;
+        int slotCount = routing != null ? 1 : exposedSlots == null ? container.getContainerSize() : exposedSlots.length;
         for (int i = 0; i < slotCount; i++) {
-            int slot = exposedSlots == null ? i : exposedSlots[i];
+            int slot = routing != null ? selected : exposedSlots == null ? i : exposedSlots[i];
             if (slot < 0 || slot >= container.getContainerSize() || !container.canPlaceItem(slot, stack)) continue;
             if (sided != null && !sided.canPlaceItemThroughFace(slot, stack, face)) continue;
             ItemStack existing = container.getItem(slot);

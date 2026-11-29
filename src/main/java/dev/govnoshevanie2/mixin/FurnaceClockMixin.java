@@ -2,8 +2,10 @@ package dev.govnoshevanie2.mixin;
 
 import dev.govnoshevanie2.ProcessingClock;
 import dev.govnoshevanie2.ElapsedMachine;
+import dev.govnoshevanie2.MachineInventory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
@@ -24,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AbstractFurnaceBlockEntity.class)
-public abstract class FurnaceClockMixin implements ElapsedMachine {
+public abstract class FurnaceClockMixin implements ElapsedMachine, MachineInventory.Input {
     @Unique private static final String GOVNOSHEVANIE2_CLOCK_KEY = "govnoshevanie2_last_processed_game_time";
 
     @Shadow protected NonNullList<ItemStack> items;
@@ -46,6 +48,14 @@ public abstract class FurnaceClockMixin implements ElapsedMachine {
 
     @Unique private long govnoshevanie2$lastProcessedGameTime = -1;
     @Unique private boolean govnoshevanie2$catchingUp;
+
+    @Override public int machineInputSlot(ItemStack stack) {
+        // Use the same fuel component as vanilla, and the furnace's own cached recipe type/check.
+        if (stack.has(DataComponents.COOKING_FUEL)) return 1;
+        var furnace = (AbstractFurnaceBlockEntity) (Object) this;
+        if (!(furnace.getLevel() instanceof ServerLevel level)) return -1;
+        return quickCheck.getRecipeFor(new SingleRecipeInput(stack), level).isPresent() ? 0 : -1;
+    }
 
     @Inject(method = "loadAdditional", at = @At("TAIL"))
     private void govnoshevanie2$loadClock(ValueInput input, CallbackInfo ci) {
