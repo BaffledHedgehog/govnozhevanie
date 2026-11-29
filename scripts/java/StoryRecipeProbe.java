@@ -93,8 +93,9 @@ public final class StoryRecipeProbe implements ModInitializer {
                 require(player.getRecipeBook().contains(granted)
                                 && !player.getRecipeBook().contains(granted.equals(HEART) ? CORE : HEART),
                         "knowledge book did not unlock only its selected recipe");
-                require(player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(),
-                        "survival knowledge book use did not consume the book");
+                require(ItemStack.matches(player.getItemInHand(InteractionHand.MAIN_HAND), selectedBook)
+                                && selectedBook.getCount() == 1,
+                        "survival knowledge book use must preserve the book");
 
                 var craftingPlayer = FakePlayer.get(level, profile("StoryRecipeCraftingProbe"));
                 craftingPlayer.setGameMode(GameType.SURVIVAL);
