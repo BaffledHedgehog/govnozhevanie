@@ -21,7 +21,7 @@ import net.minecraft.world.phys.BlockHitResult;
 public final class TexturedBlockItem extends PolymerBlockItem {
     private final BlockItemStateProperties prediction;
     public TexturedBlockItem(Block block, Item.Properties properties) {
-        super(block, properties, Items.NOTE_BLOCK, true);
+        super(block, properties, PolymerBlockUtils.getPolymerBlockState(block.defaultBlockState(), null).getBlock().asItem(), true);
         var state = PolymerBlockUtils.getPolymerBlockState(block.defaultBlockState(), null);
         var value = BlockItemStateProperties.EMPTY;
         for (var property : state.getProperties()) value = value.with(property, state);

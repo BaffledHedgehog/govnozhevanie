@@ -8,11 +8,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
+import dev.govnoshevanie2.probe.mixin.ConveyorItemEntityInvoker;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.phys.Vec3;
@@ -29,6 +31,8 @@ public final class ConveyorContainerProbe implements ModInitializer {
     private ServerLevel level;
     private boolean done;
     private int warmupTicks;
+    private int queuePhase;
+    private ItemEntity mergeRear, mergeFront, differentRear, differentFront, parallelA, parallelB, vanillaA, vanillaB;
     private final List<String> checks = new ArrayList<>();
 
     @Override public void onInitialize() {
@@ -45,15 +49,21 @@ public final class ConveyorContainerProbe implements ModInitializer {
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (done || level == null) return;
-            if (++warmupTicks < 6) return;
+            if (queuePhase == 1) {
+                try { verifyQueues(); finish(null); }
+                catch (Throwable error) { finish(error); }
+                return;
+            }
+            if (++warmupTicks < 80) return;
             try {
                 for (Direction direction : Direction.values()) directional(direction);
                 partialChest();
                 furnaceInputs();
+                crafterRecipeAutomation();
                 componentCompatibility();
                 nonStandardMaxStack();
                 fullAndFarStayOutside();
-                finish(null);
+                prepareQueues();
             } catch (Throwable error) {
                 finish(error);
             }
@@ -192,6 +202,119 @@ public final class ConveyorContainerProbe implements ModInitializer {
                 "oversized input respects the item's native 16-item maximum");
     }
 
+    private void crafterRecipeAutomation() {
+        BlockPos pos = new BlockPos(118, 80, 100);
+        level.setBlock(pos, Blocks.CRAFTER.defaultBlockState(), 3);
+        var crafter = (CrafterBlockEntity) level.getBlockEntity(pos);
+        require(crafter != null, "native crafter block entity loads");
+        for (int slot = 0; slot < 9; slot++) if (slot != 0 && slot != 3) crafter.setSlotState(slot, false);
+        crafter.setItem(0, new ItemStack(Items.OAK_PLANKS, 2));
+        crafter.setItem(3, new ItemStack(Items.OAK_PLANKS, 2));
+        ItemStack offered = new ItemStack(Items.OAK_PLANKS, 2);
+        int inserted = MachineInventory.insertCrafter(crafter, offered, level, Direction.EAST);
+        require(inserted == 1 && offered.getCount() == 1 && crafter.getItem(0).getCount() == 2
+                        && crafter.getItem(3).getCount() == 1,
+                "native crafter crafts once after balanced input while retaining one template in each recipe slot");
+        var sticks = level.getEntitiesOfClass(ItemEntity.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(2), e -> e.getItem().is(Items.STICK));
+        require(sticks.stream().anyMatch(e -> e.getX() < pos.getX() + .5),
+                "native crafter output uses the side opposite the last conveyor input face");
+        require(crafter.isSlotDisabled(1) && crafter.getItem(1).isEmpty(),
+                "disabled unused crafter slots remain empty during automation");
+
+        BlockPos wrongPos = pos.east(3);
+        level.setBlock(wrongPos, Blocks.CRAFTER.defaultBlockState(), 3);
+        var wrong = (CrafterBlockEntity) level.getBlockEntity(wrongPos);
+        for (int slot = 0; slot < 9; slot++) if (slot != 4) wrong.setSlotState(slot, false);
+        wrong.setItem(4, new ItemStack(Items.DIAMOND));
+        ItemStack conflicting = new ItemStack(Items.NETHER_STAR);
+        require(MachineInventory.insertCrafter(wrong, conflicting, level, Direction.WEST) == 0
+                        && conflicting.getCount() == 1 && wrong.getItem(4).getCount() == 1,
+                "native recipe resolution rejects an incompatible occupied-slot pair without changing inventory");
+
+        BlockPos unplannedPos = pos.east(4);
+        level.setBlock(unplannedPos, Blocks.CRAFTER.defaultBlockState(), 3);
+        var unplanned = (CrafterBlockEntity) level.getBlockEntity(unplannedPos);
+        unplanned.setItem(4, new ItemStack(Items.OAK_PLANKS));
+        ItemStack mixedWood = new ItemStack(Items.SPRUCE_PLANKS);
+        require(MachineInventory.insertCrafter(unplanned, mixedWood, level, Direction.WEST) == 0
+                        && mixedWood.getCount() == 1 && unplanned.getItem(4).getCount() == 1
+                        && unplanned.getItem(5).isEmpty(),
+                "conveyor leaves an enabled empty crafter slot untouched");
+
+        BlockPos taggedPos = pos.east(2);
+        level.setBlock(taggedPos, Blocks.CRAFTER.defaultBlockState(), 3);
+        var taggedCrafter = (CrafterBlockEntity) level.getBlockEntity(taggedPos);
+        for (int slot = 0; slot < 9; slot++) if (slot != 0 && slot != 3) taggedCrafter.setSlotState(slot, false);
+        ItemStack namedPlank = new ItemStack(Items.OAK_PLANKS, 2);
+        namedPlank.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("template"));
+        taggedCrafter.setItem(0, namedPlank.copy());
+        taggedCrafter.setItem(3, namedPlank.copy());
+        ItemStack plainPlank = new ItemStack(Items.OAK_PLANKS);
+        require(MachineInventory.insertCrafter(taggedCrafter, plainPlank, level, Direction.EAST) == 0
+                        && plainPlank.getCount() == 1 && taggedCrafter.getItem(0).getCount() == 2
+                        && taggedCrafter.getItem(3).getCount() == 2,
+                "crafter ingredient stacks with conflicting components are never combined");
+    }
+
+    private void prepareQueues() {
+        BlockPos mergeBelt = new BlockPos(100, 80, 112);
+        BlockPos differentBelt = new BlockPos(104, 80, 112);
+        BlockPos parallelOne = new BlockPos(108, 80, 112), parallelTwo = parallelOne.south();
+        placeBelt(mergeBelt, Direction.EAST);
+        placeBelt(differentBelt, Direction.EAST);
+        placeBelt(parallelOne, Direction.EAST);
+        placeBelt(parallelTwo, Direction.EAST);
+        mergeRear = queueItem(mergeBelt, .22, .5, Items.DIRT, 3);
+        mergeFront = queueItem(mergeBelt, .68, .5, Items.DIRT, 4);
+        differentRear = queueItem(differentBelt, .20, .5, Items.DIRT, 2);
+        differentFront = queueItem(differentBelt, .62, .5, Items.STONE, 1);
+        parallelA = queueItem(parallelOne, .5, .5, Items.DIRT, 2);
+        parallelB = queueItem(parallelTwo, .5, .5, Items.DIRT, 2);
+        vanillaA = queueItem(new BlockPos(117, 80, 112), .45, .5, Items.DIRT, 2);
+        vanillaB = queueItem(new BlockPos(117, 80, 112), .55, .5, Items.DIRT, 3);
+        vanillaA.setNoPickUpDelay();
+        vanillaB.setNoPickUpDelay();
+        require(!Conveyors.isResident(vanillaA) && !Conveyors.isResident(vanillaB),
+                "ordinary merge fixtures are outside every belt's resident area");
+        ((ConveyorItemEntityInvoker) (Object) vanillaA).gv2$invokeTryToMerge(vanillaB);
+        ItemEntity vanillaSurvivor = vanillaA.isRemoved() ? vanillaB : vanillaA;
+        require((vanillaA.isRemoved() || vanillaB.isRemoved()) && vanillaSurvivor.getItem().getCount() == 5,
+                "direct native off-belt tryToMerge remains enabled for compatible items");
+        require(Conveyors.isResident(differentRear),
+                "item on an unpowered conveyor is resident before the conveyor work hook runs");
+        for (ItemEntity item : List.of(mergeRear, mergeFront, differentRear, differentFront, parallelA, parallelB))
+            Conveyors.markResident(item, BlockPos.containing(item.getX(), mergeBelt.getY(), item.getZ()), level.getGameTime());
+        queuePhase = 1;
+    }
+
+    private ItemEntity queueItem(BlockPos belt, double offsetX, double offsetZ, net.minecraft.world.item.Item item, int count) {
+        ItemEntity entity = new ItemEntity(level, belt.getX() + offsetX, belt.getY() + 1, belt.getZ() + offsetZ,
+                new ItemStack(item, count));
+        entity.setNoGravity(true);
+        entity.setDeltaMovement(Vec3.ZERO);
+        level.addFreshEntity(entity);
+        return entity;
+    }
+
+    private void verifyQueues() {
+        for (BlockPos belt : List.of(new BlockPos(100, 80, 112), new BlockPos(104, 80, 112),
+                new BlockPos(108, 80, 112), new BlockPos(108, 80, 113)))
+            Conveyors.work(level, belt, level.getBlockState(belt));
+        require(mergeRear.isRemoved() && mergeFront.getItem().getCount() == 7,
+                "same-belt compatible rear stack merges forward into the front stack");
+        require(differentRear.isAlive() && differentFront.isAlive() && differentRear.getDeltaMovement().x == 0,
+                "different item queue stops behind the leading item without merging");
+        require(parallelA.isAlive() && parallelB.isAlive() && parallelA.getItem().getCount() == 2
+                        && parallelB.getItem().getCount() == 2,
+                "nearby parallel belts do not merge compatible item stacks");
+        ItemEntity stillOnBelt = differentRear.isAlive() ? differentRear : differentFront;
+        stillOnBelt.setPos(120.5, 81.0, 113.5);
+        Conveyors.markResident(stillOnBelt, new BlockPos(104, 80, 112), level.getGameTime() - 2);
+        require(!Conveyors.isResident(stillOnBelt), "belt lifetime and merge protection expire after the item leaves");
+    }
+
     private void fullAndFarStayOutside() {
         BlockPos belt = new BlockPos(116, 80, 108), output = belt.east().above();
         placeBelt(belt, Direction.EAST);
@@ -270,10 +393,14 @@ public final class ConveyorContainerProbe implements ModInitializer {
         done = true;
         if (error != null) error.printStackTrace();
         if (level != null) {
+            for (int x = 99; x <= 122; x++) for (int y = 79; y <= 81; y++) for (int z = 99; z <= 114; z++)
+            {
+                var pos = new BlockPos(x, y, z);
+                if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container container) container.clearContent();
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+            }
             for (var entity : level.getEntitiesOfClass(ItemEntity.class,
                     new net.minecraft.world.phys.AABB(ORIGIN).inflate(40, 8, 16))) entity.discard();
-            for (int x = 99; x <= 122; x++) for (int y = 79; y <= 81; y++) for (int z = 99; z <= 114; z++)
-                level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
             level.setChunkForced(6, 6, false);
             level.setChunkForced(7, 6, false);
             level.setChunkForced(6, 7, false);

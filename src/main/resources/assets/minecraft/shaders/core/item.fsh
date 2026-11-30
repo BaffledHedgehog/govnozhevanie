@@ -60,8 +60,14 @@ void main() {
     ivec4 laserTexel = ivec4(round(color * 255.0));
     bool exchangerLaser = all(equal(laserTexel, ivec4(255, 35, 30, 255)));
     bool minerLaser = all(equal(laserTexel, ivec4(15, 225, 255, 255)));
+    bool absorptionLaser = all(equal(laserTexel, ivec4(14, 52, 91, 255)));
     bool castingStar = all(equal(laserTexel, ivec4(254, 35, 30, 255)));
+    bool crimsonCircle = vertexColor.b > 0.02 &&
+        abs(vertexColor.r / vertexColor.b - 221.0 / 47.0) < 0.001 &&
+        abs(vertexColor.g / vertexColor.b - 7.0 / 47.0) < 0.001;
     vec4 materialColor = vertexColor;
+    if (crimsonCircle) materialColor.rgb = vec3(vertexColor.b / (47.0 / 255.0));
+    if (absorptionLaser) { color = vec4(vertexColor.rgb, 1.0); materialColor.rgb = vec3(1.0); }
     if (exchangerLaser || minerLaser) materialColor.rgb = vec3(1.0);
     if (castingStar) {
         float pulse = vertexColor.r > 0.001 ? clamp(vertexColor.g / vertexColor.r, 0.0, 1.0) : 0.0;
@@ -127,12 +133,22 @@ void main() {
     #ifdef OIT_ALPHA_ONLY
     executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
     #else
+    #ifndef OIT_ACCUMULATE
+    if (crimsonCircle) {
+        uint coverageHash = uint(gl_FragCoord.x) * 1664525u + uint(gl_FragCoord.y) * 1013904223u;
+        coverageHash ^= coverageHash >> 16u;
+        coverageHash *= 2246822519u;
+        if (float(coverageHash & 65535u) / 65535.0 >= clamp(color.a, 0.0, 1.0)) discard;
+        color.a = 1.0;
+    }
+    #endif
     fragColor = calculateFinalColor(color);
     // Carry private beam IDs in alpha to the always-run end-of-frame effect.
     // The scene remains fully depth tested; the post pass only blooms visible pixels.
     #ifndef OIT_ACCUMULATE
         if (exchangerLaser || castingStar) fragColor.a = float(RED_LASER_SCENE_TAG) / 255.0;
         else if (minerLaser) fragColor.a = float(CYAN_LASER_SCENE_TAG) / 255.0;
+        else if (absorptionLaser) fragColor.a = float(ABSORPTION_LASER_SCENE_TAG) / 255.0;
     #endif
     #endif
 }

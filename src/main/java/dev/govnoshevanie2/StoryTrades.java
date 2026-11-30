@@ -45,6 +45,10 @@ public final class StoryTrades {
                 ItemStack instruction = StoryMaps.instruction(level, instructionItem);
                 if (!instruction.isEmpty()) offers.add(offer(new ItemCost(Items.COPPER_INGOT), instruction));
             }
+            if (villager.getVillagerData().level() >= 5 && !hasResult(offers, Content.EXPLOSION_GENERATOR_INSTRUCTION)) {
+                ItemStack instruction = StoryMaps.instruction(level, Content.EXPLOSION_GENERATOR_INSTRUCTION);
+                if (!instruction.isEmpty()) offers.add(offer(new ItemCost(Items.COPPER_INGOT), instruction));
+            }
             return;
         }
 
@@ -90,6 +94,7 @@ public final class StoryTrades {
             Item result = offer.getResult().getItem();
             if (result == Content.MAGNETIC_GENERATOR_INSTRUCTION
                     || result == Content.STORM_SAFETY_INSTRUCTION
+                    || result == Content.EXPLOSION_GENERATOR_INSTRUCTION
                     || isStoryKnowledgeBook(offer.getResult())
                     || result == Content.LIBRARIAN_JOURNAL
                     || result == Content.LIBRARIAN_JOURNAL_II

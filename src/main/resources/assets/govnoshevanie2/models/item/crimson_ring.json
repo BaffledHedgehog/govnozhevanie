@@ -2,7 +2,10 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "govnoshevanie2:item/crimson_ring",
-    "texture": "govnoshevanie2:item/crimson_ring"
+    "texture": {
+      "sprite": "govnoshevanie2:item/crimson_ring",
+      "force_translucent": true
+    }
   },
   "elements": [
     {
@@ -19,7 +22,8 @@
       "shade": false,
       "faces": {
         "up": {
-          "texture": "#texture"
+          "texture": "#texture",
+          "tintindex": 0
         }
       }
     }

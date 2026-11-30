@@ -11,14 +11,17 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** One paid native velocity update per entity/tick, including turns and vertical belts. */
-final class Conveyors {
+public final class Conveyors {
     private static final AttachmentType<Long> MOVED=AttachmentRegistry.create(Govnoshevanie2.id("conveyor_moved"));
+    private static final AttachmentType<Long> BELT_POS=AttachmentRegistry.create(Govnoshevanie2.id("conveyor_belt_pos"));
+    private static final AttachmentType<Long> BELT_TICK=AttachmentRegistry.create(Govnoshevanie2.id("conveyor_belt_tick"));
     private Conveyors(){}
     static boolean work(ServerLevel level,BlockPos pos,BlockState state){
         var direction=state.getValue(BlockStateProperties.FACING);
@@ -32,6 +35,9 @@ final class Conveyors {
                         ||BlockPos.containing(entity.getX(),pos.getY(),entity.getZ()).asLong()!=pos.asLong())continue;
             }else if(entity.getY()>=pos.getY()+.99||!entity.getBoundingBox().inflate(.035).intersects(new AABB(pos)))continue;
             if (entity instanceof ItemEntity item) {
+                markResident(item, pos, level.getGameTime());
+                mergeForwardQueue(item, direction, pos, level);
+                if (item.isRemoved()) continue;
                 BlockPos output = pos.relative(direction);
                 boolean inserted = insertAtOutput(level, item, output, direction);
                 if (!inserted && direction.getAxis().isHorizontal())
@@ -39,6 +45,15 @@ final class Conveyors {
                 if (inserted) worked = true;
                 if (item.isRemoved()) {
                     marker.setAttached(MOVED, level.getGameTime());
+                    continue;
+                }
+                if (direction.getAxis().isHorizontal() && queueBlocked(item, direction, pos, level)) {
+                    var stopped = item.getDeltaMovement();
+                    item.setDeltaMovement(direction.getAxis() == Direction.Axis.X ? new Vec3(0, stopped.y, stopped.z)
+                            : new Vec3(stopped.x, stopped.y, 0));
+                    item.syncVelocity = true;
+                    marker.setAttached(MOVED, level.getGameTime());
+                    worked = true;
                     continue;
                 }
             }
@@ -52,6 +67,68 @@ final class Conveyors {
         }
         return worked;
     }
+
+    static void markResident(ItemEntity item, BlockPos pos, long tick) {
+        var data = (AttachmentTarget) item;
+        data.setAttached(BELT_POS, pos.asLong());
+        data.setAttached(BELT_TICK, tick);
+    }
+
+    public static boolean isResident(ItemEntity item) {
+        var data = (AttachmentTarget) item;
+        Long tick = data.getAttached(BELT_TICK);
+        if (tick != null && tick >= item.level().getGameTime() - 1) return true;
+        if (!(item.level() instanceof ServerLevel level)) return false;
+        BlockPos support = item.getBlockPosBelowThatAffectsMyMovement();
+        if (level.hasChunkAt(support) && level.getBlockState(support).is(Content.MECHANICAL_CONVEYOR)) return true;
+        BlockPos occupied = item.blockPosition();
+        return level.hasChunkAt(occupied) && level.getBlockState(occupied).is(Content.MECHANICAL_CONVEYOR)
+                && item.getBoundingBox().intersects(new AABB(occupied));
+    }
+
+    private static void mergeForwardQueue(ItemEntity rear, Direction direction, BlockPos belt, ServerLevel level) {
+        if (rear.isRemoved() || direction.getAxis().isVertical()) return;
+        AABB near = new AABB(belt).inflate(.5).expandTowards(direction.getStepX(), 0, direction.getStepZ());
+        var rearStack = rear.getItem();
+        if (rearStack.isEmpty()) return;
+        for (ItemEntity front : level.getEntitiesOfClass(ItemEntity.class, near, other -> other != rear && !other.isRemoved())) {
+            var data = (AttachmentTarget) front;
+            if (!Long.valueOf(belt.asLong()).equals(data.getAttached(BELT_POS))
+                    || !isResident(front)) continue;
+            double ahead = (front.getX() - rear.getX()) * direction.getStepX()
+                    + (front.getZ() - rear.getZ()) * direction.getStepZ();
+            if (ahead < -.02 || (Math.abs(ahead) <= .02 && rear.getId() > front.getId())
+                    || !ItemStack.isSameItemSameComponents(front.getItem(), rearStack)) continue;
+            ItemStack frontStack = front.getItem();
+            int moved = Math.min(rearStack.getCount(), frontStack.getMaxStackSize() - frontStack.getCount());
+            if (moved <= 0) continue;
+            frontStack.grow(moved);
+            rearStack.shrink(moved);
+            front.setItem(frontStack);
+            if (rearStack.isEmpty()) rear.discard();
+            else rear.setItem(rearStack);
+            return;
+        }
+    }
+
+    private static boolean queueBlocked(ItemEntity item, Direction direction, BlockPos belt, ServerLevel level) {
+        AABB near = new AABB(belt).inflate(.4).expandTowards(direction.getStepX() * 1.2, 0, direction.getStepZ() * 1.2);
+        for (ItemEntity other : level.getEntitiesOfClass(ItemEntity.class, near, e -> e != item && !e.isRemoved())) {
+            var data = (AttachmentTarget) other;
+            Long attachedBelt = data.getAttached(BELT_POS);
+            if (attachedBelt == null || !isResident(other)) continue;
+            BlockPos otherBelt = BlockPos.of(attachedBelt);
+            if (!otherBelt.equals(belt) && !otherBelt.equals(belt.relative(direction))) continue;
+            if (!level.hasChunkAt(otherBelt)) continue;
+            BlockState otherBeltState = level.getBlockState(otherBelt);
+            if (!otherBeltState.is(Content.MECHANICAL_CONVEYOR)
+                    || otherBeltState.getValue(BlockStateProperties.FACING) != direction) continue;
+            double ahead = (other.getX() - item.getX()) * direction.getStepX()
+                    + (other.getZ() - item.getZ()) * direction.getStepZ();
+            if ((ahead > .02 && ahead < 1.05) || (Math.abs(ahead) <= .02 && other.getId() < item.getId())) return true;
+        }
+        return false;
+    }
     private static boolean insertAtOutput(ServerLevel level, ItemEntity item, BlockPos output, Direction direction) {
         if (!level.hasChunkAt(output)) return false;
         var state = level.getBlockState(output);
@@ -59,7 +136,10 @@ final class Conveyors {
         var container = MachineInventory.containerAt(level, output);
         if (container == null) return false;
         ItemStack stack = item.getItem().copy();
-        if (MachineInventory.insert(container, stack, direction.getOpposite()) == 0) return false;
+        int inserted = container instanceof CrafterBlockEntity crafter
+                ? MachineInventory.insertCrafter(crafter, stack, level, direction.getOpposite())
+                : MachineInventory.insert(container, stack, direction.getOpposite());
+        if (inserted == 0) return false;
         level.updateNeighbourForOutputSignal(output, state.getBlock());
         if (stack.isEmpty()) item.discard();
         else item.setItem(stack);

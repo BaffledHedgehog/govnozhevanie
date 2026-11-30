@@ -2,7 +2,10 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "govnoshevanie2:item/crimson_charge",
-    "texture": "govnoshevanie2:item/crimson_charge"
+    "texture": {
+      "sprite": "govnoshevanie2:item/crimson_charge",
+      "force_translucent": true
+    }
   },
   "elements": [
     {
@@ -19,7 +22,8 @@
       "shade": false,
       "faces": {
         "up": {
-          "texture": "#texture"
+          "texture": "#texture",
+          "tintindex": 0
         }
       }
     }

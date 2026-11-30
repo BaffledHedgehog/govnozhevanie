@@ -22,6 +22,8 @@ public abstract class TexturedBlockInteractionMixin {
         var result = original.call(player, level, stack, hand, hit);
         if (result != InteractionResult.PASS || player.isSecondaryUseActive() || player.isSpectator()
                 || !(level.getBlockState(hit.getBlockPos()).getBlock() instanceof TexturedBlock)) return result;
+        if (!eu.pb4.polymer.core.api.block.PolymerBlockUtils.getPolymerBlockState(
+                level.getBlockState(hit.getBlockPos()), null).is(net.minecraft.world.level.block.Blocks.NOTE_BLOCK)) return result;
 
         var mode = (ServerPlayerGameMode)(Object)this;
         result = govnoshevanie2$useInAir(mode, player, level, hand);

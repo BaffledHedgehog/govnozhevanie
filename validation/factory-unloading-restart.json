@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "restart": true,
+  "checks": [
+    "full server restart preserves the frame and filter",
+    "restart resumes bounded work without an unloaded-time burst",
+    "world drops plus stored items conserve all inventory across restart",
+    "native explosion break after restart returns one frame and one filter",
+    "hopper upgrade survives a full server restart",
+    "Polymer upgrade visual is recreated after a full server restart",
+    "restored upgraded hopper resumes whole-stack transfers",
+    "destroying the upgraded hopper returns exactly one accelerator"
+  ]
+}

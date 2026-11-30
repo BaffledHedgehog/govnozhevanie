@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "govnoshevanie2:item/steel_hoe"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "govnoshevanie2:steel_ingot"
+  },
+  "result": {
+    "id": "govnoshevanie2:steel_block"
+  }
+}

@@ -1,3 +1,6 @@
 {
-  "model": { "type": "minecraft:model", "model": "minecraft:item/item_frame" }
+  "model": {
+    "type": "minecraft:model",
+    "model": "govnoshevanie2:item/unloading_frame"
+  }
 }

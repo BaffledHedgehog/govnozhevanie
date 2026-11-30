@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "govnoshevanie2:item/unloading_frame_arrow" }
+}

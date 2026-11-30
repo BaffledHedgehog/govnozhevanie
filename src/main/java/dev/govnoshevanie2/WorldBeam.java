@@ -8,6 +8,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.*;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.item.*;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -18,11 +20,23 @@ final class WorldBeam implements AutoCloseable {
     private final ElementHolder holder=new ElementHolder();
     private final Int2ObjectOpenHashMap<ItemDisplayElement> parts=new Int2ObjectOpenHashMap<>();
     private final ItemStack model;
+    private float width = .4f;
+    private int tint = -1;
     private Vec3 lastStart,lastEnd;
     WorldBeam(ServerPlayer viewer,boolean connected){
+        this(viewer,Govnoshevanie2.id(connected?"laser_link_red":"laser_link_yellow"));
+    }
+    WorldBeam(ServerPlayer viewer,Identifier itemModel){
         this.viewer=viewer;model=new ItemStack(Content.MINER_LASER);
-        model.set(DataComponents.ITEM_MODEL,Govnoshevanie2.id(connected?"laser_link_red":"laser_link_yellow"));
+        model.set(DataComponents.ITEM_MODEL,itemModel);
         new ManualAttachment(holder,viewer.level(),viewer::position);holder.startWatching(viewer);
+    }
+    void style(float width,int rgb){
+        if(this.width==width&&tint==rgb)return;
+        this.width=width;tint=rgb;
+        model.set(DataComponents.CUSTOM_MODEL_DATA,new CustomModelData(java.util.List.of(),java.util.List.of(),java.util.List.of(),java.util.List.of(rgb)));
+        for(var part:parts.values())part.setItem(model.copy());
+        lastStart=null;
     }
     void update(Vec3 start,Vec3 end){
         boolean changed=!start.equals(lastStart)||!end.equals(lastEnd);
@@ -37,20 +51,21 @@ final class WorldBeam implements AutoCloseable {
         double half=Math.sqrt(Math.max(0,radius*radius-perpendicular));
         int first=(int)Math.floor(Math.max(0,projection-half)/16),last=(int)Math.floor(Math.min(length,projection+half)/16);
         for(var iterator=parts.int2ObjectEntrySet().iterator();iterator.hasNext();){var entry=iterator.next();if(entry.getIntKey()<first||entry.getIntKey()>last){holder.removeElement(entry.getValue());iterator.remove();}}
-        var rotation=new Quaternionf().rotationTo(0,0,1,(float)unit.x,(float)unit.y,(float)unit.z);
+        Quaternionf rotation=null;
         for(int i=first;i<=last;i++){
             double a=i*16.0,b=Math.min(length,(i+1)*16.0);if(b<=a)continue;
             var display=parts.get(i);
             if(display!=null&&!changed)continue;
+            if(rotation==null)rotation=new Quaternionf().rotationTo(0,0,1,(float)unit.x,(float)unit.y,(float)unit.z);
             if(display==null){
-                display=new ItemDisplayElement(model);display.setItemDisplayContext(ItemDisplayContext.NONE);
+                display=new ItemDisplayElement(model.copy());display.setItemDisplayContext(ItemDisplayContext.NONE);
                 display.setBrightness(Brightness.FULL_BRIGHT);display.setShadowRadius(0);display.setShadowStrength(0);
                 display.setDisplaySize(0,0);display.setViewRange(Math.max(8,(float)radius/64+1));
                 display.setTeleportDuration(1);display.setInterpolationDuration(1);
                 parts.put(i,display);holder.addElement(display);
             }
             display.setOverridePos(start.add(unit.scale((a+b)/2)));
-            display.setLeftRotation(rotation);display.setScale(new Vector3f(.4f,.4f,(float)(b-a)));display.startInterpolation();
+            display.setLeftRotation(rotation);display.setScale(new Vector3f(width,width,(float)(b-a)));display.startInterpolation();
         }
         lastStart=start;lastEnd=end;
         holder.tick();

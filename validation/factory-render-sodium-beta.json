@@ -1,0 +1,246 @@
+{
+  "circle_blue": {
+    "crimson_ring": 1,
+    "crimson_charge": 1,
+    "explosion_laser": 1
+  },
+  "circle_blue_display_positions": [
+    "crimson_ring@(0.5, 81.02, 4.5):dist\u003d273.9304000000001",
+    "crimson_charge@(0.5, 81.02, 4.5):dist\u003d273.9304000000001",
+    "explosion_laser@(0.0, 83.5, 3.5):dist\u003d212.75"
+  ],
+  "explosion_laser_tint_e345b": [
+    930907
+  ],
+  "view_factory-render-circle-blue.png": {
+    "player_position": "(0.5, 89.0, -10.0)",
+    "player_eye": "(0.5, 90.62000000476837, -10.0)",
+    "player_yaw": 0.0,
+    "player_pitch": 31.0,
+    "camera_initialized": true,
+    "camera_position": "(0.5, 90.61999988555908, -10.0)",
+    "camera_yaw": 0.0,
+    "camera_pitch": 31.0,
+    "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+    "camera_entity": "net.minecraft.client.player.LocalPlayer",
+    "camera_entity_position": "(0.5, 89.0, -10.0)",
+    "camera_type": "FIRST_PERSON"
+  },
+  "circle_orange_occluded": {
+    "crimson_ring": 1,
+    "crimson_charge": 1,
+    "explosion_laser": 1
+  },
+  "circle_orange_occluded_display_positions": [
+    "crimson_ring@(0.5, 81.02, 4.5):dist\u003d273.9304000000001",
+    "crimson_charge@(0.5, 81.02, 4.5):dist\u003d273.9304000000001",
+    "explosion_laser@(0.0, 83.5, 3.5):dist\u003d212.75"
+  ],
+  "explosion_laser_tint_ff8000": [
+    16744448
+  ],
+  "view_factory-render-circle-orange-occluded.png": {
+    "player_position": "(0.5, 89.0, -10.0)",
+    "player_eye": "(0.5, 90.62000000476837, -10.0)",
+    "player_yaw": 0.0,
+    "player_pitch": 31.0,
+    "camera_initialized": true,
+    "camera_position": "(0.5, 90.61999988555908, -10.0)",
+    "camera_yaw": 0.0,
+    "camera_pitch": 31.0,
+    "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+    "camera_entity": "net.minecraft.client.player.LocalPlayer",
+    "camera_entity_position": "(0.5, 89.0, -10.0)",
+    "camera_type": "FIRST_PERSON"
+  },
+  "steel_block_models": {
+    "steel_block": 1,
+    "steel_ingot": 1,
+    "unloading_frame_arrow": 1
+  },
+  "steel_block_models_display_positions": [
+    "steel_block@(0.0, 82.0, 3.0):dist\u003d218.25",
+    "steel_ingot@(0.0, 82.0, 3.0):dist\u003d218.25",
+    "unloading_frame_arrow@(0.5, 83.5, 4.87875):dist\u003d251.6272015625"
+  ],
+  "decorated_steel_shield": [
+    "blue",
+    "BannerPatternLayers[layers\u003d[Layer[pattern\u003dReference{ResourceKey[minecraft:banner_pattern / minecraft:stripe_left]\u003dBannerPattern[assetId\u003dminecraft:stripe_left, translationKey\u003dblock.minecraft.banner.stripe_left]}, color\u003dred]]]"
+  ],
+  "steel_equipment_models": [
+    "HEAD:govnoshevanie2:steel_helmet",
+    "CHEST:govnoshevanie2:steel_chestplate",
+    "LEGS:govnoshevanie2:steel_leggings",
+    "FEET:govnoshevanie2:steel_boots",
+    "MAINHAND:govnoshevanie2:steel_sword",
+    "OFFHAND:govnoshevanie2:steel_shield",
+    "HEAD:govnoshevanie2:steel_helmet",
+    "CHEST:govnoshevanie2:steel_chestplate",
+    "LEGS:govnoshevanie2:steel_leggings",
+    "FEET:govnoshevanie2:steel_boots",
+    "MAINHAND:govnoshevanie2:steel_sword",
+    "OFFHAND:govnoshevanie2:steel_shield"
+  ],
+  "view_factory-render-steel-overview.png": {
+    "player_position": "(0.5, 89.0, -10.0)",
+    "player_eye": "(0.5, 90.62000000476837, -10.0)",
+    "player_yaw": 0.0,
+    "player_pitch": 31.0,
+    "camera_initialized": true,
+    "camera_position": "(0.5, 90.61999988555908, -10.0)",
+    "camera_yaw": 0.0,
+    "camera_pitch": 31.0,
+    "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+    "camera_entity": "net.minecraft.client.player.LocalPlayer",
+    "camera_entity_position": "(0.5, 89.0, -10.0)",
+    "camera_type": "FIRST_PERSON"
+  },
+  "steel_held_item_models": [
+    "0:govnoshevanie2:steel_bow",
+    "1:govnoshevanie2:steel_fishing_rod",
+    "2:govnoshevanie2:steel_shield"
+  ],
+  "selected_held_item_model": "govnoshevanie2:steel_shield",
+  "steel_bow_using_at_tick_10": true,
+  "view_factory-render-steel-bow-draw-10.png": {
+    "player_position": "(0.5, 82.0, -5.0)",
+    "player_eye": "(0.5, 83.62000000476837, -5.0)",
+    "player_yaw": 0.0,
+    "player_pitch": 31.0,
+    "camera_initialized": true,
+    "camera_position": "(0.5, 83.61999988555908, -5.0)",
+    "camera_yaw": 0.0,
+    "camera_pitch": 31.0,
+    "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+    "camera_entity": "net.minecraft.client.player.LocalPlayer",
+    "camera_entity_position": "(0.5, 82.0, -5.0)",
+    "camera_type": "FIRST_PERSON"
+  },
+  "steel_bow_using_at_tick_20": true,
+  "view_factory-render-steel-bow-draw-20.png": {
+    "player_position": "(0.5, 82.0, -5.0)",
+    "player_eye": "(0.5, 83.62000000476837, -5.0)",
+    "player_yaw": 0.0,
+    "player_pitch": 31.0,
+    "camera_initialized": true,
+    "camera_position": "(0.5, 83.61999988555908, -5.0)",
+    "camera_yaw": 0.0,
+    "camera_pitch": 31.0,
+    "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+    "camera_entity": "net.minecraft.client.player.LocalPlayer",
+    "camera_entity_position": "(0.5, 82.0, -5.0)",
+    "camera_type": "FIRST_PERSON"
+  },
+  "steel_bow_using_at_tick_35": true,
+  "view_factory-render-steel-bow-draw-35.png": {
+    "player_position": "(0.5, 82.0, -5.0)",
+    "player_eye": "(0.5, 83.62000000476837, -5.0)",
+    "player_yaw": 0.0,
+    "player_pitch": 31.0,
+    "camera_initialized": true,
+    "camera_position": "(0.5, 83.61999988555908, -5.0)",
+    "camera_yaw": 0.0,
+    "camera_pitch": 31.0,
+    "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+    "camera_entity": "net.minecraft.client.player.LocalPlayer",
+    "camera_entity_position": "(0.5, 82.0, -5.0)",
+    "camera_type": "FIRST_PERSON"
+  },
+  "view_factory-render-steel-rod-held.png": {
+    "player_position": "(0.5, 82.0, -5.0)",
+    "player_eye": "(0.5, 83.62000000476837, -5.0)",
+    "player_yaw": 0.0,
+    "player_pitch": 31.0,
+    "camera_initialized": true,
+    "camera_position": "(0.5, 83.61999988555908, -5.0)",
+    "camera_yaw": 0.0,
+    "camera_pitch": 31.0,
+    "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+    "camera_entity": "net.minecraft.client.player.LocalPlayer",
+    "camera_entity_position": "(0.5, 82.0, -5.0)",
+    "camera_type": "FIRST_PERSON"
+  },
+  "steel_rod_bobber_visible": true,
+  "view_factory-render-steel-rod-cast.png": {
+    "player_position": "(0.5, 82.0, -5.0)",
+    "player_eye": "(0.5, 83.62000000476837, -5.0)",
+    "player_yaw": 0.0,
+    "player_pitch": 31.0,
+    "camera_initialized": true,
+    "camera_position": "(0.5, 83.61999988555908, -5.0)",
+    "camera_yaw": 0.0,
+    "camera_pitch": 31.0,
+    "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+    "camera_entity": "net.minecraft.client.player.LocalPlayer",
+    "camera_entity_position": "(0.5, 82.0, -5.0)",
+    "camera_type": "FIRST_PERSON"
+  },
+  "view_factory-render-steel-shield-held.png": {
+    "player_position": "(0.5, 82.0, -5.0)",
+    "player_eye": "(0.5, 83.62000000476837, -5.0)",
+    "player_yaw": 0.0,
+    "player_pitch": 31.0,
+    "camera_initialized": true,
+    "camera_position": "(0.5, 83.61999988555908, -5.0)",
+    "camera_yaw": 0.0,
+    "camera_pitch": 31.0,
+    "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+    "camera_entity": "net.minecraft.client.player.LocalPlayer",
+    "camera_entity_position": "(0.5, 82.0, -5.0)",
+    "camera_type": "FIRST_PERSON"
+  },
+  "view_factory-render-steel-shield-blocking.png": {
+    "player_position": "(0.5, 82.0, -5.0)",
+    "player_eye": "(0.5, 83.62000000476837, -5.0)",
+    "player_yaw": 0.0,
+    "player_pitch": 31.0,
+    "camera_initialized": true,
+    "camera_position": "(0.5, 83.61999988555908, -5.0)",
+    "camera_yaw": 0.0,
+    "camera_pitch": 31.0,
+    "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+    "camera_entity": "net.minecraft.client.player.LocalPlayer",
+    "camera_entity_position": "(0.5, 82.0, -5.0)",
+    "camera_type": "FIRST_PERSON"
+  },
+  "view_factory-render-steel-shield-third-person.png": {
+    "player_position": "(0.5, 82.0, -5.0)",
+    "player_eye": "(0.5, 83.62000000476837, -5.0)",
+    "player_yaw": 0.0,
+    "player_pitch": 0.0,
+    "camera_initialized": true,
+    "camera_position": "(0.5, 83.61999988555908, -1.0)",
+    "camera_yaw": 180.0,
+    "camera_pitch": -0.0,
+    "camera_forward": "( 0,000E+0  0,000E+0 -1,000E+0)",
+    "camera_entity": "net.minecraft.client.player.LocalPlayer",
+    "camera_entity_position": "(0.5, 82.0, -5.0)",
+    "camera_type": "THIRD_PERSON_FRONT"
+  },
+  "steel_furnace_start_ticks": [
+    311,
+    421,
+    530
+  ],
+  "steel_furnace_start_intervals_ticks": [
+    110,
+    109
+  ],
+  "steel_furnace_start_system_nanos": [
+    350722188268100,
+    350727658770200,
+    350733100268700
+  ],
+  "steel_furnace_starts_after_first": 3,
+  "steel_furnace_active_check_ticks": 256,
+  "steel_furnace_gap_ticks": 0,
+  "steel_furnace_max_gap_ticks": 0,
+  "steel_furnace_stop_requested_tick": 571,
+  "steel_furnace_elapsed_since_first_ticks": 260,
+  "steel_furnace_active_after_stop": 0,
+  "steel_furnace_stop_confirmed_tick": 574,
+  "steel_furnace_stop_latency_ticks": 3,
+  "status": "CAPTURED",
+  "phase": 11,
+  "ticks": 574
+}

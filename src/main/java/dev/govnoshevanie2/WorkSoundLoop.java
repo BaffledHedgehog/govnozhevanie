@@ -36,6 +36,7 @@ final class WorkSoundLoop {
         var groups = WORLDS.get(level);
         if (groups == null) return;
         long now = level.getGameTime();
+        long playbackTime = System.nanoTime();
         var iterator = groups.entrySet().iterator();
         while (iterator.hasNext()) {
             var entry = iterator.next(); var group = entry.getValue(); var sound = entry.getKey();
@@ -57,11 +58,13 @@ final class WorkSoundLoop {
                     continue;
                 }
                 var session = group.players.computeIfAbsent(player, ignored -> new Session());
-                if (now >= session.nextPlay) {
+                if (playbackTime >= session.nextPlay) {
                     var pos = closest.position;
                     player.connection.send(new ClientboundSoundPacket(Holder.direct(sound), SoundSource.BLOCKS,
                             pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, closest.volume, 1, level.getRandom().nextLong()));
-                    session.nextPlay = now + closest.period;
+                    // Audio uses real time even when TPS falls. A short overlap covers tick jitter.
+                    long duration = closest.period * 50_000_000L;
+                    session.nextPlay = playbackTime + duration - Math.min(150_000_000L, duration / 20);
                 }
             }
             if (group.sources.isEmpty() && group.players.isEmpty()) iterator.remove();
@@ -77,5 +80,5 @@ final class WorkSoundLoop {
         long lastActive;
         Source(BlockPos position, int period, float volume) { this.position = position; this.period = period; this.volume = volume; }
     }
-    private static final class Session { long nextPlay = Long.MIN_VALUE; }
+    private static final class Session { long nextPlay; }
 }

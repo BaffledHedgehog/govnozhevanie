@@ -37,6 +37,10 @@ public final class Content {
     public static final Item ORE_ITEM = blockItem("serenotenous_ore", ORE);
     public static final Item SHARD = simpleItem("serenotenous_shard");
     public static final Item ORB = simpleItem("serenotenous_orb");
+    public static final Item STEEL_INGOT = item("steel_ingot", p -> new SimplePolymerItem(
+            withDescriptions(p, "item.govnoshevanie2.steel_ingot.description"), Items.IRON_INGOT, true));
+    public static final java.util.Map<String, Item> STEEL_EQUIPMENT = SteelEquipment.registerItems();
+    public static final Item UNLOADING_FRAME_ARROW = simpleItem("unloading_frame_arrow");
     public static final Item UNLOADING_FRAME = item("unloading_frame", p -> new UnloadingFrameItem(withDescriptions(p,
             "item.govnoshevanie2.unloading_frame.description", "item.govnoshevanie2.unloading_frame.description.2")));
     public static final Item HOPPER_ENHANCER = item("hopper_enhancer", p -> new HopperEnhancerItem(withDescriptions(p,
@@ -80,6 +84,8 @@ public final class Content {
             new StoryMapItem(described(p.stacksTo(1), "magnetic_generator_instruction")));
     public static final Item STORM_SAFETY_INSTRUCTION = item("storm_safety_instruction", p ->
             new StoryMapItem(described(p.stacksTo(1), "storm_safety_instruction")));
+    public static final Item EXPLOSION_GENERATOR_INSTRUCTION = item("explosion_generator_instruction", p ->
+            new StoryMapItem(described(p.stacksTo(1), "explosion_generator_instruction")));
     public static final Item MINER_LASER = simpleItem("miner_laser");
     public static final Item PLATINUM_DEPOSITS_MAP = item("platinum_deposits_map", p ->
             new StoryMapItem(p.stacksTo(1)));
@@ -97,6 +103,14 @@ public final class Content {
             "block.govnoshevanie2.mechanism_heart.description", "block.govnoshevanie2.mechanism_heart.description.2",
             "block.govnoshevanie2.mechanism_heart.description.5", "block.govnoshevanie2.mechanism_heart.description.6");
     public static final Block MINER_CORE = block("miner_core", p -> new MinerCoreBlock(p.sound(SoundType.METAL)));
+    public static final Block STEEL_BLOCK = block("steel_block", p -> new TexturedBlock(
+            p.strength(5, 1200).sound(SoundType.METAL), "steel_block"));
+    public static final Item STEEL_BLOCK_ITEM = blockItem("steel_block", STEEL_BLOCK);
+    public static final Block STEEL_FURNACE = block("steel_furnace", p -> new SteelFurnaceBlock(p.strength(5, 1200).sound(SoundType.METAL)));
+    public static final Item STEEL_FURNACE_ITEM = blockItem("steel_furnace", STEEL_FURNACE,
+            "block.govnoshevanie2.steel_furnace.description", "block.govnoshevanie2.steel_furnace.description.2");
+    public static final BlockEntityType<SteelFurnaceBlockEntity> STEEL_FURNACE_ENTITY = blockEntity("steel_furnace",
+            new BlockEntityType<>(SteelFurnaceBlockEntity::new, Set.of(STEEL_FURNACE)));
     public static final Block CARTOGRAPHIC_SCANNER = block("cartographic_scanner", p ->
             new TexturedBlock(p.sound(SoundType.COPPER), "cartographic_scanner"));
     public static final Item CARTOGRAPHIC_SCANNER_ITEM = blockItem("cartographic_scanner", CARTOGRAPHIC_SCANNER,
@@ -105,7 +119,8 @@ public final class Content {
     public static final Block MECHANICAL_CONVEYOR = block("mechanical_conveyor", ConveyorBlock::new);
     public static final Item MECHANICAL_CONVEYOR_ITEM = blockItem("mechanical_conveyor", MECHANICAL_CONVEYOR,
             "block.govnoshevanie2.mechanical_conveyor.description",
-            "block.govnoshevanie2.mechanical_conveyor.description.2");
+            "block.govnoshevanie2.mechanical_conveyor.description.2",
+            "item.minecraft.crafter.description", "item.minecraft.crafter.description.2");
     public static final Block LASER_EXCHANGER = block("laser_exchanger", LaserExchangerBlock::new);
     public static final Item LASER_EXCHANGER_ITEM = blockItem("laser_exchanger", LASER_EXCHANGER,
             "block.govnoshevanie2.laser_exchanger.description",
@@ -128,6 +143,7 @@ public final class Content {
     public static final SoundEvent PHASE_DEATH = sound("entity.phaseleon_zombie.death");
     public static final SoundEvent PHASE_STEP = sound("entity.phaseleon_zombie.step");
     public static final SoundEvent SCOPE_OPEN = sound("scope_open");
+    public static final SoundEvent STEEL_FURNACE_SOUND = sound("steel_furnace");
     public static final SoundEvent DRILL_PLACE_FINE = sound("drill_place_fine");
     public static final SoundEvent DRILL_PLACE_NOT_FINE = sound("drill_place_not_fine");
     public static final SoundEvent DRILL_LOOT = sound("drill_loot");
@@ -152,6 +168,8 @@ public final class Content {
         MobSummons.initialize();
         TelescopeVision.initialize();
         PhantomPearls.initialize();
+        VanillaItemHints.register(Items.CRAFTER, "item.minecraft.crafter.description", "item.minecraft.crafter.description.2");
+        VanillaItemHints.register(Items.SHIELD, "item.minecraft.shield.description");
         StackAndStairs.initialize();
         EnchantmentLevels.initialize();
         OreOrigins.initialize();

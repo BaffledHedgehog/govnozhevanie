@@ -21,6 +21,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         PolymerPackTrafficLimiter.initialize();
         Content.initialize();
         HopperEnhancers.initialize();
+        UnloadingFrames.initialize();
         LocalRedirect.initialize();
         OreGeneration.initialize();
         PhaseleonZombie.initialize();
@@ -30,6 +31,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         Resonance.initialize();
         PackagerItem.initialize();
         CopperNetworks.initialize();
+        ExplosionAbsorption.initialize();
         LaserExchangers.initialize();
         Voltmeters.initialize();
         CartographicScanner.initialize();

@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/bow_pulling_1", "textures": { "layer0": "govnoshevanie2:item/steel_bow_pulling_1" } }

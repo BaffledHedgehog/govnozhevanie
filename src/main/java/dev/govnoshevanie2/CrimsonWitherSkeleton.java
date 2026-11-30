@@ -146,6 +146,10 @@ public final class CrimsonWitherSkeleton {
             }
         }
 
+        void lines(List<CrimsonPatterns.Segment> segments, double referenceY) {
+            if (!segments.isEmpty()) decorations.add(new Decoration((ServerLevel) skeleton.level(), segments, referenceY));
+        }
+
         private void castTick(){
             if(cast==null)return;
             castStar.setItem(castFrames[castPulse]);
@@ -172,6 +176,7 @@ public final class CrimsonWitherSkeleton {
         double angle;
         CrimsonPatterns.Point triangleCenter;
         List<CrimsonPatterns.Point> chain;
+        List<CrimsonPatterns.Point> previousArc;
         double tentacleY;
         int tentacleCount;
         int nextTentacleEmission;
@@ -207,7 +212,9 @@ public final class CrimsonWitherSkeleton {
                         nextTentacleEmission = age;
                     }
                     if (age < nextTentacleEmission) return false;
-                    state.circle(chain.get(emitted++), 2, tentacleY);
+                    var at = chain.get(emitted++);
+                    state.circle(at, 2, tentacleY);
+                    if (emitted > 1) state.lines(List.of(new CrimsonPatterns.Segment(chain.get(emitted - 2), at)), tentacleY);
                     nextTentacleEmission += 2;
                     if (emitted == CrimsonPatterns.TENTACLE_CIRCLES) {
                         chain = null;
@@ -216,11 +223,20 @@ public final class CrimsonWitherSkeleton {
                     return false;
                 }
                 case 2 -> {
-                    for (var at : CrimsonPatterns.arc(point(owner), point(player), CrimsonPatterns.ARC_OFFSETS[emitted]))
+                    var arc = CrimsonPatterns.arc(point(owner), point(player), CrimsonPatterns.ARC_OFFSETS[emitted]);
+                    for (var at : arc)
                         state.circle(at, 2, player.getY());
+                    state.lines(CrimsonPatterns.consecutive(arc), player.getY());
+                    if (previousArc != null) state.lines(CrimsonPatterns.between(previousArc, arc), player.getY());
+                    previousArc = arc;
                     return ++emitted == 8;
                 }
-                case 3 -> { state.circle(point(owner), 6, owner.getY()); return true; }
+                case 3 -> {
+                    var center = point(owner);
+                    state.circle(center, 6, owner.getY());
+                    state.lines(CrimsonPatterns.pentagram(center, 6), owner.getY());
+                    return true;
+                }
                 case 4 -> {
                     var velocity = player.getKnownMovement();
                     state.circle(point(player).add(new CrimsonPatterns.Point(velocity.x * CrimsonCircle.CHARGE_TICKS,
@@ -231,14 +247,19 @@ public final class CrimsonWitherSkeleton {
                     if (emitted == 0) angle = random.nextDouble() * Math.PI * 2;
                     if (emitted % 3 == 0) triangleCenter = point(player);
                     int triangle = emitted / 3;
-                    state.circle(triangleCenter.add(CrimsonPatterns.polar(angle + Math.toRadians(triangle * 10)
-                            + emitted % 3 * Math.PI * 2 / 3, CrimsonPatterns.triangleRadius(triangle))), 2, player.getY());
+                    var vertices = CrimsonPatterns.triangle(triangleCenter, angle, triangle);
+                    state.circle(vertices.get(emitted % 3), 2, player.getY());
+                    if (emitted % 3 == 2) {
+                        state.lines(CrimsonPatterns.complete(vertices), player.getY());
+                    }
                     return ++emitted == 60;
                 }
                 default -> {
                     double x = Math.floor(player.getX()) + .5, z = Math.floor(player.getZ()) + .5;
-                    for (double dx : new double[]{-1.5, 1.5}) for (double dz : new double[]{-1.5, 1.5})
-                        state.circle(new CrimsonPatterns.Point(x + dx, z + dz), 2, player.getY());
+                    var square = List.of(new CrimsonPatterns.Point(x - 1.5, z - 1.5), new CrimsonPatterns.Point(x + 1.5, z - 1.5),
+                            new CrimsonPatterns.Point(x - 1.5, z + 1.5), new CrimsonPatterns.Point(x + 1.5, z + 1.5));
+                    for (var at : square) state.circle(at, 2, player.getY());
+                    state.lines(CrimsonPatterns.complete(square), player.getY());
                     return ++emitted == 8;
                 }
             }
@@ -259,6 +280,23 @@ public final class CrimsonWitherSkeleton {
                 var line = effect.model("crimson_line", new Vector3f((float) from.distance(to), 1, .04f));
                 line.setTranslation(new Vector3f((float) (from.x() + to.x()) * .5f, 0, (float) (from.z() + to.z()) * .5f));
                 line.setLeftRotation(new Quaternionf().rotationY((float) -Math.atan2(to.z() - from.z(), to.x() - from.x())));
+            }
+            effect.tick(0);
+        }
+        Decoration(ServerLevel level, List<CrimsonPatterns.Segment> segments, double referenceY) {
+            double centerX = segments.stream().mapToDouble(s -> (s.from().x() + s.to().x()) * .5).average().orElse(0);
+            double centerZ = segments.stream().mapToDouble(s -> (s.from().z() + s.to().z()) * .5).average().orElse(0);
+            var center = AttackSurface.find(level, new Vec3(centerX, referenceY, centerZ));
+            if (center == null) center = new Vec3(centerX, referenceY, centerZ);
+            effect = new WorldEffect(level, center);
+            for (var segment : segments) {
+                double dx = segment.to().x() - segment.from().x(), dz = segment.to().z() - segment.from().z();
+                float length = (float) Math.hypot(dx, dz);
+                if (length < .001f) continue;
+                var line = effect.model("crimson_line", new Vector3f(length, 1, .04f));
+                line.setTranslation(new Vector3f((float) ((segment.from().x() + segment.to().x()) * .5 - center.x()),
+                        0, (float) ((segment.from().z() + segment.to().z()) * .5 - center.z())));
+                line.setLeftRotation(new Quaternionf().rotationY((float) -Math.atan2(dz, dx)));
             }
             effect.tick(0);
         }

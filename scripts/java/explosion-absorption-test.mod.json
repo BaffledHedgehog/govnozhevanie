@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "gv2_explosion_absorption_probe",
+  "version": "1.0",
+  "environment": "server",
+  "entrypoints": { "main": ["dev.govnoshevanie2.ExplosionAbsorptionProbe"] }
+}

@@ -1,12 +1,7 @@
 package dev.govnoshevanie2;
 
-import eu.pb4.polymer.core.api.item.PolymerItem;
-import eu.pb4.polymer.core.api.utils.PolymerSyncedObject;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.component.DataComponents;
-import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -39,16 +34,7 @@ public final class PhantomPearls {
 
     public static void initialize() {
         // Preserve the vanilla registry entry: registerOverlay hides its ID from vanilla clients.
-        PolymerSyncedObject.setPlainSyncedObject(BuiltInRegistries.ITEM, Items.ENDER_PEARL, new PolymerItem() {
-            @Override public net.minecraft.world.item.Item getPolymerItem(ItemStack stack, PacketContext context) {
-                return Items.ENDER_PEARL;
-            }
-
-            @Override public void modifyBasePolymerItemStack(ItemStack client, ItemStack original,
-                    PacketContext context, HolderLookup.Provider registries) {
-                appendPearlLore(client);
-            }
-        });
+        VanillaItemHints.register(Items.ENDER_PEARL, PhantomPearls::appendPearlLore, "item.minecraft.ender_pearl.description");
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (ACTIONS.isEmpty()) return;
             var iterator = ACTIONS.entrySet().iterator();
@@ -73,8 +59,6 @@ public final class PhantomPearls {
         var lore = new ArrayList<>(client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
         lore.removeIf(line -> line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text
                 && text.getKey().equals("item.minecraft.ender_pearl.description.2"));
-        var hint = Content.description("item.minecraft.ender_pearl.description");
-        if (!lore.contains(hint)) lore.add(hint);
         client.set(DataComponents.LORE, new ItemLore(lore));
     }
 

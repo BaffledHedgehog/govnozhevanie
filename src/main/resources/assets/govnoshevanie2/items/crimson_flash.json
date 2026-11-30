@@ -1,6 +1,7 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "govnoshevanie2:item/crimson_flash"
+    "model": "govnoshevanie2:item/crimson_flash",
+    "tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": 14485295}]
   }
 }

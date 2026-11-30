@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": "minecraft:tool/can_silk_touch",
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:sculk_shrieker",
+          "modifier": {
+            "type": "minecraft:copy_state",
+            "block": "minecraft:sculk_shrieker",
+            "properties": [
+              "can_summon"
+            ]
+          }
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "minecraft:blocks/sculk_shrieker"
+}

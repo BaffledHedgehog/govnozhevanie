@@ -1,0 +1,7 @@
+{
+  "parent": "govnoshevanie2:item/steel_shield_mesh",
+  "textures": {
+    "plate": "govnoshevanie2:entity/steel_shield_base",
+    "particle": "govnoshevanie2:entity/steel_shield_base"
+  }
+}

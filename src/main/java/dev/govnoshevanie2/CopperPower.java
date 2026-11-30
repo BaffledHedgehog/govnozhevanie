@@ -80,7 +80,7 @@ final class CopperPower {
         Arrays.fill(supplied, 0); Arrays.fill(consumed, 0);
         for (var pulse : component.pulses) {
             int vertex = vertices.get(pulse.anchor());
-            if (vertex >= 0) supplied[vertex] = (int)Math.min(CopperFlow.UNLIMITED, (long)supplied[vertex] + 25);
+            if (vertex >= 0) supplied[vertex] = (int)Math.min(CopperFlow.UNLIMITED, (long)supplied[vertex] + pulse.power());
         }
         for (int i = 0; i < rods.length; i++) {
             if ((component.endpoints.get(rods[i]) & CopperNetworks.POWERED) != 0)

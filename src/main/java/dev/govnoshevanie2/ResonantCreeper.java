@@ -176,6 +176,7 @@ public final class ResonantCreeper {
     static float damage(double distance) { return (float)(16 - 14 * Math.clamp(distance / 2, 0, 1)); }
 
     static void blast(ServerLevel level, Vec3 center, Creeper owner) {
+        ExplosionAbsorption.capture(level, center, 2);
         var source = new CenteredExplosion(level.damageSources().explosion(owner, owner), owner, center);
         // Geometry query only: walls never attenuate this explicitly telegraphed blast.
         for (var entity : level.getEntities((Entity)null, new AABB(center, center).inflate(2),

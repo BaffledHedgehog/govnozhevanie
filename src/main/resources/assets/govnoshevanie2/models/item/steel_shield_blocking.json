@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/shield_blocking",
+  "textures": {
+    "particle": "govnoshevanie2:entity/steel_shield_base_nopattern"
+  }
+}

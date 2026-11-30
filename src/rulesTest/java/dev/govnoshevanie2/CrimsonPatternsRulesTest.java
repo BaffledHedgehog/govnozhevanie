@@ -1,5 +1,7 @@
 package dev.govnoshevanie2;
 
+import java.util.List;
+
 final class CrimsonPatternsRulesTest {
     static void run() {
         require(CrimsonPatterns.STAR.size() == 11, "star vertices plus center");
@@ -38,10 +40,26 @@ final class CrimsonPatternsRulesTest {
         }
         for (int i = 0; i < 20; i++)
             require(CrimsonPatterns.triangleRadius(i) >= 1 && CrimsonPatterns.triangleRadius(i) <= 10, "nonzero contraction/expansion radius");
+        var tentacle = CrimsonPatterns.tentacle(origin, new CrimsonPatterns.Point(5, 2), new CrimsonPatterns.Point(10, 0));
+        require(CrimsonPatterns.consecutive(tentacle).size() == 7, "tentacle connects each adjacent circle once");
+        var arcA = CrimsonPatterns.arc(origin, new CrimsonPatterns.Point(12, 0), 1);
+        var arcB = CrimsonPatterns.arc(origin, new CrimsonPatterns.Point(12, 0), 4);
+        require(CrimsonPatterns.consecutive(arcA).size() == 6, "each seven-circle arc has six adjacent lines");
+        require(CrimsonPatterns.between(arcA, arcB).size() == 49, "neighboring arcs use full seven-by-seven cross grid");
+        var pentagram = CrimsonPatterns.pentagram(origin, 6);
+        require(pentagram.size() == 5, "radius-six pentagram has five edges");
+        for (var edge : pentagram)
+            require(Math.abs(edge.from().distance(origin) - 6) < 1e-8 && Math.abs(edge.to().distance(origin) - 6) < 1e-8,
+                    "pentagram vertices lie on radius-six circle");
+        require(CrimsonPatterns.complete(CrimsonPatterns.triangle(origin, .4, 0)).size() == 3,
+                "each triangle completes all three edges");
+        require(CrimsonPatterns.complete(List.of(new CrimsonPatterns.Point(-1.5, -1.5), new CrimsonPatterns.Point(1.5, -1.5),
+                new CrimsonPatterns.Point(-1.5, 1.5), new CrimsonPatterns.Point(1.5, 1.5))).size() == 6,
+                "four-point pattern completes all six edges");
         require(CrimsonPatterns.intersects(0, 1, 0, 2, 1.9, 6.9, -.1, 2.5, 8, .1), "hitbox edge and upper cylinder edge");
         require(!CrimsonPatterns.intersects(0, 1, 0, 2, 1.8, 2, 1.8, 2.4, 3, 2.4), "exclude square corners outside circle");
         require(!CrimsonPatterns.intersects(0, 1, 0, 2, -.3, 7.1, -.3, .3, 8, .3), "exclude above cylinder");
-        System.out.println("CrimsonPatternsRulesTest PASS: star, five spline tentacles, start/target coverage, arc-length steps, degenerate/long curves, compressed arcs and cylinder hitboxes.");
+        System.out.println("CrimsonPatternsRulesTest PASS: star, spline/arc line geometry, complete cross grids, pentagram, triangle/square edges, and cylinder hitboxes.");
     }
     private static void require(boolean condition, String message) { if (!condition) throw new AssertionError(message); }
 }

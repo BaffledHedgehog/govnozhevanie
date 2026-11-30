@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "454",
+    "232",
+    "414"
+  ],
+  "key": {
+    "1": "govnoshevanie2:mechanism_heart",
+    "2": "minecraft:netherite_block",
+    "3": "minecraft:furnace",
+    "4": "minecraft:copper_ingot",
+    "5": "govnoshevanie2:drilling_suspension"
+  },
+  "result": {
+    "id": "govnoshevanie2:steel_furnace"
+  }
+}

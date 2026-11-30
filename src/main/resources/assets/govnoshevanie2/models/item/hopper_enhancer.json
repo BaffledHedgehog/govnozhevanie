@@ -2,7 +2,8 @@
 	"credit": "Made by @argent.blade",
 	"texture_size": [32, 32],
 	"textures": {
-		"1": "govnoshevanie2:item/hopper_enhancer"
+		"1": "govnoshevanie2:item/hopper_enhancer",
+		"particle": "govnoshevanie2:item/hopper_enhancer"
 	},
 	"elements": [
 		{

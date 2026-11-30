@@ -28,9 +28,11 @@ final class CopperData extends SavedData {
                 BlockState.CODEC.optionalFieldOf("state").forGetter(n -> java.util.Optional.ofNullable(n.state)))
                 .apply(i, (pos, flags, state) -> new Terminal(pos, flags, state.orElse(null))));
     }
-    record Pulse(long anchor, long until) {
+    record Pulse(long anchor, long until, int power) {
+        Pulse(long anchor, long until) { this(anchor, until, 25); }
         static final Codec<Pulse> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.LONG.fieldOf("anchor").forGetter(Pulse::anchor), Codec.LONG.fieldOf("until").forGetter(Pulse::until)).apply(i, Pulse::new));
+                Codec.LONG.fieldOf("anchor").forGetter(Pulse::anchor), Codec.LONG.fieldOf("until").forGetter(Pulse::until),
+                Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("power", 25).forGetter(Pulse::power)).apply(i, Pulse::new));
     }
     record Miner(long pos, MechanismMiner.State state) {
         static final Codec<Miner> CODEC = RecordCodecBuilder.create(i -> i.group(

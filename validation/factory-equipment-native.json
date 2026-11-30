@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "checks": [
+    "steel_sword durability/enchantability/attributes/repair",
+    "steel pickaxe netherite mining tier",
+    "steel_pickaxe durability/enchantability/attributes/repair",
+    "steel_axe durability/enchantability/attributes/repair",
+    "steel_shovel durability/enchantability/attributes/repair",
+    "steel_hoe durability/enchantability/attributes/repair",
+    "steel_helmet armor properties and asset id",
+    "steel_chestplate armor properties and asset id",
+    "steel_leggings armor properties and asset id",
+    "steel_boots armor properties and asset id",
+    "steel spear netherite native attack components, +30% durability, iron enchantability and repair",
+    "steel fishing rod unbreakable, enchantable, and native bobber",
+    "vanilla/steel shield typed explosion block and native bypass behavior",
+    "native shield_decoration matches and assembles steel and vanilla shields",
+    "steel shield native banner components and Polymer mapping",
+    "steel bow 30-tick pull, 2.5x launch velocity, unchanged base damage, native Power and durability"
+  ],
+  "failures": [],
+  "ticks": 83
+}

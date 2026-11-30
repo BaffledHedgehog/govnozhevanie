@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/spear_in_hand", "textures": { "layer0": "govnoshevanie2:item/steel_spear_in_hand" } }

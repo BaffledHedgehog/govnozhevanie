@@ -77,11 +77,12 @@ public final class UnloadingFrameProbe implements ModInitializer {
     }
 
     private void tick(MinecraftServer server) {
-        if (finished || level == null || ++ticks < 8) return;
+        if (finished || level == null || ++ticks < 80) return;
         try {
             if (RESTART) { restartChecks(); finish(server, null, false); return; }
             if (!prepared) {
                 prepared = true;
+                clearDrops();
                 var profile = new GameProfile(UUID.nameUUIDFromBytes("GV2Unloading".getBytes()), "GV2Unloading");
                 ProbeActors.create(level, profile); // Initialize Ledger identity, as for a normal login.
                 actor = new ServerPlayer(server, level, profile, net.minecraft.server.level.ClientInformation.createDefault());
@@ -98,6 +99,7 @@ public final class UnloadingFrameProbe implements ModInitializer {
                 filtersAndFailure();
                 doubleChest();
                 sided();
+                saturatedBelt();
                 unloadedMate();
                 nativeBreak();
                 restoreBlocks();
@@ -177,10 +179,16 @@ public final class UnloadingFrameProbe implements ModInitializer {
         var pos = new BlockPos(103 + face.ordinal() * 3, 90, 103);
         var frame = place(pos, face, true);
         var source = MachineInventory.containerAt(level, pos);
+        Set<UUID> preexisting = level.getEntitiesOfClass(ItemEntity.class, AREA).stream()
+                .map(ItemEntity::getUUID).collect(java.util.stream.Collectors.toSet());
         source.setItem(0, new ItemStack(Items.DIRT, 5));
         require(UnloadingFrames.unload(level, frame) && source.getItem(0).isEmpty(), "whole source stack ejected on " + face);
-        var drops = dropsNear(pos);
-        require(drops.size() == 1 && drops.getFirst().getItem().getCount() == 5, "one world entity carries the whole stack on " + face);
+        var drops = level.getEntitiesOfClass(ItemEntity.class, AREA,
+                entity -> !entity.isRemoved() && !preexisting.contains(entity.getUUID()));
+        if (drops.size() != 1 || !drops.getFirst().getItem().is(Items.DIRT) || drops.getFirst().getItem().getCount() != 5)
+            throw new AssertionError("Unexpected frame drops on " + face + ": count=" + drops.size() + ", sample="
+                    + drops.stream().limit(8).map(entity -> entity.position() + " " + entity.getItem()).toList());
+        require(true, "one newly spawned world entity carries the whole stack on " + face);
         var motion = drops.getFirst().getDeltaMovement();
         require(motion.x * face.getStepX() + motion.y * face.getStepY() + motion.z * face.getStepZ() > 0, "item travels outward on " + face);
         frame.discard(); drops.forEach(ItemEntity::discard);
@@ -243,12 +251,48 @@ public final class UnloadingFrameProbe implements ModInitializer {
         put(pos, Blocks.FURNACE.defaultBlockState());
         var source = MachineInventory.containerAt(level, pos);
         source.setItem(0, new ItemStack(Items.RAW_IRON, 3)); source.setItem(1, new ItemStack(Items.COAL, 3));
-        source.setItem(2, new ItemStack(Items.IRON_INGOT, 3)); frame.setItem(new ItemStack(Items.IRON_INGOT), false);
-        require(!UnloadingFrames.unload(level, frame), "side frame cannot take furnace output through a fuel face");
-        frame.setItem(new ItemStack(Items.COAL), false);
-        require(UnloadingFrames.unload(level, frame) && source.getItem(1).isEmpty() && source.getItem(2).getCount() == 3,
-                "side frame extracts only the slots exposed on its face");
+        source.setItem(2, new ItemStack(Items.IRON_INGOT, 10)); frame.setItem(new ItemStack(Items.IRON_INGOT), false);
+        var furnace = (net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity) source;
+        var recipe = level.getServer().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING,
+                new net.minecraft.world.item.crafting.SingleRecipeInput(new ItemStack(Items.RAW_IRON)), level).orElseThrow();
+        for (int i = 0; i < 10; i++) furnace.setRecipeUsed(recipe);
+        require(UnloadingFrames.unload(level, frame) && source.getItem(0).getCount() == 3
+                        && source.getItem(1).getCount() == 3 && source.getItem(2).isEmpty(),
+                "frame extracts furnace result from its side while preserving input and fuel");
+        int earned = level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class,
+                new AABB(pos).inflate(3)).stream().mapToInt(net.minecraft.world.entity.ExperienceOrb::getValue).sum();
+        require(earned == 7, "successful furnace result extraction pops native accumulated recipe experience");
         frame.discard(); dropsNear(pos).forEach(ItemEntity::discard);
+        level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, new AABB(pos).inflate(3)).forEach(net.minecraft.world.entity.ExperienceOrb::discard);
+    }
+
+    private void saturatedBelt() {
+        BlockPos pos = new BlockPos(120, 90, 108);
+        ItemFrame frame = place(pos, Direction.EAST, true);
+        put(pos, Blocks.FURNACE.defaultBlockState());
+        var source = MachineInventory.containerAt(level, pos);
+        source.setItem(2, new ItemStack(Items.IRON_INGOT, 3));
+        frame.setItem(new ItemStack(Items.IRON_INGOT), false);
+        BlockPos belt = frame.getPos().below(6);
+        for (int y = pos.getY() - 1; y > belt.getY(); y--)
+            put(new BlockPos(belt.getX(), y, belt.getZ()), Blocks.AIR.defaultBlockState());
+        put(belt, Content.MECHANICAL_CONVEYOR.defaultBlockState().setValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.DOWN));
+        List<ItemEntity> backlog = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            ItemEntity item = new ItemEntity(level, belt.getX() + .3 + i * .1, belt.getY() + 1.5,
+                    belt.getZ() + .5, new ItemStack(Items.DIRT));
+            item.setNoGravity(true);
+            if (!level.addFreshEntity(item)) throw new AssertionError("failed to prepare conveyor saturation fixture");
+            backlog.add(item);
+        }
+        require(!UnloadingFrames.unload(level, frame) && source.getItem(2).getCount() == 3,
+                "unloading pauses when a loaded conveyor below has more than four resident items");
+        backlog.forEach(ItemEntity::discard);
+        require(UnloadingFrames.unload(level, frame) && source.getItem(2).isEmpty(),
+                "unloading resumes after conveyor backlog clears");
+        frame.discard();
+        dropsNear(pos).forEach(ItemEntity::discard);
     }
 
     private void unloadedMate() {

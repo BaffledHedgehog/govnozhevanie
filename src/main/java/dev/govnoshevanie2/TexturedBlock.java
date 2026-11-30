@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.BlockHitResult;
+import java.util.List;
 
 /** One note family per model; optional vanilla random ticks, no entities or global ticker. */
 public class TexturedBlock extends Block implements PolymerTexturedBlock {
@@ -71,7 +72,12 @@ public class TexturedBlock extends Block implements PolymerTexturedBlock {
             }
             return Blocks.NOTE_BLOCK.defaultBlockState().setValue(NoteBlock.NOTE, value);
         }
-        throw new IllegalStateException("No complete Polymer note-block family available for " + polymerModel);
+        // Note families are finite. Polymer also reserves hive honey states 1..4;
+        // these full cubes have no client-side neighbor or redstone state transitions.
+        for (var state : List.copyOf(available)) {
+            if (state.is(Blocks.BEEHIVE)) return creator.requestBlock(BlockModelType.FULL_BLOCK, state::equals, polymerModel);
+        }
+        throw new IllegalStateException("No stable Polymer full-block state available for " + polymerModel);
     }
 
     @Override public BlockState getPolymerBlockState(BlockState state, PacketContext context) {

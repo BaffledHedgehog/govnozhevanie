@@ -1,0 +1,10 @@
+{
+  "asset": "src\\main\\resources\\assets\\govnoshevanie2\\sounds\\steel_furnace.ogg",
+  "sample_rate": 44100,
+  "duration": 5.6,
+  "playback_interval": 5.45,
+  "overlap": 0.15,
+  "rms_10ms_min": 0.022190021350979805,
+  "rms_10ms_median": 0.05408165231347084,
+  "quiet_10ms_windows": 0
+}

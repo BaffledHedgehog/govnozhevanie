@@ -1,23 +1,97 @@
 package dev.govnoshevanie2;
 
+import com.mojang.serialization.Codec;
+import dev.govnoshevanie2.mixin.CrafterBlockInvoker;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.FrontAndTop;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.CrafterBlock;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
+import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
 
 /** Shared native slot insertion rules for machine output. */
 public final class MachineInventory {
+    private static final AttachmentType<Integer> CRAFTER_LAST_INPUT_FACE = AttachmentRegistry.create(
+            Govnoshevanie2.id("conveyor_crafter_last_input_face"), builder -> builder.persistent(Codec.INT));
     /** Machines with distinct ingredient/fuel roles can route automatic input independently of its approach face. */
     public interface Input {
         int machineInputSlot(ItemStack stack);
     }
 
     private MachineInventory() {}
+
+    /** Inserts one ingredient only where native crafter recipe resolution proves it belongs. */
+    static int insertCrafter(CrafterBlockEntity crafter, ItemStack offered, ServerLevel level, Direction inputFace) {
+        if (offered.isEmpty() || !(level.getBlockState(crafter.getBlockPos()).getBlock() instanceof CrafterBlock block)) return 0;
+        int selected = -1;
+        int lowest = Integer.MAX_VALUE;
+        // Automation follows the player's planned recipe layout: unused positions must be disabled,
+        // while every enabled position must already contain its ingredient template.
+        for (int slot = 0; slot < crafter.getContainerSize(); slot++) {
+            boolean empty = crafter.getItem(slot).isEmpty();
+            if (crafter.isSlotDisabled(slot) ? !empty : empty) return 0;
+        }
+        for (int slot = 0; slot < crafter.getContainerSize(); slot++) {
+            ItemStack present = crafter.getItem(slot);
+            if (crafter.isSlotDisabled(slot)
+                    || !ItemStack.isSameItemSameComponents(present, offered)
+                    || present.getCount() >= Math.min(present.getMaxStackSize(), crafter.getMaxStackSize())) continue;
+            if (present.getCount() < lowest && recipeAfterInsertion(crafter, slot, offered, level)) {
+                selected = slot;
+                lowest = present.getCount();
+            }
+        }
+        if (selected < 0) return 0;
+
+        ItemStack target = crafter.getItem(selected);
+        if (target.isEmpty()) crafter.setItem(selected, offered.copyWithCount(1));
+        else target.grow(1);
+        offered.shrink(1);
+        ((AttachmentTarget) crafter).setAttached(CRAFTER_LAST_INPUT_FACE, inputFace.get3DDataValue());
+        crafter.setChanged();
+
+        if (CrafterBlock.getPotentialResults(level, crafter.asCraftInput()).isEmpty()) return 1;
+        boolean ready = false;
+        for (int slot = 0; slot < crafter.getContainerSize(); slot++) {
+            ItemStack ingredient = crafter.getItem(slot);
+            if (ingredient.isEmpty() || crafter.isSlotDisabled(slot)) continue;
+            if (ingredient.getCount() < 2) return 1;
+            ready = true;
+        }
+        if (!ready) return 1;
+
+        int faceId = ((AttachmentTarget) crafter).getAttachedOrElse(CRAFTER_LAST_INPUT_FACE, inputFace.get3DDataValue());
+        Direction output = Direction.from3DDataValue(faceId).getOpposite();
+        Direction top = output.getAxis().isVertical() ? Direction.NORTH : Direction.UP;
+        BlockState state = level.getBlockState(crafter.getBlockPos());
+        BlockState routedState = state.setValue(BlockStateProperties.ORIENTATION, FrontAndTop.fromFrontAndTop(output, top));
+        CrafterBlockInvoker invoker = (CrafterBlockInvoker) (Object) block;
+        invoker.govnoshevanie2$dispenseFrom(routedState, level, crafter.getBlockPos());
+        return 1;
+    }
+
+    private static boolean recipeAfterInsertion(CrafterBlockEntity crafter, int slot, ItemStack offered, ServerLevel level) {
+        var candidate = new java.util.ArrayList<ItemStack>(crafter.getItems().size());
+        for (ItemStack item : crafter.getItems()) candidate.add(item.copy());
+        ItemStack existing = candidate.get(slot);
+        if (existing.isEmpty()) candidate.set(slot, offered.copyWithCount(1));
+        else existing.grow(1);
+        return !CrafterBlock.getPotentialResults(level,
+                net.minecraft.world.item.crafting.CraftingInput.of(crafter.getWidth(), crafter.getHeight(), candidate)).isEmpty();
+    }
 
     /** Uses vanilla container lookup without allowing a double chest to load its other half. */
     static Container containerAt(ServerLevel level, BlockPos pos) {
@@ -33,6 +107,19 @@ public final class MachineInventory {
 
     /** Selects an accessible source slot; an empty template accepts any item. */
     static int extractionSlot(Container source, Container destination, Direction face, ItemStack template) {
+        // Furnace faces expose input/fuel to hoppers too. An unloading frame is an
+        // output port, so select only the native result slot independent of its face.
+        int outputSlot = source instanceof AbstractFurnaceBlockEntity ? 2
+                : source instanceof BrewingStandBlockEntity ? -2 : -1;
+        if (outputSlot >= 0) {
+            return outputSlot < source.getContainerSize()
+                    && canExtract(source, destination, null, outputSlot, face, template) ? outputSlot : -1;
+        }
+        if (outputSlot == -2) {
+            for (int slot = 0; slot < Math.min(3, source.getContainerSize()); slot++)
+                if (canExtract(source, destination, null, slot, face, template)) return slot;
+            return -1;
+        }
         WorldlyContainer sided = source instanceof WorldlyContainer worldly ? worldly : null;
         int[] slots = sided == null ? null : sided.getSlotsForFace(face);
         int size = slots == null ? source.getContainerSize() : slots.length;

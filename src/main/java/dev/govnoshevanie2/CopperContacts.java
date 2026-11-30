@@ -22,6 +22,8 @@ import java.util.Set;
 final class CopperContacts {
     private static final TagKey<Block> CONDUCTORS = TagKey.create(Registries.BLOCK,
             Govnoshevanie2.id("copper_conductors"));
+    private static final TagKey<Block> INSULATED = TagKey.create(Registries.BLOCK,
+            Govnoshevanie2.id("insulated_mechanisms"));
     private static final Set<Block> OXIDIZED = oxidizedBlocks();
     private static final Set<Block> WAXED = waxedBlocks();
     private static final Set<Block> EXCLUDED = excludedBlocks();
@@ -44,7 +46,7 @@ final class CopperContacts {
     }
 
     static boolean isInsulated(BlockState state) {
-        return WAXED.contains(state.getBlock());
+        return state.is(INSULATED) || WAXED.contains(state.getBlock());
     }
 
     static boolean isCopperActuator(BlockState state) {

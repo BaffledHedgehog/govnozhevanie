@@ -36,6 +36,12 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
             target = "Lnet/minecraft/world/inventory/DataSlot;get()I"))
     private int gv2$noLevelLimit(int value) { return Math.min(value, 39); }
 
+    @ModifyExpressionValue(method = {"createResult", "setItemName"}, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/network/chat/Component;literal(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;"))
+    private net.minecraft.network.chat.MutableComponent gv2$plainRenamedItem(net.minecraft.network.chat.MutableComponent name) {
+        return name.withStyle(style -> style.withItalic(false));
+    }
+
     @Inject(method = "createResult", at = @At("TAIL"))
     private void gv2$pointPrice(CallbackInfo callback) {
         var menu = (AnvilMenu) (Object) this;

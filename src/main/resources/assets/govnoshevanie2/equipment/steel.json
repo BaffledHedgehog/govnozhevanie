@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "govnoshevanie2:steel"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "govnoshevanie2:steel"
+      }
+    ]
+  }
+}

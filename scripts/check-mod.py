@@ -21,15 +21,26 @@ def validate_item_atlas(archive: zipfile.ZipFile, names: set[str], errors: list[
     block_atlas_textures: set[str] = set()
     for atlas_name in ("assets/minecraft/atlases/items.json", "assets/minecraft/atlases/blocks.json"):
         try:
+            with zipfile.ZipFile(cached_jar) as vanilla:
+                atlas = json.loads(vanilla.read(atlas_name))
+            # Native atlas loaders combine source lists from every resource-pack layer.
             if atlas_name in names:
-                atlas = json.loads(archive.read(atlas_name))
-            else:
-                with zipfile.ZipFile(cached_jar) as vanilla:
-                    atlas = json.loads(vanilla.read(atlas_name))
+                atlas["sources"] += json.loads(archive.read(atlas_name)).get("sources", [])
         except (OSError, KeyError, zipfile.BadZipFile, json.JSONDecodeError) as exc:
             errors.append(f"Cannot read Minecraft 26.3 atlas {atlas_name} from {cached_jar}: {exc}")
             return
         for source in atlas.get("sources", []):
+            if source.get("type", "").rsplit(":", 1)[-1] == "single":
+                resource = source.get("resource", "")
+                sprite = source.get("sprite", resource)
+                if resource.startswith("govnoshevanie2:"):
+                    texture_file = "assets/" + resource.replace(":", "/textures/", 1) + ".png"
+                    if texture_file not in names:
+                        errors.append(f"Atlas sprite references missing texture: {texture_file}")
+                atlas_textures.add(sprite)
+                if atlas_name.endswith("/blocks.json"):
+                    block_atlas_textures.add(sprite)
+                continue
             if source.get("type", "").rsplit(":", 1)[-1] != "directory":
                 continue
             directory = source.get("source")
@@ -404,9 +415,14 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
     for name in names:
         if name.startswith(prefix) and name.endswith(".json"):
             recipe = json.loads(archive.read(name))
+            if recipe.get("type") == "minecraft:crafting_shaped":
+                rows = recipe.get("pattern", [])
+                if (not rows or len(rows) > 3 or not 1 <= len(rows[0]) <= 3
+                        or any(len(row) != len(rows[0]) for row in rows)):
+                    errors.append(f"Invalid shaped recipe dimensions: {name}")
             if recipe.get("type", "").startswith("minecraft:crafting_"):
                 expected.add("govnoshevanie2:" + name[len(prefix):-5])
-    book_gated = {"govnoshevanie2:" + name for name in ("mechanism_heart", "miner_core", "cartographic_scanner", "mechanical_conveyor", "laser_exchanger")}
+    book_gated = {"govnoshevanie2:" + name for name in ("mechanism_heart", "miner_core", "cartographic_scanner", "mechanical_conveyor", "laser_exchanger", "steel_furnace")}
     book_gated |= {name for name in expected if name.endswith("_voltmeter")}
     vanilla_gates = set()
     def ingredient_ids(value):
@@ -452,6 +468,16 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
     expected -= book_gated
     expected -= vanilla_gates
     expected -= {f"govnoshevanie2:{name}" for name in discovery_gates}
+    steel_gate_path = "data/govnoshevanie2/advancement/recipes/steel_equipment.json"
+    steel_gate = json.loads(archive.read(steel_gate_path)) if steel_gate_path in names else {}
+    steel_rewards = set(steel_gate.get("rewards", {}).get("recipes", []))
+    steel_expected = {recipe for recipe in expected if recipe.startswith("govnoshevanie2:steel_")}
+    if (steel_rewards != steel_expected or steel_gate.get("criteria") != {
+            "has_steel_ingot": {"trigger": "minecraft:inventory_changed", "conditions": {
+                "items": [{"items": "govnoshevanie2:steel_ingot"}]}}}
+            or steel_gate.get("requirements") != [["has_steel_ingot"]]):
+        errors.append("Steel recipes must unlock only on obtaining steel")
+    expected -= steel_rewards
     for recipe in ("blood_wand", "resonator", "packager", "hopper_enhancer"):
         gate_path = f"data/govnoshevanie2/advancement/recipes/{recipe}.json"
         gate = json.loads(archive.read(gate_path)) if gate_path in names else {}

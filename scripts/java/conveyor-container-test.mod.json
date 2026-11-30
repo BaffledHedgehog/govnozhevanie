@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "gv2_conveyor_container_probe",
+  "version": "1.0",
+  "environment": "server",
+  "entrypoints": { "main": ["dev.govnoshevanie2.ConveyorContainerProbe"] },
+  "mixins": ["conveyor-container-test.mixins.json"]
+}

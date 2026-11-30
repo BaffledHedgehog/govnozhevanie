@@ -133,5 +133,14 @@
         "preload": true
       }
     ]
+  },
+  "steel_furnace": {
+    "subtitle": "subtitles.govnoshevanie2.steel_furnace",
+    "sounds": [
+      {
+        "name": "govnoshevanie2:steel_furnace",
+        "preload": true
+      }
+    ]
   }
 }

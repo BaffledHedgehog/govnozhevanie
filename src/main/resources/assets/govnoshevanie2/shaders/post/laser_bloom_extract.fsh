@@ -29,6 +29,8 @@ void main() {
             } else if (marker == CYAN_LASER_SCENE_TAG) {
                 float strength = clamp((min(pixel.g, pixel.b) - pixel.r) / (210.0 / 255.0), 0.0, 1.0);
                 selected = max(selected, vec3(15.0 / 255.0, 225.0 / 255.0, 1.0) * strength);
+            } else if (marker == ABSORPTION_LASER_SCENE_TAG) {
+                selected = max(selected, min(vec3(1.0), pixel.rgb * 2.2));
             }
         }
     }

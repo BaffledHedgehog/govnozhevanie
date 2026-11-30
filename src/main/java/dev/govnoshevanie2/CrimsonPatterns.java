@@ -9,6 +9,7 @@ final class CrimsonPatterns {
         Point add(Point other) { return new Point(x + other.x, z + other.z); }
         double distance(Point other) { return Math.hypot(x - other.x, z - other.z); }
     }
+    record Segment(Point from, Point to) {}
     static final int[] ARC_OFFSETS = {-8, -5, -2, 1, 4, 6, 8, 10};
     static final int TENTACLE_COUNT = 5, TENTACLE_LAUNCH_INTERVAL = 15, TENTACLE_CIRCLES = 8;
     static final double TENTACLE_STEP = 3;
@@ -68,6 +69,39 @@ final class CrimsonPatterns {
     }
 
     static double triangleRadius(int triangle) { return triangle < 10 ? 10 - triangle : triangle - 9; }
+
+    static List<Point> triangle(Point center, double angle, int triangle) {
+        double rotation = angle + Math.toRadians(triangle * 10), radius = triangleRadius(triangle);
+        return List.of(center.add(polar(rotation, radius)), center.add(polar(rotation + Math.PI * 2 / 3, radius)),
+                center.add(polar(rotation + Math.PI * 4 / 3, radius)));
+    }
+
+    static List<Segment> consecutive(List<Point> points) {
+        var result = new ArrayList<Segment>(Math.max(0, points.size() - 1));
+        for (int i = 1; i < points.size(); i++) result.add(new Segment(points.get(i - 1), points.get(i)));
+        return List.copyOf(result);
+    }
+
+    static List<Segment> between(List<Point> previous, List<Point> current) {
+        var result = new ArrayList<Segment>(previous.size() * current.size());
+        for (var from : previous) for (var to : current) result.add(new Segment(from, to));
+        return List.copyOf(result);
+    }
+
+    static List<Segment> complete(List<Point> points) {
+        var result = new ArrayList<Segment>(points.size() * (points.size() - 1) / 2);
+        for (int i = 0; i < points.size(); i++)
+            for (int j = i + 1; j < points.size(); j++) result.add(new Segment(points.get(i), points.get(j)));
+        return List.copyOf(result);
+    }
+
+    static List<Segment> pentagram(Point center, double radius) {
+        var vertices = new ArrayList<Point>(5);
+        for (int i = 0; i < 5; i++) vertices.add(center.add(polar(-Math.PI / 2 + i * Math.PI * 2 / 5, radius)));
+        var result = new ArrayList<Segment>(5);
+        for (int i = 0; i < 5; i++) result.add(new Segment(vertices.get(i), vertices.get((i + 2) % 5)));
+        return List.copyOf(result);
+    }
 
     static boolean intersects(double centerX, double y, double centerZ, double radius,
                               double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {

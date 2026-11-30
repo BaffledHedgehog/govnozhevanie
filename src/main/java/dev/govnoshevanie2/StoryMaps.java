@@ -38,7 +38,7 @@ public final class StoryMaps {
     private static final TagKey<Biome> ORE_BIOMES = TagKey.create(Registries.BIOME,
             Govnoshevanie2.id("has_serenotenous_ore"));
     private static final Identifier[] IMAGE_IDS = {
-            Govnoshevanie2.id("magnetic_generator"), Govnoshevanie2.id("storm_safety")
+            Govnoshevanie2.id("magnetic_generator"), Govnoshevanie2.id("storm_safety"), Govnoshevanie2.id("explosion_generator")
     };
     private static final byte[][] COLOR_CACHE = new byte[IMAGE_IDS.length][];
     private static ResourceManager cachedManager;
@@ -80,7 +80,7 @@ public final class StoryMaps {
 
     public static ItemStack instruction(ServerLevel level, Item item) {
         int image = item == Content.MAGNETIC_GENERATOR_INSTRUCTION ? 0
-                : item == Content.STORM_SAFETY_INSTRUCTION ? 1 : -1;
+                : item == Content.STORM_SAFETY_INSTRUCTION ? 1 : item == Content.EXPLOSION_GENERATOR_INSTRUCTION ? 2 : -1;
         if (image < 0) throw new IllegalArgumentException("Unsupported story map item: " + item);
 
         byte[] pixels = imagePixels(level, image);
@@ -228,13 +228,12 @@ public final class StoryMaps {
         private final ArrayList<Integer> ids;
 
         private StoryMapIds() {
-            this(List.of(-1, -1));
+            this(List.of());
         }
 
         private StoryMapIds(List<Integer> values) {
-            ids = new ArrayList<>(2);
-            ids.add(values.size() > 0 ? values.get(0) : -1);
-            ids.add(values.size() > 1 ? values.get(1) : -1);
+            ids = new ArrayList<>(IMAGE_IDS.length);
+            for (int i = 0; i < IMAGE_IDS.length; i++) ids.add(i < values.size() ? values.get(i) : -1);
         }
     }
 }
