@@ -47,6 +47,12 @@ final class WorldEffect implements AutoCloseable {
         display.setBrightness(Brightness.FULL_BRIGHT);
         display.setShadowRadius(0);
         display.setShadowStrength(0);
+        // The private outline mask carries smooth circle coverage and depth. Its
+        // post composite never writes scene depth or hides translucent terrain.
+        if (model.equals("crimson_ring") || model.equals("crimson_charge") || model.equals("crimson_flash")) {
+            display.setGlowing(true);
+            display.setGlowColorOverride(0xDA092E);
+        }
         display.setDisplaySize(Math.max(4, scale.x), Math.max(4, scale.z));
         display.setViewRange(32);
         holder.addElement(display);

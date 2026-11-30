@@ -8,6 +8,7 @@ public final class GenerationRulesTest {
         MovementRulesTest.run();
         PhaseSoundRulesTest.run();
         ProcessingClockRulesTest.run();
+        DrillWorkRateRulesTest.run();
         CopperFlowRulesTest.run();
         TpsHistoryRulesTest.run();
         VoltageHistoryRulesTest.run();
@@ -29,7 +30,29 @@ public final class GenerationRulesTest {
             }
         }
         require(plans > 8000, "unexpectedly sparse plans");
-        System.out.println("GenerationRulesTest PASS: 197589 chunk plans, " + plans + " deposits; spacing, bounds, negative coordinates and determinism.");
+        int unreachableAttempts = 0;
+        for (long seed = -10; seed <= 10; seed++) {
+            for (int cx = -12; cx <= 12; cx++) for (int cz = -12; cz <= 12; cz++) {
+                for (int attempt = 0; attempt < OrePlacementPlan.UNREACHABLE_ATTEMPTS; attempt++) {
+                    var plan = OrePlacementPlan.forUnreachableChunk(seed, cx, cz, attempt, -64, 192);
+                    require(Objects.equals(plan, OrePlacementPlan.forUnreachableChunk(seed, cx, cz, attempt, -64, 192)),
+                            "nondeterministic unreachable attempt");
+                    require(plan.y() >= -64 && plan.y() <= 192, "unreachable attempt outside uniform Y range");
+                    require((plan.x() >> 4) == cx && (plan.z() >> 4) == cz,
+                            "unreachable attempt escaped its chunk at negative coordinates");
+                    require((plan.x() & 15) >= 2 && (plan.x() & 15) <= 13
+                                    && (plan.z() & 15) >= 2 && (plan.z() & 15) <= 13,
+                            "unreachable attempt lacks its chunk-edge margin");
+                    require(plan.size() == 1 || plan.size() == 2, "unreachable patch size");
+                    unreachableAttempts++;
+                }
+            }
+        }
+        require(unreachableAttempts == 21 * 25 * 25 * OrePlacementPlan.UNREACHABLE_ATTEMPTS,
+                "unreachable attempt count");
+        System.out.println("GenerationRulesTest PASS: 197589 chunk plans, " + plans
+                + " deposits; " + unreachableAttempts
+                + " unreachable attempts, spacing, bounds, negative coordinates and determinism.");
     }
     private static void require(boolean condition, String message) { if (!condition) throw new AssertionError(message); }
 }

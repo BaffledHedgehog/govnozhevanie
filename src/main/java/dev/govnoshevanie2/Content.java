@@ -11,6 +11,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
@@ -35,6 +36,15 @@ public final class Content {
     public static final Block ORE = block("serenotenous_ore",
             p -> new TexturedBlock(p.randomTicks(), "serenotenous_ore", OreMovement.HOST_BLOCKS, "serenotenous_ore_reacting"));
     public static final Item ORE_ITEM = blockItem("serenotenous_ore", ORE);
+    public static final Block UNREACHABLE_SHALE = block("unreachable_shale",
+            p -> new UnreachableShaleBlock(p.strength(4.5F, 3.0F).requiresCorrectToolForDrops()));
+    public static final Item UNREACHABLE_SHALE_ITEM = blockItem("unreachable_shale", UNREACHABLE_SHALE);
+    public static final Item UNREACHABLE_GEM = item("unreachable_gem", p -> new SimplePolymerItem(
+            withDescriptions(p, "item.govnoshevanie2.unreachable_gem.description"), Items.AMETHYST_SHARD, true));
+    public static final Item DRAGON_CHESTPLATE = item("dragon_chestplate", p -> new DragonChestplate(
+            withDescriptions(p.humanoidArmor(DragonChestplate.ARMOR, ArmorType.CHESTPLATE)
+                    .repairable(UNREACHABLE_GEM).stacksTo(1), "item.govnoshevanie2.dragon_chestplate.description",
+                    "item.govnoshevanie2.dragon_chestplate.description.2")));
     public static final Item SHARD = simpleItem("serenotenous_shard");
     public static final Item ORB = simpleItem("serenotenous_orb");
     public static final Item STEEL_INGOT = item("steel_ingot", p -> new SimplePolymerItem(
@@ -71,15 +81,15 @@ public final class Content {
             new ReactingSpyglassItem(described(p.stacksTo(1), "reacting_spyglass")));
     public static final Item SCOPE_CONTROL = simpleItem("scope_control");
     public static final Item ALCHEMIST_JOURNAL = item("alchemist_journal", p ->
-            new StoryBookItem(StoryBooks.properties(p, "alchemist")));
+            new StoryBookItem("alchemist", StoryBooks.properties(p, "alchemist")));
     public static final Item LIBRARIAN_JOURNAL = item("librarian_journal", p ->
-            new StoryBookItem(StoryBooks.properties(p, "librarian")));
+            new StoryBookItem("librarian", StoryBooks.properties(p, "librarian")));
     public static final Item ENGINEER_NOTES = item("engineer_notes", p ->
-            new StoryBookItem(StoryBooks.properties(p, "engineer")));
+            new StoryBookItem("engineer", StoryBooks.properties(p, "engineer")));
     public static final Item NECROMANCER_NOTES = item("necromancer_notes", p ->
-            new StoryBookItem(StoryBooks.properties(p, "necromancer")));
+            new StoryBookItem("necromancer", StoryBooks.properties(p, "necromancer")));
     public static final Item LIBRARIAN_JOURNAL_II = item("librarian_journal_ii", p ->
-            new StoryBookItem(StoryBooks.properties(p, "librarian_ii")));
+            new StoryBookItem("librarian_ii", StoryBooks.properties(p, "librarian_ii")));
     public static final Item MAGNETIC_GENERATOR_INSTRUCTION = item("magnetic_generator_instruction", p ->
             new StoryMapItem(described(p.stacksTo(1), "magnetic_generator_instruction")));
     public static final Item STORM_SAFETY_INSTRUCTION = item("storm_safety_instruction", p ->
@@ -108,7 +118,8 @@ public final class Content {
     public static final Item STEEL_BLOCK_ITEM = blockItem("steel_block", STEEL_BLOCK);
     public static final Block STEEL_FURNACE = block("steel_furnace", p -> new SteelFurnaceBlock(p.strength(5, 1200).sound(SoundType.METAL)));
     public static final Item STEEL_FURNACE_ITEM = blockItem("steel_furnace", STEEL_FURNACE,
-            "block.govnoshevanie2.steel_furnace.description", "block.govnoshevanie2.steel_furnace.description.2");
+            "block.govnoshevanie2.steel_furnace.description", "block.govnoshevanie2.steel_furnace.description.2",
+            "block.govnoshevanie2.steel_furnace.description.3");
     public static final BlockEntityType<SteelFurnaceBlockEntity> STEEL_FURNACE_ENTITY = blockEntity("steel_furnace",
             new BlockEntityType<>(SteelFurnaceBlockEntity::new, Set.of(STEEL_FURNACE)));
     public static final Block CARTOGRAPHIC_SCANNER = block("cartographic_scanner", p ->
@@ -165,11 +176,14 @@ public final class Content {
         summonMob("resonant_creeper", EntityTypes.CREEPER, ResonantCreeper::prepareSummon);
         summonMob("crimson_wither_skeleton", EntityTypes.WITHER_SKELETON, CrimsonWitherSkeleton::prepareSummon);
         summonMob("player_corpse", EntityTypes.MANNEQUIN, PlayerCorpses::prepareSummon);
+        summonMob("phantom_dragon", EntityTypes.ENDER_DRAGON, EndDragonMechanics::preparePhantomSummon);
+        summonMob("dragon_endermite", EntityTypes.ENDERMITE, EndDragonMechanics::prepareMiteSummon);
         MobSummons.initialize();
         TelescopeVision.initialize();
         PhantomPearls.initialize();
         VanillaItemHints.register(Items.CRAFTER, "item.minecraft.crafter.description", "item.minecraft.crafter.description.2");
         VanillaItemHints.register(Items.SHIELD, "item.minecraft.shield.description");
+        VanillaItemHints.register(Items.KNOWLEDGE_BOOK, StoryTrades::normalizeKnowledgeBookName);
         StackAndStairs.initialize();
         EnchantmentLevels.initialize();
         OreOrigins.initialize();
@@ -180,7 +194,7 @@ public final class Content {
     }
     public static Component description(String translationKey) {
         return Component.translatable(translationKey)
-                .withStyle(style -> style.withColor(ChatFormatting.WHITE).withItalic(false));
+                .withStyle(style -> style.withColor(ChatFormatting.AQUA).withItalic(false));
     }
     private static Item.Properties described(Item.Properties properties, String name) {
         return withDescriptions(properties,"item." + Govnoshevanie2.ID + "." + name + ".description");

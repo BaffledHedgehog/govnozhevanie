@@ -39,7 +39,9 @@ public final class Voltmeters {
             items.put(wood,Content.item(wood+"_voltmeter",p->new MeterItem(wood,standing,wall,p
                     .component(DataComponents.WAXED,net.minecraft.util.Unit.INSTANCE)
                     .component(DataComponents.ITEM_NAME,Component.translatable("item.govnoshevanie2.voltmeter"))
-                    .component(DataComponents.LORE,new net.minecraft.world.item.component.ItemLore(List.of(Content.description("item.govnoshevanie2.voltmeter.description")))))));
+                    .component(DataComponents.LORE,new net.minecraft.world.item.component.ItemLore(List.of(
+                            Content.description("item.govnoshevanie2.voltmeter.description"),
+                            Content.description("item.govnoshevanie2.voltmeter.description.2")))))));
         }
         return Collections.unmodifiableMap(items);
     }

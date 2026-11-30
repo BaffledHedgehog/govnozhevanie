@@ -21,6 +21,7 @@ import java.util.*;
 public final class BridgeSyncFixture implements ModInitializer {
     private static final int X = 8, Y = 200, Z = 8, LANE_GAP = 8, BLOCKS_PER_PHASE = 12;
     private static final int TIMEOUT = 1600;
+    private static final boolean CORNER = Boolean.getBoolean("gv2.bridgeCorner");
     private static final Path OUTPUT = Path.of("bridge-sync-server.csv");
     private final Map<BlockPos, net.minecraft.world.level.block.state.BlockState> originals = new LinkedHashMap<>();
     private final Set<BlockPos> placed = new LinkedHashSet<>();
@@ -32,15 +33,21 @@ public final class BridgeSyncFixture implements ModInitializer {
     private float returnYaw, returnPitch;
     private GameType returnMode;
     private boolean returnFlying, started, done;
+    private final long createdAt = System.currentTimeMillis();
     private int age;
+    private int awaitingPhase = -1;
+    private long phasePreparedAt;
     private static final BlockPos REMOVAL_FLOOR = new BlockPos(14, Y, Z + 3 * LANE_GAP);
     private static final BlockPos REMOVAL_WALL = REMOVAL_FLOOR.above();
     private int wallPlacedAt = -1, wallStoneCount = -1;
     private boolean wallRemoved;
 
     @Override public void onInitialize() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            if (player != null && !done) finish("STOPPED");
+        });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            if (!handler.player.getGameProfile().name().equals("GV2BridgeTest")) return;
+            if (!handler.player.getGameProfile().name().equals(System.getProperty("gv2.bridgeUser", "GV2BridgeTest"))) return;
             if (player != null && !done) finish("REPLACED");
             reset(); player = handler.player; level = server.overworld(); setup();
         });
@@ -62,7 +69,7 @@ public final class BridgeSyncFixture implements ModInitializer {
             if (!level.getForceLoadedChunks().contains(chunk.pack())) { level.setChunkForced(cx, chunk.z(), true); forced.add(chunk); }
         }
         player.setHealth(player.getMaxHealth()); player.clearFire(); player.getFoodData().setFoodLevel(20);
-        player.getAbilities().flying = false; player.onUpdateAbilities();
+        player.getAbilities().flying = CORNER; player.onUpdateAbilities();
         rows.add("tick,phase,x,y,z,on_ground,foot_collision,inventory_total,placed_ack,placed_positions_intact,wall_ack,wall_stone_count,wall_removed,wall_block_air");
         System.out.println("[bridge-sync-fixture] prepared at " + X + "," + Y + "," + Z);
     }
@@ -74,8 +81,9 @@ public final class BridgeSyncFixture implements ModInitializer {
         var item=phase==0?Items.STONE:phase==1?Items.NOTE_BLOCK:Content.MINER_CORE_ITEM;
         player.getInventory().clearContent(); player.getInventory().setItem(0, new ItemStack(item,64));
         player.getInventory().setSelectedSlot(0);
-        player.setGameMode(GameType.SURVIVAL);
-        player.teleportTo(level, laneX + 4.5, Y + 1, laneZ + .5, Set.of(), 0, 0, false);
+        player.setGameMode(CORNER ? GameType.SPECTATOR : GameType.SURVIVAL);
+        player.teleportTo(level, laneX + 4.5, Y + 1, laneZ + (CORNER ? 1.295 : .5), Set.of(), 0, 0, false);
+        if (CORNER) { awaitingPhase = phase;phasePreparedAt = System.currentTimeMillis(); }
         player.inventoryMenu.broadcastFullState();
     }
 
@@ -85,6 +93,7 @@ public final class BridgeSyncFixture implements ModInitializer {
         player.getInventory().clearContent(); player.getInventory().setItem(0, new ItemStack(Items.STONE, 64));
         player.getInventory().setSelectedSlot(0); player.setGameMode(GameType.SURVIVAL);
         player.teleportTo(level, 12.5, Y + 1, Z + 3 * LANE_GAP + .5, Set.of(), 0, 0, false);
+        if (CORNER) { player.setGameMode(GameType.SPECTATOR);awaitingPhase = 3;phasePreparedAt = System.currentTimeMillis(); }
         player.inventoryMenu.broadcastFullState();
     }
 
@@ -95,8 +104,25 @@ public final class BridgeSyncFixture implements ModInitializer {
     private void tick() {
         if (done || player == null) return;
         if (!started) {
+            if (CORNER) {
+                try {
+                    Path ready = Path.of(System.getProperty("gv2.bridgeWork")).resolve("bridge-client-ready");
+                    if (!Files.exists(ready) || Files.getLastModifiedTime(ready).toMillis() < createdAt) return;
+                } catch (Exception error) { throw new RuntimeException(error); }
+            }
             for (ChunkPos c:forced) if(level.getChunkSource().getChunkNow(c.x(),c.z())==null) return;
             preparePhase(0);started=true;
+        }
+        if (CORNER && awaitingPhase >= 0) {
+            try {
+                Path ready = Path.of(System.getProperty("gv2.bridgeWork")).resolve("bridge-phase-ready-" + awaitingPhase);
+                if (!Files.exists(ready) || Files.getLastModifiedTime(ready).toMillis() < phasePreparedAt) return;
+                player.setGameMode(GameType.SURVIVAL);
+                player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                player.teleportTo(level, X + 4.5, Y + 1,
+                        Z + awaitingPhase * LANE_GAP + (awaitingPhase == 3 ? .5 : 1.295), Set.of(), 0, 0, false);
+                awaitingPhase = -1;
+            } catch (Exception error) { throw new RuntimeException(error); }
         }
         age++;
         if (age > TIMEOUT) { finish("TIMEOUT"); return; }

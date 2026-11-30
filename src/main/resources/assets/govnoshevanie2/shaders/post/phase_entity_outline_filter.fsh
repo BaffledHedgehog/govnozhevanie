@@ -11,6 +11,9 @@ const float SCOPE_ORE_MARKER_ALPHA = 248.0 / 255.0;
 
 void main() {
     vec4 pixel = texelFetch(InSampler, ivec2(gl_FragCoord.xy), 0);
+    if (abs(pixel.a - 247.0 / 255.0) < 0.0015 || abs(pixel.a - 244.0 / 255.0) < 0.0015) {
+        fragColor = vec4(0.0); return;
+    }
     if (abs(pixel.a - 245.0 / 255.0) < 0.0015) { fragColor = vec4(0.0); return; }
     ivec2 headerOrigin = textureSize(InSampler, 0) / 2 - ivec2(1);
     vec4 control = texelFetch(InSampler, headerOrigin, 0);

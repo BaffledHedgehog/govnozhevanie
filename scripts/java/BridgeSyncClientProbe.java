@@ -25,6 +25,18 @@ public final class BridgeSyncClientProbe implements ClientModInitializer {
     private static final List<String> rows = new ArrayList<>(1200), corrections = new ArrayList<>(64);
     private static int ticks, phase = -1, placed, settle, wallSeenAt = -1, wallRemovedAt = -1;
     private static boolean finished, moving, wallSeen;
+    private static boolean authenticated;
+    private static boolean readySignalled;
+    private static int phaseAge;
+    private static final int[] lanePlacements = new int[3];
+    private static final boolean CORNER = Boolean.getBoolean("gv2.bridgeCorner");
+    private static final List<String> rollbacks = new ArrayList<>();
+
+    public static void recordRollback(BlockPos pos) {
+        if (finished || phase < 0 || phase > 2 || pos.getY() != Y || pos.getX() < X + 5 || pos.getX() >= X + 17
+                || pos.getZ() != Z + phase * LANE_GAP) return;
+        rollbacks.add(ticks + ":" + pos.toShortString());
+    }
 
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(BridgeSyncClientProbe::tick);
@@ -41,13 +53,36 @@ public final class BridgeSyncClientProbe implements ClientModInitializer {
         if (ticks > TIMEOUT) { finish(mc, "TIMEOUT"); return; }
         var player = mc.player;
         if (player == null || mc.level == null || mc.gameMode == null) return;
+        if (CORNER && !authenticated) {
+            player.connection.sendCommand("register gv2-isolated-render gv2-isolated-render");
+            player.connection.sendCommand("login gv2-isolated-render");
+            authenticated = true;
+        }
+        if (CORNER && !readySignalled && mc.gui.screen() == null && mc.gui.overlay() == null) {
+            try {
+                Files.writeString(mc.gameDirectory.toPath().getParent().resolve("bridge-client-ready"), "ready");
+                readySignalled = true;
+            } catch (Exception error) { throw new RuntimeException(error); }
+        }
         ServerData server = mc.getCurrentServer();
         if (server != null && server.getResourcePackStatus() != ServerData.ServerPackStatus.ENABLED)
             server.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
         if (player.getY() < Y - 3 || player.getY() > Y + 4) return;
         int detected = Math.round((float)(player.getZ() - Z - .5) / LANE_GAP);
         if (detected < 0 || detected > 3) return;
-        if (detected != phase) { phase = detected; placed = 0; settle = 0; moving = false; wallSeenAt = -1; wallRemovedAt = -1; wallSeen = false; }
+        if (detected != phase) { phase = detected; placed = 0; settle = 0; phaseAge = 0;moving = false; wallSeenAt = -1; wallRemovedAt = -1; wallSeen = false; }
+        if (CORNER && player.isSpectator()) {
+            mc.options.keyLeft.setDown(false);mc.options.keyShift.setDown(false);
+            BlockPos support = new BlockPos(X + 4, Y, Z + phase * LANE_GAP);
+            if (mc.level.getBlockState(support).is(net.minecraft.world.level.block.Blocks.STONE)) {
+                try { Files.writeString(mc.gameDirectory.toPath().getParent().resolve("bridge-phase-ready-" + phase), "ready"); }
+                catch (Exception error) { throw new RuntimeException(error); }
+            }
+            phaseAge = 0;return;
+        }
+        if (CORNER && ++phaseAge < 20) return;
+        player.getInventory().setSelectedSlot(0);
+        if (CORNER && phase <= 2 && player.getY() < Y + .85) { finish(mc, "FELL_FROM_CORNER");return; }
 
         if (phase == 3) {
             mc.options.keyLeft.setDown(false); mc.options.keyUp.setDown(false); mc.options.keyDown.setDown(false);
@@ -104,17 +139,19 @@ public final class BridgeSyncClientProbe implements ClientModInitializer {
         var worldState = mc.level.getBlockState(resultPos);
         if (!worldState.isAir()) {
             placed++; settle = 0; moving = false;
+            lanePlacements[phase] = Math.max(lanePlacements[phase], placed);
         } else if (placed < TARGETS && player.getX() < target.getX() + 1.25) {
             player.setYRot(0);player.setYHeadRot(0);player.setXRot(70);
             mc.options.keyLeft.setDown(true); moving = true;
         } else if (placed < TARGETS) {
-            mc.options.keyLeft.setDown(false); moving = false;
+            mc.options.keyLeft.setDown(CORNER); moving = CORNER;
             Vec3 hitPoint = new Vec3(target.getX() + 1.0, Y + .5, laneZ + .5);
             Vec3 eye = player.getEyePosition();
             double dx = hitPoint.x - eye.x, dz = hitPoint.z - eye.z;
             float yaw = (float)(Math.toDegrees(Math.atan2(-dx, dz)));
             float pitch = (float)(-Math.toDegrees(Math.atan2(hitPoint.y - eye.y, Math.hypot(dx, dz))));
             player.setYRot(yaw); player.setYHeadRot(yaw); player.setXRot(pitch);
+            if (CORNER) { player.setYRot(0);player.setYHeadRot(0);player.setXRot(70); }
             if (++settle >= 2) {
                 BlockHitResult hit = new BlockHitResult(hitPoint, Direction.EAST, target, false);
                 mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit);
@@ -134,6 +171,8 @@ public final class BridgeSyncClientProbe implements ClientModInitializer {
 
     private static void finish(Minecraft mc, String status) {
         if (finished) return;
+        if (CORNER && status.equals("CAPTURED") && java.util.Arrays.stream(lanePlacements).anyMatch(n -> n < TARGETS))
+            status = "FAIL_INCOMPLETE_LANES";
         finished = true;
         mc.options.keyLeft.setDown(false); mc.options.keyShift.setDown(false);
         mc.options.keyUp.setDown(false); mc.options.keyDown.setDown(false); mc.options.keyRight.setDown(false);
@@ -142,6 +181,9 @@ public final class BridgeSyncClientProbe implements ClientModInitializer {
             JsonObject result = new JsonObject(); result.addProperty("status", status); result.addProperty("ticks", ticks);
             result.addProperty("server_correction_packets", corrections.size());
             result.add("corrections", new com.google.gson.Gson().toJsonTree(corrections));
+            result.add("prediction_rollbacks", new com.google.gson.Gson().toJsonTree(rollbacks));
+            result.addProperty("corner", CORNER);
+            result.add("lane_placements", new com.google.gson.Gson().toJsonTree(lanePlacements));
             Files.writeString(Path.of("bridge-sync-client.json"), result.toString());
         } catch (Exception e) { e.printStackTrace(); }
         System.out.println("GV2_BRIDGE_SYNC_CLIENT " + status + " ticks=" + ticks + " corrections=" + corrections.size());

@@ -3,4 +3,6 @@
 // ordinary sky/horizon blending can produce the same low alpha values.
 const int RED_LASER_SCENE_TAG = 1;
 const int CYAN_LASER_SCENE_TAG = 2;
-const int ABSORPTION_LASER_SCENE_TAG = 3;
+const int ABSORPTION_LASER_SCENE_TAG = 16;
+const int ABSORPTION_LASER_LAST_TAG = 35;
+const int YELLOW_LASER_SCENE_TAG = 4;

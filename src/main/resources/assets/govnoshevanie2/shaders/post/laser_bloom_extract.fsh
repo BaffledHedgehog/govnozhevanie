@@ -24,13 +24,23 @@ void main() {
             vec4 pixel = texelFetch(SceneSampler, p, 0);
             int marker = int(round(pixel.a * 255.0));
             if (marker == RED_LASER_SCENE_TAG) {
-                float strength = clamp((pixel.r - max(pixel.g, pixel.b)) / (220.0 / 255.0), 0.0, 1.0);
+                // Use brightness rather than saturation: the white laser core must
+                // still contribute the exchanger's red glow.
+                float strength = max(max(pixel.r, pixel.g), pixel.b);
                 selected = max(selected, vec3(1.0, 35.0 / 255.0, 30.0 / 255.0) * strength);
             } else if (marker == CYAN_LASER_SCENE_TAG) {
-                float strength = clamp((min(pixel.g, pixel.b) - pixel.r) / (210.0 / 255.0), 0.0, 1.0);
+                // Likewise, retain cyan bloom from the pale core.
+                float strength = max(max(pixel.r, pixel.g), pixel.b);
                 selected = max(selected, vec3(15.0 / 255.0, 225.0 / 255.0, 1.0) * strength);
-            } else if (marker == ABSORPTION_LASER_SCENE_TAG) {
-                selected = max(selected, min(vec3(1.0), pixel.rgb * 2.2));
+            } else if (marker == YELLOW_LASER_SCENE_TAG) {
+                float strength = max(max(pixel.r, pixel.g), pixel.b);
+                selected = max(selected, vec3(1.0, 235.0 / 255.0, 36.0 / 255.0) * strength);
+            } else if (marker >= ABSORPTION_LASER_SCENE_TAG && marker <= ABSORPTION_LASER_LAST_TAG) {
+                float stage = float(marker - ABSORPTION_LASER_SCENE_TAG) / 19.0;
+                vec3 hue = mix(vec3(27.0, 62.0, 104.0), vec3(255.0, 138.0, 32.0), stage);
+                hue /= max(max(hue.r, hue.g), hue.b);
+                float strength = max(max(pixel.r, pixel.g), pixel.b);
+                selected = max(selected, hue * strength);
             }
         }
     }

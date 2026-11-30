@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.govnoshevanie2.dragonflight.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["DragonFlightClientMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

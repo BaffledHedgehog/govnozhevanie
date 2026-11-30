@@ -2,6 +2,11 @@
   "required": true,
   "package": "dev.govnoshevanie2.bridgesync.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["BridgeSyncClientMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "BridgeSyncClientMixin",
+    "BridgePredictionClientMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "govnoshevanie2:serenotenous_ore"
+    "govnoshevanie2:serenotenous_ore",
+    "govnoshevanie2:unreachable_shale"
   ]
 }

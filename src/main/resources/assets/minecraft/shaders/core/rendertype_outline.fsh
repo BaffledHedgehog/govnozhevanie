@@ -27,6 +27,26 @@ bool inScopeHeader(ivec2 pixel) {
 
 void main() {
     vec4 textureColor = texture(Sampler0, texCoord0);
+    vec3 outlineTint = ColorModulator.rgb * vertexColor.rgb;
+    bool castRay = all(equal(ivec4(round(textureColor * 255.0)), ivec4(255, 142, 50, 244)));
+    bool crimsonCircle = all(equal(ivec3(round(outlineTint * 255.0)), ivec3(218, 9, 46)));
+    if (crimsonCircle || castRay) {
+        if (textureColor.a <= 0.0) discard;
+        // Logarithmic reversed depth retains useful precision at long range;
+        // RG stores depth, B stores the original smooth sprite opacity.
+        float encoded = floor(clamp((log2(max(gl_FragCoord.z, exp2(-32.0))) + 32.0) / 32.0,
+                                    0.0, 1.0) * 65535.0 + 0.5);
+        float opacity = textureColor.a;
+        if (castRay) {
+            ivec3 timer = ivec3(round(outlineTint * 255.0));
+            float startTick = float(timer.g * 256 + timer.b);
+            float elapsed = mod(GameTime * 24000.0 - startTick + 24000.0, 24000.0);
+            opacity = clamp(1.0 - elapsed / 5.0, 0.0, 1.0);
+        }
+        fragColor = vec4(floor(encoded / 256.0) / 255.0,
+                         mod(encoded, 256.0) / 255.0, opacity, (castRay ? 244.0 : 247.0) / 255.0);
+        return;
+    }
     if (all(equal(ivec4(round(textureColor * 255.0)), ivec4(91, 174, 203, 245)))) {
         fragColor = vec4(vertexColor.rgb, 245.0 / 255.0);
         return;

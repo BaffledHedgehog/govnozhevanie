@@ -1,11 +1,16 @@
 package dev.govnoshevanie2;
 
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.object.equipment.ShieldModel;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.component.DataComponents;
@@ -19,9 +24,12 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.util.RandomSource;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.IdentityHashMap;
@@ -41,6 +49,9 @@ public final class FactoryRenderClientProbe implements ClientModInitializer {
     private int activeCheckTicks, stopRequestedTick = -1, soundStopConfirmedTick = -1;
     private boolean authenticated, done;
     private boolean decoratedShieldSeen;
+    private boolean shieldUvChecked;
+    private long creeperFadeStart = -1;
+    private final boolean[] creeperFadeSamples = new boolean[4];
     private boolean soundListenerInstalled, soundStopRequested;
     private Path work;
     private final long started = System.currentTimeMillis();
@@ -74,6 +85,10 @@ public final class FactoryRenderClientProbe implements ClientModInitializer {
         mc.player.setOldRot();
         age++;
         try {
+            if (!shieldUvChecked) {
+                checkShieldMeshUv(mc);
+                shieldUvChecked = true;
+            }
             if (phase == 0 && fresh(signal("a-ready"))) {
                 if (readySeenTick < 0) readySeenTick = ticks;
                 boolean sceneLoaded = mc.level.hasChunkAt(new BlockPos(0, 80, 4))
@@ -96,12 +111,51 @@ public final class FactoryRenderClientProbe implements ClientModInitializer {
                     tickSoundStop(mc);
                     return;
                 }
+                require(mc.level.getBlockState(new BlockPos(0, 81, 4)).is(Blocks.STONE),
+                        "occluding stone is present in the orange circle scene");
                 var models = inspectDisplays(mc, "circle_orange_occluded");
                 requireModels(models, "crimson_ring", "crimson_charge", "explosion_laser");
                 requireBeamTint(mc, 0xff8000);
                 shot(mc, "factory-render-circle-orange-occluded.png");
+                if (Boolean.getBoolean("gv2.circleOnly")) {
+                    Files.writeString(work.resolve("factory-render-fountain"), "ready");
+                    phase = 20; readySeenTick = -1; return;
+                }
                 Files.writeString(signal("b-prepare"), "prepare");
                 next();
+            } else if (phase == 20 && fresh(work.resolve("factory-render-fountain-ready"))) {
+                if (readySeenTick < 0) readySeenTick = ticks;
+                if (ticks - readySeenTick < 9) return;
+                shot(mc, "factory-render-circle-fountain.png");
+                Files.writeString(signal("creeper-fade"), "start");
+                phase = 21; age = 0; readySeenTick = -1;
+            } else if (phase == 21) {
+                Path fadeReady = signal("creeper-fade-ready");
+                if (creeperFadeStart < 0 && fresh(fadeReady))
+                    creeperFadeStart = Long.parseLong(Files.readString(fadeReady).trim());
+                if (creeperFadeStart < 0) return;
+                long elapsed = mc.level.getGameTime() - creeperFadeStart;
+                if (elapsed < 0) return;
+                int[] sampleTicks = {0, 2, 4, 6};
+                String[] screenshots = {
+                        "factory-render-creeper-ray-fade-0.png",
+                        "factory-render-creeper-ray-fade-2.png",
+                        "factory-render-creeper-ray-fade-4.png",
+                        "factory-render-creeper-ray-fade-6.png"
+                };
+                for (int i = 0; i < sampleTicks.length; i++) {
+                    if (creeperFadeSamples[i] || elapsed < sampleTicks[i]) continue;
+                    if (elapsed > sampleTicks[i] + 1)
+                        throw new AssertionError("missed creeper ray fade sample " + sampleTicks[i]
+                                + "; current elapsed tick is " + elapsed);
+                    require(mc.level.getBlockState(new BlockPos(0, 81, 4)).is(Blocks.STONE),
+                            "stone occluder remains during creeper ray fade");
+                    inspectCreeperFadeBeam(mc, elapsed, sampleTicks[i]);
+                    shot(mc, screenshots[i]);
+                    creeperFadeSamples[i] = true;
+                    break;
+                }
+                if (creeperFadeSamples[3] && elapsed >= 8) finish(mc, "CAPTURED");
             } else if (phase == 2 && fresh(signal("b-ready"))) {
                 if (readySeenTick < 0) readySeenTick = ticks;
                 boolean sceneLoaded = mc.level.hasChunkAt(new BlockPos(0, 79, 3))
@@ -187,6 +241,73 @@ public final class FactoryRenderClientProbe implements ClientModInitializer {
             checks.put("error", throwable.toString());
             finish(mc, "FAIL");
         }
+    }
+
+    private void checkShieldMeshUv(Minecraft mc) throws IOException {
+        Identifier meshId = Identifier.fromNamespaceAndPath("govnoshevanie2", "models/item/steel_shield_mesh.json");
+        JsonObject model;
+        try (var reader = mc.getResourceManager().openAsReader(meshId)) {
+            model = JsonParser.parseReader(reader).getAsJsonObject();
+        }
+        var elements = model.getAsJsonArray("elements");
+        if (elements.size() != 2) throw new AssertionError("custom shield must retain native plate and handle boxes");
+
+        ModelPart nativeRoot = ShieldModel.createLayer().bakeRoot();
+        checkShieldPieceUv(nativeRoot.getChild("plate").getRandomCube(RandomSource.create(0)),
+                elements.get(0).getAsJsonObject().getAsJsonObject("faces"), "plate");
+        checkShieldPieceUv(nativeRoot.getChild("handle").getRandomCube(RandomSource.create(0)),
+                elements.get(1).getAsJsonObject().getAsJsonObject("faces"), "handle");
+        checks.put("steel_shield_uv_matches_native_26_3", true);
+    }
+
+    private void inspectCreeperFadeBeam(Minecraft mc, long elapsed, int sample) {
+        for (var entity : mc.level.entitiesForRendering()) {
+            if (!(entity instanceof Display.ItemDisplay display) || !display.isCurrentlyGlowing()
+                    || display.itemRenderState() == null) continue;
+            ItemStack stack = display.itemRenderState().itemStack();
+            var model = stack.get(DataComponents.ITEM_MODEL);
+            var custom = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+            if (model != null && model.getPath().equals("creeper_attack_laser") && custom != null
+                    && custom.colors().contains(0xff8e32)) {
+                checks.put("creeper_ray_fade_sample_" + sample, Map.of(
+                        "elapsed_game_ticks", elapsed,
+                        "glowing", display.isCurrentlyGlowing(),
+                        "tint", custom.colors()));
+                return;
+            }
+        }
+        throw new AssertionError("missing glowing orange creeper ray at fade sample " + sample);
+    }
+
+    private void checkShieldPieceUv(ModelPart.Cube nativeCube, JsonObject modelFaces, String piece) {
+        for (ModelPart.Polygon polygon : nativeCube.polygons) {
+            String face = shieldFace(polygon.normal().x(), polygon.normal().y(), polygon.normal().z());
+            JsonArray uv = modelFaces.getAsJsonObject(face).getAsJsonArray("uv");
+            float minU = Float.POSITIVE_INFINITY, minV = Float.POSITIVE_INFINITY;
+            float maxU = Float.NEGATIVE_INFINITY, maxV = Float.NEGATIVE_INFINITY;
+            for (ModelPart.Vertex vertex : polygon.vertices()) {
+                float u = vertex.u() * 64.0f / 4.0f;
+                float v = vertex.v() * 64.0f / 4.0f;
+                minU = Math.min(minU, u); maxU = Math.max(maxU, u);
+                minV = Math.min(minV, v); maxV = Math.max(maxV, v);
+            }
+            float jsonMinU = Math.min(uv.get(0).getAsFloat(), uv.get(2).getAsFloat());
+            float jsonMaxU = Math.max(uv.get(0).getAsFloat(), uv.get(2).getAsFloat());
+            float jsonMinV = Math.min(uv.get(1).getAsFloat(), uv.get(3).getAsFloat());
+            float jsonMaxV = Math.max(uv.get(1).getAsFloat(), uv.get(3).getAsFloat());
+            if (Math.abs(minU - jsonMinU) > 1.0E-4 || Math.abs(maxU - jsonMaxU) > 1.0E-4
+                    || Math.abs(minV - jsonMinV) > 1.0E-4 || Math.abs(maxV - jsonMaxV) > 1.0E-4) {
+                throw new AssertionError("steel shield " + piece + " " + face + " UV differs from native ShieldModel: "
+                        + java.util.Arrays.toString(new float[]{jsonMinU, jsonMinV, jsonMaxU, jsonMaxV})
+                        + " vs " + java.util.Arrays.toString(new float[]{minU, minV, maxU, maxV}));
+            }
+        }
+    }
+
+    private static String shieldFace(float x, float y, float z) {
+        if (Math.abs(x) > .5f) return x < 0 ? "west" : "east";
+        if (Math.abs(y) > .5f) return y < 0 ? "down" : "up";
+        return z < 0 ? "north" : "south";
     }
 
     private void onSound(SoundInstance instance) {
@@ -311,6 +432,10 @@ public final class FactoryRenderClientProbe implements ClientModInitializer {
     private void requireModels(Map<String, Integer> models, String... required) {
         for (var model : required) if (!models.containsKey(model))
             throw new AssertionError("missing rendered item model: " + model + " among " + models.keySet());
+    }
+
+    private static void require(boolean passed, String message) {
+        if (!passed) throw new AssertionError(message);
     }
 
     private void requireContains(List<String> models, String... required) {

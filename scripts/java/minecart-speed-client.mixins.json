@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.govnoshevanie2.minecartprobe.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["MinecartSpeedClientMixin"],
+  "injectors": {"defaultRequire": 1}
+}

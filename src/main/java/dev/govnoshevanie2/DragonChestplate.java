@@ -1,0 +1,196 @@
+package dev.govnoshevanie2;
+
+import eu.pb4.polymer.core.api.item.SimplePolymerItem;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterials;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.PowerParticleOption;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Map;
+import java.util.UUID;
+
+/** Iron-tier native chest armor with an airborne dragon-breath boost. */
+public final class DragonChestplate extends SimplePolymerItem {
+    static final ArmorMaterial ARMOR = new ArmorMaterial(
+            ArmorMaterials.IRON.durability(), ArmorMaterials.IRON.defense(), ArmorMaterials.IRON.enchantmentValue(),
+            ArmorMaterials.IRON.equipSound(), ArmorMaterials.IRON.toughness(), ArmorMaterials.IRON.knockbackResistance(),
+            ArmorMaterials.IRON.repairIngredient(), ResourceKey.create(EquipmentAssets.ROOT_ID, Govnoshevanie2.id("dragon")));
+
+    private static final Map<Player, Flight> FLIGHTS = new java.util.WeakHashMap<>();
+    private static final Map<UUID, Hud> HUD_PLAYERS = new java.util.HashMap<>();
+    private static final int MAX_TICKS = 100;
+    private static final double LOOK_ACCELERATION = 0.2;
+
+    DragonChestplate(Item.Properties properties) {
+        super(properties, Items.IRON_CHESTPLATE, true);
+    }
+
+    static void initialize() {
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            for (var player : server.getPlayerList().getPlayers()) tick(player);
+        });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> HUD_PLAYERS.remove(handler.player.getUUID()));
+    }
+
+    /** Called by the native player-input packet hook. A rising jump edge is required. */
+    public static void input(ServerPlayer player, boolean jumping, boolean previousJump) {
+        Flight state = FLIGHTS.get(player);
+        if (state == null && !wearing(player)) return;
+        if (state == null) {
+            state = new Flight();
+            FLIGHTS.put(player, state);
+        }
+        boolean rising = jumping && !previousJump;
+        state.jumpHeld = jumping;
+        if (rising && !state.flying && !state.exhausted && state.charge > 0 && player.isSprinting()
+                && !player.onGround() && wearing(player)) {
+            start(player, state);
+        }
+    }
+
+    private static void start(ServerPlayer player, Flight state) {
+        state.flying = true;
+        state.fallImmune = true;
+        state.exhaustionPlayed = false;
+        Vec3 at = player.position();
+        player.level().playSound(null, at.x, at.y, at.z, SoundEvents.ENDER_DRAGON_SHOOT,
+                net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
+    }
+
+    private static void tick(Player player) {
+        if (!(player instanceof ServerPlayer serverPlayer)) return;
+        ServerLevel serverLevel = serverPlayer.level();
+        Flight state = FLIGHTS.get(serverPlayer);
+        boolean equipped = wearing(player);
+        if (equipped) {
+            int charge = state == null ? MAX_TICKS : state.charge;
+            Hud hud = HUD_PLAYERS.computeIfAbsent(serverPlayer.getUUID(), ignored -> new Hud());
+            long now = serverLevel.getGameTime();
+            if (hud.charge != charge || now - hud.sentAt >= 20 || now < hud.sentAt) {
+                hud.charge = charge;
+                hud.sentAt = now;
+                serverPlayer.sendSystemMessage(Component.empty()
+                    .append(Component.literal(charge > 0 ? "\uE230 " : "\uE231 ")
+                            .withStyle(style -> style.withFont(new FontDescription.Resource(Govnoshevanie2.id("tab_hearts")))
+                                    .withColor(charge > 0 ? 0x4E5C24 : 0xAA0202).withoutShadow()))
+                    .append(Component.translatable("text.govnoshevanie2.dragon_flight.seconds",
+                                    String.format(java.util.Locale.ROOT, "%.1f", charge / 20.0))
+                            .withStyle(style -> style.withFont(FontDescription.DEFAULT)
+                                    .withColor(charge == 0 ? ChatFormatting.RED : ChatFormatting.WHITE))), true);
+            }
+        } else if (HUD_PLAYERS.remove(serverPlayer.getUUID()) != null) {
+            serverPlayer.sendSystemMessage(Component.empty(), true);
+        }
+        if (state == null) return;
+        // Ground contact may precede the final fall check in a movement packet.
+        // Retain protection until the landing settles and clear its fall distance.
+        if (state.fallImmune) player.resetFallDistance();
+        state.groundedTicks = player.onGround() ? Math.min(2, state.groundedTicks + 1) : 0;
+        if (player.onGround()) {
+            if (state.groundedTicks >= 2) state.fallImmune = false;
+            state.flying = false;
+            state.exhaustionPlayed = false;
+            if (!player.isSprinting()) state.charge = Math.min(MAX_TICKS, state.charge + 1);
+            if (state.charge == MAX_TICKS) state.exhausted = false;
+        }
+        if (state.flying && state.charge <= 0) {
+            playExhaustion(player, state);
+            state.flying = false;
+            return;
+        }
+        if (!state.flying || !equipped || !state.jumpHeld || !player.isSprinting() || player.onGround()) {
+            if (!equipped || !state.jumpHeld || !player.isSprinting() || player.onGround()) state.flying = false;
+            if (!state.fallImmune && !state.jumpHeld && state.charge == MAX_TICKS) FLIGHTS.remove(serverPlayer);
+            return;
+        }
+        state.charge--;
+        Vec3 look = player.getLookAngle().scale(LOOK_ACCELERATION);
+        Vec3 motion = player.getDeltaMovement().add(look);
+        double max = Math.max(Math.abs(motion.x), Math.max(Math.abs(motion.y), Math.abs(motion.z)));
+        if (max > 10) motion = motion.scale(10 / max);
+        player.setDeltaMovement(motion);
+        player.syncVelocity = true;
+        serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
+        Vec3 feet = player.position().add(0, 0.08, 0);
+        serverLevel.sendParticles(PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F), feet.x, feet.y, feet.z,
+                2, 0.3, 0.06, 0.3, 0.005);
+        if (state.charge == 0) {
+            state.exhausted = true;
+            playExhaustion(player, state);
+            state.flying = false;
+        }
+    }
+
+    private static void playExhaustion(Player player, Flight state) {
+        if (state.exhaustionPlayed || player.onGround()) return;
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.GLASS_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
+        state.exhaustionPlayed = true;
+    }
+
+    public static boolean immuneToFall(Player player) {
+        Flight state = FLIGHTS.get(player);
+        return state != null && state.fallImmune;
+    }
+
+    public static void writePlayerData(ServerPlayer player, ValueOutput output) {
+        Flight state = FLIGHTS.get(player);
+        if (state == null || state.charge >= MAX_TICKS && !state.fallImmune && !state.exhausted) return;
+        output.putInt("gv2DragonFlightCharge", state.charge);
+        output.putBoolean("gv2DragonFallImmune", state.fallImmune);
+        output.putBoolean("gv2DragonFlightExhausted", state.exhausted);
+    }
+
+    public static void readPlayerData(ServerPlayer player, ValueInput input) {
+        int charge = Math.max(0, Math.min(MAX_TICKS, input.getIntOr("gv2DragonFlightCharge", MAX_TICKS)));
+        boolean fallImmune = input.getBooleanOr("gv2DragonFallImmune", false);
+        boolean exhausted = input.getBooleanOr("gv2DragonFlightExhausted", false);
+        if (charge >= MAX_TICKS && !fallImmune && !exhausted) {
+            FLIGHTS.remove(player);
+            return;
+        }
+        Flight state = new Flight();
+        state.charge = charge;
+        state.fallImmune = fallImmune;
+        state.exhausted = exhausted;
+        FLIGHTS.put(player, state);
+    }
+
+    static boolean wearing(Player player) {
+        return player.getItemBySlot(EquipmentSlot.CHEST).is(Content.DRAGON_CHESTPLATE);
+    }
+
+    private static final class Flight {
+        boolean jumpHeld;
+        boolean fallImmune;
+        boolean flying;
+        boolean exhausted;
+        boolean exhaustionPlayed;
+        int charge = MAX_TICKS;
+        int groundedTicks;
+    }
+
+    private static final class Hud {
+        int charge = -1;
+        long sentAt;
+    }
+}

@@ -20,7 +20,7 @@
       ],
       "faces": {
         "down": {
-          "texture": "#side"
+          "texture": "#top"
         },
         "up": {
           "texture": "#top"

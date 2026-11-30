@@ -22,6 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
 
+import java.util.function.Predicate;
+
 /** Shared native slot insertion rules for machine output. */
 public final class MachineInventory {
     private static final AttachmentType<Integer> CRAFTER_LAST_INPUT_FACE = AttachmentRegistry.create(
@@ -98,6 +100,22 @@ public final class MachineInventory {
         return loadedContainerPosition(level, pos) ? HopperBlockEntity.getContainerAt(level, pos) : null;
     }
 
+    /** Stable key for per-container state, including both halves of a double chest. */
+    static ContainerKey containerKeyAt(ServerLevel level, BlockPos pos) {
+        if (!loadedContainerPosition(level, pos)) return null;
+        var state = level.getBlockState(pos);
+        if (state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+            BlockPos mate = ChestBlock.getConnectedBlockPos(pos, state);
+            long first = pos.asLong();
+            long second = mate.asLong();
+            return first <= second ? new ContainerKey(first, second) : new ContainerKey(second, first);
+        }
+        long packed = pos.asLong();
+        return new ContainerKey(packed, packed);
+    }
+
+    record ContainerKey(long first, long second) { }
+
     public static boolean loadedContainerPosition(ServerLevel level, BlockPos pos) {
         if (!level.hasChunkAt(pos)) return false;
         var state = level.getBlockState(pos);
@@ -107,17 +125,23 @@ public final class MachineInventory {
 
     /** Selects an accessible source slot; an empty template accepts any item. */
     static int extractionSlot(Container source, Container destination, Direction face, ItemStack template) {
+        return extractionSlot(source, destination, face,
+                stack -> template.isEmpty() || ItemStack.isSameItemSameComponents(stack, template));
+    }
+
+    /** Selects an accessible source slot using a caller-specific filter. */
+    static int extractionSlot(Container source, Container destination, Direction face, Predicate<ItemStack> accepts) {
         // Furnace faces expose input/fuel to hoppers too. An unloading frame is an
         // output port, so select only the native result slot independent of its face.
         int outputSlot = source instanceof AbstractFurnaceBlockEntity ? 2
                 : source instanceof BrewingStandBlockEntity ? -2 : -1;
         if (outputSlot >= 0) {
             return outputSlot < source.getContainerSize()
-                    && canExtract(source, destination, null, outputSlot, face, template) ? outputSlot : -1;
+                    && canExtract(source, destination, null, outputSlot, face, accepts) ? outputSlot : -1;
         }
         if (outputSlot == -2) {
             for (int slot = 0; slot < Math.min(3, source.getContainerSize()); slot++)
-                if (canExtract(source, destination, null, slot, face, template)) return slot;
+                if (canExtract(source, destination, null, slot, face, accepts)) return slot;
             return -1;
         }
         WorldlyContainer sided = source instanceof WorldlyContainer worldly ? worldly : null;
@@ -126,15 +150,42 @@ public final class MachineInventory {
         for (int i = 0; i < size; i++) {
             int slot = slots == null ? i : slots[i];
             if (slot < 0 || slot >= source.getContainerSize()) continue;
-            if (canExtract(source, destination, sided, slot, face, template)) return slot;
+            if (canExtract(source, destination, sided, slot, face, accepts)) return slot;
         }
         return -1;
     }
 
+    /** Checks whether one exact source slot is extractable through a frame's output face. */
+    static boolean canExtractSlot(Container source, Container destination, int slot, Direction face,
+                                  Predicate<ItemStack> accepts) {
+        if (slot < 0 || slot >= source.getContainerSize()) return false;
+        if (source instanceof AbstractFurnaceBlockEntity)
+            return slot == 2 && canExtract(source, destination, null, slot, face, accepts);
+        if (source instanceof BrewingStandBlockEntity)
+            return slot < Math.min(3, source.getContainerSize())
+                    && canExtract(source, destination, null, slot, face, accepts);
+        WorldlyContainer sided = source instanceof WorldlyContainer worldly ? worldly : null;
+        if (sided != null) {
+            int[] slots = sided.getSlotsForFace(face);
+            if (slots != null) {
+                boolean exposed = false;
+                for (int candidate : slots) if (candidate == slot) { exposed = true; break; }
+                if (!exposed) return false;
+            }
+        }
+        return canExtract(source, destination, sided, slot, face, accepts);
+    }
+
     private static boolean canExtract(Container source, Container destination, WorldlyContainer sided,
                                       int slot, Direction face, ItemStack template) {
+        return canExtract(source, destination, sided, slot, face,
+                stack -> template.isEmpty() || ItemStack.isSameItemSameComponents(stack, template));
+    }
+
+    private static boolean canExtract(Container source, Container destination, WorldlyContainer sided,
+                                      int slot, Direction face, Predicate<ItemStack> accepts) {
         ItemStack stack = source.getItem(slot);
-        return !stack.isEmpty() && (template.isEmpty() || ItemStack.isSameItemSameComponents(stack, template))
+        return !stack.isEmpty() && accepts.test(stack)
                 && source.canTakeItem(destination, slot, stack)
                 && (sided == null || sided.canTakeItemThroughFace(slot, stack, face));
     }

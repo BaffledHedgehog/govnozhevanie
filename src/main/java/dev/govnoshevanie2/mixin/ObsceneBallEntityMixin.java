@@ -1,7 +1,10 @@
 package dev.govnoshevanie2.mixin;
 
+import dev.govnoshevanie2.Content;
 import dev.govnoshevanie2.ObsceneBallItem;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -19,6 +22,15 @@ public abstract class ObsceneBallEntityMixin {
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void govnoshevanie2$clearMoveCapture(CallbackInfo ci) {
+        ItemEntity entity = (ItemEntity)(Object)this;
+        if (entity.getItem().is(Content.DRILLING_SUSPENSION)) {
+            entity.setUnlimitedLifetime();
+        } else if (entity.level() instanceof ServerLevel && entity.getAge() >= 5999
+                && entity.getItem().getItem() instanceof ObsceneBallItem) {
+            int count = entity.getItem().getCount();
+            entity.setItem(new ItemStack(Content.DRILLING_SUSPENSION, count));
+            entity.setUnlimitedLifetime();
+        }
         govnoshevanie2$incomingVelocity = null;
         govnoshevanie2$positionBeforeMove = null;
         govnoshevanie2$blockedAxes = null;
@@ -69,6 +81,28 @@ public abstract class ObsceneBallEntityMixin {
     private void govnoshevanie2$ignoreAllExplosions(net.minecraft.world.level.Explosion explosion,
                                                      CallbackInfoReturnable<Boolean> cir) {
         ItemEntity entity = (ItemEntity)(Object)this;
-        if (entity.getItem().getItem() instanceof ObsceneBallItem) cir.setReturnValue(true);
+        if (entity.getItem().getItem() instanceof ObsceneBallItem
+                || entity.getItem().is(Content.DRILLING_SUSPENSION)) cir.setReturnValue(true);
+    }
+
+    @Inject(method = "fireImmune", at = @At("HEAD"), cancellable = true)
+    private void govnoshevanie2$suspensionFireImmunity(CallbackInfoReturnable<Boolean> cir) {
+        ItemEntity entity = (ItemEntity)(Object)this;
+        if (entity.getItem().is(Content.DRILLING_SUSPENSION)) cir.setReturnValue(true);
+    }
+
+    @Inject(method = "hurtClient", at = @At("HEAD"), cancellable = true)
+    private void govnoshevanie2$suspensionClientImmunity(
+            net.minecraft.world.damagesource.DamageSource source, CallbackInfoReturnable<Boolean> cir) {
+        ItemEntity entity = (ItemEntity)(Object)this;
+        if (entity.getItem().is(Content.DRILLING_SUSPENSION)) cir.setReturnValue(false);
+    }
+
+    @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
+    private void govnoshevanie2$suspensionServerImmunity(ServerLevel level,
+            net.minecraft.world.damagesource.DamageSource source, float amount,
+            CallbackInfoReturnable<Boolean> cir) {
+        ItemEntity entity = (ItemEntity)(Object)this;
+        if (entity.getItem().is(Content.DRILLING_SUSPENSION)) cir.setReturnValue(false);
     }
 }

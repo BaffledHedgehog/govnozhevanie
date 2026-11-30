@@ -5,6 +5,7 @@
     {"id": "#c:storage_blocks", "required": false},
     "#minecraft:copper",
     "#minecraft:ores",
+    "govnoshevanie2:unreachable_shale",
     "minecraft:ancient_debris",
     "minecraft:amethyst_block",
     "minecraft:coal_block",

@@ -22,12 +22,21 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+
 /** Native frames tick only while loaded; elapsed unloaded time never creates a burst of item entities. */
 public final class UnloadingFrames {
     static final int INTERVAL = 20;
     private static final AttachmentType<ElementHolder> VISUAL = AttachmentRegistry.create(Govnoshevanie2.id("unloading_frame_visual"));
     // Native source containers may consult their destination when authorizing extraction.
     private static final Container WORLD_OUTPUT = new SimpleContainer(1);
+    private static final Map<ServerLevel, LinkedHashMap<MachineInventory.ContainerKey, GroupState>> GROUP_STATES = new WeakHashMap<>();
+    private static final int MAX_TRACKED_CONTAINERS = 512;
 
     private UnloadingFrames() {}
 
@@ -56,9 +65,16 @@ public final class UnloadingFrames {
         if (next == null) return;
         long now = level.getGameTime();
         if (now < next && next - now <= INTERVAL) return;
-        // Arm before attempting work: neither failures nor reentrant callbacks can duplicate an attempt.
-        target.setAttached(UnloadingFrameItem.NEXT_WORK, now + INTERVAL);
-        unload(level, frame);
+        BlockPos support = supportOf(frame);
+        MachineInventory.ContainerKey key = MachineInventory.containerKeyAt(level, support);
+        Container source = key == null ? null : MachineInventory.containerAt(level, support);
+        List<ItemFrame> group = source == null ? List.of(frame) : framesAtContainer(level, key, frame);
+        long following = now + INTERVAL;
+        // Every frame on this container shares one cadence, including frames added mid-cycle.
+        for (ItemFrame member : group) {
+            ((AttachmentTarget) member).setAttached(UnloadingFrameItem.NEXT_WORK, following);
+        }
+        if (source != null) unloadGroup(level, source, group, groupState(level, key));
     }
 
     private static void show(ItemFrame frame, ServerLevel level) {
@@ -74,9 +90,9 @@ public final class UnloadingFrames {
         display.setItemDisplayContext(ItemDisplayContext.NONE);
         display.setShadowRadius(0);
         display.setShadowStrength(0);
-        display.setScale(new org.joml.Vector3f(.5f));
+        display.setScale(new org.joml.Vector3f(1f));
         var rotation = new Quaternionf().rotationTo(0, 0, 1, face.getStepX(), face.getStepY(), face.getStepZ());
-        display.setTranslation(new org.joml.Vector3f(0, -.28f, 0).rotate(rotation));
+        display.setTranslation(new org.joml.Vector3f(0, -.10f, 0).rotate(rotation));
         display.setLeftRotation(rotation);
         var holder = new ElementHolder();
         holder.addElement(display);
@@ -92,41 +108,175 @@ public final class UnloadingFrames {
 
     static boolean unload(ServerLevel level, ItemFrame frame) {
         if (frame.isRemoved() || frame.level() != level || !isUnloading(frame)) return false;
-        var face = frame.getDirection();
-        BlockPos support = frame.getPos().relative(face.getOpposite());
+        BlockPos support = supportOf(frame);
+        MachineInventory.ContainerKey key = MachineInventory.containerKeyAt(level, support);
+        if (key == null) return false;
         Container source = MachineInventory.containerAt(level, support);
         if (source == null) return false;
-        int slot = MachineInventory.extractionSlot(source, WORLD_OUTPUT, face, frame.getItem());
+        List<ItemFrame> group = framesAtContainer(level, key, frame);
+        return unloadGroup(level, source, group, groupState(level, key));
+    }
+
+    private static BlockPos supportOf(ItemFrame frame) {
+        return frame.getPos().relative(frame.getDirection().getOpposite());
+    }
+
+    private static List<ItemFrame> framesAtContainer(ServerLevel level,
+                                                      MachineInventory.ContainerKey key, ItemFrame current) {
+        List<ItemFrame> frames = new ArrayList<>(level.getEntitiesOfClass(ItemFrame.class,
+                containerSearchBox(key), frame -> !frame.isRemoved() && isUnloading(frame)
+                        && key.equals(MachineInventory.containerKeyAt(level, supportOf(frame)))));
+        if (!frames.contains(current)) frames.add(current);
+        frames.sort(Comparator.comparingInt(ItemFrame::getId));
+        return frames;
+    }
+
+    private static AABB containerSearchBox(MachineInventory.ContainerKey key) {
+        BlockPos first = BlockPos.of(key.first());
+        BlockPos second = BlockPos.of(key.second());
+        return new AABB(Math.min(first.getX(), second.getX()), Math.min(first.getY(), second.getY()),
+                Math.min(first.getZ(), second.getZ()), Math.max(first.getX(), second.getX()) + 1.0,
+                Math.max(first.getY(), second.getY()) + 1.0, Math.max(first.getZ(), second.getZ()) + 1.0)
+                .inflate(1.0);
+    }
+
+    private static GroupState groupState(ServerLevel level, MachineInventory.ContainerKey key) {
+        LinkedHashMap<MachineInventory.ContainerKey, GroupState> states = GROUP_STATES.computeIfAbsent(level,
+                ignored -> new LinkedHashMap<>(16, .75f, true));
+        GroupState state = states.computeIfAbsent(key, ignored -> new GroupState());
+        while (states.size() > MAX_TRACKED_CONTAINERS) {
+            states.remove(states.keySet().iterator().next());
+        }
+        return state;
+    }
+
+    private static boolean unloadGroup(ServerLevel level, Container source, List<ItemFrame> group, GroupState state) {
+        if (group.isEmpty()) return false;
+        List<ItemFrame> searchOrder = rotate(group, state.nextFrameId);
+        int slot = -1;
+        for (ItemFrame frame : searchOrder) {
+            if (frame.isRemoved() || !isUnloading(frame) || beltColumnSaturated(level, frame)) continue;
+            int candidateSlot = extractionSlotForFrame(source, frame);
+            if (candidateSlot >= 0 && canOutputAt(level, frame, source.getItem(candidateSlot))) {
+                slot = candidateSlot;
+                break;
+            }
+        }
         if (slot < 0) return false;
-        if (beltColumnSaturated(level, frame)) return false;
 
-        Vec3 position = frame.position().add(face.getStepX() * .3, face.getStepY() * .3 - .125, face.getStepZ() * .3);
-        ItemStack original = source.getItem(slot);
-        int originalCount = original.getCount();
-        int amount = Math.min(originalCount, original.getMaxStackSize());
-        var item = new ItemEntity(level, position.x, position.y, position.z, original.copyWithCount(amount));
-        var box = item.getBoundingBox();
-        if (!level.hasChunksAt(BlockPos.containing(box.minX, box.minY, box.minZ),
-                BlockPos.containing(box.maxX, box.maxY, box.maxZ)) || !level.noCollision(item, box)) return false;
+        ItemStack original = source.getItem(slot).copy();
+        int amount = Math.min(original.getCount(), original.getMaxStackSize());
+        if (amount <= 0) return false;
+        List<ItemFrame> recipients = new ArrayList<>();
+        for (ItemFrame frame : group) {
+            if (frame.isRemoved() || !isUnloading(frame) || beltColumnSaturated(level, frame)) continue;
+            if (canExtractSelectedSlot(source, frame, slot)
+                    && canOutputAt(level, frame, source.getItem(slot))) recipients.add(frame);
+        }
+        if (recipients.isEmpty()) return false;
+        List<ItemFrame> allocationOrder = rotate(recipients, state.nextFrameId);
+        int nextIdIndex = allocationOrder.size() == 1 ? 0 : 1;
 
-        item.setDefaultPickUpDelay();
-        item.setDeltaMovement(face.getStepX() * .18, .08 + face.getStepY() * .18, face.getStepZ() * .18);
-        // Registration may be refused. Do not mutate a source (including native container side effects)
-        // until it succeeds; all of this runs on the server thread before any entity can be picked up.
-        if (!level.addFreshEntity(item)) return false;
+        int each = amount / allocationOrder.size();
+        int remainder = amount % allocationOrder.size();
+        List<ItemEntity> pending = new ArrayList<>(Math.min(amount, allocationOrder.size()));
+        for (int i = 0; i < allocationOrder.size(); i++) {
+            int count = each + (i < remainder ? 1 : 0);
+            if (count == 0) continue;
+            ItemFrame frame = allocationOrder.get(i);
+            var face = frame.getDirection();
+            Vec3 position = frame.position().add(face.getStepX() * .3,
+                    face.getStepY() * .3 - .125, face.getStepZ() * .3);
+            ItemEntity item = new ItemEntity(level, position.x, position.y, position.z, original.copyWithCount(count));
+            var box = item.getBoundingBox();
+            if (!level.hasChunksAt(BlockPos.containing(box.minX, box.minY, box.minZ),
+                    BlockPos.containing(box.maxX, box.maxY, box.maxZ)) || !level.noCollision(item, box)) return false;
+            item.setDefaultPickUpDelay();
+            item.setDeltaMovement(face.getStepX() * .18, .08 + face.getStepY() * .18, face.getStepZ() * .18);
+            pending.add(item);
+        }
+        int nextFrameId = allocationOrder.get(nextIdIndex).getId();
+
+        // Register every recipient before touching the source, so a refused spawn cannot lose a partial share.
+        List<ItemEntity> registered = new ArrayList<>(pending.size());
+        for (ItemEntity item : pending) {
+            if (!level.addFreshEntity(item)) {
+                registered.forEach(ItemEntity::discard);
+                return false;
+            }
+            registered.add(item);
+        }
         ItemStack current = source.getItem(slot);
-        if (current.getCount() != originalCount || !ItemStack.isSameItemSameComponents(current, item.getItem())) {
-            item.discard();
+        if (current.getCount() != original.getCount() || !ItemStack.isSameItemSameComponents(current, original)) {
+            registered.forEach(ItemEntity::discard);
             return false;
         }
         ItemStack extracted = source.removeItem(slot, amount);
-        if (extracted.isEmpty()) { item.discard(); return false; }
-        item.setItem(extracted);
+        if (extracted.getCount() != amount || !ItemStack.isSameItemSameComponents(extracted, original)) {
+            registered.forEach(ItemEntity::discard);
+            restoreUnexpectedExtraction(source, slot, original, extracted);
+            return false;
+        }
+        state.nextFrameId = nextFrameId;
         source.setChanged();
+        BlockPos support = supportOf(allocationOrder.getFirst());
         level.updateNeighbourForOutputSignal(support, level.getBlockState(support).getBlock());
         if (source instanceof AbstractFurnaceBlockEntity furnace)
-            furnace.getRecipesToAwardAndPopExperience(level, frame.position());
+            furnace.getRecipesToAwardAndPopExperience(level, allocationOrder.getFirst().position());
         return true;
+    }
+
+    private static void restoreUnexpectedExtraction(Container source, int slot, ItemStack original,
+                                                    ItemStack extracted) {
+        if (!extracted.isEmpty() && !ItemStack.isSameItemSameComponents(extracted, original)) return;
+        ItemStack current = source.getItem(slot);
+        if (current.isEmpty()) {
+            source.setItem(slot, original.copy());
+            source.setChanged();
+        } else if (ItemStack.isSameItemSameComponents(current, original)
+                && current.getCount() + extracted.getCount() == original.getCount()) {
+            current.grow(extracted.getCount());
+            source.setChanged();
+        }
+    }
+
+    private static int extractionSlotForFrame(Container source, ItemFrame frame) {
+        ItemStack filter = frame.getItem();
+        return MachineInventory.extractionSlot(source, WORLD_OUTPUT, frame.getDirection(),
+                stack -> filter.isEmpty() || stack.is(filter.getItem()));
+    }
+
+    private static boolean canExtractSelectedSlot(Container source, ItemFrame frame, int slot) {
+        ItemStack filter = frame.getItem();
+        return MachineInventory.canExtractSlot(source, WORLD_OUTPUT, slot, frame.getDirection(),
+                stack -> filter.isEmpty() || stack.is(filter.getItem()));
+    }
+
+    private static boolean canOutputAt(ServerLevel level, ItemFrame frame, ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        var face = frame.getDirection();
+        Vec3 position = frame.position().add(face.getStepX() * .3,
+                face.getStepY() * .3 - .125, face.getStepZ() * .3);
+        ItemEntity preview = new ItemEntity(level, position.x, position.y, position.z, stack.copyWithCount(1));
+        var box = preview.getBoundingBox();
+        return level.hasChunksAt(BlockPos.containing(box.minX, box.minY, box.minZ),
+                BlockPos.containing(box.maxX, box.maxY, box.maxZ)) && level.noCollision(preview, box);
+    }
+
+    private static List<ItemFrame> rotate(List<ItemFrame> sorted, int nextFrameId) {
+        if (sorted.size() < 2) return sorted;
+        int first = 0;
+        while (first < sorted.size() && sorted.get(first).getId() < nextFrameId) first++;
+        if (first == sorted.size()) first = 0;
+        if (first == 0) return sorted;
+        List<ItemFrame> rotated = new ArrayList<>(sorted.size());
+        rotated.addAll(sorted.subList(first, sorted.size()));
+        rotated.addAll(sorted.subList(0, first));
+        return rotated;
+    }
+
+    private static final class GroupState {
+        private int nextFrameId;
     }
 
     /** Avoid adding another item to a backed-up belt below this frame. */

@@ -31,6 +31,11 @@ final class MobVariant {
         return entity.getType() == type && Boolean.TRUE.equals(((AttachmentTarget)entity).getAttached(selected));
     }
 
+    void mark(Mob mob) {
+        if (mob.getType() != type) throw new IllegalArgumentException("Wrong entity type for variant");
+        ((AttachmentTarget)mob).setAttached(selected, true);
+    }
+
     boolean select(Mob mob) {
         if (mob.getType() != type) return false;
         var data = (AttachmentTarget)mob;

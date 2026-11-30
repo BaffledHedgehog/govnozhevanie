@@ -1,6 +1,7 @@
 package dev.govnoshevanie2.mixin;
 
 import dev.govnoshevanie2.PistonChunkGuard;
+import dev.govnoshevanie2.UnreachableShaleBlock;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.core.BlockPos;
@@ -12,6 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -28,6 +30,12 @@ abstract class PistonStructureResolverMixin {
     @Shadow public abstract Direction getPushDirection();
     @Shadow public abstract List<BlockPos> getToPush();
     @Shadow public abstract List<BlockPos> getToDestroy();
+    @Unique private BlockPos govnoshevanie2$attemptedShale;
+
+    @Inject(method = "resolve()Z", at = @At("HEAD"))
+    private void govnoshevanie2$beginAttempt(CallbackInfoReturnable<Boolean> cir) {
+        govnoshevanie2$attemptedShale = null;
+    }
 
     @ModifyExpressionValue(method = "addBlockLine(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z",
             at = @At(value = "CONSTANT", args = "intValue=12"))
@@ -43,11 +51,21 @@ abstract class PistonStructureResolverMixin {
             target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"))
     private BlockState govnoshevanie2$readOnlyLoadedChunk(Level level, BlockPos pos) {
         if (!PistonChunkGuard.isLoaded(level, pos)) return Blocks.OBSIDIAN.defaultBlockState();
-        return level.getBlockState(pos);
+        BlockState state = level.getBlockState(pos);
+        if (govnoshevanie2$attemptedShale == null && state.getBlock() instanceof UnreachableShaleBlock)
+            govnoshevanie2$attemptedShale = pos.immutable();
+        return state;
     }
 
     @Inject(method = "resolve()Z", at = @At("RETURN"), cancellable = true)
     private void govnoshevanie2$validatePushDestinations(CallbackInfoReturnable<Boolean> cir) {
+        // A blocked push/pull is still an attempt. Mutate only after the native
+        // resolver has finished reading its candidate structure.
+        if (govnoshevanie2$attemptedShale != null) {
+            UnreachableShaleBlock.handlePistonAttempt(level, govnoshevanie2$attemptedShale);
+            cir.setReturnValue(false);
+            return;
+        }
         if (!cir.getReturnValue()) return;
         if (!PistonChunkGuard.isLoaded(level, pistonPos)
                 || !PistonChunkGuard.isLoaded(level, pistonPos.relative(pistonDirection))

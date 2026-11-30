@@ -96,9 +96,9 @@ public final class ResonanceChecks {
             var description = Content.DRILLING_SUSPENSION.getDefaultInstance().get(DataComponents.LORE).lines().getFirst();
             require(description.getStyle().getColor().getValue()==0xFFFF55
                     && !description.getStyle().isItalic()
-                    && description.getSiblings().getFirst().getStyle().getColor().getValue()==0xFFFFFF
+                    && description.getSiblings().getFirst().getStyle().getColor().getValue()==0x55FFFF
                     && !description.getSiblings().getFirst().getStyle().isItalic(),
-                    "suspension description has a yellow prefix, white body and no italics");
+                    "suspension description has a yellow prefix, aqua body and no italics");
             require(creeper.getGoalSelector().getAvailableGoals().stream().noneMatch(goal ->
                     goal.getGoal() instanceof SwellGoal || goal.getGoal() instanceof MeleeAttackGoal),
                     "native fuse and melee goals are removed");

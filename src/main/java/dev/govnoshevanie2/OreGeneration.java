@@ -14,9 +14,15 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 public final class OreGeneration {
     public static final TagKey<Biome> BIOMES = TagKey.create(Registries.BIOME, Govnoshevanie2.id("has_serenotenous_ore"));
     public static final MapCodec<SurfaceOreFeature> CODEC = MapCodec.unit(SurfaceOreFeature::new);
+    public static final TagKey<Biome> UNREACHABLE_BIOMES = TagKey.create(Registries.BIOME,
+            Govnoshevanie2.id("has_unreachable_shale"));
+    public static final MapCodec<UnreachableShaleFeature> UNREACHABLE_CODEC = MapCodec.unit(UnreachableShaleFeature::new);
     public static void initialize() {
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Govnoshevanie2.id("surface_ore"), CODEC);
         BiomeModifications.addFeature(BiomeSelectors.tag(BIOMES), GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
                 ResourceKey.create(Registries.PLACED_FEATURE, Govnoshevanie2.id("serenotenous_ore")));
+        Registry.register(BuiltInRegistries.FEATURE_TYPE, Govnoshevanie2.id("unreachable_shale"), UNREACHABLE_CODEC);
+        BiomeModifications.addFeature(BiomeSelectors.tag(UNREACHABLE_BIOMES), GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
+                ResourceKey.create(Registries.PLACED_FEATURE, Govnoshevanie2.id("unreachable_shale")));
     }
 }

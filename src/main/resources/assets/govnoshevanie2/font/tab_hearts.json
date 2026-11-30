@@ -106,6 +106,24 @@
         "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
         "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/dragon_charge_ready.png",
+      "height": 16,
+      "ascent": 12,
+      "chars": [
+        "\ue230"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/dragon_charge_empty.png",
+      "height": 16,
+      "ascent": 12,
+      "chars": [
+        "\ue231"
+      ]
     }
   ]
 }

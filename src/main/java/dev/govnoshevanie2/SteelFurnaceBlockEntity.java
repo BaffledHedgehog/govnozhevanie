@@ -83,32 +83,5 @@ public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity impl
         if (level instanceof ServerLevel world) { Containers.dropContents(world, pos, this);clearContent(); }
         super.preRemoveSideEffects(pos, state);
     }
-    @Override protected AbstractContainerMenu createMenu(int id, Inventory inventory) { return new InputMenu(id, inventory, this); }
-    private static final class InputMenu extends AbstractContainerMenu {
-        private final SteelFurnaceBlockEntity furnace;
-        InputMenu(int id, Inventory inventory, SteelFurnaceBlockEntity furnace) {
-            super(MenuType.GENERIC_9x1, id);this.furnace = furnace;
-            for (int i = 0; i < 2; i++) {
-                final int input = i;
-                addSlot(new Slot(furnace, i, 8 + i * 18, 18) {
-                    @Override public boolean mayPlace(ItemStack stack) { return furnace.canPlaceItem(input, stack); }
-                });
-            }
-            var unused = new SimpleContainer(7);
-            for (int i = 0; i < 7; i++) addSlot(new Slot(unused, i, 44 + i * 18, 18) {
-                @Override public boolean mayPlace(ItemStack stack) { return false; }
-                @Override public boolean mayPickup(Player player) { return false; }
-            });
-            addStandardInventorySlots(inventory, 8, 50);
-        }
-        @Override public boolean stillValid(Player player) { return furnace.stillValid(player); }
-        @Override public ItemStack quickMoveStack(Player player, int index) {
-            if (index < 0 || index >= slots.size()) return ItemStack.EMPTY;
-            var slot = slots.get(index);var stack = slot.getItem();if (stack.isEmpty()) return ItemStack.EMPTY;
-            var before = stack.copy();
-            if (index < 9) { if (!moveItemStackTo(stack, 9, slots.size(), true)) return ItemStack.EMPTY; }
-            else { int target = furnace.machineInputSlot(stack);if (target < 0 || !moveItemStackTo(stack, target, target + 1, false)) return ItemStack.EMPTY; }
-            if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);else slot.setChanged();return before;
-        }
-    }
+    @Override protected AbstractContainerMenu createMenu(int id, Inventory inventory) { return null; }
 }

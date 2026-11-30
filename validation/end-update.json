@@ -1,0 +1,978 @@
+{
+  "offline_build": "PASS",
+  "shader_program_variants": 84,
+  "corner_bridge": {
+    "status": "PASS",
+    "placements_by_lane": [
+      12,
+      12,
+      12
+    ],
+    "prediction_rollbacks": [],
+    "corrections": [
+      "245,1,-7.5,80.0,-8.5",
+      "261,2,12.5,201.0,9.295",
+      "264,3,12.5,201.0,9.295",
+      "583,4,12.5,201.0,17.295",
+      "584,5,12.5,201.0,17.295",
+      "586,6,12.5,201.0,17.295",
+      "904,7,12.5,201.0,25.295",
+      "905,8,12.5,201.0,25.295",
+      "908,9,12.5,201.0,25.295",
+      "1227,10,12.5,201.0,32.5",
+      "1228,11,12.5,201.0,32.5",
+      "1230,12,12.5,201.0,32.5"
+    ],
+    "note": "12 login and fixture transition packets; no corrections during bridging. Native movement keys and constructed valid placement hits."
+  },
+  "factory_render": {
+    "steel_shield_uv_matches_native_26_3": true,
+    "circle_blue": {
+      "crimson_ring": 1,
+      "crimson_charge": 1,
+      "explosion_laser": 1,
+      "miner_laser": 1,
+      "laser_link_red": 1,
+      "laser_link_yellow": 1
+    },
+    "circle_blue_display_positions": [
+      "crimson_ring@(0.5, 81.02, 4.5):dist=273.9304000000001",
+      "crimson_charge@(0.5, 81.02, 4.5):dist=273.9304000000001",
+      "explosion_laser@(0.0, 83.5, 3.5):dist=212.75",
+      "miner_laser@(0.0, 82.75, 3.5):dist=221.5625",
+      "laser_link_red@(0.0, 82.0, 3.5):dist=231.5",
+      "laser_link_yellow@(0.0, 84.25, 3.5):dist=205.0625"
+    ],
+    "explosion_laser_tint_e345b": [
+      930907
+    ],
+    "view_factory-render-circle-blue.png": {
+      "player_position": "(0.5, 89.0, -10.0)",
+      "player_eye": "(0.5, 90.62000000476837, -10.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 90.61999988555908, -10.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 89.0, -10.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "circle_orange_occluded": {
+      "crimson_ring": 1,
+      "crimson_charge": 1,
+      "explosion_laser": 1,
+      "miner_laser": 1,
+      "laser_link_red": 1,
+      "laser_link_yellow": 1
+    },
+    "circle_orange_occluded_display_positions": [
+      "crimson_ring@(0.5, 81.02, 4.5):dist=273.9304000000001",
+      "crimson_charge@(0.5, 81.02, 4.5):dist=273.9304000000001",
+      "explosion_laser@(0.0, 83.5, 3.5):dist=212.75",
+      "miner_laser@(0.0, 82.75, 3.5):dist=221.5625",
+      "laser_link_red@(0.0, 82.0, 3.5):dist=231.5",
+      "laser_link_yellow@(0.0, 84.25, 3.5):dist=205.0625"
+    ],
+    "explosion_laser_tint_ff8000": [
+      16744448
+    ],
+    "view_factory-render-circle-orange-occluded.png": {
+      "player_position": "(0.5, 89.0, -10.0)",
+      "player_eye": "(0.5, 90.62000000476837, -10.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 90.61999988555908, -10.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 89.0, -10.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "steel_block_models": {
+      "steel_block": 1,
+      "steel_ingot": 1,
+      "unloading_frame_arrow": 1
+    },
+    "steel_block_models_display_positions": [
+      "steel_block@(0.0, 82.0, 3.0):dist=218.25",
+      "steel_ingot@(0.0, 82.0, 3.0):dist=218.25",
+      "unloading_frame_arrow@(0.5, 83.5, 4.87875):dist=251.6272015625"
+    ],
+    "decorated_steel_shield": [
+      "blue",
+      "BannerPatternLayers[layers=[Layer[pattern=Reference{ResourceKey[minecraft:banner_pattern / minecraft:stripe_left]=BannerPattern[assetId=minecraft:stripe_left, translationKey=block.minecraft.banner.stripe_left]}, color=red]]]"
+    ],
+    "steel_equipment_models": [
+      "HEAD:govnoshevanie2:steel_helmet",
+      "CHEST:govnoshevanie2:steel_chestplate",
+      "LEGS:govnoshevanie2:steel_leggings",
+      "FEET:govnoshevanie2:steel_boots",
+      "MAINHAND:govnoshevanie2:steel_sword",
+      "OFFHAND:govnoshevanie2:steel_shield",
+      "HEAD:govnoshevanie2:steel_helmet",
+      "CHEST:govnoshevanie2:steel_chestplate",
+      "LEGS:govnoshevanie2:steel_leggings",
+      "FEET:govnoshevanie2:steel_boots",
+      "MAINHAND:govnoshevanie2:steel_sword",
+      "OFFHAND:govnoshevanie2:steel_shield"
+    ],
+    "view_factory-render-steel-overview.png": {
+      "player_position": "(0.5, 89.0, -10.0)",
+      "player_eye": "(0.5, 90.62000000476837, -10.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 90.61999988555908, -10.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 89.0, -10.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "steel_held_item_models": [
+      "0:govnoshevanie2:steel_bow",
+      "1:govnoshevanie2:steel_fishing_rod",
+      "2:govnoshevanie2:steel_shield"
+    ],
+    "selected_held_item_model": "govnoshevanie2:steel_shield",
+    "steel_bow_using_at_tick_10": true,
+    "view_factory-render-steel-bow-draw-10.png": {
+      "player_position": "(0.5, 82.0, -5.0)",
+      "player_eye": "(0.5, 83.62000000476837, -5.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 83.61999988555908, -5.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 82.0, -5.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "steel_bow_using_at_tick_20": true,
+    "view_factory-render-steel-bow-draw-20.png": {
+      "player_position": "(0.5, 82.0, -5.0)",
+      "player_eye": "(0.5, 83.62000000476837, -5.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 83.61999988555908, -5.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 82.0, -5.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "steel_bow_using_at_tick_35": true,
+    "view_factory-render-steel-bow-draw-35.png": {
+      "player_position": "(0.5, 82.0, -5.0)",
+      "player_eye": "(0.5, 83.62000000476837, -5.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 83.61999988555908, -5.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 82.0, -5.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "view_factory-render-steel-rod-held.png": {
+      "player_position": "(0.5, 82.0, -5.0)",
+      "player_eye": "(0.5, 83.62000000476837, -5.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 83.61999988555908, -5.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 82.0, -5.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "steel_rod_bobber_visible": true,
+    "view_factory-render-steel-rod-cast.png": {
+      "player_position": "(0.5, 82.0, -5.0)",
+      "player_eye": "(0.5, 83.62000000476837, -5.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 83.61999988555908, -5.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 82.0, -5.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "view_factory-render-steel-shield-held.png": {
+      "player_position": "(0.5, 82.0, -5.0)",
+      "player_eye": "(0.5, 83.62000000476837, -5.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 83.61999988555908, -5.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 82.0, -5.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "view_factory-render-steel-shield-blocking.png": {
+      "player_position": "(0.5, 82.0, -5.0)",
+      "player_eye": "(0.5, 83.62000000476837, -5.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 83.61999988555908, -5.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 82.0, -5.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "view_factory-render-steel-shield-third-person.png": {
+      "player_position": "(0.5, 82.0, -5.0)",
+      "player_eye": "(0.5, 83.62000000476837, -5.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 0.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 83.61999988555908, -1.0)",
+      "camera_yaw": 180.0,
+      "camera_pitch": -0.0,
+      "camera_forward": "( 0,000E+0  0,000E+0 -1,000E+0)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 82.0, -5.0)",
+      "camera_type": "THIRD_PERSON_FRONT"
+    },
+    "steel_furnace_start_ticks": [
+      365,
+      475,
+      585
+    ],
+    "steel_furnace_start_intervals_ticks": [
+      110,
+      110
+    ],
+    "steel_furnace_start_system_nanos": [
+      386945357772000,
+      386950776301000,
+      386956283340700
+    ],
+    "steel_furnace_starts_after_first": 3,
+    "steel_furnace_active_check_ticks": 256,
+    "steel_furnace_gap_ticks": 0,
+    "steel_furnace_max_gap_ticks": 0,
+    "steel_furnace_stop_requested_tick": 625,
+    "steel_furnace_elapsed_since_first_ticks": 260,
+    "steel_furnace_active_after_stop": 0,
+    "steel_furnace_stop_confirmed_tick": 628,
+    "steel_furnace_stop_latency_ticks": 3,
+    "status": "CAPTURED",
+    "phase": 11,
+    "ticks": 628
+  },
+  "limitations": [
+    "Remote ordinary two-second tick stalls were not reproduced; heap-inspection profiling caused some measured full collections.",
+    "Corner bridging does not establish absence of false positives for all movement types."
+  ],
+  "circle_and_creeper_beam_render": {
+    "steel_shield_uv_matches_native_26_3": true,
+    "circle_blue": {
+      "crimson_ring": 1,
+      "crimson_charge": 1,
+      "explosion_laser": 1,
+      "miner_laser": 1,
+      "laser_link_red": 1,
+      "laser_link_yellow": 1
+    },
+    "circle_blue_display_positions": [
+      "crimson_ring@(0.5, 81.02, 4.5):dist=273.9304000000001",
+      "crimson_charge@(0.5, 81.02, 4.5):dist=273.9304000000001",
+      "explosion_laser@(0.0, 83.5, 3.5):dist=212.75",
+      "miner_laser@(0.0, 82.75, 3.5):dist=221.5625",
+      "laser_link_red@(0.0, 82.0, 3.5):dist=231.5",
+      "laser_link_yellow@(0.0, 84.25, 3.5):dist=205.0625"
+    ],
+    "explosion_laser_tint_e345b": [
+      930907
+    ],
+    "view_factory-render-circle-blue.png": {
+      "player_position": "(0.5, 89.0, -10.0)",
+      "player_eye": "(0.5, 90.62000000476837, -10.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 90.61999988555908, -10.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 89.0, -10.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "circle_orange_occluded": {
+      "crimson_ring": 1,
+      "crimson_charge": 1,
+      "explosion_laser": 1,
+      "miner_laser": 1,
+      "laser_link_red": 1,
+      "laser_link_yellow": 1
+    },
+    "circle_orange_occluded_display_positions": [
+      "crimson_ring@(0.5, 81.02, 4.5):dist=273.9304000000001",
+      "crimson_charge@(0.5, 81.02, 4.5):dist=273.9304000000001",
+      "explosion_laser@(0.0, 83.5, 3.5):dist=212.75",
+      "miner_laser@(0.0, 82.75, 3.5):dist=221.5625",
+      "laser_link_red@(0.0, 82.0, 3.5):dist=231.5",
+      "laser_link_yellow@(0.0, 84.25, 3.5):dist=205.0625"
+    ],
+    "explosion_laser_tint_ff8000": [
+      16744448
+    ],
+    "view_factory-render-circle-orange-occluded.png": {
+      "player_position": "(0.5, 89.0, -10.0)",
+      "player_eye": "(0.5, 90.62000000476837, -10.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 90.61999988555908, -10.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 89.0, -10.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "view_factory-render-circle-fountain.png": {
+      "player_position": "(0.5, 89.0, -10.0)",
+      "player_eye": "(0.5, 90.62000000476837, -10.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 90.61999988555908, -10.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 89.0, -10.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "creeper_ray_fade_sample_0": {
+      "tint": [
+        16748082
+      ],
+      "glowing": true,
+      "elapsed_game_ticks": 0
+    },
+    "view_factory-render-creeper-ray-fade-0.png": {
+      "player_position": "(0.5, 89.0, -10.0)",
+      "player_eye": "(0.5, 90.62000000476837, -10.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 90.61999988555908, -10.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 89.0, -10.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "creeper_ray_fade_sample_2": {
+      "tint": [
+        16748082
+      ],
+      "glowing": true,
+      "elapsed_game_ticks": 2
+    },
+    "view_factory-render-creeper-ray-fade-2.png": {
+      "player_position": "(0.5, 89.0, -10.0)",
+      "player_eye": "(0.5, 90.62000000476837, -10.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 90.61999988555908, -10.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 89.0, -10.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "creeper_ray_fade_sample_4": {
+      "tint": [
+        16748082
+      ],
+      "glowing": true,
+      "elapsed_game_ticks": 4
+    },
+    "view_factory-render-creeper-ray-fade-4.png": {
+      "player_position": "(0.5, 89.0, -10.0)",
+      "player_eye": "(0.5, 90.62000000476837, -10.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 90.61999988555908, -10.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 89.0, -10.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "creeper_ray_fade_sample_6": {
+      "tint": [
+        16748082
+      ],
+      "glowing": true,
+      "elapsed_game_ticks": 6
+    },
+    "view_factory-render-creeper-ray-fade-6.png": {
+      "player_position": "(0.5, 89.0, -10.0)",
+      "player_eye": "(0.5, 90.62000000476837, -10.0)",
+      "player_yaw": 0.0,
+      "player_pitch": 31.0,
+      "camera_initialized": true,
+      "camera_position": "(0.5, 90.61999988555908, -10.0)",
+      "camera_yaw": 0.0,
+      "camera_pitch": 31.0,
+      "camera_forward": "( 0,000E+0 -5,150E-1  8,572E-1)",
+      "camera_entity": "net.minecraft.client.player.LocalPlayer",
+      "camera_entity_position": "(0.5, 89.0, -10.0)",
+      "camera_type": "FIRST_PERSON"
+    },
+    "status": "CAPTURED",
+    "phase": 21,
+    "ticks": 568
+  },
+  "dragon_flight_client": {
+    "equippable_asset": "govnoshevanie2:dragon",
+    "equippable_component": true,
+    "game_mode": "SURVIVAL",
+    "fixture_position": "(0.5, 201.0, -7.5)",
+    "initial_health": 20.0,
+    "held_jump_air_ticks_without_boost": 5,
+    "charge_after_held_jump": 5.0,
+    "flight_start": "(0.5, 201.6773435479311, -4.975964368516907)",
+    "flight_start_tick": 409,
+    "dragon_shoot_sounds": 1,
+    "exhaustion_tick": 508,
+    "flight_ticks_to_exhaustion": 99,
+    "maximum_distance": 226.06231453881205,
+    "landed_naturally": true,
+    "health_after_landing": 20.0,
+    "extra_position_corrections": 0,
+    "position_correction_rows": [],
+    "exhaustion_sound_count": 1,
+    "hud_cleared_after_unequip": true,
+    "dragon_shoot_sound_count": 1,
+    "glass_exhaustion_sound_count": 1,
+    "status": "PASS",
+    "message": "native-key flight, exhaustion, landing and HUD checks passed",
+    "ticks": 653,
+    "phase": 7,
+    "glass_exhaustion_sounds": 1,
+    "screenshots": [
+      "dragon-flight-third-person.png",
+      "dragon-flight-midflight.png",
+      "dragon-flight-empty-charge.png",
+      "dragon-flight-empty-hud.png"
+    ]
+  },
+  "minecart_client": {
+    "status": "PASS",
+    "reason": "COMPLETE",
+    "mounted_ticks": 80,
+    "ticks_at_least_1_8_blocks": 57,
+    "max_player_dx_per_tick": 2.5600006568748483,
+    "position_corrections_during_ride": 0,
+    "walk_distance_after_dismount": 6.216170554523103,
+    "position_corrections_after_dismount": 0,
+    "native_dismount_position_packets": 1,
+    "correction_packets": [
+      {
+        "phase": 3,
+        "packet_id": 4,
+        "target": "(369.5, 100.0, 200.5)"
+      }
+    ],
+    "native_physics": true,
+    "max_speed_rule": 50,
+    "experiment": "minecraft:minecart_improvements",
+    "grim_version": "2.3.75-f319e16",
+    "server_exit": 0,
+    "ledger_drained": true
+  },
+  "native_checks": {
+    "dragon": {
+      "status": "PASS",
+      "checks": [
+        "five copies are real native dragons",
+        "phantom has one HP",
+        "phantom has no fight, bossbar or healing crystal",
+        "phantom rejects firing phase",
+        "phantom rejects portal approach",
+        "phantom disappears immediately without death animation",
+        "phantom produces neither loot nor XP",
+        "all copies disappear when real dragon approaches portal",
+        "zero-copy wave is supported",
+        "native dragon shot creates primary plus seven additional fireballs (actual 8)",
+        "burst keeps native dragon ownership",
+        "fireball cannot collide with dragon entity",
+        "fireball cannot collide with any dragon part",
+        "additional fireball stays in 15-degree cone",
+        "native dragon endermite spawns",
+        "endermite launches at unit speed",
+        "dragon cannot damage its endermites",
+        "native dragon wing knockback leaves its endermites untouched",
+        "dragon endermites remain vulnerable to players",
+        "real dragon selects native charging phase after its sparse cooldown",
+        "charge aims at a real survival player"
+      ]
+    },
+    "shale": {
+      "status": "PASS",
+      "checks": [
+        "central_island_excluded=true",
+        "outer_biome_natural_generation=true",
+        "three_tick_teleport=true",
+        "immediate_break_wins=true",
+        "native_gem_and_xp=true",
+        "tnt_break_wins=true",
+        "piston_push_cancelled=true",
+        "sticky_piston_pull_cancelled=true",
+        "blocked_piston_attempt_teleports=true"
+      ]
+    },
+    "latest": {
+      "status": "PASS",
+      "checks": 77
+    },
+    "flightnative": {
+      "status": "PASS",
+      "checks": [
+        "jump held from ground does not start flight PASS",
+        "ground-held jump remains non-triggering after takeoff PASS",
+        "fresh airborne jump edge starts fall-protected flight PASS",
+        "native player save persists fall protection PASS",
+        "native player save persists initial 100-tick charge PASS",
+        "fall immunity survives player NBT reload while airborne PASS",
+        "native fall damage pipeline is blocked after state reload PASS"
+      ]
+    },
+    "repairs": {
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "steel_sword_repairable_component",
+          "passed": true,
+          "detail": "steel ingot accepted=true, iron ingot rejected=true"
+        },
+        {
+          "name": "steel_sword_native_anvil_steel_result",
+          "passed": true,
+          "detail": "native AnvilMenu should produce a less-damaged stack from the steel ingot"
+        },
+        {
+          "name": "steel_sword_native_anvil_iron_rejected",
+          "passed": true,
+          "detail": "native AnvilMenu should reject iron ingot as the repair ingredient"
+        },
+        {
+          "name": "steel_pickaxe_repairable_component",
+          "passed": true,
+          "detail": "steel ingot accepted=true, iron ingot rejected=true"
+        },
+        {
+          "name": "steel_pickaxe_native_anvil_steel_result",
+          "passed": true,
+          "detail": "native AnvilMenu should produce a less-damaged stack from the steel ingot"
+        },
+        {
+          "name": "steel_pickaxe_native_anvil_iron_rejected",
+          "passed": true,
+          "detail": "native AnvilMenu should reject iron ingot as the repair ingredient"
+        },
+        {
+          "name": "steel_axe_repairable_component",
+          "passed": true,
+          "detail": "steel ingot accepted=true, iron ingot rejected=true"
+        },
+        {
+          "name": "steel_axe_native_anvil_steel_result",
+          "passed": true,
+          "detail": "native AnvilMenu should produce a less-damaged stack from the steel ingot"
+        },
+        {
+          "name": "steel_axe_native_anvil_iron_rejected",
+          "passed": true,
+          "detail": "native AnvilMenu should reject iron ingot as the repair ingredient"
+        },
+        {
+          "name": "steel_shovel_repairable_component",
+          "passed": true,
+          "detail": "steel ingot accepted=true, iron ingot rejected=true"
+        },
+        {
+          "name": "steel_shovel_native_anvil_steel_result",
+          "passed": true,
+          "detail": "native AnvilMenu should produce a less-damaged stack from the steel ingot"
+        },
+        {
+          "name": "steel_shovel_native_anvil_iron_rejected",
+          "passed": true,
+          "detail": "native AnvilMenu should reject iron ingot as the repair ingredient"
+        },
+        {
+          "name": "steel_hoe_repairable_component",
+          "passed": true,
+          "detail": "steel ingot accepted=true, iron ingot rejected=true"
+        },
+        {
+          "name": "steel_hoe_native_anvil_steel_result",
+          "passed": true,
+          "detail": "native AnvilMenu should produce a less-damaged stack from the steel ingot"
+        },
+        {
+          "name": "steel_hoe_native_anvil_iron_rejected",
+          "passed": true,
+          "detail": "native AnvilMenu should reject iron ingot as the repair ingredient"
+        },
+        {
+          "name": "steel_spear_repairable_component",
+          "passed": true,
+          "detail": "steel ingot accepted=true, iron ingot rejected=true"
+        },
+        {
+          "name": "steel_spear_native_anvil_steel_result",
+          "passed": true,
+          "detail": "native AnvilMenu should produce a less-damaged stack from the steel ingot"
+        },
+        {
+          "name": "steel_spear_native_anvil_iron_rejected",
+          "passed": true,
+          "detail": "native AnvilMenu should reject iron ingot as the repair ingredient"
+        },
+        {
+          "name": "steel_helmet_repairable_component",
+          "passed": true,
+          "detail": "steel ingot accepted=true, iron ingot rejected=true"
+        },
+        {
+          "name": "steel_helmet_native_anvil_steel_result",
+          "passed": true,
+          "detail": "native AnvilMenu should produce a less-damaged stack from the steel ingot"
+        },
+        {
+          "name": "steel_helmet_native_anvil_iron_rejected",
+          "passed": true,
+          "detail": "native AnvilMenu should reject iron ingot as the repair ingredient"
+        },
+        {
+          "name": "steel_chestplate_repairable_component",
+          "passed": true,
+          "detail": "steel ingot accepted=true, iron ingot rejected=true"
+        },
+        {
+          "name": "steel_chestplate_native_anvil_steel_result",
+          "passed": true,
+          "detail": "native AnvilMenu should produce a less-damaged stack from the steel ingot"
+        },
+        {
+          "name": "steel_chestplate_native_anvil_iron_rejected",
+          "passed": true,
+          "detail": "native AnvilMenu should reject iron ingot as the repair ingredient"
+        },
+        {
+          "name": "steel_leggings_repairable_component",
+          "passed": true,
+          "detail": "steel ingot accepted=true, iron ingot rejected=true"
+        },
+        {
+          "name": "steel_leggings_native_anvil_steel_result",
+          "passed": true,
+          "detail": "native AnvilMenu should produce a less-damaged stack from the steel ingot"
+        },
+        {
+          "name": "steel_leggings_native_anvil_iron_rejected",
+          "passed": true,
+          "detail": "native AnvilMenu should reject iron ingot as the repair ingredient"
+        },
+        {
+          "name": "steel_boots_repairable_component",
+          "passed": true,
+          "detail": "steel ingot accepted=true, iron ingot rejected=true"
+        },
+        {
+          "name": "steel_boots_native_anvil_steel_result",
+          "passed": true,
+          "detail": "native AnvilMenu should produce a less-damaged stack from the steel ingot"
+        },
+        {
+          "name": "steel_boots_native_anvil_iron_rejected",
+          "passed": true,
+          "detail": "native AnvilMenu should reject iron ingot as the repair ingredient"
+        },
+        {
+          "name": "steel_bow_repairable_component",
+          "passed": true,
+          "detail": "steel ingot accepted=true, iron ingot rejected=true"
+        },
+        {
+          "name": "steel_bow_native_anvil_steel_result",
+          "passed": true,
+          "detail": "native AnvilMenu should produce a less-damaged stack from the steel ingot"
+        },
+        {
+          "name": "steel_bow_native_anvil_iron_rejected",
+          "passed": true,
+          "detail": "native AnvilMenu should reject iron ingot as the repair ingredient"
+        },
+        {
+          "name": "steel_shield_repairable_component",
+          "passed": true,
+          "detail": "steel ingot accepted=true, iron ingot rejected=true"
+        },
+        {
+          "name": "steel_shield_native_anvil_steel_result",
+          "passed": true,
+          "detail": "native AnvilMenu should produce a less-damaged stack from the steel ingot"
+        },
+        {
+          "name": "steel_shield_native_anvil_iron_rejected",
+          "passed": true,
+          "detail": "native AnvilMenu should reject iron ingot as the repair ingredient"
+        },
+        {
+          "name": "dragon_chestplate_iron_max_damage",
+          "passed": true,
+          "detail": "dragon=240, iron=240"
+        },
+        {
+          "name": "dragon_chestplate_iron_enchantability",
+          "passed": true,
+          "detail": "dragon=9, iron=9"
+        },
+        {
+          "name": "dragon_chestplate_iron_armor_attributes",
+          "passed": true,
+          "detail": "dragon and iron chestplate armor attributes should match"
+        },
+        {
+          "name": "dragon_chestplate_iron_material_stats",
+          "passed": true,
+          "detail": "defense/toughness/knockback should match iron"
+        },
+        {
+          "name": "dragon_chestplate_repairable_component",
+          "passed": true,
+          "detail": "unreachable gem accepted; iron ingot rejected"
+        },
+        {
+          "name": "dragon_chestplate_native_anvil_gem_result",
+          "passed": true,
+          "detail": "native AnvilMenu should repair dragon chestplate with unreachable gem"
+        },
+        {
+          "name": "dragon_chestplate_native_anvil_iron_rejected",
+          "passed": true,
+          "detail": "native AnvilMenu should reject iron ingot"
+        },
+        {
+          "name": "legacy_book_name_uses_recipe_target",
+          "passed": true,
+          "detail": "normalized key=block.govnoshevanie2.steel_furnace, repeat remains stable"
+        },
+        {
+          "name": "knowledge_book_aqua_lore_and_other_color_preserved",
+          "passed": true,
+          "detail": "lore lines=2, colors=5636095,16733525"
+        },
+        {
+          "name": "custom_knowledge_book_rename_preserved",
+          "passed": true,
+          "detail": "custom name changed=literal{Player's own title}"
+        },
+        {
+          "name": "legacy_offer_title_normalized",
+          "passed": true,
+          "detail": "offer title key=block.govnoshevanie2.steel_furnace"
+        },
+        {
+          "name": "steel_fishing_rod_description_removed",
+          "passed": true,
+          "detail": "lore lines=0"
+        }
+      ],
+      "failures": [],
+      "ticks": 80
+    },
+    "frames1": {
+      "status": "PASS",
+      "restart": false,
+      "checks": [
+        "native shapeless crafting recipe uses frame and hopper",
+        "old completed recipe criteria alone do not satisfy the added criterion",
+        "new tick criterion grants the native recipe to existing players",
+        "Polymer sends a native item frame to vanilla clients",
+        "frame lore is aqua and non-italic",
+        "PASS: native shaped recipe uses the exact legacy hopper, gold and redstone layout",
+        "PASS: native inventory_changed unlocks hopper enhancer from minecraft:hopper",
+        "PASS: native inventory_changed unlocks hopper enhancer from minecraft:gold_ingot",
+        "PASS: native inventory_changed unlocks hopper enhancer from minecraft:redstone_block",
+        "PASS: top-face installation consumes one and marks the hopper",
+        "PASS: second installation is consumed without consuming another enhancer",
+        "PASS: native enhanced hopper pushes the whole stack",
+        "PASS: partial output preserves every item across source and destination",
+        "PASS: full output leaves source stack untouched",
+        "PASS: redstone-disabled enhanced hopper pauses a transfer that has room",
+        "PASS: native extraction from a furnace uses only its DOWN-exposed output slot",
+        "PASS: enhanced hopper collects a full world item stack",
+        "PASS: only the marked hopper receives accelerated operations",
+        "native placement consumes one frame on down: result=Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 govnoshevanie2:unloading_frame]], held=1 govnoshevanie2:unloading_frame",
+        "placement preserves facing and variant on down",
+        "whole source stack ejected on down",
+        "one newly spawned world entity carries the whole stack on down",
+        "item travels outward on down",
+        "native placement consumes one frame on up: result=Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 govnoshevanie2:unloading_frame]], held=1 govnoshevanie2:unloading_frame",
+        "placement preserves facing and variant on up",
+        "whole source stack ejected on up",
+        "one newly spawned world entity carries the whole stack on up",
+        "item travels outward on up",
+        "native placement consumes one frame on north: result=Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 govnoshevanie2:unloading_frame]], held=1 govnoshevanie2:unloading_frame",
+        "placement preserves facing and variant on north",
+        "whole source stack ejected on north",
+        "one newly spawned world entity carries the whole stack on north",
+        "item travels outward on north",
+        "native placement consumes one frame on south: result=Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 govnoshevanie2:unloading_frame]], held=1 govnoshevanie2:unloading_frame",
+        "placement preserves facing and variant on south",
+        "whole source stack ejected on south",
+        "one newly spawned world entity carries the whole stack on south",
+        "item travels outward on south",
+        "native placement consumes one frame on west: result=Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 govnoshevanie2:unloading_frame]], held=1 govnoshevanie2:unloading_frame",
+        "placement preserves facing and variant on west",
+        "whole source stack ejected on west",
+        "one newly spawned world entity carries the whole stack on west",
+        "item travels outward on west",
+        "native placement consumes one frame on east: result=Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 govnoshevanie2:unloading_frame]], held=1 govnoshevanie2:unloading_frame",
+        "placement preserves facing and variant on east",
+        "whole source stack ejected on east",
+        "one newly spawned world entity carries the whole stack on east",
+        "item travels outward on east",
+        "native placement consumes one frame on north: result=Success[swingSource=PREDICTED, itemContext=ItemContext[wasItemInteraction=true, heldItemTransformedTo=1 minecraft:item_frame]], held=1 minecraft:item_frame",
+        "ordinary vanilla frames never unload",
+        "native frame interaction inserts one filter item",
+        "rotation preserves filter and filter item is not consumed by unloading",
+        "same item type passes the frame filter even when components differ",
+        "type-only filtering preserves the extracted stack's components",
+        "blocked output never consumes inventory",
+        "refused entity registration leaves inventory and filter intact",
+        "source change during spawn discards preview without a second extraction",
+        "empty-frame pick block preserves the unloading item",
+        "fixture item frame has a valid native support on north",
+        "fixture item frame is added on north",
+        "fixture item frame has a valid native support on south",
+        "fixture item frame is added on south",
+        "fixture item frame has a valid native support on west",
+        "fixture item frame is added on west",
+        "fixture item frame has a valid native support on east",
+        "fixture item frame is added on east",
+        "one source stack is extracted once for the matching frame group",
+        "odd stack remainder excludes mismatched filters and full-conveyor frames",
+        "second shared stack unloads",
+        "odd stack remainder rotates to the other frame on the next unload",
+        "single item unloads to one available frame",
+        "single item is assigned to exactly one frame",
+        "single-item destination rotates to the other frame",
+        "multiple frames share one one-second container timer",
+        "filtered frame selects its later matching source slot",
+        "unfiltered frame shares the selected slot even when its first slot differs",
+        "native double chest resolves both halves",
+        "two frames on separate double-chest halves share one source stack",
+        "container grouping includes frames on both chest halves",
+        "frame extracts furnace result from its side while preserving input and fuel",
+        "successful furnace result extraction pops native accumulated recipe experience",
+        "unloading pauses when a loaded conveyor below has more than four resident items",
+        "unloading resumes after conveyor backlog clears",
+        "boundary fixture partner chunk starts unloaded",
+        "double chest lookup never loads an absent partner chunk",
+        "first native hit releases only the filter",
+        "breaking the empty frame drops exactly one custom frame",
+        "native ticks eject exactly one stack per second",
+        "PASS: five native ticks transfer four full stacks through the enhanced hopper (actual 256)",
+        "PASS: ordinary hopper retains native 8-tick transfer cadence (output 0)",
+        "native entity NBT roundtrip preserves variant and filter",
+        "native NBT preserves the pending work time"
+      ]
+    },
+    "frames2": {
+      "status": "PASS",
+      "restart": true,
+      "checks": [
+        "full server restart preserves the frame and filter",
+        "restart resumes bounded work without an unloaded-time burst",
+        "world drops plus stored items conserve all inventory across restart",
+        "native explosion break after restart returns one frame and one filter",
+        "hopper upgrade survives a full server restart",
+        "Polymer upgrade visual is recreated after a full server restart",
+        "restored upgraded hopper resumes whole-stack transfers",
+        "destroying the upgraded hopper returns exactly one accelerator"
+      ]
+    }
+  },
+  "persistent_checks": {
+    "living_drill_hardness": {
+      "status": "PASS",
+      "checks": [
+        "Coal: hardness 3.0, shared 600-tick work interval.",
+        "Deepslate coal: hardness 4.5, shared 900-tick interval.",
+        "Nether quartz: hardness 3.0, shared 600-tick interval.",
+        "Ancient debris: hardness 30.0, shared 6000-tick interval.",
+        "Mixed coal/deepslate coal: mean hardness 3.75, shared 750-tick interval.",
+        "After patch hardness changed, 1920 work was preserved and production completed after 855 ticks at the new mean."
+      ],
+      "server_exit": 0,
+      "ledger_drained": true
+    },
+    "end_ship_reward": {
+      "phase1": {
+        "status": "PASS",
+        "checks": [
+          "Native transformed Elytra marker was recognized in a synthetic End City start.",
+          "Adjacent non-marker frame remained untouched.",
+          "Claimed reward did not refill a replacement empty frame."
+        ],
+        "server_exit": 0,
+        "ledger_drained": true
+      },
+      "phase2_restart": {
+        "status": "PASS",
+        "checks": [
+          "Synthetic structure start and marker reference persisted through restart.",
+          "Persisted end_ship_reward_claims prevented reward duplication after restart."
+        ],
+        "server_exit": 0,
+        "ledger_drained": true
+      }
+    },
+    "dragon_flight": "Not run in this validation pass; root requested the slot back after ship phase 2.",
+    "production_changes": false
+  },
+  "cleanup": {
+    "minecart_temporary_world_removed": true,
+    "inspection_and_stray_classes_removal": "Blocked by automatic execution policy; no bypass attempted."
+  }
+}

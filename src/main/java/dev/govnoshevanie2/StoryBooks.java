@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.WrittenBookContent;
 
@@ -16,6 +17,22 @@ import java.util.List;
 public final class StoryBooks {
     private StoryBooks() {}
     public static Item.Properties properties(Item.Properties properties, String journal) {
+        return properties.stacksTo(64)
+                .component(DataComponents.WRITTEN_BOOK_CONTENT, writtenContent(journal))
+                .component(DataComponents.TOOLTIP_DISPLAY,
+                        TooltipDisplay.DEFAULT.withHidden(DataComponents.WRITTEN_BOOK_CONTENT, true));
+    }
+
+    static boolean refresh(ItemStack stack, String journal) {
+        WrittenBookContent latest = writtenContent(journal);
+        if (latest.equals(stack.get(DataComponents.WRITTEN_BOOK_CONTENT))) return false;
+        stack.set(DataComponents.WRITTEN_BOOK_CONTENT, latest);
+        stack.set(DataComponents.TOOLTIP_DISPLAY,
+                TooltipDisplay.DEFAULT.withHidden(DataComponents.WRITTEN_BOOK_CONTENT, true));
+        return true;
+    }
+
+    private static WrittenBookContent writtenContent(String journal) {
         var pages = new ArrayList<Component>();
         if (journal.equals("alchemist")) {
             for (int page = 1; page <= 4; page++) pages.add(text("alchemist.page." + page, ChatFormatting.BLACK));
@@ -41,6 +58,7 @@ public final class StoryBooks {
                     .append(text("engineer.hint", ChatFormatting.RED))
                     .append(text("engineer.after", ChatFormatting.BLACK)));
             pages.add(text("engineer.note", ChatFormatting.GRAY));
+            pages.add(text("engineer.research", ChatFormatting.BLACK));
         } else {
             pages.add(text("librarian.page.1", ChatFormatting.BLACK));
             pages.add(text("librarian.page.2", ChatFormatting.BLACK)
@@ -54,11 +72,7 @@ public final class StoryBooks {
             }
         }
         List<Filterable<Component>> filtered = pages.stream().map(Filterable::passThrough).toList();
-        return properties.stacksTo(64)
-                .component(DataComponents.WRITTEN_BOOK_CONTENT,
-                        new WrittenBookContent(Filterable.passThrough(""), "", 0, filtered, true))
-                .component(DataComponents.TOOLTIP_DISPLAY,
-                        TooltipDisplay.DEFAULT.withHidden(DataComponents.WRITTEN_BOOK_CONTENT, true));
+        return new WrittenBookContent(Filterable.passThrough(""), "", 0, filtered, true);
     }
     private static MutableComponent text(String key, ChatFormatting color) {
         return Component.translatable("story.govnoshevanie2." + key)

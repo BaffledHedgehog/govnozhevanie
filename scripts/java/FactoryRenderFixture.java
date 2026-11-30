@@ -50,6 +50,11 @@ public final class FactoryRenderFixture implements ModInitializer {
     private ServerPlayer viewer;
     private ServerLevel level;
     private WorldBeam beam;
+    private WorldBeam creeperFadeBeam;
+    private final List<WorldBeam> otherBeams = new ArrayList<>();
+    private CrimsonCircle fountain;
+    private int fountainAge;
+    private long creeperFadeStart = -1;
     private int ticks;
     private final long started = System.currentTimeMillis();
     private boolean ready, orange, occluded, stageB, stageC, audioStopped;
@@ -82,6 +87,30 @@ public final class FactoryRenderFixture implements ModInitializer {
                 if (viewer == null || viewer.isRemoved()) return;
                 if (!ready && ++ticks >= 120) prepareA(server);
                 if (!ready) return;
+                if (fountain == null && fresh(WORK.resolve("factory-render-fountain"))) {
+                    var caster = EntityTypes.WITHER_SKELETON.create(level, EntitySpawnReason.TRIGGERED);
+                    if (caster == null) throw new IllegalStateException("fountain caster missing");
+                    fountain = new CrimsonCircle(caster, new Vec3(.5, 81.02, 4.5), 2);
+                }
+                if (fountain != null) {
+                    boolean finished = fountain.tick();
+                    if (++fountainAge == CrimsonCircle.CHARGE_TICKS)
+                        Files.writeString(WORK.resolve("factory-render-fountain-ready"), "ready");
+                    if (finished) fountain.close();
+                }
+                if (creeperFadeBeam == null && fresh(WORK.resolve("factory-render-creeper-fade"))) {
+                    // The comparison beams otherwise occlude this thin ray in projection.
+                    if (beam != null) { beam.close();beam = null; }
+                    otherBeams.forEach(WorldBeam::close);otherBeams.clear();
+                    // Give the client time to observe the test entity before its five-tick shader fade starts.
+                    creeperFadeStart = level.getGameTime() + 5;
+                    creeperFadeBeam = new WorldBeam(viewer, Govnoshevanie2.id("creeper_attack_laser"));
+                    creeperFadeBeam.style(.24f, 0xff8e32);
+                    creeperFadeBeam.startFade(creeperFadeStart);
+                    creeperFadeBeam.update(new Vec3(-4, 82.25, 5.5), new Vec3(4, 82.25, 5.5));
+                    Files.writeString(WORK.resolve("factory-render-creeper-fade-ready"),
+                            Long.toString(creeperFadeStart));
+                }
                 if (!audioStopped && fresh(WORK.resolve("factory-render-sound-stop"))) {
                     audioStopped = true;
                     if (level.getBlockEntity(AUDIO_FACTORY) instanceof SteelFurnaceBlockEntity furnace)
@@ -97,6 +126,7 @@ public final class FactoryRenderFixture implements ModInitializer {
                 }
                 if (!occluded && fresh(WORK.resolve("factory-render-a-occlude"))) {
                     put(new BlockPos(0, 81, 4), Blocks.STONE.defaultBlockState());
+                    put(new BlockPos(0, 82, 4), Blocks.STONE.defaultBlockState());
                     occluded = true;
                     Files.writeString(WORK.resolve("factory-render-a-occluded"), "ready");
                 }
@@ -138,6 +168,18 @@ public final class FactoryRenderFixture implements ModInitializer {
         beam = new WorldBeam(viewer, Govnoshevanie2.id("explosion_laser"));
         beam.style(2.8f, DARK_BLUE);
         beam.update(new Vec3(-4, 83.5, 3.5), new Vec3(4, 83.5, 3.5));
+        var cyan = new WorldBeam(viewer, Govnoshevanie2.id("miner_laser"));
+        cyan.style(2.8f, 0x0fe1ff);
+        cyan.update(new Vec3(-4, 82.75, 3.5), new Vec3(4, 82.75, 3.5));
+        otherBeams.add(cyan);
+        var red = new WorldBeam(viewer, Govnoshevanie2.id("laser_link_red"));
+        red.style(2.8f, 0xff231e);
+        red.update(new Vec3(-4, 82, 3.5), new Vec3(4, 82, 3.5));
+        otherBeams.add(red);
+        var yellow = new WorldBeam(viewer, Govnoshevanie2.id("laser_link_yellow"));
+        yellow.style(2.8f, 0xffeb24);
+        yellow.update(new Vec3(-4, 84.25, 3.5), new Vec3(4, 84.25, 3.5));
+        otherBeams.add(yellow);
         audioPut(AUDIO_FACTORY, Content.STEEL_FURNACE.defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
         audioPut(AUDIO_FACTORY.east(), Content.MECHANISM_HEART.defaultBlockState());
@@ -258,6 +300,9 @@ public final class FactoryRenderFixture implements ModInitializer {
 
     private void clearScene() {
         if (beam != null) { beam.close(); beam = null; }
+        if (creeperFadeBeam != null) { creeperFadeBeam.close(); creeperFadeBeam = null; }
+        for (var otherBeam : otherBeams) otherBeam.close();
+        otherBeams.clear();
         for (var effect : effects) effect.close();
         effects.clear();
         for (var entity : spawned) entity.discard();

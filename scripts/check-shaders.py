@@ -535,6 +535,8 @@ def build_jobs(source_root: Path, jar: Path, resolver: IncludeResolver):
     outline_vertex = read_minecraft_shader(source_root, jar, "shaders/core/rendertype_outline.vsh", resolver)
     outline_fragment = read_minecraft_shader(source_root, jar, "shaders/core/rendertype_outline.fsh", resolver)
     item_vertex = read_minecraft_shader(source_root, jar, "shaders/core/item.vsh", resolver)
+    text_vertex = read_minecraft_shader(source_root, jar, "shaders/core/text.vsh", resolver)
+    text_fragment = read_minecraft_shader(source_root, jar, "shaders/core/text.fsh", resolver)
     screen_vertex = read_minecraft_shader(source_root, jar, "shaders/core/screenquad.vsh", resolver)
     # Minecraft's cross-backend shader uses the Vulkan-style spelling in GLSL source.
     # Native desktop OpenGL 3.3 names the same builtin gl_VertexID.
@@ -576,6 +578,14 @@ def build_jobs(source_root: Path, jar: Path, resolver: IncludeResolver):
         defines = shader_defines(*variant)
         jobs.append((f"outline [{suffix}]", with_defines(outline_vertex, defines),
                      with_defines(outline_fragment, defines)))
+
+    text_variants = ((), ("IS_GUI",), ("IS_SEE_THROUGH",), ("IS_GUI", "IS_GRAYSCALE"),
+                     ("OIT",), ("OIT_ALPHA_ONLY",))
+    for variant in text_variants:
+        suffix = "+".join(variant) if variant else "default"
+        defines = shader_defines(*variant)
+        jobs.append((f"text [{suffix}]", with_defines(text_vertex, defines),
+                     with_defines(text_fragment, defines)))
 
     terrain_vertex = read_minecraft_shader(source_root, jar, "shaders/core/terrain.vsh", resolver)
     terrain_fragment = read_minecraft_shader(source_root, jar, "shaders/core/terrain.fsh", resolver)
@@ -929,6 +939,10 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
     gl = context.functions
     item_fragment = read_minecraft_shader(source_root, jar, "shaders/core/item.fsh", resolver)
     outline_fragment = read_minecraft_shader(source_root, jar, "shaders/core/rendertype_outline.fsh", resolver)
+    # Inject a scalar clock only in this readback; the game binds Globals itself.
+    outline_fragment = resolver.expand(outline_fragment, "outline clock readback")
+    outline_fragment = outline_fragment.replace("float GameTime;", "float UnusedGameTime;")
+    outline_fragment = outline_fragment.replace("#version 330", "#version 330\nuniform float TestGameTime;\n#define GameTime TestGameTime", 1)
     item_vertex = """#version 330
     #extension GL_ARB_separate_shader_objects : require
     layout(location = 0) out float sphericalVertexDistance;
@@ -1088,7 +1102,7 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
                                GL_UNSIGNED_BYTE, source_pixels)
 
         def draw(program: int, *, item: bool, sampler_name: str = "Sampler0",
-                 vertex_color: tuple[int, int, int] = (255, 85, 255)) -> tuple[tuple[int, int, int, int], tuple[int, int, int, int]]:
+                 vertex_color: tuple[int, int, int] = (255, 85, 255), game_time: float = 0.0) -> tuple[tuple[int, int, int, int], tuple[int, int, int, int]]:
             gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
             gl["glClearColor"](0.0, 0.0, 0.0, 0.0)
             gl["glClear"](GL_COLOR_BUFFER_BIT)
@@ -1109,6 +1123,9 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
             test_color = gl["glGetUniformLocation"](program, b"TestVertexColor")
             if test_color >= 0:
                 gl["glUniform4f"](test_color, *(channel / 255.0 for channel in vertex_color), 1.0)
+            test_time = gl["glGetUniformLocation"](program, b"TestGameTime")
+            if test_time >= 0:
+                gl["glUniform1f"](test_time, game_time)
             gl["glDrawArrays"](GL_TRIANGLES, 0, 3)
             results = []
             for x in (2, 3):
@@ -1126,6 +1143,26 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         outline_marker, _ = draw(outline_program, item=False)
         if outline_marker != (255, 85, 255, 248):
             raise ShaderCheckError(f"alpha-250 private pink outline marker did not produce its mask: {outline_marker}")
+
+        source_pixels[marker_offset:marker_offset + 4] = (234, 20, 35, 150)
+        upload()
+        circle_mask, _ = draw(outline_program, item=False, vertex_color=(218, 9, 46))
+        if circle_mask[2:] != (150, 247):
+            raise ShaderCheckError(f"smooth crimson mask lost its sprite coverage: {circle_mask}")
+        decoded_depth = 2 ** ((circle_mask[0] * 256 + circle_mask[1]) * 32 / 65535 - 32)
+        if abs(decoded_depth - .5) > .0002:
+            raise ShaderCheckError(f"crimson mask lost its reversed depth: {circle_mask}, {decoded_depth}")
+        source_pixels[marker_offset:marker_offset + 4] = (255, 142, 50, 244)
+        upload()
+        for start in (1000, 23998):
+            for elapsed in (0, .5, 2, 4, 5, 6):
+                ray_mask, _ = draw(outline_program, item=False,
+                                   vertex_color=(253, start >> 8, start & 255),
+                                   game_time=((start + elapsed) % 24000) / 24000)
+                expected_opacity = round(max(0, 1 - elapsed / 5) * 255)
+                if ray_mask[3] != 244 or abs(ray_mask[2] - expected_opacity) > 2:
+                    raise ShaderCheckError(f"orange ray fade failed at {start}+{elapsed}: {ray_mask}, expected {expected_opacity}")
+        print("PASS: smooth crimson coverage/depth and orange ray fractional five-tick fade, including clock rollover")
 
         # Lime remains the beam's ordinary item texture, but it no longer enters the
         # through-wall outline target or the custom entity bloom path.

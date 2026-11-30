@@ -1,0 +1,38 @@
+﻿{
+  "living_drill_hardness": {
+    "status": "PASS",
+    "checks": [
+      "Coal: hardness 3.0, shared 600-tick work interval.",
+      "Deepslate coal: hardness 4.5, shared 900-tick interval.",
+      "Nether quartz: hardness 3.0, shared 600-tick interval.",
+      "Ancient debris: hardness 30.0, shared 6000-tick interval.",
+      "Mixed coal/deepslate coal: mean hardness 3.75, shared 750-tick interval.",
+      "After patch hardness changed, 1920 work was preserved and production completed after 855 ticks at the new mean."
+    ],
+    "server_exit": 0,
+    "ledger_drained": true
+  },
+  "end_ship_reward": {
+    "phase1": {
+      "status": "PASS",
+      "checks": [
+        "Native transformed Elytra marker was recognized in a synthetic End City start.",
+        "Adjacent non-marker frame remained untouched.",
+        "Claimed reward did not refill a replacement empty frame."
+      ],
+      "server_exit": 0,
+      "ledger_drained": true
+    },
+    "phase2_restart": {
+      "status": "PASS",
+      "checks": [
+        "Synthetic structure start and marker reference persisted through restart.",
+        "Persisted end_ship_reward_claims prevented reward duplication after restart."
+      ],
+      "server_exit": 0,
+      "ledger_drained": true
+    }
+  },
+  "dragon_flight": "Not run in this validation pass; root requested the slot back after ship phase 2.",
+  "production_changes": false
+}

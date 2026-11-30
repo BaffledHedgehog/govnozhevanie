@@ -47,8 +47,9 @@ public final class BloodWandItem extends SimplePolymerItem {
         if(!(entity instanceof ServerPlayer player))return;
         int elapsed=getUseDuration(stack,entity)-remaining;
         if(elapsed<20||(elapsed-20)%2!=0)return;
+        ServerLevel serverLevel = player.level();
         var aim=LoadedRay.aim(player);Mob target=null;double best=25;
-        for(var mob:player.level().getEntitiesOfClass(Mob.class,new AABB(aim,aim).inflate(5),m->m.isAlive())){
+        for(var mob:serverLevel.getEntitiesOfClass(Mob.class,new AABB(aim,aim).inflate(5),m->m.isAlive())){
             var box=mob.getBoundingBox();
             double dx=Math.max(box.minX-aim.x,Math.max(0,aim.x-box.maxX));
             double dy=Math.max(box.minY-aim.y,Math.max(0,aim.y-box.maxY));
@@ -56,14 +57,20 @@ public final class BloodWandItem extends SimplePolymerItem {
             double distance=dx*dx+dy*dy+dz*dz;
             if(distance<=best){best=distance;target=mob;}
         }
-        if(target==null)return;
+        Vec3 center;
+        if (target != null) {
+            center = target.position();
+        } else {
+            center = AttackSurface.find(serverLevel, aim);
+            if (center == null) return;
+        }
         double angle=level.getRandom().nextDouble()*Math.PI*2;
         var source=damageSource(player,stack);
         int power=enchantment(stack,player,Enchantments.POWER),flame=enchantment(stack,player,Enchantments.FLAME),kb=enchantment(stack,player,Enchantments.KNOCKBACK);
         for(int offset=-1;offset<=1&&!stack.isEmpty();offset++){
-            var at=target.position().add(Math.cos(angle)*offset*3,0,Math.sin(angle)*offset*3);
-            var surface=AttackSurface.find(player.level(),at);
-            if(surface==null||surface.y<target.getY()-5||surface.y>target.getY()+.5)
+            var at=center.add(Math.cos(angle)*offset*3,0,Math.sin(angle)*offset*3);
+            var surface=AttackSurface.find(serverLevel,at);
+            if(surface==null||(target!=null&&(surface.y<target.getY()-5||surface.y>target.getY()+.5)))
                 surface=at.add(0,.0001,0);
             CIRCLES.computeIfAbsent(player.level(),ignored->new ArrayList<>()).add(new CrimsonCircle(player,surface,2,source,7+power,flame>0,kb));
             stack.hurtAndBreak(1,player,player.getUsedItemHand()==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);

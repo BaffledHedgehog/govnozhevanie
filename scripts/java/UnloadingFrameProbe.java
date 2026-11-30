@@ -97,6 +97,8 @@ public final class UnloadingFrameProbe implements ModInitializer {
                 actor.setGameMode(GameType.SURVIVAL);
                 for (Direction face : Direction.values()) direction(face);
                 filtersAndFailure();
+                sharedFrames();
+                sharedSelectedSlot();
                 doubleChest();
                 sided();
                 saturatedBelt();
@@ -154,7 +156,7 @@ public final class UnloadingFrameProbe implements ModInitializer {
                 net.fabricmc.fabric.api.networking.v1.context.PacketContext.get(), level.registryAccess());
         require(wire.is(Items.ITEM_FRAME), "Polymer sends a native item frame to vanilla clients");
         for (var line : new ItemStack(Content.UNLOADING_FRAME).get(DataComponents.LORE).lines())
-            require(line.getStyle().getColor().getValue() == 0xffffff && !line.getStyle().isItalic(), "frame lore is white and non-italic");
+            require(line.getStyle().getColor().getValue() == 0x55ffff && !line.getStyle().isItalic(), "frame lore is aqua and non-italic");
     }
 
     private ItemFrame place(BlockPos support, Direction face, boolean custom) {
@@ -216,7 +218,13 @@ public final class UnloadingFrameProbe implements ModInitializer {
         source.setItem(1, namedDirt().copyWithCount(5));
         frame.setItem(new ItemStack(Items.DIRT), false);
         source.setItem(0, ItemStack.EMPTY);
-        require(!UnloadingFrames.unload(level, frame), "same item with different components does not pass an exact filter");
+        require(UnloadingFrames.unload(level, frame) && source.getItem(1).isEmpty(),
+                "same item type passes the frame filter even when components differ");
+        var typeOnlyDrops = dropsNear(pos);
+        require(typeOnlyDrops.size() == 1 && ItemStack.isSameItemSameComponents(typeOnlyDrops.getFirst().getItem(), namedDirt()),
+                "type-only filtering preserves the extracted stack's components");
+        typeOnlyDrops.forEach(ItemEntity::discard);
+        source.setItem(1, namedDirt().copyWithCount(5));
         frame.setItem(namedDirt(), false);
         put(frame.getPos(), Blocks.STONE.defaultBlockState());
         require(!UnloadingFrames.unload(level, frame) && source.getItem(1).getCount() == 5, "blocked output never consumes inventory");
@@ -232,17 +240,142 @@ public final class UnloadingFrameProbe implements ModInitializer {
         frame.discard();
     }
 
+    private void sharedFrames() {
+        // Keep the four output cells away from the simultaneously ticking hopper fixture.
+        var pos = new BlockPos(105, 94, 113);
+        put(pos, Blocks.BARREL.defaultBlockState());
+        ItemFrame first = fixtureFrame(pos, Direction.NORTH);
+        ItemFrame second = fixtureFrame(pos, Direction.SOUTH);
+        ItemFrame mismatched = fixtureFrame(pos, Direction.WEST);
+        ItemFrame blocked = fixtureFrame(pos, Direction.EAST);
+        first.setItem(new ItemStack(Items.DIRT), false);
+        second.setItem(namedDirt(), false);
+        mismatched.setItem(new ItemStack(Items.STONE), false);
+        blocked.setItem(new ItemStack(Items.DIRT), false);
+        Container source = MachineInventory.containerAt(level, pos);
+        BlockPos belt = blocked.getPos().below(6);
+        for (int y = pos.getY() - 1; y > belt.getY(); y--)
+            put(new BlockPos(blocked.getPos().getX(), y, blocked.getPos().getZ()), Blocks.AIR.defaultBlockState());
+        put(belt, Content.MECHANICAL_CONVEYOR.defaultBlockState().setValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.DOWN));
+        List<ItemEntity> backlog = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            ItemEntity item = new ItemEntity(level, belt.getX() + .3 + i * .1, belt.getY() + 1.5,
+                    belt.getZ() + .5, new ItemStack(Items.DIRT));
+            item.setNoGravity(true);
+            if (!level.addFreshEntity(item)) throw new AssertionError("failed to prepare shared-frame conveyor backlog");
+            backlog.add(item);
+        }
+
+        source.setItem(0, new ItemStack(Items.DIRT, 5));
+        require(UnloadingFrames.unload(level, first) && source.getItem(0).isEmpty(),
+                "one source stack is extracted once for the matching frame group");
+        require(droppedFrom(first, Items.DIRT) == 3 && droppedFrom(second, Items.DIRT) == 2
+                        && droppedFrom(mismatched, Items.DIRT) == 0 && droppedFrom(blocked, Items.DIRT) == 0,
+                "odd stack remainder excludes mismatched filters and full-conveyor frames");
+        clearFrameDrops(first, second, mismatched, blocked);
+
+        source.setItem(0, new ItemStack(Items.DIRT, 5));
+        require(UnloadingFrames.unload(level, first), "second shared stack unloads");
+        require(droppedFrom(first, Items.DIRT) == 2 && droppedFrom(second, Items.DIRT) == 3,
+                "odd stack remainder rotates to the other frame on the next unload");
+        clearFrameDrops(first, second, mismatched, blocked);
+
+        source.setItem(0, new ItemStack(Items.DIRT, 1));
+        require(UnloadingFrames.unload(level, first), "single item unloads to one available frame");
+        int firstSingle = droppedFrom(first, Items.DIRT);
+        int secondSingle = droppedFrom(second, Items.DIRT);
+        require(firstSingle + secondSingle == 1, "single item is assigned to exactly one frame");
+        clearFrameDrops(first, second, mismatched, blocked);
+        source.setItem(0, new ItemStack(Items.DIRT, 1));
+        require(UnloadingFrames.unload(level, first)
+                        && droppedFrom(first, Items.DIRT) == secondSingle
+                        && droppedFrom(second, Items.DIRT) == firstSingle,
+                "single-item destination rotates to the other frame");
+        clearFrameDrops(first, second, mismatched, blocked);
+
+        first.setItem(new ItemStack(Items.DIRT), false);
+        second.setItem(new ItemStack(Items.STONE), false);
+        source.setItem(0, new ItemStack(Items.DIRT, 3));
+        source.setItem(1, new ItemStack(Items.STONE, 3));
+        long due = level.getGameTime() - 1;
+        ((AttachmentTarget) first).setAttached(UnloadingFrameItem.NEXT_WORK, due);
+        ((AttachmentTarget) second).setAttached(UnloadingFrameItem.NEXT_WORK, due);
+        UnloadingFrames.tick(first);
+        UnloadingFrames.tick(second);
+        require(source.getItem(0).getCount() + source.getItem(1).getCount() == 3
+                        && droppedFrom(first, Items.DIRT) + droppedFrom(second, Items.DIRT)
+                        + droppedFrom(first, Items.STONE) + droppedFrom(second, Items.STONE)
+                        + droppedFrom(mismatched, Items.STONE) == 3,
+                "multiple frames share one one-second container timer");
+        clearFrameDrops(first, second, mismatched, blocked);
+        backlog.forEach(ItemEntity::discard);
+        first.discard(); second.discard(); mismatched.discard(); blocked.discard();
+    }
+
+    private void sharedSelectedSlot() {
+        var pos = new BlockPos(124, 90, 122);
+        put(pos, Blocks.BARREL.defaultBlockState());
+        ItemFrame filtered = fixtureFrame(pos, Direction.NORTH);
+        ItemFrame unfiltered = fixtureFrame(pos, Direction.SOUTH);
+        filtered.setItem(new ItemStack(Items.DIRT), false);
+        unfiltered.setItem(ItemStack.EMPTY, false);
+        Container source = MachineInventory.containerAt(level, pos);
+        source.setItem(0, new ItemStack(Items.STONE, 5));
+        source.setItem(1, new ItemStack(Items.DIRT, 5));
+        require(UnloadingFrames.unload(level, filtered) && source.getItem(0).getCount() == 5
+                        && source.getItem(1).isEmpty(),
+                "filtered frame selects its later matching source slot");
+        require(droppedFrom(filtered, Items.DIRT) == 3 && droppedFrom(unfiltered, Items.DIRT) == 2,
+                "unfiltered frame shares the selected slot even when its first slot differs");
+        clearFrameDrops(filtered, unfiltered);
+        filtered.discard(); unfiltered.discard();
+    }
+
+    private int droppedFrom(ItemFrame frame, net.minecraft.world.item.Item item) {
+        var face = frame.getDirection();
+        Vec3 spawn = frame.position().add(face.getStepX() * .3, face.getStepY() * .3 - .125, face.getStepZ() * .3);
+        return level.getEntitiesOfClass(ItemEntity.class, new AABB(spawn, spawn).inflate(.55),
+                entity -> !entity.isRemoved() && entity.getItem().is(item)).stream()
+                .mapToInt(entity -> entity.getItem().getCount()).sum();
+    }
+
+    private void clearFrameDrops(ItemFrame... group) {
+        for (ItemFrame frame : group) {
+            var face = frame.getDirection();
+            Vec3 spawn = frame.position().add(face.getStepX() * .3,
+                    face.getStepY() * .3 - .125, face.getStepZ() * .3);
+            level.getEntitiesOfClass(ItemEntity.class, new AABB(spawn, spawn).inflate(.55)).forEach(ItemEntity::discard);
+        }
+    }
+
+    private ItemFrame fixtureFrame(BlockPos support, Direction face) {
+        ItemFrame frame = new ItemFrame(level, support.relative(face), face);
+        require(frame.survives(), "fixture item frame has a valid native support on " + face);
+        UnloadingFrames.mark(frame);
+        require(level.addFreshEntity(frame), "fixture item frame is added on " + face);
+        frames.add(frame);
+        return frame;
+    }
+
     private void doubleChest() {
         var pos = new BlockPos(110, 90, 110);
-        var frame = place(pos, Direction.NORTH, true);
         var left = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.LEFT);
         put(pos, left);
-        put(ChestBlock.getConnectedBlockPos(pos, left), left.setValue(ChestBlock.TYPE, ChestType.RIGHT));
+        BlockPos mate = ChestBlock.getConnectedBlockPos(pos, left);
+        put(mate, left.setValue(ChestBlock.TYPE, ChestType.RIGHT));
+        var frame = fixtureFrame(pos, Direction.NORTH);
+        var otherHalfFrame = fixtureFrame(mate, Direction.NORTH);
+        frame.setItem(new ItemStack(Items.DIAMOND), false);
+        otherHalfFrame.setItem(new ItemStack(Items.DIAMOND), false);
         var source = MachineInventory.containerAt(level, pos);
         require(source != null && source.getContainerSize() == 54, "native double chest resolves both halves");
         source.setItem(53, new ItemStack(Items.DIAMOND, 2));
-        require(UnloadingFrames.unload(level, frame) && source.getItem(53).isEmpty(), "frame unloads from the other chest half");
-        frame.discard(); dropsNear(pos).forEach(ItemEntity::discard);
+        require(UnloadingFrames.unload(level, frame) && source.getItem(53).isEmpty(),
+                "two frames on separate double-chest halves share one source stack");
+        require(droppedFrom(frame, Items.DIAMOND) == 1 && droppedFrom(otherHalfFrame, Items.DIAMOND) == 1,
+                "container grouping includes frames on both chest halves");
+        frame.discard(); otherHalfFrame.discard(); dropsNear(pos).forEach(ItemEntity::discard);
     }
 
     private void sided() {

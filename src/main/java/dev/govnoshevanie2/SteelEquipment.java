@@ -53,8 +53,7 @@ public final class SteelEquipment {
         items.put("steel_bow", Content.item("steel_bow", p -> new SteelBowItem(Content.withDescriptions(p,
                 "item.govnoshevanie2.steel_bow.description", "item.govnoshevanie2.steel_bow.description.2")
                 .durability(384).enchantable(14).repairable(REPAIRS))));
-        items.put("steel_fishing_rod", Content.item("steel_fishing_rod", p -> new SteelFishingRodItem(Content.withDescriptions(p,
-                "item.govnoshevanie2.steel_fishing_rod.description")
+        items.put("steel_fishing_rod", Content.item("steel_fishing_rod", p -> new SteelFishingRodItem(p
                 .stacksTo(1).enchantable(14)
                 .component(DataComponents.MAX_DAMAGE, null)
                 .component(DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE)

@@ -91,8 +91,8 @@ public final class MiningWorkProbe implements ModInitializer {
             var lore = new net.minecraft.world.item.ItemStack(item).get(net.minecraft.core.component.DataComponents.LORE);
             require(lore != null && !lore.lines().isEmpty(), "instruction has generator output lore");
             var style = lore.lines().getFirst().getStyle();
-            require(style.getColor() != null && style.getColor().getValue() == 0xFFFFFF && !style.isItalic(),
-                    "instruction generator output is white without italic");
+            require(style.getColor() != null && style.getColor().getValue() == 0x55FFFF && !style.isItalic(),
+                    "instruction generator output is aqua without italic");
         }
         verifyCoreArea();
         finish(null);

@@ -1,0 +1,171 @@
+package dev.govnoshevanie2;
+
+import com.google.gson.GsonBuilder;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Observes a real client riding the high-speed minecart fixture, then walking after dismount. */
+public final class MinecartSpeedClientProbe implements ClientModInitializer {
+    private static Path work;
+    private static final List<Map<String, Object>> rideSamples = new ArrayList<>();
+    private static int corrections, correctionsAfterDismount, nativeDismountTeleports;
+    private static final List<Map<String, Object>> correctionPackets = new ArrayList<>();
+    private static volatile int phase;
+    private int ticks, phaseTicks, stableTicks;
+    private boolean authenticated, readyWritten, finished;
+    private double previousX, maxTickDelta, walkStartX, walkStartZ;
+
+    @Override public void onInitializeClient() {
+        ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        System.out.println("[minecart-speed-client] waiting for native minecart fixture");
+    }
+
+    public static void recordCorrection(int packetId, Vec3 position) {
+        if (phase < 1 || phase > 4) return;
+        if (phase == 2) corrections++;
+        // LivingEntity.dismountVehicle -> dismountTo -> ServerPlayer.teleportTo
+        // sends one native exit-position packet. Further walking must not lag back.
+        if (phase == 3) nativeDismountTeleports++;
+        if (phase == 4) correctionsAfterDismount++;
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("phase", phase); row.put("packet_id", packetId);
+        row.put("target", position.toString()); correctionPackets.add(row);
+    }
+
+    private void tick(Minecraft minecraft) {
+        if (finished) return;
+        if (++ticks > 1400) { finish(minecraft, "TIMEOUT"); return; }
+        if (minecraft.player == null || minecraft.level == null || minecraft.gui.screen() != null) return;
+        ServerData server = minecraft.getCurrentServer();
+        if (server != null && server.getResourcePackStatus() != ServerData.ServerPackStatus.ENABLED)
+            server.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
+        if (!authenticated) {
+            minecraft.player.connection.sendCommand("register gv2-minecart-speed gv2-minecart-speed");
+            minecraft.player.connection.sendCommand("login gv2-minecart-speed");
+            authenticated = true;
+            return;
+        }
+        if (work == null) work = Path.of(System.getProperty("gv2.minecartWork",
+                minecraft.gameDirectory.toPath().resolve("../.tools/minecart-speed-check").normalize().toString()));
+        if (!readyWritten) {
+            try { Files.createDirectories(work); Files.writeString(work.resolve("client-ready"), "ready"); readyWritten = true; }
+            catch (Exception e) { finish(minecraft, "READY_FILE_FAILED: " + e); }
+            return;
+        }
+        if (!Files.exists(work.resolve("server-ready"))) return;
+
+        var player = minecraft.player;
+        if (phase == 0) {
+            AbstractMinecart cart = findMinecart(minecraft);
+            if (cart == null) return;
+            attemptMount(minecraft, cart);
+            phase = 1; phaseTicks = 1;
+            return;
+        }
+        if (phase == 1) {
+            if (player.isPassenger()) {
+                if (++stableTicks >= 5) {
+                    phase = 2; phaseTicks = 0; previousX = player.getX();
+                    corrections = 0; correctionPackets.clear(); rideSamples.clear();
+                    System.out.println("[minecart-speed-client] mounted; collecting high-speed trace");
+                }
+            } else if (++phaseTicks > 120) finish(minecraft, "MOUNT_FAILED");
+            else if (phaseTicks % 10 == 0) {
+                AbstractMinecart cart = findMinecart(minecraft);
+                if (cart != null) attemptMount(minecraft, cart);
+            }
+            return;
+        }
+        if (phase == 2) {
+            if (!player.isPassenger()) { finish(minecraft, "DISMOUNTED_BEFORE_SPEED_CASE"); return; }
+            phaseTicks++;
+            double dx = player.getX() - previousX;
+            previousX = player.getX(); maxTickDelta = Math.max(maxTickDelta, Math.abs(dx));
+            Map<String, Object> sample = new LinkedHashMap<>();
+            sample.put("tick", phaseTicks); sample.put("player_x", player.getX());
+            sample.put("delta_x", dx); sample.put("vehicle_x", player.getVehicle().getX());
+            sample.put("vehicle_vx", player.getVehicle().getDeltaMovement().x());
+            rideSamples.add(sample);
+            if (phaseTicks >= 80) {
+                minecraft.options.keyShift.setDown(true);
+                phase = 3; phaseTicks = 0; stableTicks = 0;
+            }
+            return;
+        }
+        if (phase == 3) {
+            if (player.isPassenger()) {
+                if (++phaseTicks > 100) finish(minecraft, "DISMOUNT_FAILED");
+                return;
+            }
+            minecraft.options.keyShift.setDown(false);
+            if (!player.onGround()) {
+                if (++phaseTicks > 100) finish(minecraft, "GROUND_SETTLE_FAILED");
+                return;
+            }
+            if (++stableTicks < 5) return;
+            minecraft.options.keyUp.setDown(true);
+            walkStartX = player.getX(); walkStartZ = player.getZ();
+            phase = 4; phaseTicks = 0; stableTicks = 0;
+            return;
+        }
+        if (phase == 4) {
+            phaseTicks++;
+            if (phaseTicks >= 30) {
+                minecraft.options.keyUp.setDown(false);
+                finish(minecraft, "COMPLETE");
+            }
+        }
+    }
+
+    private AbstractMinecart findMinecart(Minecraft minecraft) {
+        return minecraft.level.getEntitiesOfClass(AbstractMinecart.class,
+                new AABB(minecraft.player.blockPosition()).inflate(10.0), cart -> true).stream().findFirst().orElse(null);
+    }
+
+    private void attemptMount(Minecraft minecraft, AbstractMinecart cart) {
+        minecraft.player.setYRot(-90.0F); minecraft.player.setYHeadRot(-90.0F);
+        var interaction = minecraft.gameMode.interact(minecraft.player, cart,
+                new EntityHitResult(cart, cart.position()), InteractionHand.MAIN_HAND);
+        System.out.println("[minecart-speed-client] mount attempt=" + interaction + " minecart=" + cart.position());
+    }
+
+    private void finish(Minecraft minecraft, String reason) {
+        if (finished) return;
+        finished = true;
+        minecraft.options.keyUp.setDown(false); minecraft.options.keyShift.setDown(false);
+        long fastTicks = rideSamples.stream().filter(row -> Math.abs(((Number) row.get("delta_x")).doubleValue()) >= 1.8).count();
+        double walkDistance = phase >= 4 ? Math.hypot(minecraft.player.getX() - walkStartX,
+                minecraft.player.getZ() - walkStartZ) : 0.0;
+        boolean pass = "COMPLETE".equals(reason) && fastTicks >= 15 && corrections == 0
+                && nativeDismountTeleports == 1 && correctionsAfterDismount == 0 && walkDistance >= 2.0;
+        Map<String, Object> output = new LinkedHashMap<>();
+        output.put("status", pass ? "PASS" : "FAIL"); output.put("reason", reason);
+        output.put("mounted_ticks", rideSamples.size()); output.put("ticks_at_least_1_8_blocks", fastTicks);
+        output.put("max_player_dx_per_tick", maxTickDelta); output.put("position_corrections_during_ride", corrections);
+        output.put("walk_distance_after_dismount", walkDistance);
+        output.put("position_corrections_after_dismount", correctionsAfterDismount);
+        output.put("native_dismount_position_packets", nativeDismountTeleports);
+        output.put("ride_samples", rideSamples); output.put("correction_packets", correctionPackets);
+        try {
+            Files.createDirectories(work);
+            Files.writeString(work.resolve("client.json"), new GsonBuilder().setPrettyPrinting().create().toJson(output));
+            Files.writeString(work.resolve("client-finished"), pass ? "PASS" : "FAIL");
+        } catch (Exception e) { e.printStackTrace(); }
+        System.out.println("GV2_MINECART_SPEED_CLIENT " + new com.google.gson.Gson().toJson(output));
+        minecraft.stop();
+    }
+}

@@ -32,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.IdentityHashMap;
 
 /** Native creeper identity and targeting; persistent selection, ranged AI and visual-only blasts. */
 public final class ResonantCreeper {
@@ -116,6 +117,7 @@ public final class ResonantCreeper {
     static final class State implements AutoCloseable {
         final Creeper creeper;
         final ArrayList<WarningSphere> warnings = new ArrayList<>(4);
+        final ArrayList<CastRay> rays = new ArrayList<>(1);
         ServerPlayer victim;
         Vec3 anchor, direction;
         int waveTick;
@@ -125,6 +127,7 @@ public final class ResonantCreeper {
             if (player == null || !creeper.getSensing().hasLineOfSight(player)) { close(); return; }
             if (victim != player) { close(); victim = player; }
             var level = (ServerLevel)creeper.level();
+            for (int i = rays.size() - 1; i >= 0; i--) if (rays.get(i).tick()) rays.remove(i).close();
             for (int i = warnings.size()-1; i >= 0; i--) {
                 var warning = warnings.get(i);
                 if (warning.tick()) {
@@ -140,14 +143,49 @@ public final class ResonantCreeper {
             if (waveTick < SHOT_INTERVAL * SHOTS && waveTick % SHOT_INTERVAL == 0) {
                 var at = anchor.add(direction.scale(10 - waveTick / SHOT_INTERVAL * 5));
                 Vec3 center = surfaceCenter(level, at);
-                if (center != null) warnings.add(new WarningSphere(level, center));
+                if (center != null) {
+                    warnings.add(new WarningSphere(level, center));
+                    rays.add(new CastRay(creeper, center));
+                }
             }
             waveTick = (waveTick + 1) % WAVE_PERIOD;
         }
         @Override public void close() {
             for (var warning : warnings) warning.close();
             warnings.clear(); victim = null; waveTick = 0;
+            for (var ray : rays) ray.close();
+            rays.clear();
         }
+    }
+
+    private static final class CastRay implements AutoCloseable {
+        private final Creeper caster;
+        private final Vec3 end;
+        private final long started;
+        private final IdentityHashMap<ServerPlayer, WorldBeam> views = new IdentityHashMap<>();
+        CastRay(Creeper caster, Vec3 end) {
+            this.caster = caster; this.end = end; this.started = caster.level().getGameTime();
+            tick();
+        }
+        boolean tick() {
+            if (caster.isRemoved() || caster.level().getGameTime() - started >= 5) return true;
+            Vec3 start = caster.getEyePosition();
+            var iterator = views.entrySet().iterator();
+            while (iterator.hasNext()) {
+                var entry = iterator.next();
+                if (entry.getKey().isRemoved() || entry.getKey().level() != caster.level()
+                        || !WorldBeam.inRange(entry.getKey(), start, end)) { entry.getValue().close();iterator.remove(); }
+            }
+            for (var player : ((ServerLevel) caster.level()).players()) if (WorldBeam.inRange(player, start, end)) {
+                var beam = views.computeIfAbsent(player, viewer -> {
+                    var created = new WorldBeam(viewer, Govnoshevanie2.id("creeper_attack_laser"));
+                    created.style(.24f, 0xff8e32);created.startFade(started);return created;
+                });
+                beam.update(start, end);
+            }
+            return false;
+        }
+        @Override public void close() { views.values().forEach(WorldBeam::close); views.clear(); }
     }
 
     /** Search the seven-block vertical interval in already loaded chunks, including partial top faces. */

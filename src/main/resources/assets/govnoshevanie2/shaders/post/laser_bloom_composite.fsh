@@ -13,7 +13,11 @@ void main() {
     vec3 bloom = texture(BloomSampler, gl_FragCoord.xy / vec2(textureSize(SceneSampler, 0))).rgb;
     int marker = int(round(scene.a * 255.0));
     bool taggedSurface = texelFetch(DepthSampler, pixel, 0).r > 0.0
-        && (marker == RED_LASER_SCENE_TAG || marker == CYAN_LASER_SCENE_TAG || marker == ABSORPTION_LASER_SCENE_TAG);
+        && (marker == RED_LASER_SCENE_TAG || marker == CYAN_LASER_SCENE_TAG
+            || (marker >= ABSORPTION_LASER_SCENE_TAG && marker <= ABSORPTION_LASER_LAST_TAG)
+            || marker == YELLOW_LASER_SCENE_TAG);
     float alpha = taggedSurface ? 1.0 : scene.a;
-    fragColor = vec4(scene.rgb + bloom * 1.3, alpha);
+    vec3 glow = clamp(bloom * 1.3, 0.0, 1.0);
+    // Screen blend adds colored light without washing the beam or its hue to white.
+    fragColor = vec4(1.0 - (1.0 - scene.rgb) * (1.0 - glow), alpha);
 }

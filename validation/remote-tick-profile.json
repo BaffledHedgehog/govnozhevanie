@@ -1,0 +1,112 @@
+{
+  "source": {
+    "remote_jfr": "debug/server-2026-11-30-235856.jfr",
+    "remote_report": "debug/jfr-report-server-2026-11-30-235856.json",
+    "report_duration_ms": 41220,
+    "report_started_epoch": 1796072336279,
+    "report_ended_epoch": 1796072377500
+  },
+  "gc": {
+    "collector": "G1 (from jdk.GarbageCollection event names G1New/G1Old/G1Full)",
+    "gc_collection_events": 31,
+    "top_level_jdk_GCPhasePause_events": 36,
+    "top_level_pause_total_ms": 6234.418,
+    "top_level_max_pause_ms": 1014.584,
+    "pause_causes_by_jdk_GarbageCollection_gcId": [
+      {
+        "cause": "Heap Inspection Initiated GC",
+        "pause_count": 4,
+        "pause_total_ms": 3717.293,
+        "max_pause_ms": 1014.584,
+        "max_pause_gc_id": 2053,
+        "max_pause_collection": "G1Full",
+        "max_pause_start": "2026-11-30T23:58:56.543852933+03:00",
+        "max_collection_event_ms": 1014.584,
+        "max_collection_event_gc_id": 2053,
+        "max_collection_sum_pause_ms": 1014.584
+      },
+      {
+        "cause": "G1 Humongous Allocation",
+        "pause_count": 25,
+        "pause_total_ms": 1526.976,
+        "max_pause_ms": 190.997,
+        "max_pause_gc_id": 2066,
+        "max_pause_collection": "G1New",
+        "max_pause_start": "2026-11-30T23:59:18.550530436+03:00",
+        "max_collection_event_ms": 2587.591,
+        "max_collection_event_gc_id": 2082,
+        "max_collection_sum_pause_ms": 76.188
+      },
+      {
+        "cause": "G1 Evacuation Pause",
+        "pause_count": 7,
+        "pause_total_ms": 990.15,
+        "max_pause_ms": 239.877,
+        "max_pause_gc_id": 2061,
+        "max_pause_collection": "G1New",
+        "max_pause_start": "2026-11-30T23:59:09.406735937+03:00",
+        "max_collection_event_ms": 239.877,
+        "max_collection_event_gc_id": 2061,
+        "max_collection_sum_pause_ms": 239.877
+      }
+    ]
+  },
+  "interpretation": {
+    "explicit_system_gc_cause_seen": false,
+    "metadata_threshold_cause_seen": false,
+    "heap_inspection_gc_cause_seen": true,
+    "caveats": [
+      "The 1.015 s maximum top-level stop-the-world pause is gcId 2053, cause Heap Inspection Initiated GC; this is not reported as System.gc or Metadata GC Threshold. Its exact caller is not encoded by the GC cause event.",
+      "The largest G1 Humongous Allocation jdk.GarbageCollection event lasted 2.588 s (gcId 2082), but its sumOfPauses is 76.188 ms; collection event duration includes concurrent phases and is not one 2.588 s stop-the-world stall.",
+      "Do not add nested GCPhasePauseLevel events to top-level GCPhasePause; this calculation uses only jdk.GCPhasePause and correlates gcId to jdk.GarbageCollection.",
+      "This is a 41.22 s single window and does not establish cause of separate reported 2 s stalls."
+    ]
+  },
+  "jfc_confounds": {
+    "file": "flightrecorder-config.jfc",
+    "event": "jdk.ObjectCount",
+    "enabled": true,
+    "period": "everyChunk",
+    "assessment": "Strong confound for the four Heap Inspection Initiated GC events in the previous JFR capture. Do not attribute ordinary pauses or unrelated stalls to it without a separate profile."
+  },
+  "carpet": {
+    "source": "installed Fabric Carpet 26.3+v260915",
+    "command": "/profile health 1200",
+    "registered_command": "Carpet ProfileCommand registers /profile health <ticks>; accepted range 20?24000; invokes CarpetProfiler.prepare_tick_report",
+    "duration_ticks": 1200,
+    "output_timestamp_remote": "00:59:18",
+    "sections_average_ms": {
+      "average_tick_time": 1.592,
+      "network": 0.157,
+      "async_tasks": 1.585,
+      "carpet": 0.011,
+      "overworld": {
+        "block_entities": 0.505,
+        "schedule_ticks": 0.608,
+        "random_ticks": 2.235,
+        "unloading": 0.058,
+        "block_events": 0.315,
+        "entities": 7.807,
+        "environment": 0.303,
+        "spawning": 6.622
+      },
+      "the_nether": {
+        "entities": 0.027,
+        "spawning": 0.018
+      },
+      "the_rest_residual": -18.659
+    },
+    "not_reported_sections": [
+      "autosave",
+      "chunk IO / chunk loading",
+      "explicit per-tick maximum or percentile"
+    ],
+    "caveats": [
+      "This is the Carpet time-section report for 1200 server ticks; it does not report a max/p99 or a thread CPU profile.",
+      "Section averages are not additive: the printed ?The Rest, whatever that might be? residual is negative (-18.659 ms). Do not use the individual values to infer exclusive per-tick costs or sum them into total tick time.",
+      "The output has high per-dimension sections (overworld entities and spawning) despite 1.592 ms average_tick_time, so treat per-section times as profiler instrumentation totals/overlapping spans until their exact placement is separately verified.",
+      "No autosave or chunk IO category appeared in the actual output, so this capture does not quantify those costs.",
+      "This remote capture was read-only; no settings, files, or server lifecycle actions were changed."
+    ]
+  }
+}

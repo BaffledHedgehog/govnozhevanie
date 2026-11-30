@@ -78,8 +78,8 @@ public final class PresentationProbe implements ModInitializer {
                     var lore = item.getDefaultInstance().getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
                     require(!lore.lines().isEmpty(), "item description missing");
                     for (var line : lore.lines()) require(Boolean.FALSE.equals(line.getStyle().isItalic())
-                            && line.getStyle().getColor() != null && line.getStyle().getColor().getValue() == 0xFFFFFF,
-                            "description is not white/nonitalic");
+                            && line.getStyle().getColor() != null && line.getStyle().getColor().getValue() == 0x55FFFF,
+                            "description is not aqua/nonitalic");
                 }
                 // Scope geometry has no distance cutoff, and runs preserve exactly the ore voxels.
                 var ores = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
@@ -141,7 +141,7 @@ public final class PresentationProbe implements ModInitializer {
                         "serenotenous_orb_from_shards"}) require(recipePlayer.getRecipeBook().contains(
                                 ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id(recipe))), "book did not unlock " + recipe);
                 result = "{\"status\":\"PASS\",\"echo_parts\":6,\"pose_frozen\":true,\"positive_culling\":true,"
-                        + "\"ore_through_wall_volume\":true,\"ore_range_test\":511,\"private_proxy_cleanup\":true,\"recipe_book_unlocks\":5,\"white_nonitalic_descriptions\":true}";
+                        + "\"ore_through_wall_volume\":true,\"ore_range_test\":511,\"private_proxy_cleanup\":true,\"recipe_book_unlocks\":5,\"aqua_nonitalic_descriptions\":true}";
             } catch (Throwable failure) {
                 failure.printStackTrace();
                 result = "{\"status\":\"FAIL\"}";

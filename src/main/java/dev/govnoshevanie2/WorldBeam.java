@@ -22,6 +22,7 @@ final class WorldBeam implements AutoCloseable {
     private final ItemStack model;
     private float width = .4f;
     private int tint = -1;
+    private int fadeColor = -1;
     private Vec3 lastStart,lastEnd;
     WorldBeam(ServerPlayer viewer,boolean connected){
         this(viewer,Govnoshevanie2.id(connected?"laser_link_red":"laser_link_yellow"));
@@ -37,6 +38,14 @@ final class WorldBeam implements AutoCloseable {
         model.set(DataComponents.CUSTOM_MODEL_DATA,new CustomModelData(java.util.List.of(),java.util.List.of(),java.util.List.of(),java.util.List.of(rgb)));
         for(var part:parts.values())part.setItem(model.copy());
         lastStart=null;
+    }
+    /** The private orange material fades on the client between server ticks. */
+    void startFade(long gameTime) {
+        fadeColor = 0xFD0000 | Math.floorMod(gameTime, 24000);
+        for (var part : parts.values()) {
+            part.setGlowing(true);
+            part.setGlowColorOverride(fadeColor);
+        }
     }
     void update(Vec3 start,Vec3 end){
         boolean changed=!start.equals(lastStart)||!end.equals(lastEnd);
@@ -62,6 +71,7 @@ final class WorldBeam implements AutoCloseable {
                 display.setBrightness(Brightness.FULL_BRIGHT);display.setShadowRadius(0);display.setShadowStrength(0);
                 display.setDisplaySize(0,0);display.setViewRange(Math.max(8,(float)radius/64+1));
                 display.setTeleportDuration(1);display.setInterpolationDuration(1);
+                if (fadeColor != -1) { display.setGlowing(true);display.setGlowColorOverride(fadeColor); }
                 parts.put(i,display);holder.addElement(display);
             }
             display.setOverridePos(start.add(unit.scale((a+b)/2)));

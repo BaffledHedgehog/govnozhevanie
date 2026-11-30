@@ -3,7 +3,7 @@
   "textures": {
     "side": "govnoshevanie2:block/steel_furnace_side_lit",
     "front": "govnoshevanie2:block/steel_furnace_front",
-    "top": "govnoshevanie2:block/steel_furnace_top_lit",
+    "top": "govnoshevanie2:block/steel_furnace_top",
     "particle": "govnoshevanie2:block/steel_furnace_side_lit"
   },
   "elements": [
@@ -20,7 +20,7 @@
       ],
       "faces": {
         "down": {
-          "texture": "#side"
+          "texture": "#top"
         },
         "up": {
           "texture": "#top"

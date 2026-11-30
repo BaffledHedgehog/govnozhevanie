@@ -28,6 +28,7 @@ layout(location = 5) in vec2 texCoord0;
 #ifdef GLINT
 layout(location = 6) in vec2 texCoordGlint;
 #endif
+layout(location = 7) in vec2 laserModelPosition;
 
 #ifndef OIT_ALPHA_ONLY
 layout(location = 0) out vec4 fragColor;
@@ -57,23 +58,37 @@ vec4 calculateFinalColor(vec4 color) {
 
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
+    if (all(equal(ivec4(round(color * 255.0)), ivec4(255, 142, 50, 244)))) discard;
     ivec4 laserTexel = ivec4(round(color * 255.0));
     bool exchangerLaser = all(equal(laserTexel, ivec4(255, 35, 30, 255)));
     bool minerLaser = all(equal(laserTexel, ivec4(15, 225, 255, 255)));
+    bool yellowLaser = all(equal(laserTexel, ivec4(255, 235, 36, 255)));
     bool absorptionLaser = all(equal(laserTexel, ivec4(14, 52, 91, 255)));
     bool castingStar = all(equal(laserTexel, ivec4(254, 35, 30, 255)));
     bool crimsonCircle = vertexColor.b > 0.02 &&
         abs(vertexColor.r / vertexColor.b - 221.0 / 47.0) < 0.001 &&
         abs(vertexColor.g / vertexColor.b - 7.0 / 47.0) < 0.001;
+    // Smooth circles are composited from their private outline mask. Drawing
+    // them here would write depth and remove glass rendered behind the plane.
+    if (crimsonCircle) discard;
     vec4 materialColor = vertexColor;
-    if (crimsonCircle) materialColor.rgb = vec3(vertexColor.b / (47.0 / 255.0));
     if (absorptionLaser) { color = vec4(vertexColor.rgb, 1.0); materialColor.rgb = vec3(1.0); }
-    if (exchangerLaser || minerLaser) materialColor.rgb = vec3(1.0);
+    if (exchangerLaser || minerLaser || yellowLaser) materialColor.rgb = vec3(1.0);
     if (castingStar) {
         float pulse = vertexColor.r > 0.001 ? clamp(vertexColor.g / vertexColor.r, 0.0, 1.0) : 0.0;
         if (pulse <= 0.001) discard;
         color.rgb = vec3(1.0, 35.0 / 255.0, 30.0 / 255.0);
         materialColor.rgb = vec3(pulse);
+    }
+    // Keep the source texture's exact RGB signature for private material tagging,
+    // then shape only the beam materials into a bright center with colored edges.
+    // This uses model coordinates, not atlas UVs, so every face gets the same cross-section.
+    if (exchangerLaser || minerLaser || absorptionLaser || yellowLaser) {
+        // On each longitudinal face one model axis is fixed at the outside edge;
+        // the smaller absolute coordinate is the varying cross-section axis.
+        float beamRadius = min(abs(laserModelPosition.x), abs(laserModelPosition.y));
+        float core = 1.0 - smoothstep(0.012, 0.060, beamRadius);
+        color.rgb = mix(color.rgb, vec3(1.0), core * 0.94);
     }
     if (all(equal(ivec4(round(color * 255.0)), ivec4(91, 174, 203, 245)))) discard;
     // Adapted academy warning sphere material: preserve its translucent orange shell.
@@ -133,22 +148,18 @@ void main() {
     #ifdef OIT_ALPHA_ONLY
     executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
     #else
-    #ifndef OIT_ACCUMULATE
-    if (crimsonCircle) {
-        uint coverageHash = uint(gl_FragCoord.x) * 1664525u + uint(gl_FragCoord.y) * 1013904223u;
-        coverageHash ^= coverageHash >> 16u;
-        coverageHash *= 2246822519u;
-        if (float(coverageHash & 65535u) / 65535.0 >= clamp(color.a, 0.0, 1.0)) discard;
-        color.a = 1.0;
-    }
-    #endif
     fragColor = calculateFinalColor(color);
     // Carry private beam IDs in alpha to the always-run end-of-frame effect.
     // The scene remains fully depth tested; the post pass only blooms visible pixels.
     #ifndef OIT_ACCUMULATE
         if (exchangerLaser || castingStar) fragColor.a = float(RED_LASER_SCENE_TAG) / 255.0;
         else if (minerLaser) fragColor.a = float(CYAN_LASER_SCENE_TAG) / 255.0;
-        else if (absorptionLaser) fragColor.a = float(ABSORPTION_LASER_SCENE_TAG) / 255.0;
+        else if (absorptionLaser) {
+            // Preserve the dynamic hue separately from the almost-white core.
+            float stage = round(clamp((vertexColor.r * 255.0 - 27.0) / 228.0, 0.0, 1.0) * 19.0);
+            fragColor.a = (float(ABSORPTION_LASER_SCENE_TAG) + stage) / 255.0;
+        }
+        else if (yellowLaser) fragColor.a = float(YELLOW_LASER_SCENE_TAG) / 255.0;
     #endif
     #endif
 }
