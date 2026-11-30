@@ -40,7 +40,8 @@ final class DrillCracks {
     boolean hasVisual() { return !chunks.isEmpty(); }
 
     /** Return ticks until a stage change, or one while a bounded packet batch remains. */
-    int update(ServerLevel level, long patchKey, LongArrayList positions, long credit, int rate) {
+    int update(ServerLevel level, long patchKey, LongArrayList positions, long credit, long remainder,
+               int rate, int hardnessMilli) {
         if (removed) return Integer.MAX_VALUE;
         if (patch != patchKey) {
             if (!chunks.isEmpty()) {
@@ -111,7 +112,7 @@ final class DrillCracks {
                 }
             } else if (!chunk.joins.isEmpty()) pending = true;
         }
-        return pending ? 1 : delayToNextStage(credit, rate);
+        return pending ? 1 : delayToNextStage(credit, remainder, rate, hardnessMilli);
     }
 
     void cycleComplete(ServerLevel level) {
@@ -152,16 +153,15 @@ final class DrillCracks {
         return (int)(Math.max(0, credit) * 10 / DrillProductionData.WORK_PER_ROLL);
     }
 
-    private static int delayToNextStage(long credit, int rate) {
+    private static int delayToNextStage(long credit, long remainder, int rate, int hardnessMilli) {
         long work = Math.max(0, credit);
         long boundary = work >= DrillProductionData.WORK_PER_ROLL
                 ? DrillProductionData.WORK_PER_ROLL
                 : ((work / DrillProductionData.WORK_PER_ROLL) * DrillProductionData.WORK_PER_ROLL)
                     + ((work % DrillProductionData.WORK_PER_ROLL) * 10 / DrillProductionData.WORK_PER_ROLL + 1)
                     * DrillProductionData.WORK_PER_ROLL / 10;
-        long missing = Math.max(1, boundary - work);
-        long safeRate = Math.max(1, rate);
-        return (int)Math.max(1, Math.min(Integer.MAX_VALUE, (missing + safeRate - 1) / safeRate));
+        long delay = DrillWorkRate.ticksUntilWork(boundary, work, remainder, rate, hardnessMilli);
+        return (int)Math.max(1, Math.min(Integer.MAX_VALUE, delay));
     }
 
     private static void refreshViewers(ServerLevel level, ChunkVisual chunk) {

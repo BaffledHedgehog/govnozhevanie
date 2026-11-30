@@ -147,7 +147,7 @@ public final class MechanicsClientFixture implements ModInitializer {
         player.connection.send(new ClientboundSetHeldSlotPacket(0));
         initialized = true;
         System.out.println("GV2_MECHANICS_FIXTURE_READY player=" + PLAYER_NAME + " patch=" + patch.patchKey()
-                + " ores=8 credit=" + DrillProductionData.update(level, patch.patchKey(), now, 8).credit()
+                + " ores=8 credit=" + DrillProductionData.update(level, patch.patchKey(), now, 8, patch.averageHardnessMilli()).credit()
                 + " position=-598.5,315,480.5 facing=south pitch=15 items=slots0-8");
     }
 

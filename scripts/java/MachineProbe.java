@@ -480,14 +480,14 @@ public final class MachineProbe implements ModInitializer {
         long agedCursor = DrillProductionData.cursor(level, patchKey, now - 1_800);
         report.check("shared patch cursor is aged by three production intervals", agedCursor == now - 1_800,
                 "cursor=" + agedCursor + ", expected=" + (now - 1_800));
-        var initialProduction = DrillProductionData.update(level, patchKey, now, initialPatch.positions.size());
+        var initialProduction = DrillProductionData.update(level, patchKey, now, initialPatch.positions.size(), initialPatch.averageHardnessMilli());
         report.check("eight ores accumulate one roll per 600 ticks", initialProduction.due() == 3,
                 "due=" + initialProduction.due() + ", credit=" + initialProduction.credit());
         long expectedSequence = initialProduction.sequence() + 3;
 
         Set<UUID> beforeCatchup = entityIds(level);
         int wakePasses = 0;
-        while (DrillProductionData.update(level, patchKey, now, 8).due() > 0 && wakePasses++ < 24) {
+        while (DrillProductionData.update(level, patchKey, now, 8, DrillWorkRate.BASELINE_HARDNESS_MILLI).due() > 0 && wakePasses++ < 24) {
             for (BlockPos pos : initialDrills) ((LivingDrillBlockEntity)level.getBlockEntity(pos)).wake(level);
         }
         List<ItemEntity> catchupDrops = newItems(level, beforeCatchup);
@@ -496,7 +496,7 @@ public final class MachineProbe implements ModInitializer {
         long caughtUpCursor = DrillProductionData.cursor(level, patchKey, now);
         report.check("three drills share three catch-up rolls for one patch",
                 caughtUpCursor == now && totalCatchupIron == 3
-                        && DrillProductionData.update(level, patchKey, now, 8).sequence() == expectedSequence,
+                        && DrillProductionData.update(level, patchKey, now, 8, DrillWorkRate.BASELINE_HARDNESS_MILLI).sequence() == expectedSequence,
                 "cursor=" + caughtUpCursor + ", expected=" + now + ", raw iron=" + totalCatchupIron
                         + ", passes=" + wakePasses);
         report.check("shared drill output faces east", eastCatchupIron == totalCatchupIron,
@@ -523,7 +523,7 @@ public final class MachineProbe implements ModInitializer {
         // must invalidate the old scan, and the next election must choose a remaining active drill.
         List<BlockPos> allDrills = List.of(DRILL_POS, DRILL_POS_2, DRILL_POS_3, DRILL_POS_4);
         DrillProductionData.cursor(level, patchKey, now - 600);
-        long fallbackCursor = DrillProductionData.update(level, patchKey, now, patch.positions.size()).sequence();
+        long fallbackCursor = DrillProductionData.update(level, patchKey, now, patch.positions.size(), patch.averageHardnessMilli()).sequence();
         OrePatch electionPatch = new OrePatch(level, DRILL_ORE, false);
         OrePatch.Status electionStatus = electionPatch.step(256);
         BlockPos selected = null;
@@ -541,7 +541,7 @@ public final class MachineProbe implements ModInitializer {
         var productionTarget = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget)level.getChunkAt(DRILL_ORE);
         roundTripProduction(productionTarget, productionType, null);
         report.check("serialized patch roll sequence survives reload",
-                DrillProductionData.update(level, patchKey, now, patch.positions.size()).sequence() == fallbackCursor,
+                DrillProductionData.update(level, patchKey, now, patch.positions.size(), patch.averageHardnessMilli()).sequence() == fallbackCursor,
                 "shared roll sequence changed");
         if (selected != null) report.check("serialized random winner survives reload",
                 DrillProductionData.selected(level, patchKey, fallbackCursor, selected.asLong(),
@@ -588,7 +588,7 @@ public final class MachineProbe implements ModInitializer {
                 throw new ProbeAbort("16-ore XP patch not ready");
             long then = level.getGameTime() - 300;
             DrillProductionData.cursor(level, patch.patchKey(), then);
-            DrillProductionData.update(level, patch.patchKey(), then, 16);
+            DrillProductionData.update(level, patch.patchKey(), then, 16, patch.averageHardnessMilli());
             var before = entityIds(level);
             for (int pass = 0; pass < 3; pass++) {
                 for (var pos : List.of(DRILL_POS, DRILL_POS_2, DRILL_POS_3, DRILL_POS_4))
@@ -610,7 +610,7 @@ public final class MachineProbe implements ModInitializer {
         // Observe across native ticks and count stack totals so item merges cannot hide output.
         for (var pos : List.of(DRILL_POS, DRILL_POS_2, DRILL_POS_3, DRILL_POS_4))
             if (level.getBlockEntity(pos) instanceof LivingDrillBlockEntity drill) drill.wake(level);
-        long cursor = DrillProductionData.update(level, state.patch, level.getGameTime(), 8).sequence();
+        long cursor = DrillProductionData.update(level, state.patch, level.getGameTime(), 8, DrillWorkRate.BASELINE_HARDNESS_MILLI).sequence();
         if (cursor < state.expectedCursor) return false;
         int output = count(newItems(level, Set.of()), Items.RAW_IRON) - state.initialIron;
         report.check("removed election winner falls back without duplicating patch output",

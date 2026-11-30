@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /** Incremental 26-neighbour flood fill. Mixed natural ores belong to the same component. */
@@ -27,6 +28,7 @@ public final class OrePatch {
     public final LongOpenHashSet drillPositions = new LongOpenHashSet();
     private long patchKey = Long.MAX_VALUE;
     private boolean unloaded;
+    private long hardnessSumMilli;
 
     public OrePatch(ServerLevel level, BlockPos start, boolean minimumOnly) {
         this(level, start, minimumOnly, Long.MIN_VALUE);
@@ -43,19 +45,21 @@ public final class OrePatch {
         }
         else {
             remember(start.getX() >> 4, start.getZ() >> 4, chunk);
-            if (OreOrigins.isNatural(chunk, start, chunk.getBlockState(start))) add(start.asLong());
+            BlockState state = chunk.getBlockState(start);
+            if (OreOrigins.isNatural(chunk, start, state)) add(start.asLong(), state);
         }
     }
 
-    private void add(long packed) {
+    private void add(long packed, BlockState state) {
         seen.add(packed);
         queue.enqueue(packed);
         positions.add(packed);
+        BlockPos orePos = BlockPos.of(packed);
+        hardnessSumMilli += DrillWorkRate.hardnessMilli(state.getDestroySpeed(level, orePos));
         if (packed < patchKey) patchKey = packed;
         if (!minimumOnly) {
-            BlockPos ore = BlockPos.of(packed);
-            if (ore.getY() < level.getMaxY() - 1) {
-                BlockPos drillPos = ore.above();
+            if (orePos.getY() < level.getMaxY() - 1) {
+                BlockPos drillPos = orePos.above();
                 LevelChunk chunk = level.getChunkSource().getChunkNow(drillPos.getX() >> 4, drillPos.getZ() >> 4);
                 if (chunk != null && chunk.getBlockEntity(drillPos) instanceof LivingDrillBlockEntity) {
                     drills.add(drillPos.asLong());
@@ -67,6 +71,11 @@ public final class OrePatch {
 
     /** Stable for every complete scan of the same component, regardless of its starting ore. */
     public long patchKey() { return patchKey; }
+
+    /** Count-weighted mean destroy hardness, populated only from ores visited by this scan. */
+    public int averageHardnessMilli() {
+        return DrillWorkRate.averageHardnessMilli(hardnessSumMilli, positions.size());
+    }
 
     /** Chunk anchors sampled while traversing this patch, including empty border chunks. */
     LongOpenHashSet observedChunks() {
@@ -121,7 +130,7 @@ public final class OrePatch {
                 if (!remember(probe.getX() >> 4, probe.getZ() >> 4, chunk)) return Status.CHANGED;
                 var state = chunk.getBlockState(probe);
                 if (!OreOrigins.isNatural(chunk, probe, state)) continue;
-                add(packed);
+                add(packed, state);
                 if (minimumOnly && positions.size() >= MIN_SIZE) return Status.READY;
                 if (positions.size() >= MAX_SIZE) return Status.TOO_LARGE;
             }

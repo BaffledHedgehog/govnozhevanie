@@ -131,7 +131,7 @@ public final class LivingDrillBlockEntity extends BlockEntity {
             DrillProductionData.adopt(level, previousPatch, patchKey, now, legacyCursor);
             previousPatch = patchKey; legacyCursor = -1; setChanged();
         }
-        var production = DrillProductionData.update(level, patchKey, now, search.positions.size());
+        var production = DrillProductionData.update(level, patchKey, now, search.positions.size(), search.averageHardnessMilli());
         if (production == null) { schedule(level, 20); return; }
         long currentLeader = crackLeader(level, search);
         long formerLeader = crackLeader;
@@ -149,14 +149,15 @@ public final class LivingDrillBlockEntity extends BlockEntity {
             }
         }
         int crackDelay = ownsCracks
-                ? cracks.update(level, patchKey, search.positions, production.credit(), production.rate())
+                ? cracks.update(level, patchKey, search.positions, production.credit(), production.remainder(),
+                        production.rate(), production.hardnessMilli())
                 : Integer.MAX_VALUE;
         long sequence = production.sequence();
         long due = production.due();
         if (due == 0) {
-            long missing = DrillProductionData.WORK_PER_ROLL - production.credit();
-            int workDelay = (int)Math.max(1, Math.min(Integer.MAX_VALUE,
-                    (missing + production.rate() - 1) / production.rate()));
+            long workDelayLong = DrillWorkRate.ticksUntilWork(DrillProductionData.WORK_PER_ROLL,
+                    production.credit(), production.remainder(), production.rate(), production.hardnessMilli());
+            int workDelay = (int)Math.max(1, Math.min(Integer.MAX_VALUE, workDelayLong));
             schedule(level, Math.min(workDelay, crackDelay));
             return;
         }
@@ -169,7 +170,8 @@ public final class LivingDrillBlockEntity extends BlockEntity {
         if (rolls == 0) { schedule(level, 1); return; }
         var output = new ArrayList<ItemStack>();
         for (int i = 0; i < rolls; i++) {
-            production = DrillProductionData.update(level, patchKey, level.getGameTime(), search.positions.size());
+            production = DrillProductionData.update(level, patchKey, level.getGameTime(), search.positions.size(),
+                    search.averageHardnessMilli());
             sequence = production.sequence();
             if (production.due() == 0
                     || !DrillProductionData.selected(level, patchKey, sequence, worldPosition.asLong(), search.drills, search.drillPositions, level.getRandom())) break;
@@ -188,14 +190,18 @@ public final class LivingDrillBlockEntity extends BlockEntity {
         var facing = getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         for (var stack : output) Block.popResourceFromFace(level, worldPosition, facing, stack);
         if (!output.isEmpty()) level.playSound(null, worldPosition, Content.DRILL_LOOT, SoundSource.BLOCKS, 1.0F, 1.0F);
-        var next = DrillProductionData.update(level, patchKey, level.getGameTime(), search == null ? 8 : search.positions.size());
+        int nextRate = search == null ? 8 : search.positions.size();
+        int nextHardness = search == null ? production.hardnessMilli() : search.averageHardnessMilli();
+        var next = DrillProductionData.update(level, patchKey, level.getGameTime(), nextRate, nextHardness);
         if (next == null) { schedule(level, 20); return; }
         if (search == null) { cracks.reset(level); LivingDrillChunks.deactivate(level, worldPosition.asLong()); schedule(level, 1); }
         else if (next.due() > 0) schedule(level, 1);
         else {
             int workDelay = (int)Math.max(1, Math.min(Integer.MAX_VALUE,
-                    (DrillProductionData.WORK_PER_ROLL - next.credit() + next.rate() - 1) / next.rate()));
-            if (ownsCracks) crackDelay = cracks.update(level, patchKey, search.positions, next.credit(), next.rate());
+                    DrillWorkRate.ticksUntilWork(DrillProductionData.WORK_PER_ROLL, next.credit(), next.remainder(),
+                            next.rate(), next.hardnessMilli())));
+            if (ownsCracks) crackDelay = cracks.update(level, patchKey, search.positions, next.credit(),
+                    next.remainder(), next.rate(), next.hardnessMilli());
             schedule(level, Math.min(workDelay, crackDelay));
         }
     }
