@@ -3,9 +3,11 @@ param(
     [Parameter(Mandatory)][string]$JarPath,
     [string]$ModId = 'govnoshevanie2',
     [ValidateRange(1, 10)][int]$KeepBackups = 1,
-    [switch]$Remote
+    [switch]$Remote,
+    [switch]$RecoverWatchdogCrash
 )
 $ErrorActionPreference = 'Stop'
+if ($RecoverWatchdogCrash -and !$Remote) { throw 'Watchdog recovery is only supported for an offline remote server.' }
 if ($ModId -notmatch '^[a-z][a-z0-9_-]*$') { throw 'ModId must be a simple registry namespace.' }
 $root = Split-Path -Parent $PSScriptRoot
 $mods = Join-Path $root 'server\mods'
@@ -14,7 +16,9 @@ if ([IO.Path]::GetExtension($source) -ne '.jar') { throw 'JarPath must point to 
 if ($Remote) {
     if ($KeepBackups -ne 1) { throw 'Remote deployments retain one backup.' }
     if ($PSCmdlet.ShouldProcess('remote mods directory', 'Deploy verified jar after world/Ledger saves')) {
-        & python (Join-Path $PSScriptRoot 'remote-deploy.py') --jar $source --mod-id $ModId
+        $recoveryArguments = @()
+        if ($RecoverWatchdogCrash) { $recoveryArguments += '--recover-watchdog-crash' }
+        & python (Join-Path $PSScriptRoot 'remote-deploy.py') --jar $source --mod-id $ModId @recoveryArguments
         if ($LASTEXITCODE -ne 0) { throw 'Remote deployment failed; inspect the reported stage.' }
     }
     return

@@ -40,20 +40,34 @@ def mkdir(sftp,path):
     try:sftp.stat(path)
     except FileNotFoundError:sftp.mkdir(path)
 
-def confirm_stopped(sftp):
+def confirm_stopped(sftp,recover_watchdog_crash=False):
     with sftp.open('logs/latest.log','rb') as log:
         log.seek(max(0,sftp.stat('logs/latest.log').st_size-262144))
         tail=log.read().decode('utf8',errors='replace')
     drained=tail.rfind('Successfully drained database queue')
     stopping=tail.rfind('Stopping server')
+    if recover_watchdog_crash:
+        # Operator must first verify the process is offline in the hosting panel.
+        # A deadlocked tick cannot execute stop/save; require an actual native watchdog report.
+        startup=max(tail.rfind(marker) for marker in ['Loading Minecraft','Starting minecraft server version','Done ('])
+        fatal=tail.rfind('Considering it to be crashed, server will forcibly shutdown.')
+        reports=list(re.finditer(r'This crash report has been saved to: .*?(/crash-reports/(crash-[\w.-]+\.txt))',tail))
+        if fatal <= startup or not reports or reports[-1].start() <= fatal:
+            raise RuntimeError('Watchdog recovery requires a completed crash report from the latest startup')
+        with sftp.open(reports[-1].group(1).lstrip('/'),'rb') as report:
+            header=report.read(4096).decode('utf8',errors='replace')
+        if 'Description: Watching Server' not in header:
+            raise RuntimeError('Recovery report is not a native server-watchdog crash')
+        print('Recovering a stopped watchdog crash; the frozen tick could not finish world/Ledger saves.')
+        return
     if drained<0 or stopping<0 or drained<stopping:
         raise RuntimeError('Stop server and finish world/Ledger saves before deployment')
     # A fresh startup invalidates the previous save marker, even if it has not reached Done yet.
     if any(tail.rfind(marker)>drained for marker in ['Loading Minecraft','Starting minecraft server version','Done (']):
         raise RuntimeError('Server restarted after the last completed save')
 
-def deploy(sftp,source,mod_id):
-    confirm_stopped(sftp)
+def deploy(sftp,source,mod_id,recover_watchdog_crash=False):
+    confirm_stopped(sftp,recover_watchdog_crash)
     old=[name for name in sftp.listdir('mods') if name.endswith('.jar') and
          (name.startswith(mod_id) or mod_id=='govnoshevanie2' and name.startswith('serenoteny'))]
     if len(old)>1:raise RuntimeError('Multiple content jars found; refusing ambiguous replacement')
@@ -86,13 +100,15 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--jar',type=Path,required=True)
     parser.add_argument('--mod-id',default='govnoshevanie2')
+    parser.add_argument('--recover-watchdog-crash',action='store_true',
+                        help='Recover a native watchdog crash only after verifying the process is offline in the hosting panel')
     args=parser.parse_args()
     if not re.fullmatch('[a-z][a-z0-9_-]*',args.mod_id) or not args.jar.is_file() or args.jar.suffix!='.jar':
         parser.error('Expected an existing jar and a simple mod namespace')
     client=None
     try:
         client=connect()
-        with client.open_sftp() as sftp:deploy(sftp,args.jar.resolve(),args.mod_id)
+        with client.open_sftp() as sftp:deploy(sftp,args.jar.resolve(),args.mod_id,args.recover_watchdog_crash)
     except Exception as error:
         # Never expose a transport exception or URL containing runtime credentials.
         print('Remote deployment failed:',str(error) if isinstance(error,RuntimeError) else type(error).__name__)

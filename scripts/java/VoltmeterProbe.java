@@ -84,7 +84,12 @@ public final class VoltmeterProbe implements ModInitializer {
                     // Old instruments were persisted without wax after vanilla applied item components.
                     var legacy = meters.getFirst();legacy.setWaxed(false);legacy.setAllowedPlayerEditor(actor.getUUID());
                     ServerChunkEvents.CHUNK_LOAD.invoker().onChunkLoad(level, level.getChunkAt(legacy.getBlockPos()), false);
-                    require(legacy.isWaxed() && legacy.getPlayerWhoMayEdit() == null, "chunk load repairs old meter protection");
+                    require(!legacy.isWaxed() && actor.getUUID().equals(legacy.getPlayerWhoMayEdit()),
+                            "chunk-load callback records meters without mutating block entities");
+                } else if (ticks == 85) {
+                    var legacy = meters.getFirst();
+                    require(legacy.isWaxed() && legacy.getPlayerWhoMayEdit() == null,
+                            "next loaded-level tick repairs old meter protection");
                     finish(server, null);
                 }
             } catch (Throwable error) { error.printStackTrace();finish(server, error); }

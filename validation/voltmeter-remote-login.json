@@ -1,0 +1,20 @@
+{
+  "verification": "Native TCP login, configuration and PLAY; no renderer or movement verification",
+  "events": [
+    {
+      "event": "play",
+      "protocol": "play"
+    },
+    {
+      "result": "ok",
+      "seconds": 20,
+      "entityPackets": 21,
+      "metadataPackets": 45,
+      "expectedEntities": 0,
+      "stopSounds": 0,
+      "postEffects": 1,
+      "ordinaryPhaseHits": 0,
+      "sounds": {}
+    }
+  ]
+}

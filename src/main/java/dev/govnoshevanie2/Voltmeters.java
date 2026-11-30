@@ -50,11 +50,14 @@ public final class Voltmeters {
         ServerTickEvents.END_LEVEL_TICK.register(Voltmeters::tick);
     }
     private static void track(ServerLevel level,SignBlockEntity sign){
-        // Repair previously placed instruments too, before accepting any sign editor updates.
+        // CHUNK_LOAD can run before C2ME publishes the full chunk. Mutating a sign here
+        // calls Level.blockEntityChanged and synchronously waits for this same chunk.
+        ACTIVE.computeIfAbsent(level,ignored->new Long2ObjectOpenHashMap<>()).put(sign.getBlockPos().asLong(),new Meter(sign));
+    }
+    private static void lock(SignBlockEntity sign){
         if(!sign.isWaxed()||sign.getPlayerWhoMayEdit()!=null){
             sign.setWaxed(true);sign.setAllowedPlayerEditor(null);sign.setChanged();
         }
-        ACTIVE.computeIfAbsent(level,ignored->new Long2ObjectOpenHashMap<>()).put(sign.getBlockPos().asLong(),new Meter(sign));
     }
     private static void tick(ServerLevel level){
         var meters=ACTIVE.get(level);if(meters==null)return;
@@ -62,7 +65,12 @@ public final class Voltmeters {
         while(iterator.hasNext()){
             var meter=iterator.next();var sign=meter.sign;
             if(sign.isRemoved()){iterator.remove();continue;}
-            var pos=sign.getBlockPos();var state=sign.getBlockState();
+            var pos=sign.getBlockPos();
+            var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
+            if(chunk==null)continue;
+            if(chunk.getBlockEntity(pos)!=sign){iterator.remove();continue;}
+            lock(sign);
+            var state=sign.getBlockState();
             var support=state.getBlock() instanceof WallSignBlock?pos.relative(state.getValue(WallSignBlock.FACING).getOpposite()):pos.below();
             int voltage=CopperNetworks.voltage(level,support);meter.history.add(voltage);
             int min=meter.history.min(),max=meter.history.max();double average=Math.round(meter.history.average()*10)/10.0;
@@ -95,7 +103,7 @@ public final class Voltmeters {
         @Override protected boolean placeBlock(BlockPlaceContext context,BlockState state){
             if(!super.placeBlock(context,state))return false;
             if(context.getLevel() instanceof ServerLevel level&&level.getBlockEntity(context.getClickedPos()) instanceof SignBlockEntity sign){
-                ((AttachmentTarget)sign).setAttached(WOOD,wood);sign.setChanged();track(level,sign);
+                ((AttachmentTarget)sign).setAttached(WOOD,wood);sign.setChanged();lock(sign);track(level,sign);
             }
             return true;
         }
