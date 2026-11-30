@@ -63,35 +63,41 @@ cancel-duplicate-packet: true
 # Whether or not to ignore the rotation in duplicate packets
 ignore-duplicate-packet-rotation: false
 
-# Relaxed movement correction policy: tolerate small prediction errors without accumulating
-# long-lived debt. Checks and collision protection remain enabled; punishments stay alert-only.
+# Keep Simulation active for sustained movement detection, but require repeated prediction
+# errors before correction so transient collision changes (such as piston edges) do not lag back.
 Simulation:
     # How much should we multiply total advantage by when the player is legit
     # This is what the default config looks like (x axis = seconds, y axis = 1/1000 block): https://www.desmos.com/calculator/d4ufgxrxer
-    setback-decay-multiplier: 0.98
+    setback-decay-multiplier: 0.85
     # How large of an offset from the player's movement should we create a violation for?
     # Measured in blocks from the possible movement
     # We account for Optifine by switching trig tables but dropping this to 0.001 will reduce FastMath
     # flagging the anticheat if this compensation doesn't work...
-    threshold: 0.03
+    threshold: 0.10
     # How large of a violation in a tick before the player gets immediately setback?
     # -1 to disable
-    immediate-setback-threshold: 0.75
+    immediate-setback-threshold: -1
     # How large of an advantage over all ticks before we start to setback?
     # -1 to disable
-    max-advantage: 3
-    # Current decay is faster than the upstream default to clear transient desynchronization.
-    # This is to stop the player from gathering too many violations and never being able to clear them all
+    max-advantage: 8
+    # Cap accumulated prediction error while allowing enough room for sustained flight to reach setback.
     # Default advantage ceiling (x axis = seconds, y axis = 1/1000 block): https://www.desmos.com/calculator/4lovswdarj
-    max-ceiling: 6
+    max-ceiling: 16
     # Violation level threshold for setback
     # 1 for old behavior
-    setback-violation-threshold: 10
+    setback-violation-threshold: 20
 
 # Checks to see if a player entered a block during a movement
 Phase:
-    setbackvl: 10 # Glitching into blocks can allow wall climbing, plus this check is relatively stable
+    # Disable this check's internal setback; collision checks and flags remain active.
+    setbackvl: -1
     decay: 0.05
+
+# Keep ground-state detection and on-ground packet correction, but do not teleport for mismatches.
+GroundSpoof:
+    setbackvl: -1
+NoFall:
+    setbackvl: -1
 
 AirLiquidPlace:
     cancelvl: 0
@@ -116,12 +122,14 @@ NoSlow:
     # By default this is lower than other offs
     # Flags by 0.03-0.2 consistently with NoSlow on
     threshold: 0.03
-    # Allow repeated discrepancies before correcting item-use movement.
-    setbackvl: 15
+    # Disable this check's internal setback; prediction flags remain active.
+    setbackvl: -1
     # Decay's when the player uses an item AND is slowed by it
     decay: 0.05
 
 Knockback:
+    # Disable this check's internal setback; velocity tracking and vanilla physics remain active.
+    setbackvl: -1
     # How much should we multiply total advantage by when the player is legit
     setback-decay-multiplier: 0.98
     # How large of an offset from the player's velocity should we create a violation for?
@@ -138,16 +146,20 @@ Knockback:
 
 Explosion:
     threshold: 0.03
-    setbackvl: 10
+    # Disable this check's internal setback; explosion velocity tracking remains active.
+    setbackvl: -1
 
 TimerA:
-    setbackvl: 10
+    # Disable only timer-triggered position corrections; packet checks/cancellation remain active.
+    setbackvl: -1
     # Milliseconds that the player can accumulate for later use when they fall behind
     # Could potentially allow 1.8 fast use/fast heal/fast bow bypasses if set too high, 120 ms seems like a good balance
     drift: 120
 
 # This check limits abuse of the TimerA balance by preventing the player's movement falling too far behind realtime
 TimerLimit:
+    # Disable only timer-triggered position corrections; packet checks/cancellation remain active.
+    setbackvl: -1
     # Ping at which the check will start to limit timer balance, to prevent abuse.
     # Can cause some setbacks for legitimate players but only if they are over this ping threshold.
     # -1 to disable
@@ -156,11 +168,14 @@ TimerLimit:
 NegativeTimer:
     # Number of milliseconds lost while moving before we should start flagging
     drift: 1200
+    # Disable this check's internal setback; timer flags remain active.
+    setbackvl: -1
 
 # Same check method as TimerA, but for vehicles
 VehicleTimer:
     # Target 1.005 timer
-    setbackvl: 10
+    # Disable only timer-triggered position corrections; packet checks/cancellation remain active.
+    setbackvl: -1
 
 PacketOrderI:
     # enable if players are getting flagged for using 1.7 animations mods
