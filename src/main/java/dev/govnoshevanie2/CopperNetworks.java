@@ -71,10 +71,15 @@ public final class CopperNetworks {
         Direction face = towardSource.getOpposite();
         BlockPos receiver = pos.relative(face);
         BlockState receiverState = network.stateAt(receiver);
-        if (receiverState != null && CopperContacts.isCopperActuator(receiverState)) return 0;
         // Redstone wire reads neighboring conductors as full signal sources even though
         // its thin outline does not overlap the conductor's face-contact mask.
         if (receiverState != null && receiverState.is(Blocks.REDSTONE_WIRE)) return power;
+        // Copper output terminates at an actual redstone input. Feeding arbitrary
+        // full cubes lets vanilla strong-power forwarding relay it through lodestone,
+        // stone, or a moving piston head into a piston (including quasi-connectivity).
+        // Return -1 for other neighbors so native redstone behavior remains in charge.
+        if (receiverState == null || !CopperContacts.isRedstoneReceiver(receiverState)) return -1;
+        if (CopperContacts.isCopperActuator(receiverState)) return 0;
         return network.contact(pos.asLong(), receiver.asLong(), face) ? power : 0;
     }
     public static int voltage(ServerLevel level, BlockPos pos) {
