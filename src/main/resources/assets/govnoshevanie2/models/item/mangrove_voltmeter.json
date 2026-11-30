@@ -1,0 +1,6 @@
+{
+  "parent": "govnoshevanie2:item/voltmeter_overlay_base",
+  "textures": {
+    "layer0": "minecraft:item/mangrove_sign"
+  }
+}

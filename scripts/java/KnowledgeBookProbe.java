@@ -3,17 +3,11 @@ package dev.govnoshevanie2;
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.impl.networking.UntrackedPacketListener;
-import net.minecraft.network.Connection;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +16,6 @@ import net.minecraft.world.level.GameType;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,8 +28,7 @@ public final class KnowledgeBookProbe implements ModInitializer {
             var level = server.overworld();
             var actor = new ServerPlayer(server, level, new GameProfile(UUID.randomUUID(), "GV2BookProbe"),
                     ClientInformation.createDefault());
-            var packets = new ArrayList<Packet<?>>();
-            actor.connection = new RecordingListener(actor, packets);
+            var packets = new ProbePackets(actor).sent;
             actor.initInventoryMenu();
             actor.setPos(40.5, 85, .5);
             level.players().add(actor);
@@ -101,15 +93,5 @@ public final class KnowledgeBookProbe implements ModInitializer {
     private void require(boolean result, String message) {
         if (!result) throw new AssertionError(message);
         checks++;
-    }
-    private static final class RecordingListener extends ServerGamePacketListenerImpl implements UntrackedPacketListener {
-        private final List<Packet<?>> packets;
-        RecordingListener(ServerPlayer actor, List<Packet<?>> packets) {
-            super(actor.level().getServer(), new Connection(PacketFlow.SERVERBOUND), actor,
-                    CommonListenerCookie.createInitial(actor.getGameProfile(), false));
-            this.packets = packets;
-        }
-        @Override public void send(Packet<?> packet) { packets.add(packet); }
-        @Override public void send(Packet<?> packet, io.netty.channel.ChannelFutureListener listener) { packets.add(packet); }
     }
 }

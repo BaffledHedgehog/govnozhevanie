@@ -1,6 +1,6 @@
 {
   "model": {
-    "model": "minecraft:item/spruce_sign",
-    "type": "minecraft:model"
+    "type": "minecraft:model",
+    "model": "govnoshevanie2:item/spruce_voltmeter"
   }
 }

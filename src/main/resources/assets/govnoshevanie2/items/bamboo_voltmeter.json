@@ -1,6 +1,6 @@
 {
   "model": {
-    "model": "minecraft:item/bamboo_sign",
-    "type": "minecraft:model"
+    "type": "minecraft:model",
+    "model": "govnoshevanie2:item/bamboo_voltmeter"
   }
 }

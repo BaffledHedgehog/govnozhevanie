@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "1": "minecraft:poplar_sign",
+    "2": "minecraft:copper_ingot",
+    "3": "minecraft:iron_ingot"
+  },
+  "pattern": ["213"],
+  "result": {
+    "id": "govnoshevanie2:poplar_voltmeter"
+  }
+}

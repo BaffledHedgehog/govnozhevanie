@@ -1,6 +1,6 @@
 {
   "model": {
-    "model": "minecraft:item/pale_oak_sign",
-    "type": "minecraft:model"
+    "type": "minecraft:model",
+    "model": "govnoshevanie2:item/pale_oak_voltmeter"
   }
 }

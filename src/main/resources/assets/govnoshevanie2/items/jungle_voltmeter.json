@@ -1,6 +1,6 @@
 {
   "model": {
-    "model": "minecraft:item/jungle_sign",
-    "type": "minecraft:model"
+    "type": "minecraft:model",
+    "model": "govnoshevanie2:item/jungle_voltmeter"
   }
 }

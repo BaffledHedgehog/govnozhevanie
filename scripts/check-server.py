@@ -179,6 +179,10 @@ def asset_path(namespace: str, path: str, kind: str, suffix: str) -> str:
 
 def validate_assets(pack: zipfile.ZipFile, *, require_pack_metadata: bool = False) -> dict:
     names = {name for name in pack.namelist() if not name.endswith("/")}
+    # Layered item models may reuse vanilla sprites without copying them into our pack.
+    vanilla_path = Path.home() / ".gradle/caches/fabric-loom/26.3/minecraft-client.jar"
+    with zipfile.ZipFile(vanilla_path) as vanilla:
+        vanilla_textures = {name for name in vanilla.namelist() if name.startswith("assets/minecraft/textures/")}
     missing = sorted(REQUIRED_ASSETS - names)
     invalid_json: list[str] = []
     missing_refs: list[str] = []
@@ -261,7 +265,7 @@ def validate_assets(pack: zipfile.ZipFile, *, require_pack_metadata: bool = Fals
                             if not texture_name:
                                 namespace, texture_name = "minecraft", namespace
                             reference = asset_path(namespace, texture_name, "textures", ".png")
-                            if reference not in names:
+                            if reference not in names and reference not in vanilla_textures:
                                 missing_refs.append(f"{name} -> {reference}")
                     else:
                         walk(value, key)

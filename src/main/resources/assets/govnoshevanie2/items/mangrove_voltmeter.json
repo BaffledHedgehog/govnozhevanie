@@ -1,6 +1,6 @@
 {
   "model": {
-    "model": "minecraft:item/mangrove_sign",
-    "type": "minecraft:model"
+    "type": "minecraft:model",
+    "model": "govnoshevanie2:item/mangrove_voltmeter"
   }
 }

@@ -22,7 +22,7 @@ import java.util.*;
 
 /** Ordinary native wooden signs, with a persistent instrument marker and loaded-only ticker. */
 public final class Voltmeters {
-    public static final List<String> WOODS=List.of("oak","spruce","birch","jungle","acacia","dark_oak","mangrove","cherry","bamboo","crimson","warped","pale_oak");
+    public static final List<String> WOODS=List.of("oak","spruce","birch","jungle","acacia","dark_oak","mangrove","cherry","bamboo","crimson","warped","pale_oak","poplar");
     private static final AttachmentType<String> WOOD=AttachmentRegistry.createPersistent(Govnoshevanie2.id("voltmeter_wood"),Codec.STRING);
     private static final IdentityHashMap<ServerLevel,Long2ObjectOpenHashMap<Meter>> ACTIVE=new IdentityHashMap<>();
     private static final class Meter {
@@ -37,6 +37,7 @@ public final class Voltmeters {
             var standing=BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(wood+"_sign"));
             var wall=BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(wood+"_wall_sign"));
             items.put(wood,Content.item(wood+"_voltmeter",p->new MeterItem(wood,standing,wall,p
+                    .component(DataComponents.WAXED,net.minecraft.util.Unit.INSTANCE)
                     .component(DataComponents.ITEM_NAME,Component.translatable("item.govnoshevanie2.voltmeter"))
                     .component(DataComponents.LORE,new net.minecraft.world.item.component.ItemLore(List.of(Content.description("item.govnoshevanie2.voltmeter.description")))))));
         }
@@ -48,7 +49,13 @@ public final class Voltmeters {
         ServerLevelEvents.UNLOAD.register((server,level)->ACTIVE.remove(level));
         ServerTickEvents.END_LEVEL_TICK.register(Voltmeters::tick);
     }
-    private static void track(ServerLevel level,SignBlockEntity sign){ACTIVE.computeIfAbsent(level,ignored->new Long2ObjectOpenHashMap<>()).put(sign.getBlockPos().asLong(),new Meter(sign));}
+    private static void track(ServerLevel level,SignBlockEntity sign){
+        // Repair previously placed instruments too, before accepting any sign editor updates.
+        if(!sign.isWaxed()||sign.getPlayerWhoMayEdit()!=null){
+            sign.setWaxed(true);sign.setAllowedPlayerEditor(null);sign.setChanged();
+        }
+        ACTIVE.computeIfAbsent(level,ignored->new Long2ObjectOpenHashMap<>()).put(sign.getBlockPos().asLong(),new Meter(sign));
+    }
     private static void tick(ServerLevel level){
         var meters=ACTIVE.get(level);if(meters==null)return;
         var iterator=meters.values().iterator();
@@ -80,14 +87,15 @@ public final class Voltmeters {
         return original.stream().map(stack->stack.is(vanilla)?new ItemStack(item,stack.getCount()):stack).toList();
     }
     private static final class MeterItem extends StandingAndWallBlockItem implements PolymerItem {
-        final String wood;final Item vanilla;
-        MeterItem(String wood,Block standing,Block wall,Properties properties){super(standing,wall,Direction.DOWN,properties);this.wood=wood;vanilla=BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(wood+"_sign"));}
+        final String wood;final Item vanilla;final Identifier model;
+        MeterItem(String wood,Block standing,Block wall,Properties properties){super(standing,wall,Direction.DOWN,properties);this.wood=wood;vanilla=BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(wood+"_sign"));model=Govnoshevanie2.id(wood+"_voltmeter");}
         @Override public Item getPolymerItem(ItemStack stack,PacketContext context){return vanilla;}
+        @Override public Identifier getPolymerItemModel(ItemStack stack,PacketContext context,HolderLookup.Provider lookup){return model;}
         @Override public void registerBlocks(Map<Block,Item> map,Item item){} // Preserve native wood sign item ownership.
         @Override protected boolean placeBlock(BlockPlaceContext context,BlockState state){
             if(!super.placeBlock(context,state))return false;
             if(context.getLevel() instanceof ServerLevel level&&level.getBlockEntity(context.getClickedPos()) instanceof SignBlockEntity sign){
-                ((AttachmentTarget)sign).setAttached(WOOD,wood);sign.setWaxed(true);sign.setChanged();track(level,sign);
+                ((AttachmentTarget)sign).setAttached(WOOD,wood);sign.setChanged();track(level,sign);
             }
             return true;
         }

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer1": "govnoshevanie2:item/voltmeter_overlay"
+  }
+}
