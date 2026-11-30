@@ -20,6 +20,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         PolymerResourcePackUtils.markAsRequired();
         PolymerPackTrafficLimiter.initialize();
         Content.initialize();
+        EndElytra.initialize();
         HopperEnhancers.initialize();
         UnloadingFrames.initialize();
         LocalRedirect.initialize();
