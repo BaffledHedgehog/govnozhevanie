@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "reason": "furnace clicks, wire limits, server counts and native blast cooking checked",
+  "phase": 4,
+  "wire_stack_limits_passed": true,
+  "normal_quick_move_passed": true,
+  "blast_quick_move_passed": true,
+  "normal_server_state_passed": true,
+  "blast_server_state_passed": true,
+  "native_blast_cooking_passed": true,
+  "real_client": true,
+  "server_version": "26.3",
+  "normal_ore_stack": 1,
+  "blasting_ore_stack": 64,
+  "native_blast_result": "govnoshevanie2:serenotenous_orb",
+  "native_blast_ticks": 100,
+  "clean_world_and_ledger_save": true
+}
