@@ -21,7 +21,7 @@ import java.util.*;
 public final class LastPearlProbe implements ModInitializer {
     private static final Path WORK=Path.of(System.getProperty("gv2.pearlWork"));
     private static final AABB AREA=new AABB(-128,60,-128,128,320,128);
-    private static final int[] COUNTS={1,2,1,1,1,1,1};
+    private static final int[] COUNTS={1,2,1,1,1,1,1,1};
     private ServerPlayer viewer; private ServerLevel level; private int next, active=-1, ticks;
     public void onInitialize(){
         ServerLifecycleEvents.SERVER_STARTED.register(server->{
@@ -33,6 +33,7 @@ public final class LastPearlProbe implements ModInitializer {
             if(Files.exists(WORK.resolve("stop.flag"))){server.halt(false);return;}
             if(++ticks==40)nativeChecks();
             if(viewer==null||viewer.isRemoved())return;
+            for(var item:level.getEntitiesOfClass(ItemEntity.class,AREA))item.setPickUpDelay(100);
             if(active<0&&next<COUNTS.length&&Files.exists(WORK.resolve("request-"+next))){
                 clear();PhantomPearls.disconnected(viewer);viewer.getInventory().clearContent();viewer.setGameMode(GameType.SURVIVAL);
                 var stack=new ItemStack(Items.ENDER_PEARL,COUNTS[next]);viewer.getCooldowns().removeCooldown(viewer.getCooldowns().getCooldownGroup(stack));
@@ -43,8 +44,8 @@ public final class LastPearlProbe implements ModInitializer {
             if(active>=0&&Files.exists(WORK.resolve("done-"+active))){
                 var result=counts(viewer);int held=active==1?1:0;
                 boolean combo=active==0||active==1||active==3||active==6;
-                boolean pass=result.get("phantom")== (combo?1:0)&&result.get("thrown")== (combo?1:0)
-                        &&result.get("regular_drop")== (combo?0:1)&&result.get("held")==held;
+                boolean pass=result.get("phantom")== (combo?1:0)&&result.get("thrown")== ((combo||active==7)?1:0)
+                        &&result.get("regular_drop")== ((combo||active==7)?0:1)&&result.get("held")==held;
                 var output=new LinkedHashMap<String,Object>();output.put("case",active);output.putAll(result);output.put("status",pass?"PASS":"FAIL");
                 write("result-"+active+".json",output);active=-1;next++;
             }
@@ -58,7 +59,7 @@ public final class LastPearlProbe implements ModInitializer {
                 if(first)PhantomPearls.drop(p,all);
                 p.gameMode.useItem(p,level,p.getMainHandItem(),InteractionHand.MAIN_HAND);
                 if(!first)PhantomPearls.drop(p,all);
-                var c=counts(p);if(c.get("phantom")!=1||c.get("thrown")!=1||c.get("held")!=(all?0:size-1)||c.get("regular_drop")!=(all?size-1:0))throw new AssertionError("pair "+size+"/"+first+"/"+all+" "+c);
+                var c=counts(p);if(c.get("phantom")!=1||c.get("thrown")!=1||c.get("held")!=(all?0:size-1)||c.get("regular_drop")!=(all?size-1:0)||c.get("server_remainder")!=0)throw new AssertionError("pair "+size+"/"+first+"/"+all+" "+c);
                 PhantomPearls.disconnected(p);p.discard();checks.add("size="+size+",drop_first="+first+",all="+all);
             }
             clear();var p=actor();p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.ENDER_PEARL));
@@ -83,7 +84,8 @@ public final class LastPearlProbe implements ModInitializer {
     private Map<String,Integer> counts(ServerPlayer p){int real=0,phantom=0,thrown=0;for(var e:level.getEntitiesOfClass(Entity.class,AREA)){
         if(e instanceof ItemEntity item){if(item.getItem().is(Items.ENDER_PEARL))real+=item.getItem().getCount();if(item.getItem().is(Content.PHANTOM_ENDER_PEARL))phantom+=item.getItem().getCount();}
         if(e instanceof ThrownEnderpearl)thrown++;
-    }return Map.of("regular_drop",real,"phantom",phantom,"thrown",thrown,"held",p.getMainHandItem().getCount());}
+    }return Map.of("regular_drop",real,"phantom",phantom,"thrown",thrown,"held",p.getMainHandItem().getCount(),
+            "server_remainder",p.getMainHandItem().has(net.minecraft.core.component.DataComponents.USE_REMAINDER)?1:0);}
     private void clear(){if(level!=null)for(var e:level.getEntitiesOfClass(Entity.class,AREA))if(e instanceof ItemEntity||e instanceof ThrownEnderpearl)e.discard();}
     private static void write(String name,Object value){try{Files.writeString(WORK.resolve(name),new GsonBuilder().setPrettyPrinting().create().toJson(value));}catch(Exception e){throw new RuntimeException(e);}}
 }

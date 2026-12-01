@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-01",
+  "status": "PASS",
+  "build": "full offline build including generationRulesTest passed",
+  "network": {
+    "proxy_delay_each_direction_ms": 400,
+    "artificial_RTT_ms": 800,
+    "first_smoothed_native_ping_ms": 204
+  },
+  "client": {
+    "cases": [
+      {
+        "case": 0,
+        "phantom": 1,
+        "server_remainder": 0,
+        "held": 0,
+        "regular_drop": 0,
+        "thrown": 1,
+        "status": "PASS",
+        "client_held_after_settle": 0
+      },
+      {
+        "case": 1,
+        "phantom": 1,
+        "server_remainder": 0,
+        "held": 1,
+        "regular_drop": 0,
+        "thrown": 1,
+        "status": "PASS",
+        "client_held_after_settle": 1
+      },
+      {
+        "case": 2,
+        "phantom": 0,
+        "server_remainder": 0,
+        "held": 0,
+        "regular_drop": 1,
+        "thrown": 0,
+        "status": "PASS",
+        "client_held_after_settle": 0
+      },
+      {
+        "case": 3,
+        "phantom": 1,
+        "server_remainder": 0,
+        "held": 0,
+        "regular_drop": 0,
+        "thrown": 1,
+        "status": "PASS",
+        "client_held_after_settle": 0
+      },
+      {
+        "case": 4,
+        "phantom": 0,
+        "server_remainder": 0,
+        "held": 0,
+        "regular_drop": 1,
+        "thrown": 0,
+        "status": "PASS",
+        "client_held_after_settle": 0
+      },
+      {
+        "case": 5,
+        "phantom": 0,
+        "server_remainder": 0,
+        "held": 0,
+        "regular_drop": 1,
+        "thrown": 0,
+        "status": "PASS",
+        "client_held_after_settle": 0
+      },
+      {
+        "case": 6,
+        "phantom": 1,
+        "server_remainder": 0,
+        "held": 0,
+        "regular_drop": 0,
+        "thrown": 1,
+        "status": "PASS",
+        "client_held_after_settle": 0
+      },
+      {
+        "case": 7,
+        "phantom": 0,
+        "server_remainder": 0,
+        "held": 0,
+        "regular_drop": 0,
+        "thrown": 1,
+        "status": "PASS",
+        "client_held_after_settle": 0
+      }
+    ],
+    "phase": 3,
+    "status": "PASS",
+    "stage": 8,
+    "ticks": 1831
+  },
+  "native": {
+    "status": "PASS",
+    "checks": [
+      "size=1,drop_first=true,all=false",
+      "size=1,drop_first=true,all=true",
+      "size=1,drop_first=false,all=false",
+      "size=1,drop_first=false,all=true",
+      "size=2,drop_first=true,all=false",
+      "size=2,drop_first=true,all=true",
+      "size=2,drop_first=false,all=false",
+      "size=2,drop_first=false,all=true",
+      "size=3,drop_first=true,all=false",
+      "size=3,drop_first=true,all=true",
+      "size=3,drop_first=false,all=false",
+      "size=3,drop_first=false,all=true",
+      "repeated Q and disconnect keep exactly one regular pearl",
+      "slot switch does not pair a different stack",
+      "cooldown failure remains a regular drop"
+    ]
+  },
+  "clean_shutdown_and_ledger_save": true,
+  "deployed": false
+}

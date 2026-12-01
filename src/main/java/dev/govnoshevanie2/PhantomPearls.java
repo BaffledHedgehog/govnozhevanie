@@ -7,6 +7,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.UseRemainder;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.util.Prediction;
 
 import java.util.ArrayList;
@@ -14,6 +16,9 @@ import java.util.IdentityHashMap;
 
 /** Pair successful main-hand throws with Q; compensate the client's empty-hand prediction for the last pearl. */
 public final class PhantomPearls {
+    private static final String PREDICTED_REMAINDER = "gv2_predicted_pearl_remainder";
+    private static final long BASE_PAIR_TICKS = 6;
+    private static final long MAX_PAIR_TICKS = 40;
     private static final IdentityHashMap<ServerPlayer, Action> ACTIONS = new IdentityHashMap<>();
     private static final class Action {
         final long tick;
@@ -34,7 +39,8 @@ public final class PhantomPearls {
 
     public static void initialize() {
         // Preserve the vanilla registry entry: registerOverlay hides its ID from vanilla clients.
-        VanillaItemHints.register(Items.ENDER_PEARL, PhantomPearls::appendPearlLore, "item.minecraft.ender_pearl.description");
+        VanillaItemHints.register(Items.ENDER_PEARL, PhantomPearls::preparePearlClientStack,
+                "item.minecraft.ender_pearl.description");
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (ACTIONS.isEmpty()) return;
             var iterator = ACTIONS.entrySet().iterator();
@@ -55,7 +61,21 @@ public final class PhantomPearls {
         if (action != null) flush(player, action);
     }
 
-    private static void appendPearlLore(ItemStack client) {
+    private static void preparePearlClientStack(ItemStack client, ItemStack original) {
+        // Make a single predicted use stay visually equipped. This is only added to
+        // Polymer's client copy; the authoritative server stack never gets the component.
+        client.remove(DataComponents.USE_REMAINDER);
+        boolean remainder = original.getOrDefault(DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.EMPTY).copyTag().getBooleanOr(PREDICTED_REMAINDER, false);
+        if (client.getCount() == 1 && !remainder) {
+            // Polymer also transforms nested templates. Mark that plain leaf so its
+            // encoder does not recursively attach another USE_REMAINDER forever.
+            var leaf = new ItemStack(Items.ENDER_PEARL);
+            net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA,
+                    leaf, tag -> tag.putBoolean(PREDICTED_REMAINDER, true));
+            client.set(DataComponents.USE_REMAINDER,
+                    new UseRemainder(ItemStackTemplate.fromNonEmptyStack(leaf)));
+        }
         var lore = new ArrayList<>(client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
         lore.removeIf(line -> line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text
                 && text.getKey().equals("item.minecraft.ender_pearl.description.2"));
@@ -87,19 +107,34 @@ public final class PhantomPearls {
         action.pendingStack = stack;
         action.pendingAll = all;
         ACTIONS.put(player, action);
-        if (stack.getCount() == 1) {
-            // Vanilla processes Q before use and sends no air-use packet from an empty hand.
-            // Echo the real slot, then allow the held use key's four-tick retry plus one round trip.
-            action.expires += Math.clamp(6L + (Math.max(0, player.connection.latency()) + 49L) / 50, 6, 20);
-            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket(
-                    action.slot, stack.copy()));
-        }
+        // Vanilla may predict the last slot as empty, while stack drops can arrive after
+        // use packets on a different tick. Reconcile the authoritative slot in both cases.
+        action.expires = action.tick + pairWindow(player);
+        syncSelectedSlot(player, action);
     }
 
     private static boolean current(ServerPlayer player, Action action) {
         long now = player.level().getGameTime();
         return action.level == player.level() && action.slot == player.getInventory().getSelectedSlot()
                 && now >= action.tick && now <= action.expires;
+    }
+
+    private static long pairWindow(ServerPlayer player) {
+        // Vanilla reports a smoothed RTT: the first reply contributes only a quarter
+        // of the real delay. Allow that initial response plus both compensation legs.
+        // Before the first sample, use one second rather than treating unknown ping as zero.
+        long latency = player.connection.latency();
+        long roundTrip = latency <= 0 ? 1000 : Math.min(2000L, latency * 4L);
+        return Math.clamp(BASE_PAIR_TICKS + (roundTrip + 49L) / 50L,
+                BASE_PAIR_TICKS, MAX_PAIR_TICKS);
+    }
+
+    private static void syncSelectedSlot(ServerPlayer player, Action action) {
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket(
+                action.slot, player.getInventory().getItem(action.slot).copy()));
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket(
+                net.minecraft.world.entity.player.Inventory.SLOT_OFFHAND,
+                player.getOffhandItem().copy()));
     }
 
     public static void used(ServerPlayer player, InteractionHand hand, ItemStack thrownStack) {
@@ -113,7 +148,7 @@ public final class PhantomPearls {
         }
         action.used = true;
         action.usedStack = thrownStack;
-        action.expires = player.level().getGameTime();
+        action.expires = player.level().getGameTime() + pairWindow(player);
         if (action.pendingStack != null && !action.paired) {
             boolean all = action.pendingAll;
             action.pendingStack = null;
@@ -125,6 +160,7 @@ public final class PhantomPearls {
     private static void emit(ServerPlayer player, Action action) {
         action.paired = true;
         player.drop(new ItemStack(Content.PHANTOM_ENDER_PEARL), true, Prediction.SERVER_ONLY);
+        syncSelectedSlot(player, action);
         player.containerMenu.broadcastChanges();
     }
 
@@ -140,5 +176,9 @@ public final class PhantomPearls {
         player.getInventory().setSelectedSlot(action.slot);
         try { player.drop(action.pendingAll); }
         finally { player.getInventory().setSelectedSlot(selected); }
+        // The earlier direct compensation packet bypassed the menu's prediction cache.
+        // Explicitly reconcile the deferred ordinary Q as well as a successful pair.
+        syncSelectedSlot(player, action);
+        player.containerMenu.broadcastChanges();
     }
 }
