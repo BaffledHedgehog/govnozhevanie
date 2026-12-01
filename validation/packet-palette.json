@@ -1,0 +1,14 @@
+{
+  "incidentNativeState": "Block{minecraft:raw_copper_block}",
+  "status": "PASS",
+  "checks": [
+    "promoting more than 256 local states preserves incident block state 35428",
+    "all 4096 entries survive promotion, including 65535 boundary",
+    "PacketEvents 26.3 chunk codec round-trips the full section"
+  ],
+  "date": "2026-12-01",
+  "incidentPlayer": "Demrone",
+  "incidentTime": "22:15:23",
+  "clean_shutdown_and_ledger_save": true,
+  "deployed": false
+}

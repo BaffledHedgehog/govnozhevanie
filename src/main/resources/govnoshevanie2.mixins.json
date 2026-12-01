@@ -142,7 +142,8 @@
     "EnderDragonRepeatEggMixin",
     "EnderDragonRepeatRewardsMixin",
     "MinecartDismountInterpolationSyncMixin",
-    "EndermanDragonMiteTargetMixin"
+    "EndermanDragonMiteTargetMixin",
+    "GrimGlobalPaletteMixin"
   ],
   "injectors": {
     "defaultRequire": 1
