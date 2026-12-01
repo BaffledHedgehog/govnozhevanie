@@ -138,7 +138,9 @@
     "GrimPlayerIdentityMixin",
     "GrimCheckMinecartExemptionMixin",
     "GrimSetbackMinecartExemptionMixin",
-    "TemplateStructurePieceAccessor"
+    "TemplateStructurePieceAccessor",
+    "EnderDragonRepeatEggMixin",
+    "EnderDragonRepeatRewardsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

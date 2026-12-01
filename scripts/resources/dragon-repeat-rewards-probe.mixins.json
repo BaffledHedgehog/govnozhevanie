@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.govnoshevanie2.dragonprobe.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "DragonRepeatRewardsFightAccess",
+    "DragonRepeatRewardsTickAccess",
+    "DragonRepeatRewardsCountAccess"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

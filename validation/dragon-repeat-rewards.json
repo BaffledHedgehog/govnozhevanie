@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "checks": [
+    "isolated synthetic podium begins without dragon eggs",
+    "isolated synthetic arena has no pre-existing XP orbs",
+    "first native death awards exactly 12,000 XP (actual=12000)",
+    "first native death records the persistent prior-victory flag",
+    "first native death places exactly one podium egg (actual=1)",
+    "first kill does not create an extra egg item",
+    "first reward orbs were removed before the repeat-kill sample",
+    "repeat native death awards exactly 12,000 XP (actual=12000)",
+    "repeat death preserves the persistent prior-victory flag",
+    "repeat native death preserves the first egg and grants one more (actualTotal=2)",
+    "phantom control dragon is created",
+    "phantom death uses its immediate no-loot death path",
+    "phantom death awards zero XP",
+    "phantom death grants zero dragon eggs",
+    "synthetic fight isolated from the End's registered primary fight"
+  ],
+  "date": "2026-12-01",
+  "clean_shutdown_and_ledger_save": true,
+  "deployed": false
+}
