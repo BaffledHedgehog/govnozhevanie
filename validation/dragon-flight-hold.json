@@ -182,6 +182,31 @@
   "visual_review": "One 16x16 icon, default-font space, integer tick count; light purple during boost, red at zero and throughout locked ground refill. Screenshots reviewed.",
   "temporary_forceloads_removed": true,
   "world_and_ledger_saves_completed": true,
-  "remote_deployed": false,
-  "cleanup": "Automatic approval review rejected native PowerShell cleanup of temporary native runner and restored backup copies: blocked by policy. No alternative deletion attempted."
+  "remote_deployed": true,
+  "cleanup": "Automatic approval review rejected native PowerShell cleanup of temporary native runner and restored backup copies: blocked by policy. No alternative deletion attempted.",
+  "remote_deployment": {
+    "uploaded_at_utc": "2026-12-01T13:59:20.217825+00:00",
+    "checksum_verified": true,
+    "previous_world_and_ledger_saves_completed": true,
+    "startup_verified": true,
+    "verified_at_utc": "2026-12-01T13:59:48.748702+00:00",
+    "startup_done": [
+      "[17:00:20] [Server thread/INFO]: Done (1.049s)! For help, type \"help\""
+    ],
+    "resource_pack": [
+      "[17:00:22] [Server thread/INFO]: System chat: [Polymer] Resource pack created successfully! You can find it in game folder as polymer/resource_pack.zip"
+    ],
+    "errors": []
+  },
+  "local_lan_check": {
+    "local_radmin_address": "26.125.249.155:25565",
+    "native_status_success": true,
+    "default_multicast_source": "172.19.0.1",
+    "radmin_announcement_received_within_8s": false,
+    "broadcaster_running": true,
+    "other_peer_visibility_verified": false,
+    "local_launcher_unchanged": true,
+    "captured_announcement_source": "172.19.0.1:56031",
+    "announcement_advertised_port": 25565
+  }
 }
