@@ -20,5 +20,10 @@
   "dragon_killed": false,
   "previously_killed": false,
   "dragon_uuid": "c0a5fef8-6002-4ebd-a284-f2eb58e220eb",
-  "temporary_player_disconnected": true
+  "temporary_player_disconnected": true,
+  "temporary_player_files_removed": [
+    "/world/players/data/8719a401-ed5b-3abf-beac-8fcaa91bc9b2.dat",
+    "/world/players/stats/8719a401-ed5b-3abf-beac-8fcaa91bc9b2.json",
+    "/world/players/advancements/8719a401-ed5b-3abf-beac-8fcaa91bc9b2.json"
+  ]
 }
