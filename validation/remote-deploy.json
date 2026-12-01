@@ -1,16 +1,14 @@
 {
-  "checked_at_utc": "2026-12-01T00:03:42.948171+00:00",
+  "checked_at_utc": "2026-12-01T01:47:17.274909+00:00",
   "host": "d12.joinserver.xyz:25916",
-  "commit": "e215cd3",
-  "sha256": "a49562da2a6c76a5a77c57572ee4e39dc16d719405b26f92ca1cc6da7fae2301",
-  "single_content_jar": [
-    "govnoshevanie2-0.1.0.jar"
-  ],
+  "commit": "23670e2",
+  "sha256": "648c87704a341e7c0cc60249b615f76cc15103f14d9a3b238eedc60bf25f792f",
   "clean_stop_and_ledger_save": true,
   "startup_ready": true,
-  "resource_pack_generated": true,
   "startup_errors": [],
-  "minecraft_status_version": "26.3",
-  "minecraft_status_protocol": 777,
-  "checks_scope": "Native server startup, remote JAR checksum, resource-pack generation and Minecraft status. Gameplay/client checks were performed locally before deployment."
+  "generated_resource_pack_legacy_titles": {
+    "en_us": 7,
+    "ru_ru": 7
+  },
+  "scope": "Remote JAR checksum, startup log and generated pack translation checks. Local dedicated-server report: recipe-book-titles.json."
 }
