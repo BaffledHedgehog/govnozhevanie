@@ -5,10 +5,12 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
-/** Lazily built index of ore positions belonging to one loaded chunk. */
+/** Lazily built index of blocks highlighted by the life scope in one loaded chunk. */
 public final class OreIndex {
     private static final AttachmentType<OreIndex> ATTACHMENT = AttachmentRegistry.create(
             Govnoshevanie2.id("ore_index"));
@@ -28,7 +30,7 @@ public final class OreIndex {
         int spent = 0;
         while (nextSection < sections.length) {
             LevelChunkSection section = sections[nextSection];
-            if (section == null || !section.maybeHas(state -> state.is(Content.ORE))) { nextSection++; continue; }
+            if (section == null || !section.maybeHas(OreIndex::highlighted)) { nextSection++; continue; }
             if (spent == allowance) break;
             spent++;
 
@@ -36,7 +38,7 @@ public final class OreIndex {
             for (int y = 0; y < 16; y++) {
                 for (int z = 0; z < 16; z++) {
                     for (int x = 0; x < 16; x++) {
-                        if (section.getBlockState(x, y, z).is(Content.ORE)) {
+                        if (highlighted(section.getBlockState(x, y, z))) {
                             positions.add(BlockPos.asLong(minX + x, sectionY + y, minZ + z));
                         }
                     }
@@ -47,6 +49,11 @@ public final class OreIndex {
     }
 
     boolean ready(LevelChunk chunk) { return nextSection == chunk.getSections().length; }
+
+    private static boolean highlighted(BlockState state) {
+        return state != null && (state.is(Content.ORE) || state.is(Blocks.SPAWNER)
+                || state.is(Blocks.TRIAL_SPAWNER) || state.is(Blocks.DRIED_GHAST));
+    }
 
     public static OreIndex get(LevelChunk chunk) {
         return ((AttachmentTarget) chunk).getAttachedOrCreate(ATTACHMENT, OreIndex::new);
@@ -59,8 +66,8 @@ public final class OreIndex {
                 || !level.getServer().isSameThread()) return;
         if (oldState == null) return;
 
-        boolean wasOre = oldState.is(Content.ORE);
-        boolean isOre = newState != null && newState.is(Content.ORE);
+        boolean wasOre = highlighted(oldState);
+        boolean isOre = highlighted(newState);
         if (wasOre == isOre) return;
 
         OreIndex index = ((AttachmentTarget) chunk).getAttached(ATTACHMENT);

@@ -1,0 +1,19 @@
+{
+  "checks": [
+    "bounded section index completes",
+    "initial scope target indexed: Block{govnoshevanie2:serenotenous_ore}[reacting=false]",
+    "initial scope target indexed: Block{minecraft:spawner}",
+    "initial scope target indexed: Block{minecraft:trial_spawner}[ominous=false,trial_spawner_state=inactive]",
+    "initial scope target indexed: Block{minecraft:dried_ghast}[facing=north,hydration=0,waterlogged=false]",
+    "ordinary stone stays unmarked",
+    "all four adjacent target types share the existing private outline run",
+    "removing a spawner updates an already-built index",
+    "placing dried ghast updates an already-built index",
+    "replacing one highlight target with another retains the marker"
+  ],
+  "error": "",
+  "status": "PASS",
+  "date": "2026-12-01",
+  "clean_shutdown_and_ledger_save": true,
+  "deployed": false
+}
