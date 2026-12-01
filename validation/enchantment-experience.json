@@ -1,0 +1,189 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "minimum_level_gate_30_30",
+      "passed": true,
+      "detail": "offer rejects player one level below requirement"
+    },
+    {
+      "name": "failed_level_keeps_lapis_30_30",
+      "passed": true,
+      "detail": "failed level gate leaves lapis unchanged"
+    },
+    {
+      "name": "native_enchant_30_30",
+      "passed": true,
+      "detail": "native menu accepts the offer at level 30"
+    },
+    {
+      "name": "enchantment_applied_30_30",
+      "passed": true,
+      "detail": "native enchantment is present"
+    },
+    {
+      "name": "lapis_charge_30_30",
+      "passed": true,
+      "detail": "native lapis charge is unchanged"
+    },
+    {
+      "name": "xp_point_price_30_30",
+      "passed": true,
+      "detail": "native offer charges 306 points (native XP progress float tolerance)"
+    },
+    {
+      "name": "seed_advanced_30_30",
+      "passed": true,
+      "detail": "native enchantment seed advances"
+    },
+    {
+      "name": "stat_awarded_30_30",
+      "passed": true,
+      "detail": "native enchantment statistic increments"
+    },
+    {
+      "name": "minimum_level_gate_60_30",
+      "passed": true,
+      "detail": "offer rejects player one level below requirement"
+    },
+    {
+      "name": "failed_level_keeps_lapis_60_30",
+      "passed": true,
+      "detail": "failed level gate leaves lapis unchanged"
+    },
+    {
+      "name": "native_enchant_60_30",
+      "passed": true,
+      "detail": "native menu accepts the offer at level 60"
+    },
+    {
+      "name": "enchantment_applied_60_30",
+      "passed": true,
+      "detail": "native enchantment is present"
+    },
+    {
+      "name": "lapis_charge_60_30",
+      "passed": true,
+      "detail": "native lapis charge is unchanged"
+    },
+    {
+      "name": "xp_point_price_60_30",
+      "passed": true,
+      "detail": "native offer charges 306 points (native XP progress float tolerance)"
+    },
+    {
+      "name": "seed_advanced_60_30",
+      "passed": true,
+      "detail": "native enchantment seed advances"
+    },
+    {
+      "name": "stat_awarded_60_30",
+      "passed": true,
+      "detail": "native enchantment statistic increments"
+    },
+    {
+      "name": "minimum_level_gate_15_15",
+      "passed": true,
+      "detail": "offer rejects player one level below requirement"
+    },
+    {
+      "name": "failed_level_keeps_lapis_15_15",
+      "passed": true,
+      "detail": "failed level gate leaves lapis unchanged"
+    },
+    {
+      "name": "native_enchant_15_15",
+      "passed": true,
+      "detail": "native menu accepts the offer at level 15"
+    },
+    {
+      "name": "enchantment_applied_15_15",
+      "passed": true,
+      "detail": "native enchantment is present"
+    },
+    {
+      "name": "lapis_charge_15_15",
+      "passed": true,
+      "detail": "native lapis charge is unchanged"
+    },
+    {
+      "name": "xp_point_price_15_15",
+      "passed": true,
+      "detail": "native offer charges 68 points (native XP progress float tolerance)"
+    },
+    {
+      "name": "seed_advanced_15_15",
+      "passed": true,
+      "detail": "native enchantment seed advances"
+    },
+    {
+      "name": "stat_awarded_15_15",
+      "passed": true,
+      "detail": "native enchantment statistic increments"
+    },
+    {
+      "name": "minimum_level_gate_60_15",
+      "passed": true,
+      "detail": "offer rejects player one level below requirement"
+    },
+    {
+      "name": "failed_level_keeps_lapis_60_15",
+      "passed": true,
+      "detail": "failed level gate leaves lapis unchanged"
+    },
+    {
+      "name": "native_enchant_60_15",
+      "passed": true,
+      "detail": "native menu accepts the offer at level 60"
+    },
+    {
+      "name": "enchantment_applied_60_15",
+      "passed": true,
+      "detail": "native enchantment is present"
+    },
+    {
+      "name": "lapis_charge_60_15",
+      "passed": true,
+      "detail": "native lapis charge is unchanged"
+    },
+    {
+      "name": "xp_point_price_60_15",
+      "passed": true,
+      "detail": "native offer charges 68 points (native XP progress float tolerance)"
+    },
+    {
+      "name": "seed_advanced_60_15",
+      "passed": true,
+      "detail": "native enchantment seed advances"
+    },
+    {
+      "name": "stat_awarded_60_15",
+      "passed": true,
+      "detail": "native enchantment statistic increments"
+    },
+    {
+      "name": "creative_enchant",
+      "passed": true,
+      "detail": "creative native enchant action succeeds"
+    },
+    {
+      "name": "creative_xp_unchanged",
+      "passed": true,
+      "detail": "creative XP remains unchanged"
+    },
+    {
+      "name": "probe_cell_restored",
+      "passed": true,
+      "detail": "test cell restored to its original empty state"
+    },
+    {
+      "name": "force_load_preserved",
+      "passed": true,
+      "detail": "test did not change the chunk force-load state"
+    }
+  ],
+  "errors": [],
+  "date": "2026-12-01",
+  "clean_shutdown_and_ledger_save": true,
+  "deployed": false
+}
