@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "server_version": "26.3",
+  "real_client": true,
+  "renderer": [
+    "Sodium 0.9.2",
+    "Nvidium 0.4.4-beta7"
+  ],
+  "resource_pack_loaded": true,
+  "native_use_item": true,
+  "camera_fov": 21.999998,
+  "targets": [
+    "other player",
+    "mannequin",
+    "resonant creeper",
+    "crimson wither skeleton",
+    "phaseleon zombie at 13.65 blocks"
+  ],
+  "scope_outline_flags_for_all_targets": true,
+  "resonant_creeper_preserves_invisible_body": true,
+  "far_phaseleon_visible_in_scope": true,
+  "image_reviewed": true,
+  "fixture_restored": true,
+  "clean_world_and_ledger_save": true
+}

@@ -106,7 +106,9 @@ public final class ResonantCreeperPresentation implements PolymerEntity {
                                     boolean initial) {
         var flags = EntityFlagsAccess.govnoshevanie2$flags();
         byte currentFlags = creeper.getEntityData().get(flags);
-        update(data, flags, (byte)(currentFlags | 0x20), initial);
+        byte presentedFlags = (byte)(currentFlags | 0x20);
+        if (TelescopeVision.isTarget(viewer, creeper)) presentedFlags |= 0x40;
+        update(data, flags, presentedFlags, initial);
         update(data, CreeperPresentationAccessor.govnoshevanie2$swellDir(), -1, initial);
         update(data, CreeperPresentationAccessor.govnoshevanie2$powered(), false, initial);
         update(data, CreeperPresentationAccessor.govnoshevanie2$ignited(), false, initial);

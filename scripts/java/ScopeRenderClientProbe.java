@@ -11,6 +11,7 @@ import net.minecraft.world.item.Items;
 
 /** Dev-only client harness for capturing actual spyglass rendering against the probe server. */
 public final class ScopeRenderClientProbe implements ClientModInitializer {
+    private static final String RUN_ID = runId();
     private static final int START_USE_AT = 80;
     private static final int ACTIVE_CAPTURE_AT = 140;
     private static final int RELEASE_AT = 160;
@@ -26,12 +27,22 @@ public final class ScopeRenderClientProbe implements ClientModInitializer {
     private boolean idleCaptureRequested;
     private boolean activeCaptureComplete;
     private boolean idleCaptureComplete;
+    private boolean entityCaptureComplete;
+    private boolean registerSent;
+    private boolean loginSent;
+    private boolean authenticationMarkerSent;
     private boolean stopped;
+
+    private static String runId() {
+        String value = System.getProperty("gv2.scopeRunId", "manual-" + java.util.UUID.randomUUID());
+        if (!value.matches("[A-Za-z0-9_-]{1,48}")) throw new IllegalArgumentException("Invalid gv2.scopeRunId");
+        return value;
+    }
 
     @Override
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
-        System.out.println("[scope-render-probe] registered; waiting for connected player, loaded position and selected spyglass");
+        System.out.println("[scope-render-probe] runId=" + RUN_ID + " registered; waiting for connected player, loaded position and selected spyglass");
     }
 
     private void tick(Minecraft minecraft) {
@@ -64,6 +75,22 @@ public final class ScopeRenderClientProbe implements ClientModInitializer {
             }
             return;
         }
+        if (!registerSent && waitLogTicks >= 40) {
+            minecraft.player.connection.sendCommand("register gv2-isolated-render gv2-isolated-render");
+            registerSent = true;
+            System.out.println("[scope-render-probe] sent fresh-account registration");
+        }
+        if (registerSent && !loginSent && waitLogTicks >= 65) {
+            minecraft.player.connection.sendCommand("login gv2-isolated-render");
+            loginSent = true;
+            System.out.println("[scope-render-probe] sent account login");
+        }
+        if (loginSent && !authenticationMarkerSent && waitLogTicks >= 90) {
+            minecraft.player.connection.sendChat("gv2_scope_auth_" + RUN_ID);
+            authenticationMarkerSent = true;
+            System.out.println("[scope-render-probe] sent authenticated readiness marker");
+        }
+        if (!authenticationMarkerSent) return;
         if (!minecraft.level.hasChunkAt(minecraft.player.blockPosition())) return;
         var selected = minecraft.player.getMainHandItem();
         if (readyTicks < 359 && (!selected.is(Items.AMETHYST_SHARD) || !REACTING_SPYGLASS_MODEL.equals(selected.get(DataComponents.ITEM_MODEL)))) {
@@ -92,7 +119,12 @@ public final class ScopeRenderClientProbe implements ClientModInitializer {
                             + " transform=" + (display.renderState() == null ? null : display.renderState().transformation().get(1)));
                 }
             }
-            capture(minecraft, "scope-active.png", () -> activeCaptureComplete = true);
+            capture(minecraft, "scope-active-" + RUN_ID + ".png", () -> activeCaptureComplete = true);
+        }
+        if (readyTicks >= 150 && activeCaptureComplete && !entityCaptureComplete) {
+            entityCaptureComplete = true;
+            logScopeEntities(minecraft);
+            capture(minecraft, "scope-entities-" + RUN_ID + ".png", () -> {});
         }
         if (readyTicks == 145) {
             minecraft.options.keyUp.setDown(true);
@@ -110,7 +142,7 @@ public final class ScopeRenderClientProbe implements ClientModInitializer {
         if (readyTicks >= IDLE_CAPTURE_AT && activeCaptureComplete && !idleCaptureRequested) {
             idleCaptureRequested = true;
             logState(minecraft, "idle-before-capture");
-            capture(minecraft, "scope-idle.png", () -> idleCaptureComplete = true);
+            capture(minecraft, "scope-idle-" + RUN_ID + ".png", () -> idleCaptureComplete = true);
         }
         if (readyTicks == 200) {
             minecraft.player.getAbilities().flying = false;
@@ -123,7 +155,7 @@ public final class ScopeRenderClientProbe implements ClientModInitializer {
         }
         if (readyTicks == 280) {
             logState(minecraft, "ground-active");
-            capture(minecraft, "scope-ground.png", () -> {});
+            capture(minecraft, "scope-ground-" + RUN_ID + ".png", () -> {});
         }
         if (readyTicks == 300) {
             minecraft.options.keyUse.setDown(false);
@@ -137,13 +169,13 @@ public final class ScopeRenderClientProbe implements ClientModInitializer {
         }
         if (readyTicks == 420) {
             logState(minecraft, "vanilla-overlay-reference");
-            capture(minecraft, "scope-vanilla.png", () -> {});
+            capture(minecraft, "scope-vanilla-" + RUN_ID + ".png", () -> {});
         }
         if (readyTicks == 440) {
             minecraft.options.keyUse.setDown(false);
             minecraft.gameMode.releaseUsingItem(minecraft.player);
         }
-        if (readyTicks >= STOP_AT && activeCaptureComplete && idleCaptureComplete) {
+        if (readyTicks >= STOP_AT && activeCaptureComplete && idleCaptureComplete && entityCaptureComplete) {
             stopped = true;
             System.out.println("[scope-render-probe] captures complete; stopping isolated client");
             minecraft.stop();
@@ -169,5 +201,19 @@ public final class ScopeRenderClientProbe implements ClientModInitializer {
                 + " movementAttribute=" + minecraft.player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)
                 + " position=" + minecraft.player.position()
                 + " hand=" + minecraft.player.getMainHandItem());
+    }
+
+    private static void logScopeEntities(Minecraft minecraft) {
+        for (var entity : minecraft.level.entitiesForRendering()) {
+            var position = entity.position();
+            if (Math.abs(position.x + 600.5) > 5 || position.z < 487 || position.z > 489) continue;
+            String type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+            if (!(entity instanceof net.minecraft.world.entity.player.Player)
+                    && !type.equals("minecraft:mannequin") && !type.equals("minecraft:creeper")
+                    && !type.equals("minecraft:wither_skeleton") && !type.equals("minecraft:zombie")) continue;
+            System.out.println("[scope-render-probe] target type=" + type + " pos=" + position
+                    + " glowing=" + entity.isCurrentlyGlowing() + " invisible=" + entity.isInvisible()
+                    + " teamColor=" + entity.getTeamColor());
+        }
     }
 }

@@ -18,6 +18,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -50,8 +51,8 @@ public final class TelescopeVision {
         final ServerLevel level;
         final PlayerTeam team = new PlayerTeam(new Scoreboard(), "gv2_scope");
         final ElementHolder holder = new ElementHolder();
-        Int2ObjectOpenHashMap<Mob> mobs = new Int2ObjectOpenHashMap<>(), spareMobs = new Int2ObjectOpenHashMap<>();
-        final ArrayList<Mob> candidates = new ArrayList<>();
+        Int2ObjectOpenHashMap<Entity> entities = new Int2ObjectOpenHashMap<>(), spareEntities = new Int2ObjectOpenHashMap<>();
+        final ArrayList<Entity> candidates = new ArrayList<>();
         final ScopeOres ores;
         volatile Set<Integer> ids = Set.of();
         volatile boolean refreshMobs;
@@ -124,9 +125,9 @@ public final class TelescopeVision {
         if (send) {
             player.connection.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
             player.connection.send(ClientboundSetPlayerTeamPacket.createRemovePacket(session.team));
-            for (var mob : session.mobs.values()) {
-                restoreTeam(player, mob);
-                sendFlags(player, mob);
+            for (var entity : session.entities.values()) {
+                restoreTeam(player, entity);
+                sendFlags(player, entity);
             }
         }
         session.holder.destroy();
@@ -139,24 +140,29 @@ public final class TelescopeVision {
 
     public static byte visibleFlags(byte flags) { return (byte)((flags & ~0x20) | 0x40); }
 
-    private static byte visibleFlags(Mob mob, byte flags) {
+    private static byte visibleFlags(Entity entity, byte flags) {
         // This mob's real client creeper supplies only the outline/hitbox; its custom
         // textured body is a virtual model, including when viewed through the scope.
-        return mob != null && ResonantCreeper.isResonant(mob) ? (byte)(flags | 0x60) : visibleFlags(flags);
+        return entity instanceof Mob mob && ResonantCreeper.isResonant(mob)
+                ? (byte)(flags | 0x60) : visibleFlags(flags);
     }
 
-    private static void sendFlags(ServerPlayer player, Mob mob) {
+    private static void sendFlags(ServerPlayer player, Entity entity) {
         var accessor = EntityFlagsAccess.govnoshevanie2$flags();
-        byte flags = mob.getEntityData().get(accessor);
-        if (isTarget(player, mob)) flags = visibleFlags(mob, flags);
-        var packet = new ClientboundSetEntityDataPacket(mob.getId(), List.of(SynchedEntityData.DataValue.create(accessor, flags)));
-        PolymerEntityUtils.setEntityContext(packet, mob);
+        byte flags = entity.getEntityData().get(accessor);
+        if (isTarget(player, entity)) flags = visibleFlags(entity, flags);
+        var packet = new ClientboundSetEntityDataPacket(entity.getId(), List.of(SynchedEntityData.DataValue.create(accessor, flags)));
+        PolymerEntityUtils.setEntityContext(packet, entity);
         player.connection.send(packet);
     }
 
-    private static void restoreTeam(ServerPlayer player, Mob mob) {
-        if (mob.getTeam() instanceof PlayerTeam team) player.connection.send(
-                ClientboundSetPlayerTeamPacket.createPlayerPacket(team, mob.getStringUUID(), ClientboundSetPlayerTeamPacket.Action.ADD));
+    private static String teamEntry(Entity entity) {
+        return entity instanceof ServerPlayer ? entity.getScoreboardName() : entity.getStringUUID();
+    }
+
+    private static void restoreTeam(ServerPlayer player, Entity entity) {
+        if (entity.getTeam() instanceof PlayerTeam team) player.connection.send(
+                ClientboundSetPlayerTeamPacket.createPlayerPacket(team, teamEntry(entity), ClientboundSetPlayerTeamPacket.Action.ADD));
     }
 
     static double trackingRange(ServerPlayer player) {
@@ -183,26 +189,29 @@ public final class TelescopeVision {
             session.holder.tick();
         }
         session.candidates.clear();
-        session.level.getEntities(EntityTypeTest.forClass(Mob.class), new AABB(eye, eye).inflate(range + 2),
-                mob -> mob.isAlive() && inCone(eye, look, mob.getX(), mob.getY()+mob.getBbHeight()*.5, mob.getZ(), mob.getBbWidth(), range)
-                        && PlayerLookup.tracking(mob).contains(player), session.candidates, MAX_MOBS);
-        var next = session.spareMobs;
+        session.level.getEntities(EntityTypeTest.forClass(LivingEntity.class), new AABB(eye, eye).inflate(range + 2),
+                entity -> entity != player && (entity instanceof Mob || entity instanceof ServerPlayer
+                                || entity.getType() == net.minecraft.world.entity.EntityTypes.MANNEQUIN)
+                        && entity.isAlive()
+                        && inCone(eye, look, entity.getX(), entity.getY()+entity.getBbHeight()*.5, entity.getZ(), entity.getBbWidth(), range)
+                        && PlayerLookup.tracking(entity).contains(player), session.candidates, MAX_MOBS);
+        var next = session.spareEntities;
         next.clear();
         for (var mob : session.candidates) next.put(mob.getId(), mob);
-        var previous = session.mobs;
-        session.mobs = next;
-        session.spareMobs = previous;
+        var previous = session.entities;
+        session.entities = next;
+        session.spareEntities = previous;
         if (!previous.keySet().equals(next.keySet())) session.ids = Set.copyOf(next.keySet());
-        for (var mob : previous.values()) if (!next.containsKey(mob.getId())) {
-            player.connection.send(ClientboundSetPlayerTeamPacket.createPlayerPacket(session.team, mob.getStringUUID(), ClientboundSetPlayerTeamPacket.Action.REMOVE));
-            restoreTeam(player, mob);
-            sendFlags(player, mob);
+        for (var entity : previous.values()) if (!next.containsKey(entity.getId())) {
+            player.connection.send(ClientboundSetPlayerTeamPacket.createPlayerPacket(session.team, teamEntry(entity), ClientboundSetPlayerTeamPacket.Action.REMOVE));
+            restoreTeam(player, entity);
+            sendFlags(player, entity);
         }
         boolean refreshMobs = session.refreshMobs;
         session.refreshMobs = false;
-        for (var mob : next.values()) if (refreshMobs || !previous.containsKey(mob.getId())) {
-            player.connection.send(ClientboundSetPlayerTeamPacket.createPlayerPacket(session.team, mob.getStringUUID(), ClientboundSetPlayerTeamPacket.Action.ADD));
-            sendFlags(player, mob);
+        for (var entity : next.values()) if (refreshMobs || !previous.containsKey(entity.getId())) {
+            player.connection.send(ClientboundSetPlayerTeamPacket.createPlayerPacket(session.team, teamEntry(entity), ClientboundSetPlayerTeamPacket.Action.ADD));
+            sendFlags(player, entity);
         }
 
     }
@@ -218,19 +227,19 @@ public final class TelescopeVision {
             return packet;
         }
         if (packet instanceof ClientboundSetEntityDataPacket data && session.ids.contains(data.id())) {
-            var target = session.mobs.get(data.id());
+            var target = session.entities.get(data.id());
+            if (target == null) return packet;
             int id = EntityFlagsAccess.govnoshevanie2$flags().id();
             var values = new ArrayList<SynchedEntityData.DataValue<?>>(data.packedItems());
             boolean changed = false;
             for (int i=0; i<values.size(); i++) if (values.get(i).id() == id
-                    && (Byte)values.get(i).value() != visibleFlags(target, (Byte)values.get(i).value())) {
+                && (Byte)values.get(i).value() != visibleFlags(target, (Byte)values.get(i).value())) {
                 values.set(i,SynchedEntityData.DataValue.create(EntityFlagsAccess.govnoshevanie2$flags(), visibleFlags(target, (Byte)values.get(i).value())));
                 changed = true;
             }
             if (changed) {
                 var result = new ClientboundSetEntityDataPacket(data.id(),values);
-                var mob = session.mobs.get(data.id());
-                if (mob != null) PolymerEntityUtils.setEntityContext(result,mob);
+                PolymerEntityUtils.setEntityContext(result,target);
                 return result;
             }
         }
