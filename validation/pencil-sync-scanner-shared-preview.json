@@ -210,5 +210,40 @@
   "world_and_ledger_saves_completed": true,
   "temporary_forceloads_removed": true,
   "server_heap_limit_mib": 2048,
-  "remote_deployed": false
+  "remote_deployed": true,
+  "remote_deployment": {
+    "uploaded_at_utc": "2026-12-01T13:15:38.367934+00:00",
+    "checksum_verified": true,
+    "previous_world_and_ledger_saves_completed": true,
+    "startup_verified": true,
+    "verified_at_utc": "2026-12-01T13:16:30.776921+00:00",
+    "startup_done": [
+      "[16:16:37] [Server thread/INFO]: Done (0.878s)! For help, type \"help\""
+    ],
+    "resource_pack": [
+      "[16:16:40] [Server thread/INFO]: System chat: [Polymer] Resource pack created successfully! You can find it in game folder as polymer/resource_pack.zip"
+    ],
+    "errors": [],
+    "warnings": [
+      "[16:16:21] [main/WARN]: Warnings were found!",
+      "[16:16:21] [main/WARN]: There's fewer logical processors than enumerated core count, assuming all available logical cpus are physical cpus",
+      "[16:16:22] [main/WARN]: Reference map '' for easyauth.mixins.json could not be read. If this is a development environment you can ignore this message",
+      "[16:16:22] [main/WARN]: Reference map 'Ping-Wheel-refmap.json' for pingwheel.mixins.json could not be read. If this is a development environment you can ignore this message",
+      "[16:16:22] [main/WARN]: Reference map 'skinrestorer.refmap.json' for skinrestorer.mixins.json could not be read. If this is a development environment you can ignore this message",
+      "[16:16:22] [main/WARN]: Reference map 'skinrestorer.refmap.json' for skinrestorer.fabric.mixins.json could not be read. If this is a development environment you can ignore this message",
+      "[16:16:22] [main/WARN]: Error loading class: ca/spottedleaf/starlight/common/integration/v0/ChunkSystemHooks (java.lang.ClassNotFoundException: ca/spottedleaf/starlight/common/integration/v0/ChunkSystemHooks)",
+      "[16:16:22] [main/WARN]: @Mixin target ca/spottedleaf/starlight/common/integration/v0/ChunkSystemHooks was not found c2me-rewrites-chunk-system.mixins.json:scalablelux.MixinChunkSystemHooks from mod c2me-rewrites-chunk-system",
+      "[16:16:22] [main/WARN]: Error loading class: ca/spottedleaf/starlight/common/thread/SchedulingUtil (java.lang.ClassNotFoundException: ca/spottedleaf/starlight/common/thread/SchedulingUtil)",
+      "[16:16:36] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!",
+      "[16:16:36] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.",
+      "[16:16:36] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.",
+      "[16:16:36] [Server thread/WARN]: To change this, set \"online-mode\" to \"true\" in the server.properties file.",
+      "[16:16:40] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2127ms or 42 ticks behind",
+      "[16:16:41] [Server thread/WARN]: UUID of added entity already exists: Mannequin['Corpse of Daeris_'/141, l='ServerLevel[world]', x=-457.41, y=15.00, z=1808.50]"
+    ]
+  },
+  "cleanup": {
+    "temporary_recovery_helper_removed": false,
+    "reason": "Native PowerShell Remove-Item rejected by automatic approval review: blocked by policy. No alternative deletion attempted."
+  }
 }
