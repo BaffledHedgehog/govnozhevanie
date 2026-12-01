@@ -21,6 +21,13 @@ public final class MiningDamage {
 
     private MiningDamage() {}
 
+    static ItemStack diamondTool(BlockState state) {
+        ItemStack best = TOOLS[0];
+        for (ItemStack candidate : TOOLS)
+            if (candidate.getDestroySpeed(state) > best.getDestroySpeed(state)) best = candidate;
+        return best;
+    }
+
     static Progress get(LevelChunk chunk, BlockPos pos, BlockState state) {
         var map = ((AttachmentTarget)chunk).getAttachedOrCreate(DAMAGE, Long2ObjectOpenHashMap::new);
         return map.computeIfAbsent(pos.asLong(), ignored -> new Progress(state));
@@ -43,10 +50,7 @@ public final class MiningDamage {
         long lastVisual = Long.MIN_VALUE;
 
         Progress(BlockState state) {
-            ItemStack best = TOOLS[0];
-            for (ItemStack candidate : TOOLS)
-                if (candidate.getDestroySpeed(state) > best.getDestroySpeed(state)) best = candidate;
-            tool = best;
+            tool = diamondTool(state);
         }
 
         boolean hit(ServerLevel level, BlockPos pos, BlockState state) {

@@ -123,7 +123,7 @@
   "item.govnoshevanie2.packager.description.3": "Упаковщики нельзя вкладывать друг в друга.",
   "block.govnoshevanie2.mechanical_conveyor": "Механический конвейер",
   "block.govnoshevanie2.mechanical_conveyor.description": "Перемещает сущности по стрелке, в том числе вверх и вниз.",
-  "block.govnoshevanie2.mechanical_conveyor.description.2": "Для работы нужна медная цепь: 1 энергия за тик.",
+  "block.govnoshevanie2.mechanical_conveyor.description.2": "Нужна заряженная медная цепь, без расхода энергии.",
   "block.govnoshevanie2.laser_exchanger": "Лазерный обменник",
   "block.govnoshevanie2.laser_exchanger.description": "Соединяет две цепи в одном измерении на любом расстоянии.",
   "block.govnoshevanie2.laser_exchanger.description.2": "Установите два обменника. На общую цепь достаточно одного сердца.",
@@ -281,5 +281,13 @@
   "menu.govnoshevanie2.community.open": "Открыть Discord",
   "text.govnoshevanie2.community.invite": ":3 Дискорд сервер: ",
   "text.govnoshevanie2.community.reminder": "(Зайди, чтобы не потерять мир!)",
-  "item.govnoshevanie2.dragon_chestplate.description.3": "Запас: 100 тиков. После истощения ждите полного заряда."
+  "item.govnoshevanie2.dragon_chestplate.description.3": "Запас: 100 тиков. После истощения ждите полного заряда.",
+  "block.govnoshevanie2.circular_saw": "Большая циркулярная пила",
+  "item.govnoshevanie2.circular_saw_blade": "Диск циркулярной пилы",
+  "item.govnoshevanie2.circular_saw_knowledge_book": "Большая циркулярная пила",
+  "block.govnoshevanie2.circular_saw.description": "Рубит дерево целиком в круге радиусом 4 блока.",
+  "block.govnoshevanie2.circular_saw.description.2": "50 энергии/тик за рубку или урон; холостой ход — 5.",
+  "block.govnoshevanie2.circular_saw.description.3": "Сажает саженцы. Медные сундуки получают добычу первыми.",
+  "block.govnoshevanie2.circular_saw.description.4": "Алмазный топор для древесины, мотыга — для листвы.",
+  "subtitles.govnoshevanie2.steel_saw": "Циркулярная пила пилит"
 }

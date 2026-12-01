@@ -6,6 +6,7 @@
     "govnoshevanie2:cartographic_scanner",
     "govnoshevanie2:mechanical_conveyor",
     "govnoshevanie2:laser_exchanger",
-    "govnoshevanie2:steel_furnace"
+    "govnoshevanie2:steel_furnace",
+    "govnoshevanie2:circular_saw"
   ]
 }

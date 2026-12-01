@@ -85,7 +85,7 @@ public final class Content {
     public static final Item TRANSFORMING_LENS = item("transforming_lens", p ->
             new SimplePolymerItem(described(p, "transforming_lens"), Items.AMETHYST_SHARD, true));
     public static final Item REACTING_SPYGLASS = item("reacting_spyglass", p ->
-            new ReactingSpyglassItem(described(p.stacksTo(1), "reacting_spyglass")));
+            new ReactingSpyglassItem(described(p.stacksTo(64), "reacting_spyglass")));
     public static final Item SCOPE_CONTROL = simpleItem("scope_control");
     public static final Item ALCHEMIST_JOURNAL = item("alchemist_journal", p ->
             new StoryBookItem("alchemist", StoryBooks.properties(p, "alchemist")));
@@ -123,6 +123,11 @@ public final class Content {
     public static final Block STEEL_BLOCK = block("steel_block", p -> new TexturedBlock(
             p.strength(5, 1200).sound(SoundType.METAL), "steel_block"));
     public static final Item STEEL_BLOCK_ITEM = blockItem("steel_block", STEEL_BLOCK);
+    public static final Item CIRCULAR_SAW_BLADE = simpleItem("circular_saw_blade");
+    public static final Block CIRCULAR_SAW = block("circular_saw", p -> new CircularSawBlock(p.strength(5, 1200).sound(SoundType.METAL)));
+    public static final Item CIRCULAR_SAW_ITEM = blockItem("circular_saw", CIRCULAR_SAW,
+            "block.govnoshevanie2.circular_saw.description", "block.govnoshevanie2.circular_saw.description.2",
+            "block.govnoshevanie2.circular_saw.description.3", "block.govnoshevanie2.circular_saw.description.4");
     public static final Block STEEL_FURNACE = block("steel_furnace", p -> new SteelFurnaceBlock(p.strength(5, 1200).sound(SoundType.METAL)));
     public static final Item STEEL_FURNACE_ITEM = blockItem("steel_furnace", STEEL_FURNACE,
             "block.govnoshevanie2.steel_furnace.description", "block.govnoshevanie2.steel_furnace.description.2",
@@ -162,6 +167,7 @@ public final class Content {
     public static final SoundEvent PHASE_STEP = sound("entity.phaseleon_zombie.step");
     public static final SoundEvent SCOPE_OPEN = sound("scope_open");
     public static final SoundEvent STEEL_FURNACE_SOUND = sound("steel_furnace");
+    public static final SoundEvent STEEL_SAW = sound("steel_saw");
     public static final SoundEvent DRILL_PLACE_FINE = sound("drill_place_fine");
     public static final SoundEvent DRILL_PLACE_NOT_FINE = sound("drill_place_not_fine");
     public static final SoundEvent DRILL_LOOT = sound("drill_loot");

@@ -57,6 +57,7 @@ public final class ConveyorContainerProbe implements ModInitializer {
             if (++warmupTicks < 80) return;
             try {
                 for (Direction direction : Direction.values()) directional(direction);
+                verticalHandoffs();
                 partialChest();
                 furnaceInputs();
                 crafterRecipeAutomation();
@@ -123,6 +124,49 @@ public final class ConveyorContainerProbe implements ModInitializer {
         require(chest.getItem(0).getCount() == 64 && item.isAlive() && item.getId() == entityId
                         && item.getItem().getCount() == 6,
                 "partial insertion fills chest and preserves remainder in the same entity");
+    }
+
+    private void verticalHandoffs() {
+        BlockPos up = new BlockPos(112, 80, 104);
+        placeBelt(up.below(), Direction.UP);
+        placeBelt(up, Direction.EAST);
+        ItemEntity ascending = new ItemEntity(level, 112.5, 81, 104.5, new ItemStack(Items.DIRT));
+        ascending.setNoGravity(true);
+        ascending.setDeltaMovement(0, 1, 0);
+        level.addFreshEntity(ascending);
+        Conveyors.work(level, up, level.getBlockState(up));
+        Vec3 upVelocity = ascending.getDeltaMovement();
+        require(upVelocity.x > .9 && Math.abs(upVelocity.y) < .001,
+                "upper horizontal conveyor cancels inherited upward speed from the riser");
+        double startX = ascending.getX(), startY = ascending.getY();
+        ascending.move(MoverType.SELF, upVelocity);
+        require(ascending.getX() > startX + .8 && Math.abs(ascending.getY() - startY) < .001,
+                "native item movement carries the ascending item across the upper belt surface");
+
+        var pig = net.minecraft.world.entity.EntityTypes.PIG.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        require(pig != null, "native pig fixture is available for the conveyor handoff");
+        pig.setPos(112.5, 81, 104.5);
+        pig.setDeltaMovement(0, 1, 0);
+        level.addFreshEntity(pig);
+        Conveyors.work(level, up, level.getBlockState(up));
+        Vec3 pigVelocity = pig.getDeltaMovement();
+        require(pigVelocity.x > .9 && Math.abs(pigVelocity.y) < .001,
+                "upper horizontal conveyor transfers a mob without vertical launch speed");
+        double pigX = pig.getX(), pigY = pig.getY();
+        pig.move(MoverType.SELF, pigVelocity);
+        require(pig.getX() > pigX + .8 && Math.abs(pig.getY() - pigY) < .001,
+                "native mob movement carries the mob across the upper belt surface");
+
+        BlockPos down = new BlockPos(116, 80, 104);
+        placeBelt(down, Direction.EAST);
+        placeBelt(down.above(), Direction.DOWN);
+        ItemEntity descending = new ItemEntity(level, 116.5, 81, 104.5, new ItemStack(Items.DIRT));
+        descending.setNoGravity(true);
+        descending.setDeltaMovement(0, -1, 0);
+        level.addFreshEntity(descending);
+        Conveyors.work(level, down, level.getBlockState(down));
+        require(descending.getDeltaMovement().x > .9 && Math.abs(descending.getDeltaMovement().y) < .001,
+                "lower horizontal conveyor cancels inherited downward speed from the drop");
     }
 
     private void componentCompatibility() {

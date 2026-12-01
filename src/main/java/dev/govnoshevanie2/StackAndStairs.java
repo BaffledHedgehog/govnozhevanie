@@ -41,7 +41,8 @@ public final class StackAndStairs {
         if (key == null) return false;
         var id = key.identifier();
         if (!id.getNamespace().equals("minecraft")) return id.toString().equals("govnoshevanie2:phantom_ender_pearl")
-                || id.toString().equals("govnoshevanie2:obscene_ball");
+                || id.toString().equals("govnoshevanie2:obscene_ball")
+                || id.toString().equals("govnoshevanie2:reacting_spyglass");
         String path = id.getPath();
         return switch (path) {
             case "ender_pearl", "snowball", "egg", "blue_egg", "brown_egg", "minecart", "chest_minecart",
@@ -49,7 +50,7 @@ public final class StackAndStairs {
                     "bucket", "writable_book", "written_book", "goat_horn", "saddle", "totem_of_undying", "cake",
                     "potion", "splash_potion", "lingering_potion", "ominous_bottle",
                     "mushroom_stew", "rabbit_stew", "beetroot_soup", "suspicious_stew",
-                    "enchanted_book", "hay_block" -> true;
+                    "enchanted_book", "hay_block", "spyglass" -> true;
             default -> path.startsWith("music_disc_") || path.endsWith("_boat") || path.endsWith("_chest_boat") || path.endsWith("_raft")
                     || path.endsWith("_bucket") || path.endsWith("_horse_armor")
                     || path.endsWith("_nautilus_armor") || path.endsWith("_harness")

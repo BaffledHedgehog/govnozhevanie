@@ -1,0 +1,24 @@
+{
+  "server attached one native circular saw blade item display": true,
+  "idle saw emits no steel_saw sound": true,
+  "paid saw blade rotates in its native item display": true,
+  "native steel_saw work loop starts repeatedly while cutting (starts=3)": true,
+  "cutting audio instances are inactive after the tree job ends": true,
+  "inner canopy block receives no crack animation": true,
+  "outer canopy leaf receives native crack animation": true,
+  "saw_sound_start_ticks": [
+    426,
+    553,
+    681
+  ],
+  "blade display remains attached while unpowered": true,
+  "unpowered blade settles and remains still": true,
+  "unpowered saw has no active steel_saw sound": true,
+  "status": "PASS",
+  "phase": 4,
+  "detail": "circular saw visual and audio checks passed",
+  "saw_sound_starts": 3,
+  "date": "2026-12-01",
+  "clean_shutdown_and_ledger_save": true,
+  "deployed": false
+}

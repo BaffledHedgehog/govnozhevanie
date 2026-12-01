@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "govnoshevanie2:circular_saw"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "govnoshevanie2:blocks/circular_saw"
+}

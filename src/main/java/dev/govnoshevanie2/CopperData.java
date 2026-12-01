@@ -43,6 +43,11 @@ final class CopperData extends SavedData {
                 Codec.LONG.fieldOf("pos").forGetter(Scanner::pos), CartographicScanner.State.CODEC.fieldOf("state").forGetter(Scanner::state)
         ).apply(i, Scanner::new));
     }
+    record Saw(long pos, CircularSaw.State state) {
+        static final Codec<Saw> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.LONG.fieldOf("pos").forGetter(Saw::pos), CircularSaw.State.CODEC.fieldOf("state").forGetter(Saw::state)
+        ).apply(i, Saw::new));
+    }
     static final Codec<CopperData> CODEC = RecordCodecBuilder.create(i -> i.group(
             Node.CODEC.listOf().optionalFieldOf("nodes", List.of()).forGetter(d -> List.copyOf(d.nodes.values())),
             Terminal.CODEC.listOf().optionalFieldOf("terminals", List.of()).forGetter(d -> List.copyOf(d.terminals.values())),
@@ -57,6 +62,11 @@ final class CopperData extends SavedData {
                 var out = new ArrayList<Scanner>(d.scanners.size());
                 for (var entry : d.scanners.long2ObjectEntrySet()) out.add(new Scanner(entry.getLongKey(), entry.getValue()));
                 return out;
+            }),
+            Saw.CODEC.listOf().optionalFieldOf("saws", List.of()).forGetter(d -> {
+                var out = new ArrayList<Saw>(d.saws.size());
+                for (var entry : d.saws.long2ObjectEntrySet()) out.add(new Saw(entry.getLongKey(), entry.getValue()));
+                return out;
             })
     ).apply(i, CopperData::new));
     static final SavedDataType<CopperData> TYPE = new SavedDataType<>(Govnoshevanie2.id("copper_networks"), CopperData::new, CODEC, DataFixTypes.LEVEL);
@@ -66,15 +76,17 @@ final class CopperData extends SavedData {
     final ArrayList<Pulse> pulses = new ArrayList<>();
     final Long2ObjectOpenHashMap<MechanismMiner.State> miners = new Long2ObjectOpenHashMap<>();
     final Long2ObjectOpenHashMap<CartographicScanner.State> scanners = new Long2ObjectOpenHashMap<>();
+    final Long2ObjectOpenHashMap<CircularSaw.State> saws = new Long2ObjectOpenHashMap<>();
     final LongOpenHashSet tickets = new LongOpenHashSet();
 
     private CopperData() {}
-    private CopperData(List<Node> nodes, List<Terminal> terminals, List<Pulse> pulses, List<Miner> miners, List<Long> tickets, List<Scanner> scanners) {
+    private CopperData(List<Node> nodes, List<Terminal> terminals, List<Pulse> pulses, List<Miner> miners, List<Long> tickets, List<Scanner> scanners, List<Saw> saws) {
         for (var node : nodes) this.nodes.put(node.pos, node);
         for (var terminal : terminals) this.terminals.put(terminal.pos, terminal);
         this.pulses.addAll(pulses);
         for (var miner : miners) this.miners.put(miner.pos, miner.state);
         for (var scanner : scanners) this.scanners.put(scanner.pos, scanner.state);
+        for (var saw : saws) this.saws.put(saw.pos, saw.state);
         this.tickets.addAll(tickets);
     }
 }

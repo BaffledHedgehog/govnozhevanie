@@ -13,6 +13,8 @@ public final class StackAndStairsRulesTest {
         expectStack("minecraft:ender_pearl", true);
         expectStack("govnoshevanie2:phantom_ender_pearl", true);
         expectStack("minecraft:snowball", true);
+        expectStack("minecraft:spyglass", true);
+        expectStack("govnoshevanie2:reacting_spyglass", true);
         expectStack("minecraft:blue_egg", true);
         expectStack("minecraft:oak_chest_boat", true);
         expectStack("minecraft:bamboo_raft", true);

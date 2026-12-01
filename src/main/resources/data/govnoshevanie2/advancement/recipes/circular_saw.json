@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "mechanism_heart": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:mechanism_heart"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mechanism_heart"
+    ]
+  ]
+}

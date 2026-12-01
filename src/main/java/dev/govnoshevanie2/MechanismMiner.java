@@ -64,7 +64,7 @@ public final class MechanismMiner {
             state.nextRescanGameTime = 0;
         }
 
-        List<Port> orderedContainers = state.orderedContainers(core, containers);
+        List<Port> orderedContainers = state.orderedContainers(level, core, containers);
         BlockPos.MutableBlockPos target = new BlockPos.MutableBlockPos();
         for (int inspected = 0; inspected < MAX_SCAN_WORK_PER_WAKE; inspected++) {
             if (MachineWorkBudget.claim(level, 1) == 0) return false;
@@ -98,7 +98,8 @@ public final class MechanismMiner {
             state.workEffects(level, core, target, gameTick);
             if (progress.hit(level, target, blockState)) {
                 // A denied native break must not trap the cursor at full damage forever.
-                destroyOne(level, target, blockState, level.getBlockEntity(target), state, core,
+                harvestOne(level, target, blockState, level.getBlockEntity(target), state,
+                        new Vec3(core.getX() + .5, core.getY() - .25, core.getZ() + .5),
                         orderedContainers, progress.tool);
                 state.advance(totalPositions, gameTick);
             }
@@ -107,11 +108,10 @@ public final class MechanismMiner {
         return false;
     }
 
-    private static boolean destroyOne(ServerLevel level, BlockPos pos, BlockState state, BlockEntity blockEntity,
-                                      State machine, BlockPos core, List<Port> containers, ItemStack tool) {
+    static boolean harvestOne(ServerLevel level, BlockPos pos, BlockState state, BlockEntity blockEntity,
+                                      State machine, Vec3 output, List<Port> containers, ItemStack tool) {
         ItemStack miningTool = tool.copy();
         miningTool.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
-        Vec3 output = new Vec3(core.getX() + 0.5, core.getY() - 0.25, core.getZ() + 0.5);
         try (MiningDrops.Scope ignored = MiningDrops.open(level, output,
                 stack -> insertIntoNearest(level, containers, stack, pos))) {
             if (machine.ownerId != null && machine.ownerName != null) {
@@ -158,6 +158,15 @@ public final class MechanismMiner {
         public Port {
             pos = pos.immutable();
         }
+    }
+
+    static List<Port> orderedContainers(ServerLevel level, BlockPos core, List<Port> ports) {
+        ArrayList<Port> sorted = new ArrayList<>(ports);
+        sorted.sort(Comparator.<Port>comparingInt(port -> level.hasChunkAt(port.pos())
+                        && level.getBlockState(port.pos()).is(net.minecraft.tags.BlockTags.COPPER_CHESTS) ? 0 : 1)
+                .thenComparingDouble(port -> port.pos().distToCenterSqr(core.getX() + .5,
+                        core.getY() + .5, core.getZ() + .5)));
+        return List.copyOf(sorted);
     }
 
     public static final class State {
@@ -231,13 +240,10 @@ public final class MechanismMiner {
             return false;
         }
 
-        private List<Port> orderedContainers(BlockPos core, List<Port> ports) {
+        private List<Port> orderedContainers(ServerLevel level, BlockPos core, List<Port> ports) {
             if (portSnapshot != ports) {
-                ArrayList<Port> sorted = new ArrayList<>(ports);
-                sorted.sort(Comparator.comparingDouble(port -> port.pos().distToCenterSqr(core.getX() + 0.5,
-                        core.getY() + 0.5, core.getZ() + 0.5)));
                 portSnapshot = ports;
-                orderedPorts = List.copyOf(sorted);
+                orderedPorts = MechanismMiner.orderedContainers(level, core, ports);
             }
             return orderedPorts;
         }

@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "checks": [
+    "total cutting time uses per-block diamond tool speeds",
+    "cached tree or living contact requests productive power",
+    "powered saw performs one incremental tick",
+    "codec round trip preserves incremental scan state and owner",
+    "entity outside circular radius is unharmed",
+    "paid chopping ticks equal the sum of per-block tool times",
+    "2x2 trunk bases are replanted",
+    "connected leaf beyond radius four was collected",
+    "planks are excluded from the tree",
+    "unconnected planks inside the radius remain untouched",
+    "completed native harvesting produces the eight trunk logs",
+    "living entity in the circular plane takes damage",
+    "living entity receives four points of saw damage",
+    "living entity outside the radius takes no damage",
+    "living entity outside the one-block saw plane takes no damage",
+    "idle saw requests five energy",
+    "powered idle tick is accepted",
+    "item entities do not count as living saw contacts",
+    "idle tick does not harvest blocks"
+  ],
+  "ticks": 71,
+  "paid_work_ticks": 69,
+  "expected_cut_ticks": 69,
+  "date": "2026-12-01",
+  "clean_shutdown_and_ledger_save": true,
+  "deployed": false
+}

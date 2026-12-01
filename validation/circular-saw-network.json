@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "checks": [
+    "circular saw recipe is a native shaped recipe",
+    "circular saw recipe participates in gated story book migration",
+    "both native output containers attach to the live saw network",
+    "native powered lightning rod leaves 995 after idle saw price 5",
+    "registered saw placement creates Polymer Blade attachment",
+    "fixture-log-planted-after-idle-voltage-check",
+    "native network charges 50 for productive saw work",
+    "powered saw completed native log harvesting",
+    "native saw drops were captured by connected copper chest",
+    "native copper chest tag is present",
+    "shared miner/saw routing prioritizes copper chest over nearer barrel",
+    "shared native harvest path removes priority target",
+    "shared native drop capture inserts logs into copper chest before barrel",
+    "replacing an attached ordinary container with copper refreshes cached routing",
+    "new nearer copper chest takes routing priority after replacement",
+    "shared-harvest-api-copper-chest-priority-verified",
+    "fixture blocks and saw state removed",
+    "network source and paid machine state absent after cleanup",
+    "saw payment state discarded after cleanup"
+  ],
+  "failures": [],
+  "date": "2026-12-01",
+  "clean_shutdown_and_ledger_save": true,
+  "deployed": false
+}

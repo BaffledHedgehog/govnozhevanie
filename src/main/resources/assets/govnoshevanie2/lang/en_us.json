@@ -123,7 +123,7 @@
   "item.govnoshevanie2.packager.description.3": "Packagers cannot be nested.",
   "block.govnoshevanie2.mechanical_conveyor": "Mechanical Conveyor",
   "block.govnoshevanie2.mechanical_conveyor.description": "Moves entities along its arrow, including upward and downward.",
-  "block.govnoshevanie2.mechanical_conveyor.description.2": "Requires a copper circuit: 1 energy per tick.",
+  "block.govnoshevanie2.mechanical_conveyor.description.2": "Requires a charged copper circuit; consumes no energy.",
   "block.govnoshevanie2.laser_exchanger": "Laser Exchanger",
   "block.govnoshevanie2.laser_exchanger.description": "Links two circuits at any distance in the same dimension.",
   "block.govnoshevanie2.laser_exchanger.description.2": "Place two exchangers. One heart powers the shared circuit.",
@@ -281,5 +281,13 @@
   "menu.govnoshevanie2.community.open": "Open Discord",
   "text.govnoshevanie2.community.invite": "◼ Discord server: ",
   "text.govnoshevanie2.community.reminder": "(Join so you don't lose track of this world!)",
-  "item.govnoshevanie2.dragon_chestplate.description.3": "100 boost ticks. Empty charge must fully refill before use."
+  "item.govnoshevanie2.dragon_chestplate.description.3": "100 boost ticks. Empty charge must fully refill before use.",
+  "block.govnoshevanie2.circular_saw": "Large Circular Saw",
+  "item.govnoshevanie2.circular_saw_blade": "Circular Saw Blade",
+  "item.govnoshevanie2.circular_saw_knowledge_book": "Large Circular Saw",
+  "block.govnoshevanie2.circular_saw.description": "Fells whole trees within a four-block circular radius.",
+  "block.govnoshevanie2.circular_saw.description.2": "50 energy/tick to cut or hurt; 5 while spinning idle.",
+  "block.govnoshevanie2.circular_saw.description.3": "Replants trees. Copper chests receive drops first.",
+  "block.govnoshevanie2.circular_saw.description.4": "Diamond axe for wood, diamond hoe for leaves.",
+  "subtitles.govnoshevanie2.steel_saw": "Circular saw cuts"
 }

@@ -142,5 +142,14 @@
         "preload": true
       }
     ]
+  },
+  "steel_saw": {
+    "sounds": [
+      {
+        "name": "govnoshevanie2:steel_saw",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.govnoshevanie2.steel_saw"
   }
 }

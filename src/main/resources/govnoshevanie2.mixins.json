@@ -144,7 +144,9 @@
     "MinecartDismountInterpolationSyncMixin",
     "EndermanDragonMiteTargetMixin",
     "GrimGlobalPaletteMixin",
-    "EnchantmentExperienceMixin"
+    "EnchantmentExperienceMixin",
+    "CopperPathCostMixin",
+    "PathNavigationRegionAccess"
   ],
   "injectors": {
     "defaultRequire": 1

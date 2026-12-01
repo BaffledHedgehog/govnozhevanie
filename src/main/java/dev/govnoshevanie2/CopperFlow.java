@@ -6,6 +6,7 @@ import java.util.Arrays;
 final class CopperFlow {
     static final int UNLIMITED = Integer.MAX_VALUE / 4;
     private final int[] head, to, next, initial, residual, snapshot, querySnapshot, sourceEdges, parent, queue;
+    private int[] contactSupplied;
     private final int source;
     private int edgeCount;
 
@@ -41,12 +42,23 @@ final class CopperFlow {
     }
 
     void reset(int[] supplied) {
+        contactSupplied = supplied;
         System.arraycopy(initial, 0, residual, 0, edgeCount);
         for (int i = 0; i < sourceEdges.length; i++) residual[sourceEdges[i]] = Math.min(UNLIMITED, supplied[i]);
     }
 
     int available(int vertex, int limit) {
         System.arraycopy(residual, 0, querySnapshot, 0, edgeCount);
+        int delivered = deliver(vertex, limit);
+        System.arraycopy(querySnapshot, 0, residual, 0, edgeCount);
+        return delivered;
+    }
+
+    int availableAtContact(int vertex, int limit) {
+        System.arraycopy(residual, 0, querySnapshot, 0, edgeCount);
+        System.arraycopy(initial, 0, residual, 0, edgeCount);
+        for (int i = 0; i < sourceEdges.length; i++)
+            residual[sourceEdges[i]] = Math.min(UNLIMITED, contactSupplied[i]);
         int delivered = deliver(vertex, limit);
         System.arraycopy(querySnapshot, 0, residual, 0, edgeCount);
         return delivered;

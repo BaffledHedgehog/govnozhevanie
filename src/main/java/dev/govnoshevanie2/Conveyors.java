@@ -57,7 +57,15 @@ public final class Conveyors {
                     continue;
                 }
             }
-            var velocity=velocity(direction,pos,entity.position(),entity.getDeltaMovement());
+            var previous = entity.getDeltaMovement();
+            if (direction.getAxis().isHorizontal() && verticalHandoff(level, pos)) {
+                // A vertical belt can deliver an entity onto this belt with its old
+                // vertical speed still set. Keep the native position and cancel that
+                // speed as the horizontal belt takes over, so it travels across the
+                // surface instead of being launched away from it.
+                previous = new Vec3(previous.x, 0, previous.z);
+            }
+            var velocity=velocity(direction,pos,entity.position(),previous);
             if(direction.getAxis()==Direction.Axis.Y&&entity instanceof net.minecraft.world.entity.item.ItemEntity&&!entity.isNoGravity())
                 velocity=velocity.add(0,entity.getGravity(),0);
             entity.setDeltaMovement(velocity);entity.syncVelocity=true;
@@ -179,5 +187,19 @@ public final class Conveyors {
         double forward=Math.sqrt(1-cross*cross);
         return direction.getAxis()==Direction.Axis.X?new Vec3(direction.getStepX()*forward,previous.y,cross)
                 :new Vec3(cross,previous.y,direction.getStepZ()*forward);
+    }
+
+    private static boolean verticalHandoff(ServerLevel level, BlockPos horizontal) {
+        BlockPos below = horizontal.below();
+        if (level.hasChunkAt(below)) {
+            BlockState state = level.getBlockState(below);
+            if (state.is(Content.MECHANICAL_CONVEYOR)
+                    && state.getValue(BlockStateProperties.FACING) == Direction.UP) return true;
+        }
+        BlockPos above = horizontal.above();
+        if (!level.hasChunkAt(above)) return false;
+        BlockState state = level.getBlockState(above);
+        return state.is(Content.MECHANICAL_CONVEYOR)
+                && state.getValue(BlockStateProperties.FACING) == Direction.DOWN;
     }
 }

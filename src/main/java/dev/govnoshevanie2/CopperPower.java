@@ -14,9 +14,9 @@ final class CopperPower {
     final Long2IntOpenHashMap vertices = new Long2IntOpenHashMap();
     private final CopperFlow flow;
     private final long[] rods;
-    private final int[] supplied, consumed, oldSupply, oldConsumption, cachedVoltage;
-    private final long[] cachedEpoch;
-    private long epoch = 1;
+    private final int[] supplied, consumed, oldSupply, oldConsumption, cachedVoltage, cachedContactVoltage;
+    private final long[] cachedEpoch, cachedContactEpoch;
+    private long epoch = 1, contactEpoch = 1;
     private boolean first = true;
 
     CopperPower(CopperNetworks.Network network, CopperNetworks.Component component) {
@@ -71,7 +71,9 @@ final class CopperPower {
         supplied = new int[sourceTargets.size()]; consumed = new int[count];
         oldSupply = new int[supplied.length]; oldConsumption = new int[count];
         cachedVoltage = new int[count]; cachedEpoch = new long[count];
+        cachedContactVoltage = new int[count]; cachedContactEpoch = new long[count];
         flow = new CopperFlow(capacities.toIntArray(), links.toArray(int[][]::new), sourceTargets.toArray(int[][]::new));
+        flow.reset(supplied);
     }
 
     private static boolean limited(BlockState state) { return state != null && CopperContacts.capacity(state) == 1; }
@@ -87,6 +89,7 @@ final class CopperPower {
                 supplied[consumed.length + i] = 1000;
         }
         flow.reset(supplied);
+        contactEpoch++;
     }
 
     boolean reserve(long core) { return reserve(core, 50); }
@@ -112,5 +115,15 @@ final class CopperPower {
             cachedEpoch[vertex] = epoch;
         }
         return cachedVoltage[vertex];
+    }
+
+    int contactVoltage(long pos) {
+        int vertex = vertices.get(pos);
+        if (vertex < 0) return 0;
+        if (cachedContactEpoch[vertex] != contactEpoch) {
+            cachedContactVoltage[vertex] = flow.availableAtContact(vertex, CopperFlow.UNLIMITED);
+            cachedContactEpoch[vertex] = contactEpoch;
+        }
+        return cachedContactVoltage[vertex];
     }
 }
