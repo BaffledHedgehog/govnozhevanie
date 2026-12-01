@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.govnoshevanie2.furnaceprobe.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "FurnaceMinecartProbeFuelAccess"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

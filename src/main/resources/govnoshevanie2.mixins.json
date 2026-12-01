@@ -146,7 +146,9 @@
     "GrimGlobalPaletteMixin",
     "EnchantmentExperienceMixin",
     "CopperPathCostMixin",
-    "PathNavigationRegionAccess"
+    "PathNavigationRegionAccess",
+    "FurnaceMinecartSpeedMixin",
+    "FurnaceMinecartCollisionMomentumMixin"
   ],
   "injectors": {
     "defaultRequire": 1

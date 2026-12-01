@@ -1,0 +1,1479 @@
+{
+  "experiment": "minecraft:minecart_improvements",
+  "maxMinecartSpeed": 50,
+  "rail": "ordinary furnace lane; powered-rail reference lane",
+  "controller": "NewMinecartBehavior",
+  "corridor": {
+    "forcedChunksX": [
+      3,
+      8
+    ],
+    "x0": 48,
+    "x1": 128,
+    "forcedChunkZ": 6,
+    "y": 200
+  },
+  "chunkWarmupTicks": 20,
+  "entityWarmupTicks": 62,
+  "furnaceEntityTicksAtStart": 15,
+  "referenceEntityTicksAtStart": 15,
+  "sharedInitialDeltaX": 0.02,
+  "fuelTicksAtStart": 3585,
+  "fuelTicksAfter40": 3545,
+  "fuelConsumedNatively": 40,
+  "accelerationTrace": [
+    {
+      "tick": 1,
+      "furnaceX": 53.579499998410064,
+      "furnaceDeltaX": 0.0795,
+      "cartX": 53.579499998410064,
+      "cartDeltaX": 0.0795,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 2,
+      "furnaceX": 53.71701249565992,
+      "furnaceDeltaX": 0.13751249999999998,
+      "cartX": 53.71701249565992,
+      "cartDeltaX": 0.13751249999999998,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 3,
+      "furnaceX": 53.91108717927858,
+      "furnaceDeltaX": 0.19407468749999998,
+      "cartX": 53.91108717927858,
+      "cartDeltaX": 0.19407468749999998,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 4,
+      "furnaceX": 54.16030999460683,
+      "furnaceDeltaX": 0.24922282031249998,
+      "cartX": 54.16030999460683,
+      "cartDeltaX": 0.24922282031249998,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 5,
+      "furnaceX": 54.463302244411516,
+      "furnaceDeltaX": 0.3029922498046875,
+      "cartX": 54.463302244411516,
+      "cartDeltaX": 0.3029922498046875,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 6,
+      "furnaceX": 54.81871968797108,
+      "furnaceDeltaX": 0.3554174435595703,
+      "cartX": 54.81871968797108,
+      "cartDeltaX": 0.3554174435595703,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 7,
+      "furnaceX": 55.22525169544166,
+      "furnaceDeltaX": 0.406532007470581,
+      "cartX": 55.22525169544166,
+      "cartDeltaX": 0.406532007470581,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 8,
+      "furnaceX": 55.68162040272548,
+      "furnaceDeltaX": 0.45636870728381645,
+      "cartX": 55.68162040272548,
+      "cartDeltaX": 0.45636870728381645,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 9,
+      "furnaceX": 56.1865798923272,
+      "furnaceDeltaX": 0.5049594896017211,
+      "cartX": 56.1865798923272,
+      "cartDeltaX": 0.5049594896017211,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 10,
+      "furnaceX": 56.73891539468888,
+      "furnaceDeltaX": 0.552335502361678,
+      "cartX": 56.73891539468888,
+      "cartDeltaX": 0.552335502361678,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 11,
+      "furnaceX": 57.33744250949152,
+      "furnaceDeltaX": 0.5985271148026361,
+      "cartX": 57.33744250949152,
+      "cartDeltaX": 0.5985271148026361,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 12,
+      "furnaceX": 57.98100644642409,
+      "furnaceDeltaX": 0.6435639369325701,
+      "cartX": 57.98100644642409,
+      "cartDeltaX": 0.6435639369325701,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 13,
+      "furnaceX": 58.66848128493334,
+      "furnaceDeltaX": 0.6874748385092557,
+      "cartX": 58.66848128493334,
+      "cartDeltaX": 0.6874748385092557,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 14,
+      "furnaceX": 59.398769252479866,
+      "furnaceDeltaX": 0.7302879675465244,
+      "cartX": 59.398769252479866,
+      "cartDeltaX": 0.7302879675465244,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 15,
+      "furnaceX": 60.170800020837724,
+      "furnaceDeltaX": 0.7720307683578613,
+      "cartX": 60.170800020837724,
+      "cartDeltaX": 0.7720307683578613,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 16,
+      "furnaceX": 60.98353001998664,
+      "furnaceDeltaX": 0.8127299991489148,
+      "cartX": 60.98353001998664,
+      "cartDeltaX": 0.8127299991489148,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 17,
+      "furnaceX": 61.83594176915683,
+      "furnaceDeltaX": 0.8524117491701919,
+      "cartX": 61.83594176915683,
+      "cartDeltaX": 0.8524117491701919,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 18,
+      "furnaceX": 62.72704322459777,
+      "furnaceDeltaX": 0.8911014554409371,
+      "cartX": 62.72704322459777,
+      "cartDeltaX": 0.8911014554409371,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 19,
+      "furnaceX": 63.655867143652685,
+      "furnaceDeltaX": 0.9288239190549137,
+      "cartX": 63.655867143652685,
+      "cartDeltaX": 0.9288239190549137,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 20,
+      "furnaceX": 64.62147046473123,
+      "furnaceDeltaX": 0.9656033210785409,
+      "cartX": 64.62147046473123,
+      "cartDeltaX": 0.9656033210785409,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 21,
+      "furnaceX": 65.6229337027828,
+      "furnaceDeltaX": 1.0014632380515773,
+      "cartX": 65.6229337027828,
+      "cartDeltaX": 1.0014632380515773,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 22,
+      "furnaceX": 66.6593603598831,
+      "furnaceDeltaX": 1.0364266571002878,
+      "cartX": 66.6593603598831,
+      "cartDeltaX": 1.0364266571002878,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 23,
+      "furnaceX": 67.72987635055587,
+      "furnaceDeltaX": 1.0705159906727806,
+      "cartX": 67.72987635055587,
+      "cartDeltaX": 1.0705159906727806,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 24,
+      "furnaceX": 68.83362944146182,
+      "furnaceDeltaX": 1.1037530909059612,
+      "cartX": 68.83362944146182,
+      "cartDeltaX": 1.1037530909059612,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 25,
+      "furnaceX": 69.96978870509514,
+      "furnaceDeltaX": 1.1361592636333122,
+      "cartX": 69.96978870509514,
+      "cartDeltaX": 1.1361592636333122,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 26,
+      "furnaceX": 71.13754398713762,
+      "furnaceDeltaX": 1.1677552820424795,
+      "cartX": 71.13754398713762,
+      "cartDeltaX": 1.1677552820424795,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 27,
+      "furnaceX": 72.33610538712904,
+      "furnaceDeltaX": 1.1985613999914175,
+      "cartX": 72.33610538712904,
+      "cartDeltaX": 1.1985613999914175,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 28,
+      "furnaceX": 73.56470275212067,
+      "furnaceDeltaX": 1.2285973649916322,
+      "cartX": 73.56470275212067,
+      "cartDeltaX": 1.2285973649916322,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 29,
+      "furnaceX": 74.82258518298751,
+      "furnaceDeltaX": 1.2578824308668415,
+      "cartX": 74.82258518298751,
+      "cartDeltaX": 1.2578824308668415,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 30,
+      "furnaceX": 76.10902055308269,
+      "furnaceDeltaX": 1.2864353700951705,
+      "cartX": 76.10902055308269,
+      "cartDeltaX": 1.2864353700951705,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 31,
+      "furnaceX": 77.42329503892547,
+      "furnaceDeltaX": 1.3142744858427913,
+      "cartX": 77.42329503892547,
+      "cartDeltaX": 1.3142744858427913,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 32,
+      "furnaceX": 78.7647126626222,
+      "furnaceDeltaX": 1.3414176236967215,
+      "cartX": 78.7647126626222,
+      "cartDeltaX": 1.3414176236967215,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 33,
+      "furnaceX": 80.1325948457265,
+      "furnaceDeltaX": 1.3678821831043035,
+      "cartX": 80.1325948457265,
+      "cartDeltaX": 1.3678821831043035,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 34,
+      "furnaceX": 81.5262799742532,
+      "furnaceDeltaX": 1.393685128526696,
+      "cartX": 81.5262799742532,
+      "cartDeltaX": 1.393685128526696,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 35,
+      "furnaceX": 82.94512297456673,
+      "furnaceDeltaX": 1.4188430003135286,
+      "cartX": 82.94512297456673,
+      "cartDeltaX": 1.4188430003135286,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 36,
+      "furnaceX": 84.38849489987241,
+      "furnaceDeltaX": 1.4433719253056905,
+      "cartX": 84.38849489987241,
+      "cartDeltaX": 1.4433719253056905,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 37,
+      "furnaceX": 85.85578252704546,
+      "furnaceDeltaX": 1.4672876271730482,
+      "cartX": 85.85578252704546,
+      "cartDeltaX": 1.4672876271730482,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 38,
+      "furnaceX": 87.34638796353919,
+      "furnaceDeltaX": 1.490605436493722,
+      "cartX": 87.34638796353919,
+      "cartDeltaX": 1.490605436493722,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 39,
+      "furnaceX": 88.85972826412056,
+      "furnaceDeltaX": 1.513340300581379,
+      "cartX": 88.85972826412056,
+      "cartDeltaX": 1.513340300581379,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 40,
+      "furnaceX": 90.3952350571874,
+      "furnaceDeltaX": 1.5355067930668447,
+      "cartX": 90.3952350571874,
+      "cartDeltaX": 1.5355067930668447,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    }
+  ],
+  "singleCollisionTrace": [
+    {
+      "tick": 1,
+      "furnaceX": 53.56,
+      "furnaceDeltaX": 0.06,
+      "cartX": 56.5,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 2,
+      "furnaceX": 53.6785,
+      "furnaceDeltaX": 0.1185,
+      "cartX": 56.5,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 3,
+      "furnaceX": 53.8540375,
+      "furnaceDeltaX": 0.17553749999999999,
+      "cartX": 56.5,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 4,
+      "furnaceX": 54.0851865625,
+      "furnaceDeltaX": 0.23114906249999997,
+      "cartX": 56.5,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 5,
+      "furnaceX": 54.3705568984375,
+      "furnaceDeltaX": 0.28537033593749994,
+      "cartX": 56.5,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 6,
+      "furnaceX": 54.708792975976564,
+      "furnaceDeltaX": 0.33823607753906243,
+      "cartX": 56.5,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 7,
+      "furnaceX": 55.09857315157715,
+      "furnaceDeltaX": 0.38978017560058587,
+      "cartX": 56.5,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 8,
+      "furnaceX": 55.519999980926514,
+      "furnaceDeltaX": 0.4400356712105712,
+      "cartX": 56.90758304045879,
+      "cartDeltaX": 0.40758304045879157,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 9,
+      "furnaceX": 55.9275830213853,
+      "furnaceDeltaX": 0.0,
+      "cartX": 57.36055150490611,
+      "cartDeltaX": 0.4529684644473217,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 10,
+      "furnaceX": 55.987583021385305,
+      "furnaceDeltaX": 0.06,
+      "cartX": 57.802195757742254,
+      "cartDeltaX": 0.4416442528361386,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 11,
+      "furnaceX": 56.1060830213853,
+      "furnaceDeltaX": 0.1185,
+      "cartX": 58.23279890425749,
+      "cartDeltaX": 0.4306031465152351,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 12,
+      "furnaceX": 56.2816205213853,
+      "furnaceDeltaX": 0.17553749999999999,
+      "cartX": 58.652636972109846,
+      "cartDeltaX": 0.4198380678523542,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 13,
+      "furnaceX": 56.5127695838853,
+      "furnaceDeltaX": 0.23114906249999997,
+      "cartX": 59.06197908826589,
+      "cartDeltaX": 0.4093421161560454,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 14,
+      "furnaceX": 56.7981399198228,
+      "furnaceDeltaX": 0.28537033593749994,
+      "cartX": 59.461087651518035,
+      "cartDeltaX": 0.3991085632521442,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 15,
+      "furnaceX": 57.13637599736187,
+      "furnaceDeltaX": 0.33823607753906243,
+      "cartX": 59.850218500688875,
+      "cartDeltaX": 0.3891308491708406,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 16,
+      "furnaceX": 57.52615617296245,
+      "furnaceDeltaX": 0.38978017560058587,
+      "cartX": 60.229621078630444,
+      "cartDeltaX": 0.3794025779415696,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 17,
+      "furnaceX": 57.966191844173025,
+      "furnaceDeltaX": 0.4400356712105712,
+      "cartX": 60.59953859212347,
+      "cartDeltaX": 0.36991751349303037,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 18,
+      "furnaceX": 58.45522662360333,
+      "furnaceDeltaX": 0.4890347794303069,
+      "cartX": 60.96020816777918,
+      "cartDeltaX": 0.3606695756557046,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 19,
+      "furnaceX": 58.99203553354788,
+      "furnaceDeltaX": 0.5368089099445492,
+      "cartX": 61.31186100404349,
+      "cartDeltaX": 0.351652836264312,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 20,
+      "furnaceX": 59.57542422074381,
+      "furnaceDeltaX": 0.5833886871959355,
+      "cartX": 61.6547225194012,
+      "cartDeltaX": 0.3428615153577042,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 21,
+      "furnaceX": 60.20422819075985,
+      "furnaceDeltaX": 0.628803970016037,
+      "cartX": 61.989012496874956,
+      "cartDeltaX": 0.3342899774737616,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 22,
+      "furnaceX": 60.87731206152549,
+      "furnaceDeltaX": 0.6730838707656361,
+      "cartX": 62.314945224911874,
+      "cartDeltaX": 0.32593272803691753,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 23,
+      "furnaceX": 61.33494520583839,
+      "furnaceDeltaX": 0.7162567739964951,
+      "cartX": 62.97837806182613,
+      "cartDeltaX": 0.6634328369142536,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    },
+    {
+      "tick": 24,
+      "furnaceX": 61.99837804275264,
+      "furnaceDeltaX": 0.0,
+      "cartX": 63.68080007781752,
+      "cartDeltaX": 0.7024220159913971,
+      "furnaceOnRails": true,
+      "cartOnRails": true
+    }
+  ],
+  "singlePusherMinDeltaX": 0.0,
+  "singlePusherProgress": 8.438378042752639,
+  "singleCartProgress": 7.180800077817523,
+  "trainCollisionTrace": [
+    {
+      "tick": 1,
+      "furnaceX": 53.56,
+      "furnaceDeltaX": 0.06,
+      "cartX": 56.5,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 57.6,
+      "frontDeltaX": 0.0,
+      "passengerX": 57.6
+    },
+    {
+      "tick": 2,
+      "furnaceX": 53.6785,
+      "furnaceDeltaX": 0.1185,
+      "cartX": 56.5,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 57.6,
+      "frontDeltaX": 0.0,
+      "passengerX": 57.6
+    },
+    {
+      "tick": 3,
+      "furnaceX": 53.8540375,
+      "furnaceDeltaX": 0.17553749999999999,
+      "cartX": 56.5,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 57.6,
+      "frontDeltaX": 0.0,
+      "passengerX": 57.6
+    },
+    {
+      "tick": 4,
+      "furnaceX": 54.0851865625,
+      "furnaceDeltaX": 0.23114906249999997,
+      "cartX": 56.5,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 57.6,
+      "frontDeltaX": 0.0,
+      "passengerX": 57.6
+    },
+    {
+      "tick": 5,
+      "furnaceX": 54.3705568984375,
+      "furnaceDeltaX": 0.28537033593749994,
+      "cartX": 56.5,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 57.6,
+      "frontDeltaX": 0.0,
+      "passengerX": 57.6
+    },
+    {
+      "tick": 6,
+      "furnaceX": 54.708792975976564,
+      "furnaceDeltaX": 0.33823607753906243,
+      "cartX": 56.5,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 57.6,
+      "frontDeltaX": 0.0,
+      "passengerX": 57.6
+    },
+    {
+      "tick": 7,
+      "furnaceX": 55.09857315157715,
+      "furnaceDeltaX": 0.38978017560058587,
+      "cartX": 56.5,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 57.6,
+      "frontDeltaX": 0.0,
+      "passengerX": 57.6
+    },
+    {
+      "tick": 8,
+      "furnaceX": 55.519999980926514,
+      "furnaceDeltaX": 0.4400356712105712,
+      "cartX": 56.619999980926515,
+      "cartDeltaX": 0.40758304045879157,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 57.94159585093379,
+      "frontDeltaX": 0.3415958509337877,
+      "passengerX": 57.94159585093379
+    },
+    {
+      "tick": 9,
+      "furnaceX": 55.63999996185303,
+      "furnaceDeltaX": 0.0,
+      "cartX": 56.9615958318603,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 58.25330360495192,
+      "frontDeltaX": 0.31170775401813233,
+      "passengerX": 58.25330360495192
+    },
+    {
+      "tick": 10,
+      "furnaceX": 55.69999996185303,
+      "furnaceDeltaX": 0.06,
+      "cartX": 56.9615958318603,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 58.564076235707994,
+      "frontDeltaX": 0.3107726307560779,
+      "passengerX": 58.564076235707994
+    },
+    {
+      "tick": 11,
+      "furnaceX": 55.81849996185303,
+      "furnaceDeltaX": 0.1185,
+      "cartX": 56.9615958318603,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 58.873916548571806,
+      "frontDeltaX": 0.3098403128638097,
+      "passengerX": 58.873916548571806
+    },
+    {
+      "tick": 12,
+      "furnaceX": 55.981595812786814,
+      "furnaceDeltaX": 0.17553749999999999,
+      "cartX": 57.1241874412353,
+      "cartDeltaX": 0.16259160937499997,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 59.18282734049703,
+      "frontDeltaX": 0.30891079192521825,
+      "passengerX": 59.18282734049703
+    },
+    {
+      "tick": 13,
+      "furnaceX": 56.144187422161814,
+      "furnaceDeltaX": 0.23114906249999997,
+      "cartX": 57.33828926037592,
+      "cartDeltaX": 0.21410181914062495,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 59.49081140004647,
+      "frontDeltaX": 0.3079840595494426,
+      "passengerX": 59.49081140004647
+    },
+    {
+      "tick": 14,
+      "furnaceX": 56.35828924130244,
+      "furnaceDeltaX": 0.28537033593749994,
+      "cartX": 57.602613534038035,
+      "cartDeltaX": 0.2643242736621093,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 59.79787150741726,
+      "frontDeltaX": 0.30706010737079426,
+      "passengerX": 59.79787150741726
+    },
+    {
+      "tick": 15,
+      "furnaceX": 56.62261351496455,
+      "furnaceDeltaX": 0.33823607753906243,
+      "cartX": 57.91590470085859,
+      "cartDeltaX": 0.3132911668205566,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 60.118231808258386,
+      "frontDeltaX": 0.320360300841123,
+      "passengerX": 60.118231808258386
+    },
+    {
+      "tick": 16,
+      "furnaceX": 56.935904681785104,
+      "furnaceDeltaX": 0.0,
+      "cartX": 58.276938588508635,
+      "cartDeltaX": 0.36103388765004263,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 60.48741210157848,
+      "frontDeltaX": 0.3691802933200949,
+      "passengerX": 60.48741210157848
+    },
+    {
+      "tick": 17,
+      "furnaceX": 56.995904681785106,
+      "furnaceDeltaX": 0.06,
+      "cartX": 58.62894662896743,
+      "cartDeltaX": 0.3520080404587916,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 60.85548485401861,
+      "frontDeltaX": 0.3680727524401346,
+      "passengerX": 60.85548485401861
+    },
+    {
+      "tick": 18,
+      "furnaceX": 57.1144046817851,
+      "furnaceDeltaX": 0.1185,
+      "cartX": 58.97215446841475,
+      "cartDeltaX": 0.3432078394473218,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 61.22245338820143,
+      "frontDeltaX": 0.3669685341828142,
+      "passengerX": 61.22245338820143
+    },
+    {
+      "tick": 19,
+      "furnaceX": 57.2899421817851,
+      "furnaceDeltaX": 0.17553749999999999,
+      "cartX": 59.30678211187589,
+      "cartDeltaX": 0.33462764346113877,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 61.5883210167817,
+      "frontDeltaX": 0.3658676285802658,
+      "passengerX": 61.5883210167817
+    },
+    {
+      "tick": 20,
+      "furnaceX": 57.5210912442851,
+      "furnaceDeltaX": 0.23114906249999997,
+      "cartX": 59.6330440642505,
+      "cartDeltaX": 0.3262619523746103,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 61.953091042476224,
+      "frontDeltaX": 0.364770025694525,
+      "passengerX": 61.953091042476224
+    },
+    {
+      "tick": 21,
+      "furnaceX": 57.8064615802226,
+      "furnaceDeltaX": 0.28537033593749994,
+      "cartX": 59.951149467815746,
+      "cartDeltaX": 0.318105403565245,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 62.316766758093664,
+      "frontDeltaX": 0.36367571561744144,
+      "passengerX": 62.316766758093664
+    },
+    {
+      "tick": 22,
+      "furnaceX": 58.14469765776167,
+      "furnaceDeltaX": 0.33823607753906243,
+      "cartX": 60.26130223629186,
+      "cartDeltaX": 0.3101527684761139,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 62.679351446564255,
+      "frontDeltaX": 0.3625846884705891,
+      "passengerX": 62.679351446564255
+    },
+    {
+      "tick": 23,
+      "furnaceX": 58.53447783336225,
+      "furnaceDeltaX": 0.38978017560058587,
+      "cartX": 60.56370118555607,
+      "cartDeltaX": 0.302398949264211,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 63.04084838096943,
+      "frontDeltaX": 0.36149693440517733,
+      "passengerX": 63.04084838096943
+    },
+    {
+      "tick": 24,
+      "furnaceX": 58.974513504572826,
+      "furnaceDeltaX": 0.4400356712105712,
+      "cartX": 60.858540161088676,
+      "cartDeltaX": 0.29483897553260574,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 63.40126082457139,
+      "frontDeltaX": 0.3604124436019618,
+      "passengerX": 63.40126082457139
+    },
+    {
+      "tick": 25,
+      "furnaceX": 59.46354828400313,
+      "furnaceDeltaX": 0.4890347794303069,
+      "cartX": 61.14600816223297,
+      "cartDeltaX": 0.2874680011442906,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 63.760592030842545,
+      "frontDeltaX": 0.3593312062711559,
+      "passengerX": 63.760592030842545
+    },
+    {
+      "tick": 26,
+      "furnaceX": 60.00035719394768,
+      "furnaceDeltaX": 0.5368089099445492,
+      "cartX": 61.42628946334865,
+      "cartDeltaX": 0.28028130111568333,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 64.11884524349489,
+      "frontDeltaX": 0.35825321265234245,
+      "passengerX": 64.11884524349489
+    },
+    {
+      "tick": 27,
+      "furnaceX": 60.446289444275166,
+      "furnaceDeltaX": 0.5833886871959355,
+      "cartX": 61.96665323486389,
+      "cartDeltaX": 0.5403637715152352,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 64.47602369650927,
+      "frontDeltaX": 0.35717845301438544,
+      "passengerX": 64.47602369650927
+    },
+    {
+      "tick": 28,
+      "furnaceX": 60.986653215790405,
+      "furnaceDeltaX": 0.0,
+      "cartX": 62.549082912091244,
+      "cartDeltaX": 0.5824296772273543,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 64.83213061416461,
+      "frontDeltaX": 0.3561069176553423,
+      "passengerX": 64.83213061416461
+    },
+    {
+      "tick": 29,
+      "furnaceX": 61.04665321579041,
+      "furnaceDeltaX": 0.06,
+      "cartX": 63.11695184738792,
+      "cartDeltaX": 0.5678689352966704,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 65.18716921106699,
+      "frontDeltaX": 0.35503859690237627,
+      "passengerX": 65.18716921106699
+    },
+    {
+      "tick": 30,
+      "furnaceX": 61.165153215790404,
+      "furnaceDeltaX": 0.1185,
+      "cartX": 63.67062405930217,
+      "cartDeltaX": 0.5536722119142536,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 65.54114269217865,
+      "frontDeltaX": 0.35397348111166915,
+      "passengerX": 65.54114269217865
+    },
+    {
+      "tick": 31,
+      "furnaceX": 61.3406907157904,
+      "furnaceDeltaX": 0.17553749999999999,
+      "cartX": 64.21045446591857,
+      "cartDeltaX": 0.5398304066163973,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 65.89405425284698,
+      "frontDeltaX": 0.3529115606683341,
+      "passengerX": 65.89405425284698
+    },
+    {
+      "tick": 32,
+      "furnaceX": 61.5718397782904,
+      "furnaceDeltaX": 0.23114906249999997,
+      "cartX": 64.73678911236956,
+      "cartDeltaX": 0.5263346464509873,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 66.24590707883331,
+      "frontDeltaX": 0.3518528259863291,
+      "passengerX": 66.24590707883331
+    },
+    {
+      "tick": 33,
+      "furnaceX": 61.857210114227904,
+      "furnaceDeltaX": 0.28537033593749994,
+      "cartX": 65.24996539265928,
+      "cartDeltaX": 0.5131762802897125,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 66.59670434634168,
+      "frontDeltaX": 0.35079726750837015,
+      "passengerX": 66.59670434634168
+    },
+    {
+      "tick": 34,
+      "furnaceX": 62.19544619176697,
+      "furnaceDeltaX": 0.33823607753906243,
+      "cartX": 65.6167043272682,
+      "cartDeltaX": 0.5003468732824697,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 66.8913757600786,
+      "frontDeltaX": 0.2946714137369144,
+      "passengerX": 66.8913757600786
+    },
+    {
+      "tick": 35,
+      "furnaceX": 62.585226367367554,
+      "furnaceDeltaX": 0.38978017560058587,
+      "cartX": 65.91137574100512,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 67.1200765870943,
+      "frontDeltaX": 0.2287008270156937,
+      "passengerX": 67.1200765870943
+    },
+    {
+      "tick": 36,
+      "furnaceX": 63.02526203857813,
+      "furnaceDeltaX": 0.4400356712105712,
+      "cartX": 65.91137574100512,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 67.34809131162895,
+      "frontDeltaX": 0.2280147245346466,
+      "passengerX": 67.34809131162895
+    },
+    {
+      "tick": 37,
+      "furnaceX": 63.51429681800843,
+      "furnaceDeltaX": 0.4890347794303069,
+      "cartX": 65.91137574100512,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 67.57542199199,
+      "frontDeltaX": 0.22733068036104268,
+      "passengerX": 67.57542199199
+    },
+    {
+      "tick": 38,
+      "furnaceX": 64.05110572795299,
+      "furnaceDeltaX": 0.5368089099445492,
+      "cartX": 65.91137574100512,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 67.80207068030995,
+      "frontDeltaX": 0.22664868831995955,
+      "passengerX": 67.80207068030995
+    },
+    {
+      "tick": 39,
+      "furnaceX": 64.63449441514892,
+      "furnaceDeltaX": 0.5833886871959355,
+      "cartX": 65.91137574100512,
+      "cartDeltaX": 0.0,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 68.02803942256496,
+      "frontDeltaX": 0.22596874225499966,
+      "passengerX": 68.02803942256496
+    },
+    {
+      "tick": 40,
+      "furnaceX": 64.93137572193163,
+      "furnaceDeltaX": 0.0,
+      "cartX": 66.49380541823247,
+      "cartDeltaX": 0.5824296772273543,
+      "furnaceOnRails": true,
+      "cartOnRails": true,
+      "frontX": 68.62361110276565,
+      "frontDeltaX": 0.5955716802006894,
+      "passengerX": 68.62361110276565
+    }
+  ],
+  "trainPusherMinDeltaX": 0.0,
+  "trainPusherProgress": 11.371375721931628,
+  "trainRearProgress": 9.99380541823247,
+  "trainFrontProgress": 11.02361110276565,
+  "trainPassengerMounted": true,
+  "trainFrontMaxDeltaX": 0.5955716802006894,
+  "wallTrace": [
+    {
+      "tick": 1,
+      "cartX": 53.5795,
+      "deltaX": 0.0795,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 2,
+      "cartX": 53.7170125,
+      "deltaX": 0.13751249999999998,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 3,
+      "cartX": 53.9110871875,
+      "deltaX": 0.19407468749999998,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 4,
+      "cartX": 54.1603100078125,
+      "deltaX": 0.24922282031249998,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 5,
+      "cartX": 54.46330225761719,
+      "deltaX": 0.3029922498046875,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 6,
+      "cartX": 54.818719701176754,
+      "deltaX": 0.3554174435595703,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 7,
+      "cartX": 55.225251708647335,
+      "deltaX": 0.406532007470581,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 8,
+      "cartX": 55.68162041593115,
+      "deltaX": 0.45636870728381645,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 9,
+      "cartX": 56.186579905532874,
+      "deltaX": 0.5049594896017211,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 10,
+      "cartX": 56.73891540789455,
+      "deltaX": 0.552335502361678,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 11,
+      "cartX": 57.33744252269719,
+      "deltaX": 0.5985271148026361,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 12,
+      "cartX": 57.98100645962976,
+      "deltaX": 0.6435639369325701,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 13,
+      "cartX": 58.668481298139014,
+      "deltaX": 0.6874748385092557,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 14,
+      "cartX": 59.39876926568554,
+      "deltaX": 0.7302879675465244,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 15,
+      "cartX": 60.170800034043395,
+      "deltaX": 0.7720307683578613,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 16,
+      "cartX": 60.98353003319231,
+      "deltaX": 0.8127299991489148,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 17,
+      "cartX": 61.835941782362504,
+      "deltaX": 0.8524117491701919,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 18,
+      "cartX": 62.72704323780344,
+      "deltaX": 0.8911014554409371,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 19,
+      "cartX": 63.655867156858356,
+      "deltaX": 0.9288239190549137,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 20,
+      "cartX": 64.6214704779369,
+      "deltaX": 0.9656033210785409,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 21,
+      "cartX": 65.62293371598847,
+      "deltaX": 1.0014632380515773,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 22,
+      "cartX": 66.65936037308876,
+      "deltaX": 1.0364266571002878,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 23,
+      "cartX": 67.72987636376153,
+      "deltaX": 1.0705159906727806,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 24,
+      "cartX": 68.83362945466749,
+      "deltaX": 1.1037530909059612,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 25,
+      "cartX": 69.9697887183008,
+      "deltaX": 1.1361592636333122,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 26,
+      "cartX": 71.13754400034328,
+      "deltaX": 1.1677552820424795,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 27,
+      "cartX": 72.3361054003347,
+      "deltaX": 1.1985613999914175,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 28,
+      "cartX": 73.56470276532633,
+      "deltaX": 1.2285973649916322,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 29,
+      "cartX": 74.82258519619317,
+      "deltaX": 1.2578824308668415,
+      "horizontalCollision": false
+    },
+    {
+      "tick": 30,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 31,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 32,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 33,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 34,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 35,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 36,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 37,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 38,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 39,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 40,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 41,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 42,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 43,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 44,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 45,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 46,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 47,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 48,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 49,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 50,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 51,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 52,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 53,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 54,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 55,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 56,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 57,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 58,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 59,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    },
+    {
+      "tick": 60,
+      "cartX": 75.50999999046326,
+      "deltaX": 0.0,
+      "horizontalCollision": true
+    }
+  ],
+  "wallX": 76,
+  "wallMaxCartX": 75.50999999046326,
+  "wallCollisionObserved": true,
+  "furnaceVsPoweredRailAtTick5": [
+    0.3029922498046875,
+    0.3029922498046875
+  ],
+  "furnaceVsPoweredRailAtTick20": [
+    0.9656033210785409,
+    0.9656033210785409
+  ],
+  "furnaceVsPoweredRailAtTick40": [
+    1.5355067930668447,
+    1.5355067930668447
+  ],
+  "minimumRequiredSpeedTick20": 0.5,
+  "minimumRequiredSpeedTick40": 1.0,
+  "accelerationMatchesPoweredRail": true,
+  "singleCollisionPushesForwardWithoutReversing": true,
+  "twoCartRiderTrainAcceleratesForward": true,
+  "wallStillBlocksFurnaceCart": true,
+  "pass": true
+}
