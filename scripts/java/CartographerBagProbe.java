@@ -57,7 +57,7 @@ public final class CartographerBagProbe implements ModInitializer {
     @Override
     public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> ServerTickEvents.END_SERVER_TICK.register(ticking -> {
-            if (ticking != server || done || ++ticks < 40) return;
+            if (ticking != server || done || ++ticks < Integer.getInteger("gv2.bagStartTick", 40)) return;
             done = true;
             Throwable failure = null;
             try {
@@ -78,7 +78,7 @@ public final class CartographerBagProbe implements ModInitializer {
                 } catch (Exception outputFailure) {
                     outputFailure.printStackTrace();
                 }
-                server.halt(false);
+                if (!Boolean.getBoolean("gv2.bagNoHalt")) server.halt(false);
             }
         }));
     }
@@ -261,6 +261,30 @@ public final class CartographerBagProbe implements ModInitializer {
                         && ownerPackets.sent.stream().anyMatch(packet -> packet.getClass().getSimpleName().equals("ClientboundRemoveEntitiesPacket")),
                 "preview uses no world ItemFrames and removes its client-only frames on close");
         checks.add("two adjacent map preview colors, late-observer replay, native frame removal and no world entities");
+        storage.set(3, map(level, 0, 128, 0, (byte) 58));
+        storage.set(4, map(level, 128, 128, 0, (byte) 74));
+        for (int pitch : new int[]{90, -90}) {
+            owner.setXRot(pitch);
+            ownerPackets.sent.clear();
+            CartographerBagPreview horizontal = CartographerBagPreview.create(owner, id, 0, storage);
+            require(horizontal != null, "horizontal projection exists");
+            for (int tick = 0; tick < 32; tick++) require(horizontal.tick(), "horizontal projection stays active");
+            var spawned = ownerPackets.sent.stream().flatMap(CartographerBagProbe::unbundle)
+                    .filter(net.minecraft.network.protocol.game.ClientboundAddEntityPacket.class::isInstance)
+                    .map(net.minecraft.network.protocol.game.ClientboundAddEntityPacket.class::cast)
+                    .filter(packet -> packet.getType() == EntityTypes.ITEM_FRAME).toList();
+            int face = (pitch > 0 ? net.minecraft.core.Direction.UP : net.minecraft.core.Direction.DOWN).get3DDataValue();
+            require(spawned.size() == 4 && spawned.stream().allMatch(packet -> packet.getData() == face)
+                            && spawned.stream().map(packet -> packet.getY()).distinct().count() == 1
+                            && spawned.stream().map(packet -> packet.getX()).distinct().count() == 2
+                            && spawned.stream().map(packet -> packet.getZ()).distinct().count() == 2,
+                    "pitch " + pitch + " creates a coplanar 2x2 floor/ceiling frame grid: "
+                            + spawned.stream().map(packet -> packet.getData() + "@" + packet.getX() + ","
+                            + packet.getY() + "," + packet.getZ()).toList());
+            horizontal.close();
+        }
+        owner.setXRot(0);
+        storage.take(3); storage.take(4);
 
         CartographerBagItem bagItem = (CartographerBagItem) Content.CARTOGRAPHER_BAG;
         bagItem.inventoryTick(bag, level, owner, EquipmentSlot.MAINHAND);
@@ -334,6 +358,13 @@ public final class CartographerBagProbe implements ModInitializer {
                 "a duplicate bag UUID without an offhand item cannot open a second menu");
         checks.add("two-process storage and native map-ID persistence; paged slots 0 and 45 reopen after restart");
         owner.closeContainer();
+    }
+
+    private static java.util.stream.Stream<Packet<?>> unbundle(Packet<?> packet) {
+        if (packet instanceof net.minecraft.network.protocol.BundlePacket<?> bundle)
+            return java.util.stream.StreamSupport.stream(bundle.subPackets().spliterator(), false)
+                    .flatMap(CartographerBagProbe::unbundle);
+        return java.util.stream.Stream.of(packet);
     }
 
     private static ServerPlayer actor(ServerLevel level, String name) {

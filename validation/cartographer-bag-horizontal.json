@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "server_version": "26.3",
+  "native_checks": 142,
+  "projections": [
+    "wall",
+    "floor",
+    "ceiling"
+  ],
+  "horizontal_grid": "2x2 coplanar native ItemFrame spawn packets",
+  "persistent_source_markers_changed": false,
+  "real_client_horizontal_render_checked": false
+}

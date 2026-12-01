@@ -28,6 +28,8 @@ import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 
 import java.util.List;
 import java.util.UUID;
@@ -41,7 +43,7 @@ final class CartographerBagPreview implements AutoCloseable {
     private final ServerLevel level;
     private final UUID bag;
     private final Vec3 origin;
-    private final Direction facing, right;
+    private final Direction facing, right, down;
     private final BlockPos center;
     private final int columns, rows, minX, minZ, scale;
     private final double reduction;
@@ -93,13 +95,24 @@ final class CartographerBagPreview implements AutoCloseable {
         this.scale = scale;
         mappedCells = new LongOpenHashSet(sources.keySet());
         origin = player.position();
-        facing = player.getDirection().getOpposite(); right = facing.getCounterClockWise();
+        facing = player.getXRot() >= 80 ? Direction.UP : player.getXRot() <= -80 ? Direction.DOWN
+                : player.getDirection().getOpposite();
+        right = facing.getAxis().isVertical() ? Direction.EAST : facing.getCounterClockWise();
+        down = facing == Direction.UP ? Direction.SOUTH : facing == Direction.DOWN ? Direction.NORTH : Direction.DOWN;
         int width = maxX - minX + 1, height = maxZ - minZ + 1;
         reduction = Math.max(1, Math.max(width, height) / (double) MAX_TILES);
         columns = Math.max(1, (int) Math.ceil(width / reduction));
         rows = Math.max(1, (int) Math.ceil(height / reduction));
         Vec3 ahead = player.getEyePosition().add(player.getLookAngle().scale(5));
-        center = BlockPos.containing(ahead.x, Math.max(ahead.y, player.getY() + rows / 2.0), ahead.z);
+        if (facing.getAxis().isVertical()) {
+            var hit = level.clip(new ClipContext(player.getEyePosition(), ahead, ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE, player));
+            center = hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == facing
+                    ? hit.getBlockPos().relative(facing)
+                    : facing == Direction.UP ? player.blockPosition() : BlockPos.containing(ahead);
+        } else {
+            center = BlockPos.containing(ahead.x, Math.max(ahead.y, player.getY() + rows / 2.0), ahead.z);
+        }
         var attachment = new ChunkAttachment(holder, chunk, Vec3.atCenterOf(center), false);
         attachment.updateCurrentlyTracking(holder.getWatchingPlayers());
         watch(player);
@@ -192,7 +205,7 @@ final class CartographerBagPreview implements AutoCloseable {
         images.add(imagePacket);
         tileDecorations.add(List.copyOf(decorations));
         holder.sendPacket(imagePacket);
-        BlockPos position = center.relative(right, tileX - (columns - 1) / 2).below(tileY - (rows - 1) / 2);
+        BlockPos position = center.relative(right, tileX - (columns - 1) / 2).relative(down, tileY - (rows - 1) / 2);
         ItemFrame frame = new ItemFrame(level, position, facing);
         frame.setInvisible(true); frame.setSilent(true); frame.setNoGravity(true);
         frame.setPermanentlyInvulnerable(true);

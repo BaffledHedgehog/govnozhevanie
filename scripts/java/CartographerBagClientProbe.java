@@ -100,7 +100,35 @@ public final class CartographerBagClientProbe implements ClientModInitializer {
                 }
                 case 10 -> {
                     require(frames(mc) == 0, "second sneak attack removes the grid");
+                    phase = 100; age = 0;
+                }
+                case 100 -> {
+                    mc.player.setXRot(90); mc.player.setOldRot();
+                    if (age < 12) return;
                     mc.player.connection.send(ServerboundPunchPacket.INSTANCE); next();
+                }
+                case 101 -> {
+                    mc.player.setXRot(90); mc.player.setOldRot();
+                    if (frames(mc) < 4 || age < 20) return;
+                    checkHorizontalGrid(mc, net.minecraft.core.Direction.UP);
+                    shot(mc, "cartographer-bag-floor.png");
+                    mc.player.connection.send(ServerboundPunchPacket.INSTANCE); next();
+                }
+                case 102 -> {
+                    mc.player.setXRot(-90); mc.player.setOldRot();
+                    if (frames(mc) != 0 || age < 12) return;
+                    mc.player.connection.send(ServerboundPunchPacket.INSTANCE); next();
+                }
+                case 103 -> {
+                    mc.player.setXRot(-90); mc.player.setOldRot();
+                    if (frames(mc) < 4 || age < 20) return;
+                    checkHorizontalGrid(mc, net.minecraft.core.Direction.DOWN);
+                    shot(mc, "cartographer-bag-ceiling.png");
+                    mc.player.connection.send(ServerboundPunchPacket.INSTANCE); next();
+                }
+                case 104 -> {
+                    if (frames(mc) != 0 || age < 12) return;
+                    mc.player.connection.send(ServerboundPunchPacket.INSTANCE); phase = 11; age = 0;
                 }
                 case 11 -> {
                     if (frames(mc) < 4) return;
@@ -144,6 +172,15 @@ public final class CartographerBagClientProbe implements ClientModInitializer {
         } catch (Throwable failure) { finish(mc, "FAIL", failure.toString()); }
     }
     private int inventoryCount(Minecraft mc) { int n = 0; for (var stack : mc.player.getInventory()) n += stack.getCount(); return n; }
+    private void checkHorizontalGrid(Minecraft mc, net.minecraft.core.Direction facing) {
+        var frames = java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
+                .filter(ItemFrame.class::isInstance).map(ItemFrame.class::cast).toList();
+        require(frames.size() == 4 && frames.stream().allMatch(frame -> frame.getDirection() == facing)
+                        && frames.stream().map(frame -> frame.position().y).distinct().count() == 1
+                        && frames.stream().map(frame -> frame.position().x).distinct().count() == 2
+                        && frames.stream().map(frame -> frame.position().z).distinct().count() == 2,
+                "native client renders a coplanar 2x2 " + facing + " projection");
+    }
     private int frames(Minecraft mc) {
         int count = 0; for (var entity : mc.level.entitiesForRendering()) if (entity instanceof ItemFrame) count++; return count;
     }
