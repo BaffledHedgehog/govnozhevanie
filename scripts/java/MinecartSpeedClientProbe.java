@@ -1,12 +1,14 @@
 package dev.govnoshevanie2;
 
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParser;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.NewMinecartBehavior;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -22,12 +24,18 @@ import java.util.Map;
 public final class MinecartSpeedClientProbe implements ClientModInitializer {
     private static Path work;
     private static final List<Map<String, Object>> rideSamples = new ArrayList<>();
+    private static final List<Map<String, Object>> cartSamples = new ArrayList<>();
     private static int corrections, correctionsAfterDismount, nativeDismountTeleports;
+    private static double cartExitPositionError = Double.POSITIVE_INFINITY;
+    private static boolean cartExitObserved, cartExitEntityRecreated, cartInterpolationCaptured;
+    private static int cartExitPendingSteps = -1, cartExitCurrentSteps = -1;
     private static final List<Map<String, Object>> correctionPackets = new ArrayList<>();
     private static volatile int phase;
     private int ticks, phaseTicks, stableTicks;
     private boolean authenticated, readyWritten, finished;
     private double previousX, maxTickDelta, walkStartX, walkStartZ;
+    private int cartId = -1;
+    private AbstractMinecart originalCart;
 
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
@@ -72,6 +80,8 @@ public final class MinecartSpeedClientProbe implements ClientModInitializer {
         if (phase == 0) {
             AbstractMinecart cart = findMinecart(minecraft);
             if (cart == null) return;
+            cartId = cart.getId();
+            originalCart = cart;
             attemptMount(minecraft, cart);
             phase = 1; phaseTicks = 1;
             return;
@@ -92,6 +102,7 @@ public final class MinecartSpeedClientProbe implements ClientModInitializer {
         }
         if (phase == 2) {
             if (!player.isPassenger()) { finish(minecraft, "DISMOUNTED_BEFORE_SPEED_CASE"); return; }
+            recordCart(minecraft, "ride");
             phaseTicks++;
             double dx = player.getX() - previousX;
             previousX = player.getX(); maxTickDelta = Math.max(maxTickDelta, Math.abs(dx));
@@ -107,6 +118,7 @@ public final class MinecartSpeedClientProbe implements ClientModInitializer {
             return;
         }
         if (phase == 3) {
+            recordCart(minecraft, "exit");
             if (player.isPassenger()) {
                 if (++phaseTicks > 100) finish(minecraft, "DISMOUNT_FAILED");
                 return;
@@ -131,6 +143,48 @@ public final class MinecartSpeedClientProbe implements ClientModInitializer {
         }
     }
 
+    private void recordCart(Minecraft minecraft, String stage) {
+        if (cartId < 0) return;
+        if (!(minecraft.level.getEntity(cartId) instanceof AbstractMinecart cart)) return;
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("stage", stage); row.put("phase_tick", phaseTicks);
+        row.put("cart_x", cart.getX()); row.put("cart_y", cart.getY());
+        row.put("cart_vx", cart.getDeltaMovement().x()); row.put("riding", playerIsRiding(minecraft));
+        row.put("cart_instance_replaced", cart != originalCart);
+        if ("exit".equals(stage)) {
+            try {
+                var server = JsonParser.parseString(Files.readString(work.resolve("server-dismount.json"))).getAsJsonObject();
+                double serverX = server.get("cart_x").getAsDouble();
+                row.put("server_cart_x", serverX);
+                row.put("server_cart_y", server.get("cart_y").getAsDouble());
+                row.put("server_cart_vx", server.get("cart_vx").getAsDouble());
+                if (!playerIsRiding(minecraft) && !cartExitObserved) {
+                    cartExitObserved = true;
+                    cartExitPositionError = Math.abs(cart.getX() - serverX);
+                }
+                if (!playerIsRiding(minecraft) && cart != originalCart && !cartInterpolationCaptured) {
+                    cartInterpolationCaptured = true;
+                    cartExitEntityRecreated = true;
+                    if (cart.getBehavior() instanceof NewMinecartBehavior behavior) {
+                        cartExitPendingSteps = behavior.lerpSteps.size();
+                        cartExitCurrentSteps = behavior.currentLerpSteps.size();
+                    }
+                }
+            } catch (Exception ignored) { row.put("server_dismount_sample", "unavailable"); }
+        }
+        if (cart.getBehavior() instanceof NewMinecartBehavior behavior) {
+            row.put("lerp_steps", behavior.lerpSteps.size());
+            row.put("current_lerp_steps", behavior.currentLerpSteps.size());
+            row.put("lerp_weight", behavior.currentLerpStepsTotalWeight);
+            row.put("old_lerp_position", behavior.oldLerp.position().toString());
+        }
+        cartSamples.add(row);
+    }
+
+    private boolean playerIsRiding(Minecraft minecraft) {
+        return minecraft.player.getVehicle() != null && minecraft.player.getVehicle().getId() == cartId;
+    }
+
     private AbstractMinecart findMinecart(Minecraft minecraft) {
         return minecraft.level.getEntitiesOfClass(AbstractMinecart.class,
                 new AABB(minecraft.player.blockPosition()).inflate(10.0), cart -> true).stream().findFirst().orElse(null);
@@ -151,7 +205,8 @@ public final class MinecartSpeedClientProbe implements ClientModInitializer {
         double walkDistance = phase >= 4 ? Math.hypot(minecraft.player.getX() - walkStartX,
                 minecraft.player.getZ() - walkStartZ) : 0.0;
         boolean pass = "COMPLETE".equals(reason) && fastTicks >= 15 && corrections == 0
-                && nativeDismountTeleports == 1 && correctionsAfterDismount == 0 && walkDistance >= 2.0;
+                && nativeDismountTeleports == 1 && correctionsAfterDismount == 0 && walkDistance >= 2.0
+                && cartExitObserved && cartExitPositionError <= 0.5 && cartExitEntityRecreated;
         Map<String, Object> output = new LinkedHashMap<>();
         output.put("status", pass ? "PASS" : "FAIL"); output.put("reason", reason);
         output.put("mounted_ticks", rideSamples.size()); output.put("ticks_at_least_1_8_blocks", fastTicks);
@@ -159,7 +214,12 @@ public final class MinecartSpeedClientProbe implements ClientModInitializer {
         output.put("walk_distance_after_dismount", walkDistance);
         output.put("position_corrections_after_dismount", correctionsAfterDismount);
         output.put("native_dismount_position_packets", nativeDismountTeleports);
+        output.put("cart_exit_position_error", cartExitObserved ? cartExitPositionError : "not_observed");
+        output.put("cart_exit_entity_recreated", cartExitEntityRecreated);
+        output.put("cart_exit_pending_steps", cartExitPendingSteps);
+        output.put("cart_exit_current_steps", cartExitCurrentSteps);
         output.put("ride_samples", rideSamples); output.put("correction_packets", correctionPackets);
+        output.put("cart_samples", cartSamples);
         try {
             Files.createDirectories(work);
             Files.writeString(work.resolve("client.json"), new GsonBuilder().setPrettyPrinting().create().toJson(output));

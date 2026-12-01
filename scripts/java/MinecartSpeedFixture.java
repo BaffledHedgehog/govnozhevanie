@@ -32,11 +32,12 @@ import java.util.Set;
 /** Disposable straight minecart track for the real-client Grim regression probe. */
 public final class MinecartSpeedFixture implements ModInitializer {
     private static final Path WORK = Path.of(System.getProperty("gv2.minecartWork", "../.tools/minecart-speed-check"));
-    private static final int X0 = 200, X1 = 440, Z = 200, RAIL_Y = 100;
+    private static final int X0 = 200, RAIL_END = 320, X1 = 440, Z = 200, RAIL_Y = 100;
     private static final BlockPos MINECART_POS = new BlockPos(X0 + 5, RAIL_Y, Z);
     private final Map<BlockPos, BlockState> originalBlocks = new LinkedHashMap<>();
     private final Map<ChunkPos, Boolean> forcedChunks = new LinkedHashMap<>();
     private final List<String> rows = new ArrayList<>();
+    private final List<String> authorityRows = new ArrayList<>();
     private ServerPlayer player;
     private MinecraftServer server;
     private ServerLevel level;
@@ -48,6 +49,8 @@ public final class MinecartSpeedFixture implements ModInitializer {
     private boolean changedMinecartMaxSpeed;
     private boolean returnMayfly, returnFlying, setup, finished;
     private boolean initialVelocityApplied;
+    private boolean observedRiding;
+    private boolean reportsWritten;
     private int ticks;
     private double previousX;
 
@@ -56,12 +59,17 @@ public final class MinecartSpeedFixture implements ModInitializer {
             if (!handler.player.getGameProfile().name().equals("GV2MinecartSpeed")) return;
             if (player != null && !finished) cleanup();
             player = handler.player;
+            finished = false; setup = false; ticks = 0; observedRiding = false; reportsWritten = false;
+            rows.clear(); authorityRows.clear(); originalBlocks.clear(); forcedChunks.clear();
+            cart = null; level = null; server = null; changedMinecartMaxSpeed = false;
             try {
                 Files.createDirectories(WORK);
                 Files.deleteIfExists(WORK.resolve("client-ready"));
                 Files.deleteIfExists(WORK.resolve("server-ready"));
                 Files.deleteIfExists(WORK.resolve("client-finished"));
                 Files.deleteIfExists(WORK.resolve("server.csv"));
+                Files.deleteIfExists(WORK.resolve("authority.csv"));
+                Files.deleteIfExists(WORK.resolve("server-dismount.json"));
                 Files.deleteIfExists(WORK.resolve("fixture.json"));
             } catch (Exception e) { throw new RuntimeException(e); }
             System.out.println("[minecart-speed-fixture] waiting for GV2MinecartSpeed client handshake");
@@ -90,6 +98,18 @@ public final class MinecartSpeedFixture implements ModInitializer {
             previousX = cart.getX();
             rows.add(ticks + "," + dx + "," + cart.getX() + "," + player.getX());
         }
+        if (cart != null && cart.isAlive())
+            authorityRows.add(ticks + "," + cart.getX() + "," + cart.getDeltaMovement().x()
+                    + "," + (player.getVehicle() == cart));
+        if (cart != null && cart.isAlive() && player.getVehicle() == cart) observedRiding = true;
+        if (observedRiding && cart != null && cart.isAlive() && player.getVehicle() != cart) {
+            observedRiding = false;
+            try {
+                Files.writeString(WORK.resolve("server-dismount.json"), "{\"tick\":" + ticks
+                        + ",\"cart_x\":" + cart.getX() + ",\"cart_y\":" + cart.getY()
+                        + ",\"cart_vx\":" + cart.getDeltaMovement().x() + "}");
+            } catch (Exception e) { throw new RuntimeException(e); }
+        }
     }
 
     private void setup() {
@@ -109,8 +129,11 @@ public final class MinecartSpeedFixture implements ModInitializer {
         }
         for (int x = X0; x <= X1; x++) {
             set(new BlockPos(x, RAIL_Y - 1, Z), Blocks.REDSTONE_BLOCK.defaultBlockState());
-            set(new BlockPos(x, RAIL_Y, Z), Blocks.POWERED_RAIL.defaultBlockState()
-                    .setValue(PoweredRailBlock.SHAPE, RailShape.EAST_WEST).setValue(PoweredRailBlock.POWERED, true));
+            set(new BlockPos(x, RAIL_Y, Z), x <= RAIL_END
+                    ? Blocks.POWERED_RAIL.defaultBlockState()
+                            .setValue(PoweredRailBlock.SHAPE, RailShape.EAST_WEST)
+                            .setValue(PoweredRailBlock.POWERED, true)
+                    : Blocks.AIR.defaultBlockState());
             set(new BlockPos(x, RAIL_Y + 1, Z), Blocks.AIR.defaultBlockState());
             set(new BlockPos(x, RAIL_Y + 2, Z), Blocks.AIR.defaultBlockState());
         }
@@ -124,7 +147,8 @@ public final class MinecartSpeedFixture implements ModInitializer {
         previousX = cart.getX(); setup = true;
         try { Files.writeString(WORK.resolve("server-ready"), "ready"); }
         catch (Exception e) { throw new RuntimeException(e); }
-        System.out.println("[minecart-speed-fixture] track ready x=" + X0 + ".." + X1 + " minecart=" + cart.getUUID());
+        System.out.println("[minecart-speed-fixture] track ready rails=" + X0 + ".." + RAIL_END
+                + " minecart=" + cart.getUUID());
     }
 
     private void set(BlockPos pos, BlockState state) {
@@ -135,17 +159,26 @@ public final class MinecartSpeedFixture implements ModInitializer {
     private void finish() {
         if (finished) return;
         finished = true;
-        try {
-            Files.writeString(WORK.resolve("server.csv"), "tick,delta_x,minecart_x,player_x\n"
-                    + String.join("\n", rows) + "\n");
-            Files.writeString(WORK.resolve("fixture.json"), "{\"status\":\"finished\",\"ticks\":" + ticks
-                    + ",\"samples\":" + rows.size() + "}");
-        } catch (Exception e) { e.printStackTrace(); }
+        writeReports();
         cleanup();
         System.out.println("[minecart-speed-fixture] finished ticks=" + ticks + " samples=" + rows.size());
     }
 
+    private void writeReports() {
+        if (reportsWritten) return;
+        reportsWritten = true;
+        try {
+            Files.writeString(WORK.resolve("server.csv"), "tick,delta_x,minecart_x,player_x\n"
+                    + String.join("\n", rows) + "\n");
+            Files.writeString(WORK.resolve("authority.csv"), "tick,minecart_x,minecart_vx,riding\n"
+                    + String.join("\n", authorityRows) + "\n");
+            Files.writeString(WORK.resolve("fixture.json"), "{\"status\":\"finished\",\"ticks\":" + ticks
+                    + ",\"samples\":" + rows.size() + "}");
+        } catch (Exception e) { e.printStackTrace(); }
+    }
+
     private void cleanup() {
+        writeReports();
         if (cart != null) cart.discard();
         if (level != null) for (Map.Entry<BlockPos, BlockState> entry : originalBlocks.entrySet())
             level.setBlock(entry.getKey(), entry.getValue(), 3);

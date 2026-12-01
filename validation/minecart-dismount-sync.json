@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "reason": "COMPLETE",
+  "mounted_ticks": 80,
+  "ticks_at_least_1_8_blocks": 42,
+  "max_player_dx_per_tick": 5.120000455319769,
+  "position_corrections_during_ride": 0,
+  "walk_distance_after_dismount": 6.216170554523103,
+  "position_corrections_after_dismount": 0,
+  "native_dismount_position_packets": 1,
+  "cart_exit_position_error": 0.0,
+  "cart_exit_entity_recreated": true,
+  "cart_exit_pending_steps": 0,
+  "cart_exit_current_steps": 0,
+  "date": "2026-12-01",
+  "clean_shutdown_and_ledger_save": true,
+  "deployed": false
+}

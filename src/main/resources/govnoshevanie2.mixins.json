@@ -140,7 +140,8 @@
     "GrimSetbackMinecartExemptionMixin",
     "TemplateStructurePieceAccessor",
     "EnderDragonRepeatEggMixin",
-    "EnderDragonRepeatRewardsMixin"
+    "EnderDragonRepeatRewardsMixin",
+    "MinecartDismountInterpolationSyncMixin"
   ],
   "injectors": {
     "defaultRequire": 1
