@@ -228,5 +228,12 @@
   "item.govnoshevanie2.unreachable_gem.description": "Материал",
   "entity.govnoshevanie2.phantom_dragon": "Призрачный дракон",
   "entity.govnoshevanie2.dragon_endermite": "Драконья эндерчешуйница",
-  "block.govnoshevanie2.steel_furnace.description.3": "Ввод через конвейер сбоку и любые воронки."
+  "block.govnoshevanie2.steel_furnace.description.3": "Ввод через конвейер сбоку и любые воронки.",
+  "item.govnoshevanie2.mechanism_heart_knowledge_book": "Сердце механизмов",
+  "item.govnoshevanie2.miner_core_knowledge_book": "Буровое механическое ядро",
+  "item.govnoshevanie2.cartographic_scanner_knowledge_book": "Картографический сканер",
+  "item.govnoshevanie2.mechanical_conveyor_knowledge_book": "Механический конвейер",
+  "item.govnoshevanie2.laser_exchanger_knowledge_book": "Лазерный обменник",
+  "item.govnoshevanie2.voltmeter_knowledge_book": "Вольтметр",
+  "item.govnoshevanie2.steel_furnace_knowledge_book": "Завод стали"
 }

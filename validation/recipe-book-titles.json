@@ -1,0 +1,93 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "persisted_book_translation_en_us_mechanism_heart",
+      "passed": true,
+      "detail": "legacy title must match recipe target: item.govnoshevanie2.mechanism_heart_knowledge_book"
+    },
+    {
+      "name": "persisted_book_translation_en_us_miner_core",
+      "passed": true,
+      "detail": "legacy title must match recipe target: item.govnoshevanie2.miner_core_knowledge_book"
+    },
+    {
+      "name": "persisted_book_translation_en_us_cartographic_scanner",
+      "passed": true,
+      "detail": "legacy title must match recipe target: item.govnoshevanie2.cartographic_scanner_knowledge_book"
+    },
+    {
+      "name": "persisted_book_translation_en_us_mechanical_conveyor",
+      "passed": true,
+      "detail": "legacy title must match recipe target: item.govnoshevanie2.mechanical_conveyor_knowledge_book"
+    },
+    {
+      "name": "persisted_book_translation_en_us_laser_exchanger",
+      "passed": true,
+      "detail": "legacy title must match recipe target: item.govnoshevanie2.laser_exchanger_knowledge_book"
+    },
+    {
+      "name": "persisted_book_translation_en_us_voltmeter",
+      "passed": true,
+      "detail": "legacy title must match recipe target: item.govnoshevanie2.voltmeter_knowledge_book"
+    },
+    {
+      "name": "persisted_book_translation_en_us_steel_furnace",
+      "passed": true,
+      "detail": "legacy title must match recipe target: item.govnoshevanie2.steel_furnace_knowledge_book"
+    },
+    {
+      "name": "persisted_book_translation_ru_ru_mechanism_heart",
+      "passed": true,
+      "detail": "legacy title must match recipe target: item.govnoshevanie2.mechanism_heart_knowledge_book"
+    },
+    {
+      "name": "persisted_book_translation_ru_ru_miner_core",
+      "passed": true,
+      "detail": "legacy title must match recipe target: item.govnoshevanie2.miner_core_knowledge_book"
+    },
+    {
+      "name": "persisted_book_translation_ru_ru_cartographic_scanner",
+      "passed": true,
+      "detail": "legacy title must match recipe target: item.govnoshevanie2.cartographic_scanner_knowledge_book"
+    },
+    {
+      "name": "persisted_book_translation_ru_ru_mechanical_conveyor",
+      "passed": true,
+      "detail": "legacy title must match recipe target: item.govnoshevanie2.mechanical_conveyor_knowledge_book"
+    },
+    {
+      "name": "persisted_book_translation_ru_ru_laser_exchanger",
+      "passed": true,
+      "detail": "legacy title must match recipe target: item.govnoshevanie2.laser_exchanger_knowledge_book"
+    },
+    {
+      "name": "persisted_book_translation_ru_ru_voltmeter",
+      "passed": true,
+      "detail": "legacy title must match recipe target: item.govnoshevanie2.voltmeter_knowledge_book"
+    },
+    {
+      "name": "persisted_book_translation_ru_ru_steel_furnace",
+      "passed": true,
+      "detail": "legacy title must match recipe target: item.govnoshevanie2.steel_furnace_knowledge_book"
+    },
+    {
+      "name": "legacy_book_name_uses_recipe_target",
+      "passed": true,
+      "detail": "normalized key=block.govnoshevanie2.steel_furnace, repeat remains stable"
+    },
+    {
+      "name": "knowledge_book_aqua_lore_and_other_color_preserved",
+      "passed": true,
+      "detail": "lore lines=2, colors=5636095,16733525"
+    },
+    {
+      "name": "custom_knowledge_book_rename_preserved",
+      "passed": true,
+      "detail": "custom name changed=literal{Player's own title}"
+    }
+  ],
+  "failures": [],
+  "ticks": 80,
+  "scope": "Full offline build; isolated dedicated server: bundled legacy title translations in en_us/ru_ru, persisted book and trade name normalization, custom names preserved. Clean world and Ledger saves. No real-client text verification."
+}

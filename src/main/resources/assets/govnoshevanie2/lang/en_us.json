@@ -228,5 +228,12 @@
   "item.govnoshevanie2.unreachable_gem.description": "Material",
   "entity.govnoshevanie2.phantom_dragon": "Phantom Dragon",
   "entity.govnoshevanie2.dragon_endermite": "Dragon Endermite",
-  "block.govnoshevanie2.steel_furnace.description.3": "Insert materials with conveyors or any hopper."
+  "block.govnoshevanie2.steel_furnace.description.3": "Insert materials with conveyors or any hopper.",
+  "item.govnoshevanie2.mechanism_heart_knowledge_book": "Mechanism Heart",
+  "item.govnoshevanie2.miner_core_knowledge_book": "Drilling Mechanical Core",
+  "item.govnoshevanie2.cartographic_scanner_knowledge_book": "Cartographic Scanner",
+  "item.govnoshevanie2.mechanical_conveyor_knowledge_book": "Mechanical Conveyor",
+  "item.govnoshevanie2.laser_exchanger_knowledge_book": "Laser Exchanger",
+  "item.govnoshevanie2.voltmeter_knowledge_book": "Voltmeter",
+  "item.govnoshevanie2.steel_furnace_knowledge_book": "Steel Factory"
 }

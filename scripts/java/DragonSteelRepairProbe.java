@@ -180,6 +180,23 @@ public final class DragonSteelRepairProbe implements ModInitializer {
     }
 
     private static void legacyKnowledgeBooks() {
+        // Old titles remain in unopened containers and persisted offers, outside the migration hook.
+        for (String language : List.of("en_us", "ru_ru")) {
+            String resource = "/assets/govnoshevanie2/lang/" + language + ".json";
+            try (var stream = DragonSteelRepairProbe.class.getResourceAsStream(resource)) {
+                var translations = com.google.gson.JsonParser.parseString(
+                        new String(Objects.requireNonNull(stream).readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+                for (String name : StoryRecipeMigration.BOOK_RECIPES) {
+                    String legacy = "item.govnoshevanie2." + name + "_knowledge_book";
+                    String target = (name.equals("voltmeter") ? "item" : "block") + ".govnoshevanie2." + name;
+                    check("persisted_book_translation_" + language + "_" + name,
+                            translations.has(legacy) && translations.get(legacy).equals(translations.get(target)),
+                            "legacy title must match recipe target: " + legacy);
+                }
+            } catch (Exception failure) {
+                throw new IllegalStateException("Cannot read bundled book translations: " + language, failure);
+            }
+        }
         ItemStack old = knowledgeBook("steel_furnace",
                 Component.translatable("item.govnoshevanie2.steel_furnace_knowledge_book"));
         Component aquaLore = Content.description("item.govnoshevanie2.knowledge_book.description");
