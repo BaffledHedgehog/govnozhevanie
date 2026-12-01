@@ -63,6 +63,7 @@ public final class CopperNetworkChecks {
         for (BlockPos pos : written) fixtureKeys.add(pos.asLong());
 
         try {
+            checkShockContactGeometry();
             requireFixtureLoaded(level, written);
             for (Entity entity : level.getEntitiesOfClass(Entity.class, fullChunkBounds,
                     candidate -> !candidate.isRemoved() && candidate != actor)) {
@@ -247,6 +248,28 @@ public final class CopperNetworkChecks {
         if (!passed) throw new AssertionError(name);
         CHECKS.add(name);
     }
+
+    private static void checkShockContactGeometry() {
+        BlockState chiseled = Blocks.CHISELED_COPPER.weathering().unaffected().defaultBlockState();
+        require(CopperContacts.touches(chiseled, 0, 0, 0,
+                        new AABB(.2, 1, .2, .8, 2.8, .8)),
+                "standing on chiseled copper keeps top-face shock contact");
+        BlockState copper = Blocks.COPPER_BLOCK.weathering().unaffected().defaultBlockState();
+        require(!CopperContacts.touches(copper, 0, 0, 0,
+                        new AABB(1, .2, 1, 1.4, 1.8, 1.4)),
+                "edge-only or diagonal copper contact does not shock");
+        require(!CopperContacts.touches(copper, 0, 0, 0,
+                        new AABB(1 - 1.0e-12, .2, 1 - 1.0e-12, 1.4, 1.8, 1.4)),
+                "floating-point edge penetration is not positive contact area");
+        require(CopperContacts.touches(copper, 0, 0, 0,
+                        new AABB(1, .2, .2, 1.6, 1.8, .8)),
+                "real side-face copper contact still shocks");
+        BlockState waxed = Blocks.COPPER_BLOCK.waxed().unaffected().defaultBlockState();
+        require(CopperContacts.isInsulated(waxed)
+                        && CopperContacts.touches(waxed, 0, 0, 0, new AABB(.2, 1, .2, .8, 2.8, .8)),
+                "waxed copper contact remains insulated from shock");
+    }
+
 
     private static void writeResult(String status) throws Exception {
         JsonObject result = new JsonObject();

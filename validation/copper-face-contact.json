@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "checks": [
+    "bedrock-only miner performs no work",
+    "native network ticket active",
+    "ordinary chiseled copper active",
+    "bedrock miner active",
+    "five-tick pulses between world-clock samples deal repeated contact damage",
+    "contact hits are at least ten ticks apart",
+    "contact hits are at least ten ticks apart",
+    "contact hits are at least ten ticks apart",
+    "exhausted miner does not consume magnetite supply",
+    "waxed chiseled copper remains safe under sustained power",
+    "idle bedrock miner leaves 1000 points available",
+    "ordinary chiseled copper deals damage under sustained power",
+    "powered copper edge-only contact causes no damage",
+    "powered copper side-face contact still deals damage",
+    "grate-limited chiseled copper has one point despite full redstone signal",
+    "one-point downstream copper does not shock"
+  ],
+  "hit_ticks": [
+    32,
+    62,
+    72,
+    82,
+    109,
+    119,
+    129,
+    159,
+    169
+  ],
+  "failures": [],
+  "date": "2026-12-01",
+  "clean_shutdown_and_ledger_save": true,
+  "deployed": false
+}

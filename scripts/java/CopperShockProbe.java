@@ -24,6 +24,7 @@ import java.util.List;
 public final class CopperShockProbe implements ModInitializer {
     private static final BlockPos HEART = new BlockPos(8, -63, 8);
     private static final BlockPos WIRE = HEART.east();
+    private static final BlockPos SHOCK_CONTACT = new BlockPos(9, -63, 7);
     private static final BlockPos CORE = WIRE.east();
     private static final BlockPos MAGNET = HEART.south();
     private static final BlockPos ROD = CORE.east();
@@ -60,6 +61,7 @@ public final class CopperShockProbe implements ModInitializer {
                 if (!restore) {
                     level.setBlock(HEART, Content.MECHANISM_HEART.defaultBlockState(), 3);
                     level.setBlock(WIRE, Blocks.CHISELED_COPPER.weathering().unaffected().defaultBlockState(), 3);
+                    level.setBlock(SHOCK_CONTACT, Blocks.CHISELED_COPPER.weathering().unaffected().defaultBlockState(), 3);
                     level.setBlock(CORE, Content.MINER_CORE.defaultBlockState(), 3);
                     level.setBlock(MAGNET, Blocks.LODESTONE.defaultBlockState(), 3);
                 }
@@ -116,10 +118,26 @@ public final class CopperShockProbe implements ModInitializer {
             }
             if (age == 105) {
                 require(actor.getHealth() < phaseHealth, "ordinary chiseled copper deals damage under sustained power");
+                phaseHealth = actor.getHealth();
+                double half = actor.getBbWidth() / 2.0;
+                actor.setPos(SHOCK_CONTACT.getX() + 1 + half, SHOCK_CONTACT.getY() + .2,
+                        SHOCK_CONTACT.getZ() - half);
+            }
+            if (age == 130) {
+                require(actor.getHealth() == phaseHealth,
+                        "powered copper edge-only contact causes no damage");
+                double half = actor.getBbWidth() / 2.0;
+                actor.setPos(SHOCK_CONTACT.getX() + .5, SHOCK_CONTACT.getY() + .2,
+                        SHOCK_CONTACT.getZ() - half);
+                phaseHealth = actor.getHealth();
+            }
+            if (age == 145) {
+                require(actor.getHealth() < phaseHealth,
+                        "powered copper side-face contact still deals damage");
                 level.setBlock(CORE, Blocks.COPPER_GRATE.weathering().unaffected().defaultBlockState(), 3);
                 phaseHealth = actor.getHealth();
             }
-            if (age == 130) {
+            if (age == 170) {
                 require(CopperNetworks.voltage(level, WIRE) == 1 && CopperNetworks.signal(level, WIRE) == 15,
                         "grate-limited chiseled copper has one point despite full redstone signal");
                 require(actor.getHealth() == phaseHealth, "one-point downstream copper does not shock");
@@ -143,7 +161,7 @@ public final class CopperShockProbe implements ModInitializer {
     private void finish(MinecraftServer server, String status) {
         if (actor != null) actor.discard();
         if (restore) {
-            for (var p : List.of(HEART, WIRE, CORE, MAGNET, ROD)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+            for (var p : List.of(HEART, WIRE, SHOCK_CONTACT, CORE, MAGNET, ROD)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
             level.setChunkForced(0, 0, false);
             for (int i = 0; i < 16; i++) CopperNetworks.get(level).tick();
         }

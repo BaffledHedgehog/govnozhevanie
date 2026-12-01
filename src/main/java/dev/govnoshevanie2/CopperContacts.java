@@ -20,6 +20,8 @@ import java.util.Set;
 
 /** Copper circuit membership and exact, face-adjacent contact geometry. */
 final class CopperContacts {
+    private static final double CONTACT_EPSILON = .005;
+    private static final double CONTACT_AREA_EPSILON = 1.0e-5;
     private static final TagKey<Block> CONDUCTORS = TagKey.create(Registries.BLOCK,
             Govnoshevanie2.id("copper_conductors"));
     private static final TagKey<Block> INSULATED = TagKey.create(Registries.BLOCK,
@@ -98,10 +100,32 @@ final class CopperContacts {
             boxes = BOXES.computeIfAbsent(state, value -> value.getShape(
                     EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty()).toAabbs());
         }
-        for (AABB box : boxes) if (entity.maxX > box.minX + x && entity.minX < box.maxX + x
-                && entity.maxY > box.minY + y && entity.minY < box.maxY + y
-                && entity.maxZ > box.minZ + z && entity.minZ < box.maxZ + z) return true;
+        for (AABB box : boxes) {
+            double minX = box.minX + x, maxX = box.maxX + x;
+            double minY = box.minY + y, maxY = box.maxY + y;
+            double minZ = box.minZ + z, maxZ = box.maxZ + z;
+            int faceGaps = 0;
+            if (Math.min(entity.maxX, maxX) - Math.max(entity.minX, minX) <= CONTACT_AREA_EPSILON) {
+                if (!near(entity.maxX, minX) && !near(maxX, entity.minX)) continue;
+                faceGaps++;
+            }
+            if (Math.min(entity.maxY, maxY) - Math.max(entity.minY, minY) <= CONTACT_AREA_EPSILON) {
+                if (!near(entity.maxY, minY) && !near(maxY, entity.minY)) continue;
+                faceGaps++;
+            }
+            if (Math.min(entity.maxZ, maxZ) - Math.max(entity.minZ, minZ) <= CONTACT_AREA_EPSILON) {
+                if (!near(entity.maxZ, minZ) && !near(maxZ, entity.minZ)) continue;
+                faceGaps++;
+            }
+            // Permit a small gap on the contact face (including standing on top),
+            // but require positive overlap on both tangential axes.
+            if (faceGaps <= 1) return true;
+        }
         return false;
+    }
+
+    private static boolean near(double first, double second) {
+        return Math.abs(first - second) <= CONTACT_EPSILON;
     }
 
     static boolean faceContact(BlockState first, Direction firstFace, BlockState second, Direction secondFace) {

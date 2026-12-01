@@ -547,10 +547,10 @@ public final class CopperNetworks {
                 for (var entity:level.getEntitiesOfClass(Entity.class,area.bounds,e -> e.isAlive() && !e.isSpectator()
                         && (e instanceof net.minecraft.world.entity.Mob || e instanceof net.minecraft.world.entity.player.Player))) {
                     if (!shockSeen.add(entity.getId())) continue;
-                    int limit=0; var box=entity.getBoundingBox().inflate(.005);
-                    for (int bx=(int)Math.floor(box.minX);bx<=Math.floor(box.maxX);bx++)
-                        for (int by=(int)Math.floor(box.minY);by<=Math.floor(box.maxY);by++)
-                            for (int bz=(int)Math.floor(box.minZ);bz<=Math.floor(box.maxZ);bz++) {
+                    int limit=0; var box=entity.getBoundingBox(); var broadPhase=box.inflate(.005);
+                    for (int bx=(int)Math.floor(broadPhase.minX);bx<=Math.floor(broadPhase.maxX);bx++)
+                        for (int by=(int)Math.floor(broadPhase.minY);by<=Math.floor(broadPhase.maxY);by++)
+                            for (int bz=(int)Math.floor(broadPhase.minZ);bz<=Math.floor(broadPhase.maxZ);bz++) {
                                 long packed = BlockPos.asLong(bx,by,bz);
                                 var c=members.get(packed);
                                 if(c!=component||c.dirty)continue;
