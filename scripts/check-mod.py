@@ -432,7 +432,8 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             for child in value:
                 yield from ingredient_ids(child)
     for name in sorted(names):
-        if not name.startswith(prefix + "vanilla/") or not name.endswith(".json"):
+        if (not name.startswith(prefix) or not name.endswith(".json")
+                or not (name.startswith(prefix + "vanilla/") or name.endswith("_pencil.json"))):
             continue
         recipe_id = "govnoshevanie2:" + name[len(prefix):-5]
         vanilla_gates.add(recipe_id)

@@ -27,6 +27,8 @@
     "UnloadingFrameDropMixin",
     "AnvilExperienceMixin",
     "MapRasterAccess",
+    "PencilMapDataMixin",
+    "PencilMapMixin",
     "ZombieMixin",
     "MannequinAccessor",
     "NetherPortalBlockMixin",

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "govnoshevanie2:pencils",
+  "ingredients": [
+    "minecraft:black_dye",
+    "minecraft:calcite"
+  ],
+  "result": {
+    "id": "govnoshevanie2:black_pencil"
+  }
+}

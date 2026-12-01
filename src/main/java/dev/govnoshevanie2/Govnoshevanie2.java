@@ -21,6 +21,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         PolymerPackTrafficLimiter.initialize();
         MinecartGrimExemption.initialize();
         Content.initialize();
+        PencilItem.initialize();
         EndElytra.initialize();
         EndDragonMechanics.initialize();
         EndFightRecovery.initialize();

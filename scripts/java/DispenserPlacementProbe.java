@@ -1,9 +1,11 @@
 package dev.govnoshevanie2;
 
+import dev.govnoshevanie2.dispenserprobe.mixin.DispenserBlockInvoker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +22,7 @@ import net.minecraft.world.phys.AABB;
 public final class DispenserPlacementProbe {
     private static final Direction FACING = Direction.EAST;
     private static final DefaultDispenseItemBehavior DEFAULT = new DefaultDispenseItemBehavior();
+    private static final DefaultDispenseItemBehavior SPECIALIZED = new DefaultDispenseItemBehavior() {};
 
     private DispenserPlacementProbe() {}
 
@@ -40,6 +43,17 @@ public final class DispenserPlacementProbe {
             DEFAULT.dispense(source, stone);
             require(level.getBlockState(target).is(Blocks.STONE) && stone.getCount() == 1,
                     "stone placement should place one and consume exactly one");
+
+            // A behavior subclass exercises the shared entry point used by registered specialized behaviors.
+            verifyFullBlockPlacement(level, source, target, Items.STONE_BRICKS, Blocks.STONE_BRICKS, SPECIALIZED);
+            verifyFullBlockPlacement(level, source, target, Items.COBBLESTONE, Blocks.COBBLESTONE);
+            verifyFullBlockPlacement(level, source, target, Items.END_STONE_BRICKS, Blocks.END_STONE_BRICKS);
+            var optional = new OptionalDispenseItemBehavior() {};
+            optional.setSuccess(false);
+            verifyFullBlockPlacement(level, source, target, Items.STONE_BRICKS, Blocks.STONE_BRICKS, optional);
+            require(optional.isSuccess(), "successful block placement clears prior failure sound state");
+            verifyNativeBlockPlacement(level, origin, target, Items.STONE_BRICKS, Blocks.STONE_BRICKS);
+            verifyNativeBlockPlacement(level, origin, target, Items.COBBLESTONE, Blocks.COBBLESTONE);
 
             level.setBlock(target, Blocks.BEDROCK.defaultBlockState(), 3);
             ItemStack blocked = new ItemStack(Items.OAK_SLAB);
@@ -86,6 +100,8 @@ public final class DispenserPlacementProbe {
             DEFAULT.dispense(source(level, origin, dropper), new ItemStack(Items.STONE));
             require(level.getBlockState(target).isAir() && hasEjected(level, origin, Items.STONE),
                     "dropper should retain ordinary item ejection");
+            clearEjected(level, origin);
+            verifyNativeDropperEjection(level, origin, target, FACING);
 
             verifyVerticalLivingDrill(level, origin.above(4));
         } finally {
@@ -119,6 +135,51 @@ public final class DispenserPlacementProbe {
     private static BlockSource source(ServerLevel level, BlockPos pos, BlockState state) {
         return new BlockSource(level, pos, state, state.is(Blocks.DROPPER)
                 ? new DropperBlockEntity(pos, state) : new DispenserBlockEntity(pos, state));
+    }
+
+    private static void verifyFullBlockPlacement(ServerLevel level, BlockSource source, BlockPos target,
+                                                 net.minecraft.world.item.Item item,
+                                                 net.minecraft.world.level.block.Block block) {
+        verifyFullBlockPlacement(level, source, target, item, block, DEFAULT);
+    }
+
+    private static void verifyFullBlockPlacement(ServerLevel level, BlockSource source, BlockPos target,
+                                                 net.minecraft.world.item.Item item,
+                                                 net.minecraft.world.level.block.Block block,
+                                                 DefaultDispenseItemBehavior behavior) {
+        level.setBlock(target, Blocks.AIR.defaultBlockState(), 3);
+        ItemStack stack = new ItemStack(item);
+        behavior.dispense(source, stack);
+        require(level.getBlockState(target).is(block) && stack.isEmpty(),
+                item + " should place as a block and consume one item");
+    }
+
+    private static void verifyNativeBlockPlacement(ServerLevel level, BlockPos dispenserPos, BlockPos target,
+                                                   net.minecraft.world.item.Item item,
+                                                   net.minecraft.world.level.block.Block block) {
+        level.setBlock(target, Blocks.AIR.defaultBlockState(), 3);
+        BlockState state = Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, FACING);
+        level.setBlock(dispenserPos, state, 3);
+        if (!(level.getBlockEntity(dispenserPos) instanceof DispenserBlockEntity entity))
+            throw new AssertionError("native dispenser block entity missing");
+        entity.setItem(0, new ItemStack(item));
+        ((DispenserBlockInvoker) (Object) Blocks.DISPENSER).gv2$dispenseFrom(level, state, dispenserPos);
+        require(level.getBlockState(target).is(block) && entity.getItem(0).isEmpty(),
+                "native dispenser should place " + item + " and consume it");
+    }
+
+    private static void verifyNativeDropperEjection(ServerLevel level, BlockPos dropperPos, BlockPos target,
+                                                     Direction facing) {
+        BlockState state = Blocks.DROPPER.defaultBlockState().setValue(DispenserBlock.FACING, facing);
+        level.setBlock(dropperPos, state, 3);
+        if (!(level.getBlockEntity(dropperPos) instanceof DropperBlockEntity entity))
+            throw new AssertionError("native dropper block entity missing");
+        entity.setItem(0, new ItemStack(Items.STONE_BRICKS));
+        ((DispenserBlockInvoker) (Object) Blocks.DROPPER).gv2$dispenseFrom(level, state, dropperPos);
+        require(level.getBlockState(target).isAir() && entity.getItem(0).isEmpty()
+                        && hasEjected(level, dropperPos, Items.STONE_BRICKS),
+                "native dropper should eject stone bricks without placing them");
+        clearEjected(level, dropperPos);
     }
 
     private static boolean hasEjected(ServerLevel level, BlockPos origin, net.minecraft.world.item.Item item) {

@@ -46,6 +46,7 @@ public final class Content {
                     .repairable(UNREACHABLE_GEM).stacksTo(1), "item.govnoshevanie2.dragon_chestplate.description",
                     "item.govnoshevanie2.dragon_chestplate.description.2")));
     public static final Item SHARD = simpleItem("serenotenous_shard");
+    public static final java.util.Map<net.minecraft.world.item.DyeColor, Item> PENCILS = PencilItem.registerItems();
     public static final Item ORB = simpleItem("serenotenous_orb");
     public static final Item STEEL_INGOT = item("steel_ingot", p -> new SimplePolymerItem(
             withDescriptions(p, "item.govnoshevanie2.steel_ingot.description"), Items.IRON_INGOT, true));

@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "matching_dye": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:cyan_dye"
+          }
+        ]
+      }
+    },
+    "calcite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:calcite"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "matching_dye",
+      "calcite"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "govnoshevanie2:cyan_pencil"
+    ]
+  }
+}

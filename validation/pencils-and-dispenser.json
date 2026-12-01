@@ -1,0 +1,72 @@
+{
+  "status": "PASS",
+  "checked_at_utc": "2026-12-01T02:08:28.392558+00:00",
+  "offline_build": "PASS",
+  "server_heap_limit_mib": 2048,
+  "pencils": {
+    "phase1": {
+      "status": "PASS",
+      "checks": [
+        "All 16 native recipes, unlock from either ingredient, localized item names, dye colors, non-italic and stack conservation passed.",
+        "pencil in offhand handles block use",
+        "custom name and sibling tint preserved",
+        "entity click handled",
+        "map marking white",
+        "map marking orange",
+        "map marking magenta",
+        "map marking light_blue",
+        "map marking yellow",
+        "map marking lime",
+        "map marking pink",
+        "map marking gray",
+        "map marking light_gray",
+        "map marking cyan",
+        "map marking purple",
+        "map marking blue",
+        "map marking brown",
+        "map marking green",
+        "map marking red",
+        "map marking black",
+        "repeated packets and both hands create exactly 16 unique map marks",
+        "native banner icon white",
+        "native banner icon orange",
+        "native banner icon magenta",
+        "native banner icon light_blue",
+        "native banner icon yellow",
+        "native banner icon lime",
+        "native banner icon pink",
+        "native banner icon gray",
+        "native banner icon light_gray",
+        "native banner icon cyan",
+        "native banner icon purple",
+        "native banner icon blue",
+        "native banner icon brown",
+        "native banner icon green",
+        "native banner icon red",
+        "native banner icon black",
+        "native banner revalidation does not erase pencil marks",
+        "native map packet contains all named colored markers",
+        "vanilla client map data applies marker packet without custom client code",
+        "duplicated map items share marked map data",
+        "native map scaling carries all pencil marks",
+        "native locked map copy carries all marks",
+        "locked map cannot be modified",
+        "position outside map does not add a marker"
+      ]
+    },
+    "restart": {
+      "status": "PASS",
+      "checks": [
+        "All 16 named/color markers survived a clean stop and separate-process restart on original, scaled and locked maps."
+      ]
+    }
+  },
+  "dispenser": {
+    "status": "PASS",
+    "scope": "Native dispenser stone bricks/cobblestone placement; derived behavior stone/end stone bricks; exact item conservation; blocked placement fallback; native doors, slabs, scaffolding and vertical living drill placement; native dropper still ejects stone bricks."
+  },
+  "world_and_ledger_saves_completed": true,
+  "previous_translation_keys_preserved": true,
+  "sha256": "7e97dcb9f0b554b32ee5c155308f5b142f0e3f9095bdd95ad0ea4947f12585a4",
+  "scope": "Dedicated server checks and native client map packet application; not a graphical client test. Hosting untouched."
+}
