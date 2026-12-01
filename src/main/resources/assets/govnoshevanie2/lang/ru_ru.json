@@ -259,5 +259,17 @@
   "item.govnoshevanie2.green_pencil": "Зелёный карандаш",
   "item.govnoshevanie2.red_pencil": "Красный карандаш",
   "item.govnoshevanie2.black_pencil": "Чёрный карандаш",
-  "item.govnoshevanie2.pencil.description.4": "Смешивайте с красителями в верстаке, как кожаную броню."
+  "item.govnoshevanie2.pencil.description.4": "Смешивайте с красителями в верстаке, как кожаную броню.",
+  "item.govnoshevanie2.cartographer_bag": "Сумка картографа",
+  "item.govnoshevanie2.cartographer_bag.description": "ПКМ: хранилище рисуемых карт без лимита страниц.",
+  "item.govnoshevanie2.cartographer_bag.description.2": "В руке показывает карту вашего текущего чанка.",
+  "item.govnoshevanie2.cartographer_bag.description.3": "Shift + ПКМ: переключить масштаб просмотра.",
+  "item.govnoshevanie2.cartographer_bag.description.4": "Shift + ЛКМ: показать или скрыть личную сетку карт.",
+  "container.govnoshevanie2.cartographer_bag": "Сумка картографа",
+  "container.govnoshevanie2.cartographer_bag.page": "Страница %s",
+  "container.govnoshevanie2.cartographer_bag.previous": "Предыдущая страница",
+  "container.govnoshevanie2.cartographer_bag.next": "Следующая страница",
+  "text.govnoshevanie2.cartographer_bag.scale": "Масштаб карты: 1:%s",
+  "text.govnoshevanie2.cartographer_bag.busy": "Эта сумка уже открыта.",
+  "text.govnoshevanie2.cartographer_bag.empty": "Нет карт этого масштаба в текущем измерении."
 }

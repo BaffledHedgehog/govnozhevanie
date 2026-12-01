@@ -1,0 +1,104 @@
+{
+  "status": "PASS",
+  "checked_at_utc": "2026-12-01T10:18:52.989260+00:00",
+  "sha256": "89cf8474dedbe7eba6ffde7f0d54a83c6d02d727725c44d25db859f9a33cc3c1",
+  "offline_build": "PASS",
+  "native_phases": [
+    {
+      "status": "PASS",
+      "checks": [
+        "seeded maps occupy adjacent cells",
+        "sparse initial stores: page boundary, adjacent scale-0 maps, scale-1 map at Long.MAX_VALUE",
+        "bag use opens the native paged menu",
+        "page zero renders its stored map",
+        "a duplicate UUID cannot open a second menu while locked",
+        "next page preserves cursor and shows slot 45",
+        "previous page preserves cursor",
+        "creative clone, hotbar SWAP, and direct bag-slot pickup cannot steal the bag or nav items",
+        "non-map items are rejected by bag storage",
+        "GUI rejects a non-map item",
+        "locked filled maps are rejected",
+        "GUI rejects a locked map without consuming it",
+        "native pickup inserts one valid filled map",
+        "map target slot accepts the shift-click source",
+        "shift-click source available: has=true, pickup=true, class=net.minecraft.world.inventory.Slot",
+        "native shift-click moves a valid map into sparse storage: player2=0 minecraft:air, slot83=0 minecraft:air, containerIndex=2, stored=[0=1 minecraft:filled_map, 1=1 minecraft:filled_map, 2=1 minecraft:filled_map, 3=0 minecraft:air, 4=0 minecraft:air]",
+        "native shift-click returns a stored map to the player inventory",
+        "native pickup removes the stored map onto the cursor",
+        "page navigation does not lose a map held on the cursor",
+        "cursor map can be placed back after paging",
+        "offhand SWAP cannot move the bag from its locked original slot",
+        "native pickup/quick-move, invalid item rejection, page controls, cursor conservation, duplicate lock and hotbar/offhand protection",
+        "preview exists for stored maps",
+        "preview remains valid while held",
+        "owner-only preview map packets preserve both adjacent map colors",
+        "private map mosaic preserves native colored map decorations",
+        "another player receives no private preview map packets",
+        "preview uses no world ItemFrames and removes its client-only frames on close",
+        "two adjacent map preview colors, owner-only packet delivery, native frame removal and no world entities",
+        "native inventory tick selects the matching map and Polymer sends a filled map",
+        "shift-use cycles the native map scale and clears stale map selection",
+        "native map selection respects the bag's selected scale",
+        "missing map selection falls back to the Polymer paper carrier",
+        "native map selection, scale switch, FILLED_MAP Polymer wire and empty PAPER fallback",
+        "level-4 cartographer has no master bag trade",
+        "master cartographer adds exactly one 16-emerald bag offer",
+        "master trade addition preserves existing level-4 cartographer offers",
+        "master cartographer offer price, idempotence, and level-4 offer preservation"
+      ]
+    },
+    {
+      "status": "PASS",
+      "checks": [
+        "serialized carrier retains UUID, selected scale and native map ID after restart",
+        "sparse contents at page boundary and Long.MAX_VALUE survive the cold restart",
+        "native map IDs still resolve through the world map data after restart",
+        "bag use opens the native paged menu",
+        "reopened page zero maps persisted slot zero",
+        "reopened page one maps persisted slot 45",
+        "a duplicate bag UUID without an offhand item cannot open a second menu",
+        "two-process storage and native map-ID persistence; paged slots 0 and 45 reopen after restart"
+      ]
+    }
+  ],
+  "actual_client": {
+    "bag renders the current-chunk native map with actual raster data": true,
+    "native six-row GUI has both bottom-corner arrows": true,
+    "page button cannot be stolen": true,
+    "previous button restores the original map page": true,
+    "native shift-click extracts exactly one map into inventory": true,
+    "native shift-click returns the map without a duplicate": true,
+    "bag resumes in-hand map rendering after closing": true,
+    "sneak-use selects scale 1 without opening the GUI": true,
+    "sneak-air-attack displays the four-map private grid": true,
+    "preview frames occupy four distinct world positions": true,
+    "preview_frame_positions": [
+      "(0.5, 93.5, -1.03125) facing=north map=MapId[id=2147483615]",
+      "(-0.5, 93.5, -1.03125) facing=north map=MapId[id=2147483616]",
+      "(0.5, 92.5, -1.03125) facing=north map=MapId[id=2147483617]",
+      "(-0.5, 92.5, -1.03125) facing=north map=MapId[id=2147483618]"
+    ],
+    "second sneak attack removes the grid": true,
+    "moving away removes all client-only map frames": true,
+    "status": "PASS",
+    "phase": 12,
+    "detail": "completed"
+  },
+  "visual_review": "Native in-hand map, paged menu controls and a correctly positioned four-color 2x2 private map mosaic reviewed from real-client screenshots.",
+  "screenshots": [
+    "cartographer-bag-menu.png",
+    "cartographer-bag-overview.png"
+  ],
+  "preview_limits": {
+    "frames": 16,
+    "source_map_lookups_per_tick": 4,
+    "raster_cache": 32,
+    "world_entities": 0,
+    "world_chunk_loads": 0
+  },
+  "world_and_ledger_saves_completed": true,
+  "server_heap_limit_mib": 2048,
+  "client_heap_limit_mib": 1200,
+  "remote_deployed": false,
+  "temporary_cleanup": "Blocked by automatic approval review for temporary test JARs and files in .tools; no test servers left running."
+}

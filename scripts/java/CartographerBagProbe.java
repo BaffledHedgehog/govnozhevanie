@@ -1,0 +1,438 @@
+package dev.govnoshevanie2;
+
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.authlib.GameProfile;
+import com.mojang.serialization.JsonOps;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
+import net.minecraft.world.item.component.MapPostProcessing;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.world.phys.AABB;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/** Internal native, two-process verification for cartographer bag storage and menus. */
+public final class CartographerBagProbe implements ModInitializer {
+    private static final Path WORK = Path.of(System.getProperty("gv2.bagWork"));
+    private static final String CARRIER_FILE = "carrier.json";
+    private final List<String> checks = new ArrayList<>();
+    private boolean done;
+    private int ticks;
+
+    @Override
+    public void onInitialize() {
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> ServerTickEvents.END_SERVER_TICK.register(ticking -> {
+            if (ticking != server || done || ++ticks < 40) return;
+            done = true;
+            Throwable failure = null;
+            try {
+                Files.createDirectories(WORK);
+                if (Boolean.getBoolean("gv2.bagRestart")) restart(server); else first(server);
+            } catch (Throwable error) {
+                failure = error;
+                error.printStackTrace();
+            } finally {
+                try {
+                    JsonObject result = new JsonObject();
+                    result.addProperty("status", failure == null ? "PASS" : "FAIL");
+                    result.add("checks", new GsonBuilder().create().toJsonTree(checks));
+                    result.add("error", failure == null ? com.google.gson.JsonNull.INSTANCE
+                            : new com.google.gson.JsonPrimitive(failure.toString()));
+                    Files.writeString(WORK.resolve(Boolean.getBoolean("gv2.bagRestart")
+                            ? "phase2.json" : "phase1.json"), new GsonBuilder().setPrettyPrinting().create().toJson(result) + "\n");
+                } catch (Exception outputFailure) {
+                    outputFailure.printStackTrace();
+                }
+                server.halt(false);
+            }
+        }));
+    }
+
+    private void first(MinecraftServer server) throws Exception {
+        ServerLevel level = server.overworld();
+        ServerPlayer owner = actor(level, "GV2BagOwner");
+        ProbePackets ownerPackets = new ProbePackets(owner);
+        ServerPlayer other = actor(level, "GV2BagOther");
+        ProbePackets otherPackets = new ProbePackets(other);
+        owner.setGameMode(GameType.SURVIVAL);
+        other.setGameMode(GameType.SURVIVAL);
+
+        ItemStack bag = new ItemStack(Content.CARTOGRAPHER_BAG);
+        UUID id = CartographerBags.ensureId(bag);
+        owner.getInventory().setItem(0, bag);
+        owner.getInventory().setSelectedSlot(0);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, bag);
+        ItemStack duplicate = bag.copy();
+        owner.setItemInHand(InteractionHand.OFF_HAND, duplicate);
+        CartographerBags.Storage storage = CartographerBags.storage(level, id);
+
+        ItemStack mapA = map(level, 0, 0, 0, (byte) 23);
+        ItemStack mapB = map(level, 128, 0, 0, (byte) 42);
+        ItemStack mapScaleOne = map(level, 256, 0, 1, (byte) 77);
+        MapItemSavedData.addTargetDecoration(mapA, new BlockPos(data(mapA, level).centerX + 30, 80,
+                        data(mapA, level).centerZ + 30), "bag-marker",
+                net.minecraft.world.level.saveddata.maps.MapDecorationTypes.RED_BANNER);
+        data(mapA, level).tickCarriedBy(owner, mapA, null);
+        int mapAId = mapA.get(DataComponents.MAP_ID).id();
+        int mapBId = mapB.get(DataComponents.MAP_ID).id();
+        int mapScaleOneId = mapScaleOne.get(DataComponents.MAP_ID).id();
+        storage.set(0, mapA);
+        storage.set(45, mapB);
+        storage.set(Long.MAX_VALUE, mapScaleOne);
+        var cellA = new CartographerBags.StoredMap(mapA, data(mapA, level).centerX, data(mapA, level).centerZ,
+                0, level.dimension()).cell();
+        var cellB = new CartographerBags.StoredMap(mapB, data(mapB, level).centerX, data(mapB, level).centerZ,
+                0, level.dimension()).cell();
+        require(cellB.x() == cellA.x() + 1 && cellA.z() == cellB.z(), "seeded maps occupy adjacent cells");
+        checks.add("sparse initial stores: page boundary, adjacent scale-0 maps, scale-1 map at Long.MAX_VALUE");
+
+        open(owner, InteractionHand.MAIN_HAND);
+        CartographerBagMenu menu = (CartographerBagMenu) owner.containerMenu;
+        require(menu.getSlot(0).getItem().get(DataComponents.MAP_ID).id() == mapAId,
+                "page zero renders its stored map");
+        require(CartographerBags.use(owner, InteractionHand.OFF_HAND).consumesAction() == false
+                        && owner.containerMenu == menu,
+                "a duplicate UUID cannot open a second menu while locked");
+
+        ItemStack cursor = new ItemStack(Items.DIAMOND, 5);
+        menu.setCarried(cursor);
+        menu.clicked(53, 0, ContainerInput.PICKUP, owner);
+        require(menu.getCarried().is(Items.DIAMOND) && menu.getCarried().getCount() == 5
+                        && menu.getSlot(0).getItem().get(DataComponents.MAP_ID).id() == mapBId,
+                "next page preserves cursor and shows slot 45");
+        menu.clicked(45, 0, ContainerInput.PICKUP, owner);
+        require(menu.getCarried().is(Items.DIAMOND) && menu.getCarried().getCount() == 5,
+                "previous page preserves cursor");
+
+        owner.setGameMode(GameType.CREATIVE);
+        menu.clicked(53, 0, ContainerInput.CLONE, owner);
+        menu.clicked(81, 0, ContainerInput.CLONE, owner);
+        menu.clicked(0, 0, ContainerInput.SWAP, owner);
+        menu.clicked(81, 0, ContainerInput.PICKUP, owner);
+        require(menu.getCarried().is(Items.DIAMOND) && menu.getCarried().getCount() == 5
+                        && CartographerBags.id(owner.getInventory().getItem(0)).filter(id::equals).isPresent(),
+                "creative clone, hotbar SWAP, and direct bag-slot pickup cannot steal the bag or nav items");
+        owner.setGameMode(GameType.SURVIVAL);
+        require(CartographerBags.canStore(level, new ItemStack(Items.DIAMOND)) == false,
+                "non-map items are rejected by bag storage");
+        menu.setCarried(new ItemStack(Items.DIAMOND));
+        menu.clicked(1, 0, ContainerInput.PICKUP, owner);
+        require(storage.get(1).isEmpty() && menu.getCarried().is(Items.DIAMOND), "GUI rejects a non-map item");
+        menu.setCarried(ItemStack.EMPTY);
+
+        ItemStack locked = map(level, 384, 0, 0, (byte) 12);
+        locked.set(DataComponents.MAP_POST_PROCESSING, MapPostProcessing.LOCK);
+        Items.FILLED_MAP.onCraftedPostProcess(locked, level);
+        require(!CartographerBags.canStore(level, locked), "locked filled maps are rejected");
+        menu.setCarried(locked);
+        menu.clicked(1, 0, ContainerInput.PICKUP, owner);
+        require(storage.get(1).isEmpty() && !menu.getCarried().isEmpty(), "GUI rejects a locked map without consuming it");
+        menu.setCarried(ItemStack.EMPTY);
+
+        ItemStack mapClick = map(level, 512, 0, 0, (byte) 91);
+        int mapClickId = mapClick.get(DataComponents.MAP_ID).id();
+        menu.setCarried(mapClick.copy());
+        menu.clicked(1, 0, ContainerInput.PICKUP, owner);
+        require(storage.get(1).get(DataComponents.MAP_ID).id() == mapClickId && menu.getCarried().isEmpty(),
+                "native pickup inserts one valid filled map");
+        ItemStack shiftMap = map(level, 640, 0, 0, (byte) 103);
+        int shiftMapId = shiftMap.get(DataComponents.MAP_ID).id();
+        owner.getInventory().setItem(2, shiftMap);
+        require(menu.getSlot(2).mayPlace(shiftMap), "map target slot accepts the shift-click source");
+        require(menu.getSlot(83).hasItem() && menu.getSlot(83).mayPickup(owner)
+                        && CartographerBags.canStore(level, menu.getSlot(83).getItem()),
+                "shift-click source available: has=" + menu.getSlot(83).hasItem()
+                        + ", pickup=" + menu.getSlot(83).mayPickup(owner)
+                        + ", class=" + menu.getSlot(83).getClass().getName());
+        menu.clicked(83, 0, ContainerInput.QUICK_MOVE, owner);
+        require(storage.get(2).has(DataComponents.MAP_ID)
+                        && storage.get(2).get(DataComponents.MAP_ID).id() == shiftMapId && owner.getInventory().getItem(2).isEmpty(),
+                "native shift-click moves a valid map into sparse storage: player2=" + owner.getInventory().getItem(2)
+                        + ", slot83=" + menu.getSlot(83).getItem() + ", containerIndex=" + menu.getSlot(83).getContainerSlot()
+                        + ", stored=" + java.util.stream.LongStream.range(0, 5).mapToObj(s -> s + "=" + storage.get(s)).toList());
+        menu.clicked(2, 0, ContainerInput.QUICK_MOVE, owner);
+        require(storage.get(2).isEmpty() && inventoryContains(owner, shiftMapId),
+                "native shift-click returns a stored map to the player inventory");
+        storage.take(1);
+
+        menu.setCarried(ItemStack.EMPTY);
+        menu.clicked(0, 0, ContainerInput.PICKUP, owner);
+        require(storage.get(0).isEmpty() && menu.getCarried().get(DataComponents.MAP_ID).id() == mapAId,
+                "native pickup removes the stored map onto the cursor");
+        menu.clicked(53, 0, ContainerInput.PICKUP, owner);
+        require(menu.getCarried().get(DataComponents.MAP_ID).id() == mapAId,
+                "page navigation does not lose a map held on the cursor");
+        menu.clicked(45, 0, ContainerInput.PICKUP, owner);
+        menu.clicked(0, 0, ContainerInput.PICKUP, owner);
+        require(storage.get(0).get(DataComponents.MAP_ID).id() == mapAId && menu.getCarried().isEmpty(),
+                "cursor map can be placed back after paging");
+        menu.setCarried(ItemStack.EMPTY);
+        owner.closeContainer();
+
+        open(owner, InteractionHand.OFF_HAND);
+        CartographerBagMenu offhandMenu = (CartographerBagMenu) owner.containerMenu;
+        offhandMenu.clicked(0, Inventory.SLOT_OFFHAND, ContainerInput.SWAP, owner);
+        require(CartographerBags.id(owner.getOffhandItem()).filter(id::equals).isPresent()
+                        && offhandMenu.stillValid(owner),
+                "offhand SWAP cannot move the bag from its locked original slot");
+        owner.closeContainer();
+        owner.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        checks.add("native pickup/quick-move, invalid item rejection, page controls, cursor conservation, duplicate lock and hotbar/offhand protection");
+
+        owner.setItemInHand(InteractionHand.MAIN_HAND, bag);
+        setInCell(owner, cellB, 0);
+        var beforeFrames = nearbyFrames(level, owner);
+        ownerPackets.sent.clear();
+        otherPackets.sent.clear();
+        CartographerBagPreview preview = CartographerBagPreview.create(owner, id, 0, storage);
+        require(preview != null, "preview exists for stored maps");
+        for (int tick = 0; tick < 32; tick++) require(preview.tick(), "preview remains valid while held");
+        Set<Integer> previewColors = new HashSet<>();
+        int previewPackets = collectPreviewColors(ownerPackets.sent, previewColors);
+        require(previewPackets > 0 && previewColors.contains(23) && previewColors.contains(42),
+                "owner-only preview map packets preserve both adjacent map colors");
+        require(ownerPackets.sent.stream().filter(ClientboundMapItemDataPacket.class::isInstance)
+                        .map(ClientboundMapItemDataPacket.class::cast)
+                        .anyMatch(packet -> packet.decorations().stream().flatMap(List::stream)
+                                .anyMatch(marker -> marker.type().equals(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.RED_BANNER))),
+                "private map mosaic preserves native colored map decorations");
+        require(collectPreviewColors(otherPackets.sent, new HashSet<>()) == 0,
+                "another player receives no private preview map packets");
+        preview.close();
+        require(nearbyFrames(level, owner) == beforeFrames
+                        && ownerPackets.sent.stream().anyMatch(packet -> packet.getClass().getSimpleName().equals("ClientboundRemoveEntitiesPacket")),
+                "preview uses no world ItemFrames and removes its client-only frames on close");
+        checks.add("two adjacent map preview colors, owner-only packet delivery, native frame removal and no world entities");
+
+        CartographerBagItem bagItem = (CartographerBagItem) Content.CARTOGRAPHER_BAG;
+        bagItem.inventoryTick(bag, level, owner, EquipmentSlot.MAINHAND);
+        require(bag.get(DataComponents.MAP_ID).id() == mapBId
+                        && polymerItem(bag, level).is(Items.FILLED_MAP),
+                "native inventory tick selects the matching map and Polymer sends a filled map");
+        owner.setShiftKeyDown(true);
+        CartographerBags.use(owner, InteractionHand.MAIN_HAND);
+        owner.setShiftKeyDown(false);
+        require(CartographerBags.scale(bag) == 1 && !bag.has(DataComponents.MAP_ID),
+                "shift-use cycles the native map scale and clears stale map selection");
+        var cellScaleOne = new CartographerBags.StoredMap(mapScaleOne, data(mapScaleOne, level).centerX,
+                data(mapScaleOne, level).centerZ, 1, level.dimension()).cell();
+        setInCell(owner, cellScaleOne, 1);
+        bagItem.inventoryTick(bag, level, owner, EquipmentSlot.MAINHAND);
+        require(bag.get(DataComponents.MAP_ID).id() == mapScaleOneId
+                        && polymerItem(bag, level).is(Items.FILLED_MAP),
+                "native map selection respects the bag's selected scale");
+        ItemStack fallback = bag.copy();
+        owner.setPos(100_000, 80, 100_000);
+        bagItem.inventoryTick(fallback, level, owner, EquipmentSlot.MAINHAND);
+        require(!fallback.has(DataComponents.MAP_ID) && polymerItem(fallback, level).is(Items.PAPER),
+                "missing map selection falls back to the Polymer paper carrier");
+        setInCell(owner, cellScaleOne, 1);
+        bagItem.inventoryTick(bag, level, owner, EquipmentSlot.MAINHAND);
+        checks.add("native map selection, scale switch, FILLED_MAP Polymer wire and empty PAPER fallback");
+
+        checkCartographerTrade(level, owner);
+        writeCarrier(level, bag);
+        owner.closeContainer();
+    }
+
+    private void restart(MinecraftServer server) throws Exception {
+        ServerLevel level = server.overworld();
+        JsonObject saved = JsonParser.parseString(Files.readString(WORK.resolve(CARRIER_FILE))).getAsJsonObject();
+        var ops = RegistryOps.create(JsonOps.INSTANCE, server.registryAccess());
+        ItemStack bag = ItemStack.CODEC.parse(ops, saved.get("carrier")).getOrThrow();
+        UUID id = UUID.fromString(saved.get("id").getAsString());
+        int mapAId = saved.get("mapA").getAsInt();
+        int mapBId = saved.get("mapB").getAsInt();
+        int mapScaleOneId = saved.get("mapScaleOne").getAsInt();
+        require(CartographerBags.id(bag).filter(id::equals).isPresent()
+                        && CartographerBags.scale(bag) == 1
+                        && bag.get(DataComponents.MAP_ID).id() == mapScaleOneId,
+                "serialized carrier retains UUID, selected scale and native map ID after restart");
+        CartographerBags.Storage storage = CartographerBags.storage(level, id);
+        require(storage.get(0).get(DataComponents.MAP_ID).id() == mapAId
+                        && storage.get(45).get(DataComponents.MAP_ID).id() == mapBId
+                        && storage.get(Long.MAX_VALUE).get(DataComponents.MAP_ID).id() == mapScaleOneId,
+                "sparse contents at page boundary and Long.MAX_VALUE survive the cold restart");
+        require(MapItem.getSavedData(storage.get(0), level) != null
+                        && MapItem.getSavedData(storage.get(45), level) != null
+                        && MapItem.getSavedData(bag, level) != null,
+                "native map IDs still resolve through the world map data after restart");
+
+        ServerPlayer owner = actor(level, "GV2BagRestart");
+        owner.setGameMode(GameType.SURVIVAL);
+        ProbePackets packets = new ProbePackets(owner);
+        owner.getInventory().setItem(0, bag);
+        owner.getInventory().setSelectedSlot(0);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, bag);
+        open(owner, InteractionHand.MAIN_HAND);
+        CartographerBagMenu menu = (CartographerBagMenu) owner.containerMenu;
+        require(menu.getSlot(0).getItem().get(DataComponents.MAP_ID).id() == mapAId,
+                "reopened page zero maps persisted slot zero");
+        menu.clicked(53, 0, ContainerInput.PICKUP, owner);
+        require(menu.getSlot(0).getItem().get(DataComponents.MAP_ID).id() == mapBId,
+                "reopened page one maps persisted slot 45");
+        owner.closeContainer();
+        require(CartographerBags.use(owner, InteractionHand.OFF_HAND).consumesAction() == false,
+                "a duplicate bag UUID without an offhand item cannot open a second menu");
+        checks.add("two-process storage and native map-ID persistence; paged slots 0 and 45 reopen after restart");
+        owner.closeContainer();
+    }
+
+    private static ServerPlayer actor(ServerLevel level, String name) {
+        var profile = new GameProfile(UUID.randomUUID(), name);
+        ProbeActors.create(level, profile); // Ledger identity, as for a real connection.
+        ServerPlayer actor = new ServerPlayer(level.getServer(), level, profile,
+                net.minecraft.server.level.ClientInformation.createDefault());
+        actor.connection = new net.fabricmc.fabric.impl.event.interaction.FakePlayerPacketListener(actor);
+        ((xyz.nikitacartes.easyauth.interfaces.PlayerAuth) actor).easyAuth$setAuthenticated(true);
+        actor.initInventoryMenu();
+        actor.setGameMode(GameType.SURVIVAL);
+        actor.setPos(.5, 80, .5);
+        return actor;
+    }
+
+    private void open(ServerPlayer owner, InteractionHand hand) {
+        require(CartographerBags.use(owner, hand).consumesAction()
+                        && owner.containerMenu instanceof CartographerBagMenu,
+                "bag use opens the native paged menu");
+    }
+
+    private static ItemStack map(ServerLevel level, int x, int z, int scale, byte color) {
+        ItemStack stack = MapItem.create(level, x, z, (byte) scale, true, false);
+        MapItemSavedData saved = MapItem.getSavedData(stack, level);
+        Arrays.fill(saved.colors, color);
+        saved.setDirty();
+        return stack;
+    }
+
+    private static MapItemSavedData data(ItemStack map, ServerLevel level) {
+        return MapItem.getSavedData(map, level);
+    }
+
+    private static void setInCell(ServerPlayer player, CartographerBags.Cell cell, int scale) {
+        int width = 128 << scale;
+        int chunkX = chunkForCell(cell.x(), width);
+        int chunkZ = chunkForCell(cell.z(), width);
+        player.setPos((chunkX << 4) + 8.5, 80, (chunkZ << 4) + 8.5);
+    }
+
+    private static int chunkForCell(int cell, int width) {
+        int guess = Math.floorDiv(cell * width - 72, 16);
+        for (int chunk = guess - 2; chunk <= guess + 2; chunk++) {
+            if (Math.floorDiv((chunk << 4) + 72, width) == cell) return chunk;
+        }
+        throw new AssertionError("no player chunk resolves map cell " + cell + " at scale width " + width);
+    }
+
+    private static ItemStack polymerItem(ItemStack stack, ServerLevel level) {
+        return eu.pb4.polymer.core.api.item.PolymerItemUtils.getPolymerItemStack(stack,
+                PacketContext.get(), level.registryAccess());
+    }
+
+    private static boolean inventoryContains(ServerPlayer player, int mapId) {
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (stack.has(DataComponents.MAP_ID) && stack.get(DataComponents.MAP_ID).id() == mapId) return true;
+        }
+        return false;
+    }
+
+    private static int nearbyFrames(ServerLevel level, ServerPlayer player) {
+        return level.getEntitiesOfClass(ItemFrame.class,
+                new AABB(player.getX() - 24, player.getY() - 16, player.getZ() - 24,
+                        player.getX() + 24, player.getY() + 24, player.getZ() + 24)).size();
+    }
+
+    private static int collectPreviewColors(List<Packet<?>> packets, Set<Integer> colors) {
+        int count = 0;
+        int first = Integer.MAX_VALUE - 32;
+        int last = Integer.MAX_VALUE - 16;
+        for (Packet<?> packet : packets) {
+            if (!(packet instanceof ClientboundMapItemDataPacket map)
+                    || map.mapId().id() < first || map.mapId().id() >= last) continue;
+            count++;
+            map.colorPatch().ifPresent(patch -> {
+                for (byte color : patch.mapColors()) colors.add(Byte.toUnsignedInt(color));
+            });
+        }
+        return count;
+    }
+
+    private void checkCartographerTrade(ServerLevel level, ServerPlayer actor) {
+        Villager villager = new Villager(EntityTypes.VILLAGER, level);
+        villager.setVillagerData(villager.getVillagerData()
+                .withProfession(level.registryAccess(), VillagerProfession.CARTOGRAPHER).withLevel(4));
+        StoryTrades.prepare(villager, actor);
+        var offers = villager.getOffers();
+        if (offers.isEmpty()) offers.add(new MerchantOffer(new ItemCost(Items.PAPER, 24), new ItemStack(Items.EMERALD), 16, 5, .05F));
+        require(offers.stream().noneMatch(offer -> offer.getResult().is(Content.CARTOGRAPHER_BAG)),
+                "level-4 cartographer has no master bag trade");
+        List<ItemStack> levelFourResults = offers.stream().map(offer -> offer.getResult().copy()).toList();
+        villager.setVillagerData(villager.getVillagerData().withLevel(5));
+        StoryTrades.prepare(villager, actor);
+        StoryTrades.prepare(villager, actor);
+        long bagOffers = offers.stream().filter(offer -> offer.getResult().is(Content.CARTOGRAPHER_BAG)).count();
+        MerchantOffer bagOffer = offers.stream().filter(offer -> offer.getResult().is(Content.CARTOGRAPHER_BAG))
+                .findFirst().orElseThrow(() -> new AssertionError("master cartographer bag offer missing"));
+        require(bagOffers == 1 && bagOffer.getCostA().is(Items.EMERALD) && bagOffer.getCostA().getCount() == 16,
+                "master cartographer adds exactly one 16-emerald bag offer");
+        require(levelFourResults.size() <= offers.size()
+                        && java.util.stream.IntStream.range(0, levelFourResults.size()).allMatch(index ->
+                        ItemStack.isSameItemSameComponents(levelFourResults.get(index), offers.get(index).getResult())),
+                "master trade addition preserves existing level-4 cartographer offers");
+        checks.add("master cartographer offer price, idempotence, and level-4 offer preservation");
+    }
+
+    private static void writeCarrier(ServerLevel level, ItemStack bag) throws Exception {
+        JsonObject saved = new JsonObject();
+        var ops = RegistryOps.create(JsonOps.INSTANCE, level.registryAccess());
+        saved.add("carrier", ItemStack.CODEC.encodeStart(ops, bag).getOrThrow());
+        saved.addProperty("id", CartographerBags.id(bag).orElseThrow().toString());
+        saved.addProperty("mapA", CartographerBags.storage(level, CartographerBags.id(bag).orElseThrow())
+                .get(0).get(DataComponents.MAP_ID).id());
+        saved.addProperty("mapB", CartographerBags.storage(level, CartographerBags.id(bag).orElseThrow())
+                .get(45).get(DataComponents.MAP_ID).id());
+        saved.addProperty("mapScaleOne", bag.get(DataComponents.MAP_ID).id());
+        Files.writeString(WORK.resolve(CARRIER_FILE), saved.toString());
+    }
+
+    private void require(boolean passed, String message) {
+        if (!passed) throw new AssertionError(message);
+        checks.add(message);
+    }
+}

@@ -259,5 +259,17 @@
   "item.govnoshevanie2.green_pencil": "Green Pencil",
   "item.govnoshevanie2.red_pencil": "Red Pencil",
   "item.govnoshevanie2.black_pencil": "Black Pencil",
-  "item.govnoshevanie2.pencil.description.4": "Mix with crafting dyes, just like leather armor."
+  "item.govnoshevanie2.pencil.description.4": "Mix with crafting dyes, just like leather armor.",
+  "item.govnoshevanie2.cartographer_bag": "Cartographer’s Bag",
+  "item.govnoshevanie2.cartographer_bag.description": "Use: open storage for writable maps. Pages have no fixed limit.",
+  "item.govnoshevanie2.cartographer_bag.description.2": "In hand, shows the map covering your current chunk.",
+  "item.govnoshevanie2.cartographer_bag.description.3": "Sneak + use: cycle the displayed map scale.",
+  "item.govnoshevanie2.cartographer_bag.description.4": "Sneak + attack: toggle a private map-grid overview.",
+  "container.govnoshevanie2.cartographer_bag": "Cartographer’s Bag",
+  "container.govnoshevanie2.cartographer_bag.page": "Page %s",
+  "container.govnoshevanie2.cartographer_bag.previous": "Previous page",
+  "container.govnoshevanie2.cartographer_bag.next": "Next page",
+  "text.govnoshevanie2.cartographer_bag.scale": "Map scale: 1:%s",
+  "text.govnoshevanie2.cartographer_bag.busy": "This bag is already open.",
+  "text.govnoshevanie2.cartographer_bag.empty": "No maps at this scale in this dimension."
 }

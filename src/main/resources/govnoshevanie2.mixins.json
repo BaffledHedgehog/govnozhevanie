@@ -29,6 +29,7 @@
     "MapRasterAccess",
     "PencilMapDataMixin",
     "PencilMapMixin",
+    "CartographerBagSwingMixin",
     "ZombieMixin",
     "MannequinAccessor",
     "NetherPortalBlockMixin",

@@ -21,4 +21,5 @@ final class ProbePackets extends ServerGamePacketListenerImpl implements Untrack
     }
     @Override public void send(Packet<?> packet) { sent.add(packet); }
     @Override public void send(Packet<?> packet, io.netty.channel.ChannelFutureListener listener) { sent.add(packet); }
+    @Override public boolean isAcceptingMessages() { return true; }
 }

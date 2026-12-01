@@ -1,0 +1,130 @@
+package dev.govnoshevanie2;
+
+import com.google.gson.*;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.protocol.game.ServerboundPunchPacket;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.saveddata.maps.MapId;
+import java.nio.file.*;
+import java.util.*;
+
+/** Actual vanilla protocol clicks, selected map rendering, scale change and private grid lifetime. */
+public final class CartographerBagClientProbe implements ClientModInitializer {
+    private int ticks, phase, age;
+    private boolean done, authenticated;
+    private int mapSeenAt = -1;
+    private final Map<String, Object> checks = new LinkedHashMap<>();
+    private Path work;
+    private final long started = System.currentTimeMillis();
+
+    @Override public void onInitializeClient() { ClientTickEvents.END_CLIENT_TICK.register(this::tick); }
+    private void tick(Minecraft mc) {
+        if (done) return;
+        if (++ticks > 1800) { finish(mc, "FAIL", "timeout at " + phase); return; }
+        var server = mc.getCurrentServer(); if (server != null) server.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
+        if (mc.player == null || mc.level == null || mc.gui.overlay() != null) return;
+        if (work == null) work = mc.gameDirectory.toPath().getParent();
+        if (!authenticated) { mc.player.connection.sendCommand("login gv2-isolated-render"); authenticated = true; }
+        mc.options.keyUp.setDown(false); mc.player.setYRot(0); mc.player.setXRot(0); mc.player.setOldRot();
+        age++;
+        try {
+            Path ready = work.resolve("bag-render-ready.json");
+            if (!Files.exists(ready) || Files.getLastModifiedTime(ready).toMillis() < started || age < 20) return;
+            JsonObject info = JsonParser.parseString(Files.readString(ready)).getAsJsonObject();
+            var menu = mc.player.containerMenu;
+            switch (phase) {
+                case 0 -> {
+                    MapId id = mc.player.getMainHandItem().get(DataComponents.MAP_ID);
+                    if (id == null || !mc.player.getMainHandItem().is(Items.FILLED_MAP) || mc.level.getMapData(id) == null) return;
+                    if (mapSeenAt < 0) mapSeenAt = ticks;
+                    if (ticks - mapSeenAt < 16) return;
+                    require(id.id() == info.get("map0").getAsInt(), "bag renders the current-chunk native map with actual raster data");
+                    shot(mc, "cartographer-bag-held.png");
+                    mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND); next();
+                }
+                case 1 -> {
+                    if (!(mc.gui.screen() instanceof AbstractContainerScreen<?>) || menu.slots.size() != 90 || !menu.getSlot(0).hasItem()) return;
+                    require(menu.getSlot(45).hasItem() && menu.getSlot(53).hasItem(), "native six-row GUI has both bottom-corner arrows");
+                    shot(mc, "cartographer-bag-page1.png"); click(mc, 53, ContainerInput.PICKUP); next();
+                }
+                case 2 -> {
+                    MapId id = menu.getSlot(0).getItem().get(DataComponents.MAP_ID);
+                    if (id == null || id.id() != info.get("map1").getAsInt()) return;
+                    require(menu.getCarried().isEmpty(), "page button cannot be stolen");
+                    shot(mc, "cartographer-bag-page2.png"); click(mc, 45, ContainerInput.PICKUP); next();
+                }
+                case 3 -> {
+                    require(menu.getSlot(0).getItem().get(DataComponents.MAP_ID).id() == info.get("map0").getAsInt(), "previous button restores the original map page");
+                    click(mc, 0, ContainerInput.QUICK_MOVE); next();
+                }
+                case 4 -> {
+                    require(menu.getSlot(0).getItem().isEmpty() && menu.getSlot(89).getItem().is(Items.FILLED_MAP), "native shift-click extracts exactly one map into inventory");
+                    click(mc, 89, ContainerInput.QUICK_MOVE); next();
+                }
+                case 5 -> {
+                    require(menu.getSlot(0).getItem().is(Items.FILLED_MAP) && menu.getSlot(89).getItem().isEmpty(), "native shift-click returns the map without a duplicate");
+                    mc.player.closeContainer(); next();
+                }
+                case 6 -> {
+                    require(mc.player.getMainHandItem().is(Items.FILLED_MAP), "bag resumes in-hand map rendering after closing");
+                    mc.options.keyShift.setDown(true); next();
+                }
+                case 7 -> { mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND); next(); }
+                case 8 -> {
+                    MapId id = mc.player.getMainHandItem().get(DataComponents.MAP_ID);
+                    require(id != null && id.id() == info.get("map1").getAsInt() && mc.gui.screen() == null, "sneak-use selects scale 1 without opening the GUI");
+                    shot(mc, "cartographer-bag-scale1.png");
+                    mc.player.connection.send(ServerboundPunchPacket.INSTANCE); next();
+                }
+                case 9 -> {
+                    if (frames(mc) < 4) return;
+                    require(frames(mc) == 4, "sneak-air-attack displays the four-map private grid");
+                    var positions = new ArrayList<String>();
+                    for (var entity : mc.level.entitiesForRendering()) if (entity instanceof ItemFrame frame)
+                        positions.add(frame.position() + " facing=" + frame.getDirection() + " map=" + frame.getItem().get(DataComponents.MAP_ID));
+                    require(positions.stream().map(p -> p.substring(0, p.indexOf(" facing="))).distinct().count() == 4,
+                            "preview frames occupy four distinct world positions");
+                    checks.put("preview_frame_positions", positions);
+                    shot(mc, "cartographer-bag-grid.png");
+                    mc.player.connection.send(ServerboundPunchPacket.INSTANCE); next();
+                }
+                case 10 -> {
+                    require(frames(mc) == 0, "second sneak attack removes the grid");
+                    mc.player.connection.send(ServerboundPunchPacket.INSTANCE); next();
+                }
+                case 11 -> {
+                    if (frames(mc) < 4) return;
+                    Files.writeString(work.resolve("bag-client-leave"), "leave"); next();
+                }
+                case 12 -> {
+                    if (mc.player.getX() < 15) return;
+                    require(frames(mc) == 0, "moving away removes all client-only map frames");
+                    finish(mc, "PASS", "completed");
+                }
+            }
+        } catch (Throwable failure) { finish(mc, "FAIL", failure.toString()); }
+    }
+    private int frames(Minecraft mc) {
+        int count = 0; for (var entity : mc.level.entitiesForRendering()) if (entity instanceof ItemFrame) count++; return count;
+    }
+    private void require(boolean passed, String name) { if (!passed) throw new AssertionError(name); checks.put(name, true); }
+    private void next() { phase++; age = 0; }
+    private void click(Minecraft mc, int slot, ContainerInput input) { mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot, 0, input, mc.player); }
+    private void shot(Minecraft mc, String name) { Screenshot.grab(mc.gameDirectory, name, mc.gameRenderer.mainRenderTarget(), 1, ignored -> {}); }
+    private void finish(Minecraft mc, String status, String error) {
+        if (done) return; done = true; mc.options.keyShift.setDown(false);
+        checks.put("status", status); checks.put("phase", phase); checks.put("detail", error);
+        try { Files.writeString(mc.gameDirectory.toPath().resolve("cartographer-bag-client.json"), new GsonBuilder().setPrettyPrinting().create().toJson(checks)); }
+        catch (Exception failure) { failure.printStackTrace(); }
+        mc.stop();
+    }
+}

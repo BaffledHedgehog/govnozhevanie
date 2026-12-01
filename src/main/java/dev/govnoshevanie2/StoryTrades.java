@@ -67,6 +67,10 @@ public final class StoryTrades {
             return;
         }
 
+        if (profession.is(VillagerProfession.CARTOGRAPHER) && villager.getVillagerData().level() >= 5) {
+            addUnlessPresent(offers, Content.CARTOGRAPHER_BAG,
+                    offer(new ItemCost(Items.EMERALD, 16), new ItemStack(Content.CARTOGRAPHER_BAG)));
+        }
         if (profession.is(VillagerProfession.CARTOGRAPHER)
                 && hasInventoryItem(player, Content.LIBRARIAN_JOURNAL)
                 && !hasResult(offers, Content.PLATINUM_DEPOSITS_MAP)) {
