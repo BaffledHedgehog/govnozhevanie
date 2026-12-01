@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "checks": [
+    "wand onUseTick emits at use ticks 20 and 22 with one durability per circle",
+    "wand startup and two-tick cadence match native callbacks",
+    "mobs-only crimson circle damages a mob after 32 charge ticks",
+    "mobs-only crimson circle leaves player untouched",
+    "crimson circle leaves dropped items untouched",
+    "crimson circle leaves armor stands and mannequins untouched",
+    "crimson circle leaves container block entities untouched",
+    "native resonant creeper blast target and block/container safety"
+  ],
+  "errors": [],
+  "date": "2026-12-01",
+  "runtime": "Native Fabric 26.3 dedicated server, 2 GiB",
+  "clean_shutdown_and_ledger_save": true,
+  "deployed": false
+}

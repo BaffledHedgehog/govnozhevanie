@@ -11,6 +11,7 @@ import net.minecraft.world.entity.boss.enderdragon.*;
 import net.minecraft.world.entity.boss.enderdragon.phases.*;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Endermite;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.hurtingprojectile.DragonFireball;
 import net.minecraft.world.level.*;
@@ -18,6 +19,7 @@ import net.minecraft.world.phys.*;
 import dev.govnoshevanie2.endprobe.mixin.EndDragonProjectileAccess;
 import dev.govnoshevanie2.endprobe.mixin.EndDragonContactAccess;
 import dev.govnoshevanie2.endprobe.mixin.EndDragonStrafeAccess;
+import dev.govnoshevanie2.endprobe.mixin.EndDragonCombatFightAccess;
 import java.nio.file.*;
 import java.util.*;
 
@@ -30,6 +32,17 @@ public final class EndDragonMechanicsProbe implements ModInitializer {
     private final List<String> checks = new ArrayList<>();
     private final List<Entity> spawned = new ArrayList<>();
     private int ticks;
+    private int chargeRuntimeTicks;
+    private int miteWatchTicks;
+    private int chargeMotionTicks;
+    private boolean chargePhaseSeen;
+    private Vec3 chargeTarget;
+    private Vec3 chargeStart;
+    private double chargeStartDistance;
+    private EnderDragon chargeProbe;
+    private net.minecraft.world.level.dimension.end.EnderDragonFight chargeFight;
+    private Endermite dragonMite;
+    private Enderman miteWatcher;
     private static final double BASE_X = 1288.5, BASE_Y = 110, BASE_Z = 1288.5;
     private final AABB area = new AABB(BASE_X-80, 65, BASE_Z-80, BASE_X+80, 180, BASE_Z+80);
     @Override public void onInitialize() {
@@ -53,11 +66,15 @@ public final class EndDragonMechanicsProbe implements ModInitializer {
                     boss.snapTo(BASE_X, BASE_Y, BASE_Z, 0, 0);
                     boss.setFightOrigin(new BlockPos((int)BASE_X, 0, (int)BASE_Z));
                     boss.setNoAi(true);
-                    boss.getPhaseManager().setPhase(EnderDragonPhase.HOVERING);
                     add(boss);
-                    boss.setNoAi(false); boss.aiStep(); boss.setNoAi(true);
+                    // Initialize dragon part positions once before the explicit native strafe-phase check.
+                    boss.setNoAi(false);
+                    boss.aiStep();
+                    boss.setNoAi(true);
                 } else if (ticks == 105) testCopies();
-                else if (ticks == 110) { testFireballs(); testMites(); testCharge(); finish(server, null); }
+                else if (ticks == 110) {
+                    testFireballs(); testMites(); testEndermanMiteTargeting(); startNaturalChargeCheck();
+                } else if (chargeProbe != null) tickNaturalCombatChecks(server);
             } catch (Throwable failure) { failure.printStackTrace(); finish(server, failure); }
         });
     }
@@ -93,6 +110,8 @@ public final class EndDragonMechanicsProbe implements ModInitializer {
     private void testFireballs() {
         boss.snapTo(BASE_X, BASE_Y, BASE_Z, 0, 0);
         actor.setPos(BASE_X, BASE_Y, BASE_Z-20);
+        require(boss.distanceToSqr(actor) < 4096, "native strafe fixture places target inside the 64-block firing range");
+        require(boss.hasLineOfSight(actor), "native strafe fixture gives the dragon line of sight to its player target");
         var strafe = boss.getPhaseManager().getPhase(EnderDragonPhase.STRAFE_PLAYER);
         strafe.setTarget(actor);
         ((EndDragonStrafeAccess)strafe).charge(5);
@@ -108,13 +127,14 @@ public final class EndDragonMechanicsProbe implements ModInitializer {
             require(!((EndDragonProjectileAccess)ball).canHit(boss), "fireball cannot collide with dragon entity");
             for (var part : boss.getSubEntities()) require(!((EndDragonProjectileAccess)ball).canHit(part), "fireball cannot collide with any dragon part");
             double dot = Math.clamp(axis.dot(ball.getDeltaMovement().normalize()), -1, 1);
-            require(Math.acos(dot) <= Math.toRadians(15.001), "additional fireball stays in 15-degree cone");
+            require(Math.acos(dot) <= Math.toRadians(22.501), "additional fireball stays in 22.5-degree cone");
             ball.discard();
         }
     }
     private void testMites() {
         Endermite mite = EndDragonMechanics.launchMite(level, boss, actor);
         require(mite != null && EndDragonMechanics.isDragonMite(mite), "native dragon endermite spawns");
+        dragonMite = mite;
         spawned.add(mite);
         require(Math.abs(mite.getDeltaMovement().length() - 1) < 1e-8, "endermite launches at unit speed");
         float hp = mite.getHealth(); Vec3 motion = mite.getDeltaMovement();
@@ -125,19 +145,69 @@ public final class EndDragonMechanicsProbe implements ModInitializer {
         mite.hurtServer(level, level.damageSources().playerAttack(actor), 1);
         require(mite.getHealth() < hp, "dragon endermites remain vulnerable to players");
     }
-    private void testCharge() {
-        boss.setNoAi(false);
-        boss.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
-        long now = level.getGameTime();
-        EndDragonMechanics.beforeTick(boss);
-        try {
-            level.getServer().getWorldData().overworldData().setGameTime(now + 1000);
-            EndDragonMechanics.beforeTick(boss);
-            require(boss.getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.CHARGING_PLAYER,
-                    "real dragon selects native charging phase after its sparse cooldown");
-            require(boss.getPhaseManager().getPhase(EnderDragonPhase.CHARGING_PLAYER).getFlyTargetLocation()
-                    .distanceTo(actor.getBoundingBox().getCenter()) < .001, "charge aims at a real survival player");
-        } finally { level.getServer().getWorldData().overworldData().setGameTime(now); boss.setNoAi(true); }
+
+    private void testEndermanMiteTargeting() {
+        Enderman enderman = EntityTypes.ENDERMAN.create(level, EntitySpawnReason.TRIGGERED);
+        require(enderman != null, "native enderman can be created for the dragon-mite target check");
+        enderman.snapTo(BASE_X + 3, BASE_Y, BASE_Z + 3, 0, 0);
+        add(enderman);
+        miteWatcher = enderman;
+        require(dragonMite != null && EndDragonMechanics.isDragonMite(dragonMite), "target check uses the dragon mite variant");
+        require(!enderman.canAttack(dragonMite), "enderman combat targeting rejects dragon-spawned mites");
+    }
+
+    private void startNaturalChargeCheck() {
+        boss.discard();
+        BlockPos origin = new BlockPos((int)BASE_X, 0, (int)BASE_Z);
+        chargeFight = new net.minecraft.world.level.dimension.end.EnderDragonFight(false, false, false,
+                java.util.Optional.empty(), 0, java.util.Optional.empty(), java.util.Optional.empty(),
+                List.of(), List.of());
+        chargeFight.init(level, 0L, origin);
+        chargeProbe = ((EndDragonCombatFightAccess) (Object) chargeFight).gv2$createNativeFightDragon();
+        require(chargeProbe != null, "native dragon can be created for the live AI charge check");
+        spawned.add(chargeProbe);
+        require(chargeProbe.getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.HOLDING_PATTERN,
+                "native fight dragon factory initializes its first dragon into holding pattern");
+    }
+
+    private void tickNaturalCombatChecks(net.minecraft.server.MinecraftServer server) {
+        chargeRuntimeTicks++;
+        if (miteWatcher != null && !miteWatcher.isRemoved() && dragonMite != null && !dragonMite.isRemoved()) {
+            miteWatchTicks++;
+            require(miteWatcher.getTarget() != dragonMite,
+                    "live enderman AI never targets the dragon-spawned mite (tick=" + miteWatchTicks + ")");
+            if (miteWatchTicks >= 40) {
+                miteWatcher.discard();
+                miteWatcher = null;
+                require(true, "dragon mite stayed excluded from native enderman target AI for 40 ticks");
+            }
+        }
+        if (chargeProbe.getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.CHARGING_PLAYER) {
+            Vec3 position = chargeProbe.position();
+            if (!chargePhaseSeen) {
+                chargePhaseSeen = true;
+                chargeTarget = chargeProbe.getPhaseManager().getPhase(EnderDragonPhase.CHARGING_PLAYER).getFlyTargetLocation();
+                chargeStart = position;
+                chargeStartDistance = position.distanceTo(chargeTarget);
+                require(chargeTarget.distanceTo(actor.getBoundingBox().getCenter()) < .001,
+                        "live dragon AI charge phase targets the nearby survival player");
+                require(chargeRuntimeTicks <= 1000,
+                        "live dragon AI enters its charge phase within 1,000 gameplay ticks (actual=" + chargeRuntimeTicks + ")");
+            } else if (++chargeMotionTicks >= 5) {
+                Vec3 movement = position.subtract(chargeStart);
+                Vec3 towardTarget = chargeTarget.subtract(chargeStart).normalize();
+                double finalDistance = position.distanceTo(chargeTarget);
+                require(movement.dot(towardTarget) > 0 && finalDistance < chargeStartDistance,
+                        "native charging phase moves the dragon toward its target (start=" + chargeStartDistance
+                                + ", end=" + finalDistance + ")");
+                finish(server, null);
+            }
+        } else if (chargePhaseSeen) {
+            throw new IllegalStateException("native charging phase ended before measurable movement toward its target");
+        } else if (chargeRuntimeTicks >= 1000) {
+            throw new IllegalStateException("live dragon AI did not enter CHARGING_PLAYER within 1,000 ticks; phase="
+                    + chargeProbe.getPhaseManager().getCurrentPhase().getPhase());
+        }
     }
     private void add(Entity entity) { if (!level.addFreshEntity(entity)) throw new AssertionError("spawn rejected"); spawned.add(entity); }
     private void require(boolean valid, String text) { if (!valid) throw new AssertionError(text); if (!checks.contains(text)) checks.add(text); }
@@ -146,6 +216,12 @@ public final class EndDragonMechanicsProbe implements ModInitializer {
         if (done) return; done = true;
         if (level != null) {
             for (var copy : copies()) copy.discard();
+            for (var entity : level.getEntitiesOfClass(Entity.class, area)) {
+                if (EndDragonMechanics.isDragonMite(entity)
+                        || entity instanceof DragonFireball ball && ball.getOwner() instanceof EnderDragon) {
+                    entity.discard();
+                }
+            }
             for (var entity : spawned) entity.discard();
             if (actor != null) level.removePlayerImmediately(actor, Entity.RemovalReason.DISCARDED);
             for (var chunk : forced) level.setChunkForced(chunk.x(), chunk.z(), false);

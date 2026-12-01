@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.SwellGoal;
@@ -53,9 +54,10 @@ public final class ResonanceChecks {
     public static void run(ServerLevel level, FakePlayer player) throws Exception {
         String status = "FAIL";
         try {
+            bloodWandSchedule();
             variants(level, player);
             attackLine(level, player);
-            blast(level);
+            blast(level, player);
             suspension(level, player, GameType.SURVIVAL);
             suspension(level, player, GameType.CREATIVE);
             status = "PASS";
@@ -66,6 +68,15 @@ public final class ResonanceChecks {
             Files.writeString(Path.of("../.tools/resonance-probe-result.json"), json.toString());
             System.out.println("GV2_RESONANCE_CHECKS " + json);
         }
+    }
+
+    private static void bloodWandSchedule() {
+        int[] expected = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
+                0,-1,1,-1,2,-1,0,-1,1,-1,2};
+        for (int tick = 0; tick < expected.length; tick++)
+            if (BloodWandItem.circleInLine(tick) != expected[tick])
+                throw new AssertionError("blood wand circle timeline mismatch at use tick " + tick);
+        require(true, "blood wand waits one second then emits one circle every two ticks in three-circle lines");
     }
 
     private static Creeper variant(ServerLevel level) {
@@ -158,27 +169,72 @@ public final class ResonanceChecks {
         } finally { close(creeper); close(copy); close(ordinary); }
     }
 
-    static void blast(ServerLevel level) {
+    static void blast(ServerLevel level, FakePlayer player) {
         var center = new Vec3(-600.5, 108, 480.5);
         var wall = new BlockPos(-600,108,480);
         var original = level.getBlockState(wall);
         if (!original.isAir()) throw new AssertionError("blast fixture wall must be air");
+        var chestPos = new BlockPos(-599,108,480);
+        var oldChest = level.getBlockState(chestPos);
+        if (!oldChest.isAir() || level.getBlockEntity(chestPos) != null)
+            throw new AssertionError("blast fixture chest position must be empty");
         var owner = variant(level); owner.setNoAi(true);
         var victim = new Zombie(level); victim.setNoAi(true);
+        var item = new ItemEntity(level, center.x, center.y, center.z, new ItemStack(Items.DIAMOND, 3));
+        var stand = EntityTypes.ARMOR_STAND.create(level, EntitySpawnReason.TRIGGERED);
+        var mannequin = EntityTypes.MANNEQUIN.create(level, EntitySpawnReason.TRIGGERED);
         owner.setPos(center.add(-.6,-.9,0)); victim.setPos(center.add(2.1,-.9,0));
+        item.setNoGravity(true);
+        if (stand == null || mannequin == null) throw new AssertionError("blast fixture decorative entities failed to spawn");
+        stand.setPos(center); mannequin.setPos(center);
+        var oldPlayerPosition = player.position();
+        var oldPlayerHealth = player.getHealth();
+        var oldPlayerVelocity = player.getDeltaMovement();
+        var oldItemVelocity = item.getDeltaMovement();
+        var oldStandVelocity = stand.getDeltaMovement();
+        var oldMannequinVelocity = mannequin.getDeltaMovement();
         try {
-            level.addFreshEntity(owner); level.addFreshEntity(victim);
+            require(CrimsonCircle.isCombatTarget(victim, true)
+                    && !CrimsonCircle.isCombatTarget(player, true)
+                    && CrimsonCircle.isCombatTarget(victim, false)
+                    && CrimsonCircle.isCombatTarget(player, false)
+                    && !CrimsonCircle.isCombatTarget(item, false)
+                    && !CrimsonCircle.isCombatTarget(stand, false)
+                    && !CrimsonCircle.isCombatTarget(mannequin, false),
+                    "shared combat filter accepts mobs, allows players only for boss attacks, and rejects decorations/items");
+            level.addFreshEntity(owner); level.addFreshEntity(victim); level.addFreshEntity(item);
+            level.addFreshEntity(stand); level.addFreshEntity(mannequin);
+            player.setPos(center);
             level.setBlock(wall, Blocks.STONE.defaultBlockState(), 3);
+            level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 3);
+            var chest = level.getBlockEntity(chestPos);
+            if (!(chest instanceof net.minecraft.world.Container container))
+                throw new AssertionError("blast fixture chest has no native container block entity");
+            container.setItem(0, new ItemStack(Items.DIAMOND, 3));
             float before = victim.getHealth(), ownerBefore = owner.getHealth();
             ResonantCreeper.blast(level, center, owner);
             require(victim.getHealth()<before, "telegraphed explosion damages entities through a full stone block");
             require(owner.getHealth()<ownerBefore, "telegraphed explosion can damage the creeper itself");
+            require(player.getHealth()<oldPlayerHealth, "telegraphed explosion damages players");
+            require(item.isAlive() && item.getItem().getCount()==3 && item.getDeltaMovement().equals(oldItemVelocity),
+                    "telegraphed explosion leaves item entities untouched");
+            require(stand.isAlive() && stand.getDeltaMovement().equals(oldStandVelocity),
+                    "telegraphed explosion leaves armor stands untouched");
+            require(mannequin.isAlive() && mannequin.getDeltaMovement().equals(oldMannequinVelocity),
+                    "telegraphed explosion leaves mannequins untouched");
             require(victim.getDeltaMovement().y>=1, "explosion adds upward knockback of one");
             require(level.getBlockState(wall).is(Blocks.STONE), "explosion preserves blocks");
+            require(level.getBlockEntity(chestPos) instanceof net.minecraft.world.Container contents
+                    && contents.getItem(0).is(Items.DIAMOND) && contents.getItem(0).getCount()==3,
+                    "telegraphed explosion preserves block entities and their inventory");
             require(ResonantCreeper.damage(0)==16 && ResonantCreeper.damage(2)==2, "blast falloff endpoints are 16 and 2");
             require(ResonantCreeper.surfaceCenter(level,center).y==center.y+1, "no nearby surface uses the player height plus one");
         } finally {
-            level.setBlock(wall, original, 3); owner.discard(); victim.discard(); close(owner);
+            level.setBlock(wall, original, 3); level.setBlock(chestPos, oldChest, 3);
+            owner.discard(); victim.discard(); item.discard(); stand.discard(); mannequin.discard(); close(owner);
+            player.setHealth(oldPlayerHealth); player.setDeltaMovement(oldPlayerVelocity);
+            player.teleportTo(level, oldPlayerPosition.x, oldPlayerPosition.y, oldPlayerPosition.z,
+                    Set.of(), player.getYRot(), player.getXRot(), false);
         }
     }
 

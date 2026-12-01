@@ -109,7 +109,7 @@
   "item.govnoshevanie2.crimson_heart.description": "Material.",
   "item.govnoshevanie2.blood_wand": "Blood Wand",
   "item.govnoshevanie2.blood_wand.description": "Hold use: after one second, creates attack circles around the aim point.",
-  "item.govnoshevanie2.blood_wand.description.2": "Finds a mob within 5 blocks; creates a line of 3 circles every 2 ticks. Base damage: 7.",
+  "item.govnoshevanie2.blood_wand.description.2": "Seeks mobs within 5 blocks; circles every 2 ticks. Damage: 7.",
   "item.govnoshevanie2.blood_wand.description.3": "While using, incoming damage ×5. Efficiency: −0.5 per level, minimum ×1.",
   "item.govnoshevanie2.blood_wand.description.4": "Power: +1 damage per level. Flame: ignites targets. Looting: increases drops.",
   "item.govnoshevanie2.blood_wand.description.5": "Knockback: +0.75 upward velocity per level. Each circle consumes 1 of 5000 durability.",

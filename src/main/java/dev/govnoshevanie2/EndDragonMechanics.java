@@ -29,7 +29,7 @@ public final class EndDragonMechanics {
     private static final AttachmentType<UUID> OWNER = AttachmentRegistry.createPersistent(Govnoshevanie2.id("phantom_dragon_owner"), UUIDUtil.CODEC);
     private static final AttachmentType<Long> CYCLE = AttachmentRegistry.createPersistent(Govnoshevanie2.id("phantom_dragon_cycle"), Codec.LONG);
     private static final AttachmentType<State> STATE = AttachmentRegistry.create(Govnoshevanie2.id("dragon_attack_state"));
-    private static final double COS_SPREAD = Math.cos(Math.toRadians(15));
+    private static final double COS_SPREAD = Math.cos(Math.toRadians(22.5));
 
     private static final class State {
         long nextCharge, nextMite;
@@ -164,11 +164,17 @@ public final class EndDragonMechanics {
                 if (target != null) launchMite(level, dragon, target);
             }
         } else state.nextMite = 0;
-        if (state.nextCharge == 0) state.nextCharge = now + chargeDelay(dragon, phantom);
-        if (phase.getPhase() == EnderDragonPhase.HOLDING_PATTERN && now >= state.nextCharge) {
-            state.nextCharge = now + chargeDelay(dragon, phantom);
+        if (state.nextCharge == 0) state.nextCharge = now + (phantom ? chargeDelay(dragon, true)
+                : 200 + dragon.getRandom().nextInt(201));
+        var phaseType = phase.getPhase();
+        // A ready charge must not lose its opportunity during a strafe or takeoff,
+        // nor restart its cooldown while all survival players are out of range.
+        boolean airborne = phaseType == EnderDragonPhase.HOLDING_PATTERN
+                || phaseType == EnderDragonPhase.STRAFE_PLAYER || phaseType == EnderDragonPhase.TAKEOFF;
+        if (airborne && now >= state.nextCharge) {
             var target = nearestPlayer(level, dragon);
             if (target != null) {
+                state.nextCharge = now + chargeDelay(dragon, phantom);
                 dragon.getPhaseManager().setPhase(EnderDragonPhase.CHARGING_PLAYER);
                 dragon.getPhaseManager().getPhase(EnderDragonPhase.CHARGING_PLAYER).setTarget(target.getBoundingBox().getCenter());
             }

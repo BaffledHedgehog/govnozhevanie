@@ -3,6 +3,7 @@ package dev.govnoshevanie2;
 import eu.pb4.polymer.core.api.item.SimplePolymerItem;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -25,6 +26,7 @@ import java.util.IdentityHashMap;
 
 public final class BloodWandItem extends SimplePolymerItem {
     private static final IdentityHashMap<ServerLevel,ArrayList<CrimsonCircle>> CIRCLES=new IdentityHashMap<>();
+    private static final IdentityHashMap<ServerPlayer, Double> LINE_ANGLES = new IdentityHashMap<>();
     public BloodWandItem(Properties properties){
         super(properties.component(net.minecraft.core.component.DataComponents.CONSUMABLE,
                 net.minecraft.world.item.component.Consumable.builder().consumeSeconds(3600)
@@ -38,15 +40,21 @@ public final class BloodWandItem extends SimplePolymerItem {
             if(circles.isEmpty())CIRCLES.remove(level);
         });
         ServerLevelEvents.UNLOAD.register((server,level)->{var circles=CIRCLES.remove(level);if(circles!=null)circles.forEach(CrimsonCircle::close);});
+        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->LINE_ANGLES.remove(handler.player));
     }
     @Override public InteractionResult use(Level level,Player player,InteractionHand hand){return ItemUtils.startUsingInstantly(level,player,hand);}
     @Override public int getUseDuration(ItemStack stack,LivingEntity entity){return 72000;}
     @Override public ItemUseAnimation getUseAnimation(ItemStack stack){return ItemUseAnimation.BOW;}
     @Override public ItemStack finishUsingItem(ItemStack stack,Level level,LivingEntity entity){return stack;}
+    @Override public boolean releaseUsing(ItemStack stack,Level level,LivingEntity entity,int remaining){
+        if(entity instanceof ServerPlayer player)LINE_ANGLES.remove(player);
+        return super.releaseUsing(stack,level,entity,remaining);
+    }
     @Override public void onUseTick(Level level,LivingEntity entity,ItemStack stack,int remaining){
         if(!(entity instanceof ServerPlayer player))return;
         int elapsed=getUseDuration(stack,entity)-remaining;
-        if(elapsed<20||(elapsed-20)%2!=0)return;
+        int circleInLine = circleInLine(elapsed);
+        if(circleInLine<0)return;
         ServerLevel serverLevel = player.level();
         var aim=LoadedRay.aim(player);Mob target=null;double best=25;
         for(var mob:serverLevel.getEntitiesOfClass(Mob.class,new AABB(aim,aim).inflate(5),m->m.isAlive())){
@@ -64,18 +72,24 @@ public final class BloodWandItem extends SimplePolymerItem {
             center = AttackSurface.find(serverLevel, aim);
             if (center == null) return;
         }
-        double angle=level.getRandom().nextDouble()*Math.PI*2;
+        double angle;
+        if (circleInLine == 0) {
+            angle = level.getRandom().nextDouble() * Math.PI * 2;
+            LINE_ANGLES.put(player, angle);
+        } else {
+            angle = LINE_ANGLES.getOrDefault(player, 0.0);
+        }
         var source=damageSource(player,stack);
         int power=enchantment(stack,player,Enchantments.POWER),flame=enchantment(stack,player,Enchantments.FLAME),kb=enchantment(stack,player,Enchantments.KNOCKBACK);
-        for(int offset=-1;offset<=1&&!stack.isEmpty();offset++){
-            var at=center.add(Math.cos(angle)*offset*3,0,Math.sin(angle)*offset*3);
-            var surface=AttackSurface.find(serverLevel,at);
-            if(surface==null||(target!=null&&(surface.y<target.getY()-5||surface.y>target.getY()+.5)))
-                surface=at.add(0,.0001,0);
-            CIRCLES.computeIfAbsent(player.level(),ignored->new ArrayList<>()).add(new CrimsonCircle(player,surface,2,source,7+power,flame>0,kb));
-            stack.hurtAndBreak(1,player,player.getUsedItemHand()==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
-        }
+        int offset = circleInLine - 1;
+        var at=center.add(Math.cos(angle)*offset*3,0,Math.sin(angle)*offset*3);
+        var surface=AttackSurface.find(serverLevel,at);
+        if(surface==null||(target!=null&&(surface.y<target.getY()-5||surface.y>target.getY()+.5)))
+            surface=at.add(0,.0001,0);
+        CIRCLES.computeIfAbsent(player.level(),ignored->new ArrayList<>()).add(new CrimsonCircle(player,surface,2,source,7+power,flame>0,kb,true));
+        stack.hurtAndBreak(1,player,player.getUsedItemHand()==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
     }
+    static int circleInLine(int elapsed){return elapsed<20||(elapsed-20)%2!=0?-1:((elapsed-20)/2)%3;}
     static int enchantment(ItemStack stack,ServerPlayer player,ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key){
         return EnchantmentHelper.getItemEnchantmentLevel(player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key),stack);
     }

@@ -148,7 +148,7 @@ public final class ResonantCreeperFixture implements ModInitializer {
         for (int x=-621;x<=-579;x++) for (int z=459;z<=501;z++) {
             var pos = new BlockPos(x,280,z); floor.add(pos); level.setBlock(pos,Blocks.STONE.defaultBlockState(),2);
         }
-        ResonanceChecks.blast(level);
+        ResonanceChecks.blast(level, player);
         checks.add("native blast damages through walls and its owner, adds vertical knockback and preserves blocks");
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
                 "summon gv2:resonant_creeper -600.5 281 474.5 {PersistenceRequired:1b}");

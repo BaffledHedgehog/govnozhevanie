@@ -141,7 +141,8 @@
     "TemplateStructurePieceAccessor",
     "EnderDragonRepeatEggMixin",
     "EnderDragonRepeatRewardsMixin",
-    "MinecartDismountInterpolationSyncMixin"
+    "MinecartDismountInterpolationSyncMixin",
+    "EndermanDragonMiteTargetMixin"
   ],
   "injectors": {
     "defaultRequire": 1
