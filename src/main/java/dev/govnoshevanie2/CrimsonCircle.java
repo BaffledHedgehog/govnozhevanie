@@ -14,14 +14,17 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import java.util.List;
 
 final class CrimsonCircle implements AutoCloseable {
     static final int CHARGE_TICKS = 32;
+    private static final ItemStack[] CHARGE_FRAMES = chargeFrames();
     private static final BlockParticleOption REDSTONE = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState());
     private static final BlockParticleOption WART = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.NETHER_WART.defaultBlockState());
     private static final ItemParticleOption FOUNTAIN = new ItemParticleOption(ParticleTypes.ITEM, Items.NETHER_WART);
@@ -54,19 +57,16 @@ final class CrimsonCircle implements AutoCloseable {
         this.launchVelocity = launchVelocity;
         effect = new WorldEffect(level, center);
         outline = effect.model("crimson_ring", new Vector3f((float) radius * 2, 1, (float) radius * 2));
-        fill = effect.model("crimson_charge", new Vector3f(.001f, 1, .001f));
+        fill = effect.model("crimson_charge", new Vector3f((float) radius * 2, 1, (float) radius * 2));
+        fill.setItem(CHARGE_FRAMES[0]);
         fill.setTranslation(new Vector3f(0, .00002f, 0));
-        fill.setInterpolationDuration(CHARGE_TICKS - 1);
         effect.tick(0);
         level.playSound(null, center.x, center.y, center.z, Content.CRIMSON_ATTACK, SoundSource.HOSTILE, .7F, 1F);
     }
 
     boolean tick() {
         if (++age > CHARGE_TICKS) return true;
-        if (age == 1) {
-            fill.setScale(new Vector3f((float) radius * 2, 1, (float) radius * 2));
-            fill.startInterpolation();
-        }
+        if (age < CHARGE_TICKS) fill.setItem(CHARGE_FRAMES[age]);
         if (age == CHARGE_TICKS) {
             var flash = outline.getItem().copy();
             flash.set(DataComponents.ITEM_MODEL, Govnoshevanie2.id("crimson_flash"));
@@ -75,6 +75,17 @@ final class CrimsonCircle implements AutoCloseable {
         }
         effect.tick(age);
         return false;
+    }
+
+    private static ItemStack[] chargeFrames() {
+        ItemStack[] frames = new ItemStack[CHARGE_TICKS];
+        for (int i = 0; i < frames.length; i++) {
+            ItemStack frame = new ItemStack(Content.PHASE_ECHO);
+            frame.set(DataComponents.ITEM_MODEL, Govnoshevanie2.id("crimson_charge"));
+            frame.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of((float) i), List.of(), List.of(), List.of()));
+            frames[i] = frame;
+        }
+        return frames;
     }
 
     private void damage() {
@@ -108,9 +119,12 @@ final class CrimsonCircle implements AutoCloseable {
             debris((i & 1) == 0 ? REDSTONE : WART,center.x + Math.cos(angle) * r,center.z + Math.sin(angle) * r);
         }
         for(int i=0;i<20;i++) {
-            double upwardSpeed = .75 + level.getRandom().nextDouble() * .35;
-            level.sendParticles(FOUNTAIN, center.x, center.y, center.z, 0,
-                    0, upwardSpeed, 0, 1);
+            var random = level.getRandom();
+            double x = center.x + random.nextDouble() * 2 - 1;
+            double z = center.z + random.nextDouble() * 2 - 1;
+            level.sendParticles(FOUNTAIN, x, center.y, z, 0,
+                    random.nextDouble() * .6 - .3, .5 + random.nextDouble() * .5,
+                    random.nextDouble() * .6 - .3, 1);
         }
     }
 

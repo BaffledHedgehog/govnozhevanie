@@ -152,6 +152,13 @@ public final class FactoryRenderFixture implements ModInitializer {
         viewer.getAbilities().flying = true;
         viewer.onUpdateAbilities();
         viewer.getInventory().clearContent();
+        viewer.getInventory().setItem(0, new ItemStack(Content.PENCILS.get(DyeColor.RED)));
+        var cyanPencil = new ItemStack(Content.PENCILS.get(DyeColor.WHITE));
+        cyanPencil.set(DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(0x12ABCD));
+        viewer.getInventory().setItem(1, cyanPencil);
+        var orangePencil = cyanPencil.copy();
+        orangePencil.set(DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(0xF09A31));
+        viewer.getInventory().setItem(2, orangePencil);
         viewer.inventoryMenu.broadcastFullState();
         viewer.teleportTo(level, .5, 89, -10, java.util.Set.of(), 0, 31, true);
         for (int x = -6; x <= 6; x++) for (int z = -2; z <= 10; z++) {
@@ -162,6 +169,10 @@ public final class FactoryRenderFixture implements ModInitializer {
         var effect = new WorldEffect(level, new Vec3(.5, 81.02, 4.5));
         var ring = effect.model("crimson_ring", new Vector3f(8, 1, 8));
         var fill = effect.model("crimson_charge", new Vector3f(8, 1, 8));
+        var fillFrame = fill.getItem().copy();
+        fillFrame.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(
+                List.of(16F), List.of(), List.of(), List.of()));
+        fill.setItem(fillFrame);
         fill.setTranslation(new Vector3f(0, .00002f, 0));
         effect.tick(0);
         effects.add(effect);
@@ -180,6 +191,9 @@ public final class FactoryRenderFixture implements ModInitializer {
         yellow.style(2.8f, 0xffeb24);
         yellow.update(new Vec3(-4, 84.25, 3.5), new Vec3(4, 84.25, 3.5));
         otherBeams.add(yellow);
+        var longRelay = new WorldBeam(viewer, true);
+        longRelay.update(new Vec3(-128, 85.25, 3.5), new Vec3(128, 85.25, 3.5));
+        otherBeams.add(longRelay);
         audioPut(AUDIO_FACTORY, Content.STEEL_FURNACE.defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
         audioPut(AUDIO_FACTORY.east(), Content.MECHANISM_HEART.defaultBlockState());

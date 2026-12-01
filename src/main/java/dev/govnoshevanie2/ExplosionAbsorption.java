@@ -66,7 +66,7 @@ public final class ExplosionAbsorption {
             var iterator = views.entrySet().iterator();
             while (iterator.hasNext()) { var view = iterator.next();if (view.getKey().isRemoved() || view.getKey().level() != level
                     || !WorldBeam.inRange(view.getKey(), start, end)) { view.getValue().close();iterator.remove(); } }
-            float mix = (streak - 1) / 19f, width = .06f;
+            float mix = (streak - 1) / 19f, width = .05f;
             int red = Math.round(27 + (255 - 27) * mix), green = Math.round(62 + (138 - 62) * mix), blue = Math.round(104 + (32 - 104) * mix);
             for (var player : level.players()) if (WorldBeam.inRange(player, start, end)) {
                 var beam = views.computeIfAbsent(player, p -> new WorldBeam(p, Govnoshevanie2.id("explosion_laser")));

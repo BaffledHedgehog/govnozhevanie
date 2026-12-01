@@ -1,0 +1,142 @@
+{
+  "status": "PASS",
+  "checked_at_utc": "2026-12-01T02:59:59.538654+00:00",
+  "sha256": "291119f2261b1818f793f23d6d3401e0038f80446a6b74493f8a4dee5286a19f",
+  "offline_build": "PASS",
+  "shader_gpu": {
+    "status": "PASS",
+    "variants": 84,
+    "sodium": [
+      "0.9.2",
+      "0.9.4-beta.2"
+    ],
+    "opaque_rgb_core_and_hue_readback": "PASS"
+  },
+  "actual_client": {
+    "status": "CAPTURED",
+    "phase": 21,
+    "circle_blue_models": {
+      "crimson_ring": 1,
+      "crimson_charge": 1,
+      "explosion_laser": 1,
+      "miner_laser": 1,
+      "laser_link_red": 10,
+      "laser_link_yellow": 1
+    },
+    "pixel_checks": {
+      "yellow": 1692,
+      "cyan": 796,
+      "red": 1899,
+      "long_white_core_contiguous_pixels": 590
+    },
+    "pencil_rgb_components": "0x12ABCD and 0xF09A31 checked in the real client",
+    "visual_review": "Continuous long white laser core with colored glow, no crosswise dots; clean charge/ring over colored glass; stone occlusion and fountain reviewed."
+  },
+  "pencil_native": [
+    {
+      "status": "PASS",
+      "checks": [
+        "All 16 base and native dye recipes, ingredient unlocks, multi-dye mixing, renamed pencil preservation, localized names, colors and stack conservation passed.",
+        "Polymer sends exact custom RGB component to vanilla item model",
+        "using a custom RGB pencil recolors another pencil and its name without consuming either",
+        "pencil in offhand handles block use",
+        "custom name and sibling tint preserved",
+        "entity click handled",
+        "map marking white",
+        "map marking orange",
+        "map marking magenta",
+        "map marking light_blue",
+        "map marking yellow",
+        "map marking lime",
+        "map marking pink",
+        "map marking gray",
+        "map marking light_gray",
+        "map marking cyan",
+        "map marking purple",
+        "map marking blue",
+        "map marking brown",
+        "map marking green",
+        "map marking red",
+        "map marking black",
+        "repeated packets and both hands create exactly 16 unique map marks",
+        "native banner icon white",
+        "native banner icon orange",
+        "native banner icon magenta",
+        "native banner icon light_blue",
+        "native banner icon yellow",
+        "native banner icon lime",
+        "native banner icon pink",
+        "native banner icon gray",
+        "native banner icon light_gray",
+        "native banner icon cyan",
+        "native banner icon purple",
+        "native banner icon blue",
+        "native banner icon brown",
+        "native banner icon green",
+        "native banner icon red",
+        "native banner icon black",
+        "native banner revalidation does not erase pencil marks",
+        "native map packet contains all named colored markers",
+        "vanilla client map data applies marker packet without custom client code",
+        "duplicated map items share marked map data",
+        "native map scaling carries all pencil marks",
+        "native locked map copy carries all marks",
+        "locked map cannot be modified",
+        "position outside map does not add a marker",
+        "map label retains exact arbitrary pencil RGB"
+      ]
+    },
+    {
+      "status": "PASS",
+      "checks": [
+        "All 16 named/color markers survived a clean stop and separate-process restart on original, scaled and locked maps."
+      ]
+    }
+  ],
+  "mob_retaliation": {
+    "status": "PASS",
+    "checks": [
+      "native fixture entity added: entity.minecraft.zombie",
+      "native fixture entity added: entity.minecraft.wither_skeleton",
+      "native mob hit accepted",
+      "native skeleton revenge selects the attacking zombie",
+      "crimson skeleton creates its pattern for a non-player target",
+      "the telegraphed crimson pattern damages the attacking mob",
+      "native fixture entity added: entity.minecraft.zombified_piglin",
+      "native fixture entity added: entity.minecraft.zombie",
+      "boss circle skips zombified piglin damage and knockback while hitting other mobs",
+      "crimson skeleton melee also leaves zombified piglins unharmed",
+      "player wand circles retain damage against zombified piglins",
+      "native fixture entity added: entity.minecraft.creeper",
+      "variant setup/reload keeps one native revenge goal above player acquisition",
+      "native mob hit accepted",
+      "native creeper revenge switches from player to attacking mob",
+      "resonant creeper telegraphs against a non-player target",
+      "resonant creeper completes a blast damaging its mob attacker",
+      "creative players remain excluded",
+      "spectator players remain excluded",
+      "survival players remain valid targets",
+      "NoAI disables special attacks"
+    ]
+  },
+  "circle_animation_frames": 32,
+  "fountain": {
+    "position_spread": [
+      1,
+      0,
+      1
+    ],
+    "velocity_min": [
+      -0.3,
+      0.5,
+      -0.3
+    ],
+    "velocity_max": [
+      0.3,
+      1,
+      0.3
+    ]
+  },
+  "clean_world_and_ledger_saves": true,
+  "remote_deployed": false
+}

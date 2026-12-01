@@ -99,7 +99,12 @@ public final class FactoryRenderClientProbe implements ClientModInitializer {
                     return;
                 }
                 var models = inspectDisplays(mc, "circle_blue");
+                require(mc.player.getInventory().getItem(1).get(DataComponents.DYED_COLOR).rgb() == 0x12ABCD
+                                && mc.player.getInventory().getItem(2).get(DataComponents.DYED_COLOR).rgb() == 0xF09A31,
+                        "vanilla client received independent RGB pencil tints for the shared model");
                 requireModels(models, "crimson_ring", "crimson_charge", "explosion_laser");
+                require(models.getOrDefault("laser_link_red", 0) >= 8,
+                        "long relay beam did not deliver at least eight visible segments: " + models);
                 requireBeamTint(mc, 0x0e345b);
                 shot(mc, "factory-render-circle-blue.png");
                 Files.writeString(signal("a-orange"), "orange");

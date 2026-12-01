@@ -20,7 +20,7 @@ final class WorldBeam implements AutoCloseable {
     private final ElementHolder holder=new ElementHolder();
     private final Int2ObjectOpenHashMap<ItemDisplayElement> parts=new Int2ObjectOpenHashMap<>();
     private final ItemStack model;
-    private float width = .4f;
+    private float width = .34f;
     private int tint = -1;
     private int fadeColor = -1;
     private Vec3 lastStart,lastEnd;

@@ -34,8 +34,6 @@ layout(location = 5) out vec2 texCoord0;
 #ifdef GLINT
 layout(location = 6) out vec2 texCoordGlint;
 #endif
-layout(location = 7) out vec2 laserModelPosition;
-
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
 
@@ -57,6 +55,4 @@ void main() {
     texCoordGlint = (TextureMat * vec4(UV0, 0.0, 1.0)).xy;
     #endif
     #endif
-    // Block-model positions are normalized to [0, 1]; center around the model origin.
-    laserModelPosition = Position.xy - vec2(0.5);
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "govnoshevanie2:item/pencil_color",
+    "layer1": "govnoshevanie2:item/pencil_base"
+  }
+}

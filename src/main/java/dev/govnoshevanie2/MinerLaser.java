@@ -76,7 +76,7 @@ final class MinerLaser {
         var unit = delta.scale(1 / length);
         display.setInterpolationDuration(first ? 0 : 2);
         display.setLeftRotation(new Quaternionf().rotationTo(0, 0, 1, (float)unit.x, (float)unit.y, (float)unit.z));
-        display.setScale(new Vector3f(.4F, .4F, 2 * length));
+        display.setScale(new Vector3f(.34F, .34F, 2 * length));
         display.startInterpolation();
         if (first) ChunkAttachment.of(holder, level, origin);
         else holder.tick();

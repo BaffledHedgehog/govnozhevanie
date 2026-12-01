@@ -17,7 +17,7 @@ void main() {
             || (marker >= ABSORPTION_LASER_SCENE_TAG && marker <= ABSORPTION_LASER_LAST_TAG)
             || marker == YELLOW_LASER_SCENE_TAG);
     float alpha = taggedSurface ? 1.0 : scene.a;
-    vec3 glow = clamp(bloom * 1.3, 0.0, 1.0);
+    vec3 glow = clamp(bloom * 2.0, 0.0, 1.0);
     // Screen blend adds colored light without washing the beam or its hue to white.
     fragColor = vec4(1.0 - (1.0 - scene.rgb) * (1.0 - glow), alpha);
 }

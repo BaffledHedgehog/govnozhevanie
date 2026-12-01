@@ -28,8 +28,6 @@ layout(location = 5) in vec2 texCoord0;
 #ifdef GLINT
 layout(location = 6) in vec2 texCoordGlint;
 #endif
-layout(location = 7) in vec2 laserModelPosition;
-
 #ifndef OIT_ALPHA_ONLY
 layout(location = 0) out vec4 fragColor;
 #endif
@@ -60,18 +58,25 @@ void main() {
     vec4 color = texture(Sampler0, texCoord0);
     if (all(equal(ivec4(round(color * 255.0)), ivec4(255, 142, 50, 244)))) discard;
     ivec4 laserTexel = ivec4(round(color * 255.0));
-    bool exchangerLaser = all(equal(laserTexel, ivec4(255, 35, 30, 255)));
-    bool minerLaser = all(equal(laserTexel, ivec4(15, 225, 255, 255)));
-    bool yellowLaser = all(equal(laserTexel, ivec4(255, 235, 36, 255)));
-    bool absorptionLaser = all(equal(laserTexel, ivec4(14, 52, 91, 255)));
+    bool exchangerLaser = laserTexel.a == 255 && laserTexel.r == 255 && laserTexel.g == 35 && laserTexel.b >= 30 && laserTexel.b <= 61;
+    bool minerLaser = laserTexel.a == 255 && laserTexel.r >= 15 && laserTexel.r <= 46 && laserTexel.g == 225 && laserTexel.b == 255;
+    bool yellowLaser = laserTexel.a == 255 && laserTexel.r == 255 && laserTexel.g == 235 && laserTexel.b >= 36 && laserTexel.b <= 67;
+    bool absorptionLaser = laserTexel.a == 255 && laserTexel.r == 14 && laserTexel.g == 52 && laserTexel.b >= 91 && laserTexel.b <= 122;
     bool castingStar = all(equal(laserTexel, ivec4(254, 35, 30, 255)));
-    bool crimsonCircle = vertexColor.b > 0.02 &&
-        abs(vertexColor.r / vertexColor.b - 221.0 / 47.0) < 0.001 &&
-        abs(vertexColor.g / vertexColor.b - 7.0 / 47.0) < 0.001;
-    // Smooth circles are composited from their private outline mask. Drawing
-    // them here would write depth and remove glass rendered behind the plane.
-    if (crimsonCircle) discard;
     vec4 materialColor = vertexColor;
+    float laserCore = 0.0;
+    if (exchangerLaser || minerLaser || absorptionLaser || yellowLaser) {
+        // Encode the radial mask in one RGB channel; texture alpha stays fully opaque.
+        float encoded = exchangerLaser || yellowLaser || absorptionLaser
+            ? float(laserTexel.b - (exchangerLaser ? 30 : (yellowLaser ? 36 : 91)))
+            : float(laserTexel.r - 15);
+        laserCore = clamp(encoded / 31.0, 0.0, 1.0);
+        color.a = 1.0;
+        if (exchangerLaser) color.rgb = vec3(1.0, 35.0 / 255.0, 30.0 / 255.0);
+        else if (minerLaser) color.rgb = vec3(15.0 / 255.0, 225.0 / 255.0, 1.0);
+        else if (yellowLaser) color.rgb = vec3(1.0, 235.0 / 255.0, 36.0 / 255.0);
+        else color.rgb = vec3(14.0 / 255.0, 52.0 / 255.0, 91.0 / 255.0);
+    }
     if (absorptionLaser) { color = vec4(vertexColor.rgb, 1.0); materialColor.rgb = vec3(1.0); }
     if (exchangerLaser || minerLaser || yellowLaser) materialColor.rgb = vec3(1.0);
     if (castingStar) {
@@ -80,16 +85,7 @@ void main() {
         color.rgb = vec3(1.0, 35.0 / 255.0, 30.0 / 255.0);
         materialColor.rgb = vec3(pulse);
     }
-    // Keep the source texture's exact RGB signature for private material tagging,
-    // then shape only the beam materials into a bright center with colored edges.
-    // This uses model coordinates, not atlas UVs, so every face gets the same cross-section.
-    if (exchangerLaser || minerLaser || absorptionLaser || yellowLaser) {
-        // On each longitudinal face one model axis is fixed at the outside edge;
-        // the smaller absolute coordinate is the varying cross-section axis.
-        float beamRadius = min(abs(laserModelPosition.x), abs(laserModelPosition.y));
-        float core = 1.0 - smoothstep(0.012, 0.060, beamRadius);
-        color.rgb = mix(color.rgb, vec3(1.0), core * 0.94);
-    }
+    // Restore encoded mask colors before private tagging and shape only beam materials.
     if (all(equal(ivec4(round(color * 255.0)), ivec4(91, 174, 203, 245)))) discard;
     // Adapted academy warning sphere material: preserve its translucent orange shell.
     // Exact RGBA distinguishes it from ordinary item textures and our other alpha tags.
@@ -140,6 +136,8 @@ void main() {
     #endif
 
     color *= materialColor * ColorModulator;
+    // Whiten after model lighting and item tint, so the narrow core reads as emitted light.
+    color.rgb = mix(color.rgb, vec3(1.0), laserCore);
 
     #ifdef GLINT
     color.a = max(color.a, GlintAlpha);

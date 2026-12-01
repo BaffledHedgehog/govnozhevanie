@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "pencil": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:cyan_pencil"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "pencil"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "govnoshevanie2:cyan_pencil_dyed"
+    ]
+  }
+}

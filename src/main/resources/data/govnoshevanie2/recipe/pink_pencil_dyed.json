@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_dye",
+  "category": "misc",
+  "group": "govnoshevanie2:dyed_pencils",
+  "target": "govnoshevanie2:pink_pencil",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "govnoshevanie2:pink_pencil"
+  }
+}

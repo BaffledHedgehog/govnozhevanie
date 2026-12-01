@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "govnoshevanie2:item/magenta_pencil"
-  }
-}

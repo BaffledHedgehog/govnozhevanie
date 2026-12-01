@@ -945,6 +945,7 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
     outline_fragment = outline_fragment.replace("#version 330", "#version 330\nuniform float TestGameTime;\n#define GameTime TestGameTime", 1)
     item_vertex = """#version 330
     #extension GL_ARB_separate_shader_objects : require
+    uniform vec4 TestVertexColor;
     layout(location = 0) out float sphericalVertexDistance;
     layout(location = 1) out float cylindricalVertexDistance;
     layout(location = 2) out vec4 vertexColor;
@@ -957,7 +958,7 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         gl_Position = vec4(p, 0.0, 1.0);
         sphericalVertexDistance = 0.0;
         cylindricalVertexDistance = 0.0;
-        vertexColor = vec4(1.0, 85.0 / 255.0, 1.0, 1.0);
+        vertexColor = TestVertexColor;
         lightMapColor = vec4(1.0);
         overlayColor = vec4(0.0, 0.0, 0.0, 1.0);
         texCoord0 = p * 0.5 + 0.5;
@@ -1140,18 +1141,23 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         if item_ordinary != (100, 23, 80, 251):
             raise ShaderCheckError(f"ordinary semitransparent alpha-251 item changed: {item_ordinary}")
 
+        source_pixels[marker_offset:marker_offset + 4] = (255, 35, 61, 255)
+        source_pixels[ordinary_offset:ordinary_offset + 4] = (255, 35, 30, 255)
+        upload()
+        white_core, colored_edge = draw(item_program, item=True, vertex_color=(255, 255, 255))
+        if white_core != (255, 255, 255, 1):
+            raise ShaderCheckError(f"laser center was not shader-whitened: {white_core}")
+        if colored_edge != (255, 35, 30, 1):
+            raise ShaderCheckError(f"laser edge did not preserve its hue: {colored_edge}")
+        print("PASS: opaque RGB mask emits a white laser core and hue edge without position-dependent stripes")
+        source_pixels[marker_offset:marker_offset + 4] = marker_pixel
+        source_pixels[ordinary_offset:ordinary_offset + 4] = (100, 70, 80, 251)
+        upload()
+
         outline_marker, _ = draw(outline_program, item=False)
         if outline_marker != (255, 85, 255, 248):
             raise ShaderCheckError(f"alpha-250 private pink outline marker did not produce its mask: {outline_marker}")
 
-        source_pixels[marker_offset:marker_offset + 4] = (234, 20, 35, 150)
-        upload()
-        circle_mask, _ = draw(outline_program, item=False, vertex_color=(218, 9, 46))
-        if circle_mask[2:] != (150, 247):
-            raise ShaderCheckError(f"smooth crimson mask lost its sprite coverage: {circle_mask}")
-        decoded_depth = 2 ** ((circle_mask[0] * 256 + circle_mask[1]) * 32 / 65535 - 32)
-        if abs(decoded_depth - .5) > .0002:
-            raise ShaderCheckError(f"crimson mask lost its reversed depth: {circle_mask}, {decoded_depth}")
         source_pixels[marker_offset:marker_offset + 4] = (255, 142, 50, 244)
         upload()
         for start in (1000, 23998):
@@ -1162,7 +1168,7 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
                 expected_opacity = round(max(0, 1 - elapsed / 5) * 255)
                 if ray_mask[3] != 244 or abs(ray_mask[2] - expected_opacity) > 2:
                     raise ShaderCheckError(f"orange ray fade failed at {start}+{elapsed}: {ray_mask}, expected {expected_opacity}")
-        print("PASS: smooth crimson coverage/depth and orange ray fractional five-tick fade, including clock rollover")
+        print("PASS: orange ray fractional five-tick fade, including clock rollover")
 
         # Lime remains the beam's ordinary item texture, but it no longer enters the
         # through-wall outline target or the custom entity bloom path.

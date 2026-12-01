@@ -1,0 +1,10 @@
+{
+  "parent": "govnoshevanie2:item/crimson_charge",
+  "textures": {
+    "particle": "govnoshevanie2:item/crimson_charge_frame_02",
+    "texture": {
+      "sprite": "govnoshevanie2:item/crimson_charge_frame_02",
+      "force_translucent": true
+    }
+  }
+}

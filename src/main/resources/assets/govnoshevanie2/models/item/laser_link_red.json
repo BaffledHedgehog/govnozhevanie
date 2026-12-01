@@ -18,25 +18,7 @@
         16
       ],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#ray"
-        },
         "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#ray"
-        },
-        "south": {
           "uv": [
             0,
             0,
@@ -60,7 +42,7 @@
             0,
             16,
             16
-          ],
+          ], "rotation": 90,
           "texture": "#ray"
         },
         "down": {
@@ -69,7 +51,7 @@
             0,
             16,
             16
-          ],
+          ], "rotation": 90,
           "texture": "#ray"
         }
       }

@@ -30,6 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.component.MapPostProcessing;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.level.GameType;
@@ -105,6 +106,25 @@ public final class PencilProbe implements ModInitializer {
                 require(tracker.getRecipeBook().contains(id), "native inventory recipe unlock " + color + " / " + material);
             }
             ItemStack pencil = new ItemStack(Content.PENCILS.get(color), 3);
+            var dyeId = ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id(color.getName() + "_pencil_dyed"));
+            var dyeHolder = level.recipeAccess().byKey(dyeId).orElseThrow();
+            var dyeRecipe = (CraftingRecipe) dyeHolder.value();
+            ItemStack namedPencil = pencil.copy();
+            namedPencil.set(DataComponents.CUSTOM_NAME, Component.literal("My pencil"));
+            var dyeInput = CraftingInput.of(3, 1, List.of(namedPencil,
+                    new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("blue_dye"))),
+                    new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("yellow_dye")))));
+            require(dyeRecipe.matches(dyeInput, level), "native dye recipe matches multiple dyes for " + color);
+            var mixed = dyeRecipe.assemble(dyeInput);
+            var expectedColor = DyedItemColor.applyDyes(namedPencil.get(DataComponents.DYED_COLOR), List.of(DyeColor.BLUE, DyeColor.YELLOW));
+            require(mixed.is(pencil.getItem()) && mixed.getCount() == 1 && namedPencil.getCount() == 3
+                            && expectedColor.equals(mixed.get(DataComponents.DYED_COLOR))
+                            && mixed.getHoverName().getString().equals("My pencil"),
+                    "native dye mixing preserves identity and custom name without mutating input " + color);
+            tracker.getInventory().clearContent();
+            tracker.getInventory().setItem(0, pencil.copy());
+            CriteriaTriggers.INVENTORY_CHANGED.trigger(tracker, tracker.getInventory(), tracker.getInventory().getItem(0));
+            require(tracker.getRecipeBook().contains(dyeId), "recolor recipe unlocks from pencil " + color);
             ItemStack target = new ItemStack(Items.DIAMOND, 12);
             actor.setItemInHand(InteractionHand.MAIN_HAND, pencil);
             actor.setItemInHand(InteractionHand.OFF_HAND, target);
@@ -118,7 +138,19 @@ public final class PencilProbe implements ModInitializer {
                             + ", hands=" + actor.getMainHandItem() + "/" + actor.getOffhandItem());
         }
         checks.clear();
-        checks.add("All 16 native recipes, unlock from either ingredient, localized item names, dye colors, non-italic and stack conservation passed.");
+        checks.add("All 16 base and native dye recipes, ingredient unlocks, multi-dye mixing, renamed pencil preservation, localized names, colors and stack conservation passed.");
+        ItemStack rgbPencil = new ItemStack(Content.PENCILS.get(DyeColor.WHITE));
+        rgbPencil.set(DataComponents.DYED_COLOR, new DyedItemColor(0x12ABCD));
+        var wire = eu.pb4.polymer.core.api.item.PolymerItemUtils.getPolymerItemStack(rgbPencil,
+                net.fabricmc.fabric.api.networking.v1.context.PacketContext.get(), level.registryAccess());
+        require(wire.get(DataComponents.DYED_COLOR).rgb() == 0x12ABCD, "Polymer sends exact custom RGB component to vanilla item model");
+        ItemStack otherPencil = new ItemStack(Content.PENCILS.get(DyeColor.RED), 2);
+        actor.setItemInHand(InteractionHand.MAIN_HAND, rgbPencil);
+        actor.setItemInHand(InteractionHand.OFF_HAND, otherPencil);
+        PencilItem.useHeldPair(actor, InteractionHand.MAIN_HAND);
+        require(otherPencil.get(DataComponents.DYED_COLOR).rgb() == 0x12ABCD && otherPencil.getCount() == 2
+                && otherPencil.getHoverName().getStyle().getColor().getValue() == 0x12ABCD,
+                "using a custom RGB pencil recolors another pencil and its name without consuming either");
         ItemStack pencil = new ItemStack(Content.PENCILS.get(DyeColor.RED));
         ItemStack named = new ItemStack(Items.DIAMOND);
         named.set(DataComponents.CUSTOM_NAME, Component.literal("Kept name").append(Component.literal("!").withColor(0x0000FF)));
@@ -172,6 +204,14 @@ public final class PencilProbe implements ModInitializer {
         actor.setPos(data.centerX + 200, 90, data.centerZ);
         require(PencilItem.useHeldPair(actor, InteractionHand.MAIN_HAND) == net.minecraft.world.InteractionResult.FAIL
                 && markers(data).size() == 16, "position outside map does not add a marker");
+        ItemStack rgbMap = MapItem.create(level, 0, 0, (byte) 0, true, false);
+        MapItemSavedData rgbData = MapItem.getSavedData(rgbMap, level);
+        actor.setPos(rgbData.centerX, 90, rgbData.centerZ);
+        actor.setItemInHand(InteractionHand.MAIN_HAND, rgbPencil);
+        actor.setItemInHand(InteractionHand.OFF_HAND, rgbMap);
+        PencilItem.useHeldPair(actor, InteractionHand.MAIN_HAND);
+        require(markers(rgbData).size() == 1 && markers(rgbData).getFirst().name().orElseThrow()
+                .getStyle().getColor().getValue() == 0x12ABCD, "map label retains exact arbitrary pencil RGB");
         Files.writeString(WORK.resolve("maps.json"), new GsonBuilder().create().toJson(Map.of(
                 "original", mapId.id(), "scaled", scaled.get(DataComponents.MAP_ID).id(), "locked", locked.get(DataComponents.MAP_ID).id())));
         actor.getInventory().clearContent();
