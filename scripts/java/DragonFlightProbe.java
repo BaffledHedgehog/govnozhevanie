@@ -51,8 +51,13 @@ public final class DragonFlightProbe implements ModInitializer {
 
             DragonChestplate.input(actor, false, true);
             DragonChestplate.input(actor, true, false);
+            double initialYVelocity = actor.getDeltaMovement().y;
             DragonChestplate.tick(actor);
             check(DragonChestplate.immuneToFall(actor), "fresh airborne jump edge starts fall-protected flight");
+            check(DragonChestplate.isBoosting(actor.getUUID()), "charge-consuming tick enables the shared Grim movement gate");
+            check(Math.abs(actor.getDeltaMovement().y - initialYVelocity - net.minecraft.world.entity.LivingEntity.BASE_JUMP_POWER) < 1e-6,
+                    "takeoff adds exactly one vanilla jump vertical impulse");
+            double launchedYVelocity = actor.getDeltaMovement().y;
 
             TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
             actor.saveWithoutId(saved);
@@ -74,8 +79,11 @@ public final class DragonFlightProbe implements ModInitializer {
 
             for (int i = 0; i < 19; i++) DragonChestplate.tick(actor);
             check(charge(actor) == 80, "one airborne press sustains twenty boost ticks without more input packets");
+            check(Math.abs(actor.getDeltaMovement().y - launchedYVelocity) < 1e-6,
+                    "held acceleration does not repeat the takeoff jump impulse");
             actor.setSprinting(false);
             DragonChestplate.tick(actor);
+            check(!DragonChestplate.isBoosting(actor.getUUID()), "pausing acceleration ends the Grim movement exemption");
             check(charge(actor) == 80, "paused acceleration does not recharge in the air");
             actor.setSprinting(true);
             DragonChestplate.tick(actor);
@@ -100,6 +108,7 @@ public final class DragonFlightProbe implements ModInitializer {
             DragonChestplate.input(actor, true, false);
             for (int i = 0; i < 10; i++) DragonChestplate.tick(actor);
             check(charge(actor) == 1 && locked(actor), "new airborne presses cannot bypass exhaustion or recharge in air");
+            check(!DragonChestplate.isBoosting(actor.getUUID()), "exhausted airborne reserve does not exempt ordinary movement");
             actor.setOnGround(true);
             for (int i = 0; i < 98; i++) DragonChestplate.tick(actor);
             check(charge(actor) == 99 && locked(actor), "recharging to ninety nine stays locked even while sprinting");

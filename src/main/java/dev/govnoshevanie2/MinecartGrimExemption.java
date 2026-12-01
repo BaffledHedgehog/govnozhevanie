@@ -11,7 +11,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Limits the optional Grim movement exemption to players currently riding a native minecart. */
+/** Shared optional Grim gate for native minecarts and server-driven chestplate acceleration. */
 public final class MinecartGrimExemption {
     private static final Set<UUID> RIDING = ConcurrentHashMap.newKeySet();
 
@@ -34,7 +34,8 @@ public final class MinecartGrimExemption {
     }
 
     public static boolean exempts(Object grimPlayer) {
-        return grimPlayer instanceof GrimPlayerIdentity identity && RIDING.contains(identity.govnoshevanie2$uuid());
+        return grimPlayer instanceof GrimPlayerIdentity identity
+                && (RIDING.contains(identity.govnoshevanie2$uuid()) || DragonChestplate.isBoosting(identity.govnoshevanie2$uuid()));
     }
 
     public interface GrimPlayerIdentity {

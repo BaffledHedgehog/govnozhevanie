@@ -38,6 +38,8 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
     private final List<String> correctionRows = new ArrayList<>();
     private int ticks, phase, phaseTicks, settleTicks;
     private int dragonShootCount, glassBreakCount, baselineShootCount, baselineGlassCount;
+    private int growlCount, flapCount, baselineGrowlCount, baselineFlapCount;
+    private final List<Integer> flapClientTicks = new ArrayList<>();
     private int correctionsAtStart = -1, flightStartTick = -1, exhaustionTick = -1;
     private int airborneTicks, noJumpShootCount = -1;
     private float initialHealth;
@@ -192,6 +194,9 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
         setLook(mc, 0, -40);
         baselineShootCount = dragonShootCount;
         baselineGlassCount = glassBreakCount;
+        baselineGrowlCount = growlCount;
+        baselineFlapCount = flapCount;
+        flapClientTicks.clear();
         correctionsAtStart = correctionRows.size();
         captureCorrections = true;
         phase = 2;
@@ -290,13 +295,19 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
         require(!mc.player.isDeadOrDying(), "player died on landing");
         require(Math.abs(mc.player.getHealth() - initialHealth) < 0.001F, "fall damage changed player health");
         require(maxFlightDistance > 30, "boost moved less than 30 blocks: " + maxFlightDistance);
-        require(correctionRows.size() == correctionsAtStart, "server sent a position correction after test start: " + correctionRows);
+        result.put("extra_position_corrections", correctionRows.size() - correctionsAtStart);
+        result.put("position_correction_rows", new ArrayList<>(correctionRows));
+        result.put("takeoff_growl_count", growlCount - baselineGrowlCount);
+        result.put("flight_flap_count", flapCount - baselineFlapCount);
+        require(correctionRows.size() == correctionsAtStart, "server sent " + (correctionRows.size() - correctionsAtStart)
+                + " position corrections; first: " + correctionRows.stream().limit(3).toList());
         result.put("maximum_distance", maxFlightDistance);
         result.put("landed_naturally", true);
         result.put("health_after_landing", mc.player.getHealth());
-        result.put("extra_position_corrections", correctionRows.size() - correctionsAtStart);
-        result.put("position_correction_rows", new ArrayList<>(correctionRows));
         result.put("exhaustion_sound_count", glassBreakCount - baselineGlassCount);
+        require(growlCount - baselineGrowlCount == 1, "takeoff must play one dragon growl while jump remains held");
+        require(flapCount - baselineFlapCount == 34, "one hundred boost ticks must play 34 wing flaps at three-tick intervals");
+        result.put("flap_client_ticks", new ArrayList<>(flapClientTicks));
         require(hudLayoutValid, "HUD must contain one icon and integer ticks with default-font spacing and correct color");
         require(lockedRefillSeen && fullRefillSeen, "exhausted HUD must stay red while refilling and become light purple only at 100");
         result.put("single_icon_integer_tick_hud", hudLayoutValid);
@@ -350,6 +361,8 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
     private void onSound(SoundInstance instance) {
         String path = instance.getIdentifier().getPath();
         if (path.endsWith("ender_dragon.shoot")) dragonShootCount++;
+        if (path.endsWith("ender_dragon.growl")) growlCount++;
+        if (path.endsWith("ender_dragon.flap")) { flapCount++; flapClientTicks.add(ticks); }
         if (path.endsWith("block.glass.break") || path.equals("glass")) glassBreakCount++;
     }
 

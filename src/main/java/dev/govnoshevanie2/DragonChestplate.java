@@ -2,6 +2,7 @@ package dev.govnoshevanie2;
 
 import eu.pb4.polymer.core.api.item.SimplePolymerItem;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -12,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -37,6 +39,8 @@ public final class DragonChestplate extends SimplePolymerItem {
 
     private static final Map<Player, Flight> FLIGHTS = new java.util.WeakHashMap<>();
     private static final Map<UUID, Hud> HUD_PLAYERS = new java.util.HashMap<>();
+    // Grim reads this snapshot on its packet thread; only the server tick grants it.
+    private static final java.util.Set<UUID> BOOSTING = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final int MAX_TICKS = 100;
     private static final double LOOK_ACCELERATION = 0.2;
 
@@ -48,7 +52,11 @@ public final class DragonChestplate extends SimplePolymerItem {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (var player : server.getPlayerList().getPlayers()) tick(player);
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> HUD_PLAYERS.remove(handler.player.getUUID()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            HUD_PLAYERS.remove(handler.player.getUUID());
+            BOOSTING.remove(handler.player.getUUID());
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> BOOSTING.clear());
     }
 
     /** Remember where this press began; native input packets arrive only when keys change. */
@@ -68,8 +76,12 @@ public final class DragonChestplate extends SimplePolymerItem {
         state.flying = true;
         state.fallImmune = true;
         state.exhaustionPlayed = false;
+        state.flapTicks = 0;
+        player.setDeltaMovement(player.getDeltaMovement().add(0, LivingEntity.BASE_JUMP_POWER, 0));
         Vec3 at = player.position();
         player.level().playSound(null, at.x, at.y, at.z, SoundEvents.ENDER_DRAGON_SHOOT,
+                net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
+        player.level().playSound(null, at.x, at.y, at.z, SoundEvents.ENDER_DRAGON_GROWL,
                 net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
     }
 
@@ -79,6 +91,7 @@ public final class DragonChestplate extends SimplePolymerItem {
         Flight state = FLIGHTS.get(serverPlayer);
         boolean equipped = wearing(player);
         if (state == null) {
+            BOOSTING.remove(serverPlayer.getUUID());
             updateHud(serverPlayer, equipped, MAX_TICKS, false);
             return;
         }
@@ -93,6 +106,7 @@ public final class DragonChestplate extends SimplePolymerItem {
         boolean boosting = equipped && state.jumpHeld && state.airborneJump && player.isSprinting()
                 && !player.onGround() && !state.exhausted && state.charge > 0;
         if (!boosting) {
+            BOOSTING.remove(serverPlayer.getUUID());
             state.flying = false;
             if (player.onGround()) state.charge = Math.min(MAX_TICKS, state.charge + 1);
             if (state.charge == MAX_TICKS) state.exhausted = false;
@@ -100,7 +114,12 @@ public final class DragonChestplate extends SimplePolymerItem {
             if (!state.fallImmune && !state.jumpHeld && state.charge == MAX_TICKS) FLIGHTS.remove(serverPlayer);
             return;
         }
+        BOOSTING.add(serverPlayer.getUUID());
         if (!state.flying) start(serverPlayer, state);
+        if (state.flapTicks++ % 3 == 0) {
+            serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDER_DRAGON_FLAP,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
+        }
         state.charge--;
         Vec3 look = player.getLookAngle().scale(LOOK_ACCELERATION);
         Vec3 motion = player.getDeltaMovement().add(look);
@@ -153,6 +172,8 @@ public final class DragonChestplate extends SimplePolymerItem {
         return state != null && state.fallImmune;
     }
 
+    public static boolean isBoosting(UUID player) { return BOOSTING.contains(player); }
+
     public static void writePlayerData(ServerPlayer player, ValueOutput output) {
         Flight state = FLIGHTS.get(player);
         if (state == null || state.charge >= MAX_TICKS && !state.fallImmune && !state.exhausted) return;
@@ -189,6 +210,7 @@ public final class DragonChestplate extends SimplePolymerItem {
         boolean exhaustionPlayed;
         int charge = MAX_TICKS;
         int groundedTicks;
+        int flapTicks;
     }
 
     private static final class Hud {
