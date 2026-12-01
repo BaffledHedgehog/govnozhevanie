@@ -262,7 +262,7 @@
   "item.govnoshevanie2.pencil.description.4": "Смешивайте с красителями в верстаке, как кожаную броню.",
   "item.govnoshevanie2.cartographer_bag": "Сумка картографа",
   "item.govnoshevanie2.cartographer_bag.description": "ПКМ: открывает хранилище карт",
-  "item.govnoshevanie2.cartographer_bag.description.2": "В руке: показывает (если есть) карту местности",
+  "item.govnoshevanie2.cartographer_bag.description.2": "В руке: карта своего или ближайшего региона",
   "item.govnoshevanie2.cartographer_bag.description.3": "Shift + ПКМ: переключить масштаб просмотра (0–4)",
   "item.govnoshevanie2.cartographer_bag.description.4": "Shift + ЛКМ: показать/скрыть большую карту",
   "container.govnoshevanie2.cartographer_bag": "Сумка картографа",

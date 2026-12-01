@@ -262,7 +262,7 @@
   "item.govnoshevanie2.pencil.description.4": "Mix with crafting dyes, just like leather armor.",
   "item.govnoshevanie2.cartographer_bag": "Cartographer’s Bag",
   "item.govnoshevanie2.cartographer_bag.description": "Use: open unlimited storage for unlocked maps.",
-  "item.govnoshevanie2.cartographer_bag.description.2": "In hand: shows the local map at the selected scale.",
+  "item.govnoshevanie2.cartographer_bag.description.2": "In hand: shows the current or nearest mapped region.",
   "item.govnoshevanie2.cartographer_bag.description.3": "Sneak + use: cycle the viewing scale (0–4).",
   "item.govnoshevanie2.cartographer_bag.description.4": "Sneak + attack: show or hide your map overview.",
   "container.govnoshevanie2.cartographer_bag": "Cartographer’s Bag",

@@ -232,6 +232,25 @@ public final class CartographerBagProbe implements ModInitializer {
                         .anyMatch(packet -> packet.decorations().stream().flatMap(List::stream)
                                 .anyMatch(marker -> marker.type().equals(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.RED_BANNER))),
                 "private map mosaic preserves native colored map decorations");
+        require(ownerPackets.sent.stream().filter(ClientboundMapItemDataPacket.class::isInstance)
+                        .map(ClientboundMapItemDataPacket.class::cast)
+                        .anyMatch(packet -> packet.decorations().stream().flatMap(List::stream)
+                                .anyMatch(marker -> marker.type().equals(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME))),
+                "projection includes a native rotating green player pointer");
+        ownerPackets.sent.clear();
+        owner.setYRot(90);
+        require(preview.tick(), "projection stays active during camera rotation");
+        require(ownerPackets.sent.stream().filter(ClientboundMapItemDataPacket.class::isInstance)
+                        .map(ClientboundMapItemDataPacket.class::cast)
+                        .anyMatch(packet -> packet.colorPatch().isEmpty() && packet.decorations().stream().flatMap(List::stream)
+                                .anyMatch(marker -> marker.type().equals(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME)
+                                        && marker.rot() == 4)),
+                "camera rotation updates only temporary decorations, without resending the raster");
+        require(java.util.stream.StreamSupport.stream(MapItem.getSavedData(new net.minecraft.world.level.saveddata.maps.MapId(mapAId), level).getDecorations().spliterator(), false).noneMatch(marker -> marker.type().equals(
+                        net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME))
+                        && java.util.stream.StreamSupport.stream(MapItem.getSavedData(new net.minecraft.world.level.saveddata.maps.MapId(mapBId), level).getDecorations().spliterator(), false).noneMatch(marker -> marker.type().equals(
+                        net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME)),
+                "projection pointer never enters persistent source maps");
         preview.watch(other);
         Set<Integer> observerColors = new HashSet<>();
         require(collectPreviewColors(otherPackets.sent, observerColors) > 0
@@ -263,8 +282,8 @@ public final class CartographerBagProbe implements ModInitializer {
         ItemStack fallback = bag.copy();
         owner.setPos(100_000, 80, 100_000);
         bagItem.inventoryTick(fallback, level, owner, EquipmentSlot.MAINHAND);
-        require(!fallback.has(DataComponents.MAP_ID) && polymerItem(fallback, level).is(Items.PAPER),
-                "missing map selection falls back to the Polymer paper carrier");
+        require(fallback.get(DataComponents.MAP_ID).id() == mapScaleOneId && polymerItem(fallback, level).is(Items.FILLED_MAP),
+                "missing current region selects the nearest stored region at the selected scale");
         setInCell(owner, cellScaleOne, 1);
         bagItem.inventoryTick(bag, level, owner, EquipmentSlot.MAINHAND);
         checks.add("native map selection, scale switch, FILLED_MAP Polymer wire and empty PAPER fallback");

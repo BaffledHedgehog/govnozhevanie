@@ -24,7 +24,9 @@ import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
+import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -41,12 +43,16 @@ final class CartographerBagPreview implements AutoCloseable {
     private final Vec3 origin;
     private final Direction facing, right;
     private final BlockPos center;
-    private final int columns, rows, minX, minZ;
+    private final int columns, rows, minX, minZ, scale;
     private final double reduction;
     private final Long2ObjectOpenHashMap<CartographerBags.StoredMap> sources;
     private final Int2ObjectLinkedOpenHashMap<MapItemSavedData> rasters = new Int2ObjectLinkedOpenHashMap<>();
     private final int mapBlock = acquireMapBlock();
     private final java.util.ArrayList<ClientboundMapItemDataPacket> images = new java.util.ArrayList<>(MAX_TILES * MAX_TILES);
+    private final java.util.ArrayList<List<MapDecoration>> tileDecorations = new java.util.ArrayList<>();
+    private final LongOpenHashSet mappedCells;
+    private PlayerMarker playerMarker;
+    private record PlayerMarker(int tile, byte x, byte y, byte rotation) {}
     private final ElementHolder holder = new ElementHolder() {
         @Override
         protected void startWatchingExtraPackets(ServerGamePacketListenerImpl viewer,
@@ -77,13 +83,15 @@ final class CartographerBagPreview implements AutoCloseable {
         var position = player.chunkPosition();
         var chunk = player.level().getChunkSource().getChunkNow(position.x(), position.z());
         if (chunk == null) return null;
-        return new CartographerBagPreview(player, bag, sources, minX, minZ, maxX, maxZ, chunk);
+        return new CartographerBagPreview(player, bag, scale, sources, minX, minZ, maxX, maxZ, chunk);
     }
 
-    private CartographerBagPreview(ServerPlayer player, UUID bag, Long2ObjectOpenHashMap<CartographerBags.StoredMap> sources,
+    private CartographerBagPreview(ServerPlayer player, UUID bag, int scale, Long2ObjectOpenHashMap<CartographerBags.StoredMap> sources,
                                     int minX, int minZ, int maxX, int maxZ, LevelChunk chunk) {
         this.player = player; this.level = player.level(); this.bag = bag;
         this.sources = sources; this.minX = minX; this.minZ = minZ;
+        this.scale = scale;
+        mappedCells = new LongOpenHashSet(sources.keySet());
         origin = player.position();
         facing = player.getDirection().getOpposite(); right = facing.getCounterClockWise();
         int width = maxX - minX + 1, height = maxZ - minZ + 1;
@@ -104,7 +112,44 @@ final class CartographerBagPreview implements AutoCloseable {
         if (closed || player.isRemoved() || !player.isAlive() || player.level() != level || player.position().distanceToSqr(origin) > 64
                 || !CartographerBags.id(CartographerBags.held(player)).filter(bag::equals).isPresent()) return false;
         if (tile < columns * rows) buildTile(); // Bounded pixels, source-map reads, and native frames per tick.
+        updatePlayerMarker();
         return true;
+    }
+
+    /** Decorations exist only in the projection's disposable map IDs, never in saved maps. */
+    private void updatePlayerMarker() {
+        PlayerMarker next = null;
+        int width = 128 << scale;
+        int cellX = (int) Math.floor((player.getX() + 64) / width);
+        int cellZ = (int) Math.floor((player.getZ() + 64) / width);
+        if (mappedCells.contains(key(cellX, cellZ))) {
+            double x = ((player.getX() + 64) / (1 << scale) - minX * 128.0) / reduction;
+            double y = ((player.getZ() + 64) / (1 << scale) - minZ * 128.0) / reduction;
+            int tx = (int) Math.floor(x / 128), ty = (int) Math.floor(y / 128);
+            if (tx >= 0 && tx < columns && ty >= 0 && ty < rows) {
+                int target = ty * columns + tx;
+                if (target < images.size()) next = new PlayerMarker(target,
+                        markerCoordinate(x - tx * 128), markerCoordinate(y - ty * 128),
+                        (byte) (Math.floorMod(Math.round(player.getYRot() / 22.5f), 16)));
+            }
+        }
+        if (java.util.Objects.equals(next, playerMarker)) return;
+        PlayerMarker old = playerMarker;
+        playerMarker = next;
+        if (old != null) sendDecorations(old.tile());
+        if (next != null && (old == null || next.tile() != old.tile())) sendDecorations(next.tile());
+    }
+
+    private void sendDecorations(int index) {
+        var markers = new java.util.ArrayList<>(tileDecorations.get(index));
+        if (playerMarker != null && playerMarker.tile() == index) {
+            // Native green frame pointer is visible on item frames and supports all 16 rotations.
+            markers.add(new MapDecoration(MapDecorationTypes.FRAME, playerMarker.x(), playerMarker.y(),
+                    playerMarker.rotation(), java.util.Optional.empty()));
+        }
+        var image = images.get(index);
+        images.set(index, new ClientboundMapItemDataPacket(image.mapId(), (byte) 0, true, markers, image.colorPatch().orElse(null)));
+        holder.sendPacket(new ClientboundMapItemDataPacket(image.mapId(), (byte) 0, true, markers, null));
     }
 
     private void buildTile() {
@@ -145,6 +190,7 @@ final class CartographerBagPreview implements AutoCloseable {
         var imagePacket = new ClientboundMapItemDataPacket(id, (byte) 0, true, List.copyOf(decorations),
                 new MapItemSavedData.MapPatch(0, 0, 128, 128, colors));
         images.add(imagePacket);
+        tileDecorations.add(List.copyOf(decorations));
         holder.sendPacket(imagePacket);
         BlockPos position = center.relative(right, tileX - (columns - 1) / 2).below(tileY - (rows - 1) / 2);
         ItemFrame frame = new ItemFrame(level, position, facing);
@@ -187,6 +233,7 @@ final class CartographerBagPreview implements AutoCloseable {
         if (closed) return;
         closed = true; holder.destroy(); releaseMapBlock(mapBlock);
         images.clear(); sources.clear(); rasters.clear(); markedSources.clear(); decorations.clear();
+        tileDecorations.clear(); mappedCells.clear(); playerMarker = null;
         colors = null; previous = null; raster = null;
     }
 }

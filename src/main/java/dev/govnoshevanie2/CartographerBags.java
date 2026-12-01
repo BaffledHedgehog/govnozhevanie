@@ -57,6 +57,7 @@ public final class CartographerBags {
                 s -> s.slots.entrySet().stream().map(e -> new Entry(e.getKey(), e.getValue())).toList()).codec();
         private final NavigableMap<Long, StoredMap> slots = new TreeMap<>();
         private Map<Cell, List<StoredMap>> index;
+        private final LinkedHashMap<Cell, StoredMap> nearestCache = new LinkedHashMap<>(16, .75f, true);
         private ServerLevel level;
         Storage(List<Entry> saved) { for (Entry entry : saved) slots.put(entry.slot, entry.map); }
         ItemStack get(long slot) { StoredMap entry = slots.get(slot); return entry == null ? ItemStack.EMPTY : entry.stack; }
@@ -75,7 +76,7 @@ public final class CartographerBags {
             changed(); return result;
         }
         ItemStack take(long slot) { var old = slots.remove(slot); if (old == null) return ItemStack.EMPTY; changed(); return old.stack; }
-        void changed() { index = null; setDirty(); }
+        void changed() { index = null; nearestCache.clear(); setDirty(); }
         Map<Cell, List<StoredMap>> index() {
             if (index == null) {
                 Map<Cell, List<StoredMap>> built = new HashMap<>();
@@ -88,7 +89,30 @@ public final class CartographerBags {
         }
         StoredMap at(ServerPlayer player, int scale) {
             var matches = atAll(player, scale);
-            return matches.isEmpty() ? null : matches.getFirst();
+            if (!matches.isEmpty()) return matches.getFirst();
+            var chunk = player.chunkPosition();
+            var query = new Cell(player.level().dimension(), scale, chunk.x(), chunk.z());
+            if (nearestCache.containsKey(query)) return nearestCache.get(query);
+            StoredMap nearest = null;
+            double best = Double.POSITIVE_INFINITY;
+            int half = 64 << scale;
+            double x = (chunk.x() << 4) + 8.0, z = (chunk.z() << 4) + 8.0;
+            for (var entry : index().entrySet()) {
+                var cell = entry.getKey();
+                if (cell.scale() != scale || !cell.dimension().equals(player.level().dimension())) continue;
+                StoredMap map = entry.getValue().getFirst();
+                double dx = Math.max(0, Math.abs(x - map.x()) - half);
+                double dz = Math.max(0, Math.abs(z - map.z()) - half);
+                double distance = dx * dx + dz * dz;
+                if (distance < best || distance == best && nearest != null
+                        && (map.x() < nearest.x() || map.x() == nearest.x() && map.z() < nearest.z())) {
+                    nearest = map;
+                    best = distance;
+                }
+            }
+            if (nearestCache.size() >= 16) nearestCache.remove(nearestCache.firstEntry().getKey());
+            nearestCache.put(query, nearest);
+            return nearest;
         }
         List<StoredMap> atAll(ServerPlayer player, int scale) {
             int width = 128 << scale;
