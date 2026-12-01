@@ -33,15 +33,18 @@ public final class CartographerBagItem extends MapItem implements PolymerItem {
     @Override public InteractionResult useOn(UseOnContext context) { return context.getPlayer() == null ? InteractionResult.PASS : CartographerBags.use(context.getPlayer(), context.getHand()); }
     @Override public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
         MapId selected = null;
-        if (entity instanceof ServerPlayer player && slot != null && slot.getType() == EquipmentSlot.Type.HAND
-                && !(player.containerMenu instanceof CartographerBagMenu)) {
-            var data = CartographerBags.heldStorage(player, stack);
-            var entry = data.at(player, CartographerBags.scale(stack));
-            if (entry != null) selected = entry.stack().get(DataComponents.MAP_ID);
+        if (entity instanceof ServerPlayer player) {
+            var data = CartographerBags.carriedStorage(player, stack);
+            if (slot != null && slot.getType() == EquipmentSlot.Type.HAND
+                    && !(player.containerMenu instanceof CartographerBagMenu)) {
+                var entry = data.at(player, CartographerBags.scale(stack));
+                if (entry != null) selected = entry.stack().get(DataComponents.MAP_ID);
+            }
         }
         if (!Objects.equals(selected, stack.get(DataComponents.MAP_ID))) {
             if (selected == null) stack.remove(DataComponents.MAP_ID); else stack.set(DataComponents.MAP_ID, selected);
         }
-        super.inventoryTick(stack, level, entity, slot);
+        // Keep native held-map tracking; shared background scheduling handles terrain drawing.
+        super.inventoryTick(stack, level, entity, null);
     }
 }

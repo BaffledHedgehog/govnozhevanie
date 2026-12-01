@@ -49,7 +49,9 @@ public final class Content {
     public static final java.util.Map<net.minecraft.world.item.DyeColor, Item> PENCILS = PencilItem.registerItems();
     public static final Item CARTOGRAPHER_BAG = item("cartographer_bag", p -> new CartographerBagItem(withDescriptions(p,
             "item.govnoshevanie2.cartographer_bag.description", "item.govnoshevanie2.cartographer_bag.description.2",
-            "item.govnoshevanie2.cartographer_bag.description.3", "item.govnoshevanie2.cartographer_bag.description.4")));
+            "item.govnoshevanie2.cartographer_bag.description.3", "item.govnoshevanie2.cartographer_bag.description.7",
+            "item.govnoshevanie2.cartographer_bag.description.4", "item.govnoshevanie2.cartographer_bag.description.8",
+            "item.govnoshevanie2.cartographer_bag.description.5", "item.govnoshevanie2.cartographer_bag.description.6")));
     public static final Item ORB = simpleItem("serenotenous_orb");
     public static final Item STEEL_INGOT = item("steel_ingot", p -> new SimplePolymerItem(
             withDescriptions(p, "item.govnoshevanie2.steel_ingot.description"), Items.IRON_INGOT, true));

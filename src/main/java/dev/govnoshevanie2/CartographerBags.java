@@ -1,5 +1,6 @@
 package dev.govnoshevanie2;
 
+import dev.govnoshevanie2.mixin.CartographerBagTrackingAccess;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -55,7 +56,7 @@ public final class CartographerBags {
         static final Codec<Storage> CODEC = Entry.CODEC.listOf().fieldOf("maps").xmap(Storage::new,
                 s -> s.slots.entrySet().stream().map(e -> new Entry(e.getKey(), e.getValue())).toList()).codec();
         private final NavigableMap<Long, StoredMap> slots = new TreeMap<>();
-        private Map<Cell, StoredMap> index;
+        private Map<Cell, List<StoredMap>> index;
         private ServerLevel level;
         Storage(List<Entry> saved) { for (Entry entry : saved) slots.put(entry.slot, entry.map); }
         ItemStack get(long slot) { StoredMap entry = slots.get(slot); return entry == null ? ItemStack.EMPTY : entry.stack; }
@@ -75,19 +76,25 @@ public final class CartographerBags {
         }
         ItemStack take(long slot) { var old = slots.remove(slot); if (old == null) return ItemStack.EMPTY; changed(); return old.stack; }
         void changed() { index = null; setDirty(); }
-        Map<Cell, StoredMap> index() {
+        Map<Cell, List<StoredMap>> index() {
             if (index == null) {
-                Map<Cell, StoredMap> built = new HashMap<>();
-                for (StoredMap entry : slots.values()) if (!entry.stack.isEmpty()) built.putIfAbsent(entry.cell(), entry);
+                Map<Cell, List<StoredMap>> built = new HashMap<>();
+                for (StoredMap entry : slots.values()) if (!entry.stack.isEmpty()) {
+                    built.computeIfAbsent(entry.cell(), ignored -> new ArrayList<>()).add(entry);
+                }
                 index = built;
             }
             return index;
         }
         StoredMap at(ServerPlayer player, int scale) {
+            var matches = atAll(player, scale);
+            return matches.isEmpty() ? null : matches.getFirst();
+        }
+        List<StoredMap> atAll(ServerPlayer player, int scale) {
             int width = 128 << scale;
             var chunk = player.chunkPosition();
-            return index().get(new Cell(player.level().dimension(), scale,
-                    Math.floorDiv((chunk.x() << 4) + 72, width), Math.floorDiv((chunk.z() << 4) + 72, width)));
+            return index().getOrDefault(new Cell(player.level().dimension(), scale,
+                    Math.floorDiv((chunk.x() << 4) + 72, width), Math.floorDiv((chunk.z() << 4) + 72, width)), List.of());
         }
     }
 
@@ -120,6 +127,52 @@ public final class CartographerBags {
             session.storage = storage(player.level(), uuid);
         }
         return session.storage;
+    }
+    static Storage carriedStorage(ServerPlayer player, ItemStack bag) {
+        Storage data = heldStorage(player, bag);
+        Session session = SESSIONS.get(player.getUUID());
+        session.carrier = player;
+        if (!session.carried.contains(data)) session.carried.add(data);
+        return data;
+    }
+
+    /** One native terrain update per carrier/tick, shared fairly across bags and map scales. */
+    private static void updateCarriedMaps(Session session) {
+        ServerPlayer player = session.carrier;
+        int count = session.carried.size() * 5;
+        if (count == 0) return;
+        try {
+            if (player.isRemoved() || !player.isAlive() || player.isSpectator()) return;
+            for (int attempt = 0; attempt < count; attempt++) {
+                long cursor = session.mapCursor++;
+                int candidate = (int) (cursor % count);
+                var matches = session.carried.get(candidate / 5).atAll(player, candidate % 5);
+                if (matches.isEmpty()) continue;
+                long pass = cursor / count;
+                var entry = matches.get((int) (pass % matches.size()));
+                var map = MapItem.getSavedData(entry.stack, player.level());
+                if (map == null || map.locked || !map.dimension.equals(player.level().dimension())) continue;
+                // Other holders can remove vanilla tracking for a map hidden inside a bag.
+                // Keep its 16-column traversal advancing even when that tracker is recreated.
+                var tracking = (CartographerBagTrackingAccess) map;
+                boolean alreadyTracked = tracking.gv2$mapPlayers().containsKey(player);
+                var holder = map.getHoldingPlayer(player);
+                holder.step = (int) ((pass / matches.size()) & 15) - 1;
+                try {
+                    ((MapItem) Content.CARTOGRAPHER_BAG).update(player.level(), player, map);
+                } finally {
+                    // Hidden maps need no packet tracker retaining the carrier after they leave.
+                    // Preserve existing trackers for maps actually viewed by this or other players.
+                    if (!alreadyTracked) {
+                        tracking.gv2$mapPlayers().remove(player, holder);
+                        tracking.gv2$mapHolders().remove(holder);
+                    }
+                }
+                break;
+            }
+        } finally {
+            session.carried.clear();
+        }
     }
     static boolean canStore(ServerLevel level, ItemStack stack) {
         if (level == null || stack.isEmpty() || stack.is(Content.CARTOGRAPHER_BAG) || !(stack.getItem() instanceof MapItem)) return false;
@@ -181,6 +234,9 @@ public final class CartographerBags {
         CartographerBagPreview preview;
         UUID bagId;
         Storage storage;
+        ServerPlayer carrier;
+        final List<Storage> carried = new ArrayList<>();
+        long mapCursor;
         void closePreview() { if (preview != null) { preview.close(); preview = null; } }
     }
     public static void initialize() {
@@ -191,7 +247,10 @@ public final class CartographerBags {
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
                 player instanceof ServerPlayer p && swing(p, hand) ? InteractionResult.FAIL : InteractionResult.PASS);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            for (Session session : SESSIONS.values()) if (session.preview != null && !session.preview.tick()) session.closePreview();
+            for (Session session : SESSIONS.values()) {
+                updateCarriedMaps(session);
+                if (session.preview != null && !session.preview.tick()) session.closePreview();
+            }
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             Session session = SESSIONS.remove(handler.player.getUUID()); if (session != null) session.closePreview();

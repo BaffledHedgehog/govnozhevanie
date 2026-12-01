@@ -1,7 +1,7 @@
 {
   "status": "PASS",
-  "checked_at_utc": "2026-12-01T10:18:52.989260+00:00",
-  "sha256": "89cf8474dedbe7eba6ffde7f0d54a83c6d02d727725c44d25db859f9a33cc3c1",
+  "checked_at_utc": "2026-12-01T10:46:03.290297+00:00",
+  "sha256": "0135524b2e4f3ad98bf66450764a4e41985cdd65ac0355ac8d4707f60e6267b4",
   "offline_build": "PASS",
   "native_phases": [
     {
@@ -73,10 +73,10 @@
     "sneak-air-attack displays the four-map private grid": true,
     "preview frames occupy four distinct world positions": true,
     "preview_frame_positions": [
-      "(0.5, 93.5, -1.03125) facing=north map=MapId[id=2147483615]",
-      "(-0.5, 93.5, -1.03125) facing=north map=MapId[id=2147483616]",
-      "(0.5, 92.5, -1.03125) facing=north map=MapId[id=2147483617]",
-      "(-0.5, 92.5, -1.03125) facing=north map=MapId[id=2147483618]"
+      "(0.5, 101.5, -1.03125) facing=north map=MapId[id=2147483615]",
+      "(-0.5, 101.5, -1.03125) facing=north map=MapId[id=2147483616]",
+      "(0.5, 100.5, -1.03125) facing=north map=MapId[id=2147483617]",
+      "(-0.5, 100.5, -1.03125) facing=north map=MapId[id=2147483618]"
     ],
     "second sneak attack removes the grid": true,
     "moving away removes all client-only map frames": true,
@@ -100,5 +100,31 @@
   "server_heap_limit_mib": 2048,
   "client_heap_limit_mib": 1200,
   "remote_deployed": false,
-  "temporary_cleanup": "Blocked by automatic approval review for temporary test JARs and files in .tools; no test servers left running."
+  "temporary_cleanup": "Blocked by automatic approval review for temporary test JARs and files in .tools; no test servers left running.",
+  "background_maps": {
+    "status": "PASS",
+    "real_work_ticks": 256,
+    "checks": [
+      "native bag terrain sampling does not load or generate surrounding chunks",
+      "bag default lore contains every translated instruction line",
+      "all five scales, same-cell sibling maps and a second bag draw while stowed: [scale=0, colors=6400, scale=1, colors=1600, scale=2, colors=400, scale=3, colors=100, scale=4, colors=25, scale=0, colors=6400, scale=0, colors=6400]",
+      "distant maps remain untouched",
+      "stowed bags keep their own model and never expose an in-hand map component",
+      "drawing works with neither hand holding a bag or map",
+      "background-only maps retain no player packet trackers",
+      "at most one map raster changes per carrier/tick across two bags"
+    ]
+  },
+  "lore": {
+    "en_us": {
+      "lines": 8,
+      "max_characters": 55
+    },
+    "ru_ru": {
+      "lines": 8,
+      "max_characters": 56
+    }
+  },
+  "temporary_forceloads_removed": true,
+  "runtime_scope": "Current background drawing and native GUI/render code verified; final subsequent edits only split/reordered translated lore, followed by the full offline build."
 }

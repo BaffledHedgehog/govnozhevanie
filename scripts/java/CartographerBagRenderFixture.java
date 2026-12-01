@@ -24,7 +24,11 @@ public final class CartographerBagRenderFixture implements ModInitializer {
 
     @Override public void onInitialize() {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            if (handler.player.getGameProfile().name().equals("GV2BloomTest")) { player = handler.player; ticks = 0; }
+            if (handler.player.getGameProfile().name().equals("GV2BloomTest")) {
+                player = handler.player; ticks = 0;
+                player.setPermanentlyInvulnerable(true); player.setNoGravity(true); player.resetFallDistance();
+                player.setHealth(player.getMaxHealth());
+            }
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> { if (handler.player == player) cleanup(); });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> cleanup());
@@ -74,7 +78,7 @@ public final class CartographerBagRenderFixture implements ModInitializer {
     }
     private void cleanup() {
         if (player != null) {
-            player.closeContainer(); player.getInventory().clearContent(); player.setNoGravity(false);
+            player.closeContainer(); player.getInventory().clearContent(); player.setNoGravity(false); player.setPermanentlyInvulnerable(false);
             player = null;
         }
     }

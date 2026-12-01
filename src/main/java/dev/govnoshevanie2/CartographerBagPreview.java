@@ -56,7 +56,7 @@ final class CartographerBagPreview implements AutoCloseable {
         for (var entry : storage.index().entrySet()) {
             var cell = entry.getKey();
             if (cell.scale() != scale || !cell.dimension().equals(player.level().dimension())) continue;
-            sources.put(key(cell.x(), cell.z()), entry.getValue());
+            sources.put(key(cell.x(), cell.z()), entry.getValue().getFirst());
             minX = Math.min(minX, cell.x()); maxX = Math.max(maxX, cell.x());
             minZ = Math.min(minZ, cell.z()); maxZ = Math.max(maxZ, cell.z());
         }
