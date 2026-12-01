@@ -30,7 +30,7 @@ if (![string]::IsNullOrWhiteSpace([string]$redirectConfig.motd)) {
         if ([int][char]$_ -gt 127) { '\u{0:x4}' -f [int][char]$_ } else { [string]$_ }
     })
     $motdLine = 'motd=' + $escapedMotd
-    # Keep the local dedicated server's advertised MOTD aligned with the remote server.
+    # Use the local redirect MOTD for both dedicated status and LAN announcements.
     if ($propertyLines -match '^motd=') {
         $propertyLines = @($propertyLines | ForEach-Object { if ($_ -match '^motd=') { $motdLine } else { $_ } })
     } else { $propertyLines += $motdLine }
