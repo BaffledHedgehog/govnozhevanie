@@ -26,13 +26,13 @@ public final class PistonJumpClientProbe implements ClientModInitializer {
     private static final Path STATE = WORK.resolve("state.json");
     private static final Path ACK = WORK.resolve("client-ack.json");
     private static final Path RESULT = WORK.resolve("client-result.json");
-    private static final List<TrialResult> TRIALS = new ArrayList<>(4);
+    private static final List<TrialResult> TRIALS = new ArrayList<>(7);
     private static final List<String> CORRECTIONS = new ArrayList<>(32);
     private static String runId;
     private static String stage = "";
     private static int trialIndex = -1;
-    private static int ticks, settledTicks, stageTicks, jumpHeld, trialCorrections, flightCorrections;
-    private static int trialSamples, groundedSamples;
+    private static int ticks, settledTicks, stageTicks, jumpHeld, trialCorrections, settledCorrections, flightCorrections;
+    private static int trialSamples, groundedSamples, movingBlockEntitiesPeak;
     private static double baselineY, maxY, minY;
     private static boolean readyWritten, finished, sawMovingLodestone, authenticated, baselineOnGround, armedAckWritten;
 
@@ -46,6 +46,8 @@ public final class PistonJumpClientProbe implements ClientModInitializer {
         if (finished) return;
         if (stage.equals("trial")) {
             trialCorrections++;
+            System.out.println("[piston-jump-client] correction trial="+trialIndex+" age="+stageTicks+" id="+packetId+" xyz="+x+","+y+","+z);
+            if (stageTicks >= 40) settledCorrections++;
             CORRECTIONS.add("trial," + trialIndex + "," + ticks + "," + packetId + "," + x + "," + y + "," + z);
         } else if (stage.equals("flight")) {
             flightCorrections++;
@@ -61,10 +63,12 @@ public final class PistonJumpClientProbe implements ClientModInitializer {
         if (server != null && server.getResourcePackStatus() != ServerData.ServerPackStatus.ENABLED)
             server.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
         if (mc.player == null || mc.level == null) { settledTicks = 0; return; }
+        if (mc.player.isDeadOrDying()) { mc.player.respawn(); return; }
         if (mc.gui.screen() != null || mc.gui.overlay() != null) {
             releaseJump(mc); settledTicks = 0; return;
         }
         if (!authenticated) {
+            mc.player.connection.sendCommand("register gv2-isolated-render gv2-isolated-render");
             mc.player.connection.sendCommand("login gv2-isolated-render");
             authenticated = true;
         }
@@ -75,14 +79,13 @@ public final class PistonJumpClientProbe implements ClientModInitializer {
             runId = ready.get("runId").getAsString();
         }
         if (!readyWritten) {
-            if (!mc.player.onGround()) { settledTicks = 0; return; }
             if (++settledTicks < 60) return;
             JsonObject marker = json("runId", runId);
             marker.addProperty("settledTicks", settledTicks);
             marker.addProperty("clientTick", ticks);
             write(CLIENT_READY, marker);
             readyWritten = true;
-            System.out.println("[piston-jump-client] fresh settled marker written");
+            System.out.println("[piston-jump-client] stable client marker written");
         }
 
         JsonObject command = read(STATE);
@@ -92,10 +95,11 @@ public final class PistonJumpClientProbe implements ClientModInitializer {
             if (nextStage.equals("armed") && trialIndex != nextTrial && !hasResult(nextTrial)) {
                 stage = "armed"; trialIndex = nextTrial; stageTicks = 0; armedAckWritten = false;
                 trialSamples = groundedSamples = trialCorrections = 0;
+                movingBlockEntitiesPeak = 0;
                 sawMovingLodestone = false;
             } else if (nextStage.equals("trial") && trialIndex == nextTrial && !hasResult(nextTrial) && !stage.equals("trial")) {
                 stage = "trial"; trialIndex = nextTrial; stageTicks = 0; jumpHeld = 0;
-                trialCorrections = 0;
+                trialCorrections = settledCorrections = 0;
             } else if (nextStage.equals("flight") && !stage.equals("flight")) {
                 releaseJump(mc); stage = "flight"; stageTicks = 0; flightCorrections = 0;
                 System.out.println("[piston-jump-client] positive flight control started");
@@ -104,7 +108,7 @@ public final class PistonJumpClientProbe implements ClientModInitializer {
 
         if (stage.equals("armed")) {
             stageTicks++;
-            if (!armedAckWritten && stageTicks >= 5 && (mc.player.onGround() || stageTicks >= 40)) {
+            if (!armedAckWritten && stageTicks >= 20 && (mc.player.onGround() || stageTicks >= 40)) {
                 baselineY = mc.player.getY(); maxY = baselineY; minY = baselineY;
                 baselineOnGround = mc.player.onGround();
                 writeAck("armed", trialIndex);
@@ -117,7 +121,7 @@ public final class PistonJumpClientProbe implements ClientModInitializer {
             maxY = Math.max(maxY, y); minY = Math.min(minY, y);
             trialSamples++;
             if (mc.player.onGround()) groundedSamples++;
-            if (stageTicks <= 2) {
+            if (trialIndex != 2 && trialIndex != 3 && trialIndex != 5 && trialIndex != 6 && stageTicks <= 2) {
                 mc.options.keyJump.setDown(true);
                 jumpHeld++;
             } else releaseJump(mc);
@@ -136,13 +140,19 @@ public final class PistonJumpClientProbe implements ClientModInitializer {
     }
 
     private static void observeMovingLodestone(Minecraft mc) {
-        for (int x = 72; x <= 74; x++) for (int y = 249; y <= 252; y++) {
+        int movingCount = 0;
+        for (int x = 72; x <= 74; x++) for (int y = 249; y <= 274; y++) {
             BlockPos pos = new BlockPos(x, y, 50);
             if (mc.level.getBlockEntity(pos) instanceof PistonMovingBlockEntity moving
                     && (moving.getMovedState().is(Blocks.LODESTONE)
+                    || moving.getMovedState().is(Blocks.STONE)
                     || moving.getMovedState().is(Blocks.NOTE_BLOCK)
-                    && moving.getMovedState().getValue(NoteBlock.NOTE) > 0)) sawMovingLodestone = true;
+                    && moving.getMovedState().getValue(NoteBlock.NOTE) > 0)) {
+                sawMovingLodestone = true;
+                movingCount++;
+            }
         }
+        movingBlockEntitiesPeak = Math.max(movingBlockEntitiesPeak, movingCount);
     }
 
     private static void completeTrial(Minecraft mc) {
@@ -151,8 +161,12 @@ public final class PistonJumpClientProbe implements ClientModInitializer {
         JsonObject result = new JsonObject();
         result.addProperty("index", trialIndex);
         result.addProperty("direction", trialIndex < 2 ? "east" : "up");
-        result.addProperty("action", (trialIndex == 1 || trialIndex == 3) ? "retract" : "extend");
+        result.addProperty("action", (trialIndex == 1 || trialIndex == 4) ? "retract" : "extend");
+        result.addProperty("moved_block", trialIndex == 3 ? "govnoshevanie2:serenotenous_ore"
+                : trialIndex >= 5 ? "minecraft:stone" : "minecraft:lodestone");
+        result.addProperty("stack_height", trialIndex == 5 ? 13 : trialIndex == 6 ? 20 : 1);
         result.addProperty("jump_input_ticks", jumpHeld);
+        result.addProperty("jump_requested", trialIndex != 2 && trialIndex != 3 && trialIndex != 5 && trialIndex != 6);
         result.addProperty("baseline_y", baselineY);
         result.addProperty("max_y", maxY);
         result.addProperty("min_y", minY);
@@ -161,11 +175,15 @@ public final class PistonJumpClientProbe implements ClientModInitializer {
         result.addProperty("grounded_samples", groundedSamples);
         result.addProperty("baseline_on_ground", baselineOnGround);
         result.addProperty("moving_lodestone_be_observed", sawMovingLodestone);
+        result.addProperty("moving_block_entities_peak", movingBlockEntitiesPeak);
         result.addProperty("correction_packets", trialCorrections);
-        result.addProperty("passed", baselineOnGround && rise > .8 && trialCorrections == 0 && sawMovingLodestone);
+        result.addProperty("settled_correction_packets", settledCorrections);
+        result.addProperty("passed", baselineOnGround && rise > .8 && trialCorrections == 0
+                && settledCorrections == 0 && sawMovingLodestone);
         TRIALS.add(new TrialResult(result));
         System.out.println("[piston-jump-client] trial=" + trialIndex + " rise=" + rise
-                + " corrections=" + trialCorrections + " moving_lodestone=" + sawMovingLodestone);
+                + " corrections=" + trialCorrections + " settled_corrections=" + settledCorrections
+                + " moving_lodestone=" + sawMovingLodestone);
         stage = "waiting"; stageTicks = 0;
         writeAck("trial_done", trialIndex);
     }

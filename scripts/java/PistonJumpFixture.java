@@ -29,32 +29,42 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.UUID;
 
 /** Disposable native-piston and Grim correction fixture for a vanilla client. */
 public final class PistonJumpFixture implements ModInitializer {
-    private static final String PLAYER_NAME = "GV2BloomTest";
+    private static final String PLAYER_NAME = "GV2PistonTest";
     private static final int X = 72, Z = 50, FLOOR_Y = 248;
     private static final List<Trial> TRIALS = List.of(
-            new Trial(Direction.EAST, false), new Trial(Direction.EAST, true),
-            new Trial(Direction.UP, false), new Trial(Direction.UP, true));
+            new Trial(Direction.EAST, false, false), new Trial(Direction.EAST, true, false),
+            new Trial(Direction.UP, false, false), new Trial(Direction.UP, false, true),
+            new Trial(Direction.UP, true, false),
+            new Trial(Direction.UP, false, false, 13),
+            new Trial(Direction.UP, false, false, 20));
     private final Map<BlockPos, BlockState> originals = new LinkedHashMap<>();
     private final List<ChunkPos> addedForceload = new ArrayList<>(1);
     private final JsonArray serverTrialReports = new JsonArray();
+    private JsonArray verticalCarryTrace = new JsonArray();
     private JsonObject preFlightGrimState = new JsonObject();
     private JsonObject activeGrimBefore = new JsonObject();
-    private Path work, stateFile, readyFile, ackFile, resultFile;
+    private final UUID noContactProbe = UUID.randomUUID();
+    private Path work, stateFile, readyFile, ackFile, resultFile, stopFile;
     private String runId;
     private MinecraftServer server;
     private ServerLevel level, returnLevel;
     private ServerPlayer player;
-    private Vec3 returnPosition;
-    private float returnYaw, returnPitch;
+    private Vec3 returnPosition, returnVelocity;
+    private float returnYaw, returnPitch, returnHealth, returnSaturation;
+    private double returnFallDistance;
+    private int returnFood, returnFireTicks;
     private GameType returnMode;
-    private boolean returnFlying, returnMayfly;
+    private boolean returnFlying, returnMayfly, returnInvulnerable;
     private boolean fixtureWritten, finished, prepared, arming, active, flight;
     private boolean serverBaselineGrounded, grimMonitored;
+    private boolean pistonGraceBefore, sawPistonGrace, pistonGraceExpired;
     private double serverBaselineY, serverMaxY, serverMinY;
     private int age, trialIndex = -1, phaseTicks;
+    private int lastPistonGraceTick = -1;
 
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(this::start);
@@ -76,6 +86,7 @@ public final class PistonJumpFixture implements ModInitializer {
         readyFile = work.resolve("client-ready.json");
         ackFile = work.resolve("client-ack.json");
         resultFile = work.resolve("client-result.json");
+        stopFile = work.resolve("piston-jump-stop.json");
         runId = Long.toUnsignedString(System.currentTimeMillis()) + "-" + Integer.toHexString(System.identityHashCode(this));
         ChunkPos chunk = new ChunkPos(X >> 4, Z >> 4);
         if (!level.getForceLoadedChunks().contains(chunk.pack())) {
@@ -89,12 +100,18 @@ public final class PistonJumpFixture implements ModInitializer {
 
     private void tick(MinecraftServer ticking) {
         if (finished || ticking != server) return;
+        if (matching(stopFile, "runId", runId)) { finish("STOPPED"); return; }
         if (++age > 3200) { finish("TIMEOUT"); return; }
         if (player == null) {
             player = server.getPlayerList().getPlayerByName(PLAYER_NAME);
             if (player == null) return;
             returnPosition = player.position(); returnYaw = player.getYRot(); returnPitch = player.getXRot();
+            returnVelocity = player.getDeltaMovement(); returnHealth = player.getHealth();
+            returnFood = player.getFoodData().getFoodLevel(); returnSaturation = player.getFoodData().getSaturationLevel();
+            returnFireTicks = player.getRemainingFireTicks(); returnFallDistance = player.fallDistance;
             returnLevel = player.level(); returnMode = player.gameMode.getGameModeForPlayer();
+            returnInvulnerable = player.getAbilities().invulnerable;
+            player.getAbilities().invulnerable = true; player.onUpdateAbilities();
             returnFlying = player.getAbilities().flying; returnMayfly = player.getAbilities().mayfly;
             player.setGameMode(GameType.SURVIVAL);
             player.getAbilities().flying = false; player.getAbilities().mayfly = false; player.onUpdateAbilities();
@@ -116,6 +133,9 @@ public final class PistonJumpFixture implements ModInitializer {
             serverBaselineY = serverMaxY = serverMinY = player.getY();
             serverBaselineGrounded = player.onGround();
             activeGrimBefore = grimSnapshot(currentGrimPlayer());
+            pistonGraceBefore = PistonMovementGrace.exempts(player.getUUID());
+            sawPistonGrace = false; pistonGraceExpired = false; lastPistonGraceTick = -1;
+            verticalCarryTrace = new JsonArray();
             if (trial.retract) set(powerPos(trial.direction), Blocks.AIR.defaultBlockState());
             else set(powerPos(trial.direction), Blocks.REDSTONE_BLOCK.defaultBlockState());
             active = true; arming = false; phaseTicks = 0;
@@ -124,17 +144,35 @@ public final class PistonJumpFixture implements ModInitializer {
             return;
         }
         if (active) {
+            Trial trial = TRIALS.get(trialIndex);
             serverMaxY = Math.max(serverMaxY, player.getY());
             serverMinY = Math.min(serverMinY, player.getY());
+            if ((trialIndex == 2 || trialIndex == 3 || trialIndex == 5 || trialIndex == 6)
+                    && verticalCarryTrace.size() < 16) traceVerticalCarry(trial);
+            if (PistonMovementGrace.exempts(player.getUUID())) {
+                sawPistonGrace = true;
+                lastPistonGraceTick = server.getTickCount();
+            } else if (sawPistonGrace && lastPistonGraceTick >= 0
+                    && server.getTickCount() - lastPistonGraceTick >= 20) {
+                pistonGraceExpired = true;
+            }
             if (matching(ackFile, "runId", runId, "trial", trialIndex, "stage", "trial_done")) {
-                Trial trial = TRIALS.get(trialIndex);
                 JsonObject report = new JsonObject();
                 report.addProperty("index", trialIndex); report.addProperty("direction", trial.direction.getName());
                 report.addProperty("action", trial.retract ? "retract" : "extend");
+                report.addProperty("moved_block", movedBlockName(trial));
+                report.addProperty("stack_height", trial.stackHeight);
                 report.addProperty("baseline_y", serverBaselineY); report.addProperty("max_y", serverMaxY);
                 report.addProperty("min_y", serverMinY); report.addProperty("rise", serverMaxY - serverBaselineY);
                 report.addProperty("baseline_on_ground", serverBaselineGrounded);
+                report.addProperty("piston_grace_before_contact", pistonGraceBefore);
+                report.addProperty("piston_grace_expected", expectsPistonGrace(trialIndex));
+                report.addProperty("piston_grace_observed", sawPistonGrace);
+                report.addProperty("piston_grace_expired_after_20_ticks", pistonGraceExpired);
+                report.addProperty("no_contact_dummy_uuid_exempt", PistonMovementGrace.exempts(noContactProbe));
                 report.addProperty("final_on_ground", player.onGround());
+                if (trialIndex == 2 || trialIndex == 3 || trialIndex == 5 || trialIndex == 6)
+                    report.add("vertical_carry_trace", verticalCarryTrace);
                 JsonObject grimAfter = grimSnapshot(currentGrimPlayer());
                 report.add("grim_before", activeGrimBefore);
                 report.add("grim_after", grimAfter);
@@ -169,10 +207,11 @@ public final class PistonJumpFixture implements ModInitializer {
     }
 
     private boolean prepareFootprint() {
-        List<BlockPos> cells = new ArrayList<>(45);
+        List<BlockPos> cells = new ArrayList<>(160);
         for (int x = X - 2; x <= X + 2; x++) for (int z = Z - 2; z <= Z + 2; z++) cells.add(new BlockPos(x, FLOOR_Y, z));
         for (int y = FLOOR_Y + 1; y <= FLOOR_Y + 4; y++)
             for (int x = X - 2; x <= X + 3; x++) for (int z = Z - 2; z <= Z + 2; z++) cells.add(new BlockPos(x, y, z));
+        for (int y = FLOOR_Y + 5; y <= FLOOR_Y + 23; y++) cells.add(new BlockPos(X, y, Z));
         for (BlockPos pos : cells) {
             if (!level.getBlockState(pos).isAir() || level.getBlockEntity(pos) != null) {
                 System.err.println("[piston-jump-fixture] occupied cell " + pos + "=" + level.getBlockState(pos));
@@ -192,8 +231,11 @@ public final class PistonJumpFixture implements ModInitializer {
         trialIndex = index; phaseTicks = 0;
         Trial trial = TRIALS.get(index);
         BlockPos base = basePos(trial.direction);
+        BlockState movedState = movedState(trial);
         set(base, Blocks.STICKY_PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, trial.direction));
-        set(sourcePos(trial.direction), Blocks.LODESTONE.defaultBlockState());
+        set(sourcePos(trial.direction), movedState);
+        if (trial.direction == Direction.UP) for (int i = 1; i < trial.stackHeight; i++)
+            set(sourcePos(trial.direction).above(i), movedState);
         if (!trial.retract) {
             teleportToTrial(trial);
             System.out.println("[piston-jump-fixture] prepared trial=" + index + " extend");
@@ -204,16 +246,45 @@ public final class PistonJumpFixture implements ModInitializer {
     }
 
     private boolean isExtendedResting(Trial trial) {
-        BlockPos destination = destinationPos(trial.direction);
-        return level.getBlockState(destination).is(Blocks.LODESTONE)
-                && level.getBlockEntity(destination) == null
-                && level.getBlockState(basePos(trial.direction)).getValue(PistonBaseBlock.EXTENDED)
-                && movingEntity(trial.direction) == null;
+        BlockState movedState = movedState(trial);
+        for (int i = 0; i < trial.stackHeight; i++) {
+            BlockPos destination = destinationPos(trial.direction).above(i);
+            if (!level.getBlockState(destination).is(movedState.getBlock()) || level.getBlockEntity(destination) != null)
+                return false;
+        }
+        return level.getBlockState(basePos(trial.direction)).getValue(PistonBaseBlock.EXTENDED)
+                && movingEntity(trial) == null;
+    }
+
+    private void traceVerticalCarry(Trial trial) {
+        PistonMovingBlockEntity moving = null;
+        int movingCount = 0;
+        for (PistonMovingBlockEntity candidate : movingEntities(trial)) {
+            movingCount++;
+            if (moving == null || candidate.getBlockPos().getY() > moving.getBlockPos().getY()) moving = candidate;
+        }
+        if (moving == null) return;
+        BlockPos blockPos = moving.getBlockPos();
+        double platformTop = blockPos.getY() + moving.getYOff(1.0F)
+                + moving.getMovedState().getCollisionShape(level, blockPos).bounds().maxY;
+        JsonObject sample = new JsonObject();
+        sample.addProperty("server_tick", server.getTickCount());
+        sample.addProperty("progress", moving.getProgress(1.0F));
+        sample.addProperty("moved_block", movedBlockName(trial));
+        sample.addProperty("moving_block_entities", movingCount);
+        sample.addProperty("block_x", blockPos.getX());
+        sample.addProperty("block_y", blockPos.getY());
+        sample.addProperty("block_z", blockPos.getZ());
+        sample.addProperty("platform_top_y", platformTop);
+        sample.addProperty("player_feet_y", player.getBoundingBox().minY);
+        sample.addProperty("feet_minus_top", player.getBoundingBox().minY - platformTop);
+        sample.addProperty("player_on_ground", player.onGround());
+        verticalCarryTrace.add(sample);
     }
 
     private void teleportToTrial(Trial trial) {
         double x = X + .5, y = trial.direction == Direction.UP
-                ? FLOOR_Y + (trial.retract ? 4 : 3) : FLOOR_Y + 2;
+                ? FLOOR_Y + trial.stackHeight + 2 + (trial.retract ? 1 : 0) : FLOOR_Y + 2;
         if (trial.direction == Direction.EAST) x = X + (trial.retract ? 2.5 : 1.5);
         player.teleportTo(level, x, y, Z + .5, Set.of(), 0, 0, false);
         player.setDeltaMovement(Vec3.ZERO); player.resetFallDistance();
@@ -287,17 +358,40 @@ public final class PistonJumpFixture implements ModInitializer {
     private List<BlockPos> rigPositions() {
         List<BlockPos> result = new ArrayList<>(8);
         for (int x = X; x <= X + 2; x++) for (int y = FLOOR_Y + 1; y <= FLOOR_Y + 3; y++) result.add(new BlockPos(x, y, Z));
+        for (int y = FLOOR_Y + 4; y <= FLOOR_Y + 23; y++) result.add(new BlockPos(X, y, Z));
         result.add(new BlockPos(X, FLOOR_Y + 1, Z + 1));
         result.add(new BlockPos(X + 1, FLOOR_Y + 1, Z));
         return result;
     }
 
-    private PistonMovingBlockEntity movingEntity(Direction direction) {
-        for (BlockPos pos : List.of(sourcePos(direction), destinationPos(direction))) {
-            if (level.getBlockEntity(pos) instanceof PistonMovingBlockEntity moving
-                    && moving.getMovedState().is(Blocks.LODESTONE)) return moving;
-        }
+    private PistonMovingBlockEntity movingEntity(Trial trial) {
+        for (PistonMovingBlockEntity moving : movingEntities(trial)) return moving;
         return null;
+    }
+
+    private List<PistonMovingBlockEntity> movingEntities(Trial trial) {
+        List<PistonMovingBlockEntity> result = new ArrayList<>(trial.stackHeight);
+        List<BlockPos> positions;
+        if (trial.direction == Direction.UP) {
+            positions = new ArrayList<>(trial.stackHeight + 2);
+            for (int i = -1; i <= trial.stackHeight; i++) positions.add(sourcePos(trial.direction).above(i));
+        } else positions = List.of(sourcePos(trial.direction), destinationPos(trial.direction));
+        BlockState movedState = movedState(trial);
+        for (BlockPos pos : positions) {
+            if (level.getBlockEntity(pos) instanceof PistonMovingBlockEntity moving
+                    && moving.getMovedState().is(movedState.getBlock())) result.add(moving);
+        }
+        return result;
+    }
+
+    private BlockState movedState(Trial trial) {
+        return trial.customBlock ? Content.ORE.defaultBlockState()
+                : trial.stackHeight > 1 ? Blocks.STONE.defaultBlockState() : Blocks.LODESTONE.defaultBlockState();
+    }
+
+    private String movedBlockName(Trial trial) {
+        return trial.customBlock ? "govnoshevanie2:serenotenous_ore"
+                : trial.stackHeight > 1 ? "minecraft:stone" : "minecraft:lodestone";
     }
 
     private BlockPos basePos(Direction direction) { return new BlockPos(X, FLOOR_Y + 1, Z); }
@@ -350,10 +444,27 @@ public final class PistonJumpFixture implements ModInitializer {
                 player.teleportTo(returnLevel, returnPosition.x, returnPosition.y, returnPosition.z, Set.of(), returnYaw, returnPitch, false);
                 player.setGameMode(returnMode); player.getAbilities().flying = returnFlying;
                 player.getAbilities().mayfly = returnMayfly; player.onUpdateAbilities();
+                player.getAbilities().invulnerable = returnInvulnerable; player.onUpdateAbilities();
+                player.setHealth(Math.min(returnHealth, player.getMaxHealth()));
+                player.getFoodData().setFoodLevel(returnFood); player.getFoodData().setSaturation(returnSaturation);
+                player.setRemainingFireTicks(returnFireTicks); player.fallDistance = returnFallDistance;
+                if (returnVelocity != null) player.setDeltaMovement(returnVelocity);
+                player.inventoryMenu.broadcastFullState();
             }
             JsonObject report = new JsonObject();
             report.addProperty("runId", runId == null ? "none" : runId);
             report.addProperty("status", status); report.addProperty("grimMonitored", grimMonitored);
+            report.addProperty("no_contact_dummy_uuid_exempt", PistonMovementGrace.exempts(noContactProbe));
+            boolean graceChecksPassed = !PistonMovementGrace.exempts(noContactProbe);
+            for (int i = 0; i < serverTrialReports.size(); i++) {
+                JsonObject trial = serverTrialReports.get(i).getAsJsonObject();
+                boolean graceExpected = trial.get("piston_grace_expected").getAsBoolean();
+                graceChecksPassed &= !trial.get("no_contact_dummy_uuid_exempt").getAsBoolean()
+                        && (!graceExpected || (!trial.get("piston_grace_before_contact").getAsBoolean()
+                        && trial.get("piston_grace_observed").getAsBoolean()
+                        && trial.get("piston_grace_expired_after_20_ticks").getAsBoolean()));
+            }
+            report.addProperty("piston_grace_checks_passed", graceChecksPassed);
             report.add("preFlightGrimState", preFlightGrimState);
             report.add("trials", serverTrialReports);
             writeJson(work.resolve("server-result.json"), report);
@@ -366,5 +477,12 @@ public final class PistonJumpFixture implements ModInitializer {
     }
 
     private void cleanup() { if (!finished && level != null) finish("STOPPING"); }
-    private record Trial(Direction direction, boolean retract) {}
+    private static boolean expectsPistonGrace(int trial) {
+        return trial == 0 || trial == 2 || trial == 3 || trial == 5 || trial == 6;
+    }
+    private record Trial(Direction direction, boolean retract, boolean customBlock, int stackHeight) {
+        private Trial(Direction direction, boolean retract, boolean customBlock) {
+            this(direction, retract, customBlock, 1);
+        }
+    }
 }

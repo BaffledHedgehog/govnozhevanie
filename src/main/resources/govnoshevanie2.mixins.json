@@ -149,7 +149,8 @@
     "PathNavigationRegionAccess",
     "FurnaceMinecartSpeedMixin",
     "FurnaceMinecartCollisionMomentumMixin",
-    "BlockPlacementStackSyncMixin"
+    "BlockPlacementStackSyncMixin",
+    "PistonMovementPacketGraceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

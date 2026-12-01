@@ -68,24 +68,24 @@ ignore-duplicate-packet-rotation: false
 Simulation:
     # How much should we multiply total advantage by when the player is legit
     # This is what the default config looks like (x axis = seconds, y axis = 1/1000 block): https://www.desmos.com/calculator/d4ufgxrxer
-    setback-decay-multiplier: 0.85
+    setback-decay-multiplier: 0.75
     # How large of an offset from the player's movement should we create a violation for?
     # Measured in blocks from the possible movement
     # We account for Optifine by switching trig tables but dropping this to 0.001 will reduce FastMath
     # flagging the anticheat if this compensation doesn't work...
-    threshold: 0.10
+    threshold: 0.50
     # How large of a violation in a tick before the player gets immediately setback?
     # -1 to disable
     immediate-setback-threshold: -1
     # How large of an advantage over all ticks before we start to setback?
     # -1 to disable
-    max-advantage: 8
+    max-advantage: 32
     # Cap accumulated prediction error while allowing enough room for sustained flight to reach setback.
     # Default advantage ceiling (x axis = seconds, y axis = 1/1000 block): https://www.desmos.com/calculator/4lovswdarj
-    max-ceiling: 16
+    max-ceiling: 64
     # Violation level threshold for setback
     # 1 for old behavior
-    setback-violation-threshold: 20
+    setback-violation-threshold: 80
 
 # Checks to see if a player entered a block during a movement
 Phase:

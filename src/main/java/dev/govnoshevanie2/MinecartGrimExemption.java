@@ -24,6 +24,7 @@ public final class MinecartGrimExemption {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) refresh(player);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> RIDING.clear());
+        PistonMovementGrace.initialize();
     }
 
     public static void refresh(Entity entity) {
@@ -35,7 +36,9 @@ public final class MinecartGrimExemption {
 
     public static boolean exempts(Object grimPlayer) {
         return grimPlayer instanceof GrimPlayerIdentity identity
-                && (RIDING.contains(identity.govnoshevanie2$uuid()) || DragonChestplate.isBoosting(identity.govnoshevanie2$uuid()));
+                && (RIDING.contains(identity.govnoshevanie2$uuid())
+                || DragonChestplate.isBoosting(identity.govnoshevanie2$uuid())
+                || PistonMovementGrace.exempts(identity.govnoshevanie2$uuid()));
     }
 
     public interface GrimPlayerIdentity {
