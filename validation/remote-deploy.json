@@ -1,31 +1,16 @@
 {
-  "status": "PASS",
-  "mod_sha256": "ab46f76a36d8bd6dd8f9a91f1404c06664ab268b37d1c7eaef4b0a3b1c4bad01",
-  "lss_sha256": "d7dccb4c01035cc8fc1c28bdc91d7f4fc4c18112ab7960e8df765ddd928a6b87",
-  "backup": "backups/gv2-deploy-previous.tar.gz",
-  "backup_bytes": 141110382,
-  "clean_shutdown": true,
-  "source_commit": "66f2eb9",
-  "config_commit": "7883639",
-  "build": "full offline build PASS",
-  "remote_startup": "PASS",
-  "protocol_login_configuration_play": "PASS (5 seconds; render not tested)",
-  "resource_pack": {
-    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+d412677fdb6e3702a19cf94cb85a09f7ab042d39.zip",
-    "http_status": 200,
-    "content_type": "application/zip",
-    "sha1": "d412677fdb6e3702a19cf94cb85a09f7ab042d39",
-    "bytes": 767416,
-    "exact_match": true,
-    "assets": {
-      "zip_entries": 129,
-      "required_assets": 75,
-      "missing_assets": [],
-      "invalid_json": [],
-      "missing_references": []
-    }
-  },
-  "session_timeout_seconds": 31536000000000,
-  "remote_session_readback": true,
-  "errors": []
+  "checked_at_utc": "2026-12-01T00:03:42.948171+00:00",
+  "host": "d12.joinserver.xyz:25916",
+  "commit": "e215cd3",
+  "sha256": "a49562da2a6c76a5a77c57572ee4e39dc16d719405b26f92ca1cc6da7fae2301",
+  "single_content_jar": [
+    "govnoshevanie2-0.1.0.jar"
+  ],
+  "clean_stop_and_ledger_save": true,
+  "startup_ready": true,
+  "resource_pack_generated": true,
+  "startup_errors": [],
+  "minecraft_status_version": "26.3",
+  "minecraft_status_protocol": 777,
+  "checks_scope": "Native server startup, remote JAR checksum, resource-pack generation and Minecraft status. Gameplay/client checks were performed locally before deployment."
 }
