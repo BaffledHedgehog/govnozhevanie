@@ -1,14 +1,24 @@
 {
-  "checked_at_utc": "2026-12-01T01:47:17.274909+00:00",
+  "checked_at_utc": "2026-12-01T23:58:08.142014+00:00",
   "host": "d12.joinserver.xyz:25916",
-  "commit": "23670e2",
-  "sha256": "648c87704a341e7c0cc60249b615f76cc15103f14d9a3b238eedc60bf25f792f",
+  "commit": "a104a20",
+  "sha256": "ded01d654d07648c7b99091edb8358adcf0c1e0bab258ff6898ad11a0f61a188",
   "clean_stop_and_ledger_save": true,
   "startup_ready": true,
   "startup_errors": [],
-  "generated_resource_pack_legacy_titles": {
-    "en_us": 7,
-    "ru_ru": 7
-  },
-  "scope": "Remote JAR checksum, startup log and generated pack translation checks. Local dedicated-server report: recipe-book-titles.json."
+  "generated_resource_pack_bytes": 1466968,
+  "generated_pack_pencil_sign_translation_keys": true,
+  "generated_pack_nvidium_include_fixed": true,
+  "local_client_checks": [
+    "piston movement and positive flight control",
+    "scope five entity types with Nvidium",
+    "furnace quick move and blast cooking",
+    "Grim nether and End dimension resync"
+  ],
+  "local_native_checks": [
+    "packager shulker skip and legacy unloading",
+    "map color cache cold restart and production raw backfill"
+  ],
+  "remote_gameplay_tested": false,
+  "scope": "Remote JAR checksum, startup log and generated pack checks; gameplay checks were performed on the isolated local server."
 }
