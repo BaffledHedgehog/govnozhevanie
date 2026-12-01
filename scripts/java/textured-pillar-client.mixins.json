@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.govnoshevanie2.pillarsync.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["TexturedPillarClientMixin", "TexturedPillarSoundClientMixin"],
+  "injectors": {"defaultRequire": 1}
+}

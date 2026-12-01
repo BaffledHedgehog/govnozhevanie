@@ -184,6 +184,15 @@ public final class Content {
         // vanilla wood sounds remain available through the aliases and custom blocks can
         // emit their actual server-side stone sound exactly once.
         SoundPatcher.convertIntoServerSound(SoundType.WOOD);
+        // A piston may change placement validity after the client predicted its
+        // click. Use the existing Polymer aliases for placement sounds so only
+        // accepted server placements play, including for the placing player.
+        var placementSounds = new java.util.HashSet<SoundEvent>();
+        for (Block block : BuiltInRegistries.BLOCK) {
+            SoundEvent sound = block.defaultBlockState().getSoundType().getPlaceSound();
+            if (sound.location().getNamespace().equals("minecraft") && placementSounds.add(sound))
+                SoundPatcher.convertIntoServerSound(sound);
+        }
         SoundPatcher.convertIntoServerSound(net.minecraft.sounds.SoundEvents.SPYGLASS_USE);
         summonMob("phaseleon_zombie", EntityTypes.ZOMBIE, PhaseleonZombie::prepareSummon);
         summonMob("resonant_creeper", EntityTypes.CREEPER, ResonantCreeper::prepareSummon);

@@ -148,7 +148,8 @@
     "CopperPathCostMixin",
     "PathNavigationRegionAccess",
     "FurnaceMinecartSpeedMixin",
-    "FurnaceMinecartCollisionMomentumMixin"
+    "FurnaceMinecartCollisionMomentumMixin",
+    "BlockPlacementStackSyncMixin"
   ],
   "injectors": {
     "defaultRequire": 1
