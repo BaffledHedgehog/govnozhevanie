@@ -1,0 +1,187 @@
+{
+  "status": "PASS",
+  "checked_at_utc": "2026-12-01T13:50:53.732534+00:00",
+  "sha256": "d2314c033ae65fb05406169be23f2885416b477727ba751172be30b290a1986d",
+  "offline_build": "PASS",
+  "native": {
+    "status": "PASS",
+    "checks": [
+      "jump held from ground does not start flight PASS",
+      "ground-held jump remains non-triggering after takeoff PASS",
+      "fresh airborne jump edge starts fall-protected flight PASS",
+      "native player save persists fall protection PASS",
+      "native player save persists remaining tick charge PASS",
+      "fall immunity survives player NBT reload while airborne PASS",
+      "native fall damage pipeline is blocked after state reload PASS",
+      "one airborne press sustains twenty boost ticks without more input packets PASS",
+      "paused acceleration does not recharge in the air PASS",
+      "held airborne press resumes after sprint resumes without another jump click PASS",
+      "released jump stops consuming charge in midair PASS",
+      "partial charge can be reused before full refill PASS",
+      "exactly one hundred active ticks exhaust and lock the reserve PASS",
+      "exhaustion lock survives a save and reload PASS",
+      "ground regeneration keeps an exhausted reserve locked PASS",
+      "new airborne presses cannot bypass exhaustion or recharge in air PASS",
+      "recharging to ninety nine stays locked even while sprinting PASS",
+      "full one hundred tick reserve releases the exhaustion lock PASS",
+      "ground contact invalidates the previously held airborne press PASS",
+      "fresh airborne hold works after full recharge PASS"
+    ]
+  },
+  "real_client": {
+    "equippable_asset": "govnoshevanie2:dragon",
+    "equippable_component": true,
+    "game_mode": "SURVIVAL",
+    "fixture_position": "(0.5, 201.0, -7.5)",
+    "initial_health": 20.0,
+    "held_jump_air_ticks_without_boost": 5,
+    "charge_after_held_jump": 100.0,
+    "flight_start": "(0.5, 201.92529694422294, -5.341555713990159)",
+    "flight_start_tick": 347,
+    "dragon_shoot_sounds": 1,
+    "exhaustion_tick": 446,
+    "flight_ticks_to_exhaustion": 99,
+    "maximum_distance": 235.80491121245066,
+    "landed_naturally": true,
+    "health_after_landing": 20.0,
+    "extra_position_corrections": 0,
+    "position_correction_rows": [],
+    "exhaustion_sound_count": 1,
+    "single_icon_integer_tick_hud": true,
+    "locked_refill_red_until_full": true,
+    "hud_cleared_after_unequip": true,
+    "dragon_shoot_sound_count": 1,
+    "glass_exhaustion_sound_count": 1,
+    "status": "PASS",
+    "message": "native-key flight, exhaustion, landing and HUD checks passed",
+    "ticks": 692,
+    "phase": 7,
+    "glass_exhaustion_sounds": 1,
+    "screenshots": [
+      "dragon-flight-third-person.png",
+      "dragon-flight-midflight.png",
+      "dragon-flight-empty-charge.png",
+      "dragon-flight-refill.png",
+      "dragon-flight-empty-hud.png"
+    ],
+    "hud_transitions": [
+      {
+        "tick": 280,
+        "charge_ticks": 100.0,
+        "text": " 100",
+        "locked": false,
+        "number_color": 16733695
+      },
+      {
+        "tick": 300,
+        "charge_ticks": 100.0,
+        "text": " 100",
+        "locked": false,
+        "number_color": 16733695
+      },
+      {
+        "tick": 320,
+        "charge_ticks": 100.0,
+        "text": " 100",
+        "locked": false,
+        "number_color": 16733695
+      },
+      {
+        "tick": 340,
+        "charge_ticks": 100.0,
+        "text": " 100",
+        "locked": false,
+        "number_color": 16733695
+      },
+      {
+        "tick": 346,
+        "charge_ticks": 99.0,
+        "text": " 99",
+        "locked": false,
+        "number_color": 16733695
+      },
+      {
+        "tick": 445,
+        "charge_ticks": 1.0,
+        "text": " 1",
+        "locked": false,
+        "number_color": 16733695
+      },
+      {
+        "tick": 445,
+        "charge_ticks": 0.0,
+        "text": " 0",
+        "locked": true,
+        "number_color": 16733525
+      },
+      {
+        "tick": 465,
+        "charge_ticks": 0.0,
+        "text": " 0",
+        "locked": true,
+        "number_color": 16733525
+      },
+      {
+        "tick": 485,
+        "charge_ticks": 0.0,
+        "text": " 0",
+        "locked": true,
+        "number_color": 16733525
+      },
+      {
+        "tick": 505,
+        "charge_ticks": 0.0,
+        "text": " 0",
+        "locked": true,
+        "number_color": 16733525
+      },
+      {
+        "tick": 525,
+        "charge_ticks": 0.0,
+        "text": " 0",
+        "locked": true,
+        "number_color": 16733525
+      },
+      {
+        "tick": 545,
+        "charge_ticks": 0.0,
+        "text": " 0",
+        "locked": true,
+        "number_color": 16733525
+      },
+      {
+        "tick": 565,
+        "charge_ticks": 0.0,
+        "text": " 0",
+        "locked": true,
+        "number_color": 16733525
+      },
+      {
+        "tick": 584,
+        "charge_ticks": 1.0,
+        "text": " 1",
+        "locked": true,
+        "number_color": 16733525
+      },
+      {
+        "tick": 682,
+        "charge_ticks": 99.0,
+        "text": " 99",
+        "locked": true,
+        "number_color": 16733525
+      },
+      {
+        "tick": 683,
+        "charge_ticks": 100.0,
+        "text": " 100",
+        "locked": false,
+        "number_color": 16733695
+      }
+    ]
+  },
+  "visual_review": "One 16x16 icon, default-font space, integer tick count; light purple during boost, red at zero and throughout locked ground refill. Screenshots reviewed.",
+  "temporary_forceloads_removed": true,
+  "world_and_ledger_saves_completed": true,
+  "remote_deployed": false,
+  "cleanup": "Automatic approval review rejected native PowerShell cleanup of temporary native runner and restored backup copies: blocked by policy. No alternative deletion attempted."
+}

@@ -44,7 +44,8 @@ public final class Content {
     public static final Item DRAGON_CHESTPLATE = item("dragon_chestplate", p -> new DragonChestplate(
             withDescriptions(p.humanoidArmor(DragonChestplate.ARMOR, ArmorType.CHESTPLATE)
                     .repairable(UNREACHABLE_GEM).stacksTo(1), "item.govnoshevanie2.dragon_chestplate.description",
-                    "item.govnoshevanie2.dragon_chestplate.description.2")));
+                    "item.govnoshevanie2.dragon_chestplate.description.2",
+                    "item.govnoshevanie2.dragon_chestplate.description.3")));
     public static final Item SHARD = simpleItem("serenotenous_shard");
     public static final java.util.Map<net.minecraft.world.item.DyeColor, Item> PENCILS = PencilItem.registerItems();
     public static final Item CARTOGRAPHER_BAG = item("cartographer_bag", p -> new CartographerBagItem(withDescriptions(p,

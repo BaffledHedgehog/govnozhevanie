@@ -220,9 +220,9 @@
   "item.govnoshevanie2.poplar_voltmeter": "Poplar Voltmeter",
   "story.govnoshevanie2.engineer.research": "The Smith's latest research is not available right away — earn the highest respect first.",
   "item.govnoshevanie2.dragon_chestplate": "Dragon Chestplate",
-  "item.govnoshevanie2.dragon_chestplate.description": "Sprint and press jump again in midair to fly for 5 seconds.",
+  "item.govnoshevanie2.dragon_chestplate.description": "Sprint and hold jump after pressing it in midair.",
   "item.govnoshevanie2.dragon_chestplate.description.2": "Prevents fall damage until landing; repairs with Unreachable Gem.",
-  "text.govnoshevanie2.dragon_flight.seconds": "%s s",
+  "text.govnoshevanie2.dragon_flight.seconds": "%s",
   "block.govnoshevanie2.unreachable_shale": "Unreachable Shale",
   "item.govnoshevanie2.unreachable_gem": "Unreachable Gem",
   "item.govnoshevanie2.unreachable_gem.description": "Material",
@@ -280,5 +280,6 @@
   "menu.govnoshevanie2.community.description": "Gensokyo news and community chat on Discord.",
   "menu.govnoshevanie2.community.open": "Open Discord",
   "text.govnoshevanie2.community.invite": "◼ Discord server: ",
-  "text.govnoshevanie2.community.reminder": "(Join so you don't lose track of this world!)"
+  "text.govnoshevanie2.community.reminder": "(Join so you don't lose track of this world!)",
+  "item.govnoshevanie2.dragon_chestplate.description.3": "100 boost ticks. Empty charge must fully refill before use."
 }

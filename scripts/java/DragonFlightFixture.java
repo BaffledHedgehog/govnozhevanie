@@ -84,12 +84,12 @@ public final class DragonFlightFixture implements ModInitializer {
 
     private void tick(MinecraftServer server) {
         try {
-            if (cleaned) return;
             if (fresh("dragon-flight-stop.flag")) {
                 cleanup(true);
                 server.halt(false);
                 return;
             }
+            if (cleaned) return;
             if (fresh("dragon-flight-client-done")) {
                 cleanup(true);
                 if (viewer == null || viewer.isRemoved()) server.halt(false);

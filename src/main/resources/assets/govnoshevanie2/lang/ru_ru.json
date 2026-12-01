@@ -220,9 +220,9 @@
   "item.govnoshevanie2.poplar_voltmeter": "Тополевый вольтметр",
   "story.govnoshevanie2.engineer.research": "Последние исследования Кузнеца доступны не сразу - надо заслужить максимальное уважение",
   "item.govnoshevanie2.dragon_chestplate": "Драконий нагрудник",
-  "item.govnoshevanie2.dragon_chestplate.description": "Спринт и новое нажатие прыжка в воздухе: полёт на 5 секунд.",
+  "item.govnoshevanie2.dragon_chestplate.description": "Спринт + удержание прыжка, нажатого уже в воздухе.",
   "item.govnoshevanie2.dragon_chestplate.description.2": "Защищает от падения до посадки. Чинится недостижимым самоцветом.",
-  "text.govnoshevanie2.dragon_flight.seconds": "%s с",
+  "text.govnoshevanie2.dragon_flight.seconds": "%s",
   "block.govnoshevanie2.unreachable_shale": "Недостижимый сланец",
   "item.govnoshevanie2.unreachable_gem": "Недостижимый самоцвет",
   "item.govnoshevanie2.unreachable_gem.description": "Материал",
@@ -280,5 +280,6 @@
   "menu.govnoshevanie2.community.description": "Приходите в Генсокё Бафледское в Discord!!!!",
   "menu.govnoshevanie2.community.open": "Открыть Discord",
   "text.govnoshevanie2.community.invite": ":3 Дискорд сервер: ",
-  "text.govnoshevanie2.community.reminder": "(Зайди, чтобы не потерять мир!)"
+  "text.govnoshevanie2.community.reminder": "(Зайди, чтобы не потерять мир!)",
+  "item.govnoshevanie2.dragon_chestplate.description.3": "Запас: 100 тиков. После истощения ждите полного заряда."
 }

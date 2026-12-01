@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
 /** Real vanilla-keyboard client test for the native dragon chestplate flight mechanic. */
 public final class DragonFlightClientProbe implements ClientModInitializer {
     private static final int MAX_TICKS = 1_200;
-    private static final Pattern CHARGE_PATTERN = Pattern.compile("([0-9]+\\.[0-9])\\s*\\p{L}");
+    private static final Pattern CHARGE_PATTERN = Pattern.compile("\\b([0-9]{1,3})\\b");
     private static DragonFlightClientProbe active;
 
     private final Path work = Path.of(System.getProperty("gv2.beamWork"));
@@ -48,6 +48,7 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
     private boolean authenticated, readyWritten, listenerInstalled, captureCorrections, finalizing, done;
     private boolean thirdPersonShot, midflightShot, emptyChargeShot, emptyHudShot;
     private boolean chestRemovalSeen;
+    private boolean hudLayoutValid = true, lockedRefillSeen, fullRefillSeen;
 
     @Override public void onInitializeClient() {
         active = this;
@@ -65,13 +66,27 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
             probe.lastCharge = Double.parseDouble(matcher.group(1));
             Map<String, Object> sample = new LinkedHashMap<>();
             sample.put("tick", probe.ticks);
-            sample.put("charge_seconds", probe.lastCharge);
+            sample.put("charge_ticks", probe.lastCharge);
             sample.put("text", probe.lastActionBar);
+            boolean locked = probe.lastActionBar.startsWith("\uE231");
+            int color = -1;
+            for (var part : text.toFlatList()) {
+                if (part.getString().matches("[0-9]+") && part.getStyle().getColor() != null)
+                    color = part.getStyle().getColor().getValue();
+                if (part.getString().equals(" ") && !part.getStyle().getFont().equals(
+                        net.minecraft.network.chat.FontDescription.DEFAULT)) probe.hudLayoutValid = false;
+            }
+            int expected = locked ? 0xFF5555 : 0xFF55FF;
+            probe.hudLayoutValid &= probe.lastActionBar.matches("[\uE230\uE231] [0-9]{1,3}") && color == expected;
+            if (locked && probe.lastCharge > 0) probe.lockedRefillSeen = true;
+            if (!locked && probe.lastCharge == 100 && probe.exhaustionTick >= 0) probe.fullRefillSeen = true;
+            sample.put("locked", locked);
+            sample.put("number_color", color);
             probe.hudSamples.add(sample);
         } else if (probe.lastActionBar.isBlank()) {
             Map<String, Object> sample = new LinkedHashMap<>();
             sample.put("tick", probe.ticks);
-            sample.put("charge_seconds", null);
+            sample.put("charge_ticks", null);
             sample.put("text", "");
             probe.hudSamples.add(sample);
         }
@@ -193,7 +208,7 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
             return;
         }
         require(dragonShootCount == baselineShootCount, "holding jump from the ground triggered dragon flight");
-        require(lastCharge != null && lastCharge >= 5.0, "ground-held jump consumed flight charge");
+        require(lastCharge != null && lastCharge >= 100.0, "ground-held jump consumed flight charge");
         noJumpShootCount = dragonShootCount;
         result.put("held_jump_air_ticks_without_boost", airborneTicks);
         result.put("charge_after_held_jump", lastCharge);
@@ -233,7 +248,7 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
         int elapsed = ticks - flightStartTick;
         maxFlightDistance = Math.max(maxFlightDistance, flightStart.distanceTo(mc.player.position()));
         if (!midflightShot && elapsed >= 40) {
-            require(lastCharge != null && lastCharge > 0.0 && lastCharge < 5.0,
+            require(lastCharge != null && lastCharge > 0.0 && lastCharge < 100.0,
                     "midflight HUD did not show decreasing charge: " + lastActionBar);
             capture(mc, "dragon-flight-midflight.png");
             midflightShot = true;
@@ -250,6 +265,8 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
             int activeTicks = exhaustionTick - flightStartTick;
             require(activeTicks >= 90 && activeTicks <= 110,
                     "flight did not last about five seconds: " + activeTicks + " ticks");
+            // Screenshot.grab captures the last completed frame, so let the zero HUD render first.
+            if (ticks - exhaustionTick < 4) return;
             result.put("exhaustion_tick", exhaustionTick);
             result.put("flight_ticks_to_exhaustion", activeTicks);
             capture(mc, "dragon-flight-empty-charge.png");
@@ -268,7 +285,8 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
         maxFlightDistance = Math.max(maxFlightDistance, flightStart.distanceTo(mc.player.position()));
         if (elapsed > 500) throw new AssertionError("player did not land naturally after exhaustion");
         if (!mc.player.onGround()) return;
-        if (++phaseTicks < 6) return;
+        if (++phaseTicks == 20) capture(mc, "dragon-flight-refill.png");
+        if (phaseTicks < 105) return;
         require(!mc.player.isDeadOrDying(), "player died on landing");
         require(Math.abs(mc.player.getHealth() - initialHealth) < 0.001F, "fall damage changed player health");
         require(maxFlightDistance > 30, "boost moved less than 30 blocks: " + maxFlightDistance);
@@ -279,6 +297,10 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
         result.put("extra_position_corrections", correctionRows.size() - correctionsAtStart);
         result.put("position_correction_rows", new ArrayList<>(correctionRows));
         result.put("exhaustion_sound_count", glassBreakCount - baselineGlassCount);
+        require(hudLayoutValid, "HUD must contain one icon and integer ticks with default-font spacing and correct color");
+        require(lockedRefillSeen && fullRefillSeen, "exhausted HUD must stay red while refilling and become light purple only at 100");
+        result.put("single_icon_integer_tick_hud", hudLayoutValid);
+        result.put("locked_refill_red_until_full", lockedRefillSeen && fullRefillSeen);
         writeSignal("dragon-flight-remove-chest", "remove");
         phase = 7;
         phaseTicks = 0;
@@ -366,6 +388,7 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
         result.put("screenshots", List.of(thirdPersonShot ? "dragon-flight-third-person.png" : "",
                 midflightShot ? "dragon-flight-midflight.png" : "",
                 emptyChargeShot ? "dragon-flight-empty-charge.png" : "",
+                lockedRefillSeen ? "dragon-flight-refill.png" : "",
                 emptyHudShot ? "dragon-flight-empty-hud.png" : ""));
         try { Files.createDirectories(work); Files.writeString(work.resolve("dragon-flight-client-result.json"),
                 new GsonBuilder().setPrettyPrinting().create().toJson(result)); }

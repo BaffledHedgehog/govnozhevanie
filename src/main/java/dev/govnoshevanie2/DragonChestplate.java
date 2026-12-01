@@ -51,7 +51,7 @@ public final class DragonChestplate extends SimplePolymerItem {
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> HUD_PLAYERS.remove(handler.player.getUUID()));
     }
 
-    /** Called by the native player-input packet hook. A rising jump edge is required. */
+    /** Remember where this press began; native input packets arrive only when keys change. */
     public static void input(ServerPlayer player, boolean jumping, boolean previousJump) {
         Flight state = FLIGHTS.get(player);
         if (state == null && !wearing(player)) return;
@@ -59,12 +59,9 @@ public final class DragonChestplate extends SimplePolymerItem {
             state = new Flight();
             FLIGHTS.put(player, state);
         }
-        boolean rising = jumping && !previousJump;
+        if (!jumping) state.airborneJump = false;
+        else if (!previousJump) state.airborneJump = !player.onGround();
         state.jumpHeld = jumping;
-        if (rising && !state.flying && !state.exhausted && state.charge > 0 && player.isSprinting()
-                && !player.onGround() && wearing(player)) {
-            start(player, state);
-        }
     }
 
     private static void start(ServerPlayer player, Flight state) {
@@ -76,52 +73,34 @@ public final class DragonChestplate extends SimplePolymerItem {
                 net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
     }
 
-    private static void tick(Player player) {
+    static void tick(Player player) {
         if (!(player instanceof ServerPlayer serverPlayer)) return;
         ServerLevel serverLevel = serverPlayer.level();
         Flight state = FLIGHTS.get(serverPlayer);
         boolean equipped = wearing(player);
-        if (equipped) {
-            int charge = state == null ? MAX_TICKS : state.charge;
-            Hud hud = HUD_PLAYERS.computeIfAbsent(serverPlayer.getUUID(), ignored -> new Hud());
-            long now = serverLevel.getGameTime();
-            if (hud.charge != charge || now - hud.sentAt >= 20 || now < hud.sentAt) {
-                hud.charge = charge;
-                hud.sentAt = now;
-                serverPlayer.sendSystemMessage(Component.empty()
-                    .append(Component.literal(charge > 0 ? "\uE230 " : "\uE231 ")
-                            .withStyle(style -> style.withFont(new FontDescription.Resource(Govnoshevanie2.id("tab_hearts")))
-                                    .withColor(charge > 0 ? 0x4E5C24 : 0xAA0202).withoutShadow()))
-                    .append(Component.translatable("text.govnoshevanie2.dragon_flight.seconds",
-                                    String.format(java.util.Locale.ROOT, "%.1f", charge / 20.0))
-                            .withStyle(style -> style.withFont(FontDescription.DEFAULT)
-                                    .withColor(charge == 0 ? ChatFormatting.RED : ChatFormatting.WHITE))), true);
-            }
-        } else if (HUD_PLAYERS.remove(serverPlayer.getUUID()) != null) {
-            serverPlayer.sendSystemMessage(Component.empty(), true);
+        if (state == null) {
+            updateHud(serverPlayer, equipped, MAX_TICKS, false);
+            return;
         }
-        if (state == null) return;
         // Ground contact may precede the final fall check in a movement packet.
         // Retain protection until the landing settles and clear its fall distance.
         if (state.fallImmune) player.resetFallDistance();
         state.groundedTicks = player.onGround() ? Math.min(2, state.groundedTicks + 1) : 0;
         if (player.onGround()) {
             if (state.groundedTicks >= 2) state.fallImmune = false;
+            state.airborneJump = false;
+        }
+        boolean boosting = equipped && state.jumpHeld && state.airborneJump && player.isSprinting()
+                && !player.onGround() && !state.exhausted && state.charge > 0;
+        if (!boosting) {
             state.flying = false;
-            state.exhaustionPlayed = false;
-            if (!player.isSprinting()) state.charge = Math.min(MAX_TICKS, state.charge + 1);
+            if (player.onGround()) state.charge = Math.min(MAX_TICKS, state.charge + 1);
             if (state.charge == MAX_TICKS) state.exhausted = false;
-        }
-        if (state.flying && state.charge <= 0) {
-            playExhaustion(player, state);
-            state.flying = false;
-            return;
-        }
-        if (!state.flying || !equipped || !state.jumpHeld || !player.isSprinting() || player.onGround()) {
-            if (!equipped || !state.jumpHeld || !player.isSprinting() || player.onGround()) state.flying = false;
+            updateHud(serverPlayer, equipped, state.charge, state.exhausted);
             if (!state.fallImmune && !state.jumpHeld && state.charge == MAX_TICKS) FLIGHTS.remove(serverPlayer);
             return;
         }
+        if (!state.flying) start(serverPlayer, state);
         state.charge--;
         Vec3 look = player.getLookAngle().scale(LOOK_ACCELERATION);
         Vec3 motion = player.getDeltaMovement().add(look);
@@ -138,6 +117,28 @@ public final class DragonChestplate extends SimplePolymerItem {
             playExhaustion(player, state);
             state.flying = false;
         }
+        updateHud(serverPlayer, equipped, state.charge, state.exhausted);
+    }
+
+    private static void updateHud(ServerPlayer player, boolean equipped, int charge, boolean locked) {
+        if (!equipped) {
+            if (HUD_PLAYERS.remove(player.getUUID()) != null) player.sendSystemMessage(Component.empty(), true);
+            return;
+        }
+        Hud hud = HUD_PLAYERS.computeIfAbsent(player.getUUID(), ignored -> new Hud());
+        long now = player.level().getGameTime();
+        if (hud.charge == charge && hud.locked == locked && now >= hud.sentAt && now - hud.sentAt < 20) return;
+        hud.charge = charge;
+        hud.locked = locked;
+        hud.sentAt = now;
+        player.sendSystemMessage(Component.empty()
+                .append(Component.literal(locked ? "\uE231" : "\uE230")
+                        .withStyle(style -> style.withFont(new FontDescription.Resource(Govnoshevanie2.id("tab_hearts")))
+                                .withColor(locked ? 0xAA0202 : 0x4E5C24).withoutShadow()))
+                .append(Component.literal(" ").withStyle(style -> style.withFont(FontDescription.DEFAULT)))
+                .append(Component.translatable("text.govnoshevanie2.dragon_flight.seconds", charge)
+                        .withStyle(style -> style.withFont(FontDescription.DEFAULT)
+                                .withColor(locked ? ChatFormatting.RED : ChatFormatting.LIGHT_PURPLE))), true);
     }
 
     private static void playExhaustion(Player player, Flight state) {
@@ -171,7 +172,7 @@ public final class DragonChestplate extends SimplePolymerItem {
         Flight state = new Flight();
         state.charge = charge;
         state.fallImmune = fallImmune;
-        state.exhausted = exhausted;
+        state.exhausted = exhausted || charge == 0;
         FLIGHTS.put(player, state);
     }
 
@@ -181,6 +182,7 @@ public final class DragonChestplate extends SimplePolymerItem {
 
     private static final class Flight {
         boolean jumpHeld;
+        boolean airborneJump;
         boolean fallImmune;
         boolean flying;
         boolean exhausted;
@@ -191,6 +193,7 @@ public final class DragonChestplate extends SimplePolymerItem {
 
     private static final class Hud {
         int charge = -1;
+        boolean locked;
         long sentAt;
     }
 }

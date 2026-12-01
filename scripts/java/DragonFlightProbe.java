@@ -51,14 +51,15 @@ public final class DragonFlightProbe implements ModInitializer {
 
             DragonChestplate.input(actor, false, true);
             DragonChestplate.input(actor, true, false);
+            DragonChestplate.tick(actor);
             check(DragonChestplate.immuneToFall(actor), "fresh airborne jump edge starts fall-protected flight");
 
             TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
             actor.saveWithoutId(saved);
             CompoundTag snapshot = saved.buildResult();
             check(snapshot.getBooleanOr("gv2DragonFallImmune", false), "native player save persists fall protection");
-            check(snapshot.getIntOr("gv2DragonFlightCharge", -1) == 100,
-                    "native player save persists initial 100-tick charge");
+            check(snapshot.getIntOr("gv2DragonFlightCharge", -1) == 99,
+                    "native player save persists remaining tick charge");
 
             ServerPlayer restored = fake(server, level, profile);
             restored.setGameMode(GameType.SURVIVAL);
@@ -70,6 +71,47 @@ public final class DragonFlightProbe implements ModInitializer {
             boolean fallDamageApplied = restored.causeFallDamage(100.0, 1.0F, level.damageSources().fall());
             check(!fallDamageApplied && restored.getHealth() == health,
                     "native fall damage pipeline is blocked after state reload");
+
+            for (int i = 0; i < 19; i++) DragonChestplate.tick(actor);
+            check(charge(actor) == 80, "one airborne press sustains twenty boost ticks without more input packets");
+            actor.setSprinting(false);
+            DragonChestplate.tick(actor);
+            check(charge(actor) == 80, "paused acceleration does not recharge in the air");
+            actor.setSprinting(true);
+            DragonChestplate.tick(actor);
+            check(charge(actor) == 79, "held airborne press resumes after sprint resumes without another jump click");
+            DragonChestplate.input(actor, false, true);
+            DragonChestplate.tick(actor);
+            check(charge(actor) == 79, "released jump stops consuming charge in midair");
+            DragonChestplate.input(actor, true, false);
+            DragonChestplate.tick(actor);
+            check(charge(actor) == 78, "partial charge can be reused before full refill");
+            for (int i = 0; i < 78; i++) DragonChestplate.tick(actor);
+            check(charge(actor) == 0 && locked(actor), "exactly one hundred active ticks exhaust and lock the reserve");
+            var emptySave = flightData(actor);
+            DragonChestplate.readPlayerData(restored, TagValueInput.create(ProblemReporter.DISCARDING,
+                    level.registryAccess(), emptySave));
+            check(locked(restored) && charge(restored) == 0, "exhaustion lock survives a save and reload");
+            actor.setOnGround(true);
+            DragonChestplate.tick(actor);
+            check(charge(actor) == 1 && locked(actor), "ground regeneration keeps an exhausted reserve locked");
+            actor.setOnGround(false);
+            DragonChestplate.input(actor, false, true);
+            DragonChestplate.input(actor, true, false);
+            for (int i = 0; i < 10; i++) DragonChestplate.tick(actor);
+            check(charge(actor) == 1 && locked(actor), "new airborne presses cannot bypass exhaustion or recharge in air");
+            actor.setOnGround(true);
+            for (int i = 0; i < 98; i++) DragonChestplate.tick(actor);
+            check(charge(actor) == 99 && locked(actor), "recharging to ninety nine stays locked even while sprinting");
+            DragonChestplate.tick(actor);
+            check(charge(actor) == 100 && !locked(actor), "full one hundred tick reserve releases the exhaustion lock");
+            actor.setOnGround(false);
+            DragonChestplate.tick(actor);
+            check(charge(actor) == 100, "ground contact invalidates the previously held airborne press");
+            DragonChestplate.input(actor, false, true);
+            DragonChestplate.input(actor, true, false);
+            DragonChestplate.tick(actor);
+            check(charge(actor) == 99, "fresh airborne hold works after full recharge");
 
             writeResult();
             System.out.println("GV2_DRAGON_FLIGHT_NATIVE " + (checks.stream().allMatch(s -> s.endsWith(" PASS")) ? "PASS" : "FAIL")
@@ -95,6 +137,15 @@ public final class DragonFlightProbe implements ModInitializer {
         checks.add(label + (passed ? " PASS" : " FAIL"));
         if (!passed) throw new AssertionError(label);
     }
+
+    private CompoundTag flightData(ServerPlayer player) {
+        var data = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, player.registryAccess());
+        DragonChestplate.writePlayerData(player, data);
+        return data.buildResult();
+    }
+
+    private int charge(ServerPlayer player) { return flightData(player).getIntOr("gv2DragonFlightCharge", 100); }
+    private boolean locked(ServerPlayer player) { return flightData(player).getBooleanOr("gv2DragonFlightExhausted", false); }
 
     private void writeResult() throws Exception {
         Path work = Path.of(System.getProperty("gv2.beamWork", "."));
