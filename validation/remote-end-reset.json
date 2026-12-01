@@ -1,0 +1,24 @@
+{
+  "target": "/world/dimensions/minecraft/the_end",
+  "deleted_files": 35,
+  "deleted_bytes": 48947865,
+  "end_lod_id": 3,
+  "end_lod_columns_removed": 335,
+  "other_dimensions_before": {
+    "/world/dimensions/minecraft/overworld": "f3a5ad234a670c738cd22b453f0b86d7fdf7e956b9a11966d0a5d3c185acd273",
+    "/world/dimensions/minecraft/the_nether": "d1b3acf58f54279a431e61d219aa3a7f20d71b08caecdf32b7a5c8f743e4dce2"
+  },
+  "root_level_sha256_before": "4859ca92ec8b4c7fa5061bd76ca4da5e3b4ff02b956e976318681bcf42e629a0",
+  "other_dimensions_unchanged": true,
+  "root_level_unchanged": true,
+  "other_lod_records_unchanged": true,
+  "end_directory_removed": true,
+  "dragon_fight_state_removed": true,
+  "lss_store_sha256": "34486ec246f67fe7f471617e0d2ab2178c23ab431937dd7b6b12dc6faabd2d0a",
+  "server_restarted": true,
+  "dragon_health_verified": 200,
+  "dragon_killed": false,
+  "previously_killed": false,
+  "dragon_uuid": "c0a5fef8-6002-4ebd-a284-f2eb58e220eb",
+  "temporary_player_disconnected": true
+}
