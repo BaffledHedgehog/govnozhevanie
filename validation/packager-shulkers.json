@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "server_version": "26.3",
+  "native_checks": 105,
+  "shulker_variants": 17,
+  "cases": [
+    "mixed source skips shulkers and preserves their contents",
+    "slot positions and counts retained",
+    "shulker-only source leaves empty packager unchanged",
+    "legacy packaged shulkers unload to a chest",
+    "ordinary payload can unpack into a placed shulker",
+    "ordinary payload can pack from a placed shulker"
+  ],
+  "test_blocks_removed": true
+}

@@ -3,6 +3,7 @@ package dev.govnoshevanie2;
 import eu.pb4.polymer.core.api.item.SimplePolymerItem;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
@@ -29,13 +30,17 @@ public final class PackagerItem extends SimplePolymerItem {
         if(stored==null){
             if(container.isEmpty())return InteractionResult.SUCCESS;
             var items=new ArrayList<ItemStack>(container.getContainerSize());
+            boolean hasContents=false;
             for(int i=0;i<container.getContainerSize();i++){
                 var item=container.getItem(i);if(item.is(Content.PACKAGER)){message(player,"nested");return InteractionResult.SUCCESS;}
+                if(item.is(ItemTags.SHULKER_BOXES)){items.add(ItemStack.EMPTY);continue;}
                 items.add(item.copy());
+                hasContents|=!item.isEmpty();
             }
+            if(!hasContents)return InteractionResult.SUCCESS;
             stack.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(items));
             stack.set(DataComponents.ITEM_MODEL,Govnoshevanie2.id("packager_full"));
-            for(int i=0;i<container.getContainerSize();i++)container.setItem(i,ItemStack.EMPTY);
+            for(int i=0;i<items.size();i++)if(!items.get(i).isEmpty())container.setItem(i,ItemStack.EMPTY);
         }else{
             if(!container.isEmpty()){message(player,"occupied");return InteractionResult.SUCCESS;}
             var items=stored.itemCopies().toList();
