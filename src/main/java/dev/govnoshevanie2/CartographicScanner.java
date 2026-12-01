@@ -23,7 +23,7 @@ import java.util.IdentityHashMap;
 
 /** A copper consumer, with saved map progress and a bounded asynchronous chunk-request pipeline. */
 public final class CartographicScanner {
-    static final int PIXELS_PER_TICK = 50;
+    static final int PIXELS_PER_TICK = 200;
     private static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE,
             Govnoshevanie2.id("cartographic_scanner"), new TicketType(200L, TicketType.FLAG_LOADING));
     private static final IdentityHashMap<ServerLevel, Pool> POOLS = new IdentityHashMap<>();

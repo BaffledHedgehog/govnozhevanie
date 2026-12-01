@@ -22,6 +22,7 @@ public final class CartographerBagClientProbe implements ClientModInitializer {
     private int ticks, phase, age;
     private boolean done, authenticated;
     private int mapSeenAt = -1;
+    private int beforeItems;
     private final Map<String, Object> checks = new LinkedHashMap<>();
     private Path work;
     private final long started = System.currentTimeMillis();
@@ -87,7 +88,7 @@ public final class CartographerBagClientProbe implements ClientModInitializer {
                 }
                 case 9 -> {
                     if (frames(mc) < 4) return;
-                    require(frames(mc) == 4, "sneak-air-attack displays the four-map private grid");
+                    require(frames(mc) == 4, "sneak-air-attack displays the four-map shared grid");
                     var positions = new ArrayList<String>();
                     for (var entity : mc.level.entitiesForRendering()) if (entity instanceof ItemFrame frame)
                         positions.add(frame.position() + " facing=" + frame.getDirection() + " map=" + frame.getItem().get(DataComponents.MAP_ID));
@@ -108,11 +109,41 @@ public final class CartographerBagClientProbe implements ClientModInitializer {
                 case 12 -> {
                     if (mc.player.getX() < 15) return;
                     require(frames(mc) == 0, "moving away removes all client-only map frames");
-                    finish(mc, "PASS", "completed");
+                    mc.options.keyShift.setDown(false);
+                    mc.player.getInventory().setSelectedSlot(8);
+                    mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(8));
+                    Files.writeString(work.resolve("bag-client-remote-preview"), "ready"); next();
+                }
+                case 13 -> {
+                    Path remote = work.resolve("bag-remote-ready.json");
+                    if (!Files.exists(remote) || Files.getLastModifiedTime(remote).toMillis() < started || frames(mc) < 2) return;
+                    require(frames(mc) == 2 && mc.player.getMainHandItem().isEmpty(), "observer without a held bag sees two other owners' projections");
+                    var ids = new HashSet<MapId>(); var colors = new HashSet<Integer>();
+                    for (var entity : mc.level.entitiesForRendering()) if (entity instanceof ItemFrame frame) {
+                        MapId id = frame.getItem().get(DataComponents.MAP_ID); ids.add(id);
+                        var data = mc.level.getMapData(id); if (data == null) return;
+                        colors.add(Byte.toUnsignedInt(data.colors[64 + 64 * 128]));
+                    }
+                    var expected = JsonParser.parseString(Files.readString(remote)).getAsJsonArray();
+                    require(ids.size() == 2 && colors.contains(expected.get(0).getAsInt()) && colors.contains(expected.get(1).getAsInt()),
+                            "concurrent projections have distinct map IDs and retain both raster colors");
+                    beforeItems = inventoryCount(mc);
+                    var frame = java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
+                            .filter(ItemFrame.class::isInstance).map(ItemFrame.class::cast).findFirst().orElseThrow();
+                    mc.gameMode.attack(mc.player, frame);
+                    mc.gameMode.interact(mc.player, frame, new net.minecraft.world.phys.EntityHitResult(frame, frame.position()), InteractionHand.MAIN_HAND);
+                    mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundPickItemFromEntityPacket(frame.getId(), false));
+                    shot(mc, "cartographer-bag-shared.png"); next();
+                }
+                case 14 -> {
+                    require(frames(mc) == 2 && inventoryCount(mc) == beforeItems,
+                            "attack, use and pick attempts neither remove the projection nor grant items");
+                    finish(mc, "PASS", "shared observer raster and read-only interactions passed");
                 }
             }
         } catch (Throwable failure) { finish(mc, "FAIL", failure.toString()); }
     }
+    private int inventoryCount(Minecraft mc) { int n = 0; for (var stack : mc.player.getInventory()) n += stack.getCount(); return n; }
     private int frames(Minecraft mc) {
         int count = 0; for (var entity : mc.level.entitiesForRendering()) if (entity instanceof ItemFrame) count++; return count;
     }

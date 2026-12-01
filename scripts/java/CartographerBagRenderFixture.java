@@ -20,12 +20,15 @@ public final class CartographerBagRenderFixture implements ModInitializer {
     private final long started = System.currentTimeMillis();
     private ServerPlayer player;
     private int ticks;
-    private boolean prepared, moved;
+    private double oldGravity;
+    private boolean prepared, moved, remotePrepared;
+    private final List<ServerPlayer> remoteOwners = new ArrayList<>();
 
     @Override public void onInitialize() {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             if (handler.player.getGameProfile().name().equals("GV2BloomTest")) {
                 player = handler.player; ticks = 0;
+                oldGravity = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.GRAVITY).getBaseValue();
                 player.setPermanentlyInvulnerable(true); player.setNoGravity(true); player.resetFallDistance();
                 player.setHealth(player.getMaxHealth());
             }
@@ -33,13 +36,15 @@ public final class CartographerBagRenderFixture implements ModInitializer {
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> { if (handler.player == player) cleanup(); });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> cleanup());
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (player == null || player.isRemoved()) return;
             try {
+                if (fresh("bag-render-stop") || fresh("game/cartographer-bag-client.json")) { server.halt(false); return; }
+                if (player == null || player.isRemoved()) return;
                 if (!prepared && ++ticks >= 60) prepare();
                 if (prepared && !moved && fresh("bag-client-leave")) {
                     moved = true;
                     player.teleportTo(player.level(), 20.5, 100, -6.5, Set.of(), 0, 0, true);
                 }
+                if (moved && !remotePrepared && fresh("bag-client-remote-preview")) prepareRemote();
             } catch (Throwable failure) { failure.printStackTrace(); server.halt(false); }
         });
     }
@@ -72,12 +77,43 @@ public final class CartographerBagRenderFixture implements ModInitializer {
         Files.writeString(WORK.resolve("bag-render-ready.json"), new GsonBuilder().create().toJson(result));
         prepared = true;
     }
+    private void prepareRemote() throws Exception {
+        var level = player.level();
+        var gravity = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.GRAVITY);
+        gravity.setBaseValue(0);
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket(player.getId(), List.of(gravity)));
+        player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
+        var colors = List.of(MapColor.COLOR_CYAN, MapColor.COLOR_MAGENTA);
+        var packed = new ArrayList<Integer>();
+        for (int i = 0; i < 2; i++) {
+            var owner = net.fabricmc.fabric.api.entity.FakePlayer.get(level,
+                    new com.mojang.authlib.GameProfile(UUID.randomUUID(), "GV2MapOwner" + i));
+            owner.connection = new net.fabricmc.fabric.impl.event.interaction.FakePlayerPacketListener(owner);
+            owner.setPos(player.getX() + i * 2 - 1, player.getY(), player.getZ() - 3); owner.setYRot(0);
+            owner.setShiftKeyDown(true);
+            ItemStack bag = new ItemStack(Content.CARTOGRAPHER_BAG);
+            var storage = CartographerBags.storage(level, CartographerBags.ensureId(bag));
+            ItemStack map = MapItem.create(level, owner.getBlockX(), owner.getBlockZ(), (byte) 0, true, false);
+            byte color = colors.get(i).getPackedId(MapColor.Brightness.NORMAL);
+            Arrays.fill(MapItem.getSavedData(map, level).colors, color); packed.add(Byte.toUnsignedInt(color));
+            storage.set(0, map);
+            owner.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, bag);
+            if (!CartographerBags.swing(owner, net.minecraft.world.InteractionHand.MAIN_HAND)) throw new AssertionError("remote preview did not open");
+            remoteOwners.add(owner);
+        }
+        Files.writeString(WORK.resolve("bag-remote-ready.json"), new GsonBuilder().create().toJson(packed));
+        remotePrepared = true;
+    }
     private boolean fresh(String name) {
         try { return Files.getLastModifiedTime(WORK.resolve(name)).toMillis() >= started; }
         catch (Exception ignored) { return false; }
     }
     private void cleanup() {
+        for (var owner : remoteOwners) owner.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        remoteOwners.clear();
         if (player != null) {
+            player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.GRAVITY).setBaseValue(oldGravity);
             player.closeContainer(); player.getInventory().clearContent(); player.setNoGravity(false); player.setPermanentlyInvulnerable(false);
             player = null;
         }

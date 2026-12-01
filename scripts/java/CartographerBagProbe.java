@@ -219,6 +219,7 @@ public final class CartographerBagProbe implements ModInitializer {
         var beforeFrames = nearbyFrames(level, owner);
         ownerPackets.sent.clear();
         otherPackets.sent.clear();
+        level.getChunk(owner.chunkPosition().x(), owner.chunkPosition().z());
         CartographerBagPreview preview = CartographerBagPreview.create(owner, id, 0, storage);
         require(preview != null, "preview exists for stored maps");
         for (int tick = 0; tick < 32; tick++) require(preview.tick(), "preview remains valid while held");
@@ -231,13 +232,16 @@ public final class CartographerBagProbe implements ModInitializer {
                         .anyMatch(packet -> packet.decorations().stream().flatMap(List::stream)
                                 .anyMatch(marker -> marker.type().equals(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.RED_BANNER))),
                 "private map mosaic preserves native colored map decorations");
-        require(collectPreviewColors(otherPackets.sent, new HashSet<>()) == 0,
-                "another player receives no private preview map packets");
+        preview.watch(other);
+        Set<Integer> observerColors = new HashSet<>();
+        require(collectPreviewColors(otherPackets.sent, observerColors) > 0
+                        && observerColors.contains(23) && observerColors.contains(42),
+                "late observer receives the complete shared preview raster");
         preview.close();
         require(nearbyFrames(level, owner) == beforeFrames
                         && ownerPackets.sent.stream().anyMatch(packet -> packet.getClass().getSimpleName().equals("ClientboundRemoveEntitiesPacket")),
                 "preview uses no world ItemFrames and removes its client-only frames on close");
-        checks.add("two adjacent map preview colors, owner-only packet delivery, native frame removal and no world entities");
+        checks.add("two adjacent map preview colors, late-observer replay, native frame removal and no world entities");
 
         CartographerBagItem bagItem = (CartographerBagItem) Content.CARTOGRAPHER_BAG;
         bagItem.inventoryTick(bag, level, owner, EquipmentSlot.MAINHAND);
@@ -380,17 +384,18 @@ public final class CartographerBagProbe implements ModInitializer {
 
     private static int collectPreviewColors(List<Packet<?>> packets, Set<Integer> colors) {
         int count = 0;
-        int first = Integer.MAX_VALUE - 32;
-        int last = Integer.MAX_VALUE - 16;
-        for (Packet<?> packet : packets) {
-            if (!(packet instanceof ClientboundMapItemDataPacket map)
-                    || map.mapId().id() < first || map.mapId().id() >= last) continue;
-            count++;
-            map.colorPatch().ifPresent(patch -> {
-                for (byte color : patch.mapColors()) colors.add(Byte.toUnsignedInt(color));
-            });
-        }
+        for (Packet<?> packet : packets) count += collectPreviewPacket(packet, colors);
         return count;
+    }
+    private static int collectPreviewPacket(Packet<?> packet, Set<Integer> colors) {
+        if (packet instanceof net.minecraft.network.protocol.BundlePacket<?> bundle) {
+            int count = 0;
+            for (Packet<?> child : bundle.subPackets()) count += collectPreviewPacket(child, colors);
+            return count;
+        }
+        if (!(packet instanceof ClientboundMapItemDataPacket map) || map.mapId().id() < 1_000_000_000) return 0;
+        map.colorPatch().ifPresent(patch -> { for (byte color : patch.mapColors()) colors.add(Byte.toUnsignedInt(color)); });
+        return 1;
     }
 
     private void checkCartographerTrade(ServerLevel level, ServerPlayer actor) {

@@ -42,6 +42,7 @@
     "TexturedBlockInteractionMixin",
     "PlayerDamagePacketMixin",
     "EntityFlagsAccess",
+    "LivingItemUseAccess",
     "OreIndexMixin",
     "OreOriginsMixin",
     "PistonBaseBlockMixin",

@@ -19,6 +19,7 @@ import java.util.*;
 
 /** Native shared-map raster and independent copper billing checks; only for an isolated test world. */
 public final class ScannerStackProbe implements ModInitializer {
+    private static final int RATE=200;
     private static final Path WORK=Path.of(System.getProperty("gv2.scannerStackWork"));
     private static final List<BlockPos> POS=List.of(new BlockPos(8,80,8),new BlockPos(9,80,8),new BlockPos(10,80,8));
     private static final BlockPos HEART=POS.getFirst().west(),ROD=HEART.west();
@@ -47,26 +48,27 @@ public final class ScannerStackProbe implements ModInitializer {
         var component=network.members.get(POS.getFirst().asLong());
         if(component==null||component.dirty||component.hearts!=1||component.corePositions.length!=3)return;
         if(phase==1){
+            require(CartographicScanner.PIXELS_PER_TICK==RATE,"fourfold scanner rate is 200 pixels per tick");
             require(new ItemStack(Content.LASER_EXCHANGER_ITEM).get(DataComponents.LORE).lines().size()==2,"laser exchanger description has two native lore lines");
             for(int i=0;i<3;i++){
                 require(MapItem.getSavedData(frames.get(i).getItem(),level)==map,"copied maps share native saved data");
                 direct[i]=new CartographicScanner.State();direct[i].frame=frames.get(i);
                 require(CartographicScanner.work(level,POS.get(i),direct[i]),"scanner "+i+" contributes work");
-                require(colored(map)==(i+1)*50,"one/two/three scanners paint 50/100/150 distinct pixels in one tick");
+                require(colored(map)==(i+1)*RATE,"one/two/three scanners paint 200/400/600 distinct pixels in one tick");
             }
             require(direct[0].origin==direct[1].origin&&direct[1].origin!=direct[2].origin,"both shared and distinct scanner origins are exercised");
-            require(!CartographicScanner.work(level,POS.getFirst(),direct[0])&&colored(map)==150,"one scanner cannot run twice in the same tick");
+            require(!CartographicScanner.work(level,POS.getFirst(),direct[0])&&colored(map)==3*RATE,"one scanner cannot run twice in the same tick");
             for(int i=0;i<3;i++){var nbt=CartographicScanner.State.CODEC.encodeStart(NbtOps.INSTANCE,direct[i]).getOrThrow();direct[i].close(level);direct[i]=CartographicScanner.State.CODEC.parse(NbtOps.INSTANCE,nbt).getOrThrow();}
             phase=2;return;
         }
         if(phase==2){
             for(int i=0;i<3;i++)require(CartographicScanner.work(level,POS.get(i),direct[i]),"restored scanner resumes shared map work");
-            require(colored(map)==300,"restored scanners add 150 new pixels without resampling the painted area");
+            require(colored(map)==6*RATE,"restored scanners add 600 new pixels without resampling the painted area");
             var stack=freshMap();other=MapItem.getSavedData(stack,level);frames.getFirst().setItem(stack);phase=3;return;
         }
         if(phase==3){
-            require(CartographicScanner.work(level,POS.getFirst(),direct[0])&&colored(other)==50&&colored(map)==300,"different map ID has independent progress");
-            require(CartographicScanner.work(level,POS.get(1),direct[1])&&colored(map)==350&&colored(other)==50,"other copies continue the original map");
+            require(CartographicScanner.work(level,POS.getFirst(),direct[0])&&colored(other)==RATE&&colored(map)==6*RATE,"different map ID has independent progress");
+            require(CartographicScanner.work(level,POS.get(1),direct[1])&&colored(map)==7*RATE&&colored(other)==RATE,"other copies continue the original map");
             for(var state:direct)state.close(level);
             var stack=freshMap();powered=MapItem.getSavedData(stack,level);
             for(int i=0;i<3;i++){frames.get(i).setItem(stack.copy());network.data.scanners.put(POS.get(i).asLong(),new CartographicScanner.State());}
@@ -74,7 +76,7 @@ public final class ScannerStackProbe implements ModInitializer {
         }
         if(phase==4){
             if(component.voltage!=970)return;
-            require(colored(powered)==150,"real copper tick paints 150 pixels with three scanners");
+            require(colored(powered)==3*RATE,"real copper tick paints 600 pixels with three scanners");
             require(component.voltage==970,"three working scanners each consume 10 from the 1000-point source");
             pixels=colored(powered);power(false);phase=5;return;
         }
@@ -104,5 +106,5 @@ public final class ScannerStackProbe implements ModInitializer {
         var result=new LinkedHashMap<String,Object>();result.put("status",error==null?"PASS":"FAIL");result.put("checks",checks);result.put("ticks",ticks);if(error!=null){result.put("error",error.toString());error.printStackTrace();}
         Files.writeString(WORK.resolve("scanner-stack.json"),new GsonBuilder().setPrettyPrinting().create().toJson(result));
         System.out.println("GV2_SCANNER_STACK "+result);
-    }catch(Throwable cleanup){throw new RuntimeException(cleanup);}}
+    }catch(Throwable cleanup){throw new RuntimeException(cleanup);}finally{if(level!=null)level.getServer().halt(false);}}
 }

@@ -1,8 +1,10 @@
 package dev.govnoshevanie2;
 
 import eu.pb4.polymer.virtualentity.api.ElementHolder;
-import eu.pb4.polymer.virtualentity.api.attachment.ManualAttachment;
+import eu.pb4.polymer.virtualentity.api.attachment.ChunkAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.EntityElement;
+import eu.pb4.polymer.virtualentity.api.elements.VirtualElement;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import net.minecraft.core.BlockPos;
@@ -11,6 +13,10 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -21,14 +27,14 @@ import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
-/** Complete spatial overview with at most sixteen client-only frames, regardless of collection size. */
+/** Shared spatial overview with at most sixteen read-only virtual frames per projection. */
 final class CartographerBagPreview implements AutoCloseable {
     private static final int MAX_TILES = 4;
+    private static final IntArrayList FREE_MAP_BLOCKS = new IntArrayList();
+    private static int nextMapBlock = Integer.MAX_VALUE - 32;
     private final ServerPlayer player;
     private final ServerLevel level;
     private final UUID bag;
@@ -39,7 +45,15 @@ final class CartographerBagPreview implements AutoCloseable {
     private final double reduction;
     private final Long2ObjectOpenHashMap<CartographerBags.StoredMap> sources;
     private final Int2ObjectLinkedOpenHashMap<MapItemSavedData> rasters = new Int2ObjectLinkedOpenHashMap<>();
-    private final ElementHolder holder = new ElementHolder();
+    private final int mapBlock = acquireMapBlock();
+    private final java.util.ArrayList<ClientboundMapItemDataPacket> images = new java.util.ArrayList<>(MAX_TILES * MAX_TILES);
+    private final ElementHolder holder = new ElementHolder() {
+        @Override
+        protected void startWatchingExtraPackets(ServerGamePacketListenerImpl viewer,
+                java.util.function.Consumer<Packet<ClientGamePacketListener>> consumer) {
+            for (var image : images) consumer.accept(image);
+        }
+    };
     private int tile;
     private int pixel;
     private byte[] colors = new byte[128 * 128];
@@ -47,7 +61,6 @@ final class CartographerBagPreview implements AutoCloseable {
     private MapItemSavedData raster;
     private final IntOpenHashSet markedSources = new IntOpenHashSet();
     private final java.util.ArrayList<MapDecoration> decorations = new java.util.ArrayList<>();
-    private boolean watching;
     private boolean closed;
 
     static CartographerBagPreview create(ServerPlayer player, UUID bag, int scale, CartographerBags.Storage storage) {
@@ -61,11 +74,14 @@ final class CartographerBagPreview implements AutoCloseable {
             minZ = Math.min(minZ, cell.z()); maxZ = Math.max(maxZ, cell.z());
         }
         if (sources.isEmpty()) return null;
-        return new CartographerBagPreview(player, bag, sources, minX, minZ, maxX, maxZ);
+        var position = player.chunkPosition();
+        var chunk = player.level().getChunkSource().getChunkNow(position.x(), position.z());
+        if (chunk == null) return null;
+        return new CartographerBagPreview(player, bag, sources, minX, minZ, maxX, maxZ, chunk);
     }
 
     private CartographerBagPreview(ServerPlayer player, UUID bag, Long2ObjectOpenHashMap<CartographerBags.StoredMap> sources,
-                                    int minX, int minZ, int maxX, int maxZ) {
+                                    int minX, int minZ, int maxX, int maxZ, LevelChunk chunk) {
         this.player = player; this.level = player.level(); this.bag = bag;
         this.sources = sources; this.minX = minX; this.minZ = minZ;
         origin = player.position();
@@ -76,8 +92,13 @@ final class CartographerBagPreview implements AutoCloseable {
         rows = Math.max(1, (int) Math.ceil(height / reduction));
         Vec3 ahead = player.getEyePosition().add(player.getLookAngle().scale(5));
         center = BlockPos.containing(ahead.x, Math.max(ahead.y, player.getY() + rows / 2.0), ahead.z);
-        new ManualAttachment(holder, level, () -> Vec3.atCenterOf(center));
+        var attachment = new ChunkAttachment(holder, chunk, Vec3.atCenterOf(center), false);
+        attachment.updateCurrentlyTracking(holder.getWatchingPlayers());
+        watch(player);
     }
+
+    /** Also used for the owner's view before their chunk-tracking notification arrives. */
+    void watch(ServerPlayer viewer) { holder.startWatching(viewer); }
 
     boolean tick() {
         if (closed || player.isRemoved() || !player.isAlive() || player.level() != level || player.position().distanceToSqr(origin) > 64
@@ -119,19 +140,21 @@ final class CartographerBagPreview implements AutoCloseable {
             }
             if (raster != null) colors[y * 128 + x] = raster.colors[pixelY * 128 + ((int) Math.floor(sourceX) & 127)];
         }
-        // Reserved client-local IDs are valid native map IDs; no world map data or entities are created.
-        MapId id = new MapId(Integer.MAX_VALUE - 32 + tile);
-        player.connection.send(new ClientboundMapItemDataPacket(id, (byte) 0, true, List.copyOf(decorations),
-                new MapItemSavedData.MapPatch(0, 0, 128, 128, colors)));
+        // Active projections use disjoint IDs; freed blocks are reused to bound client map caches.
+        MapId id = new MapId(mapBlock + tile);
+        var imagePacket = new ClientboundMapItemDataPacket(id, (byte) 0, true, List.copyOf(decorations),
+                new MapItemSavedData.MapPatch(0, 0, 128, 128, colors));
+        images.add(imagePacket);
+        holder.sendPacket(imagePacket);
         BlockPos position = center.relative(right, tileX - (columns - 1) / 2).below(tileY - (rows - 1) / 2);
         ItemFrame frame = new ItemFrame(level, position, facing);
         frame.setInvisible(true); frame.setSilent(true); frame.setNoGravity(true);
+        frame.setPermanentlyInvulnerable(true);
         ItemStack image = new ItemStack(Items.FILLED_MAP); image.set(DataComponents.MAP_ID, id);
         frame.setItem(image, false);
-        var element = new EntityElement<>(frame, level);
+        var element = new EntityElement<>(frame, level, VirtualElement.InteractionHandler.EMPTY);
         element.setOverridePos(frame.position());
         holder.addElement(element);
-        if (!watching) { holder.startWatching(player); watching = true; }
         holder.tick();
         tile++; pixel = 0;
         previous = null; raster = null;
@@ -153,5 +176,17 @@ final class CartographerBagPreview implements AutoCloseable {
 
     private static byte markerCoordinate(double pixel) { return (byte) Math.clamp(Math.round((pixel - 64) * 2), -128, 127); }
     private static long key(int x, int z) { return ((long) x << 32) ^ (z & 0xFFFFFFFFL); }
-    @Override public void close() { if (closed) return; closed = true; holder.destroy(); sources.clear(); rasters.clear(); markedSources.clear(); decorations.clear(); colors = null; previous = null; raster = null; }
+    private static synchronized int acquireMapBlock() {
+        if (!FREE_MAP_BLOCKS.isEmpty()) return FREE_MAP_BLOCKS.removeInt(FREE_MAP_BLOCKS.size() - 1);
+        int block = nextMapBlock;
+        nextMapBlock -= MAX_TILES * MAX_TILES;
+        return block;
+    }
+    private static synchronized void releaseMapBlock(int block) { FREE_MAP_BLOCKS.add(block); }
+    @Override public void close() {
+        if (closed) return;
+        closed = true; holder.destroy(); releaseMapBlock(mapBlock);
+        images.clear(); sources.clear(); rasters.clear(); markedSources.clear(); decorations.clear();
+        colors = null; previous = null; raster = null;
+    }
 }

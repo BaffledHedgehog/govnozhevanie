@@ -8,9 +8,14 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.syncher.SynchedEntityData;
+import dev.govnoshevanie2.mixin.LivingItemUseAccess;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -56,12 +61,15 @@ public final class PencilItem extends SimplePolymerItem {
         if (held.isEmpty() || other.isEmpty()) return InteractionResult.PASS;
         ItemStack pencil;
         ItemStack target;
+        InteractionHand targetHand;
         if (held.getItem() instanceof PencilItem) {
             pencil = held;
             target = other;
+            targetHand = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         } else if (other.getItem() instanceof PencilItem) {
             pencil = other;
             target = held;
+            targetHand = hand;
         } else return InteractionResult.PASS;
         int color = DyedItemColor.getOrDefault(pencil, ((PencilItem) pencil.getItem()).color.getTextColor()) & 0xFFFFFF;
         if (target.has(DataComponents.MAP_ID)) {
@@ -71,7 +79,30 @@ public final class PencilItem extends SimplePolymerItem {
         Component name = tint(target.getHoverName(), color);
         if (!name.equals(target.get(DataComponents.CUSTOM_NAME))) target.set(DataComponents.CUSTOM_NAME, name);
         player.containerMenu.broadcastChanges();
+        syncPredictedUse(serverPlayer, targetHand, target);
         return InteractionResult.SUCCESS;
+    }
+
+    /** A vanilla client can already have equipped/used the target before our server-only callback. */
+    private static void syncPredictedUse(ServerPlayer player, InteractionHand hand, ItemStack target) {
+        int handSlot = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : Inventory.SLOT_OFFHAND;
+        player.connection.send(new ClientboundSetPlayerInventoryPacket(handSlot, target.copy()));
+        var equippable = target.get(DataComponents.EQUIPPABLE);
+        if (equippable != null && equippable.swappable()) {
+            for (var entry : Inventory.EQUIPMENT_SLOT_MAPPING.int2ObjectEntrySet()) {
+                if (entry.getValue() == equippable.slot()) {
+                    player.connection.send(new ClientboundSetPlayerInventoryPacket(entry.getIntKey(),
+                            player.getItemBySlot(equippable.slot()).copy()));
+                    break;
+                }
+            }
+        }
+        if (target.getUseDuration(player) > 0 || player.isUsingItem()) {
+            player.stopUsingItem();
+            var flags = LivingItemUseAccess.govnoshevanie2$itemUseFlags();
+            player.connection.send(new ClientboundSetEntityDataPacket(player.getId(), java.util.List.of(
+                    SynchedEntityData.DataValue.create(flags, player.getEntityData().get(flags)))));
+        }
     }
 
     static MutableComponent tint(Component name, int color) {

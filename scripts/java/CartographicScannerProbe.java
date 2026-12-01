@@ -135,7 +135,7 @@ public final class CartographicScannerProbe implements ModInitializer {
             boolean worked = CartographicScanner.work(level, scanner, state);
             int advanced = state.cursor - before;
             if (worked) require(advanced <= CartographicScanner.PIXELS_PER_TICK,
-                    "each actual raster work tick advances no more than 50 cursor pixels");
+                    "each actual raster work tick advances no more than 200 cursor pixels");
             if (worked && !firstPaintChecked) {
                 int origin = MapScanOrder.origin(scanner.getX(), firstMap.centerX, 1 << firstMap.scale)
                         | MapScanOrder.origin(scanner.getZ(), firstMap.centerZ, 1 << firstMap.scale) << 7;
@@ -172,7 +172,7 @@ public final class CartographicScannerProbe implements ModInitializer {
             oldTag.putInt("map", legacyMap.mapId); oldTag.putInt("cursor", 16384);
             var legacy = CartographicScanner.State.CODEC.parse(NbtOps.INSTANCE, oldTag).getOrThrow();
             legacy.frame = frame;
-            require(CartographicScanner.work(level, scanner, legacy) && legacy.cursor <= 50
+            require(CartographicScanner.work(level, scanner, legacy) && legacy.cursor <= CartographicScanner.PIXELS_PER_TICK
                     && legacyColors.colors[legacy.origin] != 0 && legacyColors.colors[64 + 64 * 128] == 4,
                     "legacy center-based progress migrates to scanner origin without clearing existing map colors");
             legacy.close(level);
@@ -198,7 +198,7 @@ public final class CartographicScannerProbe implements ModInitializer {
             if (component.voltage != 990 || state.cursor == 0) return;
             require(component.voltage == 990, "1000-point rod budget spends exactly 10 on one scanner work tick");
             require(state.cursor > 0 && state.cursor <= CartographicScanner.PIXELS_PER_TICK,
-                    "real copper network advanced scanner pixels within the 50-pixel cap");
+                    "real copper network advanced scanner pixels within the 200-pixel cap");
             state.cursor = 16384;
             phase = 3;
             idleWait = 0;
