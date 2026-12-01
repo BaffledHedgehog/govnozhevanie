@@ -19,11 +19,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.SwellGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import dev.govnoshevanie2.mixin.MobTargetGoalsAccess;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -56,6 +59,9 @@ public final class ResonantCreeper {
         creeper.getGoalSelector().removeAllGoals(goal -> goal instanceof SwellGoal
                 || goal instanceof MeleeAttackGoal || goal instanceof RangeGoal);
         creeper.getGoalSelector().addGoal(2, new RangeGoal(creeper));
+        var targetGoals = ((MobTargetGoalsAccess) creeper).gv2$targetGoals();
+        targetGoals.removeAllGoals(goal -> goal instanceof HurtByTargetGoal);
+        targetGoals.addGoal(0, new HurtByTargetGoal(creeper));
         var data = (AttachmentTarget)creeper;
         var old = data.getAttached(STATE);
         if (old != null) old.close();
@@ -80,21 +86,15 @@ public final class ResonantCreeper {
         if (state != null) state.tick();
     }
 
-    private static ServerPlayer target(Creeper creeper) {
-        return creeper.isAlive() && !creeper.isNoAi() && creeper.getTarget() instanceof ServerPlayer player
-                && player.isAlive() && !player.isSpectator() && !player.isCreative()
-                && player.level() == creeper.level() ? player : null;
-    }
-
     private static final class RangeGoal extends Goal {
         private final Creeper creeper;
         private int pathCooldown;
         RangeGoal(Creeper creeper) { this.creeper = creeper; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return target(creeper) != null; }
+        @Override public boolean canUse() { return MobVariant.attackTarget(creeper) != null; }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void stop() { creeper.getNavigation().stop(); }
         @Override public void tick() {
-            var player = target(creeper);
+            var player = MobVariant.attackTarget(creeper);
             if (player == null) return;
             creeper.getLookControl().setLookAt(player, 30, 30);
             if (--pathCooldown > 0) return;
@@ -118,12 +118,12 @@ public final class ResonantCreeper {
         final Creeper creeper;
         final ArrayList<WarningSphere> warnings = new ArrayList<>(4);
         final ArrayList<CastRay> rays = new ArrayList<>(1);
-        ServerPlayer victim;
+        LivingEntity victim;
         Vec3 anchor, direction;
         int waveTick;
         State(Creeper creeper) { this.creeper = creeper; }
         void tick() {
-            var player = target(creeper);
+            var player = MobVariant.attackTarget(creeper);
             if (player == null || !creeper.getSensing().hasLineOfSight(player)) { close(); return; }
             if (victim != player) { close(); victim = player; }
             var level = (ServerLevel)creeper.level();

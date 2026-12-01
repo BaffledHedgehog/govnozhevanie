@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "checks": [
+    "native fixture entity added: entity.minecraft.zombie",
+    "native fixture entity added: entity.minecraft.wither_skeleton",
+    "native mob hit accepted",
+    "native skeleton revenge selects the attacking zombie",
+    "crimson skeleton creates its pattern for a non-player target",
+    "the telegraphed crimson pattern damages the attacking mob",
+    "native fixture entity added: entity.minecraft.zombified_piglin",
+    "native fixture entity added: entity.minecraft.zombie",
+    "boss circle skips zombified piglin damage and knockback while hitting other mobs",
+    "crimson skeleton melee also leaves zombified piglins unharmed",
+    "player wand circles retain damage against zombified piglins",
+    "native fixture entity added: entity.minecraft.creeper",
+    "variant setup/reload keeps one native revenge goal above player acquisition",
+    "native mob hit accepted",
+    "native creeper revenge switches from player to attacking mob",
+    "resonant creeper telegraphs against a non-player target",
+    "resonant creeper completes a blast damaging its mob attacker",
+    "creative players remain excluded",
+    "spectator players remain excluded",
+    "survival players remain valid targets",
+    "NoAI disables special attacks"
+  ],
+  "offline_build": "PASS",
+  "world_and_ledger_saves_completed": true,
+  "server_heap_limit_mib": 2048,
+  "sha256": "d3257587e023cf0338aa983b785c52ee3b798132fad382bc2917504c33b2e1af"
+}

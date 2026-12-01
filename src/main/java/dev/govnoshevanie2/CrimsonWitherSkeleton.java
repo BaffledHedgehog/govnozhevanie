@@ -1,6 +1,7 @@
 package dev.govnoshevanie2;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -9,7 +10,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -65,6 +66,7 @@ public final class CrimsonWitherSkeleton {
     }
 
     public static void initialize() {
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim, source, amount) -> canDamage(source.getEntity(), victim));
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             var states = ACTIVE.get(level);
             if (states == null) return;
@@ -89,6 +91,11 @@ public final class CrimsonWitherSkeleton {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> ACTIVE.clear());
     }
 
+    static boolean canDamage(Entity attacker, Entity victim) {
+        return victim.getType() != EntityTypes.ZOMBIFIED_PIGLIN
+                || !(attacker instanceof WitherSkeleton) || !isCrimson(attacker);
+    }
+
     private static CrimsonPatterns.Point point(Entity entity) {
         return new CrimsonPatterns.Point(entity.getX(), entity.getZ());
     }
@@ -98,7 +105,7 @@ public final class CrimsonWitherSkeleton {
         final ArrayList<CrimsonCircle> circles = new ArrayList<>();
         final ArrayList<Sequence> sequences = new ArrayList<>(2);
         final ArrayList<Decoration> decorations = new ArrayList<>(2);
-        ServerPlayer target;
+        LivingEntity target;
         int activeTicks, nextPattern;
         private WorldEffect cast;
         private eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement castStar;
@@ -107,9 +114,7 @@ public final class CrimsonWitherSkeleton {
         State(WitherSkeleton skeleton) { this.skeleton = skeleton; }
 
         void tick() {
-            var victim = skeleton.getTarget() instanceof ServerPlayer player && player.isAlive()
-                    && player.level() == skeleton.level() && !player.isCreative() && !player.isSpectator()
-                    && !skeleton.isNoAi() ? player : null;
+            var victim = MobVariant.attackTarget(skeleton);
             if (victim == null) { close(); return; }
             if (target != victim) { close(); target = victim; }
             for (int i = circles.size() - 1; i >= 0; i--)

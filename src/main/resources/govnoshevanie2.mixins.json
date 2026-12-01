@@ -57,6 +57,7 @@
     "PolymerBlockResourceAccess",
     "PolymerBlockResourceAccess$States",
     "ResonantCreeperMixin",
+    "MobTargetGoalsAccess",
     "VariantMobLootMixin",
     "DrillingSuspensionCaptureMixin",
     "DrillingSuspensionExperienceMixin",

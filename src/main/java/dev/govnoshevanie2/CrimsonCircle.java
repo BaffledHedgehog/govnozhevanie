@@ -80,7 +80,8 @@ final class CrimsonCircle implements AutoCloseable {
     private void damage() {
         var bounds = new AABB(center.x - radius, center.y, center.z - radius,
                 center.x + radius, center.y + 6, center.z + radius);
-        for (var entity : level.getEntities((Entity) owner, bounds, e -> e.isAlive() && !e.isSpectator())) {
+        for (var entity : level.getEntities((Entity) owner, bounds, e -> e.isAlive() && !e.isSpectator()
+                && CrimsonWitherSkeleton.canDamage(owner, e))) {
             var box = entity.getBoundingBox();
             if (!CrimsonPatterns.intersects(center.x, center.y, center.z, radius,
                     box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ)) continue;

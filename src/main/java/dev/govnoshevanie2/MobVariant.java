@@ -8,12 +8,22 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /** A persisted negative result is as important as a persisted rare variant. */
 final class MobVariant {
     private final EntityType<?> type;
     private final AttachmentType<Boolean> selected, healthInitialized;
+
+    /** Keep native target selection/retaliation, including non-player attackers. */
+    static LivingEntity attackTarget(Mob mob) {
+        LivingEntity target = mob.getTarget();
+        return mob.isAlive() && !mob.isNoAi() && target != null && target.isAlive()
+                && target.level() == mob.level() && !target.isSpectator()
+                && !(target instanceof Player player && player.isCreative()) ? target : null;
+    }
 
     MobVariant(String name, String healthKey, EntityType<?> type) {
         this.type = type;
