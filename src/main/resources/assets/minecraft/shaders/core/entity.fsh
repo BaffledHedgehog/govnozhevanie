@@ -7,6 +7,7 @@
 #include <minecraft:fog.glsl>
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:oit.glsl>
+#include <govnoshevanie2:laser_material.glsl>
 
 uniform sampler2D Sampler0;
 
@@ -127,5 +128,6 @@ void main() {
     executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
     #else
     fragColor = calculateFinalColor(color);
+    fragColor = laser_unmark_ordinary_color(fragColor);
     #endif
 }

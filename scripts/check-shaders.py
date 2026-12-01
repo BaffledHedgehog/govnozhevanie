@@ -1098,6 +1098,7 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(fog), fog, GL_STATIC_DRAW)
 
         def upload() -> None:
+            gl["glActiveTexture"](GL_TEXTURE0)
             gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
             gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 4, 4, 0, GL_RGBA,
                                GL_UNSIGNED_BYTE, source_pixels)
@@ -1144,12 +1145,46 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         source_pixels[marker_offset:marker_offset + 4] = (255, 35, 61, 255)
         source_pixels[ordinary_offset:ordinary_offset + 4] = (255, 35, 30, 255)
         upload()
-        white_core, colored_edge = draw(item_program, item=True, vertex_color=(255, 255, 255))
-        if white_core != (255, 255, 255, 1):
-            raise ShaderCheckError(f"laser center was not shader-whitened: {white_core}")
-        if colored_edge != (255, 35, 30, 1):
+        white_core, colored_edge = draw(item_program, item=True, vertex_color=(255, 35, 30))
+        if white_core != (254, 1, 255, 254):
+            raise ShaderCheckError(f"laser core did not receive the exact bloom signature: {white_core}")
+        if colored_edge != (255, 35, 30, 255):
             raise ShaderCheckError(f"laser edge did not preserve its hue: {colored_edge}")
-        print("PASS: opaque RGB mask emits a white laser core and hue edge without position-dependent stripes")
+        print("PASS: opaque RGB mask tags only the white laser core; the hue edge stays ordinary")
+
+        material_cases = (
+            ((255, 35, 61, 255), (255, 35, 30), 1),
+            ((46, 225, 255, 255), (15, 225, 255), 2),
+            ((255, 235, 67, 255), (255, 235, 36), 3),
+            ((14, 52, 122, 255), (27, 62, 104), 5),
+            ((254, 35, 30, 255), (255, 128, 254), 40),
+        )
+        for material, tint, code in material_cases:
+            source_pixels[marker_offset:marker_offset + 4] = material
+            upload()
+            ordinary_rgb, _ = draw(item_program, item=True, vertex_color=(255, 255, 255))
+            if ordinary_rgb[3] != 255:
+                raise ShaderCheckError(f"ordinary RGB lookalike received beam marker {code}: {ordinary_rgb}")
+            expected_intensity = tint[1] if code == 40 else 255
+            tagged, _ = draw(item_program, item=True, vertex_color=tint)
+            if tagged != (254, code, expected_intensity, 254):
+                raise ShaderCheckError(f"private tint {tint} did not select beam material {code}: {tagged}")
+        print("PASS: private model tints reject ordinary RGB lookalikes and admit each beam material")
+
+        # Former low-alpha IDs and a forged-looking alpha-254 payload are ordinary
+        # item pixels. Only the complete marker signature may reach bloom passes.
+        for alpha in (1, 2, 4, *range(16, 36)):
+            source_pixels[marker_offset:marker_offset + 4] = (254, 1, 255, alpha)
+            upload()
+            ordinary_alpha, _ = draw(item_program, item=True, vertex_color=(255, 255, 255))
+            if ordinary_alpha != (254, 1, 255, alpha):
+                raise ShaderCheckError(f"ordinary low alpha {alpha} was changed: {ordinary_alpha}")
+        source_pixels[marker_offset:marker_offset + 4] = (254, 1, 255, 254)
+        upload()
+        forged_tag, _ = draw(item_program, item=True, vertex_color=(255, 255, 255))
+        if forged_tag != (254, 1, 255, 255):
+            raise ShaderCheckError(f"ordinary alpha-254 item retained the reserved marker: {forged_tag}")
+        print("PASS: ordinary low-alpha IDs survive; ordinary alpha-254 RGB is unmarked")
         source_pixels[marker_offset:marker_offset + 4] = marker_pixel
         source_pixels[ordinary_offset:ordinary_offset + 4] = (100, 70, 80, 251)
         upload()
@@ -1329,6 +1364,7 @@ def check_scope_zoom_readback(context, compiler: ShaderCompiler, source_root: Pa
     try:
         gl["glBindVertexArray"](vao.value)
         gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
+        gl["glActiveTexture"](GL_TEXTURE0)
         gl["glBindTexture"](GL_TEXTURE_2D, output_texture.value)
         gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
         gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
@@ -1577,7 +1613,402 @@ def check_terrain_ore_marker_disabled(source_root: Path) -> None:
         source = path.read_text(encoding="utf-8")
         if "scope_spiral" in source or "reactingOre" in source:
             raise ShaderCheckError(f"global ore-alpha effect remains in terrain shader: {path}")
+    sodium = paths[1].read_text(encoding="utf-8")
+    nvidium = paths[2].read_text(encoding="utf-8")
+    if "laser_unmark_ordinary_color(fragColor)" not in sodium or "laser_unmark_ordinary_color(fragColor)" not in nvidium:
+        raise ShaderCheckError("Sodium/Nvidium terrain can forward an ordinary alpha254 laser signature")
+    if "#ifndef OIT_ACCUMULATE" not in sodium or "#ifndef OIT_ACCUMULATE" not in nvidium:
+        raise ShaderCheckError("terrain metadata sanitizer must not change accumulated OIT output")
     print("PASS: ordinary terrain alpha cannot activate the scope spiral while idle")
+
+
+def check_laser_bloom_marker_readback(context, compiler: ShaderCompiler,
+                                     source_root: Path, resolver: IncludeResolver) -> None:
+    """Exercise the exact laser metadata gate and restoration in the production passes."""
+    vertex = """#version 330
+    void main() {
+        vec2 p = gl_VertexID == 0 ? vec2(-1.0, -1.0) :
+                 gl_VertexID == 1 ? vec2(3.0, -1.0) : vec2(-1.0, 3.0);
+        gl_Position = vec4(p, 0.0, 1.0);
+    }
+    """
+    extract_source = read_shader(
+        source_root / "assets/govnoshevanie2/shaders/post/laser_bloom_extract.fsh",
+        "laser bloom extract readback", resolver)
+    composite_source = read_shader(
+        source_root / "assets/govnoshevanie2/shaders/post/laser_bloom_composite.fsh",
+        "laser bloom composite readback", resolver)
+    extract = compiler.check_program("laser bloom extract marker readback", vertex, extract_source, keep=True)
+    composite = compiler.check_program("laser bloom composite marker readback", vertex, composite_source, keep=True)
+    gl = context.functions
+    vao, framebuffer = ctypes.c_uint(), ctypes.c_uint()
+    textures = (ctypes.c_uint * 4)()
+    gl["glGenVertexArrays"](1, ctypes.byref(vao))
+    gl["glGenFramebuffers"](1, ctypes.byref(framebuffer))
+    gl["glGenTextures"](4, textures)
+    if not vao.value or not framebuffer.value or not all(textures):
+        raise UnsupportedGL("OpenGL could not allocate laser bloom readback objects")
+    try:
+        gl["glBindVertexArray"](vao.value)
+        gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
+        gl["glBindTexture"](GL_TEXTURE_2D, textures[3])
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, None)
+        gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                      GL_TEXTURE_2D, textures[3], 0)
+        if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
+            raise UnsupportedGL("laser bloom marker framebuffer is incomplete")
+        gl["glViewport"](0, 0, 1, 1)
+        gl["glDisable"](GL_DITHER)
+        for unit in range(3):
+            gl["glActiveTexture"](GL_TEXTURE0 + unit)
+            gl["glBindTexture"](GL_TEXTURE_2D, textures[unit])
+            gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
+            gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
+
+        def draw(program: int, scene_pixel: tuple[int, int, int, int], depth: int,
+                 bloom_pixel=(0, 0, 0, 0)) -> tuple[int, int, int, int]:
+            gl["glUseProgram"](program)
+            gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
+            gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                          GL_TEXTURE_2D, textures[3], 0)
+            for unit, name in enumerate(("SceneSampler", "DepthSampler", "BloomSampler")):
+                location = gl["glGetUniformLocation"](program, name.encode("ascii"))
+                if location >= 0:
+                    gl["glUniform1i"](location, unit)
+            inputs = (scene_pixel, (depth, 0, 0, 255), bloom_pixel)
+            for unit, pixel in enumerate(inputs):
+                gl["glActiveTexture"](GL_TEXTURE0 + unit)
+                data = (ctypes.c_ubyte * 4)(*pixel)
+                gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA,
+                                    GL_UNSIGNED_BYTE, data)
+            gl["glDrawArrays"](GL_TRIANGLES, 0, 3)
+            result = (ctypes.c_ubyte * 4)()
+            gl["glReadPixels"](0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, result)
+            return tuple(result)
+
+        for effect_id in (1, 2, 3, *range(5, 25), 40):
+            marker = (254, effect_id, 255, 254)
+            extracted = draw(extract, marker, 255)
+            if not any(extracted[:3]):
+                raise ShaderCheckError(f"valid laser marker ID {effect_id} did not extract: {extracted}")
+        for ordinary in ((254, 1, 255, 255), (254, 250, 255, 254),
+                         (20, 1, 255, 254), (254, 0, 255, 254),
+                         (254, 4, 255, 254),
+                         *((254, 1, 255, alpha) for alpha in (1, 2, 4, *range(16, 36)))):
+            extracted = draw(extract, ordinary, 255)
+            if any(extracted[:3]):
+                raise ShaderCheckError(f"ordinary RGBA pixel entered laser bloom extraction: {ordinary} -> {extracted}")
+        if any(draw(extract, (254, 1, 255, 254), 0)[:3]):
+            raise ShaderCheckError("sky/clear-depth pixel entered laser bloom extraction")
+
+        restored_white = draw(composite, (254, 1, 204, 254), 255)
+        if restored_white[:3] != (204, 204, 204) or restored_white[3] != 255:
+            raise ShaderCheckError(f"laser white core was not restored from marker intensity: {restored_white}")
+        restored_star = draw(composite, (254, 40, 204, 254), 255)
+        if restored_star[:3] != (204, 28, 24) or restored_star[3] != 255:
+            raise ShaderCheckError(f"casting-star pulse/fog brightness was not restored: {restored_star}")
+        ordinary_sky = (24, 18, 30, 255)
+        if draw(composite, ordinary_sky, 0) != ordinary_sky:
+            raise ShaderCheckError("unmarked sky changed when the bloom texture was black")
+        print("PASS: laser bloom GPU marker palette, legacy alpha negatives, sky depth, and core/star restoration")
+    finally:
+        gl["glUseProgram"](0)
+        gl["glBindVertexArray"](0)
+        gl["glBindFramebuffer"](GL_FRAMEBUFFER, 0)
+        gl["glDeleteVertexArrays"](1, ctypes.byref(vao))
+        gl["glDeleteFramebuffers"](1, ctypes.byref(framebuffer))
+        gl["glDeleteTextures"](4, textures)
+
+
+def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
+                                   source_root: Path, jar: Path, resolver: IncludeResolver) -> None:
+    """Run actual item.fsh gates with vertex tint after native directional lighting."""
+    item_fragment = read_minecraft_shader(source_root, jar, "shaders/core/item.fsh", resolver)
+    vertex = r"""#version 330
+    #extension GL_ARB_separate_shader_objects : require
+    #include <minecraft:light.glsl>
+    uniform vec3 TestTint;
+    uniform vec3 TestNormal;
+    layout(location = 0) out float sphericalVertexDistance;
+    layout(location = 1) out float cylindricalVertexDistance;
+    layout(location = 2) out vec4 vertexColor;
+    layout(location = 3) out vec4 lightMapColor;
+    layout(location = 4) out vec4 overlayColor;
+    layout(location = 5) out vec2 texCoord0;
+    void main() {
+        vec2 p = gl_VertexID == 0 ? vec2(-1.0, -1.0) :
+                 gl_VertexID == 1 ? vec2(3.0, -1.0) : vec2(-1.0, 3.0);
+        gl_Position = vec4(p, 0.0, 1.0);
+        sphericalVertexDistance = 0.0;
+        cylindricalVertexDistance = 0.0;
+        vertexColor = minecraft_mix_light(Light0_Direction, Light1_Direction, TestNormal,
+                                           vec4(TestTint, 1.0));
+        lightMapColor = vec4(1.0);
+        overlayColor = vec4(0.0, 0.0, 0.0, 1.0);
+        texCoord0 = vec2(0.5);
+    }
+    """
+    program = compiler.check_program("laser item tint under native vertex lighting",
+                                     resolver.expand(vertex, "laser item lighting vertex"),
+                                     resolver.expand(item_fragment, "laser item tint readback"), keep=True)
+    gl = context.functions
+    vao, framebuffer, output_texture, input_texture = (ctypes.c_uint() for _ in range(4))
+    transform_buffer, fog_buffer, lighting_buffer = (ctypes.c_uint() for _ in range(3))
+    gl["glGenVertexArrays"](1, ctypes.byref(vao))
+    gl["glGenFramebuffers"](1, ctypes.byref(framebuffer))
+    gl["glGenTextures"](1, ctypes.byref(output_texture))
+    gl["glGenTextures"](1, ctypes.byref(input_texture))
+    gl["glGenBuffers"](1, ctypes.byref(transform_buffer))
+    gl["glGenBuffers"](1, ctypes.byref(fog_buffer))
+    gl["glGenBuffers"](1, ctypes.byref(lighting_buffer))
+    if not all((vao.value, framebuffer.value, output_texture.value, input_texture.value,
+                transform_buffer.value, fog_buffer.value, lighting_buffer.value)):
+        raise UnsupportedGL("OpenGL could not allocate laser item tint readback objects")
+    try:
+        gl["glBindVertexArray"](vao.value)
+        gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
+        gl["glBindTexture"](GL_TEXTURE_2D, output_texture.value)
+        for pname in (GL_TEXTURE_MIN_FILTER, GL_TEXTURE_MAG_FILTER):
+            gl["glTexParameteri"](GL_TEXTURE_2D, pname, GL_NEAREST)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, None)
+        gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                      GL_TEXTURE_2D, output_texture.value, 0)
+        if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
+            raise UnsupportedGL("laser item tint framebuffer is incomplete")
+        gl["glViewport"](0, 0, 1, 1)
+        gl["glDisable"](GL_DITHER)
+        gl["glDisable"](0x0BE2)  # GL_BLEND: read the fragment output without blending.
+        gl["glActiveTexture"](GL_TEXTURE0)
+        gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
+        for pname in (GL_TEXTURE_MIN_FILTER, GL_TEXTURE_MAG_FILTER):
+            gl["glTexParameteri"](GL_TEXTURE_2D, pname, GL_NEAREST)
+
+        transforms = (ctypes.c_float * 40)(*([0.0] * 40))
+        transforms[32:36] = (1.0, 1.0, 1.0, 1.0)
+        fog = (ctypes.c_float * 12)(*([0.0] * 12))
+        # Two std140 vec3 directions, each padded to a vec4 slot. This yields
+        # native mix-light scales .4, .65 and 1 across representative normals.
+        lighting = (ctypes.c_float * 8)(0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+        for buffer, payload in ((transform_buffer, transforms), (fog_buffer, fog),
+                                (lighting_buffer, lighting)):
+            gl["glBindBuffer"](GL_UNIFORM_BUFFER, buffer.value)
+            gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(payload), payload, GL_STATIC_DRAW)
+
+        for block_name, binding, buffer in ((b"DynamicTransforms", 0, transform_buffer),
+                                            (b"Fog", 1, fog_buffer), (b"Lighting", 2, lighting_buffer)):
+            index = gl["glGetUniformBlockIndex"](program, block_name)
+            if index == 0xFFFFFFFF:
+                raise ShaderCheckError(f"item tint readback lost required block {block_name.decode()}")
+            gl["glUniformBlockBinding"](program, index, binding)
+            gl["glBindBufferBase"](GL_UNIFORM_BUFFER, binding, buffer.value)
+
+        gl["glUseProgram"](program)
+        sampler = gl["glGetUniformLocation"](program, b"Sampler0")
+        gl["glUniform1i"](sampler, 0)
+        tint_location = gl["glGetUniformLocation"](program, b"TestTint")
+        normal_location = gl["glGetUniformLocation"](program, b"TestNormal")
+        normal_cases = (
+            ("-X", (-1.0, 0.0, 0.0), 0.4), ("+X", (1.0, 0.0, 0.0), 0.4),
+            ("-Y", (0.0, -1.0, 0.0), 0.4), ("+Y", (0.0, 1.0, 0.0), 1.0),
+            ("-Z", (0.0, 0.0, -1.0), 0.4), ("+Z", (0.0, 0.0, 1.0), 0.4),
+            ("angled-.65", (math.sqrt(1.0 - (0.25 / 1.2) ** 2), 0.25 / 1.2, 0.0), 0.65),
+        )
+
+        def draw(texel: tuple[int, int, int, int], tint: tuple[int, int, int],
+                 normal: tuple[float, float, float]) -> tuple[int, int, int, int]:
+            source = (ctypes.c_ubyte * 4)(*texel)
+            gl["glActiveTexture"](GL_TEXTURE0)
+            gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
+            gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, source)
+            gl["glClearColor"](0.0, 0.0, 0.0, 0.0)
+            gl["glClear"](GL_COLOR_BUFFER_BIT)
+            gl["glUniform3f"](tint_location, *(channel / 255.0 for channel in tint))
+            gl["glUniform3f"](normal_location, *normal)
+            gl["glDrawArrays"](GL_TRIANGLES, 0, 3)
+            result = (ctypes.c_ubyte * 4)()
+            gl["glReadPixels"](0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, result)
+            return tuple(result)
+
+        textures = (
+            ("red", (255, 35, 61, 255), (255, 35, 30), 1),
+            ("cyan", (46, 225, 255, 255), (15, 225, 255), 2),
+            ("yellow", (255, 235, 67, 255), (255, 235, 36), 3),
+        )
+        cases = 0
+        for name, texel, tint, effect_id in textures:
+            for normal_name, normal, light_scale in normal_cases:
+                marker = draw(texel, tint, normal)
+                if marker != (254, effect_id, 255, 254):
+                    raise ShaderCheckError(f"{name} laser tint failed under {normal_name} light {light_scale}: {marker}")
+                cases += 1
+            # A thin beam can be minified between source texels. Every nonzero
+            # radial core sample must retain its ID and scale bloom by its core.
+            for core_step in (1, 8, 16, 30):
+                partial_texel = ((255, 35, 30 + core_step, 255) if name == "red" else
+                                 (15 + core_step, 225, 255, 255) if name == "cyan" else
+                                 (255, 235, 36 + core_step, 255))
+                for normal_name, normal, light_scale in normal_cases:
+                    marker = draw(partial_texel, tint, normal)
+                    expected = round(255.0 * core_step / 31.0)
+                    if marker[0] != 254 or marker[1] != effect_id or marker[3] != 254 or abs(marker[2] - expected) > 1:
+                        raise ShaderCheckError(
+                            f"{name} partial core {core_step}/31 lost its ID/intensity under {normal_name}: {marker}, expected B={expected}")
+                    cases += 1
+        absorption_texel = (14, 52, 122, 255)
+        for stage in range(20):
+            t = stage / 19.0
+            tint = (math.floor(27 + (255 - 27) * t + 0.5),
+                    math.floor(62 + (138 - 62) * t + 0.5),
+                    math.floor(104 + (32 - 104) * t + 0.5))
+            for normal_name, normal, light_scale in normal_cases:
+                marker = draw(absorption_texel, tint, normal)
+                if marker != (254, 5 + stage, 255, 254):
+                    raise ShaderCheckError(f"absorption stage {stage} tint failed under {normal_name} light {light_scale}: {marker}")
+                cases += 1
+            for core_step in (1, 8, 16, 30):
+                partial_texel = (14, 52, 91 + core_step, 255)
+                tint_max = max(tint) / 255.0
+                for normal_name, normal, light_scale in normal_cases:
+                    core = core_step / 31.0
+                    lit_base = tint_max * light_scale
+                    expected = round(255.0 * (lit_base + (1.0 - lit_base) * core) * core)
+                    marker = draw(partial_texel, tint, normal)
+                    if marker[0] != 254 or marker[1] != 5 + stage or marker[3] != 254 or abs(marker[2] - expected) > 1:
+                        raise ShaderCheckError(
+                            f"absorption partial core stage {stage} {core_step}/31 failed under {normal_name}: {marker}, expected B={expected}")
+                    cases += 1
+        for pulse in (51, 128, 204, 255):
+            tint = (255, pulse, 254)
+            intensity = pulse
+            for normal_name, normal, light_scale in normal_cases:
+                marker = draw((254, 35, 30, 255), tint, normal)
+                if marker != (254, 40, intensity, 254):
+                    raise ShaderCheckError(f"casting-star pulse {pulse} failed under {normal_name} light {light_scale}: {marker}")
+                cases += 1
+        for texel, wrong_tint in (((255, 35, 61, 255), (255, 255, 255)),
+                                  ((46, 225, 255, 255), (255, 255, 255)),
+                                  ((255, 235, 67, 255), (255, 255, 255)),
+                                  ((14, 52, 122, 255), (255, 255, 255)),
+                                  ((254, 35, 30, 255), (255, 255, 255))):
+            ordinary = draw(texel, wrong_tint, (0.0, 1.0, 0.0))
+            if ordinary[3] == 254:
+                raise ShaderCheckError(f"ordinary/wrong private item tint entered laser bloom: {texel}, {ordinary}")
+        for texel, tint, name in (
+                ((255, 35, 30, 255), (255, 35, 30), "red"),
+                ((15, 225, 255, 255), (15, 225, 255), "cyan"),
+                ((255, 235, 36, 255), (255, 235, 36), "yellow"),
+                ((14, 52, 91, 255), (27, 62, 104), "absorption")):
+            edge = draw(texel, tint, (0.0, 1.0, 0.0))
+            if edge[3] == 254:
+                raise ShaderCheckError(f"non-core {name} laser edge received a marker: {edge}")
+        print(f"PASS: actual item.fsh private tints survive {len(normal_cases)} native light normals/scales; {cases} positive material reads and wrong-tint/edge negatives")
+    finally:
+        gl["glUseProgram"](0)
+        gl["glBindVertexArray"](0)
+        gl["glBindFramebuffer"](GL_FRAMEBUFFER, 0)
+        gl["glDeleteVertexArrays"](1, ctypes.byref(vao))
+        gl["glDeleteFramebuffers"](1, ctypes.byref(framebuffer))
+        gl["glDeleteTextures"](1, ctypes.byref(output_texture))
+        gl["glDeleteTextures"](1, ctypes.byref(input_texture))
+        gl["glDeleteBuffers"](1, ctypes.byref(transform_buffer))
+        gl["glDeleteBuffers"](1, ctypes.byref(fog_buffer))
+        gl["glDeleteBuffers"](1, ctypes.byref(lighting_buffer))
+
+
+def check_sodium_terrain_alpha_sanitizer(context, compiler: ShaderCompiler,
+                                         source_root: Path, minecraft_jar: Path,
+                                         sodium_jar: Path) -> None:
+    """Prove Sodium opaque terrain cannot forward a forged laser alpha tag."""
+    resolver = IncludeResolver(source_root, minecraft_jar, (sodium_jar,))
+    with zipfile.ZipFile(sodium_jar) as archive:
+        version = json.loads(archive.read("fabric.mod.json"))["version"]
+    fragment = read_shader(source_root / "assets/sodium/shaders/blocks/block_layer_opaque.fsh",
+                           "Sodium terrain laser alpha sanitizer", resolver)
+    vertex = r"""#version 330
+    #extension GL_ARB_separate_shader_objects : require
+    layout(location = 0) out vec4 v_Color;
+    layout(location = 1) out vec2 v_TexCoord;
+    layout(location = 2) out vec2 v_FragDistance;
+    layout(location = 3) out float fadeFactor;
+    void main() {
+        vec2 p = gl_VertexID == 0 ? vec2(-1.0, -1.0) :
+                 gl_VertexID == 1 ? vec2(3.0, -1.0) : vec2(-1.0, 3.0);
+        gl_Position = vec4(p, 0.0, 1.0);
+        v_Color = vec4(1.0);
+        v_TexCoord = p * 0.5 + 0.5;
+        v_FragDistance = vec2(0.0);
+        fadeFactor = 1.0;
+    }
+    """
+    program = compiler.check_program("Sodium terrain forged alpha254 readback", vertex, fragment, keep=True)
+    gl = context.functions
+    vao, framebuffer, output_texture, input_texture, uniform_buffer = (ctypes.c_uint() for _ in range(5))
+    gl["glGenVertexArrays"](1, ctypes.byref(vao))
+    gl["glGenFramebuffers"](1, ctypes.byref(framebuffer))
+    gl["glGenTextures"](1, ctypes.byref(output_texture))
+    gl["glGenTextures"](1, ctypes.byref(input_texture))
+    gl["glGenBuffers"](1, ctypes.byref(uniform_buffer))
+    if not all((vao.value, framebuffer.value, output_texture.value, input_texture.value, uniform_buffer.value)):
+        raise UnsupportedGL("OpenGL could not allocate Sodium terrain alpha readback objects")
+    try:
+        gl["glBindVertexArray"](vao.value)
+        gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
+        for texture in (output_texture.value, input_texture.value):
+            gl["glBindTexture"](GL_TEXTURE_2D, texture)
+            gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
+            gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
+            gl["glTexParameteri"](GL_TEXTURE_2D, 0x2802, 0x812F)
+            gl["glTexParameteri"](GL_TEXTURE_2D, 0x2803, 0x812F)
+        gl["glBindTexture"](GL_TEXTURE_2D, output_texture.value)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 4, 4, 0, GL_RGBA, GL_UNSIGNED_BYTE, None)
+        gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                      GL_TEXTURE_2D, output_texture.value, 0)
+        if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
+            raise UnsupportedGL("Sodium terrain alpha framebuffer is incomplete")
+        gl["glViewport"](0, 0, 4, 4)
+        gl["glDisable"](GL_DITHER)
+        gl["glDisable"](0x0BE2)
+        # u_Globals: two mat4, FogColor, two fog vec2s, texel size, shrink,
+        # fadePeriodInv, and the bool u_UseRGSS. Keep RGSS disabled.
+        globals_data = (ctypes.c_float * 48)(*([0.0] * 48))
+        globals_data[40:42] = (0.25, 0.25)
+        gl["glBindBuffer"](GL_UNIFORM_BUFFER, uniform_buffer.value)
+        gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(globals_data), globals_data, GL_STATIC_DRAW)
+        gl["glUseProgram"](program)
+        globals_index = gl["glGetUniformBlockIndex"](program, b"u_Globals")
+        if globals_index == 0xFFFFFFFF:
+            raise ShaderCheckError("Sodium terrain shader lost its u_Globals block")
+        gl["glUniformBlockBinding"](program, globals_index, 0)
+        gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 0, uniform_buffer.value)
+        sampler = gl["glGetUniformLocation"](program, b"u_BlockTex")
+        gl["glUniform1i"](sampler, 0)
+        texel = gl["glGetUniformLocation"](program, b"u_TexelSize")
+        if texel >= 0:
+            gl["glUniform2f"](texel, 0.25, 0.25)
+        forged = bytes((254, 1, 255, 254)) * 16
+        data = (ctypes.c_ubyte * len(forged)).from_buffer_copy(forged)
+        gl["glActiveTexture"](GL_TEXTURE0)
+        gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 4, 4, 0, GL_RGBA, GL_UNSIGNED_BYTE, data)
+        gl["glClearColor"](0.0, 0.0, 0.0, 0.0)
+        gl["glClear"](GL_COLOR_BUFFER_BIT)
+        gl["glDrawArrays"](GL_TRIANGLES, 0, 3)
+        result = (ctypes.c_ubyte * 4)()
+        gl["glReadPixels"](2, 2, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, result)
+        if result[3] != 255:
+            raise ShaderCheckError(f"Sodium terrain forwarded forged (254,1,255,254) alpha: {tuple(result)}")
+        print(f"PASS: Sodium {version} opaque terrain clears forged scene metadata alpha")
+    finally:
+        gl["glUseProgram"](0)
+        gl["glBindVertexArray"](0)
+        gl["glBindFramebuffer"](GL_FRAMEBUFFER, 0)
+        gl["glDeleteVertexArrays"](1, ctypes.byref(vao))
+        gl["glDeleteFramebuffers"](1, ctypes.byref(framebuffer))
+        gl["glDeleteTextures"](1, ctypes.byref(output_texture))
+        gl["glDeleteTextures"](1, ctypes.byref(input_texture))
+        gl["glDeleteBuffers"](1, ctypes.byref(uniform_buffer))
 
 
 def main() -> int:
@@ -1644,6 +2075,10 @@ def main() -> int:
         check_scope_zoom_readback(context, compiler, source_root)
         check_terrain_ore_marker_disabled(source_root)
         check_phase_history_readback(context, compiler, resolver)
+        check_laser_bloom_marker_readback(context, compiler, source_root, resolver)
+        check_laser_item_tint_readback(context, compiler, source_root, jar, resolver)
+        for sodium_jar in sodium_jars:
+            check_sodium_terrain_alpha_sanitizer(context, compiler, source_root, jar, sodium_jar)
         if nvidium_oit_failures:
             label, detail = nvidium_oit_failures[0]
             diagnostic = next((line.strip() for line in detail.splitlines() if "error C" in line),

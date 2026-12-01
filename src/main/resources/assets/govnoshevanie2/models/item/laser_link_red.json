@@ -25,7 +25,8 @@
             16,
             16
           ],
-          "texture": "#ray"
+          "texture": "#ray",
+          "tintindex": 0
         },
         "west": {
           "uv": [
@@ -34,7 +35,8 @@
             16,
             16
           ],
-          "texture": "#ray"
+          "texture": "#ray",
+          "tintindex": 0
         },
         "up": {
           "uv": [
@@ -42,8 +44,10 @@
             0,
             16,
             16
-          ], "rotation": 90,
-          "texture": "#ray"
+          ],
+          "rotation": 90,
+          "texture": "#ray",
+          "tintindex": 0
         },
         "down": {
           "uv": [
@@ -51,8 +55,10 @@
             0,
             16,
             16
-          ], "rotation": 90,
-          "texture": "#ray"
+          ],
+          "rotation": 90,
+          "texture": "#ray",
+          "tintindex": 0
         }
       }
     }

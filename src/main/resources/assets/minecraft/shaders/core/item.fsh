@@ -58,11 +58,34 @@ void main() {
     vec4 color = texture(Sampler0, texCoord0);
     if (all(equal(ivec4(round(color * 255.0)), ivec4(255, 142, 50, 244)))) discard;
     ivec4 laserTexel = ivec4(round(color * 255.0));
-    bool exchangerLaser = laserTexel.a == 255 && laserTexel.r == 255 && laserTexel.g == 35 && laserTexel.b >= 30 && laserTexel.b <= 61;
-    bool minerLaser = laserTexel.a == 255 && laserTexel.r >= 15 && laserTexel.r <= 46 && laserTexel.g == 225 && laserTexel.b == 255;
-    bool yellowLaser = laserTexel.a == 255 && laserTexel.r == 255 && laserTexel.g == 235 && laserTexel.b >= 36 && laserTexel.b <= 67;
-    bool absorptionLaser = laserTexel.a == 255 && laserTexel.r == 14 && laserTexel.g == 52 && laserTexel.b >= 91 && laserTexel.b <= 122;
-    bool castingStar = all(equal(laserTexel, ivec4(254, 35, 30, 255)));
+    float tintScale = max(max(vertexColor.r, vertexColor.g), vertexColor.b);
+    vec3 modelTint = tintScale > 0.0001 ? vertexColor.rgb / tintScale : vec3(0.0);
+    bool exchangerLaser = laserTexel.a == 255 && laserTexel.r == 255 && laserTexel.g == 35
+        && laserTexel.b >= 30 && laserTexel.b <= 61
+        && laser_model_tint_matches(modelTint, vec3(255.0, 35.0, 30.0));
+    bool minerLaser = laserTexel.a == 255 && laserTexel.r >= 15 && laserTexel.r <= 46
+        && laserTexel.g == 225 && laserTexel.b == 255
+        && laser_model_tint_matches(modelTint, vec3(15.0, 225.0, 255.0));
+    bool yellowLaser = laserTexel.a == 255 && laserTexel.r == 255 && laserTexel.g == 235
+        && laserTexel.b >= 36 && laserTexel.b <= 67
+        && laser_model_tint_matches(modelTint, vec3(255.0, 235.0, 36.0));
+    int absorptionStage = -1;
+    float closestStageError = 1000000.0;
+    for (int i = 0; i <= 19; ++i) {
+        vec3 hue = mix(vec3(27.0, 62.0, 104.0), vec3(255.0, 138.0, 32.0), float(i) / 19.0);
+        hue /= max(max(hue.r, hue.g), hue.b);
+        float stageError = max(max(abs(modelTint.r - hue.r), abs(modelTint.g - hue.g)), abs(modelTint.b - hue.b));
+        if (stageError < closestStageError) {
+            closestStageError = stageError;
+            absorptionStage = i;
+        }
+    }
+    if (closestStageError > 3.0 / 255.0) absorptionStage = -1;
+    bool absorptionLaser = laserTexel.a == 255 && laserTexel.r == 14 && laserTexel.g == 52
+        && laserTexel.b >= 91 && laserTexel.b <= 122 && absorptionStage >= 0;
+    bool castingStar = all(equal(laserTexel, ivec4(254, 35, 30, 255)))
+        && abs(modelTint.r - 1.0) <= 0.5 / 255.0
+        && abs(modelTint.b - 254.0 / 255.0) <= 0.5 / 255.0;
     vec4 materialColor = vertexColor;
     float laserCore = 0.0;
     if (exchangerLaser || minerLaser || absorptionLaser || yellowLaser) {
@@ -147,17 +170,29 @@ void main() {
     executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
     #else
     fragColor = calculateFinalColor(color);
-    // Carry private beam IDs in alpha to the always-run end-of-frame effect.
-    // The scene remains fully depth tested; the post pass only blooms visible pixels.
+    // Reserve an exact RGBA marker for fully emissive beam cores only. The blue
+    // marker channel stores post-fog intensity so the composite can restore white.
     #ifndef OIT_ACCUMULATE
-        if (exchangerLaser || castingStar) fragColor.a = float(RED_LASER_SCENE_TAG) / 255.0;
-        else if (minerLaser) fragColor.a = float(CYAN_LASER_SCENE_TAG) / 255.0;
-        else if (absorptionLaser) {
-            // Preserve the dynamic hue separately from the almost-white core.
-            float stage = round(clamp((vertexColor.r * 255.0 - 27.0) / 228.0, 0.0, 1.0) * 19.0);
-            fragColor.a = (float(ABSORPTION_LASER_SCENE_TAG) + stage) / 255.0;
+        fragColor = laser_unmark_ordinary_color(fragColor);
+        if (castingStar) {
+            float fogVisibility = 1.0 - clamp(total_fog_value(
+                sphericalVertexDistance, cylindricalVertexDistance,
+                FogEnvironmentalStart, FogEnvironmentalEnd,
+                FogRenderDistanceStart, FogRenderDistanceEnd) * FogColor.a, 0.0, 1.0);
+            float starStrength = modelTint.g * fogVisibility;
+            fragColor = laser_mark_scene_color(fragColor, LASER_STAR_ID, starStrength);
         }
-        else if (yellowLaser) fragColor.a = float(YELLOW_LASER_SCENE_TAG) / 255.0;
+        else if (laserCore > 0.0) {
+            // Thin beams can minify between texels, so retain every nonzero
+            // private core sample and carry its radial strength into bloom.
+            float coreStrength = max(max(color.rgb.r, color.rgb.g), color.rgb.b) * laserCore;
+            if (exchangerLaser) fragColor = laser_mark_scene_color(fragColor, LASER_RED_ID, coreStrength);
+            else if (minerLaser) fragColor = laser_mark_scene_color(fragColor, LASER_CYAN_ID, coreStrength);
+            else if (yellowLaser) fragColor = laser_mark_scene_color(fragColor, LASER_YELLOW_ID, coreStrength);
+            else if (absorptionLaser) {
+                fragColor = laser_mark_scene_color(fragColor, LASER_ABSORPTION_FIRST_ID + absorptionStage, coreStrength);
+            }
+        }
     #endif
     #endif
 }

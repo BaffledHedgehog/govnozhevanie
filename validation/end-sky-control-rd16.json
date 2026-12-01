@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-01",
+  "status": "CAPTURED_NOT_CONFIRMED_AS_RESOURCE_OVERRIDE",
+  "purpose": "End sky visual control at client and server view distance 16",
+  "runtime": {
+    "minecraft": "26.3",
+    "renderer": "Sodium 0.9.2+mc26.3",
+    "client_render_distance_chunks": 16,
+    "client_effective_render_distance_chunks": 16,
+    "server_view_distance_chunks_during_run": 16,
+    "server_view_distance_restored_after_run": 3,
+    "dimension": "minecraft:the_end",
+    "dimension_type_skybox": "end",
+    "dimension_has_skylight": true,
+    "dimension_has_ceiling": false,
+    "camera_position": "(0.5, 181.61999988555908, 0.5)",
+    "camera_pitch_degrees": -30.0,
+    "camera_fluid_fog_type": "NONE",
+    "client_result": "CAPTURED",
+    "client_ticks": 663
+  },
+  "native_asset_comparison": {
+    "end_sky_texture_sha256": "4e3ac7408ad60efc9be391172f09436a1bfe2e0c278dab24665d47e7ff75f61e",
+    "end_sky_texture_matches_client_jar": true,
+    "end_sky_fragment_sha256": "598daa2518ddc018438107cd7e2eb0375b4c083f5c00152662b03c5e0ac8b7ff",
+    "end_sky_fragment_matches_client_jar": true,
+    "end_sky_vertex_sha256": "98df7a3e71c56e710e3957015c22501524f9cf6a8ce92bbca5f46b901e25ff6d",
+    "end_sky_vertex_matches_client_jar": true,
+    "active_item_fsh_is_resource_packed": true,
+    "active_end_of_frame_sha256": "a34be34eae8650964dbec4f2f00215b1db09a8cef4e6aa60068c5cb09d2fd6b5"
+  },
+  "image_comparison": {
+    "allpack_vs_without_end_of_frame": {
+      "mean_max_channel_delta": 0.0,
+      "pixel_count": 518400,
+      "pixels_changed_over_1": 0,
+      "max_channel_delta": 0
+    },
+    "depth_alpha_debug": {
+      "width": 960,
+      "height": 540,
+      "marker_pixel_count": 0,
+      "marker_pixels_with_positive_depth": 0,
+      "marker_pixels_with_scene_rgb_max_ge_0_8": 0,
+      "depth_quantiles_16bit": {
+        "p99": 0,
+        "p50": 0,
+        "p90": 0
+      },
+      "by_alpha_marker": {},
+      "debug_channel_encoding": "R/G=depth uint16 little-endian; B=scene alpha byte; A=opaque"
+    },
+    "extract_only": {
+      "bounds": "empty",
+      "non_black_pixels": 0,
+      "mean_rgb_over_non_black": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "captures": {
+      "end-sky-allpack.png": {
+        "path": ".tools\\scanner-beam-check\\game\\screenshots\\end-sky-allpack.png",
+        "sha256": "5e35cbbc5498cb96984a6836234e022cd5a4b4e226ab76c90fdc1e3a598ea05c",
+        "size_bytes": 20868,
+        "dimensions": [
+          960,
+          540
+        ],
+        "unique_rgb_colors": 1,
+        "most_common_rgb": [
+          35,
+          35,
+          50
+        ],
+        "pixels_in_most_common_rgb": 518400
+      },
+      "end-sky-no-end-of-frame.png": {
+        "path": ".tools\\scanner-beam-check\\game\\screenshots\\end-sky-no-end-of-frame.png",
+        "sha256": "5e35cbbc5498cb96984a6836234e022cd5a4b4e226ab76c90fdc1e3a598ea05c",
+        "size_bytes": 20868,
+        "dimensions": [
+          960,
+          540
+        ],
+        "unique_rgb_colors": 1,
+        "most_common_rgb": [
+          35,
+          35,
+          50
+        ],
+        "pixels_in_most_common_rgb": 518400
+      }
+    }
+  },
+  "bounded_native_bytecode_review": {
+    "client_jar": "C:/Users/yarik_temp/AppData/Roaming/FreesmLauncher/libraries/com/mojang/minecraft/26.3/minecraft-26.3-client.jar",
+    "tools": "JDK 25 javap -p/-c on LevelRenderer, SkyRenderer, RenderPipelines",
+    "level_renderer_add_sky_pass": "Returns early only for POWDER_SNOW/LAVA fog, camera effect blocking sky, or Skybox.NONE. Captured state was FogType.NONE and Skybox.END; those gates do not explain this capture.",
+    "sky_renderer": "renderEndSky binds END_SKY and endSkyTexture (textures/environment/end_sky.png), then draws the 36-index end-sky buffer.",
+    "end_sky_pipeline": "pipeline/end_sky uses core/position_tex_color vertex and fragment shaders, Projection + DynamicTransforms + Sampler0, QUADS, and translucent blend state. The pipeline has no Fog bind group."
+  },
+  "interpretation": "At distance 16, both captures are a single flat RGB(35,35,50) color; the end-of-frame chain changes zero pixels. The active end-sky texture and shaders match the vanilla client JAR. This capture does not show a resource-pack override and does not explain why the native End sky texture is not visible.",
+  "shutdown": {
+    "isolated_server_exit_code": 0,
+    "clean_world_save": true,
+    "server_properties_restored": true,
+    "remaining_probe_server": false
+  }
+}

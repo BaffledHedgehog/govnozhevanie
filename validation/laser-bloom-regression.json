@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-01",
+  "status": "PASS",
+  "purpose": "Real-client laser bloom positives and unrelated-scene negatives",
+  "source_jar": {
+    "base_build_jar": "build/libs/govnoshevanie2-0.1.0.jar",
+    "base_sha256": "4eacaa5e53542ffc609b95fb880513561bbad89c5546e8663626d9d639714460",
+    "shader_overlay_jar": ".tools/laser-bloom-regression/fresh-shaders.jar",
+    "overlay_sha256": "7e4825a328e810604d2e8c704ff07d2fd8800d510f1e1efa61458f2ee940a3f7",
+    "only_replaced_entries": [
+      "assets/minecraft/shaders/core/item.fsh",
+      "assets/govnoshevanie2/shaders/post/laser_bloom_extract.fsh",
+      "assets/govnoshevanie2/shaders/post/laser_bloom_composite.fsh"
+    ],
+    "overlay_matches_shader_sources": true
+  },
+  "runtime": {
+    "minecraft": "26.3",
+    "renderer": "Sodium 0.9.2+mc26.3",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "resolution": [
+      960,
+      540
+    ],
+    "client_result": "CAPTURED",
+    "client_phase": 24,
+    "client_ticks": 1299,
+    "star_fixture_ticks": 80,
+    "star_pulse_values_seen": [
+      51,
+      102,
+      153,
+      204,
+      255
+    ],
+    "star_mask_captured_during_live_pulse": true
+  },
+  "positive_sources": {
+    "mask_nonblack_pixels_total": 4085,
+    "class_counts_nearest_normalized_rgb_hue_epsilon_0_02": {
+      "red": 1136,
+      "cyan": 502,
+      "yellow": 1228,
+      "absorption": 1200
+    },
+    "hue_matching_note": "Hue normalized by its max channel; absorption compared to its 20 palette hues.",
+    "star_mask_red_pixels": 6799,
+    "star_mask_max_channel": 152
+  },
+  "negative_sources": {
+    "ocean_water_and_kelp_mask_nonblack": 0,
+    "horizon_noon_mask_nonblack": 0,
+    "horizon_sunset_mask_nonblack": 0
+  },
+  "shutdown": {
+    "isolated_server_exit_code": 0,
+    "clean_world_save": true,
+    "remaining_probe_server": false
+  },
+  "evidence_images": {
+    "beam_bloom_mask": {
+      "path": "validation\\laser-bloom-mask.png",
+      "sha256": "0cc7d211b8c412a714f50b3d7e05708f24a6cb3028f9f29e3d8e6230af2a4bab",
+      "size_bytes": 21944,
+      "dimensions": [
+        960,
+        540
+      ],
+      "unique_rgb_colors": 25,
+      "nonblack_pixels_max_channel_gt_4": 4085,
+      "max_channel": 255
+    },
+    "casting_star_mask": {
+      "path": "validation\\laser-bloom-star-mask.png",
+      "sha256": "03593e2c2ff96b219855fef2f21f07e690e561cc4573a71030b12afa32128bea",
+      "size_bytes": 22734,
+      "dimensions": [
+        960,
+        540
+      ],
+      "unique_rgb_colors": 2,
+      "nonblack_pixels_max_channel_gt_4": 6799,
+      "max_channel": 152
+    }
+  }
+}\n

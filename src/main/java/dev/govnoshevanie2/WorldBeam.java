@@ -16,6 +16,7 @@ import org.joml.Vector3f;
 
 /** Private nearby ray segments: world anchors, native depth/fog and no midpoint chunk ticket. */
 final class WorldBeam implements AutoCloseable {
+    private static final int SEGMENTS_PER_RADIUS = 16;
     private final ServerPlayer viewer;
     private final ElementHolder holder=new ElementHolder();
     private final Int2ObjectOpenHashMap<ItemDisplayElement> parts=new Int2ObjectOpenHashMap<>();
@@ -24,6 +25,7 @@ final class WorldBeam implements AutoCloseable {
     private int tint = -1;
     private int fadeColor = -1;
     private Vec3 lastStart,lastEnd;
+    private double segmentLength=64;
     WorldBeam(ServerPlayer viewer,boolean connected){
         this(viewer,Govnoshevanie2.id(connected?"laser_link_red":"laser_link_yellow"));
     }
@@ -53,16 +55,19 @@ final class WorldBeam implements AutoCloseable {
         if(length<.001){clear();return;}
         Vec3 unit=end.subtract(start).scale(1/length),relative=viewer.getEyePosition().subtract(start);
         double projection=relative.dot(unit),nearest=Math.clamp(projection,0,length);
-        int view=viewer.getChunkTrackingView() instanceof ChunkTrackingView.Positioned p?p.viewDistance():viewer.requestedViewDistance();
-        double radius=(view+2)*16.0;
+        double radius=visibleRadius(viewer);
+        double desiredSegmentLength=Math.max(64,radius/SEGMENTS_PER_RADIUS);
+        if(segmentLength!=desiredSegmentLength){
+            clear();segmentLength=desiredSegmentLength;changed=true;
+        }
         double perpendicular=relative.lengthSqr()-projection*projection;
         if(viewer.getEyePosition().distanceToSqr(start.add(unit.scale(nearest)))>radius*radius){clear();return;}
         double half=Math.sqrt(Math.max(0,radius*radius-perpendicular));
-        int first=(int)Math.floor(Math.max(0,projection-half)/16),last=(int)Math.floor(Math.min(length,projection+half)/16);
+        int first=(int)Math.floor(Math.max(0,projection-half)/segmentLength),last=(int)Math.floor(Math.min(length,projection+half)/segmentLength);
         for(var iterator=parts.int2ObjectEntrySet().iterator();iterator.hasNext();){var entry=iterator.next();if(entry.getIntKey()<first||entry.getIntKey()>last){holder.removeElement(entry.getValue());iterator.remove();}}
         Quaternionf rotation=null;
         for(int i=first;i<=last;i++){
-            double a=i*16.0,b=Math.min(length,(i+1)*16.0);if(b<=a)continue;
+            double a=i*segmentLength,b=Math.min(length,(i+1)*segmentLength);if(b<=a)continue;
             var display=parts.get(i);
             if(display!=null&&!changed)continue;
             if(rotation==null)rotation=new Quaternionf().rotationTo(0,0,1,(float)unit.x,(float)unit.y,(float)unit.z);
@@ -83,8 +88,16 @@ final class WorldBeam implements AutoCloseable {
     static boolean inRange(ServerPlayer player,Vec3 start,Vec3 end){
         var delta=end.subtract(start);double length=delta.lengthSqr();
         double t=length==0?0:Math.clamp(player.getEyePosition().subtract(start).dot(delta)/length,0,1);
+        double radius=visibleRadius(player);
+        return player.getEyePosition().distanceToSqr(start.add(delta.scale(t)))<=radius*radius;
+    }
+    private static double visibleRadius(ServerPlayer player){
         int view=player.getChunkTrackingView() instanceof ChunkTrackingView.Positioned p?p.viewDistance():player.requestedViewDistance();
-        return player.getEyePosition().distanceToSqr(start.add(delta.scale(t)))<=Math.pow((view+2)*16.0,2);
+        // Native 26.3 Camera uses max(renderDistance * 4, cloudRange * 16),
+        // with cloudRange up to 128 chunks. Cover that far plane and wide-FoV
+        // corners; adaptive segments bound displays even for very long links.
+        double farPlane=Math.max(2048,Math.max(view,player.requestedViewDistance())*64.0);
+        return farPlane*4;
     }
     private void clear(){for(var display:parts.values())holder.removeElement(display);parts.clear();holder.tick();}
     @Override public void close(){holder.destroy();}

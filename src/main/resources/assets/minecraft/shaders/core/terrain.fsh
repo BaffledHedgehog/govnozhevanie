@@ -5,6 +5,7 @@
 #include <minecraft:globals.glsl>
 #include <minecraft:texture_sampling.glsl>
 #include <minecraft:oit.glsl>
+#include <govnoshevanie2:laser_material.glsl>
 #include <minecraft:terrainglobals.glsl>
 #ifndef MULTIDRAW_TERRAIN
     #include <minecraft:chunksection.glsl>
@@ -47,5 +48,6 @@ void main() {
     executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
     #else
     fragColor = calculateFinalColor(color);
+    fragColor = laser_unmark_ordinary_color(fragColor);
     #endif
 }

@@ -16,6 +16,7 @@ layout(location = 0) out vec4 fragColor;
 #import <nvidium:occlusion/scene.glsl>
 #import <nvidium:terrain/vertex_format/vertex_format.glsl>
 #import <minecraft:include/texture_sampling.glsl>
+#import <govnoshevanie2:laser_material.glsl>
 // NV_gpu_shader5 adds double overloads. Native OIT mixes an integer zero with
 // floats; typed wrappers disambiguate it without replacing the native OIT code.
 float gv2_oit_clamp(float value, float low, float high) { return clamp(value, low, high); }
@@ -85,5 +86,8 @@ void main() {
         applyFog(color, fogColor);
         #endif
     fragColor = color;
+    #ifndef OIT_ACCUMULATE
+    fragColor = laser_unmark_ordinary_color(fragColor);
+    #endif
     #endif
 }

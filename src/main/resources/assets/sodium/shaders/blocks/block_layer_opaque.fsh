@@ -5,6 +5,7 @@
 #include <sodium:globals.glsl>
 #include <sodium:fog.glsl>
 #include <minecraft:oit.glsl>
+#include <govnoshevanie2:laser_material.glsl>
 
 layout(location = 0) in vec4 v_Color; // The interpolated vertex color
 layout(location = 1) in vec2 v_TexCoord; // The interpolated block texture coordinates
@@ -109,5 +110,8 @@ void main() {
     executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
     #else
     fragColor = calculateFinalColor(color);
+    #ifndef OIT_ACCUMULATE
+    fragColor = laser_unmark_ordinary_color(fragColor);
+    #endif
     #endif
 }

@@ -22,24 +22,27 @@ void main() {
             // 26.3 uses reversed depth: clear depth 0 is sky, never an opaque laser surface.
             if (texelFetch(DepthSampler, p, 0).r <= 0.0) continue;
             vec4 pixel = texelFetch(SceneSampler, p, 0);
-            int marker = int(round(pixel.a * 255.0));
-            if (marker == RED_LASER_SCENE_TAG) {
+            if (int(round(pixel.a * 255.0)) != LASER_SCENE_ALPHA_TAG) continue;
+            int id = laser_scene_id(pixel.rgb);
+            if (!laser_scene_valid_id(id)) continue;
+            vec3 material = laser_scene_rgb(pixel.rgb);
+            float strength = max(max(material.r, material.g), material.b);
+            if (strength <= 0.0) continue;
+            if (id == LASER_RED_ID) {
                 // Use brightness rather than saturation: the white laser core must
                 // still contribute the exchanger's red glow.
-                float strength = max(max(pixel.r, pixel.g), pixel.b);
                 selected = max(selected, vec3(1.0, 35.0 / 255.0, 30.0 / 255.0) * strength);
-            } else if (marker == CYAN_LASER_SCENE_TAG) {
+            } else if (id == LASER_CYAN_ID) {
                 // Likewise, retain cyan bloom from the pale core.
-                float strength = max(max(pixel.r, pixel.g), pixel.b);
                 selected = max(selected, vec3(15.0 / 255.0, 225.0 / 255.0, 1.0) * strength);
-            } else if (marker == YELLOW_LASER_SCENE_TAG) {
-                float strength = max(max(pixel.r, pixel.g), pixel.b);
+            } else if (id == LASER_YELLOW_ID) {
                 selected = max(selected, vec3(1.0, 235.0 / 255.0, 36.0 / 255.0) * strength);
-            } else if (marker >= ABSORPTION_LASER_SCENE_TAG && marker <= ABSORPTION_LASER_LAST_TAG) {
-                float stage = float(marker - ABSORPTION_LASER_SCENE_TAG) / 19.0;
+            } else if (id == LASER_STAR_ID) {
+                selected = max(selected, vec3(1.0, 35.0 / 255.0, 30.0 / 255.0) * strength);
+            } else if (id >= LASER_ABSORPTION_FIRST_ID && id <= LASER_ABSORPTION_LAST_ID) {
+                float stage = float(id - LASER_ABSORPTION_FIRST_ID) / 19.0;
                 vec3 hue = mix(vec3(27.0, 62.0, 104.0), vec3(255.0, 138.0, 32.0), stage);
                 hue /= max(max(hue.r, hue.g), hue.b);
-                float strength = max(max(pixel.r, pixel.g), pixel.b);
                 selected = max(selected, hue * strength);
             }
         }
