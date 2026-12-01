@@ -150,7 +150,8 @@
     "FurnaceMinecartSpeedMixin",
     "FurnaceMinecartCollisionMomentumMixin",
     "BlockPlacementStackSyncMixin",
-    "PistonMovementPacketGraceMixin"
+    "PistonMovementPacketGraceMixin",
+    "MapSurfaceCacheMixin"
   ],
   "injectors": {
     "defaultRequire": 1

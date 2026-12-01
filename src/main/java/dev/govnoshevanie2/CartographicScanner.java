@@ -23,7 +23,7 @@ import java.util.IdentityHashMap;
 
 /** A copper consumer, with saved map progress and a bounded asynchronous chunk-request pipeline. */
 public final class CartographicScanner {
-    static final int PIXELS_PER_TICK = 200;
+    static final int PIXELS_PER_TICK = 20;
     private static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE,
             Govnoshevanie2.id("cartographic_scanner"), new TicketType(200L, TicketType.FLAG_LOADING));
     private static final IdentityHashMap<ServerLevel, Pool> POOLS = new IdentityHashMap<>();
@@ -130,6 +130,7 @@ public final class CartographicScanner {
         }
         if (state.cursor == MapScanOrder.PIXELS) return false;
         var pool = POOLS.computeIfAbsent(level, Pool::new);
+        MapSurfaceCache.prefetch(level, map, origin, state.radialCursor);
         long frontierKey = (long) mapId << 14 | origin;
         var frontier = pool.frontiers.get(frontierKey);
         if (frontier == null) {
@@ -154,6 +155,15 @@ public final class CartographicScanner {
                 state.cursor++; state.radialCursor++; continue;
             }
             int northZ = pz == 0 ? z : z - scale;
+            var cachedCurrent = MapRaster.sampleCached(level, x, z, scale, state.current);
+            var cachedNorth = MapRaster.sampleCached(level, x, northZ, scale, state.north);
+            if (cachedCurrent == MapRaster.CacheResult.READY && cachedNorth == MapRaster.CacheResult.READY) {
+                map.updateColor(px, pz, MapRaster.packed(map, px, pz, state.current, state.north));
+                state.cursor++; state.radialCursor++; written++;
+                state.releaseJobs(level);
+                continue;
+            }
+            if (cachedCurrent == MapRaster.CacheResult.PENDING || cachedNorth == MapRaster.CacheResult.PENDING) break;
             var chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
             var northChunk = level.getChunkSource().getChunkNow(x >> 4, northZ >> 4);
             if (chunk == null || northChunk == null) {

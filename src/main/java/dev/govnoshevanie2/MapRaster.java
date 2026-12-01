@@ -1,8 +1,10 @@
 package dev.govnoshevanie2;
 
-import dev.govnoshevanie2.mixin.MapRasterAccess;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
@@ -12,6 +14,7 @@ import java.util.Arrays;
 
 /** Vanilla terrain colors, dominant scale samples, height slope and water-depth shading. */
 final class MapRaster {
+    enum CacheResult { READY, PENDING, MISSING }
     static final class Sample {
         final int[] counts = new int[64];
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -36,7 +39,7 @@ final class MapRaster {
                     depth++; below--;
                 }
                 pos.setY(y);
-                state = ((MapRasterAccess) net.minecraft.world.item.Items.FILLED_MAP).gv2$fluidSurface(level, state, pos);
+                state = surfaceState(level, state, pos);
             }
             var color = state.getMapColor(level, pos);
             result.counts[color.id]++; height += y;
@@ -46,6 +49,19 @@ final class MapRaster {
         result.color = MapColor.byId(winner);
         result.height = height / (scale * scale);
         result.water = depth / (scale * scale);
+    }
+
+    /** Same fluid correction used by MapItem.getCorrectStateForFluidBlock. */
+    static BlockState surfaceState(BlockGetter level, BlockState state, BlockPos pos) {
+        var fluid = state.getFluidState();
+        return !fluid.isEmpty() && !state.isFaceSturdy(level, pos, Direction.UP)
+                ? fluid.createLegacyBlock() : state;
+    }
+
+    /** Samples exact base-pixel colors from persisted columns, retaining the native histogram tie rule. */
+    static CacheResult sampleCached(ServerLevel level, int x, int z, int scale, Sample result) {
+        Arrays.fill(result.counts, 0);
+        return MapSurfaceCache.sample(level, x, z, scale, result);
     }
 
     static byte packed(MapItemSavedData map, int px, int pz, Sample current, Sample north) {

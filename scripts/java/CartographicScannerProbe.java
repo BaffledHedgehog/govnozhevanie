@@ -135,7 +135,7 @@ public final class CartographicScannerProbe implements ModInitializer {
             boolean worked = CartographicScanner.work(level, scanner, state);
             int advanced = state.cursor - before;
             if (worked) require(advanced <= CartographicScanner.PIXELS_PER_TICK,
-                    "each actual raster work tick advances no more than 200 cursor pixels");
+                    "each actual raster work tick advances no more than 20 cursor pixels");
             if (worked && !firstPaintChecked) {
                 int origin = MapScanOrder.origin(scanner.getX(), firstMap.centerX, 1 << firstMap.scale)
                         | MapScanOrder.origin(scanner.getZ(), firstMap.centerZ, 1 << firstMap.scale) << 7;
@@ -198,7 +198,7 @@ public final class CartographicScannerProbe implements ModInitializer {
             if (component.voltage != 990 || state.cursor == 0) return;
             require(component.voltage == 990, "1000-point rod budget spends exactly 10 on one scanner work tick");
             require(state.cursor > 0 && state.cursor <= CartographicScanner.PIXELS_PER_TICK,
-                    "real copper network advanced scanner pixels within the 200-pixel cap");
+                    "real copper network advanced scanner pixels within the 20-pixel cap");
             state.cursor = 16384;
             phase = 3;
             idleWait = 0;
