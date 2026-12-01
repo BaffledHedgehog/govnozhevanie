@@ -6,7 +6,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.ticks.LevelChunkTicks;
 import net.minecraft.world.level.block.Block;
@@ -67,11 +66,6 @@ public final class LivingDrillBlockEntity extends BlockEntity {
         chunk.markUnsaved();
     }
 
-    @Override public void setLevel(Level level) {
-        super.setLevel(level);
-        if (level instanceof ServerLevel server && server.getServer().isSameThread())
-            server.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
-    }
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         previousPatch = input.getLongOr("gv2_production_patch", Long.MIN_VALUE);

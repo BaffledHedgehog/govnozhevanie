@@ -1,0 +1,14 @@
+{
+  "phase1": {
+    "status": "PASS",
+    "restart": false,
+    "ledger_drained": true,
+    "unloaded_tick_errors": 0
+  },
+  "phase2": {
+    "status": "PASS",
+    "restart": true,
+    "ledger_drained": true,
+    "unloaded_tick_errors": 0
+  }
+}
