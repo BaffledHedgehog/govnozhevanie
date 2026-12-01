@@ -7,12 +7,11 @@ import net.minecraft.network.protocol.common.ClientboundTransferPacket;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 
 import java.nio.file.Files;
-import java.util.HashSet;
-import java.util.Set;
 
 /** Optional local gateway; absent configuration leaves hosted servers unchanged. */
 public final class LocalRedirect {
-    private record Target(String host, int port, Set<String> excluded) {}
+    private static final String PACK_ALLOWED_USERNAME = "BaffledHedgehog";
+    private record Target(String host, int port) {}
     private static Target target;
     private LocalRedirect() {}
 
@@ -27,9 +26,7 @@ public final class LocalRedirect {
                 String host = json.get("host").getAsString();
                 int port = json.get("port").getAsInt();
                 if (host.isBlank() || port < 1 || port > 65535) throw new IllegalArgumentException("Invalid transfer destination");
-                var excluded = new HashSet<String>();
-                for (var name : json.getAsJsonArray("excludedUsernames")) excluded.add(name.getAsString());
-                target = new Target(host, port, Set.copyOf(excluded));
+                target = new Target(host, port);
             } catch (Exception failure) {
                 throw new IllegalStateException("Cannot read local redirect config: " + path, failure);
             }
@@ -39,7 +36,9 @@ public final class LocalRedirect {
 
     public static boolean transfer(ServerConfigurationPacketListenerImpl handler) {
         var destination = target;
-        if (destination == null || destination.excluded.contains(handler.getOwner().name())) return false;
+        // The local gateway is recognized by its enabled redirect configuration, not by
+        // the connection address. Run before configuration tasks can offer any resource pack.
+        if (destination == null || PACK_ALLOWED_USERNAME.equals(handler.getOwner().name())) return false;
         handler.send(new ClientboundTransferPacket(destination.host, destination.port));
         return true;
     }

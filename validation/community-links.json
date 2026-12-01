@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "checked_at_utc": "2026-12-01T11:49:17.995422+00:00",
+  "sha256": "9f024f43b8ab291060c3c075d621f233ca4f03a72d9d5d1001d46381ab1897d4",
+  "offline_build": "PASS",
+  "native_scheduling": {
+    "load tag registers exactly one native invitation timer": true,
+    "repeated load replaces the timer instead of duplicating it": true,
+    "legacy invitation interval is exactly 3600 seconds": true,
+    "native invite function parsed successfully": true,
+    "scheduled invitation broadcasts and reschedules one hour later": true,
+    "status": "PASS"
+  },
+  "actual_client": {
+    "chat prefix, highlighted link and reminder are clickable": true,
+    "chat translations render instead of raw translation keys": true,
+    "rendered_chat": ":3 Дискорд сервер: discord.gg/b-gensokyo\n  (Зайди, чтобы не потерять мир!)",
+    "server dialog is synchronized in the native pause-screen additions tag": true,
+    "client dialog action targets the requested Discord invitation": true,
+    "native escape menu is open": true,
+    "escape menu has an enabled translated community button": true,
+    "community button opens its native dialog": true,
+    "dialog shows a translated Discord URL button": true,
+    "status": "PASS",
+    "phase": 2,
+    "screen": "net.minecraft.client.gui.screens.dialog.MultiButtonDialogScreen",
+    "detail": "completed without opening an external URL"
+  },
+  "local_gateway_packets": {
+    "BaffledHedgehog keeps normal resource-pack configuration": true,
+    "native configuration immediately transfers GV2OtherPlayer: [ClientboundTransferPacket:ClientboundTransferPacket[host=127.0.0.1, port=25917]]": true,
+    "no resource-pack offer or normal configuration packets for GV2OtherPlayer": true,
+    "native configuration immediately transfers baffledhedgehog: [ClientboundTransferPacket:ClientboundTransferPacket[host=127.0.0.1, port=25917]]": true,
+    "no resource-pack offer or normal configuration packets for baffledhedgehog": true,
+    "native configuration immediately transfers AnotherException: [ClientboundTransferPacket:ClientboundTransferPacket[host=127.0.0.1, port=25917]]": true,
+    "no resource-pack offer or normal configuration packets for AnotherException": true,
+    "status": "PASS"
+  },
+  "legacy_interval_seconds": 3600,
+  "invite_url": "https://discord.gg/b-gensokyo",
+  "visual_review": "Native translated community button in ESC and Discord dialog reviewed in real-client screenshots. Native URL action checked without opening a browser.",
+  "screenshots": [
+    "community-pause.png",
+    "community-dialog.png"
+  ],
+  "test_configuration_restored": true,
+  "world_and_ledger_saves_completed": true,
+  "server_heap_limit_mib": 2048,
+  "remote_deployed": false
+}

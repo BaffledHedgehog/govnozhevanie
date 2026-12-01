@@ -275,5 +275,10 @@
   "item.govnoshevanie2.cartographer_bag.description.5": "All stored scales update around you while the bag",
   "item.govnoshevanie2.cartographer_bag.description.6": "is in your inventory, even when you are not holding it.",
   "item.govnoshevanie2.cartographer_bag.description.7": "(If a map at the selected scale is stored.)",
-  "item.govnoshevanie2.cartographer_bag.description.8": "Only you see it. Large collections shrink to fit."
+  "item.govnoshevanie2.cartographer_bag.description.8": "Only you see it. Large collections shrink to fit.",
+  "menu.govnoshevanie2.community.join": "Join our community",
+  "menu.govnoshevanie2.community.description": "Gensokyo news and community chat on Discord.",
+  "menu.govnoshevanie2.community.open": "Open Discord",
+  "text.govnoshevanie2.community.invite": "◼ Discord server: ",
+  "text.govnoshevanie2.community.reminder": "(Join so you don't lose track of this world!)"
 }

@@ -275,5 +275,10 @@
   "item.govnoshevanie2.cartographer_bag.description.5": "Карты обновляются рядом с вами сами по себе пока в сумке",
   "item.govnoshevanie2.cartographer_bag.description.6": "(пока сумка в инвентаре, даже если она не в руках)",
   "item.govnoshevanie2.cartographer_bag.description.7": "(если есть подходящие карты)",
-  "item.govnoshevanie2.cartographer_bag.description.8": "(видна только вам)"
+  "item.govnoshevanie2.cartographer_bag.description.8": "(видна только вам)",
+  "menu.govnoshevanie2.community.join": "Присоединиться к нам",
+  "menu.govnoshevanie2.community.description": "Приходите в Генсокё Бафледское в Discord!!!!",
+  "menu.govnoshevanie2.community.open": "Открыть Discord",
+  "text.govnoshevanie2.community.invite": ":3 Дискорд сервер: ",
+  "text.govnoshevanie2.community.reminder": "(Зайди, чтобы не потерять мир!)"
 }

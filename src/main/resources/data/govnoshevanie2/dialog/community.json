@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "translate": "menu.govnoshevanie2.community.join"
+  },
+  "external_title": {
+    "translate": "menu.govnoshevanie2.community.join"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "translate": "menu.govnoshevanie2.community.description"
+    },
+    "width": 300
+  },
+  "columns": 1,
+  "actions": [
+    {
+      "label": {
+        "translate": "menu.govnoshevanie2.community.open"
+      },
+      "width": 200,
+      "action": {
+        "type": "minecraft:open_url",
+        "url": "https://discord.gg/b-gensokyo"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "translate": "gui.back"
+    },
+    "width": 200
+  }
+}

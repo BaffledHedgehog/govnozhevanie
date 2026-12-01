@@ -1,16 +1,16 @@
 package dev.govnoshevanie2.mixin;
 
 import dev.govnoshevanie2.LocalRedirect;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ServerConfigurationPacketListenerImpl.class)
 abstract class LocalRedirectMixin {
-    @Inject(method = "startConfiguration", at = @At("HEAD"), cancellable = true)
-    private void gv2$transferBeforePacks(CallbackInfo callback) {
-        if (LocalRedirect.transfer((ServerConfigurationPacketListenerImpl) (Object) this)) callback.cancel();
+    // Wrap the transformed method: Fabric's cancellable HEAD handshake must run after us.
+    @WrapMethod(method = "startConfiguration")
+    private void gv2$transferBeforePacks(Operation<Void> original) {
+        if (!LocalRedirect.transfer((ServerConfigurationPacketListenerImpl) (Object) this)) original.call();
     }
 }
