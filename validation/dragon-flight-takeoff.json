@@ -113,6 +113,18 @@
   "world_and_ledger_saves_completed": true,
   "temporary_forceloads_removed": true,
   "server_heap_limit_mib": 2048,
-  "remote_deployed": false,
-  "cleanup": "Automatic approval review rejected native PowerShell cleanup of temporary .tools/dragon-flight-check/grim-inspect: blocked by policy. No alternative deletion attempted."
+  "remote_deployed": true,
+  "cleanup": "Automatic approval review rejected native PowerShell cleanup of temporary .tools/dragon-flight-check/grim-inspect: blocked by policy. No alternative deletion attempted.",
+  "remote_deployment": {
+    "verified_at_utc": "2026-12-01T14:46:04.634221+00:00",
+    "checksum_verified": true,
+    "previous_saves_completed": true,
+    "startup_done": [
+      "[17:42:16] [Server thread/INFO]: Done (0.700s)! For help, type \"help\""
+    ],
+    "resource_pack": [
+      "[17:42:19] [Server thread/INFO]: System chat: [Polymer] Resource pack created successfully! You can find it in game folder as polymer/resource_pack.zip"
+    ],
+    "errors": []
+  }
 }
