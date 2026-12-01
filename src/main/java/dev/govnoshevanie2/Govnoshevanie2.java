@@ -19,6 +19,7 @@ public final class Govnoshevanie2 implements ModInitializer {
                 builder.getPackMcMetaBuilder().custom(SODIUM_METADATA, List.of("terrain.fsh")));
         PolymerResourcePackUtils.markAsRequired();
         PolymerPackTrafficLimiter.initialize();
+        GrimPlayerDimensionState.initialize();
         MinecartGrimExemption.initialize();
         PistonMotion.initialize();
         Content.initialize();

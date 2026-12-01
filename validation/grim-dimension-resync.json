@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "server_version": "26.3",
+  "grim_version": "2.3.75-f319e16",
+  "real_clients": 2,
+  "cycles": [
+    "overworld -> nether -> overworld",
+    "overworld -> end -> overworld"
+  ],
+  "first_block_placements_confirmed_by_server": 4,
+  "stale_region_packets_sent": 0,
+  "stale_deferred_single_packets_sent": 0,
+  "same_world_control_packets": [
+    4,
+    4
+  ],
+  "all_fixture_blocks_restored": true,
+  "clean_world_and_ledger_save": true
+}

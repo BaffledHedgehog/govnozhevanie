@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "gv2_grim_resync_probe",
+  "version": "1.0.0",
+  "name": "GV2 Grim resync regression probe",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["dev.govnoshevanie2.GrimResyncWorldFenceProbe"]
+  },
+  "mixins": ["gv2_grim_resync_probe.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "grimac": "*",
+    "govnoshevanie2": "*"
+  }
+}
