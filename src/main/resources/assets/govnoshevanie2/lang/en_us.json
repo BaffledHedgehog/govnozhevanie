@@ -289,5 +289,6 @@
   "block.govnoshevanie2.circular_saw.description.2": "50 energy/tick to cut or hurt; 5 while spinning idle.",
   "block.govnoshevanie2.circular_saw.description.3": "Replants trees. Copper chests receive drops first.",
   "block.govnoshevanie2.circular_saw.description.4": "Diamond axe for wood, diamond hoe for leaves.",
-  "subtitles.govnoshevanie2.steel_saw": "Circular saw cuts"
+  "subtitles.govnoshevanie2.steel_saw": "Circular saw cuts",
+  "item.govnoshevanie2.pencil.description.5": "Use on a sign: recolors the line under your crosshair."
 }

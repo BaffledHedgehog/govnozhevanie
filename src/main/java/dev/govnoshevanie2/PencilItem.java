@@ -21,6 +21,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -41,7 +42,8 @@ public final class PencilItem extends SimplePolymerItem {
                     Content.withDescriptions(properties, "item.govnoshevanie2.pencil.description",
                             "item.govnoshevanie2.pencil.description.2",
                             "item.govnoshevanie2.pencil.description.3",
-                            "item.govnoshevanie2.pencil.description.4"), color)));
+                            "item.govnoshevanie2.pencil.description.4",
+                            "item.govnoshevanie2.pencil.description.5"), color)));
         }
         return Map.copyOf(items);
     }
@@ -49,16 +51,19 @@ public final class PencilItem extends SimplePolymerItem {
     static void initialize() {
         // Intercept before the other hand can eat/place/use its target, or a block can open a menu.
         UseItemCallback.EVENT.register((player, level, hand) -> useHeldPair(player, hand));
-        UseBlockCallback.EVENT.register((player, level, hand, hit) -> useHeldPair(player, hand));
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> useHeldPair(player, hand, hit));
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> useHeldPair(player, hand));
     }
 
     public static InteractionResult useHeldPair(Player player, InteractionHand hand) {
+        return useHeldPair(player, hand, null);
+    }
+
+    static InteractionResult useHeldPair(Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(player instanceof ServerPlayer serverPlayer) || player.isSpectator()) return InteractionResult.PASS;
         ItemStack held = player.getItemInHand(hand);
         ItemStack other = player.getItemInHand(hand == InteractionHand.MAIN_HAND
                 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
-        if (held.isEmpty() || other.isEmpty()) return InteractionResult.PASS;
         ItemStack pencil;
         ItemStack target;
         InteractionHand targetHand;
@@ -72,6 +77,12 @@ public final class PencilItem extends SimplePolymerItem {
             targetHand = hand;
         } else return InteractionResult.PASS;
         int color = DyedItemColor.getOrDefault(pencil, ((PencilItem) pencil.getItem()).color.getTextColor()) & 0xFFFFFF;
+        if (hit != null && player.level().getBlockEntity(hit.getBlockPos()) instanceof net.minecraft.world.level.block.entity.SignBlockEntity) {
+            InteractionResult result = PencilSignLines.color(serverPlayer, hit, color);
+            if (!target.isEmpty()) syncPredictedUse(serverPlayer, targetHand, target);
+            return result;
+        }
+        if (target.isEmpty()) return InteractionResult.PASS;
         if (target.has(DataComponents.MAP_ID)) {
             return PencilMarks.mark(serverPlayer, target, markerColor(color), tint(pencil.getHoverName(), color));
         }

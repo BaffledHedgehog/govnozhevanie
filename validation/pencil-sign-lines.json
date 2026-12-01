@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "server_version": "26.3",
+  "native_checks": 452,
+  "families": [
+    "standing",
+    "wall",
+    "hanging",
+    "wall_hanging"
+  ],
+  "sides": [
+    "front",
+    "back"
+  ],
+  "rows_per_side": 4,
+  "preserves": [
+    "other lines",
+    "opposite side",
+    "filtered text",
+    "unfiltered text",
+    "color",
+    "glow",
+    "wax",
+    "pencil stack"
+  ],
+  "sign_editor_opened": false,
+  "geometry_glyph_picks": 1536
+}

@@ -289,5 +289,6 @@
   "block.govnoshevanie2.circular_saw.description.2": "50 энергии/тик за рубку или урон; холостой ход — 5.",
   "block.govnoshevanie2.circular_saw.description.3": "Сажает саженцы. Медные сундуки получают добычу первыми.",
   "block.govnoshevanie2.circular_saw.description.4": "Алмазный топор для древесины, мотыга — для листвы.",
-  "subtitles.govnoshevanie2.steel_saw": "Циркулярная пила пилит"
+  "subtitles.govnoshevanie2.steel_saw": "Циркулярная пила пилит",
+  "item.govnoshevanie2.pencil.description.5": "ПКМ по табличке: красит строку под прицелом"
 }
