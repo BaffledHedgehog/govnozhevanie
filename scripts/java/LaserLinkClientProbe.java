@@ -38,7 +38,33 @@ public final class LaserLinkClientProbe implements ClientModInitializer {
         if(server!=null)server.setResourcePackStatus(net.minecraft.client.multiplayer.ServerData.ServerPackStatus.ENABLED);
         if(phase==0){client.player.connection.sendCommand("register gv2-isolated-render gv2-isolated-render");phase=1;authAge=0;return;}
         if(phase==1&&++authAge>=25){client.player.connection.sendCommand("login gv2-isolated-render");phase=2;authAge=0;return;}
-        if(phase==2&&++authAge>=25){client.player.connection.sendChat("gv2_laser_link_ready");phase=3;authAge=0;return;}
+        if(phase==2&&++authAge>=25){
+            if(Boolean.getBoolean("gv2.remotePalette")){
+                try{Files.writeString(work.resolve("palette-client-auth-ready"),"ready");}catch(Exception e){finish(client,e.toString());}
+            }else client.player.connection.sendChat("gv2_laser_link_ready");
+            phase=3;authAge=0;return;
+        }
+        if(Boolean.getBoolean("gv2.remotePalette")){
+            if(client.player.position().distanceToSqr(new net.minecraft.world.phys.Vec3(-493.5,100,1763.5))>16)return;
+            if(++stableTicks<100)return;
+            try{
+                int states=0,chunks=0;
+                for(int x=-32;x<=-30;x++)for(int z=109;z<=111;z++){
+                    if(!client.level.hasChunk(x,z))return;
+                    var chunk=client.level.getChunk(x,z);chunks++;
+                    for(var section:chunk.getSections())for(int y=0;y<16;y++)for(int dz=0;dz<16;dz++)for(int dx=0;dx<16;dx++){
+                        var block=section.getBlockState(dx,y,dz);
+                        if(block==null||net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY.getId(block)<0)
+                            throw new AssertionError("invalid state in remote base chunk");
+                        states++;
+                    }
+                }
+                Files.writeString(work.resolve("palette-client-result.json"),new GsonBuilder().setPrettyPrinting().create().toJson(
+                        Map.of("status","PASS","chunks",chunks,"states",states,"vanillaRegistrySize",net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY.size(),"position",client.player.position().toString())));
+                finish(client,null);
+            }catch(Throwable failure){finish(client,failure.toString());}
+            return;
+        }
         client.player.setYRot(0);client.player.setXRot(0);
         if(phase==3){
             if(!Files.exists(work.resolve("laser-fixture-ready")))return;

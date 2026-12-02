@@ -1,0 +1,11 @@
+{
+  "position": "(-493.5, 100.0, 1763.5)",
+  "vanillaRegistrySize": 35723,
+  "chunks": 9,
+  "states": 884736,
+  "status": "PASS",
+  "server": "remote deployed build cb0938a67224d18c9921dd864336cc2189f982f2735d703909f6de9b571653c7",
+  "renderer": "vanilla; Fabric API probe only; no Sodium, Voxy or Polymer client",
+  "test_account_removed": true,
+  "temporary_player_files_removed": 4
+}
