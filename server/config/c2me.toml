@@ -60,7 +60,7 @@ threadPoolPriorityPreset = "default"
 # 
 applyBoostingForRenderThread = "default"
 # ================================================================
-# (Default: 8) Configures the parallelism of global executor
+# (Default: 7) Configures the parallelism of global executor
 globalExecutorParallelism = 1
 
 [fixes]
@@ -86,7 +86,7 @@ globalExecutorParallelism = 1
 
 [noTickViewDistance]
 	# ================================================================
-	# (Default: 24) No-tick view distance max concurrent chunk loads 
+	# (Default: 3) No-tick view distance max concurrent chunk loads
 	#  Lower this for a better latency and higher this for a faster loading
 	maxConcurrentChunkLoads = "default"
 	# ================================================================

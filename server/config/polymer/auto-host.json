@@ -12,7 +12,9 @@
     "forced_address": ""
   },
   "_c5": "Message sent to clients before pack is loaded",
-  "message": { "translate": "multiplayer.requiredTexturePrompt.line1" },
+  "message": {
+    "translate": "multiplayer.requiredTexturePrompt.line1"
+  },
   "_c6": "Disconnect message in case of failure",
   "disconnect_message": {
     "translate": "multiplayer.texturePrompt.failure.line1"

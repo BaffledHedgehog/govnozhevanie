@@ -1,0 +1,27 @@
+{
+  "targets": {
+    "end_sky_debug_source": {}
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "gv2_end_sky_probe:post/depth_alpha_debug",
+      "inputs": [
+        { "sampler_name": "Scene", "target": "minecraft:main" },
+        { "sampler_name": "Depth", "target": "minecraft:main", "use_depth_buffer": true }
+      ],
+      "output": "end_sky_debug_source"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [ { "sampler_name": "In", "target": "end_sky_debug_source" } ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [
+          { "name": "ColorModulate", "type": "vec4", "value": [1, 1, 1, 1] }
+        ]
+      }
+    }
+  ]
+}

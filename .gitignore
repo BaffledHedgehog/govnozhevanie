@@ -19,6 +19,8 @@ server/banned-*.json
 server/backups/
 server/optional-mods/*.jar
 scripts/__pycache__/
+__pycache__/
+*.py[cod]
 server/config/GrimAC/*.db*
 server/config/GrimAC/data/
 test-server/
@@ -29,3 +31,18 @@ server/server.properties
 server/config/EasyAuth/*.db*
 
 server/.lss/
+
+# Local editor output and agent scratch state.
+/.serena/
+/bin/
+/logs/
+/preprompt.txt
+/servers_mewgovnozhevanie.tools*/
+/scripts/java/mapcache-backfill-accessors.classtweaker
+
+# Misplaced local tag copies; authoritative tags live in data/minecraft.
+/src/main/resources/minecraft/
+
+# Generated service state, not portable configuration.
+/server/config/EasyAuth/technical.conf
+/server/config/skinrestorer/mojang_profile_cache.json

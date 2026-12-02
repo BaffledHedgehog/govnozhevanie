@@ -16,6 +16,8 @@ dependencies {
 java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
 tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8' }
 processResources {
+    // Local tag drafts outside data/<namespace> are not Minecraft resources.
+    exclude 'minecraft/**'
     inputs.property 'version', project.version
     inputs.file('scripts/java/PrepareSkin.java')
     inputs.file('src/main/resources/assets/govnoshevanie2/textures/block/serenotenous_ore.png')

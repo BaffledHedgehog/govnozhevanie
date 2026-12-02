@@ -1,0 +1,18 @@
+{
+  "targets": { "identity_debug_source": {} },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "gv2_end_sky_probe:post/identity_debug",
+      "inputs": [{ "sampler_name": "Scene", "target": "minecraft:main" }],
+      "output": "identity_debug_source"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [{ "sampler_name": "In", "target": "identity_debug_source" }],
+      "output": "minecraft:main",
+      "uniforms": { "BlitConfig": [{ "name": "ColorModulate", "type": "vec4", "value": [1, 1, 1, 1] }] }
+    }
+  ]
+}
