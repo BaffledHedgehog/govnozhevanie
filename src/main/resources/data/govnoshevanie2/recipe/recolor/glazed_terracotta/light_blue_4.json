@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_glazed_terracotta",
+  "ingredients": [
+    "minecraft:light_blue_dye",
+    "#govnoshevanie2:all_glazed_terracotta",
+    "#govnoshevanie2:all_glazed_terracotta",
+    "#govnoshevanie2:all_glazed_terracotta",
+    "#govnoshevanie2:all_glazed_terracotta"
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:light_blue_glazed_terracotta"
+  }
+}

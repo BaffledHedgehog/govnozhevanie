@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_concrete_powder",
+  "ingredients": [
+    "minecraft:light_blue_dye",
+    "#govnoshevanie2:all_concrete_powder",
+    "#govnoshevanie2:all_concrete_powder",
+    "#govnoshevanie2:all_concrete_powder",
+    "#govnoshevanie2:all_concrete_powder",
+    "#govnoshevanie2:all_concrete_powder",
+    "#govnoshevanie2:all_concrete_powder",
+    "#govnoshevanie2:all_concrete_powder",
+    "#govnoshevanie2:all_concrete_powder"
+  ],
+  "result": {
+    "count": 8,
+    "id": "minecraft:light_blue_concrete_powder"
+  }
+}

@@ -176,6 +176,10 @@ public final class Content {
     public static final SoundEvent SUSPENSION_USE = sound("drilling_suspension_use");
     public static final SoundEvent CARTOGRAPHER_LOOP = sound("cartographer_loop");
     public static final SoundEvent CRIMSON_ATTACK = sound("crimson_attack");
+    public static final SoundEvent RONIN_ATTACK = sound("ronin_attack");
+    public static final SoundEvent RONIN_EXECUTE_PREPARE = sound("ronin_execute_prepare");
+    public static final SoundEvent RONIN_EXECUTE = sound("ronin_execute");
+    public static final SoundEvent RONIN_DASH_ATTACK = sound("ronin_dash_attack");
     public static final SoundEvent RESONATOR_USE = sound("resonator_use");
     private Content() {}
     public static void initialize() {

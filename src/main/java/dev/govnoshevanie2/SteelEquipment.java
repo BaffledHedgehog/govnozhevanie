@@ -14,6 +14,8 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.core.dispenser.ShearsDispenseItemBehavior;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -44,6 +46,11 @@ public final class SteelEquipment {
         add(items, "steel_axe", p -> p.axe(TOOLS, 5.0f, -3.0f));
         add(items, "steel_shovel", p -> p.shovel(TOOLS, 1.5f, -3.0f));
         add(items, "steel_hoe", p -> p.hoe(TOOLS, -4.0f, 0.0f));
+        Item steelShears = Content.item("steel_shears", p -> new SteelShearsItem(p.durability(2380)
+                .enchantable(14).repairable(REPAIRS).fireResistant()
+                .component(DataComponents.TOOL, SteelShearsItem.createToolProperties())));
+        items.put("steel_shears", steelShears);
+        DispenserBlock.registerBehavior(steelShears, new ShearsDispenseItemBehavior());
         add(items, "steel_spear", p -> p.spear(TOOLS, 1.15f, 1.2f, 0.4f, 2.5f, 9.0f,
                 5.5f, 5.1f, 8.75f, 4.6f));
         add(items, "steel_helmet", p -> armor(p, ArmorType.HELMET));
@@ -74,6 +81,7 @@ public final class SteelEquipment {
             Item.Properties configured = properties.apply(p);
             if (id.startsWith("steel_sword") || id.startsWith("steel_pickaxe") || id.startsWith("steel_axe")
                     || id.startsWith("steel_shovel") || id.startsWith("steel_hoe") || id.startsWith("steel_spear")
+                    || id.startsWith("steel_shears")
                     || id.startsWith("steel_helmet") || id.startsWith("steel_chestplate")
                     || id.startsWith("steel_leggings") || id.startsWith("steel_boots")) {
                 configured.fireResistant();
@@ -103,6 +111,7 @@ public final class SteelEquipment {
             case "steel_axe" -> Items.NETHERITE_AXE;
             case "steel_shovel" -> Items.NETHERITE_SHOVEL;
             case "steel_hoe" -> Items.NETHERITE_HOE;
+            case "steel_shears" -> Items.SHEARS;
             case "steel_spear" -> Items.NETHERITE_SPEAR;
             case "steel_helmet" -> Items.NETHERITE_HELMET;
             case "steel_chestplate" -> Items.NETHERITE_CHESTPLATE;

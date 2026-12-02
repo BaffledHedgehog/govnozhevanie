@@ -1,4 +1,8 @@
 {
+  "subtitles.govnoshevanie2.ronin.attack": "Ронин взмахивает катаной",
+  "subtitles.govnoshevanie2.ronin.prepare": "Ронин готовится к атаке",
+  "subtitles.govnoshevanie2.ronin.execute": "Ронин совершает казнь",
+  "subtitles.govnoshevanie2.ronin.dash": "Ронин делает выпад",
   "item.govnoshevanie2.dragon_chestplate": "Драконий нагрудник",
   "item.govnoshevanie2.dragon_chestplate.description": "Если зажать бег и прыжок в воздухе - вы полетите",
   "item.govnoshevanie2.dragon_chestplate.description.2": "(На время полёта защищает от падения)",
@@ -188,6 +192,7 @@
   "item.govnoshevanie2.steel_boots": "Стальные ботинки",
   "item.govnoshevanie2.steel_bow": "Стальной лук",
   "item.govnoshevanie2.steel_fishing_rod": "Стальная удочка",
+  "item.govnoshevanie2.steel_shears": "Стальные ножницы",
   "item.govnoshevanie2.steel_shield": "Стальной щит",
   "block.govnoshevanie2.steel_furnace": "Завод стали",
   "block.govnoshevanie2.steel_block": "Стальной блок",

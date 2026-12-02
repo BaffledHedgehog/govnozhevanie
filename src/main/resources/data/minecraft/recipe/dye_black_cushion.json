@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_cushions",
+  "ingredients": [
+    "minecraft:black_dye",
+    "#govnoshevanie2:all_cushions"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:black_cushion"
+  }
+}

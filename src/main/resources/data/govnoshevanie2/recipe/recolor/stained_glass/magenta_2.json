@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_stained_glass",
+  "ingredients": [
+    "minecraft:magenta_dye",
+    "#govnoshevanie2:all_stained_glass",
+    "#govnoshevanie2:all_stained_glass"
+  ],
+  "result": {
+    "count": 2,
+    "id": "minecraft:magenta_stained_glass"
+  }
+}

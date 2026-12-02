@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_concrete_powder",
+  "ingredients": [
+    "minecraft:lime_dye",
+    "#govnoshevanie2:all_concrete_powder"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:lime_concrete_powder"
+  }
+}

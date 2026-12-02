@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_carpets",
+  "ingredients": [
+    "minecraft:cyan_dye",
+    "#govnoshevanie2:all_carpets",
+    "#govnoshevanie2:all_carpets",
+    "#govnoshevanie2:all_carpets",
+    "#govnoshevanie2:all_carpets",
+    "#govnoshevanie2:all_carpets"
+  ],
+  "result": {
+    "count": 5,
+    "id": "minecraft:cyan_carpet"
+  }
+}

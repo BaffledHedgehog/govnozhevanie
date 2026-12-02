@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "date": "2026-12-02",
+  "jar_sha256": "74eb92b3b16853e8b52a5cc5a1ebcb1d99b393e9208fa421d412f5794f112fa8",
+  "server": {
+    "status": "PASS",
+    "checks": [
+      "real client authenticated",
+      "fixture floor starts in air",
+      "summon guarantees 80-health Ronin",
+      "native summon tab completion",
+      "Ronin remains neutral before provocation",
+      "recolor family terracotta: 128 recipes resolve; mixed colors, counts 1–8, and scattered layouts match",
+      "recolor family stained_glass: 128 recipes resolve; mixed colors, counts 1–8, and scattered layouts match",
+      "recolor family stained_glass_pane: 128 recipes resolve; mixed colors, counts 1–8, and scattered layouts match",
+      "recolor family candles: 128 recipes resolve; mixed colors, counts 1–8, and scattered layouts match",
+      "recolor family wool: 128 recipes resolve; mixed colors, counts 1–8, and scattered layouts match",
+      "recolor family beds: 128 recipes resolve; mixed colors, counts 1–8, and scattered layouts match",
+      "recolor family carpets: 128 recipes resolve; mixed colors, counts 1–8, and scattered layouts match",
+      "recolor family cushions: 128 recipes resolve; mixed colors, counts 1–8, and scattered layouts match",
+      "recolor family wool_slabs: 128 recipes resolve; mixed colors, counts 1–8, and scattered layouts match",
+      "recolor family wool_stairs: 128 recipes resolve; mixed colors, counts 1–8, and scattered layouts match",
+      "recolor family concrete: 128 recipes resolve; mixed colors, counts 1–8, and scattered layouts match",
+      "recolor family concrete_powder: 128 recipes resolve; mixed colors, counts 1–8, and scattered layouts match",
+      "recolor family glazed_terracotta: 128 recipes resolve; mixed colors, counts 1–8, and scattered layouts match",
+      "recipe manager conflict checks: 104 representative dye/family/count inputs selected the intended recipe; cross-family inputs rejected",
+      "recipe discovery: all 13 family gates unlock exactly their 128 recipe rewards from a family item",
+      "recolor totals: 1664 recipes, 6720 direct shape/assembly checks, 104 bounded recipe-manager conflict samples",
+      "durability and mining speed",
+      "native shears loot",
+      "sheep/mooshroom/pumpkin/beehive interactions",
+      "native Ronin has runtime controller",
+      "real client acknowledges each axe interaction",
+      "real axe right-click preserves the authoritative heart",
+      "axe use on heart does not consume, wear or replace the held item",
+      "axe interaction does not create offhand items",
+      "axe use does not eject a heart item",
+      "all eight axe types preserve heart in both modes and sneak states"
+    ],
+    "player_clone_kills": 0,
+    "storm_ticks": 0,
+    "storm_launches": 0,
+    "axe_cases": 32
+  },
+  "client": {
+    "error": null,
+    "real_axe_clicks": 32
+  },
+  "heart_bug": "Not reproduced: 8 axe types x survival/creative x standing/sneaking; empty offhand; authoritative block retained and no heart item ejected. No speculative heart fix applied.",
+  "runtime": "Isolated 2 GiB server and real 1200 MiB client; test objects and forceloads removed, server stopped with saves."
+}

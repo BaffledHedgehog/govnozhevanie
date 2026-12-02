@@ -404,6 +404,56 @@ def validate_creeper_drill_models(archive: zipfile.ZipFile, names: set[str], err
         errors.append(f"Living drill bore back must show the front texture's gray center: {drill_path}")
 
 
+def validate_recolor_recipes(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> set[str]:
+    """Keep every batch size native, unambiguous and discoverable by its ingredients."""
+    prefix = "data/govnoshevanie2/advancement/recolor/"
+    grouped = set()
+    colors = "white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black".split()
+    gates = sorted(name for name in names if name.startswith(prefix) and name.endswith(".json"))
+    if len(gates) != 13:
+        errors.append("Recolor recipes must cover thirteen ordinary colored-block families")
+    for path in gates:
+        family = path[len(prefix):-5]
+        tag = "#govnoshevanie2:all_" + family
+        gate = json.loads(archive.read(path))
+        criteria = gate.get("criteria", {})
+        for key, ingredient in (("has_family", tag), ("has_dye", "#minecraft:dyes")):
+            if criteria.get(key) != {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ingredient}]}}:
+                errors.append(f"Recolor discovery must follow family blocks or dyes: {path}/{key}")
+        if set(criteria) != {"has_family", "has_dye"} or gate.get("requirements") != [["has_family", "has_dye"]]:
+            errors.append(f"Unexpected recolor discovery conditions: {path}")
+        tag_path = "data/govnoshevanie2/tags/item/all_" + family + ".json"
+        members = set(json.loads(archive.read(tag_path))["values"])
+        seen, rewards = set(), set(gate.get("rewards", {}).get("recipes", []))
+        for recipe_id in rewards:
+            namespace, recipe_path = recipe_id.split(":", 1)
+            name = f"data/{namespace}/recipe/{recipe_path}.json"
+            if name not in names:
+                errors.append(f"Recolor advancement references missing recipe: {recipe_id}")
+                continue
+            recipe = json.loads(archive.read(name))
+            ingredients = recipe.get("ingredients", [])
+            count = ingredients.count(tag)
+            dyes = [value for value in ingredients if value != tag]
+            result = recipe.get("result", {})
+            color = next((color for color in colors if dyes == [f"minecraft:{color}_dye"]), None)
+            if (recipe.get("type") != "minecraft:crafting_shapeless" or not 1 <= count <= 8
+                    or len(ingredients) != count + 1 or color is None or result.get("count", 1) != count
+                    or result.get("id") not in members or not result.get("id", "").startswith(f"minecraft:{color}_")):
+                errors.append(f"Invalid native batch recolor recipe: {name}")
+            if (color, count) in seen:
+                errors.append(f"Ambiguous recolor recipes for {family}/{color}/{count}")
+            seen.add((color, count))
+        if seen != {(color, count) for color in colors for count in range(1, 9)} or len(rewards) != 128:
+            errors.append(f"Incomplete 1..8 recolor recipe family: {family}")
+        grouped |= rewards
+    actual = {"govnoshevanie2:" + name[len("data/govnoshevanie2/recipe/"):-5] for name in names
+              if name.startswith("data/govnoshevanie2/recipe/recolor/") and name.endswith(".json")}
+    if not actual.issubset(grouped):
+        errors.append("Some recolor recipes are missing ingredient-discovery rewards")
+    return grouped
+
+
 def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
     path = "data/govnoshevanie2/advancement/recipes/unlock_custom_recipes.json"
     if path not in names:
@@ -422,6 +472,7 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
                     errors.append(f"Invalid shaped recipe dimensions: {name}")
             if recipe.get("type", "").startswith("minecraft:crafting_"):
                 expected.add("govnoshevanie2:" + name[len(prefix):-5])
+    expected -= validate_recolor_recipes(archive, names, errors)
     book_gated = {"govnoshevanie2:" + name for name in ("mechanism_heart", "miner_core", "cartographic_scanner", "mechanical_conveyor", "laser_exchanger", "steel_furnace", "circular_saw")}
     book_gated |= {name for name in expected if name.endswith("_voltmeter")}
     vanilla_gates = set()
@@ -476,8 +527,9 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
     steel_expected = {recipe for recipe in expected if recipe.startswith("govnoshevanie2:steel_")}
     if (steel_rewards != steel_expected or steel_gate.get("criteria") != {
             "has_steel_ingot": {"trigger": "minecraft:inventory_changed", "conditions": {
-                "items": [{"items": "govnoshevanie2:steel_ingot"}]}}}
-            or steel_gate.get("requirements") != [["has_steel_ingot"]]):
+                "items": [{"items": "govnoshevanie2:steel_ingot"}]}},
+            "steel_shears_refresh": {"trigger": "minecraft:tick"}}
+            or steel_gate.get("requirements") != [["has_steel_ingot"], ["steel_shears_refresh"]]):
         errors.append("Steel recipes must unlock only on obtaining steel")
     expected -= steel_rewards
     for recipe in ("blood_wand", "resonator", "packager", "hopper_enhancer"):

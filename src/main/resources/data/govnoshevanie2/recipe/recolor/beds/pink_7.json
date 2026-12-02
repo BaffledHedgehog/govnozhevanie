@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_beds",
+  "ingredients": [
+    "minecraft:pink_dye",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds"
+  ],
+  "result": {
+    "count": 7,
+    "id": "minecraft:pink_bed"
+  }
+}

@@ -27,10 +27,28 @@ public final class RoninClientProbe implements ClientModInitializer {
     private double maxJointGap;
     private String worstIntersection="";
     private final HashSet<String> tourViews=new HashSet<>();
+    private final HashSet<Integer> stormSwords=new HashSet<>();
+    private final java.util.Map<Integer,org.joml.Vector3f> swordStarts=new java.util.HashMap<>();
+    private final java.util.Map<String,Integer> sounds=new java.util.HashMap<>();
+    private boolean soundListener, sawStorm, stormShot;
+    private int stormFlashFrames, prematureStormFlashes;
+    private double maxSwordTravel;
+    private boolean interactionsOnly, heartClicked, heartAcknowledged;
+    private int heartClicks;
     public void onInitializeClient() { ClientTickEvents.END_CLIENT_TICK.register(this::tick); }
     private void tick(Minecraft client) {
         if (done) return;
+        if(!soundListener){
+            client.getSoundManager().addListener((instance,weighted,volume)->{
+                var id=instance.getIdentifier();
+                if(id.getNamespace().equals("govnoshevanie2")&&id.getPath().startsWith("ronin_"))sounds.merge(id.getPath(),1,Integer::sum);
+            });soundListener=true;
+        }
         if (++age > 3500) { stop(client,"timeout"); return; }
+        if(stage>=3&&Files.exists(work.resolve("done.txt"))&&interactionsOnly){
+            stop(client,heartClicks==32?null:"incomplete native axe click matrix");return;
+        }
+        if(client.player!=null&&client.player.isDeadOrDying()){client.player.respawn();return;}
         ServerData server = client.getCurrentServer();
         if (server != null) server.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
         if (client.player == null || client.level == null || client.gui.screen() != null || client.gui.overlay() != null) return;
@@ -48,9 +66,28 @@ public final class RoninClientProbe implements ClientModInitializer {
             }
             if (Files.exists(work.resolve("scene.txt"))) {
                 String next = Files.readString(work.resolve("scene.txt")).trim();
-                if (!next.isEmpty()&&!next.equals(scene)) { scene=next; sceneAge=0; }
+                if (!next.isEmpty()&&!next.equals(scene)) { scene=next; sceneAge=0;heartClicked=false;heartAcknowledged=false; }
                 poseTour|=scene.startsWith("pose-");
                 sceneAge++;
+                if(scene.startsWith("heart-axe-")){
+                    interactionsOnly=true;
+                    client.options.keyShift.setDown(scene.endsWith("-sneak"));
+                    var pos=new net.minecraft.core.BlockPos(4,160,4);
+                    int index=Integer.parseInt(scene.split("-")[2]);
+                    var axes=java.util.List.of(net.minecraft.world.item.Items.WOODEN_AXE,net.minecraft.world.item.Items.STONE_AXE,
+                            net.minecraft.world.item.Items.COPPER_AXE,net.minecraft.world.item.Items.IRON_AXE,
+                            net.minecraft.world.item.Items.GOLDEN_AXE,net.minecraft.world.item.Items.DIAMOND_AXE,
+                            net.minecraft.world.item.Items.NETHERITE_AXE,net.minecraft.world.item.Items.NETHERITE_AXE);
+                    if(!heartClicked&&sceneAge>=4&&client.player.getMainHandItem().is(axes.get(index/4))&&!client.level.getBlockState(pos).isAir()){
+                        client.gameMode.useItemOn(client.player,net.minecraft.world.InteractionHand.MAIN_HAND,
+                                new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(4.5,160.5,5),net.minecraft.core.Direction.SOUTH,pos,false));
+                        heartClicked=true;heartClicks++;
+                    }
+                    if(!heartAcknowledged&&heartClicked&&sceneAge>=10){
+                        if(client.level.getBlockState(pos).isAir())throw new IllegalStateException("heart disappeared after axe click: "+scene);
+                        Files.writeString(work.resolve("heart-click.txt"),scene);heartAcknowledged=true;
+                    }
+                }
                 boolean tourCapture=false;
                 if(scene.startsWith("pose-")){
                     int view=Integer.parseInt(scene.substring(scene.lastIndexOf('-')+1));
@@ -59,7 +96,7 @@ public final class RoninClientProbe implements ClientModInitializer {
                             ||scene.startsWith("pose-slash-")&&sceneAge==2||scene.startsWith("pose-chase-")&&sceneAge==10
                             ||scene.startsWith("pose-dash_charge-")&&(sceneAge==3||sceneAge==8));
                 }
-                if ((!poseTour&&sceneAge==12&&scenes.add(scene))||tourCapture) {
+                if ((!interactionsOnly&&!poseTour&&sceneAge==12&&scenes.add(scene))||tourCapture) {
                     scenes.add(scene);
                     Screenshot.grab(client.gameDirectory,"ronin-"+scene+"-"+sceneAge+".png",client.gameRenderer.mainRenderTarget(),1,
                             (Component result) -> System.out.println("RONIN_SCREENSHOT "+result.getString()));
@@ -84,29 +121,50 @@ public final class RoninClientProbe implements ClientModInitializer {
                 var model=render.itemStack().get(DataComponents.ITEM_MODEL);
                 if (model == null || !model.getNamespace().equals("govnoshevanie2")) continue;
                 String name=model.getPath();
+                if(scene.equals("storm")){
+                    sawStorm=true;
+                    if(name.equals("ronin_hilt_marker")){
+                        var tint=render.itemStack().get(DataComponents.CUSTOM_MODEL_DATA);
+                        if(tint!=null&&!tint.colors().isEmpty()&&((tint.colors().getFirst()>>8)&255)>0){
+                            stormFlashFrames++;if(sceneAge<=12)prematureStormFlashes++;
+                            if(stormSwords.size()>3&&!stormShot){
+                                Screenshot.grab(client.gameDirectory,"ronin-storm-visible.png",client.gameRenderer.mainRenderTarget(),1,result->{});stormShot=true;
+                            }
+                        }
+                    }
+                }
                 if(display.renderState()!=null)geometry.put(name,display);
                 if(name.startsWith("ronin_enderman_")&&!name.contains("echo"))parts++;
                 if(name.equals("ronin_warning_line"))warnings.add(entity.getId());
                 if(name.equals("ronin_katana")){
                     swords.add(entity.getId());
+                    if(scene.equals("storm"))stormSwords.add(entity.getId());
                     if(display.renderState()!=null){
                         var transform=display.renderState().transformation().get(1);
+                        var at=new org.joml.Vector3f(transform.translation());
+                        var start=swordStarts.putIfAbsent(entity.getId(),new org.joml.Vector3f(at));
+                        if(start!=null)maxSwordTravel=Math.max(maxSwordTravel,start.distance(at));
                         var scale=transform.scale();
                         if(Math.abs(scale.x()-1)>.001||Math.abs(scale.y()-1)>.001||Math.abs(scale.z()-1)>.001)
                             throw new IllegalStateException("katana has non-native display scale: "+scale);
                         katanaScaleChecked=true;
-                        if((scene.equals("close-idle")||scene.startsWith("pose-idle-"))&&sceneAge>=10){
+                        if((scene.equals("close-idle")&&sceneAge>=60)||(scene.startsWith("pose-idle-")&&sceneAge>=20)){
                             var direction=new org.joml.Vector3f(0,1,0).rotate(transform.leftRotation());
                             if(direction.y>-.95f||direction.z>-.1f||Math.abs(direction.x)>.01f)
                                 throw new IllegalStateException("belt blade is not pointing down/back: "+direction);
                             beltAngleChecked=true;
+                            var body=geometry.get("ronin_enderman_body");
+                            if(body!=null){
+                                var origin=new org.joml.Vector3f(transform.translation()).sub(body.renderState().transformation().get(1).translation());
+                                if(Math.abs(origin.x-.28125f)>.001f)throw new IllegalStateException("katana floats away from hip: "+origin);
+                            }
                         }
                     }
                 }
                 if((scene.equals("close-idle")||scene.startsWith("pose-idle-"))&&display.renderState()!=null&&name.startsWith("ronin_enderman_"))
                     limbs.put(name,display.renderState().transformation().get(1));
             }
-            if((scene.equals("close-idle")||scene.startsWith("pose-idle-"))&&sceneAge>=10&&!idlePoseChecked){
+            if(((scene.equals("close-idle")&&sceneAge>=60)||(scene.startsWith("pose-idle-")&&sceneAge>=20))&&!idlePoseChecked){
                 boolean complete=true;
                 for(String side:java.util.List.of("right","left")){
                     var upper=limbs.get("ronin_enderman_"+side+"_upper_arm");
@@ -130,6 +188,7 @@ public final class RoninClientProbe implements ClientModInitializer {
             }
             maxParts=Math.max(maxParts,parts);
             if (Files.exists(work.resolve("done.txt"))) stop(client,
+                    interactionsOnly?(heartClicks==32?null:"incomplete native axe click matrix"):
                     poseTour&&worstPenetration>.025?"deep katana/body intersection "+worstIntersection:
                     poseTour&&maxJointGap>.1?"visible joint separation "+maxJointGap:
                     poseTour&&(tourViews.size()!=8||meshChecks<1000)?"incomplete eight-angle geometry tour":
@@ -138,7 +197,22 @@ public final class RoninClientProbe implements ClientModInitializer {
     }
     private void stop(Minecraft client,String error) {
         done=true;
-        try { Files.writeString(work.resolve("client-result.json"),"{\"error\":"+(error==null?"null":"\""+error+"\"")+",\"max_limb_displays\":"+maxParts+",\"unique_warning_lines\":"+warnings.size()+",\"unique_katanas\":"+swords.size()+",\"idle_elbows_forward\":"+idlePoseChecked+",\"belt_down_and_back\":"+beltAngleChecked+",\"native_katana_scale\":"+katanaScaleChecked+",\"mesh_samples\":"+meshChecks+",\"view_angles\":"+tourViews.size()+",\"max_joint_gap\":"+maxJointGap+",\"worst_penetration\":"+worstPenetration+",\"worst_part\":\""+worstIntersection+"\",\"scenes\":\""+scenes+"\"}"); }
+        client.options.keyShift.setDown(false);
+        if(error==null&&sawStorm&&(stormSwords.size()<51||maxSwordTravel<9||stormFlashFrames<20||prematureStormFlashes>0
+                ||sounds.getOrDefault("ronin_attack",0)!=50||sounds.getOrDefault("ronin_execute_prepare",0)<3
+                ||sounds.getOrDefault("ronin_execute",0)<1||sounds.getOrDefault("ronin_dash_attack",0)<3))error="missing storm projectiles, launch flashes or phase sounds";
+        try {
+            var report=new java.util.LinkedHashMap<String,Object>();
+            report.put("error",error);report.put("max_limb_displays",maxParts);report.put("unique_warning_lines",warnings.size());
+            report.put("unique_katanas",swords.size());report.put("idle_elbows_forward",idlePoseChecked);
+            report.put("belt_down_and_back",beltAngleChecked);report.put("native_katana_scale",katanaScaleChecked);
+            report.put("mesh_samples",meshChecks);report.put("view_angles",tourViews.size());report.put("max_joint_gap",maxJointGap);
+            report.put("worst_penetration",worstPenetration);report.put("worst_part",worstIntersection);report.put("scenes",scenes);
+            report.put("storm_katana_entities",stormSwords.size());report.put("maximum_katana_translation",maxSwordTravel);
+            report.put("storm_flash_frames",stormFlashFrames);report.put("premature_storm_flashes",prematureStormFlashes);report.put("sounds",sounds);
+            report.put("real_axe_clicks",heartClicks);
+            Files.writeString(work.resolve("client-result.json"),new com.google.gson.GsonBuilder().serializeNulls().setPrettyPrinting().create().toJson(report));
+        }
         catch(Exception failure){failure.printStackTrace();}
         client.stop();
     }

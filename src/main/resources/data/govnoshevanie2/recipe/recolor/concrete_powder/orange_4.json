@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_concrete_powder",
+  "ingredients": [
+    "minecraft:orange_dye",
+    "#govnoshevanie2:all_concrete_powder",
+    "#govnoshevanie2:all_concrete_powder",
+    "#govnoshevanie2:all_concrete_powder",
+    "#govnoshevanie2:all_concrete_powder"
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:orange_concrete_powder"
+  }
+}

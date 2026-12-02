@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_beds",
+  "ingredients": [
+    "minecraft:blue_dye",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds"
+  ],
+  "result": {
+    "count": 5,
+    "id": "minecraft:blue_bed"
+  }
+}

@@ -10,11 +10,17 @@
           }
         ]
       }
+    },
+    "steel_shears_refresh": {
+      "trigger": "minecraft:tick"
     }
   },
   "requirements": [
     [
       "has_steel_ingot"
+    ],
+    [
+      "steel_shears_refresh"
     ]
   ],
   "rewards": {
@@ -32,6 +38,7 @@
       "govnoshevanie2:steel_shield",
       "govnoshevanie2:steel_bow",
       "govnoshevanie2:steel_fishing_rod",
+      "govnoshevanie2:steel_shears",
       "govnoshevanie2:steel_block_from_ingots",
       "govnoshevanie2:steel_ingot_from_block"
     ]

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_wool_stairs",
+  "ingredients": [
+    "minecraft:orange_dye",
+    "#govnoshevanie2:all_wool_stairs",
+    "#govnoshevanie2:all_wool_stairs",
+    "#govnoshevanie2:all_wool_stairs",
+    "#govnoshevanie2:all_wool_stairs",
+    "#govnoshevanie2:all_wool_stairs",
+    "#govnoshevanie2:all_wool_stairs"
+  ],
+  "result": {
+    "count": 6,
+    "id": "minecraft:orange_wool_stairs"
+  }
+}

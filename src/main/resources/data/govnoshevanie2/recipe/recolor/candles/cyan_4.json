@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_candles",
+  "ingredients": [
+    "minecraft:cyan_dye",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles"
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:cyan_candle"
+  }
+}

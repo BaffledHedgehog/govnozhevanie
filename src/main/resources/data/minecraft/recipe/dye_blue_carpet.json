@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_carpets",
+  "ingredients": [
+    "minecraft:blue_dye",
+    "#govnoshevanie2:all_carpets"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:blue_carpet"
+  }
+}

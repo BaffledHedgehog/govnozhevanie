@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_stained_glass",
+  "ingredients": [
+    "minecraft:black_dye",
+    "#govnoshevanie2:all_stained_glass",
+    "#govnoshevanie2:all_stained_glass",
+    "#govnoshevanie2:all_stained_glass"
+  ],
+  "result": {
+    "count": 3,
+    "id": "minecraft:black_stained_glass"
+  }
+}

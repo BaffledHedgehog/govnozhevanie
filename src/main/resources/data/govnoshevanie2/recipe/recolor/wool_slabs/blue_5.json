@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_wool_slabs",
+  "ingredients": [
+    "minecraft:blue_dye",
+    "#govnoshevanie2:all_wool_slabs",
+    "#govnoshevanie2:all_wool_slabs",
+    "#govnoshevanie2:all_wool_slabs",
+    "#govnoshevanie2:all_wool_slabs",
+    "#govnoshevanie2:all_wool_slabs"
+  ],
+  "result": {
+    "count": 5,
+    "id": "minecraft:blue_wool_slab"
+  }
+}

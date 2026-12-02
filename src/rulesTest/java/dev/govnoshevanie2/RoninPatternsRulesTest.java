@@ -2,13 +2,13 @@ package dev.govnoshevanie2;
 
 final class RoninPatternsRulesTest {
     static void run() {
-        require(RoninPatterns.SEGMENT_COUNT == 40 && RoninPatterns.ATTACK_TICKS == 100,
-                "storm emits forty segments over one hundred ticks");
+        require(RoninPatterns.SEGMENT_COUNT == 50 && RoninPatterns.ATTACK_TICKS == 100,
+                "storm emits fifty segments over one hundred ticks");
         int previous = -1;
         for (int i = 0; i < RoninPatterns.SEGMENT_COUNT; i++) {
             int age = RoninPatterns.emissionAge(i);
             require(age > previous && age < 100, "unique emission ages fit attack window");
-            if (i > 0) require(age - previous == 2 || age - previous == 3, "emission cadence alternates two and three ticks");
+            if (i > 0) require(age - previous == 2, "emission cadence is exactly two ticks");
             previous = age;
             require(RoninPatterns.sweepStartAge(i) == age + 16, "warning lasts sixteen ticks");
             require(RoninPatterns.sweepProgress(age + 15, i) == -1, "no sweep during warning");
@@ -63,7 +63,7 @@ final class RoninPatternsRulesTest {
         require(!RoninPatterns.intersects(new RoninPatterns.Segment(new RoninPatterns.Vec3(0, 0, 0),
                 new RoninPatterns.Vec3(3, 3, 3)), new RoninPatterns.Box(2, 2, 2, 1, 1, 1)),
                 "inverted AABB cannot hit");
-        System.out.println("RoninPatternsRulesTest PASS: 40-segment cadence, warnings/sweeps, constant variation, axis rotation and finite AABB hits.");
+        System.out.println("RoninPatternsRulesTest PASS: two-tick / 50-segment cadence, warnings/sweeps, constant variation, axis rotation and finite AABB hits.");
     }
 
     private static void require(boolean condition, String message) {

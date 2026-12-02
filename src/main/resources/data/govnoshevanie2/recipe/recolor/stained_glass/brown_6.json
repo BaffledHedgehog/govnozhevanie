@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_stained_glass",
+  "ingredients": [
+    "minecraft:brown_dye",
+    "#govnoshevanie2:all_stained_glass",
+    "#govnoshevanie2:all_stained_glass",
+    "#govnoshevanie2:all_stained_glass",
+    "#govnoshevanie2:all_stained_glass",
+    "#govnoshevanie2:all_stained_glass",
+    "#govnoshevanie2:all_stained_glass"
+  ],
+  "result": {
+    "count": 6,
+    "id": "minecraft:brown_stained_glass"
+  }
+}

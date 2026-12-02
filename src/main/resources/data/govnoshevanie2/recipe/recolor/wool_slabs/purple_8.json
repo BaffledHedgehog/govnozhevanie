@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_wool_slabs",
+  "ingredients": [
+    "minecraft:purple_dye",
+    "#govnoshevanie2:all_wool_slabs",
+    "#govnoshevanie2:all_wool_slabs",
+    "#govnoshevanie2:all_wool_slabs",
+    "#govnoshevanie2:all_wool_slabs",
+    "#govnoshevanie2:all_wool_slabs",
+    "#govnoshevanie2:all_wool_slabs",
+    "#govnoshevanie2:all_wool_slabs",
+    "#govnoshevanie2:all_wool_slabs"
+  ],
+  "result": {
+    "count": 8,
+    "id": "minecraft:purple_wool_slab"
+  }
+}

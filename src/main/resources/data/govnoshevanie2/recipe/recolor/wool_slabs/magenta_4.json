@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_wool_slabs",
+  "ingredients": [
+    "minecraft:magenta_dye",
+    "#govnoshevanie2:all_wool_slabs",
+    "#govnoshevanie2:all_wool_slabs",
+    "#govnoshevanie2:all_wool_slabs",
+    "#govnoshevanie2:all_wool_slabs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:magenta_wool_slab"
+  }
+}

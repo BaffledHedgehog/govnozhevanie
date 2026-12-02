@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_candles",
+  "ingredients": [
+    "minecraft:light_gray_dye",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles"
+  ],
+  "result": {
+    "count": 8,
+    "id": "minecraft:light_gray_candle"
+  }
+}

@@ -16,32 +16,44 @@ import java.util.Set;
 final class RoninBlade implements AutoCloseable {
     private final Enderman owner;
     private final WorldEffect effect;
-    private final ItemDisplayElement warning, blade;
-    private final Vec3 from, to;
+    private final ItemDisplayElement warning;
+    private ItemDisplayElement blade;
+    private final Vec3 from, to, origin;
     private final Set<Integer> hits = new HashSet<>();
     private int age;
     RoninBlade(Enderman owner, Vec3 from, Vec3 to) {
         this.owner = owner; this.from = from; this.to = to;
-        effect = new WorldEffect((ServerLevel) owner.level(), from);
         Vec3 delta = to.subtract(from);
+        origin = from.add(0, Math.min(0, delta.y) - 2, 0);
+        effect = new WorldEffect((ServerLevel) owner.level(), origin);
         warning = effect.model("ronin_warning_line", new Vector3f(2, 2, (float) delta.length()));
         warning.setLeftRotation(new Quaternionf().rotationTo(0, 0, 1,
                 (float) delta.normalize().x, (float) delta.normalize().y, (float) delta.normalize().z));
-        warning.setTranslation(delta.scale(.5).toVector3f());
-        blade = effect.model("ronin_katana", RoninPresentation.katanaScale(owner.getScale()));
-        blade.setLeftRotation(new Quaternionf().rotationTo(0, 1, 0,
-                (float) delta.normalize().x, (float) delta.normalize().y, (float) delta.normalize().z));
-        blade.setVisibilityPredicate(player -> age >= RoninPatterns.WARNING_TICKS);
-        blade.setInterpolationDuration(1); blade.setTeleportDuration(1);
+        warning.setTranslation(from.add(delta.scale(.5)).subtract(origin).toVector3f());
+        warning.setDisplaySize((float) delta.length() * 2 + 4, (float) Math.abs(delta.y) + 4);
         effect.tick(0);
     }
     boolean tick() {
         if (age >= RoninPatterns.WARNING_TICKS + RoninPatterns.SWEEP_TICKS) return true;
         if (age >= RoninPatterns.WARNING_TICKS) {
             int step = age - RoninPatterns.WARNING_TICKS;
-            if (step == 0) effect.holder.removeElement(warning);
+            if (step == 0) {
+                effect.holder.removeElement(warning);
+                // Add a visible entity at launch, rather than a permanently
+                // hidden display whose watcher predicate was evaluated earlier.
+                Vec3 direction = to.subtract(from).normalize();
+                blade = effect.model("ronin_katana", RoninPresentation.katanaScale(owner.getScale()), display -> {
+                    display.setLeftRotation(new Quaternionf().rotationTo(0, 1, 0,
+                            (float) direction.x, (float) direction.y, (float) direction.z));
+                    display.setTranslation(from.subtract(origin).toVector3f());
+                    display.setDisplaySize((float) from.distanceTo(to) * 2 + 4, (float) Math.abs(to.y - from.y) + 4);
+                    display.setInterpolationDuration(1); display.setTeleportDuration(1);
+                });
+                var state = Ronin.state(owner);
+                if (state != null) state.bladeAttack();
+            }
             Vec3 previous = from.lerp(to, step / 3.0), next = from.lerp(to, (step + 1) / 3.0);
-            blade.setTranslation(next.subtract(from).toVector3f());
+            blade.setTranslation(next.subtract(origin).toVector3f());
             blade.startInterpolationIfDirty();
             hit(owner, previous, next, .35, .35, 10, hits);
         }

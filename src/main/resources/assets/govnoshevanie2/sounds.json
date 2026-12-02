@@ -1,4 +1,20 @@
 {
+  "ronin_attack": {
+    "subtitle": "subtitles.govnoshevanie2.ronin.attack",
+    "sounds": ["govnoshevanie2:ronin_attack_1", "govnoshevanie2:ronin_attack_2", "govnoshevanie2:ronin_attack_3", "govnoshevanie2:ronin_attack_4", "govnoshevanie2:ronin_attack_5"]
+  },
+  "ronin_execute_prepare": {
+    "subtitle": "subtitles.govnoshevanie2.ronin.prepare",
+    "sounds": ["govnoshevanie2:ronin_execute_prepare"]
+  },
+  "ronin_execute": {
+    "subtitle": "subtitles.govnoshevanie2.ronin.execute",
+    "sounds": ["govnoshevanie2:ronin_execute"]
+  },
+  "ronin_dash_attack": {
+    "subtitle": "subtitles.govnoshevanie2.ronin.dash",
+    "sounds": ["govnoshevanie2:ronin_dash_attack"]
+  },
   "entity.phaseleon_zombie.appear": {
     "subtitle": "subtitles.govnoshevanie2.phaseleon_zombie.appear",
     "sounds": [

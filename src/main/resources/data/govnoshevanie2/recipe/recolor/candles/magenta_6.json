@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_candles",
+  "ingredients": [
+    "minecraft:magenta_dye",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles"
+  ],
+  "result": {
+    "count": 6,
+    "id": "minecraft:magenta_candle"
+  }
+}

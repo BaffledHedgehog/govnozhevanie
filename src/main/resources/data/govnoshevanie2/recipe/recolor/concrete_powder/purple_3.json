@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_concrete_powder",
+  "ingredients": [
+    "minecraft:purple_dye",
+    "#govnoshevanie2:all_concrete_powder",
+    "#govnoshevanie2:all_concrete_powder",
+    "#govnoshevanie2:all_concrete_powder"
+  ],
+  "result": {
+    "count": 3,
+    "id": "minecraft:purple_concrete_powder"
+  }
+}

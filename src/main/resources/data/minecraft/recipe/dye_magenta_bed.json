@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_beds",
+  "ingredients": [
+    "minecraft:magenta_dye",
+    "#govnoshevanie2:all_beds"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:magenta_bed"
+  }
+}

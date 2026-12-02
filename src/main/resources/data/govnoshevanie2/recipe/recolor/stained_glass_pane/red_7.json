@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_stained_glass_pane",
+  "ingredients": [
+    "minecraft:red_dye",
+    "#govnoshevanie2:all_stained_glass_pane",
+    "#govnoshevanie2:all_stained_glass_pane",
+    "#govnoshevanie2:all_stained_glass_pane",
+    "#govnoshevanie2:all_stained_glass_pane",
+    "#govnoshevanie2:all_stained_glass_pane",
+    "#govnoshevanie2:all_stained_glass_pane",
+    "#govnoshevanie2:all_stained_glass_pane"
+  ],
+  "result": {
+    "count": 7,
+    "id": "minecraft:red_stained_glass_pane"
+  }
+}

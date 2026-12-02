@@ -39,6 +39,10 @@ final class WorldEffect implements AutoCloseable {
     }
 
     ItemDisplayElement model(String model, Vector3f scale) {
+        return model(model, scale, display -> {});
+    }
+
+    ItemDisplayElement model(String model, Vector3f scale, java.util.function.Consumer<ItemDisplayElement> configure) {
         var stack = new ItemStack(Content.PHASE_ECHO);
         stack.set(DataComponents.ITEM_MODEL, Govnoshevanie2.id(model));
         var display = new ItemDisplayElement(stack);
@@ -49,6 +53,7 @@ final class WorldEffect implements AutoCloseable {
         display.setShadowStrength(0);
         display.setDisplaySize(Math.max(4, scale.x), Math.max(4, scale.z));
         display.setViewRange(32);
+        configure.accept(display);
         holder.addElement(display);
         return display;
     }

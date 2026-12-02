@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_terracotta",
+  "ingredients": [
+    "minecraft:orange_dye",
+    "#govnoshevanie2:all_terracotta",
+    "#govnoshevanie2:all_terracotta",
+    "#govnoshevanie2:all_terracotta",
+    "#govnoshevanie2:all_terracotta"
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:orange_terracotta"
+  }
+}

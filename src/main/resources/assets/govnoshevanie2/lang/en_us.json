@@ -1,4 +1,8 @@
 {
+  "subtitles.govnoshevanie2.ronin.attack": "Ronin swings katana",
+  "subtitles.govnoshevanie2.ronin.prepare": "Ronin prepares to attack",
+  "subtitles.govnoshevanie2.ronin.execute": "Ronin executes",
+  "subtitles.govnoshevanie2.ronin.dash": "Ronin dashes",
   "item.govnoshevanie2.dragon_chestplate": "Dragon Chestplate",
   "item.govnoshevanie2.dragon_chestplate.description": "Sprint and hold jump after pressing it in midair.",
   "item.govnoshevanie2.dragon_chestplate.description.2": "Prevents fall damage until landing; repairs with Unreachable Gem.",
@@ -188,6 +192,7 @@
   "item.govnoshevanie2.steel_boots": "Steel Boots",
   "item.govnoshevanie2.steel_bow": "Steel Bow",
   "item.govnoshevanie2.steel_fishing_rod": "Steel Fishing Rod",
+  "item.govnoshevanie2.steel_shears": "Steel Shears",
   "item.govnoshevanie2.steel_shield": "Steel Shield",
   "block.govnoshevanie2.steel_furnace": "Steel Factory",
   "block.govnoshevanie2.steel_block": "Block of Steel",

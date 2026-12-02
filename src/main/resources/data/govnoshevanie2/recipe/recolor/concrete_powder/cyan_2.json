@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_concrete_powder",
+  "ingredients": [
+    "minecraft:cyan_dye",
+    "#govnoshevanie2:all_concrete_powder",
+    "#govnoshevanie2:all_concrete_powder"
+  ],
+  "result": {
+    "count": 2,
+    "id": "minecraft:cyan_concrete_powder"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_carpets",
+  "ingredients": [
+    "minecraft:black_dye",
+    "#govnoshevanie2:all_carpets",
+    "#govnoshevanie2:all_carpets",
+    "#govnoshevanie2:all_carpets",
+    "#govnoshevanie2:all_carpets",
+    "#govnoshevanie2:all_carpets",
+    "#govnoshevanie2:all_carpets",
+    "#govnoshevanie2:all_carpets",
+    "#govnoshevanie2:all_carpets"
+  ],
+  "result": {
+    "count": 8,
+    "id": "minecraft:black_carpet"
+  }
+}

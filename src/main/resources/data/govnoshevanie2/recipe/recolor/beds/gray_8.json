@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_beds",
+  "ingredients": [
+    "minecraft:gray_dye",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds"
+  ],
+  "result": {
+    "count": 8,
+    "id": "minecraft:gray_bed"
+  }
+}

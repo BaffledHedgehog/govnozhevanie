@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_beds",
+  "ingredients": [
+    "minecraft:cyan_dye",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds",
+    "#govnoshevanie2:all_beds"
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:cyan_bed"
+  }
+}

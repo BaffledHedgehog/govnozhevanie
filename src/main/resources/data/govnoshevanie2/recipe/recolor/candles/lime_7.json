@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_candles",
+  "ingredients": [
+    "minecraft:lime_dye",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles",
+    "#govnoshevanie2:all_candles"
+  ],
+  "result": {
+    "count": 7,
+    "id": "minecraft:lime_candle"
+  }
+}

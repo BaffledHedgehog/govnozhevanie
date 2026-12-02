@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_concrete",
+  "ingredients": [
+    "minecraft:red_dye",
+    "#govnoshevanie2:all_concrete",
+    "#govnoshevanie2:all_concrete",
+    "#govnoshevanie2:all_concrete",
+    "#govnoshevanie2:all_concrete",
+    "#govnoshevanie2:all_concrete",
+    "#govnoshevanie2:all_concrete",
+    "#govnoshevanie2:all_concrete",
+    "#govnoshevanie2:all_concrete"
+  ],
+  "result": {
+    "count": 8,
+    "id": "minecraft:red_concrete"
+  }
+}

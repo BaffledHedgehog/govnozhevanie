@@ -45,6 +45,7 @@ public final class Ronin {
             Govnoshevanie2.id("ronin_clone_owner"), UUIDUtil.CODEC);
     private static final AttachmentType<State> RUNTIME = AttachmentRegistry.create(Govnoshevanie2.id("ronin_runtime"));
     private static final Identifier CHASE_SPEED = Govnoshevanie2.id("ronin_chase");
+    private static final Identifier MELEE_SPEED = Govnoshevanie2.id("ronin_melee");
     private static final Identifier CLONE_SPEED = Govnoshevanie2.id("ronin_clone_speed");
     private static final UUID STANDALONE_CLONE = new UUID(0, 0);
     public enum Phase { IDLE, DRAW, STANCE, SLASH, DASH_CHARGE, DASH, STORM, CHASE, MELEE, ORBIT, RECOVERY_MELEE }
@@ -184,6 +185,7 @@ public final class Ronin {
         public Phase phase = Phase.IDLE;
         public int age;
         public float swing;
+        public int swingSide = 1;
         LivingEntity target;
         boolean intentionalTeleport, recoveryDash;
         private Phase afterChase = Phase.MELEE;
@@ -206,8 +208,12 @@ public final class Ronin {
             phase = next; age = 0;
             owner.getNavigation().stop();
             owner.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(CHASE_SPEED);
+            owner.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(MELEE_SPEED);
             if (next == Phase.CHASE) owner.getAttribute(Attributes.MOVEMENT_SPEED).addTransientModifier(
                     new AttributeModifier(CHASE_SPEED, .4, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            if (next == Phase.MELEE || next == Phase.RECOVERY_MELEE) owner.getAttribute(Attributes.MOVEMENT_SPEED).addTransientModifier(
+                    new AttributeModifier(MELEE_SPEED, -.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            if (next == Phase.DRAW || next == Phase.DASH_CHARGE) owner.playSound(Content.RONIN_EXECUTE_PREPARE, 1, 1);
             if (next == Phase.DRAW) telegraph = RoninTelegraph.circle(owner, 4);
             if (next == Phase.STORM) {
                 emitted = 0; stormOrigin = owner.position();
@@ -227,9 +233,9 @@ public final class Ronin {
                         && owner.getTarget() != ronin.getTarget()) owner.setTarget(ronin.getTarget());
                 return;
             }
+            swing = Math.max(0, swing - .34f);
             for (int i = blades.size() - 1; i >= 0; i--) if (blades.get(i).tick()) blades.remove(i).close();
             for (int i = echoes.size() - 1; i >= 0; i--) if (echoes.get(i).tick()) echoes.remove(i).close();
-            swing = Math.max(0, swing - .34f);
             if (!validTarget(target, owner)) target = MobVariant.attackTarget(owner);
             if (!validTarget(target, owner)) {
                 if (phase != Phase.IDLE) { close(); owner.getNavigation().stop(); }
@@ -265,7 +271,7 @@ public final class Ronin {
                 }
                 case SLASH -> {
                     swing = 1;
-                    if (age++ == 1) radiusDamage(20);
+                    if (age++ == 1) { owner.playSound(Content.RONIN_EXECUTE, 1, 1); radiusDamage(20); }
                     if (age >= 3) beginDash(false, true);
                 }
                 case DASH_CHARGE -> {
@@ -273,6 +279,7 @@ public final class Ronin {
                     if (++age >= 20) { enter(Phase.DASH); dashHits.clear(); }
                 }
                 case DASH -> {
+                    if (age == 0) owner.playSound(Content.RONIN_DASH_ATTACK, 1, 1);
                     echo();
                     Vec3 before = owner.position();
                     Vec3 next = dashOrigin.add(dashVector.scale((age + 1) / 3.0));
@@ -283,7 +290,7 @@ public final class Ronin {
                     if (++age >= 3) beginMelee(recoveryDash);
                 }
                 case STORM -> {
-                    if (emitted < 40 && age >= RoninPatterns.emissionAge(emitted)) spawnBlade();
+                    if (emitted < RoninPatterns.SEGMENT_COUNT && age >= RoninPatterns.emissionAge(emitted)) spawnBlade();
                     if (++age >= RoninPatterns.ATTACK_TICKS && blades.isEmpty()) beginMelee(false);
                 }
                 case CHASE -> {
@@ -397,7 +404,12 @@ public final class Ronin {
                 across = new Vec3(Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch), Math.sin(yaw) * Math.cos(pitch));
             }
             blades.add(new RoninBlade(owner, center.subtract(across.scale(7.5)), center.add(across.scale(7.5))));
-            emitted++; swing = 1;
+            emitted++;
+        }
+        void bladeAttack() {
+            swingSide = -swingSide;
+            swing = 1;
+            owner.playSound(Content.RONIN_ATTACK, 1, 1);
         }
         private static RoninPatterns.Vec3 point(Vec3 at) { return new RoninPatterns.Vec3(at.x, at.y, at.z); }
         private void radiusDamage(float damage) {
@@ -419,6 +431,7 @@ public final class Ronin {
             blades.forEach(RoninBlade::close); blades.clear();
             echoes.forEach(RoninPresentation.Echo::close); echoes.clear();
             owner.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(CHASE_SPEED);
+            owner.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(MELEE_SPEED);
             target = null; phase = Phase.IDLE; age = 0;
         }
     }

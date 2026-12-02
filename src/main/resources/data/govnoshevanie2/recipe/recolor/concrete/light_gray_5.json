@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_concrete",
+  "ingredients": [
+    "minecraft:light_gray_dye",
+    "#govnoshevanie2:all_concrete",
+    "#govnoshevanie2:all_concrete",
+    "#govnoshevanie2:all_concrete",
+    "#govnoshevanie2:all_concrete",
+    "#govnoshevanie2:all_concrete"
+  ],
+  "result": {
+    "count": 5,
+    "id": "minecraft:light_gray_concrete"
+  }
+}

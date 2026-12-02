@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_wool",
+  "ingredients": [
+    "minecraft:pink_dye",
+    "#govnoshevanie2:all_wool",
+    "#govnoshevanie2:all_wool",
+    "#govnoshevanie2:all_wool",
+    "#govnoshevanie2:all_wool",
+    "#govnoshevanie2:all_wool",
+    "#govnoshevanie2:all_wool"
+  ],
+  "result": {
+    "count": 6,
+    "id": "minecraft:pink_wool"
+  }
+}

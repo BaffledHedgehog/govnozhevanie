@@ -42,7 +42,7 @@ public final class FactoryRecipesProbe implements ModInitializer {
     private static final List<String> EQUIPMENT_RECIPES = List.of(
             "steel_sword", "steel_pickaxe", "steel_axe", "steel_shovel", "steel_hoe", "steel_spear",
             "steel_helmet", "steel_chestplate", "steel_leggings", "steel_boots", "steel_shield", "steel_bow",
-            "steel_fishing_rod", "steel_block_from_ingots", "steel_ingot_from_block");
+            "steel_fishing_rod", "steel_shears", "steel_block_from_ingots", "steel_ingot_from_block");
     private final List<String> checks = new ArrayList<>(), failures = new ArrayList<>();
     private int ticks;
     private boolean done;
@@ -191,12 +191,13 @@ public final class FactoryRecipesProbe implements ModInitializer {
         var expectedRewards = EQUIPMENT_RECIPES.stream().map(Govnoshevanie2::id).collect(java.util.stream.Collectors.toSet());
         var actualRewards = rewards.stream().map(ResourceKey::identifier).collect(java.util.stream.Collectors.toSet());
         require(rewards.size() == expectedRewards.size() && actualRewards.equals(expectedRewards),
-                "steel equipment advancement exposes all fifteen expected native recipe rewards");
+                "steel equipment advancement exposes all sixteen expected native recipe rewards");
         for (var key : rewards) {
             require(!player.getRecipeBook().contains(key), "fresh player already knows steel recipe " + key.identifier());
             require(server.getRecipeManager().byKey(key).isPresent(), "steel recipe reward resolves natively: " + key.identifier());
         }
         player.inventoryMenu.broadcastChanges();
+        net.minecraft.advancements.CriteriaTriggers.TICK.trigger(player);
         player.getInventory().setItem(0, new ItemStack(Content.STEEL_INGOT));
         player.inventoryMenu.broadcastChanges();
         require(player.getAdvancements().getOrStartProgress(advancement).isDone(),

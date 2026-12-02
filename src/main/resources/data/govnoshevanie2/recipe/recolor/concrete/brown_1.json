@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "recolor_concrete",
+  "ingredients": [
+    "minecraft:brown_dye",
+    "#govnoshevanie2:all_concrete"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:brown_concrete"
+  }
+}

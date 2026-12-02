@@ -56,6 +56,11 @@ public final class RoninFixture implements ModInitializer {
     private float beforeSlashHealth;
     private Vec3 beforeRetreat;
     private int tourTick;
+    private int stormLaunches, lastStormLaunch = -1;
+    private Boolean originalMobSpawning;
+    private static final BlockPos AXE_HEART = new BlockPos(4,160,4);
+    private List<net.minecraft.world.item.Item> testAxes;
+    private int axeCase;
     @Override public void onInitialize() {
         ServerMessageEvents.CHAT_MESSAGE.register((message, sender, bound) -> {
             if (sender.getScoreboardName().equals("GV2RoninTest") && message.signedContent().equals("gv2_ronin_ready")) authenticated = true;
@@ -75,6 +80,8 @@ public final class RoninFixture implements ModInitializer {
     private void setup() throws Exception {
         player = server.getPlayerList().getPlayerByName("GV2RoninTest");
         require(player != null, "real client authenticated");
+        originalMobSpawning=level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS);
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS,false,server);
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
             long key = ChunkPos.pack(x, z);
             forced.put(key, level.getForceLoadedChunks().contains(key)); level.setChunkForced(x, z, true); level.getChunk(x, z);
@@ -101,6 +108,17 @@ public final class RoninFixture implements ModInitializer {
         require(completions.getList().stream().anyMatch(x -> x.getText().equals("gv2:ronin")), "native summon tab completion");
         require(ronin.getTarget() == null, "Ronin remains neutral before provocation");
         scene("idle");
+        if(Boolean.getBoolean("gv2.roninInteractionsOnly")){
+            target.discard();
+            checks.addAll(RecolorRecipeChecks.verify(server,level,player));
+            player.teleportTo(level,8.5,160,8.5,Set.of(),0,0,false);
+            checks.addAll(SteelShearsChecks.verify(server,level,player));
+            testAxes=List.of(Items.WOODEN_AXE,Items.STONE_AXE,Items.COPPER_AXE,Items.IRON_AXE,
+                    Items.GOLDEN_AXE,Items.DIAMOND_AXE,Items.NETHERITE_AXE,Content.STEEL_EQUIPMENT.get("steel_axe"));
+            floor.put(AXE_HEART,level.getBlockState(AXE_HEART));
+            level.setBlock(AXE_HEART,Content.MECHANISM_HEART.defaultBlockState(),3);
+            stage=23;axeCase=0;prepareAxe();return;
+        }
         if(Boolean.getBoolean("gv2.roninVisualOnly")){
             target.discard();var state=Ronin.state(ronin);state.phase=Ronin.Phase.IDLE;state.age=0;
             ronin.snapTo(8.5,160,20.5,180,0);ronin.yBodyRot=180;ronin.yHeadRot=180;
@@ -146,13 +164,23 @@ public final class RoninFixture implements ModInitializer {
                 }
             }
             case 3 -> {
-                if (state.phase == Ronin.Phase.STORM) { stormTicks++; return; }
-                require(stormTicks >= 113, "all forty delayed sword sweeps finish before next phase");
+                if (state.phase == Ronin.Phase.STORM) {
+                    stormTicks++;
+                    if(state.swing==1){
+                        if(lastStormLaunch>=0)require(state.age-lastStormLaunch==2,"native sword launches are exactly two ticks apart");
+                        lastStormLaunch=state.age;stormLaunches++;
+                    }
+                    return;
+                }
+                require(stormTicks >= 115, "all fifty delayed sword sweeps finish before next phase");
+                require(stormLaunches==50,"fifty actual launch pulses follow the warnings");
                 require(state.phase == Ronin.Phase.CHASE || state.phase == Ronin.Phase.MELEE, "storm exits toward normal melee");
+                checkSpeed(state.phase == Ronin.Phase.CHASE ? 1.4 : .8);
                 next();
             }
             case 4 -> {
                 if (state.phase != Ronin.Phase.MELEE) return;
+                checkSpeed(.8);
                 state.target = target;
                 float health = ronin.getHealth();
                 var arrow = new Arrow(EntityTypes.ARROW, level); arrow.setOwner(target);
@@ -193,10 +221,10 @@ public final class RoninFixture implements ModInitializer {
                 if (state.phase != Ronin.Phase.DASH_CHARGE) return;
                 require(cloneKills == 15, "fifteen real player clone kills trigger counter");
                 require(RoninClones.get(level).group(ronin.getUUID()) == null, "retired clone group leaves no saved orphan membership");
-                next();
+                next(); scene("clone-rectangle");
             }
             case 9 -> {
-                if (state.phase == Ronin.Phase.RECOVERY_MELEE) { sawRecovery = true; recoveryTicks++; }
+                if (state.phase == Ronin.Phase.RECOVERY_MELEE) { if(!sawRecovery)checkSpeed(.8);sawRecovery = true; recoveryTicks++; }
                 if (!sawRecovery || state.phase != Ronin.Phase.DRAW) return;
                 require(recoveryTicks == 140, "post-clone melee lasts seven seconds then returns to stance cycle");
                 next();
@@ -254,7 +282,25 @@ public final class RoninFixture implements ModInitializer {
                 ronin.snapTo(8.5,160,20.5,180,0);ronin.yBodyRot=180;ronin.yHeadRot=180;
                 state.phase=Ronin.Phase.IDLE;state.age=0;stage=21;age=0;scene("close-idle");
             }
-            case 21 -> {if(age>=25){state.phase=Ronin.Phase.STANCE;state.age=30;stage=13;age=0;scene("close-stance");}}
+            // This static idle assertion follows an abruptly forced dash exit;
+            // let the existing sheath/release interpolation settle first.
+            case 21 -> {if(age>=70){state.phase=Ronin.Phase.STANCE;state.age=30;stage=13;age=0;scene("close-stance");}}
+            case 23 -> {
+                if(age<12)return;
+                require(age<120,"real client acknowledges each axe interaction");
+                var ack=work.resolve("heart-click.txt");
+                if(!Files.exists(ack)||!Files.readString(ack).equals(axeScene()))return;
+                require(level.getBlockState(AXE_HEART).is(Content.MECHANISM_HEART),"real axe right-click preserves the authoritative heart");
+                var held=player.getMainHandItem();
+                require(held.is(testAxes.get(axeCase/4))&&held.getCount()==1&&held.getDamageValue()==0,
+                        "axe use on heart does not consume, wear or replace the held item");
+                require(player.getOffhandItem().isEmpty(),"axe interaction does not create offhand items");
+                require(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new AABB(AXE_HEART).inflate(3),item->item.getItem().is(Content.MECHANISM_HEART_ITEM)).isEmpty(),
+                        "axe use does not eject a heart item");
+                if(++axeCase>=testAxes.size()*4){require(axeCase==32,"all eight axe types preserve heart in both modes and sneak states");finish(null);}
+                else prepareAxe();
+            }
             case 13 -> { if(age>=25){state.phase=Ronin.Phase.CHASE;state.age=10;scene("close-chase");next();} }
             case 14 -> { if(age>=25){state.phase=Ronin.Phase.MELEE;state.age=10;state.swing=1;scene("close-katana");next();} }
             case 15 -> {
@@ -280,7 +326,7 @@ public final class RoninFixture implements ModInitializer {
     private void tour(Ronin.State state) throws Exception {
         var phases=new Ronin.Phase[]{Ronin.Phase.IDLE,Ronin.Phase.DRAW,Ronin.Phase.STANCE,Ronin.Phase.SLASH,
                 Ronin.Phase.DASH_CHARGE,Ronin.Phase.DASH,Ronin.Phase.STORM,Ronin.Phase.MELEE,Ronin.Phase.CHASE,Ronin.Phase.IDLE};
-        int[] duration={12,20,8,3,20,3,24,18,22,12};
+        int[] duration={24,20,8,3,20,3,24,18,22,24};
         int cycle=java.util.Arrays.stream(duration).sum();
         if(tourTick>=cycle*8){require(true,"eight viewing angles cover drawing, attacks, sheathing and real movement");finish(null);return;}
         int view=tourTick/cycle,local=tourTick%cycle,part=0;
@@ -290,6 +336,7 @@ public final class RoninFixture implements ModInitializer {
         state.phase=phases[part];state.age=local;
         state.swing=state.phase==Ronin.Phase.STORM||state.phase==Ronin.Phase.SLASH?1:
                 state.phase==Ronin.Phase.MELEE?Math.max(0,1-(local%12)/3f):0;
+        state.swingSide=local/2%2==0?1:-1;
         if(state.phase==Ronin.Phase.CHASE||state.phase==Ronin.Phase.MELEE||state.phase==Ronin.Phase.DASH)
             ronin.move(net.minecraft.world.entity.MoverType.SELF,new Vec3(0,0,state.phase==Ronin.Phase.DASH?2:.05));
         double angle=Math.toRadians(view*45),radius=4.5;
@@ -336,7 +383,7 @@ public final class RoninFixture implements ModInitializer {
         ronin.hurtServer(level,level.damageSources().playerAttack(player),10000);
         require(!ronin.isAlive() && clone.isRemoved(), "owner death immediately dissolves loaded shadows");
         var drops=level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new AABB(-16,159,-16,32,175,32));
-        require(drops.stream().allMatch(item->item.getItem().is(Items.ENDER_PEARL)),"Ronin drops only configured pearls, no carried block or clone loot");
+        require(drops.stream().allMatch(item->item.getItem().is(Items.ENDER_PEARL)),"Ronin drops only configured pearls, no carried block or clone loot: "+drops.stream().map(item->item.getItem().toString()).toList());
         int pearls=drops.stream().mapToInt(item->item.getItem().getCount()).sum();
         require(pearls>=16&&pearls<=32,"native death drops sixteen to thirty-two pearls without Looting");
         require(experienceTotal()-xpBefore==2000,"native Ronin death awards exactly two thousand XP");
@@ -380,6 +427,29 @@ public final class RoninFixture implements ModInitializer {
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
     }
     private void next() { stage++; age = 0; }
+    private void prepareAxe() throws Exception {
+        age=0;
+        player.fallDistance=0;player.setHealth(player.getMaxHealth());
+        player.setGameMode(axeCase%4>=2?GameType.CREATIVE:GameType.SURVIVAL);
+        player.getAbilities().flying=false;player.onUpdateAbilities();
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(testAxes.get(axeCase/4)));
+        player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,ItemStack.EMPTY);
+        player.teleportTo(level,4.5,160,7,Set.of(),180,24,false);
+        player.fallDistance=0;player.setDeltaMovement(Vec3.ZERO);
+        player.inventoryMenu.broadcastFullState();
+        Files.writeString(work.resolve("camera.txt"),"180,24");
+        Files.writeString(work.resolve("scene.txt"),axeScene());
+    }
+    private String axeScene(){return "heart-axe-"+axeCase+(axeCase%2==1?"-sneak":"-stand");}
+    private void checkSpeed(double multiplier) {
+        var speed=ronin.getAttribute(Attributes.MOVEMENT_SPEED);
+        var id=Govnoshevanie2.id(multiplier>1?"ronin_chase":"ronin_melee");
+        var modifier=speed.getModifier(id);
+        require(modifier!=null,"native phase speed modifier exists");
+        double actual=speed.getValue();speed.removeModifier(id);
+        double ordinary=speed.getValue();speed.addTransientModifier(modifier);
+        require(Math.abs(actual-ordinary*multiplier)<1e-8,multiplier>1?"chase retains forty-percent speed bonus":"melee speed is twenty percent below ordinary movement");
+    }
     private void scene(String name) throws Exception {
         if(ronin!=null){
             double x=ronin.getX()+5,z=ronin.getZ()-7,y=ronin.getY()+.4;
@@ -402,10 +472,13 @@ public final class RoninFixture implements ModInitializer {
                 for (var entity : level.getEntitiesOfClass(Entity.class,new AABB(-16,159,-16,32,175,32),e -> e instanceof net.minecraft.world.entity.ExperienceOrb || e instanceof net.minecraft.world.entity.item.ItemEntity)) entity.discard();
                 for (var entry : floor.entrySet()) level.setBlock(entry.getKey(),entry.getValue(),2);
                 for (var entry : forced.entrySet()) if (!entry.getValue()) level.setChunkForced(ChunkPos.getX(entry.getKey()),ChunkPos.getZ(entry.getKey()),false);
+                if(originalMobSpawning!=null)level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS,originalMobSpawning,server);
             }
             var report = new LinkedHashMap<String,Object>(); report.put("status",failure == null ? "PASS" : "FAIL");
             report.put("checks",checks); report.put("failure",failure == null ? null : failure.toString());
             report.put("player_clone_kills",cloneKills); report.put("storm_ticks",stormTicks);
+            report.put("storm_launches",stormLaunches);
+            report.put("axe_cases",axeCase);
             Files.writeString(work.resolve("server-result.json"),new Gson().toJson(report));
             Files.writeString(work.resolve("done.txt"),"done");
             System.out.println("RONIN_FIXTURE " + new Gson().toJson(report));
