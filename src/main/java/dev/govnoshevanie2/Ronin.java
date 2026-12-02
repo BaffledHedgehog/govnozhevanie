@@ -8,10 +8,12 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -26,6 +28,7 @@ import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -35,6 +38,8 @@ import java.util.UUID;
 
 /** One native enderman, one persisted roll; combat only ticks on this loaded mob. */
 public final class Ronin {
+    public static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE,
+            Govnoshevanie2.id("entities/ronin"));
     private static final MobVariant VARIANT = new MobVariant("ronin", "ronin_health_initialized", EntityTypes.ENDERMAN);
     private static final AttachmentType<UUID> CLONE_OWNER = AttachmentRegistry.createPersistent(
             Govnoshevanie2.id("ronin_clone_owner"), UUIDUtil.CODEC);
@@ -260,8 +265,8 @@ public final class Ronin {
                 }
                 case SLASH -> {
                     swing = 1;
-                    if (age++ == 1) radiusDamage((float) owner.getAttributeValue(Attributes.ATTACK_DAMAGE));
-                    if (age >= 3) beginMelee(false);
+                    if (age++ == 1) radiusDamage(20);
+                    if (age >= 3) beginDash(false, true);
                 }
                 case DASH_CHARGE -> {
                     telegraph.progress(Math.min(1, (age + 1) / 20f));
@@ -319,15 +324,22 @@ public final class Ronin {
             enter(owner.distanceToSqr(target) < 100 ? afterChase : Phase.CHASE);
         }
         void beginDash(boolean recovery) {
+            beginDash(recovery, false);
+        }
+        private void beginDash(boolean recovery, boolean retreat) {
             if (!validTarget(target, owner)) return;
             for (var blade : blades) blade.close(); blades.clear();
             recoveryDash = recovery;
             var random = owner.getRandom();
-            double angle = random.nextDouble() * Math.PI * 2;
+            Vec3 away = owner.position().subtract(target.position()).multiply(1, 0, 1);
+            double angle = retreat && away.lengthSqr() > 1e-6 ? Math.atan2(away.z, away.x)
+                    : random.nextDouble() * Math.PI * 2;
             // A safe nearby surface; bounded attempts and no chunk generation.
             for (int i = 0; i < 16; i++) {
-                double radius = 4 + random.nextDouble() * 6;
-                Vec3 destination = ringDestination(target.position(), angle + i * 2.399963, radius);
+                double radius = retreat ? away.length() + 4 : 4 + random.nextDouble() * 6;
+                // First try directly away from the target, then a small safe rear fan.
+                double offset = retreat ? (i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * Math.PI / 24 : i * 2.399963;
+                Vec3 destination = ringDestination(target.position(), angle + offset, radius);
                 if (destination != null && teleport(destination)) break;
             }
             dashOrigin = owner.position();

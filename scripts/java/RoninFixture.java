@@ -53,6 +53,8 @@ public final class RoninFixture implements ModInitializer {
     private boolean authenticated, done, sawRecovery;
     private Vec3 anchor;
     private float beforeClientHit;
+    private float beforeSlashHealth;
+    private Vec3 beforeRetreat;
     @Override public void onInitialize() {
         ServerMessageEvents.CHAT_MESSAGE.register((message, sender, bound) -> {
             if (sender.getScoreboardName().equals("GV2RoninTest") && message.signedContent().equals("gv2_ronin_ready")) authenticated = true;
@@ -105,7 +107,10 @@ public final class RoninFixture implements ModInitializer {
         }
     }
     private void tick() throws Exception {
-        if(!target.isRemoved()){target.setHealth(target.getMaxHealth()); target.setDeltaMovement(Vec3.ZERO);}
+        if(!target.isRemoved()){
+            if(stage<18||stage>20)target.setHealth(target.getMaxHealth());
+            target.setDeltaMovement(Vec3.ZERO);
+        }
         var state = Ronin.state(ronin);
         require(state != null, "native Ronin has runtime controller");
         age++;
@@ -219,11 +224,32 @@ public final class RoninFixture implements ModInitializer {
             }
             case 12 -> {
                 if (age >= 20) {
-                    state.close(); ronin.setNoAi(true); target.discard();
-                    ronin.snapTo(8.5,160,20.5,180,0); ronin.yBodyRot=180; ronin.yHeadRot=180;
-                    state.phase=Ronin.Phase.STANCE; state.age=30;
-                    scene("close-stance"); next();
+                    state.close();ronin.snapTo(8.5,160,15.5,180,0);
+                    target.snapTo(8.5,160,13.5,0,0);target.setInvulnerableTime(0);
+                    target.getAttribute(Attributes.ARMOR).setBaseValue(0);
+                    beforeSlashHealth=target.getHealth();beforeRetreat=ronin.position();
+                    state.target=target;state.enter(Ronin.Phase.SLASH);stage=18;age=0;
                 }
+            }
+            case 18 -> {
+                if(state.phase!=Ronin.Phase.DASH_CHARGE)return;
+                require(age==3,"circular slash lasts three ticks before retreat counter");
+                require(Math.abs(beforeSlashHealth-target.getHealth()-20)<.001,"circular slash deals twenty damage without armor");
+                Vec3 away=beforeRetreat.subtract(target.position()).multiply(1,0,1).normalize();
+                double backward=ronin.position().subtract(beforeRetreat).dot(away);
+                require(backward>3.5&&backward<4.5,"slash teleports four blocks away from the target before dash");
+                scene("retreat-rectangle");next();
+            }
+            case 19 -> {
+                if(state.phase!=Ronin.Phase.DASH)return;
+                require(age==20,"retreat dash retains twenty-tick rectangle warning");next();
+            }
+            case 20 -> {
+                if(state.phase==Ronin.Phase.DASH)return;
+                require(age==3,"retreat dash traverses its path in three ticks");
+                state.close();ronin.setNoAi(true);target.discard();
+                ronin.snapTo(8.5,160,20.5,180,0);ronin.yBodyRot=180;ronin.yHeadRot=180;
+                state.phase=Ronin.Phase.STANCE;state.age=30;stage=13;age=0;scene("close-stance");
             }
             case 13 -> { if(age>=25){state.phase=Ronin.Phase.CHASE;state.age=10;scene("close-chase");next();} }
             case 14 -> { if(age>=25){state.phase=Ronin.Phase.MELEE;state.age=10;state.swing=1;scene("close-katana");next();} }
@@ -273,12 +299,55 @@ public final class RoninFixture implements ModInitializer {
         level.getDataStorage().saveAndJoin();
         var groupFile=server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("dimensions/minecraft/overworld/data/govnoshevanie2/ronin_clones.dat");
         require(Files.exists(groupFile), "clone groups persist through native world saves");
+        checkLootScaling();
         ronin.setCarriedBlock(Blocks.DIAMOND_BLOCK.defaultBlockState());
+        int xpBefore=experienceTotal();
         ronin.setInvulnerableTime(0);
         ronin.hurtServer(level,level.damageSources().playerAttack(player),10000);
         require(!ronin.isAlive() && clone.isRemoved(), "owner death immediately dissolves loaded shadows");
-        require(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-                new AABB(-16,159,-16,32,175,32)).isEmpty(),"no native pearls, carried blocks or clone item loot");
+        var drops=level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new AABB(-16,159,-16,32,175,32));
+        require(drops.stream().allMatch(item->item.getItem().is(Items.ENDER_PEARL)),"Ronin drops only configured pearls, no carried block or clone loot");
+        int pearls=drops.stream().mapToInt(item->item.getItem().getCount()).sum();
+        require(pearls>=16&&pearls<=32,"native death drops sixteen to thirty-two pearls without Looting");
+        require(experienceTotal()-xpBefore==2000,"native Ronin death awards exactly two thousand XP");
+        drops.forEach(Entity::discard);
+    }
+    private int experienceTotal(){
+        int total=0;
+        for(var orb:level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class,new AABB(-16,159,-16,32,175,32))){
+            var data=net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING,level.registryAccess());
+            orb.saveWithoutId(data);total+=orb.getValue()*data.buildResult().getIntOr("Count",1);
+        }
+        return total;
+    }
+    private void checkLootScaling(){
+        var table=server.reloadableRegistries().getLootTable(Ronin.LOOT);
+        var params=new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY,ronin)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,ronin.position())
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE,level.damageSources().playerAttack(player))
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ATTACKING_ENTITY,player)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DIRECT_ATTACKING_ENTITY,player)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.LAST_DAMAGE_PLAYER,player)
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+        int[] base=new int[128];
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+        for(int i=0;i<base.length;i++){
+            base[i]=table.getRandomItems(params,(long)i+1).stream().mapToInt(ItemStack::getCount).sum();
+            require(base[i]>=16&&base[i]<=32,"loot table keeps base pearl bounds across deterministic seeds");
+        }
+        var weapon=new ItemStack(Items.DIAMOND_SWORD);
+        weapon.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.LOOTING),3);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,weapon);
+        boolean increased=false;
+        for(int i=0;i<base.length;i++){
+            int amount=table.getRandomItems(params,(long)i+1).stream().mapToInt(ItemStack::getCount).sum();
+            require(amount>=base[i]&&amount<=base[i]+3,"Looting III adds native bounded pearl bonus");
+            increased|=amount>base[i];
+        }
+        require(increased,"Looting changes actual generated pearl count");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
     }
     private void next() { stage++; age = 0; }
     private void scene(String name) throws Exception {
@@ -300,7 +369,7 @@ public final class RoninFixture implements ModInitializer {
             if (ronin != null) { RoninClones.get(level).retire(level, ronin.getUUID()); Ronin.state(ronin).close(); }
             for (var entity : spawned) entity.discard();
             if (level != null) {
-                for (var entity : level.getEntitiesOfClass(Entity.class,new AABB(-16,159,-16,32,175,32),e -> e instanceof net.minecraft.world.entity.ExperienceOrb)) entity.discard();
+                for (var entity : level.getEntitiesOfClass(Entity.class,new AABB(-16,159,-16,32,175,32),e -> e instanceof net.minecraft.world.entity.ExperienceOrb || e instanceof net.minecraft.world.entity.item.ItemEntity)) entity.discard();
                 for (var entry : floor.entrySet()) level.setBlock(entry.getKey(),entry.getValue(),2);
                 for (var entry : forced.entrySet()) if (!entry.getValue()) level.setChunkForced(ChunkPos.getX(entry.getKey()),ChunkPos.getZ(entry.getKey()),false);
             }

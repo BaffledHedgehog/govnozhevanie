@@ -19,6 +19,7 @@ abstract class VariantMobLootMixin {
         if (ResonantCreeper.isResonant(mob)) result.setReturnValue(250);
         else if (PhaseleonZombie.isPhase(mob)) result.setReturnValue(100);
         else if (dev.govnoshevanie2.CrimsonWitherSkeleton.isCrimson(mob)) result.setReturnValue(500);
+        else if (dev.govnoshevanie2.Ronin.isRonin(mob) && !dev.govnoshevanie2.Ronin.isClone(mob)) result.setReturnValue(2000);
     }
 
     @Inject(method = "dropFromLootTable", at = @At("HEAD"), cancellable = true)
@@ -31,7 +32,8 @@ abstract class VariantMobLootMixin {
             mob.dropFromLootTable(level, source, playerKill, dev.govnoshevanie2.CrimsonWitherSkeleton.LOOT);
             result.cancel();
         } else if (dev.govnoshevanie2.Ronin.isRonin(mob)) {
-            // Deliberately no item loot yet, including the native ender pearl.
+            if (!dev.govnoshevanie2.Ronin.isClone(mob))
+                mob.dropFromLootTable(level, source, playerKill, dev.govnoshevanie2.Ronin.LOOT);
             result.cancel();
         }
     }
