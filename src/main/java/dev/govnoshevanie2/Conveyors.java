@@ -9,6 +9,7 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.CrafterBlockEntity;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** One paid native velocity update per entity/tick, including turns and vertical belts. */
 public final class Conveyors {
@@ -34,40 +36,48 @@ public final class Conveyors {
                 if(entity.getY()<pos.getY()+.97||entity.getY()>pos.getY()+1.3
                         ||BlockPos.containing(entity.getX(),pos.getY(),entity.getZ()).asLong()!=pos.asLong())continue;
             }else if(entity.getY()>=pos.getY()+.99||!entity.getBoundingBox().inflate(.035).intersects(new AABB(pos)))continue;
+            var previous = entity.getDeltaMovement();
+            if (direction.getAxis().isHorizontal() && verticalHandoff(level, pos))
+                previous = new Vec3(previous.x, 0, previous.z);
+            var planned = velocity(direction, pos, entity.position(), previous);
+            if (direction.getAxis() == Direction.Axis.Y && entity instanceof ItemEntity && !entity.isNoGravity())
+                planned = planned.add(0, entity.getGravity(), 0);
             if (entity instanceof ItemEntity item) {
                 markResident(item, pos, level.getGameTime());
                 mergeForwardQueue(item, direction, pos, level);
                 if (item.isRemoved()) continue;
+                boolean blocked = direction.getAxis().isHorizontal() && queueBlocked(item, direction, pos, level);
+                var contactVelocity = blocked
+                        ? direction.getAxis() == Direction.Axis.X ? new Vec3(0, planned.y, planned.z)
+                        : new Vec3(planned.x, planned.y, 0)
+                        : planned;
                 BlockPos output = pos.relative(direction);
-                boolean inserted = insertAtOutput(level, item, output, direction);
-                if (!inserted && direction.getAxis().isHorizontal())
-                    inserted = insertAtOutput(level, item, output.above(), direction);
-                if (inserted) worked = true;
+                int inserted = insertAtOutput(level, item, output, direction, contactVelocity, pos.getY());
+                if (inserted == -1 && direction.getAxis().isHorizontal())
+                    inserted = insertAtOutput(level, item, output.above(), direction, contactVelocity, pos.getY());
                 if (item.isRemoved()) {
                     marker.setAttached(MOVED, level.getGameTime());
+                    worked = inserted >= 0;
                     continue;
                 }
-                if (direction.getAxis().isHorizontal() && queueBlocked(item, direction, pos, level)) {
-                    var stopped = item.getDeltaMovement();
-                    item.setDeltaMovement(direction.getAxis() == Direction.Axis.X ? new Vec3(0, stopped.y, stopped.z)
-                            : new Vec3(stopped.x, stopped.y, 0));
-                    item.syncVelocity = true;
+                if (inserted >= 0) {
+                    stopForward(item, direction);
+                    marker.setAttached(MOVED, level.getGameTime());
+                    worked = true;
+                    continue;
+                }
+                if (blocked) {
+                    stopForward(item, direction);
                     marker.setAttached(MOVED, level.getGameTime());
                     worked = true;
                     continue;
                 }
             }
-            var previous = entity.getDeltaMovement();
-            if (direction.getAxis().isHorizontal() && verticalHandoff(level, pos)) {
-                // A vertical belt can deliver an entity onto this belt with its old
-                // vertical speed still set. Keep the native position and cancel that
-                // speed as the horizontal belt takes over, so it travels across the
-                // surface instead of being launched away from it.
-                previous = new Vec3(previous.x, 0, previous.z);
+            var velocity=planned;
+            if (direction.getAxis().isHorizontal() && entity instanceof LivingEntity
+                    && blockedByForwardBlock(level, entity, planned)) {
+                velocity = new Vec3(0, planned.y, 0);
             }
-            var velocity=velocity(direction,pos,entity.position(),previous);
-            if(direction.getAxis()==Direction.Axis.Y&&entity instanceof net.minecraft.world.entity.item.ItemEntity&&!entity.isNoGravity())
-                velocity=velocity.add(0,entity.getGravity(),0);
             entity.setDeltaMovement(velocity);entity.syncVelocity=true;
             if(entity instanceof ServerPlayer player)player.connection.send(new ClientboundSetEntityMotionPacket(player));
             marker.setAttached(MOVED,level.getGameTime());
@@ -137,24 +147,26 @@ public final class Conveyors {
         }
         return false;
     }
-    private static boolean insertAtOutput(ServerLevel level, ItemEntity item, BlockPos output, Direction direction) {
-        if (!level.hasChunkAt(output)) return false;
+    private static int insertAtOutput(ServerLevel level, ItemEntity item, BlockPos output, Direction direction,
+                                      Vec3 plannedVelocity, int beltY) {
+        if (!level.hasChunkAt(output)) return -1;
         var state = level.getBlockState(output);
-        if (!isTouchingOutput(item, output, state, direction, level)) return false;
         var container = MachineInventory.containerAt(level, output);
-        if (container == null) return false;
+        if (container == null || !isTouchingOutput(item, output, state, direction, level, plannedVelocity, beltY)) return -1;
         ItemStack stack = item.getItem().copy();
+        Direction inputFace = direction.getAxis().isHorizontal() && output.getY() == beltY
+                ? Direction.UP : direction.getOpposite();
         int inserted = container instanceof CrafterBlockEntity crafter
-                ? MachineInventory.insertCrafter(crafter, stack, level, direction.getOpposite())
-                : MachineInventory.insert(container, stack, direction.getOpposite());
-        if (inserted == 0) return false;
+                ? MachineInventory.insertCrafter(crafter, stack, level, inputFace)
+                : MachineInventory.insert(container, stack, inputFace);
+        if (inserted == 0) return 0;
         level.updateNeighbourForOutputSignal(output, state.getBlock());
         if (stack.isEmpty()) item.discard();
         else item.setItem(stack);
-        return true;
+        return inserted;
     }
     private static boolean isTouchingOutput(ItemEntity item, BlockPos output, BlockState state,
-                                            Direction direction, ServerLevel level) {
+                                            Direction direction, ServerLevel level, Vec3 plannedVelocity, int beltY) {
         var shape = state.getCollisionShape(level, output);
         if (shape.isEmpty()) return false;
         AABB local = shape.bounds();
@@ -162,23 +174,43 @@ public final class Conveyors {
         double minZ = output.getZ() + local.minZ, maxX = output.getX() + local.maxX;
         double maxY = output.getY() + local.maxY, maxZ = output.getZ() + local.maxZ;
         AABB box = item.getBoundingBox();
-        double epsilon = .002;
-        if (direction.getAxis() == Direction.Axis.X) {
-            double face = direction == Direction.EAST ? minX : maxX;
-            double leading = direction == Direction.EAST ? box.maxX : box.minX;
-            return Math.abs(leading - face) <= epsilon
-                    && box.maxY > minY && box.minY < maxY && box.maxZ > minZ && box.minZ < maxZ;
+        AABB swept = box.expandTowards(plannedVelocity);
+        if (direction.getAxis().isVertical()) swept = swept.inflate(.035, 0, .035);
+        else swept = swept.inflate(.002);
+        if (swept.intersects(new AABB(minX, minY, minZ, maxX, maxY, maxZ))) return true;
+
+        // A belt-level container can sit just below the item riding at y = belt + 1.
+        // Its opening is the top-facing port band; a target one block above still uses
+        // the ordinary physical collision-shape test above.
+        if (direction.getAxis().isHorizontal() && output.getY() == beltY
+                && box.minY <= maxY + .20 && box.maxY > maxY - .02) {
+            return swept.maxX > minX && swept.minX < maxX && swept.maxZ > minZ && swept.minZ < maxZ;
         }
-        if (direction.getAxis() == Direction.Axis.Z) {
-            double face = direction == Direction.SOUTH ? minZ : maxZ;
-            double leading = direction == Direction.SOUTH ? box.maxZ : box.minZ;
-            return Math.abs(leading - face) <= epsilon
-                    && box.maxX > minX && box.minX < maxX && box.maxY > minY && box.minY < maxY;
-        }
-        double face = direction == Direction.UP ? minY : maxY;
-        double leading = direction == Direction.UP ? box.maxY : box.minY;
-        return Math.abs(leading - face) <= epsilon
-                && box.maxX > minX && box.minX < maxX && box.maxZ > minZ && box.minZ < maxZ;
+        return false;
+    }
+    private static void stopForward(ItemEntity item, Direction direction) {
+        var stopped = item.getDeltaMovement();
+        item.setDeltaMovement(switch (direction.getAxis()) {
+            case X -> new Vec3(0, stopped.y, stopped.z);
+            case Y -> new Vec3(stopped.x, 0, stopped.z);
+            case Z -> new Vec3(stopped.x, stopped.y, 0);
+        });
+        item.syncVelocity = true;
+    }
+    private static boolean blockedByForwardBlock(ServerLevel level, Entity entity, Vec3 planned) {
+        Vec3 horizontal = new Vec3(planned.x, 0, planned.z);
+        if (horizontal.horizontalDistanceSqr() < 1.0E-8) return false;
+        AABB box = entity.getBoundingBox();
+        AABB sweep = box.expandTowards(horizontal).inflate(.02, 0, .02);
+        for (int chunkX = ((int) Math.floor(sweep.minX)) >> 4; chunkX <= ((int) Math.floor(sweep.maxX)) >> 4; chunkX++)
+            for (int chunkZ = ((int) Math.floor(sweep.minZ)) >> 4; chunkZ <= ((int) Math.floor(sweep.maxZ)) >> 4; chunkZ++)
+                if (level.getChunkSource().getChunkNow(chunkX, chunkZ) == null) return true;
+
+        java.util.ArrayList<VoxelShape> collisions = new java.util.ArrayList<>();
+        for (VoxelShape collision : level.getBlockCollisions(entity, sweep)) collisions.add(collision);
+        Vec3 resolved = Entity.collideBoundingBox(entity, horizontal, box, level, collisions);
+        return Math.abs(resolved.x) + 1.0E-5 < Math.abs(horizontal.x)
+                || Math.abs(resolved.z) + 1.0E-5 < Math.abs(horizontal.z);
     }
     static Vec3 velocity(Direction direction,BlockPos conveyor,Vec3 position,Vec3 previous){
         if(direction.getAxis()==Direction.Axis.Y)return new Vec3(0,direction.getStepY(),0);

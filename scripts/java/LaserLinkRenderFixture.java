@@ -23,7 +23,7 @@ import java.util.Set;
 /** Short-lived actual server fixture for connected laser link rendering and world reset. */
 public final class LaserLinkRenderFixture implements ModInitializer {
     private static final Path WORK=Path.of(System.getProperty("gv2.laserWork"));
-    private static final BlockPos FIRST=new BlockPos(2,181,8), SECOND=new BlockPos(14,181,8);
+    private static final BlockPos FIRST=new BlockPos(2,181,8), SECOND=new BlockPos(1026,181,8);
     private final Map<BlockPos,BlockState> oldBlocks=new LinkedHashMap<>();
     private final Map<Long,Boolean> oldForced=new LinkedHashMap<>();
     private MinecraftServer server;
@@ -52,15 +52,20 @@ public final class LaserLinkRenderFixture implements ModInitializer {
                 age++;
                 if(stage==1&&Files.exists(WORK.resolve("laser-first-captured"))){
                     if(age>=2){
+                        player.teleportTo(overworld,258.5,181.5,8.5,Set.of(),-90,0,false);
+                        stage=2;age=0;Files.writeString(WORK.resolve("laser-midpoint-ready"),"ok");
+                    }
+                }else if(stage==2&&Files.exists(WORK.resolve("laser-midpoint-captured"))){
+                    if(age>=2){
                         ServerLevel nether=server.getLevel(Level.NETHER);
                         if(nether==null)throw new AssertionError("Nether dimension is unavailable");
                         player.teleportTo(nether,8.5,100,0.5,Set.of(),0,0,false);
-                        stage=2;age=0;Files.writeString(WORK.resolve("laser-entered-nether"),"ok");
+                        stage=3;age=0;Files.writeString(WORK.resolve("laser-entered-nether"),"ok");
                     }
-                }else if(stage==2&&age>=2&&Files.exists(WORK.resolve("laser-nether-seen"))){
+                }else if(stage==3&&age>=2&&Files.exists(WORK.resolve("laser-nether-seen"))){
                     player.teleportTo(overworld,8.5,180,0.5,Set.of(),0,0,false);
-                    stage=3;age=0;Files.writeString(WORK.resolve("laser-returned-overworld"),"ok");
-                }else if(stage==3&&Files.exists(WORK.resolve("laser-second-captured"))){
+                    stage=4;age=0;Files.writeString(WORK.resolve("laser-returned-overworld"),"ok");
+                }else if(stage==4&&Files.exists(WORK.resolve("laser-second-captured"))){
                     finish(null);
                 }
             } catch(Throwable failure){finish(failure);}
@@ -90,7 +95,7 @@ public final class LaserLinkRenderFixture implements ModInitializer {
         player.setGameMode(GameType.CREATIVE);
         player.getAbilities().mayfly=true;player.getAbilities().flying=true;player.onUpdateAbilities();
         player.setNoGravity(true);
-        player.teleportTo(overworld,8.5,180,0.5,Set.of(),0,0,false);
+        player.teleportTo(overworld,0.5,181.5,8.5,Set.of(),-90,0,false);
         prepared=true;stage=1;age=0;
         Files.writeString(WORK.resolve("laser-fixture-ready"),"ok");
     }
@@ -110,7 +115,9 @@ public final class LaserLinkRenderFixture implements ModInitializer {
             var report=new LinkedHashMap<String,Object>();
             report.put("status",failure==null?"PASS":"FAIL");
             report.put("error",failure==null?null:failure.toString());
-            report.put("checks",failure==null?new String[]{"connected link rendered before dimension change",
+            report.put("checks",failure==null?new String[]{"long link rendered beside the transmitting exchanger",
+                    "near-source item displays occupy the viewer's loaded entity section",
+                    "link remains rendered near the midpoint of the long segment",
                     "Nether to overworld reset recreated the link with new entity IDs"}:new String[0]);
             Files.writeString(WORK.resolve("server-result.json"),new GsonBuilder().setPrettyPrinting().create().toJson(report));
             Files.writeString(WORK.resolve("done.txt"),"done");

@@ -13,6 +13,7 @@ import java.util.concurrent.ConcurrentMap;
 
 /** Publishes each player's current dimension for Grim's asynchronous resync callbacks. */
 public final class GrimPlayerDimensionState {
+    public interface GrimPlayerIdentity { UUID govnoshevanie2$uuid(); }
     private static final ConcurrentMap<UUID, String> DIMENSIONS = new ConcurrentHashMap<>();
 
     private GrimPlayerDimensionState() { }
@@ -30,7 +31,7 @@ public final class GrimPlayerDimensionState {
     }
 
     public static boolean isCurrentWorld(Object grimPlayer, Object capturedWorld) {
-        if (!(grimPlayer instanceof MinecartGrimExemption.GrimPlayerIdentity identity)
+        if (!(grimPlayer instanceof GrimPlayerIdentity identity)
                 || !(capturedWorld instanceof GrimPlatformWorldNameAccess worldAccess)) return false;
         return matches(identity.govnoshevanie2$uuid(), worldAccess.govnoshevanie2$worldName());
     }

@@ -1,4 +1,7 @@
 {
+  "death.attack.minecart_collision": "%1$s was hit by a minecart",
+  "death.attack.minecart_collision.entity": "%1$s was hit by a minecart carrying %2$s",
+  "death.attack.minecart_collision.player": "%1$s was hit by %2$s's minecart",
   "subtitles.govnoshevanie2.ronin.attack": "Ronin swings katana",
   "subtitles.govnoshevanie2.ronin.prepare": "Ronin prepares to attack",
   "subtitles.govnoshevanie2.ronin.execute": "Ronin executes",

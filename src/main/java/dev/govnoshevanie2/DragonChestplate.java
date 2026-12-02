@@ -24,6 +24,7 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.PowerParticleOption;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
@@ -31,6 +32,8 @@ import java.util.UUID;
 
 /** Iron-tier native chest armor with an airborne dragon-breath boost. */
 public final class DragonChestplate extends SimplePolymerItem {
+    private static final PowerParticleOption THRUST_PARTICLE =
+            PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F);
     static final ArmorMaterial ARMOR = new ArmorMaterial(
             ArmorMaterials.IRON.durability(), ArmorMaterials.IRON.defense(), ArmorMaterials.IRON.enchantmentValue(),
             ArmorMaterials.IRON.equipSound(), ArmorMaterials.IRON.toughness(), ArmorMaterials.IRON.knockbackResistance(),
@@ -143,10 +146,10 @@ public final class DragonChestplate extends SimplePolymerItem {
         Vec3 back = player.position().add(0, .8, 0).add(forward.scale(-.1));
         for (int side = 1; side >= -1; side -= 2) {
             Vec3 origin = back.add(left.scale(.18 * side));
-            // Count zero sends one directed spark. Use a vector, rather than
+            // Count zero sends one directed particle. Use a vector, rather than
             // the legacy command's absolute delta, so distant coordinates cannot skew the jet.
             Vec3 velocity = left.scale(.4 * side).add(0, -.5, 0).add(forward.scale(-.25));
-            player.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, true, false,
+            player.level().sendParticles(THRUST_PARTICLE, true, false,
                     origin.x, origin.y, origin.z, 0, velocity.x, velocity.y, velocity.z, 1);
         }
     }

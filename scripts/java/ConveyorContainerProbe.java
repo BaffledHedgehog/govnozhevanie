@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import dev.govnoshevanie2.probe.mixin.ConveyorItemEntityInvoker;
@@ -22,8 +23,10 @@ import net.minecraft.world.phys.Vec3;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Set;
 
 /** Bounded native inventory fixture for conveyor output. */
 public final class ConveyorContainerProbe implements ModInitializer {
@@ -32,16 +35,22 @@ public final class ConveyorContainerProbe implements ModInitializer {
     private boolean done;
     private int warmupTicks;
     private int queuePhase;
+    private Entity wallProbe;
+    private int wallProbeTicks;
+    private BlockPos wallBelt;
+    private double wallProbeZ;
     private ItemEntity mergeRear, mergeFront, differentRear, differentFront, parallelA, parallelB, vanillaA, vanillaB;
     private final List<String> checks = new ArrayList<>();
+    private final Set<Long> wasForceLoaded = new HashSet<>();
+    private final List<net.minecraft.world.level.ChunkPos> forcedByProbe = new ArrayList<>();
 
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             level = server.overworld();
-            level.setChunkForced(6, 6, true);
-            level.setChunkForced(7, 6, true);
-            level.setChunkForced(6, 7, true);
-            level.setChunkForced(7, 7, true);
+            forceChunkForProbe(6, 6);
+            forceChunkForProbe(7, 6);
+            forceChunkForProbe(6, 7);
+            forceChunkForProbe(7, 7);
             level.getChunk(6, 6);
             level.getChunk(7, 6);
             level.getChunk(6, 7);
@@ -49,6 +58,11 @@ public final class ConveyorContainerProbe implements ModInitializer {
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (done || level == null) return;
+            if (wallProbe != null) {
+                try { tickBlockedFrontProbe(); }
+                catch (Throwable error) { finish(error); }
+                return;
+            }
             if (queuePhase == 1) {
                 try { verifyQueues(); finish(null); }
                 catch (Throwable error) { finish(error); }
@@ -57,6 +71,8 @@ public final class ConveyorContainerProbe implements ModInitializer {
             if (++warmupTicks < 80) return;
             try {
                 for (Direction direction : Direction.values()) directional(direction);
+                sameLevelOutputPorts();
+                verticalOutputPorts();
                 verticalHandoffs();
                 partialChest();
                 furnaceInputs();
@@ -64,7 +80,7 @@ public final class ConveyorContainerProbe implements ModInitializer {
                 componentCompatibility();
                 nonStandardMaxStack();
                 fullAndFarStayOutside();
-                prepareQueues();
+                startBlockedFrontProbe();
             } catch (Throwable error) {
                 finish(error);
             }
@@ -122,8 +138,141 @@ public final class ConveyorContainerProbe implements ModInitializer {
         int entityId = item.getId();
         Conveyors.work(level, belt, level.getBlockState(belt));
         require(chest.getItem(0).getCount() == 64 && item.isAlive() && item.getId() == entityId
-                        && item.getItem().getCount() == 6,
-                "partial insertion fills chest and preserves remainder in the same entity");
+                        && item.getItem().getCount() == 6 && item.getDeltaMovement().x == 0
+                        && chest.getItem(0).getCount() + item.getItem().getCount() == 70,
+                "partial insertion fills chest, conserves remainder, and stops item forward motion");
+    }
+
+    private void sameLevelOutputPorts() {
+        int checked = 0;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos belt = new BlockPos(100 + checked * 4, 84, 120);
+            BlockPos output = belt.relative(direction);
+            placeBelt(belt, direction);
+            level.setBlock(output, Blocks.CHEST.defaultBlockState()
+                    .setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.SINGLE), 3);
+            ItemEntity item = new ItemEntity(level, belt.getX() + .5, belt.getY() + 1, belt.getZ() + .5,
+                    new ItemStack(Items.DIRT, 5));
+            item.setNoGravity(true);
+            item.setDeltaMovement(Vec3.ZERO);
+            level.addFreshEntity(item);
+            var container = HopperBlockEntity.getContainerAt(level, output);
+            require(container != null, "same-level output chest available for " + direction);
+            Conveyors.work(level, belt, level.getBlockState(belt));
+            require(item.isRemoved() && container.countItem(Items.DIRT) == 5,
+                    "speed-one swept port transfers belt-height item into same-level output on " + direction);
+            checked++;
+        }
+        checks.add("same_level_top_port_sweeps_four_horizontal_directions=true");
+
+        BlockPos fullBelt = new BlockPos(116, 84, 120), fullOutput = fullBelt.east();
+        placeBelt(fullBelt, Direction.EAST);
+        level.setBlock(fullOutput, Blocks.CHEST.defaultBlockState()
+                .setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.SINGLE), 3);
+        var fullChest = HopperBlockEntity.getContainerAt(level, fullOutput);
+        require(fullChest != null, "same-level full chest available");
+        for (int slot = 0; slot < fullChest.getContainerSize(); slot++)
+            fullChest.setItem(slot, new ItemStack(Items.DIRT, 64));
+        ItemEntity stopped = new ItemEntity(level, fullBelt.getX() + .5, fullBelt.getY() + 1,
+                fullBelt.getZ() + .5, new ItemStack(Items.DIRT, 3));
+        stopped.setNoGravity(true);
+        level.addFreshEntity(stopped);
+        Conveyors.work(level, fullBelt, level.getBlockState(fullBelt));
+        require(stopped.isAlive() && stopped.getItem().getCount() == 3 && stopped.getDeltaMovement().x == 0,
+                "full same-level output stops without losing or duplicating the item");
+        checks.add("same_level_full_container_blocks_item=true");
+    }
+
+    private void verticalOutputPorts() {
+        BlockPos up = new BlockPos(100, 84, 116), upOutput = up.above();
+        placeBelt(up, Direction.UP);
+        level.setBlock(upOutput, Blocks.CHEST.defaultBlockState()
+                .setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.SINGLE), 3);
+        var upChest = HopperBlockEntity.getContainerAt(level, upOutput);
+        ItemEntity upward = verticalPortItem(up, 1.08, new ItemStack(Items.DIRT, 5));
+        require(upChest != null, "vertical upward output chest is available");
+        Conveyors.work(level, up, level.getBlockState(up));
+        require(upward.isRemoved() && upChest.countItem(Items.DIRT) == 5,
+                "speed-one upward belt sweeps a side-offset item into the chest above");
+
+        BlockPos down = new BlockPos(104, 84, 116), downOutput = down.below();
+        placeBelt(down, Direction.DOWN);
+        level.setBlock(downOutput, Blocks.CHEST.defaultBlockState()
+                .setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.SINGLE), 3);
+        var downChest = HopperBlockEntity.getContainerAt(level, downOutput);
+        require(downChest != null, "vertical downward output chest is available");
+        for (int slot = 0; slot < downChest.getContainerSize(); slot++)
+            downChest.setItem(slot, new ItemStack(Items.DIRT, 64));
+        downChest.setItem(0, new ItemStack(Items.DIRT, 62));
+        ItemEntity downward = verticalPortItem(down, 1.08, new ItemStack(Items.DIRT, 5));
+        Conveyors.work(level, down, level.getBlockState(down));
+        require(downward.isAlive() && downward.getItem().getCount() == 3
+                        && downChest.getItem(0).getCount() == 64 && downward.getDeltaMovement().y == 0
+                        && downChest.getItem(0).getCount() + downward.getItem().getCount() == 67,
+                "downward side-offset port preserves partial remainder and stops its vertical motion");
+
+        BlockPos fullBelt = new BlockPos(108, 84, 116), fullOutput = fullBelt.above();
+        placeBelt(fullBelt, Direction.UP);
+        level.setBlock(fullOutput, Blocks.CHEST.defaultBlockState()
+                .setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.SINGLE), 3);
+        var fullChest = HopperBlockEntity.getContainerAt(level, fullOutput);
+        require(fullChest != null, "vertical full output chest is available");
+        for (int slot = 0; slot < fullChest.getContainerSize(); slot++)
+            fullChest.setItem(slot, new ItemStack(Items.DIRT, 64));
+        ItemEntity full = verticalPortItem(fullBelt, 1.08, new ItemStack(Items.DIRT, 2));
+        Conveyors.work(level, fullBelt, level.getBlockState(fullBelt));
+        require(full.isAlive() && full.getItem().getCount() == 2 && full.getDeltaMovement().y == 0,
+                "upward full output preserves and stops the side-offset item");
+        checks.add("vertical_ports_side_offset_full_partial=true");
+    }
+
+    private ItemEntity verticalPortItem(BlockPos belt, double xOffset, ItemStack stack) {
+        ItemEntity item = new ItemEntity(level, belt.getX() + xOffset, belt.getY() + .5,
+                belt.getZ() + .5, stack);
+        item.setNoGravity(true);
+        level.addFreshEntity(item);
+        require(item.getBoundingBox().inflate(.035, 0, .035).intersects(new net.minecraft.world.phys.AABB(belt)),
+                "vertical port fixture is resident just outside the belt side");
+        return item;
+    }
+
+    private void startBlockedFrontProbe() {
+        wallBelt = new BlockPos(116, 84, 108);
+        placeBelt(wallBelt, Direction.EAST);
+        BlockPos wall = wallBelt.east().above();
+        level.setBlock(wall, Blocks.STONE.defaultBlockState(), 3);
+        level.setBlock(wall.above(), Blocks.STONE.defaultBlockState(), 3);
+        wallProbe = net.minecraft.world.entity.EntityTypes.PIG.create(level,
+                net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        require(wallProbe != null, "native pig for conveyor wall test is available");
+        wallProbe.setNoGravity(true);
+        wallProbe.setPos(wallBelt.getX() + .5, wallBelt.getY() + 1, wallBelt.getZ() + .72);
+        wallProbeZ = wallProbe.getZ();
+        wallProbe.setDeltaMovement(0, .001, 0);
+        level.addFreshEntity(wallProbe);
+        wallProbeTicks = 0;
+    }
+
+    private void tickBlockedFrontProbe() {
+        if (wallProbeTicks >= 20) {
+            checks.add("blocked_front_preserves_center_and_vertical_motion_for_20_ticks=true");
+            wallProbe.discard();
+            wallProbe = null;
+            prepareQueues();
+            return;
+        }
+        wallProbe.setDeltaMovement(0, .001, 0);
+        require(Conveyors.work(level, wallBelt, level.getBlockState(wallBelt)),
+                "powered wall fixture receives belt work on tick " + wallProbeTicks);
+        Vec3 movement = wallProbe.getDeltaMovement();
+        require(Math.abs(movement.x) < 1.0E-6 && Math.abs(movement.z) < 1.0E-6
+                        && Math.abs(movement.y - .001) < 1.0E-6,
+                "blocked forward sweep stops both horizontal components and retains vertical motion");
+        wallProbe.move(MoverType.SELF, movement);
+        require(wallProbe.getBoundingBox().maxX <= wallBelt.east().getX() + 1.001
+                        && Math.abs(wallProbe.getZ() - wallProbeZ) < 1.0E-4,
+                "native entity movement neither penetrates wall nor oscillates laterally");
+        wallProbeTicks++;
     }
 
     private void verticalHandoffs() {
@@ -254,6 +403,16 @@ public final class ConveyorContainerProbe implements ModInitializer {
         for (int slot = 0; slot < 9; slot++) if (slot != 0 && slot != 3) crafter.setSlotState(slot, false);
         crafter.setItem(0, new ItemStack(Items.OAK_PLANKS, 2));
         crafter.setItem(3, new ItemStack(Items.OAK_PLANKS, 2));
+        Vec3 baselinePoint = Vec3.atCenterOf(pos).add(0, 4, 0);
+        long ejectionSeed = 0x43524146544552L;
+        level.getRandom().setSeed(ejectionSeed);
+        net.minecraft.core.dispenser.DefaultDispenseItemBehavior.spawnItem(level,
+                new ItemStack(Items.STICK, 4), 6, Direction.WEST, baselinePoint);
+        var baselineDrop = level.getEntitiesOfClass(ItemEntity.class,
+                net.minecraft.world.phys.AABB.ofSize(baselinePoint, 2, 2, 2), e -> e.getItem().is(Items.STICK)).getFirst();
+        Vec3 vanillaEjection = baselineDrop.getDeltaMovement();
+        baselineDrop.discard();
+        level.getRandom().setSeed(ejectionSeed);
         ItemStack offered = new ItemStack(Items.OAK_PLANKS, 2);
         int inserted = MachineInventory.insertCrafter(crafter, offered, level, Direction.EAST);
         require(inserted == 2 && offered.isEmpty() && crafter.getItem(0).getCount() == 1
@@ -264,6 +423,10 @@ public final class ConveyorContainerProbe implements ModInitializer {
         require(sticks.stream().anyMatch(e -> e.getX() < pos.getX() + .5)
                         && sticks.stream().mapToInt(e -> e.getItem().getCount()).sum() == 8,
                 "native crafter output uses the side opposite the last conveyor input face");
+        Vec3 craftedEjection = sticks.stream().min(java.util.Comparator.comparingInt(ItemEntity::getId))
+                .orElseThrow().getDeltaMovement();
+        require(craftedEjection.distanceToSqr(vanillaEjection.scale(.5)) < 1.0E-12,
+                "actual crafted output halves native launch velocity and random spread without changing dispenser ejection");
         require(crafter.isSlotDisabled(1) && crafter.getItem(1).isEmpty(),
                 "disabled unused crafter slots remain empty during automation");
 
@@ -397,7 +560,8 @@ public final class ConveyorContainerProbe implements ModInitializer {
         level.addFreshEntity(full);
         full.move(MoverType.SELF, new Vec3(.375, 0, 0));
         Conveyors.work(level, belt, level.getBlockState(belt));
-        require(full.isAlive() && full.getItem().getCount() == 1, "full container leaves item entity intact");
+        require(full.isAlive() && full.getItem().getCount() == 1 && full.getDeltaMovement().x == 0,
+                "full container preserves item and blocks forward conveyor motion");
         container.setItem(0, ItemStack.EMPTY);
         ItemEntity arriving = new ItemEntity(level, belt.getX() + .5, 81, belt.getZ() + .5,
                 new ItemStack(Items.DIRT));
@@ -408,7 +572,7 @@ public final class ConveyorContainerProbe implements ModInitializer {
         require(arriving.isRemoved() && container.getItem(0).getCount() == 1,
                 "collided item enters the barrel on its contact face despite zeroed motion");
 
-        BlockPos farBelt = new BlockPos(120, 80, 108), farOutput = farBelt.east().above();
+        BlockPos farBelt = new BlockPos(120, 80, 108), farOutput = farBelt.east(3).above();
         placeBelt(farBelt, Direction.EAST);
         level.setBlock(farOutput, Blocks.BARREL.defaultBlockState(), 3);
         var farContainer = HopperBlockEntity.getContainerAt(level, farOutput);
@@ -425,6 +589,16 @@ public final class ConveyorContainerProbe implements ModInitializer {
     private void placeBelt(BlockPos pos, Direction direction) {
         level.setBlock(pos, Content.MECHANICAL_CONVEYOR.defaultBlockState()
                 .setValue(BlockStateProperties.FACING, direction), 3);
+    }
+
+    private void forceChunkForProbe(int x, int z) {
+        var chunk = new net.minecraft.world.level.ChunkPos(x, z);
+        long packed = chunk.pack();
+        if (level.getForceLoadedChunks().contains(packed)) {
+            wasForceLoaded.add(packed);
+        } else if (level.setChunkForced(x, z, true)) {
+            forcedByProbe.add(chunk);
+        }
     }
 
     private ItemEntity itemAtContact(BlockPos belt, Direction direction, ItemStack stack) {
@@ -463,18 +637,17 @@ public final class ConveyorContainerProbe implements ModInitializer {
         done = true;
         if (error != null) error.printStackTrace();
         if (level != null) {
-            for (int x = 99; x <= 122; x++) for (int y = 79; y <= 81; y++) for (int z = 99; z <= 114; z++)
+            for (int x = 99; x <= 124; x++) for (int y = 79; y <= 86; y++) for (int z = 99; z <= 124; z++)
             {
                 var pos = new BlockPos(x, y, z);
                 if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container container) container.clearContent();
                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
             }
             for (var entity : level.getEntitiesOfClass(ItemEntity.class,
-                    new net.minecraft.world.phys.AABB(ORIGIN).inflate(40, 8, 16))) entity.discard();
-            level.setChunkForced(6, 6, false);
-            level.setChunkForced(7, 6, false);
-            level.setChunkForced(6, 7, false);
-            level.setChunkForced(7, 7, false);
+                    new net.minecraft.world.phys.AABB(ORIGIN).inflate(40, 8, 24))) entity.discard();
+            if (wallProbe != null) wallProbe.discard();
+            for (var chunk : forcedByProbe)
+                if (!wasForceLoaded.contains(chunk.pack())) level.setChunkForced(chunk.x(), chunk.z(), false);
         }
         try {
             var result = new LinkedHashMap<String, Object>();

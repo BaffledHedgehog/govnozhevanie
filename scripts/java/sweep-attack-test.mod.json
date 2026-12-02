@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "gv2_sweep_attack_probe",
+  "version": "1.0",
+  "environment": "server",
+  "entrypoints": { "main": ["dev.govnoshevanie2.SweepAttackProbe"] },
+  "mixins": ["sweep-attack-test.mixins.json"]
+}

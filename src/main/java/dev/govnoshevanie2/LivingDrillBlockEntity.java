@@ -182,7 +182,7 @@ public final class LivingDrillBlockEntity extends BlockEntity {
             if (ownsCracks) cracks.cycleComplete(level);
         }
         var facing = getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
-        for (var stack : output) Block.popResourceFromFace(level, worldPosition, facing, stack);
+        for (var stack : output) MachineInventory.outputFromFace(level, worldPosition, facing, stack);
         if (!output.isEmpty()) level.playSound(null, worldPosition, Content.DRILL_LOOT, SoundSource.BLOCKS, 1.0F, 1.0F);
         int nextRate = search == null ? 8 : search.positions.size();
         int nextHardness = search == null ? production.hardnessMilli() : search.averageHardnessMilli();

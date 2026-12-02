@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "server": {
+    "status": "PASS",
+    "checks": [
+      "long link rendered beside the transmitting exchanger",
+      "near-source item displays occupy the viewer's loaded entity section",
+      "link remains rendered near the midpoint of the long segment",
+      "Nether to overworld reset recreated the link with new entity IDs"
+    ]
+  },
+  "client": {
+    "status": "PASS",
+    "sawNether": true,
+    "firstDisplayCount": 2,
+    "secondDisplayCount": 2,
+    "nearSourceDisplayCount": 2,
+    "nearSourceDisplayInViewerEntitySection": true,
+    "midpointDisplayCount": 2,
+    "midpointDisplayInViewerEntitySection": true,
+    "firstEntityIds": [
+      28,
+      27
+    ],
+    "secondEntityIds": [
+      52,
+      51
+    ],
+    "screenshots": [
+      "laser-link-near-source.png",
+      "laser-link-midpoint.png",
+      "laser-link-after-world-reset.png"
+    ]
+  },
+  "visual_review": "GPU screenshots viewed: red beam with bright core visible beside source and near midpoint of 1024-block link. Native dimension return recreates displays.",
+  "jar_sha256": "c3bcac21746c7af7d89e7b8f9aa739ce32d11f8fe75c9a0efa786d2448ba4b24",
+  "native_restart": {
+    "status": "PASS",
+    "checks": [
+      "the long laser pair survives restart without any players online",
+      "the restored zero-voltage link remains paired",
+      "ordinary powered circuit chunks preload and remain ticketed across restart without players",
+      "obsolete saved ticket chunk loads for validation and is pruned afterward",
+      "one heart reenergizes the restored remote link",
+      "links_saved_zero_volts_and_recovered_after_restart"
+    ],
+    "failures": []
+  },
+  "shift_break": "PASS: create stage reached READY after native shifted break, ordinary break and cancelled break assertions; replaced pending choice and retained former partner verified."
+}

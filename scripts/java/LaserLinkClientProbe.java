@@ -25,7 +25,8 @@ public final class LaserLinkClientProbe implements ClientModInitializer {
     private Set<UUID> firstIds=Set.of();
     private Set<Integer> previousEntityIds=Set.of();
     private Set<Integer> firstEntityIds=Set.of();
-    private int firstCount,secondCount;
+    private int firstCount,secondCount,nearSourceCount,midpointCount;
+    private boolean nearDisplayInViewerSection,midpointDisplayInViewerSection;
 
     @Override public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(this::tick);}
 
@@ -65,10 +66,16 @@ public final class LaserLinkClientProbe implements ClientModInitializer {
             }catch(Throwable failure){finish(client,failure.toString());}
             return;
         }
-        client.player.setYRot(0);client.player.setXRot(0);
+        client.player.setYRot(-90);client.player.setXRot(0);
         if(phase==3){
             if(!Files.exists(work.resolve("laser-fixture-ready")))return;
+            if(client.player.position().distanceToSqr(new net.minecraft.world.phys.Vec3(0.5,181.5,8.5))>4)return;
             observe(client,true);return;
+        }
+        if(phase==6){
+            if(!Files.exists(work.resolve("laser-midpoint-ready")))return;
+            if(client.player.position().distanceToSqr(new net.minecraft.world.phys.Vec3(258.5,181.5,8.5))>4)return;
+            observe(client,false);return;
         }
         if(phase==4){
             if(client.level.dimension().equals(Level.NETHER)&&!sawNether){
@@ -103,9 +110,22 @@ public final class LaserLinkClientProbe implements ClientModInitializer {
             if(stableTicks<20)return;
             if(first){
                 firstIds=Set.copyOf(ids);firstEntityIds=Set.copyOf(entityIds);firstCount=ids.size();
-                Screenshot.grab(client.gameDirectory,"laser-link-before-world-reset.png",
+                nearSourceCount=ids.size();
+                nearDisplayInViewerSection=hasDisplayInViewerSection(client);
+                if(!nearDisplayInViewerSection)
+                    throw new AssertionError("near-source beam display is outside the viewer's loaded entity section");
+                Screenshot.grab(client.gameDirectory,"laser-link-near-source.png",
                         client.gameRenderer.mainRenderTarget(),1,result->{});
-                Files.writeString(work.resolve("laser-first-captured"),"ok");phase=4;stableTicks=0;
+                Files.writeString(work.resolve("laser-first-captured"),"ok");phase=6;stableTicks=0;
+            }else if(phase==6){
+                midpointCount=ids.size();
+                midpointDisplayInViewerSection=hasDisplayInViewerSection(client);
+                if(!midpointDisplayInViewerSection)
+                    throw new AssertionError("midpoint beam display is outside the viewer's loaded entity section");
+                Screenshot.grab(client.gameDirectory,"laser-link-midpoint.png",
+                        client.gameRenderer.mainRenderTarget(),1,result->{});
+                Files.writeString(work.resolve("laser-midpoint-captured"),"ok");
+                phase=4;stableTicks=0;
             }else{
                 if(!java.util.Collections.disjoint(firstIds,ids))
                     throw new AssertionError("post-reset beam reused old display UUIDs: "+ids);
@@ -120,6 +140,23 @@ public final class LaserLinkClientProbe implements ClientModInitializer {
         }catch(Throwable failure){finish(client,failure.toString());}
     }
 
+    private boolean hasDisplayInViewerSection(Minecraft client){
+        var pos=client.player.blockPosition();
+        int sectionX=Math.floorDiv(pos.getX(),16),sectionY=Math.floorDiv(pos.getY(),16),sectionZ=Math.floorDiv(pos.getZ(),16);
+        for(var entity:client.level.entitiesForRendering()){
+            if(!(entity instanceof Display.ItemDisplay display))continue;
+            var render=display.itemRenderState();
+            if(render==null||render.itemStack()==null)continue;
+            var model=render.itemStack().get(DataComponents.ITEM_MODEL);
+            if(model!=null&&model.getNamespace().equals("govnoshevanie2")
+                    &&model.getPath().equals("laser_link_red")
+                    &&Math.floorDiv(display.blockPosition().getX(),16)==sectionX
+                    &&Math.floorDiv(display.blockPosition().getY(),16)==sectionY
+                    &&Math.floorDiv(display.blockPosition().getZ(),16)==sectionZ)return true;
+        }
+        return false;
+    }
+
     private void finish(Minecraft client,String error){
         if(done)return;done=true;
         try{
@@ -127,9 +164,14 @@ public final class LaserLinkClientProbe implements ClientModInitializer {
             report.put("status",error==null?"PASS":"FAIL");report.put("error",error);
             report.put("sawNether",sawNether);report.put("firstDisplayCount",firstCount);
             report.put("secondDisplayCount",secondCount);
+            report.put("nearSourceDisplayCount",nearSourceCount);
+            report.put("nearSourceDisplayInViewerEntitySection",nearDisplayInViewerSection);
+            report.put("midpointDisplayCount",midpointCount);
+            report.put("midpointDisplayInViewerEntitySection",midpointDisplayInViewerSection);
             report.put("firstDisplayUuids",firstIds);report.put("secondDisplayUuids",previous);
             report.put("firstEntityIds",firstEntityIds);report.put("secondEntityIds",previousEntityIds);
-            report.put("screenshots",new String[]{"laser-link-before-world-reset.png","laser-link-after-world-reset.png"});
+            report.put("screenshots",new String[]{"laser-link-near-source.png","laser-link-midpoint.png",
+                    "laser-link-after-world-reset.png"});
             report.put("screenshotDirectory",client.gameDirectory.toString());
             Files.writeString(work.resolve("client-result.json"),new GsonBuilder().setPrettyPrinting().create().toJson(report));
             if(error!=null)Files.writeString(work.resolve("laser-client-failed"),error);

@@ -1,4 +1,7 @@
 {
+  "death.attack.minecart_collision": "%1$s сбит вагонеткой",
+  "death.attack.minecart_collision.entity": "%1$s сбит вагонеткой с пассажиром %2$s",
+  "death.attack.minecart_collision.player": "%1$s сбит вагонеткой игрока %2$s",
   "subtitles.govnoshevanie2.ronin.attack": "Ронин взмахивает катаной",
   "subtitles.govnoshevanie2.ronin.prepare": "Ронин готовится к атаке",
   "subtitles.govnoshevanie2.ronin.execute": "Ронин совершает казнь",

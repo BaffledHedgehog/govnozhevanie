@@ -184,15 +184,13 @@ public final class UnloadingFrames {
             int count = each + (i < remainder ? 1 : 0);
             if (count == 0) continue;
             ItemFrame frame = allocationOrder.get(i);
-            var face = frame.getDirection();
-            Vec3 position = frame.position().add(face.getStepX() * .3,
-                    face.getStepY() * .3 - .125, face.getStepZ() * .3);
+            Vec3 position = outputPosition(frame);
             ItemEntity item = new ItemEntity(level, position.x, position.y, position.z, original.copyWithCount(count));
             var box = item.getBoundingBox();
             if (!level.hasChunksAt(BlockPos.containing(box.minX, box.minY, box.minZ),
                     BlockPos.containing(box.maxX, box.maxY, box.maxZ)) || !level.noCollision(item, box)) return false;
             item.setDefaultPickUpDelay();
-            item.setDeltaMovement(face.getStepX() * .18, .08 + face.getStepY() * .18, face.getStepZ() * .18);
+            item.setDeltaMovement(Vec3.ZERO);
             pending.add(item);
         }
         int nextFrameId = allocationOrder.get(nextIdIndex).getId();
@@ -254,13 +252,16 @@ public final class UnloadingFrames {
 
     private static boolean canOutputAt(ServerLevel level, ItemFrame frame, ItemStack stack) {
         if (stack.isEmpty()) return false;
-        var face = frame.getDirection();
-        Vec3 position = frame.position().add(face.getStepX() * .3,
-                face.getStepY() * .3 - .125, face.getStepZ() * .3);
+        Vec3 position = outputPosition(frame);
         ItemEntity preview = new ItemEntity(level, position.x, position.y, position.z, stack.copyWithCount(1));
         var box = preview.getBoundingBox();
         return level.hasChunksAt(BlockPos.containing(box.minX, box.minY, box.minZ),
                 BlockPos.containing(box.maxX, box.maxY, box.maxZ)) && level.noCollision(preview, box);
+    }
+
+    private static Vec3 outputPosition(ItemFrame frame) {
+        var face=frame.getDirection();
+        return Vec3.atCenterOf(frame.getPos()).add(face.getStepX()*.25,face.getStepY()*.125,face.getStepZ()*.25);
     }
 
     private static List<ItemFrame> rotate(List<ItemFrame> sorted, int nextFrameId) {

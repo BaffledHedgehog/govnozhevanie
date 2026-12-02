@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.attachment.v1.*;
 import net.fabricmc.fabric.api.event.lifecycle.v1.*;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.*;
@@ -35,7 +36,10 @@ public final class LaserExchangers {
     private static final TicketType TICKET=Registry.register(BuiltInRegistries.TICKET_TYPE,Govnoshevanie2.id("laser_endpoint"),new TicketType(TicketType.NO_TIMEOUT,TicketType.FORCED.flags()));
     private static final TicketType CHECK=Registry.register(BuiltInRegistries.TICKET_TYPE,Govnoshevanie2.id("laser_check"),new TicketType(100,TicketType.FLAG_LOADING));
     private static final IdentityHashMap<ServerLevel,Runtime> WORLDS=new IdentityHashMap<>();
-    private static final Set<ServerPlayer> PENDING_PLAYERS=Collections.newSetFromMap(new IdentityHashMap<>()),CONNECTING=Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final Set<ServerPlayer> PENDING_PLAYERS=Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final IdentityHashMap<ServerPlayer,Object> CONNECTING=new IdentityHashMap<>();
+    private record BreakCapture(ServerLevel level,long position,long partner,long tick){}
+    private static final IdentityHashMap<ServerPlayer,BreakCapture> BREAK_CAPTURES=new IdentityHashMap<>();
     private LaserExchangers(){}
     private static final class Source implements AutoCloseable {
         final IdentityHashMap<ServerPlayer,WorldBeam> views=new IdentityHashMap<>();
@@ -80,16 +84,43 @@ public final class LaserExchangers {
         ServerLevelEvents.UNLOAD.register((server,level)->{var runtime=WORLDS.remove(level);if(runtime!=null)runtime.close();});
         ServerTickEvents.END_LEVEL_TICK.register(level->{var runtime=WORLDS.get(level);if(runtime!=null)runtime.tick();});
         ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->{var runtime=WORLDS.get(level);if(runtime==null)return;var endpoints=runtime.endpoints.get(chunk.getPos().pack());if(endpoints!=null)for(long packed:endpoints.toLongArray())if(!chunk.getBlockState(BlockPos.of(packed)).is(Content.LASER_EXCHANGER))removed(level,BlockPos.of(packed));});
+        PlayerBlockBreakEvents.BEFORE.register((world,player,pos,state,blockEntity)->{
+            if(!(world instanceof ServerLevel level)||!(player instanceof ServerPlayer serverPlayer)
+                    ||!state.is(Content.LASER_EXCHANGER)||!serverPlayer.isShiftKeyDown()){
+                if(player instanceof ServerPlayer serverPlayer)BREAK_CAPTURES.remove(serverPlayer);
+                return true;
+            }
+            long paired=peer(level,pos.asLong());
+            BREAK_CAPTURES.put(serverPlayer,new BreakCapture(level,pos.asLong(),paired,level.getGameTime()));
+            return true;
+        });
+        PlayerBlockBreakEvents.AFTER.register((world,entity,pos,state,blockEntity)->{
+            if(!(world instanceof ServerLevel level)||!(entity instanceof ServerPlayer player)
+                    ||!state.is(Content.LASER_EXCHANGER))return;
+            var capture=BREAK_CAPTURES.remove(player);
+            long partner=capture!=null&&capture.level()==level&&capture.position()==pos.asLong()
+                    &&capture.tick()==level.getGameTime()?capture.partner():Long.MIN_VALUE;
+            removed(level,pos);
+            if(partner==Long.MIN_VALUE)return;
+            var partnerPos=BlockPos.of(partner);
+            if(level.hasChunkAt(partnerPos)&&level.getBlockState(partnerPos).is(Content.LASER_EXCHANGER))
+                setPending(player,GlobalPos.of(level.dimension(),partnerPos.immutable()));
+        });
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->resume(handler.player));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->server.execute(()->{PENDING_PLAYERS.remove(handler.player);CONNECTING.remove(handler.player);}));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->server.execute(()->{
+            PENDING_PLAYERS.remove(handler.player);CONNECTING.remove(handler.player);BREAK_CAPTURES.remove(handler.player);
+        }));
         // Respawn replaces the client's entity world even when the observer returns
         // before our five-tick beam update. Saved graph edges must remain untouched.
         ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player,origin,destination)->forgetViews(player));
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer,player,alive)->{
-            forgetViews(oldPlayer);PENDING_PLAYERS.remove(oldPlayer);CONNECTING.remove(oldPlayer);resume(player);
+            forgetViews(oldPlayer);PENDING_PLAYERS.remove(oldPlayer);CONNECTING.remove(oldPlayer);
+            BREAK_CAPTURES.remove(oldPlayer);resume(player);
         });
         ServerTickEvents.END_SERVER_TICK.register(server->{for(var player:PENDING_PLAYERS)resume(player);});
-        ServerLifecycleEvents.SERVER_STOPPED.register(server->{PENDING_PLAYERS.clear();CONNECTING.clear();WORLDS.clear();});
+        ServerLifecycleEvents.SERVER_STOPPED.register(server->{
+            PENDING_PLAYERS.clear();CONNECTING.clear();BREAK_CAPTURES.clear();WORLDS.clear();
+        });
     }
     private static void forgetViews(ServerPlayer player){
         for(var runtime:WORLDS.values()){
@@ -97,21 +128,38 @@ public final class LaserExchangers {
             var pending=runtime.pendingBeams.remove(player);if(pending!=null)pending.close();
         }
     }
+    static void clearPending(ServerPlayer player){
+        PENDING_PLAYERS.remove(player);CONNECTING.remove(player);
+        ((AttachmentTarget)player).removeAttached(PENDING);
+        for(var runtime:WORLDS.values()){
+            var beam=runtime.pendingBeams.remove(player);if(beam!=null)beam.close();
+        }
+    }
+    static void setPending(ServerPlayer player,GlobalPos target){
+        clearPending(player);((AttachmentTarget)player).setAttached(PENDING,target);resume(player);
+    }
+    static GlobalPos pending(ServerPlayer player){return ((AttachmentTarget)player).getAttached(PENDING);}
+    static int pendingBeamRuntimeCount(ServerPlayer player){
+        int count=0;for(var runtime:WORLDS.values())if(runtime.pendingBeams.containsKey(player))count++;
+        return count;
+    }
     private static void resume(ServerPlayer player){var pending=((AttachmentTarget)player).getAttached(PENDING);if(pending!=null){PENDING_PLAYERS.add(player);var runtime=WORLDS.get(player.level());if(runtime!=null&&pending.dimension().equals(player.level().dimension()))runtime.pendingBeams.computeIfAbsent(player,p->new Source());}}
     static long peer(ServerLevel level,long packed){var runtime=WORLDS.get(level);return runtime==null?Long.MIN_VALUE:runtime.data.peers.get(packed);}
     static void placed(ServerPlayer player,BlockPos position){
         var marker=(AttachmentTarget)player;var first=marker.getAttached(PENDING);var level=player.level();var runtime=WORLDS.get(level);
         if(first==null||!first.dimension().equals(level.dimension())||peer(level,first.pos().asLong())!=Long.MIN_VALUE){
-            marker.setAttached(PENDING,GlobalPos.of(level.dimension(),position.immutable()));resume(player);
+            setPending(player,GlobalPos.of(level.dimension(),position.immutable()));
             player.sendSystemMessage(Component.translatable("text.govnoshevanie2.laser.first").withStyle(ChatFormatting.YELLOW));return;
         }
-        if(first.pos().equals(position)||!CONNECTING.add(player))return;
+        if(first.pos().equals(position)||CONNECTING.containsKey(player))return;
+        Object attempt=new Object();CONNECTING.put(player,attempt);
         level.getChunkSource().addTicketAndLoadWithRadius(CHECK,ChunkPos.containing(first.pos()),0).whenCompleteAsync((loaded,failure)->{
+            if(CONNECTING.get(player)!=attempt)return;
             CONNECTING.remove(player);
             if(failure!=null||player.isRemoved()||!first.equals(marker.getAttached(PENDING)))return;
             if(!level.getBlockState(first.pos()).is(Content.LASER_EXCHANGER)||!level.getBlockState(position).is(Content.LASER_EXCHANGER)
                     ||runtime.data.peers.containsKey(first.pos().asLong())||runtime.data.peers.containsKey(position.asLong()))return;
-            connect(level,first.pos(),position);marker.removeAttached(PENDING);PENDING_PLAYERS.remove(player);
+            connect(level,first.pos(),position);clearPending(player);
             player.sendSystemMessage(Component.translatable("text.govnoshevanie2.laser.connected").withStyle(ChatFormatting.GREEN));
         },level.getServer());
     }

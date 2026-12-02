@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CrafterBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
@@ -26,6 +27,13 @@ import java.util.function.Predicate;
 
 /** Shared native slot insertion rules for machine output. */
 public final class MachineInventory {
+    private static final ScopedValue<Boolean> CRAFTER_EJECTION = ScopedValue.newInstance();
+
+    public static void crafterEjection(Runnable spawn) {
+        ScopedValue.where(CRAFTER_EJECTION, Boolean.TRUE).run(spawn);
+    }
+
+    public static boolean isCrafterEjection() { return CRAFTER_EJECTION.isBound(); }
     private static final int CRAFTER_CRAFTS_PER_TICK = 64;
     private static final class CrafterCraftBudget {
         long tick = Long.MIN_VALUE;
@@ -41,6 +49,9 @@ public final class MachineInventory {
     }
 
     private MachineInventory() {}
+
+    /** Register persistent crafter attachments before any saved block entity is decoded. */
+    public static void initialize() {}
 
     /** Inserts a balanced batch of ingredients only where native recipe resolution allows them. */
     static int insertCrafter(CrafterBlockEntity crafter, ItemStack offered, ServerLevel level, Direction inputFace) {
@@ -166,6 +177,15 @@ public final class MachineInventory {
     /** Uses vanilla container lookup without allowing a double chest to load its other half. */
     static Container containerAt(ServerLevel level, BlockPos pos) {
         return loadedContainerPosition(level, pos) ? HopperBlockEntity.getContainerAt(level, pos) : null;
+    }
+
+    /** Insert machine output into a loaded container in front, dropping any remainder at that face. */
+    static void outputFromFace(ServerLevel level, BlockPos pos, Direction face, ItemStack stack) {
+        if (stack.isEmpty()) return;
+        Container destination=containerAt(level,pos.relative(face));
+        if(destination!=null&&destination!=level.getBlockEntity(pos))
+            insert(destination,stack,face.getOpposite());
+        if(!stack.isEmpty())Block.popResourceFromFace(level,pos,face,stack);
     }
 
     /** Stable key for per-container state, including both halves of a double chest. */

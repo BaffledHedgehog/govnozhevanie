@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.govnoshevanie2.sweepprobe.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["SweepAttackProbeTickerAccess"],
+  "injectors": { "defaultRequire": 1 }
+}

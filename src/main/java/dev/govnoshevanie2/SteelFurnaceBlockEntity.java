@@ -5,7 +5,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.*;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.*;
@@ -14,7 +13,6 @@ import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.*;
-import net.minecraft.world.phys.Vec3;
 
 /** Continuous paid-world-time processing. An unpaid tick cancels progress without consuming inputs. */
 public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, MachineInventory.Input {
@@ -55,15 +53,10 @@ public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity impl
     }
     private boolean emit(ServerLevel world) {
         Direction face = getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
-        var point = Vec3.atCenterOf(worldPosition).relative(face, .76).add(0, -.15, 0);
-        if (!world.hasChunkAt(BlockPos.containing(point))) return false;
-        var drop = new ItemEntity(world, point.x, point.y, point.z, new ItemStack(Content.STEEL_INGOT));
-        if (!world.noCollision(drop, drop.getBoundingBox())) return false;
-        drop.setDefaultPickUpDelay();drop.setDeltaMovement(face.getStepX() * .12, .04, face.getStepZ() * .12);
-        var coal = items.get(0).copy();var iron = items.get(1).copy();
-        if (!world.addFreshEntity(drop)) return false;
-        if (!ItemStack.matches(coal, items.get(0)) || !ItemStack.matches(iron, items.get(1)) || !ready()) { drop.discard();return false; }
-        items.get(0).shrink(2);items.get(1).shrink(1);return true;
+        if (!ready()) return false;
+        items.get(0).shrink(2);items.get(1).shrink(1);
+        MachineInventory.outputFromFace(world, worldPosition, face, new ItemStack(Content.STEEL_INGOT));
+        return true;
     }
     public void checkPowerGap() { if (level != null && started >= 0 && ProcessingClock.elapsed(level.getGameTime(), lastPaid) > 0) stop(); }
     private void stop() { if (started >= 0 || lastPaid >= 0) { started = lastPaid = -1;setChanged(); }setLit(false); }

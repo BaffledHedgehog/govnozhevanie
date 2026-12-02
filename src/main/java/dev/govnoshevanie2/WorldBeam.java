@@ -24,7 +24,7 @@ final class WorldBeam implements AutoCloseable {
     private float width = .34f;
     private int tint = -1;
     private int fadeColor = -1;
-    private Vec3 lastStart,lastEnd;
+    private Vec3 lastStart,lastEnd,lastAnchor;
     private double segmentLength=64;
     WorldBeam(ServerPlayer viewer,boolean connected){
         this(viewer,Govnoshevanie2.id(connected?"laser_link_red":"laser_link_yellow"));
@@ -54,7 +54,8 @@ final class WorldBeam implements AutoCloseable {
         // existing segments once the new world is ready; this is a no-op normally.
         if(!viewer.connection.hasClientLoaded()){holder.stopWatching(viewer);return;}
         holder.startWatching(viewer);
-        boolean changed=!start.equals(lastStart)||!end.equals(lastEnd);
+        Vec3 anchor=viewerSectionAnchor(viewer);
+        boolean changed=!start.equals(lastStart)||!end.equals(lastEnd)||!anchor.equals(lastAnchor);
         double length=start.distanceTo(end);
         if(length<.001){clear();return;}
         Vec3 unit=end.subtract(start).scale(1/length),relative=viewer.getEyePosition().subtract(start);
@@ -74,20 +75,32 @@ final class WorldBeam implements AutoCloseable {
             double a=i*segmentLength,b=Math.min(length,(i+1)*segmentLength);if(b<=a)continue;
             var display=parts.get(i);
             if(display!=null&&!changed)continue;
+            boolean newlyCreated=display==null;
             if(rotation==null)rotation=new Quaternionf().rotationTo(0,0,1,(float)unit.x,(float)unit.y,(float)unit.z);
-            if(display==null){
+            if(newlyCreated){
                 display=new ItemDisplayElement(model.copy());display.setItemDisplayContext(ItemDisplayContext.NONE);
                 display.setBrightness(Brightness.FULL_BRIGHT);display.setShadowRadius(0);display.setShadowStrength(0);
-                display.setDisplaySize(0,0);display.setViewRange(Math.max(8,(float)radius/64+1));
+                display.setDisplaySize(0,0); // Native zero dimensions disable entity frustum culling.
+                display.setViewRange(Math.max(8,(float)radius/64+1));
                 display.setTeleportDuration(1);display.setInterpolationDuration(1);
                 if (fadeColor != -1) { display.setGlowing(true);display.setGlowColorOverride(fadeColor); }
-                parts.put(i,display);holder.addElement(display);
+                parts.put(i,display);
             }
-            display.setOverridePos(start.add(unit.scale((a+b)/2)));
+            Vec3 center=start.add(unit.scale((a+b)/2));
+            display.setOverridePos(anchor);
+            display.setTranslation(center.subtract(anchor).toVector3f());
             display.setLeftRotation(rotation);display.setScale(new Vector3f(width,width,(float)(b-a)));display.startInterpolation();
+            if(newlyCreated)holder.addElement(display);
         }
-        lastStart=start;lastEnd=end;
+        lastStart=start;lastEnd=end;lastAnchor=anchor;
         holder.tick();
+    }
+    private static Vec3 viewerSectionAnchor(ServerPlayer viewer){
+        var pos=viewer.blockPosition();
+        int x=Math.floorDiv(pos.getX(),16)*16+8;
+        int y=Math.floorDiv(pos.getY(),16)*16+8;
+        int z=Math.floorDiv(pos.getZ(),16)*16+8;
+        return new Vec3(x,y,z);
     }
     static boolean inRange(ServerPlayer player,Vec3 start,Vec3 end){
         var delta=end.subtract(start);double length=delta.lengthSqr();

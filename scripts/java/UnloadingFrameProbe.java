@@ -47,6 +47,7 @@ import java.util.UUID;
 /** Console-only, two-process native frame placement, conservation and persistence checks. */
 public final class UnloadingFrameProbe implements ModInitializer {
     private static final Path WORK = Path.of(System.getProperty("gv2.unloadingWork"));
+    private static final Path RESULT = Path.of(System.getProperty("gv2.unloadingResult", "unloading-frame.json"));
     private static final BlockPos CLOCK = new BlockPos(120, 90, 120);
     private static final BlockPos PERSISTENT_HOPPER = new BlockPos(108, 90, 124);
     private static final AABB AREA = new AABB(96, 75, 96, 128, 97, 128);
@@ -60,18 +61,18 @@ public final class UnloadingFrameProbe implements ModInitializer {
     private ServerLevel level;
     private ServerPlayer actor;
     private ItemFrame clock;
+    private ItemFrame physicsFrame;
+    private ItemEntity physicsDrop;
+    private Vec3 physicsStart;
+    private long physicsStarted;
     private long start;
     private int ticks;
-    private boolean finished, prepared;
+    private boolean finished, prepared, forcedForOwnPhase;
     private boolean hopperChecked;
 
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             level = server.overworld();
-            for (int x = 6; x <= 7; x++) for (int z = 6; z <= 7; z++) {
-                if (level.setChunkForced(x, z, true)) forced.add(new net.minecraft.world.level.ChunkPos(x, z));
-                level.getChunk(x, z);
-            }
         });
         ServerTickEvents.END_SERVER_TICK.register(this::tick);
     }
@@ -79,6 +80,17 @@ public final class UnloadingFrameProbe implements ModInitializer {
     private void tick(MinecraftServer server) {
         if (finished || level == null || ++ticks < 80) return;
         try {
+            // These fixtures share four chunks in the combined runner. Start after
+            // the conveyor fixture releases its force flags, then own our tickets.
+            if (Boolean.getBoolean("gv2.unloadingAfterConveyor")
+                    && !Files.exists(WORK.resolve("conveyor-container.json"))) return;
+            if (!forcedForOwnPhase) {
+                for (int x = 6; x <= 7; x++) for (int z = 6; z <= 7; z++)
+                    if (level.setChunkForced(x, z, true)) forced.add(new net.minecraft.world.level.ChunkPos(x, z));
+                forcedForOwnPhase = true;
+            }
+            for (int x = 6; x <= 7; x++) for (int z = 6; z <= 7; z++)
+                if (!level.areEntitiesActuallyLoadedAndTicking(new net.minecraft.world.level.ChunkPos(x, z))) return;
             if (RESTART) { restartChecks(); finish(server, null, false); return; }
             if (!prepared) {
                 prepared = true;
@@ -104,8 +116,25 @@ public final class UnloadingFrameProbe implements ModInitializer {
                 saturatedBelt();
                 unloadedMate();
                 nativeBreak();
+                HopperEnhancerChecks.cleanup(level);
                 restoreBlocks();
                 clearDrops();
+                preparePhysicsDrop();
+                return;
+            }
+            if (physicsDrop != null) {
+                if (level.getGameTime() - physicsStarted < 5) return;
+                require(physicsDrop.isAlive() && physicsDrop.getY() < physicsStart.y - .02,
+                        "ejected item follows native gravity inside the frame cell");
+                require(Math.abs(physicsDrop.getX() - physicsStart.x) < .001
+                                && Math.abs(physicsDrop.getZ() - physicsStart.z) < .001
+                                && Math.abs(physicsDrop.getDeltaMovement().x) < .001
+                                && Math.abs(physicsDrop.getDeltaMovement().z) < .001,
+                        "zero-velocity frame ejection has no horizontal drift after five gravity ticks");
+                physicsDrop.discard();
+                physicsFrame.discard();
+                physicsDrop=null;physicsFrame=null;
+                restoreBlocks();clearDrops();
                 clock = place(CLOCK, Direction.SOUTH, true);
                 var template = namedDirt();
                 clock.setItem(template, false);
@@ -122,7 +151,11 @@ public final class UnloadingFrameProbe implements ModInitializer {
                 clearDrops();
             }
             int count = countStored(MachineInventory.containerAt(level, CLOCK));
-            require(count == 256 - age / UnloadingFrames.INTERVAL * 64, "native ticks eject exactly one stack per second");
+            if (count != 256 - age / UnloadingFrames.INTERVAL * 64)
+                throw new AssertionError("native frame cadence: age=" + age + " count=" + count
+                        + " next=" + ((AttachmentTarget) clock).getAttached(UnloadingFrameItem.NEXT_WORK)
+                        + " now=" + level.getGameTime() + " frameAlive=" + clock.isAlive());
+            require(true, "native ticks eject exactly one stack per second");
             if (age < 46) return;
             var saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
             clock.saveWithoutId(saved);
@@ -136,7 +169,7 @@ public final class UnloadingFrameProbe implements ModInitializer {
             state.put("count", count); state.put("game_time", level.getGameTime());
             Files.createDirectories(WORK);
             Files.writeString(WORK.resolve("restart.json"), new GsonBuilder().create().toJson(state));
-            finish(server, null, true);
+            finish(server, null, !Boolean.getBoolean("gv2.probesNoHalt"));
         } catch (Throwable error) { finish(server, error, false); }
     }
 
@@ -191,9 +224,17 @@ public final class UnloadingFrameProbe implements ModInitializer {
             throw new AssertionError("Unexpected frame drops on " + face + ": count=" + drops.size() + ", sample="
                     + drops.stream().limit(8).map(entity -> entity.position() + " " + entity.getItem()).toList());
         require(true, "one newly spawned world entity carries the whole stack on " + face);
-        var motion = drops.getFirst().getDeltaMovement();
-        require(motion.x * face.getStepX() + motion.y * face.getStepY() + motion.z * face.getStepZ() > 0, "item travels outward on " + face);
+        requireInsideFrameCell(drops.getFirst(),frame,"directional output "+face);
+        require(drops.getFirst().getDeltaMovement().lengthSqr()==0,"directional output starts at rest on "+face);
         frame.discard(); drops.forEach(ItemEntity::discard);
+    }
+
+    private void requireInsideFrameCell(ItemEntity item,ItemFrame frame,String label){
+        var box=item.getBoundingBox();var cell=frame.getPos();
+        require(box.minX>=cell.getX()+.125&&box.maxX<=cell.getX()+.875
+                        &&box.minY>=cell.getY()+.125&&box.maxY<=cell.getY()+.875
+                        &&box.minZ>=cell.getZ()+.125&&box.maxZ<=cell.getZ()+.875,
+                label+" stays inside its frame cell with collision clearance");
     }
 
     private void filtersAndFailure() {
@@ -383,20 +424,60 @@ public final class UnloadingFrameProbe implements ModInitializer {
         var frame = place(pos, Direction.EAST, true);
         put(pos, Blocks.FURNACE.defaultBlockState());
         var source = MachineInventory.containerAt(level, pos);
-        source.setItem(0, new ItemStack(Items.RAW_IRON, 3)); source.setItem(1, new ItemStack(Items.COAL, 3));
-        source.setItem(2, new ItemStack(Items.IRON_INGOT, 10)); frame.setItem(new ItemStack(Items.IRON_INGOT), false);
+        source.setItem(0, new ItemStack(Items.ANCIENT_DEBRIS, 3)); source.setItem(1, new ItemStack(Items.COAL, 3));
+        frame.setItem(new ItemStack(Items.NETHERITE_SCRAP), false);
         var furnace = (net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity) source;
         var recipe = level.getServer().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING,
-                new net.minecraft.world.item.crafting.SingleRecipeInput(new ItemStack(Items.RAW_IRON)), level).orElseThrow();
-        for (int i = 0; i < 10; i++) furnace.setRecipeUsed(recipe);
-        require(UnloadingFrames.unload(level, frame) && source.getItem(0).getCount() == 3
-                        && source.getItem(1).getCount() == 3 && source.getItem(2).isEmpty(),
-                "frame extracts furnace result from its side while preserving input and fuel");
-        int earned = level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class,
-                new AABB(pos).inflate(3)).stream().mapToInt(net.minecraft.world.entity.ExperienceOrb::getValue).sum();
-        require(earned == 7, "successful furnace result extraction pops native accumulated recipe experience");
+                new net.minecraft.world.item.crafting.SingleRecipeInput(new ItemStack(Items.ANCIENT_DEBRIS)), level).orElseThrow();
+        int expectedExperience = Math.round(recipe.value().experience() * 40.0F);
+        for (int i = 0; i < 40; i++) furnace.setRecipeUsed(recipe);
+        level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, new AABB(pos).inflate(3))
+                .forEach(net.minecraft.world.entity.ExperienceOrb::discard);
+        int successfulOutputs=0;
+        for (int output = 0; output < 9; output++) {
+            source.setItem(2, new ItemStack(Items.NETHERITE_SCRAP));
+            require(UnloadingFrames.unload(level, frame) && source.getItem(0).getCount() == 3
+                            && source.getItem(1).getCount() == 3 && source.getItem(2).isEmpty(),
+                    "frame output "+(output+1)+" succeeds once and empties the result slot");
+            successfulOutputs++;
+            int earned = experienceNear(pos);
+            require(earned == expectedExperience, "furnace output "+(output+1)+" XP is "+earned
+                    +"; native recipe-use total is "+expectedExperience);
+            dropsNear(pos).forEach(ItemEntity::discard);
+        }
+        require(successfulOutputs==9&&source.getItem(2).isEmpty(),
+                "nine independent result stacks were successfully extracted from one furnace");
+        furnace.awardUsedRecipesAndPopExperience(actor);
+        require(experienceNear(pos) == expectedExperience,
+                "manual furnace recipe claim after frame extraction awards no extra XP");
+        require(level.destroyBlock(pos, true), "native break succeeds after repeated frame extraction");
+        require(experienceNear(pos) == expectedExperience,
+                "breaking the furnace after frame extraction awards no extra XP");
         frame.discard(); dropsNear(pos).forEach(ItemEntity::discard);
-        level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, new AABB(pos).inflate(3)).forEach(net.minecraft.world.entity.ExperienceOrb::discard);
+        level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, new AABB(pos).inflate(3))
+                .forEach(net.minecraft.world.entity.ExperienceOrb::discard);
+    }
+
+    private void preparePhysicsDrop() {
+        BlockPos support=new BlockPos(118,90,112);
+        physicsFrame=place(support,Direction.EAST,true);
+        Container source=MachineInventory.containerAt(level,support);
+        source.setItem(0,new ItemStack(Items.DIRT,5));
+        require(UnloadingFrames.unload(level,physicsFrame),"native frame allocation creates the physics fixture drop");
+        var drops=dropsNear(support);
+        require(drops.size()==1&&drops.getFirst().getItem().getCount()==5,
+                "one native item entity receives the full allocated stack");
+        physicsDrop=drops.getFirst();physicsStart=physicsDrop.position();physicsStarted=level.getGameTime();
+        requireInsideFrameCell(physicsDrop,physicsFrame,"allocated item spawn footprint");
+        require(physicsDrop.getDeltaMovement().lengthSqr()==0,
+                "allocated item starts with zero velocity");
+    }
+
+    private int experienceNear(BlockPos pos) {
+        return level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, new AABB(pos).inflate(3))
+                .stream().mapToInt(orb -> orb.getValue()
+                        * ((dev.govnoshevanie2.frameprobe.mixin.FurnaceFrameExperienceCountAccess)(Object)orb).gv2$getCount())
+                .sum();
     }
 
     private void saturatedBelt() {
@@ -504,8 +585,10 @@ public final class UnloadingFrameProbe implements ModInitializer {
             if (error != null) { result.put("error", error.toString()); error.printStackTrace(); }
             Files.createDirectories(WORK);
             Files.writeString(WORK.resolve(RESTART ? "phase2.json" : "phase1.json"), new GsonBuilder().setPrettyPrinting().create().toJson(result));
+            Files.createDirectories(RESULT.toAbsolutePath().getParent());
+            Files.writeString(RESULT, new GsonBuilder().setPrettyPrinting().create().toJson(result));
             System.out.println("GV2_UNLOADING_FRAME " + result);
         } catch (Throwable cleanup) { cleanup.printStackTrace(); }
-        finally { server.halt(false); }
+        finally { if (!Boolean.getBoolean("gv2.probesNoHalt")) server.halt(false); }
     }
 }

@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "server": {
+    "status": "PASS",
+    "acceptedMovement": true,
+    "reason": "CAPTURED",
+    "runId": 1796252999196,
+    "serverAcceptedDeltaX": 19.097926759128086,
+    "serverAcceptedDeltaZ": 0.0,
+    "serverAcceptedHorizontalDistance": 19.097926759128086,
+    "serverMaxHorizontalSpeed": 0.702752476182385,
+    "serverMaxHorizontalStep": 2.3089359180418256,
+    "sawNativeSpearUse": true,
+    "nativeSpearUseTicks": 45,
+    "nativeSpearHitConfirmed": true,
+    "clientStatus": "PASS",
+    "clientCorrectionPackets": 0,
+    "sampleTicks": 81
+  },
+  "client": {
+    "status": "PASS",
+    "reason": "CAPTURED",
+    "correctionPackets": 0,
+    "clientHorizontalDistance": 19.097926759128086,
+    "maxDistanceFromStart": 19.097926759128086,
+    "maxHorizontalStep": 1.4511099343937275,
+    "inputTicks": 80,
+    "nativeAttackStarted": true,
+    "jabTargetWasEntity": true,
+    "jabTarget": "entity.minecraft.cow",
+    "heldItem": "minecraft:netherite_spear",
+    "heldLungeLevel": 3,
+    "spearUseHeldTicks": 46,
+    "jumpHeldTicks": 2
+  },
+  "jar_sha256": "c771b9e40cdfddc1c75e3d44ad921e5bb9e26ee228256f3143ba87302d16bde5"
+}

@@ -5,9 +5,13 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,6 +36,15 @@ public final class LaserLinkProbe implements ModInitializer {
     private static final ChunkPos MIDPOINT = new ChunkPos(1000, 750);
     private static final ChunkPos STALE_CHUNK = new ChunkPos(1750, 1750);
     private static final List<BlockPos> EXCHANGERS = List.of(A, D);
+    private static final BlockPos OLD_PENDING = new BlockPos(12040,100,12004);
+    private static final BlockPos SHIFT_A = new BlockPos(12041,100,12004);
+    private static final BlockPos SHIFT_B = new BlockPos(12042,100,12004);
+    private static final BlockPos NORMAL_A = new BlockPos(12043,100,12004);
+    private static final BlockPos NORMAL_B = new BlockPos(12044,100,12004);
+    private static final BlockPos CANCEL_A = new BlockPos(12045,100,12004);
+    private static final BlockPos CANCEL_B = new BlockPos(12046,100,12004);
+    private static final List<BlockPos> BREAK_FIXTURE = List.of(OLD_PENDING,SHIFT_A,SHIFT_B,
+            NORMAL_A,NORMAL_B,CANCEL_A,CANCEL_B);
     private static final List<BlockPos> FIXTURE = fixturePositions();
     private static final List<ChunkPos> POWER_CHUNKS = List.of(new ChunkPos(749, 752), new ChunkPos(750, 752), new ChunkPos(751, 752));
     private static final Path WORK = Path.of(System.getProperty("gv2.laserLinkWork"));
@@ -64,9 +77,17 @@ public final class LaserLinkProbe implements ModInitializer {
             ServerTickEvents.END_SERVER_TICK.register(this::tick);
             ServerLifecycleEvents.SERVER_STOPPING.register(stopping -> {
                 if (stopping == server && !done) finish(false, "server stopped before probe completed");
+                // Add the deliberately obsolete saved ticket after the final topology
+                // rebuild, so the restart stage can test startup validation itself.
+                if (stopping == server && done && !restoreStage && !cleanupStage && staleTicketAdded) {
+                    var network = CopperNetworks.get(level);
+                    network.data.tickets.add(STALE_CHUNK.pack());
+                    network.data.setDirty();
+                }
             });
             System.out.println("GV2_LASER_LINK_STAGE " + (restoreStage ? "RESTORE" : "CREATE"));
         });
+        PlayerBlockBreakEvents.BEFORE.register((world,player,pos,state,blockEntity)->!pos.equals(CANCEL_A));
     }
 
     private void tick(MinecraftServer tickingServer) {
@@ -164,6 +185,7 @@ public final class LaserLinkProbe implements ModInitializer {
                 return;
             }
             if (local.dirty || local.voltage != 0) return;
+            shiftBreakReplace();
             require(peer(A, D), "the link remains paired while saved with zero network voltage");
             checks.add("fixture_ready_for_clean_restart");
             write(WORK.resolve("laser-link-ready.json"), "READY");
@@ -176,7 +198,7 @@ public final class LaserLinkProbe implements ModInitializer {
         if (staleCenter!=null) staleChunkLoaded=true;
         if (!loaded(FIXTURE) || !loaded(POWER_WIRES)) return;
         if (phase == 0) {
-            for (BlockPos pos : FIXTURE) if (level.getBlockState(pos).isAir()) {
+            for (BlockPos pos : FIXTURE) if (!BREAK_FIXTURE.contains(pos) && level.getBlockState(pos).isAir()) {
                 finish(false, "fixture block missing after restart: " + pos);
                 return;
             }
@@ -261,7 +283,7 @@ public final class LaserLinkProbe implements ModInitializer {
     private boolean expectedFixtureBlock(BlockPos pos,BlockState state) {
         if (pos.equals(HEART) || pos.equals(POWER_HEART)) return state.is(Content.MECHANISM_HEART);
         if (pos.equals(ROD) || pos.equals(POWER_ROD)) return state.is(Blocks.LIGHTNING_ROD.weathering().unaffected());
-        if (pos.equals(A) || pos.equals(D)) return state.is(Content.LASER_EXCHANGER);
+        if (EXCHANGERS.contains(pos)||BREAK_FIXTURE.contains(pos)) return state.is(Content.LASER_EXCHANGER);
         return POWER_WIRES.contains(pos) && state.is(Blocks.COPPER_BLOCK.waxed().unaffected());
     }
 
@@ -278,12 +300,63 @@ public final class LaserLinkProbe implements ModInitializer {
 
     private static List<BlockPos> fixturePositions() {
         var result = new ArrayList<BlockPos>(List.of(HEART, ROD, A, D, POWER_HEART, POWER_ROD));
+        result.addAll(BREAK_FIXTURE);
         result.addAll(POWER_WIRES);
         return List.copyOf(result);
     }
 
+    private void shiftBreakReplace() {
+        for(var pos:BREAK_FIXTURE)set(pos,Content.LASER_EXCHANGER.defaultBlockState());
+        LaserExchangers.connect(level,SHIFT_A,SHIFT_B);
+        LaserExchangers.connect(level,NORMAL_A,NORMAL_B);
+        LaserExchangers.connect(level,CANCEL_A,CANCEL_B);
+        var actor=ProbeActors.create(level,new com.mojang.authlib.GameProfile(
+                java.util.UUID.randomUUID(),"GV2LaserBreakProbe"));
+        actor.setGameMode(GameType.CREATIVE);
+        actor.setPos(SHIFT_A.getX()+.5,SHIFT_A.getY()+1,SHIFT_A.getZ()+.5);
+        var previous=GlobalPos.of(level.dimension(),OLD_PENDING.immutable());
+        var replacement=GlobalPos.of(level.dimension(),SHIFT_B.immutable());
+        LaserExchangers.setPending(actor,previous);
+        require(previous.equals(LaserExchangers.pending(actor))
+                        &&LaserExchangers.pendingBeamRuntimeCount(actor)==1,
+                "shift-break probe begins with a live pending marker and beam");
+
+        actor.setShiftKeyDown(true);
+        require(actor.gameMode.destroyBlock(SHIFT_A)&&level.getBlockState(SHIFT_A).isAir(),
+                "native shifted block break succeeds");
+        require(LaserExchangers.pending(actor).equals(replacement),
+                "successful shift-break replaces an older pending marker with the former partner");
+        require(LaserExchangers.peer(level,SHIFT_A.asLong())==Long.MIN_VALUE
+                        &&LaserExchangers.peer(level,SHIFT_B.asLong())==Long.MIN_VALUE
+                        &&level.getBlockState(SHIFT_B).is(Content.LASER_EXCHANGER),
+                "shift-break unlinks the pair and leaves its partner block in place");
+        require(LaserExchangers.pendingBeamRuntimeCount(actor)==1,
+                "replacing pending state leaves one beam in its target dimension");
+
+        actor.setShiftKeyDown(false);
+        require(actor.gameMode.destroyBlock(NORMAL_A)&&level.getBlockState(NORMAL_A).isAir(),
+                "native unshifted block break succeeds");
+        require(replacement.equals(LaserExchangers.pending(actor))
+                        &&LaserExchangers.peer(level,NORMAL_A.asLong())==Long.MIN_VALUE
+                        &&LaserExchangers.peer(level,NORMAL_B.asLong())==Long.MIN_VALUE,
+                "ordinary break unlinks its pair without replacing the pending marker");
+
+        actor.setShiftKeyDown(true);
+        require(!actor.gameMode.destroyBlock(CANCEL_A)&&level.getBlockState(CANCEL_A).is(Content.LASER_EXCHANGER),
+                "native cancelled break leaves its exchanger in place");
+        require(replacement.equals(LaserExchangers.pending(actor))
+                        &&LaserExchangers.peer(level,CANCEL_A.asLong())==CANCEL_B.asLong(),
+                "cancelled shift-break leaves both the pending marker and pair unchanged");
+        LaserExchangers.removed(level,CANCEL_A);
+        LaserExchangers.clearPending(actor);
+        for(var pos:BREAK_FIXTURE)set(pos,Blocks.AIR.defaultBlockState());
+    }
+
     private boolean loaded(List<BlockPos> positions) {
-        for (BlockPos pos : positions) if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) return false;
+        for (BlockPos pos : positions) {
+            if (restoreStage && BREAK_FIXTURE.contains(pos)) continue;
+            if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) return false;
+        }
         return true;
     }
 

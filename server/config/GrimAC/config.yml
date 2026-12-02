@@ -87,13 +87,15 @@ Simulation:
     # 1 for old behavior
     setback-violation-threshold: 80
 
+# Govnoshevanie2 disables Grim movement prediction, ground, timer, vehicle,
+# no-slow, velocity, and setback hooks through optional Fabric mixins.
+# Packet checks such as Reach remain enabled. The setbackvl values below are
+# retained for Grim's config schema; they do not implement that disablement.
 # Checks to see if a player entered a block during a movement
 Phase:
-    # Disable this check's internal setback; collision checks and flags remain active.
     setbackvl: -1
     decay: 0.05
 
-# Keep ground-state detection and on-ground packet correction, but do not teleport for mismatches.
 GroundSpoof:
     setbackvl: -1
 NoFall:
@@ -122,13 +124,11 @@ NoSlow:
     # By default this is lower than other offs
     # Flags by 0.03-0.2 consistently with NoSlow on
     threshold: 0.03
-    # Disable this check's internal setback; prediction flags remain active.
     setbackvl: -1
     # Decay's when the player uses an item AND is slowed by it
     decay: 0.05
 
 Knockback:
-    # Disable this check's internal setback; velocity tracking and vanilla physics remain active.
     setbackvl: -1
     # How much should we multiply total advantage by when the player is legit
     setback-decay-multiplier: 0.98
@@ -146,11 +146,9 @@ Knockback:
 
 Explosion:
     threshold: 0.03
-    # Disable this check's internal setback; explosion velocity tracking remains active.
     setbackvl: -1
 
 TimerA:
-    # Disable only timer-triggered position corrections; packet checks/cancellation remain active.
     setbackvl: -1
     # Milliseconds that the player can accumulate for later use when they fall behind
     # Could potentially allow 1.8 fast use/fast heal/fast bow bypasses if set too high, 120 ms seems like a good balance
@@ -158,7 +156,6 @@ TimerA:
 
 # This check limits abuse of the TimerA balance by preventing the player's movement falling too far behind realtime
 TimerLimit:
-    # Disable only timer-triggered position corrections; packet checks/cancellation remain active.
     setbackvl: -1
     # Ping at which the check will start to limit timer balance, to prevent abuse.
     # Can cause some setbacks for legitimate players but only if they are over this ping threshold.
@@ -168,13 +165,11 @@ TimerLimit:
 NegativeTimer:
     # Number of milliseconds lost while moving before we should start flagging
     drift: 1200
-    # Disable this check's internal setback; timer flags remain active.
     setbackvl: -1
 
 # Same check method as TimerA, but for vehicles
 VehicleTimer:
     # Target 1.005 timer
-    # Disable only timer-triggered position corrections; packet checks/cancellation remain active.
     setbackvl: -1
 
 PacketOrderI:

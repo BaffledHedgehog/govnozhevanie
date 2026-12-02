@@ -6,9 +6,11 @@ import dev.govnoshevanie2.MachineInventory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
@@ -17,6 +19,7 @@ import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -24,12 +27,15 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 
 @Mixin(AbstractFurnaceBlockEntity.class)
 public abstract class FurnaceClockMixin implements ElapsedMachine, MachineInventory.Input {
     @Unique private static final String GOVNOSHEVANIE2_CLOCK_KEY = "govnoshevanie2_last_processed_game_time";
 
     @Shadow protected NonNullList<ItemStack> items;
+    @Shadow @Final private Reference2IntOpenHashMap<ResourceKey<Recipe<?>>> recipesUsed;
     @Shadow @Final private RecipeManager.CachedCheck<SingleRecipeInput, ? extends AbstractCookingRecipe> quickCheck;
     @Shadow private int litTimeRemaining;
     @Shadow private int litTotalTime;
@@ -65,6 +71,14 @@ public abstract class FurnaceClockMixin implements ElapsedMachine, MachineInvent
     @Inject(method = "saveAdditional", at = @At("TAIL"))
     private void govnoshevanie2$saveClock(ValueOutput output, CallbackInfo ci) {
         output.putLong(GOVNOSHEVANIE2_CLOCK_KEY, govnoshevanie2$lastProcessedGameTime);
+    }
+
+    @Inject(method = "getRecipesToAwardAndPopExperience", at = @At("RETURN"))
+    private void govnoshevanie2$consumePoppedRecipeExperience(ServerLevel level, Vec3 pos,
+                                                               CallbackInfoReturnable<?> cir) {
+        if (recipesUsed.isEmpty()) return;
+        recipesUsed.clear();
+        ((AbstractFurnaceBlockEntity)(Object)this).setChanged();
     }
 
     @Inject(method = "serverTick", at = @At("HEAD"))

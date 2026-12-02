@@ -64,7 +64,7 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
     /** Observe the actual directed particle packets received by the vanilla client. */
     public static void recordExhaust(net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket packet) {
         DragonFlightClientProbe probe = active;
-        if (probe == null || packet.particle().getType() != net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK) return;
+        if (probe == null || packet.particle().getType() != net.minecraft.core.particles.ParticleTypes.DRAGON_BREATH) return;
         probe.exhaustPackets++;
         probe.exhaustValid &= packet.count() == 0 && packet.overrideLimiter()
                 && Math.abs(packet.yDist() + .5) < 1e-6

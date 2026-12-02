@@ -60,7 +60,7 @@ public final class GrimResyncWorldFenceProbe implements ModInitializer {
     }
 
     public static boolean isTarget(Object grimPlayer) {
-        return grimPlayer instanceof MinecartGrimExemption.GrimPlayerIdentity identity
+        return grimPlayer instanceof GrimPlayerDimensionState.GrimPlayerIdentity identity
                 && identity.govnoshevanie2$uuid().equals(target);
     }
 
