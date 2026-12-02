@@ -68,6 +68,8 @@ public final class RoninPresentation implements PolymerEntity {
     private ItemDisplayElement[] scopeParts;
     private CustomModelData appliedHiltTint;
     private float weaponDraw, rightGrip;
+    private float bodyLean, bodyBank, bodyCrouch;
+    private Vector3f rightHandPosition;
     private int weaponPoseTick = Integer.MIN_VALUE;
     private final ArrayList<ServerGamePacketListenerImpl> visibleConnections = new ArrayList<>();
     private final ArrayList<ServerGamePacketListenerImpl> scopeConnections = new ArrayList<>();
@@ -202,7 +204,7 @@ public final class RoninPresentation implements PolymerEntity {
                 crouch = .68f * t;
                 bodyPitch = .27f * t;
                 rightArm = -1.1f * t; rightArmZ = -.55f * t; rightElbow = Mth.lerp(t, IDLE_ELBOW, 1.05f);
-                leftArm = -.28f * t; leftArmZ = .1f * t; leftElbow = Mth.lerp(t, IDLE_ELBOW, .45f);
+                leftArm = -.28f * t; leftArmZ = .2f * t; leftElbow = Mth.lerp(t, IDLE_ELBOW, -.3f);
                 rightLeg = .62f * t; leftLeg = -.62f * t;
                 rightKnee = .04f - 1.04f * t; leftKnee = -.04f + 1.04f * t;
             }
@@ -210,7 +212,7 @@ public final class RoninPresentation implements PolymerEntity {
                 crouch = .68f;
                 bodyPitch = .27f;
                 rightArm = -1.1f; rightArmZ = -.55f; rightElbow = 1.05f;
-                leftArm = -.28f; leftArmZ = .1f; leftElbow = .45f;
+                leftArm = -.28f; leftArmZ = .2f; leftElbow = -.3f;
                 rightLeg = .62f; leftLeg = -.62f; rightKnee = -1.0f; leftKnee = 1.0f;
             }
             case SLASH -> {
@@ -237,7 +239,7 @@ public final class RoninPresentation implements PolymerEntity {
                 rightArmZ = -.45f; leftArmZ = .45f;
                 rightElbow = -.15f; leftElbow = -.15f;
                 rightLeg = -.75f; leftLeg = .75f;
-                rightKnee = -.6f; leftKnee = .6f;
+                rightKnee = .55f; leftKnee = .25f;
             }
             case STORM -> {
                 float t = stormSwing;
@@ -250,11 +252,13 @@ public final class RoninPresentation implements PolymerEntity {
                 crouch = .18f;
             }
             case CHASE -> {
-                bodyPitch = .55f;
-                rightArm = .32f + gait * .12f; leftArm = .32f - gait * .12f;
-                rightArmZ = -.58f; leftArmZ = .58f;
-                rightElbow = -.2f; leftElbow = -.2f;
+                bodyPitch = .5f;
+                rightArm = .72f + gait * .08f; leftArm = .72f - gait * .08f;
+                rightArmZ = -.3f; leftArmZ = .3f;
+                rightElbow = .6f; leftElbow = .6f;
                 rightLeg = -gait * .65f; leftLeg = gait * .65f;
+                rightKnee = .08f + Math.max(0, gait) * .65f;
+                leftKnee = .08f + Math.max(0, -gait) * .65f;
             }
             case MELEE, RECOVERY_MELEE -> {
                 rightArm = -1.65f + gait * .18f; rightArmZ = -.18f; rightElbow = .95f;
@@ -271,8 +275,15 @@ public final class RoninPresentation implements PolymerEntity {
         }
         if (phase == Ronin.Phase.IDLE || phase == Ronin.Phase.DRAW || phase == Ronin.Phase.STANCE || phase == Ronin.Phase.SLASH) {
             // Leave room between the hanging left arm and the sword at the hip.
-            leftArmZ = Math.min(leftArmZ, -.12f * (1 - weaponDraw));
+            leftArmZ = Math.max(leftArmZ, .20f * (1 - weaponDraw));
         }
+
+        // Blend the common pelvis/torso before solving its children. A phase
+        // switch must not drop the shoulder while the wrist is still drawing.
+        bodyLean = Mth.approach(bodyLean, bodyPitch, .12f);
+        bodyBank = Mth.approach(bodyBank, bodyRoll, .1f);
+        bodyCrouch = Mth.approach(bodyCrouch, crouch, .1f);
+        bodyPitch = bodyLean; bodyRoll = bodyBank; crouch = bodyCrouch;
 
         float crouchY = 3.2f * crouch;
         float legOffsetZ = 4f * crouch;
@@ -288,8 +299,8 @@ public final class RoninPresentation implements PolymerEntity {
         putLimb(4, 5, -14 + crouchY, 0, leftArm, 0, leftArmZ, leftElbow, bodyRot, bodyY);
         putLimb(6, -2, -5 + crouchY, legOffsetZ, rightLeg, 0, .01f, rightKnee, bodyRot, bodyY);
         putLimb(8, 2, -5 + crouchY, legOffsetZ, leftLeg, 0, -.01f, leftKnee, bodyRot, bodyY);
-        if (phase == Ronin.Phase.DRAW || phase == Ronin.Phase.STANCE) {
-            float blend = phase == Ronin.Phase.DRAW ? smooth(age / 19f) : 1;
+        if (phase == Ronin.Phase.DRAW || phase == Ronin.Phase.STANCE || phase == Ronin.Phase.DASH_CHARGE) {
+            float blend = phase == Ronin.Phase.STANCE ? 1 : smooth(age / 19f);
             solveLimb(6, new Vector3f(-2 * UNIT, 0, -.15f).mul(enderman.getScale()), blend, new Vector3f(0, 0, 1));
             solveLimb(8, new Vector3f(2 * UNIT, 0, .15f).mul(enderman.getScale()), blend, new Vector3f(0, 0, 1));
         }
@@ -301,16 +312,16 @@ public final class RoninPresentation implements PolymerEntity {
         if (weaponPoseTick != enderman.tickCount) {
             weaponPoseTick = enderman.tickCount;
             weaponDraw = handKatana ? Mth.approach(weaponDraw, 1, 1f / 3)
-                    : weaponDraw > 0 ? Math.max(.001f, weaponDraw - .1f) : 0;
+                    : weaponDraw > 0 ? Math.max(.001f, weaponDraw - .25f) : 0;
             float grip = phase == Ronin.Phase.DRAW ? smooth(age / 19f)
                     : handKatana || weaponDraw > 0 || phase == Ronin.Phase.STANCE ? 1 : 0;
             rightGrip = handKatana || weaponDraw > 0 ? 1 : Mth.approach(rightGrip, grip,
-                    phase == Ronin.Phase.DRAW ? .2f : .1f);
+                    .25f);
         }
         WeaponPlacement weapon = weaponPlacement(phase, age, phase == Ronin.Phase.STORM ? stormSwing : swing, bodyRot, bodyPivot);
         // A drawn sword stays in front of the wrist; keep the elbow outboard,
         // rather than folding the forearm forward into its own blade.
-        Vector3f elbowPole = new Vector3f(-weaponDraw, 0, 1 - .7f * weaponDraw).rotate(bodyRot);
+        Vector3f elbowPole = new Vector3f(-.7f, 0, 1).rotate(bodyRot);
         Vector3f gripTarget = weapon.grip;
         boolean releasing = weaponDraw == 0 && rightGrip > 0 && phase != Ronin.Phase.DRAW && phase != Ronin.Phase.STANCE;
         if (releasing) {
@@ -330,7 +341,17 @@ public final class RoninPresentation implements PolymerEntity {
                 gripTarget = right.lerp(rest, smooth((release - .8f) / .2f));
             }
         }
-        solveLimb(2, gripTarget, releasing ? 1 : rightGrip, elbowPole);
+        if (rightGrip > 0) {
+            Pose wrist = pose[3];
+            Vector3f rest = new Vector3f(0, -15 * UNIT * enderman.getScale(), 0)
+                    .rotate(wrist.rotation).add(wrist.translation);
+            Vector3f target = rest.lerp(gripTarget, releasing ? 1 : rightGrip);
+            if (rightHandPosition == null) rightHandPosition = new Vector3f(rest);
+            Vector3f step = new Vector3f(target).sub(rightHandPosition);
+            float distance = step.length(), maximum = .65f * enderman.getScale();
+            rightHandPosition.add(step.mul(distance > maximum ? maximum / distance : 1));
+            solveLimb(2, rightHandPosition, 1, elbowPole);
+        } else rightHandPosition = null;
         stabilizeLimbs();
         if (weaponDraw > 0) {
             Pose wrist = pose[3];
@@ -430,8 +451,9 @@ public final class RoninPresentation implements PolymerEntity {
             return target;
         }
         float angle = 2 * (float)Math.acos(Mth.clamp(Math.abs(previous.dot(target)), 0, 1));
+        float maximum = index < 2 ? (index == 0 ? 18 : 26) : (index % 2 == 0 ? 10 : 20);
         Quaternionf next = new Quaternionf(previous).slerp(target,
-                angle > .0001f ? Math.min(1, (index % 2 == 0 ? 10 : 20) * Mth.DEG_TO_RAD / angle) : 1);
+                angle > .0001f ? Math.min(1, maximum * Mth.DEG_TO_RAD / angle) : 1);
         previous.set(next);
         return next;
     }
@@ -439,9 +461,9 @@ public final class RoninPresentation implements PolymerEntity {
     /** Draw outside the left side, then cross to the right only in front of the torso. */
     private WeaponPlacement weaponPlacement(Ronin.Phase phase, float age, float swing,
                                               Quaternionf bodyRotation, Vector3f bodyPivot) {
-        Vector3f belt = new Vector3f(.28125f, -5.5f * UNIT, -.2f);
+        Vector3f belt = new Vector3f(.28125f, -5.5f * UNIT, .2f);
         Vector3f down = new Vector3f(0, -(float)Math.cos(12 * Mth.DEG_TO_RAD), -(float)Math.sin(12 * Mth.DEG_TO_RAD));
-        Vector3f hand = new Vector3f(-.45f, -.35f, 1.1f);
+        Vector3f hand = new Vector3f(-.35f, -.3f, .95f);
         Vector3f aim = new Vector3f(-.3f, .8f, .7f);
         if (phase == Ronin.Phase.SLASH || phase == Ronin.Phase.STORM) {
             float yaw = phase == Ronin.Phase.SLASH ? Mth.lerp(Mth.clamp(age / 2, 0, 1), 75, -75) * Mth.DEG_TO_RAD
@@ -456,15 +478,15 @@ public final class RoninPresentation implements PolymerEntity {
         Vector3f grip, direction;
         if (weaponDraw < .34f) {
             float t = smooth(weaponDraw / .34f);
-            grip = belt.lerp(new Vector3f(.74f, -.3f, 0), t);
+            grip = belt.lerp(new Vector3f(.52f, -.3f, .3f), t);
             direction = down;
         } else if (weaponDraw < .66f) {
             float t = smooth((weaponDraw - .34f) / .32f);
-            grip = new Vector3f(.74f, -.3f, 0).lerp(new Vector3f(.74f, -.1f, .95f), t);
+            grip = new Vector3f(.52f, -.3f, .3f).lerp(new Vector3f(.36f, -.16f, .65f), t);
             direction = down.lerp(new Vector3f(.95f, .2f, .2f), t).normalize();
         } else {
             float t = smooth((weaponDraw - .66f) / .34f);
-            grip = new Vector3f(.74f, -.1f, .95f).lerp(hand, t);
+            grip = new Vector3f(.36f, -.16f, .65f).lerp(hand, t);
             direction = new Vector3f(.95f, .2f, .2f).normalize().lerp(aim.normalize(), t).normalize();
         }
         grip.mul(enderman.getScale()).rotate(bodyRotation).add(bodyPivot);

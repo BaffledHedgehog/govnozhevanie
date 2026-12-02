@@ -13,13 +13,17 @@ def run(args): subprocess.run(args,cwd=ROOT,check=True)
 def compile_probe(name,source,cp,entry,kind):
  cp=cp.replace(chr(92),'/')
  c=W/(name+'-classes'); c.mkdir(exist_ok=True)
- extras=['RoninMeshCheck.java'] if kind=='client' else ['RecolorRecipeChecks.java','SteelShearsChecks.java']
+ extras=['RoninMeshCheck.java'] if kind=='client' else ['RecolorRecipeChecks.java','SteelShearsChecks.java','RoninExportAccess.java','RoninPoseExport.java']
  extra=''.join('"'+(ROOT/'scripts/java'/name).as_posix()+'"\n' for name in extras)
  a=W/(name+'.args'); a.write_text('-encoding\nUTF-8\n-cp\n"'+cp+'"\n-d\n"'+c.as_posix()+'"\n"'+source.as_posix()+'"\n'+extra,encoding='utf-8')
  run([str(J/'javac.exe'),'-J-Xmx256m','@'+str(a)])
  out=W/(name+'.jar')
  with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
-  z.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':name,'version':'1','environment':kind,'entrypoints':{'main' if kind=='server' else 'client':[entry]},'depends':{'fabric-api':'*'}}))
+  metadata={'schemaVersion':1,'id':name,'version':'1','environment':kind,'entrypoints':{'main' if kind=='server' else 'client':[entry]},'depends':{'fabric-api':'*'}}
+  if kind=='server':
+   metadata['mixins']=['ronin-export.mixins.json']
+   z.writestr('ronin-export.mixins.json',json.dumps({'required':True,'package':'dev.govnoshevanie2.probe.mixin','mixins':['RoninExportAccess'],'injectors':{'defaultRequire':1}}))
+  z.writestr('fabric.mod.json',json.dumps(metadata))
   for p in c.rglob('*.class'):z.write(p,p.relative_to(c).as_posix())
  return out
 cp=(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip('"')

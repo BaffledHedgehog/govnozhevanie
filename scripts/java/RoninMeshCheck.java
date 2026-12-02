@@ -31,7 +31,8 @@ public final class RoninMeshCheck {
 
     private RoninMeshCheck() { }
 
-    public record Result(int penetrations, String worstPart, double deepest, double jointGap) { }
+    public record Result(int penetrations, String worstPart, double deepest, double jointGap,
+                         String worstJoint, double armTorsoDepth, double visibleJointGap) { }
 
     /**
      * Checks the sword's sampled mesh against the ten articulated visible body models.
@@ -84,6 +85,8 @@ public final class RoninMeshCheck {
             }
         }
         double jointGap = 0;
+        double visibleJointGap=0;
+        String worstJoint = "";
         for (String limb : List.of("right_arm", "left_arm", "right_leg", "left_leg")) {
             int split = limb.indexOf('_');
             String side = limb.substring(0, split), name = limb.substring(split + 1);
@@ -92,16 +95,74 @@ public final class RoninMeshCheck {
             if (upper != null && lower != null) {
                 Vector3f end = worldMatrix(upper, interpolation).transformPosition(new Vector3f(0, -15 * PIXEL, 0));
                 Vector3f joint = worldMatrix(lower, interpolation).transformPosition(new Vector3f());
-                jointGap = Math.max(jointGap, end.distance(joint));
+                double gap = end.distance(joint);
+                if(gap>jointGap){jointGap=gap;worstJoint=limb;}
+                var upperBox=meshes.body.get(side+"_upper_"+name).elements.getFirst();
+                var lowerBox=meshes.body.get(side+"_lower_"+name).elements.getFirst();
+                visibleJointGap=Math.max(visibleJointGap,separation(
+                        volume(upper,upperBox,interpolation),volume(lower,lowerBox,interpolation)));
             }
         }
-        return new Result(penetrations, worstPart, deepest, jointGap);
+        double armTorsoDepth=0;
+        var torso=parts.get("ronin_enderman_body");
+        if(torso!=null)for(var box:meshes.body.get("body").elements){
+            Matrix4f inverse=worldMatrix(torso,interpolation).rotateY((float)Math.PI).mul(box.rotation).invert();
+            for(String side:List.of("right","left")){
+                var forearm=parts.get("ronin_enderman_"+side+"_lower_arm");
+                if(forearm==null)continue;
+                Matrix4f matrix=worldMatrix(forearm,interpolation);
+                for(int sample=2;sample<30;sample++){
+                    Vector3f point=matrix.transformPosition(new Vector3f(0,-sample*PIXEL/2,0));
+                    inverse.transformPosition(point);
+                    double depth=Math.min(Math.min(point.x-box.min.x,box.max.x-point.x),
+                            Math.min(Math.min(point.y-box.min.y,box.max.y-point.y),Math.min(point.z-box.min.z,box.max.z-point.z)));
+                    armTorsoDepth=Math.max(armTorsoDepth,depth);
+                }
+            }
+        }
+        return new Result(penetrations, worstPart, deepest, jointGap, worstJoint, armTorsoDepth,visibleJointGap);
+    }
+
+    private record Volume(Vector3f center,Vector3f[] axes,Vector3f extent) { }
+
+    private static Volume volume(Display.ItemDisplay display,Element element,float alpha){
+        Matrix4f matrix=worldMatrix(display,alpha).rotateY((float)Math.PI).mul(element.rotation);
+        var center=matrix.transformPosition(new Vector3f(element.min).add(element.max).mul(.5f));
+        var extent=new Vector3f(element.max).sub(element.min).mul(.5f);
+        var axes=new Vector3f[]{matrix.transformDirection(new Vector3f(1,0,0)),
+                matrix.transformDirection(new Vector3f(0,1,0)),matrix.transformDirection(new Vector3f(0,0,1))};
+        extent.mul(axes[0].length(),axes[1].length(),axes[2].length());
+        for(var axis:axes)axis.normalize();
+        return new Volume(center,axes,extent);
+    }
+
+    /** SAT on the rendered cuboids: arc/chord endpoint offsets can mean overlap,
+     * not a hole. A positive separating axis proves the visible bones detached. */
+    private static double separation(Volume a,Volume b){
+        var delta=new Vector3f(b.center).sub(a.center);
+        double gap=0;
+        for(var axis:a.axes)gap=Math.max(gap,separationOn(a,b,delta,axis));
+        for(var axis:b.axes)gap=Math.max(gap,separationOn(a,b,delta,axis));
+        for(var x:a.axes)for(var y:b.axes){
+            var axis=new Vector3f(x).cross(y);
+            if(axis.lengthSquared()>1e-8f)gap=Math.max(gap,separationOn(a,b,delta,axis.normalize()));
+        }
+        return gap;
+    }
+
+    private static double separationOn(Volume a,Volume b,Vector3f delta,Vector3f axis){
+        float radius=0;
+        for(int i=0;i<3;i++)radius+=a.extent.get(i)*Math.abs(a.axes[i].dot(axis))
+                +b.extent.get(i)*Math.abs(b.axes[i].dot(axis));
+        return Math.abs(delta.dot(axis))-radius;
     }
 
     private static Matrix4f worldMatrix(Display.ItemDisplay display, float interpolation) {
-        Matrix4f transform = display.renderState().transformation().get(interpolation).getMatrixCopy();
-        return new Matrix4f().translation((float) display.getX(), (float) display.getY(), (float) display.getZ())
-                .rotateY((float) Math.toRadians(-display.getYRot()))
+        Matrix4f transform = display.renderState().transformation()
+                .get(display.calculateInterpolationProgress(interpolation)).getMatrixCopy();
+        var position = display.getPosition(interpolation);
+        return new Matrix4f().translation((float) position.x, (float) position.y, (float) position.z)
+                .rotateY((float) Math.toRadians(-display.getYRot(interpolation)))
                 .mul(transform);
     }
 

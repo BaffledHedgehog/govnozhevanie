@@ -107,6 +107,7 @@ public final class RoninFixture implements ModInitializer {
                 server.getCommands().getDispatcher().parse("summon gv2:ro", server.createCommandSourceStack())).join();
         require(completions.getList().stream().anyMatch(x -> x.getText().equals("gv2:ronin")), "native summon tab completion");
         require(ronin.getTarget() == null, "Ronin remains neutral before provocation");
+        dev.govnoshevanie2.probe.RoninPoseExport.capture(level,work.resolve("pose-export.json"));
         scene("idle");
         if(Boolean.getBoolean("gv2.roninInteractionsOnly")){
             target.discard();
