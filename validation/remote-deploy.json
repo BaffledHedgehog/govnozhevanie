@@ -1,8 +1,8 @@
 {
-  "checked_at_utc": "2026-12-01T23:58:08.142014+00:00",
+  "checked_at_utc": "2026-12-02T00:09:38.420320+00:00",
   "host": "d12.joinserver.xyz:25916",
-  "commit": "a104a20",
-  "sha256": "ded01d654d07648c7b99091edb8358adcf0c1e0bab258ff6898ad11a0f61a188",
+  "commit": "e3c6bb5",
+  "sha256": "1a4384f790ae63c05e391d3a8120f9f3fec2856b3beef69b13d46c4e7b2b2b2a",
   "clean_stop_and_ledger_save": true,
   "startup_ready": true,
   "startup_errors": [],
@@ -20,5 +20,6 @@
     "map color cache cold restart and production raw backfill"
   ],
   "remote_gameplay_tested": false,
-  "scope": "Remote JAR checksum, startup log and generated pack checks; gameplay checks were performed on the isolated local server."
+  "scope": "Remote JAR checksum, startup log and generated pack checks; listed gameplay checks are retained from the preceding isolated local validation.",
+  "generated_pack_translations_match_sources": true
 }
