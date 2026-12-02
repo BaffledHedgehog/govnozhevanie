@@ -20,6 +20,13 @@ public final class RoninClientProbe implements ClientModInitializer {
     private String scene = "";
     private boolean done;
     private boolean scopeStarted, hitSent;
+    private boolean idlePoseChecked, beltAngleChecked, katanaScaleChecked;
+    private boolean poseTour;
+    private int meshChecks;
+    private double worstPenetration;
+    private double maxJointGap;
+    private String worstIntersection="";
+    private final HashSet<String> tourViews=new HashSet<>();
     public void onInitializeClient() { ClientTickEvents.END_CLIENT_TICK.register(this::tick); }
     private void tick(Minecraft client) {
         if (done) return;
@@ -34,13 +41,27 @@ public final class RoninClientProbe implements ClientModInitializer {
         try {
             if(Files.exists(work.resolve("camera.txt"))){
                 var angles=Files.readString(work.resolve("camera.txt")).split(",");
-                client.player.setYRot(Float.parseFloat(angles[0]));client.player.setXRot(Float.parseFloat(angles[1]));
+                if(angles.length==2)try{
+                    float yaw=Float.parseFloat(angles[0]),pitch=Float.parseFloat(angles[1]);
+                    client.player.setYRot(yaw);client.player.setXRot(pitch);
+                }catch(NumberFormatException ignored){ /* Writer may be replacing this test-only file. */ }
             }
             if (Files.exists(work.resolve("scene.txt"))) {
                 String next = Files.readString(work.resolve("scene.txt")).trim();
-                if (!next.equals(scene)) { scene=next; sceneAge=0; }
-                if (++sceneAge == 12 && scenes.add(scene)) {
-                    Screenshot.grab(client.gameDirectory,"ronin-"+scene+".png",client.gameRenderer.mainRenderTarget(),1,
+                if (!next.isEmpty()&&!next.equals(scene)) { scene=next; sceneAge=0; }
+                poseTour|=scene.startsWith("pose-");
+                sceneAge++;
+                boolean tourCapture=false;
+                if(scene.startsWith("pose-")){
+                    int view=Integer.parseInt(scene.substring(scene.lastIndexOf('-')+1));
+                    tourViews.add(Integer.toString(view));
+                    tourCapture=view%2==0&&((scene.startsWith("pose-draw-")&&(sceneAge==8||sceneAge==16))
+                            ||scene.startsWith("pose-slash-")&&sceneAge==2||scene.startsWith("pose-chase-")&&sceneAge==10
+                            ||scene.startsWith("pose-dash_charge-")&&(sceneAge==3||sceneAge==8));
+                }
+                if ((!poseTour&&sceneAge==12&&scenes.add(scene))||tourCapture) {
+                    scenes.add(scene);
+                    Screenshot.grab(client.gameDirectory,"ronin-"+scene+"-"+sceneAge+".png",client.gameRenderer.mainRenderTarget(),1,
                             (Component result) -> System.out.println("RONIN_SCREENSHOT "+result.getString()));
                 }
                 if(scene.equals("close-scope")&&!scopeStarted&&sceneAge>=3){
@@ -55,23 +76,69 @@ public final class RoninClientProbe implements ClientModInitializer {
                 }
             }
             int parts = 0;
+            var limbs=new java.util.HashMap<String,com.mojang.math.Transformation>();
+            var geometry=new java.util.HashMap<String,Display.ItemDisplay>();
             for (var entity : client.level.entitiesForRendering()) {
                 if (!(entity instanceof Display.ItemDisplay display)) continue;
                 var render=display.itemRenderState();if(render==null||render.itemStack()==null)continue;
                 var model=render.itemStack().get(DataComponents.ITEM_MODEL);
                 if (model == null || !model.getNamespace().equals("govnoshevanie2")) continue;
                 String name=model.getPath();
+                if(display.renderState()!=null)geometry.put(name,display);
                 if(name.startsWith("ronin_enderman_")&&!name.contains("echo"))parts++;
                 if(name.equals("ronin_warning_line"))warnings.add(entity.getId());
-                if(name.equals("ronin_katana"))swords.add(entity.getId());
+                if(name.equals("ronin_katana")){
+                    swords.add(entity.getId());
+                    if(display.renderState()!=null){
+                        var transform=display.renderState().transformation().get(1);
+                        var scale=transform.scale();
+                        if(Math.abs(scale.x()-1)>.001||Math.abs(scale.y()-1)>.001||Math.abs(scale.z()-1)>.001)
+                            throw new IllegalStateException("katana has non-native display scale: "+scale);
+                        katanaScaleChecked=true;
+                        if((scene.equals("close-idle")||scene.startsWith("pose-idle-"))&&sceneAge>=10){
+                            var direction=new org.joml.Vector3f(0,1,0).rotate(transform.leftRotation());
+                            if(direction.y>-.95f||direction.z>-.1f||Math.abs(direction.x)>.01f)
+                                throw new IllegalStateException("belt blade is not pointing down/back: "+direction);
+                            beltAngleChecked=true;
+                        }
+                    }
+                }
+                if((scene.equals("close-idle")||scene.startsWith("pose-idle-"))&&display.renderState()!=null&&name.startsWith("ronin_enderman_"))
+                    limbs.put(name,display.renderState().transformation().get(1));
+            }
+            if((scene.equals("close-idle")||scene.startsWith("pose-idle-"))&&sceneAge>=10&&!idlePoseChecked){
+                boolean complete=true;
+                for(String side:java.util.List.of("right","left")){
+                    var upper=limbs.get("ronin_enderman_"+side+"_upper_arm");
+                    var lower=limbs.get("ronin_enderman_"+side+"_lower_arm");
+                    if(upper==null||lower==null){complete=false;continue;}
+                    var end=new org.joml.Vector3f(0,-15f/16,0).rotate(lower.leftRotation())
+                            .rotate(new org.joml.Quaternionf(upper.leftRotation()).conjugate());
+                    if(end.z<=.05f)throw new IllegalStateException(side+" idle elbow bends backward: "+end);
+                }
+                idlePoseChecked|=complete;
+            }
+            if(poseTour&&geometry.containsKey("ronin_katana")&&geometry.size()>=12){
+                for(float fraction:new float[]{0,.5f,1}){
+                    var result=RoninMeshCheck.check(geometry,work.getParent().getParent(),fraction);meshChecks++;
+                    maxJointGap=Math.max(maxJointGap,result.jointGap());
+                    if(result.deepest()>worstPenetration){
+                        worstPenetration=result.deepest();worstIntersection=scene+":"+result.worstPart()+":"+fraction;
+                        if(worstPenetration>.025)System.out.println("RONIN_MESH_INTERSECTION "+worstIntersection+" depth="+worstPenetration);
+                    }
+                }
             }
             maxParts=Math.max(maxParts,parts);
-            if (Files.exists(work.resolve("done.txt"))) stop(client,null);
+            if (Files.exists(work.resolve("done.txt"))) stop(client,
+                    poseTour&&worstPenetration>.025?"deep katana/body intersection "+worstIntersection:
+                    poseTour&&maxJointGap>.1?"visible joint separation "+maxJointGap:
+                    poseTour&&(tourViews.size()!=8||meshChecks<1000)?"incomplete eight-angle geometry tour":
+                    idlePoseChecked&&beltAngleChecked&&katanaScaleChecked?null:"missing idle/belt/scale check");
         } catch(Exception failure) { stop(client,failure.toString()); }
     }
     private void stop(Minecraft client,String error) {
         done=true;
-        try { Files.writeString(work.resolve("client-result.json"),"{\"error\":"+(error==null?"null":"\""+error+"\"")+",\"max_limb_displays\":"+maxParts+",\"unique_warning_lines\":"+warnings.size()+",\"unique_katanas\":"+swords.size()+",\"scenes\":\""+scenes+"\"}"); }
+        try { Files.writeString(work.resolve("client-result.json"),"{\"error\":"+(error==null?"null":"\""+error+"\"")+",\"max_limb_displays\":"+maxParts+",\"unique_warning_lines\":"+warnings.size()+",\"unique_katanas\":"+swords.size()+",\"idle_elbows_forward\":"+idlePoseChecked+",\"belt_down_and_back\":"+beltAngleChecked+",\"native_katana_scale\":"+katanaScaleChecked+",\"mesh_samples\":"+meshChecks+",\"view_angles\":"+tourViews.size()+",\"max_joint_gap\":"+maxJointGap+",\"worst_penetration\":"+worstPenetration+",\"worst_part\":\""+worstIntersection+"\",\"scenes\":\""+scenes+"\"}"); }
         catch(Exception failure){failure.printStackTrace();}
         client.stop();
     }

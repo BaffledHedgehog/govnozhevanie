@@ -13,7 +13,8 @@ def run(args): subprocess.run(args,cwd=ROOT,check=True)
 def compile_probe(name,source,cp,entry,kind):
  cp=cp.replace(chr(92),'/')
  c=W/(name+'-classes'); c.mkdir(exist_ok=True)
- a=W/(name+'.args'); a.write_text('-encoding\nUTF-8\n-cp\n"'+cp+'"\n-d\n"'+c.as_posix()+'"\n"'+source.as_posix()+'"\n',encoding='utf-8')
+ extra='"'+(ROOT/'scripts/java/RoninMeshCheck.java').as_posix()+'"\n' if kind=='client' else ''
+ a=W/(name+'.args'); a.write_text('-encoding\nUTF-8\n-cp\n"'+cp+'"\n-d\n"'+c.as_posix()+'"\n"'+source.as_posix()+'"\n'+extra,encoding='utf-8')
  run([str(J/'javac.exe'),'-J-Xmx256m','@'+str(a)])
  out=W/(name+'.jar')
  with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
@@ -50,7 +51,7 @@ server=None
 try:
  shutil.copyfile(ROOT/'build/libs/govnoshevanie2-0.1.0.jar',main)
  log=(W/'server.log').open('w',encoding='utf-8')
- server=subprocess.Popen([str(J/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2','-Dgv2.roninWork='+str(W),*(['-Dgv2.roninVisualOnly=true'] if '--visual-only' in os.sys.argv else []),'-Dfabric.addMods='+str(serverprobe),'-jar','fabric-server-launch.jar','nogui'],cwd=S,stdin=subprocess.PIPE,stdout=log,stderr=subprocess.STDOUT,creationflags=0x00004000)
+ server=subprocess.Popen([str(J/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2','-Dgv2.roninWork='+str(W),*(['-Dgv2.roninVisualOnly=true'] if '--visual-only' in os.sys.argv or '--pose-tour' in os.sys.argv else []),*(['-Dgv2.roninPoseTour=true'] if '--pose-tour' in os.sys.argv else []),'-Dfabric.addMods='+str(serverprobe),'-jar','fabric-server-launch.jar','nogui'],cwd=S,stdin=subprocess.PIPE,stdout=log,stderr=subprocess.STDOUT,creationflags=0x00004000)
  for i in range(120):
   if server.poll() is not None:raise RuntimeError('Server exited, see server.log')
   if 'Done (' in (W/'server.log').read_text(encoding='utf-8',errors='replace'):break

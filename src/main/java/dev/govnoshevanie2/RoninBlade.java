@@ -28,7 +28,7 @@ final class RoninBlade implements AutoCloseable {
         warning.setLeftRotation(new Quaternionf().rotationTo(0, 0, 1,
                 (float) delta.normalize().x, (float) delta.normalize().y, (float) delta.normalize().z));
         warning.setTranslation(delta.scale(.5).toVector3f());
-        blade = effect.model("ronin_katana", new Vector3f(4));
+        blade = effect.model("ronin_katana", RoninPresentation.katanaScale(owner.getScale()));
         blade.setLeftRotation(new Quaternionf().rotationTo(0, 1, 0,
                 (float) delta.normalize().x, (float) delta.normalize().y, (float) delta.normalize().z));
         blade.setVisibilityPredicate(player -> age >= RoninPatterns.WARNING_TICKS);

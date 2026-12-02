@@ -1,0 +1,101 @@
+{
+  "status": "PASS",
+  "checked_at_utc": "2026-12-02T12:15:36.048503+00:00",
+  "jar_sha256": "8f8039cc5ead55e522751bd703a6d817e18dbf4c7ad7c42bc621a6a7fb632be3",
+  "renderer": "Minecraft 26.3 + Sodium 0.9.2 + Nvidium 0.4.4-beta7",
+  "server": {
+    "status": "PASS",
+    "checks": [
+      "real client authenticated",
+      "fixture floor starts in air",
+      "summon guarantees 80-health Ronin",
+      "native summon tab completion",
+      "Ronin remains neutral before provocation",
+      "native Ronin has runtime controller",
+      "eight viewing angles cover drawing, attacks, sheathing and real movement"
+    ],
+    "player_clone_kills": 0,
+    "storm_ticks": 0
+  },
+  "client": {
+    "error": null,
+    "max_limb_displays": 11,
+    "unique_warning_lines": 0,
+    "unique_katanas": 1,
+    "idle_elbows_forward": true,
+    "belt_down_and_back": true,
+    "native_katana_scale": true,
+    "mesh_samples": 3375,
+    "view_angles": 8,
+    "max_joint_gap": 0.030684657394886017,
+    "worst_penetration": 0.0203079953789711,
+    "worst_part": "pose-dash_charge-2:left_upper_arm(armY=-0.56335676,swordY=0.59374976):0.5",
+    "scenes": "[pose-draw-6, pose-draw-2, pose-draw-4, pose-draw-0, pose-slash-4, pose-dash_charge-4, pose-slash-6, pose-dash_charge-6, pose-chase-0, pose-dash_charge-0, pose-chase-2, pose-dash_charge-2, pose-chase-4, pose-chase-6, pose-slash-0, pose-slash-2]"
+  },
+  "source_import": {
+    "model": "all_in_one_1.21.8/assets/lbc/models/item/techrunner_katana.json",
+    "atlas": "all_in_one_1.21.8/assets/minecraft/textures/item/techrunner_katana.png",
+    "atlas_sha256": "c1e9275ee5b0ff94ae9634fc74d9856c43d6e6e151b7c39482ee207ba83ba020",
+    "atlas_dimensions": [
+      64,
+      64
+    ],
+    "atlas_byte_identical": true,
+    "native_geometry_and_uvs_preserved": true,
+    "elements": 14,
+    "grip_origin_translation_model_pixels": [
+      7.5,
+      5,
+      -7.5
+    ],
+    "uniform_display_scale": 1
+  },
+  "geometry_check": {
+    "uses": "visible item-model cuboids, not the native entity hitbox",
+    "camera_angles_degrees": [
+      0,
+      45,
+      90,
+      135,
+      180,
+      225,
+      270,
+      315
+    ],
+    "phases": [
+      "IDLE",
+      "DRAW",
+      "STANCE",
+      "SLASH",
+      "DASH_CHARGE",
+      "DASH",
+      "STORM",
+      "MELEE",
+      "CHASE",
+      "IDLE"
+    ],
+    "native_interpolation_fractions": [
+      0,
+      0.5,
+      1
+    ],
+    "maximum_sample_spacing_blocks": 0.03125,
+    "strict_interior_margin_blocks": 0.02,
+    "failure_excess_penetration_blocks": 0.025,
+    "intentional_contact_exception": "authored handle/guard elements only against the final five pixels of the right forearm; blade samples remain checked",
+    "maximum_joint_separation_model_pixels": 0.49095451831817627,
+    "limits": "Targeted controlled pose tour, not a proof over all possible combat poses or all render interpolation times."
+  },
+  "screenshots": [
+    "ronin-katana-draw.png",
+    "ronin-katana-side.png",
+    "ronin-katana-rear.png"
+  ],
+  "full_offline_build": "PASS (including generationRulesTest)",
+  "server_stopped_cleanly": true,
+  "temporary_forceloads_removed": true,
+  "local_only": true,
+  "remote_deployed": false,
+  "local_deployed": false,
+  "deployment_note": "The local gameplay server was already running; deploy-mod.ps1 refused to replace its jar. The verified build remains in build/libs."
+}

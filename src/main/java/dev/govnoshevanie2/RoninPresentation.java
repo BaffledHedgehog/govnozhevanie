@@ -49,7 +49,8 @@ public final class RoninPresentation implements PolymerEntity {
     };
     private static final float UNIT = 1f / 16f;
     private static final float ROOT_Y = 25f / 16f;
-    private static final float KATANA_SCALE = 4f;
+    private static final float KATANA_SCALE = 1f;
+    private static final float IDLE_ELBOW = -.08f;
     private static final int ECHO_LIFETIME = 4;
 
     private final Enderman enderman;
@@ -66,13 +67,17 @@ public final class RoninPresentation implements PolymerEntity {
     private EntityAttachment scopeAttachment;
     private ItemDisplayElement[] scopeParts;
     private CustomModelData appliedHiltTint;
+    private float weaponDraw, rightGrip;
+    private int weaponPoseTick = Integer.MIN_VALUE;
     private final ArrayList<ServerGamePacketListenerImpl> visibleConnections = new ArrayList<>();
     private final ArrayList<ServerGamePacketListenerImpl> scopeConnections = new ArrayList<>();
     private final Pose[] pose = new Pose[PARTS.length + 2];
+    private final Quaternionf[] limbRotations = new Quaternionf[8];
 
     public RoninPresentation(Enderman enderman) {
         this.enderman = enderman;
         this.motion = new TrackedMobMotion(enderman);
+        if (Ronin.isClone(enderman)) { weaponDraw = 1; rightGrip = 1; }
         // An Enderman's native eye layer renders even while invisible. A native
         // interaction shell supplies the exact client hitbox without stray eyes.
         var shell = new Interaction(EntityTypes.INTERACTION, enderman.level());
@@ -186,7 +191,7 @@ public final class RoninPresentation implements PolymerEntity {
         float bodyPitch = 0, bodyRoll = 0, rightArm = gait * .25f, leftArm = -gait * .25f;
         float rightLeg = (float)Math.cos(motion.walkPosition() * .6662f + Math.PI) * 1.4f * motion.walkSpeed();
         float leftLeg = -rightLeg;
-        float rightElbow = .08f, leftElbow = .08f, rightKnee = .04f, leftKnee = -.04f;
+        float rightElbow = IDLE_ELBOW, leftElbow = IDLE_ELBOW, rightKnee = .04f, leftKnee = -.04f;
         float rightArmZ = 0, leftArmZ = 0;
         float crouch = 0;
 
@@ -195,8 +200,8 @@ public final class RoninPresentation implements PolymerEntity {
                 float t = smooth(age / 19f);
                 crouch = .68f * t;
                 bodyPitch = .27f * t;
-                rightArm = -1.1f * t; rightArmZ = -.55f * t; rightElbow = .08f + .97f * t;
-                leftArm = -.28f * t; leftArmZ = .1f * t; leftElbow = .08f + .37f * t;
+                rightArm = -1.1f * t; rightArmZ = -.55f * t; rightElbow = Mth.lerp(t, IDLE_ELBOW, 1.05f);
+                leftArm = -.28f * t; leftArmZ = .1f * t; leftElbow = Mth.lerp(t, IDLE_ELBOW, .45f);
                 rightLeg = .62f * t; leftLeg = -.62f * t;
                 rightKnee = .04f - 1.04f * t; leftKnee = -.04f + 1.04f * t;
             }
@@ -278,28 +283,63 @@ public final class RoninPresentation implements PolymerEntity {
         putLimb(4, 5, -14 + crouchY, 0, leftArm, 0, leftArmZ, leftElbow, bodyRot, bodyY);
         putLimb(6, -2, -5 + crouchY, legOffsetZ, rightLeg, 0, .01f, rightKnee, bodyRot, bodyY);
         putLimb(8, 2, -5 + crouchY, legOffsetZ, leftLeg, 0, -.01f, leftKnee, bodyRot, bodyY);
-        Vector3f belt = new Vector3f(6 * UNIT, -(-1.5f + crouchY - bodyY) * UNIT, 0)
-                .mul(enderman.getScale()).rotate(bodyRot).add(bodyPivot);
         if (phase == Ronin.Phase.DRAW || phase == Ronin.Phase.STANCE) {
             float blend = phase == Ronin.Phase.DRAW ? smooth(age / 19f) : 1;
-            solveLimb(2, belt, blend);
-            solveLimb(6, new Vector3f(-2 * UNIT, 0, -.15f).mul(enderman.getScale()), blend);
-            solveLimb(8, new Vector3f(2 * UNIT, 0, .15f).mul(enderman.getScale()), blend);
+            solveLimb(6, new Vector3f(-2 * UNIT, 0, -.15f).mul(enderman.getScale()), blend, new Vector3f(0, 0, 1));
+            solveLimb(8, new Vector3f(2 * UNIT, 0, .15f).mul(enderman.getScale()), blend, new Vector3f(0, 0, 1));
         }
 
         boolean handKatana = clone || switch (phase) {
             case SLASH, DASH_CHARGE, DASH, STORM, MELEE, ORBIT, RECOVERY_MELEE -> true;
             default -> false;
         };
-        if (handKatana) {
-            Pose wrist = pose[3];
-            var hand = new Vector3f(0, -15 * UNIT, 0).rotate(wrist.rotation).add(wrist.translation);
-            Quaternionf weaponRot = new Quaternionf(wrist.rotation).mul(rotation(-.12f, 0, .05f));
-            putWeaponAtHilt(hand, weaponRot);
-        } else {
-            putWeaponAtHilt(belt, new Quaternionf(bodyRot).mul(rotation(0, 0, 2.6f)));
+        if (weaponPoseTick != enderman.tickCount) {
+            weaponPoseTick = enderman.tickCount;
+            weaponDraw = handKatana ? Mth.approach(weaponDraw, 1, 1f / 3)
+                    : weaponDraw > 0 ? Math.max(.001f, weaponDraw - 1f / 3) : 0;
+            float grip = phase == Ronin.Phase.DRAW ? smooth(age / 19f)
+                    : handKatana || weaponDraw > 0 || phase == Ronin.Phase.STANCE ? 1 : 0;
+            rightGrip = handKatana || weaponDraw > 0 ? 1 : Mth.approach(rightGrip, grip,
+                    phase == Ronin.Phase.DRAW ? .2f : .1f);
         }
-        float pulse = Math.max(swing, phase == Ronin.Phase.DRAW ? .18f : 0);
+        WeaponPlacement weapon = weaponPlacement(phase, age, swing, bodyRot, bodyPivot);
+        // A drawn sword stays in front of the wrist; keep the elbow outboard,
+        // rather than folding the forearm forward into its own blade.
+        Vector3f elbowPole = new Vector3f(-weaponDraw, 0, 1 - .7f * weaponDraw).rotate(bodyRot);
+        Vector3f gripTarget = weapon.grip;
+        boolean releasing = weaponDraw == 0 && rightGrip > 0 && phase != Ronin.Phase.DRAW && phase != Ronin.Phase.STANCE;
+        if (releasing) {
+            // Release toward the front before returning the hand to the running
+            // pose; a direct downward return follows the sheathed blade itself.
+            float release = 1 - rightGrip;
+            Vector3f front = new Vector3f(0, .25f, .8f).mul(enderman.getScale()).rotate(bodyRot).add(weapon.grip);
+            Vector3f right = new Vector3f(-1.1f, 0, 0).mul(enderman.getScale()).rotate(bodyRot).add(front);
+            if (release < .4f) {
+                gripTarget = new Vector3f(weapon.grip).lerp(front, smooth(release / .4f));
+            } else if (release < .8f) {
+                gripTarget = front.lerp(right, smooth((release - .4f) / .4f));
+            } else {
+                Pose wrist = pose[3];
+                Vector3f rest = new Vector3f(0, -15 * UNIT * enderman.getScale(), 0)
+                        .rotate(wrist.rotation).add(wrist.translation);
+                gripTarget = right.lerp(rest, smooth((release - .8f) / .2f));
+            }
+        }
+        solveLimb(2, gripTarget, releasing ? 1 : rightGrip, elbowPole);
+        stabilizeLimbs();
+        if (weaponDraw > 0) {
+            Pose wrist = pose[3];
+            Vector3f handEnd = new Vector3f(0, -15 * UNIT * enderman.getScale(), 0)
+                    .rotate(wrist.rotation).add(wrist.translation);
+            if (!handKatana && weaponDraw <= .001f && handEnd.distanceSquared(weapon.grip) < .0064f * enderman.getScale() * enderman.getScale()) {
+                weaponDraw = 0;
+            } else {
+                Vector3f hand = new Vector3f(0, 0, .08f * enderman.getScale()).rotate(wrist.rotation).add(handEnd);
+                weapon = new WeaponPlacement(hand, handWeaponRotation(wrist.rotation, weapon.rotation));
+            }
+        }
+        putWeaponAtHilt(weapon.grip, weapon.rotation);
+        float pulse = swing;
         CustomModelData nextTint = hiltTint(pulse);
         pose[PARTS.length + 1] = pose[PARTS.length + 1].withTint(nextTint);
         if (!nextTint.equals(appliedHiltTint)) {
@@ -326,7 +366,7 @@ public final class RoninPresentation implements PolymerEntity {
     }
 
     /** Two equal bones keep the planted feet and the belt grip joined while drawing. */
-    private void solveLimb(int upperIndex, Vector3f destination, float blend) {
+    private void solveLimb(int upperIndex, Vector3f destination, float blend, Vector3f bend) {
         if (blend <= 0) return;
         float length = 15 * UNIT * enderman.getScale();
         Pose upper = pose[upperIndex], lower = pose[upperIndex + 1];
@@ -338,7 +378,6 @@ public final class RoninPresentation implements PolymerEntity {
         axis.div(distance);
         distance = Math.min(distance, length * 1.999f);
         end.set(upper.translation).add(new Vector3f(axis).mul(distance));
-        Vector3f bend = new Vector3f(0, 0, -1);
         bend.sub(new Vector3f(axis).mul(bend.dot(axis)));
         if (bend.lengthSquared() < .0001f) bend.set(1, 0, 0);
         bend.normalize().mul((float)Math.sqrt(Math.max(0, length * length - distance * distance / 4)));
@@ -351,20 +390,99 @@ public final class RoninPresentation implements PolymerEntity {
                 new Quaternionf().rotationTo(0, -1, 0, lowerDirection.x, lowerDirection.y, lowerDirection.z), lower.scale, null);
     }
 
+    private record WeaponPlacement(Vector3f grip, Quaternionf rotation) {}
+
+    /** Keep the blade in front of the palm even while the arm catches up to a new pose. */
+    private static Quaternionf handWeaponRotation(Quaternionf forearm, Quaternionf desired) {
+        Vector3f outward = new Vector3f(0, -1, 0).rotate(forearm);
+        Vector3f direction = new Vector3f(0, 1, 0).rotate(desired);
+        float alongArm = direction.dot(outward);
+        if (alongArm >= .2f) return desired;
+        direction.sub(new Vector3f(outward).mul(alongArm));
+        if (direction.lengthSquared() < .0001f) direction.set(0, 0, 1).rotate(forearm);
+        direction.normalize().mul((float)Math.sqrt(.96f)).add(outward.mul(.2f));
+        return new Quaternionf().rotationTo(0, 1, 0, direction.x, direction.y, direction.z);
+    }
+
+    /** Limit angular steps so native display interpolation cannot open visible joints. */
+    private void stabilizeLimbs() {
+        float length = 15 * UNIT * enderman.getScale();
+        for (int upperIndex = 2; upperIndex < PARTS.length; upperIndex += 2) {
+            Pose upper = pose[upperIndex], lower = pose[upperIndex + 1];
+            Quaternionf upperRotation = limitedRotation(upperIndex - 2, upper.rotation);
+            Quaternionf lowerRotation = limitedRotation(upperIndex - 1, lower.rotation);
+            Vector3f joint = new Vector3f(0, -length, 0).rotate(upperRotation).add(upper.translation);
+            pose[upperIndex] = new Pose(upper.model, upper.yaw, upper.translation, upperRotation, upper.scale, null);
+            pose[upperIndex + 1] = new Pose(lower.model, lower.yaw, joint, lowerRotation, lower.scale, null);
+        }
+    }
+
+    private Quaternionf limitedRotation(int index, Quaternionf target) {
+        Quaternionf previous = limbRotations[index];
+        if (previous == null) {
+            limbRotations[index] = new Quaternionf(target);
+            return target;
+        }
+        float angle = 2 * (float)Math.acos(Mth.clamp(Math.abs(previous.dot(target)), 0, 1));
+        Quaternionf next = new Quaternionf(previous).slerp(target,
+                angle > .0001f ? Math.min(1, 10 * Mth.DEG_TO_RAD / angle) : 1);
+        previous.set(next);
+        return next;
+    }
+
+    /** Draw outside the left side, then cross to the right only in front of the torso. */
+    private WeaponPlacement weaponPlacement(Ronin.Phase phase, float age, float swing,
+                                              Quaternionf bodyRotation, Vector3f bodyPivot) {
+        Vector3f belt = new Vector3f(.5f, -6.5f * UNIT, -.1f);
+        Vector3f down = new Vector3f(0, -(float)Math.cos(12 * Mth.DEG_TO_RAD), -(float)Math.sin(12 * Mth.DEG_TO_RAD));
+        Vector3f hand = new Vector3f(-.45f, -.35f, 1.1f);
+        Vector3f aim = new Vector3f(-.3f, .8f, .7f);
+        if (phase == Ronin.Phase.SLASH || phase == Ronin.Phase.STORM) {
+            float yaw = phase == Ronin.Phase.SLASH ? Mth.lerp(Mth.clamp(age / 2, 0, 1), 75, -75) * Mth.DEG_TO_RAD
+                    : (float)Math.sin(age * 1.15f) * 70 * Mth.DEG_TO_RAD;
+            aim.set((float)Math.sin(yaw), .15f, (float)Math.cos(yaw));
+        } else if (phase == Ronin.Phase.DASH) {
+            aim.set(-.25f, .1f, 1);
+            hand.set(-.5f, -.35f, 1.2f);
+        } else if (phase == Ronin.Phase.MELEE || phase == Ronin.Phase.RECOVERY_MELEE) {
+            aim.set((float)Math.sin(swing * 1.6f - .4f), .7f, .8f);
+        }
+        Vector3f grip, direction;
+        if (weaponDraw < .34f) {
+            float t = smooth(weaponDraw / .34f);
+            grip = belt.lerp(new Vector3f(.74f, -.3f, 0), t);
+            direction = down;
+        } else if (weaponDraw < .66f) {
+            float t = smooth((weaponDraw - .34f) / .32f);
+            grip = new Vector3f(.74f, -.3f, 0).lerp(new Vector3f(.74f, -.1f, .95f), t);
+            direction = down.lerp(new Vector3f(.95f, .2f, .2f), t).normalize();
+        } else {
+            float t = smooth((weaponDraw - .66f) / .34f);
+            grip = new Vector3f(.74f, -.1f, .95f).lerp(hand, t);
+            direction = new Vector3f(.95f, .2f, .2f).normalize().lerp(aim.normalize(), t).normalize();
+        }
+        grip.mul(enderman.getScale()).rotate(bodyRotation).add(bodyPivot);
+        var rotation = new Quaternionf(bodyRotation).mul(new Quaternionf().rotationTo(0, 1, 0,
+                direction.x, direction.y, direction.z));
+        return new WeaponPlacement(grip, rotation);
+    }
+
     private void put(int index, float x, float y, float z, Quaternionf rotation, CustomModelData tint) {
         pose[index] = new Pose("ronin_enderman_" + PARTS[index], enderman.yBodyRot, local(x, y, z),
                 rotation, new Vector3f(enderman.getScale()), tint);
     }
 
     private void putWeaponAtHilt(Vector3f hiltPosition, Quaternionf rotation) {
-        var scale = new Vector3f(KATANA_SCALE * enderman.getScale());
-        // The native item-display renderer turns item-local X/Z by 180 degrees.
-        Vector3f localHilt = new Vector3f(3.5f * UNIT * KATANA_SCALE, -3.1f * UNIT * KATANA_SCALE, 0);
-        Vector3f modelOrigin = new Vector3f(hiltPosition)
-                .sub(new Vector3f(localHilt).rotate(rotation).mul(enderman.getScale()));
-        pose[PARTS.length] = new Pose("ronin_katana", enderman.yBodyRot, modelOrigin, rotation, scale, null);
+        var scale = katanaScale(enderman.getScale());
+        // The imported model is translated so its real grip is exactly at the item origin.
+        pose[PARTS.length] = new Pose("ronin_katana", enderman.yBodyRot, new Vector3f(hiltPosition), rotation, scale, null);
         pose[PARTS.length + 1] = new Pose("ronin_hilt_marker", enderman.yBodyRot, new Vector3f(hiltPosition),
                 new Quaternionf(rotation), new Vector3f(enderman.getScale()), hiltTint(0));
+    }
+
+    /** Preserve the authored thin 3D geometry without a separate width/depth multiplier. */
+    static Vector3f katanaScale(float entityScale) {
+        return new Vector3f(KATANA_SCALE * entityScale);
     }
 
     private Vector3f local(float x, float y, float z) {

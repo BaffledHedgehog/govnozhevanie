@@ -55,6 +55,7 @@ public final class RoninFixture implements ModInitializer {
     private float beforeClientHit;
     private float beforeSlashHealth;
     private Vec3 beforeRetreat;
+    private int tourTick;
     @Override public void onInitialize() {
         ServerMessageEvents.CHAT_MESSAGE.register((message, sender, bound) -> {
             if (sender.getScoreboardName().equals("GV2RoninTest") && message.signedContent().equals("gv2_ronin_ready")) authenticated = true;
@@ -101,9 +102,10 @@ public final class RoninFixture implements ModInitializer {
         require(ronin.getTarget() == null, "Ronin remains neutral before provocation");
         scene("idle");
         if(Boolean.getBoolean("gv2.roninVisualOnly")){
-            target.discard();var state=Ronin.state(ronin);state.phase=Ronin.Phase.STANCE;state.age=30;
+            target.discard();var state=Ronin.state(ronin);state.phase=Ronin.Phase.IDLE;state.age=0;
             ronin.snapTo(8.5,160,20.5,180,0);ronin.yBodyRot=180;ronin.yHeadRot=180;
-            stage=13;age=0;scene("close-stance");
+            stage=21;age=0;scene("close-idle");
+            if(Boolean.getBoolean("gv2.roninPoseTour")){stage=22;tourTick=0;}
         }
     }
     private void tick() throws Exception {
@@ -113,6 +115,7 @@ public final class RoninFixture implements ModInitializer {
         }
         var state = Ronin.state(ronin);
         require(state != null, "native Ronin has runtime controller");
+        if(stage==22){tour(state);return;}
         age++;
         switch (stage) {
             case 0 -> {
@@ -249,8 +252,9 @@ public final class RoninFixture implements ModInitializer {
                 require(age==3,"retreat dash traverses its path in three ticks");
                 state.close();ronin.setNoAi(true);target.discard();
                 ronin.snapTo(8.5,160,20.5,180,0);ronin.yBodyRot=180;ronin.yHeadRot=180;
-                state.phase=Ronin.Phase.STANCE;state.age=30;stage=13;age=0;scene("close-stance");
+                state.phase=Ronin.Phase.IDLE;state.age=0;stage=21;age=0;scene("close-idle");
             }
+            case 21 -> {if(age>=25){state.phase=Ronin.Phase.STANCE;state.age=30;stage=13;age=0;scene("close-stance");}}
             case 13 -> { if(age>=25){state.phase=Ronin.Phase.CHASE;state.age=10;scene("close-chase");next();} }
             case 14 -> { if(age>=25){state.phase=Ronin.Phase.MELEE;state.age=10;state.swing=1;scene("close-katana");next();} }
             case 15 -> {
@@ -272,6 +276,32 @@ public final class RoninFixture implements ModInitializer {
             } }
             default -> throw new AssertionError("unknown stage");
         }
+    }
+    private void tour(Ronin.State state) throws Exception {
+        var phases=new Ronin.Phase[]{Ronin.Phase.IDLE,Ronin.Phase.DRAW,Ronin.Phase.STANCE,Ronin.Phase.SLASH,
+                Ronin.Phase.DASH_CHARGE,Ronin.Phase.DASH,Ronin.Phase.STORM,Ronin.Phase.MELEE,Ronin.Phase.CHASE,Ronin.Phase.IDLE};
+        int[] duration={12,20,8,3,20,3,24,18,22,12};
+        int cycle=java.util.Arrays.stream(duration).sum();
+        if(tourTick>=cycle*8){require(true,"eight viewing angles cover drawing, attacks, sheathing and real movement");finish(null);return;}
+        int view=tourTick/cycle,local=tourTick%cycle,part=0;
+        while(local>=duration[part])local-=duration[part++];
+        if(tourTick%cycle==0)ronin.snapTo(8.5,160,20.5,0,0);
+        ronin.yBodyRot=0;ronin.yHeadRot=0;ronin.setYRot(0);ronin.setXRot(0);
+        state.phase=phases[part];state.age=local;
+        state.swing=state.phase==Ronin.Phase.STORM||state.phase==Ronin.Phase.SLASH?1:
+                state.phase==Ronin.Phase.MELEE?Math.max(0,1-(local%12)/3f):0;
+        if(state.phase==Ronin.Phase.CHASE||state.phase==Ronin.Phase.MELEE||state.phase==Ronin.Phase.DASH)
+            ronin.move(net.minecraft.world.entity.MoverType.SELF,new Vec3(0,0,state.phase==Ronin.Phase.DASH?2:.05));
+        double angle=Math.toRadians(view*45),radius=4.5;
+        float yaw=(float)Math.toDegrees(Math.atan2(Math.cos(angle),-Math.sin(angle)));
+        float pitch=(float)Math.toDegrees(Math.atan2(.62,radius));
+        if(local==0||local%5==0||state.phase==Ronin.Phase.DASH){
+            player.teleportTo(level,ronin.getX()+Math.cos(angle)*radius,ronin.getY()+.5,
+                    ronin.getZ()+Math.sin(angle)*radius,Set.of(),yaw,pitch,false);
+            Files.writeString(work.resolve("camera.txt"),yaw+","+pitch);
+        }
+        Files.writeString(work.resolve("scene.txt"),"pose-"+state.phase.name().toLowerCase(java.util.Locale.ROOT)+"-"+view);
+        tourTick++;
     }
     private void lifecycle() throws Exception {
         var state = Ronin.state(ronin); state.close(); ronin.setNoAi(true);
