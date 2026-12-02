@@ -14,6 +14,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Observes vanilla HUD and authoritative movement packets for the isolated flight client. */
 @Mixin(ClientPacketListener.class)
 abstract class DragonFlightClientMixin {
+    @Inject(method = "handleParticleEvent", at = @At("TAIL"))
+    private void gv2$recordExhaust(net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket packet, CallbackInfo callback) {
+        if (Minecraft.getInstance().isSameThread()) DragonFlightClientProbe.recordExhaust(packet);
+    }
+
     @Inject(method = "setActionBarText", at = @At("TAIL"))
     private void gv2$recordActionBar(ClientboundSetActionBarTextPacket packet, CallbackInfo callback) {
         Minecraft minecraft = Minecraft.getInstance();

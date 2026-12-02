@@ -51,11 +51,35 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
     private boolean thirdPersonShot, midflightShot, emptyChargeShot, emptyHudShot;
     private boolean chestRemovalSeen;
     private boolean hudLayoutValid = true, lockedRefillSeen, fullRefillSeen;
+    private int exhaustPackets, exhaustPairs;
+    private boolean exhaustValid = true, exhaustShot;
+    private net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket firstJet;
 
     @Override public void onInitializeClient() {
         active = this;
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         System.out.println("[dragon-flight-client] waiting for GV2BloomTest and flight fixture");
+    }
+
+    /** Observe the actual directed particle packets received by the vanilla client. */
+    public static void recordExhaust(net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket packet) {
+        DragonFlightClientProbe probe = active;
+        if (probe == null || packet.particle().getType() != net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK) return;
+        probe.exhaustPackets++;
+        probe.exhaustValid &= packet.count() == 0 && packet.overrideLimiter()
+                && Math.abs(packet.yDist() + .5) < 1e-6
+                && Math.abs(packet.xMaxSpeed() - 1) < 1e-6
+                && Math.abs(packet.yMaxSpeed() - 1) < 1e-6
+                && Math.abs(packet.zMaxSpeed() - 1) < 1e-6
+                && Math.abs(Math.hypot(packet.xDist(), packet.zDist()) - Math.sqrt(.2225)) < 1e-6;
+        if (probe.firstJet == null) { probe.firstJet = packet; return; }
+        var first = probe.firstJet;
+        Vec3 span = new Vec3(first.x() - packet.x(), first.y() - packet.y(), first.z() - packet.z());
+        Vec3 mean = new Vec3((first.xDist() + packet.xDist()) / 2, 0, (first.zDist() + packet.zDist()) / 2);
+        probe.exhaustValid &= Math.abs(span.length() - .36) < 1e-6 && Math.abs(span.y) < 1e-6
+                && Math.abs(mean.length() - .25) < 1e-6 && Math.abs(span.dot(mean)) < 1e-6;
+        probe.exhaustPairs++;
+        probe.firstJet = null;
     }
 
     /** Client mixin callback for the vanilla action-bar packet. */
@@ -252,6 +276,9 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
         drive(mc, true, true, true);
         int elapsed = ticks - flightStartTick;
         maxFlightDistance = Math.max(maxFlightDistance, flightStart.distanceTo(mc.player.position()));
+        if (elapsed == 20) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        if (!exhaustShot && elapsed >= 24) { capture(mc, "dragon-flight-exhaust.png"); exhaustShot = true; }
+        if (elapsed == 28) mc.options.setCameraType(CameraType.FIRST_PERSON);
         if (!midflightShot && elapsed >= 40) {
             require(lastCharge != null && lastCharge > 0.0 && lastCharge < 100.0,
                     "midflight HUD did not show decreasing charge: " + lastActionBar);
@@ -334,6 +361,8 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
         result.put("glass_exhaustion_sound_count", glassBreakCount - baselineGlassCount);
         require(thirdPersonShot && midflightShot && emptyChargeShot && emptyHudShot,
                 "one or more required screenshots are missing");
+        require(exhaustShot && exhaustPackets >= 180 && exhaustPairs >= 90 && exhaustValid,
+                "missing or invalid paired MK2 exhaust: " + exhaustPackets + " packets, " + exhaustPairs + " pairs");
         finish(mc, "PASS", "native-key flight, exhaustion, landing and HUD checks passed");
     }
 
@@ -397,6 +426,10 @@ public final class DragonFlightClientProbe implements ClientModInitializer {
         result.put("phase", phase);
         result.put("dragon_shoot_sounds", dragonShootCount - baselineShootCount);
         result.put("glass_exhaustion_sounds", glassBreakCount - baselineGlassCount);
+        result.put("exhaust_particle_packets", exhaustPackets);
+        result.put("exhaust_pairs", exhaustPairs);
+        result.put("paired_exhaust_valid", exhaustValid);
+        result.put("exhaust_screenshot", exhaustShot ? "dragon-flight-exhaust.png" : "");
         result.put("hud_samples", hudSamples);
         result.put("screenshots", List.of(thirdPersonShot ? "dragon-flight-third-person.png" : "",
                 midflightShot ? "dragon-flight-midflight.png" : "",

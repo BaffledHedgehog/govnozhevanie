@@ -24,7 +24,6 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.particles.PowerParticleOption;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
@@ -128,15 +127,28 @@ public final class DragonChestplate extends SimplePolymerItem {
         player.setDeltaMovement(motion);
         player.syncVelocity = true;
         serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
-        Vec3 feet = player.position().add(0, 0.08, 0);
-        serverLevel.sendParticles(PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F), feet.x, feet.y, feet.z,
-                2, 0.3, 0.06, 0.3, 0.005);
+        thrustParticles(serverPlayer);
         if (state.charge == 0) {
             state.exhausted = true;
             playExhaustion(player, state);
             state.flying = false;
         }
         updateHud(serverPlayer, equipped, state.charge, state.exhausted);
+    }
+
+    /** Full Techno MK2 horizontal exhaust: two rear chest ports, independent of look pitch. */
+    private static void thrustParticles(ServerPlayer player) {
+        Vec3 forward = Vec3.directionFromRotation(0, player.getYRot());
+        Vec3 left = new Vec3(forward.z, 0, -forward.x);
+        Vec3 back = player.position().add(0, .8, 0).add(forward.scale(-.1));
+        for (int side = 1; side >= -1; side -= 2) {
+            Vec3 origin = back.add(left.scale(.18 * side));
+            // Count zero sends one directed spark. Use a vector, rather than
+            // the legacy command's absolute delta, so distant coordinates cannot skew the jet.
+            Vec3 velocity = left.scale(.4 * side).add(0, -.5, 0).add(forward.scale(-.25));
+            player.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, true, false,
+                    origin.x, origin.y, origin.z, 0, velocity.x, velocity.y, velocity.z, 1);
+        }
     }
 
     private static void updateHud(ServerPlayer player, boolean equipped, int charge, boolean locked) {

@@ -1,0 +1,89 @@
+{
+  "status": "PASS",
+  "checked_at_utc": "2026-12-02T12:34:50.737900+00:00",
+  "jar_sha256": "15d69b97f873b1c90640c9f1642dcc344fcbdace2356e40f8e48245ed3fe236e",
+  "full_offline_build": "PASS (including generationRulesTest)",
+  "reference": "skywars2_last/luckywars-mod/src/main/java/me/skywars2/game/items/armor/LbcTechnoFlight.java: particles(false), MK2 chest",
+  "emission": {
+    "type": "minecraft:electric_spark",
+    "ports_per_tick": 2,
+    "body_relative_ports": [
+      [
+        -0.18,
+        0.8,
+        -0.1
+      ],
+      [
+        0.18,
+        0.8,
+        -0.1
+      ]
+    ],
+    "body_relative_velocities": [
+      [
+        -0.4,
+        -0.5,
+        -0.25
+      ],
+      [
+        0.4,
+        -0.5,
+        -0.25
+      ]
+    ],
+    "pitch_independent": true,
+    "override_particle_limiter": true,
+    "adaptation": "Reference local delta reduced to a direction vector; world coordinates cannot change exhaust velocity."
+  },
+  "real_client": {
+    "equippable_asset": "govnoshevanie2:dragon",
+    "equippable_component": true,
+    "game_mode": "SURVIVAL",
+    "fixture_position": "(0.5, 201.0, -7.5)",
+    "initial_health": 20.0,
+    "held_jump_air_ticks_without_boost": 5,
+    "charge_after_held_jump": 100.0,
+    "flight_start": "(0.5, 202.3453054896664, -5.341555713990159)",
+    "flight_start_tick": 401,
+    "dragon_shoot_sounds": 1,
+    "exhaustion_tick": 500,
+    "flight_ticks_to_exhaustion": 99,
+    "extra_position_corrections": 0,
+    "position_correction_rows": [],
+    "takeoff_growl_count": 1,
+    "flight_flap_count": 34,
+    "maximum_distance": 249.64769497605673,
+    "landed_naturally": true,
+    "health_after_landing": 20.0,
+    "exhaustion_sound_count": 1,
+    "single_icon_integer_tick_hud": true,
+    "locked_refill_red_until_full": true,
+    "hud_cleared_after_unequip": true,
+    "dragon_shoot_sound_count": 1,
+    "glass_exhaustion_sound_count": 1,
+    "status": "PASS",
+    "message": "native-key flight, exhaustion, landing and HUD checks passed",
+    "ticks": 752,
+    "phase": 7,
+    "glass_exhaustion_sounds": 1,
+    "exhaust_particle_packets": 200,
+    "exhaust_pairs": 100,
+    "paired_exhaust_valid": true,
+    "exhaust_screenshot": "dragon-flight-exhaust.png",
+    "screenshots": [
+      "dragon-flight-third-person.png",
+      "dragon-flight-midflight.png",
+      "dragon-flight-empty-charge.png",
+      "dragon-flight-refill.png",
+      "dragon-flight-empty-hud.png"
+    ]
+  },
+  "renderer": "Minecraft 26.3 + Sodium 0.9.2",
+  "server_stopped_cleanly": true,
+  "fixture_restored": true,
+  "remote_deployed": false,
+  "screenshot": "dragon-flight-exhaust.png",
+  "temporary_cleanup": "Blocked by tool policy (blocked by policy); compiled probes and temporary backup jars remain in .tools/dragon-flight-check.",
+  "local_deployed": false,
+  "deployment_note": "The local gameplay server is running; verified build was not installed."
+}
