@@ -8,6 +8,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.Hopper;
@@ -20,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Keep vanilla ticking and redstone gates; accelerate only native transfer operations. */
 @Mixin(value = HopperBlockEntity.class, priority = 1100)
@@ -35,6 +38,20 @@ abstract class HopperEnhancerMixin {
     @ModifyVariable(method = "setCooldown", at = @At("HEAD"), argsOnly = true)
     private int gv2$fastCooldown(int cooldown) {
         return HopperEnhancers.enhanced((HopperBlockEntity) (Object) this) ? Math.min(1, cooldown) : cooldown;
+    }
+    @Inject(method = "entityInside", at = @At("HEAD"), cancellable = true)
+    private static void gv2$immediatePickup(Level world, BlockPos pos, BlockState state, Entity entity,
+                                           HopperBlockEntity hopper, CallbackInfo ci) {
+        if (!(world instanceof ServerLevel) || !(entity instanceof ItemEntity item)
+                || !HopperEnhancers.enhanced(hopper)) return;
+        // Contact intake is independent of the output cooldown. Native entityInside
+        // calls tryMoveItems, which skips intake after a transfer in the same tick
+        // and can also cause another output transfer. Keep output on the native ticker.
+        ci.cancel();
+        if (!state.getValue(HopperBlock.ENABLED) || item.isRemoved() || item.getItem().isEmpty()
+                || !item.getBoundingBox().move(-pos.getX(), -pos.getY(), -pos.getZ()).intersects(hopper.getSuckAabb())
+                || !hopper.hasAnyMatching(stack -> stack.isEmpty() || stack.getCount() < stack.getMaxStackSize())) return;
+        HopperBlockEntity.addItem(hopper, item);
     }
     @Inject(method = "ejectItems", at = @At("HEAD"), cancellable = true)
     private static void gv2$pushStack(Level world, BlockPos pos, HopperBlockEntity hopper, CallbackInfoReturnable<Boolean> cir) {

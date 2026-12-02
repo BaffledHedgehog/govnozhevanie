@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "checks": [
+    "collision collects the whole stack immediately after this tick's output transfer",
+    "repeated collision with a collected entity cannot duplicate its stack",
+    "pickup does not perform an extra output transfer",
+    "ordinary hopper retains its native cooldown",
+    "redstone-disabled enhanced hopper does not collect",
+    "removing redstone lock permits immediate whole-stack intake",
+    "partial pickup preserves the exact remainder without duplicates",
+    "incompatible item components are never merged",
+    "full hopper leaves the item entity intact",
+    "idle enhanced hopper collects a fresh 64-item entity in the first native world tick"
+  ],
+  "failures": [],
+  "date": "2026-12-02",
+  "baseline_commit": "b883f8e",
+  "baseline_reproduction": "Native entityInside did not collect after a successful output transfer in the same game tick because the enhanced hopper still had cooldown 1. Collection of 64 items from air already worked on the next native world tick.",
+  "jar_sha256": "c317978a64f69f7fc4ef3099215d1859e799fb3f04a5fabe6627d18f7e0009b1",
+  "runtime": {
+    "minecraft": "26.3",
+    "lithium": "0.26.3+mc26.3",
+    "server_heap": "2 GiB",
+    "active_processors": 2,
+    "priority": "below normal",
+    "native_ticks": 41,
+    "pickup_after_idle_ticks": 1,
+    "player_pickup_delay_on_test_items": 40
+  },
+  "cleanup": "Fixture blocks and containers restored; temporary entities removed; owned forceload removed; server stopped and database queue drained. Deletion of temporary compilation/probe/log files was rejected by approval policy (blocked by policy). No bypass attempted."
+}
