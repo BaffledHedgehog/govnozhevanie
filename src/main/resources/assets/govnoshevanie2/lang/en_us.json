@@ -1,4 +1,5 @@
 {
+  "item.govnoshevanie2.steel_armor.description": "Projectile protection: 10% per piece, up to 40% per set.",
   "death.attack.minecart_collision": "%1$s was hit by a minecart",
   "death.attack.minecart_collision.entity": "%1$s was hit by a minecart carrying %2$s",
   "death.attack.minecart_collision.player": "%1$s was hit by %2$s's minecart",

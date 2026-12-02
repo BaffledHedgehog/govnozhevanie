@@ -5,6 +5,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.core.component.DataComponents;
@@ -26,6 +28,11 @@ import java.util.Map;
 
 /** Native component-based steel gear; Polymer substitutes only its client-side item model. */
 public final class SteelEquipment {
+    private static final TagKey<Item> STEEL_ARMOR = TagKey.create(Registries.ITEM,
+            Govnoshevanie2.id("steel_armor"));
+    private static final EquipmentSlot[] ARMOR_SLOTS = {
+            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+    };
     private static final TagKey<Item> REPAIRS = TagKey.create(Registries.ITEM,
             Govnoshevanie2.id("repairs_steel_gear"));
     private static final TagKey<Block> MINEABLE = ToolMaterial.NETHERITE.incorrectBlocksForDrops();
@@ -38,6 +45,15 @@ public final class SteelEquipment {
             REPAIRS, net.minecraft.resources.ResourceKey.create(EquipmentAssets.ROOT_ID, Govnoshevanie2.id("steel")));
 
     private SteelEquipment() {}
+
+    /** Independent reduction after native armor, enchantments and resistance. */
+    public static float projectileDamage(LivingEntity wearer, DamageSource source, float damage) {
+        if (damage <= 0 || !source.is(DamageTypeTags.IS_PROJECTILE)) return damage;
+        int pieces = 0;
+        for (int i = 0; i < ARMOR_SLOTS.length; i++)
+            if (wearer.getItemBySlot(ARMOR_SLOTS[i]).is(STEEL_ARMOR)) pieces++;
+        return damage * (1.0F - pieces * .1F);
+    }
 
     public static Map<String, Item> registerItems() {
         Map<String, Item> items = new LinkedHashMap<>();
@@ -101,7 +117,8 @@ public final class SteelEquipment {
     private static Item.Properties armor(Item.Properties properties, ArmorType type) {
         int netheriteDurability = type.getDurability(ArmorMaterials.NETHERITE.durability());
         int steelDurability = Math.round(netheriteDurability * 1.3f);
-        return properties.humanoidArmor(ARMOR, type).durability(steelDurability).fireResistant();
+        return Content.withDescriptions(properties.humanoidArmor(ARMOR, type).durability(steelDurability).fireResistant(),
+                "item.govnoshevanie2.steel_armor.description");
     }
 
     private static Item clientItem(String id) {

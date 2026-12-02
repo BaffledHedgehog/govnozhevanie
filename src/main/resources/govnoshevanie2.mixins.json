@@ -177,7 +177,8 @@
     "MinecartOldAutoPickupMixin",
     "MinecartNewAutoPickupMixin",
     "CrafterEjectionMixin",
-    "CrafterEjectionVelocityMixin"
+    "CrafterEjectionVelocityMixin",
+    "SteelArmorProjectileMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "damage source is native arrow projectile damage",
+      "passed": true
+    },
+    {
+      "name": "projectile steel pieces=0",
+      "passed": true,
+      "expected": 20.0,
+      "netheriteDamage": 20.0,
+      "steelDamage": 20.0
+    },
+    {
+      "name": "projectile steel pieces=1",
+      "passed": true,
+      "expected": 17.568018,
+      "netheriteDamage": 19.52002,
+      "steelDamage": 17.567993
+    },
+    {
+      "name": "projectile steel pieces=2",
+      "passed": true,
+      "expected": 12.617139,
+      "netheriteDamage": 15.771423,
+      "steelDamage": 12.617126
+    },
+    {
+      "name": "projectile steel pieces=3",
+      "passed": true,
+      "expected": 7.1153135,
+      "netheriteDamage": 10.164734,
+      "steelDamage": 7.1152954
+    },
+    {
+      "name": "projectile steel pieces=4",
+      "passed": true,
+      "expected": 4.3200073,
+      "netheriteDamage": 7.200012,
+      "steelDamage": 4.3200073
+    },
+    {
+      "name": "protection_iv_plus_resistance_then_steel",
+      "passed": true,
+      "nativePostProtectionResistance": 2.0736084,
+      "steelDamage": 1.2441406
+    },
+    {
+      "name": "generic_damage_unchanged",
+      "passed": true,
+      "netheriteDamage": 20.0,
+      "steelDamage": 20.0
+    },
+    {
+      "name": "fall_damage_unchanged",
+      "passed": true,
+      "netheriteDamage": 20.0,
+      "steelDamage": 20.0
+    },
+    {
+      "name": "held_steel_armor_has_no_bonus",
+      "passed": true,
+      "netheriteDamage": 20.0,
+      "steelDamage": 20.0
+    }
+  ],
+  "ticks": 82,
+  "jar_sha256": "78a7ac579d159153e0b88ddbbacc477b97276545d1384bc3e905a8ba866e9014"
+}

@@ -1,4 +1,5 @@
 {
+  "item.govnoshevanie2.steel_armor.description": "Защита от снарядов: 10% за часть, до 40% за комплект.",
   "death.attack.minecart_collision": "%1$s сбит вагонеткой",
   "death.attack.minecart_collision.entity": "%1$s сбит вагонеткой с пассажиром %2$s",
   "death.attack.minecart_collision.player": "%1$s сбит вагонеткой игрока %2$s",

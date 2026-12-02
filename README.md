@@ -312,3 +312,5 @@ Unloading frames create drops at rest inside their occupied cell. Furnace recipe
 Steel tools and armor use their native item categories, including sword sweeps and full amethyst-cluster harvesting for steel pickaxes. Blood Wand retains its specific enchantment allow-list. Dragon chestplate exhaust uses 26.3 power-bearing dragon-breath particle options at the existing paired jet positions.
 
 Laser displays remain in the viewer?s loaded entity section while the mesh is translated into world coordinates. Shift-breaking an exchanger selects its intact former partner as the pending endpoint; cancelled and ordinary breaks retain the previous pending choice.
+
+Each worn steel armor piece separately reduces remaining projectile damage by 10%, linearly up to 40% for four pieces, after native armor, enchantments and resistance. Generic/fall damage and steel armor held in hand receive no bonus.
