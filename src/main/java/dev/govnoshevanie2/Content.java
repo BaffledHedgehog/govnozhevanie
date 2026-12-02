@@ -197,6 +197,8 @@ public final class Content {
         summonMob("phaseleon_zombie", EntityTypes.ZOMBIE, PhaseleonZombie::prepareSummon);
         summonMob("resonant_creeper", EntityTypes.CREEPER, ResonantCreeper::prepareSummon);
         summonMob("crimson_wither_skeleton", EntityTypes.WITHER_SKELETON, CrimsonWitherSkeleton::prepareSummon);
+        summonMob("ronin", EntityTypes.ENDERMAN, Ronin::prepareSummon);
+        summonMob("ronin_clone", EntityTypes.ENDERMAN, Ronin::prepareCloneSummon);
         summonMob("player_corpse", EntityTypes.MANNEQUIN, PlayerCorpses::prepareSummon);
         summonMob("phantom_dragon", EntityTypes.ENDER_DRAGON, EndDragonMechanics::preparePhantomSummon);
         summonMob("dragon_endermite", EntityTypes.ENDERMITE, EndDragonMechanics::prepareMiteSummon);

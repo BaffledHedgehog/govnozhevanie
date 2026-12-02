@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "checked_at_utc": "2026-12-02T01:42:27.614166+00:00",
+  "server": {
+    "status": "PASS",
+    "checks": [
+      "real client authenticated",
+      "fixture floor starts in air",
+      "summon guarantees 80-health Ronin",
+      "native summon tab completion",
+      "Ronin remains neutral before provocation",
+      "native Ronin has runtime controller",
+      "actual client attack on interaction hitbox damages the native Ronin",
+      "NBT reload preserves Ronin selection and actual health",
+      "clone summon records both forced variant and clone role",
+      "clone groups persist through native world saves",
+      "owner death immediately dissolves loaded shadows",
+      "no native pearls, carried blocks or clone item loot"
+    ],
+    "player_clone_kills": 0,
+    "storm_ticks": 0
+  },
+  "client": {
+    "error": null,
+    "max_limb_displays": 22,
+    "unique_warning_lines": 0,
+    "unique_katanas": 2,
+    "scenes": "[close-stance, close-chase, close-katana, pick-hit, close-katana-off, close-scope]"
+  },
+  "renderer": "Minecraft 26.3 + Sodium 0.9.2 + Nvidium 0.4.4-beta7",
+  "jar_sha256": "cda0191416b4d51e033c18ae8bef20e1be2bbdd287dd1a28022e805cf5e8ac0a",
+  "hilt_white_core_pixels_on": 199,
+  "hilt_white_core_pixels_off": 0,
+  "shader_program_variants": 180,
+  "shader_positive_material_reads": 861,
+  "sodium_versions": [
+    "0.9.2",
+    "0.9.4-beta.2"
+  ],
+  "server_stopped_cleanly": true,
+  "remote_deployed": false
+}

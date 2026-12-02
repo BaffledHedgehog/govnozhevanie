@@ -35,6 +35,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         PhaseleonZombie.initialize();
         ResonantCreeper.initialize();
         CrimsonWitherSkeleton.initialize();
+        Ronin.initialize();
         BloodWandItem.initialize();
         Resonance.initialize();
         PackagerItem.initialize();

@@ -15,5 +15,6 @@ public abstract class EntityTrackingMixin {
         PhaseleonZombie.prepareTracking(entity);
         dev.govnoshevanie2.ResonantCreeper.prepareTracking(entity);
         dev.govnoshevanie2.CrimsonWitherSkeleton.prepareTracking(entity);
+        dev.govnoshevanie2.Ronin.prepareTracking(entity);
     }
 }

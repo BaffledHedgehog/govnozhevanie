@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "govnoshevanie2:item/ronin_warning_band_inner",
+    "texture": {
+      "sprite": "govnoshevanie2:item/ronin_warning_band_inner",
+      "force_translucent": true
+    }
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        8,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#texture",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#texture",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

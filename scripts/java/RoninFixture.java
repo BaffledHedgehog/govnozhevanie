@@ -1,0 +1,316 @@
+package dev.govnoshevanie2;
+
+import com.google.gson.Gson;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enderman;
+import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/** Isolated native combat and real-client fixture. No production diagnostics/commands. */
+public final class RoninFixture implements ModInitializer {
+    private final Path work = Path.of(System.getProperty("gv2.roninWork"));
+    private final ArrayList<String> checks = new ArrayList<>();
+    private final LinkedHashMap<BlockPos, BlockState> floor = new LinkedHashMap<>();
+    private final HashMap<Long, Boolean> forced = new HashMap<>();
+    private final ArrayList<Entity> spawned = new ArrayList<>();
+    private MinecraftServer server;
+    private ServerLevel level;
+    private ServerPlayer player;
+    private Enderman ronin;
+    private Husk target;
+    private int stage, age, timeout, stormTicks, meleeTicks, recoveryTicks, cloneKills;
+    private boolean authenticated, done, sawRecovery;
+    private Vec3 anchor;
+    private float beforeClientHit;
+    @Override public void onInitialize() {
+        ServerMessageEvents.CHAT_MESSAGE.register((message, sender, bound) -> {
+            if (sender.getScoreboardName().equals("GV2RoninTest") && message.signedContent().equals("gv2_ronin_ready")) authenticated = true;
+        });
+        ServerLifecycleEvents.SERVER_STARTED.register(s -> { server = s; level = s.overworld(); });
+        ServerTickEvents.END_SERVER_TICK.register(s -> {
+            if (done || server == null) return;
+            try {
+                if (++timeout > 3500) throw new AssertionError("fixture timeout at stage " + stage);
+                if (!authenticated) return;
+                if (player == null) { setup(); return; }
+                tick();
+            } catch (Throwable failure) { finish(failure); }
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(s -> { if (!done) finish(new AssertionError("server stopped early")); });
+    }
+    private void setup() throws Exception {
+        player = server.getPlayerList().getPlayerByName("GV2RoninTest");
+        require(player != null, "real client authenticated");
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+            long key = ChunkPos.pack(x, z);
+            forced.put(key, level.getForceLoadedChunks().contains(key)); level.setChunkForced(x, z, true); level.getChunk(x, z);
+        }
+        for (int x = -16; x < 32; x++) for (int z = -16; z < 32; z++) {
+            var at = new BlockPos(x, 159, z);
+            require(level.getBlockState(at).isAir(), "fixture floor starts in air");
+            floor.put(at, level.getBlockState(at)); level.setBlock(at, Blocks.SMOOTH_STONE.defaultBlockState(), 2);
+        }
+        player.setGameMode(GameType.CREATIVE);
+        player.getAbilities().flying=true; player.onUpdateAbilities();
+        player.teleportTo(level, 8.5, 162, -5.5, Set.of(), 0, 7, false);
+        target = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
+        target.setNoAi(true); target.setPersistenceRequired();
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000); target.setHealth(target.getMaxHealth());
+        target.snapTo(8.5, 160, 8.5, 180, 0); level.addFreshEntity(target); spawned.add(target);
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "summon gv2:ronin 8.5 160 20.5 {PersistenceRequired:1b}");
+        ronin = level.getEntitiesOfClass(Enderman.class, new AABB(-16, 160, -16, 32, 164, 32), Ronin::isRonin).getFirst();
+        spawned.add(ronin); anchor = ronin.position();
+        ronin.setNoAi(true);
+        require(ronin.getMaxHealth() == 80 && ronin.getHealth() == 80, "summon guarantees 80-health Ronin");
+        var completions = server.getCommands().getDispatcher().getCompletionSuggestions(
+                server.getCommands().getDispatcher().parse("summon gv2:ro", server.createCommandSourceStack())).join();
+        require(completions.getList().stream().anyMatch(x -> x.getText().equals("gv2:ronin")), "native summon tab completion");
+        require(ronin.getTarget() == null, "Ronin remains neutral before provocation");
+        scene("idle");
+        if(Boolean.getBoolean("gv2.roninVisualOnly")){
+            target.discard();var state=Ronin.state(ronin);state.phase=Ronin.Phase.STANCE;state.age=30;
+            ronin.snapTo(8.5,160,20.5,180,0);ronin.yBodyRot=180;ronin.yHeadRot=180;
+            stage=13;age=0;scene("close-stance");
+        }
+    }
+    private void tick() throws Exception {
+        if(!target.isRemoved()){target.setHealth(target.getMaxHealth()); target.setDeltaMovement(Vec3.ZERO);}
+        var state = Ronin.state(ronin);
+        require(state != null, "native Ronin has runtime controller");
+        age++;
+        switch (stage) {
+            case 0 -> {
+                if (age < 25) return;
+                ronin.setNoAi(false); anchor = ronin.position();
+                var path=new net.minecraft.world.level.pathfinder.Path(List.of(
+                        new net.minecraft.world.level.pathfinder.Node(ronin.blockPosition().getX(),160,ronin.blockPosition().getZ()),
+                        new net.minecraft.world.level.pathfinder.Node(ronin.blockPosition().getX()+3,160,ronin.blockPosition().getZ())),
+                        ronin.blockPosition().east(3),true);
+                ronin.getNavigation().moveTo(path,1);
+                state.tick();
+                require(ronin.getNavigation().getPath()==path&&!path.isDone(),"neutral controller preserves native wandering navigation");
+                ronin.hurtServer(level, level.damageSources().mobAttack(target), 1);
+                require(state.phase == Ronin.Phase.DRAW, "melee provocation starts draw instead of vanilla melee");
+                next(); scene("draw");
+            }
+            case 1 -> {
+                if (state.phase == Ronin.Phase.STANCE) {
+                    require(age == 20, "draw animation lasts exactly twenty ticks");
+                    next(); scene("stance");
+                }
+            }
+            case 2 -> {
+                require(ronin.position().distanceToSqr(anchor) < 1, "stance holds position");
+                if (state.phase == Ronin.Phase.STORM) {
+                    require(age == 60, "uninterrupted stance lasts three seconds");
+                    next(); scene("storm");
+                }
+            }
+            case 3 -> {
+                if (state.phase == Ronin.Phase.STORM) { stormTicks++; return; }
+                require(stormTicks >= 113, "all forty delayed sword sweeps finish before next phase");
+                require(state.phase == Ronin.Phase.CHASE || state.phase == Ronin.Phase.MELEE, "storm exits toward normal melee");
+                next();
+            }
+            case 4 -> {
+                if (state.phase != Ronin.Phase.MELEE) return;
+                state.target = target;
+                float health = ronin.getHealth();
+                var arrow = new Arrow(EntityTypes.ARROW, level); arrow.setOwner(target);
+                ronin.hurtServer(level, level.damageSources().arrow(arrow, target), 6);
+                require(ronin.getHealth() == health, "Ronin dodges projectile damage");
+                require(state.phase == Ronin.Phase.DASH_CHARGE, "projectile in melee arms rectangle counter");
+                require(ronin.distanceToSqr(target) <= 100.1, "counter teleport lands within ten blocks of attacker");
+                next(); scene("rectangle");
+            }
+            case 5 -> {
+                if (state.phase != Ronin.Phase.DASH) return;
+                require(age == 20, "rectangle warning lasts twenty ticks");
+                next(); scene("dash");
+            }
+            case 6 -> {
+                if (state.phase == Ronin.Phase.DASH) return;
+                require(age == 3, "dash movement lasts three ticks");
+                next();
+            }
+            case 7 -> {
+                if (state.phase == Ronin.Phase.MELEE) meleeTicks++;
+                if (state.phase != Ronin.Phase.ORBIT) return;
+                require(meleeTicks >= 59, "normal sword melee runs for three seconds");
+                next(); scene("clones");
+            }
+            case 8 -> {
+                var group = RoninClones.get(level).group(ronin.getUUID());
+                if (group != null) {
+                    for (var id : List.copyOf(group.clones)) {
+                        if (!(level.getEntity(id) instanceof Enderman clone)) continue;
+                        require(clone.getMaxHealth() == 1, "shadow clones have one health");
+                        Vec3 before = clone.position();
+                        require(!clone.teleport(before.x + 1, before.y, before.z), "clone cannot teleport");
+                        clone.hurtServer(level, level.damageSources().playerAttack(player), 100);
+                        require(!clone.isAlive(), "real player damage kills native clone"); cloneKills++;
+                    }
+                }
+                if (state.phase != Ronin.Phase.DASH_CHARGE) return;
+                require(cloneKills == 15, "fifteen real player clone kills trigger counter");
+                require(RoninClones.get(level).group(ronin.getUUID()) == null, "retired clone group leaves no saved orphan membership");
+                next();
+            }
+            case 9 -> {
+                if (state.phase == Ronin.Phase.RECOVERY_MELEE) { sawRecovery = true; recoveryTicks++; }
+                if (!sawRecovery || state.phase != Ronin.Phase.DRAW) return;
+                require(recoveryTicks == 140, "post-clone melee lasts seven seconds then returns to stance cycle");
+                next();
+            }
+            case 10 -> {
+                // Verify broad-phase effects can never damage items or unrelated endermen.
+                state.close(); ronin.setNoAi(true);
+                target.snapTo(8.5,160,8.5,0,0);
+                target.setInvulnerableTime(0);
+                float before = target.getHealth();
+                Set<Integer> hits = new HashSet<>();
+                RoninBlade.hit(ronin, new Vec3(8.5,161,4.5), new Vec3(8.5,161,7.5), .1,.1,10,hits);
+                require(target.getHealth() == before, "blade never damages ahead of its swept segment");
+                RoninBlade.hit(ronin, new Vec3(8.5,161,7.5), new Vec3(8.5,161,10.5), .1,.1,10,hits);
+                require(target.getHealth() < before, "blade damages only when crossing target hitbox");
+                float after = target.getHealth();
+                target.setInvulnerableTime(0);
+                RoninBlade.hit(ronin, new Vec3(8.5,161,7.5), new Vec3(8.5,161,10.5), .1,.1,10,hits);
+                require(target.getHealth() == after, "one blade cannot hit the same target twice");
+                ronin.setNoAi(false); state.target = target; target.snapTo(-13,160,-13,0,0);
+                state.enter(Ronin.Phase.MELEE); next();
+            }
+            case 11 -> {
+                require(state.phase == Ronin.Phase.CHASE, "distant target starts Naruto chase");
+                require(ronin.getTarget() == target, "chase retains aggro outside twenty blocks");
+                require(ronin.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(Govnoshevanie2.id("ronin_chase")), "chase adds forty-percent speed modifier");
+                scene("chase"); next();
+            }
+            case 12 -> {
+                if (age >= 20) {
+                    state.close(); ronin.setNoAi(true); target.discard();
+                    ronin.snapTo(8.5,160,20.5,180,0); ronin.yBodyRot=180; ronin.yHeadRot=180;
+                    state.phase=Ronin.Phase.STANCE; state.age=30;
+                    scene("close-stance"); next();
+                }
+            }
+            case 13 -> { if(age>=25){state.phase=Ronin.Phase.CHASE;state.age=10;scene("close-chase");next();} }
+            case 14 -> { if(age>=25){state.phase=Ronin.Phase.MELEE;state.age=10;state.swing=1;scene("close-katana");next();} }
+            case 15 -> {
+                if(age==20){state.swing=0;scene("close-katana-off");}
+                if(age>=45){
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Content.REACTING_SPYGLASS));
+                state.phase=Ronin.Phase.STANCE;scene("close-scope");next();
+            } }
+            case 16 -> { if(age>=35){
+                TelescopeVision.stop(player,true);
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+                beforeClientHit=ronin.getHealth();scene("pick-hit");
+                player.teleportTo(level,ronin.getX(),ronin.getY(),ronin.getZ()-2.5,Set.of(),0,0,false);
+                Files.writeString(work.resolve("camera.txt"),"0,0"); next();
+            } }
+            case 17 -> { if(age>=15){
+                require(ronin.getHealth()<beforeClientHit,"actual client attack on interaction hitbox damages the native Ronin");
+                lifecycle();finish(null);
+            } }
+            default -> throw new AssertionError("unknown stage");
+        }
+    }
+    private void lifecycle() throws Exception {
+        var state = Ronin.state(ronin); state.close(); ronin.setNoAi(true);
+        var savedRonin = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING,level.registryAccess());
+        ronin.saveWithoutId(savedRonin);
+        var reload = EntityTypes.ENDERMAN.create(level,EntitySpawnReason.COMMAND);
+        reload.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,level.registryAccess(),savedRonin.buildResult()));
+        Ronin.prepareTracking(reload);
+        require(Ronin.isRonin(reload) && reload.getHealth() == ronin.getHealth() && reload.getMaxHealth() == 80,
+                "NBT reload preserves Ronin selection and actual health");
+        if(eu.pb4.polymer.core.api.entity.PolymerEntity.get(reload) instanceof RoninPresentation presentation) presentation.close();
+        Ronin.state(reload).close(); reload.discard();
+        var saved = new net.minecraft.nbt.CompoundTag();
+        Ronin.prepareCloneSummon(saved);
+        require(saved.getCompoundOrEmpty(net.fabricmc.fabric.api.attachment.v1.AttachmentTarget.NBT_ATTACHMENT_KEY).size() >= 2,
+                "clone summon records both forced variant and clone role");
+        var owner = ronin.getUUID();
+        var groups = RoninClones.get(level); var group = groups.start(owner);
+        var clone = EntityTypes.ENDERMAN.create(level, EntitySpawnReason.COMMAND);
+        var data = new net.minecraft.nbt.CompoundTag(); Ronin.prepareCloneSummon(data);
+        clone.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,level.registryAccess(),data));
+        clone.snapTo(8.5,160,12.5,0,0); level.addFreshEntity(clone); spawned.add(clone);
+        groups.add(owner, clone.getUUID());
+        // Test the saved group itself round-trips through the native SavedData write path.
+        level.getDataStorage().saveAndJoin();
+        var groupFile=server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("dimensions/minecraft/overworld/data/govnoshevanie2/ronin_clones.dat");
+        require(Files.exists(groupFile), "clone groups persist through native world saves");
+        ronin.setCarriedBlock(Blocks.DIAMOND_BLOCK.defaultBlockState());
+        ronin.setInvulnerableTime(0);
+        ronin.hurtServer(level,level.damageSources().playerAttack(player),10000);
+        require(!ronin.isAlive() && clone.isRemoved(), "owner death immediately dissolves loaded shadows");
+        require(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new AABB(-16,159,-16,32,175,32)).isEmpty(),"no native pearls, carried blocks or clone item loot");
+    }
+    private void next() { stage++; age = 0; }
+    private void scene(String name) throws Exception {
+        if(ronin!=null){
+            double x=ronin.getX()+5,z=ronin.getZ()-7,y=ronin.getY()+.4;
+            float yaw=(float)Math.toDegrees(Math.atan2(5,7)),pitch=(float)Math.toDegrees(Math.atan2(.52,Math.sqrt(74)));
+            player.teleportTo(level,x,y,z,Set.of(),yaw,pitch,false);
+            Files.writeString(work.resolve("camera.txt"),yaw+","+pitch);
+        }
+        Files.writeString(work.resolve("scene.txt"),name);
+    }
+    private void require(boolean value, String label) {
+        if (!value) throw new AssertionError(label);
+        if (!checks.contains(label)) checks.add(label);
+    }
+    private void finish(Throwable failure) {
+        if (done) return; done = true;
+        try {
+            if (ronin != null) { RoninClones.get(level).retire(level, ronin.getUUID()); Ronin.state(ronin).close(); }
+            for (var entity : spawned) entity.discard();
+            if (level != null) {
+                for (var entity : level.getEntitiesOfClass(Entity.class,new AABB(-16,159,-16,32,175,32),e -> e instanceof net.minecraft.world.entity.ExperienceOrb)) entity.discard();
+                for (var entry : floor.entrySet()) level.setBlock(entry.getKey(),entry.getValue(),2);
+                for (var entry : forced.entrySet()) if (!entry.getValue()) level.setChunkForced(ChunkPos.getX(entry.getKey()),ChunkPos.getZ(entry.getKey()),false);
+            }
+            var report = new LinkedHashMap<String,Object>(); report.put("status",failure == null ? "PASS" : "FAIL");
+            report.put("checks",checks); report.put("failure",failure == null ? null : failure.toString());
+            report.put("player_clone_kills",cloneKills); report.put("storm_ticks",stormTicks);
+            Files.writeString(work.resolve("server-result.json"),new Gson().toJson(report));
+            Files.writeString(work.resolve("done.txt"),"done");
+            System.out.println("RONIN_FIXTURE " + new Gson().toJson(report));
+            if (failure != null) failure.printStackTrace();
+        } catch (Throwable cleanup) { cleanup.printStackTrace(); }
+    }
+}

@@ -30,6 +30,9 @@ abstract class VariantMobLootMixin {
         } else if (dev.govnoshevanie2.CrimsonWitherSkeleton.isCrimson(mob)) {
             mob.dropFromLootTable(level, source, playerKill, dev.govnoshevanie2.CrimsonWitherSkeleton.LOOT);
             result.cancel();
+        } else if (dev.govnoshevanie2.Ronin.isRonin(mob)) {
+            // Deliberately no item loot yet, including the native ender pearl.
+            result.cancel();
         }
     }
 }

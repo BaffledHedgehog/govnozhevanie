@@ -46,6 +46,14 @@ processResources {
                 new File(destinationDir, echoSkinPath).absolutePath).inheritIO().start().waitFor()
         if (exit != 0) throw new GradleException('Echo skin texture generation failed')
 
+        exit = new ProcessBuilder(javaPath, '-Xmx128m', '-Djava.awt.headless=true',
+                file('scripts/java/PrepareSkin.java').absolutePath, '--ronin-skins',
+                new File(destinationDir, 'assets/govnoshevanie2/textures/item/ronin_enderman.png').absolutePath,
+                new File(destinationDir, 'assets/govnoshevanie2/textures/item/ronin_echo.png').absolutePath,
+                new File(destinationDir, 'assets/govnoshevanie2/textures/item/ronin_eyes.png').absolutePath)
+                .inheritIO().start().waitFor()
+        if (exit != 0) throw new GradleException('Ronin echo texture generation failed')
+
         def reactingOrePath = 'assets/govnoshevanie2/textures/block/serenotenous_ore_reacting.png'
         exit = new ProcessBuilder(javaPath, '-Xmx128m', '-Djava.awt.headless=true',
                 file('scripts/java/PrepareSkin.java').absolutePath,

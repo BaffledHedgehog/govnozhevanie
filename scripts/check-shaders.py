@@ -1688,7 +1688,7 @@ def check_laser_bloom_marker_readback(context, compiler: ShaderCompiler,
             gl["glReadPixels"](0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, result)
             return tuple(result)
 
-        for effect_id in (1, 2, 3, *range(5, 25), 40):
+        for effect_id in (1, 2, 3, *range(5, 25), 40, 41):
             marker = (254, effect_id, 255, 254)
             extracted = draw(extract, marker, 255)
             if not any(extracted[:3]):
@@ -1887,11 +1887,18 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
                 if marker != (254, 40, intensity, 254):
                     raise ShaderCheckError(f"casting-star pulse {pulse} failed under {normal_name} light {light_scale}: {marker}")
                 cases += 1
+        for pulse in (51, 128, 204, 255):
+            for normal_name, normal, light_scale in normal_cases:
+                marker = draw((184, 30, 255, 255), (184, pulse, 255), normal)
+                if marker != (254, 41, pulse, 254):
+                    raise ShaderCheckError(f"Ronin hilt pulse {pulse} failed under {normal_name}: {marker}")
+                cases += 1
         for texel, wrong_tint in (((255, 35, 61, 255), (255, 255, 255)),
                                   ((46, 225, 255, 255), (255, 255, 255)),
                                   ((255, 235, 67, 255), (255, 255, 255)),
                                   ((14, 52, 122, 255), (255, 255, 255)),
-                                  ((254, 35, 30, 255), (255, 255, 255))):
+                                  ((254, 35, 30, 255), (255, 255, 255)),
+                                  ((184, 30, 255, 255), (255, 255, 255))):
             ordinary = draw(texel, wrong_tint, (0.0, 1.0, 0.0))
             if ordinary[3] == 254:
                 raise ShaderCheckError(f"ordinary/wrong private item tint entered laser bloom: {texel}, {ordinary}")

@@ -36,6 +36,24 @@ public final class PrepareSkin {
     };
 
     public static void main(String[] args) throws IOException {
+        if (args.length == 4 && args[0].equals("--ronin-skins")) {
+            try (var vanilla = new ZipFile(clientJar().toFile())) {
+                String path = "assets/minecraft/textures/entity/enderman/enderman.png";
+                try (var input = vanilla.getInputStream(vanilla.getEntry(path))) {
+                    java.nio.file.Files.copy(input, Path.of(args[1]), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+                var image = read(vanilla, path);
+                for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++) {
+                    int pixel = image.getRGB(x, y);
+                    if ((pixel >>> 24) != 0) image.setRGB(x, y, (pixel & 0xFFFFFF) | (253 << 24));
+                }
+                write(image, args[2]);
+                try (var input = vanilla.getInputStream(vanilla.getEntry("assets/minecraft/textures/entity/enderman/enderman_eyes.png"))) {
+                    java.nio.file.Files.copy(input, Path.of(args[3]), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
+            return;
+        }
         if (args.length == 2 && args[0].equals("--verify")) {
             try (var jar = new ZipFile(args[1])) {
                 var entry = jar.getEntry(SKIN);

@@ -6,6 +6,7 @@ const int LASER_RED_ID = 1;
 const int LASER_CYAN_ID = 2;
 const int LASER_YELLOW_ID = 3;
 const int LASER_STAR_ID = 40;
+const int LASER_RONIN_ID = 41;
 const int LASER_ABSORPTION_FIRST_ID = 5;
 const int LASER_ABSORPTION_LAST_ID = 24;
 
@@ -17,7 +18,7 @@ int laser_scene_id(vec3 rgb) {
 bool laser_scene_valid_id(int id) {
     return id == LASER_RED_ID || id == LASER_CYAN_ID || id == LASER_YELLOW_ID
         || (id >= LASER_ABSORPTION_FIRST_ID && id <= LASER_ABSORPTION_LAST_ID)
-        || id == LASER_STAR_ID;
+        || id == LASER_STAR_ID || id == LASER_RONIN_ID;
 }
 
 bool laser_model_tint_matches(vec3 normalizedTint, vec3 expectedRgb) {

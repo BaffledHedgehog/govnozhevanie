@@ -86,7 +86,24 @@ void main() {
     bool castingStar = all(equal(laserTexel, ivec4(254, 35, 30, 255)))
         && abs(modelTint.r - 1.0) <= 0.5 / 255.0
         && abs(modelTint.b - 254.0 / 255.0) <= 0.5 / 255.0;
+    // Both the exact private sprite RGBA and model tint identify this material.
+    // Ordinary purple pixels (terrain, water, items) cannot enter either branch.
+    bool roninTint = abs(modelTint.r - 184.0 / 255.0) <= 1.0 / 255.0
+        && abs(modelTint.b - 1.0) <= 1.0 / 255.0;
+    bool roninPulse = roninTint && all(equal(laserTexel, ivec4(184, 30, 255, 255)));
+    bool roninWarning = roninTint && (all(equal(laserTexel, ivec4(153, 83, 216, 247)))
+        || all(equal(laserTexel, ivec4(107, 63, 168, 247)))
+        || all(equal(laserTexel, ivec4(197, 169, 249, 247))));
     vec4 materialColor = vertexColor;
+    if (roninWarning) {
+        color.a = modelTint.g * .7;
+        materialColor.rgb = vec3(tintScale);
+    }
+    if (roninPulse) {
+        if (modelTint.g <= 0.0) discard;
+        color = vec4(vec3(modelTint.g), 1.0);
+        materialColor.rgb = vec3(1.0);
+    }
     float laserCore = 0.0;
     if (exchangerLaser || minerLaser || absorptionLaser || yellowLaser) {
         // Encode the radial mask in one RGB channel; texture alpha stays fully opaque.
@@ -174,7 +191,14 @@ void main() {
     // marker channel stores post-fog intensity so the composite can restore white.
     #ifndef OIT_ACCUMULATE
         fragColor = laser_unmark_ordinary_color(fragColor);
-        if (castingStar) {
+        if (roninPulse) {
+            float fogVisibility = 1.0 - clamp(total_fog_value(
+                sphericalVertexDistance, cylindricalVertexDistance,
+                FogEnvironmentalStart, FogEnvironmentalEnd,
+                FogRenderDistanceStart, FogRenderDistanceEnd) * FogColor.a, 0.0, 1.0);
+            fragColor = laser_mark_scene_color(fragColor, LASER_RONIN_ID, modelTint.g * fogVisibility);
+        }
+        else if (castingStar) {
             float fogVisibility = 1.0 - clamp(total_fog_value(
                 sphericalVertexDistance, cylindricalVertexDistance,
                 FogEnvironmentalStart, FogEnvironmentalEnd,

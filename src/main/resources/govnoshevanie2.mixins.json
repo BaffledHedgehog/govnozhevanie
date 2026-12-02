@@ -38,6 +38,7 @@
     "CartographerBagMapMixin",
     "CartographerBagTrackingAccess",
     "ZombieMixin",
+    "EndermanRoninMixin",
     "MannequinAccessor",
     "NetherPortalBlockMixin",
     "EntityNameMixin",
