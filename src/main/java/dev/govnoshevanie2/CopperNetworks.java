@@ -59,6 +59,9 @@ public final class CopperNetworks {
         if (VANILLA_SIGNAL.get() != null) return -1;
         var network = WORLDS.get(level);
         if (network == null) return -1;
+        // Mechanical blocks participate in network voltage and comparator terminals,
+        // but never expose that voltage through vanilla redstone queries.
+        if (!CopperContacts.isRedstoneSource(level.getBlockState(pos))) return -1;
         var component = network.members.get(pos.asLong());
         if (component == null || component.hearts == 0 || !network.data.nodes.containsKey(pos.asLong())) return -1;
         return !component.dirty && powerAt(component, pos.asLong()) > 0 ? 15 : 0;
@@ -87,6 +90,13 @@ public final class CopperNetworks {
         var network = WORLDS.get(level);
         var component = network == null ? null : network.members.get(pos.asLong());
         return component == null || component.dirty ? 0 : powerAt(component, pos.asLong());
+    }
+    static int comparatorOutput(ServerLevel level, BlockPos pos) {
+        if (!CopperContacts.isMechanicalConductor(level.getBlockState(pos))) return 0;
+        return comparatorOutput(voltage(level, pos));
+    }
+    static int comparatorOutput(int voltage) {
+        return (int)Math.max(0, Math.min(15, Math.max(0L, (long)voltage) * 15L / 1000L));
     }
     /** A source can touch several faces of the same network, but contributes only once to it. */
     static boolean absorbExplosion(ServerLevel level, BlockPos source, float strength) {
@@ -193,6 +203,7 @@ public final class CopperNetworks {
         final LongOpenHashSet nodes = new LongOpenHashSet();
         final LongOpenHashSet chunks = new LongOpenHashSet();
         final Long2IntOpenHashMap endpoints = new Long2IntOpenHashMap();
+        final Long2IntOpenHashMap comparatorOutputs = new Long2IntOpenHashMap();
         final LongOpenHashSet cores = new LongOpenHashSet();
         final Long2ObjectOpenHashMap<LongArrayList> links = new Long2ObjectOpenHashMap<>();
         CopperPower power;
@@ -236,18 +247,25 @@ public final class CopperNetworks {
         final ArrayList<Entity> shockTargets = new ArrayList<>();
         final it.unimi.dsi.fastutil.ints.IntArrayList shockLimits = new it.unimi.dsi.fastutil.ints.IntArrayList();
         final LongLinkedOpenHashSet addTickets = new LongLinkedOpenHashSet(), removeTickets = new LongLinkedOpenHashSet();
+        final LongLinkedOpenHashSet restoreTickets = new LongLinkedOpenHashSet(), restoreTicketLoads = new LongLinkedOpenHashSet();
         final java.util.ArrayDeque<long[]> heartSections = new java.util.ArrayDeque<>();
         Rebuild rebuild;
         long revision;
-        boolean ticketsDirty;
+        boolean ticketsDirty, startupValidationPending = true;
 
         Network(ServerLevel level) {
             this.level = level; data = level.getDataStorage().computeIfAbsent(CopperData.TYPE);
             for (long pos : data.nodes.keySet()) { index(pos); seeds.add(pos); }
             for (long pos : data.terminals.keySet()) index(pos);
             desiredTickets.addAll(data.tickets);
-            installedTickets.addAll(data.tickets); addTickets.addAll(data.tickets);
+            restoreTickets.addAll(data.tickets);
+            for (long pos : data.nodes.keySet()) addStartupRestoreTicket(chunkKey(pos));
+            for (long pos : data.terminals.keySet()) addStartupRestoreTicket(chunkKey(pos));
             ticketsDirty = data.nodes.isEmpty();
+        }
+        private void addStartupRestoreTicket(long key) {
+            if (desiredTickets.add(key)) { data.tickets.add(key); data.setDirty(); }
+            restoreTickets.add(key);
         }
         private void index(long pos) { indexedChunks.computeIfAbsent(chunkKey(pos), ignored -> new LongOpenHashSet()).add(pos); }
         private void unindex(long pos) {
@@ -366,6 +384,7 @@ public final class CopperNetworks {
             if (rebuild != null) pendingPorts.add(pos.asLong());
             for (var component : touching) {
                 BlockState portState = stateAt(pos);
+                boolean analogComparator = portState != null && portState.is(Blocks.COMPARATOR);
                 boolean redstoneWire = portState != null && portState.is(Blocks.REDSTONE_WIRE);
                 boolean attached = component.nodes.contains(pos.asLong());
                 for (var direction : Direction.values()) {
@@ -375,6 +394,10 @@ public final class CopperNetworks {
                 }
                 int attachedFlags = attached ? flags : -1;
                 int previous = component.endpoints.containsKey(pos.asLong()) ? component.endpoints.get(pos.asLong()) : -1;
+                if (analogComparator && attachedFlags >= 0) {
+                    if (!component.comparatorOutputs.containsKey(pos.asLong()))
+                        component.comparatorOutputs.put(pos.asLong(), -1);
+                } else component.comparatorOutputs.remove(pos.asLong());
                 boolean geometryChanged = previousState != null && previousState.state() != null
                         && stateAt(pos) != null && !CopperContacts.sameTopology(previousState.state(), stateAt(pos));
                 boolean storagePriorityChanged = previousState != null && previousState.state() != null
@@ -506,6 +529,19 @@ public final class CopperNetworks {
             desiredTickets.clear(); desiredTickets.addAll(next); ticketsDirty = false;
         }
         private void processTickets() {
+            for (int work=0,count=Math.min(4,restoreTickets.size());work<count;work++) {
+                long key=restoreTickets.removeFirstLong();
+                if (!installedTickets.contains(key)) {
+                    level.getChunkSource().addTicketWithRadius(TICKET,ChunkPos.unpack(key),2);
+                    installedTickets.add(key);
+                }
+                restoreTicketLoads.add(key);
+            }
+            for (int work=0,count=Math.min(4,restoreTicketLoads.size());work<count;work++) {
+                long key=restoreTicketLoads.removeFirstLong();
+                var pos=ChunkPos.unpack(key);
+                if (level.getChunkSource().getChunkNow(pos.x(),pos.z())==null) restoreTicketLoads.add(key);
+            }
             for (int work=0;work<4 && !removeTickets.isEmpty();work++) {
                 long key=removeTickets.removeFirstLong();
                 if (desiredTickets.contains(key)) continue;
@@ -514,26 +550,36 @@ public final class CopperNetworks {
             }
             for (int work=0;work<4 && !addTickets.isEmpty();work++) {
                 long key=addTickets.removeFirstLong();
-                if (!desiredTickets.contains(key)) continue;
+                if (!desiredTickets.contains(key) || installedTickets.contains(key)) continue;
                 level.getChunkSource().addTicketWithRadius(TICKET,ChunkPos.unpack(key),2);
-                installedTickets.add(key); data.tickets.add(key); data.setDirty();
+                installedTickets.add(key);
+                data.tickets.add(key); data.setDirty();
             }
         }
         void tick() {
             paidSaws.clear();
             scanHearts();
-            if (rebuild != null && rebuild.revisionAtStart != revision) {
-                seeds.addAll(rebuild.visited); seeds.addAll(rebuild.workSeeds);
-                while (!rebuild.frontier.isEmpty()) seeds.add(rebuild.frontier.dequeueLong());
-                rebuild=null;
+            boolean restoringSavedChunks = !restoreTickets.isEmpty() || !restoreTicketLoads.isEmpty();
+            if (!restoringSavedChunks) {
+                if (rebuild != null && rebuild.revisionAtStart != revision) {
+                    seeds.addAll(rebuild.visited); seeds.addAll(rebuild.workSeeds);
+                    while (!rebuild.frontier.isEmpty()) seeds.add(rebuild.frontier.dequeueLong());
+                    rebuild=null;
+                }
+                if (rebuild == null && !seeds.isEmpty()) { rebuild=new Rebuild(); seeds.clear(); }
+                if (rebuild != null && rebuild.step(2048)) { rebuild.commit(); rebuild=null; }
             }
-            if (rebuild == null && !seeds.isEmpty()) { rebuild=new Rebuild(); seeds.clear(); }
-            if (rebuild != null && rebuild.step(2048)) { rebuild.commit(); rebuild=null; }
             if (rebuild == null) {
                 for (int count=0;count<128 && !pendingPorts.isEmpty();count++) {
                     long pos=pendingPorts.iterator().nextLong(); pendingPorts.remove(pos); updatePort(BlockPos.of(pos));
                 }
-                if (ticketsDirty) refreshTickets();
+                if (startupValidationPending && restoreTickets.isEmpty() && restoreTicketLoads.isEmpty()
+                        && seeds.isEmpty() && rebuild == null && heartSections.isEmpty() && waiting.isEmpty()
+                        && pendingPorts.isEmpty() && addTickets.isEmpty()) {
+                    startupValidationPending=false;
+                    ticketsDirty=true;
+                }
+                if (ticketsDirty && !startupValidationPending) refreshTickets();
             }
             processTickets();
             long now=level.getGameTime();
@@ -601,7 +647,9 @@ public final class CopperNetworks {
                 if (cores.length>0) component.rotation=(component.rotation+1)%cores.length;
                 component.voltage=component.dirty ? 0 : available;
                 boolean localChanged = component.power != null && component.power.finish();
+                boolean outputChanged = refreshComparatorOutputs(component);
                 if (localChanged || (before>0)!=(component.voltage>0)) notifications.addAll(component.endpoints.keySet());
+                else if (outputChanged) notifications.addAll(component.comparatorOutputs.keySet());
                 if (supplied==0) active.remove(component);
             }
             for (var iterator = spinningSaws.iterator(); iterator.hasNext();) {
@@ -621,6 +669,26 @@ public final class CopperNetworks {
                     level.updateNeighborsAt(pos,Content.MECHANISM_HEART);
                 }
             }
+        }
+        private boolean refreshComparatorOutputs(Component component) {
+            boolean changed = false;
+            for (long comparator : component.comparatorOutputs.keySet()) {
+                int output = comparatorInputOutput(comparator);
+                if (component.comparatorOutputs.get(comparator) != output) {
+                    component.comparatorOutputs.put(comparator, output);
+                    changed = true;
+                }
+            }
+            return changed;
+        }
+        private int comparatorInputOutput(long packed) {
+            BlockPos pos = BlockPos.of(packed);
+            BlockState comparator = stateAt(pos);
+            if (comparator == null || !comparator.is(Blocks.COMPARATOR)) return 0;
+            Direction input = comparator.getValue(BlockStateProperties.HORIZONTAL_FACING);
+            BlockPos source = pos.relative(input);
+            return CopperContacts.isMechanicalConductor(stateAt(source))
+                    ? CopperNetworks.comparatorOutput(level, source) : 0;
         }
         boolean shock(Component component, int energy, long now) {
             shockSeen.clear();
@@ -716,11 +784,14 @@ public final class CopperNetworks {
                             int terminal=terminal(neighbor);
                             var neighborState=stateAt(neighbor);
                             boolean redstoneWire = neighborState != null && neighborState.is(Blocks.REDSTONE_WIRE);
+                            boolean analogComparator = neighborState != null && neighborState.is(Blocks.COMPARATOR);
                             boolean receiver = redstoneWire
                                     || neighborState != null && CopperContacts.isRedstoneReceiver(neighborState);
-                            if (terminal>=0 && (terminal!=0 || receiver)
+                            if (terminal>=0 && (terminal!=0 || receiver || analogComparator)
                                     && (redstoneWire || contact(packed,next,direction))) {
-                                current.endpoints.put(next,terminal); rememberTerminal(next,terminal);
+                                current.endpoints.put(next,terminal);
+                                if (analogComparator) current.comparatorOutputs.put(next, -1);
+                                rememberTerminal(next,terminal);
                             }
                             else if (chunk(neighbor)==null && !data.terminals.containsKey(next)) explore(neighbor);
                         }

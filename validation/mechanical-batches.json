@@ -1,0 +1,24 @@
+{
+  "conveyor-container": {
+    "status": "PASS",
+    "checks": 130
+  },
+  "redstone-dust": {
+    "status": "PASS",
+    "checks": 49
+  },
+  "anvil-stacks": {
+    "status": true,
+    "checks": 12
+  },
+  "packager-halves": {
+    "status": "PASS",
+    "checks": 111
+  },
+  "jukebox-stacks": {
+    "status": "PASS",
+    "checks": 9
+  },
+  "palette_decoder": "PASS: no-context and contextual global palettes, vanilla decoder, source unchanged, AntiXray writer",
+  "mob_equipment": "PASS: native goals, Overworld/Nether/End, variants, reload, actual XP and drops"
+}

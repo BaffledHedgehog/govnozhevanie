@@ -20,7 +20,8 @@ public final class RoninClientProbe implements ClientModInitializer {
     private String scene = "";
     private boolean done;
     private boolean scopeStarted, hitSent;
-    private boolean idlePoseChecked, beltAngleChecked, katanaScaleChecked;
+    private boolean katanaScaleChecked, vanillaMathChecked;
+    private int runChecks, meleeGripChecks;
     private boolean poseTour;
     private int meshChecks;
     private double worstPenetration;
@@ -61,6 +62,7 @@ public final class RoninClientProbe implements ClientModInitializer {
         else if (stage == 2 && ++sceneAge >= 25) { client.player.connection.sendChat("gv2_ronin_ready"); stage=3; sceneAge=0; }
         if (stage < 3) return;
         try {
+            if(!vanillaMathChecked){VanillaEndermanMathChecks.verify(client);vanillaMathChecked=true;}
             if(Files.exists(work.resolve("camera.txt"))){
                 var angles=Files.readString(work.resolve("camera.txt")).split(",");
                 if(angles.length==2)try{
@@ -157,33 +159,36 @@ public final class RoninClientProbe implements ClientModInitializer {
                         if(Math.abs(scale.x()-1)>.001||Math.abs(scale.y()-1)>.001||Math.abs(scale.z()-1)>.001)
                             throw new IllegalStateException("katana has non-native display scale: "+scale);
                         katanaScaleChecked=true;
-                        if((scene.equals("close-idle")&&sceneAge>=60)||(scene.startsWith("pose-idle-")&&sceneAge>=20)){
-                            var direction=new org.joml.Vector3f(0,1,0).rotate(transform.leftRotation());
-                            if(direction.y>-.95f||direction.z>-.1f||Math.abs(direction.x)>.01f)
-                                throw new IllegalStateException("belt blade is not pointing down/back: "+direction);
-                            beltAngleChecked=true;
-                            var body=geometry.get("ronin_enderman_body");
-                            if(body!=null){
-                                var origin=new org.joml.Vector3f(transform.translation()).sub(body.renderState().transformation().get(1).translation());
-                                if(Math.abs(origin.x-.28125f)>.001f)throw new IllegalStateException("katana floats away from hip: "+origin);
-                            }
-                        }
+
                     }
                 }
                 if((scene.equals("close-idle")||scene.startsWith("pose-idle-"))&&display.renderState()!=null&&name.startsWith("ronin_enderman_"))
                     limbs.put(name,display.renderState().transformation().get(1));
             }
-            if(((scene.equals("close-idle")&&sceneAge>=60)||(scene.startsWith("pose-idle-")&&sceneAge>=20))&&!idlePoseChecked){
-                boolean complete=true;
+            if(scene.startsWith("pose-chase-")&&sceneAge>=12){
                 for(String side:java.util.List.of("right","left")){
-                    var upper=limbs.get("ronin_enderman_"+side+"_upper_arm");
-                    var lower=limbs.get("ronin_enderman_"+side+"_lower_arm");
-                    if(upper==null||lower==null){complete=false;continue;}
-                    var end=new org.joml.Vector3f(0,-15f/16,0).rotate(lower.leftRotation())
-                            .rotate(new org.joml.Quaternionf(upper.leftRotation()).conjugate());
-                    if(end.z<=.05f)throw new IllegalStateException(side+" idle elbow bends backward: "+end);
+                    var upper=geometry.get("ronin_enderman_"+side+"_upper_arm");
+                    var lower=geometry.get("ronin_enderman_"+side+"_lower_arm");
+                    if(upper==null||lower==null)throw new IllegalStateException("missing native run arm");
+                    var a=RoninMeshCheck.direction(upper,side+"_upper_arm",work.getParent().getParent());
+                    var b=RoninMeshCheck.direction(lower,side+"_lower_arm",work.getParent().getParent());
+                    var expected=new org.joml.Vector3f(side.equals("right")?-.4330127f:.4330127f,-.75f,-.5f);
+                    if(a.distance(expected)>.04f||b.distance(expected)>.04f||a.distance(b)>.02f)
+                        throw new IllegalStateException("run arms are not straight at 30 degrees: "+side+" "+a+" "+b);
                 }
-                idlePoseChecked|=complete;
+                runChecks++;
+            }
+            if(scene.startsWith("pose-melee-")&&sceneAge>=10){
+                var arm=geometry.get("ronin_enderman_right_lower_arm");
+                var sword=geometry.get("ronin_katana");
+                if(arm!=null&&sword!=null){
+                    var along=RoninMeshCheck.direction(arm,"right_lower_arm",work.getParent().getParent());
+                    var forward=RoninMeshCheck.boneDirection(arm,new org.joml.Vector3f(0,0,1));
+                    var blade=RoninMeshCheck.boneDirection(sword,new org.joml.Vector3f(0,1,0));
+                    if(Math.abs(along.dot(blade))>.025f||forward.dot(blade)<.995f)
+                        throw new IllegalStateException("native melee blade must be perpendicular to arm and face forward");
+                    meleeGripChecks++;
+                }
             }
             if(poseTour&&geometry.containsKey("ronin_katana")&&geometry.size()>=12){
                 for(float fraction:new float[]{0,.5f,1}){
@@ -204,8 +209,8 @@ public final class RoninClientProbe implements ClientModInitializer {
                     poseTour&&visibleJointGap>.01?"visible joint separation "+visibleJointGap:
                     poseTour&&armTorsoDepth>.02?"forearm crosses torso "+armTorsoDepth+" "+worstArmTorso:
                     poseTour&&(tourViews.size()!=8||meshChecks<1000)?"incomplete eight-angle geometry tour":
-                    idlePoseChecked&&beltAngleChecked&&katanaScaleChecked?null:"missing idle/belt/scale check");
-        } catch(Exception failure) { stop(client,failure.toString()); }
+                    vanillaMathChecked&&katanaScaleChecked&&(!poseTour||runChecks>=8)?null:"missing authored/native pose checks");
+        } catch(Throwable failure) { stop(client,failure.toString()); }
     }
     private void stop(Minecraft client,String error) {
         done=true;
@@ -216,8 +221,8 @@ public final class RoninClientProbe implements ClientModInitializer {
         try {
             var report=new java.util.LinkedHashMap<String,Object>();
             report.put("error",error);report.put("max_limb_displays",maxParts);report.put("unique_warning_lines",warnings.size());
-            report.put("unique_katanas",swords.size());report.put("idle_elbows_forward",idlePoseChecked);
-            report.put("belt_down_and_back",beltAngleChecked);report.put("native_katana_scale",katanaScaleChecked);
+            report.put("unique_katanas",swords.size());report.put("vanilla_math_checked",vanillaMathChecked);
+            report.put("native_run_checks",runChecks);report.put("native_melee_grip_checks",meleeGripChecks);report.put("native_katana_scale",katanaScaleChecked);
             report.put("mesh_samples",meshChecks);report.put("view_angles",tourViews.size());report.put("max_joint_gap",maxJointGap);
             report.put("worst_penetration",worstPenetration);report.put("worst_part",worstIntersection);report.put("scenes",scenes);
             report.put("worst_joint",worstJoint);report.put("arm_torso_depth",armTorsoDepth);report.put("worst_arm_torso",worstArmTorso);

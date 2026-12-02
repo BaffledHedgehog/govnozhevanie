@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -82,6 +83,14 @@ public class TexturedBlock extends Block implements PolymerTexturedBlock {
 
     @Override public BlockState getPolymerBlockState(BlockState state, PacketContext context) {
         return state.getValue(REACTING) ? reactingClientState : clientState;
+    }
+
+    @Override protected boolean hasAnalogOutputSignal(BlockState state) {
+        return CopperContacts.isMechanicalConductor(state);
+    }
+
+    @Override protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+        return level instanceof ServerLevel serverLevel ? CopperNetworks.comparatorOutput(serverLevel, pos) : 0;
     }
 
     @Override public boolean isIgnoringBlockInteractionPlaySoundExceptedEntity(BlockState state,

@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "checks": {
+    "steel_bow": true,
+    "steel_fishing_rod": true,
+    "steel_fishing_rod_cast": true,
+    "steel_shears": true,
+    "steel_sword": true,
+    "steel_pickaxe": true,
+    "steel_axe": true,
+    "steel_shovel": true,
+    "steel_hoe": true,
+    "steel_shield": true,
+    "steel_shield_blocking": true,
+    "steel_bow_pulling_0": true,
+    "steel_bow_pulling_1": true,
+    "steel_bow_pulling_2": true
+  },
+  "shield_geometry": "inherits native shield and shield_blocking models"
+}

@@ -31,6 +31,16 @@ public final class RoninMeshCheck {
 
     private RoninMeshCheck() { }
 
+    public static Vector3f direction(Display.ItemDisplay display,String bone,Path root){
+        Element box=meshes(root).body.get(bone).elements.getFirst();
+        return worldMatrix(display,1).rotateY((float)Math.PI).mul(box.rotation)
+                .transformDirection(new Vector3f(0,-1,0)).normalize();
+    }
+
+    public static Vector3f boneDirection(Display.ItemDisplay display,Vector3f axis){
+        return worldMatrix(display,1).transformDirection(axis).normalize();
+    }
+
     public record Result(int penetrations, String worstPart, double deepest, double jointGap,
                          String worstJoint, double armTorsoDepth, double visibleJointGap) { }
 
@@ -215,7 +225,7 @@ public final class RoninMeshCheck {
         synchronized (MODEL_LOCK) {
             if (cachedMeshes != null && root.equals(cachedRoot)) return cachedMeshes;
             try {
-                Path models = root.resolve("src/main/resources/assets/govnoshevanie2/models/item");
+                Path models = root.resolve("build/resources/main/assets/govnoshevanie2/models/item");
                 Model katana = readModel(models.resolve(KATANA + ".json"));
                 var body = new java.util.HashMap<String, Model>();
                 for (String part : BODY_PARTS)

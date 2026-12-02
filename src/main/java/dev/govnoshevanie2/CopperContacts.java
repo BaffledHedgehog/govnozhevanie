@@ -3,6 +3,7 @@ package dev.govnoshevanie2;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -45,6 +46,16 @@ final class CopperContacts {
         if (OXIDIZED.contains(block)) return false;
         return !(block instanceof WeatheringCopper copper
                 && copper.getAge() == WeatheringCopper.WeatherState.OXIDIZED);
+    }
+
+    /** Only vanilla copper blocks are redstone outputs; custom members carry mechanical energy only. */
+    static boolean isRedstoneSource(BlockState state) {
+        return isConductor(state)
+                && BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals("minecraft");
+    }
+
+    static boolean isMechanicalConductor(BlockState state) {
+        return state != null && isConductor(state) && !isRedstoneSource(state);
     }
 
     static boolean isInsulated(BlockState state) {

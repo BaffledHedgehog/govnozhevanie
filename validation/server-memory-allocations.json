@@ -1,0 +1,204 @@
+{
+  "server": "ce4c2c09",
+  "recording": {
+    "start_local": "2026-12-02 22:40:50",
+    "stop_local": "2026-12-02 22:41:17",
+    "timezone": "Europe/Moscow",
+    "duration_seconds": 28,
+    "remote_archive": "debug/server-2026-12-02-224048.jfr",
+    "archive_size_bytes": 6480897,
+    "allocation_sample_events": 5618,
+    "old_object_sample_events": 31,
+    "recorded_gc_events": 8,
+    "allocation_sampling_throttle_per_second": 300,
+    "stack_traces_enabled": true,
+    "explicit_gc_or_heapdump_requested": false
+  },
+  "allocation_estimate": {
+    "filtered_samples": 5545,
+    "first_sample_per_thread_excluded": 73,
+    "filter_reason": "Initial per-thread weights clustered at recording start and many were multi-terabyte values, consistent with JFR startup weight carry-over; excluded to avoid skew.",
+    "raw_weight_tib_unfiltered": 5.7,
+    "estimated_weight_gib_after_filter": 4.43,
+    "max_single_filtered_sample_mib": 15.18,
+    "top_call_stacks": [
+      {
+        "samples": 549,
+        "estimated_mib": 788.9,
+        "thread": "minecraft_overworld - Light",
+        "stack": "it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap.clone <- net.minecraft.world.level.lighting.BlockLightSectionStorage$BlockDataLayerStorageMap.copy <- net.minecraft.world.level.lighting.BlockLightSectionStorage$BlockDataLayerStorageMap.copy <- net.minecraft.world.level.lighting.LayerLightSectionStorage.swapSectionMap"
+      },
+      {
+        "samples": 550,
+        "estimated_mib": 721.7,
+        "thread": "minecraft_overworld - Light",
+        "stack": "it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap.clone <- net.minecraft.world.level.lighting.SkyLightSectionStorage$SkyDataLayerStorageMap.copy <- net.minecraft.world.level.lighting.SkyLightSectionStorage$SkyDataLayerStorageMap.copy <- net.minecraft.world.level.lighting.LayerLightSectionStorage.swapSectionMap"
+      },
+      {
+        "samples": 49,
+        "estimated_mib": 69.3,
+        "thread": "minecraft_overworld - Light",
+        "stack": "it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue.resize <- it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue.expand <- it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue.enqueue <- net.minecraft.world.level.lighting.LightEngine.enqueueIncrease"
+      },
+      {
+        "samples": 45,
+        "estimated_mib": 65.6,
+        "thread": "minecraft_overworld - Light",
+        "stack": "it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue.resize <- it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue.reduce <- it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue.dequeueLong <- net.minecraft.world.level.lighting.LightEngine.propagateIncreases"
+      },
+      {
+        "samples": 56,
+        "estimated_mib": 60.0,
+        "thread": "Server thread",
+        "stack": "net.minecraft.world.level.ChunkPos.unpack <- net.minecraft.server.level.ChunkMap.getUpdatingChunkIfPresent <- net.minecraft.server.level.ChunkMap.getVisibleChunkIfPresent <- net.minecraft.server.level.ServerChunkCache.getVisibleChunkIfPresent"
+      },
+      {
+        "samples": 48,
+        "estimated_mib": 46.8,
+        "thread": "Server thread",
+        "stack": "net.minecraft.world.entity.Entity.lithium$CollideMovement <- net.minecraft.world.entity.Entity.redirect$coo000$lithium$collideMovementWithPostponedGetEntities <- net.minecraft.world.entity.Entity.collide <- net.minecraft.world.entity.Entity.move"
+      },
+      {
+        "samples": 29,
+        "estimated_mib": 44.4,
+        "thread": "Server thread",
+        "stack": "java.lang.Long.valueOf <- dev.vox.lss.common.processing.AbstractPlayerRequestState.hasEnqueuedColumn <- dev.vox.lss.common.processing.AbstractPlayerRequestState.skipProbe <- dev.vox.lss.networking.server.RequestProcessingService.probeLoadedChunks"
+      },
+      {
+        "samples": 37,
+        "estimated_mib": 37.0,
+        "thread": "Server thread",
+        "stack": "net.minecraft.world.level.chunk.DataLayer.copy <- net.minecraft.network.protocol.game.ClientboundLightUpdatePacketData.prepareSectionData <- net.minecraft.network.protocol.game.ClientboundLightUpdatePacketData.<init> <- net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket.mixinextras$bridge$newClientboundLightUpdatePacketData$25"
+      },
+      {
+        "samples": 34,
+        "estimated_mib": 36.5,
+        "thread": "Server thread",
+        "stack": "net.caffeinemc.mods.lithium.common.shapes.VoxelShapeSimpleCube.move <- net.caffeinemc.mods.lithium.common.entity.movement.ChunkAwareBlockCollisionSweeper.getCollidedShape <- net.caffeinemc.mods.lithium.common.entity.movement.ChunkAwareBlockCollisionSweeperVoxelShape.computeNext <- net.caffeinemc.mods.lithium.common.entity.movement.ChunkAwareBlockCollisionSweeperVoxelShape.computeNext"
+      },
+      {
+        "samples": 41,
+        "estimated_mib": 36.5,
+        "thread": "Server thread",
+        "stack": "java.lang.invoke.DirectMethodHandle.allocateInstance <- java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial <- java.lang.invoke.Invokers$Holder.linkToTargetMethod <- net.minecraft.world.level.NaturalSpawner.spawnForChunk"
+      },
+      {
+        "samples": 36,
+        "estimated_mib": 34.4,
+        "thread": "Server thread",
+        "stack": "java.lang.invoke.DirectMethodHandle.allocateInstance <- java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial <- java.lang.invoke.Invokers$Holder.linkToTargetMethod <- net.minecraft.server.level.ServerChunkCache.getChunk"
+      },
+      {
+        "samples": 38,
+        "estimated_mib": 34.3,
+        "thread": "Netty Epoll IO #2",
+        "stack": "com.github.retrooper.packetevents.protocol.world.chunk.storage.BitStorage.<init> <- com.github.retrooper.packetevents.protocol.world.chunk.storage.BitStorage.<init> <- com.github.retrooper.packetevents.protocol.world.chunk.palette.DataPalette.read <- com.github.retrooper.packetevents.protocol.world.chunk.impl.v_1_18.Chunk_v1_18.read"
+      }
+    ],
+    "top_object_classes": [
+      {
+        "class": "[J",
+        "estimated_mib": 1784.8
+      },
+      {
+        "class": "net.minecraft.core.BlockPos",
+        "estimated_mib": 233.4
+      },
+      {
+        "class": "org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable",
+        "estimated_mib": 207.4
+      },
+      {
+        "class": "[B",
+        "estimated_mib": 206.9
+      },
+      {
+        "class": "net.minecraft.world.phys.AABB",
+        "estimated_mib": 167.1
+      },
+      {
+        "class": "[Ljava.lang.Object;",
+        "estimated_mib": 127.7
+      },
+      {
+        "class": "net.minecraft.world.phys.Vec3",
+        "estimated_mib": 121.7
+      },
+      {
+        "class": "net.caffeinemc.mods.lithium.common.shapes.VoxelShapeSimpleCube",
+        "estimated_mib": 104.8
+      },
+      {
+        "class": "net.minecraft.world.level.ChunkPos",
+        "estimated_mib": 86.5
+      },
+      {
+        "class": "java.lang.Long",
+        "estimated_mib": 77.6
+      }
+    ],
+    "known_mod_namespace_weights_nonexclusive": [
+      {
+        "namespace": "net.caffeinemc.mods.lithium",
+        "samples": 526,
+        "estimated_mib": 495.5
+      },
+      {
+        "namespace": "dev.vox.lss",
+        "samples": 175,
+        "estimated_mib": 122.2
+      },
+      {
+        "namespace": "com.github.retrooper.packetevents",
+        "samples": 218,
+        "estimated_mib": 117.3
+      },
+      {
+        "namespace": "com.ishland.c2me",
+        "samples": 352,
+        "estimated_mib": 92.4
+      },
+      {
+        "namespace": "dev.govnoshevanie2",
+        "samples": 29,
+        "estimated_mib": 28.0
+      }
+    ]
+  },
+  "old_object_samples": {
+    "count": 31,
+    "top_allocation_frames": [
+      [
+        "it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap.clone",
+        30
+      ],
+      [
+        "java.lang.invoke.DirectMethodHandle.allocateInstance",
+        1
+      ]
+    ],
+    "sampled_object_size_mib_median": 1.0,
+    "object_age_seconds_min": 4.25,
+    "object_age_seconds_median": 4.44,
+    "object_age_seconds_max": 4.65,
+    "gc_root_paths_present": 0
+  },
+  "project_cache": {
+    "MapSurfaceCache_snapshots_limit_per_dimension": 512,
+    "snapshot_arrays_bytes": 5116,
+    "theoretical_snapshot_array_mib_at_limit_per_dimension": 2.5,
+    "map_surface_cache_allocation_sample_weight_mib": 4.0
+  },
+  "interpretation": "The dominant sampled allocation sites are vanilla lighting-state map clones on the minecraft_overworld - Light worker: BlockLightSectionStorage map copy and SkyLightSectionStorage map copy. Together the visible callsite groups account for 1510.6 MiB of estimated sampled allocation weights in this recording. This is allocation churn, not retained-heap size. OldObjectSample recorded 30 map-clone allocations around 1 MiB each with ages 4.25-4.65s, but no GC-root paths, so the data does not establish a leak or identify why lighting work remains active. C2ME may provide the asynchronous lighting worker, but its own stack namespace accounts for only the separately reported nonexclusive sample weight. MapSurfaceCache is bounded to 512 snapshots per dimension and contributed only a small sampled allocation share; it is not a plausible multi-GiB owner.",
+  "limitations": [
+    "JFR allocation weights are statistical estimates, not exact byte totals.",
+    "The first allocation sample per thread was excluded because first-per-thread weights were extreme and clustered at recording start.",
+    "No retained-heap histogram or GC-root tracing was requested; allocation hot spots are not necessarily retained-memory owners.",
+    "The archive and local recording were removed after analysis."
+  ],
+  "cleanup": {
+    "remote_jfr_deleted": true,
+    "remote_generated_summary_deleted": true,
+    "local_jfr_deleted": true
+  }
+}

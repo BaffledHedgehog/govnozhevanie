@@ -50,6 +50,10 @@ final class WorldBeam implements AutoCloseable {
         }
     }
     void update(Vec3 start,Vec3 end){
+        // Polymer can detach an observer during a client-world reset. Reattach
+        // existing segments once the new world is ready; this is a no-op normally.
+        if(!viewer.connection.hasClientLoaded()){holder.stopWatching(viewer);return;}
+        holder.startWatching(viewer);
         boolean changed=!start.equals(lastStart)||!end.equals(lastEnd);
         double length=start.distanceTo(end);
         if(length<.001){clear();return;}

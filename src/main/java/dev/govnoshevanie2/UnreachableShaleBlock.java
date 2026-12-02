@@ -29,7 +29,11 @@ public final class UnreachableShaleBlock extends TexturedBlock {
     }
 
     @Override public void attack(BlockState state, Level level, BlockPos pos, Player player) {
-        if (level instanceof ServerLevel serverLevel && state.is(this)) serverLevel.scheduleTick(pos, this, 3);
+        if (level instanceof ServerLevel serverLevel && state.is(this)) beginMining(serverLevel, pos);
+    }
+
+    public void beginMining(ServerLevel level, BlockPos pos) {
+        level.scheduleTick(pos.immutable(), this, 3);
     }
 
     @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {

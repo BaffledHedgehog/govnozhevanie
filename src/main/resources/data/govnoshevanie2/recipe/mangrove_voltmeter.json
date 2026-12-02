@@ -4,7 +4,7 @@
     "1": "minecraft:mangrove_sign",
     "3": "minecraft:iron_ingot"
   },
-  "category": "equipment",
+  "category": "redstone",
   "pattern": [
     "   ",
     "213",
@@ -13,5 +13,6 @@
   "result": {
     "id": "govnoshevanie2:mangrove_voltmeter"
   },
-  "type": "minecraft:crafting_shaped"
+  "type": "minecraft:crafting_shaped",
+  "group": "govnoshevanie2:voltmeter"
 }

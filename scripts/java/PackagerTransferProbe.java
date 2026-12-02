@@ -51,11 +51,13 @@ public final class PackagerTransferProbe implements ModInitializer {
     private void run() {
         var level = server.overworld();
         var chestPos = new BlockPos(48, 280, 48);
+        var matePos = chestPos.east();
         var shulkerPos = chestPos.east(3);
         var report = new LinkedHashMap<String, Object>();
         boolean placed = false;
         try {
-            if (!level.getBlockState(chestPos).isAir() || !level.getBlockState(shulkerPos).isAir())
+            if (!level.getBlockState(chestPos).isAir() || !level.getBlockState(shulkerPos).isAir()
+                    || !level.getBlockState(matePos).isAir())
                 throw new AssertionError("Packager test cells are occupied");
             placed = true;
             level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 3);
@@ -112,12 +114,40 @@ public final class PackagerTransferProbe implements ModInitializer {
             use(player, shulkerPos);
             require(destination.isEmpty() && carrier.has(DataComponents.CONTAINER),
                     "packing ordinary contents from a placed shulker remains allowed");
+            chest.clearContent();destination.clearContent();
+            var pair = Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING,Direction.NORTH);
+            level.setBlock(chestPos,pair.setValue(net.minecraft.world.level.block.ChestBlock.TYPE,
+                    net.minecraft.world.level.block.state.properties.ChestType.LEFT),3);
+            level.setBlock(matePos,pair.setValue(net.minecraft.world.level.block.ChestBlock.TYPE,
+                    net.minecraft.world.level.block.state.properties.ChestType.RIGHT),3);
+            var mate=(Container)level.getBlockEntity(matePos);
+            chest.setItem(0,new ItemStack(Items.DIAMOND,11));mate.setItem(0,new ItemStack(Items.EMERALD,13));
+            carrier=new ItemStack(Content.PACKAGER);player.getInventory().setSelectedItem(carrier);
+            use(player,chestPos);
+            require(chest.isEmpty()&&mate.getItem(0).getCount()==13,"capturing a double chest leaves the other physical half untouched");
+            require(carrier.get(DataComponents.CONTAINER).size()<=27,"new chest payload uses at most 27 slots");
+            use(player,chestPos);
+            require(chest.getItem(0).getCount()==11&&mate.getItem(0).getCount()==13&&!carrier.has(DataComponents.CONTAINER),
+                    "unpacking into one half works while the other half contains items");
+            use(player,matePos);
+            require(chest.getItem(0).getCount()==11&&mate.isEmpty(),"capture from the opposite half also stays local");
+            use(player,matePos);
+            require(chest.getItem(0).getCount()==11&&mate.getItem(0).getCount()==13,"both half inventories conserve their contents");
+            chest.clearContent();mate.clearContent();
+            var legacy=new ArrayList<ItemStack>();for(int i=0;i<54;i++)legacy.add(ItemStack.EMPTY);
+            legacy.set(0,new ItemStack(Items.COAL,3));legacy.set(53,new ItemStack(Items.IRON_INGOT,7));
+            carrier.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(legacy));
+            use(player,chestPos);
+            int coal=0,iron=0;for(var half:List.of(chest,mate))for(int i=0;i<half.getContainerSize();i++){
+                var item=half.getItem(i);if(item.is(Items.COAL))coal+=item.getCount();if(item.is(Items.IRON_INGOT))iron+=item.getCount();
+            }
+            require(!carrier.has(DataComponents.CONTAINER)&&coal==3&&iron==7,"legacy 54-slot payload still unloads without loss");
             report.put("status", "PASS");
         } catch (Throwable failure) {
             report.put("status", "FAIL");
             report.put("failure", failure.toString());
         } finally {
-            if (placed) for (var pos : List.of(chestPos, shulkerPos)) {
+            if (placed) for (var pos : List.of(chestPos, matePos, shulkerPos)) {
                 if (level.getBlockEntity(pos) instanceof Container container) container.clearContent();
                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
             }

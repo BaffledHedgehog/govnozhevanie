@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "checks": [
+    "delayed_mining_teleports=true",
+    "piston_push_and_sticky_pull_teleport=true",
+    "mechanism_miner_teleports=true",
+    "suspension_breaks_without_teleport_and_drops_gem=true",
+    "tnt_breaks_without_teleport_and_drops_gem=true"
+  ]
+}

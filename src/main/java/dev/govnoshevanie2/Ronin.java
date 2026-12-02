@@ -64,7 +64,8 @@ public final class Ronin {
     public static void prepareTracking(Entity entity) {
         if (!(entity instanceof Enderman enderman)) return;
         if (isClone(enderman)) VARIANT.mark(enderman);
-        if (!VARIANT.select(enderman)) return;
+        // Natural selection is temporarily disabled; saved variants and /summon remain available.
+        if (!VARIANT.select(enderman, false)) return;
         var previous = state(enderman);
         if (previous != null) previous.close();
         VARIANT.health(enderman, isClone(enderman) ? 1 : 80);
@@ -301,6 +302,8 @@ public final class Ronin {
                     if (age % 10 == 0) owner.getNavigation().moveTo(target, 1);
                     if (meleeCooldown > 0) meleeCooldown--;
                     if (meleeCooldown == 0 && owner.isWithinMeleeAttackRange(target) && owner.getSensing().hasLineOfSight(target)) {
+                        owner.swing(net.minecraft.world.InteractionHand.MAIN_HAND,
+                                net.minecraft.world.item.component.SwingAnimation.DEFAULT);
                         owner.doHurtTarget(level, target); meleeCooldown = 20; swing = 1;
                     }
                     int duration = phase == Phase.RECOVERY_MELEE ? 140 : 60;
@@ -312,15 +315,14 @@ public final class Ronin {
                 case ORBIT -> {
                     var groups = RoninClones.get(level);
                     var group = groups.group(owner.getUUID());
-                    if (group != null && group.defeated >= 15) {
+                    if (age >= 300 || group != null && group.defeated >= 10) {
                         groups.retire(level, owner.getUUID()); beginDash(true); break;
                     }
-                    if (age++ % 5 == 0) {
-                        orbitAngle += Math.toRadians(17);
-                        Vec3 destination = ringDestination(target.position(), orbitAngle, 8);
-                        if (destination != null && teleport(destination) && owner.getRandom().nextFloat() < .2f
-                                && group != null && group.clones.size() < RoninClones.MAX_ALIVE) spawnClone(group);
-                    }
+                    age++;
+                    orbitAngle += Math.toRadians(35);
+                    Vec3 destination = ringDestination(target.position(), orbitAngle, 8);
+                    if (destination != null && teleport(destination) && owner.getRandom().nextFloat() < .05f
+                            && group != null && group.clones.size() < RoninClones.MAX_ALIVE) spawnClone(group);
                 }
                 default -> {}
             }

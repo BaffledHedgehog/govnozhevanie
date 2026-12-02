@@ -23,7 +23,10 @@ import java.util.Objects;
 abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCombinerMenu implements AnvilExperience.Menu {
     @Shadow @Final private DataSlot cost;
     @Shadow private boolean onlyRenaming;
+    @Shadow private int repairItemCountCost;
     @Unique private long gv2$price;
+    @Unique private boolean gv2$takingRename;
+    @Unique private int gv2$takingRepairCount;
 
     protected AnvilExperienceMixin(net.minecraft.world.inventory.MenuType<?> type, int id,
             net.minecraft.world.entity.player.Inventory inventory,
@@ -36,6 +39,29 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
             target = "Lnet/minecraft/world/inventory/DataSlot;get()I"))
     private int gv2$noLevelLimit(int value) { return Math.min(value, 39); }
 
+    @ModifyExpressionValue(method = "createResult", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/Container;getItem(I)Lnet/minecraft/world/item/ItemStack;", ordinal = 0))
+    private net.minecraft.world.item.ItemStack gv2$oneCombinedItem(net.minecraft.world.item.ItemStack input) {
+        return input.getCount() > 1 && !inputSlots.getItem(1).isEmpty() ? input.copyWithCount(1) : input;
+    }
+
+    @Inject(method = "onTake", at = @At("HEAD"))
+    private void gv2$rememberConsumption(Player player, net.minecraft.world.item.ItemStack result, CallbackInfo ci) {
+        gv2$takingRename = onlyRenaming;
+        gv2$takingRepairCount = repairItemCountCost;
+    }
+
+    @WrapOperation(method = "onTake", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/Container;setItem(ILnet/minecraft/world/item/ItemStack;)V"))
+    private void gv2$consumeOnlyUsedItems(net.minecraft.world.Container inventory, int slot,
+            net.minecraft.world.item.ItemStack replacement, Operation<Void> original) {
+        if (!gv2$takingRename && replacement.isEmpty() && (slot == 0 || slot == 1 && gv2$takingRepairCount == 0)) {
+            var input = inventory.getItem(slot);
+            if (input.getCount() > 1) replacement = input.copyWithCount(input.getCount() - 1);
+        }
+        original.call(inventory, slot, replacement);
+    }
+
     @ModifyExpressionValue(method = {"createResult", "setItemName"}, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/network/chat/Component;literal(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;"))
     private net.minecraft.network.chat.MutableComponent gv2$plainRenamedItem(net.minecraft.network.chat.MutableComponent name) {
@@ -47,6 +73,7 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
         var menu = (AnvilMenu) (Object) this;
         var input = menu.getSlot(0).getItem();
         var output = menu.getSlot(2).getItem();
+        if (onlyRenaming && !output.isEmpty()) output.setCount(input.getCount());
         boolean rename = !Objects.equals(input.get(DataComponents.CUSTOM_NAME), output.get(DataComponents.CUSTOM_NAME));
         int levels = output.isEmpty() || onlyRenaming ? 0 : Math.max(0, cost.get() - (rename ? 1 : 0));
         gv2$price = AnvilExperience.pointsAtLevel(levels);

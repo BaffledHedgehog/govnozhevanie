@@ -83,6 +83,10 @@
     "GrimLodestonePistonReactionMixin",
     "GrimPistonStructureMixin",
     "GrimPostTeleportMovementMixin",
+    "AntiXrayPolymerStateIdMixin",
+    "PolymerGlobalPaletteWireGuardMixin",
+    "JukeboxStackSafetyMixin",
+    "JukeboxHopperInsertionMixin",
     "CreativeStackSyncMixin",
     "RecipeSlotDisplayMixin",
     "PearlDisconnectMixin",
@@ -159,7 +163,12 @@
     "EnchantmentExperienceMixin",
     "MapSurfaceCacheMixin",
     "GrimResyncWorldFenceMixin",
-    "GrimPlatformWorldNameAccess"
+    "GrimPlatformWorldNameAccess",
+    "MobEquipmentScalingTrackingMixin",
+    "MobEquipmentScalingSpawnMixin",
+    "MobEquipmentExperienceMixin",
+    "MobEquipmentDropMixin",
+    "SkeletonWeaponGoalAccess"
   ],
   "injectors": {
     "defaultRequire": 1

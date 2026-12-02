@@ -94,6 +94,7 @@ public final class MechanismMiner {
             if (MachineWorkBudget.claim(level, 8) < 8) return false;
             var chunk = level.getChunkSource().getChunkNow(target.getX() >> 4, target.getZ() >> 4);
             var progress = MiningDamage.get(chunk, target, blockState);
+            if (blockState.getBlock() instanceof UnreachableShaleBlock shale) shale.beginMining(level, target);
             state.lastGameTick = gameTick;
             state.workEffects(level, core, target, gameTick);
             if (progress.hit(level, target, blockState)) {

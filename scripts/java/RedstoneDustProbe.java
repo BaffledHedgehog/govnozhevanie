@@ -11,6 +11,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -25,13 +26,16 @@ import java.util.Map;
 /** Bounded server-only probe for Redstone Wire receiving copper-network signal. */
 public final class RedstoneDustProbe implements ModInitializer {
     private static final int X = -552, Y = 250, Z = 485;
-    private static final Path RESULT = Path.of("../.tools/redstone-dust-result.json");
+    private static final Path RESULT = Path.of(System.getProperty(
+            "gv2.redstoneDustResult", "../.tools/redstone-dust-result.json"));
 
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             boolean[] started = {false};
             ServerTickEvents.END_SERVER_TICK.register(current -> {
-                if (!started[0] && current == server && Files.exists(Path.of("../.tools/copper-multiheart-result.json"))) {
+                boolean ready = Boolean.getBoolean("gv2.redstoneDustProbe")
+                        || Files.exists(Path.of("../.tools/copper-multiheart-result.json"));
+                if (!started[0] && current == server && ready) {
                     started[0] = true;
                     new Session(server).start();
                 }
@@ -73,12 +77,25 @@ public final class RedstoneDustProbe implements ModInitializer {
                     var component = network.members.get(heart().asLong());
                     require(component != null && component.endpoints.containsKey(heartDust().asLong())
                                     && component.endpoints.containsKey(coreDust().asLong())
-                                    && component.endpoints.containsKey(wireDust().asLong()),
-                            "all three redstone dust blocks are cached as component endpoints");
+                                    && component.endpoints.containsKey(wireDust().asLong())
+                                    && component.endpoints.containsKey(comparator().asLong()),
+                            "redstone dust and the native comparator are cached as component endpoints");
                     require(CopperNetworks.voltage(level, copper()) == 0 && dustPower(heartDust()) == 0
                                     && dustPower(coreDust()) == 0 && dustPower(wireDust()) == 0,
                             "conductors and adjacent dust start unpowered");
+                    require(comparatorOutput() == 0,
+                            "native comparator reads zero from an unpowered mechanism heart");
+                    int[][] analogCases = {{0, 0}, {25, 0}, {50, 0}, {100, 1}, {500, 7},
+                            {999, 14}, {1000, 15}, {2000, 15}};
+                    for (int[] test : analogCases)
+                        require(CopperNetworks.comparatorOutput(test[0]) == test[1],
+                                "mechanical comparator scaling " + test[0] + " to " + test[1]);
                     network.pulse(lodestone());
+                    var pulse = component.pulses.getLast();
+                    var poweredPulse = new CopperData.Pulse(pulse.anchor(), pulse.until() + 15, 1000);
+                    component.pulses.set(component.pulses.size() - 1, poweredPulse);
+                    network.data.pulses.set(network.data.pulses.size() - 1, poweredPulse);
+                    network.data.setDirty();
                     pulseStart = level.getGameTime();
                     pulseStarted = true;
                     return;
@@ -88,30 +105,45 @@ public final class RedstoneDustProbe implements ModInitializer {
                     int heartVoltage = CopperNetworks.voltage(level, heart());
                     int coreVoltage = CopperNetworks.voltage(level, core());
                     int copperVoltage = CopperNetworks.voltage(level, copper());
+                    int conveyorVoltage = CopperNetworks.voltage(level, conveyor());
                     var component = network.members.get(heart().asLong());
-                    require(heartVoltage == 25 && coreVoltage == 25 && copperVoltage == 25,
-                            "heart, miner core, and copper conductor stay energized during pulse tick " + age
-                                    + "; voltage=" + heartVoltage + "," + coreVoltage + "," + copperVoltage
+                    require(heartVoltage == 1000 && coreVoltage == 1000 && copperVoltage == 1000 && conveyorVoltage == 1000,
+                            "mechanical and copper conductors stay energized during pulse tick " + age
+                                    + "; voltage=" + heartVoltage + "," + coreVoltage + "," + copperVoltage + "," + conveyorVoltage
                                     + " dirty=" + (component == null ? "no-component" : component.dirty)
                                     + " hearts=" + (component == null ? 0 : component.hearts)
                                     + " pulses=" + (component == null ? 0 : component.pulses.size()));
-                    require(CopperNetworks.signal(level, heart(), Direction.EAST) == 15
-                                    && CopperNetworks.signal(level, core(), Direction.WEST) == 15
+                    require(CopperNetworks.signal(level, heart(), Direction.EAST) == -1
+                                    && CopperNetworks.signal(level, core(), Direction.WEST) == -1
+                                    && CopperNetworks.signal(level, conveyor(), Direction.UP) == -1
                                     && CopperNetworks.signal(level, wire(), Direction.NORTH) == 15,
-                            "heart, miner core, and copper conductor emit stable 15-point signals");
+                            "mechanical members do not emit redstone; vanilla copper still emits 15");
+                    var customConductors = List.of(Content.MECHANISM_HEART.defaultBlockState(),
+                            Content.MINER_CORE.defaultBlockState(), Content.LIVING_DRILL.defaultBlockState(),
+                            Content.MECHANICAL_CONVEYOR.defaultBlockState(), Content.CIRCULAR_SAW.defaultBlockState(),
+                            Content.STEEL_FURNACE.defaultBlockState(), Content.CARTOGRAPHIC_SCANNER.defaultBlockState(),
+                            Content.LASER_EXCHANGER.defaultBlockState());
+                    require(customConductors.stream().noneMatch(CopperContacts::isRedstoneSource),
+                            "all custom mechanical conductors fail the redstone-source predicate");
+                    require(!level.hasNeighborSignal(crafter())
+                                    && !level.getBlockState(crafter()).getValue(BlockStateProperties.TRIGGERED),
+                            "native crafter above a powered mechanical conveyor remains untriggered");
+                    if (age >= 3)
+                        require(comparatorOutput() == 15,
+                                "native comparator reads 15 from a powered mechanical heart");
                     int heartPower = dustPower(heartDust()), corePower = dustPower(coreDust()), wirePower = dustPower(wireDust());
                     int sourceSignal = level.getSignal(core(), Direction.WEST);
                     int bestNeighbor = level.getBestNeighborSignal(coreDust());
                     int autoHeartPower = heartPower, autoCorePower = corePower, autoWirePower = wirePower;
-                    if (heartPower != 15 || corePower != 15 || wirePower != 15) {
+                    if (heartPower != 0 || corePower != 0 || wirePower != 15) {
                         for (BlockPos dust : List.of(heartDust(), coreDust(), wireDust())) {
                             level.neighborChanged(dust, Blocks.REDSTONE_WIRE, null);
                             level.updateNeighborsAt(dust, Blocks.REDSTONE_WIRE);
                         }
                         heartPower = dustPower(heartDust()); corePower = dustPower(coreDust()); wirePower = dustPower(wireDust());
                     }
-                    require(autoHeartPower == 15 && autoCorePower == 15 && autoWirePower == 15,
-                            "adjacent redstone dust stays at 15 during pulse tick " + age
+                    require(autoHeartPower == 0 && autoCorePower == 0 && autoWirePower == 15,
+                            "only vanilla copper powers adjacent dust during pulse tick " + age
                                     + "; automatic=" + autoHeartPower + "," + autoCorePower + "," + autoWirePower
                                     + " manual=" + heartPower + "," + corePower + "," + wirePower
                                     + " sourceSignal=" + sourceSignal + " bestNeighbor=" + bestNeighbor
@@ -123,19 +155,35 @@ public final class RedstoneDustProbe implements ModInitializer {
                     require(age == 2 || torchLit == (age < 3),
                             "torch follows native two-tick response during pulse age " + age + "; lit=" + torchLit);
                 } else if (age == 5) {
+                    setFixturePulsePower(500);
+                    require(CopperNetworks.voltage(level, copper()) == 1000,
+                            "mechanical network retains its 1000-unit pulse until next network tick");
+                    require(!level.getBlockState(copperDoor()).getValue(BlockStateProperties.OPEN)
+                                    && !level.getBlockState(copperTrapdoor()).getValue(BlockStateProperties.OPEN)
+                                    && !level.getBlockState(torch()).getValue(BlockStateProperties.LIT),
+                            "redstone actuators and torch stay in their powered state before the next network tick");
+                } else if (age == 8) {
+                    require(CopperNetworks.voltage(level, copper()) == 500 && comparatorOutput() == 7,
+                            "native comparator changes from 15 to 7 while network remains powered");
+                    require(dustPower(heartDust()) == 0 && dustPower(coreDust()) == 0
+                                    && dustPower(wireDust()) == 15,
+                            "mechanical blocks still emit no redstone while analog output changes");
+                } else if (age == 20) {
                     require(CopperNetworks.voltage(level, copper()) == 0
                                     && dustPower(heartDust()) == 0 && dustPower(coreDust()) == 0
                                     && dustPower(wireDust()) == 0
                                     && level.getSignal(heart(), Direction.EAST) == 0
                                     && level.getSignal(core(), Direction.WEST) == 0
                                     && level.getSignal(wire(), Direction.NORTH) == 0,
-                            "dust and copper conductors turn off when five-tick pulse expires");
+                            "dust and copper conductors turn off when twenty-tick pulse expires");
                     require(!level.getBlockState(copperDoor()).getValue(BlockStateProperties.OPEN)
-                                    && !level.getBlockState(copperTrapdoor()).getValue(BlockStateProperties.OPEN),
-                            "copper actuators remain closed after pulse expiration");
-                    require(!level.getBlockState(torch()).getValue(BlockStateProperties.LIT),
-                            "redstone torch remains off immediately after pulse expires");
-                } else if (age == 7) {
+                                    && !level.getBlockState(copperTrapdoor()).getValue(BlockStateProperties.OPEN)
+                                    && !level.getBlockState(torch()).getValue(BlockStateProperties.LIT),
+                            "copper actuators stay closed and torch awaits its native relight tick");
+                } else if (age == 22) {
+                    require(comparatorOutput() == 0,
+                            "native comparator returns to zero after the mechanism pulse ends");
+                } else if (age == 23) {
                     require(level.getBlockState(torch()).getValue(BlockStateProperties.LIT),
                             "redstone torch relights after the native two-tick delay");
                     finish();
@@ -164,7 +212,16 @@ public final class RedstoneDustProbe implements ModInitializer {
             level.setBlock(heart(), Content.MECHANISM_HEART.defaultBlockState(), 3);
             level.setBlock(copper(), copper, 3);
             level.setBlock(core(), Content.MINER_CORE.defaultBlockState(), 3);
+            // This probe tests electrical outputs, not excavation of terrain below it.
+            network.data.miners.put(core().asLong(), new MechanismMiner.State(Integer.MAX_VALUE,
+                    -1, Long.MAX_VALUE, java.util.Optional.empty(), java.util.Optional.empty()));
             level.setBlock(wire(), copper, 3);
+            level.setBlock(conveyor(), Content.MECHANICAL_CONVEYOR.defaultBlockState()
+                    .setValue(BlockStateProperties.FACING, Direction.EAST), 3);
+            level.setBlock(crafter(), Blocks.CRAFTER.defaultBlockState(), 3);
+            level.setBlock(comparator().below(), Blocks.STONE.defaultBlockState(), 3);
+            level.setBlock(comparator(), Blocks.COMPARATOR.defaultBlockState()
+                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), 3);
             level.setBlock(lodestone(), Blocks.LODESTONE.defaultBlockState(), 3);
             for (BlockPos support : List.of(heartDust().below(), coreDust().below(), wireDust().below()))
                 level.setBlock(support, Blocks.STONE.defaultBlockState(), 3);
@@ -187,6 +244,20 @@ public final class RedstoneDustProbe implements ModInitializer {
         }
         private int dustPower(BlockPos pos) {
             return level.getBlockState(pos).getValue(BlockStateProperties.POWER);
+        }
+        private int comparatorOutput() {
+            var entity = level.getBlockEntity(comparator());
+            if (!(entity instanceof ComparatorBlockEntity comparatorEntity))
+                throw new IllegalStateException("native comparator block entity missing");
+            return comparatorEntity.getOutputSignal();
+        }
+        private void setFixturePulsePower(int power) {
+            var component = network.members.get(heart().asLong());
+            var pulse = component.pulses.getLast();
+            var replacement = new CopperData.Pulse(pulse.anchor(), pulse.until(), power);
+            component.pulses.set(component.pulses.size() - 1, replacement);
+            network.data.pulses.set(network.data.pulses.size() - 1, replacement);
+            network.data.setDirty();
         }
         private void require(boolean condition, String check) {
             if (!condition) throw new AssertionError(check);
@@ -223,6 +294,9 @@ public final class RedstoneDustProbe implements ModInitializer {
         private BlockPos copper() { return new BlockPos(X, Y, Z + 1); }
         private BlockPos core() { return new BlockPos(X, Y, Z + 2); }
         private BlockPos wire() { return new BlockPos(X, Y, Z + 3); }
+        private BlockPos conveyor() { return wire().above(); }
+        private BlockPos crafter() { return conveyor().above(); }
+        private BlockPos comparator() { return heart().north(); }
         private BlockPos lodestone() { return new BlockPos(X - 1, Y, Z + 1); }
         private BlockPos heartDust() { return heart().west(); }
         private BlockPos coreDust() { return core().east(); }
@@ -232,10 +306,11 @@ public final class RedstoneDustProbe implements ModInitializer {
         private BlockPos torch() { return new BlockPos(X, Y + 1, Z + 1); }
         private List<BlockPos> fixture() {
             var positions = new ArrayList<BlockPos>();
-            positions.addAll(List.of(heart(), copper(), core(), wire(), lodestone(), heartDust(),
+            positions.addAll(List.of(heart(), copper(), core(), wire(), conveyor(), crafter(), comparator(), lodestone(), heartDust(),
                     coreDust(), wireDust(), copperDoor(), copperDoor().above(), copperTrapdoor(), torch()));
             positions.add(heartDust().below()); positions.add(coreDust().below()); positions.add(wireDust().below());
             positions.add(copperDoor().below());
+            positions.add(comparator().below());
             return positions.stream().distinct().toList();
         }
     }

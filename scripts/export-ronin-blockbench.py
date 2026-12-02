@@ -12,6 +12,7 @@ sampled at 20 Hz and written as native Blockbench position/rotation channels.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -324,18 +325,313 @@ def export_clip(animation, track, groups, parents, rest):
     return len(times), key_count, max_pos, max_rot
 
 
+def runtime_model(model):
+    """Convert authored Blockbench rig and raw keyframes for the Java runtime."""
+    groups, parents = get_rig(model)
+    # Validate that the source rig's rest pose resolves before serializing local transforms.
+    rest_world(groups, parents)
+    ordered = ordered_bones(model, groups)
+    model_offsets = mesh_model_offsets(model, groups)
+    indices = {name: index for index, name in enumerate(ordered)}
+    bones = []
+    for name in ordered:
+        group = groups[name]
+        parent = parents[name]
+        offset = group["origin"] if parent is None else vsub(group["origin"], groups[parent]["origin"])
+        bone = {
+            "name": name,
+            "parent": -1 if parent is None else indices[parent],
+            "pivot": round_vec(offset),
+            "rotation": round_vec(group.get("rotation", [0, 0, 0])),
+        }
+        if any(abs(value) > EPS for value in model_offsets[name]):
+            bone["modelOffset"] = round_vec(model_offsets[name])
+        limb_names = {
+            "right_upper_arm", "right_lower_arm", "left_upper_arm", "left_lower_arm",
+            "right_upper_leg", "right_lower_leg", "left_upper_leg", "left_lower_leg",
+        }
+        if name in limb_names:
+            cubes = elements_by_bone(model, groups).get(name, [])
+            if len(cubes) != 1:
+                raise ValueError(f"limb bone {name!r} must have exactly one cube for joint metadata")
+            cube = cubes[0]
+            rotation = cube.get("rotation") or [0, 0, 0]
+            if sum(abs(value) > EPS for value in rotation) > 1:
+                raise ValueError(f"limb cube {cube.get('name')!r} needs a single-axis rotation")
+            center_top = [(cube["from"][0] + cube["to"][0]) / 2,
+                          max(cube["from"][1], cube["to"][1]),
+                          (cube["from"][2] + cube["to"][2]) / 2]
+            cube_origin = cube["origin"]
+            rotated_top = vadd(cube_origin, qrotate(qfrom_euler_zyx(rotation),
+                                                    vsub(center_top, cube_origin)))
+            bone["joint"] = {
+                "root": round_vec(vsub(rotated_top, group["origin"])),
+                "rotation": round_vec(rotation),
+                "length": round(abs(cube["to"][1] - cube["from"][1]), 6),
+            }
+        bones.append(bone)
+
+    clips = {}
+    for animation in model.get("animations", []):
+        clip = {"length": float(animation["length"]), "loop": animation["loop"], "tracks": []}
+        if clip["loop"] not in ("loop", "hold", "once"):
+            raise ValueError(f"unsupported loop mode in {animation.get('name')!r}: {clip['loop']!r}")
+        for animator in animation.get("animators", {}).values():
+            name = animator.get("name")
+            if name not in indices:
+                raise ValueError(f"unknown animator bone {name!r} in {animation.get('name')!r}")
+            channels = {}
+            for key in animator.get("keyframes", []):
+                channel = key.get("channel")
+                if channel not in ("position", "rotation", "scale"):
+                    raise ValueError(f"unsupported channel {channel!r} in {animation.get('name')!r}")
+                interpolation = key.get("interpolation")
+                if interpolation not in ("linear", "step", "catmullrom"):
+                    raise ValueError(f"unsupported interpolation {interpolation!r} in {animation.get('name')!r}")
+                points = key.get("data_points", [])
+                if len(points) != 1:
+                    raise ValueError(f"expected one numeric data point in {animation.get('name')!r}/{name}")
+                try:
+                    value = [float(points[0][axis]) for axis in ("x", "y", "z")]
+                    time = float(key["time"])
+                except (KeyError, TypeError, ValueError) as exc:
+                    raise ValueError(f"invalid numeric key in {animation.get('name')!r}/{name}") from exc
+                if not all(math.isfinite(x) for x in value + [time]):
+                    raise ValueError(f"non-finite key in {animation.get('name')!r}/{name}")
+                key_value = {"time": time, "value": round_vec(value), "interpolation": interpolation}
+                channels.setdefault(channel, []).append(key_value)
+            for channel, keys in channels.items():
+                keys.sort(key=lambda item: item["time"])
+                if any(a["time"] >= b["time"] for a, b in zip(keys, keys[1:])):
+                    raise ValueError(f"duplicate or unordered {channel} times in {animation.get('name')!r}/{name}")
+            if channels:
+                clip["tracks"].append({"bone": indices[name], **channels})
+        clips[animation["name"]] = clip
+    return {"bones": bones, "clips": clips}
+
+
+def ordered_bones(model, groups):
+    """Return bone names in parent-first Blockbench outliner order."""
+    group_by_id = {group["uuid"]: group["name"] for group in groups.values()}
+    result = []
+
+    def visit(items):
+        for item in items:
+            if isinstance(item, str):
+                continue
+            name = group_by_id.get(item.get("uuid"))
+            if name is not None:
+                result.append(name)
+                visit(item.get("children", []))
+
+    visit(model.get("outliner", []))
+    if len(result) != len(groups) or set(result) != set(groups):
+        raise ValueError("outliner does not resolve every rig bone exactly once")
+    return result
+
+
+def elements_by_bone(model, groups):
+    group_by_id = {group["uuid"]: group["name"] for group in groups.values()}
+    element_by_id = {element["uuid"]: element for element in model.get("elements", [])}
+    result = {name: [] for name in groups}
+
+    def visit(items, bone=None):
+        for item in items:
+            if isinstance(item, str):
+                element = element_by_id.get(item)
+                if element is not None:
+                    if element.get("type", "cube") != "cube":
+                        raise ValueError(f"unsupported non-cube element {element.get('name')!r}")
+                    if bone is None:
+                        raise ValueError(f"element {element.get('name')!r} is outside a bone")
+                    result[bone].append(element)
+                continue
+            child_bone = group_by_id.get(item.get("uuid"), bone)
+            visit(item.get("children", []), child_bone)
+
+    visit(model.get("outliner", []))
+    if sum(map(len, result.values())) != len(element_by_id):
+        raise ValueError("outliner does not resolve every model element")
+    return result
+
+
+def mesh_model_offsets(model, groups):
+    """Find the smallest per-axis mesh recentering that fits native cube bounds."""
+    grouped = elements_by_bone(model, groups)
+    result = {name: [0.0, 0.0, 0.0] for name in groups}
+    for name, elements in grouped.items():
+        if not elements:
+            continue
+        pivot = groups[name]["origin"]
+        points = []
+        for element in elements:
+            for corner in (element["from"], element["to"]):
+                local = vsub(corner, pivot)
+                points.append([-local[0], local[1], -local[2]])
+        minimum = [min(point[i] for point in points) for i in range(3)]
+        maximum = [max(point[i] for point in points) for i in range(3)]
+        target_offset = [0.0, 0.0, 0.0]
+        for axis in range(3):
+            if maximum[axis] - minimum[axis] > 48 + EPS:
+                raise ValueError(f"mesh for bone {name!r} exceeds native 48-pixel span on axis {axis}")
+            if minimum[axis] < -24:
+                target_offset[axis] = minimum[axis] + 24
+            elif maximum[axis] > 24:
+                target_offset[axis] = maximum[axis] - 24
+        # Store offsets in the authored Blockbench bone frame. Mesh geometry is
+        # reflected around Y when converted to Minecraft model coordinates.
+        result[name] = [-target_offset[0], target_offset[1], -target_offset[2]]
+    return result
+
+
+def minecraft_cube(element, bone, texture_sizes, model_offset):
+    """Convert one Blockbench cube into native Minecraft model coordinates."""
+    pivot = bone["origin"]
+    start, end = element["from"], element["to"]
+    local_from, local_to = vsub(start, pivot), vsub(end, pivot)
+    result = {
+        "from": round_vec([8 - local_to[0] + model_offset[0],
+                           8 + local_from[1] - model_offset[1],
+                           8 - local_to[2] + model_offset[2]]),
+        "to": round_vec([8 - local_from[0] + model_offset[0],
+                         8 + local_to[1] - model_offset[1],
+                         8 - local_from[2] + model_offset[2]]),
+        "faces": {},
+        "source_element_uuid": element["uuid"],
+    }
+    rotation = element.get("rotation") or [0, 0, 0]
+    axes = [(axis, angle) for axis, angle in zip("xyz", rotation) if abs(angle) > EPS]
+    if axes:
+        if len(axes) != 1:
+            raise ValueError(f"cube {element.get('name')!r} has unsupported multi-axis rotation {rotation}")
+        axis, angle = axes[0]
+        if axis not in ("x", "z"):
+            raise ValueError(f"cube {element.get('name')!r} rotation axis {axis!r} is unsupported")
+        origin = vsub(element["origin"], pivot)
+        result["rotation"] = {
+            "origin": round_vec([8 - origin[0] + model_offset[0],
+                                 8 + origin[1] - model_offset[1],
+                                 8 - origin[2] + model_offset[2]]),
+            "axis": axis,
+            # The geometry basis reflects X and Z (a 180-degree Y turn),
+            # so conjugating either single-axis rotation reverses its angle.
+            "angle": round(-angle, 6),
+        }
+    if element.get("shade") is False:
+        result["shade"] = False
+    face_map = {"north": "south", "south": "north", "east": "west", "west": "east",
+                "up": "up", "down": "down"}
+    for source_face, face in element.get("faces", {}).items():
+        texture_id = face.get("texture")
+        if texture_id is None:
+            continue
+        if not isinstance(texture_id, int) or texture_id not in texture_sizes:
+            raise ValueError(f"cube {element.get('name')!r} has unknown texture id {texture_id!r}")
+        width, height = texture_sizes[texture_id]
+        uv = face["uv"]
+        converted = [round(uv[0] * 16 / width, 6), round(uv[1] * 16 / height, 6),
+                     round(uv[2] * 16 / width, 6), round(uv[3] * 16 / height, 6)]
+        output_face = {"uv": converted, "texture": "#skin"}
+        face_rotation = (int(face.get("rotation", 0)) + (180 if source_face in ("up", "down") else 0)) % 360
+        if face_rotation:
+            output_face["rotation"] = face_rotation
+        result["faces"][face_map[source_face]] = output_face
+    return result
+
+
+def write_models(model, output_dir):
+    groups, _ = get_rig(model)
+    grouped_elements = elements_by_bone(model, groups)
+    model_offsets = mesh_model_offsets(model, groups)
+    texture_sizes = {index: (texture["width"], texture["height"])
+                     for index, texture in enumerate(model.get("textures", []))}
+    group_order = ordered_bones(model, groups)
+    group_index = {name: index for index, name in enumerate(group_order)}
+    templates_dir = ROOT / "src/main/resources/assets/govnoshevanie2/models/item"
+    generated = {}
+
+    def add_model(output_name, template_name, bone_name, cubes):
+        template_path = templates_dir / f"{template_name}.json"
+        try:
+            document = json.loads(template_path.read_text(encoding="utf-8"))
+        except OSError as exc:
+            raise ValueError(f"missing model template {template_path}") from exc
+        bone = groups[bone_name]
+        document["source_bone"] = {"name": bone_name, "index": group_index[bone_name],
+                                   "uuid": bone["uuid"]}
+        if any(abs(value) > EPS for value in model_offsets[bone_name]):
+            document["source_bone"]["modelOffset"] = round_vec(model_offsets[bone_name])
+        document["elements"] = [minecraft_cube(cube, bone, texture_sizes,
+                                               model_offsets[bone_name]) for cube in cubes]
+        generated[output_name] = document
+
+    for bone_name in group_order:
+        if bone_name in ("root", "eyes_emissive", "katana"):
+            continue
+        cubes = grouped_elements[bone_name]
+        if not cubes:
+            continue
+        for echo in (False, True):
+            prefix = "ronin_enderman_echo_" if echo else "ronin_enderman_"
+            add_model(prefix + bone_name, prefix + bone_name, bone_name, cubes)
+
+    add_model("ronin_enderman_eyes", "ronin_enderman_eyes", "eyes_emissive",
+              grouped_elements["eyes_emissive"])
+    for echo, output_name, template_name in (
+            (False, "ronin_katana", "ronin_katana"),
+            (True, "ronin_katana_echo", "ronin_katana_echo")):
+        add_model(output_name, template_name, "katana", grouped_elements["katana"])
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    summaries = []
+    for name, document in generated.items():
+        (output_dir / f"{name}.json").write_text(
+            json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        elements = document["elements"]
+        bounds = [[min(e["from"][i] for e in elements), max(e["to"][i] for e in elements)]
+                  for i in range(3)]
+        summaries.append((name, len(elements), bounds))
+    return summaries
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", type=Path, help="world-space pose JSON")
+    parser.add_argument("input", type=Path, nargs="?", help="world-space pose JSON")
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL,
                         help="Blockbench source project (default: docs/models/ronin.bbmodel)")
     parser.add_argument("--output", type=Path,
                         help="destination .bbmodel (default: overwrite --model)")
+    parser.add_argument("--runtime-output", type=Path,
+                        help="write compact runtime rig and authored animations as JSON")
+    parser.add_argument("--models-output", type=Path,
+                        help="write vanilla item models for the complete authored mesh into this directory")
     args = parser.parse_args()
     model_path = args.model.resolve()
+    if not args.runtime_output and not args.models_output and args.input is None:
+        parser.error("input is required unless a generated output mode is specified")
+    if (args.runtime_output or args.models_output) and args.output:
+        parser.error("--output cannot be combined with generated output modes")
     output_path = (args.output or args.model).resolve()
     try:
-        model = json.loads(model_path.read_text(encoding="utf-8"))
+        source = model_path.read_bytes()
+        model = json.loads(source)
+        if args.runtime_output:
+            output_path = args.runtime_output.resolve()
+            converted = runtime_model(model)
+            converted["source_sha256"] = hashlib.sha256(source).hexdigest()
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_text(json.dumps(converted, ensure_ascii=False, indent=2) + "\n",
+                                   encoding="utf-8")
+            print(f"Wrote {output_path}")
+        if args.models_output:
+            output_dir = args.models_output.resolve()
+            model_summaries = write_models(model, output_dir)
+            print(f"Wrote {len(model_summaries)} models to {output_dir}")
+            for name, count, bounds in model_summaries:
+                print(f"{name}: {count} cubes; bounds x={bounds[0]} y={bounds[1]} z={bounds[2]}")
+        if args.runtime_output or args.models_output:
+            return 0
+        output_path = (args.output or args.model).resolve()
         pose_data = json.loads(args.input.read_text(encoding="utf-8"))
         # Blockbench expects every cube face to exist, including deliberately
         # untextured interior faces. Keep these faces non-rendering with a null

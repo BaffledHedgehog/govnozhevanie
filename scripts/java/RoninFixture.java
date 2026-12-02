@@ -107,7 +107,13 @@ public final class RoninFixture implements ModInitializer {
                 server.getCommands().getDispatcher().parse("summon gv2:ro", server.createCommandSourceStack())).join();
         require(completions.getList().stream().anyMatch(x -> x.getText().equals("gv2:ronin")), "native summon tab completion");
         require(ronin.getTarget() == null, "Ronin remains neutral before provocation");
-        dev.govnoshevanie2.probe.RoninPoseExport.capture(level,work.resolve("pose-export.json"));
+        for(int i=0;i<256;i++){
+            var ordinary=EntityTypes.ENDERMAN.create(level,EntitySpawnReason.NATURAL);
+            Ronin.prepareTracking(ordinary);Ronin.prepareTracking(ordinary);
+            if(Ronin.isRonin(ordinary))throw new AssertionError("natural Ronin selection is enabled");
+        }
+        checks.add("256 ordinary endermen remain ordinary across repeated tracking; forced summon still selects Ronin");
+        checks.addAll(RoninAuthoredChecks.verify(work.resolve("authored-poses.json")));
         scene("idle");
         if(Boolean.getBoolean("gv2.roninInteractionsOnly")){
             target.discard();
@@ -220,7 +226,7 @@ public final class RoninFixture implements ModInitializer {
                     }
                 }
                 if (state.phase != Ronin.Phase.DASH_CHARGE) return;
-                require(cloneKills == 15, "fifteen real player clone kills trigger counter");
+                require(cloneKills == 10 || age >= 299, "ten clone kills or fifteen seconds trigger the counter");
                 require(RoninClones.get(level).group(ronin.getUUID()) == null, "retired clone group leaves no saved orphan membership");
                 next(); scene("clone-rectangle");
             }
@@ -338,6 +344,8 @@ public final class RoninFixture implements ModInitializer {
         state.swing=state.phase==Ronin.Phase.STORM||state.phase==Ronin.Phase.SLASH?1:
                 state.phase==Ronin.Phase.MELEE?Math.max(0,1-(local%12)/3f):0;
         state.swingSide=local/2%2==0?1:-1;
+        if(state.phase==Ronin.Phase.MELEE&&local%12==0)
+            ronin.swing(net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.component.SwingAnimation.DEFAULT);
         if(state.phase==Ronin.Phase.CHASE||state.phase==Ronin.Phase.MELEE||state.phase==Ronin.Phase.DASH)
             ronin.move(net.minecraft.world.entity.MoverType.SELF,new Vec3(0,0,state.phase==Ronin.Phase.DASH?2:.05));
         double angle=Math.toRadians(view*45),radius=4.5;

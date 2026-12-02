@@ -26,6 +26,7 @@ public final class UnreachableShaleFeature implements Feature {
         for (int attempt = 0; attempt < OrePlacementPlan.UNREACHABLE_ATTEMPTS; attempt++) {
             OrePlacementPlan.UnreachableAttempt plan = OrePlacementPlan.forUnreachableChunk(
                     level.getSeed(), chunkX, chunkZ, attempt, minY, maxSurfaceY);
+            if (!OrePlacementPlan.keepUnreachableAttempt(plan.growthSeed())) continue;
             RandomSource random = RandomSource.create(plan.growthSeed());
             BlockPos start = new BlockPos(plan.x(), plan.y(), plan.z());
             if (!eligible(level, start) || !separatedFrom(placed, start)) continue;

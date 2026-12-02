@@ -5,8 +5,13 @@ import java.util.Random;
 /** Pure deterministic placement rules, shared by generation and its regression checks. */
 public record OrePlacementPlan(int x, int z, int initialDepth, int size, long growthSeed) {
     public static final int UNREACHABLE_ATTEMPTS = 20;
+    public static final int UNREACHABLE_RARITY = 40;
 
     public record UnreachableAttempt(int x, int y, int z, int size, long growthSeed) {}
+
+    public static boolean keepUnreachableAttempt(long growthSeed) {
+        return Math.floorMod(mix(growthSeed ^ 0x726172697479L), UNREACHABLE_RARITY) == 0;
+    }
 
     public static OrePlacementPlan forChunk(long worldSeed, int chunkX, int chunkZ) {
         if (Math.floorMod(chunkX, 3) != 1 || Math.floorMod(chunkZ, 3) != 1) return null;

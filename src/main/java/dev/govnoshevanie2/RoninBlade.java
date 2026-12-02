@@ -18,6 +18,7 @@ final class RoninBlade implements AutoCloseable {
     private final WorldEffect effect;
     private final ItemDisplayElement warning;
     private ItemDisplayElement blade;
+    private Vector3f bladeOffset;
     private final Vec3 from, to, origin;
     private final Set<Integer> hits = new HashSet<>();
     private int age;
@@ -42,10 +43,12 @@ final class RoninBlade implements AutoCloseable {
                 // Add a visible entity at launch, rather than a permanently
                 // hidden display whose watcher predicate was evaluated earlier.
                 Vec3 direction = to.subtract(from).normalize();
+                var rotation = new Quaternionf().rotationTo(0, 1, 0,
+                        (float) direction.x, (float) direction.y, (float) direction.z);
+                bladeOffset = RoninPresentation.katanaOffset(rotation, owner.getScale());
                 blade = effect.model("ronin_katana", RoninPresentation.katanaScale(owner.getScale()), display -> {
-                    display.setLeftRotation(new Quaternionf().rotationTo(0, 1, 0,
-                            (float) direction.x, (float) direction.y, (float) direction.z));
-                    display.setTranslation(from.subtract(origin).toVector3f());
+                    display.setLeftRotation(rotation);
+                    display.setTranslation(from.subtract(origin).toVector3f().add(bladeOffset));
                     display.setDisplaySize((float) from.distanceTo(to) * 2 + 4, (float) Math.abs(to.y - from.y) + 4);
                     display.setInterpolationDuration(1); display.setTeleportDuration(1);
                 });
@@ -53,7 +56,7 @@ final class RoninBlade implements AutoCloseable {
                 if (state != null) state.bladeAttack();
             }
             Vec3 previous = from.lerp(to, step / 3.0), next = from.lerp(to, (step + 1) / 3.0);
-            blade.setTranslation(next.subtract(origin).toVector3f());
+            blade.setTranslation(next.subtract(origin).toVector3f().add(bladeOffset));
             blade.startInterpolationIfDirty();
             hit(owner, previous, next, .35, .35, 10, hits);
         }

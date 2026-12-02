@@ -1,0 +1,5 @@
+{
+  "windows_window_probe": "PASS: private desktop name, child window enumeration, unchanged foreground and input desktop",
+  "minecraft_launch": "PASS: private-desktop run_client; clean exit and actual GPU captures",
+  "synthetic_OS_input": false
+}

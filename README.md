@@ -4,7 +4,8 @@
 
 `/summon gv2:ronin` принудительно выбирает редкую вариацию эндермена с 80 HP;
 `/summon gv2:ronin_clone` создаёт отдельную подделку для просмотра. Обычные
-эндермены получают один сохраняемый бросок 1/100. Нейтральная навигация и
+эндермены временно не превращаются в Ронина случайно; ручной призыв и
+сохранённые варианты продолжают работать. Нейтральная навигация и
 выбор цели остаются ванильными. Подвижная модель и катана — Polymer displays;
 невидимый клиентский interaction сохраняет размеры настоящего серверного
 эндермена, не рисуя отдельные ванильные глаза поверх анимации.
@@ -12,8 +13,8 @@
 Цикл: извлечение катаны 20 тиков, стойка 60, контратака вблизи либо 50 линий
 за 100 тиков; предупреждение линии 16 тиков и пролёт катаны 3 тика. Снаряд
 в бою вызывает безопасную телепортацию и предупреждение на 20 тиков перед
-трёхтактовым дэшем. Затем ближний бой 60 тиков, подделки до 15 убийств
-игроками, ещё дэш и 140 тиков ближнего боя. Точное членство подделок и число
+трёхтактовым дэшем. Затем ближний бой 60 тиков, подделки до 10 убийств
+игроками или 15 секунд, ещё дэш и 140 тиков ближнего боя. Точное членство подделок и число
 убийств хранятся в SavedData; смерть владельца убирает загруженные подделки
 во всех измерениях и запрещает возвращение выгруженных. Круговой взмах
 наносит 20 урона и завершается отступлением телепортацией перед дэшем.
@@ -21,9 +22,9 @@
 Подделки не роняют предметы и сохраняют обычный опыт эндермена.
 Неоднозначные параметры записаны в [вопросах по Ронину](docs/ronin-questions.md).
 
-Катана использует исходную тонкую модель и атлас технобежца из скайварса. Рукоять находится у передней части левого бока, клинок направлен вниз и немного назад. Корпус и приседание плавно меняют позу; кисть идёт по короткому пути перед корпусом, ноги при подготовке выпада остаются на земле. В беге обе руки уходят назад. Проверка восьми ракурсов использует настоящую клиентскую интерполяцию, пересечения меча с моделью и объёмы сегментов конечностей; результаты — в `validation/ronin-animation.json`. Малое касание рукояти с рукой допускается; тест предплечий проверяет центральную линию, а не весь объём руки.
+Геометрия, положение катаны и специальные анимации берутся из авторского проекта Blockbench. Между фазами локальные положения и повороты костей плавно смешиваются за четыре тика. Погоня использует ванильное движение эндермена с прямыми руками, отведёнными назад и в стороны на 30° от плеч. В обычном ближнем бою используется ванильная анимация со взмахом руки; катана следует за правой кистью.
 
-В [проект Blockbench](docs/models/ronin.bbmodel) выгружены десять текущих анимаций с ключами 20 FPS; [инструкция](docs/models/README.md) объясняет правки в одном проекте без аддона. Файл проверен в Blockbench 5.2.4. Изменения редакторского файла пока автоматически не подхватываются модом; игровая версия остаётся процедурной. Старые `validation/ronin-katana.json` и `validation/ronin-presentation.json` описывают предыдущие варианты.
+В [проекте Blockbench](docs/models/ronin.bbmodel) находятся десять клипов и вся модель; [инструкция](docs/models/README.md) объясняет редактирование без аддона. Сборка автоматически преобразует этот файл в модели ресурспака и общий риг с ключами анимации. Экспортёр не перезаписывает авторский файл. Старые `validation/ronin-animation.json`, `validation/ronin-katana.json` и `validation/ronin-presentation.json` описывают предыдущие варианты.
 
 Снаряды Ронина появляются в момент взмаха, а не скрываются до него условием видимости. Шторм создаёт 50 предупреждений за пять секунд, с запуском мечей через два тика. Звуки взмахов выбираются из пяти вариантов при запуске снарядов; подготовка, казнь и начало дэша имеют отдельные звуки. В обычной драке скорость снижена на 20%; ускоренная погоня сохранена.
 
@@ -178,6 +179,8 @@ Productive miner-core work plays `sounds/drill_ambient.ogg` at pitch 1 every 30 
 
 Copper doors and trapdoors remain conductors but ignore circuit voltage, including power forwarded through their support blocks. Ordinary redstone still operates them. Receiver state changes retain the circuit's power calculation, so five-tick pulses hold steady and redstone torches and lamps follow native delays.
 
+Custom mechanical blocks conduct network energy without powering neighboring redstone. Comparators read their local voltage as `min(15, floor(voltage * 15 / 1000))`; cached comparator endpoints update when this value changes, including changes between two positive voltages. Vanilla copper conductors retain their full redstone output.
+
 Vanilla pearl lore uses a plain Polymer overlay, preserving the native registry entry. A server-only overlay would remove ender pearl from the client ID table and shift later item IDs (including written books and lodestone).
 
 ## Copper shapes, stacks and drill timing
@@ -226,7 +229,7 @@ Hold use with the blood wand to begin after 20 ticks, creating three warning cir
 
 Mending globally costs two XP per durability (four times vanilla). A saved one-point credit on the item handles small orbs; full repair returns unused XP. Its native enchantment effect also declares the new rate.
 
-Conveyors are six-direction full cubes consuming one energy per tick. They apply native velocity, clear lateral inertia on turns and lift/lower items on vertical sides. Laser exchangers persist undirected endpoint pairs and merge the existing copper graph, requiring only one heart. Only endpoint/network chunks receive tickets. Nearby virtual ray segments follow each observer's tracking range; no midpoint chunks are loaded for rendering, and native depth hides the beam behind terrain. Wooden voltmeters use native standing/wall signs, read only their supporting block, and keep an allocation-free 100-tick min/max/average window. Unchanged readings do not resend sign text. Electrical contact excludes item entities.
+Conveyors are six-direction full cubes requiring at least one energy point without consuming it. They apply native velocity, clear lateral inertia on turns and lift/lower items on vertical sides. Laser exchangers persist undirected endpoint pairs and merge the existing copper graph, requiring only one heart. Only endpoint/network chunks receive tickets. Nearby virtual ray segments follow each observer's tracking range; no midpoint chunks are loaded for rendering, and native depth hides the beam behind terrain. Wooden voltmeters use native standing/wall signs, read only their supporting block, and keep an allocation-free 100-tick min/max/average window. Unchanged readings do not resend sign text. Electrical contact excludes item entities.
 
 Автоматическая загрузка печей конвейером и выходом механизмов распределяет предметы по назначению независимо от стороны: топливо — только в топливный слот, сырьё — только при наличии рецепта этого устройства. Проверка использует собственный ванильный кеш рецептов печи, коптильни или плавильни, включая рецепты датапаков. Если предмет одновременно является топливом и сырьём, приоритет у топливного слота; при заполнении остаток остаётся снаружи. Выходной слот не используется. Ванильные воронки сохраняют свои правила сторон.
 
@@ -262,7 +265,7 @@ The launcher copies the hosted MOTD from the local configuration into Java prope
 
 The steel factory accepts coal and iron in two 64-item slots. It consumes 200 network energy every tick for 200 continuous ticks, then ejects one steel ingot while consuming two coal and one iron ingot. A power gap resets progress without consuming materials. Its recipe is in the smith knowledge-book pool; steel unlocks the equipment recipes through a native inventory advancement. Steel tools, spear and armor retain netherite attributes with 30% greater durability and iron enchantability. The bow takes 30 ticks to draw and scales native launch velocity by 2.5 without changing base arrow damage. The unbreakable rod has a cast texture; the banner-compatible shield has 1700 durability and uses six iron plus one steel ingot. Only the steel shield blocks explosions. Renaming in an anvil explicitly disables italic on the resulting name.
 
-Conveyor-fed crafters require a sample in every enabled slot, with unused slots disabled. Inputs fill matching stacks evenly; once every sample has a spare item, the native craft executes opposite the last input side and leaves one sample in each slot. Conveyor items do not despawn and queue behind other items; merging is restricted to forward movement on the same belt. Unloading frames extract furnace results and their accumulated experience, retain their filter, and pause above a belt containing more than four items. Their world arrow uses one attached Polymer display.
+Conveyor-fed crafters require a sample in every enabled slot, with unused slots disabled. Incoming stacks fill matching slots evenly; native crafts run immediately, up to 64 per game tick shared across all inputs. One sample remains in every enabled slot, and output exits opposite the latest input. Mechanical blocks carry network energy without emitting redstone; vanilla copper conductors retain their 15-strength output. Conveyor items do not despawn and queue behind other items; merging is restricted to forward movement on the same belt. Unloading frames extract furnace results and their accumulated experience, retain their filter, and pause above a belt containing more than four items. Their world arrow uses one attached Polymer display.
 
 Any sculk shrieker connected to a heart-backed copper network captures explosions within ten blocks. Each capture supplies `100 × explosion strength` energy on every tick of its 20-tick pulse. Repeated nearby explosions change the fixed-width blue bloom ray towards orange after twenty captures. Master smiths sell its instruction map; replace `src/main/resources/data/govnoshevanie2/map_images/explosion_generator.png` with a 128×128 image. Mechanical blocks are insulated conductors through `tags/block/insulated_mechanisms.json`.
 
@@ -271,7 +274,7 @@ Native server reports are in `validation/factory-*.json`. The render fixture che
 
 ## End update and item changes
 
-Unreachable shale generates only in the four outer End biomes. Each eligible chunk gets 20 deterministic attempts at uniformly chosen heights from the world floor to the chunk's highest surface; each successful attempt places one or two connected End-stone ore blocks, with separate deposits kept apart. Mining schedules a three-tick swap with loaded End stone within 20 blocks; piston push/pull attempts also trigger a swap. Immediate breaking and TNT can win. The ore retains native Fortune, Silk Touch and diamond-style XP, and preserves natural/placed provenance when it moves.
+Unreachable shale generates only in the four outer End biomes. Each eligible chunk gets 20 deterministic candidates at uniformly chosen heights from the world floor to the chunk's highest surface; a separate 1-in-40 gate keeps candidates forty times rarer than the original generation. Each surviving successful attempt places one or two connected End-stone ore blocks, with separate deposits kept apart. Player mining and miner-core work schedule a three-tick swap with loaded End stone within 20 blocks; piston push/pull attempts also trigger a swap. Immediate breaking, drilling suspension and TNT can win without starting a teleport. The ore retains native Fortune, Silk Touch and diamond-style XP, and preserves natural/placed provenance when it moves.
 
 The dragon chestplate uses iron armor attributes and repairs only with Unreachable Gem. Sprint and hold jump after pressing it while airborne to spend up to 100 acceleration ticks; a jump held from the ground does not activate it. Releasing jump pauses acceleration, and another airborne hold may use the remaining reserve. Charge restores one tick per grounded tick, including while sprinting. Full exhaustion locks acceleration until all 100 ticks return. Each boost start adds one vanilla jump-strength upward impulse and one dragon growl alongside its breath sound; held acceleration plays a wing flap every three active ticks. The shared Grim movement gate also covers charge-consuming chestplate ticks, using a server-written thread-safe UUID snapshot; pausing, exhaustion and landing revoke it on the next non-boosting tick. The equipped-only HUD shows one 16-pixel icon and an integer tick count: red while locked, light purple while available. Fall protection lasts through landing, even after the charge runs out. Legacy End Ship Elytra frames migrate once to the chestplate, tracked by persistent marker claims.
 
@@ -292,3 +295,9 @@ Map scanners draw 20 pixels per active work tick. A bounded cache keeps native s
 Pencils recolor only the aimed line on either face of every native sign family, preserving filtered text, glow and the other rows. Bag projections support walls, floors and ceilings and keep their temporary player pointer outside persistent source maps. Scope targeting includes players, mannequins and all three custom mob variants; the Resonant Creeper preserves its client-only invisible body while receiving a private scope outline.
 
 Packagers skip all shulker-box items during future packing, leaving them in their source slots. Ordinary contents still pack and unpack normally, including to and from placed shulkers. Existing packaged shulkers can still be unpacked. Delayed Grim block repairs now check the recipient dimension both before reading a captured world and again before sending its blocks. Native and real-client reports are in `validation/map-surface-cache.json`, `packager-shulkers.json`, `scope-entity-types.json`, `piston-client-movement.json`, `furnace-click-sync.json` and `grim-dimension-resync.json`.
+
+## Distance equipment and stack safety
+
+Ordinary supported vanilla mobs scale their visible equipment in the Overworld and Nether; the End and custom variants retain their own rules. Distance is sampled once on initial spawn. Gear approaches iron and native level-30 enchanting at 10,000 blocks, netherite and elevated enchantments at 50,000, levels 20–30 at 100,000, and 1,000–20,000 at 1,000,000. XP scales from actual equipment, while native drop chances and curses remain in effect. Rare replacements gain one percentage point per 1,000 blocks outside the End; natural Ronin replacement remains disabled.
+
+Anvil combining consumes one item from stacked books/equipment while renaming preserves the whole stack. Jukebox automation admits one disc and preserves legacy stacked discs during extraction. New packager captures read only the clicked chest half; old double-chest packages remain unloadable. Laser observers are recreated after client-world changes without changing durable endpoint pairs.

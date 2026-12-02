@@ -24,7 +24,8 @@ public final class CircularSawBlock extends TexturedBlock implements BlockWithEl
         return new Blade(level);
     }
     @Override public Vec3 getElementHolderOffset(ServerLevel level, BlockPos pos, BlockState state) {
-        return new Vec3(.5, .5, .5);
+        // BlockBoundAttachment already starts at Vec3.atCenterOf(pos).
+        return Vec3.ZERO;
     }
     @Override public boolean tickElementHolder(ServerLevel level, BlockPos pos, BlockState state) { return false; }
     @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {

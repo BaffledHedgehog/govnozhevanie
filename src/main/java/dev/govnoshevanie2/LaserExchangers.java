@@ -5,6 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.*;
 import net.fabricmc.fabric.api.attachment.v1.*;
 import net.fabricmc.fabric.api.event.lifecycle.v1.*;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.*;
@@ -38,9 +40,10 @@ public final class LaserExchangers {
     private static final class Source implements AutoCloseable {
         final IdentityHashMap<ServerPlayer,WorldBeam> views=new IdentityHashMap<>();
         void update(ServerLevel level,Vec3 first,Vec3 second,boolean linked){
-            var iterator=views.entrySet().iterator();while(iterator.hasNext()){var e=iterator.next();if(e.getKey().isRemoved()||e.getKey().level()!=level||!WorldBeam.inRange(e.getKey(),first,second)){e.getValue().close();iterator.remove();}}
-            for(var player:level.players())if(WorldBeam.inRange(player,first,second))views.computeIfAbsent(player,p->new WorldBeam(p,linked)).update(first,second);
+            var iterator=views.entrySet().iterator();while(iterator.hasNext()){var e=iterator.next();if(e.getKey().isRemoved()||!e.getKey().connection.hasClientLoaded()||e.getKey().level()!=level||!WorldBeam.inRange(e.getKey(),first,second)){e.getValue().close();iterator.remove();}}
+            for(var player:level.players())if(player.connection.hasClientLoaded()&&WorldBeam.inRange(player,first,second))views.computeIfAbsent(player,p->new WorldBeam(p,linked)).update(first,second);
         }
+        void forget(ServerPlayer player){var beam=views.remove(player);if(beam!=null)beam.close();}
         public void close(){views.values().forEach(WorldBeam::close);views.clear();}
     }
     private static final class Runtime implements AutoCloseable {
@@ -79,8 +82,20 @@ public final class LaserExchangers {
         ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->{var runtime=WORLDS.get(level);if(runtime==null)return;var endpoints=runtime.endpoints.get(chunk.getPos().pack());if(endpoints!=null)for(long packed:endpoints.toLongArray())if(!chunk.getBlockState(BlockPos.of(packed)).is(Content.LASER_EXCHANGER))removed(level,BlockPos.of(packed));});
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->resume(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->server.execute(()->{PENDING_PLAYERS.remove(handler.player);CONNECTING.remove(handler.player);}));
+        // Respawn replaces the client's entity world even when the observer returns
+        // before our five-tick beam update. Saved graph edges must remain untouched.
+        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player,origin,destination)->forgetViews(player));
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer,player,alive)->{
+            forgetViews(oldPlayer);PENDING_PLAYERS.remove(oldPlayer);CONNECTING.remove(oldPlayer);resume(player);
+        });
         ServerTickEvents.END_SERVER_TICK.register(server->{for(var player:PENDING_PLAYERS)resume(player);});
         ServerLifecycleEvents.SERVER_STOPPED.register(server->{PENDING_PLAYERS.clear();CONNECTING.clear();WORLDS.clear();});
+    }
+    private static void forgetViews(ServerPlayer player){
+        for(var runtime:WORLDS.values()){
+            for(var source:runtime.beams.values())source.forget(player);
+            var pending=runtime.pendingBeams.remove(player);if(pending!=null)pending.close();
+        }
     }
     private static void resume(ServerPlayer player){var pending=((AttachmentTarget)player).getAttached(PENDING);if(pending!=null){PENDING_PLAYERS.add(player);var runtime=WORLDS.get(player.level());if(runtime!=null&&pending.dimension().equals(player.level().dimension()))runtime.pendingBeams.computeIfAbsent(player,p->new Source());}}
     static long peer(ServerLevel level,long packed){var runtime=WORLDS.get(level);return runtime==null?Long.MIN_VALUE:runtime.data.peers.get(packed);}

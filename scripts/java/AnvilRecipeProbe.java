@@ -159,6 +159,51 @@ public final class AnvilRecipeProbe implements ModInitializer {
         check("price_stable_without_input_change", price(expensive) == once, "price changed");
     }
 
+    static String stackedInputChecks(ServerLevel level) {
+        RESULTS.clear();
+        ServerPlayer player = fake(level, "StackedAnvil");
+        player.initInventoryMenu();
+        var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        for (boolean shift : new boolean[]{false, true}) {
+            player.getInventory().clearContent(); setXp(player, 100, 0);
+            AnvilMenu menu = menu(player);
+            var books = new ItemStack(Items.ENCHANTED_BOOK, 5);
+            books.enchant(enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MENDING), 1);
+            menu.getSlot(0).set(new ItemStack(Items.IRON_PICKAXE));
+            menu.getSlot(1).set(books);
+            check("five_books_one_result_"+shift, menu.getSlot(2).getItem().getCount()==1, "single output");
+            menu.clicked(2, 0, shift ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP, player);
+            check("consume_exactly_one_book_"+shift, menu.getSlot(1).getItem().getCount()==4,
+                    "right slot="+menu.getSlot(1).getItem());
+            check("consume_single_tool_"+shift, menu.getSlot(0).getItem().isEmpty(), "left input consumed");
+            int outputs = shift ? player.getInventory().countItem(Items.IRON_PICKAXE) : menu.getCarried().getCount();
+            check("single_output_conservation_"+shift, outputs==1, "outputs="+outputs);
+        }
+        setXp(player, 100, 0);
+        AnvilMenu books = menu(player);
+        var left = new ItemStack(Items.ENCHANTED_BOOK, 5);
+        left.enchant(enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MENDING), 1);
+        var right = new ItemStack(Items.ENCHANTED_BOOK, 5);
+        right.enchant(enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING), 3);
+        books.getSlot(0).set(left);books.getSlot(1).set(right);
+        check("combine_stacked_books_single_result",books.getSlot(2).getItem().getCount()==1,"single combined book");
+        books.clicked(2,0,ContainerInput.PICKUP,player);
+        check("combine_books_retains_both_remainders",books.getSlot(0).getItem().getCount()==4
+                && books.getSlot(1).getItem().getCount()==4 && books.getCarried().getCount()==1,"five + five consumes one pair");
+        AnvilMenu rename = menu(player);
+        rename.getSlot(0).set(new ItemStack(Items.ENCHANTED_BOOK,5));rename.setItemName("Stack");
+        rename.clicked(2,0,ContainerInput.PICKUP,player);
+        check("rename_stacked_books_keeps_whole_stack",rename.getCarried().getCount()==5
+                && rename.getSlot(0).getItem().isEmpty(),"rename does not split a stack");
+        AnvilMenu repair = menu(player);setXp(player,100,0);
+        var tool = new ItemStack(Items.IRON_SWORD);tool.setDamageValue(200);
+        repair.getSlot(0).set(tool);repair.getSlot(1).set(new ItemStack(Items.IRON_INGOT,5));
+        repair.clicked(2,0,ContainerInput.PICKUP,player);
+        check("repair_consumes_native_material_count",repair.getCarried().getDamageValue()==0
+                && repair.getSlot(1).getItem().getCount()==1,"four repair materials consumed, one retained");
+        return json();
+    }
+
     private static void discoveryChecks(ServerLevel level) {
         ServerPlayer discovery = fake(level, "AnvilRecipeProbeDiscovery");
         discovery.initInventoryMenu();

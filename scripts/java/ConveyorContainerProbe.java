@@ -256,15 +256,41 @@ public final class ConveyorContainerProbe implements ModInitializer {
         crafter.setItem(3, new ItemStack(Items.OAK_PLANKS, 2));
         ItemStack offered = new ItemStack(Items.OAK_PLANKS, 2);
         int inserted = MachineInventory.insertCrafter(crafter, offered, level, Direction.EAST);
-        require(inserted == 1 && offered.getCount() == 1 && crafter.getItem(0).getCount() == 2
+        require(inserted == 2 && offered.isEmpty() && crafter.getItem(0).getCount() == 1
                         && crafter.getItem(3).getCount() == 1,
-                "native crafter crafts once after balanced input while retaining one template in each recipe slot");
+                "native crafter distributes the full stack evenly and crafts the maximum batch while retaining templates");
         var sticks = level.getEntitiesOfClass(ItemEntity.class,
                 new net.minecraft.world.phys.AABB(pos).inflate(2), e -> e.getItem().is(Items.STICK));
-        require(sticks.stream().anyMatch(e -> e.getX() < pos.getX() + .5),
+        require(sticks.stream().anyMatch(e -> e.getX() < pos.getX() + .5)
+                        && sticks.stream().mapToInt(e -> e.getItem().getCount()).sum() == 8,
                 "native crafter output uses the side opposite the last conveyor input face");
         require(crafter.isSlotDisabled(1) && crafter.getItem(1).isEmpty(),
                 "disabled unused crafter slots remain empty during automation");
+
+        BlockPos batchPos = pos.west(4);
+        level.setBlock(batchPos, Blocks.CRAFTER.defaultBlockState(), 3);
+        var batchCrafter = (CrafterBlockEntity) level.getBlockEntity(batchPos);
+        require(batchCrafter != null, "nine-slot native crafter loads for batch limit probe");
+        batchCrafter.setItem(0, new ItemStack(Items.WHEAT, 2));
+        for (int slot = 1; slot < 9; slot++) batchCrafter.setItem(slot, new ItemStack(Items.WHEAT));
+        for (int insertion = 0; insertion < 10; insertion++) {
+            ItemStack wheat = new ItemStack(Items.WHEAT, 64);
+            require(MachineInventory.insertCrafter(batchCrafter, wheat, level, Direction.EAST) > 0 && wheat.isEmpty(),
+                    "crafter distributes each full incoming stack across its enabled template slots");
+        }
+        var hayBales = level.getEntitiesOfClass(ItemEntity.class,
+                new net.minecraft.world.phys.AABB(batchPos).inflate(2), e -> e.getItem().is(Items.HAY_BLOCK));
+        require(hayBales.stream().mapToInt(e -> e.getItem().getCount()).sum() == 64,
+                "repeated conveyor insertions share a strict 64-craft budget for the game tick");
+        for (int slot = 0; slot < 9; slot++) require(batchCrafter.getItem(slot).getCount() >= 1,
+                "batch crafting retains a template in every enabled slot");
+        int remainingWheat = java.util.stream.IntStream.range(0, 9)
+                .map(slot -> batchCrafter.getItem(slot).getCount()).sum();
+        require(remainingWheat + 9 * 64 == 10 + 10 * 64,
+                "batch distribution and crafting conserve every incoming ingredient");
+        int low = java.util.stream.IntStream.range(0, 9).map(slot -> batchCrafter.getItem(slot).getCount()).min().orElseThrow();
+        int high = java.util.stream.IntStream.range(0, 9).map(slot -> batchCrafter.getItem(slot).getCount()).max().orElseThrow();
+        require(high - low <= 1, "uneven template stacks finish balanced within one item");
 
         BlockPos wrongPos = pos.east(3);
         level.setBlock(wrongPos, Blocks.CRAFTER.defaultBlockState(), 3);

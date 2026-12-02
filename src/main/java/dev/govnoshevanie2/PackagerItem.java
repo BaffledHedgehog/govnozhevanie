@@ -24,9 +24,14 @@ public final class PackagerItem extends SimplePolymerItem {
         if(!(context.getPlayer() instanceof ServerPlayer player))return InteractionResult.SUCCESS;
         var level=player.level();var pos=context.getClickedPos();var state=level.getBlockState(pos);var be=level.getBlockEntity(pos);
         if(be instanceof RandomizableContainer randomizable)randomizable.unpackLootTable(player);
-        Container container=state.getBlock() instanceof ChestBlock chest?ChestBlock.getContainer(chest,state,level,pos,false):be instanceof Container c?c:null;
-        if(container==null||!container.stillValid(player))return InteractionResult.PASS;
         var stack=context.getItemInHand();var stored=stack.get(DataComponents.CONTAINER);
+        Container container=be instanceof Container c?c:null;
+        // New captures belong to the clicked physical block, not both chest halves.
+        // Old 54-slot carriers can still be unpacked without deleting their contents.
+        if(stored!=null && container!=null && stored.size()>container.getContainerSize()
+                && state.getBlock() instanceof ChestBlock chest)
+            container=ChestBlock.getContainer(chest,state,level,pos,false);
+        if(container==null||!container.stillValid(player))return InteractionResult.PASS;
         if(stored==null){
             if(container.isEmpty())return InteractionResult.SUCCESS;
             var items=new ArrayList<ItemStack>(container.getContainerSize());

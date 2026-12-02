@@ -1,0 +1,113 @@
+package dev.govnoshevanie2;
+
+import com.google.gson.GsonBuilder;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.level.Level;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/** Observes actual client item-display packets and captures the rendered GPU framebuffer. */
+public final class LaserLinkClientProbe implements ClientModInitializer {
+    private Path work;
+    private int ticks,authAge,phase,stableTicks,exitCountdown;
+    private boolean done,sawNether;
+    private Set<UUID> previous=Set.of();
+    private Set<UUID> firstIds=Set.of();
+    private Set<Integer> previousEntityIds=Set.of();
+    private Set<Integer> firstEntityIds=Set.of();
+    private int firstCount,secondCount;
+
+    @Override public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(this::tick);}
+
+    private void tick(Minecraft client){
+        if(done){if(--exitCountdown<=0)client.stop();return;}
+        if(++ticks>1800){finish(client,"timeout waiting for the real laser link displays");return;}
+        if(client.player==null||client.level==null||client.gui.screen()!=null||client.gui.overlay()!=null)return;
+        if(work==null)work=Path.of(System.getProperty("gv2.laserWork"));
+        var server=client.getCurrentServer();
+        if(server!=null)server.setResourcePackStatus(net.minecraft.client.multiplayer.ServerData.ServerPackStatus.ENABLED);
+        if(phase==0){client.player.connection.sendCommand("register gv2-isolated-render gv2-isolated-render");phase=1;authAge=0;return;}
+        if(phase==1&&++authAge>=25){client.player.connection.sendCommand("login gv2-isolated-render");phase=2;authAge=0;return;}
+        if(phase==2&&++authAge>=25){client.player.connection.sendChat("gv2_laser_link_ready");phase=3;authAge=0;return;}
+        client.player.setYRot(0);client.player.setXRot(0);
+        if(phase==3){
+            if(!Files.exists(work.resolve("laser-fixture-ready")))return;
+            observe(client,true);return;
+        }
+        if(phase==4){
+            if(client.level.dimension().equals(Level.NETHER)&&!sawNether){
+                sawNether=true;
+                try{Files.writeString(work.resolve("laser-nether-seen"),"ok");}
+                catch(Exception e){finish(client,e.toString());}
+            }
+            if(!sawNether||!Files.exists(work.resolve("laser-returned-overworld"))
+                    ||!client.level.dimension().equals(Level.OVERWORLD))return;
+            phase=5;stableTicks=0;previous=Set.of();
+        }
+        if(phase==5)observe(client,false);
+    }
+
+    private void observe(Minecraft client,boolean first){
+        try{
+            Set<UUID> ids=new LinkedHashSet<>();
+            Set<Integer> entityIds=new LinkedHashSet<>();
+            for(var entity:client.level.entitiesForRendering()){
+                if(!(entity instanceof Display.ItemDisplay display))continue;
+                var render=display.itemRenderState();
+                if(render==null||render.itemStack()==null)continue;
+                var model=render.itemStack().get(DataComponents.ITEM_MODEL);
+                if(model!=null&&model.getNamespace().equals("govnoshevanie2")
+                        &&model.getPath().equals("laser_link_red")){
+                    ids.add(display.getUUID());entityIds.add(display.getId());
+                }
+            }
+            if(ids.isEmpty()){stableTicks=0;previous=Set.of();previousEntityIds=Set.of();return;}
+            if(!ids.equals(previous)||!entityIds.equals(previousEntityIds))stableTicks=0;else stableTicks++;
+            previous=Set.copyOf(ids);previousEntityIds=Set.copyOf(entityIds);
+            if(stableTicks<20)return;
+            if(first){
+                firstIds=Set.copyOf(ids);firstEntityIds=Set.copyOf(entityIds);firstCount=ids.size();
+                Screenshot.grab(client.gameDirectory,"laser-link-before-world-reset.png",
+                        client.gameRenderer.mainRenderTarget(),1,result->{});
+                Files.writeString(work.resolve("laser-first-captured"),"ok");phase=4;stableTicks=0;
+            }else{
+                if(!java.util.Collections.disjoint(firstIds,ids))
+                    throw new AssertionError("post-reset beam reused old display UUIDs: "+ids);
+                if(!java.util.Collections.disjoint(firstEntityIds,entityIds))
+                    throw new AssertionError("post-reset beam reused old entity IDs: "+entityIds);
+                secondCount=ids.size();
+                Screenshot.grab(client.gameDirectory,"laser-link-after-world-reset.png",
+                        client.gameRenderer.mainRenderTarget(),1,result->{});
+                Files.writeString(work.resolve("laser-second-captured"),"ok");
+                finish(client,null);
+            }
+        }catch(Throwable failure){finish(client,failure.toString());}
+    }
+
+    private void finish(Minecraft client,String error){
+        if(done)return;done=true;
+        try{
+            var report=new LinkedHashMap<String,Object>();
+            report.put("status",error==null?"PASS":"FAIL");report.put("error",error);
+            report.put("sawNether",sawNether);report.put("firstDisplayCount",firstCount);
+            report.put("secondDisplayCount",secondCount);
+            report.put("firstDisplayUuids",firstIds);report.put("secondDisplayUuids",previous);
+            report.put("firstEntityIds",firstEntityIds);report.put("secondEntityIds",previousEntityIds);
+            report.put("screenshots",new String[]{"laser-link-before-world-reset.png","laser-link-after-world-reset.png"});
+            report.put("screenshotDirectory",client.gameDirectory.toString());
+            Files.writeString(work.resolve("client-result.json"),new GsonBuilder().setPrettyPrinting().create().toJson(report));
+            if(error!=null)Files.writeString(work.resolve("laser-client-failed"),error);
+        }catch(Exception ignored){}
+        exitCountdown=40;
+    }
+}

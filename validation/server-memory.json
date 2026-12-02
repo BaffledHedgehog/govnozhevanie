@@ -1,0 +1,65 @@
+{
+  "server": "ce4c2c09",
+  "measured_at_local": {
+    "date": "2026-12-02",
+    "start": "22:34:17",
+    "end": "22:34:27",
+    "timezone": "Europe/Moscow"
+  },
+  "method": "Vanilla 26.3 /perf start; automatic bounded recording",
+  "sample": {
+    "duration_seconds": 10.07,
+    "ticks": 200,
+    "tps": 19.86,
+    "players": 4,
+    "max_players": 20
+  },
+  "runtime": {
+    "java": 25,
+    "xms_mib": 512,
+    "xmx_mib": 4096,
+    "cpus_reported": 2,
+    "gc": "G1"
+  },
+  "heap": {
+    "jvm_metrics_samples": 200,
+    "used_mib_min": 1372.9,
+    "used_mib_mean": 3089.7,
+    "used_mib_max": 4083.1,
+    "max_heap_mib": 4096,
+    "samples_over_3584_mib": 65,
+    "system_report_used_mib": 1702,
+    "system_report_committed_mib": 4096,
+    "system_report_max_mib": 4096,
+    "peak_percent_of_max": 99.7,
+    "mean_percent_of_max": 75.4
+  },
+  "non_heap": {
+    "used_mib": 302,
+    "committed_mib": 332,
+    "max_mib_unbounded": true
+  },
+  "container": {
+    "rss_before_sample_gib": 4.97,
+    "limit_gib": 5.0,
+    "cpu_before_sample_percent_of_2_cores": 62.36
+  },
+  "tick_time": {
+    "mean_ms": 57.65
+  },
+  "system_report_runtime_memory_line_mib": {
+    "used": 2390,
+    "total": 4096,
+    "max": 4096
+  },
+  "archive": {
+    "remote_path": "debug/profiling/2026-12-02_22_34_28-world-26_3.zip",
+    "size_bytes": 120766,
+    "deleted_after_analysis": true
+  },
+  "interpretation": "Heap use peaked at 99.7% of Xmx and averaged 3.02 GiB, with repeated large drops during the ordinary 10-second sample. The heap was fully committed at the final snapshot. Non-heap use was 302 MiB. Container RSS therefore reflects heap pages plus non-heap and native/process memory; the report does not identify Java object classes or split the remaining RSS into native allocations vs mapped/page-cache memory. The two SystemReport heap readings differ because memory was changing during report generation.",
+  "limits": [
+    "No forced GC, heap dump, or upload was used.",
+    "The native report does not attribute heap objects to mods/classes."
+  ]
+}

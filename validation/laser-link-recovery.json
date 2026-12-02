@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "checks": [
+    "the long laser pair survives restart without any players online",
+    "the restored zero-voltage link remains paired",
+    "ordinary powered circuit chunks preload and remain ticketed across restart without players",
+    "obsolete saved ticket chunk loads for validation and is pruned afterward",
+    "one heart reenergizes the restored remote link",
+    "links_saved_zero_volts_and_recovered_after_restart"
+  ],
+  "failures": [],
+  "client_world_reset": {
+    "status": "PASS",
+    "sawNether": true,
+    "firstDisplayCount": 1,
+    "secondDisplayCount": 1,
+    "firstDisplayUuids": [
+      "381ab019-3d2b-4add-9151-b5aea081e1d1"
+    ],
+    "secondDisplayUuids": [
+      "d429c709-f3af-4db5-a8f7-b5253f938f7b"
+    ],
+    "firstEntityIds": [
+      21
+    ],
+    "secondEntityIds": [
+      60
+    ],
+    "screenshots": [
+      "laser-link-before-world-reset.png",
+      "laser-link-after-world-reset.png"
+    ],
+    "screenshotDirectory": "E:\\servers_mew\\govnozhevanie\\.tools\\ronin-check\\game"
+  },
+  "remote_saved_pair": [
+    [
+      605,
+      226,
+      -2453
+    ],
+    [
+      1338,
+      76,
+      -2112
+    ]
+  ],
+  "client_screenshots_visually_reviewed": true
+}

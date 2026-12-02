@@ -1,13 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "equipment",
+  "category": "redstone",
   "key": {
     "1": "minecraft:poplar_sign",
     "2": "minecraft:copper_ingot",
     "3": "minecraft:iron_ingot"
   },
-  "pattern": ["213"],
+  "pattern": [
+    "213"
+  ],
   "result": {
     "id": "govnoshevanie2:poplar_voltmeter"
-  }
+  },
+  "group": "govnoshevanie2:voltmeter"
 }

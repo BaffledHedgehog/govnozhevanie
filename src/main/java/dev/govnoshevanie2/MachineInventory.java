@@ -26,6 +26,13 @@ import java.util.function.Predicate;
 
 /** Shared native slot insertion rules for machine output. */
 public final class MachineInventory {
+    private static final int CRAFTER_CRAFTS_PER_TICK = 64;
+    private static final class CrafterCraftBudget {
+        long tick = Long.MIN_VALUE;
+        int crafts;
+    }
+    private static final AttachmentType<CrafterCraftBudget> CRAFTER_CRAFT_BUDGET =
+            AttachmentRegistry.create(Govnoshevanie2.id("conveyor_crafter_craft_budget"));
     private static final AttachmentType<Integer> CRAFTER_LAST_INPUT_FACE = AttachmentRegistry.create(
             Govnoshevanie2.id("conveyor_crafter_last_input_face"), builder -> builder.persistent(Codec.INT));
     /** Machines with distinct ingredient/fuel roles can route automatic input independently of its approach face. */
@@ -35,45 +42,39 @@ public final class MachineInventory {
 
     private MachineInventory() {}
 
-    /** Inserts one ingredient only where native crafter recipe resolution proves it belongs. */
+    /** Inserts a balanced batch of ingredients only where native recipe resolution allows them. */
     static int insertCrafter(CrafterBlockEntity crafter, ItemStack offered, ServerLevel level, Direction inputFace) {
         if (offered.isEmpty() || !(level.getBlockState(crafter.getBlockPos()).getBlock() instanceof CrafterBlock block)) return 0;
-        int selected = -1;
-        int lowest = Integer.MAX_VALUE;
         // Automation follows the player's planned recipe layout: unused positions must be disabled,
         // while every enabled position must already contain its ingredient template.
         for (int slot = 0; slot < crafter.getContainerSize(); slot++) {
             boolean empty = crafter.getItem(slot).isEmpty();
             if (crafter.isSlotDisabled(slot) ? !empty : empty) return 0;
         }
+        var candidates = new java.util.ArrayList<Integer>();
         for (int slot = 0; slot < crafter.getContainerSize(); slot++) {
             ItemStack present = crafter.getItem(slot);
             if (crafter.isSlotDisabled(slot)
                     || !ItemStack.isSameItemSameComponents(present, offered)
                     || present.getCount() >= Math.min(present.getMaxStackSize(), crafter.getMaxStackSize())) continue;
-            if (present.getCount() < lowest && recipeAfterInsertion(crafter, slot, offered, level)) {
-                selected = slot;
-                lowest = present.getCount();
-            }
+            if (recipeAfterInsertion(crafter, slot, offered, level)) candidates.add(slot);
         }
-        if (selected < 0) return 0;
+        if (candidates.isEmpty()) return 0;
 
-        ItemStack target = crafter.getItem(selected);
-        if (target.isEmpty()) crafter.setItem(selected, offered.copyWithCount(1));
-        else target.grow(1);
-        offered.shrink(1);
+        int inserted = distributeEvenly(crafter, offered, candidates);
+        if (inserted == 0) return 0;
         ((AttachmentTarget) crafter).setAttached(CRAFTER_LAST_INPUT_FACE, inputFace.get3DDataValue());
         crafter.setChanged();
 
-        if (CrafterBlock.getPotentialResults(level, crafter.asCraftInput()).isEmpty()) return 1;
+        int craftsAvailable = Integer.MAX_VALUE;
         boolean ready = false;
         for (int slot = 0; slot < crafter.getContainerSize(); slot++) {
             ItemStack ingredient = crafter.getItem(slot);
             if (ingredient.isEmpty() || crafter.isSlotDisabled(slot)) continue;
-            if (ingredient.getCount() < 2) return 1;
             ready = true;
+            craftsAvailable = Math.min(craftsAvailable, ingredient.getCount() - 1);
         }
-        if (!ready) return 1;
+        if (!ready || craftsAvailable <= 0) return inserted;
 
         int faceId = ((AttachmentTarget) crafter).getAttachedOrElse(CRAFTER_LAST_INPUT_FACE, inputFace.get3DDataValue());
         Direction output = Direction.from3DDataValue(faceId).getOpposite();
@@ -81,8 +82,75 @@ public final class MachineInventory {
         BlockState state = level.getBlockState(crafter.getBlockPos());
         BlockState routedState = state.setValue(BlockStateProperties.ORIENTATION, FrontAndTop.fromFrontAndTop(output, top));
         CrafterBlockInvoker invoker = (CrafterBlockInvoker) (Object) block;
-        invoker.govnoshevanie2$dispenseFrom(routedState, level, crafter.getBlockPos());
-        return 1;
+        AttachmentTarget attachment = (AttachmentTarget) crafter;
+        long tick = level.getGameTime();
+        CrafterCraftBudget budget = attachment.getAttached(CRAFTER_CRAFT_BUDGET);
+        if (budget == null) {
+            budget = new CrafterCraftBudget();
+            attachment.setAttached(CRAFTER_CRAFT_BUDGET, budget);
+        }
+        if (budget.tick != tick) { budget.tick = tick; budget.crafts = 0; }
+        int craftLimit = Math.min(craftsAvailable, Math.max(0, CRAFTER_CRAFTS_PER_TICK - budget.crafts));
+        for (int crafted = 0; crafted < craftLimit; crafted++) {
+            if (CrafterBlock.getPotentialResults(level, crafter.asCraftInput()).isEmpty()) break;
+            invoker.govnoshevanie2$dispenseFrom(routedState, level, crafter.getBlockPos());
+            budget.crafts++;
+        }
+        return inserted;
+    }
+
+    /** Water-fills the eligible slots in count order without a per-item insertion loop. */
+    private static int distributeEvenly(CrafterBlockEntity crafter, ItemStack offered, java.util.List<Integer> slots) {
+        int remaining = Math.min(offered.getCount(), slots.stream().mapToInt(slot -> {
+            ItemStack stack = crafter.getItem(slot);
+            return Math.max(0, Math.min(stack.getMaxStackSize(), crafter.getMaxStackSize()) - stack.getCount());
+        }).sum());
+        int requested = remaining;
+        int low = slots.stream().mapToInt(slot -> crafter.getItem(slot).getCount()).min().orElse(0);
+        int high = crafter.getMaxStackSize();
+        while (low < high) {
+            int middle = (low + high + 1) >>> 1;
+            if (levelCost(crafter, slots, middle) <= remaining) low = middle;
+            else high = middle - 1;
+        }
+        int cost = levelCost(crafter, slots, low);
+        for (int slot : slots) {
+            ItemStack stack = crafter.getItem(slot);
+            int cap = Math.min(stack.getMaxStackSize(), crafter.getMaxStackSize());
+            stack.grow(Math.max(0, Math.min(cap, low) - stack.getCount()));
+        }
+        remaining -= cost;
+        // The water level leaves fewer than one unit per unsaturated slot.
+        while (remaining > 0) {
+            int lowest = Integer.MAX_VALUE;
+            for (int slot : slots) {
+                ItemStack stack = crafter.getItem(slot);
+                if (stack.getCount() < Math.min(stack.getMaxStackSize(), crafter.getMaxStackSize()))
+                    lowest = Math.min(lowest, stack.getCount());
+            }
+            if (lowest == Integer.MAX_VALUE) break;
+            for (int slot : slots) {
+                ItemStack stack = crafter.getItem(slot);
+                if (remaining > 0 && stack.getCount() == lowest
+                        && stack.getCount() < Math.min(stack.getMaxStackSize(), crafter.getMaxStackSize())) {
+                    stack.grow(1);
+                    remaining--;
+                }
+            }
+        }
+        int inserted = requested - remaining;
+        offered.shrink(inserted);
+        return inserted;
+    }
+
+    private static int levelCost(CrafterBlockEntity crafter, java.util.List<Integer> slots, int targetLevel) {
+        int cost = 0;
+        for (int slot : slots) {
+            ItemStack stack = crafter.getItem(slot);
+            int cap = Math.min(stack.getMaxStackSize(), crafter.getMaxStackSize());
+            cost += Math.max(0, Math.min(cap, targetLevel) - stack.getCount());
+        }
+        return cost;
     }
 
     private static boolean recipeAfterInsertion(CrafterBlockEntity crafter, int slot, ItemStack offered, ServerLevel level) {

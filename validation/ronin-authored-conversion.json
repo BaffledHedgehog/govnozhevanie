@@ -1,0 +1,46 @@
+{
+  "source_file": "docs/models/ronin.bbmodel",
+  "source_sha256": "d4c4e981883bda0e72bc3d04fe015310c99f6d65c8866edd38ada80e1d8b5eea",
+  "compiled_runtime_source_sha256_matches": true,
+  "compiled_runtime_bones": 13,
+  "compiled_runtime_clips": 10,
+  "built_models_checked": 23,
+  "source_cubes_checked": 26,
+  "model_cube_instances_checked": 51,
+  "textured_face_instances_checked": 302,
+  "rotated_cube_instances_checked": 20,
+  "native_model_from_to_limit_px": [
+    -16,
+    32
+  ],
+  "max_geometry_and_rotation_origin_roundtrip_error_px": 7.105427357601002e-15,
+  "max_rotated_cube_vertex_error_px": 5.0242958677880805e-15,
+  "max_uv_error": 0.0,
+  "max_bind_pivot_error_px": 0.0,
+  "max_bind_euler_error_deg": 0.0,
+  "compiled_source_animation_keys_checked": 5718,
+  "max_compiled_key_value_error": 0.0,
+  "authored_pose_fk_samples": 390,
+  "max_fk_position_error_px": 3.500622205929464e-05,
+  "max_fk_rotation_error_deg": 0.0008140435106986637,
+  "limb_joint_records_checked": 8,
+  "max_joint_metadata_error": 0.0,
+  "katana_model_offset_px": [
+    0.0,
+    2.5,
+    0.0
+  ],
+  "interpolation_types": [
+    "linear"
+  ],
+  "max_authored_cube_rotation_abs_deg": 45,
+  "native_single_axis_angle_range": "no angular clamp in 26.3 native deserializer",
+  "texture_mappings": {
+    "normal_body": "govnoshevanie2:item/ronin_enderman",
+    "echo_body": "govnoshevanie2:item/ronin_echo",
+    "eyes": "govnoshevanie2:item/ronin_eyes",
+    "katana": "govnoshevanie2:item/ronin_katana",
+    "katana_echo": "govnoshevanie2:item/ronin_katana_echo"
+  },
+  "issues": []
+}

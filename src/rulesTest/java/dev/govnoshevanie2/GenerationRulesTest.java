@@ -14,6 +14,7 @@ public final class GenerationRulesTest {
         VoltageHistoryRulesTest.run();
         CrimsonPatternsRulesTest.run();
         RoninPatternsRulesTest.run();
+        MobDistanceCurveRulesTest.run();
         int plans = 0;
         for (long seed = -10; seed <= 10; seed++) {
             for (int cx = -48; cx <= 48; cx++) for (int cz = -48; cz <= 48; cz++) {
@@ -31,7 +32,7 @@ public final class GenerationRulesTest {
             }
         }
         require(plans > 8000, "unexpectedly sparse plans");
-        int unreachableAttempts = 0;
+        int unreachableAttempts = 0, rareUnreachableAttempts = 0;
         for (long seed = -10; seed <= 10; seed++) {
             for (int cx = -12; cx <= 12; cx++) for (int cz = -12; cz <= 12; cz++) {
                 for (int attempt = 0; attempt < OrePlacementPlan.UNREACHABLE_ATTEMPTS; attempt++) {
@@ -45,12 +46,16 @@ public final class GenerationRulesTest {
                                     && (plan.z() & 15) >= 2 && (plan.z() & 15) <= 13,
                             "unreachable attempt lacks its chunk-edge margin");
                     require(plan.size() == 1 || plan.size() == 2, "unreachable patch size");
+                    if (OrePlacementPlan.keepUnreachableAttempt(plan.growthSeed())) rareUnreachableAttempts++;
                     unreachableAttempts++;
                 }
             }
         }
         require(unreachableAttempts == 21 * 25 * 25 * OrePlacementPlan.UNREACHABLE_ATTEMPTS,
                 "unreachable attempt count");
+        require(OrePlacementPlan.UNREACHABLE_RARITY == 40
+                        && Math.abs(rareUnreachableAttempts * 40.0 / unreachableAttempts - 1) < .05,
+                "unreachable attempts must be forty times rarer across independent chunk plans");
         System.out.println("GenerationRulesTest PASS: 197589 chunk plans, " + plans
                 + " deposits; " + unreachableAttempts
                 + " unreachable attempts, spacing, bounds, negative coordinates and determinism.");

@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:item/bow",
   "textures": {
     "layer0": "govnoshevanie2:item/steel_bow"
   }

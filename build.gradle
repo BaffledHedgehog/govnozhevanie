@@ -20,6 +20,8 @@ processResources {
     exclude 'minecraft/**'
     inputs.property 'version', project.version
     inputs.file('scripts/java/PrepareSkin.java')
+    inputs.file('scripts/export-ronin-blockbench.py')
+    inputs.file('docs/models/ronin.bbmodel')
     inputs.file('src/main/resources/assets/govnoshevanie2/textures/block/serenotenous_ore.png')
     inputs.file('src/main/resources/assets/govnoshevanie2/textures/block/serenotenous_ore.png.mcmeta')
     filesMatching('fabric.mod.json') { expand version: project.version }
@@ -87,6 +89,14 @@ processResources {
         java.nio.file.Files.copy(
                 file('src/main/resources/assets/govnoshevanie2/textures/block/serenotenous_ore.png.mcmeta').toPath(),
                 reactingOreMetadata.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        // One authored rig supplies the server keyframes and both visible/echo meshes.
+        def animations = new File(destinationDir, 'govnoshevanie2/ronin_animation.json')
+        animations.parentFile.mkdirs()
+        exit = new ProcessBuilder('python', file('scripts/export-ronin-blockbench.py').absolutePath,
+                '--runtime-output', animations.absolutePath,
+                '--models-output', new File(destinationDir, 'assets/govnoshevanie2/models/item').absolutePath)
+                .inheritIO().start().waitFor()
+        if (exit != 0) throw new GradleException('Ronin animation/model compilation failed')
     }
 }
 sourceSets {
