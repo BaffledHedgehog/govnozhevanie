@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "jar_sha256": "87bf280bf325e0ea77b3a42f49d853b63a056e376603a0e6ba49695f4f410710",
+  "checks": [
+    "All 16 named/color markers survived a clean stop and separate-process restart on original, scaled and locked maps.",
+    "removed pencil marks remain removed after a clean separate-process restart"
+  ],
+  "clean_shutdown_and_ledger_drain": true
+}

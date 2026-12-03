@@ -5,6 +5,7 @@ import java.util.Arrays;
 /** One shared radial offset table for every scanner position, without per-machine sorted arrays. */
 final class MapScanOrder {
     static final int PIXELS = 128 * 128;
+    static final int SCAN_LIMIT = 4096, LOOKAHEAD_PIXELS = 240;
     private static final int WIDTH = 255, RADIUS = 127;
     private static final short[] OFFSETS = offsets();
     static final int LENGTH = OFFSETS.length;

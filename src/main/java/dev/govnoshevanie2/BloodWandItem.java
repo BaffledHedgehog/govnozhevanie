@@ -13,7 +13,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -56,8 +55,10 @@ public final class BloodWandItem extends SimplePolymerItem {
         int circleInLine = circleInLine(elapsed);
         if(circleInLine<0)return;
         ServerLevel serverLevel = player.level();
-        var aim=LoadedRay.aim(player);Mob target=null;double best=25;
-        for(var mob:serverLevel.getEntitiesOfClass(Mob.class,new AABB(aim,aim).inflate(5),m->m.isAlive())){
+        var aim=LoadedRay.aim(player);LivingEntity target=null;double best=25;
+        for(var candidate:serverLevel.getEntities(player,new AABB(aim,aim).inflate(5),
+                e->CrimsonCircle.isCombatTarget(e)&&e.isAlive()&&!e.isSpectator())){
+            LivingEntity mob=(LivingEntity)candidate;
             var box=mob.getBoundingBox();
             double dx=Math.max(box.minX-aim.x,Math.max(0,aim.x-box.maxX));
             double dy=Math.max(box.minY-aim.y,Math.max(0,aim.y-box.maxY));
@@ -86,7 +87,7 @@ public final class BloodWandItem extends SimplePolymerItem {
         var surface=AttackSurface.find(serverLevel,at);
         if(surface==null||(target!=null&&(surface.y<target.getY()-5||surface.y>target.getY()+.5)))
             surface=at.add(0,.0001,0);
-        CIRCLES.computeIfAbsent(player.level(),ignored->new ArrayList<>()).add(new CrimsonCircle(player,surface,2,source,7+power,flame>0,kb,true));
+        CIRCLES.computeIfAbsent(player.level(),ignored->new ArrayList<>()).add(new CrimsonCircle(player,surface,2,source,7+power,flame>0,kb));
         stack.hurtAndBreak(1,player,player.getUsedItemHand()==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
     }
     static int circleInLine(int elapsed){return elapsed<20||(elapsed-20)%2!=0?-1:((elapsed-20)/2)%3;}

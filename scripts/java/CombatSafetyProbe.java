@@ -43,6 +43,8 @@ public final class CombatSafetyProbe implements ModInitializer {
     private boolean checksComplete;
     private int cleanupTicks;
     private int warmupTicks;
+    private VulnerableProbePlayer aimedVictim;
+    private float aimedHealth;
 
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(s -> {
@@ -55,7 +57,16 @@ public final class CombatSafetyProbe implements ModInitializer {
     private void tick(MinecraftServer tickingServer) {
         if (done || tickingServer != server) return;
         if (checksComplete) {
-            if (--cleanupTicks <= 0) finish("PASS");
+            if (--cleanupTicks <= 0) {
+                try {
+                    require(aimedVictim != null && aimedVictim.getHealth() < aimedHealth,
+                            "native wand onUseTick aims at and damages a survival player after charge");
+                    finish("PASS");
+                } catch (Throwable failure) {
+                    errors.add(failure.toString());
+                    finish("FAIL");
+                }
+            }
             return;
         }
         try {
@@ -70,6 +81,7 @@ public final class CombatSafetyProbe implements ModInitializer {
             VulnerableProbePlayer player = vulnerablePlayer("combat-probe");
             ResonanceChecks.blast(level, player);
             checks.add("native resonant creeper blast target and block/container safety");
+            wandPlayerTarget();
             checksComplete = true;
             cleanupTicks = CrimsonCircle.CHARGE_TICKS + 3;
         } catch (Throwable failure) {
@@ -105,7 +117,7 @@ public final class CombatSafetyProbe implements ModInitializer {
 
     private void circleTargets() {
         var center = new Vec3(X + .5, Y, Z + .5);
-        var owner = fakePlayer("circle-owner"); owner.setPos(center.add(-4, 0, 0));
+        var owner = vulnerablePlayer("circle-owner"); owner.setPos(center.add(-4, 0, 0));
         var victim = new Zombie(level); victim.setNoAi(true); victim.setPos(center.add(1.5, 0, 0));
         var player = vulnerablePlayer("circle-victim"); player.setPos(center);
         var item = new ItemEntity(level, center.x, center.y, center.z, new ItemStack(Items.DIAMOND, 3));
@@ -119,31 +131,87 @@ public final class CombatSafetyProbe implements ModInitializer {
         level.addFreshEntity(victim); level.addFreshEntity(item);
         level.addFreshEntity(stand); level.addFreshEntity(mannequin);
         level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 3);
+        boolean oldPvp = level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.PVP);
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.PVP, true, server);
         try {
             var container = level.getBlockEntity(chestPos);
             if (!(container instanceof net.minecraft.world.Container inventory))
                 throw new AssertionError("circle fixture chest has no container");
             inventory.setItem(0, new ItemStack(Items.DIAMOND, 3));
             float mobHealth = victim.getHealth(), playerHealth = player.getHealth();
-            var mobSource = level.damageSources().mobAttack(owner);
-            var circle = new CrimsonCircle(player, center, 2, mobSource, 7, false, 0, true);
+            var mobSource = BloodWandItem.damageSource(owner, Content.BLOOD_WAND.getDefaultInstance());
+            var circle = new CrimsonCircle(owner, center, 2, mobSource, 7, false, 0);
             try {
                 boolean ended = false;
                 for (int tick = 0; tick < CrimsonCircle.CHARGE_TICKS; tick++) ended = circle.tick();
                 if (ended) throw new AssertionError("circle ended before its 32-tick charge");
             } finally { circle.close(); }
-            require(victim.getHealth() < mobHealth, "mobs-only crimson circle damages a mob after 32 charge ticks");
-            require(player.getHealth() == playerHealth, "mobs-only crimson circle leaves player untouched");
+            require(victim.getHealth() < mobHealth, "wand circle damages a mob after 32 charge ticks");
+            require(player.getHealth() < playerHealth, "wand circle damages a survival player after 32 charge ticks");
+            float playerAfter = player.getHealth(), mobAfter = victim.getHealth();
+            try (var next = new CrimsonCircle(owner, center, 2, mobSource, 7, false, 0)) {
+                for (int tick = 0; tick < CrimsonCircle.CHARGE_TICKS; tick++) next.tick();
+            }
+            require(player.getHealth() < playerAfter && victim.getHealth() < mobAfter,
+                    "wand damage bypasses existing hit cooldown for both players and mobs");
+            player.setHealth(20);
+            level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.PVP, false, server);
+            strike(owner, center, mobSource);
+            require(player.getHealth() == 20, "native PvP-disabled rule rejects wand damage to another player");
+            level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.PVP, true, server);
+            var board = level.getScoreboard();
+            var oldOwnerTeam = board.getPlayersTeam(owner.getScoreboardName());
+            var oldVictimTeam = board.getPlayersTeam(player.getScoreboardName());
+            var team = board.addPlayerTeam("gv2_" + UUID.randomUUID().toString().substring(0, 8));
+            team.setAllowFriendlyFire(false);
+            try {
+                board.addPlayerToTeam(owner.getScoreboardName(), team);
+                board.addPlayerToTeam(player.getScoreboardName(), team);
+                strike(owner, center, mobSource);
+                require(player.getHealth() == 20, "native team friendly-fire rule rejects wand damage");
+            } finally {
+                board.removePlayerFromTeam(owner.getScoreboardName(), team);
+                board.removePlayerFromTeam(player.getScoreboardName(), team);
+                if (oldOwnerTeam != null) board.addPlayerToTeam(owner.getScoreboardName(), oldOwnerTeam);
+                if (oldVictimTeam != null) board.addPlayerToTeam(player.getScoreboardName(), oldVictimTeam);
+                board.removePlayerTeam(team);
+            }
             require(item.isAlive() && item.getItem().getCount() == 3, "crimson circle leaves dropped items untouched");
             require(stand.isAlive() && mannequin.isAlive(), "crimson circle leaves armor stands and mannequins untouched");
             require(level.getBlockEntity(chestPos) instanceof net.minecraft.world.Container contents
                     && contents.getItem(0).is(Items.DIAMOND) && contents.getItem(0).getCount() == 3,
                     "crimson circle leaves container block entities untouched");
         } finally {
+            level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.PVP, oldPvp, server);
             removeFakePlayer(owner); removeFakePlayer(player);
             victim.discard(); item.discard(); stand.discard(); mannequin.discard();
             restore(chestPos);
         }
+    }
+
+    private static void strike(net.minecraft.server.level.ServerPlayer owner, Vec3 center,
+                               net.minecraft.world.damagesource.DamageSource source) {
+        try (var circle = new CrimsonCircle(owner, center, 2, source, 7, false, 0)) {
+            for (int tick = 0; tick < CrimsonCircle.CHARGE_TICKS; tick++) circle.tick();
+        }
+    }
+
+    private void wandPlayerTarget() {
+        var caster = fakePlayer("wand-pvp-caster");
+        caster.setPos(X + .5, Y, Z - 7.5);
+        caster.setYRot(0); caster.setXRot(0);
+        aimedVictim = vulnerablePlayer("wand-pvp-target");
+        aimedVictim.setPos(X + .5, Y, Z + .5);
+        var floor = new BlockPos(X, Y - 1, Z);
+        save(floor);
+        level.setBlock(floor, Blocks.STONE.defaultBlockState(), 3);
+        var aim = LoadedRay.aim(caster);
+        require(aim.distanceTo(aimedVictim.getBoundingBox().getCenter()) < 2,
+                "loaded-only wand ray stops at another player rather than passing through");
+        aimedHealth = aimedVictim.getHealth();
+        var wand = Content.BLOOD_WAND.getDefaultInstance();
+        caster.setItemInHand(InteractionHand.MAIN_HAND, wand);
+        Content.BLOOD_WAND.onUseTick(level, caster, wand, 72_000 - 22);
     }
 
     private void save(BlockPos pos) { originals.putIfAbsent(pos.immutable(), level.getBlockState(pos)); }

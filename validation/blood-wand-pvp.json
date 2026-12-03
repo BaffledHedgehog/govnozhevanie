@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "jar_sha256": "1543e3957b491a51a166162737bb9c320580dd5e9bc84661553351dbad73c2c8",
+  "native_probe": {
+    "status": "PASS",
+    "checks": [
+      "wand onUseTick emits at use ticks 20 and 22 with one durability per circle",
+      "wand startup and two-tick cadence match native callbacks",
+      "wand circle damages a mob after 32 charge ticks",
+      "wand circle damages a survival player after 32 charge ticks",
+      "wand damage bypasses existing hit cooldown for both players and mobs",
+      "native PvP-disabled rule rejects wand damage to another player",
+      "native team friendly-fire rule rejects wand damage",
+      "crimson circle leaves dropped items untouched",
+      "crimson circle leaves armor stands and mannequins untouched",
+      "crimson circle leaves container block entities untouched",
+      "native resonant creeper blast target and block/container safety",
+      "loaded-only wand ray stops at another player rather than passing through",
+      "native wand onUseTick aims at and damages a survival player after charge"
+    ],
+    "errors": []
+  },
+  "clean_shutdown_and_ledger_drain": true,
+  "source_sha256": {
+    "src/main/java/dev/govnoshevanie2/BloodWandItem.java": "f8b9a0fb3df3c7497a45ab32d9f64944e9785535f4a5ca159f7682ab4509f1b9",
+    "src/main/java/dev/govnoshevanie2/CrimsonCircle.java": "223c1bfdbd315fcc660398a6ad1b82ba1d414fb22e0593fd00a56ca30bd6160e",
+    "src/main/java/dev/govnoshevanie2/LoadedRay.java": "ed80f1f2359ee26304c3c24bb049304c017748f7bfc7b7dfe262b8d42dba5260",
+    "src/main/java/dev/govnoshevanie2/ResonantCreeper.java": "b6f05dd2db7998504e3e5f0b006afba6c8ade9f81a2afae015296ca1521d14de"
+  }
+}

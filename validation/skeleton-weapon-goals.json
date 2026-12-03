@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "jar_sha256": "89f389b74948f821f0dc6c457a9d1187214d52f2993683ea748b4f98bd2f74b5",
+  "checks": "spawn distance, native skeleton goals, dimensions, variants, reload, XP and drops",
+  "evidence": [
+    "[04:47:18] [Server thread/INFO]: [STDOUT]: MOB_EQUIPMENT_PROBE PASS: spawn distance, native skeleton goals, dimensions, variants, reload, XP and drops"
+  ],
+  "scope": "Native server probe across five skeleton variants, both handedness values and weapon slots; no client animation claim.",
+  "clean_shutdown_and_ledger_drain": true,
+  "source_sha256": {
+    "src/main/java/dev/govnoshevanie2/MobEquipmentScaling.java": "67bcdc67e398b7e9cb4b6bda27400873946ce332ed25e5db4308da3fc4bc4302"
+  }
+}

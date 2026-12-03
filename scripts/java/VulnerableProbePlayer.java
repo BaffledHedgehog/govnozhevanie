@@ -15,4 +15,9 @@ public final class VulnerableProbePlayer extends FakePlayer {
     @Override public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
         return false;
     }
+
+    /** Fabric's base fake player deliberately returns no team; use native scoreboard membership here. */
+    @Override public net.minecraft.world.scores.PlayerTeam getTeam() {
+        return level().getScoreboard().getPlayersTeam(getScoreboardName());
+    }
 }

@@ -66,6 +66,9 @@ public final class MobEquipmentScaling {
     public static void initializeAtTracking(Entity entity) {
         if (!(entity instanceof Mob mob)) return;
         AttachmentTarget attachments = (AttachmentTarget) mob;
+        // Skeleton goals are constructed before saved equipment is loaded. Refresh them on every
+        // tracking start, including already-processed entities reloaded from disk.
+        reassessVanillaSkeletonWeaponGoal(mob);
         if (Boolean.TRUE.equals(attachments.getAttached(PROCESSED))) return;
         // Persist negative decisions too: End mobs, unsupported families and custom variants do not reroll.
         attachments.setAttached(PROCESSED, true);
@@ -80,14 +83,17 @@ public final class MobEquipmentScaling {
         var random = mob.getRandom();
         int levelRoll = random.nextInt(10_001);
         attachments.setAttached(LEVEL_ROLL, levelRoll);
-        if (mob instanceof Skeleton skeleton && random.nextFloat() < .60f) {
-            if (distance <= MobDistanceCurve.BARE_SKELETON_DISTANCE) {
-                skeleton.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-            } else {
-                int tier = equipmentTier(distance, random.nextFloat());
+        if (mob instanceof AbstractSkeleton skeleton
+                && (skeleton.getMainHandItem().is(Items.BOW) || skeleton.getOffhandItem().is(Items.BOW))
+                && random.nextFloat() < .60f) {
+            ItemStack current = skeleton.getMainHandItem();
+            if (!isSword(current) && !isAxe(current)) {
+                // A converted ranged role always becomes real melee combat, even near origin.
+                int tier = distance <= MobDistanceCurve.BARE_SKELETON_DISTANCE
+                        ? 0 : equipmentTier(distance, random.nextFloat());
                 skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(sword(tier)));
             }
-            ((SkeletonWeaponGoalAccess) skeleton).gv2$reassessWeaponGoal();
+            if (skeleton.getOffhandItem().is(Items.BOW)) skeleton.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
         }
         float armorChance = MobDistanceCurve.armorChance(distance);
         if (armorChance > 0) {
@@ -95,6 +101,15 @@ public final class MobEquipmentScaling {
             if (supportsVisibleArmor(mob)) equipArmor(mob, tier, armorChance, random.nextFloat());
             upgradeMeleeWeapon(mob, tier, distance, random.nextFloat());
             enchantLoadout(mob, distance, levelRoll);
+        }
+        reassessVanillaSkeletonWeaponGoal(mob);
+    }
+
+    private static void reassessVanillaSkeletonWeaponGoal(Mob mob) {
+        if (mob instanceof AbstractSkeleton skeleton
+                && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType())
+                .getNamespace().equals("minecraft") && !isCustomVariant(mob)) {
+            ((SkeletonWeaponGoalAccess) skeleton).gv2$reassessWeaponGoal();
         }
     }
 

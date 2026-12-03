@@ -194,14 +194,12 @@ public final class ResonanceChecks {
         var oldStandVelocity = stand.getDeltaMovement();
         var oldMannequinVelocity = mannequin.getDeltaMovement();
         try {
-            require(CrimsonCircle.isCombatTarget(victim, true)
-                    && !CrimsonCircle.isCombatTarget(player, true)
-                    && CrimsonCircle.isCombatTarget(victim, false)
-                    && CrimsonCircle.isCombatTarget(player, false)
-                    && !CrimsonCircle.isCombatTarget(item, false)
-                    && !CrimsonCircle.isCombatTarget(stand, false)
-                    && !CrimsonCircle.isCombatTarget(mannequin, false),
-                    "shared combat filter accepts mobs, allows players only for boss attacks, and rejects decorations/items");
+            require(CrimsonCircle.isCombatTarget(victim)
+                    && CrimsonCircle.isCombatTarget(player)
+                    && !CrimsonCircle.isCombatTarget(item)
+                    && !CrimsonCircle.isCombatTarget(stand)
+                    && !CrimsonCircle.isCombatTarget(mannequin),
+                    "shared combat filter accepts mobs and players while rejecting decorations/items");
             level.addFreshEntity(owner); level.addFreshEntity(victim); level.addFreshEntity(item);
             level.addFreshEntity(stand); level.addFreshEntity(mannequin);
             player.setPos(center);

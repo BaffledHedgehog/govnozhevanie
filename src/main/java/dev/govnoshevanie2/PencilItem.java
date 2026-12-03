@@ -16,12 +16,16 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -43,7 +47,10 @@ public final class PencilItem extends SimplePolymerItem {
                             "item.govnoshevanie2.pencil.description.2",
                             "item.govnoshevanie2.pencil.description.3",
                             "item.govnoshevanie2.pencil.description.4",
-                            "item.govnoshevanie2.pencil.description.5"), color)));
+                            "item.govnoshevanie2.pencil.description.5",
+                            "item.govnoshevanie2.pencil.description.6",
+                            "item.govnoshevanie2.pencil.description.7",
+                            "item.govnoshevanie2.pencil.description.8"), color)));
         }
         return Map.copyOf(items);
     }
@@ -52,7 +59,19 @@ public final class PencilItem extends SimplePolymerItem {
         // Intercept before the other hand can eat/place/use its target, or a block can open a menu.
         UseItemCallback.EVENT.register((player, level, hand) -> useHeldPair(player, hand));
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> useHeldPair(player, hand, hit));
-        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> useHeldPair(player, hand));
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            if (player instanceof ServerPlayer serverPlayer && entity instanceof ItemFrame frame
+                    && frame.getItem().getItem() instanceof MapItem) {
+                InteractionHand pencilHand = player.getItemInHand(hand).getItem() instanceof PencilItem ? hand
+                        : hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+                if (player.getItemInHand(pencilHand).getItem() instanceof PencilItem) {
+                    InteractionResult result = useMapFrame(serverPlayer, pencilHand, frame.getItem(), frame.getDirection(),
+                            frame.getRotation(), frame.position(), hit == null ? null : hit.getLocation(), player.isShiftKeyDown());
+                    return result == null ? InteractionResult.PASS : result;
+                }
+            }
+            return useHeldPair(player, hand);
+        });
     }
 
     public static InteractionResult useHeldPair(Player player, InteractionHand hand) {
@@ -76,6 +95,10 @@ public final class PencilItem extends SimplePolymerItem {
             target = held;
             targetHand = hand;
         } else return InteractionResult.PASS;
+        if (hand == InteractionHand.MAIN_HAND && player.isShiftKeyDown()
+                && held.getItem() instanceof PencilItem && target.getItem() instanceof MapItem) {
+            return PencilMarks.removeNearest(serverPlayer, target);
+        }
         int color = DyedItemColor.getOrDefault(pencil, ((PencilItem) pencil.getItem()).color.getTextColor()) & 0xFFFFFF;
         if (hit != null && player.level().getBlockEntity(hit.getBlockPos()) instanceof net.minecraft.world.level.block.entity.SignBlockEntity) {
             InteractionResult result = PencilSignLines.color(serverPlayer, hit, color);
@@ -92,6 +115,46 @@ public final class PencilItem extends SimplePolymerItem {
         player.containerMenu.broadcastChanges();
         syncPredictedUse(serverPlayer, targetHand, target);
         return InteractionResult.SUCCESS;
+    }
+
+    /** Shared path for native item frames and the bag's Polymer projection frames. */
+    static InteractionResult useMapFrame(ServerPlayer player, InteractionHand hand, ItemStack map,
+                                         Direction facing, int rotation, Vec3 framePosition, Vec3 hit,
+                                         boolean remove) {
+        ItemStack pencil = player.getItemInHand(hand);
+        if (!(pencil.getItem() instanceof PencilItem) || !(map.getItem() instanceof MapItem)) return null;
+        if (hit == null) return InteractionResult.PASS;
+        int[] pixel = mapPixel(facing, rotation, framePosition, hit);
+        if (pixel == null) return null;
+        return useMapPixel(player, hand, map, pixel[0], pixel[1], remove);
+    }
+
+    static InteractionResult useMapPixel(ServerPlayer player, InteractionHand hand, ItemStack map,
+                                         int pixelX, int pixelY, boolean remove) {
+        if (player.isSpectator()) return InteractionResult.PASS;
+        ItemStack pencil = player.getItemInHand(hand);
+        if (!(pencil.getItem() instanceof PencilItem) || !(map.getItem() instanceof MapItem)) return null;
+        int color = DyedItemColor.getOrDefault(pencil, ((PencilItem) pencil.getItem()).color.getTextColor()) & 0xFFFFFF;
+        return remove
+                ? PencilMarks.removeNearPixel(player, map, pixelX, pixelY)
+                : PencilMarks.markPixel(player, map, markerColor(color), tint(pencil.getHoverName(), color), pixelX, pixelY);
+    }
+
+    /** Converts a world-space frame hit to the displayed filled-map pixel. */
+    static int[] mapPixel(Direction facing, int rotation, Vec3 center, Vec3 hit) {
+        Direction right = facing.getAxis().isVertical() ? Direction.EAST : facing.getCounterClockWise();
+        Direction down = facing == Direction.UP ? Direction.SOUTH : facing == Direction.DOWN ? Direction.NORTH : Direction.DOWN;
+        Vec3 relative = hit.subtract(center);
+        double screenX = (relative.x * right.getStepX() + relative.y * right.getStepY() + relative.z * right.getStepZ() + .5) * 128;
+        double screenY = (relative.x * down.getStepX() + relative.y * down.getStepY() + relative.z * down.getStepZ() + .5) * 128;
+        double dx = screenX - 64, dy = screenY - 64;
+        double angle = (rotation & 3) * Math.PI / 2;
+        // ItemFrameRenderer rotates the map image by +Z; invert that transform
+        // to map a screen-space hit back to the source map pixel.
+        double mapX = 64 + Math.cos(angle) * dx + Math.sin(angle) * dy;
+        double mapY = 64 - Math.sin(angle) * dx + Math.cos(angle) * dy;
+        if (mapX < 0 || mapX >= 128 || mapY < 0 || mapY >= 128) return null;
+        return new int[]{(int) mapX, (int) mapY};
     }
 
     /** A vanilla client can already have equipped/used the target before our server-only callback. */

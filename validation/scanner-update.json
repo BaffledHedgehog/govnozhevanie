@@ -1,0 +1,87 @@
+{
+  "status": "PASS",
+  "jar_sha256": "87bf280bf325e0ea77b3a42f49d853b63a056e376603a0e6ba49695f4f410710",
+  "native_probe": {
+    "status": "PASS",
+    "checks": [
+      "all_scales_match_native_sample",
+      "all_scales_match_water_depth_and_slope",
+      "changed_upper_block_refreshed_all_scales",
+      "changed_profile_roundtripped_through_native_sidecar",
+      "restored_profile_persisted_after_fixture_cleanup",
+      "configured_scan_budget_20_pixels_per_tick",
+      "cartographic_scanner_work_api_20_pixels_per_tick_after_pending_frontier_for_10_ticks",
+      "scanner_lookahead_prefix_catchup_did_not_recount_painted_pixels",
+      "unloaded_sidecar_profiles_used_without_chunk_load_or_ticket_growth",
+      "corner_work_cursor_counts_only_valid_pixels_through_16384_completion",
+      "native_map_color_packet_available_each_changed_work_tick",
+      "scanner_frontier_sidecar_profiles_invalidated_after_probe",
+      "real_full_chunk_expected_values_captured_all_scales",
+      "observed_missing_before_releasing_raw_nbt_backfill",
+      "raw_backfill_missing_to_ready_without_chunk_load_all_scales",
+      "real_unloaded_profile_lookup_did_not_load_chunk"
+    ],
+    "failures": [],
+    "ticks": 26,
+    "phase": 12,
+    "scanner_work_10_ticks_elapsed_nanos": 0,
+    "unloaded_profile_fixture_count": 0,
+    "scanner_frontier_seeded_pixels": 400,
+    "first_20_pixels_unloaded_profile_count": 0,
+    "unloaded_profile_fixture_is_synthetic": true,
+    "scanner_rate_warmup_ticks": 0,
+    "scanner_rate_measured_ticks": 0,
+    "real_restart_roundtrip_validated": true,
+    "pre_restart_probe": {
+      "checks": [
+        "all_scales_match_native_sample",
+        "all_scales_match_water_depth_and_slope",
+        "changed_upper_block_refreshed_all_scales",
+        "changed_profile_roundtripped_through_native_sidecar",
+        "restored_profile_persisted_after_fixture_cleanup",
+        "configured_scan_budget_20_pixels_per_tick",
+        "cartographic_scanner_work_api_20_pixels_per_tick_after_pending_frontier_for_10_ticks",
+        "scanner_lookahead_prefix_catchup_did_not_recount_painted_pixels",
+        "unloaded_sidecar_profiles_used_without_chunk_load_or_ticket_growth",
+        "corner_work_cursor_counts_only_valid_pixels_through_16384_completion",
+        "native_map_color_packet_available_each_changed_work_tick",
+        "scanner_frontier_sidecar_profiles_invalidated_after_probe",
+        "real_full_chunk_expected_values_captured_all_scales"
+      ],
+      "ticks": 43,
+      "phase": 11,
+      "scanner_work_10_ticks_elapsed_nanos": 4452000,
+      "unloaded_profile_fixture_count": 104,
+      "scanner_frontier_seeded_pixels": 400,
+      "first_20_pixels_unloaded_profile_count": 6,
+      "unloaded_profile_fixture_is_synthetic": true,
+      "scanner_rate_warmup_ticks": 1,
+      "scanner_rate_measured_ticks": 10,
+      "scanner_rate_gated_ticks": 4,
+      "native_map_color_packet_ticks": 14,
+      "corner_traversal_ticks": 16,
+      "corner_traversal_final_cursor": 16384
+    },
+    "phase11_diagnostic": {
+      "chunk_loaded_for_capture": false,
+      "expected_scales_captured": 5
+    },
+    "phase12_diagnostic": {
+      "ticks": 25,
+      "stored_reads": 1,
+      "last_cache_results": "0:READY,1:READY,2:READY,3:READY,4:READY",
+      "pre_backfill_stored": "stored{version=1,complete=false,columns=0}",
+      "saw_missing": true,
+      "invalidation_complete": true,
+      "initialization_failure": "",
+      "released_backfill": true
+    }
+  },
+  "clean_shutdown_and_ledger_drain": true,
+  "scope": "Dedicated server cache/read-gate and seeded native frame viewers; actual native packets, no client rendering/login claim.",
+  "source_sha256": {
+    "src/main/java/dev/govnoshevanie2/CartographicScanner.java": "4ddaa2041749185815084097f99287e8e239aa9552315806c020e323d02781c1",
+    "src/main/java/dev/govnoshevanie2/MapSurfaceCache.java": "7bc8dcdf4c2a9bf3ac29d86520cae3b5739675ecc423327af09933112b8657b5",
+    "src/main/java/dev/govnoshevanie2/MapScanOrder.java": "379e838a259358262b1fdde68d5c1d3078c5a51d5f677364b27475a5efaa31e6"
+  }
+}

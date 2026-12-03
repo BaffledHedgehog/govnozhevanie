@@ -5,6 +5,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -14,6 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
@@ -25,6 +27,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
@@ -40,8 +43,9 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
             level.setChunkForced(fixtureChunkX, fixtureChunkZ, true);
             level.getChunk(fixtureChunkX, fixtureChunkZ);
             boolean[] complete = {false};
+            int[] ticks = {0};
             ServerTickEvents.END_SERVER_TICK.register(tickedServer -> {
-                if (complete[0] || tickedServer != server) return;
+                if (complete[0] || tickedServer != server || ++ticks[0] < 20) return;
                 complete[0] = true;
                 try {
                     run(server);
@@ -65,8 +69,11 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
         Zombie custom = null, netherZombie = null, iron = null, diamond = null, heavy = null;
         Skeleton reloaded = null;
         try {
+            verifyVanillaSkeletonGoalRecovery(overworld);
             near = selectedSkeleton(overworld, 2_500, true);
-            require(near.getMainHandItem().isEmpty(), "near ordinary skeleton gets the selected barehanded role");
+            require(near.getMainHandItem().is(Items.WOODEN_SWORD)
+                            && !near.getOffhandItem().is(Items.BOW),
+                    "near ordinary skeleton's selected melee role replaces the bow with a wooden sword");
             require(hasGoal(near, MeleeAttackGoal.class) && !hasGoal(near, RangedBowAttackGoal.class),
                     "native skeleton goals switch from bow to melee after equipment changes");
 
@@ -99,6 +106,8 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
                             && MobEquipmentScaling.persistedLevelRoll(reloaded) == levelRoll,
                     "saved mob retains the original roll after reload");
             require(equipmentMatches(before, reloaded), "retracking after reload does not reroll or replace gear");
+            require(hasNativeGoalForWeaponSlots(reloaded),
+                    "reloaded ordinary skeleton's native weapon goal matches its saved main-hand equipment");
 
             endSkeleton = createSkeleton(end, 10_000, 9001);
             endSkeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
@@ -165,6 +174,140 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
             discard(near); discard(far); discard(endSkeleton); discard(custom); discard(netherZombie);
             discard(iron); discard(diamond); discard(heavy); discard(reloaded);
         }
+    }
+
+    /** Exercises each vanilla AbstractSkeleton model, native bow-hand lookup, conversion and reload. */
+    private static void verifyVanillaSkeletonGoalRecovery(ServerLevel level) {
+        for (String id : new String[]{"skeleton", "stray", "bogged", "wither_skeleton", "parched"}) {
+            var type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(id));
+            require(type != null, "required vanilla skeleton type exists: " + id);
+            if (id.equals("wither_skeleton")) {
+                Entity witherEntity = type.create(level, EntitySpawnReason.COMMAND);
+                require(witherEntity instanceof AbstractSkeleton, "Wither Skeleton is an AbstractSkeleton");
+                AbstractSkeleton wither = (AbstractSkeleton) witherEntity;
+                try {
+                    wither.setPos(2_500, 80, 0);
+                    wither.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
+                    MobEquipmentScaling.captureSpawnDistance(wither);
+                    MobEquipmentScaling.initializeAtTracking(wither);
+                    require(wither.getMainHandItem().is(Items.STONE_SWORD)
+                                    && hasGoal(wither, MeleeAttackGoal.class)
+                                    && !hasGoal(wither, RangedBowAttackGoal.class),
+                            "native Wither Skeleton sword role remains melee and is not converted");
+                } finally {
+                    wither.discard();
+                }
+            }
+            Entity created = type.create(level, EntitySpawnReason.COMMAND);
+            if (!(created instanceof AbstractSkeleton skeleton)) {
+                throw new AssertionError("required vanilla entity is AbstractSkeleton: " + id);
+            }
+            try {
+                skeleton.setPos(0, 80, 0);
+                for (boolean leftHanded : new boolean[]{false, true}) {
+                    skeleton.setLeftHanded(leftHanded);
+                    skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+                    skeleton.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+                    reassessWeaponGoal(skeleton);
+                    require(hasNativeGoalForWeaponSlots(skeleton),
+                            id + " " + handName(leftHanded) + " native goal matches a main-hand bow");
+
+                    skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+                    skeleton.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.BOW));
+                    reassessWeaponGoal(skeleton);
+                    require(hasGoal(skeleton, RangedBowAttackGoal.class)
+                                    && !hasGoal(skeleton, MeleeAttackGoal.class),
+                            id + " " + handName(leftHanded) + " native goal recognizes an offhand bow");
+
+                    skeleton.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+                    skeleton.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.BOW));
+                    reassessWeaponGoal(skeleton);
+                    require(hasNativeGoalForWeaponSlots(skeleton),
+                            id + " " + handName(leftHanded) + " native goal matches an offhand-only bow");
+                    skeleton.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+                    skeleton.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+                    reassessWeaponGoal(skeleton);
+                    require(hasGoal(skeleton, MeleeAttackGoal.class)
+                                    && !hasGoal(skeleton, RangedBowAttackGoal.class),
+                            id + " " + handName(leftHanded) + " native goal switches back after bow removal");
+                }
+            } finally {
+                skeleton.discard();
+            }
+
+            // Find a deterministic 60% melee-roll seed independently for each bow hand and handedness.
+            for (boolean leftHanded : new boolean[]{false, true}) {
+                for (boolean bowInOffhand : new boolean[]{false, true}) {
+                    AbstractSkeleton converted = null;
+                    for (long seed = 0; seed < 128 && converted == null; seed++) {
+                        Entity candidateEntity = type.create(level, EntitySpawnReason.COMMAND);
+                        require(candidateEntity instanceof AbstractSkeleton,
+                                id + " conversion fixture entity retains skeleton type");
+                        AbstractSkeleton candidate = (AbstractSkeleton) candidateEntity;
+                        candidate.setPos(2_500, 80, 0);
+                        candidate.setLeftHanded(leftHanded);
+                        candidate.setItemSlot(EquipmentSlot.MAINHAND,
+                                bowInOffhand ? ItemStack.EMPTY : new ItemStack(Items.BOW));
+                        candidate.setItemSlot(EquipmentSlot.OFFHAND,
+                                bowInOffhand ? new ItemStack(Items.BOW) : ItemStack.EMPTY);
+                        candidate.getRandom().setSeed(seed);
+                        MobEquipmentScaling.captureSpawnDistance(candidate);
+                        MobEquipmentScaling.initializeAtTracking(candidate);
+                        boolean hasBow = candidate.getMainHandItem().is(Items.BOW)
+                                || candidate.getOffhandItem().is(Items.BOW);
+                        if (!hasBow && (candidate.getMainHandItem().is(Items.WOODEN_SWORD)
+                                || candidate.getMainHandItem().is(Items.IRON_SWORD))) {
+                            converted = candidate;
+                        } else candidate.discard();
+                    }
+                    require(converted != null, id + " has a deterministic melee conversion for "
+                            + handName(leftHanded) + (bowInOffhand ? " offhand bow" : " mainhand bow"));
+                    try {
+                        require(hasGoal(converted, MeleeAttackGoal.class)
+                                        && !hasGoal(converted, RangedBowAttackGoal.class)
+                                        && !converted.getMainHandItem().is(Items.BOW)
+                                        && !converted.getOffhandItem().is(Items.BOW),
+                                id + " melee conversion replaces bows with an actual native melee role");
+
+                        var output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
+                                ProblemReporter.DISCARDING, level.registryAccess());
+                        converted.saveWithoutId(output);
+                        Entity reloadedEntity = type.create(level, EntitySpawnReason.COMMAND);
+                        require(reloadedEntity instanceof AbstractSkeleton,
+                                id + " reload entity retains skeleton type");
+                        AbstractSkeleton reloaded = (AbstractSkeleton) reloadedEntity;
+                        try {
+                            reloaded.load(net.minecraft.world.level.storage.TagValueInput.create(
+                                    ProblemReporter.DISCARDING, level.registryAccess(), output.buildResult()));
+                            reloaded.setPos(100_000, 80, 0);
+                            MobEquipmentScaling.initializeAtTracking(reloaded);
+                            require(ItemStack.matches(reloaded.getMainHandItem(), converted.getMainHandItem())
+                                            && reloaded.getOffhandItem().isEmpty()
+                                            && MobEquipmentScaling.wasProcessed(reloaded)
+                                            && hasGoal(reloaded, MeleeAttackGoal.class)
+                                            && !hasGoal(reloaded, RangedBowAttackGoal.class),
+                                    id + " reload preserves its chosen melee weapon and does not reroll by distance");
+                        } finally {
+                            reloaded.discard();
+                        }
+                    } finally {
+                        converted.discard();
+                    }
+                }
+            }
+        }
+    }
+
+    private static String handName(boolean leftHanded) { return leftHanded ? "left-handed" : "right-handed"; }
+
+    private static void reassessWeaponGoal(AbstractSkeleton skeleton) {
+        ((SkeletonWeaponGoalAccess) skeleton).gv2$reassessWeaponGoal();
+    }
+
+    private static boolean hasNativeGoalForWeaponSlots(AbstractSkeleton skeleton) {
+        return (skeleton.getMainHandItem().is(Items.BOW) || skeleton.getOffhandItem().is(Items.BOW))
+                ? hasGoal(skeleton, RangedBowAttackGoal.class) && !hasGoal(skeleton, MeleeAttackGoal.class)
+                : hasGoal(skeleton, MeleeAttackGoal.class) && !hasGoal(skeleton, RangedBowAttackGoal.class);
     }
 
     private static void nativeEquipmentDrop(ServerLevel level) {
@@ -256,7 +399,8 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
             ((SkeletonWeaponGoalAccess) skeleton).gv2$reassessWeaponGoal();
             skeleton.getRandom().setSeed(seed);
             MobEquipmentScaling.initializeAtTracking(skeleton);
-            boolean desiredRole = near ? skeleton.getMainHandItem().isEmpty() : skeleton.getMainHandItem().is(Items.IRON_SWORD);
+            boolean desiredRole = near ? skeleton.getMainHandItem().is(Items.WOODEN_SWORD)
+                    : skeleton.getMainHandItem().is(Items.IRON_SWORD);
             if (desiredRole && (near || hasAnyArmorEnchantment(skeleton))) return skeleton;
             skeleton.discard();
         }
@@ -285,7 +429,7 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
         return tag;
     }
 
-    private static boolean hasGoal(Skeleton skeleton, Class<?> goalType) {
+    private static boolean hasGoal(AbstractSkeleton skeleton, Class<?> goalType) {
         for (WrappedGoal goal : skeleton.getGoalSelector().getAvailableGoals())
             if (goalType.isInstance(goal.getGoal())) return true;
         return false;

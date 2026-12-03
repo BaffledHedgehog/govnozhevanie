@@ -253,6 +253,19 @@ public final class CartographerBags {
         if (player.getOffhandItem().is(Content.CARTOGRAPHER_BAG)) return player.getOffhandItem();
         return ItemStack.EMPTY;
     }
+    static boolean isCurrentPreview(ServerPlayer player, CartographerBagPreview preview) {
+        return previewFor(player) == preview;
+    }
+    static CartographerBagPreview previewFor(ServerPlayer player) {
+        Session session = SESSIONS.get(player.getUUID());
+        return session == null ? null : session.preview;
+    }
+    static void mapMarksChanged(net.minecraft.world.level.saveddata.maps.MapId mapId) {
+        if (mapId == null) return;
+        for (Session session : SESSIONS.values()) {
+            if (session.preview != null) session.preview.sourceMarksChanged(mapId.id());
+        }
+    }
     private static final class Session {
         long lastUse = Long.MIN_VALUE / 2, lastToggle = Long.MIN_VALUE / 2;
         CartographerBagPreview preview;

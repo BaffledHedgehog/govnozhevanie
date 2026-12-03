@@ -34,7 +34,6 @@ final class CrimsonCircle implements AutoCloseable {
     private final DamageSource source;
     private final float damage;
     private final boolean flame;
-    private final boolean mobsOnly;
     private final int knockback;
     private final double launchVelocity;
     private final ServerLevel level;
@@ -45,24 +44,18 @@ final class CrimsonCircle implements AutoCloseable {
     private int age;
 
     CrimsonCircle(WitherSkeleton owner, Vec3 center, double radius) {
-        this(owner,center,radius,owner.level().damageSources().mobAttack(owner),7,false,0,.65,false);
+        this(owner,center,radius,owner.level().damageSources().mobAttack(owner),7,false,0,.65);
     }
 
     CrimsonCircle(LivingEntity owner, Vec3 center, double radius, DamageSource source,
             float damage, boolean flame, int knockback) {
-        this(owner, center, radius, source, damage, flame, knockback, 0, false);
-    }
-
-    CrimsonCircle(LivingEntity owner, Vec3 center, double radius, DamageSource source,
-            float damage, boolean flame, int knockback, boolean mobsOnly) {
-        this(owner, center, radius, source, damage, flame, knockback, 0, mobsOnly);
+        this(owner, center, radius, source, damage, flame, knockback, 0);
     }
 
     private CrimsonCircle(LivingEntity owner, Vec3 center, double radius, DamageSource source,
-            float damage, boolean flame, int knockback, double launchVelocity, boolean mobsOnly) {
+            float damage, boolean flame, int knockback, double launchVelocity) {
         this.owner = owner; this.level = (ServerLevel) owner.level(); this.center = center; this.radius = radius;
         this.source = source; this.damage = damage; this.flame = flame; this.knockback = knockback;
-        this.mobsOnly = mobsOnly;
         this.launchVelocity = launchVelocity;
         effect = new WorldEffect(level, center);
         outline = effect.model("crimson_ring", new Vector3f((float) radius * 2, 1, (float) radius * 2));
@@ -100,7 +93,7 @@ final class CrimsonCircle implements AutoCloseable {
     private void damage() {
         var bounds = new AABB(center.x - radius, center.y, center.z - radius,
                 center.x + radius, center.y + 6, center.z + radius);
-        for (var entity : level.getEntities((Entity) owner, bounds, e -> isCombatTarget(e, mobsOnly) && e.isAlive() && !e.isSpectator()
+        for (var entity : level.getEntities((Entity) owner, bounds, e -> isCombatTarget(e) && e.isAlive() && !e.isSpectator()
                 && CrimsonWitherSkeleton.canDamage(owner, e))) {
             var box = entity.getBoundingBox();
             if (!CrimsonPatterns.intersects(center.x, center.y, center.z, radius,
@@ -138,8 +131,8 @@ final class CrimsonCircle implements AutoCloseable {
     }
 
     /** Combat attacks affect mobs and players, never item/decorative entities such as armor stands. */
-    static boolean isCombatTarget(Entity entity, boolean mobsOnly) {
-        return mobsOnly ? entity instanceof Mob : entity instanceof Mob || entity instanceof Player;
+    static boolean isCombatTarget(Entity entity) {
+        return entity instanceof Mob || entity instanceof Player;
     }
 
     private void debris(BlockParticleOption type,double x,double z){

@@ -6,7 +6,8 @@ import eu.pb4.polymer.virtualentity.api.elements.EntityElement;
 import eu.pb4.polymer.virtualentity.api.elements.VirtualElement;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -26,33 +27,34 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.List;
 import java.util.UUID;
 
-/** Shared spatial overview with at most sixteen read-only virtual frames per projection. */
+/** Shared full-resolution overview with native-position virtual frames per stored map cell. */
 final class CartographerBagPreview implements AutoCloseable {
-    private static final int MAX_TILES = 4;
-    private static final IntArrayList FREE_MAP_BLOCKS = new IntArrayList();
-    private static int nextMapBlock = Integer.MAX_VALUE - 32;
+    private static final IntArrayList FREE_MAP_IDS = new IntArrayList();
+    private static final IntOpenHashSet ACTIVE_MAP_IDS = new IntOpenHashSet();
+    private static int nextMapId = Integer.MAX_VALUE - 32;
+    private record TileSource(int mapId, int cellX, int cellZ) {}
     private final ServerPlayer player;
     private final ServerLevel level;
     private final UUID bag;
     private final Vec3 origin;
     private final Direction facing, right, down;
     private final BlockPos center;
-    private final int columns, rows, minX, minZ, scale;
-    private final double reduction;
-    private final Long2ObjectOpenHashMap<CartographerBags.StoredMap> sources;
-    private final Int2ObjectLinkedOpenHashMap<MapItemSavedData> rasters = new Int2ObjectLinkedOpenHashMap<>();
-    private final int mapBlock = acquireMapBlock();
-    private final java.util.ArrayList<ClientboundMapItemDataPacket> images = new java.util.ArrayList<>(MAX_TILES * MAX_TILES);
+    private final int scale;
+    private final int gridOriginX, gridOriginZ;
+    private final java.util.ArrayList<TileSource> tileSources;
+    private final Long2IntOpenHashMap cellToTile = new Long2IntOpenHashMap();
+    private final IntArrayList projectionMapIds = new IntArrayList();
+    private final java.util.ArrayList<ClientboundMapItemDataPacket> images = new java.util.ArrayList<>();
     private final java.util.ArrayList<List<MapDecoration>> tileDecorations = new java.util.ArrayList<>();
-    private final LongOpenHashSet mappedCells;
+    private final Int2ObjectOpenHashMap<IntOpenHashSet> sourceTiles = new Int2ObjectOpenHashMap<>();
     private PlayerMarker playerMarker;
     private record PlayerMarker(int tile, byte x, byte y, byte rotation) {}
     private final ElementHolder holder = new ElementHolder() {
@@ -63,12 +65,6 @@ final class CartographerBagPreview implements AutoCloseable {
         }
     };
     private int tile;
-    private int pixel;
-    private byte[] colors = new byte[128 * 128];
-    private CartographerBags.StoredMap previous;
-    private MapItemSavedData raster;
-    private final IntOpenHashSet markedSources = new IntOpenHashSet();
-    private final java.util.ArrayList<MapDecoration> decorations = new java.util.ArrayList<>();
     private boolean closed;
 
     static CartographerBagPreview create(ServerPlayer player, UUID bag, int scale, CartographerBags.Storage storage) {
@@ -82,37 +78,61 @@ final class CartographerBagPreview implements AutoCloseable {
             minZ = Math.min(minZ, cell.z()); maxZ = Math.max(maxZ, cell.z());
         }
         if (sources.isEmpty()) return null;
+        var tiles = new java.util.ArrayList<TileSource>(sources.size());
+        for (var entry : sources.long2ObjectEntrySet()) {
+            MapId sourceId = entry.getValue().stack().get(DataComponents.MAP_ID);
+            if (sourceId == null) continue;
+            var cell = entry.getValue().cell();
+            tiles.add(new TileSource(sourceId.id(), cell.x(), cell.z()));
+        }
+        if (tiles.isEmpty()) return null;
+        tiles.sort(java.util.Comparator.comparingInt(TileSource::cellZ).thenComparingInt(TileSource::cellX));
         var position = player.chunkPosition();
         var chunk = player.level().getChunkSource().getChunkNow(position.x(), position.z());
         if (chunk == null) return null;
-        return new CartographerBagPreview(player, bag, scale, sources, minX, minZ, maxX, maxZ, chunk);
+        return new CartographerBagPreview(player, bag, scale, tiles, minX, minZ, maxX, maxZ, chunk);
     }
 
-    private CartographerBagPreview(ServerPlayer player, UUID bag, int scale, Long2ObjectOpenHashMap<CartographerBags.StoredMap> sources,
+    private CartographerBagPreview(ServerPlayer player, UUID bag, int scale, List<TileSource> tiles,
                                     int minX, int minZ, int maxX, int maxZ, LevelChunk chunk) {
         this.player = player; this.level = player.level(); this.bag = bag;
-        this.sources = sources; this.minX = minX; this.minZ = minZ;
+        this.tileSources = new java.util.ArrayList<>(tiles);
+        cellToTile.defaultReturnValue(-1);
+        for (int index = 0; index < tiles.size(); index++) {
+            TileSource source = tiles.get(index);
+            cellToTile.put(key(source.cellX(), source.cellZ()), index);
+            sourceTiles.computeIfAbsent(source.mapId(), ignored -> new IntOpenHashSet()).add(index);
+        }
         this.scale = scale;
-        mappedCells = new LongOpenHashSet(sources.keySet());
+        gridOriginX = Math.floorDiv(minX + maxX, 2);
+        gridOriginZ = Math.floorDiv(minZ + maxZ, 2);
         origin = player.position();
-        facing = player.getXRot() >= 80 ? Direction.UP : player.getXRot() <= -80 ? Direction.DOWN
-                : player.getDirection().getOpposite();
+        int width = maxX - minX + 1, height = maxZ - minZ + 1;
+        // Keep the legacy air-fallback anchor height; image pixels and grid cells are never scaled.
+        double legacyFit = Math.max(1, Math.max(width, height) / 4.0);
+        int legacyRows = Math.max(1, (int) Math.ceil(height / legacyFit));
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        Vec3 fallbackAhead = eye.add(look.scale(5));
+        double rayLength = LoadedRay.loadedDistance(level, eye, look, 5);
+        Vec3 rayEnd = eye.add(look.scale(rayLength));
+        BlockHitResult hit = level.clip(new ClipContext(eye, rayEnd, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, player));
+        if (hit.getType() == HitResult.Type.BLOCK) {
+            facing = hit.getDirection();
+            center = hit.getBlockPos().relative(facing);
+        } else {
+            facing = player.getXRot() >= 80 ? Direction.UP : player.getXRot() <= -80 ? Direction.DOWN
+                    : player.getDirection().getOpposite();
+            if (facing.getAxis().isVertical()) {
+                center = facing == Direction.UP ? player.blockPosition() : BlockPos.containing(fallbackAhead);
+            } else {
+                center = BlockPos.containing(fallbackAhead.x, Math.max(fallbackAhead.y, player.getY() + legacyRows / 2.0),
+                        fallbackAhead.z);
+            }
+        }
         right = facing.getAxis().isVertical() ? Direction.EAST : facing.getCounterClockWise();
         down = facing == Direction.UP ? Direction.SOUTH : facing == Direction.DOWN ? Direction.NORTH : Direction.DOWN;
-        int width = maxX - minX + 1, height = maxZ - minZ + 1;
-        reduction = Math.max(1, Math.max(width, height) / (double) MAX_TILES);
-        columns = Math.max(1, (int) Math.ceil(width / reduction));
-        rows = Math.max(1, (int) Math.ceil(height / reduction));
-        Vec3 ahead = player.getEyePosition().add(player.getLookAngle().scale(5));
-        if (facing.getAxis().isVertical()) {
-            var hit = level.clip(new ClipContext(player.getEyePosition(), ahead, ClipContext.Block.COLLIDER,
-                    ClipContext.Fluid.NONE, player));
-            center = hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == facing
-                    ? hit.getBlockPos().relative(facing)
-                    : facing == Direction.UP ? player.blockPosition() : BlockPos.containing(ahead);
-        } else {
-            center = BlockPos.containing(ahead.x, Math.max(ahead.y, player.getY() + rows / 2.0), ahead.z);
-        }
         var attachment = new ChunkAttachment(holder, chunk, Vec3.atCenterOf(center), false);
         attachment.updateCurrentlyTracking(holder.getWatchingPlayers());
         watch(player);
@@ -124,7 +144,7 @@ final class CartographerBagPreview implements AutoCloseable {
     boolean tick() {
         if (closed || player.isRemoved() || !player.isAlive() || player.level() != level || player.position().distanceToSqr(origin) > 64
                 || !CartographerBags.id(CartographerBags.held(player)).filter(bag::equals).isPresent()) return false;
-        if (tile < columns * rows) buildTile(); // Bounded pixels, source-map reads, and native frames per tick.
+        for (int reads = 0; reads < 4 && tile < tileSources.size(); reads++) buildTile();
         updatePlayerMarker();
         return true;
     }
@@ -135,14 +155,12 @@ final class CartographerBagPreview implements AutoCloseable {
         int width = 128 << scale;
         int cellX = (int) Math.floor((player.getX() + 64) / width);
         int cellZ = (int) Math.floor((player.getZ() + 64) / width);
-        if (mappedCells.contains(key(cellX, cellZ))) {
-            double x = ((player.getX() + 64) / (1 << scale) - minX * 128.0) / reduction;
-            double y = ((player.getZ() + 64) / (1 << scale) - minZ * 128.0) / reduction;
-            int tx = (int) Math.floor(x / 128), ty = (int) Math.floor(y / 128);
-            if (tx >= 0 && tx < columns && ty >= 0 && ty < rows) {
-                int target = ty * columns + tx;
-                if (target < images.size()) next = new PlayerMarker(target,
-                        markerCoordinate(x - tx * 128), markerCoordinate(y - ty * 128),
+        int target = cellToTile.get(key(cellX, cellZ));
+        if (target >= 0 && target < images.size()) {
+            double x = (player.getX() + 64) / (1 << scale) - cellX * 128.0;
+            double y = (player.getZ() + 64) / (1 << scale) - cellZ * 128.0;
+            if (x >= 0 && x < 128 && y >= 0 && y < 128) {
+                next = new PlayerMarker(target, markerCoordinate(x), markerCoordinate(y),
                         (byte) (Math.floorMod(Math.round(player.getYRot() / 22.5f), 16)));
             }
         }
@@ -166,87 +184,110 @@ final class CartographerBagPreview implements AutoCloseable {
     }
 
     private void buildTile() {
-        int tileX = tile % columns, tileY = tile / columns, reads = 0;
-        for (; pixel < colors.length; pixel++) {
-            int y = pixel >> 7, x = pixel & 127;
-            double sourceY = (tileY * 128 + y + .5) * reduction;
-            int cellZ = minZ + (int) Math.floor(sourceY / 128);
-            int pixelY = (int) Math.floor(sourceY) & 127;
-            double sourceX = (tileX * 128 + x + .5) * reduction;
-            int cellX = minX + (int) Math.floor(sourceX / 128);
-            var source = sources.get(key(cellX, cellZ));
-            if (source != previous) {
-                MapItemSavedData next = null;
-                if (source != null) {
-                    MapId id = source.stack().get(DataComponents.MAP_ID);
-                    if (id != null) {
-                        if (!rasters.containsKey(id.id())) {
-                            if (reads >= 4) return;
-                            reads++;
-                            rasters.putAndMoveToFirst(id.id(), MapItem.getSavedData(id, level));
-                            if (rasters.size() > 32) rasters.removeLast();
-                        }
-                        next = rasters.getAndMoveToFirst(id.id());
-                    }
-                }
-                previous = source;
-                raster = next;
-                if (source != null && raster != null) {
-                    MapId id = source.stack().get(DataComponents.MAP_ID);
-                    if (id != null && markedSources.add(id.id())) addDecorations(source, raster, tileX, tileY);
-                }
-            }
-            if (raster != null) colors[y * 128 + x] = raster.colors[pixelY * 128 + ((int) Math.floor(sourceX) & 127)];
-        }
-        // Active projections use disjoint IDs; freed blocks are reused to bound client map caches.
-        MapId id = new MapId(mapBlock + tile);
-        var imagePacket = new ClientboundMapItemDataPacket(id, (byte) 0, true, List.copyOf(decorations),
+        TileSource source = tileSources.get(tile);
+        MapItemSavedData raster = MapItem.getSavedData(new MapId(source.mapId()), level);
+        byte[] colors = raster == null ? new byte[128 * 128] : raster.colors.clone();
+        List<MapDecoration> projectedDecorations = projectDecorations(raster);
+        int projectionId = acquireMapId(level);
+        projectionMapIds.add(projectionId);
+        MapId id = new MapId(projectionId);
+        var imagePacket = new ClientboundMapItemDataPacket(id, (byte) 0, true, projectedDecorations,
                 new MapItemSavedData.MapPatch(0, 0, 128, 128, colors));
         images.add(imagePacket);
-        tileDecorations.add(List.copyOf(decorations));
+        tileDecorations.add(projectedDecorations);
         holder.sendPacket(imagePacket);
-        BlockPos position = center.relative(right, tileX - (columns - 1) / 2).relative(down, tileY - (rows - 1) / 2);
+        BlockPos position = center.relative(right, source.cellX() - gridOriginX)
+                .relative(down, source.cellZ() - gridOriginZ);
         ItemFrame frame = new ItemFrame(level, position, facing);
         frame.setInvisible(true); frame.setSilent(true); frame.setNoGravity(true);
         frame.setPermanentlyInvulnerable(true);
         ItemStack image = new ItemStack(Items.FILLED_MAP); image.set(DataComponents.MAP_ID, id);
         frame.setItem(image, false);
-        var element = new EntityElement<>(frame, level, VirtualElement.InteractionHandler.EMPTY);
-        element.setOverridePos(frame.position());
+        Vec3 framePosition = frame.position();
+        int frameTile = tile;
+        var element = new EntityElement<>(frame, level, new VirtualElement.InteractionHandler() {
+            @Override
+            public void interact(ServerPlayer viewer, net.minecraft.world.InteractionHand hand, Vec3 relativeHit,
+                                 boolean secondary) {
+                if (closed || !CartographerBags.isCurrentPreview(player, CartographerBagPreview.this)
+                        || relativeHit == null) return;
+                Vec3 worldHit = framePosition.add(relativeHit);
+                int[] previewPixel = PencilItem.mapPixel(frame.getDirection(), frame.getRotation(), framePosition, worldHit);
+                if (previewPixel == null) return;
+                interactAtPixel(viewer, frameTile, previewPixel[0], previewPixel[1], hand,
+                        secondary || viewer.isShiftKeyDown());
+            }
+        });
+        element.setOverridePos(framePosition);
         holder.addElement(element);
         holder.tick();
-        tile++; pixel = 0;
-        previous = null; raster = null;
-        markedSources.clear(); decorations.clear();
-        colors = tile < columns * rows ? new byte[128 * 128] : null;
-        if (colors == null) { rasters.clear(); previous = null; raster = null; sources.clear(); }
+        tile++;
     }
 
-    private void addDecorations(CartographerBags.StoredMap source, MapItemSavedData data, int tileX, int tileY) {
-        var cell = source.cell();
+    /** Routes one disposable projection pixel back to its source map pixel. */
+    net.minecraft.world.InteractionResult interactAtPixel(ServerPlayer viewer, int tileIndex, int pixelX, int pixelY,
+                                                           net.minecraft.world.InteractionHand hand, boolean remove) {
+        if (closed || !CartographerBags.isCurrentPreview(player, this) || viewer.level() != level
+                || tileIndex < 0 || tileIndex >= images.size() || pixelX < 0 || pixelX >= 128 || pixelY < 0 || pixelY >= 128)
+            return net.minecraft.world.InteractionResult.PASS;
+        int sourceMapId = tileSources.get(tileIndex).mapId();
+        ItemStack sourceMap = new ItemStack(Items.FILLED_MAP);
+        sourceMap.set(DataComponents.MAP_ID, new MapId(sourceMapId));
+        return PencilItem.useMapPixel(viewer, hand, sourceMap, pixelX, pixelY, remove);
+    }
+
+    private List<MapDecoration> projectDecorations(MapItemSavedData data) {
+        var result = new java.util.ArrayList<MapDecoration>();
+        if (data == null) return List.of();
         for (MapDecoration marker : data.getDecorations()) {
-            if (!marker.renderOnFrame() || decorations.size() >= MapItemSavedData.TRACKED_DECORATION_LIMIT) continue;
-            double x = ((cell.x() - minX) * 128.0 + 64 + marker.x() * .5) / reduction - tileX * 128;
-            double y = ((cell.z() - minZ) * 128.0 + 64 + marker.y() * .5) / reduction - tileY * 128;
-            if (x < 0 || x >= 128 || y < 0 || y >= 128) continue;
-            decorations.add(new MapDecoration(marker.type(), markerCoordinate(x), markerCoordinate(y), marker.rot(), marker.name()));
+            if (!marker.renderOnFrame() || result.size() >= MapItemSavedData.TRACKED_DECORATION_LIMIT) continue;
+            result.add(new MapDecoration(marker.type(), marker.x(), marker.y(), marker.rot(), marker.name()));
+        }
+        return List.copyOf(result);
+    }
+
+    /** Refreshes only tiles containing the changed source map; no per-tick map scan. */
+    void sourceMarksChanged(int sourceMapId) {
+        if (closed) return;
+        IntOpenHashSet affected = sourceTiles.get(sourceMapId);
+        if (affected == null) return;
+        MapItemSavedData data = MapItem.getSavedData(new MapId(sourceMapId), level);
+        List<MapDecoration> decorations = projectDecorations(data);
+        for (int tileIndex : affected) {
+            if (tileIndex >= images.size()) continue;
+            tileDecorations.set(tileIndex, decorations);
+            sendDecorations(tileIndex);
         }
     }
 
     private static byte markerCoordinate(double pixel) { return (byte) Math.clamp(Math.round((pixel - 64) * 2), -128, 127); }
     private static long key(int x, int z) { return ((long) x << 32) ^ (z & 0xFFFFFFFFL); }
-    private static synchronized int acquireMapBlock() {
-        if (!FREE_MAP_BLOCKS.isEmpty()) return FREE_MAP_BLOCKS.removeInt(FREE_MAP_BLOCKS.size() - 1);
-        int block = nextMapBlock;
-        nextMapBlock -= MAX_TILES * MAX_TILES;
-        return block;
+
+    private static synchronized int acquireMapId(ServerLevel level) {
+        while (true) {
+            int candidate;
+            if (!FREE_MAP_IDS.isEmpty()) candidate = FREE_MAP_IDS.removeInt(FREE_MAP_IDS.size() - 1);
+            else {
+                if (nextMapId < 1_000_000_000) nextMapId = Integer.MAX_VALUE - 32;
+                candidate = nextMapId--;
+            }
+            if (candidate > 0 && !ACTIVE_MAP_IDS.contains(candidate)
+                    && MapItem.getSavedData(new MapId(candidate), level) == null
+                    && ACTIVE_MAP_IDS.add(candidate)) return candidate;
+        }
     }
-    private static synchronized void releaseMapBlock(int block) { FREE_MAP_BLOCKS.add(block); }
+
+    private static synchronized void releaseMapId(int mapId) {
+        if (ACTIVE_MAP_IDS.remove(mapId)) FREE_MAP_IDS.add(mapId);
+    }
+
     @Override public void close() {
         if (closed) return;
-        closed = true; holder.destroy(); releaseMapBlock(mapBlock);
-        images.clear(); sources.clear(); rasters.clear(); markedSources.clear(); decorations.clear();
-        tileDecorations.clear(); mappedCells.clear(); playerMarker = null;
-        colors = null; previous = null; raster = null;
+        closed = true;
+        holder.destroy();
+        for (int mapId : projectionMapIds) releaseMapId(mapId);
+        projectionMapIds.clear();
+        images.clear(); tileSources.clear(); tileDecorations.clear(); sourceTiles.clear(); cellToTile.clear();
+        playerMarker = null;
     }
 }

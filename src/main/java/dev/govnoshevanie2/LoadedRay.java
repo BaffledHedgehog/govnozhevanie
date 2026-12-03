@@ -3,7 +3,6 @@ package dev.govnoshevanie2;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -21,7 +20,8 @@ final class LoadedRay {
         // One short query per sixteen blocks, rather than every entity in the loaded world.
         for (double at=0;at<closest;at+=16) {
             var a = start.add(look.scale(at)); var b = start.add(look.scale(Math.min(at+16,closest)));
-            for (var mob:level.getEntitiesOfClass(Mob.class,new AABB(a,b).inflate(1),m->m.isAlive())) {
+            for (var mob:level.getEntities(player,new AABB(a,b).inflate(1),
+                    e->CrimsonCircle.isCombatTarget(e)&&e.isAlive()&&!e.isSpectator())) {
                 var intersection = mob.getBoundingBox().inflate(.15).clip(start,end);
                 if (intersection.isPresent()) {
                     double next = start.distanceTo(intersection.get());
@@ -32,7 +32,10 @@ final class LoadedRay {
         return result;
     }
     static double loadedDistance(ServerLevel level,Vec3 eye,Vec3 direction) {
-        double limit = 60_000_000;
+        return loadedDistance(level, eye, direction, 60_000_000);
+    }
+    static double loadedDistance(ServerLevel level,Vec3 eye,Vec3 direction,double maximum) {
+        double limit = Math.max(0, Math.min(60_000_000, maximum));
         if (direction.y>1e-10) limit=Math.min(limit,(level.getMaxY()-eye.y)/direction.y);
         else if (direction.y< -1e-10) limit=Math.min(limit,(level.getMinY()-eye.y)/direction.y);
         var border=level.getWorldBorder();

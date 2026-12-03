@@ -4,6 +4,10 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "MapSurfaceBackfillTypeAccessor",
-    "MapSurfaceBackfillProgressAccessor"
+    "MapSurfaceBackfillProgressAccessor",
+    "MapSurfaceStorageReadGateMixin",
+    "MapSurfaceStorageReadInvoker",
+    "MapSurfaceChunkMapAccessor",
+    "MapSurfaceTrackedEntityAccessor"
   ]
 }

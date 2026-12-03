@@ -218,7 +218,7 @@ public final class ResonantCreeper {
         var source = new CenteredExplosion(level.damageSources().explosion(owner, owner), owner, center);
         // Geometry query only: walls never attenuate this explicitly telegraphed blast.
         for (var entity : level.getEntities((Entity)null, new AABB(center, center).inflate(2),
-                entity -> CrimsonCircle.isCombatTarget(entity, false) && !entity.isRemoved() && !entity.isSpectator())) {
+                entity -> CrimsonCircle.isCombatTarget(entity) && !entity.isRemoved() && !entity.isSpectator())) {
             var box = entity.getBoundingBox();
             double dx = Math.max(box.minX-center.x, Math.max(0, center.x-box.maxX));
             double dy = Math.max(box.minY-center.y, Math.max(0, center.y-box.maxY));

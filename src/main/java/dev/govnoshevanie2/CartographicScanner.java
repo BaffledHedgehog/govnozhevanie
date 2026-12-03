@@ -130,7 +130,6 @@ public final class CartographicScanner {
         }
         if (state.cursor == MapScanOrder.PIXELS) return false;
         var pool = POOLS.computeIfAbsent(level, Pool::new);
-        MapSurfaceCache.prefetch(level, map, origin, state.radialCursor);
         long frontierKey = (long) mapId << 14 | origin;
         var frontier = pool.frontiers.get(frontierKey);
         if (frontier == null) {
@@ -141,45 +140,84 @@ public final class CartographicScanner {
         }
         frontier.lastTouch = now;
         if (state.cursor == MapScanOrder.PIXELS) return false;
+        MapSurfaceCache.prefetch(level, map, origin, state.radialCursor);
         pool.lastWork = now;
         for (var job : state.held.values()) job.lastTouch = now;
-        int written = 0, checked = 0;
-        while (state.radialCursor < MapScanOrder.LENGTH && state.cursor < MapScanOrder.PIXELS
-                && written < PIXELS_PER_TICK && checked++ < 4096) {
-            int pixel = MapScanOrder.pixel(state.radialCursor, origin);
-            if (pixel < 0) { state.radialCursor++; continue; }
+        int written = 0, checked = 0, candidates = 0;
+        boolean mapChanged = false;
+        int end = Math.min(MapScanOrder.LENGTH, state.radialCursor + MapScanOrder.SCAN_LIMIT);
+        boolean prefixOpen = true;
+        for (int scanCursor = state.radialCursor; scanCursor < end && state.cursor < MapScanOrder.PIXELS
+                && written < PIXELS_PER_TICK && checked++ < MapScanOrder.SCAN_LIMIT
+                && candidates < MapScanOrder.LOOKAHEAD_PIXELS; scanCursor++) {
+            int pixel = MapScanOrder.pixel(scanCursor, origin);
+            if (pixel < 0) {
+                if (prefixOpen) state.radialCursor++;
+                continue;
+            }
             int px = pixel & 127, pz = pixel >> 7;
-            if ((map.colors[pixel] & 255) / 4 != 0) { state.cursor++; state.radialCursor++; continue; }
+            if ((map.colors[pixel] & 255) / 4 != 0) {
+                if (prefixOpen) { state.cursor++; state.radialCursor++; }
+                continue;
+            }
             int x = map.centerX + (px - 64) * scale, z = map.centerZ + (pz - 64) * scale;
             if (!level.getWorldBorder().isWithinBounds(new BlockPos(x, scanner.getY(), z))) {
-                state.cursor++; state.radialCursor++; continue;
+                if (prefixOpen) { state.cursor++; state.radialCursor++; }
+                continue;
             }
+            candidates++;
             int northZ = pz == 0 ? z : z - scale;
             var cachedCurrent = MapRaster.sampleCached(level, x, z, scale, state.current);
             var cachedNorth = MapRaster.sampleCached(level, x, northZ, scale, state.north);
             if (cachedCurrent == MapRaster.CacheResult.READY && cachedNorth == MapRaster.CacheResult.READY) {
-                map.updateColor(px, pz, MapRaster.packed(map, px, pz, state.current, state.north));
-                state.cursor++; state.radialCursor++; written++;
-                state.releaseJobs(level);
+                mapChanged |= map.updateColor(px, pz, MapRaster.packed(map, px, pz, state.current, state.north));
+                written++;
+                if (prefixOpen) {
+                    state.cursor++; state.radialCursor++;
+                    state.releaseJobs(level);
+                }
                 continue;
             }
-            if (cachedCurrent == MapRaster.CacheResult.PENDING || cachedNorth == MapRaster.CacheResult.PENDING) break;
+            if (cachedCurrent == MapRaster.CacheResult.PENDING || cachedNorth == MapRaster.CacheResult.PENDING) {
+                prefixOpen = false;
+                continue;
+            }
+            if (!prefixOpen) {
+                var loadedChunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+                var loadedNorthChunk = level.getChunkSource().getChunkNow(x >> 4, northZ >> 4);
+                if (loadedChunk != null && loadedNorthChunk != null) {
+                    MapRaster.sample(level, loadedChunk, x, z, scale, state.current);
+                    MapRaster.sample(level, loadedNorthChunk, x, northZ, scale, state.north);
+                    pool.used(x >> 4, z >> 4);
+                    pool.used(x >> 4, northZ >> 4);
+                    mapChanged |= map.updateColor(px, pz, MapRaster.packed(map, px, pz, state.current, state.north));
+                    written++;
+                }
+                continue;
+            }
             var chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
             var northChunk = level.getChunkSource().getChunkNow(x >> 4, northZ >> 4);
             if (chunk == null || northChunk == null) {
                 pool.hold(state, x >> 4, z >> 4, chunk != null);
                 pool.hold(state, x >> 4, northZ >> 4, northChunk != null);
-                break;
+                prefixOpen = false;
+                continue;
             }
             MapRaster.sample(level, chunk, x, z, scale, state.current);
             MapRaster.sample(level, northChunk, x, northZ, scale, state.north);
             pool.used(x >> 4, z >> 4);
             pool.used(x >> 4, northZ >> 4);
-            map.updateColor(px, pz, MapRaster.packed(map, px, pz, state.current, state.north));
+            mapChanged |= map.updateColor(px, pz, MapRaster.packed(map, px, pz, state.current, state.north));
             state.cursor++; state.radialCursor++; written++;
             state.releaseJobs(level);
         }
         frontier.save(state, now);
+        if (mapChanged) {
+            ItemFrame frame = state.frame;
+            var stack = frame.getItem();
+            var id = stack.get(DataComponents.MAP_ID);
+            if (id != null) MapSurfaceCache.queueFrameMapUpdate(level, id, frame, stack, map);
+        }
         if (state.cursor < MapScanOrder.PIXELS && (written != 0 || !state.held.isEmpty()))
             WorkSoundLoop.touch(level, scanner, Content.CARTOGRAPHER_LOOP, 202, .65F);
         if (state.cursor == MapScanOrder.PIXELS) {

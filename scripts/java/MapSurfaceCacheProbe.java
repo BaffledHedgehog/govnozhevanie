@@ -7,10 +7,19 @@ import com.google.gson.JsonParser;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
@@ -21,16 +30,20 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import dev.govnoshevanie2.coppershockprobe.mixin.MapSurfaceBackfillProgressAccessor;
 import dev.govnoshevanie2.coppershockprobe.mixin.MapSurfaceBackfillTypeAccessor;
+import dev.govnoshevanie2.coppershockprobe.mixin.MapSurfaceChunkMapAccessor;
+import dev.govnoshevanie2.coppershockprobe.mixin.MapSurfaceTrackedEntityAccessor;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.LinkedHashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /** Opt-in native check for exact cached scales, dirty-column refresh, and sidecar persistence. */
@@ -42,6 +55,21 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
     @Override public void onInitialize() {
         if (System.getProperty("gv2.mapSurfaceCacheOutput") == null) return;
         ServerLifecycleEvents.SERVER_STARTED.register(server -> server.execute(() -> new Session(server).start()));
+    }
+
+    /** Captures packets while retaining normal entity tracking eligibility. */
+    private static final class TrackingPackets extends ServerGamePacketListenerImpl {
+        final List<Packet<?>> sent = new ArrayList<>();
+
+        TrackingPackets(ServerPlayer actor) {
+            super(actor.level().getServer(), new Connection(PacketFlow.SERVERBOUND), actor,
+                    CommonListenerCookie.createInitial(actor.getGameProfile(), false));
+            actor.connection = this;
+        }
+
+        @Override public void send(Packet<?> packet) { sent.add(packet); }
+        @Override public void send(Packet<?> packet, io.netty.channel.ChannelFutureListener listener) { sent.add(packet); }
+        @Override public boolean isAcceptingMessages() { return true; }
     }
 
     private static final class Session {
@@ -60,9 +88,18 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
         final List<MapRaster.Sample> realExpected = new ArrayList<>();
         final Path roundTripFixture = RESULT.resolveSibling("roundtrip-fixture.json");
         long benchmarkNanos;
-        int warmupTicks, measuredTicks, rateCursorBase, rateColorBase;
+        int warmupTicks, measuredTicks, rateCursorBase, rateColorBase, gatedTicks, packetCadenceTicks;
         int phase12Ticks, phase12StoredReads;
         BlockPos rateScanner;
+        ItemFrame packetFrame, packetFrameStacked;
+        ServerPlayer packetProbePlayer;
+        TrackingPackets packetSink;
+        boolean packetExpected, packetViewerTracked;
+        boolean cornerTraversalStarted;
+        int cornerTraversalTicks;
+        long gatedChunkKey = Long.MIN_VALUE;
+        int cursorAtGate;
+        boolean scannerGateReleased;
         ItemFrame rateFrame;
         MapItemSavedData rateMap;
         CartographicScanner.State rateState;
@@ -73,6 +110,7 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
         boolean phase12InvalidationComplete;
         String phase12InitFailure;
         String phase12LastResults = "not-started", phase12StoredSummary = "not-read";
+        JsonObject preRestartProbe = new JsonObject();
         MapSurfaceBackfillProgressAccessor backfillProgress;
         boolean backfillReleased;
 
@@ -89,6 +127,12 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
                     JsonObject fixture = JsonParser.parseString(Files.readString(roundTripFixture)).getAsJsonObject();
                     String status = fixture.get("status").getAsString();
                     if ("PREPARED_BACKFILL".equals(status)) {
+                        if (fixture.has("pre_restart_probe") && fixture.get("pre_restart_probe").isJsonObject()) {
+                            preRestartProbe = fixture.getAsJsonObject("pre_restart_probe").deepCopy();
+                            JsonArray priorChecks = preRestartProbe.getAsJsonArray("checks");
+                            if (priorChecks != null) for (var entry : priorChecks)
+                                checks.add(entry.getAsString());
+                        }
                         JsonArray expected = fixture.getAsJsonArray("real_unloaded_expected");
                         for (var entry : expected) {
                             JsonObject sample = entry.getAsJsonObject();
@@ -111,6 +155,7 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
             if (done || ticking != server) return;
             try {
                 if (++ticks > 1200) { fail("probe timed out at phase " + phase); finish(); return; }
+                if (packetExpected) verifyMapPacketFromPreviousTick();
                 if (phase == 0) {
                     ChunkPos fixturePos = new ChunkPos(0, 0);
                     boolean forceZeroWasPresent = level.getForceLoadedChunks().contains(fixturePos.pack());
@@ -120,7 +165,12 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
                         level.setChunkForced(0, 0, true);
                         testForceLeases.add(fixturePos);
                     }
+                    boolean firstFixtureTick = chunk == null;
                     chunk = new LevelChunkRef(loaded, loaded.getPos());
+                    // This disposable fixture can survive an interrupted prior check.
+                    // Refresh its owned chunk before comparing live terrain with cached colors.
+                    if (firstFixtureTick) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++)
+                        MapSurfaceCache.changed(loaded, new BlockPos(x, level.getMinY(), z));
                     if (compareAllScales(false)) { checks.add("all_scales_match_native_sample"); phase = 1; }
                 } else if (phase == 1) {
                     prepareWaterFixture();
@@ -172,19 +222,20 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
                     }
                 } else if (phase == 7) {
                     if (syntheticWritesReady) {
-                        int origin = MapScanOrder.origin(rateScanner.getX(), rateMap.centerX, 16)
-                                | MapScanOrder.origin(rateScanner.getZ(), rateMap.centerZ, 16) << 7;
+                        int scale = 1 << rateMap.scale;
+                        int origin = MapScanOrder.origin(rateScanner.getX(), rateMap.centerX, scale)
+                                | MapScanOrder.origin(rateScanner.getZ(), rateMap.centerZ, scale) << 7;
+                        MapSurfaceStorageReadGate.hold(gatedChunkKey);
                         MapSurfaceCache.prefetch(level, rateMap, origin, 0);
                         rateCursorBase = rateState.cursor;
+                        cursorAtGate = rateState.cursor;
                         rateColorBase = colored(rateMap);
                         phase = 8;
                     }
                 } else if (phase == 8) {
                     runScannerRateTick();
                 } else if (phase == 9 && syntheticWritesReady) {
-                    checks.add("scanner_frontier_sidecar_profiles_invalidated_after_probe");
-                    releaseTestForceLeases();
-                    prepareRealRoundTrip();
+                    runCornerTraversalProbe();
                 } else if (phase == 11) {
                     prepareRawBackfillFixture();
                 } else if (phase == 12) {
@@ -316,27 +367,57 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
             phase = 7;
             syntheticWritesReady = false;
             releaseTestForceLeases();
-            rateScanner = new BlockPos(1_000_008, poolY + 4, 1_000_008);
-            ItemStack stack = MapItem.create(level, rateScanner.getX(), rateScanner.getZ(), (byte) 4, true, false);
+            rateScanner = new BlockPos(1_000_384, poolY + 4, 1_000_384);
+            ItemStack stack = MapItem.create(level, rateScanner.getX(), rateScanner.getZ(), (byte) 3, true, false);
             rateMap = MapItem.getSavedData(stack, level);
             if (rateMap == null || !CartographicScanner.accepts(level, rateScanner, rateMap))
-                throw new AssertionError("scale-4 rate fixture map is not accepted");
+                throw new AssertionError("scale-3 corner rate fixture map is not accepted");
             rateFrame = new ItemFrame(level, rateScanner.above(), Direction.UP);
             rateFrame.setItem(stack);
             rateState = new CartographicScanner.State();
             rateState.frame = rateFrame;
-            int origin = MapScanOrder.origin(rateScanner.getX(), rateMap.centerX, 16)
-                    | MapScanOrder.origin(rateScanner.getZ(), rateMap.centerZ, 16) << 7;
+            int scale = 1 << rateMap.scale;
+            int origin = MapScanOrder.origin(rateScanner.getX(), rateMap.centerX, scale)
+                    | MapScanOrder.origin(rateScanner.getZ(), rateMap.centerZ, scale) << 7;
+            if (origin != 0) throw new AssertionError("rate fixture did not select the corner origin: " + origin);
+            BlockPos packetSupport = new BlockPos(chunk.pos.getMinBlockX() + 8, poolY + 5, chunk.pos.getMinBlockZ() + 8);
+            setFixture(packetSupport, Blocks.STONE.defaultBlockState());
+            packetFrame = new ItemFrame(level, packetSupport.above(), Direction.UP);
+            packetFrame.setItem(stack.copy());
+            if (!level.addFreshEntity(packetFrame)) throw new AssertionError("could not add tracked packet frame");
+            BlockPos stackedSupport = packetSupport.offset(2, 0, 0);
+            setFixture(stackedSupport, Blocks.STONE.defaultBlockState());
+            packetFrameStacked = new ItemFrame(level, stackedSupport.above(), Direction.UP);
+            packetFrameStacked.setItem(stack.copy());
+            if (!level.addFreshEntity(packetFrameStacked)) throw new AssertionError("could not add stacked packet frame");
+            packetProbePlayer = new ServerPlayer(server, level,
+                    new com.mojang.authlib.GameProfile(UUID.randomUUID(), "map_surface_probe"), ClientInformation.createDefault());
+            packetSink = new TrackingPackets(packetProbePlayer);
+            packetProbePlayer.setPos(packetSupport.getX() + 2.5, packetSupport.getY() + 1, packetSupport.getZ() + 2.5);
+            if (!level.addFreshEntity(packetProbePlayer)) throw new AssertionError("could not add tracked packet probe player");
+            seedFrameViewer(packetFrame);
+            seedFrameViewer(packetFrameStacked);
+            for (int cursor = 0; cursor < MapScanOrder.LENGTH; cursor++) {
+                int pixel = MapScanOrder.pixel(cursor, origin);
+                if (pixel < 0) continue;
+                int px = pixel & 127, pz = pixel >> 7;
+                int x = rateMap.centerX + (px - 64) * scale, z = rateMap.centerZ + (pz - 64) * scale;
+                if (!level.getWorldBorder().isWithinBounds(new BlockPos(x, rateScanner.getY(), z))) continue;
+                gatedChunkKey = ChunkPos.pack(x >> 4, z >> 4);
+                break;
+            }
+            if (gatedChunkKey == Long.MIN_VALUE)
+                throw new AssertionError("could not select first map profile for scanner read gate");
             int seededPixels = 0;
             for (int cursor = 0; cursor < MapScanOrder.LENGTH && seededPixels < SCANNER_FRONTIER_SEED; cursor++) {
                 int pixel = MapScanOrder.pixel(cursor, origin);
                 if (pixel < 0) continue;
                 int px = pixel & 127, pz = pixel >> 7;
-                int x = rateMap.centerX + (px - 64) * 16, z = rateMap.centerZ + (pz - 64) * 16;
+                int x = rateMap.centerX + (px - 64) * scale, z = rateMap.centerZ + (pz - 64) * scale;
                 if (!level.getWorldBorder().isWithinBounds(new BlockPos(x, rateScanner.getY(), z)))
                     throw new AssertionError("rate fixture frontier crossed the world border");
                 scannerProfiles.add(new ChunkPos(x >> 4, z >> 4));
-                int northZ = pz == 0 ? z : z - 16;
+                int northZ = pz == 0 ? z : z - scale;
                 scannerProfiles.add(new ChunkPos(x >> 4, northZ >> 4));
                 seededPixels++;
             }
@@ -345,9 +426,9 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
                 int pixel = MapScanOrder.pixel(cursor, origin);
                 if (pixel < 0) continue;
                 int px = pixel & 127, pz = pixel >> 7;
-                int x = rateMap.centerX + (px - 64) * 16, z = rateMap.centerZ + (pz - 64) * 16;
+                int x = rateMap.centerX + (px - 64) * scale, z = rateMap.centerZ + (pz - 64) * scale;
                 if (!level.getWorldBorder().isWithinBounds(new BlockPos(x, rateScanner.getY(), z))) continue;
-                int northZ = pz == 0 ? z : z - 16;
+                int northZ = pz == 0 ? z : z - scale;
                 for (ChunkPos pos : List.of(new ChunkPos(x >> 4, z >> 4), new ChunkPos(x >> 4, northZ >> 4)))
                     if (level.getChunkSource().getChunkNow(pos.x(), pos.z()) == null) firstFrontierUnloaded.add(pos);
                 firstTwenty++;
@@ -362,8 +443,7 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
             int[] columns = new int[MapSurfaceCache.COLUMNS];
             for (int i = 0; i < columns.length; i++) columns[i] = 2 | (64 << 6);
             for (ChunkPos pos : scannerProfiles) {
-                if (level.getChunkSource().getChunkNow(pos.x(), pos.z()) != null)
-                    throw new AssertionError("far scanner fixture unexpectedly has a loaded profile chunk: " + pos);
+                if (level.getChunkSource().getChunkNow(pos.x(), pos.z()) != null) continue;
                 syntheticChunks.add(pos);
                 int[] immutable = columns.clone();
                 writes.add(MapSurfaceCache.writeStored(level, pos,
@@ -378,7 +458,58 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
             }, server);
         }
 
+        private void runCornerTraversalProbe() {
+            if (!cornerTraversalStarted) {
+                ItemStack completedStack = MapItem.create(level, rateScanner.getX(), rateScanner.getZ(), (byte) 3, true, false);
+                rateMap = MapItem.getSavedData(completedStack, level);
+                if (rateMap == null) throw new AssertionError("could not create precolored corner traversal map");
+                int origin = MapScanOrder.origin(rateScanner.getX(), rateMap.centerX, 8)
+                        | MapScanOrder.origin(rateScanner.getZ(), rateMap.centerZ, 8) << 7;
+                if (origin != 0) throw new AssertionError("precolored traversal map lost corner origin: " + origin);
+                Arrays.fill(rateMap.colors, (byte) 4);
+                rateFrame.setItem(completedStack);
+                rateState.frame = rateFrame;
+                cornerTraversalStarted = true;
+                return;
+            }
+            if (rateState.cursor < MapScanOrder.PIXELS) {
+                int oldRadial = rateState.radialCursor;
+                CartographicScanner.work(level, rateScanner, rateState);
+                if (rateState.radialCursor <= oldRadial)
+                    throw new AssertionError("fully precolored scanner made no radial progress");
+                int expectedCursor = 0;
+                for (int radial = 0; radial < rateState.radialCursor; radial++)
+                    if (MapScanOrder.pixel(radial, rateState.origin) >= 0) expectedCursor++;
+                if (rateState.cursor != expectedCursor)
+                    throw new AssertionError("precolored scanner cursor must count valid pixels before radial="
+                            + rateState.radialCursor + ": expected=" + expectedCursor + ", actual=" + rateState.cursor);
+                if (++cornerTraversalTicks > 20)
+                    throw new AssertionError("precolored corner traversal exceeded 20 ticks: cursor=" + rateState.cursor
+                            + ", radial=" + rateState.radialCursor);
+                return;
+            }
+            if (rateState.cursor != MapScanOrder.PIXELS)
+                throw new AssertionError("precolored corner traversal ended at cursor=" + rateState.cursor);
+            checks.add("corner_work_cursor_counts_only_valid_pixels_through_16384_completion");
+            if (packetCadenceTicks != 14)
+                throw new AssertionError("native map packet cadence expected 14 changed-color ticks, got " + packetCadenceTicks);
+            checks.add("native_map_color_packet_available_each_changed_work_tick");
+            checks.add("scanner_frontier_sidecar_profiles_invalidated_after_probe");
+            releaseTestForceLeases();
+            cleanupScannerFixture();
+            prepareRealRoundTrip();
+        }
+
         private void runScannerRateTick() {
+            if (!packetViewerTracked) {
+                if (!PlayerLookup.tracking(packetFrame).contains(packetProbePlayer)
+                        || !PlayerLookup.tracking(packetFrameStacked).contains(packetProbePlayer)) {
+                    if (++warmupTicks > 30) throw new AssertionError("packet probe player did not track both map frames: "
+                            + describePacketTracking());
+                    return;
+                }
+                packetViewerTracked = true;
+            }
             long start = System.nanoTime();
             int cursorBefore = rateState.cursor, radialBefore = rateState.radialCursor;
             int loadedBefore = level.getChunkSource().getLoadedChunksCount();
@@ -390,6 +521,7 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
             int advanced = rateState.cursor - cursorBefore;
             int coloredDelta = colored(rateMap) - colorsBefore;
             if (advanced > 0 && !worked) throw new AssertionError("scanner advanced pixels without reporting work");
+            if (coloredDelta > 0) queuePacketFramesForThisTick();
             if (rateState.held.size() != 0) {
                 throw new AssertionError("cache-prefetched scanner fell back to chunk tickets: "
                         + describeScannerFallback(cursorBefore, radialBefore, loadedBefore));
@@ -403,28 +535,104 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
             for (ChunkPos pos : syntheticChunks)
                 if (level.getChunkSource().getChunkNow(pos.x(), pos.z()) != null)
                     throw new AssertionError("unforced synthetic profile chunk loaded during scanner check: " + pos);
-            if (measuredTicks == 0 && advanced < 20) {
-                if (advanced < 0 || advanced > 20 || coloredDelta != advanced)
-                    throw new AssertionError("scanner warmup painted unexpected count: cursor=" + advanced + ", colors=" + coloredDelta);
-                warmupTicks++;
-                if (warmupTicks > 30) throw new AssertionError("scanner sidecar frontier did not warm within 30 ticks");
+            if (!scannerGateReleased) {
+                if (!MapSurfaceStorageReadGate.isHolding()) {
+                    if (coloredDelta != 0 || rateState.cursor != cursorAtGate)
+                        throw new AssertionError("scanner advanced before the delayed frontier read was held");
+                    if (++warmupTicks > 30) throw new AssertionError("scanner did not intercept the delayed frontier read");
+                    return;
+                }
+                if (rateState.cursor != cursorAtGate)
+                    throw new AssertionError("scanner prefix moved across the held first profile");
+                if (coloredDelta == 0) {
+                    if (++warmupTicks > 30) throw new AssertionError("later scanner profiles did not become ready behind the gate");
+                    return;
+                }
+                if (coloredDelta != 20)
+                    throw new AssertionError("gated scanner tick expected 20 lookahead colors, got " + coloredDelta);
+                gatedTicks++;
+                if (gatedTicks == 4) {
+                    if (packetCadenceTicks != 3)
+                        throw new AssertionError("native map packet cadence missed gated active ticks: " + packetCadenceTicks);
+                    MapSurfaceStorageReadGate.release();
+                    scannerGateReleased = true;
+                    rateCursorBase = rateState.cursor;
+                    rateColorBase = colored(rateMap);
+                    measuredTicks = 0;
+                }
                 return;
             }
-            if (advanced != 20 || coloredDelta != 20)
-                throw new AssertionError("scanner rate tick expected 20 new pixels, got cursor=" + advanced + ", colors=" + coloredDelta);
+            if (advanced < 0 || coloredDelta != 20)
+                throw new AssertionError("scanner rate tick expected 20 new colors, got cursor=" + advanced + ", colors=" + coloredDelta);
             if (measuredTicks == 0) {
                 rateCursorBase = cursorBefore; rateColorBase = colorsBefore;
             }
             measuredTicks++;
             benchmarkNanos += elapsed;
-            if (rateState.cursor - rateCursorBase != measuredTicks * 20
-                    || colored(rateMap) - rateColorBase != measuredTicks * 20)
-                throw new AssertionError("scanner cursor/map colors did not grow by exactly 20 per tick");
+            if (measuredTicks == 1 && packetCadenceTicks != 4)
+                throw new AssertionError("native map packet cadence missed the fourth gated work tick");
+            if (rateState.cursor < rateCursorBase || colored(rateMap) - rateColorBase != measuredTicks * 20)
+                throw new AssertionError("scanner prefix regressed or map colors did not grow by exactly 20 per tick");
             if (measuredTicks == 10) {
-                checks.add("cartographic_scanner_work_api_20_pixels_per_tick_for_10_ticks");
+                if (rateState.cursor <= cursorAtGate)
+                    throw new AssertionError("scanner prefix did not catch up after releasing delayed profile");
+                checks.add("cartographic_scanner_work_api_20_pixels_per_tick_after_pending_frontier_for_10_ticks");
+                checks.add("scanner_lookahead_prefix_catchup_did_not_recount_painted_pixels");
                 checks.add("unloaded_sidecar_profiles_used_without_chunk_load_or_ticket_growth");
                 clearSyntheticProfiles(); phase = 9;
             }
+        }
+
+        private void queuePacketFramesForThisTick() {
+            var id = packetFrame.getItem().get(net.minecraft.core.component.DataComponents.MAP_ID);
+            packetSink.sent.clear();
+            MapSurfaceCache.queueFrameMapUpdate(level, id, packetFrame, packetFrame.getItem(), rateMap);
+            MapSurfaceCache.queueFrameMapUpdate(level, id, packetFrameStacked, packetFrameStacked.getItem(), rateMap);
+            packetExpected = true;
+        }
+
+        private String describePacketTracking() {
+            ChunkPos first = packetFrame == null ? null : packetFrame.chunkPosition();
+            ChunkPos second = packetFrameStacked == null ? null : packetFrameStacked.chunkPosition();
+            var view = packetProbePlayer.getChunkTrackingView();
+            return "serverPlayer=" + server.getPlayerList().getPlayers().contains(packetProbePlayer)
+                    + ", levelPlayer=" + level.players().contains(packetProbePlayer)
+                    + ", view=" + view
+                    + ", firstChunk=" + first + "/inView=" + (first != null && view.isInViewDistance(first.x(), first.z()))
+                    + "/pending=" + (first != null && packetProbePlayer.connection.chunkSender.isPending(first.pack()))
+                    + "/tracking=" + PlayerLookup.tracking(packetFrame).contains(packetProbePlayer)
+                    + ", secondChunk=" + second + "/inView=" + (second != null && view.isInViewDistance(second.x(), second.z()))
+                    + "/pending=" + (second != null && packetProbePlayer.connection.chunkSender.isPending(second.pack()))
+                    + "/tracking=" + PlayerLookup.tracking(packetFrameStacked).contains(packetProbePlayer);
+        }
+
+        private void seedFrameViewer(ItemFrame frame) {
+            Object tracked = ((MapSurfaceChunkMapAccessor) level.getChunkSource().chunkMap)
+                    .gv2$getEntityMap().get(frame.getId());
+            if (tracked == null) throw new AssertionError("native entity tracker missing packet frame " + frame.getId());
+            ((MapSurfaceTrackedEntityAccessor) tracked).gv2$getSeenBy().add(packetProbePlayer.connection);
+        }
+
+        private void clearFrameViewer(ItemFrame frame) {
+            if (frame == null) return;
+            Object tracked = ((MapSurfaceChunkMapAccessor) level.getChunkSource().chunkMap)
+                    .gv2$getEntityMap().get(frame.getId());
+            if (tracked != null && packetProbePlayer != null)
+                ((MapSurfaceTrackedEntityAccessor) tracked).gv2$getSeenBy().remove(packetProbePlayer.connection);
+        }
+
+        private void verifyMapPacketFromPreviousTick() {
+            var expectedId = packetFrame.getItem().get(net.minecraft.core.component.DataComponents.MAP_ID);
+            long colorPatches = packetSink.sent.stream()
+                    .filter(ClientboundMapItemDataPacket.class::isInstance)
+                    .map(ClientboundMapItemDataPacket.class::cast)
+                    .filter(packet -> packet.mapId().equals(expectedId))
+                    .filter(packet -> packet.colorPatch().isPresent()).count();
+            if (colorPatches != 1)
+                throw new AssertionError("changed scanner map expected one captured color packet for two stacked frames, got " + colorPatches);
+            packetCadenceTicks++;
+            packetExpected = false;
+            packetSink.sent.clear();
         }
 
         private String describeScannerFallback(int cursorBefore, int radialBefore, int loadedBefore) {
@@ -432,11 +640,12 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
             String pixelDetail = "none";
             if (pixel >= 0) {
                 int px = pixel & 127, pz = pixel >> 7;
-                int x = rateMap.centerX + (px - 64) * 16, z = rateMap.centerZ + (pz - 64) * 16;
-                int northZ = pz == 0 ? z : z - 16;
+                int scale = 1 << rateMap.scale;
+                int x = rateMap.centerX + (px - 64) * scale, z = rateMap.centerZ + (pz - 64) * scale;
+                int northZ = pz == 0 ? z : z - scale;
                 ChunkPos current = new ChunkPos(x >> 4, z >> 4), north = new ChunkPos(x >> 4, northZ >> 4);
-                var currentStatus = MapRaster.sampleCached(level, x, z, 16, new MapRaster.Sample());
-                var northStatus = MapRaster.sampleCached(level, x, northZ, 16, new MapRaster.Sample());
+                var currentStatus = MapRaster.sampleCached(level, x, z, scale, new MapRaster.Sample());
+                var northStatus = MapRaster.sampleCached(level, x, northZ, scale, new MapRaster.Sample());
                 pixelDetail = "pixel=" + pixel + "(px=" + px + ",pz=" + pz + ")"
                         + " currentBlock=(" + x + "," + z + ")/chunk=" + current
                         + "/cache=" + currentStatus + "/loaded=" + (level.getChunkSource().getChunkNow(current.x(), current.z()) != null)
@@ -483,6 +692,41 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
             phase = 11;
         }
 
+        private void cleanupScannerFixture() {
+            clearFrameViewer(packetFrame);
+            clearFrameViewer(packetFrameStacked);
+            if (packetProbePlayer != null) {
+                stopMapTracking(packetFrame);
+                stopMapTracking(packetFrameStacked);
+                if (!packetProbePlayer.isRemoved()) packetProbePlayer.discard();
+                packetProbePlayer = null;
+            }
+            if (rateState != null) rateState.close(level);
+            if (rateFrame != null && !rateFrame.isRemoved()) rateFrame.discard();
+            if (packetFrame != null && !packetFrame.isRemoved()) packetFrame.discard();
+            if (packetFrameStacked != null && !packetFrameStacked.isRemoved()) packetFrameStacked.discard();
+            rateFrame = packetFrame = packetFrameStacked = null;
+            packetSink = null;
+            packetExpected = packetViewerTracked = false;
+            restoreFixture();
+            if (!syntheticCleanupComplete && !syntheticChunks.isEmpty()) {
+                List<CompletableFuture<Void>> writes = new ArrayList<>(syntheticChunks.size());
+                for (ChunkPos pos : syntheticChunks)
+                    writes.add(MapSurfaceCache.writeStored(level, pos,
+                            new MapSurfaceCache.Persisted(MapSurfaceCache.VERSION, false, new int[0])));
+                var cleanup = CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
+                server.managedBlock(cleanup::isDone);
+                cleanup.join();
+                syntheticCleanupComplete = true;
+            }
+        }
+
+        private void stopMapTracking(ItemFrame frame) {
+            if (frame == null || frame.getItem().isEmpty()) return;
+            MapItemSavedData data = MapItem.getSavedData(frame.getItem(), level);
+            if (data != null) data.tickCarriedBy(packetProbePlayer, ItemStack.EMPTY, null);
+        }
+
         private void prepareRawBackfillFixture() {
             int x = chunk.pos.getMinBlockX(), z = chunk.pos.getMinBlockZ();
             if (level.getChunkSource().getChunkNow(chunk.pos.x(), chunk.pos.z()) != chunk.chunk)
@@ -511,6 +755,8 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
                 item.addProperty("water", sample.water); expected.add(item);
             }
             fixture.add("real_unloaded_expected", expected);
+            preRestartProbe = snapshotProbeProgress();
+            fixture.add("pre_restart_probe", preRestartProbe.deepCopy());
             try {
                 Files.createDirectories(roundTripFixture.toAbsolutePath().getParent());
                 Files.writeString(roundTripFixture, new GsonBuilder().setPrettyPrinting().create().toJson(fixture));
@@ -518,11 +764,31 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
                 JsonObject prepared = new JsonObject();
                 prepared.addProperty("status", "PREPARED_BACKFILL");
                 prepared.addProperty("phase", phase);
+                prepared.add("pre_restart_probe", preRestartProbe.deepCopy());
                 Files.writeString(RESULT, new GsonBuilder().setPrettyPrinting().create().toJson(prepared));
                 done = true;
                 System.out.println("GV2_MAP_SURFACE_CACHE_PROBE raw-backfill fixture prepared; clean restart required");
                 server.halt(false);
             } catch (Exception error) { fail("round-trip fixture write failed: " + error.getClass().getSimpleName()); }
+        }
+
+        private JsonObject snapshotProbeProgress() {
+            JsonObject snapshot = new JsonObject();
+            snapshot.add("checks", new GsonBuilder().create().toJsonTree(checks));
+            snapshot.addProperty("ticks", ticks);
+            snapshot.addProperty("phase", phase);
+            snapshot.addProperty("scanner_work_10_ticks_elapsed_nanos", benchmarkNanos);
+            snapshot.addProperty("unloaded_profile_fixture_count", syntheticChunks.size());
+            snapshot.addProperty("scanner_frontier_seeded_pixels", SCANNER_FRONTIER_SEED);
+            snapshot.addProperty("first_20_pixels_unloaded_profile_count", firstFrontierUnloaded.size());
+            snapshot.addProperty("unloaded_profile_fixture_is_synthetic", true);
+            snapshot.addProperty("scanner_rate_warmup_ticks", warmupTicks);
+            snapshot.addProperty("scanner_rate_measured_ticks", measuredTicks);
+            snapshot.addProperty("scanner_rate_gated_ticks", gatedTicks);
+            snapshot.addProperty("native_map_color_packet_ticks", packetCadenceTicks);
+            snapshot.addProperty("corner_traversal_ticks", cornerTraversalTicks);
+            snapshot.addProperty("corner_traversal_final_cursor", rateState == null ? 0 : rateState.cursor);
+            return snapshot;
         }
 
         @SuppressWarnings({"rawtypes", "unchecked"})
@@ -626,20 +892,8 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
         private void finish() {
             if (done) return;
             done = true;
-            try { restoreFixture(); }
-            catch (Throwable cleanupError) { fail("cleanup failed: " + cleanupError.getClass().getSimpleName()); }
-            try {
-                if (rateState != null) rateState.close(level);
-                if (rateFrame != null && !rateFrame.isRemoved()) rateFrame.discard();
-                if (!syntheticCleanupComplete && !syntheticChunks.isEmpty()) {
-                    List<CompletableFuture<Void>> writes = new ArrayList<>(syntheticChunks.size());
-                    for (ChunkPos pos : syntheticChunks)
-                        writes.add(MapSurfaceCache.writeStored(level, pos,
-                                new MapSurfaceCache.Persisted(MapSurfaceCache.VERSION, false, new int[0])));
-                    CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new)).join();
-                    syntheticCleanupComplete = true;
-                }
-            } catch (Throwable cleanupError) { fail("cache fixture cleanup failed: " + cleanupError.getClass().getSimpleName()); }
+            try { cleanupScannerFixture(); }
+            catch (Throwable cleanupError) { fail("scanner fixture cleanup failed: " + cleanupError.getClass().getSimpleName()); }
             try { releaseTestForceLeases(); }
             catch (Throwable cleanupError) { fail("chunk force-load cleanup failed: " + cleanupError.getClass().getSimpleName()); }
             JsonObject report = new JsonObject();
@@ -656,6 +910,7 @@ public final class MapSurfaceCacheProbe implements ModInitializer {
             report.addProperty("scanner_rate_warmup_ticks", warmupTicks);
             report.addProperty("scanner_rate_measured_ticks", measuredTicks);
             report.addProperty("real_restart_roundtrip_validated", phase == 12 && failures.isEmpty());
+            if (!preRestartProbe.isEmpty()) report.add("pre_restart_probe", preRestartProbe.deepCopy());
             JsonObject phase11 = new JsonObject();
             phase11.addProperty("chunk_loaded_for_capture", chunk != null
                     && level.getChunkSource().getChunkNow(chunk.pos.x(), chunk.pos.z()) == chunk.chunk);

@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -14,6 +15,9 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.chunk.storage.SimpleRegionStorage;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -25,6 +29,7 @@ import java.util.Arrays;
 import java.util.BitSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.Set;
@@ -48,6 +53,8 @@ public final class MapSurfaceCache {
 
     record Persisted(int version, boolean complete, int[] columns) {}
     private record ColumnRef(long chunkKey, int column) {}
+    private record FrameMapKey(int mapId, java.util.UUID frame) {}
+    private record FrameMapUpdate(MapId id, ItemFrame frame, ItemStack stack, MapItemSavedData data) {}
     private record WarmJob(LevelChunk chunk, Snapshot snapshot, int next) {
         WarmJob advance() { return new WarmJob(chunk, snapshot, next + 1); }
     }
@@ -79,6 +86,7 @@ public final class MapSurfaceCache {
         final ArrayDeque<Long> readQueue = new ArrayDeque<>();
         final LongOpenHashSet queuedReads = new LongOpenHashSet(), inFlight = new LongOpenHashSet(), invalidatedReads = new LongOpenHashSet();
         final LinkedHashMap<Long, Persisted> writeQueue = new LinkedHashMap<>();
+        final LinkedHashMap<FrameMapKey, FrameMapUpdate> frameMapUpdates = new LinkedHashMap<>();
         final Set<CompletableFuture<Void>> pendingStorageWrites = ConcurrentHashMap.newKeySet();
         final SimpleRegionStorage storage;
         int writesInFlight;
@@ -201,7 +209,30 @@ public final class MapSurfaceCache {
                                 "Map surface profile write failed: " + failure.getClass().getSimpleName());
                 }, level.getServer());
             }
+            flushFrameMapUpdates();
             trim();
+        }
+
+        void queueFrameMapUpdate(MapId id, ItemFrame frame, ItemStack stack, MapItemSavedData data) {
+            frameMapUpdates.put(new FrameMapKey(id.id(), frame.getUUID()), new FrameMapUpdate(id, frame, stack, data));
+        }
+
+        private void flushFrameMapUpdates() {
+            if (frameMapUpdates.isEmpty()) return;
+            try {
+                for (FrameMapUpdate update : frameMapUpdates.values()) {
+                    ItemFrame frame = update.frame();
+                    if (frame.isRemoved() || frame.level() != level) continue;
+                    for (var viewer : PlayerLookup.tracking(frame)) {
+                        if (viewer.isRemoved() || viewer.level() != level) continue;
+                        update.data().tickCarriedBy(viewer, update.stack(), frame);
+                        var packet = update.data().getUpdatePacket(update.id(), viewer);
+                        if (packet != null) viewer.connection.send(packet);
+                    }
+                }
+            } finally {
+                frameMapUpdates.clear();
+            }
         }
 
         int column(int blockX, int blockZ) {
@@ -371,7 +402,7 @@ public final class MapSurfaceCache {
             dirtyColumns.removeIf(ref -> ref.chunkKey == key);
         }
 
-        void prefetch(ChunkPos pos) { requestRead(pos.pack()); }
+        void prefetch(long chunkKey) { requestRead(chunkKey); }
 
         private LevelChunk loaded(long key) {
             ChunkPos pos = ChunkPos.unpack(key);
@@ -580,18 +611,27 @@ public final class MapSurfaceCache {
     static int height(ServerLevel level, int packed) { return level.getMinY() + ((packed >>> 6) & 4095); }
     static int waterDepth(int packed) { return (packed >>> 18) & 4095; }
 
+    static void queueFrameMapUpdate(ServerLevel level, MapId id, ItemFrame frame,
+                                    ItemStack stack, MapItemSavedData data) {
+        cache(level).queueFrameMapUpdate(id, frame, stack, data);
+    }
+
     static void prefetch(ServerLevel level, MapItemSavedData map, int origin, int radialCursor) {
         WorldCache cache = cache(level);
         int scale = 1 << map.scale;
-        int end = Math.min(MapScanOrder.LENGTH, radialCursor + 240);
-        for (int cursor = radialCursor; cursor < end; cursor++) {
+        int end = Math.min(MapScanOrder.LENGTH, radialCursor + MapScanOrder.SCAN_LIMIT);
+        int candidates = 0;
+        for (int cursor = radialCursor; cursor < end && candidates < MapScanOrder.LOOKAHEAD_PIXELS; cursor++) {
             int pixel = MapScanOrder.pixel(cursor, origin);
             if (pixel < 0) continue;
             int px = pixel & 127, pz = pixel >> 7;
+            if ((map.colors[pixel] & 255) / 4 != 0) continue;
             int x = map.centerX + (px - 64) * scale, z = map.centerZ + (pz - 64) * scale;
-            cache.prefetch(new ChunkPos(x >> 4, z >> 4));
+            if (!level.getWorldBorder().isWithinBounds(new BlockPos(x, level.getMinY(), z))) continue;
+            candidates++;
+            cache.prefetch(ChunkPos.pack(x >> 4, z >> 4));
             int northZ = pz == 0 ? z : z - scale;
-            cache.prefetch(new ChunkPos(x >> 4, northZ >> 4));
+            cache.prefetch(ChunkPos.pack(x >> 4, northZ >> 4));
         }
     }
 
