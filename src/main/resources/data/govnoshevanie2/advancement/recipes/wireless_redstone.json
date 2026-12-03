@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "obtained_redstone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:redstone"}]}
+    }
+  },
+  "requirements": [["obtained_redstone"]],
+  "rewards": {
+    "recipes": ["govnoshevanie2:redstone_receiver", "govnoshevanie2:redstone_transmitter"]
+  }
+}

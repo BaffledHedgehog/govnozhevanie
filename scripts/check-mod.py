@@ -541,6 +541,16 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
                 or gate.get("rewards", {}).get("recipes") != [f"govnoshevanie2:{recipe}"]):
             errors.append(f"Invalid native ingredient discovery gate: {recipe}")
         expected.discard(f"govnoshevanie2:{recipe}")
+    wireless_path = "data/govnoshevanie2/advancement/recipes/wireless_redstone.json"
+    wireless_gate = json.loads(archive.read(wireless_path)) if wireless_path in names else {}
+    wireless_recipes = {"govnoshevanie2:redstone_receiver", "govnoshevanie2:redstone_transmitter"}
+    if (not wireless_recipes <= expected
+            or set(wireless_gate.get("rewards", {}).get("recipes", [])) != wireless_recipes
+            or wireless_gate.get("criteria") != {"obtained_redstone": {
+                "trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "minecraft:redstone"}]}}}
+            or wireless_gate.get("requirements") != [["obtained_redstone"]]):
+        errors.append("Wireless redstone recipes must unlock together on obtaining redstone dust")
+    expected -= wireless_recipes
     awarded = set(advancement.get("rewards", {}).get("recipes", []))
     if awarded != expected:
         errors.append("Recipe book does not unlock every custom crafting recipe")

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": ["RCR", "RLR", "RCR"],
+  "key": {
+    "R": "minecraft:redstone",
+    "C": "minecraft:repeater",
+    "L": "minecraft:lodestone"
+  },
+  "result": {"id": "govnoshevanie2:redstone_transmitter", "count": 1}
+}
