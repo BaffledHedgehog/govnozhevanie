@@ -1,0 +1,52 @@
+{
+  "rounds": [
+    {
+      "chest": "dragon",
+      "wall_boost_ticks_without_native_sprint": 14,
+      "released_key_ticks_without_consumption": 7,
+      "held_ground_jump_did_not_activate": true
+    },
+    {
+      "chest": "advanced",
+      "wall_boost_ticks_without_native_sprint": 14,
+      "released_key_ticks_without_consumption": 7,
+      "held_ground_jump_did_not_activate": true
+    }
+  ],
+  "status": "PASS",
+  "client": {
+    "status": "PASS",
+    "native_keys_and_wall_collision": true
+  },
+  "native": {
+    "status": "PASS",
+    "checks": [
+      "jump held from ground does not start flight PASS",
+      "ground-held jump remains non-triggering after takeoff PASS",
+      "fresh airborne jump edge starts fall-protected flight PASS",
+      "charge-consuming tick enables the shared Grim movement gate PASS",
+      "takeoff adds exactly one vanilla jump vertical impulse PASS",
+      "native player save persists fall protection PASS",
+      "native player save persists remaining tick charge PASS",
+      "fall immunity survives player NBT reload while airborne PASS",
+      "native fall damage pipeline is blocked after state reload PASS",
+      "one airborne press sustains twenty boost ticks without more input packets PASS",
+      "held acceleration does not repeat the takeoff jump impulse PASS",
+      "cancelled native sprint does not stop boost while the sprint key stays held PASS",
+      "pausing acceleration ends the Grim movement exemption PASS",
+      "paused acceleration does not recharge in the air PASS",
+      "held airborne press resumes after sprint key resumes without another jump click PASS",
+      "released jump stops consuming charge in midair PASS",
+      "partial charge can be reused before full refill PASS",
+      "exactly one hundred active ticks exhaust and lock the reserve PASS",
+      "exhaustion lock survives a save and reload PASS",
+      "ground regeneration keeps an exhausted reserve locked PASS",
+      "new airborne presses cannot bypass exhaustion or recharge in air PASS",
+      "exhausted airborne reserve does not exempt ordinary movement PASS",
+      "recharging to ninety nine stays locked even while sprinting PASS",
+      "full one hundred tick reserve releases the exhaustion lock PASS",
+      "ground contact invalidates the previously held airborne press PASS",
+      "fresh airborne hold works after full recharge PASS"
+    ]
+  }
+}

@@ -41,6 +41,7 @@ public final class DragonFlightProbe implements ModInitializer {
             actor.setGameMode(GameType.SURVIVAL);
             actor.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Content.DRAGON_CHESTPLATE));
             actor.setSprinting(true);
+            sprintInput(actor, true);
             actor.setOnGround(true);
 
             DragonChestplate.input(actor, true, false);
@@ -83,18 +84,23 @@ public final class DragonFlightProbe implements ModInitializer {
                     "held acceleration does not repeat the takeoff jump impulse");
             actor.setSprinting(false);
             DragonChestplate.tick(actor);
-            check(!DragonChestplate.isBoosting(actor.getUUID()), "pausing acceleration ends the Grim movement exemption");
-            check(charge(actor) == 80, "paused acceleration does not recharge in the air");
-            actor.setSprinting(true);
+            check(charge(actor) == 79 && DragonChestplate.isBoosting(actor.getUUID()),
+                    "cancelled native sprint does not stop boost while the sprint key stays held");
+            sprintInput(actor, false);
             DragonChestplate.tick(actor);
-            check(charge(actor) == 79, "held airborne press resumes after sprint resumes without another jump click");
+            check(!DragonChestplate.isBoosting(actor.getUUID()), "pausing acceleration ends the Grim movement exemption");
+            check(charge(actor) == 79, "paused acceleration does not recharge in the air");
+            actor.setSprinting(true);
+            sprintInput(actor, true);
+            DragonChestplate.tick(actor);
+            check(charge(actor) == 78, "held airborne press resumes after sprint key resumes without another jump click");
             DragonChestplate.input(actor, false, true);
             DragonChestplate.tick(actor);
-            check(charge(actor) == 79, "released jump stops consuming charge in midair");
+            check(charge(actor) == 78, "released jump stops consuming charge in midair");
             DragonChestplate.input(actor, true, false);
             DragonChestplate.tick(actor);
-            check(charge(actor) == 78, "partial charge can be reused before full refill");
-            for (int i = 0; i < 78; i++) DragonChestplate.tick(actor);
+            check(charge(actor) == 77, "partial charge can be reused before full refill");
+            for (int i = 0; i < 77; i++) DragonChestplate.tick(actor);
             check(charge(actor) == 0 && locked(actor), "exactly one hundred active ticks exhaust and lock the reserve");
             var emptySave = flightData(actor);
             DragonChestplate.readPlayerData(restored, TagValueInput.create(ProblemReporter.DISCARDING,
@@ -131,7 +137,7 @@ public final class DragonFlightProbe implements ModInitializer {
             System.out.println("GV2_DRAGON_FLIGHT_NATIVE FAIL " + failure);
             failure.printStackTrace();
         } finally {
-            server.halt(false);
+            if (!Boolean.getBoolean("gv2.keepProbeServer")) server.halt(false);
         }
     }
 
@@ -145,6 +151,10 @@ public final class DragonFlightProbe implements ModInitializer {
     private void check(boolean passed, String label) {
         checks.add(label + (passed ? " PASS" : " FAIL"));
         if (!passed) throw new AssertionError(label);
+    }
+
+    private static void sprintInput(ServerPlayer player, boolean held) {
+        player.setLastClientInput(new net.minecraft.world.entity.player.Input(true, false, false, false, false, false, held));
     }
 
     private CompoundTag flightData(ServerPlayer player) {

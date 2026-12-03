@@ -95,15 +95,29 @@ public final class Conveyors {
     }
 
     public static boolean isResident(ItemEntity item) {
+        return residentBelt(item) != null;
+    }
+
+    private static Long residentBelt(ItemEntity item) {
         var data = (AttachmentTarget) item;
         Long tick = data.getAttached(BELT_TICK);
-        if (tick != null && tick >= item.level().getGameTime() - 1) return true;
-        if (!(item.level() instanceof ServerLevel level)) return false;
+        Long belt = data.getAttached(BELT_POS);
+        if (tick != null && tick >= item.level().getGameTime() - 1 && belt != null) return belt;
+        if (!(item.level() instanceof ServerLevel level)) return null;
         BlockPos support = item.getBlockPosBelowThatAffectsMyMovement();
-        if (level.hasChunkAt(support) && level.getBlockState(support).is(Content.MECHANICAL_CONVEYOR)) return true;
+        if (level.hasChunkAt(support) && level.getBlockState(support).is(Content.MECHANICAL_CONVEYOR))
+            return support.asLong();
         BlockPos occupied = item.blockPosition();
         return level.hasChunkAt(occupied) && level.getBlockState(occupied).is(Content.MECHANICAL_CONVEYOR)
-                && item.getBoundingBox().intersects(new AABB(occupied));
+                && item.getBoundingBox().intersects(new AABB(occupied)) ? occupied.asLong() : null;
+    }
+
+    /** Keep vanilla merging for items resident on the same lane only. */
+    public static boolean mayUseNativeItemMerge(ItemEntity first, ItemEntity second) {
+        Long firstBelt = residentBelt(first);
+        Long secondBelt = residentBelt(second);
+        return firstBelt == null && secondBelt == null
+                || firstBelt != null && firstBelt.equals(secondBelt);
     }
 
     private static void mergeForwardQueue(ItemEntity rear, Direction direction, BlockPos belt, ServerLevel level) {

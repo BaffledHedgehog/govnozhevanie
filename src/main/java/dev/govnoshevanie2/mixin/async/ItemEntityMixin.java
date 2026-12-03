@@ -29,6 +29,6 @@ public abstract class ItemEntityMixin {
 	@Inject(method = "tryToMerge", at = @At("HEAD"), cancellable = true)
 	private void gv2$conveyorOwnsResidentMerging(ItemEntity other, CallbackInfo ci) {
 		ItemEntity item = (ItemEntity) (Object) this;
-		if (Conveyors.isResident(item) || Conveyors.isResident(other)) ci.cancel();
+		if (!Conveyors.mayUseNativeItemMerge(item, other)) ci.cancel();
 	}
 }

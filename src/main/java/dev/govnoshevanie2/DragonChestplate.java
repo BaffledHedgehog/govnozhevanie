@@ -105,7 +105,8 @@ public final class DragonChestplate extends SimplePolymerItem {
             if (state.groundedTicks >= 2) state.fallImmune = false;
             state.airborneJump = false;
         }
-        boolean boosting = equipped && state.jumpHeld && state.airborneJump && player.isSprinting()
+        // A wall cancels vanilla sprinting even while the sprint key stays held.
+        boolean boosting = equipped && state.jumpHeld && state.airborneJump && serverPlayer.getLastClientInput().sprint()
                 && !player.onGround() && !state.exhausted && state.charge > 0;
         if (!boosting) {
             BOOSTING.remove(serverPlayer.getUUID());
