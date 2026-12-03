@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "error": "",
+  "checks": [
+    "native 8-XP orb repairs 4 durability at Mending 1",
+    "native 8-XP orb repairs 8 durability at Mending 2",
+    "native 8-XP orb repairs 12 durability at Mending 3",
+    "native 8-XP orb repairs 16 durability at Mending 4",
+    "native 8-XP orb repairs 32 durability at Mending 8",
+    "native 8-XP orb repairs 1020 durability at Mending 255",
+    "Mending I preserves its original one-XP credit",
+    "Mending I still costs two XP per durability",
+    "Mending I returns unused XP after full repair",
+    "Mending III repairs one and retains a half-durability credit",
+    "Mending III repairs exactly three durability over two small orbs",
+    "higher-level full repair returns unused whole XP",
+    "legacy item credit survives an enchantment upgrade",
+    "Mending 10000 remains bounded and costs one XP for a partial-capacity repair",
+    "undamaged equipment consumes no XP"
+  ],
+  "world_and_ledger_saved": true
+}

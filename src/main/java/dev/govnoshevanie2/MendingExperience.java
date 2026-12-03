@@ -7,7 +7,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
-/** Two XP per durability, including one-point orbs; the half-repair credit follows its item. */
+/** Native level-scaled repair effect; a saved half-durability credit preserves small orbs. */
 public final class MendingExperience {
     private static final String CREDIT="gv2_mending_xp_credit";
     private MendingExperience(){}
@@ -16,8 +16,10 @@ public final class MendingExperience {
             var selected=EnchantmentHelper.getRandomItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP,player,ItemStack::isDamaged);
             if(selected.isEmpty())return xp;
             var stack=selected.get().itemStack();
+            int rate=EnchantmentHelper.modifyDurabilityToRepairFromXp(player.level(),stack,2);
+            if(rate<=0)return xp;
             int credit=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getInt(CREDIT).orElse(0)==1?1:0;
-            long available=(long)xp+credit,needed=(long)stack.getDamageValue()*2;
+            long available=(long)xp*rate+credit,needed=(long)stack.getDamageValue()*2;
             int repair=(int)Math.min(stack.getDamageValue(),available/2);
             stack.setDamageValue(stack.getDamageValue()-repair);
             if(available<needed){
@@ -26,7 +28,7 @@ public final class MendingExperience {
                 return 0;
             }
             CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->tag.remove(CREDIT));
-            xp-=(int)(needed-credit);
+            xp-=(int)((needed-credit+rate-1)/rate);
         }
         return xp;
     }
