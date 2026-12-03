@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "gv2_experience_orb_merge_probe",
+  "version": "1.0",
+  "environment": "server",
+  "entrypoints": { "main": ["dev.govnoshevanie2.ExperienceOrbMergeProbe"] }
+}

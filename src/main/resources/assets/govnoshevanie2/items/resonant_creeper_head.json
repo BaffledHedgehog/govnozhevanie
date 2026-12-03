@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "govnoshevanie2:item/resonant_creeper_head"
+    "model": "govnoshevanie2:item/resonant_creeper_head",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 4834274
+      }
+    ]
   }
 }

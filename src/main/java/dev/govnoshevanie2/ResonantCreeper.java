@@ -33,7 +33,6 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.IdentityHashMap;
 
@@ -118,25 +117,16 @@ public final class ResonantCreeper {
 
     static final class State implements AutoCloseable {
         final Creeper creeper;
-        final ArrayList<WarningSphere> warnings = new ArrayList<>(4);
-        final ArrayList<CastRay> rays = new ArrayList<>(1);
         LivingEntity victim;
         Vec3 anchor, direction;
         int waveTick;
         State(Creeper creeper) { this.creeper = creeper; }
         void tick() {
+            if (!creeper.isAlive() || creeper.isRemoved()) { close(); return; }
             var player = MobVariant.attackTarget(creeper);
             if (player == null || !creeper.getSensing().hasLineOfSight(player)) { close(); return; }
             if (victim != player) { close(); victim = player; }
             var level = (ServerLevel)creeper.level();
-            for (int i = rays.size() - 1; i >= 0; i--) if (rays.get(i).tick()) rays.remove(i).close();
-            for (int i = warnings.size()-1; i >= 0; i--) {
-                var warning = warnings.get(i);
-                if (warning.tick()) {
-                    warnings.remove(i); warning.close(); blast(level, warning.center(), creeper);
-                    if (!creeper.isAlive()) { close(); return; }
-                }
-            }
             if (waveTick == 0) {
                 anchor = player.position();
                 double angle = creeper.getRandom().nextDouble() * Math.PI * 2;
@@ -146,39 +136,54 @@ public final class ResonantCreeper {
                 var at = anchor.add(direction.scale(10 - waveTick / SHOT_INTERVAL * 5));
                 Vec3 center = surfaceCenter(level, at);
                 if (center != null) {
-                    warnings.add(new WarningSphere(level, center));
-                    rays.add(new CastRay(creeper, center));
+                    WorldAttacks.add(level, new SphereAttack(creeper, center));
+                    WorldAttacks.add(level, new CastRay(creeper, center));
                 }
             }
             waveTick = (waveTick + 1) % WAVE_PERIOD;
         }
         @Override public void close() {
-            for (var warning : warnings) warning.close();
-            warnings.clear(); victim = null; waveTick = 0;
-            for (var ray : rays) ray.close();
-            rays.clear();
+            victim = null; waveTick = 0; anchor = null; direction = null;
         }
     }
 
-    private static final class CastRay implements AutoCloseable {
+    static final class SphereAttack implements WorldAttacks.Effect {
+        final Creeper owner;
+        final WarningSphere sphere;
+        private final ServerLevel level;
+        SphereAttack(Creeper owner, Vec3 center) {
+            this.owner = owner; level = (ServerLevel) owner.level(); sphere = new WarningSphere(level, center);
+        }
+        @Override public boolean tick() {
+            if (!sphere.tick()) return false;
+            blast(level, sphere.center(), owner);
+            return true;
+        }
+        @Override public void close() { sphere.close(); }
+    }
+
+    private static final class CastRay implements WorldAttacks.Effect {
         private final Creeper caster;
+        private final ServerLevel level;
         private final Vec3 end;
+        private Vec3 start;
         private final long started;
         private final IdentityHashMap<ServerPlayer, WorldBeam> views = new IdentityHashMap<>();
         CastRay(Creeper caster, Vec3 end) {
-            this.caster = caster; this.end = end; this.started = caster.level().getGameTime();
+            this.caster = caster; this.level = (ServerLevel) caster.level(); this.end = end;
+            this.start = caster.getEyePosition(); this.started = level.getGameTime();
             tick();
         }
-        boolean tick() {
-            if (caster.isRemoved() || caster.level().getGameTime() - started >= 5) return true;
-            Vec3 start = caster.getEyePosition();
+        @Override public boolean tick() {
+            if (level.getGameTime() - started >= 5) return true;
+            if (caster.isAlive() && !caster.isRemoved() && caster.level() == level) start = caster.getEyePosition();
             var iterator = views.entrySet().iterator();
             while (iterator.hasNext()) {
                 var entry = iterator.next();
-                if (entry.getKey().isRemoved() || entry.getKey().level() != caster.level()
+                if (entry.getKey().isRemoved() || entry.getKey().level() != level
                         || !WorldBeam.inRange(entry.getKey(), start, end)) { entry.getValue().close();iterator.remove(); }
             }
-            for (var player : ((ServerLevel) caster.level()).players()) if (WorldBeam.inRange(player, start, end)) {
+            for (var player : level.players()) if (WorldBeam.inRange(player, start, end)) {
                 var beam = views.computeIfAbsent(player, viewer -> {
                     var created = new WorldBeam(viewer, Govnoshevanie2.id("creeper_attack_laser"));
                     created.style(.24f, 0xff8e32);created.startFade(started);return created;

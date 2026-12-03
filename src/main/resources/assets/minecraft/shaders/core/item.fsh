@@ -94,7 +94,13 @@ void main() {
     bool roninWarning = roninTint && (all(equal(laserTexel, ivec4(153, 83, 216, 247)))
         || all(equal(laserTexel, ivec4(107, 63, 168, 247)))
         || all(equal(laserTexel, ivec4(197, 169, 249, 247))));
+    // The six resonant-creeper displays use a private fixed model tint. Remove
+    // item directional diffuse only; calculateFinalColor still applies lightMapColor.
+    bool resonantCreeperModel = abs(modelTint.r - 73.0 / 226.0) <= 1.5 / 255.0
+        && abs(modelTint.g - 195.0 / 226.0) <= 1.5 / 255.0
+        && abs(modelTint.b - 1.0) <= 1.5 / 255.0;
     vec4 materialColor = vertexColor;
+    if (resonantCreeperModel) materialColor.rgb = vec3(1.0);
     if (roninWarning) {
         color.a = modelTint.g * .7;
         materialColor.rgb = vec3(tintScale);

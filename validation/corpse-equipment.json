@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "checks": [
+    "native player death creates one durable corpse",
+    "database loot contains vanilla death drops exactly once",
+    "durable visual snapshot preserves main hand, offhand and all armor slots",
+    "death keeps actual loot in the store rather than the world",
+    "death creates protected mannequin handle",
+    "visual slot list has six positions",
+    "newly spawned corpse wears saved visual copies: MAINHAND",
+    "newly spawned corpse wears saved visual copies: OFFHAND",
+    "newly spawned corpse wears saved visual copies: FEET",
+    "newly spawned corpse wears saved visual copies: LEGS",
+    "newly spawned corpse wears saved visual copies: CHEST",
+    "newly spawned corpse wears saved visual copies: HEAD",
+    "kill guard prevents corpse removal and visual drops",
+    "store reload preserves exact visual equipment components",
+    "recovery creates missing mannequin from its durable entry",
+    "visual slot list has six positions",
+    "recovered corpse reapplies visual equipment: MAINHAND",
+    "recovered corpse reapplies visual equipment: OFFHAND",
+    "recovered corpse reapplies visual equipment: FEET",
+    "recovered corpse reapplies visual equipment: LEGS",
+    "recovered corpse reapplies visual equipment: CHEST",
+    "recovered corpse reapplies visual equipment: HEAD",
+    "recovered visual copies cannot be killed into item drops",
+    "normal corpse collection claims the durable loot",
+    "claim releases only durable death loot, with no mannequin equipment duplication",
+    "claimed corpse entry is removed once"
+  ]
+}

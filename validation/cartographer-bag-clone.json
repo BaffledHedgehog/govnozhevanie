@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "checks": [
+    "nether level exists",
+    "one clone per unique map ID despite duplicate storage entries",
+    "one empty vanilla map is consumed",
+    "cursor stack remains unchanged",
+    "full stack of 64 remains intact and clone uses a new free storage slot",
+    "overflow clone preserves map ID and all item components",
+    "different scale and dimension maps are unchanged",
+    "repeated clone consumes one empty map for the unique ID",
+    "repeated clone increments matching metadata stack by one, without growing the full source",
+    "second operation consumes exactly one map",
+    "insufficient empty maps reject a multi-map clone operation",
+    "insufficient operation changes neither inventory nor bag storage",
+    "failed operation also preserves cursor",
+    "clone control renders as a single native filled-map icon",
+    "quick-move, clone and hotbar-swap cannot take or activate the control",
+    "another player cannot activate the owner's clone control",
+    "an inactive menu cannot clone maps",
+    "insufficient-map GUI click leaves inventory, bag and cursor unchanged",
+    "valid button click clones exactly the two current-scale, current-dimension maps",
+    "successful clone keeps cursor intact and leaves control icon in its slot"
+  ]
+}

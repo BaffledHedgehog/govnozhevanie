@@ -1703,9 +1703,17 @@ def check_laser_bloom_marker_readback(context, compiler: ShaderCompiler,
         if any(draw(extract, (254, 1, 255, 254), 0)[:3]):
             raise ShaderCheckError("sky/clear-depth pixel entered laser bloom extraction")
 
-        restored_white = draw(composite, (254, 1, 204, 254), 255)
-        if restored_white[:3] != (204, 204, 204) or restored_white[3] != 255:
-            raise ShaderCheckError(f"laser white core was not restored from marker intensity: {restored_white}")
+        restored_gradient = draw(composite, (254, 1, 204, 254), 255)
+        if restored_gradient[:3] != (255, 211, 210) or restored_gradient[3] != 255:
+            raise ShaderCheckError(f"laser hue-to-white gradient was not restored: {restored_gradient}")
+        for material in (1, 2, 3, 5, 24):
+            edge = draw(composite, (254, material, 8, 254), 255)
+            core = draw(composite, (254, material, 255, 254), 255)
+            far_edge = draw(composite, (254, material, 8, 254), 64)
+            if max(edge[:3]) != 255 or max(edge[:3]) - min(edge[:3]) < 80:
+                raise ShaderCheckError(f"laser material {material} has a dark or colorless near edge: {edge}")
+            if core != (255, 255, 255, 255) or far_edge != edge:
+                raise ShaderCheckError(f"laser material {material} lost its white core or changed with depth: {core}/{far_edge}")
         restored_star = draw(composite, (254, 40, 204, 254), 255)
         if restored_star[:3] != (204, 28, 24) or restored_star[3] != 255:
             raise ShaderCheckError(f"casting-star pulse/fog brightness was not restored: {restored_star}")

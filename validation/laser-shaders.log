@@ -1,0 +1,18 @@
+OpenGL 3.3.0 NVIDIA 616.92 | NVIDIA Corporation | NVIDIA GeForce RTX 4080 SUPER/PCIe/SSE2
+PASS: centered native controller emits the same marker in all four reserved pixels
+PASS: opaque RGB mask tags only the white laser core; the hue edge stays ordinary
+PASS: private model tints reject ordinary RGB lookalikes and admit each beam material
+PASS: ordinary low-alpha IDs survive; ordinary alpha-254 RGB is unmarked
+PASS: orange ray fractional five-tick fade, including clock rollover
+PASS: academy warning sphere preserves orange RGB and 20% opacity
+PASS: real private ore marker PNG is hidden in item rendering and emits the lilac outline mask
+PASS: miner laser adds no outline/bloom; ordinary lime outlines and phase filtering remain intact
+PASS: ordinary semitransparent alpha-251 item keeps its original pixels
+PASS: controller gates lilac team-outline fill; normal outline keeps its existing bloom composite
+PASS: active-only private ore mask remains lilac without relying on the controller gate
+PASS: scope overlay preserves same-pixel scene color and point-samples native PNG in landscape and portrait
+PASS: ordinary terrain alpha cannot activate the scope spiral while idle
+PASS: phase history and clock helpers passed 1x1 GPU readback cases
+PASS: laser bloom GPU marker palette, legacy alpha negatives, sky depth, and core/star restoration
+PASS: actual item.fsh private tints survive 7 native light normals/scales; 861 positive material reads and wrong-tint/edge negatives
+PASS: 59 GLSL program variants compiled and linked

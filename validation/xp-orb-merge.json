@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "checks": [
+    "PASS: native merge pair added to world",
+    "PASS: overflow pair added to world",
+    "PASS: unequal native value/count stacks at 2.5 blocks merge to exact XP 31 with pickup count one",
+    "PASS: merged orb value/count survive native save and reload",
+    "PASS: aggregate above the saved short value limit remains as separate orbs",
+    "PASS: one native pickup grants the merged orb's exact 31 XP",
+    "PASS: Mending orb added to world",
+    "PASS: eight XP repairs four durability at the existing four-times Mending cost"
+  ]
+}

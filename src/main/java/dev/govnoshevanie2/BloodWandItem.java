@@ -1,8 +1,6 @@
 package dev.govnoshevanie2;
 
 import eu.pb4.polymer.core.api.item.SimplePolymerItem;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -20,11 +18,9 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import java.util.ArrayList;
 import java.util.IdentityHashMap;
 
 public final class BloodWandItem extends SimplePolymerItem {
-    private static final IdentityHashMap<ServerLevel,ArrayList<CrimsonCircle>> CIRCLES=new IdentityHashMap<>();
     private static final IdentityHashMap<ServerPlayer, Double> LINE_ANGLES = new IdentityHashMap<>();
     public BloodWandItem(Properties properties){
         super(properties.component(net.minecraft.core.component.DataComponents.CONSUMABLE,
@@ -33,12 +29,6 @@ public final class BloodWandItem extends SimplePolymerItem {
                         .hasConsumeParticles(false).build()),Items.AMETHYST_SHARD,true);
     }
     public static void initialize(){
-        ServerTickEvents.END_LEVEL_TICK.register(level->{
-            var circles=CIRCLES.get(level);if(circles==null)return;
-            for(int i=circles.size()-1;i>=0;i--)if(circles.get(i).tick())circles.remove(i).close();
-            if(circles.isEmpty())CIRCLES.remove(level);
-        });
-        ServerLevelEvents.UNLOAD.register((server,level)->{var circles=CIRCLES.remove(level);if(circles!=null)circles.forEach(CrimsonCircle::close);});
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->LINE_ANGLES.remove(handler.player));
     }
     @Override public InteractionResult use(Level level,Player player,InteractionHand hand){return ItemUtils.startUsingInstantly(level,player,hand);}
@@ -87,7 +77,7 @@ public final class BloodWandItem extends SimplePolymerItem {
         var surface=AttackSurface.find(serverLevel,at);
         if(surface==null||(target!=null&&(surface.y<target.getY()-5||surface.y>target.getY()+.5)))
             surface=at.add(0,.0001,0);
-        CIRCLES.computeIfAbsent(player.level(),ignored->new ArrayList<>()).add(new CrimsonCircle(player,surface,2,source,7+power,flame>0,kb));
+        WorldAttacks.add(player.level(), new CrimsonCircle(player,surface,2,source,7+power,flame>0,kb));
         stack.hurtAndBreak(1,player,player.getUsedItemHand()==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
     }
     static int circleInLine(int elapsed){return elapsed<20||(elapsed-20)%2!=0?-1:((elapsed-20)/2)%3;}

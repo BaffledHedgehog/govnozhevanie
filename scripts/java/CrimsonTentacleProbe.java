@@ -36,12 +36,17 @@ public final class CrimsonTentacleProbe implements ModInitializer {
             for(int pattern=0;pattern<7;pattern++){
                 try(var state=new CrimsonWitherSkeleton.State(owner)){
                     state.nextPattern=pattern;
+                    var baseline=Collections.newSetFromMap(new IdentityHashMap<CrimsonCircle,Boolean>());
+                    for(var effect:WorldAttacks.active(level))
+                        if(effect instanceof CrimsonCircle circle&&circle.owner()==owner)baseline.add(circle);
                     var seen=Collections.newSetFromMap(new IdentityHashMap<CrimsonCircle,Boolean>());
                     var times=new ArrayList<Integer>();
                     for(int tick=0;tick<lengths[pattern];tick++){
                         if(tick>0)state.activeTicks=1;
                         if(pattern==1&&tick%15==0)player.setPos(8.5+(tick/15),80,8.5-(tick/15));
-                        state.tick();int before=seen.size();seen.addAll(state.circles);
+                        state.tick();int before=seen.size();
+                        for(var effect:WorldAttacks.active(level))
+                            if(effect instanceof CrimsonCircle circle&&circle.owner()==owner&&!baseline.contains(circle))seen.add(circle);
                         if(seen.size()>before)times.add(tick);
                     }
                     require(seen.size()==expected[pattern],"native pattern "+(pattern+1)+" emits "+expected[pattern]+" circles");

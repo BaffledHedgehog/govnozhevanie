@@ -28,15 +28,31 @@ import java.util.UUID;
 /** Small durable file store for player corpses. Each corpse is an independent compressed NBT file. */
 public final class CorpseStore {
     private static final com.mojang.serialization.Codec<List<ItemStack>> ITEMS_CODEC = ItemStack.OPTIONAL_CODEC.listOf();
+    private static final com.mojang.serialization.Codec<List<VisualSlot>> VISUALS_CODEC = VisualSlot.CODEC.listOf();
+    private record VisualSlot(int slot, ItemStack stack) {
+        private static final com.mojang.serialization.Codec<VisualSlot> CODEC =
+                com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
+                        com.mojang.serialization.Codec.intRange(0, 5).fieldOf("slot").forGetter(VisualSlot::slot),
+                        ItemStack.CODEC.fieldOf("item").forGetter(VisualSlot::stack)
+                ).apply(i, VisualSlot::new));
+    }
     public record Entry(UUID id, UUID owner, String ownerName, Identifier dimension, Vec3 position,
                         long created, int experience, List<ItemStack> items, ResolvableProfile profile,
-                        Optional<GlobalPos> safety) {
+                        Optional<GlobalPos> safety, List<ItemStack> visuals) {
         public Entry {
             items = copyItems(items);
             safety = safety == null ? Optional.empty() : safety;
+            visuals = copyItems(visuals);
+        }
+
+        public Entry(UUID id, UUID owner, String ownerName, Identifier dimension, Vec3 position,
+                     long created, int experience, List<ItemStack> items, ResolvableProfile profile,
+                     Optional<GlobalPos> safety) {
+            this(id, owner, ownerName, dimension, position, created, experience, items, profile, safety, List.of());
         }
 
         @Override public List<ItemStack> items() { return copyItems(items); }
+        @Override public List<ItemStack> visuals() { return copyItems(visuals); }
     }
 
     /** Metadata-only view for listings. */
@@ -80,7 +96,7 @@ public final class CorpseStore {
         if (!Files.exists(source)) throw new IOException("Unknown corpse: " + id);
         Entry old = decode(NbtIo.readCompressed(source, NbtAccounter.create(32L * 1024 * 1024)));
         writeAtomic(new Entry(old.id(), old.owner(), old.ownerName(), dimension, position, old.created(),
-                old.experience(), old.items(), old.profile(), old.safety()), source);
+                old.experience(), old.items(), old.profile(), old.safety(), old.visuals()), source);
     }
 
     /** Reads metadata from individual files; callers should use this only for explicit listings. */
@@ -143,6 +159,12 @@ public final class CorpseStore {
         if (entry.safety().isPresent()) tag.put("Safety", encodeValue(GlobalPos.CODEC, entry.safety().get()));
         Tag items = encodeValue(ITEMS_CODEC, entry.items());
         tag.put("Items", items);
+        List<ItemStack> visuals = entry.visuals();
+        List<VisualSlot> encodedVisuals = new ArrayList<>();
+        for (int i = 0; i < Math.min(visuals.size(), 6); i++) {
+            if (!visuals.get(i).isEmpty()) encodedVisuals.add(new VisualSlot(i, visuals.get(i)));
+        }
+        if (!encodedVisuals.isEmpty()) tag.put("Visuals", encodeValue(VISUALS_CODEC, encodedVisuals));
         if (entry.profile() != null) tag.put("Profile", encodeValue(ResolvableProfile.CODEC, entry.profile()));
         return tag;
     }
@@ -150,10 +172,15 @@ public final class CorpseStore {
     private Entry decode(CompoundTag tag) throws IOException {
         Metadata metadata = decodeMetadata(tag);
         List<ItemStack> items = decodeValue(ITEMS_CODEC, tag.get("Items"));
+        List<ItemStack> visuals = new ArrayList<>(java.util.Collections.nCopies(6, ItemStack.EMPTY));
+        if (tag.contains("Visuals")) for (VisualSlot visual : decodeValue(VISUALS_CODEC, tag.get("Visuals"))) {
+            if (!visuals.get(visual.slot()).isEmpty()) throw new IOException("Duplicate corpse visual equipment slot");
+            visuals.set(visual.slot(), visual.stack());
+        }
         Optional<ResolvableProfile> profile = tag.contains("Profile")
                 ? Optional.of(decodeValue(ResolvableProfile.CODEC, tag.get("Profile"))) : Optional.empty();
         return new Entry(metadata.id(), metadata.owner(), metadata.ownerName(), metadata.dimension(), metadata.position(),
-                metadata.created(), metadata.experience(), items, profile.orElse(null), metadata.safety());
+                metadata.created(), metadata.experience(), items, profile.orElse(null), metadata.safety(), visuals);
     }
 
     private Metadata decodeMetadata(CompoundTag tag) throws IOException {

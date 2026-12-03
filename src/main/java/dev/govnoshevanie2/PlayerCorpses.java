@@ -16,6 +16,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -32,6 +33,8 @@ import java.util.*;
 public final class PlayerCorpses {
     public static final String TAG = "gv2_corpse";
     private static final String NEW_SUMMON = "gv2_corpse_new";
+    private static final List<EquipmentSlot> VISUAL_SLOTS = List.of(EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND,
+            EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD);
     private static final Logger LOG = LoggerFactory.getLogger("Govnoshevanie2/Corpses");
     private static final AttachmentType<GlobalPos> GROUND = AttachmentRegistry.create(
             Govnoshevanie2.id("last_safe_ground"), b -> b.persistent(GlobalPos.CODEC).copyOnDeath());
@@ -108,7 +111,7 @@ public final class PlayerCorpses {
         AttachmentTarget target = (AttachmentTarget) player;
         if (target.getAttachedOrElse(DEATH_CAPTURED, false)) return;
         target.setAttached(DEATH_CAPTURED, true);
-        Capture prior = CAPTURE.get(), capture = new Capture(player.level());
+        Capture prior = CAPTURE.get(), capture = new Capture(player.level(), visualEquipment(player));
         CAPTURE.set(capture);
         try {
             player.closeContainer();
@@ -129,7 +132,7 @@ public final class PlayerCorpses {
         }
         var entry = new CorpseStore.Entry(id, player.getUUID(), player.getGameProfile().name(),
                 level.dimension().identifier(), position, System.currentTimeMillis(), capture.experience,
-                capture.items, player.getProfile(), safety);
+                capture.items, player.getProfile(), safety, capture.visuals);
         try {
             // Persist the empty player before exposing a corpse, so restarting cannot retain both inventories.
             ((dev.govnoshevanie2.mixin.PlayerSaveAccess) player.level().getServer().getPlayerList()).gv2SavePlayer(player);
@@ -194,6 +197,11 @@ public final class PlayerCorpses {
         entity.setPose(Pose.SWIMMING);
         entity.setCustomName(Component.translatable("entity.govnoshevanie2.player_corpse", entry.ownerName()));
         entity.setCustomNameVisible(false);
+        var visuals = entry.visuals();
+        for (int i = 0; i < VISUAL_SLOTS.size(); i++) {
+            ItemStack item = i < visuals.size() ? visuals.get(i) : ItemStack.EMPTY;
+            entity.setItemSlot(VISUAL_SLOTS.get(i), item.copy());
+        }
     }
 
     private static Mannequin spawn(ServerLevel level, CorpseStore.Entry entry) {
@@ -354,11 +362,17 @@ public final class PlayerCorpses {
     private static CorpseStore.Metadata metadata(CorpseStore.Entry e) {
         return new CorpseStore.Metadata(e.id(), e.owner(), e.ownerName(), e.dimension(), e.position(), e.created(), e.experience(), e.safety());
     }
+    private static List<ItemStack> visualEquipment(ServerPlayer player) {
+        List<ItemStack> copies = new ArrayList<>(VISUAL_SLOTS.size());
+        for (EquipmentSlot slot : VISUAL_SLOTS) copies.add(player.getItemBySlot(slot).copy());
+        return List.copyOf(copies);
+    }
     private record Landing(ServerLevel level, Vec3 position) {}
     private static final class Capture {
         final ServerLevel level;
         final List<ItemStack> items = new ArrayList<>();
+        final List<ItemStack> visuals;
         int experience;
-        Capture(ServerLevel level) { this.level = level; }
+        Capture(ServerLevel level, List<ItemStack> visuals) { this.level = level; this.visuals = visuals; }
     }
 }

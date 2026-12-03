@@ -14,6 +14,7 @@ void main() {
     ivec2 sourceBegin = bloomPixel * sceneSize / BLOOM_SIZE;
     ivec2 sourceCount = clamp(ivec2(ceil(vec2(sceneSize) / vec2(BLOOM_SIZE))), ivec2(1), ivec2(8));
     vec3 selected = vec3(0.0);
+    float nearWeight = 0.0;
     for (int y = 0; y < 8; ++y) {
         if (y >= sourceCount.y) break;
         for (int x = 0; x < 8; ++x) {
@@ -28,6 +29,7 @@ void main() {
             vec3 material = laser_scene_rgb(pixel.rgb);
             float strength = max(max(material.r, material.g), material.b);
             if (strength <= 0.0) continue;
+            nearWeight = max(nearWeight, smoothstep(0.001, 0.007, texelFetch(DepthSampler, p, 0).r));
             if (id == LASER_RED_ID) {
                 // Use brightness rather than saturation: the white laser core must
                 // still contribute the exchanger's red glow.
@@ -49,5 +51,5 @@ void main() {
             }
         }
     }
-    fragColor = vec4(selected, max(max(selected.r, selected.g), selected.b));
+    fragColor = vec4(selected, nearWeight);
 }

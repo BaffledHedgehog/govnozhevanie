@@ -226,6 +226,8 @@ def validate_creeper_drill_models(archive: zipfile.ZipFile, names: set[str], err
         model_ref = definition.get("model", {}).get("model")
         if model_ref != f"govnoshevanie2:item/resonant_creeper_{part}":
             errors.append(f"Unexpected resonant creeper item model id: {item_path} -> {model_ref}")
+        if definition.get("model", {}).get("tints") != [{"type": "minecraft:constant", "value": 4834274}]:
+            errors.append(f"Missing private resonant creeper lighting tint: {item_path}")
         model = json.loads(archive.read(model_path))
         textures = model.get("textures", {})
         elements = model.get("elements", [])
@@ -250,6 +252,8 @@ def validate_creeper_drill_models(archive: zipfile.ZipFile, names: set[str], err
             errors.append(f"Resonant creeper {part} has incomplete skin faces: {model_path}")
             continue
         for side, face in faces.items():
+            if face.get("tintindex") != 0:
+                errors.append(f"Resonant creeper {part} {side} does not apply its lighting tint: {model_path}")
             if face.get("texture") != "#skin" or face.get("uv") != expected_uvs[side]:
                 errors.append(f"Resonant creeper {part} {side} face has incorrect native skin UVs: {model_path}")
 

@@ -102,9 +102,7 @@ public final class CrimsonWitherSkeleton {
 
     static final class State implements AutoCloseable {
         final WitherSkeleton skeleton;
-        final ArrayList<CrimsonCircle> circles = new ArrayList<>();
         final ArrayList<Sequence> sequences = new ArrayList<>(2);
-        final ArrayList<Decoration> decorations = new ArrayList<>(2);
         LivingEntity target;
         int activeTicks, nextPattern;
         private WorldEffect cast;
@@ -117,10 +115,6 @@ public final class CrimsonWitherSkeleton {
             var victim = MobVariant.attackTarget(skeleton);
             if (victim == null) { close(); return; }
             if (target != victim) { close(); target = victim; }
-            for (int i = circles.size() - 1; i >= 0; i--)
-                if (circles.get(i).tick()) circles.remove(i).close();
-            for (int i = decorations.size() - 1; i >= 0; i--)
-                if (decorations.get(i).tick()) decorations.remove(i).close();
             if (activeTicks++ % 100 == 0) sequences.add(new Sequence(nextPattern++ % 7));
             for (int i = sequences.size() - 1; i >= 0; i--)
                 if (sequences.get(i).tick(this)) sequences.remove(i);
@@ -130,7 +124,7 @@ public final class CrimsonWitherSkeleton {
         void circle(CrimsonPatterns.Point at, double radius, double referenceY) {
             var center = AttackSurface.find((ServerLevel) skeleton.level(), new Vec3(at.x(), referenceY, at.z()));
             if (center != null) {
-                circles.add(new CrimsonCircle(skeleton, center, radius));
+                WorldAttacks.add((ServerLevel) skeleton.level(), new CrimsonCircle(skeleton, center, radius));
                 if(cast==null){
                     cast=new WorldEffect(skeleton);
                     castStar=cast.model("crimson_cast_star",new Vector3f(3,3,3));
@@ -152,7 +146,7 @@ public final class CrimsonWitherSkeleton {
         }
 
         void lines(List<CrimsonPatterns.Segment> segments, double referenceY) {
-            if (!segments.isEmpty()) decorations.add(new Decoration((ServerLevel) skeleton.level(), segments, referenceY));
+            if (!segments.isEmpty()) WorldAttacks.add((ServerLevel) skeleton.level(), new Decoration((ServerLevel) skeleton.level(), segments, referenceY));
         }
 
         private void castTick(){
@@ -168,8 +162,6 @@ public final class CrimsonWitherSkeleton {
         }
 
         @Override public void close() {
-            circles.forEach(CrimsonCircle::close); circles.clear();
-            decorations.forEach(Decoration::close); decorations.clear();
             sequences.clear(); target = null; activeTicks = 0;
             if(cast!=null){cast.close();cast=null;castStar=null;}
         }
@@ -196,7 +188,7 @@ public final class CrimsonWitherSkeleton {
                 case 0 -> {
                     var center = point(player);
                     for (var offset : CrimsonPatterns.STAR) state.circle(center.add(offset), 2, player.getY());
-                    state.decorations.add(new Decoration((ServerLevel) owner.level(), player.position()));
+                    WorldAttacks.add((ServerLevel) owner.level(), new Decoration((ServerLevel) owner.level(), player.position()));
                     return true;
                 }
                 case 1 -> {
@@ -271,7 +263,7 @@ public final class CrimsonWitherSkeleton {
         }
     }
 
-    private static final class Decoration implements AutoCloseable {
+    private static final class Decoration implements WorldAttacks.Effect {
         final WorldEffect effect;
         int age;
         Decoration(ServerLevel level, Vec3 anchor) {
@@ -305,7 +297,7 @@ public final class CrimsonWitherSkeleton {
             }
             effect.tick(0);
         }
-        boolean tick() { effect.tick(++age); return age > CrimsonCircle.CHARGE_TICKS; }
+        @Override public boolean tick() { effect.tick(++age); return age > CrimsonCircle.CHARGE_TICKS; }
         @Override public void close() { effect.close(); }
     }
 }

@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import java.util.List;
 
-final class CrimsonCircle implements AutoCloseable {
+final class CrimsonCircle implements WorldAttacks.Effect {
     static final int CHARGE_TICKS = 32;
     private static final ItemStack[] CHARGE_FRAMES = chargeFrames();
     private static final BlockParticleOption REDSTONE = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState());
@@ -42,6 +42,8 @@ final class CrimsonCircle implements AutoCloseable {
     private final WorldEffect effect;
     private final ItemDisplayElement outline, fill;
     private int age;
+
+    LivingEntity owner() { return owner; }
 
     CrimsonCircle(WitherSkeleton owner, Vec3 center, double radius) {
         this(owner,center,radius,owner.level().damageSources().mobAttack(owner),7,false,0,.65);
@@ -66,7 +68,7 @@ final class CrimsonCircle implements AutoCloseable {
         level.playSound(null, center.x, center.y, center.z, Content.CRIMSON_ATTACK, SoundSource.HOSTILE, .7F, 1F);
     }
 
-    boolean tick() {
+    @Override public boolean tick() {
         if (++age > CHARGE_TICKS) return true;
         if (age < CHARGE_TICKS) fill.setItem(CHARGE_FRAMES[age]);
         if (age == CHARGE_TICKS) {

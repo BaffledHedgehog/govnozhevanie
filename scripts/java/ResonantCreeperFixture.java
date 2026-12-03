@@ -103,15 +103,15 @@ public final class ResonantCreeperFixture implements ModInitializer {
                 creeper.hurtServer(level,level.damageSources().playerAttack(player),3);
                 hurt = creeper.getHealth() < before;
             }
-            var state = ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget)creeper).getAttached(ResonantCreeper.STATE);
-            for (var sphere : state.warnings) if (seen.add(sphere)) {
+            var activeSpheres = activeSpheres();
+            for (var sphere : activeSpheres) if (seen.add(sphere)) {
                 warnings.put(sphere,age); starts.add(age);
             }
             for (var it = warnings.entrySet().iterator(); it.hasNext();) {
                 var entry = it.next();
-                if (!state.warnings.contains(entry.getKey())) {
+                if (!activeSpheres.contains(entry.getKey())) {
                     int duration = age-entry.getValue();
-                    // Losing line of sight cancels the warning; completed uninterrupted warnings detonate at 40.
+                    // Already emitted warnings survive lost line of sight; uninterrupted ones detonate at 40.
                     if (duration == 40) detonations.add(age);
                     else if (creeper.getTarget() == player && creeper.getSensing().hasLineOfSight(player))
                         throw new AssertionError("unexpected warning lifetime " + duration);
@@ -137,6 +137,13 @@ public final class ResonantCreeperFixture implements ModInitializer {
             }
             if (age >= 520 && followup) finish(null);
         } catch (Throwable error) { error.printStackTrace(); finish(error.toString()); }
+    }
+
+    private List<WarningSphere> activeSpheres() {
+        return WorldAttacks.active(level).stream()
+                .filter(effect -> effect instanceof ResonantCreeper.SphereAttack attack && attack.owner == creeper)
+                .map(effect -> ((ResonantCreeper.SphereAttack) effect).sphere)
+                .toList();
     }
 
     private void prepare() {

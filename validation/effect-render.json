@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "real_client": "vanilla renderer",
+  "captures": [
+    "far",
+    "red-close",
+    "cyan-close",
+    "yellow-close",
+    "blue-close",
+    "orange-close",
+    "occluded",
+    "day",
+    "night"
+  ],
+  "client_shader_errors": false,
+  "world_and_ledger_saved": true,
+  "review": {
+    "custom_creeper": "left: x=10.5, day light and native night darkness; six model slots confirmed",
+    "ordinary_creeper": "right: x=6.5",
+    "lasers": "colored edges, white core, soft near halo, native wall occlusion; no shader load errors"
+  }
+}

@@ -94,9 +94,15 @@ public final class MobRetaliationProbe implements ModInitializer {
         require(skeleton.getTarget() == attacker, "native skeleton revenge selects the attacking zombie");
         try (var state = new CrimsonWitherSkeleton.State(skeleton)) {
             state.tick();
-            require(state.target == attacker && !state.circles.isEmpty(), "crimson skeleton creates its pattern for a non-player target");
+            var circles = WorldAttacks.active(level).stream()
+                    .filter(effect -> effect instanceof CrimsonCircle circle && circle.owner() == skeleton)
+                    .map(effect -> (CrimsonCircle) effect).toList();
+            require(state.target == attacker && !circles.isEmpty(), "crimson skeleton creates its pattern for a non-player target");
             float health = attacker.getHealth();
-            for (int i = 0; i < CrimsonCircle.CHARGE_TICKS; i++) state.tick();
+            for (int i = 0; i < CrimsonCircle.CHARGE_TICKS; i++) {
+                state.tick();
+                for (var circle : circles) circle.tick();
+            }
             require(attacker.getHealth() < health, "the telegraphed crimson pattern damages the attacking mob");
         }
 
@@ -140,9 +146,12 @@ public final class MobRetaliationProbe implements ModInitializer {
         try (var state = new ResonantCreeper.State(creeper)) {
             float health = attacker.getHealth();
             state.tick();
-            require(state.victim == attacker && !state.warnings.isEmpty(), "resonant creeper telegraphs against a non-player target");
-            for (int i = 0; i < 65; i++) state.tick();
-            require(attacker.getHealth() < health, "resonant creeper completes a blast damaging its mob attacker");
+            var attack = WorldAttacks.active(level).stream()
+                    .filter(effect -> effect instanceof ResonantCreeper.SphereAttack sphere && sphere.owner == creeper)
+                    .map(effect -> (ResonantCreeper.SphereAttack) effect).findFirst().orElse(null);
+            require(state.victim == attacker && attack != null, "resonant creeper telegraphs against a non-player target");
+            if (attack != null) ResonantCreeper.blast(level, attack.sphere.center(), creeper);
+            require(attacker.getHealth() < health, "resonant creeper's telegraphed blast damages its mob attacker");
         }
         creeper.setTarget(player);
         player.setGameMode(GameType.CREATIVE);

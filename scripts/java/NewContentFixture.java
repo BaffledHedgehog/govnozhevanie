@@ -157,10 +157,15 @@ public final class NewContentFixture implements ModInitializer {
             int[] expected = {11,40,56,1,20,60,32}, lengths = {35,80,105,35,112,154,105};
             for (int pattern=0;pattern<7;pattern++) {
                 var state = new CrimsonWitherSkeleton.State(owner); state.nextPattern=pattern;
+                var baseline = Collections.newSetFromMap(new IdentityHashMap<CrimsonCircle,Boolean>());
+                for (var effect : WorldAttacks.active(level))
+                    if (effect instanceof CrimsonCircle circle && circle.owner() == owner) baseline.add(circle);
                 var seen = Collections.newSetFromMap(new IdentityHashMap<CrimsonCircle,Boolean>());
                 for (int t=0;t<lengths[pattern];t++) {
                     if (t>0) state.activeTicks=1;
-                    state.tick(); seen.addAll(state.circles);
+                    state.tick();
+                    for (var effect : WorldAttacks.active(level))
+                        if (effect instanceof CrimsonCircle circle && circle.owner() == owner && !baseline.contains(circle)) seen.add(circle);
                 }
                 require(seen.size()==expected[pattern],"pattern "+(pattern+1)+" emits "+expected[pattern]+" actual="+seen.size());
                 state.close();

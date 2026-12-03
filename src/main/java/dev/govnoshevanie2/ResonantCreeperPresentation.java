@@ -6,6 +6,7 @@ import eu.pb4.polymer.virtualentity.api.attachment.EntityAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
@@ -19,6 +20,8 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Brightness;
+import net.minecraft.world.level.LightLayer;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import dev.govnoshevanie2.mixin.CreeperPresentationAccessor;
@@ -57,6 +60,8 @@ public final class ResonantCreeperPresentation implements PolymerEntity {
             display.setTeleportDuration(3);
             display.setDisplaySize(3, 4);
             display.setViewRange(32);
+            display.setShadowRadius(0);
+            display.setShadowStrength(0);
             display.setScale(new Vector3f(creeper.getScale()));
             display.setVisibilityPredicate(player -> !creeper.isInvisible() || TelescopeVision.isTarget(player, creeper));
             holder.addElement(display);
@@ -127,6 +132,10 @@ public final class ResonantCreeperPresentation implements PolymerEntity {
 
     private void updateParts() {
         float scale = creeper.getScale();
+        BlockPos lightProbe = BlockPos.containing(creeper.getLightProbePosition(1));
+        int blockLight = creeper.isOnFire() ? 15 : creeper.level().getBrightness(LightLayer.BLOCK, lightProbe);
+        int skyLight = creeper.level().getBrightness(LightLayer.SKY, lightProbe);
+        Brightness brightness = new Brightness(blockLight, skyLight);
         float bodyYaw = creeper.yBodyRot;
         float headYaw = (float)Math.toRadians(net.minecraft.util.Mth.wrapDegrees(creeper.yHeadRot - bodyYaw));
         float headPitch = (float)Math.toRadians(creeper.getXRot());
@@ -134,6 +143,7 @@ public final class ResonantCreeperPresentation implements PolymerEntity {
         for (int i = 0; i < parts.length; i++) {
             var pivot = PIVOTS[i];
             ItemDisplayElement display = parts[i];
+            display.setBrightness(brightness);
             display.setYaw(bodyYaw);
             if (i == 0) display.setLeftRotation(new Quaternionf().rotationZYX(0, -headYaw, headPitch));
             else if (i >= 2) {

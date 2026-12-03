@@ -140,6 +140,7 @@
     "async.StructureManagerMixin",
     "BloodWandDamageMixin",
     "MendingExperienceMixin",
+    "ExperienceOrbMergeMixin",
     "VoltmeterDropsMixin",
     "BloodLootingMixin",
     "BloodLootChanceMixin",

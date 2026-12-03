@@ -1,0 +1,8 @@
+{
+  "error": "",
+  "status": "PASS",
+  "checks": [
+    "emitted spheres survive retarget, lost sight and lost target; circles survive casting reset",
+    "actual caster deaths/removal preserve attack deadlines and damage; completed attacks clean up"
+  ]
+}

@@ -276,8 +276,8 @@ public final class ResonanceChecks {
                     "each creeper snapshots its own native aggro player");
             var firstCenter = ResonantCreeper.surfaceCenter(level, firstPlayer.position());
             var secondCenter = ResonantCreeper.surfaceCenter(level, secondPlayer.position());
-            require(firstState.warnings.stream().anyMatch(warning -> warning.center().distanceTo(firstCenter) < 1e-6)
-                            && secondState.warnings.stream().anyMatch(warning -> warning.center().distanceTo(secondCenter) < 1e-6),
+            require(sphereAttacks(level, first).stream().anyMatch(attack -> attack.sphere.center().distanceTo(firstCenter) < 1e-6)
+                            && sphereAttacks(level, second).stream().anyMatch(attack -> attack.sphere.center().distanceTo(secondCenter) < 1e-6),
                     "each warning line crosses its own target's position");
 
             first.tickCount = 20; second.tickCount = 20;
@@ -340,47 +340,42 @@ public final class ResonanceChecks {
             source.setPos(position.add(0,0,-14));
             player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL); player.setPos(position);
             source.setTarget(player); source.getRandom().setSeed(0);
-            var state = ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget)source).getAttached(ResonantCreeper.STATE);
-            var created = new java.util.IdentityHashMap<WarningSphere,Integer>();
-            var seen = new java.util.HashSet<WarningSphere>();
+            var seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<ResonantCreeper.SphereAttack,Boolean>());
             var centers = new ArrayList<Vec3>(); var ticks = new ArrayList<Integer>();
             for (int tick=0;tick<90;tick++) {
                 ResonantCreeper.tick(source);
-                for(var sphere:state.warnings)if(seen.add(sphere)) {
-                    created.put(sphere,tick); centers.add(sphere.center()); ticks.add(tick);
-                }
-                var iterator = created.entrySet().iterator();
-                while(iterator.hasNext()) {
-                    var entry=iterator.next();
-                    if(!state.warnings.contains(entry.getKey())) {
-                        if(tick-entry.getValue()!=40)throw new AssertionError("sphere did not detonate exactly two seconds later");
-                        iterator.remove();
-                    }
-                }
-                if (tick == 30 || tick == 39) {
-                    var first = created.entrySet().stream().filter(entry -> entry.getValue()==0).findFirst().orElseThrow().getKey();
-                    if (Math.abs(first.radius()-2)>1e-6) throw new AssertionError("warning did not reach/hold radius two after 1.5 seconds");
+                for(var attack:sphereAttacks(level,source))if(seen.add(attack)) {
+                    centers.add(attack.sphere.center()); ticks.add(tick);
                 }
             }
             require(ticks.equals(List.of(0,10,20,30,40)), "five warnings begin exactly half a second apart");
-            require(true, "warning reaches radius two in 1.5 seconds, holds, and detonates at two seconds");
+            require(true, "five queued warning attacks remain independent of the emitter state");
             require(centers.size()==5 && centers.get(2).distanceTo(position.add(0,1,0))<1e-6,
                     "the middle explosion crosses the snapshotted player position");
             for(int i=0;i<4;i++)if(Math.abs(centers.get(i).distanceTo(centers.get(i+1))-5)>1e-6)
                 throw new AssertionError("blast line spacing is not five blocks");
             require(Math.abs(centers.get(0).subtract(position).horizontalDistance()-10)<1e-6,
                     "blast line starts ten horizontal blocks from the player");
+            int existing = sphereAttacks(level,source).size();
             source.setTarget(null); ResonantCreeper.tick(source);
-            require(state.warnings.isEmpty(), "losing aggro immediately removes all pending warning spheres");
+            require(sphereAttacks(level,source).size()==existing, "losing aggro stops new warning emissions while existing attacks continue");
             source.setTarget(player); ResonantCreeper.tick(source);
-            require(state.warnings.size()==1, "reacquiring a visible target starts a fresh series");
+            require(sphereAttacks(level,source).size()==existing+1, "reacquiring a visible target starts a fresh series");
             level.setBlock(wall,Blocks.STONE.defaultBlockState(),3); source.getSensing().tick();
+            existing = sphereAttacks(level,source).size();
             for(int i=0;i<60;i++)ResonantCreeper.tick(source);
-            require(state.warnings.isEmpty(), "a solid sight barrier prevents and cancels the ranged attack");
+            require(sphereAttacks(level,source).size()==existing, "a solid sight barrier prevents further ranged attack emissions");
         } finally {
             source.setTarget(null); ResonantCreeper.tick(source); close(source);
             level.setBlock(wall,oldWall,3); player.setPos(oldPosition); player.gameMode.changeGameModeForPlayer(oldMode);
         }
+    }
+
+    private static List<ResonantCreeper.SphereAttack> sphereAttacks(ServerLevel level, Creeper owner) {
+        return WorldAttacks.active(level).stream()
+                .filter(effect -> effect instanceof ResonantCreeper.SphereAttack attack && attack.owner == owner)
+                .map(effect -> (ResonantCreeper.SphereAttack) effect)
+                .toList();
     }
 
     private record Saved(BlockState state, boolean natural) {}

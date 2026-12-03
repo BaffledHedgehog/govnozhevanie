@@ -26,6 +26,7 @@ public final class CartographerBagMenu extends AbstractContainerMenu {
     private static final int PLAYER_FIRST = NAV_LAST;
     private static final int PLAYER_LAST = PLAYER_FIRST + 36;
     private static final int PREVIOUS_SLOT = 45;
+    private static final int CLONE_SLOT = 47;
     private static final int PAGE_SLOT = 49;
     private static final int NEXT_SLOT = 53;
     private static final long MAX_PAGE = (Long.MAX_VALUE - (MAP_SLOTS - 1L)) / MAP_SLOTS;
@@ -102,6 +103,18 @@ public final class CartographerBagMenu extends AbstractContainerMenu {
             if (player == owner && click == ContainerInput.PICKUP && (button == 0 || button == 1)
                     && (slotId == PREVIOUS_SLOT || slotId == NEXT_SLOT)) {
                 navigate(slotId);
+            } else if (player == owner && click == ContainerInput.PICKUP
+                    && (button == 0 || button == 1) && slotId == CLONE_SLOT
+                    && player.containerMenu == this && stillValid(player)) {
+                int cloned = storage.cloneAllMaps(owner, CartographerBags.scale(bagAtOriginalSlot()));
+                if (cloned == 0) owner.sendSystemMessage(Component.translatable(
+                        "text.govnoshevanie2.cartographer_bag.clone_empty"), true);
+                else if (cloned < 0) owner.sendSystemMessage(Component.translatable(
+                        cloned == -1 ? "text.govnoshevanie2.cartographer_bag.clone_insufficient"
+                                : "text.govnoshevanie2.cartographer_bag.clone_full"), true);
+                else owner.sendSystemMessage(Component.translatable(
+                        "text.govnoshevanie2.cartographer_bag.clone_success", cloned), true);
+                broadcastFullState();
             } else {
                 broadcastFullState();
             }
@@ -272,14 +285,19 @@ public final class CartographerBagMenu extends AbstractContainerMenu {
                 "container.govnoshevanie2.cartographer_bag.previous");
         private final ItemStack next = button("cartographer_bag_next",
                 "container.govnoshevanie2.cartographer_bag.next");
+        private final ItemStack clone = button(null, "container.govnoshevanie2.cartographer_bag.clone", Items.FILLED_MAP);
         private ItemStack pageLabel = ItemStack.EMPTY;
         private long labelPage = Long.MIN_VALUE;
 
         NavigationContainer() { refreshPageLabel(); }
 
         private ItemStack button(String model, String nameKey) {
-            ItemStack stack = new ItemStack(Items.ARROW);
-            stack.set(DataComponents.ITEM_MODEL, Govnoshevanie2.id(model));
+            return button(model, nameKey, Items.ARROW);
+        }
+
+        private ItemStack button(String model, String nameKey, net.minecraft.world.item.Item item) {
+            ItemStack stack = new ItemStack(item);
+            if (model != null) stack.set(DataComponents.ITEM_MODEL, Govnoshevanie2.id(model));
             stack.set(DataComponents.ITEM_NAME, Component.translatable(nameKey));
             return stack;
         }
@@ -310,6 +328,7 @@ public final class CartographerBagMenu extends AbstractContainerMenu {
         public ItemStack getItem(int slot) {
             return switch (slot) {
                 case 0 -> previous;
+                case 2 -> clone;
                 case 4 -> pageLabel;
                 case 8 -> next;
                 default -> ItemStack.EMPTY;

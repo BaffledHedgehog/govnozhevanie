@@ -22,6 +22,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MapItem;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -76,6 +77,87 @@ public final class CartographerBags {
             changed(); return result;
         }
         ItemStack take(long slot) { var old = slots.remove(slot); if (old == null) return ItemStack.EMPTY; changed(); return old.stack; }
+        int cloneAllMaps(ServerPlayer player, int scale) {
+            var maps = new LinkedHashMap<net.minecraft.world.level.saveddata.maps.MapId, Long>();
+            for (var entry : slots.entrySet()) {
+                StoredMap stored = entry.getValue();
+                if (stored.scale != scale || !stored.dimension.equals(player.level().dimension())) continue;
+                ItemStack stack = stored.stack;
+                var mapId = stack.get(DataComponents.MAP_ID);
+                if (mapId == null || maps.containsKey(mapId)) continue;
+                var map = MapItem.getSavedData(stack, player.level());
+                if (map != null && !map.locked && map.scale == scale
+                        && map.dimension.equals(stored.dimension)) maps.put(mapId, entry.getKey());
+            }
+            if (maps.isEmpty()) return 0;
+
+            int needed = maps.size(), available = 0;
+            var inventory = player.getInventory();
+            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+                ItemStack stack = inventory.getItem(slot);
+                if (stack.is(Items.MAP)) available += stack.getCount();
+            }
+            if (available < needed) return -1;
+
+            var destinations = new HashMap<net.minecraft.world.level.saveddata.maps.MapId, Long>();
+            for (var entry : slots.entrySet()) {
+                ItemStack target = entry.getValue().stack;
+                var mapId = target.get(DataComponents.MAP_ID);
+                Long sourceSlot = mapId == null ? null : maps.get(mapId);
+                if (sourceSlot == null || destinations.containsKey(mapId)) continue;
+                ItemStack clone = slots.get(sourceSlot).stack;
+                if (ItemStack.isSameItemSameComponents(target, clone)
+                        && target.getCount() < target.getMaxStackSize()) destinations.put(mapId, entry.getKey());
+            }
+
+            var updates = new LinkedHashMap<Long, StoredMap>();
+            var occupied = slots.navigableKeySet().iterator();
+            Long nextOccupied = occupied.hasNext() ? occupied.next() : null;
+            long freeCandidate = 0;
+            boolean noMoreFreeSlots = false;
+            for (var selected : maps.entrySet()) {
+                long sourceSlot = selected.getValue();
+                StoredMap stored = slots.get(sourceSlot);
+                ItemStack clone = stored.stack.copyWithCount(1);
+                Long destination = destinations.get(selected.getKey());
+                if (destination != null) {
+                    StoredMap target = slots.get(destination);
+                    ItemStack grown = target.stack.copy();
+                    grown.grow(1);
+                    updates.put(destination, new StoredMap(grown, target.x, target.z,
+                            target.scale, target.dimension));
+                    continue;
+                }
+
+                if (noMoreFreeSlots) return -2;
+                while (nextOccupied != null && nextOccupied <= freeCandidate) {
+                    if (nextOccupied < freeCandidate) {
+                        nextOccupied = occupied.hasNext() ? occupied.next() : null;
+                        continue;
+                    }
+                    if (freeCandidate == Long.MAX_VALUE) return -2;
+                    freeCandidate++;
+                    nextOccupied = occupied.hasNext() ? occupied.next() : null;
+                }
+                long freeSlot = freeCandidate;
+                if (freeCandidate == Long.MAX_VALUE) noMoreFreeSlots = true;
+                else freeCandidate++;
+                updates.put(freeSlot, new StoredMap(clone, stored.x, stored.z,
+                        stored.scale, stored.dimension));
+            }
+
+            int remaining = needed;
+            for (int slot = 0; slot < inventory.getContainerSize() && remaining > 0; slot++) {
+                ItemStack stack = inventory.getItem(slot);
+                if (!stack.is(Items.MAP)) continue;
+                int consumed = Math.min(remaining, stack.getCount());
+                stack.shrink(consumed);
+                remaining -= consumed;
+            }
+            slots.putAll(updates);
+            changed();
+            return needed;
+        }
         void changed() { index = null; nearestCache.clear(); setDirty(); }
         Map<Cell, List<StoredMap>> index() {
             if (index == null) {
