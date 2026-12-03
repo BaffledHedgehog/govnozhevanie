@@ -304,5 +304,12 @@
   "block.govnoshevanie2.circular_saw.description.3": "Сажает саженцы. Распределяет добычу в близжайшие подключённые к цепи контейнеры.",
   "block.govnoshevanie2.circular_saw.description.4": "Медные сундуки являются приоритетной целью",
   "subtitles.govnoshevanie2.steel_saw": "Стальнозвёздчатый Лесопил суёт лезвия в дуб",
-  "entity.govnoshevanie2.ronin": "Ронин"
+  "entity.govnoshevanie2.ronin": "Ронин",
+  "block.govnoshevanie2.redstone_receiver": "Редстоун приёмник",
+  "block.govnoshevanie2.redstone_receiver.description": "Привяжите компас нажатием ПКМ.",
+  "block.govnoshevanie2.redstone_receiver.description.2": "Выдаёт силу 0–15, включая компараторы.",
+  "block.govnoshevanie2.redstone_transmitter": "Редстоун раздатчик",
+  "block.govnoshevanie2.redstone_transmitter.description": "Вставьте привязанный компас для передачи сигнала.",
+  "block.govnoshevanie2.redstone_transmitter.description.2": "Нажмите ПКМ, чтобы извлечь компас.",
+  "message.govnoshevanie2.wireless_redstone.bind_first": "Сначала привяжите компас к приёмнику."
 }

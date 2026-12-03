@@ -23,6 +23,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         PistonMovementGrace.initialize();
         PistonMotion.initialize();
         Content.initialize();
+        WirelessRedstone.initialize();
         MobEquipmentScaling.initialize();
         MachineInventory.initialize();
         PencilItem.initialize();

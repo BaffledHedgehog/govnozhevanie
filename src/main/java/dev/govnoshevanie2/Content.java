@@ -121,6 +121,14 @@ public final class Content {
             "block.govnoshevanie2.mechanism_heart.description", "block.govnoshevanie2.mechanism_heart.description.2",
             "block.govnoshevanie2.mechanism_heart.description.5", "block.govnoshevanie2.mechanism_heart.description.6");
     public static final Block MINER_CORE = block("miner_core", p -> new MinerCoreBlock(p.sound(SoundType.METAL)));
+    public static final Block REDSTONE_RECEIVER = block("redstone_receiver", p -> new WirelessRedstoneBlock(
+            p.strength(3.5F).sound(SoundType.STONE).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE), true));
+    public static final Item REDSTONE_RECEIVER_ITEM = blockItem("redstone_receiver", REDSTONE_RECEIVER,
+            "block.govnoshevanie2.redstone_receiver.description", "block.govnoshevanie2.redstone_receiver.description.2");
+    public static final Block REDSTONE_TRANSMITTER = block("redstone_transmitter", p -> new WirelessRedstoneBlock(
+            p.strength(3.5F).sound(SoundType.STONE).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE), false));
+    public static final Item REDSTONE_TRANSMITTER_ITEM = blockItem("redstone_transmitter", REDSTONE_TRANSMITTER,
+            "block.govnoshevanie2.redstone_transmitter.description", "block.govnoshevanie2.redstone_transmitter.description.2");
     public static final Block STEEL_BLOCK = block("steel_block", p -> new TexturedBlock(
             p.strength(5, 1200).sound(SoundType.METAL), "steel_block"));
     public static final Item STEEL_BLOCK_ITEM = blockItem("steel_block", STEEL_BLOCK);

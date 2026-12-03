@@ -1,0 +1,24 @@
+{
+  "prepare": {
+    "status": "PREPARED",
+    "checks": [
+      "stacked vanilla compass binding and insertion",
+      "all 16 strengths, comparator and dust updates",
+      "unbound rejection, strongest input and exactly-once ejection",
+      "chunk unload/load callbacks reconcile linked signals",
+      "receiver replacement at bound position"
+    ],
+    "phase": "prepare"
+  },
+  "reload": {
+    "status": "PASS",
+    "checks": [
+      "actual server save/restart, subsequent signal change, destruction and compass components"
+    ],
+    "phase": "reload"
+  },
+  "status": "PASS",
+  "offline_build": "PASS: scripts/build.ps1 -Offline",
+  "generated_pack_custom_carrier_states": 30,
+  "dragon_chestplate_sound_volume": 0.5
+}

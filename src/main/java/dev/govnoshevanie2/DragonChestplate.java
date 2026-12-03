@@ -82,9 +82,9 @@ public final class DragonChestplate extends SimplePolymerItem {
         player.setDeltaMovement(player.getDeltaMovement().add(0, LivingEntity.BASE_JUMP_POWER, 0));
         Vec3 at = player.position();
         player.level().playSound(null, at.x, at.y, at.z, SoundEvents.ENDER_DRAGON_SHOOT,
-                net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1.0f);
         player.level().playSound(null, at.x, at.y, at.z, SoundEvents.ENDER_DRAGON_GROWL,
-                net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1.0f);
     }
 
     static void tick(Player player) {
@@ -120,7 +120,7 @@ public final class DragonChestplate extends SimplePolymerItem {
         if (!state.flying) start(serverPlayer, state);
         if (state.flapTicks++ % 3 == 0) {
             serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDER_DRAGON_FLAP,
-                    net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1.0f);
         }
         state.charge--;
         Vec3 look = player.getLookAngle().scale(LOOK_ACCELERATION);
@@ -178,7 +178,7 @@ public final class DragonChestplate extends SimplePolymerItem {
     private static void playExhaustion(Player player, Flight state) {
         if (state.exhaustionPlayed || player.onGround()) return;
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.GLASS_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
+                SoundEvents.GLASS_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1.0f);
         state.exhaustionPlayed = true;
     }
 

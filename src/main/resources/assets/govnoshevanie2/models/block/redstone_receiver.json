@@ -1,0 +1,9 @@
+{
+    "textures":  {
+                     "bottom":  "govnoshevanie2:block/redstone_receiver_side",
+                     "top":  "govnoshevanie2:block/redstone_receiver_top",
+                     "side":  "govnoshevanie2:block/redstone_receiver_side",
+                     "particle":  "govnoshevanie2:block/redstone_receiver_side"
+                 },
+    "parent":  "minecraft:block/cube_bottom_top"
+}

@@ -1,0 +1,13 @@
+{
+  "client": {
+    "reason": "bound, inserted and ejected through native client interactions",
+    "status": "PASS",
+    "ticks": 339
+  },
+  "server": {
+    "status": "PASS",
+    "powered": true,
+    "bound": true,
+    "ejected_once": true
+  }
+}

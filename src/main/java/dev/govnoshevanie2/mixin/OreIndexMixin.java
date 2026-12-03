@@ -20,5 +20,6 @@ abstract class OreIndexMixin {
         DrillProductionData.changed((LevelChunk)(Object)this, pos, cir.getReturnValue(), state);
         dev.govnoshevanie2.MiningDamage.changed((LevelChunk)(Object)this, pos, cir.getReturnValue(), state);
         dev.govnoshevanie2.CopperNetworks.changed((LevelChunk)(Object)this, pos, cir.getReturnValue(), state);
+        dev.govnoshevanie2.WirelessRedstone.changed((LevelChunk)(Object)this, pos, cir.getReturnValue(), state);
     }
 }

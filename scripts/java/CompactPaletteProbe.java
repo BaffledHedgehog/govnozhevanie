@@ -126,7 +126,7 @@ public final class CompactPaletteProbe implements ModInitializer {
                 actor.discard();
             }
         }
-        require(carriers.size() == 28, "expected 28 unique compact carriers, got " + carriers.size());
+        require(carriers.size() == 30, "expected 30 unique compact carriers, got " + carriers.size());
         require(carriers.stream().allMatch(s -> s.getValue(BeehiveBlock.HONEY_LEVEL) >= 1), "unexpected carrier state");
         int remaining = PolymerBlockResourceUtils.getBlocksLeft(BlockModelType.FULL_BLOCK);
         require(remaining >= 1500, "FULL_BLOCK pool unexpectedly exhausted: " + remaining + " remaining");
