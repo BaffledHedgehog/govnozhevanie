@@ -142,8 +142,8 @@ final class CartographerBagPreview implements AutoCloseable {
     void watch(ServerPlayer viewer) { holder.startWatching(viewer); }
 
     boolean tick() {
-        if (closed || player.isRemoved() || !player.isAlive() || player.level() != level || player.position().distanceToSqr(origin) > 64
-                || !CartographerBags.id(CartographerBags.held(player)).filter(bag::equals).isPresent()) return false;
+        if (closed || player.isRemoved() || !player.isAlive() || player.level() != level || player.position().distanceToSqr(origin) > 40 * 40
+                || !CartographerBags.carries(player, bag)) return false;
         for (int reads = 0; reads < 4 && tile < tileSources.size(); reads++) buildTile();
         updatePlayerMarker();
         return true;

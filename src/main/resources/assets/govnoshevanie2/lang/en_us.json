@@ -289,6 +289,7 @@
   "item.govnoshevanie2.cartographer_bag.description.6": "is in your inventory, even when you are not holding it.",
   "item.govnoshevanie2.cartographer_bag.description.7": "(If a map at the selected scale is stored.)",
   "item.govnoshevanie2.cartographer_bag.description.8": "Everyone nearby sees the full-resolution map grid.",
+  "item.govnoshevanie2.cartographer_bag.description.9": "The overview stays while the bag is in your inventory.",
   "menu.govnoshevanie2.community.join": "Join our community",
   "menu.govnoshevanie2.community.description": "Gensokyo news and community chat on Discord.",
   "menu.govnoshevanie2.community.open": "Open Discord",

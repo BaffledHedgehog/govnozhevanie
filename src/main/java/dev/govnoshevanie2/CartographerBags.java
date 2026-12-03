@@ -253,6 +253,14 @@ public final class CartographerBags {
         if (player.getOffhandItem().is(Content.CARTOGRAPHER_BAG)) return player.getOffhandItem();
         return ItemStack.EMPTY;
     }
+    static boolean carries(ServerPlayer player, UUID bag) {
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (bag.equals(id(inventory.getItem(slot)).orElse(null))) return true;
+        }
+        // Moving the bag between inventory slots must not close the projection.
+        return bag.equals(id(player.containerMenu.getCarried()).orElse(null));
+    }
     static boolean isCurrentPreview(ServerPlayer player, CartographerBagPreview preview) {
         return previewFor(player) == preview;
     }

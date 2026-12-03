@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "checked_at_utc": "2026-12-03T02:43:58.615635+00:00",
+  "jar_sha256": "823d69917bb1a15c9d41ea10564accd226b2bccf96132dde0f5768247ec37bae",
+  "offline_build": "PASS (including generationRulesTest)",
+  "native_bag_suite_assertions": 152,
+  "lifetime_checks": [
+    "projection stays active with another item held and its bag in inventory",
+    "projection survives moving its bag on the inventory cursor",
+    "projection stays active when its bag moves to the offhand",
+    "a different bag cannot retain a dropped bag's projection",
+    "projection remains at the forty-block boundary",
+    "projection expires beyond the forty-block boundary"
+  ],
+  "maximum_distance_blocks": 40,
+  "clean_stop_and_ledger_save": true,
+  "server_heap_mib": 2048,
+  "server_processors": 2,
+  "remote_deployed": false,
+  "real_client_render_tested": false,
+  "scope": "Native projection tick checks, real inventory/cursor stacks and existing map/frame packet suite. Existing bag toggle, dimension/death and disconnect cleanup remain in effect."
+}
