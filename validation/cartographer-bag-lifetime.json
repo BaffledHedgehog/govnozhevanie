@@ -16,7 +16,7 @@
   "clean_stop_and_ledger_save": true,
   "server_heap_mib": 2048,
   "server_processors": 2,
-  "remote_deployed": false,
+  "remote_deployed": true,
   "real_client_render_tested": false,
   "scope": "Native projection tick checks, real inventory/cursor stacks and existing map/frame packet suite. Existing bag toggle, dimension/death and disconnect cleanup remain in effect."
 }

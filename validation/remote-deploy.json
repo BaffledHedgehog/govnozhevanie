@@ -1,12 +1,12 @@
 {
-  "checked_at_utc": "2026-12-03T02:31:55.981530+00:00",
+  "checked_at_utc": "2026-12-03T02:46:04.742638+00:00",
   "host": "d12.joinserver.xyz:25916",
-  "commit": "c08010a",
-  "sha256": "f733591e4cd88fbe7ca85ae7ff5ccb3883e56c2501586470c2e8c02b856ea49f",
+  "commit": "ea0f31c",
+  "sha256": "823d69917bb1a15c9d41ea10564accd226b2bccf96132dde0f5768247ec37bae",
   "clean_stop_and_ledger_save": true,
   "startup_ready": true,
-  "native_startup": "[05:30:53] [Server thread/INFO]: Done (0.815s)! For help, type \"help\"",
-  "generated_resource_pack_bytes": 1697663,
+  "native_startup": "[05:45:42] [Server thread/INFO]: Done (0.768s)! For help, type \"help\"",
+  "generated_resource_pack_bytes": 1697709,
   "generated_pack_translations_match_sources": true,
   "local_native_checks": [
     "vertical conveyor furnace ports (315 checks)",
@@ -17,7 +17,8 @@
     "blood wand PvP, native PvP/team restrictions and noncombat safety (13 checks)",
     "filled bag/packager native shulker menu roundtrips and all 17 shulker exclusion variants (265 checks)",
     "two-creeper/two-player warning damage, friendly-fire target isolation and ordinary mob retaliation (combat suite 14 checks)",
-    "saw decoded PCM at real 6.35-second voice interval, 150 ms equal-power overlap"
+    "saw decoded PCM at real 6.35-second voice interval, 150 ms equal-power overlap",
+    "cartographer bag overview persists in inventory/cursor/offhand and closes beyond 40 blocks (152 native bag checks)"
   ],
   "remote_gameplay_tested": false,
   "scope": "Remote JAR checksum, native startup and generated resource pack; gameplay checks used the isolated local dedicated server.",
