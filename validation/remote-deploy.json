@@ -1,25 +1,21 @@
 {
-  "checked_at_utc": "2026-12-02T00:09:38.420320+00:00",
+  "checked_at_utc": "2026-12-03T01:54:31.213903+00:00",
   "host": "d12.joinserver.xyz:25916",
-  "commit": "e3c6bb5",
-  "sha256": "1a4384f790ae63c05e391d3a8120f9f3fec2856b3beef69b13d46c4e7b2b2b2a",
+  "commit": "19227b2",
+  "sha256": "89f389b74948f821f0dc6c457a9d1187214d52f2993683ea748b4f98bd2f74b5",
   "clean_stop_and_ledger_save": true,
   "startup_ready": true,
-  "startup_errors": [],
-  "generated_resource_pack_bytes": 1466968,
-  "generated_pack_pencil_sign_translation_keys": true,
-  "generated_pack_nvidium_include_fixed": true,
-  "local_client_checks": [
-    "piston movement and positive flight control",
-    "scope five entity types with Nvidium",
-    "furnace quick move and blast cooking",
-    "Grim nether and End dimension resync"
-  ],
+  "native_startup": "[04:52:52] [Server thread/INFO]: Done (0.686s)! For help, type \"help\"",
+  "generated_resource_pack_bytes": 1702092,
+  "generated_pack_translations_match_sources": true,
   "local_native_checks": [
-    "packager shulker skip and legacy unloading",
-    "map color cache cold restart and production raw backfill"
+    "vertical conveyor furnace ports (315 checks)",
+    "pencil framed/projected cursor and full-resolution sparse grid (292 checks)",
+    "legacy marker migration and separate-process persistence",
+    "scanner 20px/tick, 14 successive native frame packet updates, sidecar backfill restart",
+    "five skeleton variants, both handedness/weapon slots and reload goals",
+    "blood wand PvP, native PvP/team restrictions and noncombat safety (13 checks)"
   ],
   "remote_gameplay_tested": false,
-  "scope": "Remote JAR checksum, startup log and generated pack checks; listed gameplay checks are retained from the preceding isolated local validation.",
-  "generated_pack_translations_match_sources": true
+  "scope": "Remote JAR checksum, native startup and generated resource pack; gameplay checks used the isolated local dedicated server."
 }
