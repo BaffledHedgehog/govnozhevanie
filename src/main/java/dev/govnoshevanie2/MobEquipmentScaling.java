@@ -13,10 +13,11 @@ import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.entity.monster.illager.Vindicator;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
-import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -33,6 +34,36 @@ public final class MobEquipmentScaling {
             Govnoshevanie2.id("distance_mob_level_roll"), Codec.INT);
     private static final AttachmentType<Double> INITIAL_DISTANCE = AttachmentRegistry.createPersistent(
             Govnoshevanie2.id("distance_mob_spawn_distance"), Codec.DOUBLE);
+    private static final AttachmentType<Boolean> VARIANT_EQUIPMENT = AttachmentRegistry.createPersistent(
+            Govnoshevanie2.id("variant_mob_equipment_processed"), Codec.BOOL);
+
+    private static final Item[][] MATERIAL_TOOLS = {
+            {Items.WOODEN_SWORD, Items.WOODEN_AXE, Items.WOODEN_PICKAXE, Items.WOODEN_SHOVEL, Items.WOODEN_HOE, Items.WOODEN_SPEAR},
+            {Items.STONE_SWORD, Items.STONE_AXE, Items.STONE_PICKAXE, Items.STONE_SHOVEL, Items.STONE_HOE, Items.STONE_SPEAR},
+            {Items.GOLDEN_SWORD, Items.GOLDEN_AXE, Items.GOLDEN_PICKAXE, Items.GOLDEN_SHOVEL, Items.GOLDEN_HOE, Items.GOLDEN_SPEAR},
+            {Items.COPPER_SWORD, Items.COPPER_AXE, Items.COPPER_PICKAXE, Items.COPPER_SHOVEL, Items.COPPER_HOE, Items.COPPER_SPEAR},
+            {Items.IRON_SWORD, Items.IRON_AXE, Items.IRON_PICKAXE, Items.IRON_SHOVEL, Items.IRON_HOE, Items.IRON_SPEAR},
+            {Items.DIAMOND_SWORD, Items.DIAMOND_AXE, Items.DIAMOND_PICKAXE, Items.DIAMOND_SHOVEL, Items.DIAMOND_HOE, Items.DIAMOND_SPEAR},
+            {Items.NETHERITE_SWORD, Items.NETHERITE_AXE, Items.NETHERITE_PICKAXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_HOE, Items.NETHERITE_SPEAR}
+    };
+    private static final Item[] OTHER_TOOLS = {Items.SHEARS, Items.FISHING_ROD, Items.FLINT_AND_STEEL,
+            Items.BRUSH, Items.CARROT_ON_A_STICK, Items.WARPED_FUNGUS_ON_A_STICK, Items.SPYGLASS, Items.TRIDENT};
+    private static final java.util.Map<Item, Integer> TOOL_TIERS = toolTiers();
+
+    private static java.util.Map<Item, Integer> toolTiers() {
+        var tiers = new java.util.IdentityHashMap<Item, Integer>();
+        for (int tier = 0; tier < MATERIAL_TOOLS.length; tier++)
+            for (Item item : MATERIAL_TOOLS[tier]) tiers.put(item, tier);
+        for (Item item : OTHER_TOOLS) tiers.put(item, item == Items.TRIDENT ? 5 : 0);
+        return java.util.Collections.unmodifiableMap(tiers);
+    }
+
+    static Item meleeTool(int tier, RandomSource random) {
+        // Preserve the material progression: miscellaneous tools remain an occasional alternative.
+        if (random.nextInt(10) == 0) return OTHER_TOOLS[random.nextInt(OTHER_TOOLS.length)];
+        Item[] pool = MATERIAL_TOOLS[Math.clamp(tier, 0, MATERIAL_TOOLS.length - 1)];
+        return pool[random.nextInt(pool.length)];
+    }
 
     private MobEquipmentScaling() {}
 
@@ -69,10 +100,13 @@ public final class MobEquipmentScaling {
         // Skeleton goals are constructed before saved equipment is loaded. Refresh them on every
         // tracking start, including already-processed entities reloaded from disk.
         reassessVanillaSkeletonWeaponGoal(mob);
-        if (Boolean.TRUE.equals(attachments.getAttached(PROCESSED))) return;
+        boolean equippedVariant = PhaseleonZombie.isPhase(mob) || CrimsonWitherSkeleton.isCrimson(mob);
+        boolean migrateVariant = equippedVariant && !Boolean.TRUE.equals(attachments.getAttached(VARIANT_EQUIPMENT));
+        if (Boolean.TRUE.equals(attachments.getAttached(PROCESSED)) && !migrateVariant) return;
+        if (equippedVariant) attachments.setAttached(VARIANT_EQUIPMENT, true);
         // Persist negative decisions too: End mobs, unsupported families and custom variants do not reroll.
         attachments.setAttached(PROCESSED, true);
-        if (!isSupported(mob) || isCustomVariant(mob)) return;
+        if (!isSupported(mob) || (isCustomVariant(mob) && !equippedVariant)) return;
         if (mob.level().dimension() == Level.END) return;
         if (mob.level().dimension() != Level.OVERWORLD && mob.level().dimension() != Level.NETHER) return;
 
@@ -83,23 +117,25 @@ public final class MobEquipmentScaling {
         var random = mob.getRandom();
         int levelRoll = random.nextInt(10_001);
         attachments.setAttached(LEVEL_ROLL, levelRoll);
+        boolean assignedMelee = false;
         if (mob instanceof AbstractSkeleton skeleton
                 && (skeleton.getMainHandItem().is(Items.BOW) || skeleton.getOffhandItem().is(Items.BOW))
                 && random.nextFloat() < .60f) {
             ItemStack current = skeleton.getMainHandItem();
-            if (!isSword(current) && !isAxe(current)) {
+            if (!TOOL_TIERS.containsKey(current.getItem())) {
                 // A converted ranged role always becomes real melee combat, even near origin.
                 int tier = distance <= MobDistanceCurve.BARE_SKELETON_DISTANCE
                         ? 0 : equipmentTier(distance, random.nextFloat());
-                skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(sword(tier)));
+                skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(meleeTool(tier, random)));
             }
             if (skeleton.getOffhandItem().is(Items.BOW)) skeleton.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+            assignedMelee = true;
         }
         float armorChance = MobDistanceCurve.armorChance(distance);
         if (armorChance > 0) {
             int tier = equipmentTier(distance, random.nextFloat());
             if (supportsVisibleArmor(mob)) equipArmor(mob, tier, armorChance, random.nextFloat());
-            upgradeMeleeWeapon(mob, tier, distance, random.nextFloat());
+            if (!assignedMelee) upgradeMeleeWeapon(mob, tier, distance, random.nextFloat());
             enchantLoadout(mob, distance, levelRoll);
         }
         reassessVanillaSkeletonWeaponGoal(mob);
@@ -157,7 +193,7 @@ public final class MobEquipmentScaling {
     private static void equipArmorPiece(Mob mob, EquipmentSlot slot, net.minecraft.world.item.Item item) {
         ItemStack existing = mob.getItemBySlot(slot);
         int oldTier = armorItemTier(existing.getItem());
-        if (oldTier > tierOf(item)) return;
+        if (oldTier >= tierOf(item)) return;
         mob.setItemSlot(slot, new ItemStack(item));
     }
 
@@ -178,41 +214,16 @@ public final class MobEquipmentScaling {
     }
 
     private static void upgradeMeleeWeapon(Mob mob, int tier, double distance, float roll) {
-        if (mob instanceof Drowned) return; // preserve the drowned's trident role and its vanilla projectile AI
-        if (mob instanceof Skeleton) return; // the ordinary skeleton's 60% ranged/melee roll is handled separately
+        if (CrimsonWitherSkeleton.isCrimson(mob)) return; // Keep the boss's requested netherite sword.
+        // Keep real ranged roles; do not give a bow/crossbow to an AI that only punches.
         ItemStack current = mob.getMainHandItem();
-        if (mob instanceof Zombie) {
-            if (distance > MobDistanceCurve.BARE_SKELETON_DISTANCE) {
-                if (current.isEmpty() && roll < .60f) mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(sword(tier)));
-                else if (isSword(current)) mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(sword(tier)));
-                else if (isAxe(current)) mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(axe(tier)));
-            }
-            return;
-        }
-        if (mob instanceof AbstractSkeleton) {
-            if (isSword(current))
-                mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(sword(tier)));
-            return;
-        }
-        // Piglins and vindicators retain their native sword/axe or crossbow roles.
-        if (mob instanceof AbstractPiglin || mob instanceof Vindicator || mob instanceof Pillager) {
-            if (isSword(current))
-                mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(sword(tier)));
-            else if (isAxe(current))
-                mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(axe(tier)));
-        }
-    }
-
-    private static boolean isSword(ItemStack item) {
-        return item.is(Items.WOODEN_SWORD) || item.is(Items.STONE_SWORD) || item.is(Items.COPPER_SWORD)
-                || item.is(Items.GOLDEN_SWORD) || item.is(Items.IRON_SWORD) || item.is(Items.DIAMOND_SWORD)
-                || item.is(Items.NETHERITE_SWORD);
-    }
-
-    private static boolean isAxe(ItemStack item) {
-        return item.is(Items.WOODEN_AXE) || item.is(Items.STONE_AXE) || item.is(Items.COPPER_AXE)
-                || item.is(Items.GOLDEN_AXE) || item.is(Items.IRON_AXE) || item.is(Items.DIAMOND_AXE)
-                || item.is(Items.NETHERITE_AXE);
+        if (mob instanceof Pillager || current.is(Items.BOW) || current.is(Items.CROSSBOW)
+                || mob.getOffhandItem().is(Items.BOW) || mob.getOffhandItem().is(Items.CROSSBOW)) return;
+        if (mob instanceof Drowned && current.is(Items.TRIDENT)) return;
+        if (mob instanceof Zombie && distance <= MobDistanceCurve.BARE_SKELETON_DISTANCE) return;
+        boolean giveToEmptyHand = mob instanceof Zombie && current.isEmpty() && roll < .60f;
+        if (giveToEmptyHand || TOOL_TIERS.containsKey(current.getItem()))
+            mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(meleeTool(tier, mob.getRandom())));
     }
 
     private static net.minecraft.world.item.Item helmet(int tier) {
@@ -231,15 +242,6 @@ public final class MobEquipmentScaling {
         return switch (tier) { case 0 -> Items.LEATHER_BOOTS; case 1 -> Items.CHAINMAIL_BOOTS; case 2 -> Items.GOLDEN_BOOTS;
             case 3 -> Items.COPPER_BOOTS; case 5 -> Items.DIAMOND_BOOTS; case 6 -> Items.NETHERITE_BOOTS; default -> Items.IRON_BOOTS; };
     }
-    private static net.minecraft.world.item.Item sword(int tier) {
-        return switch (tier) { case 0 -> Items.WOODEN_SWORD; case 1 -> Items.STONE_SWORD; case 2 -> Items.GOLDEN_SWORD;
-            case 3 -> Items.COPPER_SWORD; case 5 -> Items.DIAMOND_SWORD; case 6 -> Items.NETHERITE_SWORD; default -> Items.IRON_SWORD; };
-    }
-    private static net.minecraft.world.item.Item axe(int tier) {
-        return switch (tier) { case 0 -> Items.WOODEN_AXE; case 1 -> Items.STONE_AXE; case 2 -> Items.GOLDEN_AXE;
-            case 3 -> Items.COPPER_AXE; case 5 -> Items.DIAMOND_AXE; case 6 -> Items.NETHERITE_AXE; default -> Items.IRON_AXE; };
-    }
-
     private static void enchantLoadout(Mob mob, double distance, int levelRoll) {
         int cost = MobDistanceCurve.enchantingTableLevel(distance);
         for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -255,17 +257,8 @@ public final class MobEquipmentScaling {
     }
 
     private static boolean isEnchantableMobEquipment(ItemStack stack) {
-        return isSword(stack) || isAxe(stack) || stack.is(Items.BOW) || stack.is(Items.CROSSBOW)
-                || stack.is(Items.TRIDENT) || stack.is(Items.LEATHER_HELMET) || stack.is(Items.LEATHER_CHESTPLATE)
-                || stack.is(Items.LEATHER_LEGGINGS) || stack.is(Items.LEATHER_BOOTS) || stack.is(Items.CHAINMAIL_HELMET)
-                || stack.is(Items.CHAINMAIL_CHESTPLATE) || stack.is(Items.CHAINMAIL_LEGGINGS) || stack.is(Items.CHAINMAIL_BOOTS)
-                || stack.is(Items.GOLDEN_HELMET) || stack.is(Items.GOLDEN_CHESTPLATE) || stack.is(Items.GOLDEN_LEGGINGS)
-                || stack.is(Items.GOLDEN_BOOTS) || stack.is(Items.COPPER_HELMET) || stack.is(Items.COPPER_CHESTPLATE)
-                || stack.is(Items.COPPER_LEGGINGS) || stack.is(Items.COPPER_BOOTS) || stack.is(Items.IRON_HELMET)
-                || stack.is(Items.IRON_CHESTPLATE) || stack.is(Items.IRON_LEGGINGS) || stack.is(Items.IRON_BOOTS)
-                || stack.is(Items.DIAMOND_HELMET) || stack.is(Items.DIAMOND_CHESTPLATE) || stack.is(Items.DIAMOND_LEGGINGS)
-                || stack.is(Items.DIAMOND_BOOTS) || stack.is(Items.NETHERITE_HELMET) || stack.is(Items.NETHERITE_CHESTPLATE)
-                || stack.is(Items.NETHERITE_LEGGINGS) || stack.is(Items.NETHERITE_BOOTS) || stack.is(Items.TURTLE_HELMET);
+        return stack.has(DataComponents.ENCHANTABLE) && (TOOL_TIERS.containsKey(stack.getItem())
+                || stack.is(Items.BOW) || stack.is(Items.CROSSBOW) || armorItemTier(stack.getItem()) >= 0);
     }
 
     private static void raiseSelectedEnchantmentLevels(ItemStack stack, double distance, int levelRoll) {
@@ -313,11 +306,10 @@ public final class MobEquipmentScaling {
             if (item == Items.TURTLE_HELMET) return .75;
         }
         if (slot == EquipmentSlot.MAINHAND) {
-            if (item == Items.NETHERITE_SWORD || item == Items.NETHERITE_AXE) return 2;
-            if (item == Items.DIAMOND_SWORD || item == Items.DIAMOND_AXE) return 1.5;
-            if (item == Items.IRON_SWORD || item == Items.IRON_AXE || item == Items.COPPER_SWORD || item == Items.COPPER_AXE) return .75;
-            if (item == Items.GOLDEN_SWORD || item == Items.GOLDEN_AXE || item == Items.STONE_SWORD || item == Items.STONE_AXE) return .5;
-            if (item == Items.WOODEN_SWORD || item == Items.WOODEN_AXE) return .25;
+            Integer tier = TOOL_TIERS.get(item);
+            if (tier != null) return switch (tier) {
+                case 6 -> 2; case 5 -> 1.5; case 3, 4 -> .75; case 1, 2 -> .5; default -> .25;
+            };
         }
         return 0;
     }
@@ -336,5 +328,14 @@ public final class MobEquipmentScaling {
     public static boolean shouldLeaveUndamaged(Mob mob, ItemStack item) {
         float chance = undamagedDropChance(mob, item);
         return chance > 0 && mob.getRandom().nextFloat() < chance;
+    }
+
+    public static float equipmentDropChance(float vanilla) {
+        return vanilla > 0 && vanilla < 1 ? Math.min(1, vanilla + .065f) : vanilla;
+    }
+
+    public static int equipmentDropDamage(Mob mob, ItemStack item, int vanillaDamage) {
+        if (!item.isDamageableItem()) return vanillaDamage;
+        return shouldLeaveUndamaged(mob, item) ? 0 : mob.getRandom().nextInt(item.getMaxDamage() / 2 + 1);
     }
 }

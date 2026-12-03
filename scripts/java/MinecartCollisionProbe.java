@@ -83,11 +83,13 @@ public final class MinecartCollisionProbe implements ModInitializer {
         level.addNewPlayer(rider);
 
         AbstractMinecart cart = cart(spawn, 0.0);
-        checkNativeDamage(cart, spawn, .99, 0.0F);
-        checkNativeDamage(cart, spawn, 1.0, 1.0F);
-        checkNativeDamage(cart, spawn, 1.5, 2.0F);
-        checkNativeDamage(cart, spawn, 2.0, 3.0F);
-        checks.add("native_behavior_pickup_thresholds_0.99_1_1.5_2=true");
+        checkNativeDamage(cart, spawn, .499999, 0.0F);
+        checkNativeDamage(cart, spawn, .5, 1.0F);
+        checkNativeDamage(cart, spawn, .75, 2.25F);
+        checkNativeDamage(cart, spawn, 1.0, 4.0F);
+        checkNativeDamage(cart, spawn, 1.5, 9.0F);
+        checkNativeDamage(cart, spawn, 2.0, 16.0F);
+        checks.add("native_behavior_quadratic_damage_half_block_threshold=true");
         checkManualFastMount(cart, spawn);
         checkPassengerImmunityAndBehaviorPaths(cart, spawn);
 
@@ -98,9 +100,10 @@ public final class MinecartCollisionProbe implements ModInitializer {
     }
 
     private void checkMath() {
-        require(MinecartCollision.damage(.999999) == 0.0F, "below-threshold math");
-        require(MinecartCollision.damage(1.0) == 1.0F && MinecartCollision.damage(1.5) == 2.0F
-                && MinecartCollision.damage(2.0) == 3.0F, "damage step boundaries");
+        require(MinecartCollision.damage(.499999) == 0.0F, "below-threshold math");
+        require(MinecartCollision.damage(.5) == 1.0F && MinecartCollision.damage(.75) == 2.25F
+                && MinecartCollision.damage(1.0) == 4.0F && MinecartCollision.damage(1.5) == 9.0F
+                && MinecartCollision.damage(2.0) == 16.0F, "quadratic damage boundaries");
         require(MinecartCollision.damage(Double.NaN) == 0.0F
                 && MinecartCollision.damage(Double.POSITIVE_INFINITY) == 0.0F, "non-finite velocity math");
         Vec3 impulse = MinecartCollision.knockback(new Vec3(2, 0, 0));
@@ -168,7 +171,7 @@ public final class MinecartCollisionProbe implements ModInitializer {
         fromCartPush.setPos(cart.getX() + .3, cart.getY(), cart.getZ());
         cart.setDeltaMovement(fastVelocity);
         cart.push(fromCartPush);
-        require(close(20.0F - fromCartPush.getHealth(), 3.0F)
+        require(close(20.0F - fromCartPush.getHealth(), 16.0F)
                         && cart.getDeltaMovement().equals(fastVelocity),
                 "external target is damaged and cart velocity survives AbstractMinecart.push");
         fromCartPush.discard();
@@ -177,7 +180,7 @@ public final class MinecartCollisionProbe implements ModInitializer {
         fromEntityPush.setPos(cart.getX() + .3, cart.getY(), cart.getZ());
         cart.setDeltaMovement(fastVelocity);
         fromEntityPush.push(cart);
-        require(close(20.0F - fromEntityPush.getHealth(), 3.0F)
+        require(close(20.0F - fromEntityPush.getHealth(), 16.0F)
                         && cart.getDeltaMovement().equals(fastVelocity),
                 "external target is damaged and cart velocity survives entity-side push");
         fromEntityPush.discard();
@@ -189,7 +192,7 @@ public final class MinecartCollisionProbe implements ModInitializer {
             boolean result = oldBehavior
                     ? new OldMinecartBehavior(cart).pushAndPickupEntities()
                     : new NewMinecartBehavior(cart).pushAndPickupEntities();
-            require(close(20.0F - target.getHealth(), 3.0F) && target.getVehicle() != cart
+            require(close(20.0F - target.getHealth(), 16.0F) && target.getVehicle() != cart
                             && cart.getDeltaMovement().equals(fastVelocity),
                     (oldBehavior ? "old" : "new") + " native auto-pickup damages external target and preserves cart velocity");
             target.discard();
@@ -208,7 +211,7 @@ public final class MinecartCollisionProbe implements ModInitializer {
         float before = armored.getHealth();
         cart.push(armored);
         float loss = before - armored.getHealth();
-        require(loss > 0 && loss < 3.0F, "native damage ignored armor: " + loss);
+        require(loss > 0 && loss < 16.0F, "native damage ignored armor: " + loss);
         checks.add("armor_reduces_native_impact_damage=true");
         armored.discard();
     }

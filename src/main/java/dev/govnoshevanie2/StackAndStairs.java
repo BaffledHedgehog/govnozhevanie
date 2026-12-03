@@ -50,7 +50,7 @@ public final class StackAndStairs {
                     "bucket", "writable_book", "written_book", "goat_horn", "saddle", "totem_of_undying", "cake",
                     "potion", "splash_potion", "lingering_potion", "ominous_bottle",
                     "mushroom_stew", "rabbit_stew", "beetroot_soup", "suspicious_stew",
-                    "enchanted_book", "hay_block", "spyglass" -> true;
+                    "enchanted_book", "hay_block", "spyglass", "beehive", "bee_nest" -> true;
             default -> path.startsWith("music_disc_") || path.endsWith("_boat") || path.endsWith("_chest_boat") || path.endsWith("_raft")
                     || path.endsWith("_bucket") || path.endsWith("_horse_armor")
                     || path.endsWith("_nautilus_armor") || path.endsWith("_harness")

@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket.AttributeSnapshot;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 import net.minecraft.network.protocol.Packet;
@@ -40,9 +41,11 @@ public final class PhaseleonPresentation implements PolymerEntity {
     private static final class Viewer {
         final PhaseSoundGate sounds;
         int flags;
-        Viewer(double distance, int flags) {
+        boolean equipmentVisible;
+        Viewer(double distance, int flags, boolean equipmentVisible) {
             this.sounds = new PhaseSoundGate(distance);
             this.flags = flags;
+            this.equipmentVisible = equipmentVisible;
         }
     }
 
@@ -106,9 +109,18 @@ public final class PhaseleonPresentation implements PolymerEntity {
 
     @Override public List<Pair<EquipmentSlot, ItemStack>> getPolymerVisibleEquipment(
             List<Pair<EquipmentSlot, ItemStack>> items, ServerPlayer viewer) {
-        // The spectral form has no separately rendered gear that could reveal it beyond 7 blocks.
-        // Real equipment, attributes and drops remain on the original server zombie.
-        return items.stream().map(pair -> Pair.of(pair.getFirst(), ItemStack.EMPTY)).toList();
+        // Keep the native equipment on the server, but only expose its mannequin layers nearby.
+        // Vanilla invisibility leaves armor visible, so explicitly clear the packet slots.
+        // TelescopeVision can reveal the mob and its equipment to the lifescoper.
+        if (!equipmentVisible(viewer)) {
+            return items.stream().map(pair -> Pair.of(pair.getFirst(), ItemStack.EMPTY)).toList();
+        }
+        return items;
+    }
+
+    private boolean equipmentVisible(ServerPlayer viewer) {
+        return TelescopeVision.isTarget(viewer, zombie)
+                || !zombie.isInvisible() && distanceSquared(viewer) < 49;
     }
 
     private double distanceSquared(ServerPlayer viewer) {
@@ -146,13 +158,22 @@ public final class PhaseleonPresentation implements PolymerEntity {
             int flags = clientFlags(distance * distance);
             var state = viewers.get(player.getUUID());
             if (state == null) {
-                state = new Viewer(distance, flags);
+                state = new Viewer(distance, flags, equipmentVisible(player));
                 viewers.put(player.getUUID(), state);
             } else if (state.flags != flags) {
                 state.flags = flags;
                 player.connection.send(new ClientboundSetEntityDataPacket(zombie.getId(), List.of(
                         SynchedEntityData.DataValue.create(Model.FLAGS,
                                 flags(player, zombie.getEntityData().get(Model.FLAGS))))));
+            }
+            boolean equipmentVisible = equipmentVisible(player);
+            if (state.equipmentVisible != equipmentVisible) {
+                state.equipmentVisible = equipmentVisible;
+                var equipment = java.util.Arrays.stream(EquipmentSlot.values())
+                        .map(slot -> Pair.of(slot, zombie.getItemBySlot(slot))).toList();
+                if (!equipmentVisible) equipment = equipment.stream()
+                        .map(pair -> Pair.of(pair.getFirst(), ItemStack.EMPTY)).toList();
+                player.connection.send(new ClientboundSetEquipmentPacket(zombie.getId(), equipment));
             }
             var sound = state.sounds.update(distance, now);
             if (sound != PhaseSoundGate.Sound.NONE) {

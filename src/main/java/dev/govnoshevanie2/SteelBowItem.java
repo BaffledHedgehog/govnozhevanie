@@ -29,15 +29,21 @@ public final class SteelBowItem extends BowItem implements PolymerItem {
     @Override protected void shootProjectile(LivingEntity shooter, Projectile projectile, int index,
                                               float velocity, float inaccuracy, float angle,
                                               LivingEntity target) {
-        // Preserve vanilla's partial-draw curve and scale the resulting launch velocity once.
+        // Keep native ammo, critical-hit and damage handling; change launch speed only.
         super.shootProjectile(shooter, projectile, index, scaledProjectileVelocity(velocity), inaccuracy, angle, target);
     }
 
     static int normalizeDrawTicks(int elapsedTicks) {
-        return Math.min(20, Math.max(0, elapsedTicks) * 20 / DRAW_TICKS);
+        return Math.clamp(elapsedTicks, 0, DRAW_TICKS) * 20 / DRAW_TICKS;
     }
 
-    static float scaledProjectileVelocity(float vanillaVelocity) { return vanillaVelocity * VELOCITY_SCALE; }
+    static float scaledProjectileVelocity(float vanillaVelocity) {
+        // Native power is (t*t + 2*t)/3. Recover t, then use a quadratic draw curve
+        // while retaining exactly the previous 7.5 blocks/tick maximum at full draw.
+        double power = Math.clamp(vanillaVelocity / 3.0, 0.0, 1.0);
+        double draw = Math.sqrt(1.0 + 3.0 * power) - 1.0;
+        return (float) (3.0 * VELOCITY_SCALE * draw * draw);
+    }
 
     @Override public int getUseDuration(ItemStack stack, LivingEntity entity) { return 72_000; }
     @Override public Item getPolymerItem(ItemStack stack, PacketContext context) { return Items.BOW; }

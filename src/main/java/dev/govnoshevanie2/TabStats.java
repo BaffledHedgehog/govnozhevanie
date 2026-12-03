@@ -48,14 +48,16 @@ public final class TabStats {
 
     public static void initialize() {
         ServerTickEvents.END_SERVER_TICK.register(TabStats::tick);
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> TabLatency.join(handler));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            TabLatency.disconnect(handler);
             HEADERS.remove(handler);
             SCORES.remove(handler.player.getUUID());
             Objective objective = server.getScoreboard().getObjective("gv2_tab_stats");
             if (objective != null) server.getScoreboard().resetSinglePlayerScore(handler.player, objective);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-            if (owner == server) clear();
+            if (owner == server) { clear(); TabLatency.clear(); }
         });
     }
 
@@ -92,7 +94,7 @@ public final class TabStats {
                 HEADERS.put(connection, header);
             }
             int health = (int) Math.ceil(player.getHealth() + player.getAbsorptionAmount());
-            int ping = Math.max(-1, connection.latency());
+            int ping = TabLatency.ping(connection, now);
             DisplayState state = new DisplayState(health, ping);
             UUID id = player.getUUID();
             if (!state.equals(SCORES.get(id))) {

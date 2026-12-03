@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 /** Persistent variant of the original zombie: no replacement entity, UUID or AI reset. */
 public final class PhaseleonZombie {
     private static final MobVariant VARIANT = new MobVariant("phaseleon_zombie", "phaseleon_health_initialized", EntityTypes.ZOMBIE);
+    private static final Identifier SPEED = Govnoshevanie2.id("phaseleon_speed");
 
     private PhaseleonZombie() {}
 
@@ -36,6 +38,11 @@ public final class PhaseleonZombie {
             var maximum = zombie.getAttribute(Attributes.MAX_HEALTH);
             maximum.removeModifier(Identifier.withDefaultNamespace("leader_zombie_bonus"));
             VARIANT.health(zombie, 40, ratio);
+            var speed = zombie.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (!speed.hasModifier(SPEED)) {
+                speed.addPermanentModifier(new AttributeModifier(SPEED, .3,
+                        AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            }
             PolymerEntityUtils.setPolymerEntity(zombie, new PhaseleonPresentation(zombie));
         }
     }

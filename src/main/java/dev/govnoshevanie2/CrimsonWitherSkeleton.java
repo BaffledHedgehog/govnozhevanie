@@ -1,5 +1,7 @@
 package dev.govnoshevanie2;
 
+import eu.pb4.polymer.core.api.entity.PolymerEntity;
+import eu.pb4.polymer.core.api.entity.PolymerEntityUtils;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
@@ -21,6 +23,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -30,7 +34,7 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 
-/** The old native skeleton equipment visual, with persistent selection and server-owned danmaku. */
+/** Persistent crimson skeleton variant with server-owned danmaku and client equipment cosmetics. */
 public final class CrimsonWitherSkeleton {
     private static final MobVariant VARIANT = new MobVariant("crimson_wither_skeleton", "crimson_health_initialized", EntityTypes.WITHER_SKELETON);
     private static final net.minecraft.resources.Identifier SPEED = Govnoshevanie2.id("crimson_speed");
@@ -47,25 +51,28 @@ public final class CrimsonWitherSkeleton {
         var speed = skeleton.getAttribute(Attributes.MOVEMENT_SPEED);
         if(!speed.hasModifier(SPEED))speed.addPermanentModifier(new AttributeModifier(SPEED,-.3,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         skeleton.getAttribute(Attributes.ARMOR).setBaseValue(20);
-        var head = new ItemStack(Items.STICK);
-        head.set(DataComponents.ITEM_MODEL, Govnoshevanie2.id("crimson_skeleton_head"));
-        var armor = new ItemStack(Items.STICK);
-        armor.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.CHEST)
-                .setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, Govnoshevanie2.id("crimson_wither_skeleton")))
-                .setDamageOnHurt(false).build());
-        skeleton.setItemSlot(EquipmentSlot.HEAD, head);
-        skeleton.setItemSlot(EquipmentSlot.CHEST, armor);
+        var oldHead = skeleton.getItemBySlot(EquipmentSlot.HEAD);
+        if (isCrimsonHeadCosmetic(oldHead)) {
+            skeleton.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+            skeleton.setDropChance(EquipmentSlot.HEAD, .085f);
+        }
+        var oldChest = skeleton.getItemBySlot(EquipmentSlot.CHEST);
+        if (isCrimsonChestCosmetic(oldChest)) {
+            skeleton.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+            skeleton.setDropChance(EquipmentSlot.CHEST, .085f);
+        }
         if(!skeleton.getMainHandItem().is(Items.NETHERITE_SWORD))
             skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_SWORD));
-        skeleton.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-        skeleton.setDropChance(EquipmentSlot.HEAD, 0);
-        skeleton.setDropChance(EquipmentSlot.CHEST, 0);
+        if (!(PolymerEntity.get(skeleton) instanceof CrimsonPresentation))
+            PolymerEntityUtils.setPolymerEntity(skeleton, new CrimsonPresentation(skeleton));
         var states = ACTIVE.computeIfAbsent((ServerLevel) skeleton.level(), ignored -> new IdentityHashMap<>());
         var previous = states.put(skeleton, new State(skeleton));
         if (previous != null) previous.close();
     }
 
     public static void initialize() {
+        PolymerEntityUtils.registerPolymerEntityConstructor(EntityTypes.WITHER_SKELETON,
+                skeleton -> isCrimson(skeleton) ? new CrimsonPresentation(skeleton) : null);
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim, source, amount) -> canDamage(source.getEntity(), victim));
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             var states = ACTIVE.get(level);
@@ -89,6 +96,64 @@ public final class CrimsonWitherSkeleton {
             if (states != null) states.values().forEach(State::close);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> ACTIVE.clear());
+    }
+
+    private static boolean isCrimsonHeadCosmetic(ItemStack stack) {
+        return stack.is(Items.STICK)
+                && Govnoshevanie2.id("crimson_skeleton_head").equals(stack.get(DataComponents.ITEM_MODEL));
+    }
+
+    private static boolean isCrimsonChestCosmetic(ItemStack stack) {
+        var equippable = stack.get(DataComponents.EQUIPPABLE);
+        var asset = ResourceKey.create(EquipmentAssets.ROOT_ID, Govnoshevanie2.id("crimson_wither_skeleton"));
+        return stack.is(Items.STICK) && equippable != null && equippable.assetId().filter(asset::equals).isPresent();
+    }
+
+    private static final class CrimsonPresentation implements PolymerEntity {
+        private final WitherSkeleton skeleton;
+        private CrimsonPresentation(WitherSkeleton skeleton) { this.skeleton = skeleton; }
+
+        @Override public net.minecraft.world.entity.EntityType<?> getPolymerEntityType(PacketContext context) {
+            return EntityTypes.WITHER_SKELETON;
+        }
+
+        @Override public List<Pair<EquipmentSlot, ItemStack>> getPolymerVisibleEquipment(
+                List<Pair<EquipmentSlot, ItemStack>> items,
+                net.minecraft.server.level.ServerPlayer viewer) {
+            var result = new ArrayList<>(items);
+            boolean hasHead = false, hasChest = false;
+            for (int i = 0; i < result.size(); i++) {
+                var pair = result.get(i);
+                if (pair.getFirst() == EquipmentSlot.HEAD) {
+                    hasHead = true;
+                    if (pair.getSecond().isEmpty()) result.set(i, Pair.of(EquipmentSlot.HEAD, crimsonHead()));
+                } else if (pair.getFirst() == EquipmentSlot.CHEST) {
+                    hasChest = true;
+                    if (pair.getSecond().isEmpty()) result.set(i, Pair.of(EquipmentSlot.CHEST, crimsonChest()));
+                }
+            }
+            // Equipment packets can contain only the changed hand. Never overwrite actual
+            // armor in omitted slots while supplying otherwise absent cosmetic layers.
+            if (!hasHead && skeleton.getItemBySlot(EquipmentSlot.HEAD).isEmpty())
+                result.add(Pair.of(EquipmentSlot.HEAD, crimsonHead()));
+            if (!hasChest && skeleton.getItemBySlot(EquipmentSlot.CHEST).isEmpty())
+                result.add(Pair.of(EquipmentSlot.CHEST, crimsonChest()));
+            return result;
+        }
+
+        private static ItemStack crimsonHead() {
+            var item = new ItemStack(Items.STICK);
+            item.set(DataComponents.ITEM_MODEL, Govnoshevanie2.id("crimson_skeleton_head"));
+            return item;
+        }
+
+        private static ItemStack crimsonChest() {
+            var item = new ItemStack(Items.STICK);
+            item.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.CHEST)
+                    .setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, Govnoshevanie2.id("crimson_wither_skeleton")))
+                    .setDamageOnHurt(false).build());
+            return item;
+        }
     }
 
     static boolean canDamage(Entity attacker, Entity victim) {

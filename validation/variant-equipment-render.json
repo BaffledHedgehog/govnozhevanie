@@ -1,0 +1,107 @@
+{
+  "status": "PASS",
+  "real_client": "vanilla renderer",
+  "captures": [
+    "phase-near",
+    "phase-far",
+    "phase-return-near",
+    "phase-far-scope",
+    "phase-near-invisible",
+    "crimson-bare",
+    "crimson-armored",
+    "crimson-partial-hand-update",
+    "crimson-head-removed"
+  ],
+  "client_shader_errors": false,
+  "world_and_ledger_saved": true,
+  "client_equipment_assertions": true,
+  "stages": {
+    "phase-near": [
+      "camera=(8.5, 201.61999988555908, 11.555351977342243)",
+      "entity=net.minecraft.client.entity.ClientMannequin id=29 pos=(8.5, 200.0, 15.0)",
+      "head=minecraft:diamond_helmet",
+      "chest=minecraft:diamond_chestplate",
+      "legs=minecraft:diamond_leggings",
+      "feet=minecraft:diamond_boots",
+      "mainhand=minecraft:diamond_sword"
+    ],
+    "phase-far": [
+      "camera=(8.5, 201.61999988555908, 6.522641920975616)",
+      "entity=net.minecraft.client.entity.ClientMannequin id=29 pos=(8.5, 200.0, 15.0)",
+      "mainhand=empty",
+      "head=empty",
+      "chest=empty",
+      "legs=empty",
+      "feet=empty",
+      "offhand=empty"
+    ],
+    "phase-return-near": [
+      "camera=(8.5, 201.61999988555908, 11.555351977342243)",
+      "entity=net.minecraft.client.entity.ClientMannequin id=29 pos=(8.5, 200.0, 15.0)",
+      "head=minecraft:diamond_helmet",
+      "chest=minecraft:diamond_chestplate",
+      "legs=minecraft:diamond_leggings",
+      "feet=minecraft:diamond_boots",
+      "mainhand=minecraft:diamond_sword"
+    ],
+    "phase-far-scope": [
+      "camera=(8.5, 201.61999988555908, 6.522641920975616)",
+      "entity=net.minecraft.client.entity.ClientMannequin id=29 pos=(8.5, 200.0, 15.0)",
+      "head=minecraft:diamond_helmet",
+      "chest=minecraft:diamond_chestplate",
+      "legs=minecraft:diamond_leggings",
+      "feet=minecraft:diamond_boots",
+      "mainhand=minecraft:diamond_sword"
+    ],
+    "phase-near-invisible": [
+      "camera=(8.5, 201.61999988555908, 11.555351977342243)",
+      "entity=net.minecraft.client.entity.ClientMannequin id=29 pos=(8.5, 200.0, 15.0)",
+      "mainhand=empty",
+      "head=empty",
+      "chest=empty",
+      "legs=empty",
+      "feet=empty",
+      "offhand=empty"
+    ],
+    "crimson-bare": [
+      "camera=(8.5, 201.61999988555908, 11.555351977342243)",
+      "entity=net.minecraft.world.entity.monster.skeleton.WitherSkeleton id=41 pos=(8.5, 200.0, 15.0)",
+      "head=minecraft:stick|model=govnoshevanie2:crimson_skeleton_head",
+      "chest=minecraft:stick|asset=govnoshevanie2:crimson_wither_skeleton",
+      "mainhand=minecraft:netherite_sword",
+      "offhand=empty",
+      "legs=empty",
+      "feet=empty"
+    ],
+    "crimson-armored": [
+      "camera=(8.5, 201.61999988555908, 11.555351977342243)",
+      "entity=net.minecraft.world.entity.monster.skeleton.WitherSkeleton id=41 pos=(8.5, 200.0, 15.0)",
+      "head=minecraft:diamond_helmet",
+      "chest=minecraft:diamond_chestplate",
+      "legs=minecraft:diamond_leggings",
+      "feet=minecraft:diamond_boots",
+      "mainhand=minecraft:netherite_sword",
+      "offhand=empty"
+    ],
+    "crimson-partial-hand-update": [
+      "camera=(8.5, 201.61999988555908, 11.555351977342243)",
+      "entity=net.minecraft.world.entity.monster.skeleton.WitherSkeleton id=41 pos=(8.5, 200.0, 15.0)",
+      "head=minecraft:diamond_helmet",
+      "chest=minecraft:diamond_chestplate",
+      "legs=minecraft:diamond_leggings",
+      "feet=minecraft:diamond_boots",
+      "mainhand=minecraft:netherite_sword",
+      "offhand=empty"
+    ],
+    "crimson-head-removed": [
+      "camera=(8.5, 201.61999988555908, 11.555351977342243)",
+      "entity=net.minecraft.world.entity.monster.skeleton.WitherSkeleton id=41 pos=(8.5, 200.0, 15.0)",
+      "head=minecraft:stick|model=govnoshevanie2:crimson_skeleton_head",
+      "chest=minecraft:diamond_chestplate",
+      "legs=minecraft:diamond_leggings",
+      "feet=minecraft:diamond_boots",
+      "mainhand=minecraft:netherite_sword",
+      "offhand=empty"
+    ]
+  }
+}

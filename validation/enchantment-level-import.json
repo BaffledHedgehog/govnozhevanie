@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "unchanged_source_values": true,
+  "keys": 245,
+  "min_level": 11,
+  "max_level": 255,
+  "locales": [
+    "ru_ru",
+    "en_us"
+  ]
+}

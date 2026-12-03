@@ -2,6 +2,7 @@ package dev.govnoshevanie2;
 
 import dev.govnoshevanie2.mixin.SkeletonWeaponGoalAccess;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.component.DataComponents;
@@ -125,17 +126,34 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
             custom = EntityTypes.ZOMBIE.create(overworld, EntitySpawnReason.COMMAND);
             require(custom != null, "custom variant fixture entity is created");
             custom.load(net.minecraft.world.level.storage.TagValueInput.create(ProblemReporter.DISCARDING,
-                    overworld.registryAccess(), summonMarker()));
+                    overworld.registryAccess(), processedVariantMarker()));
             custom.setPos(10_000, 80, 0);
             PhaseleonZombie.prepareTracking(custom);
             require(PhaseleonZombie.isPhase(custom), "forced Phaseleon attachment is selected");
+            var suppliedHelmet = new ItemStack(Items.IRON_HELMET);
+            suppliedHelmet.setDamageValue(7);
+            suppliedHelmet.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("native fixture marker"));
+            custom.setItemSlot(EquipmentSlot.HEAD, suppliedHelmet);
             MobEquipmentScaling.captureSpawnDistance(custom);
             MobEquipmentScaling.initializeAtTracking(custom);
-            require(custom.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
-                            && custom.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
-                            && custom.getItemBySlot(EquipmentSlot.LEGS).isEmpty()
-                            && custom.getItemBySlot(EquipmentSlot.FEET).isEmpty(),
-                    "custom zombie variant is excluded from distance armor");
+            require(custom.getItemBySlot(EquipmentSlot.HEAD).is(Items.IRON_HELMET)
+                            && custom.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE)
+                            && custom.getItemBySlot(EquipmentSlot.LEGS).is(Items.IRON_LEGGINGS)
+                            && custom.getItemBySlot(EquipmentSlot.FEET).is(Items.IRON_BOOTS),
+                    "legacy processed Phaseleon receives one migrated full armor set");
+            require(custom.getItemBySlot(EquipmentSlot.HEAD).getDamageValue() == 7
+                            && suppliedHelmet.get(DataComponents.CUSTOM_NAME).equals(
+                            custom.getItemBySlot(EquipmentSlot.HEAD).get(DataComponents.CUSTOM_NAME)),
+                    "variant migration replaced equal-tier supplied armor components");
+            var phaseGear = copyEquipment(custom);
+            double phaseSpeed = custom.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            require(custom.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)
+                    .getModifier(Govnoshevanie2.id("phaseleon_speed")).amount() == .3, "Phaseleon speed bonus");
+            PhaseleonZombie.prepareTracking(custom);
+            MobEquipmentScaling.initializeAtTracking(custom);
+            require(equipmentMatches(phaseGear, custom) && phaseSpeed == custom.getAttributeValue(
+                    net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED), "Phaseleon retracking rerolled gear or stacked speed");
+            checkCrimsonEquipment(nether);
             require(MobEquipmentScaling.scaleExperience(custom, 100) == 100,
                     "custom variant XP is excluded from equipment scaling");
             require(baseExperience(custom, overworld) == 100,
@@ -170,6 +188,7 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
             require(!lowGear.isDamageableItem() || lowGear.getDamageValue() == 0,
                     "drop fixture preserves an initially undamaged item");
             nativeEquipmentDrop(server.overworld());
+            nativeFreshEquipment(server.overworld());
         } finally {
             discard(near); discard(far); discard(endSkeleton); discard(custom); discard(netherZombie);
             discard(iron); discard(diamond); discard(heavy); discard(reloaded);
@@ -310,6 +329,70 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
                 : hasGoal(skeleton, MeleeAttackGoal.class) && !hasGoal(skeleton, RangedBowAttackGoal.class);
     }
 
+    private static CompoundTag processedVariantMarker() {
+        var tag = summonMarker();
+        var data = tag.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY);
+        data.putBoolean("govnoshevanie2:distance_mob_equipment_processed", true);
+        tag.put(AttachmentTarget.NBT_ATTACHMENT_KEY, data);
+        return tag;
+    }
+
+    private static void checkCrimsonEquipment(ServerLevel level) {
+        var mob = EntityTypes.WITHER_SKELETON.create(level, EntitySpawnReason.COMMAND);
+        var marker = new CompoundTag(); CrimsonWitherSkeleton.prepareSummon(marker);
+        var data = marker.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY);
+        data.putBoolean("govnoshevanie2:distance_mob_equipment_processed", true);
+        marker.put(AttachmentTarget.NBT_ATTACHMENT_KEY, data);
+        mob.load(net.minecraft.world.level.storage.TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), marker));
+        mob.setPos(10_000, 80, 0);
+        try {
+            var legacyHead = new ItemStack(Items.STICK);
+            legacyHead.set(DataComponents.ITEM_MODEL, Govnoshevanie2.id("crimson_skeleton_head"));
+            mob.setItemSlot(EquipmentSlot.HEAD, legacyHead); mob.setDropChance(EquipmentSlot.HEAD, 0);
+            CrimsonWitherSkeleton.prepareTracking(mob);
+            require(mob.getItemBySlot(EquipmentSlot.HEAD).isEmpty(), "legacy cosmetic must not occupy real helmet slot");
+            MobEquipmentScaling.captureSpawnDistance(mob); MobEquipmentScaling.initializeAtTracking(mob);
+            require(mob.getItemBySlot(EquipmentSlot.HEAD).is(Items.IRON_HELMET)
+                    && mob.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE)
+                    && mob.getMainHandItem().is(Items.NETHERITE_SWORD), "crimson armor/mandatory sword");
+            var gear = copyEquipment(mob); CrimsonWitherSkeleton.prepareTracking(mob);
+            MobEquipmentScaling.initializeAtTracking(mob);
+            require(equipmentMatches(gear, mob), "crimson retracking erased real equipment");
+            var presentation = eu.pb4.polymer.core.api.entity.PolymerEntity.get(mob);
+            var partial = presentation.getPolymerVisibleEquipment(java.util.List.of(
+                    com.mojang.datafixers.util.Pair.of(EquipmentSlot.MAINHAND, mob.getMainHandItem())), null);
+            require(partial.size() == 1, "partial hand packet overwrote real armor with cosmetics");
+            require(MobEquipmentScaling.scaleExperience(mob, 500) == 500, "crimson fixed XP changed");
+        } finally { mob.discard(); }
+    }
+
+    private static void nativeFreshEquipment(ServerLevel level) {
+        require(Math.abs(MobEquipmentScaling.equipmentDropChance(.085f) - .15f) < .00001,
+                "default equipment drop chance must be fifteen percent");
+        require(MobEquipmentScaling.equipmentDropChance(0) == 0
+                && MobEquipmentScaling.equipmentDropChance(1) == 1
+                && MobEquipmentScaling.equipmentDropChance(2) == 2, "zero and guaranteed drop chances changed");
+        var area = new AABB(14, 160, 14, 19, 165, 19);
+        for (int seed = 0; seed < 16; seed++) {
+            Zombie mob = createZombie(level, 16.5);
+            try {
+                mob.setPos(16.5, 162, 16.5); level.addFreshEntity(mob);
+                var helmet = new ItemStack(Items.IRON_HELMET);
+                helmet.setDamageValue(helmet.getMaxDamage() - 1);
+                mob.setItemSlot(EquipmentSlot.HEAD, helmet); mob.setDropChance(EquipmentSlot.HEAD, 1);
+                mob.getRandom().setSeed(mixedSeed(seed));
+                ((dev.govnoshevanie2.probe.mixin.MobEquipmentDropAccess)mob)
+                        .gv2$dropCustomDeathLoot(level, level.damageSources().generic(), true);
+                require(mob.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
+                        && helmet.getDamageValue() <= helmet.getMaxDamage() / 2,
+                        "native equipment drop did not retain at least half durability");
+            } finally {
+                for (var drop : level.getEntitiesOfClass(ItemEntity.class, area)) drop.discard();
+                mob.discard();
+            }
+        }
+    }
+
     private static void nativeEquipmentDrop(ServerLevel level) {
         BlockPos spawn = new BlockPos(8, 160, 8);
         int fixtureChunkX = (spawn.getX() + 8) >> 4;
@@ -443,13 +526,13 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
         return false;
     }
 
-    private static ItemStack[] copyEquipment(Skeleton skeleton) {
+    private static ItemStack[] copyEquipment(net.minecraft.world.entity.Mob skeleton) {
         return new ItemStack[]{skeleton.getItemBySlot(EquipmentSlot.HEAD).copy(),
                 skeleton.getItemBySlot(EquipmentSlot.CHEST).copy(), skeleton.getItemBySlot(EquipmentSlot.LEGS).copy(),
                 skeleton.getItemBySlot(EquipmentSlot.FEET).copy(), skeleton.getMainHandItem().copy()};
     }
 
-    private static boolean equipmentMatches(ItemStack[] expected, Skeleton actual) {
+    private static boolean equipmentMatches(ItemStack[] expected, net.minecraft.world.entity.Mob actual) {
         return ItemStack.matches(expected[0], actual.getItemBySlot(EquipmentSlot.HEAD))
                 && ItemStack.matches(expected[1], actual.getItemBySlot(EquipmentSlot.CHEST))
                 && ItemStack.matches(expected[2], actual.getItemBySlot(EquipmentSlot.LEGS))

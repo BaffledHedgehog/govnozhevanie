@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "pending, raw RTT, stale/invalid samples, reconnect identities and disconnect cleanup",
+    "beehive and bee nest: 64 with bees, exact component comparison, save/restore and wire max stack",
+    "all 50 vanilla tool variants reachable, including all 7 materials and utility tools; no mace/custom content",
+    "actual delayed client transaction RTT\u003d136 ms; TAB\u003d140 ms despite vanilla estimate\u003d20 ms"
+  ],
+  "status": "PASS",
+  "error": ""
+}

@@ -1,0 +1,55 @@
+{
+  "shots": [
+    {
+      "critical": false,
+      "draw_ticks": 6,
+      "native_speed": 0.30042439928456716,
+      "expected_speed": 0.30000000000000004,
+      "base_damage": 2.0
+    },
+    {
+      "critical": false,
+      "draw_ticks": 15,
+      "native_speed": 1.8537184794218315,
+      "expected_speed": 1.875,
+      "base_damage": 2.0
+    },
+    {
+      "critical": false,
+      "draw_ticks": 21,
+      "native_speed": 3.670575339430777,
+      "expected_speed": 3.6749999999999994,
+      "base_damage": 2.0
+    },
+    {
+      "critical": false,
+      "draw_ticks": 27,
+      "native_speed": 6.036847729401636,
+      "expected_speed": 6.075,
+      "base_damage": 2.0
+    },
+    {
+      "critical": false,
+      "draw_ticks": 29,
+      "native_speed": 6.677150896613351,
+      "expected_speed": 6.76875,
+      "base_damage": 2.0
+    },
+    {
+      "critical": true,
+      "draw_ticks": 30,
+      "native_speed": 7.398558577299345,
+      "expected_speed": 7.5,
+      "base_damage": 2.0
+    },
+    {
+      "critical": true,
+      "draw_ticks": 45,
+      "native_speed": 7.431146840419622,
+      "expected_speed": 7.5,
+      "base_damage": 2.0
+    }
+  ],
+  "status": "PASS",
+  "error": ""
+}

@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "checks": [
+    "all 50 vanilla tools reachable; no mace or custom weapons",
+    "native skeleton AI, left-hand bow recovery, dimensions and reload",
+    "one-time Phaseleon and Crimson equipment migration; retracking preserves equipment",
+    "equal-tier armor retains damage and custom components",
+    "Phaseleon speed bonus does not stack; fixed variant XP preserved",
+    "Crimson mandatory netherite sword and partial equipment packet safety",
+    "default drop chance 0.085 to 0.15; zero and guaranteed chances preserved",
+    "16 native drops retain at least half durability; native Vanishing and picked-up equipment behavior preserved"
+  ]
+}

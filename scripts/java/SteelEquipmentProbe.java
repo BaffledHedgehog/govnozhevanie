@@ -239,9 +239,9 @@ public final class SteelEquipmentProbe implements ModInitializer {
 
     private void checkPartialDrawArrow(ServerLevel level) {
         var partial = arrowsOwnedBy(level, bowActor);
-        require(!partial.isEmpty() && partial.getFirst().getDeltaMovement().length() > 2.5
-                        && partial.getFirst().getDeltaMovement().length() < 4.0,
-                "steel bow partial draw did not retain and scale the native power curve");
+        require(!partial.isEmpty() && partial.getFirst().getDeltaMovement().length() > 1.5
+                        && partial.getFirst().getDeltaMovement().length() < 2.2,
+                "steel bow half draw does not follow its quadratic speed curve");
         partial.forEach(Arrow::discard);
         pass("steel bow 30-tick pull, 2.5x launch velocity, unchanged base damage, native Power and durability");
     }

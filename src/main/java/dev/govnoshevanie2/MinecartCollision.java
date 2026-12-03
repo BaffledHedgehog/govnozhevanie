@@ -18,16 +18,15 @@ import net.minecraft.world.phys.Vec3;
 public final class MinecartCollision {
     public static final ResourceKey<DamageType> DAMAGE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE,
             Identifier.fromNamespaceAndPath("govnoshevanie2", "minecart_collision"));
-    private static final double MIN_SPEED = 1.0; // 20 blocks per second at 20 ticks per second.
-    private static final double SPEED_PER_DAMAGE = 0.5;
+    private static final double MIN_SPEED = 0.5; // 10 blocks per second at 20 ticks per second.
     private static final double KNOCKBACK_UP_ANGLE = Math.PI / 6.0;
 
     private MinecartCollision() {}
 
-    /** Returns 0 below 20 b/s, then adds one damage per complete additional 10 b/s. */
+    /** One damage at 0.5 blocks/tick, growing with the square of speed. */
     public static float damage(double speedBlocksPerTick) {
         if (!Double.isFinite(speedBlocksPerTick) || speedBlocksPerTick < MIN_SPEED) return 0.0F;
-        return 1.0F + (float) Math.floor((speedBlocksPerTick - MIN_SPEED) / SPEED_PER_DAMAGE);
+        return (float) Math.min(Float.MAX_VALUE, 4.0 * speedBlocksPerTick * speedBlocksPerTick);
     }
 
     /** Impulse with the cart's horizontal heading, raised 30 degrees, retaining speed norm. */
