@@ -31,5 +31,5 @@
   ],
   "seeded_damage_roll": true,
   "clean_stop_and_ledger_save": true,
-  "remote_deployed": false
+  "remote_deployed": true
 }

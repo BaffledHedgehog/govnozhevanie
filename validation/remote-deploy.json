@@ -1,11 +1,11 @@
 {
-  "checked_at_utc": "2026-12-03T02:46:04.742638+00:00",
+  "checked_at_utc": "2026-12-03T10:49:26.720514+00:00",
   "host": "d12.joinserver.xyz:25916",
-  "commit": "ea0f31c",
-  "sha256": "823d69917bb1a15c9d41ea10564accd226b2bccf96132dde0f5768247ec37bae",
+  "commit": "0e454d6",
+  "sha256": "a003507252bfa2076f7a5eced4b8ef13493ef2900a5779f2947c0df1feb42905",
   "clean_stop_and_ledger_save": true,
   "startup_ready": true,
-  "native_startup": "[05:45:42] [Server thread/INFO]: Done (0.768s)! For help, type \"help\"",
+  "native_startup": "[13:48:58] [Server thread/INFO]: Done (0.979s)! For help, type \"help\"",
   "generated_resource_pack_bytes": 1697709,
   "generated_pack_translations_match_sources": true,
   "local_native_checks": [
@@ -18,7 +18,10 @@
     "filled bag/packager native shulker menu roundtrips and all 17 shulker exclusion variants (265 checks)",
     "two-creeper/two-player warning damage, friendly-fire target isolation and ordinary mob retaliation (combat suite 14 checks)",
     "saw decoded PCM at real 6.35-second voice interval, 150 ms equal-power overlap",
-    "cartographer bag overview persists in inventory/cursor/offhand and closes beyond 40 blocks (152 native bag checks)"
+    "cartographer bag overview persists in inventory/cursor/offhand and closes beyond 40 blocks (152 native bag checks)",
+    "strict radial scanner prefix, delayed read gate, copied map frame and stale entity-ID refresh, bounded terrain preparation (13 native checks)",
+    "real vanilla-renderer client: 30 ordered raster states, 20 pixels on consecutive server work ticks, rendered map ROI changed 466 pixels",
+    "pure anvil rename skips wear; repair/enchant keep deterministic native wear (5 checks)"
   ],
   "remote_gameplay_tested": false,
   "scope": "Remote JAR checksum, native startup and generated resource pack; gameplay checks used the isolated local dedicated server.",

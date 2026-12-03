@@ -272,5 +272,5 @@
     "maximum_painted_pixels_per_tick": 2,
     "maximum_held_chunks": 4
   },
-  "remote_deployed": false
+  "remote_deployed": true
 }
