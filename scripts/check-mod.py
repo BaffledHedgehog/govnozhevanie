@@ -545,6 +545,16 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
                 or gate.get("rewards", {}).get("recipes") != [f"govnoshevanie2:{recipe}"]):
             errors.append(f"Invalid native ingredient discovery gate: {recipe}")
         expected.discard(f"govnoshevanie2:{recipe}")
+    advanced_path = "data/govnoshevanie2/advancement/recipes/advanced_armor.json"
+    advanced_gate = json.loads(archive.read(advanced_path)) if advanced_path in names else {}
+    advanced_recipes = {"govnoshevanie2:" + name for name in ("advanced_helmet", "advanced_chestplate", "advanced_leggings", "advanced_boots", "armor_configurator")}
+    if (set(advanced_gate.get("rewards", {}).get("recipes", [])) != advanced_recipes
+            or advanced_gate.get("criteria") != {
+                "has_excellent_microcircuit": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "govnoshevanie2:excellent_microcircuit"}]}},
+                "advanced_armor_refresh": {"trigger": "minecraft:tick"}}
+            or advanced_gate.get("requirements") != [["has_excellent_microcircuit"], ["advanced_armor_refresh"]]):
+        errors.append("Advanced equipment must unlock on obtaining an excellent microcircuit")
+    expected -= advanced_recipes
     wireless_path = "data/govnoshevanie2/advancement/recipes/wireless_redstone.json"
     wireless_gate = json.loads(archive.read(wireless_path)) if wireless_path in names else {}
     wireless_recipes = {"govnoshevanie2:redstone_receiver", "govnoshevanie2:redstone_transmitter"}

@@ -23,6 +23,8 @@ public final class Govnoshevanie2 implements ModInitializer {
         PistonMovementGrace.initialize();
         PistonMotion.initialize();
         Content.initialize();
+        AdvancedArmor.initialize();
+        ArmorConfigurator.initialize();
         FactoryRecipes.initialize();
         FactoryStructure.initialize();
         LostEngineer.initialize();
@@ -62,5 +64,6 @@ public final class Govnoshevanie2 implements ModInitializer {
         TabStats.initialize();
         dev.govnoshevanie2.async.AsyncStructureSearch.initialize();
         VerificationCommand.register();
+        AbilityHud.initialize();
     }
 }

@@ -50,6 +50,12 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
         return input.getCount() > 1 && !inputSlots.getItem(1).isEmpty() ? input.copyWithCount(1) : input;
     }
 
+    @WrapOperation(method="createResult",at=@At(value="INVOKE",target="Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"))
+    private int gv2$advancedEnchantLimit(net.minecraft.world.item.enchantment.Enchantment enchantment,Operation<Integer> original) {
+        var stack=inputSlots.getItem(0);
+        return dev.govnoshevanie2.AdvancedArmor.isPiece(stack)?dev.govnoshevanie2.AdvancedArmor.enchantLimit(stack,enchantment):original.call(enchantment);
+    }
+
     @Inject(method = "onTake", at = @At("HEAD"))
     private void gv2$rememberConsumption(Player player, net.minecraft.world.item.ItemStack result, CallbackInfo ci) {
         gv2$takingRename = onlyRenaming;

@@ -1,4 +1,7 @@
 {
   "replace": false,
-  "values": ["govnoshevanie2:steel_boots"]
+  "values": [
+    "govnoshevanie2:steel_boots",
+    "govnoshevanie2:advanced_boots"
+  ]
 }

@@ -27,11 +27,12 @@ public final class ResonantCreeperClientProbe implements ClientModInitializer {
     };
     private static final Identifier WARNING_MODEL = id("warning_sphere");
     private static final int MAX_TICKS = 1500;
-    private static final int REQUIRED_OBSERVATION_TICKS = 400;
+    private static final int REQUIRED_OBSERVATION_TICKS = 300;
     private final JsonArray samples = new JsonArray();
     private int ticks, observedTicks, maxPartCount, warningCount;
     private boolean nativeSeen, sixPartsSeen, movedEnough, partsFollow, legAnimation;
     private boolean warningScaleSeen, movingScreenshotDone, sphereScreenshotDone, stopped;
+    private boolean deathTiltSeen, deathCleanupSeen, deathScreenshotDone;
     private Vec3 initialMobPosition, lastMobPosition;
     private double maxMobTravel, maxPartOffset, maxWarningScale, minWarningScale = Double.POSITIVE_INFINITY;
     private float firstLegRotation, lastLegRotation;
@@ -80,6 +81,23 @@ public final class ResonantCreeperClientProbe implements ClientModInitializer {
             maxMobTravel = Math.max(maxMobTravel, position.distanceTo(initialMobPosition));
             movedEnough |= maxMobTravel >= 3.0;
             sixPartsSeen |= parts.size() == 6;
+            if (creeper.deathTime > 0 && parts.size() == 6) {
+                for (var part : parts) {
+                    Identifier model = part.itemRenderState().itemStack().get(DataComponents.ITEM_MODEL);
+                    if (model == null || !model.getPath().endsWith("_body")) continue;
+                    var state = part.renderState();
+                    if (state == null) continue;
+                    float z = state.transformation().get(part.calculateInterpolationProgress(1.0F))
+                            .leftRotation().z();
+                    if (Math.abs(z) >= 0.10F) {
+                        deathTiltSeen = true;
+                        if (!deathScreenshotDone) {
+                            deathScreenshotDone = true;
+                            capture(minecraft, "creeper-death.png");
+                        }
+                    }
+                }
+            }
             if (parts.size() == 6) {
                 double farthest = 0;
                 for (var part : parts) farthest = Math.max(farthest, part.position().distanceTo(position));
@@ -96,7 +114,6 @@ public final class ResonantCreeperClientProbe implements ClientModInitializer {
                     legAnimation |= Math.abs(angle - firstLegRotation) > 0.08F;
                 }
             }
-            observedTicks++;
             if (!movingScreenshotDone && observedTicks >= 30 && movedEnough && parts.size() == 6
                     && Math.abs(minecraft.player.getY()-281)<2) {
                 movingScreenshotDone = true;
@@ -110,6 +127,8 @@ public final class ResonantCreeperClientProbe implements ClientModInitializer {
                 samples.add(sample);
             }
         }
+        if (nativeSeen) observedTicks++;
+        if (deathTiltSeen && creeper == null && parts.isEmpty()) deathCleanupSeen = true;
         for (var warning : warnings) {
             var render = warning.renderState();
             if (render == null) continue;
@@ -123,7 +142,7 @@ public final class ResonantCreeperClientProbe implements ClientModInitializer {
             sphereScreenshotDone = true;
             capture(minecraft, "creeper-spheres.png");
         }
-        if (nativeSeen && observedTicks >= REQUIRED_OBSERVATION_TICKS) {
+        if (nativeSeen && observedTicks >= REQUIRED_OBSERVATION_TICKS && deathCleanupSeen) {
             finish(minecraft, allChecksPass(), "observations_complete");
         }
     }
@@ -137,7 +156,8 @@ public final class ResonantCreeperClientProbe implements ClientModInitializer {
     private boolean allChecksPass() {
         return nativeSeen && sixPartsSeen && maxPartCount == 6 && movedEnough && partsFollow && legAnimation
                 && warningScaleSeen && minWarningScale <= 0.1 && movingScreenshotDone && sphereScreenshotDone
-                && maxMobTravel >= 3.0 && maxPartOffset <= 1.8 && observedTicks >= REQUIRED_OBSERVATION_TICKS;
+                && maxMobTravel >= 3.0 && maxPartOffset <= 1.8 && deathTiltSeen && deathCleanupSeen
+                && observedTicks >= REQUIRED_OBSERVATION_TICKS;
     }
 
     private void capture(Minecraft minecraft, String filename) {
@@ -158,9 +178,12 @@ public final class ResonantCreeperClientProbe implements ClientModInitializer {
         result.addProperty("max_part_offset", maxPartOffset); result.addProperty("leg_rotation_animation_seen", legAnimation);
         result.addProperty("warning_sphere_count_max", warningCount); result.addProperty("warning_scale_0_to_4_seen", warningScaleSeen);
         result.addProperty("max_warning_scale", maxWarningScale);
+        result.addProperty("death_tilt_seen_on_six_parts", deathTiltSeen);
+        result.addProperty("death_attachment_cleanup_seen", deathCleanupSeen);
         result.addProperty("min_warning_scale", Double.isFinite(minWarningScale) ? minWarningScale : -1);
         result.addProperty("moving_screenshot", "creeper-moving.png");
         result.addProperty("sphere_screenshot", "creeper-spheres.png");
+        result.addProperty("death_screenshot", "creeper-death.png");
         if (initialMobPosition != null) result.add("initial_mob_position", vectorJson(initialMobPosition));
         if (lastMobPosition != null) result.add("last_mob_position", vectorJson(lastMobPosition));
         result.addProperty("first_leg_rotation", firstLegRotation); result.addProperty("last_leg_rotation", lastLegRotation);

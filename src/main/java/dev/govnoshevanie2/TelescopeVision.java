@@ -48,6 +48,7 @@ public final class TelescopeVision {
 
     private static final class Session {
         final ServerPlayer player;
+        final boolean zoom;
         final ServerLevel level;
         final PlayerTeam team = new PlayerTeam(new Scoreboard(), "gv2_scope");
         final ElementHolder holder = new ElementHolder();
@@ -59,7 +60,8 @@ public final class TelescopeVision {
         volatile float movementSpeed;
         boolean flying;
         Vec3 anchor;
-        Session(ServerPlayer player) {
+        Session(ServerPlayer player,boolean zoom) {
+            this.zoom=zoom;
             this.player = player;
             level = player.level();
             ores = new ScopeOres(player, holder);
@@ -86,11 +88,13 @@ public final class TelescopeVision {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (var session : ACTIVE.values()) {
                 var p = session.player;
-                if (!p.isAlive() || p.isRemoved() || p.level() != session.level || !p.isUsingItem()
-                        || !p.getUseItem().is(Content.REACTING_SPYGLASS)) stop(p, true);
+                boolean using=p.isUsingItem() && p.getUseItem().is(Content.REACTING_SPYGLASS);
+                boolean passive=AdvancedArmor.equipped(p,net.minecraft.world.entity.EquipmentSlot.HEAD,AdvancedArmor.Ability.VISION);
+                if (!p.isAlive() || p.isRemoved() || p.level() != session.level || !using && !passive) stop(p,true);
+                else if(session.zoom!=using){stop(p,true);start(p,using);}
                 else {
                     float speed = (float) p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
-                    if (session.movementSpeed != speed || session.flying != p.getAbilities().flying) {
+                    if (session.zoom && (session.movementSpeed != speed || session.flying != p.getAbilities().flying)) {
                         session.movementSpeed = speed;
                         session.flying = p.getAbilities().flying;
                         p.connection.send(new ClientboundPlayerAbilitiesPacket(p.getAbilities()));
@@ -106,12 +110,13 @@ public final class TelescopeVision {
         });
     }
 
-    public static void start(ServerPlayer player) {
+    public static void start(ServerPlayer player) { start(player,true); }
+    private static void start(ServerPlayer player,boolean zoom) {
         stop(player, true);
-        var session = new Session(player);
+        var session = new Session(player,zoom);
         ACTIVE.put(player, session);
-        player.connection.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
-        if (player.addPostEffect(ZOOM)) player.sendPostEffects();
+        if(zoom){player.connection.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
+        if (player.addPostEffect(ZOOM)) player.sendPostEffects();}
         player.connection.send(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(session.team, true));
         session.holder.startWatching(player);
         scan(session);
@@ -120,10 +125,10 @@ public final class TelescopeVision {
 
     public static void stop(ServerPlayer player, boolean send) {
         var session = ACTIVE.remove(player);
-        if (player.removePostEffect(ZOOM) && send) player.sendPostEffects();
+        if ((session==null || session.zoom) && player.removePostEffect(ZOOM) && send) player.sendPostEffects();
         if (session == null) return;
         if (send) {
-            player.connection.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
+            if(session.zoom)player.connection.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
             player.connection.send(ClientboundSetPlayerTeamPacket.createRemovePacket(session.team));
             for (var entity : session.entities.values()) {
                 restoreTeam(player, entity);
@@ -133,6 +138,11 @@ public final class TelescopeVision {
         session.holder.destroy();
     }
 
+    public static void passive(ServerPlayer player,boolean enabled) {
+        var session=ACTIVE.get(player);
+        if(enabled && session==null)start(player,false);
+        else if(!enabled && session!=null && !session.zoom)stop(player,true);
+    }
     public static boolean isTarget(ServerPlayer player, Entity entity) {
         var session = ACTIVE.get(player);
         return session != null && session.ids.contains(entity.getId());
@@ -219,7 +229,21 @@ public final class TelescopeVision {
     public static Packet<?> beforeSend(ServerPlayer player, Packet<?> packet) {
         var session = ACTIVE.get(player);
         if (session == null) return packet;
-        if (packet instanceof ClientboundPlayerAbilitiesPacket abilities) return scopeAbilities(abilities, session.movementSpeed);
+        if(packet instanceof ClientboundBundlePacket bundle){
+            if(!session.level.getServer().isSameThread()){session.refreshMobs=true;return packet;}
+            ArrayList<Packet<? super ClientGamePacketListener>> nested=null;int index=0;
+            for(var original:bundle.subPackets()){
+                var projected=beforeSend(player,original);
+                if(projected!=original){
+                    if(nested==null){nested=new ArrayList<>();for(var entry:bundle.subPackets())nested.add(entry);}
+                    @SuppressWarnings("unchecked") var typed=(Packet<? super ClientGamePacketListener>)projected;
+                    nested.set(index,typed);
+                }
+                index++;
+            }
+            return nested==null?packet:new ClientboundBundlePacket(nested);
+        }
+        if (session.zoom && packet instanceof ClientboundPlayerAbilitiesPacket abilities) return scopeAbilities(abilities, session.movementSpeed);
         if (packet instanceof ClientboundSetPlayerTeamPacket team && !team.getName().equals(session.team.getName()))
             session.refreshMobs = true;
         if (!session.level.getServer().isSameThread()) {

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "232",
+    "545",
+    "515"
+  ],
+  "key": {
+    "1": "govnoshevanie2:steel_boots",
+    "2": "minecraft:totem_of_undying",
+    "3": "minecraft:dragon_egg",
+    "4": "govnoshevanie2:excellent_microcircuit",
+    "5": "govnoshevanie2:unreachable_gem"
+  },
+  "result": {
+    "id": "govnoshevanie2:advanced_boots"
+  }
+}

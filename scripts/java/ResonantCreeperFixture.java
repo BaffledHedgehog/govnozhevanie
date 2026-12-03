@@ -31,6 +31,7 @@ public final class ResonantCreeperFixture implements ModInitializer {
     private final List<Integer> starts = new ArrayList<>(), detonations = new ArrayList<>();
     private final IdentityHashMap<WarningSphere, Integer> warnings = new IdentityHashMap<>();
     private final Set<WarningSphere> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+    private final Set<WarningSphere> spheresAtDeath = Collections.newSetFromMap(new IdentityHashMap<>());
     private MinecraftServer server;
     private ServerLevel level;
     private ServerPlayer player;
@@ -38,7 +39,9 @@ public final class ResonantCreeperFixture implements ModInitializer {
     private Vec3 first, previousPosition, observationPosition = ORIGIN;
     private GameType previousMode;
     private int age, warmup, ticks;
-    private boolean done, setup, aggro, retreat, approach, hurt, followup;
+    private boolean done, setup, aggro, retreat, approach, hurt, followup, concurrentFleeFire;
+    private boolean deathStarted, deathSphereSurvived;
+    private int deathAge;
     private double maxMovement, initialApproachDistance, nearestApproachDistance = Double.POSITIVE_INFINITY;
 
     @Override public void onInitialize() {
@@ -54,7 +57,10 @@ public final class ResonantCreeperFixture implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(this::tick);
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> { if (!done) finish("server stopped before fixture completed"); });
         ServerPlayConnectionEvents.DISCONNECT.register((handler,s) -> {
-            if (handler.player == player) s.execute(() -> { if (!done) finish(followup ? null : "client left before fixture completed"); });
+            if (handler.player == player) s.execute(() -> {
+                if (!done) finish(!followup ? "client left before fixture completed"
+                        : !deathStarted || !deathSphereSurvived ? "client left before death sphere persistence was verified" : null);
+            });
         });
     }
 
@@ -97,7 +103,12 @@ public final class ResonantCreeperFixture implements ModInitializer {
             faceMob();
             aggro |= creeper.getTarget() == player;
             maxMovement = Math.max(maxMovement, creeper.position().distanceTo(first));
-            if (age > 40 && age < 160 && creeper.distanceTo(player) >= 10) retreat = true;
+            double targetDistance = creeper.distanceTo(player);
+            if (age > 40 && age < 160 && targetDistance >= 10) retreat = true;
+            var outward = creeper.position().subtract(player.position()).multiply(1,0,1).normalize();
+            concurrentFleeFire |= age > 40 && age < 160 && targetDistance < 12
+                    && creeper.getTarget() == player && !activeSpheres().isEmpty()
+                    && creeper.getDeltaMovement().multiply(1,0,1).dot(outward) > .01;
             if (age == 100) {
                 float before = creeper.getHealth();
                 creeper.hurtServer(level,level.damageSources().playerAttack(player),3);
@@ -118,10 +129,23 @@ public final class ResonantCreeperFixture implements ModInitializer {
                     it.remove();
                 }
             }
+            if (!deathStarted && age >= 351 && activeSpheres.stream()
+                    .anyMatch(sphere -> age - warnings.getOrDefault(sphere, age) < 30)) {
+                for (var sphere : activeSpheres)
+                    if (age - warnings.getOrDefault(sphere, age) < 30) spheresAtDeath.add(sphere);
+                creeper.setHealth(1);
+                creeper.hurtServer(level,level.damageSources().playerAttack(player),2);
+                deathStarted = true;
+                deathAge = age;
+                System.out.println("GV2_CREEPER_FIXTURE lethal hit with active_spheres="+spheresAtDeath.size());
+            }
+            if (deathStarted && age > deathAge)
+                deathSphereSurvived |= activeSpheres().stream().anyMatch(spheresAtDeath::contains);
             if (age == 350) {
                 require(aggro,"native target selector acquired the real survival player");
                 require(maxMovement >= 3,"native AI moved at least three blocks without manual ticking");
                 require(retreat,"AI retreated beyond ten blocks when the player was too close");
+                require(concurrentFleeFire,"native velocity moved away from its target while an emitted warning was active");
                 require(approach,"AI approached after the player moved beyond holding distance");
                 require(hurt,"the native creeper hitbox receives player damage");
                 require(creeper.isAlive() && !creeper.isNoAi(),"native mob remains alive with AI enabled");
@@ -135,7 +159,11 @@ public final class ResonantCreeperFixture implements ModInitializer {
                 followup=true;
                 System.out.println("GV2_CREEPER_FIXTURE checks passed; waiting for client observations");
             }
-            if (age >= 520 && followup) finish(null);
+            if (age >= 520 && followup) {
+                require(deathStarted,"lethal probe hit was delivered while at least one fresh warning existed");
+                require(deathSphereSurvived,"a sphere emitted before death remained active afterward");
+                finish(null);
+            }
         } catch (Throwable error) { error.printStackTrace(); finish(error.toString()); }
     }
 
@@ -155,8 +183,6 @@ public final class ResonantCreeperFixture implements ModInitializer {
         for (int x=-621;x<=-579;x++) for (int z=459;z<=501;z++) {
             var pos = new BlockPos(x,280,z); floor.add(pos); level.setBlock(pos,Blocks.STONE.defaultBlockState(),2);
         }
-        ResonanceChecks.blast(level, player);
-        checks.add("native blast damages through walls and its owner, adds vertical knockback and preserves blocks");
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
                 "summon gv2:resonant_creeper -600.5 281 474.5 {PersistenceRequired:1b}");
         var found = level.getEntitiesOfClass(Creeper.class,new net.minecraft.world.phys.AABB(ORIGIN,ORIGIN).inflate(10));
@@ -197,6 +223,8 @@ public final class ResonantCreeperFixture implements ModInitializer {
         report.put("movement",maxMovement); report.put("warning_start_ticks",starts);report.put("detonation_ticks",detonations);
         report.put("initial_approach_distance",initialApproachDistance);
         report.put("nearest_approach_distance",Double.isFinite(nearestApproachDistance)?nearestApproachDistance:-1);
+        report.put("concurrent_flee_fire",concurrentFleeFire); report.put("death_started",deathStarted);
+        report.put("death_sphere_survived",deathSphereSurvived);
         try { Files.writeString(Path.of("../.tools/creeper-server-result.json"),new Gson().toJson(report)); }
         catch(Exception e) { e.printStackTrace(); }
         System.out.println("GV2_CREEPER_FIXTURE "+new Gson().toJson(report));

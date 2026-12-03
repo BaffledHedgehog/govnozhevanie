@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "234",
+    "516",
+    "879"
+  ],
+  "key": {
+    "1": "govnoshevanie2:excellent_microcircuit",
+    "2": "#minecraft:buttons",
+    "3": "minecraft:redstone_lamp",
+    "4": "minecraft:lever",
+    "5": "minecraft:comparator",
+    "6": "minecraft:repeater",
+    "7": "minecraft:redstone",
+    "8": "minecraft:copper_nugget",
+    "9": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "govnoshevanie2:armor_configurator"
+  }
+}

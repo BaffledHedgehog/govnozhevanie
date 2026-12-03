@@ -52,6 +52,7 @@ public final class ResonantCreeper {
     public static void prepareTracking(Entity entity) {
         if (!(entity instanceof Creeper creeper) || !VARIANT.select(creeper)) return;
         VARIANT.health(creeper, 75);
+        creeper.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(64);
         var speed = creeper.getAttribute(Attributes.MOVEMENT_SPEED);
         if (!speed.hasModifier(SPEED)) speed.addPermanentModifier(new AttributeModifier(SPEED, 2,
                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));

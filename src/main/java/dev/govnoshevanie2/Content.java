@@ -66,6 +66,10 @@ public final class Content {
     public static final Item BASIC_MICROPROCESSOR_DEVELOPMENT = item("basic_microprocessor_development", p -> new StoryBookItem("basic_microprocessor", StoryBooks.properties(p,"basic_microprocessor")));
     public static final Item ADVANCED_MICROPROCESSOR_DEVELOPMENT = item("advanced_microprocessor_development", p -> new StoryBookItem("advanced_microprocessor", StoryBooks.properties(p,"advanced_microprocessor")));
     public static final java.util.Map<String, Item> STEEL_EQUIPMENT = SteelEquipment.registerItems();
+    public static final net.minecraft.core.component.DataComponentType<AdvancedArmor.Settings> ADVANCED_ARMOR_SETTINGS = component("advanced_armor_settings",AdvancedArmor.Settings.CODEC);
+    public static final java.util.Map<net.minecraft.world.entity.EquipmentSlot,Item> ADVANCED_ARMOR = AdvancedArmor.registerItems();
+    public static final Item ARMOR_CONFIGURATOR = item("armor_configurator",p->new ArmorConfigurator(Content.withDescriptions(p,"item.govnoshevanie2.armor_configurator.description")));
+
     public static final Item UNLOADING_FRAME_ARROW = simpleItem("unloading_frame_arrow");
     public static final Item UNLOADING_FRAME = item("unloading_frame", p -> new UnloadingFrameItem(withDescriptions(p,
             "item.govnoshevanie2.unloading_frame.description", "item.govnoshevanie2.unloading_frame.description.2")));
@@ -274,6 +278,11 @@ public final class Content {
             if (descriptions.length > 0) withDescriptions(p,descriptions);
             return new TexturedBlockItem(block, p);
         });
+    }
+    public static <T> net.minecraft.core.component.DataComponentType<T> component(String name,com.mojang.serialization.Codec<T> codec) {
+        var type=Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,Govnoshevanie2.id(name),net.minecraft.core.component.DataComponentType.<T>builder().persistent(codec).cacheEncoding().build());
+        eu.pb4.polymer.core.api.other.PolymerComponent.registerDataComponent(type);
+        return type;
     }
     public static Item item(String name, Function<Item.Properties, Item> factory) {
         var id = Govnoshevanie2.id(name);

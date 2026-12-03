@@ -132,6 +132,8 @@ public final class ResonantCreeperPresentation implements PolymerEntity {
 
     private void updateParts() {
         float scale = creeper.getScale();
+        float deathProgress = creeper.deathTime > 0 ? Math.clamp((float)Math.sqrt((creeper.deathTime - 1) / 20f * 1.6f), 0f, 1f) : 0f;
+        Quaternionf deathTilt = new Quaternionf().rotationZ(deathProgress * (float)(Math.PI / 2));
         BlockPos lightProbe = BlockPos.containing(creeper.getLightProbePosition(1));
         int blockLight = creeper.isOnFire() ? 15 : creeper.level().getBrightness(LightLayer.BLOCK, lightProbe);
         int skyLight = creeper.level().getBrightness(LightLayer.SKY, lightProbe);
@@ -145,12 +147,17 @@ public final class ResonantCreeperPresentation implements PolymerEntity {
             ItemDisplayElement display = parts[i];
             display.setBrightness(brightness);
             display.setYaw(bodyYaw);
-            if (i == 0) display.setLeftRotation(new Quaternionf().rotationZYX(0, -headYaw, headPitch));
+            Quaternionf partRotation;
+            if (i == 0) partRotation = new Quaternionf().rotationZYX(0, -headYaw, headPitch);
             else if (i >= 2) {
                 float sign = (i == 2 || i == 5) ? 1 : -1;
-                display.setLeftRotation(new Quaternionf().rotationX(gait * sign));
-            } else display.setLeftRotation(new Quaternionf());
-            display.setTranslation(new Vector3f(pivot[0] / 16f, 1.501f - pivot[1] / 16f, -pivot[2] / 16f).mul(scale));
+                partRotation = new Quaternionf().rotationX(gait * sign);
+            } else partRotation = new Quaternionf();
+            display.setLeftRotation(new Quaternionf(deathTilt).mul(partRotation));
+            Vector3f translation = new Vector3f(pivot[0] / 16f, 1.501f - pivot[1] / 16f,
+                    -pivot[2] / 16f).mul(scale);
+            deathTilt.transform(translation);
+            display.setTranslation(translation);
             display.setScale(new Vector3f(scale));
             display.startInterpolationIfDirty();
         }

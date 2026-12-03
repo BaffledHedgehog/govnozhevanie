@@ -1,0 +1,132 @@
+package dev.govnoshevanie2;
+
+import com.mojang.authlib.GameProfile;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.*;
+import net.minecraft.core.*;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.*;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
+import net.minecraft.network.protocol.game.*;
+import net.minecraft.server.dialog.*;
+import net.minecraft.server.level.*;
+import net.minecraft.world.*;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.inventory.*;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.*;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.storage.*;
+import java.nio.file.*;
+import java.util.*;
+
+/** Native item state, armor/enchantments, dialogs, damage and resurrection regression. */
+public final class AdvancedArmorProbe implements ModInitializer {
+    private final List<String> checks=new ArrayList<>();
+    private MinecraftServerHolder holder;
+    private ServerPlayer player;private ProbePackets packets;private int ticks;private boolean tested,done,forced;private String error="";
+    private record MinecraftServerHolder(net.minecraft.server.MinecraftServer server,ServerLevel world){}
+    @Override public void onInitialize(){
+        ServerLifecycleEvents.SERVER_STARTED.register(server->{holder=new MinecraftServerHolder(server,server.overworld());forced=holder.world().getForceLoadedChunks().contains(0);if(!forced)holder.world().setChunkForced(0,0,true);});
+        ServerTickEvents.END_SERVER_TICK.register(server->{
+            if(done || holder==null || ++ticks<60)return;
+            try{
+                if(!tested){tested=true;run(holder.world());return;}
+                var hud=packets.sent.stream().filter(p->p instanceof ClientboundSystemChatPacket c && c.overlay()).map(p->((ClientboundSystemChatPacket)p).content().getString()).reduce((a,b)->b).orElse("");
+                require(hud.contains(" | ") && hud.contains("30:00") && hud.contains("0"),"combined HUD: "+hud);
+                checks.add("one native actionbar combines dragon charge and zero reincarnation charges with a 30:00 timer");
+                finish();
+            }catch(Throwable failure){failure.printStackTrace();error=failure.toString();finish();}
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server->{if(!done && holder!=null){error="stopped before checks completed";finish();}});
+    }
+    private void run(ServerLevel world){
+        var profile=new GameProfile(UUID.randomUUID(),"GV2ArmorProbe");ProbeActors.create(world,profile);
+        player=new VulnerableProbePlayer(world,profile);packets=new ProbePackets(player);player.initInventoryMenu();player.setGameMode(GameType.SURVIVAL);player.setPos(8.5,250,8.5);
+        for(var entry:Content.ADVANCED_ARMOR.entrySet()){
+            var stack=new ItemStack(entry.getValue());player.setItemSlot(entry.getKey(),stack);
+            for(var ability:AdvancedArmor.Ability.values())require(!AdvancedArmor.enabled(stack,ability),"new armor abilities must be off");
+            String steel=switch(entry.getKey()){case HEAD->"steel_helmet";case CHEST->"steel_chestplate";case LEGS->"steel_leggings";default->"steel_boots";};
+            var base=new ItemStack(Content.STEEL_EQUIPMENT.get(steel));
+            require(stack.getMaxDamage()==base.getMaxDamage() && stack.get(DataComponents.ATTRIBUTE_MODIFIERS).equals(base.get(DataComponents.ATTRIBUTE_MODIFIERS)),"identical native steel stats");
+            require(stack.get(DataComponents.ENCHANTABLE).value()==25,"gold armor enchantability");
+        }
+        checks.add("four steel-equivalent armor pieces, gold enchantability and all abilities initially disabled");
+        var helm=player.getItemBySlot(EquipmentSlot.HEAD);AdvancedArmor.toggle(helm,AdvancedArmor.Ability.NIGHT_VISION);
+        var decoded=roundtrip(world,helm);require(AdvancedArmor.enabled(decoded,AdvancedArmor.Ability.NIGHT_VISION),"settings survive item codec");
+        AdvancedArmor.tick(player);var night=player.getEffect(MobEffects.NIGHT_VISION);require(night!=null && night.getDuration()==300 && !night.isVisible() && !night.showIcon(),"hidden 15s night vision");
+        AdvancedArmor.toggle(helm,AdvancedArmor.Ability.NIGHT_VISION);AdvancedArmor.tick(player);require(!player.hasEffect(MobEffects.NIGHT_VISION),"own night vision removed on disable");
+        AdvancedArmor.toggle(helm,AdvancedArmor.Ability.VISION);AdvancedArmor.tick(player);
+        var before=new ClientboundPlayerAbilitiesPacket(player.getAbilities());var after=(ClientboundPlayerAbilitiesPacket)TelescopeVision.beforeSend(player,before);require(after.getWalkingSpeed()==before.getWalkingSpeed(),"passive vision cannot change FOV denominator");
+        AdvancedArmor.toggle(helm,AdvancedArmor.Ability.VISION);AdvancedArmor.tick(player);
+        var legs=player.getItemBySlot(EquipmentSlot.LEGS);require(!LivingEntity.canGlideUsing(legs,EquipmentSlot.LEGS),"gliding initially off");AdvancedArmor.toggle(legs,AdvancedArmor.Ability.GLIDER);require(LivingEntity.canGlideUsing(legs,EquipmentSlot.LEGS),"native legs-slot glider enabled");AdvancedArmor.toggle(legs,AdvancedArmor.Ability.GLIDER);require(!legs.has(DataComponents.GLIDER),"native glider removed when disabled");
+        checks.add("item-codec settings, hidden night vision, passive vision without FOV and native configurable glider component");
+        checkEnchantments(world);checkDialog();checkTransfer(world);checkReincarnation(world);
+    }
+    private static ItemStack roundtrip(ServerLevel world,ItemStack stack){var ops=world.registryAccess().createSerializationContext(NbtOps.INSTANCE);return ItemStack.CODEC.parse(ops,ItemStack.CODEC.encodeStart(ops,stack).getOrThrow()).getOrThrow();}
+    private void checkEnchantments(ServerLevel world){
+        var registry=world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);var protection=registry.getOrThrow(Enchantments.PROTECTION);var unbreaking=registry.getOrThrow(Enchantments.UNBREAKING);
+        var menu=new AnvilMenu(31,player.getInventory(),ContainerLevelAccess.NULL);var left=new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.HEAD));left.enchant(protection,7);var book=new ItemStack(Items.ENCHANTED_BOOK);EnchantmentHelper.setEnchantments(book,enchants(protection,7));
+        menu.getSlot(0).set(left);menu.getSlot(1).set(book);require(EnchantmentHelper.getItemEnchantmentLevel(protection,menu.getSlot(2).getItem())==8,"native anvil 7+7=8");
+        left.enchant(protection,8);book.set(DataComponents.STORED_ENCHANTMENTS,enchants(protection,8));menu.getSlot(0).set(left);menu.getSlot(1).set(book);require(EnchantmentHelper.getItemEnchantmentLevel(protection,menu.getSlot(2).getItem())==8,"double cap retained");
+        menu.getSlot(0).set(new ItemStack(Content.STEEL_EQUIPMENT.get("steel_helmet")));require(EnchantmentHelper.getItemEnchantmentLevel(protection,menu.getSlot(2).getItem())==4,"steel vanilla cap unchanged");
+        var advanced=EnchantmentHelper.getAvailableEnchantmentResults(45,new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.HEAD)),java.util.stream.Stream.of(unbreaking));
+        var ordinary=EnchantmentHelper.getAvailableEnchantmentResults(45,new ItemStack(Items.NETHERITE_HELMET),java.util.stream.Stream.of(unbreaking));
+        require(advanced.size()==1 && advanced.getFirst().level()==6 && ordinary.size()==1 && ordinary.getFirst().level()==3,"native enchantment selection per-item doubled cap");
+        checks.add("native anvil 7+7=8 and 8 cap; ordinary armor remains capped; native table selection offers Unbreaking VI versus III");
+    }
+    private static ItemEnchantments enchants(Holder<Enchantment> holder,int level){var builder=new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);builder.set(holder,level);return builder.toImmutable();}
+    private MultiActionDialog dialog(){return (MultiActionDialog)packets.sent.stream().filter(p->p instanceof ClientboundShowDialogPacket).map(p->((ClientboundShowDialogPacket)p).dialog().value()).reduce((a,b)->b).orElseThrow();}
+    private static Optional<Tag> payload(ActionButton button){return ((ClickEvent.Custom)button.action().orElseThrow().createAction(Map.of()).orElseThrow()).payload();}
+    private void checkDialog(){
+        player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Content.ARMOR_CONFIGURATOR));ArmorConfigurator.open(player);require(dialog().actions().size()==4,"four worn categories");
+        ArmorConfigurator.handle(player,payload(dialog().actions().getFirst()));require(dialog().actions().size()==4,"helmet three abilities and back");
+        var helm=player.getItemBySlot(EquipmentSlot.HEAD);var request=payload(dialog().actions().getFirst());ArmorConfigurator.handle(player,request);require(AdvancedArmor.enabled(helm,AdvancedArmor.Ability.NIGHT_VISION),"live dialog toggles equipped item");
+        var forged=((CompoundTag)request.orElseThrow()).copy();forged.putString("nonce","wrong");ArmorConfigurator.handle(player,Optional.of(forged));require(AdvancedArmor.enabled(helm,AdvancedArmor.Ability.NIGHT_VISION),"forged nonce ignored");
+        var replacement=new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.HEAD));player.setItemSlot(EquipmentSlot.HEAD,replacement);ArmorConfigurator.handle(player,request);require(!AdvancedArmor.enabled(replacement,AdvancedArmor.Ability.NIGHT_VISION),"stale dialog cannot alter replacement item");
+        AdvancedArmor.tick(player);checks.add("native dialogs show worn categories, change live item settings, reject forged and stale clicks");
+    }
+    private void checkTransfer(ServerLevel world){
+        for(var slot:List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET))AdvancedArmor.toggle(player.getItemBySlot(slot),AdvancedArmor.Ability.TRANSFER);
+        require(AdvancedArmor.transferChance(player)==20,"full set chance exactly twenty percent");
+        var attacker=new Zombie(EntityTypes.ZOMBIE,world);var sword=new ItemStack(Items.IRON_SWORD);sword.enchant(world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FIRE_ASPECT),2);attacker.setItemSlot(EquipmentSlot.MAINHAND,sword);Cow target=EntityTypes.COW.create(world,EntitySpawnReason.COMMAND);target.setPos(10.5,250,8.5);target.setNoAi(true);world.addFreshEntity(target);
+        try{
+            boolean transferred=false;for(int seed=0;seed<100 && !transferred;seed++){
+                player.setHealth(player.getMaxHealth());player.setInvulnerableTime(0);player.damageCooldownTime=0;player.hurtTime=0;target.setHealth(target.getMaxHealth());target.setInvulnerableTime(0);target.damageCooldownTime=0;player.getRandom().setSeed(seed);
+                player.hurtServer(world,world.damageSources().mobAttack(attacker),3);
+                transferred=target.getHealth()<target.getMaxHealth();
+                if(transferred)require(player.getHealth()==player.getMaxHealth() && player.hurtTime==0 && target.getLastHurtByMob()==attacker && target.isOnFire(),"no owner hit, original attacker and Fire Aspect preserved");
+            }
+            require(transferred,"native hurtServer transferred at least one seeded hit");
+        }finally{target.discard();attacker.discard();}
+        player.setHealth(player.getMaxHealth());player.setInvulnerableTime(0);player.damageCooldownTime=0;player.hurtTime=0;
+        require(!AdvancedArmor.transfer(world,player,world.damageSources().generic(),1,0),"no nearby living target cannot cancel damage");
+        for(var slot:List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET))AdvancedArmor.toggle(player.getItemBySlot(slot),AdvancedArmor.Ability.TRANSFER);
+        checks.add("native hurt transfers preserve attacker, cancel original hurt animation and do not proc without a living recipient");
+    }
+    private void checkReincarnation(ServerLevel world){
+        var boots=player.getItemBySlot(EquipmentSlot.FEET);AdvancedArmor.toggle(boots,AdvancedArmor.Ability.REINCARNATION);
+        player.getInventory().setItem(10,new ItemStack(Items.DIAMOND,13));player.giveExperiencePoints(321);long xp=(long)AnvilExperience.available(player);
+        player.setHealth(player.getMaxHealth());player.setInvulnerableTime(0);player.damageCooldownTime=0;player.hurtServer(world,world.damageSources().generic(),200);
+        long now=world.getServer().overworld().getGameTime();require(player.isAlive() && player.getHealth()==1 && AdvancedArmor.charges(AdvancedArmor.settings(boots),now)==1,"first free totem consumes one charge");
+        require(AdvancedArmor.settings(boots).readyA()==now+36000,"thirty minute shared world timer");
+        player.setInvulnerableTime(0);player.damageCooldownTime=0;player.hurtServer(world,world.damageSources().generic(),200);
+        require(player.isAlive() && player.deathTime==0 && player.getHealth()==player.getMaxHealth() && AdvancedArmor.charges(AdvancedArmor.settings(boots),now)==0,"last charge prevents death and respawns alive: alive="+player.isAlive()+" health="+player.getHealth()+" death="+player.deathTime+" charge="+AdvancedArmor.charges(AdvancedArmor.settings(boots),now)+" worn="+AdvancedArmor.settings(player.getItemBySlot(EquipmentSlot.FEET))+" pos="+player.position());
+        require(player.getInventory().getItem(10).is(Items.DIAMOND) && player.getInventory().getItem(10).getCount()==13 && (long)AnvilExperience.available(player)==xp,"inventory and XP retained");
+        var restored=roundtrip(player.level(),boots);var state=AdvancedArmor.settings(restored);require(AdvancedArmor.charges(state,now+35999)==0 && AdvancedArmor.charges(state,now+36000)==2,"item persists timers and recharges without player ticks");
+        AdvancedArmor.toggle(player.getItemBySlot(EquipmentSlot.CHEST),AdvancedArmor.Ability.DRAGON);DragonChestplate.tick(player);AdvancedArmor.tick(player);
+        checks.add("two native lethal hits: free totem then live spawn teleport; inventory/XP intact, no death/corpse path; persisted independent thirty-minute cooldowns");
+    }
+    private void finish(){
+        done=true;try{
+            var report=Map.of("status",error.isEmpty()?"PASS":"FAIL","checks",checks,"error",error);String json=new GsonBuilder().setPrettyPrinting().create().toJson(report);Files.writeString(Path.of(System.getProperty("gv2.armorReport")),json);System.out.println("ADVANCED_ARMOR_PROBE "+json);
+        }catch(Exception exception){throw new RuntimeException(exception);}finally{if(player!=null){TelescopeVision.stop(player,false);player.discard();}if(!forced)holder.world().setChunkForced(0,0,false);}
+    }
+    private static void require(boolean value,String message){if(!value)throw new AssertionError(message);}
+}

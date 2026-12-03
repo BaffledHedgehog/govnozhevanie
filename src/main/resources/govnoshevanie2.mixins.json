@@ -153,6 +153,7 @@
     "GrimMovementRunnerMixin",
     "GrimPositionUpdateAccess",
     "GrimMovementPacketChecksMixin",
+    "GrimGlidingPacketMixin",
     "GrimVehiclePacketChecksMixin",
     "GrimMovementSetbackMixin",
     "GrimVelocityChecksMixin",
@@ -182,7 +183,10 @@
     "CrafterEjectionVelocityMixin",
     "SteelArmorProjectileMixin",
     "EngineerTradeAccess",
-    "LostEngineerMixin"
+    "LostEngineerMixin",
+    "ArmorConfiguratorClickMixin",
+    "AdvancedArmorDamageMixin",
+    "AdvancedArmorEnchantmentMixin"
   ],
   "injectors": {
     "defaultRequire": 1

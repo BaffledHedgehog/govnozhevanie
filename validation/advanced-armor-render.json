@@ -1,0 +1,13 @@
+{
+  "world_changes_restored_on_stop": true,
+  "real_anvil_7plus7": true,
+  "night_vision_enabled_by_real_dialog": true,
+  "native_gliding_ticks": 10,
+  "status": "PASS",
+  "client": {
+    "status": "PASS",
+    "real_dialog_clicks": true,
+    "passive_fov_unchanged": true,
+    "native_client_gliding": true
+  }
+}

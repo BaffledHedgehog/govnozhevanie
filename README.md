@@ -359,3 +359,16 @@ The ASML structure template is still awaiting the user's NBT. The controller saf
 The lost engineer is prepared without natural spawning, using `/summon gv2:lost_engineer`. His five native datapack trade sets contain all 13 requested offers; profession persistence and restocking work without a workstation. Written development books describe the processing recipes. His factory unlock books use native recipe-book components and do not enter the ordinary smith's pool.
 
 Phaseleon fading at five to seven blocks no longer sets vanilla glowing. Real-client captures behind a stone wall verify normal occlusion while the lifescoper still reveals the same entity.
+
+
+## Advanced armor and concurrent creeper attacks
+
+Advanced helmet, chestplate, leggings, boots and the configurator unlock together through the excellent-microcircuit discovery advancement. Armor retains steel defense, toughness, knockback resistance, durability, repair material, fire resistance and projectile reduction, with gold armor enchantability. Native table selection and anvil combination use twice each enchantment's normal cap only for these pieces; ordinary gear and books keep their existing limits.
+
+The native configurator dialog only shows worn pieces. It stores switches in a persistent server-only Polymer data component on the armor. All switches initially remain off. Helmet switches enable hidden 15-second night vision and recipient-only passive lifescoper highlighting without zoom. Chest armor reuses dragon-flight input, particles, protection and charge logic. Leggings toggle the native glider component.
+
+Boots hold two independent reincarnation cooldowns, each 36000 overworld game ticks (30 server minutes). They recharge while the owner is offline or the item is unloaded, provided server time advances. Two available charges give a free native totem protection; spending the last available charge also uses the native respawn route to teleport the living player to bed/anchor/world spawn, preserving inventory and XP without entering the death/corpse path. Cooldowns persist in the item. HUD channels combine dragon charge and reincarnation count/nearest mm:ss timer with a separator.
+
+Damage-transfer switches contribute 3/8/7/2 percent by slot, up to 20 percent. A successful native hit on a nearby living recipient cancels the owner's hit, retains the original damage source/attacker and runs native melee post-attack enchantment effects on the recipient. Items, armor stands and corpse mannequins are excluded; recursive transfers are blocked. No recipient or a rejected recipient hit leaves the original damage intact.
+
+Resonant creepers use a 64-block native follow range and independent movement/casting logic. Their six display parts rotate together for a native-style death tilt. Already emitted spheres remain owned by the world after the caster dies or changes target. Recipient scope projection also processes nested entity metadata bundles, preventing initial pairing data from clearing its private glow flag.

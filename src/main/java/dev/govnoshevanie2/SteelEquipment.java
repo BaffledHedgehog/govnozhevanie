@@ -38,11 +38,13 @@ public final class SteelEquipment {
     private static final TagKey<Block> MINEABLE = ToolMaterial.NETHERITE.incorrectBlocksForDrops();
     private static final ToolMaterial TOOLS = new ToolMaterial(MINEABLE, 2640,
             ToolMaterial.NETHERITE.speed(), ToolMaterial.NETHERITE.attackDamageBonus(), 14, REPAIRS);
-    private static final ArmorMaterial ARMOR = new ArmorMaterial(
-            Math.round(ArmorMaterials.NETHERITE.durability() * 1.3f),
-            ArmorMaterials.NETHERITE.defense(), 9, ArmorMaterials.NETHERITE.equipSound(),
-            ArmorMaterials.NETHERITE.toughness(), ArmorMaterials.NETHERITE.knockbackResistance(),
-            REPAIRS, net.minecraft.resources.ResourceKey.create(EquipmentAssets.ROOT_ID, Govnoshevanie2.id("steel")));
+    private static final ArmorMaterial ARMOR = armorMaterial(9, "steel");
+    static ArmorMaterial armorMaterial(int enchantability,String asset) {
+        return new ArmorMaterial(Math.round(ArmorMaterials.NETHERITE.durability()*1.3f),
+                ArmorMaterials.NETHERITE.defense(),enchantability,ArmorMaterials.NETHERITE.equipSound(),
+                ArmorMaterials.NETHERITE.toughness(),ArmorMaterials.NETHERITE.knockbackResistance(),REPAIRS,
+                net.minecraft.resources.ResourceKey.create(EquipmentAssets.ROOT_ID,Govnoshevanie2.id(asset)));
+    }
 
     private SteelEquipment() {}
 
@@ -114,10 +116,11 @@ public final class SteelEquipment {
                 java.util.Optional.of(SoundEvents.SHIELD_BLOCK), java.util.Optional.of(SoundEvents.SHIELD_BREAK));
     }
 
-    private static Item.Properties armor(Item.Properties properties, ArmorType type) {
+    private static Item.Properties armor(Item.Properties properties, ArmorType type) { return armor(properties,type,ARMOR); }
+    static Item.Properties armor(Item.Properties properties, ArmorType type,ArmorMaterial material) {
         int netheriteDurability = type.getDurability(ArmorMaterials.NETHERITE.durability());
         int steelDurability = Math.round(netheriteDurability * 1.3f);
-        return Content.withDescriptions(properties.humanoidArmor(ARMOR, type).durability(steelDurability).fireResistant(),
+        return Content.withDescriptions(properties.humanoidArmor(material, type).durability(steelDurability).fireResistant(),
                 "item.govnoshevanie2.steel_armor.description");
     }
 

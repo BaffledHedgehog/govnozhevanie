@@ -124,6 +124,15 @@
       "chars": [
         "\ue231"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/reincarnation.png",
+      "height": 16,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
     }
   ]
 }

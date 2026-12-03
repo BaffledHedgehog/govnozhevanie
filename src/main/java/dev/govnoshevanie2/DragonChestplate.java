@@ -156,7 +156,7 @@ public final class DragonChestplate extends SimplePolymerItem {
 
     private static void updateHud(ServerPlayer player, boolean equipped, int charge, boolean locked) {
         if (!equipped) {
-            if (HUD_PLAYERS.remove(player.getUUID()) != null) player.sendSystemMessage(Component.empty(), true);
+            if (HUD_PLAYERS.remove(player.getUUID()) != null) AbilityHud.set(player,AbilityHud.Channel.DRAGON,null);
             return;
         }
         Hud hud = HUD_PLAYERS.computeIfAbsent(player.getUUID(), ignored -> new Hud());
@@ -165,14 +165,14 @@ public final class DragonChestplate extends SimplePolymerItem {
         hud.charge = charge;
         hud.locked = locked;
         hud.sentAt = now;
-        player.sendSystemMessage(Component.empty()
+        AbilityHud.set(player,AbilityHud.Channel.DRAGON,Component.empty()
                 .append(Component.literal(locked ? "\uE231" : "\uE230")
                         .withStyle(style -> style.withFont(new FontDescription.Resource(Govnoshevanie2.id("tab_hearts")))
                                 .withColor(locked ? 0xAA0202 : 0x4E5C24).withoutShadow()))
                 .append(Component.literal(" ").withStyle(style -> style.withFont(FontDescription.DEFAULT)))
                 .append(Component.translatable("text.govnoshevanie2.dragon_flight.seconds", charge)
                         .withStyle(style -> style.withFont(FontDescription.DEFAULT)
-                                .withColor(locked ? ChatFormatting.RED : ChatFormatting.LIGHT_PURPLE))), true);
+                                .withColor(locked ? ChatFormatting.RED : ChatFormatting.LIGHT_PURPLE))));
     }
 
     private static void playExhaustion(Player player, Flight state) {
@@ -213,7 +213,8 @@ public final class DragonChestplate extends SimplePolymerItem {
     }
 
     static boolean wearing(Player player) {
-        return player.getItemBySlot(EquipmentSlot.CHEST).is(Content.DRAGON_CHESTPLATE);
+        return player.getItemBySlot(EquipmentSlot.CHEST).is(Content.DRAGON_CHESTPLATE)
+                || AdvancedArmor.equipped(player,EquipmentSlot.CHEST,AdvancedArmor.Ability.DRAGON);
     }
 
     private static final class Flight {
