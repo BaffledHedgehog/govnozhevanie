@@ -93,6 +93,17 @@ public final class CartographerBagProbe implements ModInitializer {
         other.setGameMode(GameType.SURVIVAL);
 
         ItemStack bag = new ItemStack(Content.CARTOGRAPHER_BAG);
+        require(Content.CARTOGRAPHER_BAG.canFitInsideContainerItems(),
+                "cartographer bag is eligible for native container item slots");
+        require(((eu.pb4.polymer.core.api.item.PolymerItem) Content.CARTOGRAPHER_BAG)
+                        .getPolymerItem(bag, null).canFitInsideContainerItems(),
+                "empty bag Polymer carrier is also eligible for native container item slots");
+        ItemStack bagWithMap = bag.copy();
+        bagWithMap.set(DataComponents.MAP_ID, map(level, 0, 0, 0, (byte) 0).get(DataComponents.MAP_ID));
+        var filledBagCarrier = ((eu.pb4.polymer.core.api.item.PolymerItem) Content.CARTOGRAPHER_BAG)
+                .getPolymerItem(bagWithMap, null);
+        require(filledBagCarrier == Items.FILLED_MAP && filledBagCarrier.canFitInsideContainerItems(),
+                "filled bag Polymer carrier remains an eligible filled map");
         UUID id = CartographerBags.ensureId(bag);
         owner.getInventory().setItem(0, bag);
         owner.getInventory().setSelectedSlot(0);
@@ -150,6 +161,9 @@ public final class CartographerBagProbe implements ModInitializer {
         owner.setGameMode(GameType.SURVIVAL);
         require(CartographerBags.canStore(level, new ItemStack(Items.DIAMOND)) == false,
                 "non-map items are rejected by bag storage");
+        require(!CartographerBags.canStore(level, new ItemStack(Content.PACKAGER))
+                        && !CartographerBags.canStore(level, new ItemStack(Items.SHULKER_BOX)),
+                "container eligibility does not let bags store packagers or shulkers");
         menu.setCarried(new ItemStack(Items.DIAMOND));
         menu.clicked(1, 0, ContainerInput.PICKUP, owner);
         require(storage.get(1).isEmpty() && menu.getCarried().is(Items.DIAMOND), "GUI rejects a non-map item");

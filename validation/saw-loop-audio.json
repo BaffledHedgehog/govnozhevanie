@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "original_sha256": "3ec9b881bec9a268095fb8b428135dced2c355ca0a2f9bb1087982703c6a2c12",
+  "edited_sha256": "cb4e848c3b9b509c3caebb6ba5efe095a2d0a4bdc1c65c60ab6d6db91e274279",
+  "sample_rate": 44100,
+  "channels": 1,
+  "duration_seconds": 6.5,
+  "loop_voice_interval_seconds": 6.35,
+  "equal_power_overlap_ms": 150,
+  "decoded_endpoint_peak": 0.00027548891375772655,
+  "seam_rms": 0.03936429574417715,
+  "following_second_rms": 0.042143340819427805,
+  "sample_peak": 0.209515780210495,
+  "scope": "Decoded Ogg PCM plus three overlapping copies at the actual WorkSoundLoop cadence; no subjective in-game audio playback claim."
+}

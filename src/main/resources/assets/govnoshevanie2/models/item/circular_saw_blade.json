@@ -6,6 +6,7 @@
   },
   "elements": [
     {
+      "shade": false,
       "from": [
         0,
         7.5,

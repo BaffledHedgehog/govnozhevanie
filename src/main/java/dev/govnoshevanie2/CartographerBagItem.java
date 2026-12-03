@@ -24,7 +24,6 @@ import java.util.Objects;
 /** Native in-hand map rendering/updating, with the bag's storage never sent to the client. */
 public final class CartographerBagItem extends MapItem implements PolymerItem {
     public CartographerBagItem(Properties properties) { super(properties.stacksTo(1)); }
-    @Override public boolean canFitInsideContainerItems() { return false; }
     @Override public Item getPolymerItem(ItemStack stack, PacketContext context) { return stack.has(DataComponents.MAP_ID) ? Items.FILLED_MAP : Items.PAPER; }
     @Override public Identifier getPolymerItemModel(ItemStack stack, PacketContext context, HolderLookup.Provider lookup) {
         return stack.has(DataComponents.MAP_ID) ? Identifier.withDefaultNamespace("filled_map") : Govnoshevanie2.id("cartographer_bag");

@@ -61,7 +61,9 @@ public final class ResonantCreeper {
         creeper.getGoalSelector().addGoal(2, new RangeGoal(creeper));
         var targetGoals = ((MobTargetGoalsAccess) creeper).gv2$targetGoals();
         targetGoals.removeAllGoals(goal -> goal instanceof HurtByTargetGoal);
-        targetGoals.addGoal(0, new HurtByTargetGoal(creeper));
+        // Resonant blasts can hit nearby creepers; do not let those friendly-fire hits
+        // recursively switch their native aggro away from each player's target.
+        targetGoals.addGoal(0, new HurtByTargetGoal(creeper, Creeper.class));
         var data = (AttachmentTarget)creeper;
         var old = data.getAttached(STATE);
         if (old != null) old.close();

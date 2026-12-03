@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.inventory.ShulkerBoxMenu;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.phys.BlockHitResult;
@@ -68,6 +69,14 @@ public final class PackagerTransferProbe implements ModInitializer {
                     UUID.nameUUIDFromBytes("gv2-packager-check".getBytes(java.nio.charset.StandardCharsets.UTF_8)), "GV2Packager"));
             player.setPos(48.5, 280, 46.5);
             player.getInventory().setSelectedSlot(0);
+            ItemStack polymerCarrier = new ItemStack(Content.PACKAGER);
+            require(Content.PACKAGER.canFitInsideContainerItems(),
+                    "packager is eligible for native container item slots");
+            var polymerPackagerItem = ((eu.pb4.polymer.core.api.item.PolymerItem) Content.PACKAGER)
+                    .getPolymerItem(polymerCarrier, null);
+            require(polymerPackagerItem == Items.AMETHYST_SHARD
+                            && polymerPackagerItem.canFitInsideContainerItems(),
+                    "packager Polymer carrier is eligible for native container item slots");
             var shulkers = BuiltInRegistries.ITEM.stream().filter(item -> item instanceof BlockItem block
                     && block.getBlock() instanceof ShulkerBoxBlock).toList();
             require(shulkers.size() == 17, "all 17 native shulker variants covered");
@@ -114,6 +123,49 @@ public final class PackagerTransferProbe implements ModInitializer {
             use(player, shulkerPos);
             require(destination.isEmpty() && carrier.has(DataComponents.CONTAINER),
                     "packing ordinary contents from a placed shulker remains allowed");
+
+            // Exercise the real native shulker menu, including pickup and quick-move paths.
+            destination.clearContent();
+            player.getInventory().clearContent();
+            ItemStack packedSnapshot = carrier.copy();
+            var shulkerMenu = new ShulkerBoxMenu(31, player.getInventory(), destination);
+            player.getInventory().setItem(9, carrier);
+            require(shulkerMenu.getSlot(0).mayPlace(carrier),
+                    "native shulker slot accepts a filled Packager");
+            shulkerMenu.clicked(27, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+            shulkerMenu.clicked(0, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+            require(player.getInventory().getItem(9).isEmpty()
+                            && destination.getItem(0).is(Content.PACKAGER)
+                            && ItemStack.matches(destination.getItem(0), packedSnapshot),
+                    "pickup carries the filled Packager into a shulker without changing its payload");
+            shulkerMenu.clicked(0, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+            ItemStack returnedPackager = find(player, Content.PACKAGER);
+            require(returnedPackager != null && ItemStack.matches(returnedPackager, packedSnapshot),
+                    "Packager shulker roundtrip preserves item components and contents");
+
+            player.getInventory().clearContent();
+            ItemStack bag = new ItemStack(Content.CARTOGRAPHER_BAG);
+            java.util.UUID bagId = CartographerBags.ensureId(bag);
+            CartographerBags.storage(level, bagId).set(0,
+                    net.minecraft.world.item.MapItem.create(level, 0, 0, (byte) 0, true, false));
+            player.getInventory().setItem(9, bag);
+            require(shulkerMenu.getSlot(0).mayPlace(bag),
+                    "native shulker slot accepts a Cartographer Bag containing a map");
+            shulkerMenu.clicked(27, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+            ItemStack storedBag = destination.getItem(0);
+            require(player.getInventory().getItem(9).isEmpty() && storedBag.is(Content.CARTOGRAPHER_BAG)
+                            && CartographerBags.id(storedBag).filter(bagId::equals).isPresent()
+                            && CartographerBags.storage(level, bagId).get(0).has(DataComponents.MAP_ID),
+                    "quick-move inserts the filled Cartographer Bag without losing its map storage");
+            shulkerMenu.clicked(0, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+            shulkerMenu.clicked(54, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+            ItemStack returnedBag = player.getInventory().getItem(0);
+            require(destination.getItem(0).isEmpty() && returnedBag.is(Content.CARTOGRAPHER_BAG)
+                            && CartographerBags.id(returnedBag).filter(bagId::equals).isPresent()
+                            && CartographerBags.storage(level, bagId).get(0).has(DataComponents.MAP_ID),
+                    "pickup returns the Cartographer Bag with its saved map storage intact");
+            shulkerMenu.removed(player);
+
             chest.clearContent();destination.clearContent();
             var pair = Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING,Direction.NORTH);
             level.setBlock(chestPos,pair.setValue(net.minecraft.world.level.block.ChestBlock.TYPE,
@@ -163,6 +215,15 @@ public final class PackagerTransferProbe implements ModInitializer {
     private void use(ServerPlayer player, BlockPos pos) {
         Content.PACKAGER.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false)));
+    }
+
+    private static ItemStack find(ServerPlayer player, net.minecraft.world.item.Item item) {
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            var stack = inventory.getItem(slot);
+            if (stack.is(item)) return stack;
+        }
+        return null;
     }
 
     private void require(boolean passed, String label) {

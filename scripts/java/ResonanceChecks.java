@@ -1,5 +1,6 @@
 package dev.govnoshevanie2;
 
+import com.mojang.authlib.GameProfile;
 import eu.pb4.polymer.core.api.entity.PolymerEntity;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.BlockPos;
@@ -57,6 +58,7 @@ public final class ResonanceChecks {
             bloodWandSchedule();
             variants(level, player);
             attackLine(level, player);
+            creeperTargetIsolation(level);
             blast(level, player);
             suspension(level, player, GameType.SURVIVAL);
             suspension(level, player, GameType.CREATIVE);
@@ -233,6 +235,97 @@ public final class ResonanceChecks {
             player.setHealth(oldPlayerHealth); player.setDeltaMovement(oldPlayerVelocity);
             player.teleportTo(level, oldPlayerPosition.x, oldPlayerPosition.y, oldPlayerPosition.z,
                     Set.of(), player.getYRot(), player.getXRot(), false);
+        }
+    }
+
+    /** Two native aggro pairs verify independent attack snapshots and non-retaliation to friendly blasts. */
+    static void creeperTargetIsolation(ServerLevel level) {
+        var anchor = new Vec3(-600.5, 199, 480.5);
+        var firstPos = anchor.add(0, -9, 0);
+        var secondPos = anchor.add(0, 11, 0);
+        var firstPlayer = new VulnerableProbePlayer(level,
+                new GameProfile(java.util.UUID.randomUUID(), "GV2ResonantTargetA"));
+        var secondPlayer = new VulnerableProbePlayer(level,
+                new GameProfile(java.util.UUID.randomUUID(), "GV2ResonantTargetB"));
+        Creeper first = null, second = null;
+        Zombie attacker = null;
+        ResonantCreeper.State firstState = null, secondState = null;
+        boolean firstPlayerAdded = false, secondPlayerAdded = false;
+        try {
+            firstPlayer.setPos(firstPos); secondPlayer.setPos(secondPos);
+            level.addNewPlayer(firstPlayer); firstPlayerAdded = true;
+            level.addNewPlayer(secondPlayer); secondPlayerAdded = true;
+            firstPlayer.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+            secondPlayer.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+
+            first = variant(level); second = variant(level);
+            first.setPos(anchor); second.setPos(anchor.add(0, 2.5, 0));
+            require(level.addFreshEntity(first) && level.addFreshEntity(second),
+                    "two resonant creeper actors are tracked in one loaded fixture column");
+            // Tracking can rebuild runtime state; capture the final per-entity instances afterward.
+            ResonantCreeper.prepareTracking(first); ResonantCreeper.prepareTracking(second);
+            firstState = ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) first)
+                    .getAttached(ResonantCreeper.STATE);
+            secondState = ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) second)
+                    .getAttached(ResonantCreeper.STATE);
+            require(firstState != secondState, "each resonant creeper owns an independent attack state");
+            first.setTarget(firstPlayer); second.setTarget(secondPlayer);
+
+            for (int tick = 0; tick <= 20; tick++) { firstState.tick(); secondState.tick(); }
+            require(firstState.victim == firstPlayer && secondState.victim == secondPlayer,
+                    "each creeper snapshots its own native aggro player");
+            var firstCenter = ResonantCreeper.surfaceCenter(level, firstPlayer.position());
+            var secondCenter = ResonantCreeper.surfaceCenter(level, secondPlayer.position());
+            require(firstState.warnings.stream().anyMatch(warning -> warning.center().distanceTo(firstCenter) < 1e-6)
+                            && secondState.warnings.stream().anyMatch(warning -> warning.center().distanceTo(secondCenter) < 1e-6),
+                    "each warning line crosses its own target's position");
+
+            first.tickCount = 20; second.tickCount = 20;
+            float secondCreeperHealth = second.getHealth();
+            float firstPlayerHealth = firstPlayer.getHealth(), secondPlayerHealth = secondPlayer.getHealth();
+            ResonantCreeper.blast(level, anchor.add(0, 1, 0), first);
+            require(second.getHealth() < secondCreeperHealth,
+                    "resonant blast still damages a nearby creeper despite retaliation suppression");
+            require(firstPlayer.getHealth() == firstPlayerHealth && secondPlayer.getHealth() == secondPlayerHealth,
+                    "friendly blast fixture keeps both aggro players outside its damage radius");
+            require(second.getLastHurtByMob() == first,
+                    "friendly blast records its actual creeper attacker for native retaliation evaluation");
+            ((dev.govnoshevanie2.mixin.MobTargetGoalsAccess) second).gv2$targetGoals().tick();
+            require(second.getTarget() == secondPlayer,
+                    "native revenge goal does not retarget a resonant creeper to another creeper");
+
+            // These accelerated State ticks do not advance either player's native hurt cooldown.
+            firstPlayer.damageCooldownTime = 0;
+            secondPlayer.damageCooldownTime = 0;
+            for (int tick = 21; tick <= 60; tick++) { firstState.tick(); secondState.tick(); }
+            require(firstPlayer.getHealth() < firstPlayerHealth && secondPlayer.getHealth() < secondPlayerHealth,
+                    "each creeper's actual warning blast damages its own aggro player: "
+                            + firstPlayer.getHealth() + "/" + firstPlayerHealth + ", "
+                            + secondPlayer.getHealth() + "/" + secondPlayerHealth);
+            require(firstState.victim == firstPlayer && secondState.victim == secondPlayer,
+                    "friendly-fire damage does not mix either creeper's attack target");
+            attacker = new Zombie(level);
+            attacker.setNoAi(true);
+            attacker.setPos(anchor.add(2, 2.5, 0));
+            require(level.addFreshEntity(attacker), "ordinary mob retaliation actor is tracked");
+            second.damageCooldownTime = 0;
+            second.tickCount++;
+            require(second.hurtServer(level, level.damageSources().mobAttack(attacker), 1),
+                    "ordinary mob can still damage a resonant creeper: health=" + second.getHealth()
+                            + ", alive=" + second.isAlive() + ", removed=" + second.isRemoved()
+                            + ", damageCooldownTime=" + second.damageCooldownTime);
+            ((dev.govnoshevanie2.mixin.MobTargetGoalsAccess) second).gv2$targetGoals().tick();
+            require(second.getTarget() == attacker && first.getTarget() == firstPlayer,
+                    "ordinary mob retaliation still works without changing the other creeper's target");
+            checks.add("two-creeper/two-player target isolation, friendly-blast damage, and native retaliation");
+        } finally {
+            if (firstState != null) firstState.close();
+            if (secondState != null) secondState.close();
+            if (first != null) { close(first); first.discard(); }
+            if (second != null) { close(second); second.discard(); }
+            if (attacker != null) attacker.discard();
+            if (secondPlayerAdded) level.removePlayerImmediately(secondPlayer, Entity.RemovalReason.DISCARDED);
+            if (firstPlayerAdded) level.removePlayerImmediately(firstPlayer, Entity.RemovalReason.DISCARDED);
         }
     }
 

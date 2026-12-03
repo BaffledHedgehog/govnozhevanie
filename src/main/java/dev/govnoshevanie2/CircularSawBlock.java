@@ -55,6 +55,7 @@ public final class CircularSawBlock extends TexturedBlock implements BlockWithEl
             display.setScale(new Vector3f(8, 1, 8));
             display.setShadowRadius(0);
             display.setShadowStrength(0);
+            display.setBrightness(new net.minecraft.util.Brightness(15, 15));
             display.setDisplaySize(0, 0);
             addElement(display);
         }

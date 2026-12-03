@@ -19,7 +19,6 @@ public final class PackagerItem extends SimplePolymerItem {
     public static void initialize(){UseBlockCallback.EVENT.register((player,level,hand,hit)->
             player.getItemInHand(hand).is(Content.PACKAGER)?transfer(new UseOnContext(player,hand,hit)):InteractionResult.PASS);}
     @Override public InteractionResult useOn(UseOnContext context){return transfer(context);}
-    @Override public boolean canFitInsideContainerItems(){return false;}
     private static InteractionResult transfer(UseOnContext context){
         if(!(context.getPlayer() instanceof ServerPlayer player))return InteractionResult.SUCCESS;
         var level=player.level();var pos=context.getClickedPos();var state=level.getBlockState(pos);var be=level.getBlockEntity(pos);

@@ -81,6 +81,8 @@ public final class CombatSafetyProbe implements ModInitializer {
             VulnerableProbePlayer player = vulnerablePlayer("combat-probe");
             ResonanceChecks.blast(level, player);
             checks.add("native resonant creeper blast target and block/container safety");
+            ResonanceChecks.creeperTargetIsolation(level);
+            checks.add("two creepers keep separate player targets through friendly explosions and still retaliate against other mobs");
             wandPlayerTarget();
             checksComplete = true;
             cleanupTicks = CrimsonCircle.CHARGE_TICKS + 3;
