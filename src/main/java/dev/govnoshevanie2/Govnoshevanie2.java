@@ -23,6 +23,9 @@ public final class Govnoshevanie2 implements ModInitializer {
         PistonMovementGrace.initialize();
         PistonMotion.initialize();
         Content.initialize();
+        FactoryRecipes.initialize();
+        FactoryStructure.initialize();
+        LostEngineer.initialize();
         WirelessRedstone.initialize();
         WorldAttacks.initialize();
         MobEquipmentScaling.initialize();

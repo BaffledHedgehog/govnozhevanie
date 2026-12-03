@@ -41,7 +41,7 @@ public final class VariantEquipmentClientProbe implements ClientModInitializer {
             if (current != stage) {
                 stage = current; wait = 0; capturing = false;
                 // Minecraft-local key state only; no operating-system input or focus changes.
-                client.options.keyUse.setDown(stage == 3);
+                client.options.keyUse.setDown(stage == 3 || stage == 10);
             }
             if (capturing || ++wait < 20) return;
             capturing = true;
@@ -50,6 +50,10 @@ public final class VariantEquipmentClientProbe implements ClientModInitializer {
             var entity = client.level.getEntity(entityId);
             if (!(entity instanceof LivingEntity living))
                 throw new AssertionError("focus entity " + entityId + " is not a tracked LivingEntity");
+            if (current == 9 && living.isCurrentlyGlowing())
+                throw new AssertionError("ordinary Phaseleon wall-fade still has through-wall glowing enabled");
+            if (current == 10 && !living.isCurrentlyGlowing())
+                throw new AssertionError("lifescoper Phaseleon wall highlight lost its glowing flag");
             var expected = data.getAsJsonObject("expected");
             var observed = new ArrayList<String>();
             observed.add("camera=" + client.gameRenderer.mainCamera().position());
@@ -69,7 +73,7 @@ public final class VariantEquipmentClientProbe implements ClientModInitializer {
                     result -> {
                         try { Files.writeString(work.resolve("effect-captured-" + capturedStage), "captured"); }
                         catch (Exception failure) { throw new RuntimeException(failure); }
-                        if (capturedStage == 8) {
+                        if (capturedStage == 10) {
                             done = true; client.options.keyUse.setDown(false); client.execute(() -> client.stop());
                         }
                     });

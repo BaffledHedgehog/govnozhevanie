@@ -1,0 +1,9 @@
+{
+  "parent": "govnoshevanie2:block/steel_furnace",
+  "textures": {
+    "side": "govnoshevanie2:block/microprocessor_factory_side_lit",
+    "front": "govnoshevanie2:block/microprocessor_factory_front",
+    "top": "govnoshevanie2:block/microprocessor_factory_top",
+    "particle": "govnoshevanie2:block/microprocessor_factory_side_lit"
+  }
+}

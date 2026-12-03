@@ -1,0 +1,19 @@
+{
+  "machine": "silicon_smelter",
+  "ticks": 60,
+  "energy": 300,
+  "inputs": [
+    {
+      "tag": "minecraft:coals",
+      "count": 1
+    },
+    {
+      "tag": "minecraft:sand",
+      "count": 2
+    }
+  ],
+  "result": {
+    "item": "govnoshevanie2:silicon_ball",
+    "count": 1
+  }
+}

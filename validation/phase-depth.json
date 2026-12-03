@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "real_client": "vanilla renderer",
+  "captures": [
+    "phase-wall-fade",
+    "phase-wall-fade-scope"
+  ],
+  "client_shader_errors": false,
+  "world_and_ledger_saved": true,
+  "wall_fade_glowing_disabled": true,
+  "scope_wall_highlight_preserved": true
+}

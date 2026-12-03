@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "govnoshevanie2:silicon_smelter"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "govnoshevanie2:blocks/silicon_smelter"
+}

@@ -1,0 +1,17 @@
+{
+  "wants": {
+    "id": "minecraft:kelp",
+    "count": 32
+  },
+  "gives": {
+    "id": "govnoshevanie2:advanced_microprocessor_development",
+    "count": 1
+  },
+  "max_uses": 12,
+  "additional_wants": {
+    "id": "minecraft:tropical_fish",
+    "count": 64
+  },
+  "xp": 15,
+  "reputation_discount": 0.05
+}

@@ -13,6 +13,8 @@
     "govnoshevanie2:steel_block",
     "govnoshevanie2:circular_saw",
     "govnoshevanie2:redstone_receiver",
-    "govnoshevanie2:redstone_transmitter"
+    "govnoshevanie2:redstone_transmitter",
+    "govnoshevanie2:silicon_smelter",
+    "govnoshevanie2:microprocessor_factory"
   ]
 }

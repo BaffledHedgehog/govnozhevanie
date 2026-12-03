@@ -16,6 +16,7 @@ abstract class OreIndexMixin {
             at = @At("RETURN"))
     private void govnoshevanie2$updateOreIndex(BlockPos pos, BlockState state, int flags,
                                                 CallbackInfoReturnable<BlockState> cir) {
+        dev.govnoshevanie2.FactoryStructure.changed((LevelChunk)(Object)this, pos, cir.getReturnValue(), state);
         OreIndex.changed((LevelChunk) (Object) this, pos, cir.getReturnValue(), state);
         DrillProductionData.changed((LevelChunk)(Object)this, pos, cir.getReturnValue(), state);
         dev.govnoshevanie2.MiningDamage.changed((LevelChunk)(Object)this, pos, cir.getReturnValue(), state);

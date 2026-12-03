@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "414",
+    "232",
+    "424"
+  ],
+  "key": {
+    "1": "govnoshevanie2:mechanism_heart",
+    "2": "govnoshevanie2:steel_block",
+    "3": "minecraft:furnace",
+    "4": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "govnoshevanie2:silicon_smelter"
+  }
+}

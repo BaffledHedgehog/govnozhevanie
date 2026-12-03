@@ -33,12 +33,13 @@ import java.util.Set;
 public final class VariantEquipmentRenderFixture implements ModInitializer {
     private static final String[] STAGES = {"phase-near", "phase-far", "phase-return-near", "phase-far-scope",
             "phase-near-invisible", "crimson-bare", "crimson-armored", "crimson-partial-hand-update",
-            "crimson-head-removed"};
+            "crimson-head-removed", "phase-wall-fade", "phase-wall-fade-scope"};
     private static final int X = 8;
     private static final int FLOOR = 199;
     private static final double ACTOR_Z = 15.0;
     private static final double NEAR_Z = ACTOR_Z - Math.sqrt(3.5 * 3.5 - .62 * .62);
     private static final double FAR_Z = ACTOR_Z - Math.sqrt(8.5 * 8.5 - .62 * .62);
+    private static final double MID_Z = ACTOR_Z - Math.sqrt(6.0 * 6.0 - .62 * .62);
 
     private final Path work = Path.of(System.getProperty("gv2.effectWork"));
     private final long started = System.currentTimeMillis();
@@ -77,7 +78,7 @@ public final class VariantEquipmentRenderFixture implements ModInitializer {
             Path ready = work.resolve("effect-client-ready");
             if (!Files.exists(ready) || Files.getLastModifiedTime(ready).toMillis() < started
                     || !player.connection.hasClientLoaded()) return;
-            if (stage == 3 && scopePending) {
+            if ((stage == 3 || stage == 10) && scopePending) {
                 if (!TelescopeVision.isTarget(player, phase)) return;
                 scopePending = false;
             }
@@ -156,9 +157,27 @@ public final class VariantEquipmentRenderFixture implements ModInitializer {
         } else if (stage == 7) {
             crimson.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
             publish(8);
+        } else if (stage == 8) {
+            crimson.discard(); crimson = null;
+            setupOccludingWall(); createPhase(); camera(MID_Z); publish(9);
+        } else if (stage == 9) {
+            player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Content.REACTING_SPYGLASS));
+            Content.REACTING_SPYGLASS.use(level, player, InteractionHand.MAIN_HAND);
+            publish(10); scopePending = true;
         } else {
+            player.stopUsingItem(); TelescopeVision.stop(player, true);
+            player.setItemSlot(EquipmentSlot.MAINHAND, oldMainHand.copy());
             done = true;
             cleanup();
+        }
+    }
+
+    private void setupOccludingWall() {
+        for (int x = X - 1; x <= X + 1; x++) for (int y = FLOOR + 1; y <= FLOOR + 3; y++) {
+            var pos = new BlockPos(x, y, 12);
+            if (level.getBlockEntity(pos) != null) throw new IllegalStateException("fixture wall has block entity at " + pos);
+            blocks.putIfAbsent(pos, level.getBlockState(pos));
+            level.setBlock(pos, Blocks.STONE.defaultBlockState(), 3);
         }
     }
 
@@ -184,8 +203,8 @@ public final class VariantEquipmentRenderFixture implements ModInitializer {
     private void publish(int next) throws Exception {
         stage = next; stageAge = 0; stageAt = System.currentTimeMillis();
         var expected = new LinkedHashMap<String, String>();
-        if (stage <= 4) {
-            if (stage == 0 || stage == 2 || stage == 3) {
+        if (stage <= 4 || stage >= 9) {
+            if (stage == 0 || stage == 2 || stage == 3 || stage == 9 || stage == 10) {
                 expected.put("head", "minecraft:diamond_helmet");
                 expected.put("chest", "minecraft:diamond_chestplate");
                 expected.put("legs", "minecraft:diamond_leggings");
@@ -212,7 +231,7 @@ public final class VariantEquipmentRenderFixture implements ModInitializer {
         }
         var json = new LinkedHashMap<String, Object>();
         json.put("stage", stage); json.put("label", STAGES[stage]);
-        json.put("focus_entity_id", stage <= 4 ? phase.getId() : crimson.getId());
+        json.put("focus_entity_id", stage <= 4 || stage >= 9 ? phase.getId() : crimson.getId());
         json.put("expected", expected);
         Files.writeString(work.resolve("effect-stage.json"), new Gson().toJson(json));
     }

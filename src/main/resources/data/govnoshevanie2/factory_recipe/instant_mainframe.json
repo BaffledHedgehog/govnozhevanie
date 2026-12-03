@@ -1,0 +1,35 @@
+{
+  "machine": "microprocessor_factory",
+  "ticks": 12000,
+  "energy": 12000,
+  "inputs": [
+    {
+      "item": "govnoshevanie2:silicon_ball",
+      "count": 32
+    },
+    {
+      "item": "govnoshevanie2:unreachable_gem",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 16
+    },
+    {
+      "item": "govnoshevanie2:steel_ingot",
+      "count": 8
+    },
+    {
+      "item": "minecraft:sulfur",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glass",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "govnoshevanie2:instant_mainframe",
+    "count": 1
+  }
+}

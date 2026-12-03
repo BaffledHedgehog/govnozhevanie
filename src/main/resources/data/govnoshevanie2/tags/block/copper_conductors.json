@@ -86,6 +86,8 @@
     "minecraft:weathered_cut_copper_slab",
     "minecraft:weathered_cut_copper_stairs",
     "minecraft:weathered_lightning_rod",
-    "govnoshevanie2:circular_saw"
+    "govnoshevanie2:circular_saw",
+    "govnoshevanie2:silicon_smelter",
+    "govnoshevanie2:microprocessor_factory"
   ]
 }

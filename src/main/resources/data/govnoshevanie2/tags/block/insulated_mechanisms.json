@@ -7,6 +7,8 @@
     "govnoshevanie2:mechanical_conveyor",
     "govnoshevanie2:laser_exchanger",
     "govnoshevanie2:steel_furnace",
-    "govnoshevanie2:circular_saw"
+    "govnoshevanie2:circular_saw",
+    "govnoshevanie2:silicon_smelter",
+    "govnoshevanie2:microprocessor_factory"
   ]
 }

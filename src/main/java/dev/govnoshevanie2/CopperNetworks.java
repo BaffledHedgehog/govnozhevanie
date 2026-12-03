@@ -197,7 +197,7 @@ public final class CopperNetworks {
     private static int nodeFlags(BlockState state) {
         if (state.is(Content.MECHANISM_HEART)) return HEART;
         if (state.is(Content.MINER_CORE) || state.is(Content.CARTOGRAPHIC_SCANNER)
-                || state.is(Content.MECHANICAL_CONVEYOR) || state.is(Content.STEEL_FURNACE)
+                || state.is(Content.MECHANICAL_CONVEYOR) || state.getBlock() instanceof SteelFurnaceBlock
                 || state.is(Content.CIRCULAR_SAW)) return RESPONSIVE;
         if (!CopperContacts.isConductor(state)) return -1;
         return state.hasProperty(BlockStateProperties.POWERED) ? RESPONSIVE : 0;
@@ -314,7 +314,7 @@ public final class CopperNetworks {
             if (state.is(Content.MINER_CORE)) flags |= CORE;
             if (state.is(Content.CARTOGRAPHIC_SCANNER)) flags |= SCANNER;
             if (state.is(Content.MECHANICAL_CONVEYOR)) flags |= CONVEYOR;
-            if (state.is(Content.STEEL_FURNACE)) flags |= FURNACE;
+            if (state.getBlock() instanceof SteelFurnaceBlock) flags |= FURNACE;
             if (state.is(Content.CIRCULAR_SAW)) flags |= SAW;
             if (state.is(Blocks.SCULK_SHRIEKER)) flags |= SHRIEKER;
             if (state.getBlock() instanceof LightningRodBlock) flags |= ROD | (state.getValue(BlockStateProperties.POWERED) ? POWERED : 0);
@@ -611,7 +611,7 @@ public final class CopperNetworks {
                     if (chunk==null) continue;
                     var blockState = chunk.getBlockState(pos);
                     boolean scanner = blockState.is(Content.CARTOGRAPHIC_SCANNER), conveyor = blockState.is(Content.MECHANICAL_CONVEYOR);
-                    boolean furnace = blockState.is(Content.STEEL_FURNACE);
+                    boolean furnace = blockState.getBlock() instanceof SteelFurnaceBlock;
                     boolean saw = blockState.is(Content.CIRCULAR_SAW);
                     if (!scanner && !conveyor && !furnace && !saw && !blockState.is(Content.MINER_CORE)) continue;
                     // Belts need an energized connection but reserve no energy. Evaluate
@@ -623,8 +623,10 @@ public final class CopperNetworks {
                     if (contactPriority) continue;
                     CircularSaw.State sawState = saw ? data.saws.computeIfAbsent(packed, ignored -> new CircularSaw.State()) : null;
                     if (saw && available < 5) continue;
+                    SteelFurnaceBlockEntity factory = furnace && chunk.getBlockEntity(pos) instanceof SteelFurnaceBlockEntity machine ? machine : null;
                     int price = saw ? sawState.energy(level, pos)
-                            : furnace ? SteelFurnaceBlockEntity.ENERGY : scanner ? 10 : 50;
+                            : furnace ? factory == null ? 0 : factory.requestedEnergy(available) : scanner ? 10 : 50;
+                    if (price <= 0) continue;
                     if (saw && available < price) price = 5;
                     if (available < price) continue;
                     if (component.power != null && !component.power.reserve(packed, price)) {
@@ -636,7 +638,7 @@ public final class CopperNetworks {
                         worked = sawState.work(level, pos, component.containers, price);
                         if (worked) { paidSaws.add(packed); CircularSawBlock.powered(level, pos, true); }
                     } else if (furnace) {
-                        worked = chunk.getBlockEntity(pos) instanceof SteelFurnaceBlockEntity machine && machine.work(level);
+                        worked = factory != null && factory.work(level);
                     } else if (scanner) {
                         var state = data.scanners.computeIfAbsent(packed, ignored -> new CartographicScanner.State());
                         worked = CartographicScanner.work(level, pos, state);

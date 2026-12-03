@@ -31,6 +31,7 @@ public final class StoryTrades {
 
     public static void prepare(Villager villager, Player player) {
         if (!(villager.level() instanceof ServerLevel level)) return;
+        if (LostEngineer.isEngineer(villager)) return;
         Holder<VillagerProfession> profession = villager.getVillagerData().profession();
         MerchantOffers offers = villager.getOffers();
         normalizeExistingBookOffers(offers);
@@ -134,12 +135,17 @@ public final class StoryTrades {
     }
 
     private static void addKnowledgeBook(MerchantOffers offers, ServerLevel level, String name) {
+        ItemStack book = knowledgeBook(name);
+        offers.add(offer(new ItemCost(Items.COPPER_INGOT, level.getRandom().nextInt(2, 17)), book));
+    }
+
+    static ItemStack knowledgeBook(String name) {
         ItemStack book = new ItemStack(Items.KNOWLEDGE_BOOK);
         book.set(DataComponents.RECIPES, StoryRecipeMigration.bookRecipes(name));
         book.set(DataComponents.CUSTOM_NAME, knowledgeBookName(name));
         book.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(Content.description(
                 "item.govnoshevanie2.knowledge_book.description"))));
-        offers.add(offer(new ItemCost(Items.COPPER_INGOT, level.getRandom().nextInt(2, 17)), book));
+        return book;
     }
 
     /** Normalize shipped knowledge-book titles when rendered or when persisted offers are revisited. */

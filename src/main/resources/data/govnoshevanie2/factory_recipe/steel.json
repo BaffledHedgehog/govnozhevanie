@@ -1,0 +1,19 @@
+{
+  "machine": "steel_furnace",
+  "ticks": 200,
+  "energy": 200,
+  "inputs": [
+    {
+      "tag": "minecraft:coals",
+      "count": 2
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "govnoshevanie2:steel_ingot",
+    "count": 1
+  }
+}

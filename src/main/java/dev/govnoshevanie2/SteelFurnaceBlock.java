@@ -14,15 +14,16 @@ import java.util.EnumMap;
 /** Inventory machine with eight Polymer states; its native block entity owns only two inputs. */
 public final class SteelFurnaceBlock extends TexturedBlock implements EntityBlock {
     private final EnumMap<Direction, BlockState> idle = new EnumMap<>(Direction.class), lit = new EnumMap<>(Direction.class);
-    public SteelFurnaceBlock(Properties properties) {
-        super(properties, "steel_furnace");
+    public SteelFurnaceBlock(Properties properties) { this(properties, "steel_furnace"); }
+    public SteelFurnaceBlock(Properties properties, String model) {
+        super(properties, model);
         registerDefaultState(defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
                 .setValue(BlockStateProperties.LIT, false));
         for (Direction face : Direction.Plane.HORIZONTAL) {
             int rotation = switch(face) { case EAST -> 90; case SOUTH -> 180; case WEST -> 270; default -> 0; };
             idle.put(face, face == Direction.NORTH ? super.getPolymerBlockState(defaultBlockState(), null)
-                    : allocateModel(PolymerBlockModel.of(Govnoshevanie2.id("block/steel_furnace"), 0, rotation)));
-            lit.put(face, allocateModel(PolymerBlockModel.of(Govnoshevanie2.id("block/steel_furnace_lit"), 0, rotation)));
+                    : allocateModel(PolymerBlockModel.of(Govnoshevanie2.id("block/" + model), 0, rotation)));
+            lit.put(face, allocateModel(PolymerBlockModel.of(Govnoshevanie2.id("block/" + model + "_lit"), 0, rotation)));
         }
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -37,7 +38,7 @@ public final class SteelFurnaceBlock extends TexturedBlock implements EntityBloc
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new SteelFurnaceBlockEntity(pos, state); }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide() || type != Content.STEEL_FURNACE_ENTITY ? null : (world, pos, block, entity) -> {
-            if (entity instanceof SteelFurnaceBlockEntity furnace) furnace.checkPowerGap();
+            if (entity instanceof SteelFurnaceBlockEntity furnace) furnace.tickMaintenance();
         };
     }
 }

@@ -1,0 +1,10 @@
+{
+  "error": "",
+  "checks": [
+    "silicon: 300 energy x60 ticks, gap reset, preserved inputs, save/reload and one output",
+    "template controller anchor, construction change invalidation and four concurrent recipes with exact stock/energy accounting",
+    "all 13 native datapack engineer trades, two recipe books, five levels, workstation independence and native restock"
+  ],
+  "status": "PASS",
+  "world_and_ledger_saved": true
+}

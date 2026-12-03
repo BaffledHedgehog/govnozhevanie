@@ -348,3 +348,14 @@ The steel bow keeps its 30-tick draw and 7.5-block/tick maximum launch speed. Pa
 Phaseleon zombies move 30% faster through one persistent attribute modifier. Their client equipment clears beyond seven blocks or under invisibility and returns nearby or for a lifescoper. Crimson cosmetics occupy only client-visible empty head/chest slots; real server armor is saved and dropped normally.
 
 Legacy resource-pack enchantment level labels 11-255 are copied unchanged, including their original colors, into both resource-pack locales.
+
+
+## Silicon and microprocessor factories
+
+The silicon smelter consumes one coal-family item and two sand-tag blocks for one silicon ball in 60 continuously paid ticks at 300 energy/tick. The microprocessor factory has four parallel production lanes (200/400/1200/12000 ticks, 100/600/1200/12000 energy per tick). Input quantities are reserved between lanes and consumed only on successful completion; interrupted power resets progress. All factories share the steel factory's inventory, native hopper/conveyor routing and face output. Both new blocks are insulated copper conductors.
+
+The ASML structure template is still awaiting the user's NBT. The controller safely remains inactive without it. Template format, guide behavior and asset path are documented in [microprocessor-factory.md](docs/microprocessor-factory.md). A small reversible native test template validates assembly and all four concurrent recipes.
+
+The lost engineer is prepared without natural spawning, using `/summon gv2:lost_engineer`. His five native datapack trade sets contain all 13 requested offers; profession persistence and restocking work without a workstation. Written development books describe the processing recipes. His factory unlock books use native recipe-book components and do not enter the ordinary smith's pool.
+
+Phaseleon fading at five to seven blocks no longer sets vanilla glowing. Real-client captures behind a stone wall verify normal occlusion while the lifescoper still reveals the same entity.

@@ -138,7 +138,10 @@ public final class PhaseleonPresentation implements PolymerEntity {
     }
 
     private static int clientFlags(double distanceSquared) {
-        return distanceSquared >= 49 ? 0x20 : distanceSquared > 25 ? 0x40 : 0;
+        // The entity shader owns the visible 5–7 block fade. Vanilla glowing
+        // draws a second, through-wall outline pass, which defeats that fade's
+        // normal depth occlusion. Lifescoper targets add glowing in flags().
+        return distanceSquared >= 49 ? 0x20 : 0;
     }
 
     @Override public void modifyRawEntityAttributeData(List<AttributeSnapshot> attributes, ServerPlayer viewer,

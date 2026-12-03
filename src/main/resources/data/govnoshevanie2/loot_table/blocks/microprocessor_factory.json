@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "govnoshevanie2:microprocessor_factory"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "govnoshevanie2:blocks/microprocessor_factory"
+}

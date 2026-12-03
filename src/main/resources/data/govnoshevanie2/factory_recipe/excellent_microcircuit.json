@@ -1,0 +1,35 @@
+{
+  "machine": "microprocessor_factory",
+  "ticks": 1200,
+  "energy": 1200,
+  "inputs": [
+    {
+      "item": "govnoshevanie2:silicon_ball",
+      "count": 12
+    },
+    {
+      "item": "govnoshevanie2:steel_ingot",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 8
+    },
+    {
+      "item": "minecraft:sulfur",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glass_pane",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    }
+  ],
+  "result": {
+    "item": "govnoshevanie2:excellent_microcircuit",
+    "count": 1
+  }
+}

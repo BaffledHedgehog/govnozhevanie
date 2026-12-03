@@ -1,0 +1,9 @@
+{
+  "parent": "govnoshevanie2:block/steel_furnace",
+  "textures": {
+    "side": "govnoshevanie2:block/silicon_smelter_side",
+    "front": "govnoshevanie2:block/silicon_smelter_front",
+    "top": "govnoshevanie2:block/silicon_smelter_top",
+    "particle": "govnoshevanie2:block/silicon_smelter_side"
+  }
+}

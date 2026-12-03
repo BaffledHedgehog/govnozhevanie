@@ -1,0 +1,23 @@
+{
+  "machine": "microprocessor_factory",
+  "ticks": 200,
+  "energy": 100,
+  "inputs": [
+    {
+      "item": "govnoshevanie2:silicon_ball",
+      "count": 4
+    },
+    {
+      "item": "minecraft:copper_nugget",
+      "count": 8
+    },
+    {
+      "item": "minecraft:sulfur",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "govnoshevanie2:simple_chip",
+    "count": 1
+  }
+}

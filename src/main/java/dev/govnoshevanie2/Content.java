@@ -57,6 +57,14 @@ public final class Content {
     public static final Item ORB = simpleItem("serenotenous_orb");
     public static final Item STEEL_INGOT = item("steel_ingot", p -> new SimplePolymerItem(
             withDescriptions(p, "item.govnoshevanie2.steel_ingot.description"), Items.IRON_INGOT, true));
+    public static final Item SILICON_BALL = material("silicon_ball");
+    public static final Item SIMPLE_CHIP = material("simple_chip");
+    public static final Item MEDIUM_BOARD = material("medium_board");
+    public static final Item EXCELLENT_MICROCIRCUIT = material("excellent_microcircuit");
+    public static final Item INSTANT_MAINFRAME = material("instant_mainframe");
+    public static final Item LOST_ENGINEER_JOURNAL = item("lost_engineer_journal", p -> new StoryBookItem("lost_engineer", StoryBooks.properties(p,"lost_engineer")));
+    public static final Item BASIC_MICROPROCESSOR_DEVELOPMENT = item("basic_microprocessor_development", p -> new StoryBookItem("basic_microprocessor", StoryBooks.properties(p,"basic_microprocessor")));
+    public static final Item ADVANCED_MICROPROCESSOR_DEVELOPMENT = item("advanced_microprocessor_development", p -> new StoryBookItem("advanced_microprocessor", StoryBooks.properties(p,"advanced_microprocessor")));
     public static final java.util.Map<String, Item> STEEL_EQUIPMENT = SteelEquipment.registerItems();
     public static final Item UNLOADING_FRAME_ARROW = simpleItem("unloading_frame_arrow");
     public static final Item UNLOADING_FRAME = item("unloading_frame", p -> new UnloadingFrameItem(withDescriptions(p,
@@ -141,8 +149,14 @@ public final class Content {
     public static final Item STEEL_FURNACE_ITEM = blockItem("steel_furnace", STEEL_FURNACE,
             "block.govnoshevanie2.steel_furnace.description", "block.govnoshevanie2.steel_furnace.description.2",
             "block.govnoshevanie2.steel_furnace.description.3");
+    public static final Block SILICON_SMELTER = block("silicon_smelter", p -> new SteelFurnaceBlock(p.strength(5,1200).sound(SoundType.METAL), "silicon_smelter"));
+    public static final Item SILICON_SMELTER_ITEM = blockItem("silicon_smelter", SILICON_SMELTER,
+            "block.govnoshevanie2.silicon_smelter.description", "block.govnoshevanie2.silicon_smelter.description.2");
+    public static final Block MICROPROCESSOR_FACTORY = block("microprocessor_factory", p -> new SteelFurnaceBlock(p.strength(5,1200).sound(SoundType.METAL), "microprocessor_factory"));
+    public static final Item MICROPROCESSOR_FACTORY_ITEM = blockItem("microprocessor_factory", MICROPROCESSOR_FACTORY,
+            "block.govnoshevanie2.microprocessor_factory.description", "block.govnoshevanie2.microprocessor_factory.description.2");
     public static final BlockEntityType<SteelFurnaceBlockEntity> STEEL_FURNACE_ENTITY = blockEntity("steel_furnace",
-            new BlockEntityType<>(SteelFurnaceBlockEntity::new, Set.of(STEEL_FURNACE)));
+            new BlockEntityType<>(SteelFurnaceBlockEntity::new, Set.of(STEEL_FURNACE, SILICON_SMELTER, MICROPROCESSOR_FACTORY)));
     public static final Block CARTOGRAPHIC_SCANNER = block("cartographic_scanner", p ->
             new TexturedBlock(p.sound(SoundType.COPPER), "cartographic_scanner"));
     public static final Item CARTOGRAPHIC_SCANNER_ITEM = blockItem("cartographic_scanner", CARTOGRAPHIC_SCANNER,
@@ -207,6 +221,7 @@ public final class Content {
                 SoundPatcher.convertIntoServerSound(sound);
         }
         SoundPatcher.convertIntoServerSound(net.minecraft.sounds.SoundEvents.SPYGLASS_USE);
+        summonMob("lost_engineer", EntityTypes.VILLAGER, LostEngineer::prepareSummon);
         summonMob("phaseleon_zombie", EntityTypes.ZOMBIE, PhaseleonZombie::prepareSummon);
         summonMob("resonant_creeper", EntityTypes.CREEPER, ResonantCreeper::prepareSummon);
         summonMob("crimson_wither_skeleton", EntityTypes.WITHER_SKELETON, CrimsonWitherSkeleton::prepareSummon);
@@ -246,6 +261,9 @@ public final class Content {
         var id = Govnoshevanie2.id(path);
         return PolymerSoundEvent.registerOverlay(Registry.register(BuiltInRegistries.SOUND_EVENT, id,
                 SoundEvent.createVariableRangeEvent(id)));
+    }
+    private static Item material(String name) {
+        return item(name, p -> new SimplePolymerItem(withDescriptions(p, "item.govnoshevanie2."+name+".description"), Items.AMETHYST_SHARD, true));
     }
     public static Item simpleItem(String name) {
         return item(name, p -> new SimplePolymerItem(p, Items.AMETHYST_SHARD, true));

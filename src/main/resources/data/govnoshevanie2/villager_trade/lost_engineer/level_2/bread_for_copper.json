@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:bread",
+    "count": 3
+  },
+  "gives": {
+    "id": "minecraft:copper_block",
+    "count": 1
+  },
+  "max_uses": 12,
+  "xp": 5,
+  "reputation_discount": 0.05
+}

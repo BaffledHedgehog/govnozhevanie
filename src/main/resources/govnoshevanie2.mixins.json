@@ -180,7 +180,9 @@
     "CrafterCopperSignalMixin",
     "CrafterEjectionMixin",
     "CrafterEjectionVelocityMixin",
-    "SteelArmorProjectileMixin"
+    "SteelArmorProjectileMixin",
+    "EngineerTradeAccess",
+    "LostEngineerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

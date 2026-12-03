@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "424",
+    "535",
+    "414"
+  ],
+  "key": {
+    "1": "govnoshevanie2:steel_block",
+    "2": "minecraft:spyglass",
+    "3": "govnoshevanie2:mechanism_heart",
+    "4": "minecraft:copper_ingot",
+    "5": "minecraft:redstone"
+  },
+  "result": {
+    "id": "govnoshevanie2:microprocessor_factory"
+  }
+}
