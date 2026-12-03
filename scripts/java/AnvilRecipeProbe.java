@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -19,6 +20,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.GameType;
 
 import java.nio.charset.StandardCharsets;
@@ -59,8 +61,12 @@ public final class AnvilRecipeProbe implements ModInitializer {
     private static void run(MinecraftServer server) {
         try {
             ServerLevel level = server.overworld();
-            anvilChecks(level);
-            discoveryChecks(level);
+            if (Boolean.getBoolean("gv2.anvilWearOnly")) anvilWearChecks(level);
+            else {
+                anvilChecks(level);
+                anvilWearChecks(level);
+                discoveryChecks(level);
+            }
         } catch (Throwable failure) {
             failure.printStackTrace();
             check("probe_exception", false, failure.toString());
@@ -251,8 +257,87 @@ public final class AnvilRecipeProbe implements ModInitializer {
                 && !legacy.getRecipeBook().contains(recipe("mechanism_heart")), "scanner book membership");
     }
 
+    private static void anvilWearChecks(ServerLevel level) {
+        BlockPos spawn = level.getRespawnData().pos();
+        BlockPos pos = null;
+        for (int dy = 4; dy <= 24; dy++) {
+            BlockPos candidate = spawn.offset(3, dy, 3);
+            if (level.getBlockState(candidate).isAir()) { pos = candidate; break; }
+        }
+        check("anvil_wear_fixture_available", pos != null, "no air block in bounded spawn column");
+        if (pos == null) return;
+
+        var oldState = level.getBlockState(pos);
+        try {
+            level.setBlock(pos, Blocks.ANVIL.defaultBlockState(), 3);
+            ServerPlayer renamer = fake(level, "AnvilRenameWear");
+            renamer.initInventoryMenu();
+            renamer.setGameMode(GameType.SURVIVAL);
+            AnvilMenu rename = menu(renamer, level, pos);
+            ItemStack stack = new ItemStack(Items.PAPER, 5);
+            stack.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Old"));
+            rename.getSlot(0).set(stack);
+            rename.setItemName("New");
+            check("stacked_rename_output_keeps_count", rename.getSlot(2).getItem().getCount() == 5,
+                    "output=" + rename.getSlot(2).getItem());
+            seedDamageRoll(renamer);
+            rename.clicked(2, 0, ContainerInput.PICKUP, renamer);
+            check("pure_rename_does_not_damage_anvil", level.getBlockState(pos).is(Blocks.ANVIL)
+                    && rename.getCarried().getCount() == 5, "state=" + level.getBlockState(pos)
+                    + ",count=" + rename.getCarried().getCount());
+
+            level.setBlock(pos, Blocks.ANVIL.defaultBlockState(), 3);
+            ServerPlayer repairer = fake(level, "AnvilRepairWear");
+            repairer.initInventoryMenu();
+            repairer.setGameMode(GameType.SURVIVAL);
+            setXp(repairer, 100, 0);
+            AnvilMenu repair = menu(repairer, level, pos);
+            ItemStack damaged = new ItemStack(Items.IRON_SWORD);
+            damaged.setDamageValue(100);
+            repair.getSlot(0).set(damaged);
+            repair.getSlot(1).set(new ItemStack(Items.IRON_INGOT));
+            seedDamageRoll(repairer);
+            repair.clicked(2, 0, ContainerInput.PICKUP, repairer);
+            check("repair_keeps_vanilla_anvil_damage", !level.getBlockState(pos).is(Blocks.ANVIL),
+                    "state=" + level.getBlockState(pos));
+
+            level.setBlock(pos, Blocks.ANVIL.defaultBlockState(), 3);
+            ServerPlayer enchanter = fake(level, "AnvilEnchantWear");
+            enchanter.initInventoryMenu();
+            enchanter.setGameMode(GameType.SURVIVAL);
+            setXp(enchanter, 100, 0);
+            AnvilMenu enchant = menu(enchanter, level, pos);
+            var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+            ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+            book.enchant(enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MENDING), 1);
+            enchant.getSlot(0).set(new ItemStack(Items.IRON_PICKAXE));
+            enchant.getSlot(1).set(book);
+            seedDamageRoll(enchanter);
+            enchant.clicked(2, 0, ContainerInput.PICKUP, enchanter);
+            check("enchant_keeps_vanilla_anvil_damage", !level.getBlockState(pos).is(Blocks.ANVIL),
+                    "state=" + level.getBlockState(pos));
+        } finally {
+            level.setBlock(pos, oldState, 3);
+        }
+    }
+
+    private static void seedDamageRoll(ServerPlayer player) {
+        for (long seed = 0; seed < 10000; seed++) {
+            player.getRandom().setSeed(seed);
+            if (player.getRandom().nextFloat() < .12f) {
+                player.getRandom().setSeed(seed);
+                return;
+            }
+        }
+        throw new AssertionError("could not find deterministic anvil damage seed");
+    }
+
     private static AnvilMenu menu(ServerPlayer player) {
         return new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.NULL);
+    }
+
+    private static AnvilMenu menu(ServerPlayer player, ServerLevel level, BlockPos pos) {
+        return new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.create(level, pos));
     }
 
     private static long price(AnvilMenu menu) { return ((AnvilExperience.Menu) menu).experiencePrice(); }

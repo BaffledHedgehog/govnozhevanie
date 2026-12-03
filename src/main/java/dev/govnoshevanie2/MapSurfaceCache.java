@@ -16,7 +16,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.chunk.storage.SimpleRegionStorage;
 import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelResource;
@@ -53,8 +52,7 @@ public final class MapSurfaceCache {
 
     record Persisted(int version, boolean complete, int[] columns) {}
     private record ColumnRef(long chunkKey, int column) {}
-    private record FrameMapKey(int mapId, java.util.UUID frame) {}
-    private record FrameMapUpdate(MapId id, ItemFrame frame, ItemStack stack, MapItemSavedData data) {}
+    private record FrameMapUpdate(MapId id, ItemFrame frame, MapItemSavedData data) {}
     private record WarmJob(LevelChunk chunk, Snapshot snapshot, int next) {
         WarmJob advance() { return new WarmJob(chunk, snapshot, next + 1); }
     }
@@ -86,7 +84,8 @@ public final class MapSurfaceCache {
         final ArrayDeque<Long> readQueue = new ArrayDeque<>();
         final LongOpenHashSet queuedReads = new LongOpenHashSet(), inFlight = new LongOpenHashSet(), invalidatedReads = new LongOpenHashSet();
         final LinkedHashMap<Long, Persisted> writeQueue = new LinkedHashMap<>();
-        final LinkedHashMap<FrameMapKey, FrameMapUpdate> frameMapUpdates = new LinkedHashMap<>();
+        final LinkedHashMap<Integer, FrameMapUpdate> frameMapUpdates = new LinkedHashMap<>();
+        final Set<net.minecraft.server.level.ServerPlayer> frameViewers = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
         final Set<CompletableFuture<Void>> pendingStorageWrites = ConcurrentHashMap.newKeySet();
         final SimpleRegionStorage storage;
         int writesInFlight;
@@ -213,25 +212,46 @@ public final class MapSurfaceCache {
             trim();
         }
 
-        void queueFrameMapUpdate(MapId id, ItemFrame frame, ItemStack stack, MapItemSavedData data) {
-            frameMapUpdates.put(new FrameMapKey(id.id(), frame.getUUID()), new FrameMapUpdate(id, frame, stack, data));
+        void queueFrameMapUpdate(MapId id, ItemFrame frame, MapItemSavedData data) {
+            if (!frameMapUpdates.containsKey(id.id()))
+                frameMapUpdates.put(id.id(), new FrameMapUpdate(id, frame, data));
         }
 
         private void flushFrameMapUpdates() {
             if (frameMapUpdates.isEmpty()) return;
             try {
                 for (FrameMapUpdate update : frameMapUpdates.values()) {
-                    ItemFrame frame = update.frame();
-                    if (frame.isRemoved() || frame.level() != level) continue;
-                    for (var viewer : PlayerLookup.tracking(frame)) {
-                        if (viewer.isRemoved() || viewer.level() != level) continue;
-                        update.data().tickCarriedBy(viewer, update.stack(), frame);
-                        var packet = update.data().getUpdatePacket(update.id(), viewer);
-                        if (packet != null) viewer.connection.send(packet);
+                    frameViewers.clear();
+                    sendFrameMapUpdate(update, update.frame());
+                    // A viewer may be watching a copy far away from the scanner itself.
+                    var frames = ((dev.govnoshevanie2.mixin.CartographerBagTrackingAccess) update.data()).gv2$mapFrames();
+                    for (var marker : frames.values()) {
+                        if (marker.entityId() == update.frame().getId()) continue;
+                        var entity = level.getEntity(marker.entityId());
+                        if (entity instanceof ItemFrame frame && frame.blockPosition().equals(marker.pos())
+                                && update.id().equals(frame.getItem().get(net.minecraft.core.component.DataComponents.MAP_ID)))
+                            sendFrameMapUpdate(update, frame);
+                        else if (level.getChunkSource().getChunkNow(marker.pos().getX() >> 4, marker.pos().getZ() >> 4) != null) {
+                            // Saved frame entity IDs change on reload; search only this loaded marker block.
+                            for (var candidate : level.getEntitiesOfClass(ItemFrame.class, new net.minecraft.world.phys.AABB(marker.pos())))
+                                if (candidate.blockPosition().equals(marker.pos())) sendFrameMapUpdate(update, candidate);
+                        }
                     }
                 }
             } finally {
+                frameViewers.clear();
                 frameMapUpdates.clear();
+            }
+        }
+
+        private void sendFrameMapUpdate(FrameMapUpdate update, ItemFrame frame) {
+            if (frame.isRemoved() || frame.level() != level
+                    || !update.id().equals(frame.getItem().get(net.minecraft.core.component.DataComponents.MAP_ID))) return;
+            for (var viewer : PlayerLookup.tracking(frame)) {
+                if (viewer.isRemoved() || viewer.level() != level || !frameViewers.add(viewer)) continue;
+                update.data().tickCarriedBy(viewer, frame.getItem(), frame);
+                var packet = update.data().getUpdatePacket(update.id(), viewer);
+                if (packet != null) viewer.connection.send(packet);
             }
         }
 
@@ -611,9 +631,8 @@ public final class MapSurfaceCache {
     static int height(ServerLevel level, int packed) { return level.getMinY() + ((packed >>> 6) & 4095); }
     static int waterDepth(int packed) { return (packed >>> 18) & 4095; }
 
-    static void queueFrameMapUpdate(ServerLevel level, MapId id, ItemFrame frame,
-                                    ItemStack stack, MapItemSavedData data) {
-        cache(level).queueFrameMapUpdate(id, frame, stack, data);
+    static void queueFrameMapUpdate(ServerLevel level, MapId id, ItemFrame frame, MapItemSavedData data) {
+        cache(level).queueFrameMapUpdate(id, frame, data);
     }
 
     static void prefetch(ServerLevel level, MapItemSavedData map, int origin, int radialCursor) {
@@ -633,6 +652,12 @@ public final class MapSurfaceCache {
             int northZ = pz == 0 ? z : z - scale;
             cache.prefetch(ChunkPos.pack(x >> 4, northZ >> 4));
         }
+    }
+
+    static boolean needsTerrain(ServerLevel level, long chunkKey) {
+        WorldCache world = cache(level);
+        return !world.snapshots.containsKey(chunkKey) && world.missing.containsKey(chunkKey)
+                && level.getChunkSource().getChunkNow(ChunkPos.getX(chunkKey), ChunkPos.getZ(chunkKey)) == null;
     }
 
     private static WorldCache cache(ServerLevel level) {

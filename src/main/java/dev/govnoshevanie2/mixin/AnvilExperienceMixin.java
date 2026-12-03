@@ -7,7 +7,11 @@ import dev.govnoshevanie2.AnvilExperience;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LevelEvent;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Objects;
+import java.util.function.BiConsumer;
 
 @Mixin(AnvilMenu.class)
 abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCombinerMenu implements AnvilExperience.Menu {
@@ -91,6 +96,14 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
             target = "Lnet/minecraft/world/entity/player/Player;giveExperienceLevels(I)V"))
     private void gv2$chargePoints(Player user, int ignored, Operation<Void> original) {
         AnvilExperience.pay(user, gv2$price);
+    }
+
+    @WrapOperation(method = "onTake", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/inventory/ContainerLevelAccess;execute(Ljava/util/function/BiConsumer;)V"))
+    private void gv2$skipRenameDamage(ContainerLevelAccess access, BiConsumer<Level, BlockPos> action,
+            Operation<Void> original) {
+        if (gv2$takingRename) access.execute((level, pos) -> level.levelEvent(LevelEvent.SOUND_ANVIL_USED, pos, 0));
+        else original.call(access, action);
     }
 
     @Override public long experiencePrice() { return gv2$price; }

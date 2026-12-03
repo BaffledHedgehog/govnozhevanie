@@ -1,6 +1,7 @@
 {
   "status": "PASS",
-  "jar_sha256": "87bf280bf325e0ea77b3a42f49d853b63a056e376603a0e6ba49695f4f410710",
+  "checked_at_utc": "2026-12-03T03:34:29.232239+00:00",
+  "jar_sha256": "a003507252bfa2076f7a5eced4b8ef13493ef2900a5779f2947c0df1feb42905",
   "native_probe": {
     "status": "PASS",
     "checks": [
@@ -11,77 +12,265 @@
       "restored_profile_persisted_after_fixture_cleanup",
       "configured_scan_budget_20_pixels_per_tick",
       "cartographic_scanner_work_api_20_pixels_per_tick_after_pending_frontier_for_10_ticks",
-      "scanner_lookahead_prefix_catchup_did_not_recount_painted_pixels",
+      "scanner_paints_strict_pixel_radial_prefix_even_when_first_profile_is_delayed",
       "unloaded_sidecar_profiles_used_without_chunk_load_or_ticket_growth",
       "corner_work_cursor_counts_only_valid_pixels_through_16384_completion",
       "native_map_color_packet_available_each_changed_work_tick",
       "scanner_frontier_sidecar_profiles_invalidated_after_probe",
-      "real_full_chunk_expected_values_captured_all_scales",
-      "observed_missing_before_releasing_raw_nbt_backfill",
-      "raw_backfill_missing_to_ready_without_chunk_load_all_scales",
-      "real_unloaded_profile_lookup_did_not_load_chunk"
+      "missing_terrain_pipeline_paints_radially_and_holds_at_most_four_chunks"
     ],
     "failures": [],
-    "ticks": 26,
-    "phase": 12,
-    "scanner_work_10_ticks_elapsed_nanos": 0,
-    "unloaded_profile_fixture_count": 0,
+    "ticks": 51,
+    "phase": 13,
+    "scanner_work_10_ticks_elapsed_nanos": 7594200,
+    "unloaded_profile_fixture_count": 104,
     "scanner_frontier_seeded_pixels": 400,
-    "first_20_pixels_unloaded_profile_count": 0,
+    "first_20_pixels_unloaded_profile_count": 6,
     "unloaded_profile_fixture_is_synthetic": true,
     "scanner_rate_warmup_ticks": 0,
-    "scanner_rate_measured_ticks": 0,
-    "real_restart_roundtrip_validated": true,
-    "pre_restart_probe": {
-      "checks": [
-        "all_scales_match_native_sample",
-        "all_scales_match_water_depth_and_slope",
-        "changed_upper_block_refreshed_all_scales",
-        "changed_profile_roundtripped_through_native_sidecar",
-        "restored_profile_persisted_after_fixture_cleanup",
-        "configured_scan_budget_20_pixels_per_tick",
-        "cartographic_scanner_work_api_20_pixels_per_tick_after_pending_frontier_for_10_ticks",
-        "scanner_lookahead_prefix_catchup_did_not_recount_painted_pixels",
-        "unloaded_sidecar_profiles_used_without_chunk_load_or_ticket_growth",
-        "corner_work_cursor_counts_only_valid_pixels_through_16384_completion",
-        "native_map_color_packet_available_each_changed_work_tick",
-        "scanner_frontier_sidecar_profiles_invalidated_after_probe",
-        "real_full_chunk_expected_values_captured_all_scales"
-      ],
-      "ticks": 43,
-      "phase": 11,
-      "scanner_work_10_ticks_elapsed_nanos": 4452000,
-      "unloaded_profile_fixture_count": 104,
-      "scanner_frontier_seeded_pixels": 400,
-      "first_20_pixels_unloaded_profile_count": 6,
-      "unloaded_profile_fixture_is_synthetic": true,
-      "scanner_rate_warmup_ticks": 1,
-      "scanner_rate_measured_ticks": 10,
-      "scanner_rate_gated_ticks": 4,
-      "native_map_color_packet_ticks": 14,
-      "corner_traversal_ticks": 16,
-      "corner_traversal_final_cursor": 16384
-    },
+    "scanner_rate_measured_ticks": 10,
+    "scanner_rate_gated_ticks": 4,
+    "native_map_color_packet_ticks": 10,
+    "terrain_pipeline_max_held_chunks": 4,
+    "terrain_pipeline_max_pixels_per_tick": 20,
+    "real_restart_roundtrip_validated": false,
     "phase11_diagnostic": {
-      "chunk_loaded_for_capture": false,
-      "expected_scales_captured": 5
+      "chunk_loaded_for_capture": true,
+      "expected_scales_captured": 0
     },
     "phase12_diagnostic": {
-      "ticks": 25,
-      "stored_reads": 1,
-      "last_cache_results": "0:READY,1:READY,2:READY,3:READY,4:READY",
-      "pre_backfill_stored": "stored{version=1,complete=false,columns=0}",
-      "saw_missing": true,
-      "invalidation_complete": true,
+      "ticks": 0,
+      "stored_reads": 0,
+      "last_cache_results": "not-started",
+      "pre_backfill_stored": "not-read",
+      "saw_missing": false,
+      "invalidation_complete": false,
       "initialization_failure": "",
-      "released_backfill": true
+      "released_backfill": false
     }
   },
+  "offline_build": "PASS (including generationRulesTest)",
   "clean_shutdown_and_ledger_drain": true,
-  "scope": "Dedicated server cache/read-gate and seeded native frame viewers; actual native packets, no client rendering/login claim.",
+  "scope": "Strict radial pixel order under delayed reads; 20 pixels per ready-profile work tick; per-tick native copied-frame updates including stale saved entity IDs; bounded terrain loading. Real client received all 30 ordered raster states and two GPU frame captures differ within the map ROI. Client frames may process multiple queued packets together. New terrain remains limited by actual chunk preparation.",
   "source_sha256": {
-    "src/main/java/dev/govnoshevanie2/CartographicScanner.java": "4ddaa2041749185815084097f99287e8e239aa9552315806c020e323d02781c1",
-    "src/main/java/dev/govnoshevanie2/MapSurfaceCache.java": "7bc8dcdf4c2a9bf3ac29d86520cae3b5739675ecc423327af09933112b8657b5",
-    "src/main/java/dev/govnoshevanie2/MapScanOrder.java": "379e838a259358262b1fdde68d5c1d3078c5a51d5f677364b27475a5efaa31e6"
-  }
+    "src/main/java/dev/govnoshevanie2/CartographicScanner.java": "ee504e9cfde8ead97e470e77d50f564365cbf2e2869ab5eb502c5a64a7ae7fcc",
+    "src/main/java/dev/govnoshevanie2/MapSurfaceCache.java": "6cf9e20470a8492b418c613f45eb2e78c7d5a9bdcf8297f2af987764b8619095",
+    "src/main/java/dev/govnoshevanie2/mixin/CartographerBagTrackingAccess.java": "f51d7ff24de3df711d92afb118a811cc47f0b338469ed51497511907f41bec5f"
+  },
+  "real_client": {
+    "status": "PASS",
+    "renderer": "vanilla 26.3 + Fabric test probe, private non-input desktop",
+    "server": {
+      "status": "PASS",
+      "states": 30,
+      "profiles_touched": 147,
+      "synthetic_profiles": 123,
+      "failures": [],
+      "error": ""
+    },
+    "client": {
+      "status": "PASS",
+      "map_id": 436,
+      "matched_changed_packets": 30,
+      "early_capture": true,
+      "final_capture": true,
+      "matched_packets": [
+        {
+          "map_id": 436,
+          "client_tick": 303415,
+          "painted": 20,
+          "crc32": 94058541
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303415,
+          "painted": 40,
+          "crc32": 3430193051
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303417,
+          "painted": 60,
+          "crc32": 686836236
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303417,
+          "painted": 80,
+          "crc32": 3021476240
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303419,
+          "painted": 100,
+          "crc32": 578772190
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303419,
+          "painted": 120,
+          "crc32": 3275478457
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303421,
+          "painted": 140,
+          "crc32": 4111826100
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303421,
+          "painted": 160,
+          "crc32": 2480463068
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303423,
+          "painted": 180,
+          "crc32": 1462663983
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303423,
+          "painted": 200,
+          "crc32": 4277286366
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303425,
+          "painted": 220,
+          "crc32": 3570655302
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303425,
+          "painted": 240,
+          "crc32": 358133821
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303427,
+          "painted": 260,
+          "crc32": 530459573
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303427,
+          "painted": 280,
+          "crc32": 1260697677
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303429,
+          "painted": 300,
+          "crc32": 1713515723
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303429,
+          "painted": 320,
+          "crc32": 653826285
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303431,
+          "painted": 340,
+          "crc32": 1622587397
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303431,
+          "painted": 360,
+          "crc32": 3214438158
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303433,
+          "painted": 380,
+          "crc32": 1227857413
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303433,
+          "painted": 400,
+          "crc32": 3949405248
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303435,
+          "painted": 420,
+          "crc32": 2666611694
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303435,
+          "painted": 440,
+          "crc32": 1274151
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303437,
+          "painted": 460,
+          "crc32": 3348757672
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303437,
+          "painted": 480,
+          "crc32": 2204148453
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303439,
+          "painted": 500,
+          "crc32": 637880959
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303439,
+          "painted": 520,
+          "crc32": 4178755028
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303441,
+          "painted": 540,
+          "crc32": 2129762957
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303441,
+          "painted": 560,
+          "crc32": 2667844664
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303443,
+          "painted": 580,
+          "crc32": 2186124091
+        },
+        {
+          "map_id": 436,
+          "client_tick": 303443,
+          "painted": 600,
+          "crc32": 3443240102
+        }
+      ]
+    },
+    "consecutive_server_changed_ticks": 30,
+    "pixels_per_changed_server_tick": 20,
+    "central_128x128_map_roi_changed_pixels": 466,
+    "source_to_viewer_copy_distance_blocks": 300,
+    "client_world_time_values_in_last_run": 15,
+    "screenshots": [
+      "scanner-map-early.png",
+      "scanner-map-final.png"
+    ],
+    "synthetic_unloaded_profile_chunks": 123
+  },
+  "first_missing_terrain_run": {
+    "maximum_painted_pixels_per_tick": 2,
+    "maximum_held_chunks": 4
+  },
+  "remote_deployed": false
 }

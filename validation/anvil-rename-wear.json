@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "checked_at_utc": "2026-12-03T03:15:52.153215+00:00",
+  "jar_sha256": "54180f08994abf24e454c76d162b9c3bc51b966de7d2e2f132acf4b729de408b",
+  "native_checks": [
+    {
+      "name": "anvil_wear_fixture_available",
+      "passed": true,
+      "detail": "no air block in bounded spawn column"
+    },
+    {
+      "name": "stacked_rename_output_keeps_count",
+      "passed": true,
+      "detail": "output=5 minecraft:paper"
+    },
+    {
+      "name": "pure_rename_does_not_damage_anvil",
+      "passed": true,
+      "detail": "state=Block{minecraft:anvil}[facing=north],count=5"
+    },
+    {
+      "name": "repair_keeps_vanilla_anvil_damage",
+      "passed": true,
+      "detail": "state=Block{minecraft:chipped_anvil}[facing=north]"
+    },
+    {
+      "name": "enchant_keeps_vanilla_anvil_damage",
+      "passed": true,
+      "detail": "state=Block{minecraft:chipped_anvil}[facing=north]"
+    }
+  ],
+  "seeded_damage_roll": true,
+  "clean_stop_and_ledger_save": true,
+  "remote_deployed": false
+}
