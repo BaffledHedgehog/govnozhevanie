@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.server.level.ServerLevel;
@@ -39,6 +40,8 @@ public final class ConveyorContainerProbe implements ModInitializer {
     private int wallProbeTicks;
     private BlockPos wallBelt;
     private double wallProbeZ;
+    private boolean nativeVerticalSweepPending;
+    private final List<VerticalSweepCase> verticalSweepCases = new ArrayList<>();
     private ItemEntity mergeRear, mergeFront, differentRear, differentFront, parallelA, parallelB, vanillaA, vanillaB;
     private final List<String> checks = new ArrayList<>();
     private final Set<Long> wasForceLoaded = new HashSet<>();
@@ -58,6 +61,14 @@ public final class ConveyorContainerProbe implements ModInitializer {
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (done || level == null) return;
+            if (nativeVerticalSweepPending) {
+                try {
+                    verifyNativeVerticalSweeps();
+                    nativeVerticalSweepPending = false;
+                    startBlockedFrontProbe();
+                } catch (Throwable error) { finish(error); }
+                return;
+            }
             if (wallProbe != null) {
                 try { tickBlockedFrontProbe(); }
                 catch (Throwable error) { finish(error); }
@@ -80,7 +91,7 @@ public final class ConveyorContainerProbe implements ModInitializer {
                 componentCompatibility();
                 nonStandardMaxStack();
                 fullAndFarStayOutside();
-                startBlockedFrontProbe();
+                startNativeVerticalSweeps();
             } catch (Throwable error) {
                 finish(error);
             }
@@ -189,7 +200,7 @@ public final class ConveyorContainerProbe implements ModInitializer {
         level.setBlock(upOutput, Blocks.CHEST.defaultBlockState()
                 .setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.SINGLE), 3);
         var upChest = HopperBlockEntity.getContainerAt(level, upOutput);
-        ItemEntity upward = verticalPortItem(up, 1.08, new ItemStack(Items.DIRT, 5));
+        ItemEntity upward = verticalPortItem(up, 1.04, new ItemStack(Items.DIRT, 5));
         require(upChest != null, "vertical upward output chest is available");
         Conveyors.work(level, up, level.getBlockState(up));
         require(upward.isRemoved() && upChest.countItem(Items.DIRT) == 5,
@@ -204,7 +215,7 @@ public final class ConveyorContainerProbe implements ModInitializer {
         for (int slot = 0; slot < downChest.getContainerSize(); slot++)
             downChest.setItem(slot, new ItemStack(Items.DIRT, 64));
         downChest.setItem(0, new ItemStack(Items.DIRT, 62));
-        ItemEntity downward = verticalPortItem(down, 1.08, new ItemStack(Items.DIRT, 5));
+        ItemEntity downward = verticalPortItem(down, 1.04, new ItemStack(Items.DIRT, 5));
         Conveyors.work(level, down, level.getBlockState(down));
         require(downward.isAlive() && downward.getItem().getCount() == 3
                         && downChest.getItem(0).getCount() == 64 && downward.getDeltaMovement().y == 0
@@ -219,12 +230,99 @@ public final class ConveyorContainerProbe implements ModInitializer {
         require(fullChest != null, "vertical full output chest is available");
         for (int slot = 0; slot < fullChest.getContainerSize(); slot++)
             fullChest.setItem(slot, new ItemStack(Items.DIRT, 64));
-        ItemEntity full = verticalPortItem(fullBelt, 1.08, new ItemStack(Items.DIRT, 2));
+        ItemEntity full = verticalPortItem(fullBelt, 1.04, new ItemStack(Items.DIRT, 2));
         Conveyors.work(level, fullBelt, level.getBlockState(fullBelt));
         require(full.isAlive() && full.getItem().getCount() == 2 && full.getDeltaMovement().y == 0,
                 "upward full output preserves and stops the side-offset item");
         checks.add("vertical_ports_side_offset_full_partial=true");
     }
+
+    /** Reproduces an item rising beside the belt into a furnace on the real swept path. */
+    private void startNativeVerticalSweeps() {
+        verticalSweepCases.clear();
+        for (Direction direction : List.of(Direction.UP, Direction.DOWN)) {
+            int beltY = direction == Direction.UP ? 84 : 85;
+            int z = direction == Direction.UP ? 112 : 120;
+            int x = 100;
+            for (var ingredient : List.of(Items.RAW_IRON, Items.IRON_ORE, Content.ORE_ITEM)) {
+                addNativeVerticalSweep(new BlockPos(x, beltY, z), direction, ingredient, 63, true, true);
+                addNativeVerticalSweep(new BlockPos(x + 2, beltY, z), direction, ingredient, 64, true, true);
+                x += 4;
+            }
+        }
+        addNativeVerticalSweep(new BlockPos(116, 84, 104), Direction.UP, Items.RAW_IRON, 63, false, false);
+        addNativeVerticalSweep(new BlockPos(120, 85, 104), Direction.DOWN, Content.ORE_ITEM, 63, false, false);
+        nativeVerticalSweepPending = true;
+        checks.add("native_vertical_sweep_furnace_cases_started=14");
+    }
+
+    private void addNativeVerticalSweep(BlockPos belt, Direction direction, net.minecraft.world.item.Item ingredient,
+                                        int existingInput, boolean targetOnPath, boolean expectContact) {
+        placeBelt(belt, direction);
+        BlockPos directOutput = belt.relative(direction);
+        level.setBlock(directOutput, Blocks.AIR.defaultBlockState(), 3);
+        BlockPos furnacePos = targetOnPath
+                ? new BlockPos(belt.getX() + 1, directOutput.getY(), belt.getZ())
+                : new BlockPos(belt.getX() + 2, directOutput.getY(), belt.getZ());
+        level.setBlock(furnacePos, Blocks.FURNACE.defaultBlockState(), 3);
+        Container furnace = HopperBlockEntity.getContainerAt(level, furnacePos);
+        require(furnace != null, "native furnace loads at vertical sweep fixture " + furnacePos);
+        furnace.clearContent();
+        furnace.setItem(0, new ItemStack(ingredient, existingInput));
+
+        double itemY = direction == Direction.UP ? belt.getY() + .74 : belt.getY() + .5;
+        ItemEntity item = new ItemEntity(level, belt.getX() + 1.125, itemY, belt.getZ() + .5,
+                new ItemStack(ingredient, 5));
+        item.setNoGravity(true);
+        item.setDeltaMovement(Vec3.ZERO);
+        level.addFreshEntity(item);
+        var targetShape = level.getBlockState(furnacePos).getCollisionShape(level, furnacePos).bounds();
+        var targetBox = new net.minecraft.world.phys.AABB(furnacePos.getX() + targetShape.minX,
+                furnacePos.getY() + targetShape.minY, furnacePos.getZ() + targetShape.minZ,
+                furnacePos.getX() + targetShape.maxX, furnacePos.getY() + targetShape.maxY,
+                furnacePos.getZ() + targetShape.maxZ);
+        var swept = item.getBoundingBox().expandTowards(0, direction.getStepY(), 0);
+        require(swept.intersects(targetBox) == targetOnPath,
+                "vertical furnace fixture uses actual swept-box contact, not expanded telekinesis " + furnacePos);
+        require(MachineInventory.containerAt(level, directOutput) == null,
+                "the direct vertical output cell is empty; furnace is side-offset " + furnacePos);
+        require(Conveyors.work(level, belt, level.getBlockState(belt)),
+                "vertical belt ticks native furnace item at " + belt + " toward " + direction);
+        verticalSweepCases.add(new VerticalSweepCase(belt, item, furnace, ingredient,
+                existingInput, expectContact, itemY, direction));
+    }
+
+    /** Runs after a real server entity tick has applied the velocity set by the belt. */
+    private void verifyNativeVerticalSweeps() {
+        for (VerticalSweepCase fixture : verticalSweepCases) {
+            ItemEntity item = fixture.item;
+            int input = fixture.furnace.getItem(0).getCount();
+            int expectedInput = fixture.existingInput + (fixture.expectContact && fixture.existingInput == 63 ? 1 : 0);
+            int expectedRemainder = 5 - (fixture.expectContact && fixture.existingInput == 63 ? 1 : 0);
+            String fixtureState = "ingredient=" + fixture.ingredient + " direction=" + fixture.direction
+                    + " belt=" + fixture.belt + " itemPos=" + item.position()
+                    + " itemCount=" + item.getItem().getCount() + " inputCount=" + input
+                    + " itemVelocity=" + item.getDeltaMovement();
+            require(item.isAlive() && item.getItem().getCount() == expectedRemainder,
+                    "vertical furnace contact conserves native item remainder " + fixtureState);
+            require(input == expectedInput,
+                    "vertical furnace accepts only available slot capacity " + fixtureState);
+            if (fixture.expectContact) {
+                require(Math.abs(item.getY() - fixture.startY) < .1 && Math.abs(item.getDeltaMovement().y) < .01,
+                        "full/partial furnace contact stops the item on the swept side face " + fixture.direction);
+            } else {
+                double moved = item.getY() - fixture.startY;
+                require(fixture.furnace.getItem(0).getCount() == fixture.existingInput
+                                && (fixture.direction == Direction.UP ? moved > .4 : moved < -.4),
+                        "adjacent furnace outside the actual swept footprint does not capture or stop the item");
+            }
+        }
+        checks.add("native_vertical_offset_furnace_raw_iron_custom_ore_full_partial_no_telekinesis=true");
+    }
+
+    private record VerticalSweepCase(BlockPos belt, ItemEntity item, Container furnace,
+                                     net.minecraft.world.item.Item ingredient, int existingInput,
+                                     boolean expectContact, double startY, Direction direction) { }
 
     private ItemEntity verticalPortItem(BlockPos belt, double xOffset, ItemStack stack) {
         ItemEntity item = new ItemEntity(level, belt.getX() + xOffset, belt.getY() + .5,

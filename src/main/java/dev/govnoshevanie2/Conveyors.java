@@ -52,7 +52,9 @@ public final class Conveyors {
                         : new Vec3(planned.x, planned.y, 0)
                         : planned;
                 BlockPos output = pos.relative(direction);
-                int inserted = insertAtOutput(level, item, output, direction, contactVelocity, pos.getY());
+                int inserted = direction.getAxis().isVertical()
+                        ? insertAtVerticalOutput(level, item, pos, direction, contactVelocity)
+                        : insertAtOutput(level, item, output, direction, contactVelocity, pos.getY());
                 if (inserted == -1 && direction.getAxis().isHorizontal())
                     inserted = insertAtOutput(level, item, output.above(), direction, contactVelocity, pos.getY());
                 if (item.isRemoved()) {
@@ -165,6 +167,37 @@ public final class Conveyors {
         else item.setItem(stack);
         return inserted;
     }
+
+    /**
+     * Vertical belts may contact a container in any XZ cell actually crossed by the
+     * item's swept footprint. The item footprint spans at most four cells, so this
+     * bounded check never scans or loads chunks.
+     */
+    private static int insertAtVerticalOutput(ServerLevel level, ItemEntity item, BlockPos belt,
+                                              Direction direction, Vec3 plannedVelocity) {
+        AABB swept = item.getBoundingBox().expandTowards(plannedVelocity);
+        int minX = (int) Math.floor(swept.minX);
+        int maxX = (int) Math.floor(Math.nextDown(swept.maxX));
+        int minZ = (int) Math.floor(swept.minZ);
+        int maxZ = (int) Math.floor(Math.nextDown(swept.maxZ));
+        if (maxX - minX > 1 || maxZ - minZ > 1) return -1;
+
+        BlockPos direct = belt.relative(direction);
+        boolean directChecked = direct.getX() >= minX && direct.getX() <= maxX
+                && direct.getZ() >= minZ && direct.getZ() <= maxZ;
+        if (directChecked) {
+            int inserted = insertAtOutput(level, item, direct, direction, plannedVelocity, belt.getY());
+            if (inserted >= 0) return inserted;
+        }
+        for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) {
+            if (directChecked && x == direct.getX() && z == direct.getZ()) continue;
+            int inserted = insertAtOutput(level, item, new BlockPos(x, direct.getY(), z), direction,
+                    plannedVelocity, belt.getY());
+            if (inserted >= 0) return inserted;
+        }
+        return -1;
+    }
+
     private static boolean isTouchingOutput(ItemEntity item, BlockPos output, BlockState state,
                                             Direction direction, ServerLevel level, Vec3 plannedVelocity, int beltY) {
         var shape = state.getCollisionShape(level, output);
@@ -175,9 +208,9 @@ public final class Conveyors {
         double maxY = output.getY() + local.maxY, maxZ = output.getZ() + local.maxZ;
         AABB box = item.getBoundingBox();
         AABB swept = box.expandTowards(plannedVelocity);
-        if (direction.getAxis().isVertical()) swept = swept.inflate(.035, 0, .035);
-        else swept = swept.inflate(.002);
-        if (swept.intersects(new AABB(minX, minY, minZ, maxX, maxY, maxZ))) return true;
+        if (direction.getAxis().isHorizontal()) swept = swept.inflate(.002);
+        for (AABB collision : shape.toAabbs())
+            if (swept.intersects(collision.move(output))) return true;
 
         // A belt-level container can sit just below the item riding at y = belt + 1.
         // Its opening is the top-facing port band; a target one block above still uses
