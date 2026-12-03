@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "error": "",
+  "checks": [
+    "scale 0 pitch 0: player's map occupies the center frame",
+    "scale 0 pitch 90: player's map occupies the center frame",
+    "scale 0 pitch -90: player's map occupies the center frame",
+    "scale 0 pitch 0: nearest fallback map occupies the center frame",
+    "scale 1 pitch 0: player's map occupies the center frame",
+    "scale 1 pitch 90: player's map occupies the center frame",
+    "scale 1 pitch -90: player's map occupies the center frame",
+    "scale 1 pitch 0: nearest fallback map occupies the center frame",
+    "scale 2 pitch 0: player's map occupies the center frame",
+    "scale 2 pitch 90: player's map occupies the center frame",
+    "scale 2 pitch -90: player's map occupies the center frame",
+    "scale 2 pitch 0: nearest fallback map occupies the center frame",
+    "scale 3 pitch 0: player's map occupies the center frame",
+    "scale 3 pitch 90: player's map occupies the center frame",
+    "scale 3 pitch -90: player's map occupies the center frame",
+    "scale 3 pitch 0: nearest fallback map occupies the center frame",
+    "scale 4 pitch 0: player's map occupies the center frame",
+    "scale 4 pitch 90: player's map occupies the center frame",
+    "scale 4 pitch -90: player's map occupies the center frame",
+    "scale 4 pitch 0: nearest fallback map occupies the center frame"
+  ],
+  "world_and_ledger_saved": true
+}

@@ -90,11 +90,12 @@ final class CartographerBagPreview implements AutoCloseable {
         var position = player.chunkPosition();
         var chunk = player.level().getChunkSource().getChunkNow(position.x(), position.z());
         if (chunk == null) return null;
-        return new CartographerBagPreview(player, bag, scale, tiles, minX, minZ, maxX, maxZ, chunk);
+        var focus = storage.at(player, scale).cell();
+        return new CartographerBagPreview(player, bag, scale, tiles, focus, minX, minZ, maxX, maxZ, chunk);
     }
 
     private CartographerBagPreview(ServerPlayer player, UUID bag, int scale, List<TileSource> tiles,
-                                    int minX, int minZ, int maxX, int maxZ, LevelChunk chunk) {
+                                    CartographerBags.Cell focus, int minX, int minZ, int maxX, int maxZ, LevelChunk chunk) {
         this.player = player; this.level = player.level(); this.bag = bag;
         this.tileSources = new java.util.ArrayList<>(tiles);
         cellToTile.defaultReturnValue(-1);
@@ -104,8 +105,8 @@ final class CartographerBagPreview implements AutoCloseable {
             sourceTiles.computeIfAbsent(source.mapId(), ignored -> new IntOpenHashSet()).add(index);
         }
         this.scale = scale;
-        gridOriginX = Math.floorDiv(minX + maxX, 2);
-        gridOriginZ = Math.floorDiv(minZ + maxZ, 2);
+        gridOriginX = focus.x();
+        gridOriginZ = focus.z();
         origin = player.position();
         int width = maxX - minX + 1, height = maxZ - minZ + 1;
         // Keep the legacy air-fallback anchor height; image pixels and grid cells are never scaled.
