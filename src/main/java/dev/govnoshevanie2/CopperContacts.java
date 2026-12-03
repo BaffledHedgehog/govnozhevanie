@@ -58,6 +58,13 @@ final class CopperContacts {
         return state != null && isConductor(state) && !isRedstoneSource(state);
     }
 
+    /** Crafters cannot consume power carried by copper, including waxed/oxidized forms and machines. */
+    static boolean blocksCrafterPower(BlockState state) {
+        Block block = state.getBlock();
+        return state.is(CONDUCTORS) || block instanceof WeatheringCopper
+                || WAXED.contains(block) || OXIDIZED.contains(block);
+    }
+
     static boolean isInsulated(BlockState state) {
         return state.is(INSULATED) || WAXED.contains(state.getBlock());
     }

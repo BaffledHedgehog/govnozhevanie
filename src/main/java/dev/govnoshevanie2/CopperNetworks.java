@@ -37,6 +37,7 @@ public final class CopperNetworks {
             Govnoshevanie2.id("mechanism_network"), new TicketType(TicketType.NO_TIMEOUT, TicketType.FORCED.flags()));
     private static final IdentityHashMap<ServerLevel, Network> WORLDS = new IdentityHashMap<>();
     private static final ThreadLocal<Boolean> VANILLA_SIGNAL = new ThreadLocal<>();
+    private static final ScopedValue<Boolean> CRAFTER_SIGNAL = ScopedValue.newInstance();
     private static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Boolean> PISTON_PULSE =
             net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(Govnoshevanie2.id("mechanism_piston_pulse"));
     private static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Long> SHOCK_UNTIL =
@@ -67,6 +68,9 @@ public final class CopperNetworks {
         return !component.dirty && powerAt(component, pos.asLong()) > 0 ? 15 : 0;
     }
     public static int signal(ServerLevel level, BlockPos pos, Direction towardSource) {
+        // This must precede the <= 0 fallback: even uncharged/oxidized copper must not
+        // forward native strong power into a crafter. Keep normal redstone queries unchanged.
+        if (CRAFTER_SIGNAL.isBound() && CopperContacts.blocksCrafterPower(level.getBlockState(pos))) return 0;
         int power = signal(level, pos);
         // A zero/dirty mechanism network must not mask ordinary redstone conduction
         // through its copper blocks while vanilla is powering a piston or repeater.
@@ -115,6 +119,9 @@ public final class CopperNetworks {
     }
     public static boolean passiveActuator(ServerLevel level, BlockPos pos) {
         return VANILLA_SIGNAL.get() == null && CopperContacts.isCopperActuator(level.getBlockState(pos));
+    }
+    public static boolean crafterSignal(java.util.function.BooleanSupplier query) {
+        return ScopedValue.where(CRAFTER_SIGNAL, Boolean.TRUE).call(query::getAsBoolean);
     }
     public static void beginVanillaSignal() { VANILLA_SIGNAL.set(Boolean.TRUE); }
     public static void endVanillaSignal() { VANILLA_SIGNAL.remove(); }

@@ -1,0 +1,11 @@
+{
+  "error": "",
+  "checks": [
+    "all copper families, oxidation/wax variants and six input faces: 744",
+    "repeated five-tick copper pulses and circuit rebuild preserve the last ingredient",
+    "conveyor batch crafting still works and preserves one sample",
+    "ordinary redstone through stone still performs native crafting"
+  ],
+  "status": "PASS",
+  "offline_build": "PASS"
+}
