@@ -1,12 +1,12 @@
 {
-  "checked_at_utc": "2026-12-03T01:54:31.213903+00:00",
+  "checked_at_utc": "2026-12-03T02:31:55.981530+00:00",
   "host": "d12.joinserver.xyz:25916",
-  "commit": "19227b2",
-  "sha256": "89f389b74948f821f0dc6c457a9d1187214d52f2993683ea748b4f98bd2f74b5",
+  "commit": "c08010a",
+  "sha256": "f733591e4cd88fbe7ca85ae7ff5ccb3883e56c2501586470c2e8c02b856ea49f",
   "clean_stop_and_ledger_save": true,
   "startup_ready": true,
-  "native_startup": "[04:52:52] [Server thread/INFO]: Done (0.686s)! For help, type \"help\"",
-  "generated_resource_pack_bytes": 1702092,
+  "native_startup": "[05:30:53] [Server thread/INFO]: Done (0.815s)! For help, type \"help\"",
+  "generated_resource_pack_bytes": 1697663,
   "generated_pack_translations_match_sources": true,
   "local_native_checks": [
     "vertical conveyor furnace ports (315 checks)",
@@ -14,8 +14,12 @@
     "legacy marker migration and separate-process persistence",
     "scanner 20px/tick, 14 successive native frame packet updates, sidecar backfill restart",
     "five skeleton variants, both handedness/weapon slots and reload goals",
-    "blood wand PvP, native PvP/team restrictions and noncombat safety (13 checks)"
+    "blood wand PvP, native PvP/team restrictions and noncombat safety (13 checks)",
+    "filled bag/packager native shulker menu roundtrips and all 17 shulker exclusion variants (265 checks)",
+    "two-creeper/two-player warning damage, friendly-fire target isolation and ordinary mob retaliation (combat suite 14 checks)",
+    "saw decoded PCM at real 6.35-second voice interval, 150 ms equal-power overlap"
   ],
   "remote_gameplay_tested": false,
-  "scope": "Remote JAR checksum, native startup and generated resource pack; gameplay checks used the isolated local dedicated server."
+  "scope": "Remote JAR checksum, native startup and generated resource pack; gameplay checks used the isolated local dedicated server.",
+  "saw_assets_match_sources": true
 }
