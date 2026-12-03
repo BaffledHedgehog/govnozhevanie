@@ -37,7 +37,7 @@ public final class TexturedBlockItem extends PolymerBlockItem {
 
     @Override public boolean isIgnoringBlockInteractionPlaySoundExceptedEntity(BlockState state,
             ServerPlayer player, InteractionHand hand, ItemStack stack, ServerLevel level, BlockHitResult hit) {
-        // The predicted NoteBlock wood event is silenced by Polymer Sound Patcher;
+        // The predicted carrier's wood event is silenced by Polymer Sound Patcher;
         // include the placer in the server's actual block-sound packet.
         return true;
     }

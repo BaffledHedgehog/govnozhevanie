@@ -23,6 +23,8 @@ import java.util.Map;
 
 /** Disposable fixture for validating native lodestone piston animation with a vanilla client. */
 public final class PistonMotionFixture implements ModInitializer {
+    private static final net.minecraft.world.level.block.Block TEST_BLOCK = Boolean.getBoolean("gv2.pistonCompact")
+            ? Content.MINER_CORE : Blocks.LODESTONE;
     private static final String PLAYER_NAME = "GV2RenderTest";
     private static final int CHUNK_X = -38, CHUNK_Z = 30;
     private static final BlockPos PISTON = new BlockPos(-601, 317, 485);
@@ -73,6 +75,7 @@ public final class PistonMotionFixture implements ModInitializer {
             if (player == null) {
                 player = server.getPlayerList().getPlayerByName(PLAYER_NAME);
                 if (player == null) return;
+                ((xyz.nikitacartes.easyauth.interfaces.PlayerAuth) player).easyAuth$setAuthenticated(true);
                 oldPosition = player.position();
                 oldYaw = player.getYRot();
                 oldPitch = player.getXRot();
@@ -105,14 +108,14 @@ public final class PistonMotionFixture implements ModInitializer {
             if (phase == 1) sawExtension = true;
             if (phase == 3) sawRetraction = true;
         }
-        if (phase == 1 && sawExtension && moving == null && level.getBlockState(DESTINATION).is(Blocks.LODESTONE)) {
+        if (phase == 1 && sawExtension && moving == null && level.getBlockState(DESTINATION).is(TEST_BLOCK)) {
             if (++settleTicks >= 8) {
                 set(POWER, Blocks.AIR.defaultBlockState());
                 phase = 3;
                 settleTicks = 0;
                 System.out.println("GV2_PISTON_MOTION_FIXTURE retraction_started");
             }
-        } else if (phase == 3 && sawRetraction && moving == null && level.getBlockState(SOURCE).is(Blocks.LODESTONE)) {
+        } else if (phase == 3 && sawRetraction && moving == null && level.getBlockState(SOURCE).is(TEST_BLOCK)) {
             if (++settleTicks >= 100) {
                 System.out.println("GV2_PISTON_MOTION_FIXTURE complete extension=" + sawExtension
                         + " retraction=" + sawRetraction);
@@ -134,7 +137,7 @@ public final class PistonMotionFixture implements ModInitializer {
         fixtureWritten = true;
         set(SUPPORT, Blocks.STONE.defaultBlockState());
         set(PISTON, Blocks.STICKY_PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.EAST));
-        set(SOURCE, Blocks.LODESTONE.defaultBlockState());
+        set(SOURCE, TEST_BLOCK.defaultBlockState());
         phase = 0;
         settleTicks = 0;
         System.out.println("GV2_PISTON_MOTION_FIXTURE geometry_prepared piston=" + PISTON
@@ -144,7 +147,7 @@ public final class PistonMotionFixture implements ModInitializer {
     private PistonMovingBlockEntity movingEntity() {
         for (BlockPos pos : List.of(SOURCE, DESTINATION)) {
             BlockEntity entity = level.getBlockEntity(pos);
-            if (entity instanceof PistonMovingBlockEntity moving && moving.getMovedState().is(Blocks.LODESTONE)) return moving;
+            if (entity instanceof PistonMovingBlockEntity moving && moving.getMovedState().is(TEST_BLOCK)) return moving;
         }
         return null;
     }

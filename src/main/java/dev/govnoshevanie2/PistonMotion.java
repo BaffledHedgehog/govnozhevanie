@@ -36,7 +36,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-/** Restore vanilla moving-block entities for clients whose piston resolver rejects large pushes. */
+/** Restore native moving-block entities when the client's piston resolver rejects the server move. */
 public final class PistonMotion {
     private static final ThreadLocal<Capture> CAPTURE = new ThreadLocal<>();
     private static final Map<ServerLevel, PendingRepairs> PENDING = new WeakHashMap<>();
@@ -58,7 +58,7 @@ public final class PistonMotion {
     /** Captures source states before vanilla mutates them, before its piston event is broadcast. */
     public static void prepare(ServerLevel level, List<BlockPos> moved) {
         Capture capture = CAPTURE.get();
-        if (capture != null && capture.level == level && moved.size() > 12) {
+        if (capture != null && capture.level == level && requiresClientRepair(level, moved)) {
             List<BlockPos> sources = moved.stream().map(BlockPos::immutable).toList();
             Map<BlockPos, BlockState> states = new HashMap<>();
             for (BlockPos source : sources) states.put(source, level.getBlockState(source));
@@ -76,7 +76,17 @@ public final class PistonMotion {
         }
     }
 
-    /** Build the client's native, one-block-at-a-time piston simulation for pushes over 12. */
+    private static boolean requiresClientRepair(ServerLevel level, List<BlockPos> moved) {
+        if (moved.size() > 12) return true;
+        for (BlockPos pos : moved) {
+            BlockState state = level.getBlockState(pos);
+            if (state.is(Blocks.LODESTONE) || state.getBlock() instanceof TexturedBlock
+                    && PolymerBlockUtils.getPolymerBlockState(state, null).hasBlockEntity()) return true;
+        }
+        return false;
+    }
+
+    /** Reuse one-block native motion and authoritative moved-state NBT for compact carriers too. */
     public static void finish(Level level, BlockPos pistonPos, Direction direction, boolean extending, boolean succeeded) {
         Capture capture = CAPTURE.get();
         if (capture == null) return;

@@ -1,0 +1,70 @@
+{
+  "passed": true,
+  "reason": "completed",
+  "vanilla_moving_block_entity_observed": true,
+  "active_screenshot": "screenshots/piston-motion-active.png",
+  "saw_extension": true,
+  "saw_sticky_retraction": true,
+  "extension_progress_min": 0.5,
+  "extension_progress_max": 1.0,
+  "retraction_progress_min": 0.5,
+  "retraction_progress_max": 1.0,
+  "moving_block_entity_samples": [
+    {
+      "tick": 298,
+      "x": -599,
+      "y": 317,
+      "z": 485,
+      "movement": "east",
+      "client_block_state": "Block{minecraft:beehive}[facing=east,honey_level=2]",
+      "progress": 0.5
+    },
+    {
+      "tick": 299,
+      "x": -599,
+      "y": 317,
+      "z": 485,
+      "movement": "east",
+      "client_block_state": "Block{minecraft:beehive}[facing=east,honey_level=2]",
+      "progress": 1.0
+    },
+    {
+      "tick": 300,
+      "x": -599,
+      "y": 317,
+      "z": 485,
+      "movement": "east",
+      "client_block_state": "Block{minecraft:beehive}[facing=east,honey_level=2]",
+      "progress": 1.0
+    },
+    {
+      "tick": 308,
+      "x": -600,
+      "y": 317,
+      "z": 485,
+      "movement": "west",
+      "client_block_state": "Block{minecraft:beehive}[facing=east,honey_level=2]",
+      "progress": 0.5
+    },
+    {
+      "tick": 309,
+      "x": -600,
+      "y": 317,
+      "z": 485,
+      "movement": "west",
+      "client_block_state": "Block{minecraft:beehive}[facing=east,honey_level=2]",
+      "progress": 1.0
+    },
+    {
+      "tick": 310,
+      "x": -600,
+      "y": 317,
+      "z": 485,
+      "movement": "west",
+      "client_block_state": "Block{minecraft:beehive}[facing=east,honey_level=2]",
+      "progress": 1.0
+    }
+  ],
+  "screenshot": "screenshots/piston-motion.png",
+  "screenshot_result": "\u0421\u043d\u0438\u043c\u043e\u043a \u044d\u043a\u0440\u0430\u043d\u0430 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d \u043a\u0430\u043a piston-motion.png"
+}

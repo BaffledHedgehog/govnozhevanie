@@ -41,6 +41,7 @@ public final class PistonMotionClientProbe implements ClientModInitializer {
         for (BlockPos pos : new BlockPos[] {SOURCE, DESTINATION}) {
             if (!(minecraft.level.getBlockEntity(pos) instanceof PistonMovingBlockEntity moving)
                     || !(moving.getMovedState().is(Blocks.LODESTONE)
+                    || moving.getMovedState().is(Blocks.BEEHIVE) || moving.getMovedState().is(Blocks.BEE_NEST)
                     || moving.getMovedState().is(Blocks.NOTE_BLOCK)
                     && moving.getMovedState().getValue(NoteBlock.NOTE) > 0)) continue;
             Direction movement = moving.getMovementDirection();
@@ -70,7 +71,10 @@ public final class PistonMotionClientProbe implements ClientModInitializer {
             samples.add(sample);
         }
 
-        if (sawExtension && sawRetraction && minecraft.level.getBlockState(SOURCE).is(Blocks.LODESTONE)
+        var returned = minecraft.level.getBlockState(SOURCE);
+        boolean correctReturn = Boolean.getBoolean("gv2.pistonCompact")
+                ? returned.is(Blocks.BEEHIVE) || returned.is(Blocks.BEE_NEST) : returned.is(Blocks.LODESTONE);
+        if (sawExtension && sawRetraction && correctReturn
                 && minecraft.level.getBlockState(DESTINATION).isAir()) {
             if (++cleanTicks >= 30) finish(minecraft,
                     extensionMax > extensionMin && retractionMax > retractionMin, "completed");

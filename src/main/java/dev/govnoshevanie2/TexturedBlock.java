@@ -25,9 +25,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.BlockHitResult;
-import java.util.List;
 
-/** One note family per model; optional vanilla random ticks, no entities or global ticker. */
+/** Stable full-cube carriers; optional vanilla random ticks, no entities or global ticker. */
 public class TexturedBlock extends Block implements PolymerTexturedBlock {
     public static final BooleanProperty REACTING = BooleanProperty.create("reacting");
     private final BlockState clientState;
@@ -56,11 +55,16 @@ public class TexturedBlock extends Block implements PolymerTexturedBlock {
     }
 
     protected static BlockState allocateModel(PolymerBlockModel polymerModel) {
-        // Neighbor prediction can change INSTRUMENT and POWERED. Reserve the whole note family
-        // in Polymer's shared allocator so those states never turn into another custom block.
         var creator = PolymerBlockResourceAccess.govnoshevanie2$creator();
         var available = ((PolymerBlockResourceAccess.States)(Object)creator)
                 .govnoshevanie2$available().get(BlockModelType.FULL_BLOCK);
+        // Honey levels 1..4 have no neighbor/redstone transitions or harvesting interaction.
+        // TexturedBlockItem supplies every carrier property, overriding placement-facing prediction.
+        for (var state : available) {
+            if (state.is(Blocks.BEEHIVE) || state.is(Blocks.BEE_NEST))
+                return creator.requestBlock(BlockModelType.FULL_BLOCK, state::equals, polymerModel);
+        }
+        // If the compact pool fills, keep the old prediction-safe note-family fallback.
         for (int note = 1; note <= 24; note++) {
             int value = note;
             var family = Blocks.NOTE_BLOCK.getStateDefinition().getPossibleStates().stream()
@@ -72,11 +76,6 @@ public class TexturedBlock extends Block implements PolymerTexturedBlock {
                 }
             }
             return Blocks.NOTE_BLOCK.defaultBlockState().setValue(NoteBlock.NOTE, value);
-        }
-        // Note families are finite. Polymer also reserves hive honey states 1..4;
-        // these full cubes have no client-side neighbor or redstone state transitions.
-        for (var state : List.copyOf(available)) {
-            if (state.is(Blocks.BEEHIVE)) return creator.requestBlock(BlockModelType.FULL_BLOCK, state::equals, polymerModel);
         }
         throw new IllegalStateException("No stable Polymer full-block state available for " + polymerModel);
     }
@@ -95,8 +94,8 @@ public class TexturedBlock extends Block implements PolymerTexturedBlock {
 
     @Override public boolean isIgnoringBlockInteractionPlaySoundExceptedEntity(BlockState state,
             ServerPlayer player, InteractionHand hand, ItemStack stack, ServerLevel level, BlockHitResult hit) {
-        // A non-crouched click is consumed by the client's note block before item prediction.
-        return !player.isSecondaryUseActive();
+        // Only the note fallback consumes a non-crouched client click before item prediction.
+        return getPolymerBlockState(state, null).is(Blocks.NOTE_BLOCK) && !player.isSecondaryUseActive();
     }
 
     @Override public boolean isPolymerBlockInteraction(BlockState state, ServerPlayer player,
