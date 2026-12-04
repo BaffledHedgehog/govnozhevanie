@@ -28,14 +28,29 @@ public final class Conveyors {
     static boolean work(ServerLevel level,BlockPos pos,BlockState state){
         var direction=state.getValue(BlockStateProperties.FACING);
         var bounds=new AABB(pos).inflate(.03).expandTowards(0,1,0);
+        BlockPos cap = risingCap(level, pos, direction);
         boolean worked=false;
         for(var entity:level.getEntitiesOfClass(Entity.class,bounds,e->!e.isRemoved()&&!e.isSpectator()&&!e.isPassenger())){
             var marker=(AttachmentTarget)entity;
             if(marker.getAttachedOrElse(MOVED,Long.MIN_VALUE)==level.getGameTime())continue;
             if(direction.getAxis().isHorizontal()){
-                if(entity.getY()<pos.getY()+.97||entity.getY()>pos.getY()+1.3
-                        ||BlockPos.containing(entity.getX(),pos.getY(),entity.getZ()).asLong()!=pos.asLong())continue;
+                boolean onTop = entity.getY()>=pos.getY()+.97 && entity.getY()<=pos.getY()+1.3
+                        && BlockPos.containing(entity.getX(),pos.getY(),entity.getZ()).equals(pos);
+                // A rising entity is still beside the full cube, not on its top.
+                // Admit only a fresh conveyor handoff; loose neighboring items stay loose.
+                if(!onTop && (cap==null || entity.getY()<pos.getY()-.03
+                        || marker.getAttachedOrElse(MOVED,Long.MIN_VALUE)<level.getGameTime()-1))continue;
             }else if(entity.getY()>=pos.getY()+.99||!entity.getBoundingBox().inflate(.035).intersects(new AABB(pos)))continue;
+            Vec3 lift = cap==null ? null : ontoCap(level,cap,entity);
+            if(lift!=null){
+                if(entity instanceof ItemEntity item){
+                    markResident(item,pos,level.getGameTime());
+                    if(!item.isNoGravity())lift=lift.add(0,item.getGravity(),0);
+                }
+                move(entity,lift);
+                marker.setAttached(MOVED,level.getGameTime());worked=true;
+                continue;
+            }
             var previous = entity.getDeltaMovement();
             if (direction.getAxis().isHorizontal() && verticalHandoff(level, pos))
                 previous = new Vec3(previous.x, 0, previous.z);
@@ -80,12 +95,66 @@ public final class Conveyors {
                     && blockedByForwardBlock(level, entity, planned)) {
                 velocity = new Vec3(0, planned.y, 0);
             }
-            entity.setDeltaMovement(velocity);entity.syncVelocity=true;
-            if(entity instanceof ServerPlayer player)player.connection.send(new ClientboundSetEntityMotionPacket(player));
+            move(entity,velocity);
             marker.setAttached(MOVED,level.getGameTime());
             worked=true;
         }
         return worked;
+    }
+
+    private static void move(Entity entity,Vec3 velocity){
+        entity.setDeltaMovement(velocity);entity.syncVelocity=true;
+        if(entity instanceof ServerPlayer player)player.connection.send(new ClientboundSetEntityMotionPacket(player));
+    }
+
+    /** Clear the lip vertically before crossing it; all motion still uses native collision. */
+    private static Vec3 ontoCap(ServerLevel level,BlockPos cap,Entity entity){
+        double rise=cap.getY()+1-entity.getY();
+        if(rise>1.0E-6){
+            double step=Math.min(1,rise);
+            AABB box=entity.getBoundingBox();
+            if(!clear(level,entity,box.expandTowards(0,step,0))){
+                // The outgoing belt may overhang the climbing side. Slide around
+                // the column's nearest free corner, rather than into its underside.
+                Vec3 escape=null;double best=Double.POSITIVE_INFINITY;
+                double margin=entity.getBbWidth()/2+.001;
+                for(int x=0;x<2;x++)for(int z=0;z<2;z++){
+                    Vec3 offset=new Vec3(cap.getX()+(x==0?-margin:1+margin)-entity.getX(),0,
+                            cap.getZ()+(z==0?-margin:1+margin)-entity.getZ());
+                    double distance=offset.lengthSqr();
+                    if(distance<1.0E-8 || distance>=best || !clear(level,entity,box.expandTowards(offset))
+                            || !clear(level,entity,box.move(offset).expandTowards(0,step,0)))continue;
+                    escape=offset;best=distance;
+                }
+                if(escape!=null)return escape.scale(1/Math.max(1,escape.length()));
+            }
+            return new Vec3(0,step,0);
+        }
+        if(!BlockPos.containing(entity.getX(),cap.getY(),entity.getZ()).equals(cap)){
+            Vec3 inward=new Vec3(cap.getX()+.5-entity.getX(),0,cap.getZ()+.5-entity.getZ());
+            return inward.scale(1/Math.max(1,inward.length()));
+        }
+        // An inherited vertical impulse can put the feet above the pickup band.
+        if(rise<-.3)return new Vec3(0,Math.max(-.5,rise),0);
+        return null;
+    }
+
+    private static boolean clear(ServerLevel level,Entity entity,AABB box){
+        for(int x=((int)Math.floor(box.minX))>>4;x<=((int)Math.floor(box.maxX))>>4;x++)
+            for(int z=((int)Math.floor(box.minZ))>>4;z<=((int)Math.floor(box.maxZ))>>4;z++)
+                if(level.getChunkSource().getChunkNow(x,z)==null)return false;
+        return level.noCollision(entity,box);
+    }
+
+    private static BlockPos risingCap(ServerLevel level,BlockPos pos,Direction direction){
+        if(direction==Direction.DOWN)return null;
+        BlockPos neighbor=direction==Direction.UP?pos.above():pos.below();
+        if(!level.hasChunkAt(neighbor))return null;
+        BlockState next=level.getBlockState(neighbor);
+        if(!next.is(Content.MECHANICAL_CONVEYOR))return null;
+        Direction facing=next.getValue(BlockStateProperties.FACING);
+        return direction==Direction.UP ? (facing.getAxis().isHorizontal()?neighbor:null)
+                : (facing==Direction.UP?pos:null);
     }
 
     static void markResident(ItemEntity item, BlockPos pos, long tick) {

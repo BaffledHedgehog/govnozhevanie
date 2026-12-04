@@ -24,6 +24,6 @@ public final class ConveyorBlock extends TexturedBlock {
         }
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder){super.createBlockStateDefinition(builder);builder.add(BlockStateProperties.FACING);}
-    @Override public BlockState getStateForPlacement(BlockPlaceContext context){return defaultBlockState().setValue(BlockStateProperties.FACING,context.getNearestLookingDirection().getOpposite());}
+    @Override public BlockState getStateForPlacement(BlockPlaceContext context){return defaultBlockState().setValue(BlockStateProperties.FACING,context.getClickedFace());}
     @Override public BlockState getPolymerBlockState(BlockState state,PacketContext context){return models.get(state.getValue(BlockStateProperties.FACING));}
 }
