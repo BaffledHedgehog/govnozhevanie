@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "#minecraft:enchantable/mining",
-    "govnoshevanie2:blood_wand"
+    "govnoshevanie2:blood_wand",
+    "govnoshevanie2:resonator"
   ]
 }

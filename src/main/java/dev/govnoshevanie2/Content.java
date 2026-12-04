@@ -81,8 +81,10 @@ public final class Content {
             "item.govnoshevanie2.blood_wand.description", "item.govnoshevanie2.blood_wand.description.2",
             "item.govnoshevanie2.blood_wand.description.3", "item.govnoshevanie2.blood_wand.description.4",
             "item.govnoshevanie2.blood_wand.description.5", "item.govnoshevanie2.blood_wand.description.6")));
-    public static final Item RESONATOR = item("resonator", p -> new ResonatorItem(withDescriptions(p.durability(52),
-            "item.govnoshevanie2.resonator.description", "item.govnoshevanie2.resonator.description.2")));
+    public static final Item RESONATOR = item("resonator", p -> new ResonatorItem(withDescriptions(p.durability(52).enchantable(15),
+            "item.govnoshevanie2.resonator.description", "item.govnoshevanie2.resonator.description.2",
+            "item.govnoshevanie2.resonator.description.3", "item.govnoshevanie2.resonator.description.4",
+            "item.govnoshevanie2.resonator.description.5", "item.govnoshevanie2.resonator.description.6")));
     public static final Item PACKAGER = item("packager", p -> new PackagerItem(withDescriptions(p.stacksTo(1),
             "item.govnoshevanie2.packager.description", "item.govnoshevanie2.packager.description.2",
             "item.govnoshevanie2.packager.description.3")));
