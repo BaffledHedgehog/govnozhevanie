@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "failures": [],
+  "checks": [
+    "shorter refresh preserves existing longer native blindness",
+    "shorter refresh retains the original attribute lock",
+    "longer refresh extends blindness together with stun",
+    "removing vanilla blindness does not remove independent stun attributes",
+    "entity removal releases transient stun modifiers",
+    "reapplying a stun restores a cleared blindness effect",
+    "both refreshed effects remain until their longest deadline",
+    "last deadline restores player movement"
+  ],
+  "world_and_ledger_saved": true
+}

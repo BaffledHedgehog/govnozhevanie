@@ -120,6 +120,15 @@ public final class AdvancedArmorProbe implements ModInitializer {
         require(player.isAlive() && player.deathTime==0 && player.getHealth()==player.getMaxHealth() && AdvancedArmor.charges(AdvancedArmor.settings(boots),now)==0,"last charge prevents death and respawns alive: alive="+player.isAlive()+" health="+player.getHealth()+" death="+player.deathTime+" charge="+AdvancedArmor.charges(AdvancedArmor.settings(boots),now)+" worn="+AdvancedArmor.settings(player.getItemBySlot(EquipmentSlot.FEET))+" pos="+player.position());
         require(player.getInventory().getItem(10).is(Items.DIAMOND) && player.getInventory().getItem(10).getCount()==13 && (long)AnvilExperience.available(player)==xp,"inventory and XP retained");
         var restored=roundtrip(player.level(),boots);var state=AdvancedArmor.settings(restored);require(AdvancedArmor.charges(state,now+35999)==0 && AdvancedArmor.charges(state,now+36000)==2,"item persists timers and recharges without player ticks");
+        player.setItemSlot(EquipmentSlot.FEET,ItemStack.EMPTY);AdvancedArmor.tick(player);
+        var spare=new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.FEET));player.setItemSlot(EquipmentSlot.FEET,spare);
+        require(AdvancedArmor.charges(AdvancedArmor.settings(spare),now)==2,"fresh replacement boots have their own charges");
+        player.setItemSlot(EquipmentSlot.FEET,boots);AdvancedArmor.tick(player);
+        require(AdvancedArmor.settings(boots).equals(state),"unequip/swap/re-equip preserves original item cooldowns and switches");
+        var repair=new AnvilMenu(32,player.getInventory(),ContainerLevelAccess.NULL);var damaged=boots.copy();damaged.setDamageValue(damaged.getMaxDamage()/2);
+        repair.getSlot(0).set(damaged);repair.getSlot(1).set(new ItemStack(Content.STEEL_INGOT,2));var repaired=repair.getSlot(2).getItem();
+        require(!repaired.isEmpty()&&repaired.getDamageValue()<damaged.getDamageValue()&&AdvancedArmor.settings(repaired).equals(state),"native steel anvil repair preserves ability switches and both cooldown deadlines");
+        checks.add("actual equipment swaps and native anvil material repair retain per-item reincarnation state");
         AdvancedArmor.toggle(player.getItemBySlot(EquipmentSlot.CHEST),AdvancedArmor.Ability.DRAGON);DragonChestplate.tick(player);AdvancedArmor.tick(player);
         checks.add("two native lethal hits: free totem then live spawn teleport; inventory/XP intact, no death/corpse path; persisted independent thirty-minute cooldowns");
     }

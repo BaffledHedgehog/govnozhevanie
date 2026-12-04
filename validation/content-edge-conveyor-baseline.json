@@ -1,0 +1,11 @@
+{
+  "checks": [
+    "phase 0: blocked output conserves all 2 items",
+    "different incoming item queues before occupied cap instead of overlapping its resident; front=(40.5, 293.0, 8.5), rear=(40.5, 292.76318399697874, 7.220522348423491)"
+  ],
+  "status": "FAIL",
+  "failures": [
+    "java.lang.AssertionError: queue did not drain; phase=0, age=71"
+  ],
+  "world_and_ledger_saved": true
+}

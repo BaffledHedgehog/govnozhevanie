@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "checks": [
+    "four steel-equivalent armor pieces, gold enchantability and all abilities initially disabled",
+    "item-codec settings, hidden night vision, passive vision without FOV and native configurable glider component",
+    "native anvil 7+7=8 and 8 cap; ordinary armor remains capped; native table selection offers Unbreaking VI versus III",
+    "native dialogs show worn categories, change live item settings, reject forged and stale clicks",
+    "native hurt transfers preserve attacker, cancel original hurt animation and do not proc without a living recipient",
+    "actual equipment swaps and native anvil material repair retain per-item reincarnation state",
+    "two native lethal hits: free totem then live spawn teleport; inventory/XP intact, no death/corpse path; persisted independent thirty-minute cooldowns",
+    "one native actionbar combines dragon charge and zero reincarnation charges with a 30:00 timer"
+  ],
+  "error": "",
+  "world_and_ledger_saved": true
+}

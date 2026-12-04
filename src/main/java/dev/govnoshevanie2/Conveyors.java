@@ -44,7 +44,13 @@ public final class Conveyors {
             Vec3 lift = cap==null ? null : ontoCap(level,cap,entity);
             if(lift!=null){
                 if(entity instanceof ItemEntity item){
-                    markResident(item,pos,level.getGameTime());
+                    boolean entering=entity.getY()>=cap.getY()+.99 && lift.horizontalDistanceSqr()>1.0E-8;
+                    markResident(item,entering?cap:pos,level.getGameTime());
+                    if(entering){
+                        mergeForwardQueue(item,Direction.getApproximateNearest(lift),cap,level);
+                        if(item.isRemoved()){marker.setAttached(MOVED,level.getGameTime());worked=true;continue;}
+                        if(capEntryBlocked(item,cap,lift,level))lift=Vec3.ZERO;
+                    }
                     if(!item.isNoGravity())lift=lift.add(0,item.getGravity(),0);
                 }
                 move(entity,lift);
@@ -105,6 +111,16 @@ public final class Conveyors {
     private static void move(Entity entity,Vec3 velocity){
         entity.setDeltaMovement(velocity);entity.syncVelocity=true;
         if(entity instanceof ServerPlayer player)player.connection.send(new ClientboundSetEntityMotionPacket(player));
+    }
+
+    private static boolean capEntryBlocked(ItemEntity item,BlockPos cap,Vec3 velocity,ServerLevel level){
+        AABB swept=item.getBoundingBox().expandTowards(velocity).inflate(.02,0,.02);
+        for(var other:level.getEntitiesOfClass(ItemEntity.class,swept,e->e!=item&&!e.isRemoved())){
+            if(!Long.valueOf(cap.asLong()).equals(residentBelt(other)))continue;
+            if(BlockPos.containing(other.getX(),cap.getY(),other.getZ()).equals(cap)
+                    && Math.abs(other.getY()-item.getY())<.3)return true;
+        }
+        return false;
     }
 
     /** Clear the lip vertically before crossing it; all motion still uses native collision. */
@@ -307,9 +323,9 @@ public final class Conveyors {
     private static void stopForward(ItemEntity item, Direction direction) {
         var stopped = item.getDeltaMovement();
         item.setDeltaMovement(switch (direction.getAxis()) {
-            case X -> new Vec3(0, stopped.y, stopped.z);
+            case X -> new Vec3(0, stopped.y, 0);
             case Y -> new Vec3(stopped.x, 0, stopped.z);
-            case Z -> new Vec3(stopped.x, stopped.y, 0);
+            case Z -> new Vec3(0, stopped.y, 0);
         });
         item.syncVelocity = true;
     }
