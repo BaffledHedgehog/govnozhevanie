@@ -80,6 +80,7 @@ public final class ResonantCreeperFixture implements ModInitializer {
             if (++warmup < 120) return;
             if (!setup) { prepare(); return; }
             age++;
+            if (!deathStarted) creeper.setHealth(creeper.getMaxHealth());
             player.setHealth(player.getMaxHealth()); player.getFoodData().setFoodLevel(20);
             // Keep the real player on the observation position despite the intentionally strong blast knockback.
             player.setDeltaMovement(Vec3.ZERO);
@@ -150,11 +151,17 @@ public final class ResonantCreeperFixture implements ModInitializer {
                 require(hurt,"the native creeper hitbox receives player damage");
                 require(creeper.isAlive() && !creeper.isNoAi(),"native mob remains alive with AI enabled");
                 require(creeper.getSwellDir() == -1 && !creeper.isIgnited(),"creeper never starts a native fuse");
-                require(starts.size() >= 5 && starts.get(1)-starts.get(0)==10 && starts.get(2)-starts.get(1)==10
-                        && starts.get(3)-starts.get(2)==10 && starts.get(4)-starts.get(3)==10,
-                        "five warnings are emitted ten actual server ticks apart");
+                require(starts.size() >= 10,"at least two full five-sphere waves were observed");
+                for (int wave=0;wave+4<starts.size();wave+=5)
+                    for (int shot=1;shot<5;shot++)
+                        if(starts.get(wave+shot)-starts.get(wave+shot-1)!=5)
+                            throw new AssertionError("sphere spacing is not uniformly five ticks");
+                require(true,"every neighboring sphere within every full wave is exactly five ticks apart");
                 require(detonations.size() >= 5,"at least five warnings detonate after forty actual server ticks");
-                require(starts.size()>=6 && starts.get(5)-starts.get(0)==100,"next five-shot wave begins after five seconds");
+                for (int wave=5;wave<starts.size();wave+=5)
+                    if(starts.get(wave)-starts.get(wave-5)!=50)
+                        throw new AssertionError("wave spacing is not uniformly fifty ticks");
+                require(true,"every five-shot wave begins exactly fifty ticks after the previous wave");
                 require(floor.stream().allMatch(p -> level.getBlockState(p).is(Blocks.STONE)),"blasts never destroy the arena floor");
                 followup=true;
                 System.out.println("GV2_CREEPER_FIXTURE checks passed; waiting for client observations");

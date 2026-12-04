@@ -38,7 +38,7 @@ import java.util.IdentityHashMap;
 
 /** Native creeper identity and targeting; persistent selection, ranged AI and visual-only blasts. */
 public final class ResonantCreeper {
-    static final int WAVE_PERIOD = 100, SHOT_INTERVAL = 10, SHOTS = 5;
+    static final int WAVE_PERIOD = 50, SHOT_INTERVAL = 5, SHOTS = 5;
     private static final MobVariant VARIANT = new MobVariant("resonant_creeper", "resonant_health_initialized", EntityTypes.CREEPER);
     static final AttachmentType<State> STATE = AttachmentRegistry.create(Govnoshevanie2.id("resonant_runtime"));
     private static final net.minecraft.resources.Identifier SPEED = Govnoshevanie2.id("resonant_speed");

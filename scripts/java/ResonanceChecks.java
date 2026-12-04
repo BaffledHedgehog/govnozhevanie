@@ -342,13 +342,13 @@ public final class ResonanceChecks {
             source.setTarget(player); source.getRandom().setSeed(0);
             var seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<ResonantCreeper.SphereAttack,Boolean>());
             var centers = new ArrayList<Vec3>(); var ticks = new ArrayList<Integer>();
-            for (int tick=0;tick<90;tick++) {
+            for (int tick=0;tick<45;tick++) {
                 ResonantCreeper.tick(source);
                 for(var attack:sphereAttacks(level,source))if(seen.add(attack)) {
                     centers.add(attack.sphere.center()); ticks.add(tick);
                 }
             }
-            require(ticks.equals(List.of(0,10,20,30,40)), "five warnings begin exactly half a second apart");
+            require(ticks.equals(List.of(0,5,10,15,20)), "five warnings begin exactly one quarter of a second apart");
             require(true, "five queued warning attacks remain independent of the emitter state");
             require(centers.size()==5 && centers.get(2).distanceTo(position.add(0,1,0))<1e-6,
                     "the middle explosion crosses the snapshotted player position");
