@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "error": "",
+  "checks": [
+    "all copper families, oxidation/wax variants and six input faces: 744",
+    "repeated five-tick copper pulses and circuit rebuild preserve the last ingredient",
+    "conveyor batch crafting still works and preserves one sample",
+    "restored oxidized link wakes powered conveyor; full grid crafts 63 and keeps samples",
+    "ordinary redstone through stone still performs native crafting",
+    "full-grid offered extra item triggers crafts without insertion or direction change",
+    "powered wakeup leaves enabled-empty crafter layouts untouched"
+  ],
+  "world_and_ledger_saved": true
+}

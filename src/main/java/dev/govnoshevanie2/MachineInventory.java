@@ -58,10 +58,7 @@ public final class MachineInventory {
         if (offered.isEmpty() || !(level.getBlockState(crafter.getBlockPos()).getBlock() instanceof CrafterBlock block)) return 0;
         // Automation follows the player's planned recipe layout: unused positions must be disabled,
         // while every enabled position must already contain its ingredient template.
-        for (int slot = 0; slot < crafter.getContainerSize(); slot++) {
-            boolean empty = crafter.getItem(slot).isEmpty();
-            if (crafter.isSlotDisabled(slot) ? !empty : empty) return 0;
-        }
+        if (!plannedCrafter(crafter)) return 0;
         var candidates = new java.util.ArrayList<Integer>();
         for (int slot = 0; slot < crafter.getContainerSize(); slot++) {
             ItemStack present = crafter.getItem(slot);
@@ -70,13 +67,28 @@ public final class MachineInventory {
                     || present.getCount() >= Math.min(present.getMaxStackSize(), crafter.getMaxStackSize())) continue;
             if (recipeAfterInsertion(crafter, slot, offered, level)) candidates.add(slot);
         }
-        if (candidates.isEmpty()) return 0;
+        // A conveyor may keep presenting items after every compatible slot has
+        // reached its stack limit. In that case there is nothing to insert, but
+        // a complete native recipe can still be waiting for our next craft batch.
+        int inserted = candidates.isEmpty() ? 0 : distributeEvenly(crafter, offered, candidates);
+        if (inserted > 0) {
+            ((AttachmentTarget) crafter).setAttached(CRAFTER_LAST_INPUT_FACE, inputFace.get3DDataValue());
+            crafter.setChanged();
+        }
 
-        int inserted = distributeEvenly(crafter, offered, candidates);
-        if (inserted == 0) return 0;
-        ((AttachmentTarget) crafter).setAttached(CRAFTER_LAST_INPUT_FACE, inputFace.get3DDataValue());
-        crafter.setChanged();
+        craftReadyCrafter(crafter, level, inputFace);
+        return inserted;
+    }
 
+    /** Resume only crafters that have already received conveyor input. */
+    static void resumeCrafter(CrafterBlockEntity crafter, ServerLevel level) {
+        Integer faceId = ((AttachmentTarget) crafter).getAttached(CRAFTER_LAST_INPUT_FACE);
+        if (faceId != null) craftReadyCrafter(crafter, level, Direction.from3DDataValue(faceId));
+    }
+
+    private static void craftReadyCrafter(CrafterBlockEntity crafter, ServerLevel level, Direction fallbackInputFace) {
+        if (!(level.getBlockState(crafter.getBlockPos()).getBlock() instanceof CrafterBlock block)) return;
+        if (!plannedCrafter(crafter)) return;
         int craftsAvailable = Integer.MAX_VALUE;
         boolean ready = false;
         for (int slot = 0; slot < crafter.getContainerSize(); slot++) {
@@ -85,9 +97,9 @@ public final class MachineInventory {
             ready = true;
             craftsAvailable = Math.min(craftsAvailable, ingredient.getCount() - 1);
         }
-        if (!ready || craftsAvailable <= 0) return inserted;
+        if (!ready || craftsAvailable <= 0) return;
 
-        int faceId = ((AttachmentTarget) crafter).getAttachedOrElse(CRAFTER_LAST_INPUT_FACE, inputFace.get3DDataValue());
+        int faceId = ((AttachmentTarget) crafter).getAttachedOrElse(CRAFTER_LAST_INPUT_FACE, fallbackInputFace.get3DDataValue());
         Direction output = Direction.from3DDataValue(faceId).getOpposite();
         Direction top = output.getAxis().isVertical() ? Direction.NORTH : Direction.UP;
         BlockState state = level.getBlockState(crafter.getBlockPos());
@@ -107,7 +119,14 @@ public final class MachineInventory {
             invoker.govnoshevanie2$dispenseFrom(routedState, level, crafter.getBlockPos());
             budget.crafts++;
         }
-        return inserted;
+    }
+
+    private static boolean plannedCrafter(CrafterBlockEntity crafter) {
+        for (int slot=0;slot<crafter.getContainerSize();slot++) {
+            boolean empty=crafter.getItem(slot).isEmpty();
+            if(crafter.isSlotDisabled(slot)?!empty:empty)return false;
+        }
+        return true;
     }
 
     /** Water-fills the eligible slots in count order without a per-item insertion loop. */

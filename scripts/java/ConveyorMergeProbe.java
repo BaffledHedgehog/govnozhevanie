@@ -46,5 +46,5 @@ public final class ConveyorMergeProbe implements ModInitializer {
     int count(boolean named){return items.stream().filter(item->!item.isRemoved() && item.getItem().has(DataComponents.CUSTOM_NAME)==named).mapToInt(item->item.getItem().getCount()).sum();}
     void require(boolean valid,String message){if(!valid)throw new AssertionError(message);checks.add(message);}
     void cleanup(){if(cleaned || world==null)return;cleaned=true;items.forEach(ItemEntity::discard);saved.forEach((pos,state)->world.setBlock(pos,state,3));if(!forced)world.setChunkForced(2,0,false);}
-    void write(String status,String error){try{Files.writeString(work.resolve("conveyor-merge.json"),new Gson().toJson(Map.of("status",status,"checks",checks,"error",error)));}catch(Exception failure){throw new RuntimeException(failure);}}
+    void write(String status,String error){try{Path report=System.getProperty("gv2.edgeReport")==null?work.resolve("conveyor-merge.json"):Path.of(System.getProperty("gv2.edgeReport"));Files.writeString(report,new Gson().toJson(Map.of("status",status,"checks",checks,"error",error)));}catch(Exception failure){throw new RuntimeException(failure);}}
 }

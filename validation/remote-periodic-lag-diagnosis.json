@@ -1,0 +1,31 @@
+{
+  "recording_start": "2026-12-04 22:24:42 Europe/Moscow",
+  "duration_seconds": 87.027,
+  "online_players": 2,
+  "server_item_tick_samples_percent": 80.3,
+  "server_item_merge_samples_percent": 64.6,
+  "server_conveyor_residency_samples_percent": 32.8,
+  "lss_samples_percent": 0.4,
+  "ticking_item_entities_carpet_mean": 2634.4,
+  "item_cpu_ms_per_tick_carpet": 36.86,
+  "heap_allocation_mib_per_second": 530.2573922549977,
+  "main_allocation_mib_per_second": 479.5973889350891,
+  "non_profiler_gc_pause_total_ms": 742.539056,
+  "non_profiler_gc_pause_max_ms": 51.776036,
+  "native_tick_statistics_are_interval_averages": {
+    "count": 85,
+    "meanMs": 35.46922167058824,
+    "p95Ms": 101.001944,
+    "minMs": 0.0,
+    "maxMs": 185.23056
+  },
+  "remote_config_or_world_changes": false,
+  "profiler_stopped": true,
+  "live_tps_after_fix_measured": false,
+  "config_during_profile": {
+    "view_distance": 10,
+    "simulation_distance": 11,
+    "container_memory_gib": 5,
+    "cpu_cores_quota": 2
+  }
+}

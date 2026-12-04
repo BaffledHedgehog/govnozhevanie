@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.CrafterBlock;
 import net.minecraft.world.level.block.WeatheringCopperCollection;
 import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 
 import java.nio.file.Files;
@@ -35,7 +36,7 @@ public final class CopperCrafterProbe implements ModInitializer {
     private ServerLevel level;
     private CopperNetworks.Network network;
     private boolean done, forced, owned;
-    private int age, stage, clock, variantChecks;
+    private int age, stage, clock, variantChecks, redstoneBefore, redstoneNorthBefore, planksBefore;
     @Override public void onInitialize() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (done || ++age < 40) return;
@@ -49,10 +50,16 @@ public final class CopperCrafterProbe implements ModInitializer {
                     for (Direction direction : Direction.values()) {
                         remember(CASE.relative(direction)); remember(CASE.relative(direction, 2));
                     }
-                    for (BlockPos pos : List.of(CASE, CASE.east().above(), AUTO, AUTO.east(), AUTO.east(2), AUTO.east(2).north(), AUTO.east().south())) remember(pos);
+                    for (BlockPos pos : List.of(CASE, CASE.east().above(), AUTO, AUTO.east(), AUTO.east(2),
+                            AUTO.east(2).north(), AUTO.east().south(), AUTO.south())) remember(pos);
+                    for(int x=272;x<288;x++)for(int z=272;z<288;z++)remember(new BlockPos(x,296,z));
                     owned = true;
+                    for(int x=272;x<288;x++)for(int z=272;z<288;z++)put(new BlockPos(x,296,z),Blocks.STONE.defaultBlockState());
                     put(AUTO, Blocks.CRAFTER.defaultBlockState()); template(AUTO);
                     put(AUTO.east(), Blocks.COPPER_BLOCK.weathering().unaffected().defaultBlockState());
+                    put(AUTO.east().south(), Blocks.COPPER_BLOCK.weathering().unaffected().defaultBlockState());
+                    put(AUTO.south(), Content.MECHANICAL_CONVEYOR.defaultBlockState()
+                            .setValue(BlockStateProperties.FACING, Direction.NORTH));
                     put(AUTO.east(2), Content.MECHANISM_HEART.defaultBlockState());
                     put(AUTO.east(2).north(), Blocks.LODESTONE.defaultBlockState());
                     network = CopperNetworks.get(level);
@@ -64,8 +71,7 @@ public final class CopperCrafterProbe implements ModInitializer {
                     stage = 2; clock = 0;
                 } else if (stage == 2) {
                     if (clock % 10 == 0) network.pulse(AUTO.east(2).north());
-                    if (clock == 16) put(AUTO.east().south(), Blocks.CUT_COPPER.weathering().unaffected().defaultBlockState());
-                    if (clock == 26) put(AUTO.east().south(), Blocks.AIR.defaultBlockState());
+                    if (clock == 16) put(AUTO.east().south(), Blocks.COPPER_BLOCK.weathering().oxidized().defaultBlockState());
                     require(!level.getBlockState(AUTO).getValue(CrafterBlock.TRIGGERED), "copper pulse triggered native crafting");
                     require(crafter(AUTO).getItem(0).getCount() == 1, "copper pulse consumed recipe template");
                     if (CopperNetworks.voltage(level, AUTO.east()) > 0)
@@ -73,10 +79,26 @@ public final class CopperCrafterProbe implements ModInitializer {
                     if (++clock < 45) return;
                     checks.add("repeated five-tick copper pulses and circuit rebuild preserve the last ingredient");
                     int before = outputCount();
-                    int inserted = MachineInventory.insertCrafter(crafter(AUTO), new ItemStack(Items.OAK_LOG, 5), level, Direction.EAST);
+                    int inserted = MachineInventory.insertCrafter(crafter(AUTO), new ItemStack(Items.OAK_LOG, 5), level, Direction.SOUTH);
                     require(inserted == 5 && crafter(AUTO).getItem(0).getCount() == 1 && outputCount() == before + 20,
                             "conveyor crafting no longer retains its template");
                     checks.add("conveyor batch crafting still works and preserves one sample");
+                    CrafterBlockEntity automatic = crafter(AUTO);
+                    automatic.clearContent();
+                    for (int slot = 0; slot < automatic.getContainerSize(); slot++) {
+                        automatic.setSlotState(slot, false);
+                        automatic.setItem(slot, new ItemStack(Items.REDSTONE));
+                    }
+                    require(MachineInventory.insertCrafter(automatic, new ItemStack(Items.REDSTONE), level, Direction.SOUTH) == 1,
+                            "could not record conveyor recipe input face");
+                    for (int slot = 0; slot < automatic.getContainerSize(); slot++)
+                        automatic.setItem(slot, new ItemStack(Items.REDSTONE, 64));
+                    redstoneBefore = redstoneBlockOutputCount();
+                    redstoneNorthBefore = redstoneBlockNorthOutputCount();
+                    require(CopperNetworks.voltage(level, AUTO.south()) == 0,
+                            "oxidized conveyor link remained powered");
+                    put(AUTO.east().south(), Blocks.COPPER_BLOCK.weathering().unaffected().defaultBlockState());
+                    stage = 3; clock = 0;
                     resetCase();
                     put(CASE, Blocks.CRAFTER.defaultBlockState()); template(CASE);
                     put(CASE.east(), Blocks.STONE.defaultBlockState());
@@ -84,11 +106,59 @@ public final class CopperCrafterProbe implements ModInitializer {
                             .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWER, 15));
                     level.updateNeighborsAt(CASE.east(), Blocks.STONE);
                     require(level.getBlockState(CASE).getValue(CrafterBlock.TRIGGERED), "ordinary strong redstone relay was blocked");
-                    stage = 3; clock = 0;
-                } else if (stage == 3 && ++clock >= 8) {
+                } else if (stage == 3) {
+                    network.pulse(AUTO.east(2).north());
+                    clock++;
+                    if (CopperNetworks.voltage(level, AUTO.south()) > 0) {
+                        require(redstoneBlockOutputCount() == redstoneBefore + 63,
+                                "powered conveyor did not resume full crafter without incoming items");
+                        for (int slot = 0; slot < crafter(AUTO).getContainerSize(); slot++)
+                            require(crafter(AUTO).getItem(slot).getCount() == 1,
+                                    "powered resume consumed a recipe sample");
+                        require(redstoneBlockNorthOutputCount() == redstoneNorthBefore + 63,
+                                "powered resume did not route output opposite the last input face");
+                        checks.add("restored oxidized link wakes powered conveyor; full grid crafts 63 and keeps samples");
+                        put(AUTO.east().south(), Blocks.COPPER_BLOCK.weathering().oxidized().defaultBlockState());
+                        stage = 4; clock = 0;
+                    }
+                    require(clock < 24, "restored conveyor link did not resume its crafter");
+                } else if (stage == 4 && ++clock >= 8) {
                     require(crafter(CASE).getItem(0).isEmpty(), "ordinary redstone no longer crafts");
                     checks.add("ordinary redstone through stone still performs native crafting");
-                    finish(null);
+                    CrafterBlockEntity automatic = crafter(AUTO);
+                    for (int slot = 0; slot < automatic.getContainerSize(); slot++)
+                        automatic.setItem(slot, new ItemStack(Items.REDSTONE, 64));
+                    ItemStack extra = new ItemStack(Items.REDSTONE);
+                    int redstoneBefore = redstoneBlockOutputCount();
+                    int northBefore = redstoneBlockNorthOutputCount();
+                    require(MachineInventory.insertCrafter(automatic, extra, level, Direction.NORTH) == 0
+                                    && extra.getCount() == 1,
+                            "full-grid offered item was inserted or consumed");
+                    require(redstoneBlockOutputCount() == redstoneBefore + 63,
+                            "full-grid offered item did not trigger the waiting recipe batch");
+                    require(redstoneBlockNorthOutputCount() == northBefore + 63,
+                            "blocked offered item changed the last conveyor output direction");
+                    for (int slot = 0; slot < automatic.getContainerSize(); slot++)
+                        require(automatic.getItem(slot).getCount() == 1, "offered-item recovery consumed the recipe sample");
+                    checks.add("full-grid offered extra item triggers crafts without insertion or direction change");
+                    automatic.clearContent();
+                    for(int slot=0;slot<9;slot++)automatic.setSlotState(slot,true);
+                    automatic.setItem(0,new ItemStack(Items.OAK_LOG,5));
+                    planksBefore = outputCount();
+                    put(AUTO.east().south(), Blocks.COPPER_BLOCK.weathering().unaffected().defaultBlockState());
+                    stage = 5; clock = 0;
+                } else if (stage == 5) {
+                    network.pulse(AUTO.east(2).north());
+                    clock++;
+                    if (CopperNetworks.voltage(level, AUTO.south()) > 0) {
+                        require(automaticCrafterSamplesIntact(),
+                                "powered conveyor wakeup modified an enabled-empty recipe layout");
+                        require(outputCount() == planksBefore,
+                                "powered conveyor crafted an incomplete enabled-empty layout");
+                        checks.add("powered wakeup leaves enabled-empty crafter layouts untouched");
+                        finish(null);
+                    }
+                    require(clock < 24, "restored conveyor did not regain power for layout guard");
                 }
                 require(age < 240, "crafter native regression timed out");
             } catch (Throwable failure) { failure.printStackTrace(); finish(failure); }
@@ -149,6 +219,18 @@ public final class CopperCrafterProbe implements ModInitializer {
     private AABB area() { return new AABB(272, 296, 272, 288, 306, 288); }
     private int outputCount() { return level.getEntitiesOfClass(ItemEntity.class, area()).stream()
             .filter(e -> e.getItem().is(Items.OAK_PLANKS)).mapToInt(e -> e.getItem().getCount()).sum(); }
+    private int redstoneBlockOutputCount() { return level.getEntitiesOfClass(ItemEntity.class, area()).stream()
+            .filter(e -> e.getItem().is(Items.REDSTONE_BLOCK)).mapToInt(e -> e.getItem().getCount()).sum(); }
+    private int redstoneBlockNorthOutputCount() { return level.getEntitiesOfClass(ItemEntity.class, area()).stream()
+            .filter(e -> e.getItem().is(Items.REDSTONE_BLOCK) && e.getZ() < AUTO.getZ() + .5)
+            .mapToInt(e -> e.getItem().getCount()).sum(); }
+    private boolean automaticCrafterSamplesIntact() {
+        CrafterBlockEntity crafter = crafter(AUTO);
+        if (!crafter.getItem(0).is(Items.OAK_LOG) || crafter.getItem(0).getCount()!=5) return false;
+        for (int slot = 1; slot < crafter.getContainerSize(); slot++)
+            if (!crafter.getItem(slot).isEmpty() || crafter.isSlotDisabled(slot)) return false;
+        return true;
+    }
     private void remember(BlockPos pos) {
         require(level.getBlockState(pos).isAir() && level.getBlockEntity(pos) == null, "occupied fixture cell " + pos);
         originals.putIfAbsent(pos, level.getBlockState(pos));

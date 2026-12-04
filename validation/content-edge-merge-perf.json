@@ -1,0 +1,20 @@
+{
+  "metrics": {
+    "over_capacity": {
+      "attempts": 20000,
+      "allocated_bytes": 1440696,
+      "elapsed_ns": 4652800
+    },
+    "different_type": {
+      "attempts": 20000,
+      "allocated_bytes": 480040,
+      "elapsed_ns": 2670500
+    }
+  },
+  "checks": [
+    "both rejected native pair workloads preserve all 66 items"
+  ],
+  "status": "PASS",
+  "error": "",
+  "world_and_ledger_saved": true
+}

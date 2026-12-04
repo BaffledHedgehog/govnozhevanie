@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "baseline_commit": "a4ad2a9",
+  "workload": "20000 rejected native ItemEntity.tryToMerge calls after warmup, same disposable server, two processors, 2GB heap",
+  "results": {
+    "over_capacity": {
+      "baseline_elapsed_ms": 17.5996,
+      "optimized_elapsed_ms": 4.6528,
+      "time_ratio": 3.78,
+      "baseline_allocated_bytes": 4768368,
+      "optimized_allocated_bytes": 1440696,
+      "allocation_reduction_percent": 69.8
+    },
+    "different_type": {
+      "baseline_elapsed_ms": 14.2438,
+      "optimized_elapsed_ms": 2.6705,
+      "time_ratio": 5.33,
+      "baseline_allocated_bytes": 3840584,
+      "optimized_allocated_bytes": 480040,
+      "allocation_reduction_percent": 87.5
+    }
+  },
+  "limits": "Local microbenchmark of rejected pairs; not a measurement of live TPS after deployment."
+}

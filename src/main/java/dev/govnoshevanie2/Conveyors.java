@@ -29,6 +29,7 @@ public final class Conveyors {
         var direction=state.getValue(BlockStateProperties.FACING);
         var bounds=new AABB(pos).inflate(.03).expandTowards(0,1,0);
         BlockPos cap = risingCap(level, pos, direction);
+        resumeOutputCrafters(level, pos, direction);
         boolean worked=false;
         for(var entity:level.getEntitiesOfClass(Entity.class,bounds,e->!e.isRemoved()&&!e.isSpectator()&&!e.isPassenger())){
             var marker=(AttachmentTarget)entity;
@@ -106,6 +107,25 @@ public final class Conveyors {
             worked=true;
         }
         return worked;
+    }
+
+    /** Bounded redrive for a conveyor's output crafter after its power returns. */
+    private static void resumeOutputCrafters(ServerLevel level, BlockPos belt, Direction direction) {
+        BlockPos output = belt.relative(direction);
+        if (direction.getAxis().isVertical()) {
+            // A vertical item can sweep across at most a 2x2 footprint at the output height.
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++)
+                resumeCrafterAt(level, output.offset(x, 0, z));
+            return;
+        }
+        resumeCrafterAt(level, output);
+        resumeCrafterAt(level, output.above());
+    }
+
+    private static void resumeCrafterAt(ServerLevel level, BlockPos pos) {
+        if (!level.hasChunkAt(pos)) return;
+        if (level.getBlockEntity(pos) instanceof CrafterBlockEntity crafter)
+            MachineInventory.resumeCrafter(crafter, level);
     }
 
     private static void move(Entity entity,Vec3 velocity){

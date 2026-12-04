@@ -1,0 +1,11 @@
+{
+  "checks": [
+    "inactive belt merges 64 single ores; differently named ore stays separate",
+    "active blocked vertical belt merges 96 ores into two bounded stacks without loss",
+    "adjacent active vertical belts do not merge neighboring 16 and 17 item stacks",
+    "ordinary items away from conveyors retain native merging"
+  ],
+  "error": "",
+  "status": "PASS",
+  "world_and_ledger_saved": true
+}
