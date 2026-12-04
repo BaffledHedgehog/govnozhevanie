@@ -80,7 +80,7 @@ public final class PistonMotion {
         if (moved.size() > 12) return true;
         for (BlockPos pos : moved) {
             BlockState state = level.getBlockState(pos);
-            if (state.is(Blocks.LODESTONE) || state.getBlock() instanceof TexturedBlock
+            if (state.hasBlockEntity() || state.is(Blocks.LODESTONE) || state.getBlock() instanceof TexturedBlock
                     && PolymerBlockUtils.getPolymerBlockState(state, null).hasBlockEntity()) return true;
         }
         return false;

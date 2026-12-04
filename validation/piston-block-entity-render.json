@@ -1,0 +1,70 @@
+{
+  "passed": true,
+  "reason": "completed",
+  "vanilla_moving_block_entity_observed": true,
+  "active_screenshot": "screenshots/piston-motion-active.png",
+  "saw_extension": true,
+  "saw_sticky_retraction": true,
+  "extension_progress_min": 0.5,
+  "extension_progress_max": 1.0,
+  "retraction_progress_min": 0.5,
+  "retraction_progress_max": 1.0,
+  "moving_block_entity_samples": [
+    {
+      "tick": 284,
+      "x": -599,
+      "y": 317,
+      "z": 485,
+      "movement": "east",
+      "client_block_state": "Block{minecraft:furnace}[facing=north,lit=false]",
+      "progress": 0.5
+    },
+    {
+      "tick": 285,
+      "x": -599,
+      "y": 317,
+      "z": 485,
+      "movement": "east",
+      "client_block_state": "Block{minecraft:furnace}[facing=north,lit=false]",
+      "progress": 1.0
+    },
+    {
+      "tick": 286,
+      "x": -599,
+      "y": 317,
+      "z": 485,
+      "movement": "east",
+      "client_block_state": "Block{minecraft:furnace}[facing=north,lit=false]",
+      "progress": 1.0
+    },
+    {
+      "tick": 294,
+      "x": -600,
+      "y": 317,
+      "z": 485,
+      "movement": "west",
+      "client_block_state": "Block{minecraft:furnace}[facing=north,lit=false]",
+      "progress": 0.5
+    },
+    {
+      "tick": 295,
+      "x": -600,
+      "y": 317,
+      "z": 485,
+      "movement": "west",
+      "client_block_state": "Block{minecraft:furnace}[facing=north,lit=false]",
+      "progress": 1.0
+    },
+    {
+      "tick": 296,
+      "x": -600,
+      "y": 317,
+      "z": 485,
+      "movement": "west",
+      "client_block_state": "Block{minecraft:furnace}[facing=north,lit=false]",
+      "progress": 1.0
+    }
+  ],
+  "screenshot": "screenshots/piston-motion.png",
+  "world_and_ledger_saved": true
+}

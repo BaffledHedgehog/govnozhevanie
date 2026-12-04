@@ -3,6 +3,9 @@ package dev.govnoshevanie2.mixin;
 import dev.govnoshevanie2.PistonChunkGuard;
 
 import dev.govnoshevanie2.OreOrigins;
+import dev.govnoshevanie2.PistonBlockEntities;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -22,8 +25,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
-@Mixin(PistonBaseBlock.class)
+@Mixin(value=PistonBaseBlock.class,priority=1100)
 abstract class PistonBaseBlockMixin {
+    @WrapMethod(method="moveBlocks")
+    private boolean gv2$moveCargo(Level level,BlockPos pos,Direction direction,boolean extending,Operation<Boolean> original){
+        return PistonBlockEntities.operation(level,()->original.call(level,pos,direction,extending));
+    }
+    @WrapOperation(method="moveBlocks",at=@At(value="INVOKE",target="Lnet/minecraft/world/level/Level;setBlockEntity(Lnet/minecraft/world/level/block/entity/BlockEntity;)V"))
+    private void gv2$claimCargo(Level level,BlockEntity entity,Operation<Void> original){
+        PistonBlockEntities.attach(level,entity);original.call(level,entity);
+    }
     @Inject(method = "triggerEvent", at = @At("HEAD"), cancellable = true)
     private void govnoshevanie2$keepHeadInLoadedChunk(BlockState state, Level level, BlockPos pos,
             int event, int data, CallbackInfoReturnable<Boolean> cir) {
@@ -35,7 +46,7 @@ abstract class PistonBaseBlockMixin {
     @Redirect(method = "triggerEvent", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/block/state/BlockState;getPistonPushReaction()Lnet/minecraft/world/level/material/PushReaction;"))
     private PushReaction govnoshevanie2$pullLodestone(BlockState state) {
-        return state.is(Blocks.LODESTONE) ? PushReaction.PUSH_PULL : state.getPistonPushReaction();
+        return state.is(Blocks.LODESTONE) || PistonBlockEntities.single(state) ? PushReaction.PUSH_PULL : state.getPistonPushReaction();
     }
 
     @Inject(method = "moveBlocks(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Z)Z",
@@ -51,6 +62,10 @@ abstract class PistonBaseBlockMixin {
     private static void govnoshevanie2$allowLodestone(BlockState state, Level level, BlockPos pos,
                                                        Direction movementDirection, boolean destroyBlocks,
                                                        Direction pistonDirection, CallbackInfoReturnable<Boolean> cir) {
+        if (state.hasBlockEntity()) {
+            cir.setReturnValue(PistonBlockEntities.canMove(state,level,pos,movementDirection));
+            return;
+        }
         if (!state.is(Blocks.LODESTONE)) return;
 
         int y = pos.getY();
@@ -102,6 +117,7 @@ abstract class PistonBaseBlockMixin {
             @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) Level level) {
         var sources = OreOrigins.capturePistonSources(resolver.getToPush());
         if (level instanceof ServerLevel server) dev.govnoshevanie2.PistonMotion.prepare(server, sources);
+        PistonBlockEntities.capture(level,sources);
         return sources;
     }
 

@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "real server restart reloads the still-moving block entity",
+    "in-flight carried NBT survived disk save/restart",
+    "private inventory is absent from client movement update after restart",
+    "normal native tick completion restores exact original block-entity data after restart",
+    "pending dispenser activation follows cargo to the new chunk",
+    "restart does not recreate a second source inventory",
+    "one pending activation runs exactly once after restart: 36 stored + 1 dispensed = 37"
+  ],
+  "status": "PASS",
+  "error": "",
+  "world_and_ledger_saved": true
+}

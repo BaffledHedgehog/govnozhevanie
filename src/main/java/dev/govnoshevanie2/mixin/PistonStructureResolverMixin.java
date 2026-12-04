@@ -23,6 +23,10 @@ import java.util.List;
 
 @Mixin(PistonStructureResolver.class)
 abstract class PistonStructureResolverMixin {
+    @Redirect(method={"resolve","addBlockLine"},at=@At(value="INVOKE",target="Lnet/minecraft/world/level/block/state/BlockState;getPistonPushReaction()Lnet/minecraft/world/level/material/PushReaction;"))
+    private net.minecraft.world.level.material.PushReaction gv2$singleCellReaction(BlockState state){
+        return dev.govnoshevanie2.PistonBlockEntities.single(state)?net.minecraft.world.level.material.PushReaction.PUSH_PULL:state.getPistonPushReaction();
+    }
     @Shadow @Final private Level level;
     @Shadow @Final private BlockPos pistonPos;
     @Shadow @Final private Direction pistonDirection;

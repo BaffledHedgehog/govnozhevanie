@@ -3,6 +3,11 @@
   "package": "dev.govnoshevanie2.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "PistonCargoMixin",
+    "PistonCargoPlayerBreakMixin",
+    "PistonCargoFactoryMixin",
+    "PistonCargoDropsMixin",
+    "PistonLevelTicksAccess",
     "WeakPointDamageMixin",
     "WeakPointPlayerAttackMixin",
     "WeakPointMobAttackMixin",

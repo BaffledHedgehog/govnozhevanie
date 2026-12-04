@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "native piston begins loaded cross-chunk dispenser move",
+    "in-flight native moving piston owns the complete cargo",
+    "source container is inaccessible during movement",
+    "source scheduled dispense tick was detached"
+  ],
+  "status": "PASS",
+  "world_and_ledger_saved": true
+}

@@ -23,7 +23,7 @@ import java.util.Map;
 
 /** Disposable fixture for validating native lodestone piston animation with a vanilla client. */
 public final class PistonMotionFixture implements ModInitializer {
-    private static final net.minecraft.world.level.block.Block TEST_BLOCK = Boolean.getBoolean("gv2.pistonCompact")
+    private static final net.minecraft.world.level.block.Block TEST_BLOCK = Boolean.getBoolean("gv2.pistonBlockEntity") ? Blocks.FURNACE : Boolean.getBoolean("gv2.pistonCompact")
             ? Content.MINER_CORE : Blocks.LODESTONE;
     private static final String PLAYER_NAME = "GV2RenderTest";
     private static final int CHUNK_X = -38, CHUNK_Z = 30;
@@ -75,7 +75,6 @@ public final class PistonMotionFixture implements ModInitializer {
             if (player == null) {
                 player = server.getPlayerList().getPlayerByName(PLAYER_NAME);
                 if (player == null) return;
-                ((xyz.nikitacartes.easyauth.interfaces.PlayerAuth) player).easyAuth$setAuthenticated(true);
                 oldPosition = player.position();
                 oldYaw = player.getYRot();
                 oldPitch = player.getXRot();
