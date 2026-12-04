@@ -35,6 +35,7 @@ public final class ObsceneBallItem extends SimplePolymerItem {
             ball.setPickUpDelay(40);
             ball.setDeltaMovement(direction.scale(1.5));
             level.addFreshEntity(ball);
+            player.gameEvent(net.minecraft.world.level.gameevent.GameEvent.PROJECTILE_SHOOT);
         }
         if (!player.getAbilities().instabuild) held.shrink(1);
         player.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(this));

@@ -77,6 +77,7 @@ public final class FactoryStructure implements AutoCloseable {
             if(!complete && initialized){
                 var pos=owner.getBlockPos();
                 level.playSound(null,pos,SoundEvents.PLAYER_LEVELUP,SoundSource.BLOCKS,1,1);
+                level.gameEvent(null,net.minecraft.world.level.gameevent.GameEvent.BLOCK_ACTIVATE,pos);
                 int minX=pos.getX(),minY=pos.getY(),minZ=pos.getZ(),maxX=minX,maxY=minY,maxZ=minZ;
                 for(var cell:cells){var p=cell.pos();minX=Math.min(minX,p.getX());minY=Math.min(minY,p.getY());minZ=Math.min(minZ,p.getZ());maxX=Math.max(maxX,p.getX());maxY=Math.max(maxY,p.getY());maxZ=Math.max(maxZ,p.getZ());}
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER,(minX+maxX+1)/2d,(minY+maxY+1)/2d,(minZ+maxZ+1)/2d,500,(maxX-minX+3)/2d,(maxY-minY+3)/2d,(maxZ-minZ+3)/2d,0);

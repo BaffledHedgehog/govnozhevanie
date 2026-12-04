@@ -246,6 +246,7 @@ public final class ResonantCreeper {
         level.sendParticles(ParticleTypes.EXPLOSION, center.x, center.y, center.z, 8, .7, .7, .7, .05);
         level.playSound(null, BlockPos.containing(center), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE,
                 1, .9f + level.getRandom().nextFloat() * .2f);
+        level.gameEvent(owner,net.minecraft.world.level.gameevent.GameEvent.EXPLODE,center);
     }
 
     private static final class CenteredExplosion extends DamageSource {

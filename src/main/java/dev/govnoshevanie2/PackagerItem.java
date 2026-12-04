@@ -57,6 +57,7 @@ public final class PackagerItem extends SimplePolymerItem {
         container.setChanged();level.updateNeighbourForOutputSignal(pos,state.getBlock());
         player.containerMenu.broadcastChanges();player.inventoryMenu.broadcastChanges();
         level.playSound(null,pos,net.minecraft.sounds.SoundEvents.BUNDLE_INSERT,net.minecraft.sounds.SoundSource.PLAYERS,1,1);
+        level.gameEvent(player,net.minecraft.world.level.gameevent.GameEvent.ITEM_INTERACT_FINISH,pos);
         return InteractionResult.SUCCESS;
     }
     private static void message(ServerPlayer player,String reason){player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("text.govnoshevanie2.packager."+reason),true);}

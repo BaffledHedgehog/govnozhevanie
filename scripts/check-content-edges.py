@@ -2,7 +2,7 @@
 from pathlib import Path
 import json,shutil,socket,subprocess,time,zipfile,sys
 ROOT=Path(__file__).resolve().parents[1];W=ROOT/'.tools/ronin-check';S=ROOT/'.tools/scanner-beam-check/server';J=ROOT/'.tools/jdk-25.0.5+8/bin'
-mode=sys.argv[1];entry={'conveyor':'ConveyorQueueEdgeProbe','weak':'WeakPointEdgeProbe','armor':'AdvancedArmorProbe','piston':'PistonCargoEdgeProbe'}[mode]
+mode=sys.argv[1];entry={'conveyor':'ConveyorQueueEdgeProbe','weak':'WeakPointEdgeProbe','armor':'AdvancedArmorProbe','piston':'PistonCargoEdgeProbe','sound':'SoundVibrationProbe'}[mode]
 ns={'__file__':str(W/'run_scanner_map_render.py')}
 exec((W/'run_scanner_map_render.py').read_text(encoding='utf-8').split('server_classpath =',1)[0],ns)
 cp=str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar')+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip(chr(34))

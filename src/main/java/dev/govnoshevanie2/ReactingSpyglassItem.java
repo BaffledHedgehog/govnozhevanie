@@ -45,6 +45,7 @@ public final class ReactingSpyglassItem extends SpyglassItem implements PolymerI
         player.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(this));
         var result = net.minecraft.world.item.ItemUtils.startUsingInstantly(level, player, hand);
         if (player instanceof ServerPlayer serverPlayer && player.isUsingItem()) {
+            SoundVibrations.entity(player,Content.SCOPE_OPEN);
             serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
                     net.minecraft.core.Holder.direct(Content.SCOPE_OPEN), net.minecraft.sounds.SoundSource.PLAYERS,
                     player.getX(), player.getY(), player.getZ(), 1, 1, level.getRandom().nextLong()));

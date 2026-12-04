@@ -180,6 +180,7 @@ public final class PhaseleonPresentation implements PolymerEntity {
             }
             var sound = state.sounds.update(distance, now);
             if (sound != PhaseSoundGate.Sound.NONE) {
+                SoundVibrations.entity(zombie,sound==PhaseSoundGate.Sound.APPEAR?Content.PHASE_APPEAR:Content.PHASE_DISAPPEAR);
                 player.connection.send(new ClientboundSoundPacket(Holder.direct(
                         sound == PhaseSoundGate.Sound.APPEAR ? Content.PHASE_APPEAR : Content.PHASE_DISAPPEAR),
                         SoundSource.HOSTILE, zombie.getX(), zombie.getY(), zombie.getZ(), 1, 1,

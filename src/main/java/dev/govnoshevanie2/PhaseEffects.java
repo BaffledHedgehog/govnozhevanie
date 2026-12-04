@@ -165,6 +165,7 @@ public final class PhaseEffects {
             entity.connection.send(new ClientboundSoundPacket(Holder.direct(Content.PHASE_TELEPORT_PLAYER),
                     SoundSource.PLAYERS, entity.getX(), entity.getY(), entity.getZ(), 1, 1,
                     entity.getRandom().nextLong()));
+            SoundVibrations.entity(entity,Content.PHASE_TELEPORT_PLAYER);
         }
         for (Iterator<Echo> iterator = ECHOES.iterator(); iterator.hasNext();) {
             var echo = iterator.next();

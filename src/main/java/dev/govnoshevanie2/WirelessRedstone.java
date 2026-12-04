@@ -142,12 +142,14 @@ public final class WirelessRedstone {
                 player.getInventory().placeItemBackInInventory(bound, net.minecraft.util.Prediction.SERVER_ONLY);
             }
             level.playSound(null, pos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.BLOCKS, 1, 1);
+            level.gameEvent(player,net.minecraft.world.level.gameevent.GameEvent.ITEM_INTERACT_FINISH,pos);
             return InteractionResult.SUCCESS;
         }
         Slot inserted = runtime.data.slots.get(key);
         if (inserted != null) {
             runtime.remove(key, false, level);
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1, 1);
+            level.gameEvent(player,net.minecraft.world.level.gameevent.GameEvent.BLOCK_CHANGE,pos);
             return InteractionResult.SUCCESS;
         }
         if (!held.is(Items.COMPASS)) return InteractionResult.PASS;
@@ -165,6 +167,7 @@ public final class WirelessRedstone {
         runtime.data.setDirty();
         level.scheduleTick(pos, Content.REDSTONE_TRANSMITTER, 1);
         level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1, 1);
+        level.gameEvent(player,net.minecraft.world.level.gameevent.GameEvent.BLOCK_CHANGE,pos);
         return InteractionResult.SUCCESS;
     }
 

@@ -41,6 +41,7 @@ abstract class KnowledgeBookMixin {
                     20, .4, .7, .4, 0);
             serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1, 1);
+            player.gameEvent(net.minecraft.world.level.gameevent.GameEvent.ITEM_INTERACT_FINISH);
         }
     }
 }

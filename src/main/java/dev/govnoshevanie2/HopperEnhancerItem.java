@@ -34,6 +34,7 @@ public final class HopperEnhancerItem extends SimplePolymerItem {
         HopperEnhancers.install(hopper);
         if (context.getPlayer() == null || !context.getPlayer().hasInfiniteMaterials()) context.getItemInHand().shrink(1);
         level.playSound(null, context.getClickedPos(), SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 1, 1);
+        level.gameEvent(context.getPlayer(),net.minecraft.world.level.gameevent.GameEvent.BLOCK_CHANGE,context.getClickedPos());
         return InteractionResult.SUCCESS;
     }
 

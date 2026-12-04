@@ -31,6 +31,10 @@ final class WorkSoundLoop {
                 .computeIfAbsent(sound, ignored -> new Group());
         var source = group.sources.computeIfAbsent(position.asLong(), ignored -> new Source(position.immutable(), period, volume));
         source.lastActive = level.getGameTime();
+        if(source.lastActive>=source.nextVibration){
+            SoundVibrations.at(level,net.minecraft.world.phys.Vec3.atCenterOf(position),null,sound,volume);
+            source.nextVibration=source.lastActive+20;
+        }
     }
     private static void tick(ServerLevel level) {
         var groups = WORLDS.get(level);
@@ -77,7 +81,7 @@ final class WorkSoundLoop {
     }
     private static final class Source {
         final BlockPos position; final int period; final float volume;
-        long lastActive;
+        long lastActive,nextVibration=Long.MIN_VALUE;
         Source(BlockPos position, int period, float volume) { this.position = position; this.period = period; this.volume = volume; }
     }
     private static final class Session { long nextPlay; }

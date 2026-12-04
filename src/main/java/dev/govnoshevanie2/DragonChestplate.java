@@ -85,6 +85,7 @@ public final class DragonChestplate extends SimplePolymerItem {
                 net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1.0f);
         player.level().playSound(null, at.x, at.y, at.z, SoundEvents.ENDER_DRAGON_GROWL,
                 net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1.0f);
+        player.gameEvent(net.minecraft.world.level.gameevent.GameEvent.ENTITY_ACTION);
     }
 
     static void tick(Player player) {
@@ -122,6 +123,7 @@ public final class DragonChestplate extends SimplePolymerItem {
         if (state.flapTicks++ % 3 == 0) {
             serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDER_DRAGON_FLAP,
                     net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1.0f);
+            player.gameEvent(net.minecraft.world.level.gameevent.GameEvent.FLAP);
         }
         state.charge--;
         Vec3 look = player.getLookAngle().scale(LOOK_ACCELERATION);
@@ -180,6 +182,7 @@ public final class DragonChestplate extends SimplePolymerItem {
         if (state.exhaustionPlayed || player.onGround()) return;
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.GLASS_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1.0f);
+        player.gameEvent(net.minecraft.world.level.gameevent.GameEvent.ENTITY_ACTION);
         state.exhaustionPlayed = true;
     }
 

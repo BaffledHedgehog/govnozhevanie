@@ -146,6 +146,7 @@ public final class AdvancedArmor {
         }))return false;
         for(var entity:new LivingEntity[]{wearer,target}){
             world.playSound(null,entity.blockPosition(),SoundEvents.ENDERMAN_TELEPORT,SoundSource.PLAYERS,1,1);
+            entity.gameEvent(net.minecraft.world.level.gameevent.GameEvent.TELEPORT);
             world.sendParticles(ParticleTypes.PORTAL,entity.getX(),entity.getY()+entity.getBbHeight()/2,entity.getZ(),32,entity.getBbWidth()/2,entity.getBbHeight()/2,entity.getBbWidth()/2,.1);
         }
         return true;

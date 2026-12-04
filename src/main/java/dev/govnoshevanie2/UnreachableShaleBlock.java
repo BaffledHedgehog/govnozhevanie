@@ -132,6 +132,7 @@ public final class UnreachableShaleBlock extends TexturedBlock {
 
     private static void playTeleport(ServerLevel level, BlockPos pos) {
         level.playSound(null, pos, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.gameEvent(null,net.minecraft.world.level.gameevent.GameEvent.TELEPORT,pos);
         level.sendParticles(ParticleTypes.PORTAL, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                 24, 0.45, 0.45, 0.45, 0.25);
     }
