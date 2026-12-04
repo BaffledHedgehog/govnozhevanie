@@ -99,6 +99,7 @@
     "ItemPropertiesAccessor",
     "ItemStackDefaultsMixin",
     "DispenserBlockPlacementMixin",
+    "ShriekerPlacementMixin",
     "MovementSpeedAttributeMixin",
     "MovementPacketLimitMixin",
     "PolymerAutoHostTrafficMixin",

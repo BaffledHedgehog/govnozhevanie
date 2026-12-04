@@ -164,11 +164,11 @@ public final class ExplosionAbsorptionProbe implements ModInitializer {
         private void verifyExpiry() {
             require(level.getGameTime() - pulseStart == 20, "captured explosion pulse lasts exactly twenty ticks");
             require(CopperNetworks.voltage(level, heart.east()) == 0, "explosion energy expires after twenty ticks");
-            verifySilkPreservesCanSummon();
+            verifySilkDisablesSummoning();
             finish();
         }
 
-        private void verifySilkPreservesCanSummon() {
+        private void verifySilkDisablesSummoning() {
             Holder<Enchantment> silkTouch = server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
                     .getOrThrow(Enchantments.SILK_TOUCH);
             ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
@@ -181,13 +181,16 @@ public final class ExplosionAbsorptionProbe implements ModInitializer {
             require(drops.size() == 1 && drops.getFirst().is(Items.SCULK_SHRIEKER),
                     "silk-touch native loot table returns one sculk shrieker");
             var copiedProperties = drops.getFirst().get(DataComponents.BLOCK_STATE);
-            require(copiedProperties != null && Boolean.TRUE.equals(copiedProperties.get(BlockStateProperties.CAN_SUMMON)),
-                    "silk-touch loot copies CAN_SUMMON=true into the dropped item state component");
+            require(copiedProperties == null || !Boolean.TRUE.equals(copiedProperties.get(BlockStateProperties.CAN_SUMMON)),
+                    "silk-touch loot does not preserve natural Warden summoning");
+            require(net.minecraft.world.level.block.Block.getDrops(source, level, first,
+                            level.getBlockEntity(first), null, new ItemStack(Items.DIAMOND_PICKAXE)).isEmpty(),
+                    "harvesting without Silk Touch still produces no shrieker item");
 
             var profile = new GameProfile(UUID.nameUUIDFromBytes("GV2ExplosionAbsorptionProbe".getBytes(StandardCharsets.UTF_8)),
                     "GV2ExplosionProbe");
             var actor = ProbeActors.create(level, profile);
-            actor.setPos(first.getX() + .5, first.getY() + 1.0, first.getZ() + .5);
+            actor.setPos(first.getX() - 1.0, first.getY() + 1.0, first.getZ() + .5);
             ItemStack placementStack = drops.getFirst().copy();
             originals.put(first.above(), level.getBlockState(first.above()));
             actor.setItemInHand(InteractionHand.MAIN_HAND, placementStack);
@@ -195,8 +198,29 @@ public final class ExplosionAbsorptionProbe implements ModInitializer {
             var result = placementStack.useOn(new UseOnContext(actor, InteractionHand.MAIN_HAND, hit));
             BlockPos placed = first.above();
             require(result.consumesAction() && level.getBlockState(placed).is(Blocks.SCULK_SHRIEKER)
-                            && level.getBlockState(placed).getValue(BlockStateProperties.CAN_SUMMON),
-                    "native BlockItem placement restores CAN_SUMMON=true from silk-dropped item");
+                            && !level.getBlockState(placed).getValue(BlockStateProperties.CAN_SUMMON),
+                    "native BlockItem placement creates an artificial non-summoning shrieker");
+
+            level.setBlock(placed, Blocks.AIR.defaultBlockState(), 3);
+            var legacy = new ItemStack(Items.SCULK_SHRIEKER);
+            legacy.set(DataComponents.BLOCK_STATE, net.minecraft.world.item.component.BlockItemStateProperties.EMPTY
+                    .with(BlockStateProperties.CAN_SUMMON, true));
+            actor.setItemInHand(InteractionHand.MAIN_HAND, legacy);
+            require(legacy.useOn(new UseOnContext(actor, InteractionHand.MAIN_HAND, hit)).consumesAction()
+                            && !level.getBlockState(placed).getValue(BlockStateProperties.CAN_SUMMON),
+                    "old items with CAN_SUMMON=true also place without Warden summoning");
+            level.setBlock(placed, Blocks.AIR.defaultBlockState(), 3);
+            var automated = new ItemStack(Items.SCULK_SHRIEKER);
+            automated.set(DataComponents.BLOCK_STATE, net.minecraft.world.item.component.BlockItemStateProperties.EMPTY
+                    .with(BlockStateProperties.CAN_SUMMON, true));
+            var automatedResult = ((net.minecraft.world.item.BlockItem) Items.SCULK_SHRIEKER).place(
+                    new net.minecraft.world.item.context.DirectionalPlaceContext(level, placed, Direction.UP, automated, Direction.UP));
+            require(automatedResult.consumesAction() && automated.isEmpty()
+                            && !level.getBlockState(placed).getValue(BlockStateProperties.CAN_SUMMON),
+                    "native dispenser placement context also resets legacy summoning and consumes exactly one item");
+            require(level.getBlockState(first).getValue(BlockStateProperties.CAN_SUMMON),
+                    "the original naturally generated state retains its Warden-summoning flag");
+            actor.discard();
         }
 
         private void require(boolean ok, String check) {
@@ -237,7 +261,7 @@ public final class ExplosionAbsorptionProbe implements ModInitializer {
                 Files.writeString(RESULT, new GsonBuilder().setPrettyPrinting().create().toJson(report));
             } catch (Throwable error) { fail("write report: " + error); }
             System.out.println("GV2_EXPLOSION_ABSORPTION " + report);
-            server.halt(false);
+            if (!Boolean.getBoolean("gv2.probesNoHalt")) server.halt(false);
         }
     }
 }

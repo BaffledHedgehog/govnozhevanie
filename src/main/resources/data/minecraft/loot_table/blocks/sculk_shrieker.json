@@ -6,14 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:sculk_shrieker",
-          "modifier": {
-            "type": "minecraft:copy_state",
-            "block": "minecraft:sculk_shrieker",
-            "properties": [
-              "can_summon"
-            ]
-          }
+          "name": "minecraft:sculk_shrieker"
         }
       ],
       "rolls": 1
