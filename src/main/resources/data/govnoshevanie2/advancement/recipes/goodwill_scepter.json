@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "transforming_lens": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:transforming_lens"
+          }
+        ]
+      }
+    },
+    "serenotenous_orb": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:serenotenous_orb"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "transforming_lens",
+      "serenotenous_orb"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "govnoshevanie2:goodwill_scepter"
+    ]
+  }
+}

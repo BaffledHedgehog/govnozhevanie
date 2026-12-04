@@ -177,6 +177,7 @@ public final class CrimsonWitherSkeleton {
         State(WitherSkeleton skeleton) { this.skeleton = skeleton; }
 
         void tick() {
+            if (WeakPoints.stunned(skeleton)) { close(); return; }
             var victim = MobVariant.attackTarget(skeleton);
             if (victim == null) { close(); return; }
             if (target != victim) { close(); target = victim; }

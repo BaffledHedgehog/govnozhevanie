@@ -60,6 +60,13 @@ void main() {
     ivec4 laserTexel = ivec4(round(color * 255.0));
     float tintScale = max(max(vertexColor.r, vertexColor.g), vertexColor.b);
     vec3 modelTint = tintScale > 0.0001 ? vertexColor.rgb / tintScale : vec3(0.0);
+    // Both a private sprite RGBA and model tint identify weak points. Never match
+    // ordinary cyan terrain/items, and keep the normal mark in native OIT.
+    bool weakSprite = all(equal(laserTexel, ivec4(23, 221, 246, 247)));
+    bool weakPoint = weakSprite && abs(modelTint.r - 19.0 / 255.0) < .5 / 255.0
+        && abs(modelTint.b - 1.0) < .5 / 255.0;
+    bool weakFlash = all(equal(laserTexel, ivec4(23, 221, 247, 255))) && abs(modelTint.r - 20.0 / 255.0) < .5 / 255.0
+        && abs(modelTint.b - 1.0) < .5 / 255.0;
     bool exchangerLaser = laserTexel.a == 255 && laserTexel.r == 255 && laserTexel.g == 35
         && laserTexel.b >= 30 && laserTexel.b <= 61
         && laser_model_tint_matches(modelTint, vec3(255.0, 35.0, 30.0));
@@ -100,6 +107,8 @@ void main() {
         && abs(modelTint.g - 195.0 / 226.0) <= 1.5 / 255.0
         && abs(modelTint.b - 1.0) <= 1.5 / 255.0;
     vec4 materialColor = vertexColor;
+    if (weakPoint) { color = vec4(.08, .85, 1.0, .4); materialColor = vec4(1.0); }
+    if (weakFlash) { color = vec4(vec3(modelTint.g), 1.0); materialColor = vec4(1.0); }
     if (resonantCreeperModel) materialColor.rgb = vec3(1.0);
     if (roninWarning) {
         color.a = modelTint.g * .7;
@@ -197,7 +206,14 @@ void main() {
     // marker channel stores post-fog intensity so the composite can restore white.
     #ifndef OIT_ACCUMULATE
         fragColor = laser_unmark_ordinary_color(fragColor);
-        if (roninPulse) {
+        if (weakFlash) {
+            float fogVisibility = 1.0 - clamp(total_fog_value(
+                sphericalVertexDistance, cylindricalVertexDistance,
+                FogEnvironmentalStart, FogEnvironmentalEnd,
+                FogRenderDistanceStart, FogRenderDistanceEnd) * FogColor.a, 0.0, 1.0);
+            fragColor = laser_mark_scene_color(fragColor, LASER_WEAK_FLASH_ID, modelTint.g * fogVisibility);
+        }
+        else if (roninPulse) {
             float fogVisibility = 1.0 - clamp(total_fog_value(
                 sphericalVertexDistance, cylindricalVertexDistance,
                 FogEnvironmentalStart, FogEnvironmentalEnd,

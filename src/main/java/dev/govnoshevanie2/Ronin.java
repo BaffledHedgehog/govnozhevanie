@@ -237,6 +237,13 @@ public final class Ronin {
             swing = Math.max(0, swing - .34f);
             for (int i = blades.size() - 1; i >= 0; i--) if (blades.get(i).tick()) blades.remove(i).close();
             for (int i = echoes.size() - 1; i >= 0; i--) if (echoes.get(i).tick()) echoes.remove(i).close();
+            if (WeakPoints.stunned(owner)) {
+                if (telegraph != null) { telegraph.close(); telegraph = null; }
+                owner.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(CHASE_SPEED);
+                owner.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(MELEE_SPEED);
+                target = null; phase = Phase.IDLE; age = 0;
+                return;
+            }
             if (!validTarget(target, owner)) target = MobVariant.attackTarget(owner);
             if (!validTarget(target, owner)) {
                 if (phase != Phase.IDLE) { close(); owner.getNavigation().stop(); }

@@ -46,6 +46,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         CrimsonWitherSkeleton.initialize();
         Ronin.initialize();
         BloodWandItem.initialize();
+        WeakPoints.initialize();
         Resonance.initialize();
         PackagerItem.initialize();
         CopperNetworks.initialize();

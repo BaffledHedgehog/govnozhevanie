@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " 21",
+    " 32",
+    "3  "
+  ],
+  "key": {
+    "1": "govnoshevanie2:transforming_lens",
+    "2": "govnoshevanie2:serenotenous_orb",
+    "3": "minecraft:stick"
+  },
+  "result": {
+    "id": "govnoshevanie2:goodwill_scepter"
+  }
+}

@@ -124,6 +124,7 @@ public final class ResonantCreeper {
         State(Creeper creeper) { this.creeper = creeper; }
         void tick() {
             if (!creeper.isAlive() || creeper.isRemoved()) { close(); return; }
+            if (WeakPoints.stunned(creeper)) { close(); return; }
             var player = MobVariant.attackTarget(creeper);
             if (player == null || !creeper.getSensing().hasLineOfSight(player)) { close(); return; }
             if (victim != player) { close(); victim = player; }

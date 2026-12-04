@@ -81,6 +81,12 @@ public final class Content {
             "item.govnoshevanie2.blood_wand.description", "item.govnoshevanie2.blood_wand.description.2",
             "item.govnoshevanie2.blood_wand.description.3", "item.govnoshevanie2.blood_wand.description.4",
             "item.govnoshevanie2.blood_wand.description.5", "item.govnoshevanie2.blood_wand.description.6")));
+    public static final Item GOODWILL_SCEPTER = item("goodwill_scepter", p -> new GoodwillScepterItem(withDescriptions(p.durability(250).enchantable(15),
+            "item.govnoshevanie2.goodwill_scepter.description", "item.govnoshevanie2.goodwill_scepter.description.2",
+            "item.govnoshevanie2.goodwill_scepter.description.3", "item.govnoshevanie2.goodwill_scepter.description.4",
+            "item.govnoshevanie2.goodwill_scepter.description.5", "item.govnoshevanie2.goodwill_scepter.description.6",
+            "item.govnoshevanie2.goodwill_scepter.description.7", "item.govnoshevanie2.goodwill_scepter.description.8",
+            "item.govnoshevanie2.goodwill_scepter.description.9", "item.govnoshevanie2.goodwill_scepter.description.10")));
     public static final Item RESONATOR = item("resonator", p -> new ResonatorItem(withDescriptions(p.durability(52).enchantable(15),
             "item.govnoshevanie2.resonator.description", "item.govnoshevanie2.resonator.description.2",
             "item.govnoshevanie2.resonator.description.3", "item.govnoshevanie2.resonator.description.4",

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:enchantable/mining_loot",
+    "govnoshevanie2:goodwill_scepter"
+  ]
+}

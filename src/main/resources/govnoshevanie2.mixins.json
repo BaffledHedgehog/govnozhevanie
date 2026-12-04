@@ -3,6 +3,10 @@
   "package": "dev.govnoshevanie2.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "WeakPointDamageMixin",
+    "WeakPointPlayerAttackMixin",
+    "WeakPointMobAttackMixin",
+    "WeakPointMobAiMixin",
     "PathNavigationRegionAccess",
     "CopperPathCostMixin",
     "EnderDragonMechanicsMixin",
