@@ -12,15 +12,19 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.numbers.FixedFormat;
 import net.minecraft.network.protocol.game.ClientboundTabListPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
@@ -49,6 +53,8 @@ public final class TabStats {
     public static void initialize() {
         ServerTickEvents.END_SERVER_TICK.register(TabStats::tick);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> TabLatency.join(handler));
+        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> refreshName(player));
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, player, alive) -> refreshName(player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             TabLatency.disconnect(handler);
             HEADERS.remove(handler);
@@ -59,6 +65,18 @@ public final class TabStats {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             if (owner == server) { clear(); TabLatency.clear(); }
         });
+    }
+
+    public static Component playerName(ServerPlayer player, Component original) {
+        var dimension=player.level().dimension();
+        ChatFormatting color=dimension.equals(Level.NETHER)?ChatFormatting.GOLD
+                :dimension.equals(Level.END)?ChatFormatting.LIGHT_PURPLE:ChatFormatting.WHITE;
+        return (original==null?Component.literal(player.getGameProfile().name()):original.copy()).withStyle(color);
+    }
+
+    private static void refreshName(ServerPlayer player) {
+        player.level().getServer().getPlayerList().broadcastAll(new ClientboundPlayerInfoUpdatePacket(
+                ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME,player));
     }
 
     private static int[] advances(String key) {

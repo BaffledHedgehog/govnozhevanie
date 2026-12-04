@@ -183,6 +183,8 @@ All 16 native village chest loot tables add the alchemist journal and engineer's
 
 The TAB display reuses the Skywars heart font/layout and adds a numeric ping column plus translated 5-second, 1-minute and 15-minute TPS averages. Names have no rank prefix or suffix. Numeric ping uses Grim's existing end-to-end transaction RTT in milliseconds, without new probe packets or vanilla's zero-initialized smoothing. Pending or stale transaction samples display a dash; without Grim the native estimate remains available. Player displays update once a second and connection samples clear on disconnect. Native heart/ascii textures are reused without duplicate image assets.
 
+TAB names are white in the Overworld, orange/gold in the Nether and purple in the End. Native initial player-list entries include the color; dimension-change and respawn callbacks immediately update existing observers without additional tick polling. Health, ping and chat formatting are unchanged. Native packet checks are recorded in `validation/content-edge-tab.json`.
+
 Armorers, toolsmiths and weaponsmiths keep one random instruction offer for one copper ingot. Instruction screenshots are loaded from src/main/resources/data/govnoshevanie2/map_images/magnetic_generator.png and storm_safety.png; images are resized to 128x128 and converted to the native map palette. /reload refreshes existing copies; their native map data is locked.
 
 The mechanism heart, miner core and living drill all conduct copper power. The drill does not require energy. Pistons can move lodestone and up to 256 blocks, and refuse moves into unloaded destination chunks.

@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "initial joining player name is white",
+    "observer immediately receives dimension color for minecraft:the_nether",
+    "later joining observers receive current dimension color",
+    "observer immediately receives dimension color for minecraft:the_end",
+    "later joining observers receive current dimension color",
+    "observer immediately receives dimension color for minecraft:overworld",
+    "later joining observers receive current dimension color",
+    "respawn in overworld restores white for existing observers"
+  ],
+  "error": "",
+  "status": "PASS",
+  "world_and_ledger_saved": true
+}
