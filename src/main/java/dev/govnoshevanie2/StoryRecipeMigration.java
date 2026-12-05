@@ -10,6 +10,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
@@ -32,11 +33,16 @@ public final class StoryRecipeMigration {
     static final AttachmentType<Boolean> DISCOVERY_MIGRATED = AttachmentRegistry.create(
             Govnoshevanie2.id("story_recipe_discovery_migration_v1"),
             builder -> builder.persistent(Codec.BOOL).copyOnDeath());
-    private record DiscoveryGate(String advancement, String criterion, String recipe, Item item) {}
+    private static final AttachmentType<Boolean> FRAME_DISCOVERY_MIGRATED = AttachmentRegistry.create(
+            Govnoshevanie2.id("unloading_frame_discovery_v1"),
+            builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+    private record DiscoveryGate(String advancement, String criterion, String recipe, Item... items) {}
     private static final List<DiscoveryGate> DISCOVERY_GATES = List.of(
             new DiscoveryGate("recipes/reacting_spyglass", "obtained_transforming_lens", "reacting_spyglass", Content.TRANSFORMING_LENS),
             new DiscoveryGate("recipes/serenotenous_orb_from_shards", "obtained_serenotenous_shard", "serenotenous_orb_from_shards", Content.SHARD),
             new DiscoveryGate("recipes/living_drill", "obtained_serenotenous_orb", "living_drill", Content.ORB));
+    private static final List<DiscoveryGate> FRAME_DISCOVERY_GATES = List.of(
+            new DiscoveryGate("recipes/unloading_frame", "has_frame_material", "unloading_frame", Items.LEATHER, Items.HOPPER));
 
     private StoryRecipeMigration() {}
 
@@ -56,7 +62,8 @@ public final class StoryRecipeMigration {
             player.getRecipeBook().removeRecipes(recipes, player);
             target.setAttached(MIGRATED, true);
         }
-        migrateDiscoveryRecipes(player);
+        migrateDiscoveryRecipes(player, DISCOVERY_MIGRATED, DISCOVERY_GATES);
+        migrateDiscoveryRecipes(player, FRAME_DISCOVERY_MIGRATED, FRAME_DISCOVERY_GATES);
         migrateVanillaRecipes(player);
         if(!Boolean.TRUE.equals(target.getAttached(NEW_DISCOVERY_MIGRATED))){
             var inventory=player.getInventory();
@@ -90,14 +97,14 @@ public final class StoryRecipeMigration {
         target.setAttached(VANILLA_DISCOVERY_MIGRATED, true);
     }
 
-    private static void migrateDiscoveryRecipes(ServerPlayer player) {
+    private static void migrateDiscoveryRecipes(ServerPlayer player, AttachmentType<Boolean> migration, List<DiscoveryGate> gates) {
         AttachmentTarget target = (AttachmentTarget) player;
-        if (Boolean.TRUE.equals(target.getAttached(DISCOVERY_MIGRATED))) return;
-        for (DiscoveryGate gate : DISCOVERY_GATES) {
+        if (Boolean.TRUE.equals(target.getAttached(migration))) return;
+        for (DiscoveryGate gate : gates) {
             AdvancementHolder advancement = player.level().getServer().getAdvancements().get(Govnoshevanie2.id(gate.advancement()));
             boolean alreadyLearned = advancement != null
                     && player.getAdvancements().getOrStartProgress(advancement).isDone();
-            boolean currentlyHeld = hasItem(player, gate.item());
+            boolean currentlyHeld = hasItem(player, gate.items());
             if (!alreadyLearned && !currentlyHeld) {
                 ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id(gate.recipe()));
                 player.level().recipeAccess().byKey(key).ifPresent(recipe ->
@@ -107,11 +114,14 @@ public final class StoryRecipeMigration {
                 player.getAdvancements().award(advancement, gate.criterion());
             }
         }
-        target.setAttached(DISCOVERY_MIGRATED, true);
+        target.setAttached(migration, true);
     }
 
-    private static boolean hasItem(ServerPlayer player, Item item) {
-        return player.getInventory().contains(stack -> stack.is(item));
+    private static boolean hasItem(ServerPlayer player, Item... items) {
+        return player.getInventory().contains(stack -> {
+            for (Item item : items) if (stack.is(item)) return true;
+            return false;
+        });
     }
 
     public static boolean isBookGated(ResourceKey<Recipe<?>> recipe) {

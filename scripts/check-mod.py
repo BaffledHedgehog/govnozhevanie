@@ -536,7 +536,7 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             or steel_gate.get("requirements") != [["has_steel_ingot"], ["steel_shears_refresh"]]):
         errors.append("Steel recipes must unlock only on obtaining steel")
     expected -= steel_rewards
-    for recipe in ("blood_wand", "goodwill_scepter", "resonator", "packager", "hopper_enhancer", "shoe_covers"):
+    for recipe in ("blood_wand", "goodwill_scepter", "resonator", "packager", "hopper_enhancer", "shoe_covers", "unloading_frame"):
         gate_path = f"data/govnoshevanie2/advancement/recipes/{recipe}.json"
         gate = json.loads(archive.read(gate_path)) if gate_path in names else {}
         criteria = gate.get("criteria", {})
@@ -544,6 +544,10 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
                 or gate.get("requirements") != [list(criteria)]
                 or gate.get("rewards", {}).get("recipes") != [f"govnoshevanie2:{recipe}"]):
             errors.append(f"Invalid native ingredient discovery gate: {recipe}")
+        if recipe == "unloading_frame" and criteria != {"has_frame_material": {
+                "trigger": "minecraft:inventory_changed", "conditions": {
+                    "items": [{"items": ["minecraft:leather", "minecraft:hopper"]}]}}}:
+            errors.append("Unloading frame must unlock on obtaining leather or a hopper")
         expected.discard(f"govnoshevanie2:{recipe}")
     advanced_path = "data/govnoshevanie2/advancement/recipes/advanced_armor.json"
     advanced_gate = json.loads(archive.read(advanced_path)) if advanced_path in names else {}

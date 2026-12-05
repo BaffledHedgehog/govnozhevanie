@@ -184,7 +184,10 @@ public final class UnloadingFrameProbe implements ModInitializer {
         actor.getAdvancements().award(advancement, "vanilla_recipes_v2");
         require(!actor.getRecipeBook().contains(id), "old completed recipe criteria alone do not satisfy the added criterion");
         CriteriaTriggers.TICK.trigger(actor);
-        require(actor.getRecipeBook().contains(id), "new tick criterion grants the native recipe to existing players");
+        require(!actor.getRecipeBook().contains(id), "tick criteria cannot grant the ingredient-gated frame recipe");
+        actor.getInventory().add(new ItemStack(Items.LEATHER));
+        CriteriaTriggers.INVENTORY_CHANGED.trigger(actor,actor.getInventory(),new ItemStack(Items.LEATHER));
+        require(actor.getRecipeBook().contains(id), "leather grants the frame recipe through the native inventory criterion");
         var wire = eu.pb4.polymer.core.api.item.PolymerItemUtils.getPolymerItemStack(new ItemStack(Content.UNLOADING_FRAME),
                 net.fabricmc.fabric.api.networking.v1.context.PacketContext.get(), level.registryAccess());
         require(wire.is(Items.ITEM_FRAME), "Polymer sends a native item frame to vanilla clients");

@@ -109,10 +109,15 @@ public final class RoninFixture implements ModInitializer {
         require(ronin.getTarget() == null, "Ronin remains neutral before provocation");
         for(int i=0;i<256;i++){
             var ordinary=EntityTypes.ENDERMAN.create(level,EntitySpawnReason.NATURAL);
+            ordinary.getRandom().setSeed(i);
+            boolean expected=net.minecraft.util.RandomSource.create(i).nextInt(100)==0;
             Ronin.prepareTracking(ordinary);Ronin.prepareTracking(ordinary);
-            if(Ronin.isRonin(ordinary))throw new AssertionError("natural Ronin selection is enabled");
+            require(Ronin.isRonin(ordinary)==expected,"seeded one-percent selection remains stable across tracking");
+            if(Ronin.state(ordinary)!=null)Ronin.state(ordinary).close();
+            if(eu.pb4.polymer.core.api.entity.PolymerEntity.get(ordinary) instanceof RoninPresentation presentation)presentation.close();
+            ordinary.discard();
         }
-        checks.add("256 ordinary endermen remain ordinary across repeated tracking; forced summon still selects Ronin");
+        checks.add("256 seeded endermen use the one-percent natural selection once; forced summon still selects Ronin");
         checks.addAll(RoninAuthoredChecks.verify(work.resolve("authored-poses.json")));
         scene("idle");
         if(Boolean.getBoolean("gv2.roninInteractionsOnly")){

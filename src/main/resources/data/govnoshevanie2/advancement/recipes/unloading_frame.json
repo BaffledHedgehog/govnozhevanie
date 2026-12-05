@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_frame_material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [{"items": ["minecraft:leather", "minecraft:hopper"]}]
+      }
+    }
+  },
+  "requirements": [["has_frame_material"]],
+  "rewards": {"recipes": ["govnoshevanie2:unloading_frame"]}
+}

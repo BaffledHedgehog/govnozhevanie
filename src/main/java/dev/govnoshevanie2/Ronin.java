@@ -64,8 +64,7 @@ public final class Ronin {
     public static void prepareTracking(Entity entity) {
         if (!(entity instanceof Enderman enderman)) return;
         if (isClone(enderman)) VARIANT.mark(enderman);
-        // Natural selection is temporarily disabled; saved variants and /summon remain available.
-        if (!VARIANT.select(enderman, false)) return;
+        if (!VARIANT.select(enderman)) return;
         var previous = state(enderman);
         if (previous != null) previous.close();
         VARIANT.health(enderman, isClone(enderman) ? 1 : 80);
