@@ -25,25 +25,7 @@ final class MobGearEnchantments {
 
     /** The exact curve used by releases before the linear rebalance. */
     static int legacyLevel(double distance, int vanillaMaximum, int roll) {
-        int boundedRoll = Math.max(0, Math.min(10_000, roll));
-        if (distance <= 10_000.0) return vanillaMaximum;
-        int at50k = vanillaMaximum + 5 + (4 * boundedRoll) / 10_001;
-        int at100k = 20 + (11 * boundedRoll) / 10_001;
-        int at1m = 1_000 + (19_000 * boundedRoll) / 10_000;
-        if (distance <= 50_000.0) {
-            return interpolate(vanillaMaximum, at50k, (distance - 10_000.0) / 40_000.0);
-        }
-        if (distance <= 100_000.0) {
-            return interpolate(at50k, at100k, (distance - 50_000.0) / 50_000.0);
-        }
-        if (distance <= 1_000_000.0) {
-            return interpolate(at100k, at1m, (distance - 100_000.0) / 900_000.0);
-        }
-        return interpolate(at1m, 1_000_000, (distance - 1_000_000.0) / 29_000_000.0);
-    }
-
-    private static int interpolate(int from, int to, double progress) {
-        return (int) Math.round(from + (to - from) * Math.max(0, Math.min(1, progress)));
+        return MobDistanceCurve.legacyLevel(distance, vanillaMaximum, roll);
     }
 
     /** Inverts the former curve's average-roll anchors for provenance recovery on legacy loot. */

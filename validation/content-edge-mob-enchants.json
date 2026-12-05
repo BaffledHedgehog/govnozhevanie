@@ -1,5 +1,4 @@
 {
-  "status": "PASS",
   "error": "",
   "checks": [
     "native generated enchantments and provenance across 16 distances in minecraft:overworld: 211",
@@ -40,5 +39,6 @@
     "anvil recomputes its output from repaired input without stale enchantments",
     "actual forced-chunk tracking repairs loaded old dropped item before pickup"
   ],
+  "status": "PASS",
   "world_and_ledger_saved": true
 }
