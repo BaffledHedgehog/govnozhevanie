@@ -66,6 +66,37 @@ def confirm_stopped(sftp,recover_watchdog_crash=False):
     if any(tail.rfind(marker)>drained for marker in ['Loading Minecraft','Starting minecraft server version','Done (']):
         raise RuntimeError('Server restarted after the last completed save')
 
+def update_pause_when_empty(sftp):
+    """Set only the native empty-server pause property, with one recoverable backup."""
+    path='server.properties'
+    backup='backups/govnoshevanie2-mod/previous-server.properties'
+    temp=path+'.govnoshevanie2-update.tmp'
+    backup_temp=backup+'.tmp'
+    with sftp.open(path,'rb') as file:original=file.read()
+    matches=list(re.finditer(rb'(?:(?<=\n)|(?<=\r)|\A)pause-when-empty-seconds=([^\r\n]*)',original))
+    if len(matches)>1:raise RuntimeError('Found duplicate pause-when-empty-seconds properties')
+    if matches:
+        match=matches[0]
+        if match.group(1)==b'1':return False
+        updated=original[:match.start(1)]+b'1'+original[match.end(1):]
+    else:
+        existing_newline=re.search(rb'\r\n|\r|\n',original)
+        newline=existing_newline.group(0) if existing_newline else b'\n'
+        separator=b'' if not original or original.endswith((b'\n',b'\r')) else newline
+        updated=original+separator+b'pause-when-empty-seconds=1'+newline
+    mkdir(sftp,'backups');mkdir(sftp,'backups/govnoshevanie2-mod')
+    try:
+        with sftp.open(backup_temp,'wb') as file:file.write(original)
+        sftp.posix_rename(backup_temp,backup)
+        with sftp.open(temp,'wb') as file:file.write(updated)
+        sftp.posix_rename(temp,path)
+    except Exception:
+        for leftover in (temp,backup_temp):
+            try:sftp.remove(leftover)
+            except Exception:pass
+        raise RuntimeError('Atomic server.properties replacement failed; original kept') from None
+    return True
+
 def deploy(sftp,source,mod_id,recover_watchdog_crash=False):
     confirm_stopped(sftp,recover_watchdog_crash)
     old=[name for name in sftp.listdir('mods') if name.endswith('.jar') and
@@ -81,6 +112,11 @@ def deploy(sftp,source,mod_id,recover_watchdog_crash=False):
     if actual!=expected:
         sftp.remove(pending)
         raise RuntimeError('Uploaded jar checksum mismatch')
+    try:config_updated=update_pause_when_empty(sftp) if mod_id=='govnoshevanie2' else False
+    except Exception:
+        try:sftp.remove(pending)
+        except Exception:pass
+        raise
     moved=False
     try:
         if old:
@@ -94,7 +130,9 @@ def deploy(sftp,source,mod_id,recover_watchdog_crash=False):
             except FileNotFoundError:sftp.rename(backup,'mods/'+old[0])
         raise RuntimeError('Replacement failed; previous jar recovery attempted') from None
     print('Remote deployment complete; SHA-256:',expected)
-    print('Previous jar retained outside mods; worlds and configuration preserved.')
+    print('Previous jar retained outside mods; worlds preserved.')
+    if config_updated:print('Native empty-server pausing enabled; previous server.properties retained outside mods.')
+    elif mod_id=='govnoshevanie2':print('Native empty-server pausing already enabled; server.properties unchanged.')
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
