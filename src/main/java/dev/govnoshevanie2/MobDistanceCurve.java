@@ -5,8 +5,8 @@ final class MobDistanceCurve {
     static final double BARE_SKELETON_DISTANCE = 3_000.0;
     static final double IRON_ANCHOR = 10_000.0;
     static final double NETHERITE_ANCHOR = 50_000.0;
-    static final double HIGH_ENCHANT_ANCHOR = 100_000.0;
-    static final double EXTREME_ENCHANT_ANCHOR = 1_000_000.0;
+    static final double MAX_ENCHANT_DISTANCE = 30_000_000.0;
+    static final int MAX_ENCHANT_LEVEL = 1_000;
 
     private MobDistanceCurve() {}
 
@@ -26,28 +26,12 @@ final class MobDistanceCurve {
                 / (IRON_ANCHOR - BARE_SKELETON_DISTANCE)));
     }
 
-    /** roll is in [0, 10_000], allowing the same curve to be checked without a Minecraft runtime. */
+    /** Retain the saved-roll call contract, but never let it amplify the linear distance scale. */
     static int enchantLevel(double distance, int vanillaMaximum, int roll) {
-        int boundedRoll = Math.max(0, Math.min(10_000, roll));
-        if (distance <= IRON_ANCHOR) return vanillaMaximum;
-        int at50k = vanillaMaximum + 5 + (4 * boundedRoll) / 10_001;
-        int at100k = 20 + (11 * boundedRoll) / 10_001;
-        int at1m = 1_000 + (19_000 * boundedRoll) / 10_000;
-        if (distance <= NETHERITE_ANCHOR) {
-            double progress = (distance - IRON_ANCHOR) / (NETHERITE_ANCHOR - IRON_ANCHOR);
-            return interpolate(vanillaMaximum, at50k, progress);
-        }
-        if (distance <= HIGH_ENCHANT_ANCHOR) {
-            double progress = (distance - NETHERITE_ANCHOR) / (HIGH_ENCHANT_ANCHOR - NETHERITE_ANCHOR);
-            return interpolate(at50k, at100k, progress);
-        }
-        if (distance <= EXTREME_ENCHANT_ANCHOR) {
-            double progress = (distance - HIGH_ENCHANT_ANCHOR) / (EXTREME_ENCHANT_ANCHOR - HIGH_ENCHANT_ANCHOR);
-            return interpolate(at100k, at1m, progress);
-        }
-        double progress = Math.min(1, (distance - EXTREME_ENCHANT_ANCHOR)
-                / (30_000_000.0 - EXTREME_ENCHANT_ANCHOR));
-        return interpolate(at1m, 1_000_000, progress);
+        int base = Math.clamp(vanillaMaximum, 1, MAX_ENCHANT_LEVEL);
+        if (distance <= IRON_ANCHOR || Double.isNaN(distance)) return base;
+        double progress = (distance - IRON_ANCHOR) / (MAX_ENCHANT_DISTANCE - IRON_ANCHOR);
+        return interpolate(base, MAX_ENCHANT_LEVEL, progress);
     }
 
     private static int interpolate(int from, int to, double progress) {

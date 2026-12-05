@@ -36,6 +36,8 @@ public final class MobEquipmentScaling {
             Govnoshevanie2.id("distance_mob_spawn_distance"), Codec.DOUBLE);
     private static final AttachmentType<Boolean> VARIANT_EQUIPMENT = AttachmentRegistry.createPersistent(
             Govnoshevanie2.id("variant_mob_equipment_processed"), Codec.BOOL);
+    private static final AttachmentType<Boolean> ENCHANTMENT_REBALANCE_V2 = AttachmentRegistry.createPersistent(
+            Govnoshevanie2.id("distance_mob_enchantment_rebalance_v2"), Codec.BOOL);
 
     private static final Item[][] MATERIAL_TOOLS = {
             {Items.WOODEN_SWORD, Items.WOODEN_AXE, Items.WOODEN_PICKAXE, Items.WOODEN_SHOVEL, Items.WOODEN_HOE, Items.WOODEN_SPEAR},
@@ -102,7 +104,13 @@ public final class MobEquipmentScaling {
         reassessVanillaSkeletonWeaponGoal(mob);
         boolean equippedVariant = PhaseleonZombie.isPhase(mob) || CrimsonWitherSkeleton.isCrimson(mob);
         boolean migrateVariant = equippedVariant && !Boolean.TRUE.equals(attachments.getAttached(VARIANT_EQUIPMENT));
-        if (Boolean.TRUE.equals(attachments.getAttached(PROCESSED)) && !migrateVariant) return;
+        if (Boolean.TRUE.equals(attachments.getAttached(PROCESSED))) {
+            if (!Boolean.TRUE.equals(attachments.getAttached(ENCHANTMENT_REBALANCE_V2))) {
+                migrateExistingEnchantments(mob);
+                attachments.setAttached(ENCHANTMENT_REBALANCE_V2, true);
+            }
+            if (!migrateVariant) return;
+        }
         if (equippedVariant) attachments.setAttached(VARIANT_EQUIPMENT, true);
         // Persist negative decisions too: End mobs, unsupported families and custom variants do not reroll.
         attachments.setAttached(PROCESSED, true);
@@ -110,13 +118,18 @@ public final class MobEquipmentScaling {
         if (mob.level().dimension() == Level.END) return;
         if (mob.level().dimension() != Level.OVERWORLD && mob.level().dimension() != Level.NETHER) return;
 
-        double distance = attachments.hasAttached(INITIAL_DISTANCE)
-                ? attachments.getAttached(INITIAL_DISTANCE)
-                : MobDistanceCurve.horizontalDistance(mob.getX(), mob.getZ());
+        double distance;
+        if (attachments.hasAttached(INITIAL_DISTANCE)) {
+            distance = attachments.getAttached(INITIAL_DISTANCE);
+        } else {
+            distance = MobDistanceCurve.horizontalDistance(mob.getX(), mob.getZ());
+            attachments.setAttached(INITIAL_DISTANCE, distance);
+        }
         if (distance == 0) return;
         var random = mob.getRandom();
         int levelRoll = random.nextInt(10_001);
         attachments.setAttached(LEVEL_ROLL, levelRoll);
+        attachments.setAttached(ENCHANTMENT_REBALANCE_V2, true);
         boolean assignedMelee = false;
         if (mob instanceof AbstractSkeleton skeleton
                 && (skeleton.getMainHandItem().is(Items.BOW) || skeleton.getOffhandItem().is(Items.BOW))
@@ -252,13 +265,31 @@ public final class MobEquipmentScaling {
             ItemStack enchanted = EnchantmentHelper.enchantItem(mob.getRandom(), stack, cost,
                     mob.registryAccess(), Optional.empty());
             if (distance > MobDistanceCurve.IRON_ANCHOR) raiseSelectedEnchantmentLevels(enchanted, distance, levelRoll);
+            if (!enchanted.isEmpty() && enchanted.has(DataComponents.ENCHANTMENTS))
+                MobGearEnchantments.mark(enchanted, distance);
             mob.setItemSlot(slot, enchanted);
         }
     }
 
-    private static boolean isEnchantableMobEquipment(ItemStack stack) {
+    static boolean isEnchantableMobEquipment(ItemStack stack) {
         return stack.has(DataComponents.ENCHANTABLE) && (TOOL_TIERS.containsKey(stack.getItem())
                 || stack.is(Items.BOW) || stack.is(Items.CROSSBOW) || armorItemTier(stack.getItem()) >= 0);
+    }
+
+    private static void migrateExistingEnchantments(Mob mob) {
+        if (!isSupported(mob) || mob.level().dimension() == Level.END
+                || (mob.level().dimension() != Level.OVERWORLD && mob.level().dimension() != Level.NETHER)
+                || (isCustomVariant(mob) && !PhaseleonZombie.isPhase(mob) && !CrimsonWitherSkeleton.isCrimson(mob))) return;
+        AttachmentTarget attachments = (AttachmentTarget) mob;
+        Double savedDistance = attachments.getAttached(INITIAL_DISTANCE);
+        Integer savedRoll = attachments.getAttached(LEVEL_ROLL);
+        if (savedDistance == null || savedRoll == null || !Double.isFinite(savedDistance)) return;
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack stack = mob.getItemBySlot(slot);
+            if (stack.isEmpty() || MobGearEnchantments.isCurrent(stack)
+                    || mob.getDropChances().byEquipment(slot) >= 1.0F) continue;
+            MobGearEnchantments.rescaleGenerated(stack, savedDistance, savedRoll);
+        }
     }
 
     private static void raiseSelectedEnchantmentLevels(ItemStack stack, double distance, int levelRoll) {
@@ -266,10 +297,7 @@ public final class MobEquipmentScaling {
         if (current == null || current.isEmpty()) return;
         ItemEnchantments.Mutable elevated = new ItemEnchantments.Mutable(current);
         for (var entry : current.entrySet()) {
-            int level = MobDistanceCurve.enchantLevel(distance, entry.getKey().value().getMaxLevel(), levelRoll);
-            if (entry.getKey().is(Enchantments.QUICK_CHARGE)) level = Math.min(4, level);
-            if (entry.getKey().is(Enchantments.LOYALTY)) level = Math.min(3, level);
-            elevated.set(entry.getKey(), level);
+            elevated.set(entry.getKey(), MobGearEnchantments.level(entry.getKey(), distance, levelRoll));
         }
         stack.set(DataComponents.ENCHANTMENTS, elevated.toImmutable());
     }
