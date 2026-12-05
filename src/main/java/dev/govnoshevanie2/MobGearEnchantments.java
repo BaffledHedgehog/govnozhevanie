@@ -72,6 +72,15 @@ final class MobGearEnchantments {
         mark(stack, distance, true);
     }
 
+    /** A newly combined item is current, without inventing a mob or its spawn distance. */
+    static void markCrafted(ItemStack stack) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+            CompoundTag marker = tag.getCompoundOrEmpty(MARKER);
+            marker.putInt(CURVE, 2);
+            tag.put(MARKER, marker);
+        });
+    }
+
     private static void mark(ItemStack stack, double distance, boolean estimated) {
         CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
             CompoundTag marker = tag.getCompoundOrEmpty(MARKER);

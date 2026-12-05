@@ -75,11 +75,11 @@ public final class AdvancedArmorProbe implements ModInitializer {
         var menu=new AnvilMenu(31,player.getInventory(),ContainerLevelAccess.NULL);var left=new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.HEAD));left.enchant(protection,7);var book=new ItemStack(Items.ENCHANTED_BOOK);EnchantmentHelper.setEnchantments(book,enchants(protection,7));
         menu.getSlot(0).set(left);menu.getSlot(1).set(book);require(EnchantmentHelper.getItemEnchantmentLevel(protection,menu.getSlot(2).getItem())==8,"native anvil 7+7=8");
         left.enchant(protection,8);book.set(DataComponents.STORED_ENCHANTMENTS,enchants(protection,8));menu.getSlot(0).set(left);menu.getSlot(1).set(book);require(EnchantmentHelper.getItemEnchantmentLevel(protection,menu.getSlot(2).getItem())==8,"double cap retained");
-        menu.getSlot(0).set(new ItemStack(Content.STEEL_EQUIPMENT.get("steel_helmet")));require(EnchantmentHelper.getItemEnchantmentLevel(protection,menu.getSlot(2).getItem())==4,"steel vanilla cap unchanged");
+        menu.getSlot(0).set(new ItemStack(Content.STEEL_EQUIPMENT.get("steel_helmet")));require(EnchantmentHelper.getItemEnchantmentLevel(protection,menu.getSlot(2).getItem())==8,"steel preserves the existing level from the book");
         var advanced=EnchantmentHelper.getAvailableEnchantmentResults(45,new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.HEAD)),java.util.stream.Stream.of(unbreaking));
         var ordinary=EnchantmentHelper.getAvailableEnchantmentResults(45,new ItemStack(Items.NETHERITE_HELMET),java.util.stream.Stream.of(unbreaking));
         require(advanced.size()==1 && advanced.getFirst().level()==6 && ordinary.size()==1 && ordinary.getFirst().level()==3,"native enchantment selection per-item doubled cap");
-        checks.add("native anvil 7+7=8 and 8 cap; ordinary armor remains capped; native table selection offers Unbreaking VI versus III");
+        checks.add("native anvil 7+7=8 and 8 cap; ordinary armor preserves overleveled book; native table selection offers Unbreaking VI versus III");
     }
     private static ItemEnchantments enchants(Holder<Enchantment> holder,int level){var builder=new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);builder.set(holder,level);return builder.toImmutable();}
     private MultiActionDialog dialog(){return (MultiActionDialog)packets.sent.stream().filter(p->p instanceof ClientboundShowDialogPacket).map(p->((ClientboundShowDialogPacket)p).dialog().value()).reduce((a,b)->b).orElseThrow();}

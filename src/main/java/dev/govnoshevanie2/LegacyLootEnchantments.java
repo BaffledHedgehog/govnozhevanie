@@ -43,6 +43,13 @@ public final class LegacyLootEnchantments {
 
     public static boolean repair(ItemStack stack) { return walk(stack, 0, new Budget()); }
 
+    /** Called only after merging already repaired inputs, before native result snapshots. */
+    public static void markAnvilResult(ItemStack result) {
+        if (!MobGearEnchantments.isCurrent(result)
+                && (high(result.get(DataComponents.ENCHANTMENTS)) || high(result.get(DataComponents.STORED_ENCHANTMENTS))))
+            MobGearEnchantments.markCrafted(result);
+    }
+
     private static boolean walk(ItemStack stack, int depth, Budget budget) {
         if (stack.isEmpty() || depth > 32 || --budget.left < 0) return false;
         boolean changed = enchants(stack);

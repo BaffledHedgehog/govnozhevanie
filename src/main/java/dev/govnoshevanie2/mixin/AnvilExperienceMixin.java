@@ -50,10 +50,35 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
         return input.getCount() > 1 && !inputSlots.getItem(1).isEmpty() ? input.copyWithCount(1) : input;
     }
 
+    @Inject(method="createResult",at=@At("HEAD"))
+    private void gv2$repairLegacyInputs(CallbackInfo ci) {
+        dev.govnoshevanie2.LegacyLootEnchantments.repair(inputSlots.getItem(0));
+        dev.govnoshevanie2.LegacyLootEnchantments.repair(inputSlots.getItem(1));
+    }
+
+    @WrapOperation(method="createResult",at=@At(value="INVOKE",target="Lnet/minecraft/world/item/enchantment/EnchantmentHelper;setEnchantments(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/enchantment/ItemEnchantments;)V"))
+    private void gv2$markCombinedEnchantments(net.minecraft.world.item.ItemStack result,
+            net.minecraft.world.item.enchantment.ItemEnchantments enchantments,Operation<Void> original) {
+        original.call(result,enchantments);
+        dev.govnoshevanie2.LegacyLootEnchantments.markAnvilResult(result);
+    }
+
     @WrapOperation(method="createResult",at=@At(value="INVOKE",target="Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"))
-    private int gv2$advancedEnchantLimit(net.minecraft.world.item.enchantment.Enchantment enchantment,Operation<Integer> original) {
+    private int gv2$preserveEnchantLimit(net.minecraft.world.item.enchantment.Enchantment enchantment,Operation<Integer> original) {
         var stack=inputSlots.getItem(0);
-        return dev.govnoshevanie2.AdvancedArmor.isPiece(stack)?dev.govnoshevanie2.AdvancedArmor.enchantLimit(stack,enchantment):original.call(enchantment);
+        int limit=dev.govnoshevanie2.AdvancedArmor.isPiece(stack)?dev.govnoshevanie2.AdvancedArmor.enchantLimit(stack,enchantment):original.call(enchantment);
+        // Keep native compatibility and merge rules, but never downgrade an existing level.
+        return Math.max(limit,Math.max(gv2$inputEnchantLevel(stack,enchantment),
+                gv2$inputEnchantLevel(inputSlots.getItem(1),enchantment)));
+    }
+
+    @Unique
+    private static int gv2$inputEnchantLevel(net.minecraft.world.item.ItemStack stack,
+            net.minecraft.world.item.enchantment.Enchantment enchantment) {
+        for(var entry:net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentsForCrafting(stack).entrySet()) {
+            if(entry.getKey().value()==enchantment)return entry.getIntValue();
+        }
+        return 0;
     }
 
     @Inject(method = "onTake", at = @At("HEAD"))
