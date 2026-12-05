@@ -624,5 +624,8 @@
   "text.govnoshevanie2.armor_configurator.glider": "Способность элитр",
   "text.govnoshevanie2.armor_configurator.reincarnation": "Реинкарнация",
   "text.govnoshevanie2.armor_configurator.transfer": "Перенос урона",
-  "text.govnoshevanie2.reincarnation.charges": " x%s <- %s"
+  "text.govnoshevanie2.reincarnation.charges": " x%s <- %s",
+  "item.govnoshevanie2.shoe_covers": "Бахилы",
+  "item.govnoshevanie2.shoe_covers.description": "Защищают от контакта с медью.",
+  "item.govnoshevanie2.shoe_covers.description.2": "Выстрелите в цель из лука, чтобы надеть."
 }

@@ -47,6 +47,8 @@ public final class Content {
                     "item.govnoshevanie2.dragon_chestplate.description.2",
                     "item.govnoshevanie2.dragon_chestplate.description.3")));
     public static final Item SHARD = simpleItem("serenotenous_shard");
+    public static final net.minecraft.core.component.DataComponentType<Boolean> SHOE_COVERS_WORN = component("shoe_covers_worn", com.mojang.serialization.Codec.BOOL);
+    public static final Item SHOE_COVERS = item("shoe_covers", ShoeCoversItem::new);
     public static final java.util.Map<net.minecraft.world.item.DyeColor, Item> PENCILS = PencilItem.registerItems();
     public static final Item CARTOGRAPHER_BAG = item("cartographer_bag", p -> new CartographerBagItem(withDescriptions(p,
             "item.govnoshevanie2.cartographer_bag.description", "item.govnoshevanie2.cartographer_bag.description.2",

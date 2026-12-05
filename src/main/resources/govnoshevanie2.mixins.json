@@ -3,6 +3,13 @@
   "package": "dev.govnoshevanie2.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "ShoeCoversEquipmentMixin",
+    "ShoeCoversSlotMixin",
+    "ShoeCoversQuickMoveMixin",
+    "ShoeCoversCursorMixin",
+    "ShoeCoversDropMixin",
+    "ShoeCoversAmmunitionMixin",
+    "ShoeCoversArrowMixin",
     "TabNameMixin",
     "SoundVibrationMixin",
     "PistonCargoMixin",

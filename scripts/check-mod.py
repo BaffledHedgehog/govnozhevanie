@@ -536,7 +536,7 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             or steel_gate.get("requirements") != [["has_steel_ingot"], ["steel_shears_refresh"]]):
         errors.append("Steel recipes must unlock only on obtaining steel")
     expected -= steel_rewards
-    for recipe in ("blood_wand", "goodwill_scepter", "resonator", "packager", "hopper_enhancer"):
+    for recipe in ("blood_wand", "goodwill_scepter", "resonator", "packager", "hopper_enhancer", "shoe_covers"):
         gate_path = f"data/govnoshevanie2/advancement/recipes/{recipe}.json"
         gate = json.loads(archive.read(gate_path)) if gate_path in names else {}
         criteria = gate.get("criteria", {})

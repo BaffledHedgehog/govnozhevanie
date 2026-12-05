@@ -160,6 +160,8 @@ public final class CopperNetworks {
     }
     static float contactDamage(int voltage) { return .1f + (voltage - 10) * .012f; }
     public static boolean isShockImmune(Entity entity) {
+        if (entity instanceof net.minecraft.world.entity.LivingEntity living
+                && ShoeCoversItem.isPair(living.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET))) return true;
         var type = entity.getType();
         return type == net.minecraft.world.entity.EntityTypes.IRON_GOLEM
                 || type == net.minecraft.world.entity.EntityTypes.COPPER_GOLEM

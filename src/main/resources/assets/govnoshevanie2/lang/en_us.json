@@ -624,5 +624,8 @@
   "text.govnoshevanie2.armor_configurator.glider": "Elytra ability",
   "text.govnoshevanie2.armor_configurator.reincarnation": "Reincarnation",
   "text.govnoshevanie2.armor_configurator.transfer": "Damage transfer",
-  "text.govnoshevanie2.reincarnation.charges": " x%s <- %s"
+  "text.govnoshevanie2.reincarnation.charges": " x%s <- %s",
+  "item.govnoshevanie2.shoe_covers": "Shoe Covers",
+  "item.govnoshevanie2.shoe_covers.description": "Protects from copper contact.",
+  "item.govnoshevanie2.shoe_covers.description.2": "Shoot with a bow to equip the target."
 }
