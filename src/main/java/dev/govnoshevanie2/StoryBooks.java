@@ -35,10 +35,14 @@ public final class StoryBooks {
     private static WrittenBookContent writtenContent(String journal) {
         var pages = new ArrayList<Component>();
         if (journal.equals("lost_engineer")) {
-            pages.add(text("lost_engineer.page.1",ChatFormatting.BLACK));
-            pages.add(text("lost_engineer.page.2",ChatFormatting.BLACK));
+            for(int page=1;page<=3;page++)pages.add(text("lost_engineer.page."+page,ChatFormatting.BLACK));
         } else if (journal.equals("basic_microprocessor")) {
-            for(int page=1;page<=3;page++)pages.add(text("basic_microprocessor.page."+page,ChatFormatting.BLACK));
+            pages.add(text("basic_microprocessor.intro",ChatFormatting.BLACK));
+            for(int page=1;page<=3;page++) {
+                pages.add(text("basic_microprocessor.page."+page,ChatFormatting.BLACK));
+                pages.add(text("basic_microprocessor.note."+page,ChatFormatting.BLACK));
+            }
+            pages.add(text("basic_microprocessor.outro",ChatFormatting.BLACK));
         } else if (journal.equals("advanced_microprocessor")) {
             pages.add(text("advanced_microprocessor.page.1",ChatFormatting.BLACK));
             pages.add(text("advanced_microprocessor.page.2",ChatFormatting.BLACK));
