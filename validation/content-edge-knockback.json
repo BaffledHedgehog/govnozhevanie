@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "checks": {
+    "fixture loads only its single test chunk": true,
+    "fixture wall cells were air": true,
+    "ordinary knockback has no extra grace": true,
+    "without grace native path mismatch rolls back": true,
+    "strong knockback receives native grace": true,
+    "grace does not grant fall immunity": true,
+    "strong impulse reaches clear endpoint without rollback": true,
+    "solid endpoint remains rejected": true,
+    "full resistance still prevents knockback": true
+  },
+  "world_and_ledger_saved": true
+}

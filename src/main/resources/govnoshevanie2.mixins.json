@@ -121,6 +121,7 @@
     "ShriekerPlacementMixin",
     "MovementSpeedAttributeMixin",
     "MovementPacketLimitMixin",
+    "StrongKnockbackGraceMixin",
     "PolymerAutoHostTrafficMixin",
     "ItemEnchantmentsLevelCodecMixin",
     "ItemEnchantmentsMutableMixin",

@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"gv2_high_knockback_probe","version":"1.0.0","environment":"*","entrypoints":{"main":["dev.govnoshevanie2.HighKnockbackFixture"],"client":["dev.govnoshevanie2.HighKnockbackClientProbe"]},"mixins":["high-knockback-client.mixins.json"],"depends":{"fabricloader":">=0.18.0","minecraft":"26.3","fabric-api":"*"}}

@@ -1,0 +1,57 @@
+{
+  "client": {
+    "rounds": [
+      {
+        "distance": 1.0952066034696415,
+        "level": 0,
+        "correctionPackets": 0,
+        "motionPackets": 1,
+        "receivedSpeed": 0.39998779222364655
+      },
+      {
+        "distance": 3.285786940975605,
+        "level": 2,
+        "correctionPackets": 0,
+        "motionPackets": 1,
+        "receivedSpeed": 1.200024415552707
+      },
+      {
+        "distance": 1369.6110942910746,
+        "level": 1000,
+        "correctionPackets": 0,
+        "motionPackets": 1,
+        "receivedSpeed": 500.2049075260941
+      }
+    ],
+    "status": "PASS",
+    "reason": "CAPTURED"
+  },
+  "server": {
+    "status": "PASS",
+    "criteria": "level2 > baseline*1.10; level1000 > level2*10; level1000 > 100 blocks",
+    "rounds": [
+      {
+        "level": 0,
+        "damage": 0.20800018,
+        "impulseGrace": false,
+        "acceptedDistance": 1.0952066034696415,
+        "serverVelocity": 0.0
+      },
+      {
+        "level": 2,
+        "damage": 0.20800018,
+        "impulseGrace": false,
+        "acceptedDistance": 3.285786940975605,
+        "serverVelocity": 0.0
+      },
+      {
+        "level": 1000,
+        "damage": 0.20800018,
+        "impulseGrace": true,
+        "acceptedDistance": 1369.6110942910746,
+        "serverVelocity": 0.0
+      }
+    ]
+  },
+  "world_and_ledger_saved": true
+}
