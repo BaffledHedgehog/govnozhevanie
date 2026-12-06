@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "error": "",
+  "checks": [
+    "silicon: 300 energy x60 ticks, gap reset, preserved inputs, save/reload and one output",
+    "packaged factory template has its controller, smart mechanisms, and valid transformed cells/facing in all four rotations",
+    "actual packaged factory structure assembles in four orientations and invalidates/restores on a smart-mechanism change",
+    "template controller anchor, construction change invalidation and four concurrent recipes with exact stock/energy accounting",
+    "all 17 native datapack engineer trades, six recipe books, saved-book reconciliation, five levels, workstation independence and native restock"
+  ],
+  "world_and_ledger_saved": true
+}

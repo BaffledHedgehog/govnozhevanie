@@ -1,0 +1,30 @@
+{
+  "wants": {
+    "id": "minecraft:cooked_rabbit",
+    "count": 64
+  },
+  "gives": {
+    "id": "minecraft:knowledge_book",
+    "count": 1,
+    "components": {
+      "minecraft:recipes": [
+        "govnoshevanie2:tracking_bug"
+      ],
+      "minecraft:custom_name": {
+        "translate": "item.govnoshevanie2.tracking_bug",
+        "italic": false,
+        "color": "white"
+      },
+      "minecraft:lore": [
+        {
+          "translate": "item.govnoshevanie2.knowledge_book.description",
+          "italic": false,
+          "color": "aqua"
+        }
+      ]
+    }
+  },
+  "max_uses": 12,
+  "xp": 10,
+  "reputation_discount": 0
+}

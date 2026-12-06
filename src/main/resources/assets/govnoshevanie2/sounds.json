@@ -15,6 +15,22 @@
     "subtitle": "subtitles.govnoshevanie2.ronin.dash",
     "sounds": ["govnoshevanie2:ronin_dash_attack"]
   },
+  "microprocessor_factory_fail": {
+    "subtitle": "subtitles.govnoshevanie2.microprocessor_factory.fail",
+    "sounds": ["govnoshevanie2:microprocessor_factory_fail"]
+  },
+  "microprocessor_factory_finish": {
+    "subtitle": "subtitles.govnoshevanie2.microprocessor_factory.finish",
+    "sounds": ["govnoshevanie2:microprocessor_factory_finish"]
+  },
+  "microprocessor_factory_loop": {
+    "subtitle": "subtitles.govnoshevanie2.microprocessor_factory.loop",
+    "sounds": ["govnoshevanie2:microprocessor_factory_loop"]
+  },
+  "silicon_furnace_loop": {
+    "subtitle": "subtitles.govnoshevanie2.silicon_furnace.loop",
+    "sounds": ["govnoshevanie2:silicon_furnace_loop"]
+  },
   "entity.phaseleon_zombie.appear": {
     "subtitle": "subtitles.govnoshevanie2.phaseleon_zombie.appear",
     "sounds": [

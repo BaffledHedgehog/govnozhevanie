@@ -28,6 +28,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         FactoryRecipes.initialize();
         FactoryStructure.initialize();
         LostEngineer.initialize();
+        LostEngineerHouse.initialize();
         WirelessRedstone.initialize();
         WorldAttacks.initialize();
         MobEquipmentScaling.initialize();
@@ -46,6 +47,8 @@ public final class Govnoshevanie2 implements ModInitializer {
         ResonantCreeper.initialize();
         CrimsonWitherSkeleton.initialize();
         Ronin.initialize();
+        KatanaDash.initialize();
+        SurveillanceCameras.initialize();
         BloodWandItem.initialize();
         WeakPoints.initialize();
         Resonance.initialize();

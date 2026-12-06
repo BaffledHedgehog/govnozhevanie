@@ -145,7 +145,17 @@ public final class TelescopeVision {
     }
     public static boolean isTarget(ServerPlayer player, Entity entity) {
         var session = ACTIVE.get(player);
-        return session != null && session.ids.contains(entity.getId());
+        return session != null && !isHiddenFromLifeVision(entity) && session.ids.contains(entity.getId());
+    }
+
+    /** Recipient-only target filter; it never changes native invisibility or glowing state. */
+    static boolean isHiddenFromLifeVision(Entity entity) {
+        if (LostEngineer.isEngineer(entity)) return true;
+        if (!(entity instanceof ServerPlayer player)) return false;
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++)
+            if (inventory.getItem(slot).is(Content.LIFE_FACTOR_MASKER)) return true;
+        return false;
     }
 
     public static byte visibleFlags(byte flags) { return (byte)((flags & ~0x20) | 0x40); }
@@ -203,6 +213,7 @@ public final class TelescopeVision {
                 entity -> entity != player && (entity instanceof Mob || entity instanceof ServerPlayer
                                 || entity.getType() == net.minecraft.world.entity.EntityTypes.MANNEQUIN)
                         && entity.isAlive()
+                        && !isHiddenFromLifeVision(entity)
                         && inCone(eye, look, entity.getX(), entity.getY()+entity.getBbHeight()*.5, entity.getZ(), entity.getBbWidth(), range)
                         && PlayerLookup.tracking(entity).contains(player), session.candidates, MAX_MOBS);
         var next = session.spareEntities;

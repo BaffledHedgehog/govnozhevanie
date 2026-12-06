@@ -31,6 +31,17 @@ public final class RoninMeshCheck {
 
     private RoninMeshCheck() { }
 
+    public static double headBodyGap(Map<String, Display.ItemDisplay> parts, Path root, float alpha) {
+        var head = parts.get("ronin_enderman_head");
+        var body = parts.get("ronin_enderman_body");
+        if (head == null || body == null) throw new IllegalArgumentException("Missing head or body");
+        double closest = Double.POSITIVE_INFINITY;
+        for (var a : meshes(root).body.get("head").elements)
+            for (var b : meshes(root).body.get("body").elements)
+                closest = Math.min(closest, separation(volume(head,a,alpha),volume(body,b,alpha)));
+        return Math.max(0,closest);
+    }
+
     public static Vector3f direction(Display.ItemDisplay display,String bone,Path root){
         Element box=meshes(root).body.get(bone).elements.getFirst();
         return worldMatrix(display,1).rotateY((float)Math.PI).mul(box.rotation)

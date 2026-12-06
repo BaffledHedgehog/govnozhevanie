@@ -2,20 +2,20 @@ package dev.govnoshevanie2;
 
 final class RoninPatternsRulesTest {
     static void run() {
-        require(RoninPatterns.SEGMENT_COUNT == 50 && RoninPatterns.ATTACK_TICKS == 100,
-                "storm emits fifty segments over one hundred ticks");
+        require(RoninPatterns.SEGMENT_COUNT == 100 && RoninPatterns.ATTACK_TICKS == 100,
+                "storm emits one hundred segments over one hundred ticks");
         int previous = -1;
         for (int i = 0; i < RoninPatterns.SEGMENT_COUNT; i++) {
             int age = RoninPatterns.emissionAge(i);
             require(age > previous && age < 100, "unique emission ages fit attack window");
-            if (i > 0) require(age - previous == 2, "emission cadence is exactly two ticks");
+            if (i > 0) require(age - previous == 1, "emission cadence is exactly one tick");
             previous = age;
-            require(RoninPatterns.sweepStartAge(i) == age + 16, "warning lasts sixteen ticks");
-            require(RoninPatterns.sweepProgress(age + 15, i) == -1, "no sweep during warning");
-            require(Math.abs(RoninPatterns.sweepProgress(age + 16, i) - 1.0 / 3) < 1e-12,
+            require(RoninPatterns.sweepStartAge(i) == age + 17, "sixteen warning ticks and one spawn tick precede the flight");
+            require(RoninPatterns.sweepProgress(age + 16, i) == -1, "no sweep during warning");
+            require(Math.abs(RoninPatterns.sweepProgress(age + 17, i) - 1.0 / 3) < 1e-12,
                     "three tick sweep begins at one third progress");
-            require(Math.abs(RoninPatterns.sweepProgress(age + 18, i) - 1) < 1e-12, "sweep completes on third tick");
-            require(RoninPatterns.sweepProgress(age + 19, i) == -1, "sweep ends after third tick");
+            require(Math.abs(RoninPatterns.sweepProgress(age + 19, i) - 1) < 1e-12, "sweep completes on third tick");
+            require(RoninPatterns.sweepProgress(age + 20, i) == -1, "sweep ends after third tick");
         }
         require(RoninPatterns.SEGMENT_LENGTH == 15 && RoninPatterns.SEGMENT_DAMAGE == 10,
                 "katana segment dimensions and damage");
@@ -63,7 +63,7 @@ final class RoninPatternsRulesTest {
         require(!RoninPatterns.intersects(new RoninPatterns.Segment(new RoninPatterns.Vec3(0, 0, 0),
                 new RoninPatterns.Vec3(3, 3, 3)), new RoninPatterns.Box(2, 2, 2, 1, 1, 1)),
                 "inverted AABB cannot hit");
-        System.out.println("RoninPatternsRulesTest PASS: two-tick / 50-segment cadence, warnings/sweeps, constant variation, axis rotation and finite AABB hits.");
+        System.out.println("RoninPatternsRulesTest PASS: one-tick / 100-segment cadence, warnings/sweeps, constant variation, axis rotation and finite AABB hits.");
     }
 
     private static void require(boolean condition, String message) {

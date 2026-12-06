@@ -50,6 +50,22 @@ public class TexturedBlock extends Block implements PolymerTexturedBlock {
         builder.add(REACTING);
     }
 
+    @Override protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        var facing = net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+        var horizontal = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+        if (state.hasProperty(facing)) return state.setValue(facing, rotation.rotate(state.getValue(facing)));
+        if (state.hasProperty(horizontal)) return state.setValue(horizontal, rotation.rotate(state.getValue(horizontal)));
+        return state;
+    }
+
+    @Override protected BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        var facing = net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+        var horizontal = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+        if (state.hasProperty(facing)) return state.rotate(mirror.getRotation(state.getValue(facing)));
+        if (state.hasProperty(horizontal)) return state.rotate(mirror.getRotation(state.getValue(horizontal)));
+        return state;
+    }
+
     private static BlockState allocateModel(String model) {
         return allocateModel(PolymerBlockModel.of(Govnoshevanie2.id("block/" + model)));
     }

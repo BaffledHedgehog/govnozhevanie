@@ -1,0 +1,63 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:condition",
+          "property": "minecraft:bundle/has_selected_item",
+          "on_false": {
+            "type": "minecraft:model",
+            "model": "govnoshevanie2:item/fimoz",
+            "tints": [
+              {
+                "type": "minecraft:dye",
+                "default": -1
+              }
+            ]
+          },
+          "on_true": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "govnoshevanie2:item/fimoz_open_back",
+                "tints": [
+                  {
+                    "type": "minecraft:dye",
+                    "default": -1
+                  }
+                ]
+              },
+              {
+                "type": "minecraft:bundle/selected_item"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "govnoshevanie2:item/fimoz_open_front",
+                "tints": [
+                  {
+                    "type": "minecraft:dye",
+                    "default": -1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "govnoshevanie2:item/fimoz",
+      "tints": [
+        {
+          "type": "minecraft:dye",
+          "default": -1
+        }
+      ]
+    }
+  }
+}

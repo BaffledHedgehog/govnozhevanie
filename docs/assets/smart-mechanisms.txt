@@ -1,0 +1,6 @@
+Asset: src/main/resources/assets/govnoshevanie2/textures/block/smart_mechanisms.png
+Generator: built-in image_gen
+Integration: nearest-neighbor resize to 16 by 16 pixels; one texture for all six faces.
+
+Prompt:
+Create one Minecraft block texture tile for a block called Very Smart Mechanisms. Single square seamless tile, straight orthographic face filling entire image edge to edge, no perspective, no cube render, no margins, no text. Authentic simple Minecraft pixel art on a strict 16 by 16 logical pixel grid, each logical pixel flat solid color, hard nearest-neighbor pixel edges. Dark steel grey metal border and small copper circuitry traces, central compact square silicon chip in dark grey with muted teal details. Very limited 8-color palette, readable vanilla-like industrial block, no tiny noise, no gradients, no glow, no labels. This one tile will be used identically on all six faces.

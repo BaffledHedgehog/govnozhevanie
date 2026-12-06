@@ -1,0 +1,16 @@
+package dev.govnoshevanie2;
+
+import eu.pb4.polymer.core.api.item.SimplePolymerItem;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.*;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+
+public final class SurveillanceCameraItem extends SimplePolymerItem {
+    public SurveillanceCameraItem(Properties properties) { super(properties.stacksTo(1), Items.PAPER, true); }
+    @Override public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (player instanceof ServerPlayer serverPlayer) SurveillanceCameras.use(serverPlayer, hand);
+        return InteractionResult.SUCCESS;
+    }
+}

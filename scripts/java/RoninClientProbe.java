@@ -28,6 +28,7 @@ public final class RoninClientProbe implements ClientModInitializer {
     private double maxJointGap;
     private double armTorsoDepth;
     private double visibleJointGap;
+    private double headBodyGap;
     private String worstJoint="",worstArmTorso="";
     private String worstIntersection="";
     private final HashSet<String> tourViews=new HashSet<>();
@@ -144,7 +145,7 @@ public final class RoninClientProbe implements ClientModInitializer {
                 if(display.renderState()!=null)geometry.put(name,display);
                 if(name.startsWith("ronin_enderman_")&&!name.contains("echo"))parts++;
                 if(name.equals("ronin_warning_line"))warnings.add(entity.getId());
-                if(name.equals("ronin_katana")){
+                if(name.equals("ronin_katana")||name.equals("ronin_flying_katana")){
                     swords.add(entity.getId());
                     if(scene.equals("storm"))stormSwords.add(entity.getId());
                     if(display.renderState()!=null){
@@ -195,6 +196,7 @@ public final class RoninClientProbe implements ClientModInitializer {
                     var result=RoninMeshCheck.check(geometry,work.getParent().getParent(),fraction);meshChecks++;
                     if(result.jointGap()>maxJointGap){maxJointGap=result.jointGap();worstJoint=scene+":"+result.worstJoint()+":"+fraction;}
                     visibleJointGap=Math.max(visibleJointGap,result.visibleJointGap());
+                    headBodyGap=Math.max(headBodyGap,RoninMeshCheck.headBodyGap(geometry,work.getParent().getParent(),fraction));
                     if(result.armTorsoDepth()>armTorsoDepth){armTorsoDepth=result.armTorsoDepth();worstArmTorso=scene+":"+fraction;}
                     if(result.deepest()>worstPenetration){
                         worstPenetration=result.deepest();worstIntersection=scene+":"+result.worstPart()+":"+fraction;
@@ -207,6 +209,7 @@ public final class RoninClientProbe implements ClientModInitializer {
                     interactionsOnly?(heartClicks==32?null:"incomplete native axe click matrix"):
                     poseTour&&worstPenetration>.025?"deep katana/body intersection "+worstIntersection:
                     poseTour&&visibleJointGap>.01?"visible joint separation "+visibleJointGap:
+                    poseTour&&headBodyGap>.01?"head detached from body "+headBodyGap:
                     poseTour&&armTorsoDepth>.02?"forearm crosses torso "+armTorsoDepth+" "+worstArmTorso:
                     poseTour&&(tourViews.size()!=8||meshChecks<1000)?"incomplete eight-angle geometry tour":
                     vanillaMathChecked&&katanaScaleChecked&&(!poseTour||runChecks>=8)?null:"missing authored/native pose checks");
@@ -215,7 +218,7 @@ public final class RoninClientProbe implements ClientModInitializer {
     private void stop(Minecraft client,String error) {
         done=true;
         client.options.keyShift.setDown(false);
-        if(error==null&&sawStorm&&(stormSwords.size()<51||Math.max(maxSwordTravel,maxSwordInterpolationSpan)<9||stormFlashFrames<20||prematureStormFlashes>0
+        if(error==null&&sawStorm&&(stormSwords.size()<100||Math.max(maxSwordTravel,maxSwordInterpolationSpan)<9||stormFlashFrames<20||prematureStormFlashes>0
                 ||sounds.getOrDefault("ronin_attack",0)!=50||sounds.getOrDefault("ronin_execute_prepare",0)<3
                 ||sounds.getOrDefault("ronin_execute",0)<1||sounds.getOrDefault("ronin_dash_attack",0)<3))error="missing storm projectiles, launch flashes or phase sounds";
         try {
@@ -227,6 +230,7 @@ public final class RoninClientProbe implements ClientModInitializer {
             report.put("worst_penetration",worstPenetration);report.put("worst_part",worstIntersection);report.put("scenes",scenes);
             report.put("worst_joint",worstJoint);report.put("arm_torso_depth",armTorsoDepth);report.put("worst_arm_torso",worstArmTorso);
             report.put("visible_joint_gap",visibleJointGap);
+            report.put("head_body_gap",headBodyGap);
             report.put("storm_katana_entities",stormSwords.size());report.put("maximum_katana_translation",maxSwordTravel);
             report.put("maximum_katana_interpolation_span",maxSwordInterpolationSpan);
             report.put("storm_flash_frames",stormFlashFrames);report.put("premature_storm_flashes",prematureStormFlashes);report.put("sounds",sounds);

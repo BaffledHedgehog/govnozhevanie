@@ -2,16 +2,18 @@
 from pathlib import Path
 import json,shutil,socket,subprocess,time,zipfile,sys
 ROOT=Path(__file__).resolve().parents[1];W=ROOT/'.tools/ronin-check';S=ROOT/'.tools/scanner-beam-check/server';J=ROOT/'.tools/jdk-25.0.5+8/bin'
-mode=sys.argv[1];entry={'conveyor':'ConveyorQueueEdgeProbe','weak':'WeakPointEdgeProbe','armor':'AdvancedArmorProbe','piston':'PistonCargoEdgeProbe','sound':'SoundVibrationProbe','merge-perf':'ItemMergePerfProbe','merge':'ConveyorMergeProbe','crafter':'CopperCrafterProbe','tab':'TabDimensionProbe','shoes':'ShoeCoversProbe','idle-roof':'IdleRoofProbe','mob-enchants':'MobEnchantRebalanceProbe','anvil-enchants':'AnvilEnchantLevelProbe','discovery-ronin':'DiscoveryRoninProbe','knockback':'StrongKnockbackProbe'}[mode]
+mode=sys.argv[1];entry={'conveyor':'ConveyorQueueEdgeProbe','weak':'WeakPointEdgeProbe','armor':'AdvancedArmorProbe','piston':'PistonCargoEdgeProbe','sound':'SoundVibrationProbe','merge-perf':'ItemMergePerfProbe','merge':'ConveyorMergeProbe','crafter':'CopperCrafterProbe','tab':'TabDimensionProbe','shoes':'ShoeCoversProbe','idle-roof':'IdleRoofProbe','mob-enchants':'MobEnchantRebalanceProbe','anvil-enchants':'AnvilEnchantLevelProbe','discovery-ronin':'DiscoveryRoninProbe','fimoz':'FimozProbe','knockback':'StrongKnockbackProbe','katana':'KatanaProbe','factory-audio':'FactoryAudioProbe','processor':'ProcessorFactoryProbe','house':'LostEngineerHouseProbe','house-backfill':'LostEngineerHouseBackfillProbe','fast-frame':'FastUnloadingFrameProbe'}[mode]
 ns={'__file__':str(W/'run_scanner_map_render.py')}
 exec((W/'run_scanner_map_render.py').read_text(encoding='utf-8').split('server_classpath =',1)[0],ns)
 cp=str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar')+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip(chr(34))
 sources=[ROOT/'scripts/java'/(entry+'.java')]
-if mode in ('weak','armor','shoes','idle-roof','mob-enchants','anvil-enchants','knockback'):sources.extend(ROOT/'scripts/java'/name for name in ('ProbeActors.java','ProbePackets.java'))
+if mode=='house-backfill':sources.append(ROOT/'scripts/java/LostEngineerHouseBackfillSuppressMixin.java')
+if mode in ('weak','armor','shoes','idle-roof','mob-enchants','anvil-enchants','knockback','katana'):sources.extend(ROOT/'scripts/java'/name for name in ('ProbeActors.java','ProbePackets.java'))
+if mode=='factory-audio':sources.append(ROOT/'scripts/java/ProbePackets.java')
 if mode=='armor':sources.append(ROOT/'scripts/java/VulnerableProbePlayer.java')
-if mode in ('tab','discovery-ronin'):sources.append(ROOT/'scripts/java/ProbePackets.java')
+if mode in ('tab','discovery-ronin','fimoz'):sources.append(ROOT/'scripts/java/ProbePackets.java')
 if mode=='merge-perf':sources.append(ROOT/'scripts/java/ItemMergePerfAccess.java')
-fixture=ns['compile_probe']('content_edge_'+mode+'_probe',sources,cp,'dev.govnoshevanie2.'+entry,'server','item-merge-perf-test.mixins.json' if mode=='merge-perf' else None)
+fixture=ns['compile_probe']('content_edge_'+mode+'_probe',sources,cp,'dev.govnoshevanie2.'+entry,'server','item-merge-perf-test.mixins.json' if mode=='merge-perf' else 'house-backfill-test.mixins.json' if mode=='house-backfill' else None)
 with socket.socket() as test:
     if test.connect_ex(('127.0.0.1',25577))==0:raise RuntimeError('port busy')
 main=S/'mods/govnoshevanie2-0.1.0.jar';old=main.read_bytes();log=W/('content-edge-'+mode+'-server.log');report=W/('content-edge-'+mode+'.json');started=time.time();disabled=['easyauth']
@@ -23,17 +25,51 @@ for path in (S/'mods').glob('*.jar'):
 server=None
 try:
     shutil.copyfile(ROOT/'build/libs/govnoshevanie2-0.1.0.jar',main)
-    with log.open('w',encoding='utf-8') as output:
-        server=subprocess.Popen([str(J/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2','-Dgv2.edgeReport='+str(report),'-Dgv2.beamWork='+str(W),'-Dgv2.armorReport='+str(report),'-Dgv2.copperCrafterResult='+str(report),'-Dfabric.addMods='+str(fixture),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','nogui'],cwd=S,stdin=subprocess.PIPE,stdout=output,stderr=subprocess.STDOUT,creationflags=0x4000)
-        for i in range(300):
-            if server.poll() is not None:raise RuntimeError('server exited')
-            if report.exists() and report.stat().st_mtime>=started and 'Done (' in log.read_text(encoding='utf-8',errors='replace'):break
-            time.sleep(1)
-        else:raise TimeoutError('no report/startup')
-        result=json.loads(report.read_text());print(json.dumps({'mode':mode,'status':result['status'],'checks':len(result.get('checks',[])),'failures':result.get('failures',[]),'error':result.get('error','')}),flush=True)
-        server.communicate(b'stop\n',timeout=300)
-        assert server.returncode==0 and 'Successfully drained database queue' in log.read_text(encoding='utf-8',errors='replace')
-        result['world_and_ledger_saved']=True
+    if mode=='house-backfill':
+        phases=[]
+        token=time.time_ns()//1000
+        cell_x=64+(token%900);cell_z=-73-(token//900%900)
+        for phase in ('prepare','check'):
+            phase_report=W/('content-edge-house-backfill-'+phase+'.json')
+            phase_log=W/('content-edge-house-backfill-'+phase+'-server.log')
+            if phase_report.exists():phase_report.unlink()
+            phase_started=time.time()
+            command=[str(J/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2',
+                     '-Dgv2.edgeReport='+str(phase_report),'-Dgv2.houseCellX='+str(cell_x),'-Dgv2.houseCellZ='+str(cell_z),'-Dfabric.addMods='+str(fixture),
+                     '-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','nogui']
+            if phase=='prepare':command.insert(4,'-Dgv2.houseBackfillPrepare=true')
+            with phase_log.open('w',encoding='utf-8') as output:
+                server=subprocess.Popen(command,cwd=S,stdin=subprocess.PIPE,stdout=output,stderr=subprocess.STDOUT,creationflags=0x4000)
+                for i in range(300):
+                    if server.poll() is not None:raise RuntimeError('house backfill '+phase+' server exited')
+                    if phase_report.exists() and phase_report.stat().st_mtime>=phase_started and 'Done (' in phase_log.read_text(encoding='utf-8',errors='replace'):break
+                    time.sleep(1)
+                else:raise TimeoutError('house backfill '+phase+' produced no report')
+                phase_result=json.loads(phase_report.read_text())
+                if phase_result.get('status')!='PASS':raise AssertionError(phase_result.get('error',phase_result))
+                server.communicate(b'stop\n',timeout=300)
+                assert server.returncode==0 and 'Successfully drained database queue' in phase_log.read_text(encoding='utf-8',errors='replace')
+                phases.append(phase_result)
+                server=None
+        result={'status':'PASS' if all(p.get('status')=='PASS' for p in phases) else 'FAIL',
+                'checks':[check for phase_result in phases for check in phase_result.get('checks',[])],
+                'phases':{'prepare':phases[0],'startup_backfill':phases[1]},'world_and_ledger_saved':True}
+        print(json.dumps({'mode':mode,'status':result['status'],'checks':len(result['checks'])}),flush=True)
+        name='content-edge-'+mode+('-baseline' if '--baseline' in sys.argv else '')+'.json'
+        (ROOT/'validation'/name).write_text(json.dumps(result,indent=2)+'\n')
+        if result['status']!='PASS' and '--baseline' not in sys.argv:raise AssertionError(result)
+    else:
+        with log.open('w',encoding='utf-8') as output:
+            server=subprocess.Popen([str(J/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2','-Dgv2.edgeReport='+str(report),'-Dgv2.processorReport='+str(report),'-Dgv2.beamWork='+str(W),'-Dgv2.armorReport='+str(report),'-Dgv2.copperCrafterResult='+str(report),'-Dfabric.addMods='+str(fixture),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','nogui'],cwd=S,stdin=subprocess.PIPE,stdout=output,stderr=subprocess.STDOUT,creationflags=0x4000)
+            for i in range(300):
+                if server.poll() is not None:raise RuntimeError('server exited')
+                if report.exists() and report.stat().st_mtime>=started and 'Done (' in log.read_text(encoding='utf-8',errors='replace'):break
+                time.sleep(1)
+            else:raise TimeoutError('no report/startup')
+            result=json.loads(report.read_text());print(json.dumps({'mode':mode,'status':result['status'],'checks':len(result.get('checks',[])),'failures':result.get('failures',[]),'error':result.get('error','')}),flush=True)
+            server.communicate(b'stop\n',timeout=300)
+            assert server.returncode==0 and 'Successfully drained database queue' in log.read_text(encoding='utf-8',errors='replace')
+            result['world_and_ledger_saved']=True
         name='content-edge-'+mode+('-baseline' if '--baseline' in sys.argv else '')+'.json'
         (ROOT/'validation'/name).write_text(json.dumps(result,indent=2)+'\n')
         if result['status']!='PASS' and '--baseline' not in sys.argv:raise AssertionError(result.get('failures',result.get('error')))

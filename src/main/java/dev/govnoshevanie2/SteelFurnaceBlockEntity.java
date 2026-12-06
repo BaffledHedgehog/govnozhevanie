@@ -29,6 +29,7 @@ public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity impl
     private boolean[] planned = new boolean[0];
     private int revision = -1;
     private long planTick = -1;
+    private long resultSoundTick = Long.MIN_VALUE;
     private final Map<String, long[]> saved = new HashMap<>();
     private FactoryStructure structure;
     boolean structureWasComplete;
@@ -104,7 +105,7 @@ public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity impl
         // Preserve the former direct single-machine entry point for callers/probes.
         if(planTick!=world.getGameTime()) requestedEnergy(Integer.MAX_VALUE);
         if(!assembled())return false;
-        boolean working=false; long now=world.getGameTime();
+        boolean working=false, finished=false; long now=world.getGameTime();
         for(int i=0;i<recipes.size();i++)if(planned[i] && paid[i]!=now) {
             if(started[i]<0 || paid[i]<0 || now<paid[i] || ProcessingClock.elapsed(now,paid[i])>0)started[i]=now;
             paid[i]=now; working=true;
@@ -114,25 +115,41 @@ public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity impl
                     for(int slot:slots)items.get(slot).shrink(allocation[slot]);
                     var recipe=recipes.get(i);
                     MachineInventory.outputFromFace(world,worldPosition,getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING),new ItemStack(recipe.result(),recipe.count()));
-                    started[i]=-1; setChanged();
+                    started[i]=-1; setChanged(); finished|=machine.equals("microprocessor_factory");
                 }
             }
         }
         if(working) {
             setLit(true);
             if(machine.equals("steel_furnace"))WorkSoundLoop.touch(world,worldPosition,Content.STEEL_FURNACE_SOUND,SOUND_PERIOD,.8f);
+            if(machine.equals("silicon_smelter"))WorkSoundLoop.touch(world,worldPosition,Content.SILICON_FURNACE_LOOP,146,.8f);
+            if(machine.equals("microprocessor_factory"))WorkSoundLoop.touch(world,worldPosition,Content.MICROPROCESSOR_FACTORY_LOOP,882,.8f);
             var chunk=world.getChunkSource().getChunkNow(worldPosition.getX()>>4,worldPosition.getZ()>>4);
             if(chunk!=null)chunk.markUnsaved();
         }
+        if(finished)playFactoryResultSound(world,Content.MICROPROCESSOR_FACTORY_FINISH);
         return working;
     }
     public void checkPowerGap() {
         refreshRecipes();boolean active=false,changed=false;
         for(int i=0;i<started.length;i++) {
-            if(started[i]>=0 && level!=null && ProcessingClock.elapsed(level.getGameTime(),paid[i])>0) {started[i]=paid[i]=-1;changed=true;}
+            if(started[i]>=0 && level instanceof ServerLevel world
+                    && ProcessingClock.elapsed(world.getGameTime(),paid[i])>0) {
+                if(machine.equals("microprocessor_factory") && !isRemoved() && assembled()
+                        && progress(i)>0 && hasRecipeInputs(i))
+                    playFactoryResultSound(world,Content.MICROPROCESSOR_FACTORY_FAIL);
+                started[i]=paid[i]=-1;changed=true;
+            }
             active|=started[i]>=0;
         }
         if(changed)setChanged(); if(!active)setLit(false);
+    }
+    private boolean hasRecipeInputs(int lane) { Arrays.fill(claimed,0);return allocate(recipes.get(lane)); }
+    private void playFactoryResultSound(ServerLevel world, net.minecraft.sounds.SoundEvent sound) {
+        long now=world.getGameTime();
+        if(resultSoundTick==now || isRemoved())return;
+        resultSoundTick=now;
+        world.playSound(null,worldPosition,sound,net.minecraft.sounds.SoundSource.BLOCKS,1,1);
     }
     public void tickMaintenance() { if(machine.equals("microprocessor_factory")){ensureStructure();structure.tick();}checkPowerGap(); }
     private void ensureStructure(){if(structure==null && level instanceof ServerLevel world)structure=new FactoryStructure(world,this);}

@@ -1,0 +1,25 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/katana_sword.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": ["\uE103"]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/katana_ready.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": ["\uE104"]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/katana_reloading.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": ["\uE105"]
+    }
+  ]
+}

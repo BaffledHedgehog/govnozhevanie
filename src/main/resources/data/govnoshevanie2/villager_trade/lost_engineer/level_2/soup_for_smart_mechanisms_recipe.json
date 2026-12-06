@@ -1,0 +1,30 @@
+{
+  "wants": {
+    "id": "minecraft:beetroot_soup",
+    "count": 16
+  },
+  "gives": {
+    "id": "minecraft:knowledge_book",
+    "count": 1,
+    "components": {
+      "minecraft:recipes": [
+        "govnoshevanie2:smart_mechanisms"
+      ],
+      "minecraft:custom_name": {
+        "translate": "block.govnoshevanie2.smart_mechanisms",
+        "italic": false,
+        "color": "white"
+      },
+      "minecraft:lore": [
+        {
+          "translate": "item.govnoshevanie2.knowledge_book.description",
+          "italic": false,
+          "color": "aqua"
+        }
+      ]
+    }
+  },
+  "max_uses": 12,
+  "xp": 5,
+  "reputation_discount": 0
+}

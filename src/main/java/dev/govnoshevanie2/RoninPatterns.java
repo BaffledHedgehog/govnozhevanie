@@ -5,7 +5,7 @@ import java.util.SplittableRandom;
 /** Pure geometry and timing helpers for the Ronin's katana storm. */
 final class RoninPatterns {
     static final int ATTACK_TICKS = 100;
-    static final int EMISSION_INTERVAL = 2;
+    static final int EMISSION_INTERVAL = 1;
     static final int SEGMENT_COUNT = ATTACK_TICKS / EMISSION_INTERVAL;
     static final int WARNING_TICKS = 16;
     static final int SWEEP_TICKS = 3;
@@ -44,14 +44,14 @@ final class RoninPatterns {
 
     private RoninPatterns() {}
 
-    /** One emission every two ticks throughout the five-second attack. */
+    /** One emission per tick throughout the five-second attack. */
     static int emissionAge(int index) {
         checkIndex(index);
         return index * EMISSION_INTERVAL;
     }
 
     /** Age at which the warning ends and the three-tick katana sweep begins. */
-    static int sweepStartAge(int index) { return emissionAge(index) + WARNING_TICKS; }
+    static int sweepStartAge(int index) { return emissionAge(index) + WARNING_TICKS + 1; }
 
     /** Returns progress in [0, 1], or -1 before warning finishes / after the sweep. */
     static double sweepProgress(int attackAge, int index) {

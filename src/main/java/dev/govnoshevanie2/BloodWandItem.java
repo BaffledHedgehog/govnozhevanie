@@ -84,7 +84,10 @@ public final class BloodWandItem extends SimplePolymerItem {
     static int enchantment(ItemStack stack,ServerPlayer player,ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key){
         return EnchantmentHelper.getItemEnchantmentLevel(player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key),stack);
     }
-    static DamageSource damageSource(ServerPlayer player,ItemStack wand){return new WandDamage(player,wand.copy());}
+    static DamageSource damageSource(ServerPlayer player,ItemStack wand){
+        return new WeaponDamageSource(new DamageSource(player.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
+                .getOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE,Govnoshevanie2.id("crimson_blood_arrow"))),player,player),wand);
+    }
     public static float incomingMultiplier(LivingEntity entity){
         if(!(entity instanceof ServerPlayer player)||!player.isUsingItem()||!player.getUseItem().is(Content.BLOOD_WAND))return 1;
         return Math.max(1,5-.5f*enchantment(player.getUseItem(),player,Enchantments.EFFICIENCY));
@@ -93,15 +96,7 @@ public final class BloodWandItem extends SimplePolymerItem {
             LivingEntity attacker,net.minecraft.world.level.storage.loot.LootContext context,
             com.llamalad7.mixinextras.injector.wrapoperation.Operation<Integer> original){
         var source=context.getOptional(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE);
-        return source instanceof WandDamage captured?EnchantmentHelper.getItemEnchantmentLevel(enchantment,captured.wand)
+        return source instanceof WeaponDamageSource captured?EnchantmentHelper.getItemEnchantmentLevel(enchantment,captured.getWeaponItem())
                 :original.call(enchantment,attacker);
-    }
-    private static final class WandDamage extends DamageSource {
-        private final ItemStack wand;
-        WandDamage(ServerPlayer player,ItemStack wand){
-            super(player.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE,Govnoshevanie2.id("crimson_blood_arrow"))),player,player);
-            this.wand=wand;
-        }
-        @Override public ItemStack getWeaponItem(){return wand;}
     }
 }

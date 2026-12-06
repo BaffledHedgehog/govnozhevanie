@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " 33",
+    " 12",
+    " 33"
+  ],
+  "key": {
+    "1": "govnoshevanie2:medium_board",
+    "2": "minecraft:glass_pane",
+    "3": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "govnoshevanie2:surveillance_camera"
+  }
+}

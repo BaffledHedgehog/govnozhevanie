@@ -8,8 +8,8 @@ placement anchor and initial horizontal facing. Placing the controller rotates
 the template around this anchor to match its facing. Air and structure-void cells
 are ignored; other blocks and their rotated states must match. Decorative block
 entity contents are not required for assembly. Maximum template size is 16384
-saved cells. The real template has not been supplied yet; without it production
-and guides remain disabled rather than allowing a one-block factory.
+saved cells. The supplied 8×4×3 template is packaged with all steel blocks replaced
+by `govnoshevanie2:smart_mechanisms`. The original world structure file is untouched.
 
 The guide uses small, shadowless Polymer block displays only in air cells.
 An occupied cell hides its guide even when the placed block is wrong. Completing
@@ -31,7 +31,8 @@ Processing definitions live in `data/govnoshevanie2/factory_recipe/*.json`.
 Crafting definitions remain native datapack recipes. Factory recipe books come
 only from the lost engineer, independently of the smith's existing book pool.
 The engineer is a persistent native villager variant, explicitly summonable with
-`/summon gv2:lost_engineer`, with no random spawn. Five native trade sets use native
+`/summon gv2:lost_engineer`, and appears in one Nether roof house per 2048×2048 area.
+Five native trade sets use native
 villager progression, restocking, usage limits and XP. Only the workstation
 dependency is removed. Future component trades belong in its level-5 trade tag.
 

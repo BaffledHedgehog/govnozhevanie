@@ -1,0 +1,21 @@
+{
+  "checks": [
+    "native recipe assembles from enhancer and frame",
+    "raw hopper is rejected by recipe and crafter assembler",
+    "loaded fixture chest is available",
+    "native frame attaches on north",
+    "one 64-item stack removed at t+1",
+    "same-time second tick does not unload twice",
+    "one 64-item stack removed at t+2",
+    "one 64-item stack removed at t+3",
+    "three consecutive ticks conserve 192 items",
+    "native frame attaches on north",
+    "native frame attaches on south",
+    "shared frames split one 64 stack 32+32 per tick",
+    "odd stack remainder splits 3+2",
+    "single-item destination rotates after odd remainder"
+  ],
+  "error": "",
+  "status": "PASS",
+  "world_and_ledger_saved": true
+}

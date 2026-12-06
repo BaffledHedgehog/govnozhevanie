@@ -13,11 +13,13 @@ import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.server.dialog.*;
 import net.minecraft.server.level.*;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.*;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.*;
@@ -49,6 +51,17 @@ public final class AdvancedArmorProbe implements ModInitializer {
     private void run(ServerLevel world){
         var profile=new GameProfile(UUID.randomUUID(),"GV2ArmorProbe");ProbeActors.create(world,profile);
         player=new VulnerableProbePlayer(world,profile);packets=new ProbePackets(player);player.initInventoryMenu();player.setGameMode(GameType.SURVIVAL);player.setPos(8.5,250,8.5);
+        var maskerInventory=player.getInventory();
+        for(int slot=0;slot<maskerInventory.getContainerSize();slot++){
+            maskerInventory.setItem(slot,new ItemStack(Content.LIFE_FACTOR_MASKER));
+            require(TelescopeVision.isHiddenFromLifeVision(player),"life-factor masker hides its bearer from inventory slot "+slot);
+            maskerInventory.setItem(slot,ItemStack.EMPTY);
+        }
+        require(!TelescopeVision.isHiddenFromLifeVision(player),"empty inventory is visible to life vision");
+        var engineer=new Villager(EntityTypes.VILLAGER,world);var engineerTag=new CompoundTag();LostEngineer.prepareSummon(engineerTag);
+        engineer.load(TagValueInput.create(ProblemReporter.DISCARDING,world.registryAccess(),engineerTag));
+        require(TelescopeVision.isHiddenFromLifeVision(engineer),"lost engineers are hidden from life vision");engineer.discard();
+        checks.add("life vision omits masked players in every inventory slot and all lost engineers");
         for(var entry:Content.ADVANCED_ARMOR.entrySet()){
             var stack=new ItemStack(entry.getValue());player.setItemSlot(entry.getKey(),stack);
             for(var ability:AdvancedArmor.Ability.values())require(!AdvancedArmor.enabled(stack,ability),"new armor abilities must be off");

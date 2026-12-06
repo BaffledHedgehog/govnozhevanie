@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " 2 ",
+    "313",
+    " 2 "
+  ],
+  "key": {
+    "1": "govnoshevanie2:simple_chip",
+    "2": "minecraft:copper_nugget",
+    "3": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "govnoshevanie2:tracking_bug"
+  }
+}

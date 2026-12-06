@@ -1,6 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "redstone",
-  "ingredients": ["minecraft:item_frame", "minecraft:hopper"],
+  "ingredients": ["minecraft:item_frame", "govnoshevanie2:hopper_enhancer"],
   "result": { "id": "govnoshevanie2:unloading_frame" }
 }

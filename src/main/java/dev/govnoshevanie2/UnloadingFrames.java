@@ -31,7 +31,7 @@ import java.util.WeakHashMap;
 
 /** Native frames tick only while loaded; elapsed unloaded time never creates a burst of item entities. */
 public final class UnloadingFrames {
-    static final int INTERVAL = 20;
+    static final int INTERVAL = 1;
     private static final AttachmentType<ElementHolder> VISUAL = AttachmentRegistry.create(Govnoshevanie2.id("unloading_frame_visual"));
     // Native source containers may consult their destination when authorizing extraction.
     private static final Container WORLD_OUTPUT = new SimpleContainer(1);

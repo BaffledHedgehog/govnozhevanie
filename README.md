@@ -1,5 +1,41 @@
 # Разработка Govnoshevanie2
 
+## Фабрика и новые предметы
+
+Фабрика микропроцессоров использует шаблон `data/govnoshevanie2/structure/microprocessor_factory.nbt`.
+Его контроллер задаёт начало и ориентацию; стальные блоки исходной постройки заменены
+на `smart_mechanisms` («Очень умные механизмы»). Книги обоих рецептов продаются
+у потерявшегося инженера на втором уровне за 16 свекольных супов каждая.
+Цены инженера фиксированы, включая ранее сохранённые сделки.
+Сохранённые инженеры обновляют предложения своего уровня при загрузке и открытии торговли;
+цены и результаты берутся из актуальных trade set, число использований сохраняется.
+Кремниевая плавильня и фабрика озвучивают только фактическую работу;
+фабрика отдельно сообщает звуком о нехватке энергии и успешном производстве.
+
+`fimoz` использует обычные взаимодействия мешочка с четырёхкратной вместимостью.
+Содержимое хранится обычными допустимыми стаками; клиент получает представление
+с настоящими числами предметов и обычной сеткой мешочка. Полоска заполненности
+клиента приблизительная; сервер отдельно проверяет полную четырёхкратную вместимость.
+Покраска сохраняет содержимое.
+
+Катана Техноронина падает с Ронина: 10 урона, 1,8 скорости атаки, рывок на ПКМ
+с перезарядкой восемь секунд и защитой на тридцать тиков. Контактный урон использует
+правила незеритового копья и скорость движения; предметы и декоративные сущности не атакуются.
+
+`life_factor_masker` в инвентаре скрывает игрока от жизнескопа, включая постоянный режим шлема.
+Потерявшийся инженер также исключён из этой подсветки.
+Жучок ставится на моба или игрока, камера показывает доступные цели и их последнее местоположение.
+Камера загружает чанк выгруженной цели по сохранённому UUID; Shift возвращает зрителя к телу.
+Наблюдаемая модель скрыта только от зрителя, а его настоящее тело остаётся на месте и уязвимо.
+Сейчас наблюдение работает в пределах одного измерения. Карточка позволяет поделиться доступом.
+Смерть цели или площадка магнетита 3×3 снимает жучок; смерти соответствует один выпавший предмет.
+
+Дом инженера появляется в Аду раз в область 2048×2048 блоков, с верхом крыши на Y=127.
+Существующие регионы проверяются при старте по четырёхбайтовым записям заголовков;
+сканирование не загружает чанки без выбранной, уже созданной позиции.
+Один фоновый поток отправляет по одной задаче, установка ограничена одним домом в 20 тиков.
+SavedData хранит завершённые области и защищает дома от повторной установки.
+
 ## Сильное отбрасывание игроков
 
 Серверное отбрасывание со скоростью выше 4 блоков/тик продлевает штатный
@@ -38,7 +74,7 @@
 
 ## Ронин
 
-`/summon gv2:ronin` принудительно выбирает редкую вариацию эндермена с 80 HP;
+`/summon gv2:ronin` принудительно выбирает редкую вариацию эндермена с 200 HP;
 `/summon gv2:ronin_clone` создаёт отдельную подделку для просмотра. Обычные
 эндермены снова могут стать Ронином: базовый шанс 1%, вне Края он растёт
 на 1 процентный пункт за каждую тысячу блоков от центра. Решение сохраняется;
@@ -47,7 +83,7 @@
 невидимый клиентский interaction сохраняет размеры настоящего серверного
 эндермена, не рисуя отдельные ванильные глаза поверх анимации.
 
-Цикл: извлечение катаны 20 тиков, стойка 60, контратака вблизи либо 50 линий
+Цикл: извлечение катаны 20 тиков, стойка 60, контратака вблизи либо 100 линий
 за 100 тиков; предупреждение линии 16 тиков и пролёт катаны 3 тика. Снаряд
 в бою вызывает безопасную телепортацию и предупреждение на 20 тиков перед
 трёхтактовым дэшем. Затем ближний бой 60 тиков, подделки до 10 убийств
@@ -409,9 +445,9 @@ Legacy resource-pack enchantment level labels 11-255 are copied unchanged, inclu
 
 The silicon smelter consumes one coal-family item and two sand-tag blocks for one silicon ball in 60 continuously paid ticks at 300 energy/tick. The microprocessor factory has four parallel production lanes (200/400/1200/12000 ticks, 100/600/1200/12000 energy per tick). Input quantities are reserved between lanes and consumed only on successful completion; interrupted power resets progress. All factories share the steel factory's inventory, native hopper/conveyor routing and face output. Both new blocks are insulated copper conductors.
 
-The ASML structure template is still awaiting the user's NBT. The controller safely remains inactive without it. Template format, guide behavior and asset path are documented in [microprocessor-factory.md](docs/microprocessor-factory.md). A small reversible native test template validates assembly and all four concurrent recipes.
+The supplied ASML template is packaged with steel blocks replaced by smart mechanisms. Template format, guide behavior and asset path are documented in [microprocessor-factory.md](docs/microprocessor-factory.md). Native checks validate the actual structure in all four orientations and all four concurrent recipes.
 
-The lost engineer is prepared without natural spawning, using `/summon gv2:lost_engineer`. His five native datapack trade sets contain all 13 requested offers; profession persistence and restocking work without a workstation. Written development books describe the processing recipes. His factory unlock books use native recipe-book components and do not enter the ordinary smith's pool.
+The lost engineer spawns in the supplied Nether house and is summonable with `/summon gv2:lost_engineer`. His five native datapack trade sets contain 17 offers; profession persistence and restocking work without a workstation. Saved offers refresh their definitions without resetting used stock. Written development books describe the processing recipes. His factory unlock books use native recipe-book components and do not enter the ordinary smith's pool.
 
 Phaseleon fading at five to seven blocks no longer sets vanilla glowing. Real-client captures behind a stone wall verify normal occlusion while the lifescoper still reveals the same entity.
 

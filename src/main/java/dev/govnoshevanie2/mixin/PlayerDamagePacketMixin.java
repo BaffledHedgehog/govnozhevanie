@@ -20,6 +20,8 @@ public abstract class PlayerDamagePacketMixin {
     @ModifyVariable(method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;)V",
             at = @At("HEAD"), argsOnly = true)
     private Packet<?> govnoshevanie2$viewer(Packet<?> packet) {
+        if ((Object)this instanceof ServerGamePacketListenerImpl listener)
+            dev.govnoshevanie2.KatanaDash.beforeSend(listener.player, packet);
         return (Object)this instanceof ServerGamePacketListenerImpl listener
                 ? TelescopeVision.beforeSend(listener.player, packet) : packet;
     }

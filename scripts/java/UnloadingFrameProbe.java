@@ -177,8 +177,8 @@ public final class UnloadingFrameProbe implements ModInitializer {
         var id = ResourceKey.create(Registries.RECIPE, Govnoshevanie2.id("unloading_frame"));
         var holder = level.recipeAccess().byKey(id).orElseThrow();
         var recipe = (net.minecraft.world.item.crafting.CraftingRecipe) holder.value();
-        var input = CraftingInput.of(2, 1, List.of(new ItemStack(Items.HOPPER), new ItemStack(Items.ITEM_FRAME)));
-        require(recipe.matches(input, level) && recipe.assemble(input).is(Content.UNLOADING_FRAME), "native shapeless crafting recipe uses frame and hopper");
+        var input = CraftingInput.of(2, 1, List.of(new ItemStack(Content.HOPPER_ENHANCER), new ItemStack(Items.ITEM_FRAME)));
+        require(recipe.matches(input, level) && recipe.assemble(input).is(Content.UNLOADING_FRAME), "native shapeless crafting recipe uses frame and hopper enhancer");
         var advancement = level.getServer().getAdvancements().get(Govnoshevanie2.id("recipes/unlock_custom_recipes"));
         actor.getAdvancements().award(advancement, "joined_world");
         actor.getAdvancements().award(advancement, "vanilla_recipes_v2");

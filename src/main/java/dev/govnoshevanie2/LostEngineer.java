@@ -4,15 +4,20 @@ import com.mojang.serialization.Codec;
 import eu.pb4.polymer.core.api.entity.*;
 import net.fabricmc.fabric.api.attachment.v1.*;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.npc.villager.*;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.MerchantOffers;
+import net.minecraft.world.item.crafting.Recipe;
 import dev.govnoshevanie2.mixin.EngineerTradeAccess;
+import java.util.HashSet;
 
 /** Native villager progression/restocking and native datapack trade sets, without a job-site dependency. */
 public final class LostEngineer {
@@ -35,11 +40,45 @@ public final class LostEngineer {
             if(!villager.hasCustomName())villager.setCustomName(Component.translatable("entity.govnoshevanie2.lost_engineer"));
             villager.setPersistenceRequired();
             PolymerEntityUtils.setPolymerEntity(villager,PRESENTATION);
+            reconcileOffers(villager,level);
         });
     }
     public static void addLevel(Villager villager,ServerLevel level) {
         var key=ResourceKey.create(Registries.TRADE_SET,Govnoshevanie2.id("lost_engineer/level_"+villager.getVillagerData().level()));
-        ((EngineerTradeAccess)villager).gv2$addTradeSet(level,villager.getOffers(),key);
+        var existingBooks=new HashSet<java.util.List<ResourceKey<Recipe<?>>>>();
+        for(var offer:villager.getOffers())if(offer.getResult().is(Items.KNOWLEDGE_BOOK)){
+            var recipes=offer.getResult().get(DataComponents.RECIPES);if(recipes!=null)existingBooks.add(java.util.List.copyOf(recipes));
+        }
+        var additions=new MerchantOffers();((EngineerTradeAccess)villager).gv2$addTradeSet(level,additions,key);
+        for(var offer:additions){
+            if(offer.getResult().is(Items.KNOWLEDGE_BOOK)){
+                var recipes=offer.getResult().get(DataComponents.RECIPES);
+                if(recipes!=null && !existingBooks.add(java.util.List.copyOf(recipes)))continue;
+            }
+            villager.getOffers().add(offer);
+        }
+    }
+    /** Rebuild definitions from the native trade sets while retaining each offer's used stock. */
+    static void reconcileOffers(Villager villager,ServerLevel level) {
+        var old=new java.util.ArrayList<>(villager.getOffers());
+        var refreshed=new MerchantOffers();
+        for(int tier=1;tier<=villager.getVillagerData().level();tier++){
+            var additions=new MerchantOffers();var key=ResourceKey.create(Registries.TRADE_SET,Govnoshevanie2.id("lost_engineer/level_"+tier));
+            ((EngineerTradeAccess)villager).gv2$addTradeSet(level,additions,key);
+            for(var offer:additions){
+                int uses=0,demand=0;
+                for(int index=0;index<old.size();index++){
+                    var previous=old.get(index);
+                    if(previous.getResult().getItem()!=offer.getResult().getItem()
+                            || !java.util.Objects.equals(previous.getResult().get(DataComponents.RECIPES),offer.getResult().get(DataComponents.RECIPES)))continue;
+                    uses=previous.getUses();demand=previous.getDemand();old.remove(index);break;
+                }
+                refreshed.add(dev.govnoshevanie2.mixin.StoryOfferFactory.govnoshevanie2$offer(
+                        offer.getItemCostA(),offer.getItemCostB(),offer.getResult().copy(),uses,offer.getMaxUses(),
+                        offer.shouldRewardExp(),0,offer.getXp(),0,demand));
+            }
+        }
+        villager.getOffers().clear();villager.getOffers().addAll(refreshed);
     }
     public static void tick(Villager villager,ServerLevel level) {
         // Native daily limits, cooldown and demand updates; only the workstation requirement is removed.

@@ -8,7 +8,7 @@ import java.util.*;
 
 /** One actionbar packet for all equipment abilities, with stable channel ordering. */
 public final class AbilityHud {
-    public enum Channel { DRAGON, REINCARNATION }
+    public enum Channel { DRAGON, REINCARNATION, KATANA }
     private static final Map<ServerPlayer,State> PLAYERS=new IdentityHashMap<>();
     private static final class State {
         final EnumMap<Channel,Component> parts=new EnumMap<>(Channel.class);

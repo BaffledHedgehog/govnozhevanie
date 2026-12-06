@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " 2 ",
+    "313",
+    " 3 "
+  ],
+  "key": {
+    "1": "govnoshevanie2:excellent_microcircuit",
+    "2": "govnoshevanie2:transforming_lens",
+    "3": "govnoshevanie2:serenotenous_orb"
+  },
+  "result": {
+    "id": "govnoshevanie2:life_factor_masker"
+  }
+}

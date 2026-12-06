@@ -102,7 +102,7 @@ public final class RoninFixture implements ModInitializer {
         ronin = level.getEntitiesOfClass(Enderman.class, new AABB(-16, 160, -16, 32, 164, 32), Ronin::isRonin).getFirst();
         spawned.add(ronin); anchor = ronin.position();
         ronin.setNoAi(true);
-        require(ronin.getMaxHealth() == 80 && ronin.getHealth() == 80, "summon guarantees 80-health Ronin");
+        require(ronin.getMaxHealth() == 200 && ronin.getHealth() == 200, "summon guarantees 200-health Ronin");
         var completions = server.getCommands().getDispatcher().getCompletionSuggestions(
                 server.getCommands().getDispatcher().parse("summon gv2:ro", server.createCommandSourceStack())).join();
         require(completions.getList().stream().anyMatch(x -> x.getText().equals("gv2:ronin")), "native summon tab completion");
@@ -184,7 +184,7 @@ public final class RoninFixture implements ModInitializer {
                     }
                     return;
                 }
-                require(stormTicks >= 115, "all fifty delayed sword sweeps finish before next phase");
+                require(stormTicks >= 115, "all one hundred delayed sword sweeps finish before next phase");
                 require(stormLaunches==50,"fifty actual launch pulses follow the warnings");
                 require(state.phase == Ronin.Phase.CHASE || state.phase == Ronin.Phase.MELEE, "storm exits toward normal melee");
                 checkSpeed(state.phase == Ronin.Phase.CHASE ? 1.4 : .8);
@@ -346,6 +346,7 @@ public final class RoninFixture implements ModInitializer {
         if(tourTick%cycle==0)ronin.snapTo(8.5,160,20.5,0,0);
         ronin.yBodyRot=0;ronin.yHeadRot=0;ronin.setYRot(0);ronin.setXRot(0);
         state.phase=phases[part];state.age=local;
+        ronin.setTarget(state.phase==Ronin.Phase.CHASE||state.phase==Ronin.Phase.MELEE?target:null);
         state.swing=state.phase==Ronin.Phase.STORM||state.phase==Ronin.Phase.SLASH?1:
                 state.phase==Ronin.Phase.MELEE?Math.max(0,1-(local%12)/3f):0;
         state.swingSide=local/2%2==0?1:-1;
@@ -371,7 +372,7 @@ public final class RoninFixture implements ModInitializer {
         var reload = EntityTypes.ENDERMAN.create(level,EntitySpawnReason.COMMAND);
         reload.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,level.registryAccess(),savedRonin.buildResult()));
         Ronin.prepareTracking(reload);
-        require(Ronin.isRonin(reload) && reload.getHealth() == ronin.getHealth() && reload.getMaxHealth() == 80,
+        require(Ronin.isRonin(reload) && reload.getHealth() == ronin.getHealth() && reload.getMaxHealth() == 200,
                 "NBT reload preserves Ronin selection and actual health");
         if(eu.pb4.polymer.core.api.entity.PolymerEntity.get(reload) instanceof RoninPresentation presentation) presentation.close();
         Ronin.state(reload).close(); reload.discard();
@@ -397,9 +398,10 @@ public final class RoninFixture implements ModInitializer {
         ronin.hurtServer(level,level.damageSources().playerAttack(player),10000);
         require(!ronin.isAlive() && clone.isRemoved(), "owner death immediately dissolves loaded shadows");
         var drops=level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new AABB(-16,159,-16,32,175,32));
-        require(drops.stream().allMatch(item->item.getItem().is(Items.ENDER_PEARL)),"Ronin drops only configured pearls, no carried block or clone loot: "+drops.stream().map(item->item.getItem().toString()).toList());
-        int pearls=drops.stream().mapToInt(item->item.getItem().getCount()).sum();
+        require(drops.stream().allMatch(item->item.getItem().is(Items.ENDER_PEARL)||item.getItem().is(Content.RONIN_KATANA)||item.getItem().is(Content.FIMOZ)),"Ronin drops only configured pearls, katana and bundle, no carried block or clone loot: "+drops.stream().map(item->item.getItem().toString()).toList());
+        int pearls=drops.stream().filter(item->item.getItem().is(Items.ENDER_PEARL)).mapToInt(item->item.getItem().getCount()).sum();
         require(pearls>=16&&pearls<=32,"native death drops sixteen to thirty-two pearls without Looting");
+        require(drops.stream().filter(item->item.getItem().is(Content.RONIN_KATANA)).mapToInt(item->item.getItem().getCount()).sum()==1,"native Ronin death drops exactly one katana");
         require(experienceTotal()-xpBefore==2000,"native Ronin death awards exactly two thousand XP");
         drops.forEach(Entity::discard);
     }
@@ -424,7 +426,10 @@ public final class RoninFixture implements ModInitializer {
         int[] base=new int[128];
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
         for(int i=0;i<base.length;i++){
-            base[i]=table.getRandomItems(params,(long)i+1).stream().mapToInt(ItemStack::getCount).sum();
+            var drops=table.getRandomItems(params,(long)i+1);
+            require(drops.stream().filter(stack->stack.is(Content.FIMOZ)).mapToInt(ItemStack::getCount).sum()==1,
+                    "main Ronin always drops one Fimoz");
+            base[i]=drops.stream().filter(stack->stack.is(Items.ENDER_PEARL)).mapToInt(ItemStack::getCount).sum();
             require(base[i]>=16&&base[i]<=32,"loot table keeps base pearl bounds across deterministic seeds");
         }
         var weapon=new ItemStack(Items.DIAMOND_SWORD);
@@ -433,7 +438,7 @@ public final class RoninFixture implements ModInitializer {
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,weapon);
         boolean increased=false;
         for(int i=0;i<base.length;i++){
-            int amount=table.getRandomItems(params,(long)i+1).stream().mapToInt(ItemStack::getCount).sum();
+            int amount=table.getRandomItems(params,(long)i+1).stream().filter(stack->stack.is(Items.ENDER_PEARL)).mapToInt(ItemStack::getCount).sum();
             require(amount>=base[i]&&amount<=base[i]+3,"Looting III adds native bounded pearl bonus");
             increased|=amount>base[i];
         }

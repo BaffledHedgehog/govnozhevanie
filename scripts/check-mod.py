@@ -477,7 +477,7 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             if recipe.get("type", "").startswith("minecraft:crafting_"):
                 expected.add("govnoshevanie2:" + name[len(prefix):-5])
     expected -= validate_recolor_recipes(archive, names, errors)
-    book_gated = {"govnoshevanie2:" + name for name in ("mechanism_heart", "miner_core", "cartographic_scanner", "mechanical_conveyor", "laser_exchanger", "steel_furnace", "circular_saw", "silicon_smelter", "microprocessor_factory")}
+    book_gated = {"govnoshevanie2:" + name for name in ("mechanism_heart", "miner_core", "cartographic_scanner", "mechanical_conveyor", "laser_exchanger", "steel_furnace", "circular_saw", "silicon_smelter", "microprocessor_factory", "smart_mechanisms", "tracking_bug", "surveillance_camera", "life_factor_masker")}
     book_gated |= {name for name in expected if name.endswith("_voltmeter")}
     vanilla_gates = set()
     def ingredient_ids(value):
@@ -536,7 +536,7 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             or steel_gate.get("requirements") != [["has_steel_ingot"], ["steel_shears_refresh"]]):
         errors.append("Steel recipes must unlock only on obtaining steel")
     expected -= steel_rewards
-    for recipe in ("blood_wand", "goodwill_scepter", "resonator", "packager", "hopper_enhancer", "shoe_covers", "unloading_frame"):
+    for recipe in ("blood_wand", "goodwill_scepter", "resonator", "packager", "hopper_enhancer", "shoe_covers", "unloading_frame", "fimoz_dyed"):
         gate_path = f"data/govnoshevanie2/advancement/recipes/{recipe}.json"
         gate = json.loads(archive.read(gate_path)) if gate_path in names else {}
         criteria = gate.get("criteria", {})

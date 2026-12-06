@@ -1,9 +1,9 @@
 {
-  "status": "PASS",
   "checks": [
+    "life vision omits masked players in every inventory slot and all lost engineers",
     "four steel-equivalent armor pieces, gold enchantability and all abilities initially disabled",
     "item-codec settings, hidden night vision, passive vision without FOV and native configurable glider component",
-    "native anvil 7+7=8 and 8 cap; ordinary armor remains capped; native table selection offers Unbreaking VI versus III",
+    "native anvil 7+7=8 and 8 cap; ordinary armor preserves overleveled book; native table selection offers Unbreaking VI versus III",
     "native dialogs show worn categories, change live item settings, reject forged and stale clicks",
     "native hurt transfers preserve attacker, cancel original hurt animation and do not proc without a living recipient",
     "actual equipment swaps and native anvil material repair retain per-item reincarnation state",
@@ -11,5 +11,6 @@
     "one native actionbar combines dragon charge and zero reincarnation charges with a 30:00 timer"
   ],
   "error": "",
+  "status": "PASS",
   "world_and_ledger_saved": true
 }

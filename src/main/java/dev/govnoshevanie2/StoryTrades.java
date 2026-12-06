@@ -31,7 +31,10 @@ public final class StoryTrades {
 
     public static void prepare(Villager villager, Player player) {
         if (!(villager.level() instanceof ServerLevel level)) return;
-        if (LostEngineer.isEngineer(villager)) return;
+        if (LostEngineer.isEngineer(villager)) {
+            LostEngineer.reconcileOffers(villager, level);
+            return;
+        }
         Holder<VillagerProfession> profession = villager.getVillagerData().profession();
         MerchantOffers offers = villager.getOffers();
         normalizeExistingBookOffers(offers);
@@ -97,6 +100,14 @@ public final class StoryTrades {
 
     /** Vanilla applies reputation adjustments to every offer immediately before opening the menu. */
     public static void resetStoryPrices(Villager villager) {
+        if (LostEngineer.isEngineer(villager)) {
+            for (MerchantOffer offer : villager.getOffers()) {
+                offer.setSpecialPriceDiff(0);
+                dev.govnoshevanie2.mixin.StoryOfferFactory access = (dev.govnoshevanie2.mixin.StoryOfferFactory) (Object) offer;
+                access.gv2$setPriceMultiplier(0);
+            }
+            return;
+        }
         for (MerchantOffer offer : villager.getOffers()) {
             Item result = offer.getResult().getItem();
             if (result == Content.MAGNETIC_GENERATOR_INSTRUCTION

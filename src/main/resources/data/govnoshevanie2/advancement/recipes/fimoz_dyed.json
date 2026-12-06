@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fimoz": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "govnoshevanie2:fimoz"}]}},
+    "has_dye": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "#minecraft:dyes"}]}}
+  },
+  "requirements": [["has_fimoz", "has_dye"]],
+  "rewards": {"recipes": ["govnoshevanie2:fimoz_dyed"]}
+}

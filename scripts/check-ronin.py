@@ -71,5 +71,6 @@ try:
  assert json.loads((W/'server-result.json').read_text())['status']=='PASS'
 finally:
  if server is not None and server.poll() is None:
-  server.communicate(b'stop\n',timeout=100)
+  server.communicate(b'stop\n',timeout=300)
+  assert server.returncode==0 and 'Successfully drained database queue' in (W/'server.log').read_text(encoding='utf-8',errors='replace')
  main.write_bytes(old)

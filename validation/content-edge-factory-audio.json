@@ -1,0 +1,19 @@
+{
+  "checks": [
+    "silicon loop stays silent before actual recipe progress",
+    "silicon work starts one native loop packet",
+    "silicon idle stops its loop",
+    "two active microprocessor lanes start one shared loop",
+    "first unpaid tick stops loop while preserving measured paid progress",
+    "two progressed lanes coalesce to one fail cue on energy loss and keep inputs",
+    "factory loop resumes after power returns",
+    "input removal resets partial progress silently",
+    "factory loop resumes for the next paid craft",
+    "successful 200-tick recipe emits one finish cue and one output",
+    "factory loop stops after completion"
+  ],
+  "error": "",
+  "failures": [],
+  "status": "PASS",
+  "world_and_ledger_saved": true
+}

@@ -275,7 +275,7 @@ public final class RoninPresentation implements PolymerEntity {
                 motion.age(), enderman.isCreepy(), melee ? enderman.getSwingAnimation(1) : 0, left);
         int body = BONE_INDICES[1], head = BONE_INDICES[0];
         RIG.world(frame, body, BIND.worldPosition[body], rotation(0, vanilla[1].yRot(), 0));
-        RIG.world(frame, head, new Vector3f(BIND.worldPosition[head]).add(0, enderman.isCreepy() ? 5 : 0, 0),
+        RIG.world(frame, head, new Vector3f(BIND.worldPosition[head]),
                 rotation(headPitch, headYaw, 0));
         Vector3f hand = null; Quaternionf handRotation = null;
         for (int limb = 0; limb < 4; limb++) {

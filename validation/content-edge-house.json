@@ -1,0 +1,24 @@
+{
+  "checks": [
+    "PASS Nether level exists",
+    "PASS candidate deterministic",
+    "PASS neighboring cell differs",
+    "PASS negative cell floor mapping",
+    "PASS template has positive height",
+    "PASS house keeps its single supplied villager",
+    "PASS source world UUID removed while preserving villager variant data",
+    "PASS villager profession and biome type preserved",
+    "PASS persistent lost-engineer attachment preserved",
+    "PASS world-specific spawn-distance caches removed",
+    "PASS template roof reaches top Y",
+    "PASS roof target is Y=127",
+    "PASS candidate chunk dispatch completed and claim persisted",
+    "PASS second independent cell claim persisted",
+    "PASS native structure placement put template roof block at Y=127",
+    "PASS second native structure roof block at Y=127",
+    "PASS native placement creates one marked engineer per house",
+    "PASS each placed engineer receives a unique entity UUID"
+  ],
+  "status": "PASS",
+  "world_and_ledger_saved": true
+}

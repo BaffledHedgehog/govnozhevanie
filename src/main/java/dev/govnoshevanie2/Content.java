@@ -49,6 +49,13 @@ public final class Content {
     public static final Item SHARD = simpleItem("serenotenous_shard");
     public static final net.minecraft.core.component.DataComponentType<Boolean> SHOE_COVERS_WORN = component("shoe_covers_worn", com.mojang.serialization.Codec.BOOL);
     public static final Item SHOE_COVERS = item("shoe_covers", ShoeCoversItem::new);
+    public static final Item RONIN_KATANA = item("ronin_katana", RoninKatanaItem::new);
+    public static final Item TRACKING_BUG = item("tracking_bug", p -> new SimplePolymerItem(withDescriptions(p,
+            "item.govnoshevanie2.tracking_bug.description", "item.govnoshevanie2.tracking_bug.description.2"), Items.SPIDER_EYE, true));
+    public static final Item SURVEILLANCE_CAMERA = item("surveillance_camera", p -> new SurveillanceCameraItem(withDescriptions(p,
+            "item.govnoshevanie2.surveillance_camera.description", "item.govnoshevanie2.surveillance_camera.description.2")));
+    public static final Item ENTITY_TRACKING_CARD = item("entity_tracking_card", p -> new SimplePolymerItem(withDescriptions(p,
+            "item.govnoshevanie2.entity_tracking_card.description", "item.govnoshevanie2.entity_tracking_card.description.2"), Items.PAPER, true));
     public static final java.util.Map<net.minecraft.world.item.DyeColor, Item> PENCILS = PencilItem.registerItems();
     public static final Item CARTOGRAPHER_BAG = item("cartographer_bag", p -> new CartographerBagItem(withDescriptions(p,
             "item.govnoshevanie2.cartographer_bag.description", "item.govnoshevanie2.cartographer_bag.description.2",
@@ -63,6 +70,9 @@ public final class Content {
     public static final Item SIMPLE_CHIP = material("simple_chip");
     public static final Item MEDIUM_BOARD = material("medium_board");
     public static final Item EXCELLENT_MICROCIRCUIT = material("excellent_microcircuit");
+    public static final Item LIFE_FACTOR_MASKER = item("life_factor_masker", p -> new SimplePolymerItem(
+            withDescriptions(p, "item.govnoshevanie2.life_factor_masker.description",
+                    "item.govnoshevanie2.life_factor_masker.description.2"), Items.ECHO_SHARD, true));
     public static final Item INSTANT_MAINFRAME = material("instant_mainframe");
     public static final Item LOST_ENGINEER_JOURNAL = item("lost_engineer_journal", p -> new StoryBookItem("lost_engineer", StoryBooks.properties(p,"lost_engineer")));
     public static final Item BASIC_MICROPROCESSOR_DEVELOPMENT = item("basic_microprocessor_development", p -> new StoryBookItem("basic_microprocessor", StoryBooks.properties(p,"basic_microprocessor")));
@@ -74,11 +84,14 @@ public final class Content {
 
     public static final Item UNLOADING_FRAME_ARROW = simpleItem("unloading_frame_arrow");
     public static final Item UNLOADING_FRAME = item("unloading_frame", p -> new UnloadingFrameItem(withDescriptions(p,
-            "item.govnoshevanie2.unloading_frame.description", "item.govnoshevanie2.unloading_frame.description.2")));
+            "item.govnoshevanie2.unloading_frame.description", "item.govnoshevanie2.unloading_frame.description.2",
+            "item.govnoshevanie2.unloading_frame.description.3")));
     public static final Item HOPPER_ENHANCER = item("hopper_enhancer", p -> new HopperEnhancerItem(withDescriptions(p,
             "item.govnoshevanie2.hopper_enhancer.description")));
     public static final Item CRIMSON_HEART = item("crimson_heart", p ->
             new SimplePolymerItem(described(p, "crimson_heart"), Items.AMETHYST_SHARD, true));
+    public static final Item FIMOZ = item("fimoz", p -> new FimozItem(withDescriptions(p,
+            "item.govnoshevanie2.fimoz.description", "item.govnoshevanie2.fimoz.description.2")));
     public static final Item BLOOD_WAND = item("blood_wand", p -> new BloodWandItem(withDescriptions(p.durability(5000).enchantable(15),
             "item.govnoshevanie2.blood_wand.description", "item.govnoshevanie2.blood_wand.description.2",
             "item.govnoshevanie2.blood_wand.description.3", "item.govnoshevanie2.blood_wand.description.4",
@@ -169,6 +182,9 @@ public final class Content {
     public static final Block MICROPROCESSOR_FACTORY = block("microprocessor_factory", p -> new SteelFurnaceBlock(p.strength(5,1200).sound(SoundType.METAL), "microprocessor_factory"));
     public static final Item MICROPROCESSOR_FACTORY_ITEM = blockItem("microprocessor_factory", MICROPROCESSOR_FACTORY,
             "block.govnoshevanie2.microprocessor_factory.description", "block.govnoshevanie2.microprocessor_factory.description.2");
+    public static final Block SMART_MECHANISMS = block("smart_mechanisms", p -> new TexturedBlock(
+            p.strength(5, 1200).sound(SoundType.METAL), "smart_mechanisms"));
+    public static final Item SMART_MECHANISMS_ITEM = blockItem("smart_mechanisms", SMART_MECHANISMS);
     public static final BlockEntityType<SteelFurnaceBlockEntity> STEEL_FURNACE_ENTITY = blockEntity("steel_furnace",
             new BlockEntityType<>(SteelFurnaceBlockEntity::new, Set.of(STEEL_FURNACE, SILICON_SMELTER, MICROPROCESSOR_FACTORY)));
     public static final Block CARTOGRAPHIC_SCANNER = block("cartographic_scanner", p ->
@@ -217,6 +233,10 @@ public final class Content {
     public static final SoundEvent RONIN_EXECUTE_PREPARE = sound("ronin_execute_prepare");
     public static final SoundEvent RONIN_EXECUTE = sound("ronin_execute");
     public static final SoundEvent RONIN_DASH_ATTACK = sound("ronin_dash_attack");
+    public static final SoundEvent MICROPROCESSOR_FACTORY_FAIL = sound("microprocessor_factory_fail");
+    public static final SoundEvent MICROPROCESSOR_FACTORY_FINISH = sound("microprocessor_factory_finish");
+    public static final SoundEvent MICROPROCESSOR_FACTORY_LOOP = sound("microprocessor_factory_loop");
+    public static final SoundEvent SILICON_FURNACE_LOOP = sound("silicon_furnace_loop");
     public static final SoundEvent RESONATOR_USE = sound("resonator_use");
     private Content() {}
     public static void initialize() {

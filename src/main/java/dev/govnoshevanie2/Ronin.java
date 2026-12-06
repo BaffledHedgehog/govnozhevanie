@@ -67,7 +67,11 @@ public final class Ronin {
         if (!VARIANT.select(enderman)) return;
         var previous = state(enderman);
         if (previous != null) previous.close();
-        VARIANT.health(enderman, isClone(enderman) ? 1 : 80);
+        double maximum = isClone(enderman) ? 1 : 200;
+        float previousMaximum = enderman.getMaxHealth();
+        float healthRatio = enderman.getHealth() / previousMaximum;
+        VARIANT.health(enderman, maximum);
+        if (previousMaximum != maximum) enderman.setHealth((float) maximum * Math.min(1, healthRatio));
         if (isClone(enderman)) {
             var speed = enderman.getAttribute(Attributes.MOVEMENT_SPEED);
             if (!speed.hasModifier(CLONE_SPEED)) speed.addPermanentModifier(new AttributeModifier(
@@ -213,7 +217,7 @@ public final class Ronin {
                     new AttributeModifier(CHASE_SPEED, .4, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             if (next == Phase.MELEE || next == Phase.RECOVERY_MELEE) owner.getAttribute(Attributes.MOVEMENT_SPEED).addTransientModifier(
                     new AttributeModifier(MELEE_SPEED, -.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-            if (next == Phase.DRAW || next == Phase.DASH_CHARGE) owner.playSound(Content.RONIN_EXECUTE_PREPARE, 1, 1);
+            if (next == Phase.DRAW || next == Phase.DASH_CHARGE) RoninSounds.play(owner, Content.RONIN_EXECUTE_PREPARE);
             if (next == Phase.DRAW) telegraph = RoninTelegraph.circle(owner, 4);
             if (next == Phase.STORM) {
                 emitted = 0; stormOrigin = owner.position();
@@ -278,7 +282,7 @@ public final class Ronin {
                 }
                 case SLASH -> {
                     swing = 1;
-                    if (age++ == 1) { owner.playSound(Content.RONIN_EXECUTE, 1, 1); radiusDamage(20); }
+                    if (age++ == 1) { RoninSounds.play(owner, Content.RONIN_EXECUTE); radiusDamage(20); }
                     if (age >= 3) beginDash(false, true);
                 }
                 case DASH_CHARGE -> {
@@ -286,7 +290,7 @@ public final class Ronin {
                     if (++age >= 20) { enter(Phase.DASH); dashHits.clear(); }
                 }
                 case DASH -> {
-                    if (age == 0) owner.playSound(Content.RONIN_DASH_ATTACK, 1, 1);
+                    if (age == 0) RoninSounds.play(owner, Content.RONIN_DASH_ATTACK);
                     echo();
                     Vec3 before = owner.position();
                     Vec3 next = dashOrigin.add(dashVector.scale((age + 1) / 3.0));
@@ -411,13 +415,13 @@ public final class Ronin {
                 double yaw = random.nextDouble() * Math.PI * 2, pitch = (random.nextDouble() - .5) * Math.PI;
                 across = new Vec3(Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch), Math.sin(yaw) * Math.cos(pitch));
             }
-            blades.add(new RoninBlade(owner, center.subtract(across.scale(7.5)), center.add(across.scale(7.5))));
+            blades.add(new RoninBlade(owner, center.subtract(across.scale(7.5)), center.add(across.scale(7.5)), emitted % 2 == 0));
             emitted++;
         }
         void bladeAttack() {
             swingSide = -swingSide;
             swing = 1;
-            owner.playSound(Content.RONIN_ATTACK, 1, 1);
+            RoninSounds.play(owner, Content.RONIN_ATTACK);
         }
         private static RoninPatterns.Vec3 point(Vec3 at) { return new RoninPatterns.Vec3(at.x, at.y, at.z); }
         private void radiusDamage(float damage) {

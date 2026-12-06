@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "govnoshevanie2:block/smart_mechanisms"
+  }
+}

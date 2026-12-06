@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "checks": [
+    "PASS Nether level exists",
+    "PASS expected supplied 13-block-tall house",
+    "PASS candidate x/z is a named top-roof template position",
+    "PASS named roof position is candidate x, Y=127, candidate z",
+    "PASS diamond marker differs from native roof state",
+    "PASS prepare starts with no placement claim",
+    "PASS candidate and full house footprint generated in prepare phase",
+    "PASS write diamond roof sentinel",
+    "PASS candidate roof sentinel saved in old chunk",
+    "PASS prepare suppression keeps cell unclaimed",
+    "PASS old candidate chunk prepared with diamond sentinel and no house claim",
+    "PASS Nether level exists",
+    "PASS expected supplied 13-block-tall house",
+    "PASS candidate x/z is a named top-roof template position",
+    "PASS named roof position is candidate x, Y=127, candidate z",
+    "PASS diamond marker differs from native roof state",
+    "PASS candidate chunk is not loaded before startup backfill",
+    "PASS cell is unclaimed before startup backfill",
+    "PASS scanner loaded candidate chunk only after selecting its saved region header slot",
+    "PASS startup backfill replaced saved diamond with template roof",
+    "PASS exactly one restored lost engineer exists in the placed house: 1",
+    "PASS automatic old-region scan placed house without a player/candidate visit"
+  ],
+  "phases": {
+    "prepare": {
+      "checks": [
+        "PASS Nether level exists",
+        "PASS expected supplied 13-block-tall house",
+        "PASS candidate x/z is a named top-roof template position",
+        "PASS named roof position is candidate x, Y=127, candidate z",
+        "PASS diamond marker differs from native roof state",
+        "PASS prepare starts with no placement claim",
+        "PASS candidate and full house footprint generated in prepare phase",
+        "PASS write diamond roof sentinel",
+        "PASS candidate roof sentinel saved in old chunk",
+        "PASS prepare suppression keeps cell unclaimed",
+        "PASS old candidate chunk prepared with diamond sentinel and no house claim"
+      ],
+      "status": "PASS"
+    },
+    "startup_backfill": {
+      "checks": [
+        "PASS Nether level exists",
+        "PASS expected supplied 13-block-tall house",
+        "PASS candidate x/z is a named top-roof template position",
+        "PASS named roof position is candidate x, Y=127, candidate z",
+        "PASS diamond marker differs from native roof state",
+        "PASS candidate chunk is not loaded before startup backfill",
+        "PASS cell is unclaimed before startup backfill",
+        "PASS scanner loaded candidate chunk only after selecting its saved region header slot",
+        "PASS startup backfill replaced saved diamond with template roof",
+        "PASS exactly one restored lost engineer exists in the placed house: 1",
+        "PASS automatic old-region scan placed house without a player/candidate visit"
+      ],
+      "status": "PASS"
+    }
+  },
+  "world_and_ledger_saved": true
+}

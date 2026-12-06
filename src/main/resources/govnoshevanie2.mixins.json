@@ -3,6 +3,10 @@
   "package": "dev.govnoshevanie2.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "FimozBundleContentsMixin",
+    "FimozBundleMutableMixin",
+    "FimozBundleDisplayMixin",
+    "FimozItemStackMixin",
     "LegacyLootMenuMixin",
     "ShoeCoversEquipmentMixin",
     "ShoeCoversSlotMixin",
@@ -122,6 +126,9 @@
     "MovementSpeedAttributeMixin",
     "MovementPacketLimitMixin",
     "StrongKnockbackGraceMixin",
+    "LivingGravityAccess",
+    "KatanaMovementMixin",
+    "KatanaAttackMixin",
     "PolymerAutoHostTrafficMixin",
     "ItemEnchantmentsLevelCodecMixin",
     "ItemEnchantmentsMutableMixin",
@@ -207,7 +214,15 @@
     "LostEngineerMixin",
     "ArmorConfiguratorClickMixin",
     "AdvancedArmorDamageMixin",
-    "AdvancedArmorEnchantmentMixin"
+    "AdvancedArmorEnchantmentMixin",
+    "SurveillanceViewMixin$Connection",
+    "SurveillanceViewMixin$Presentation",
+    "SurveillanceViewMixin$Chunks",
+    "SurveillanceViewMixin$Entities",
+    "SurveillanceViewMixin$Sounds",
+    "SurveillanceViewMixin$Effects",
+    "SurveillanceViewMixin$MobPersistence",
+    "SurveillanceViewMixin$TrackingMap"
   ],
   "injectors": {
     "defaultRequire": 1

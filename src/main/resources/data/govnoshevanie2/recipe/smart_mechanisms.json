@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "324",
+    "859",
+    "617"
+  ],
+  "key": {
+    "1": "govnoshevanie2:steel_block",
+    "2": "govnoshevanie2:silicon_ball",
+    "3": "minecraft:comparator",
+    "4": "minecraft:repeater",
+    "5": "govnoshevanie2:mechanism_heart",
+    "6": "minecraft:hopper",
+    "7": "minecraft:lodestone",
+    "8": "minecraft:crafter",
+    "9": "minecraft:observer"
+  },
+  "result": {
+    "id": "govnoshevanie2:smart_mechanisms"
+  }
+}

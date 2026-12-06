@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_dye",
+  "category": "misc",
+  "group": "govnoshevanie2:dyed_fimoz",
+  "target": "govnoshevanie2:fimoz",
+  "dye": "#minecraft:dyes",
+  "result": {"id": "govnoshevanie2:fimoz"}
+}
