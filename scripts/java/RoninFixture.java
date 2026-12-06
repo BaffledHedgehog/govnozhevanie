@@ -231,6 +231,8 @@ public final class RoninFixture implements ModInitializer {
                     for (var id : List.copyOf(group.clones)) {
                         if (!(level.getEntity(id) instanceof Enderman clone)) continue;
                         require(clone.getMaxHealth() == 1, "shadow clones have one health");
+                        require(Math.abs(clone.getAttributeValue(Attributes.MOVEMENT_SPEED) - .375) < 1e-8,
+                                "shadow clone movement is 1.25 times vanilla Enderman speed");
                         Vec3 before = clone.position();
                         require(!clone.teleport(before.x + 1, before.y, before.z), "clone cannot teleport");
                         clone.hurtServer(level, level.damageSources().playerAttack(player), 100);
@@ -357,8 +359,11 @@ public final class RoninFixture implements ModInitializer {
         var phases=new Ronin.Phase[]{Ronin.Phase.IDLE,Ronin.Phase.DRAW,Ronin.Phase.STANCE,Ronin.Phase.SLASH,
                 Ronin.Phase.DASH_CHARGE,Ronin.Phase.DASH,Ronin.Phase.STORM,Ronin.Phase.MELEE,Ronin.Phase.CHASE,Ronin.Phase.IDLE};
         int[] duration={24,20,8,3,20,3,24,18,22,24};
+        if(Boolean.getBoolean("gv2.roninBeltTour")){
+            phases=new Ronin.Phase[]{Ronin.Phase.IDLE,Ronin.Phase.CHASE,Ronin.Phase.IDLE};duration=new int[]{24,22,24};
+        }
         int cycle=java.util.Arrays.stream(duration).sum();
-        if(tourTick>=cycle*8){require(true,"eight viewing angles cover drawing, attacks, sheathing and real movement");finish(null);return;}
+        if(tourTick>=cycle*8){require(true,Boolean.getBoolean("gv2.roninBeltTour")?"eight viewing angles cover authored belt placement and running":"eight viewing angles cover drawing, attacks, sheathing and real movement");finish(null);return;}
         int view=tourTick/cycle,local=tourTick%cycle,part=0;
         while(local>=duration[part])local-=duration[part++];
         if(tourTick%cycle==0)ronin.snapTo(8.5,160,20.5,0,0);

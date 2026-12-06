@@ -47,7 +47,19 @@ public final class WorldDecayProbe implements ModInitializer {
     private final BlockPos base=new BlockPos(2_001_032,250,8);
     private final int[] profileDistances={100_000,150_000,200_000,300_000,500_000,2_000_000,29_998_000};
     private final List<Map<String,Object>> profiles=new ArrayList<>();
-    private final List<String> columns=new ArrayList<>();private int profileIndex,columnIndex;
+    private final List<String> columns=new ArrayList<>();
+    private final String[] bandNames={"below0","0_63","64_127","128_255","256_plus"};
+    private final long[][] bandTotals=new long[bandNames.length][5];
+    public static final ScopedValue<double[][]> INPUT_DENSITY=ScopedValue.newInstance();
+    private final double[][] inputDensity=new double[5][4];
+    public static void recordInput(int y,double density){
+        if(!INPUT_DENSITY.isBound())return;
+        int band=y<0?0:y<64?1:y<128?2:y<256?3:4;
+        var stats=INPUT_DENSITY.get()[band];
+        if(stats[2]==0){stats[0]=density;stats[1]=density;}else{stats[0]=Math.min(stats[0],density);stats[1]=Math.max(stats[1],density);}
+        stats[2]++;if(density==0)stats[3]++;
+    }
+    private int profileIndex,columnIndex;
     private final Map<BlockPos,BlockState> old=new LinkedHashMap<>();
     private final List<Entity> owned=new ArrayList<>();private final List<String> checks=new ArrayList<>();
     private boolean oldForce;private Boolean oldWaterMark,oldBedrockMark;private LevelChunk chunk;
@@ -71,19 +83,42 @@ public final class WorldDecayProbe implements ModInitializer {
         if(profileIndex==profileDistances.length)return true;
         var generator=(NoiseBasedChunkGenerator)level.getChunkSource().getGenerator();
         var spawn=server.overworld().getRespawnData().pos();
-        // Eight native noise columns per tick; no chunks are loaded by getBaseColumn.
+        // Eight native altered/baseline column pairs per tick; no chunks are loaded.
         for(int batch=0;batch<8 && columnIndex<256;batch++,columnIndex++){
-            int x=spawn.getX()+profileDistances[profileIndex]+columnIndex*4;
-            var column=generator.getBaseColumn(x,spawn.getZ()+8,level,level.getChunkSource().randomState());
+            int x=spawn.getX()+profileDistances[profileIndex]+(columnIndex%16)*64;
+            int z=spawn.getZ()+8+(columnIndex/16)*64;
+            var column=ScopedValue.where(INPUT_DENSITY,inputDensity).call(()->generator.getBaseColumn(x,z,level,level.getChunkSource().randomState()));
+            var baseline=generator.getBaseColumn(x,z,LevelHeightAccessor.create(level.getMinY(),level.getHeight()),level.getChunkSource().randomState());
             var row=new StringBuilder(level.getHeight());
             for(int y=level.getMinY();y<level.getMaxY();y++){
                 var state=column.getBlock(y);
                 row.append(state.isAir()?'.':state.getFluidState().isEmpty()?'S':state.getFluidState().is(net.minecraft.tags.FluidTags.WATER)?'W':'L');
+                int band=band(y);
+                if(band>=0){
+                    var vanilla=baseline.getBlock(y);
+                    bandTotals[band][0]++;
+                    if(!state.isAir())bandTotals[band][1]++;
+                    if(!vanilla.isAir())bandTotals[band][2]++;
+                    if(!state.equals(vanilla))bandTotals[band][3]++;
+                    boolean alteredSolid=!state.isAir() && state.getFluidState().isEmpty();
+                    boolean vanillaSolid=!vanilla.isAir() && vanilla.getFluidState().isEmpty();
+                    if(alteredSolid!=vanillaSolid)bandTotals[band][4]++;
+                }
             }
             columns.add(row.toString());
         }
         if(columnIndex==256){
-            profiles.add(Map.of("distance",profileDistances[profileIndex],"columns",List.copyOf(columns)));
+            var bands=new LinkedHashMap<String,Object>();
+            var nativeDensity=new LinkedHashMap<String,Object>();
+            for(int i=0;i<bandNames.length;i++){
+                bands.put(bandNames[i],Map.of("cells",bandTotals[i][0],"alteredNonAir",bandTotals[i][1],
+                        "vanillaNonAir",bandTotals[i][2],"changedStates",bandTotals[i][3],
+                        "changedSolidity",bandTotals[i][4]));
+                Arrays.fill(bandTotals[i],0);
+                nativeDensity.put(bandNames[i],Map.of("min",inputDensity[i][0],"max",inputDensity[i][1],"count",inputDensity[i][2],"zeros",inputDensity[i][3]));
+                Arrays.fill(inputDensity[i],0);
+            }
+            profiles.add(Map.of("distance",profileDistances[profileIndex],"columns",List.copyOf(columns),"bands",bands,"inputDensity",nativeDensity));
             columns.clear();columnIndex=0;profileIndex++;
             if(profileIndex==profileDistances.length){
                 var path=Path.of(System.getProperty("gv2.edgeReport")).resolveSibling("world-decay-profiles.json");
@@ -97,10 +132,25 @@ public final class WorldDecayProbe implements ModInitializer {
                         if(rows.stream().allMatch(row->row.charAt(index)=='.'))uniformAir++;
                     }
                     require(distance<400_000 || uniformAir==0,"native 1024-block underground profile has no continuous horizontal air slice at "+distance+": "+uniformAir);
+                    int rowBelow=255-level.getMinY(),rowAbove=256-level.getMinY(),solidsBelow=0,solidsAbove=0;
+                    for(var row:rows){if(row.charAt(rowBelow)=='S')solidsBelow++;if(row.charAt(rowAbove)=='S')solidsAbove++;}
+                    require(Math.abs(solidsAbove-solidsBelow)<=rows.size()*.08,
+                            "native terrain has no Y256 solid sky shelf at "+distance+": "+solidsBelow+" to "+solidsAbove);
+                    if(distance>=200_000){
+                        @SuppressWarnings("unchecked") var measured=(Map<String,Map<String,Long>>)profile.get("bands");
+                        for(String band:bandNames){
+                            var metrics=measured.get(band);
+                            if(metrics.get("vanillaNonAir")>0)
+                                require(metrics.get("changedSolidity")>0,"native altered-vs-vanilla columns show no solid/air terrain change in occupied band "+band+" at "+distance);
+                        }
+                    }
                 }
             }
         }
         return false;
+    }
+    private int band(int y){
+        if(y<0)return 0;if(y<64)return 1;if(y<128)return 2;if(y<256)return 3;if(y>=256)return 4;return -1;
     }
     private void run() throws Exception {
         var ops=level.registryAccess().createSerializationContext(JsonOps.INSTANCE);

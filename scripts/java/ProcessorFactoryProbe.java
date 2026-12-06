@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.nbt.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
@@ -108,41 +109,165 @@ public final class ProcessorFactoryProbe implements ModInitializer {
         try{var report=Map.of("status",error.isEmpty()?"PASS":"FAIL","checks",checks,"error",error);String json=new GsonBuilder().setPrettyPrinting().create().toJson(report);Files.writeString(Path.of(System.getProperty("gv2.processorReport")),json);System.out.println("PROCESSOR_FACTORY_PROBE "+json);}catch(Exception failure){throw new RuntimeException(failure);}
     });}
     private void checkTrades(ServerLevel world){
+            checkMerchantCostWire(world);
+            checkCookedCodPromotion(world);
+            checkEngineerFoodBookPrices(world);
             Villager villager=new Villager(EntityTypes.VILLAGER,world);var tag=new CompoundTag();LostEngineer.prepareSummon(tag);villager.load(TagValueInput.create(ProblemReporter.DISCARDING,world.registryAccess(),tag));
         try{
-            require(LostEngineer.isEngineer(villager),"explicit engineer selection");int[] count={0,3,7,13,16,17};
+            require(LostEngineer.isEngineer(villager),"explicit engineer selection");int[] count={0,3,7,15,18,20};
             for(int level=1;level<=5;level++){
                 villager.setVillagerData(villager.getVillagerData().withLevel(level).withProfession(world.registryAccess(),VillagerProfession.NONE));
                 require(villager.getVillagerData().profession().is(VillagerProfession.TOOLSMITH),"profession cannot be lost without workstation");
                 if(level>1)LostEngineer.addLevel(villager,world);
                 var offers=villager.getOffers();require(offers.size()==count[level],"native tier offers "+level+" count "+offers.size());
-                for(var offer:offers)require(offer.getMaxUses()==12 && offer.getXp()>0,"native trade limits and XP");
+                for(var offer:offers)require(offer.getMaxUses()==12 && offer.getXp()>0,"native trade limits and XP: tier="+level+" result="+offer.getResult()+" uses="+offer.getMaxUses()+" xp="+offer.getXp());
             }
             var savedOffer=villager.getOffers().getFirst();var savedAccess=(StoryOfferFactory)(Object)savedOffer;
             savedOffer.setSpecialPriceDiff(-8);savedAccess.gv2$setPriceMultiplier(.25f);StoryTrades.resetStoryPrices(villager);
             require(villager.getOffers().stream().allMatch(o->o.getSpecialPriceDiff()==0 && ((StoryOfferFactory)(Object)o).gv2$getPriceMultiplier()==0),"saved engineer offers retain declared prices after reputation and demand updates");
-            var book=villager.getOffers().stream().filter(o->o.getResult().is(Items.KNOWLEDGE_BOOK)).toList();require(book.size()==6,"six unlock books including smart mechanisms, life mask, camera and tracking bug");
-            require(villager.getOffers().getLast().getResult().is(Content.UNREACHABLE_GEM),"master reward");
+            var book=villager.getOffers().stream().filter(o->o.getResult().is(Items.KNOWLEDGE_BOOK)).toList();require(book.size()==8,"eight unlock books including advanced armor and its configurator");
+            require(villager.getOffers().stream().anyMatch(offer->offer.getResult().is(Content.UNREACHABLE_GEM)),"master gem reward");
+            require(villager.getOffers().stream().anyMatch(offer->offer.getResult().is(Items.ELYTRA)
+                    && offer.getResult().getCount()==1 && offer.getItemCostA().item().value()==Content.UNREACHABLE_GEM
+                    && offer.getItemCostA().count()==16),"master sells one elytra for sixteen unreachable gems");
             for(var offer:villager.getOffers())offer.increaseUses();villager.restock();require(villager.getOffers().stream().allMatch(o->o.getUses()==0),"native restock resets uses");
             var preserved=villager.getOffers().getFirst();preserved.increaseUses();int preservedUses=preserved.getUses();
-            var recentBooks=Set.of("smart_mechanisms","life_factor_masker","tracking_bug","surveillance_camera");
+            var recentBooks=Set.of("smart_mechanisms","life_factor_masker","tracking_bug","surveillance_camera","advanced_helmet","armor_configurator");
             villager.getOffers().removeIf(o->o.getResult().is(Items.KNOWLEDGE_BOOK) && o.getResult().get(DataComponents.RECIPES)!=null
                     && o.getResult().get(DataComponents.RECIPES).stream().anyMatch(recipe->recentBooks.contains(recipe.identifier().getPath())));
             LostEngineer.reconcileOffers(villager,world);int restoredCount=villager.getOffers().size();
             var restoredRecipes=new HashSet<String>();for(var offer:villager.getOffers())if(offer.getResult().is(Items.KNOWLEDGE_BOOK)){
                 var recipes=offer.getResult().get(DataComponents.RECIPES);if(recipes!=null)recipes.forEach(recipe->restoredRecipes.add(recipe.identifier().getPath()));
             }
-            require(villager.getOffers().stream().filter(o->o.getResult().is(Items.KNOWLEDGE_BOOK)).count()==6 && restoredRecipes.containsAll(recentBooks),"missing saved engineer book offers are restored");
+            require(villager.getOffers().stream().filter(o->o.getResult().is(Items.KNOWLEDGE_BOOK)).count()==8 && restoredRecipes.containsAll(recentBooks),"missing saved engineer book offers are restored");
             var stale=villager.getOffers().getFirst();int expectedPrice=stale.getBaseCostA().getCount();var expectedName=stale.getResult().get(DataComponents.CUSTOM_NAME);
             var staleResult=stale.getResult().copy();staleResult.set(DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("old fixture result"));
-            villager.getOffers().set(0,StoryOfferFactory.govnoshevanie2$offer(new net.minecraft.world.item.trading.ItemCost(stale.getBaseCostA().getItem(),64),stale.getItemCostB(),staleResult,stale.getUses(),stale.getMaxUses(),stale.shouldRewardExp(),-5,stale.getXp(),.25f,stale.getDemand()));
+            villager.getOffers().set(0,StoryOfferFactory.govnoshevanie2$offer(new net.minecraft.world.item.trading.ItemCost(stale.getBaseCostA().getItem(),64),stale.getItemCostB(),staleResult,stale.getUses(),stale.getMaxUses(),stale.shouldRewardExp(),-5,stale.getDemand(),.25f,stale.getXp()));
             LostEngineer.reconcileOffers(villager,world);
             var preservedNow=villager.getOffers().stream().filter(o->o.getResult().getItem()==preserved.getResult().getItem() && java.util.Objects.equals(o.getResult().get(DataComponents.RECIPES),preserved.getResult().get(DataComponents.RECIPES))).findFirst().orElseThrow();
             var refreshedNow=villager.getOffers().stream().filter(o->o.getResult().getItem()==stale.getResult().getItem() && java.util.Objects.equals(o.getResult().get(DataComponents.RECIPES),stale.getResult().get(DataComponents.RECIPES))).findFirst().orElseThrow();
             require(villager.getOffers().size()==restoredCount && preservedNow.getUses()==preservedUses,"offer reconciliation is idempotent and preserves saved offer uses");
             require(refreshedNow.getBaseCostA().getCount()==expectedPrice && java.util.Objects.equals(refreshedNow.getResult().get(DataComponents.CUSTOM_NAME),expectedName),"saved engineer receives updated prices and result components");
-            checks.add("all 17 native datapack engineer trades, six recipe books, saved-book reconciliation, five levels, workstation independence and native restock");
+            checks.add("all 20 native datapack engineer trades, eight recipe books, saved-book reconciliation, five levels, workstation independence and native restock");
         }finally{villager.discard();}
+    }
+    private void checkMerchantCostWire(ServerLevel world){
+        var offers=new net.minecraft.world.item.trading.MerchantOffers();
+        offers.add(new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.RABBIT_STEW,8),
+                new ItemStack(Items.EMERALD),12,1,0.0F));
+        offers.add(new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.BEETROOT_SOUP,16),
+                new ItemStack(Items.EMERALD),12,1,0.0F));
+        var serverCost=offers.getFirst().getItemCostA();
+        var buffer=new RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),world.registryAccess());
+        try{
+            net.minecraft.world.item.trading.MerchantOffers.STREAM_CODEC.encode(buffer,offers);
+            buffer.readerIndex(0);
+            var clientOffers=net.minecraft.world.item.trading.MerchantOffers.STREAM_CODEC.decode(buffer);
+            for(int i=0;i<2;i++){
+                var displayed=clientOffers.get(i).getCostA();
+                require(displayed.getCount()==(i==0?8:16) && displayed.getMaxStackSize()==64,
+                        "merchant cost wire view retains full stack count for nonstackable vanilla item "+i);
+                require(Integer.valueOf(64).equals(clientOffers.get(i).getItemCostA().components().asPatch()
+                        .split().added().get(DataComponents.MAX_STACK_SIZE)),"wire explicitly carries stack size independent of client item defaults "+i);
+            }
+            require(serverCost.components().isEmpty() && offers.getFirst().getItemCostA().components().isEmpty(),
+                    "merchant wire display components do not mutate server-side item matching");
+            checks.add("merchant offer wire view carries stack-size override without changing server cost predicates");
+        }finally{buffer.release();}
+    }
+    private void checkCookedCodPromotion(ServerLevel world){
+        Villager villager=new Villager(EntityTypes.VILLAGER,world);
+        try{
+            var tag=new CompoundTag();LostEngineer.prepareSummon(tag);villager.load(TagValueInput.create(ProblemReporter.DISCARDING,world.registryAccess(),tag));
+            villager.setVillagerData(villager.getVillagerData().withLevel(3).withProfession(world.registryAccess(),VillagerProfession.TOOLSMITH));
+            LostEngineer.addLevel(villager,world);
+            var offer=villager.getOffers().stream().filter(o->o.getResult().is(Items.SAND)
+                    && o.getResult().getCount()==16 && o.getItemCostA().item().value()==Items.COOKED_COD
+                    && o.getItemCostA().count()==6).findFirst().orElseThrow();
+            require(offer.getXp()==10,"cooked-cod-to-sand offer awards its declared ten villager XP");
+            var negativeDemand=StoryOfferFactory.govnoshevanie2$offer(offer.getItemCostA(),offer.getItemCostB(),offer.getResult(),
+                    2,12,true,-3,-9,.25f,10);
+            require(negativeDemand.getDemand()==-9 && negativeDemand.getSpecialPriceDiff()==-3 && negativeDemand.getXp()==10,
+                    "native offer constructor keeps special price, demand and XP in distinct fields");
+            villager.getOffers().set(villager.getOffers().indexOf(offer),negativeDemand);LostEngineer.reconcileOffers(villager,world);
+            offer=villager.getOffers().stream().filter(o->o.getResult().is(Items.SAND)).findFirst().orElseThrow();
+            require(offer.getDemand()==-9 && offer.getXp()==10 && offer.getUses()==2,
+                    "saved negative demand never becomes negative XP when engineer trades are rebuilt");
+            villager.setVillagerXp(VillagerData.getMaxXpPerLevel(3)-offer.getXp());
+            int before=villager.getVillagerXp();villager.notifyTrade(offer);int after=villager.getVillagerXp();
+            require(before==140 && after==150 && villager.getVillagerData().level()==4,
+                    "native cooked-cod trade increases cumulative XP through level-3 promotion despite a reset progress bar");
+            checks.add("cooked cod 6 for sand 16 adds ten cumulative villager XP; level-up resets only the relative bar");
+        }finally{villager.discard();}
+    }
+    private void checkEngineerFoodBookPrices(ServerLevel world){
+        Villager villager=new Villager(EntityTypes.VILLAGER,world);
+        try{
+            var tag=new CompoundTag();LostEngineer.prepareSummon(tag);villager.load(TagValueInput.create(ProblemReporter.DISCARDING,world.registryAccess(),tag));
+            for(int tier=1;tier<=3;tier++){
+                villager.setVillagerData(villager.getVillagerData().withLevel(tier).withProfession(world.registryAccess(),VillagerProfession.TOOLSMITH));
+                LostEngineer.addLevel(villager,world);
+            }
+            var prepared=Set.of(Items.COOKED_BEEF,Items.COOKED_PORKCHOP,Items.COOKED_MUTTON,Items.COOKED_CHICKEN,
+                    Items.COOKED_RABBIT,Items.COOKED_COD,Items.COOKED_SALMON,Items.BAKED_POTATO,Items.BREAD,
+                    Items.COOKIE,Items.PUMPKIN_PIE,Items.CAKE,Items.DRIED_KELP,Items.MUSHROOM_STEW,
+                    Items.RABBIT_STEW,Items.BEETROOT_SOUP);
+            var randomBooks=List.of("tracking_bug","surveillance_camera","life_factor_masker","advanced_helmet","armor_configurator");
+            require(recipeOffer(villager,"advanced_helmet").getResult().get(DataComponents.RECIPES).stream()
+                    .map(key->key.identifier().getPath()).collect(java.util.stream.Collectors.toSet())
+                    .equals(Set.of("advanced_helmet","advanced_chestplate","advanced_leggings","advanced_boots")),
+                    "single level-three book unlocks all four advanced armor recipes");
+            for(String recipe:randomBooks){
+                var offer=recipeOffer(villager,recipe);
+                require(prepared.contains(offer.getItemCostA().item().value())
+                                && offer.getItemCostA().count()>=1 && offer.getItemCostA().count()<=2,
+                        "recipe book "+recipe+" has a prepared-food price of one or two");
+                offer.increaseUses();
+                var item=offer.getItemCostA().item().value();int count=offer.getItemCostA().count();
+                LostEngineer.reconcileOffers(villager,world);
+                var first=recipeOffer(villager,recipe);
+                LostEngineer.reconcileOffers(villager,world);
+                var second=recipeOffer(villager,recipe);
+                require(first.getItemCostA().item().value()==item && first.getItemCostA().count()==count
+                                && second.getItemCostA().item().value()==item && second.getItemCostA().count()==count
+                                && first.getUses()==1 && second.getUses()==1,
+                        "recipe book "+recipe+" retains its prepared-food price and uses through repeated reconciliation");
+            }
+            var legacy=recipeOffer(villager,"tracking_bug");
+            villager.getOffers().set(villager.getOffers().indexOf(legacy),StoryOfferFactory.govnoshevanie2$offer(
+                    new net.minecraft.world.item.trading.ItemCost(Items.RABBIT_STEW,64),legacy.getItemCostB(),
+                    legacy.getResult().copy(),legacy.getUses(),legacy.getMaxUses(),legacy.shouldRewardExp(),
+                    legacy.getSpecialPriceDiff(),legacy.getDemand(),legacy.getPriceMultiplier(),legacy.getXp()));
+            LostEngineer.reconcileOffers(villager,world);
+            var migrated=recipeOffer(villager,"tracking_bug");var migratedItem=migrated.getItemCostA().item().value();int migratedCount=migrated.getItemCostA().count();
+            require(migrated.getUses()==1 && prepared.contains(migratedItem) && migratedCount>=1 && migratedCount<=2
+                            && !(migratedItem==Items.RABBIT_STEW && migratedCount==64),
+                    "legacy rabbit-stew stack price migrates once to a valid prepared-food price");
+            LostEngineer.reconcileOffers(villager,world);var migratedAgain=recipeOffer(villager,"tracking_bug");
+            require(migratedAgain.getItemCostA().item().value()==migratedItem && migratedAgain.getItemCostA().count()==migratedCount
+                            && migratedAgain.getUses()==1,"migrated food price and uses persist on later reconciliation");
+
+            requireTrade(villager,"silicon_smelter",Items.RABBIT_STEW,8);
+            requireTrade(villager,"microprocessor_factory",Items.BEETROOT_SOUP,16);
+            var cod=villager.getOffers().stream().filter(offer->offer.getResult().is(Items.SAND)
+                    && offer.getResult().getCount()==16 && offer.getItemCostA().item().value()==Items.COOKED_COD).findFirst().orElseThrow();
+            require(cod.getItemCostA().item().value()==Items.COOKED_COD && cod.getItemCostA().count()==6
+                            && cod.getResult().is(Items.SAND) && cod.getResult().getCount()==16,
+                    "explicit cooked-cod and sand trade price remains six for sixteen");
+            checks.add("food-priced recipe books persist one-time randomized prices and legacy migration; explicit trades retain declared costs");
+        }finally{villager.discard();}
+    }
+    private static net.minecraft.world.item.trading.MerchantOffer recipeOffer(Villager villager,String recipe){
+        return villager.getOffers().stream().filter(offer->{
+            var recipes=offer.getResult().get(DataComponents.RECIPES);
+            return offer.getResult().is(Items.KNOWLEDGE_BOOK) && recipes!=null
+                    && recipes.stream().anyMatch(key->key.identifier().getPath().equals(recipe));
+        }).findFirst().orElseThrow(()->new AssertionError("missing engineer recipe offer "+recipe));
+    }
+    private static void requireTrade(Villager villager,String recipe,Item input,int count){
+        var offer=recipeOffer(villager,recipe);
+        require(offer.getItemCostA().item().value()==input && offer.getItemCostA().count()==count,
+                "explicit recipe trade "+recipe+" keeps its declared input cost");
     }
     private void checkPackagedStructure(ServerLevel world,BlockPos controller,Map<BlockPos,BlockState> original,ListTag blocks,List<BlockState> states,BlockPos anchor,long time){
         var cleanup=new HashSet<BlockPos>();var initialController=world.getBlockState(controller);

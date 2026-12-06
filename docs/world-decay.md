@@ -2,7 +2,8 @@
 
 Default scope: the Overworld. Distance is horizontal Euclidean distance from the
 Overworld's current world-spawn position, not the player's bed. The Nether and
-End retain their existing rules. No deployment is implied by building this patch.
+End retain their existing terrain rules. Structure frequency scaling is separate
+and applies in every dimension. No deployment is implied by building this patch.
 
 ## Runtime and old chunks
 
@@ -70,12 +71,17 @@ before the piece count limit is reached; it does not depend on wall-clock timing
 Non-jigsaw structures do not have a puzzle depth and keep their native layout.
 
 Terrain uses the native density/aquifer pipeline, with additional seeded,
-C2-continuous world-coordinate value noise. Roughness grows by 0.004 per 40,000
-blocks; native carving ellipsoid radii grow by 2% per 15,000 blocks, up to 16 times.
+C2-continuous world-coordinate value noise across the whole build height.
+Its dimensionless amplitude is `8 * (1 - exp(-distance / 400000))`.
+The perturbation scales with the absolute native density, so a weak native sky
+density above Y=256 cannot form a stone shelf while the more negative band below
+it remains empty. Only the upper 32 blocks have a smooth sky taper; a bottom
+taper must not restore a solid vanilla floor. There is no Y=256 branch.
+Native carving ellipsoid radii grow by 2% per 15,000 blocks, up to 16 times.
 After 200,000 blocks, underground density gradually blends into a three-dimensional
 island field; radial blending completes at 400,000 blocks. Vertical blending
 covers 32 blocks below sea level + 8. Deep island voids are air rather than a
-continuous lava floor. The sky envelope remains; there is no restored horizontal
+continuous lava floor. The build-limit envelope remains; there is no restored horizontal
 vanilla floor or uniform negative cave-density offset producing an air slice.
 All growth is continuous between those distances. Biome and climate sampling is unchanged. Existing
 terrain is not regenerated or retroactively reshaped; water migration is separate.
@@ -90,6 +96,25 @@ rock. Generation wrappers hold only immutable lexical scopes and write no
 additional chunks.
 
 ## Structures and inhabitants
+
+Structure frequency has the continuous target multiplier
+`1.5^(distance / 100000)`: 1.5 at 100k, 2.25 at 200k, 3.375 at 300k.
+All native structure placement types use the same deterministic candidates in
+generation and `/locate`, including the asynchronous locator and exploration maps.
+Random-spread placement first increases its native frequency up to one, then
+adds sites inside its original grid cells. Biome requirements, exclusion zones,
+structure interactions and native minimum separation remain in force. Thus the
+actual rate saturates at the available spacing; the target is not a promise of
+unlimited overlapping structures. There are at most 16 subcells per axis.
+Strongholds retain the native ring range and preferred biomes; their shared
+cached ring list gains deterministic sites, with at most 4,095 additions.
+The immutable origin is captured per dimension's generator state: world spawn
+in the Overworld, converted by the dimension coordinate scale elsewhere.
+
+At 200k, a plains village's depth limit is 46 instead of 6, but its spatial limit
+is still 128 blocks from its start. Approximately 256 blocks across is a bound,
+not an expected diameter: terminated pools, collision and work budgets can end a
+village much earlier. Existing villages are not rebuilt.
 
 Ordinary block spawners mutate with probability `min(1, distance / 400000)`.
 The chosen registry mob type is uniform across all native mob categories,

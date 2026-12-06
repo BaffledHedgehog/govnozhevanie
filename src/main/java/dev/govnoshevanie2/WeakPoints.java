@@ -2,7 +2,6 @@ package dev.govnoshevanie2;
 
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import net.fabricmc.fabric.api.event.lifecycle.v1.*;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -33,8 +32,6 @@ public final class WeakPoints {
     private WeakPoints() {}
 
     public static void initialize() {
-        UseBlockCallback.EVENT.register((player, world, hand, hit) -> player.getItemInHand(hand).is(Content.GOODWILL_SCEPTER)
-                ? use(player, hand) : InteractionResult.PASS);
         UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> player.getItemInHand(hand).is(Content.GOODWILL_SCEPTER)
                 ? use(player, hand) : InteractionResult.PASS);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -96,9 +93,10 @@ public final class WeakPoints {
         int power = BloodWandItem.enchantment(stack, caster, Enchantments.POWER);
         int fortune = BloodWandItem.enchantment(stack, caster, Enchantments.FORTUNE);
         int knockback = BloodWandItem.enchantment(stack, caster, Enchantments.KNOCKBACK);
+        float scale=AdvancedEnchantmentResistance.scale(target);
         int count = 1;
-        for (int i = 0; i < fortune; i++) if (caster.getRandom().nextBoolean()) count++;
-        MARKS.put(target, new MarkSet(target, 1200L + 60L * efficiency, 2 + .3F * power,
+        for (int i = 0; i < fortune; i++) if (scale==1?caster.getRandom().nextBoolean():caster.getRandom().nextFloat()<.5F*scale) count++;
+        MARKS.put(target, new MarkSet(target, 1200L + Math.round(60.0 * efficiency * scale), 2 + .3F * power,
                 (int) Math.min(Integer.MAX_VALUE, 20L + 20L * knockback), count));
         return true;
     }
@@ -153,7 +151,8 @@ public final class WeakPoints {
             double distance = center.distanceToSqr(ray.start.add(direction.scale(fraction)));
             if (distance < best) { closest = mark; best = distance; }
         }
-        return closest == null ? null : new Hit(target, closest, set.multiplier, set.stunTicks);
+        return closest == null ? null : new Hit(target, closest, AdvancedEnchantmentResistance.delta(target,2,set.multiplier),
+                20+Math.round((set.stunTicks-20)*AdvancedEnchantmentResistance.scale(target)));
     }
     public static void consume(Hit hit) {
         var set = MARKS.get(hit.target);

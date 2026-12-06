@@ -51,9 +51,13 @@ public final class WorldDecayRules {
 
     public static double densityOffset(long seed, int x, int y, int z, double distance, int minY, int maxY) {
         if (distance <= 0) return 0;
-        // Never restore a horizontal vanilla floor underneath the distorted field.
-        double envelope = Math.min(1, Math.max(0, (maxY - y - 16) / 64.0));
-        double roughness = .004 * distance / 40_000;
+        // Fade only into the sky. A bottom taper would restore a horizontal
+        // vanilla stone floor after the distant bedrock has been removed.
+        double envelope = smooth(Math.clamp((maxY - 1 - y) / 32.0, 0, 1));
+        // A dimensionless distortion, applied relative to native density below.
+        // A fixed additive density would fill the weak native sky band above Y256
+        // long before it could alter the denser negative band immediately below it.
+        double roughness = 8.0 * -Math.expm1(-distance / 400_000.0);
         double terrain = noise(seed, x / 48.0, y / 40.0, z / 48.0)
                 + .35 * noise(seed ^ 0x24af957dd71e9c03L, x / 12.0, y / 16.0, z / 12.0);
         return envelope * roughness * terrain;
@@ -66,7 +70,7 @@ public final class WorldDecayRules {
     }
 
     public static double terrainDensity(long seed,int x,int y,int z,double distance,int minY,int maxY,int seaLevel,double vanilla){
-        double normal=vanilla+densityOffset(seed,x,y,z,distance,minY,maxY);
+        double normal=vanilla+Math.abs(vanilla)*densityOffset(seed,x,y,z,distance,minY,maxY);
         double blend=islandBlend(distance,y,seaLevel);
         if(blend==0)return normal;
         double islands=(.75*noise(seed^0x73c7d167efecab39L,x/64.0,y/24.0,z/64.0)

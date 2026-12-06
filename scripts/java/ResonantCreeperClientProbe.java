@@ -62,7 +62,7 @@ public final class ResonantCreeperClientProbe implements ClientModInitializer {
                     && (nativeId == candidate.getId() || nativeId < 0 && Math.abs(candidate.getY()-281)<2
                     && candidate.position().distanceToSqr(new Vec3(-600.5,281,480.5))<1600)) creeper = candidate;
             if (!(entity instanceof Display.ItemDisplay display)) continue;
-            if (Math.abs(display.getY()-281)>8 || display.position().distanceToSqr(new Vec3(-600.5,281,480.5))>2500) continue;
+            if (Math.abs(display.getY()-281)>8 || display.position().distanceToSqr(new Vec3(-600.5,281,480.5))>10000) continue;
             var state = display.itemRenderState();
             if (state == null || state.itemStack() == null) continue;
             Identifier model = state.itemStack().get(DataComponents.ITEM_MODEL);

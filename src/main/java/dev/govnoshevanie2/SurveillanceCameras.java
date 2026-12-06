@@ -92,13 +92,6 @@ public final class SurveillanceCameras {
             else message(serverPlayer, "invalid_target");
             return InteractionResult.SUCCESS;
         });
-        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-            var paired=pairUse(player,hand);if(paired.consumesAction())return paired;
-            if(player instanceof ServerPlayer serverPlayer && player.getItemInHand(hand).is(Content.SURVEILLANCE_CAMERA)) {
-                use(serverPlayer,hand);return InteractionResult.SUCCESS;
-            }
-            return InteractionResult.PASS;
-        });
         UseItemCallback.EVENT.register(SurveillanceCameras::pairUse);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> { MENUS.remove(handler.player); RemoteSurveillanceView.stop(handler.player); });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -224,7 +217,6 @@ public final class SurveillanceCameras {
         switch (tag.getStringOr("action", "")) {
             case "export" -> { var card = new ItemStack(Content.ENTITY_TRACKING_CARD); card.set(CARD, id); player.getInventory().placeItemBackInInventory(card, net.minecraft.util.Prediction.SERVER_ONLY); sync(player); MENUS.remove(player); message(player, "exported"); }
             case "watch" -> {
-                if (!link.position().dimension().equals(player.level().dimension())) { message(player, "other_dimension"); return; }
                 MENUS.remove(player); RemoteSurveillanceView.start(player, link);
             }
             default -> { }

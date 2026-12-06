@@ -5,7 +5,6 @@ import eu.pb4.polymer.virtualentity.api.attachment.ManualAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
@@ -32,7 +31,6 @@ public final class Resonance {
     private static final IdentityHashMap<ServerPlayer,Session> ACTIVE=new IdentityHashMap<>();
     private Resonance(){}
     public static void initialize(){
-        UseBlockCallback.EVENT.register((player,level,hand,hit)->player.getItemInHand(hand).is(Content.RESONATOR)?use(player,hand):InteractionResult.PASS);
         UseEntityCallback.EVENT.register((player,level,hand,entity,hit)->player.getItemInHand(hand).is(Content.RESONATOR)?use(player,hand):InteractionResult.PASS);
         ServerTickEvents.END_SERVER_TICK.register(server->{
             var iterator=ACTIVE.entrySet().iterator();

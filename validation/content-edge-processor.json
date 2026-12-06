@@ -1,12 +1,16 @@
 {
-  "status": "PASS",
-  "error": "",
   "checks": [
     "silicon: 300 energy x60 ticks, gap reset, preserved inputs, save/reload and one output",
     "packaged factory template has its controller, smart mechanisms, and valid transformed cells/facing in all four rotations",
     "actual packaged factory structure assembles in four orientations and invalidates/restores on a smart-mechanism change",
     "template controller anchor, construction change invalidation and four concurrent recipes with exact stock/energy accounting",
-    "all 17 native datapack engineer trades, six recipe books, saved-book reconciliation, five levels, workstation independence and native restock"
+    "merchant offer wire view carries stack-size override without changing server cost predicates",
+    "cooked cod 6 for sand 16 adds ten cumulative villager XP; level-up resets only the relative bar",
+    "food-priced recipe books persist one-time randomized prices and legacy migration; explicit trades retain declared costs",
+    "all 20 native datapack engineer trades, eight recipe books, saved-book reconciliation, five levels, workstation independence and native restock"
   ],
+  "error": "",
+  "status": "PASS",
+  "tested_mod_sha256": "9d3e223e2ac9fc7c87e4b4ac9c2b84ce39a2586d2fba1e28d197f40d5e57f8c3",
   "world_and_ledger_saved": true
 }

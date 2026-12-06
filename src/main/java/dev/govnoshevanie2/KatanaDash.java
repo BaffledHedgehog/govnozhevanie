@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
@@ -71,8 +70,6 @@ public final class KatanaDash {
     }
     private KatanaDash() {}
     static void initialize() {
-        UseBlockCallback.EVENT.register((player, level, hand, hit) -> katana(player.getItemInHand(hand))
-                ? use(player, hand) : InteractionResult.PASS);
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> katana(player.getItemInHand(hand))
                 ? use(player, hand) : InteractionResult.PASS);
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim, source, damage) ->

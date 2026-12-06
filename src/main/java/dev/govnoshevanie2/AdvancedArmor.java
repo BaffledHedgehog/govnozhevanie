@@ -58,9 +58,12 @@ public final class AdvancedArmor {
         for(var type:new ArmorType[]{ArmorType.HELMET,ArmorType.CHESTPLATE,ArmorType.LEGGINGS,ArmorType.BOOTS}){
             String name=type.name().toLowerCase(Locale.ROOT);EquipmentSlot slot=switch(type){case HELMET->EquipmentSlot.HEAD;case CHESTPLATE->EquipmentSlot.CHEST;case LEGGINGS->EquipmentSlot.LEGS;default->EquipmentSlot.FEET;};
             Item client=switch(slot){case HEAD->Items.NETHERITE_HELMET;case CHEST->Items.NETHERITE_CHESTPLATE;case LEGS->Items.NETHERITE_LEGGINGS;default->Items.NETHERITE_BOOTS;};
+            int durability=Math.round(Math.round(type.getDurability(ArmorMaterials.NETHERITE.durability())*1.3f)*2.5f);
             result.put(slot,Content.item("advanced_"+name,p->new Piece(Content.withDescriptions(
-                    SteelEquipment.armor(p,type,material).component(Content.ADVANCED_ARMOR_SETTINGS,Settings.DEFAULT),
-                    "item.govnoshevanie2.advanced_armor.description","item.govnoshevanie2.advanced_armor.description.2"),client,slot)));
+                    SteelEquipment.armor(p,type,material).durability(durability).component(Content.ADVANCED_ARMOR_SETTINGS,Settings.DEFAULT),
+                    "item.govnoshevanie2.advanced_armor.description","item.govnoshevanie2.advanced_armor.description.2",
+                    "item.govnoshevanie2.steel_armor.description","item.govnoshevanie2.advanced_armor.description.3",
+                    "item.govnoshevanie2.advanced_armor.description.4"),client,slot)));
         }
         return Map.copyOf(result);
     }

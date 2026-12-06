@@ -1,7 +1,7 @@
 {
   "checks": [
     "life vision omits masked players in every inventory slot and all lost engineers",
-    "four steel-equivalent armor pieces, gold enchantability and all abilities initially disabled",
+    "four steel-equivalent armor pieces with 2.5x durability, gold enchantability and all abilities initially disabled",
     "item-codec settings, hidden night vision, passive vision without FOV and native configurable glider component",
     "native anvil 7+7=8 and 8 cap; ordinary armor preserves overleveled book; native table selection offers Unbreaking VI versus III",
     "native dialogs show worn categories, change live item settings, reject forged and stale clicks",
@@ -10,7 +10,8 @@
     "two native lethal hits: free totem then live spawn teleport; inventory/XP intact, no death/corpse path; persisted independent thirty-minute cooldowns",
     "one native actionbar combines dragon charge and zero reincarnation charges with a 30:00 timer"
   ],
-  "error": "",
   "status": "PASS",
+  "error": "",
+  "tested_mod_sha256": "d517e7c8c15cd9644f8e208492d338e2c6f2183fc92763a5b22cbe9c5b168a11",
   "world_and_ledger_saved": true
 }

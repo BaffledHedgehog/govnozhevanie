@@ -100,9 +100,11 @@ final class CrimsonCircle implements WorldAttacks.Effect {
             var box = entity.getBoundingBox();
             if (!CrimsonPatterns.intersects(center.x, center.y, center.z, radius,
                     box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ)) continue;
-            if (entity.hurtServer(level, source, damage)) {
+            float appliedDamage=owner instanceof net.minecraft.world.entity.player.Player
+                    ? AdvancedEnchantmentResistance.delta(entity,7,damage):damage;
+            if (entity.hurtServer(level, source, appliedDamage)) {
                 if (entity instanceof LivingEntity living) living.addEffect(new MobEffectInstance(MobEffects.WITHER, 160, 1), owner);
-                if (flame) entity.igniteForSeconds(5);
+                if (flame) entity.igniteForSeconds(5*AdvancedEnchantmentResistance.scale(entity));
                 if (launchVelocity > 0) {
                     var velocity = entity.getDeltaMovement();
                     entity.setDeltaMovement(velocity.x, launchVelocity, velocity.z);
@@ -111,7 +113,7 @@ final class CrimsonCircle implements WorldAttacks.Effect {
                     if (entity instanceof net.minecraft.server.level.ServerPlayer player)
                         player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(entity));
                 } else if (knockback > 0) {
-                    entity.setDeltaMovement(entity.getDeltaMovement().add(0, .75 * knockback, 0));
+                    entity.setDeltaMovement(entity.getDeltaMovement().add(0, .75 * knockback * AdvancedEnchantmentResistance.scale(entity), 0));
                     entity.syncVelocity = true;
                     if (entity instanceof net.minecraft.server.level.ServerPlayer player) player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(entity));
                 }

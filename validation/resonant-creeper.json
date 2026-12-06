@@ -1,0 +1,476 @@
+{
+  "client": {
+    "passed": true,
+    "reason": "observations_complete",
+    "client_ticks": 641,
+    "observed_ticks_after_first_creeper": 361,
+    "native_creeper_seen": true,
+    "exactly_six_parts_seen": true,
+    "part_count_max": 6,
+    "mob_moved_at_least_3_blocks": true,
+    "max_mob_travel": 67.44298550380063,
+    "parts_follow_native_mob": true,
+    "max_part_offset": 1.3411692182646084,
+    "leg_rotation_animation_seen": true,
+    "warning_sphere_count_max": 5,
+    "warning_scale_0_to_4_seen": true,
+    "max_warning_scale": 4.0,
+    "death_tilt_seen_on_six_parts": true,
+    "death_attachment_cleanup_seen": true,
+    "min_warning_scale": 0.0,
+    "moving_screenshot": "creeper-moving.png",
+    "sphere_screenshot": "creeper-spheres.png",
+    "death_screenshot": "creeper-death.png",
+    "initial_mob_position": {
+      "x": -600.5,
+      "y": 281.0,
+      "z": 474.5
+    },
+    "last_mob_position": {
+      "x": -661.2733561198693,
+      "y": 281.0,
+      "z": 445.2569584414786
+    },
+    "first_leg_rotation": 0.0,
+    "last_leg_rotation": 1.5707964,
+    "samples": [
+      {
+        "tick": 281,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 282,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 283,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 284,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.1875,
+        "warning_spheres": 1
+      },
+      {
+        "tick": 285,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.375,
+        "warning_spheres": 1
+      },
+      {
+        "tick": 286,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.5625,
+        "warning_spheres": 1
+      },
+      {
+        "tick": 287,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.5625,
+        "warning_spheres": 1
+      },
+      {
+        "tick": 288,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.5625,
+        "warning_spheres": 1
+      },
+      {
+        "tick": 289,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.5625,
+        "warning_spheres": 1
+      },
+      {
+        "tick": 290,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.5625,
+        "warning_spheres": 1
+      },
+      {
+        "tick": 291,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.6908087630249476,
+        "warning_spheres": 1
+      },
+      {
+        "tick": 292,
+        "mob": {
+          "x": -600.3216959582278,
+          "y": 281.0,
+          "z": 474.1258951711425
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.4605391672094398,
+        "warning_spheres": 1
+      },
+      {
+        "tick": 293,
+        "mob": {
+          "x": -600.1433919164556,
+          "y": 281.0,
+          "z": 473.75179034228495
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.02020205339363627,
+        "warning_spheres": 1
+      },
+      {
+        "tick": 294,
+        "mob": {
+          "x": -599.965087890625,
+          "y": 281.0,
+          "z": 473.377685546875
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.5439787981688338,
+        "warning_spheres": 2
+      },
+      {
+        "tick": 295,
+        "mob": {
+          "x": -600.2964681088342,
+          "y": 281.0,
+          "z": 472.9424641797377
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.32524688325523926,
+        "warning_spheres": 2
+      },
+      {
+        "tick": 296,
+        "mob": {
+          "x": -600.6278483270435,
+          "y": 281.0,
+          "z": 472.50724281260045
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.5020539832088848,
+        "warning_spheres": 2
+      },
+      {
+        "tick": 297,
+        "mob": {
+          "x": -600.959228515625,
+          "y": 281.0,
+          "z": 472.072021484375
+        },
+        "parts": 6,
+        "farthest_part_offset": 1.0834125235466567,
+        "warning_spheres": 2
+      },
+      {
+        "tick": 298,
+        "mob": {
+          "x": -600.6951045157621,
+          "y": 281.0,
+          "z": 471.072853323305
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.8946632025067554,
+        "warning_spheres": 2
+      },
+      {
+        "tick": 299,
+        "mob": {
+          "x": -600.4397846010543,
+          "y": 281.0,
+          "z": 470.10699058536557
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.904758316638308,
+        "warning_spheres": 3
+      },
+      {
+        "tick": 300,
+        "mob": {
+          "x": -600.24609375,
+          "y": 281.0,
+          "z": 469.374267578125
+        },
+        "parts": 6,
+        "farthest_part_offset": 1.251532331045402,
+        "warning_spheres": 3
+      },
+      {
+        "tick": 301,
+        "mob": {
+          "x": -600.3601074252729,
+          "y": 281.0,
+          "z": 468.21427405397117
+        },
+        "parts": 6,
+        "farthest_part_offset": 1.2253349556259823,
+        "warning_spheres": 3
+      },
+      {
+        "tick": 302,
+        "mob": {
+          "x": -600.4741211005457,
+          "y": 281.0,
+          "z": 467.05428052981733
+        },
+        "parts": 6,
+        "farthest_part_offset": 1.2104666419653387,
+        "warning_spheres": 3
+      },
+      {
+        "tick": 303,
+        "mob": {
+          "x": -600.588134765625,
+          "y": 281.0,
+          "z": 465.894287109375
+        },
+        "parts": 6,
+        "farthest_part_offset": 1.0375432322587883,
+        "warning_spheres": 4
+      },
+      {
+        "tick": 304,
+        "mob": {
+          "x": -600.7600278583122,
+          "y": 281.0,
+          "z": 464.78245256561786
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.911933952585508,
+        "warning_spheres": 4
+      },
+      {
+        "tick": 305,
+        "mob": {
+          "x": -600.9261912125949,
+          "y": 281.0,
+          "z": 463.70767897053156
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.12798245649198337,
+        "warning_spheres": 4
+      },
+      {
+        "tick": 306,
+        "mob": {
+          "x": -601.05224609375,
+          "y": 281.0,
+          "z": 462.892333984375
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.897829822173415,
+        "warning_spheres": 4
+      },
+      {
+        "tick": 307,
+        "mob": {
+          "x": -600.9304199182443,
+          "y": 281.0,
+          "z": 463.43326824528776
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.6598040458723787,
+        "warning_spheres": 4
+      },
+      {
+        "tick": 308,
+        "mob": {
+          "x": -600.8085937427386,
+          "y": 281.0,
+          "z": 463.9742025062005
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.5648946811346307,
+        "warning_spheres": 4
+      },
+      {
+        "tick": 309,
+        "mob": {
+          "x": -600.686767578125,
+          "y": 281.0,
+          "z": 464.51513671875
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.8072442016599493,
+        "warning_spheres": 5
+      },
+      {
+        "tick": 310,
+        "mob": {
+          "x": -600.2477665444603,
+          "y": 281.0,
+          "z": 464.08572046563495
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.6183738539281595,
+        "warning_spheres": 5
+      }
+    ]
+  },
+  "server": {
+    "status": "PASS",
+    "checks": [
+      "summon selects a live 75 HP variant",
+      "movement attribute is three times vanilla",
+      "summoned mob has native AI enabled",
+      "native target selector acquired the real survival player",
+      "native AI moved at least three blocks without manual ticking",
+      "AI retreated beyond ten blocks when the player was too close",
+      "native velocity moved away from its target during an emitted warning",
+      "AI kept retreating from the same player after close-range retargeting",
+      "the native creeper hitbox receives player damage",
+      "native mob remains alive with AI enabled",
+      "creeper never starts a native fuse",
+      "at least two full five-sphere waves were observed",
+      "every neighboring sphere within every full wave is exactly five ticks apart",
+      "at least five warnings detonate after forty actual server ticks",
+      "active warning waves keep the original native aggro target",
+      "native velocity continues outward while a warning sphere is active",
+      "target distance grows while the same warning remains active",
+      "every five-shot wave begins exactly fifty ticks after the previous wave",
+      "blasts never destroy the arena floor"
+    ],
+    "failures": [],
+    "movement": 67.44555606266053,
+    "warning_start_ticks": [
+      19,
+      24,
+      29,
+      34,
+      39,
+      69,
+      74,
+      79,
+      84,
+      89,
+      119,
+      124,
+      129,
+      134,
+      139,
+      169,
+      174,
+      179,
+      184,
+      189,
+      219,
+      224,
+      229,
+      234,
+      239,
+      269,
+      274,
+      279,
+      284,
+      289,
+      319,
+      324,
+      329,
+      334,
+      339
+    ],
+    "detonation_ticks": [
+      59,
+      64,
+      69,
+      74,
+      79,
+      109,
+      114,
+      119,
+      124,
+      129,
+      159,
+      164,
+      169,
+      174,
+      179,
+      209,
+      214,
+      219,
+      224,
+      229,
+      259,
+      264,
+      269,
+      274,
+      279,
+      309,
+      314,
+      319,
+      324,
+      329,
+      359,
+      364,
+      369
+    ],
+    "retarget_start_distance": 3.0,
+    "retarget_retreat": true,
+    "attack_kept_aggro": true,
+    "attack_lost_aggro": false,
+    "flee_during_attack": true,
+    "distance_grew_during_attack": true,
+    "concurrent_flee_fire": true,
+    "death_started": true,
+    "death_sphere_survived": true
+  }
+}

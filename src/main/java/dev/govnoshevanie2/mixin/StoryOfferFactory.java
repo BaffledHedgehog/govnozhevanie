@@ -17,7 +17,8 @@ public interface StoryOfferFactory {
     @Invoker("<init>")
     static MerchantOffer govnoshevanie2$offer(ItemCost first, Optional<ItemCost> second, ItemStack result,
                                              int uses, int maxUses, boolean rewardExp, int specialPrice,
-                                             int xp, float priceMultiplier, int demand) {
+                                             int demand, float priceMultiplier, int xp) {
         throw new AssertionError();
     }
+
 }

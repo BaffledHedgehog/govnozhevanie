@@ -237,6 +237,20 @@ public final class RoninMeshCheck {
             if (cachedMeshes != null && root.equals(cachedRoot)) return cachedMeshes;
             try {
                 Path models = root.resolve("build/resources/main/assets/govnoshevanie2/models/item");
+                try(var reader=Files.newBufferedReader(root.resolve("build/resources/main/assets/govnoshevanie2/items/ronin_katana.json"))){
+                    JsonObject definition=JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("model");
+                    if(!definition.get("type").getAsString().equals("minecraft:select")
+                            ||!definition.get("property").getAsString().equals("minecraft:display_context"))
+                        throw new IllegalStateException("Ronin display must resolve the authored rig independently of the player katana");
+                    boolean authored=false;
+                    for(var entry:definition.getAsJsonArray("cases")){
+                        var branch=entry.getAsJsonObject();
+                        if(branch.get("when").getAsString().equals("none"))
+                            authored=branch.getAsJsonObject("model").get("model").getAsString().equals("govnoshevanie2:item/ronin_katana");
+                    }
+                    if(!authored||!definition.getAsJsonObject("fallback").get("model").getAsString().equals("govnoshevanie2:item/ronin_katana_player"))
+                        throw new IllegalStateException("Rendered display/player katana model differs from its checked mesh");
+                }
                 Model katana = readModel(models.resolve(KATANA + ".json"));
                 var body = new java.util.HashMap<String, Model>();
                 for (String part : BODY_PARTS)
@@ -253,6 +267,11 @@ public final class RoninMeshCheck {
     private static Model readModel(Path path) throws IOException {
         try (var reader = Files.newBufferedReader(path)) {
             JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+            for(var cube:json.getAsJsonArray("elements"))for(var face:cube.getAsJsonObject().getAsJsonObject("faces").entrySet()){
+                String texture=face.getValue().getAsJsonObject().get("texture").getAsString();
+                if(texture.startsWith("#")&&!json.getAsJsonObject("textures").has(texture.substring(1)))
+                    throw new IllegalStateException("Unbound texture "+texture+" in "+path);
+            }
             JsonArray source = json.getAsJsonArray("elements");
             ArrayList<Element> elements = new ArrayList<>(source.size());
             for (JsonElement value : source) {

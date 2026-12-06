@@ -71,6 +71,9 @@ public final class StoryBooks {
                     .append(text("engineer.after", ChatFormatting.BLACK)));
             pages.add(text("engineer.note", ChatFormatting.GRAY));
             pages.add(text("engineer.research", ChatFormatting.BLACK));
+            pages.add(text("engineer.nether.before", ChatFormatting.BLACK)
+                    .append(text("engineer.nether.resonator", ChatFormatting.RED))
+                    .append(text("engineer.nether.after", ChatFormatting.BLACK)));
         } else {
             pages.add(text("librarian.page.1", ChatFormatting.BLACK));
             pages.add(text("librarian.page.2", ChatFormatting.BLACK)

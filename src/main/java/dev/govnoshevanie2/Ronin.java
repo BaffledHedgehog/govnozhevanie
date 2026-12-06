@@ -78,7 +78,7 @@ public final class Ronin {
         if (isClone(enderman)) {
             var speed = enderman.getAttribute(Attributes.MOVEMENT_SPEED);
             if (!speed.hasModifier(CLONE_SPEED)) speed.addPermanentModifier(new AttributeModifier(
-                    CLONE_SPEED, -.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                    CLONE_SPEED, .25, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
         enderman.getGoalSelector().removeAllGoals(goal -> goal instanceof CombatGoal);
         if (!isClone(enderman)) enderman.getGoalSelector().addGoal(0, new CombatGoal(enderman));

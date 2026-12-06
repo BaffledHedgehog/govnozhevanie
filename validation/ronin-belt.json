@@ -1,0 +1,62 @@
+{
+  "server": {
+    "status": "PASS",
+    "checks": [
+      "real client authenticated",
+      "fixture floor starts in air",
+      "summon guarantees 200-health Ronin",
+      "native summon tab completion",
+      "Ronin remains neutral before provocation",
+      "seeded one-percent selection remains stable across tracking",
+      "256 seeded endermen use the one-percent natural selection once; forced summon still selects Ronin",
+      "authored rig: 10 clips / 390 FK samples",
+      "phase transitions: four ticks, exact completion and interrupted blend continuity",
+      "native Ronin has runtime controller",
+      "eight viewing angles cover authored belt placement and running"
+    ],
+    "player_clone_kills": 0,
+    "storm_ticks": 0,
+    "storm_launches": 0,
+    "axe_cases": 0
+  },
+  "client": {
+    "death_tilt_visible": false,
+    "death_head_gap": 0.0,
+    "error": null,
+    "max_limb_displays": 11,
+    "unique_warning_lines": 0,
+    "unique_katanas": 1,
+    "vanilla_math_checked": true,
+    "native_run_checks": 88,
+    "native_melee_grip_checks": 0,
+    "native_katana_scale": true,
+    "mesh_samples": 1644,
+    "view_angles": 8,
+    "max_joint_gap": 0.1888819932937622,
+    "worst_penetration": 0.0019211582839488983,
+    "worst_part": "pose-idle-0:left_upper_arm(armY=-0.6343354,swordY=0.2285614):1.0",
+    "scenes": [
+      "pose-idle-0",
+      "pose-chase-0",
+      "pose-idle-4",
+      "pose-idle-2",
+      "pose-chase-2",
+      "pose-chase-4",
+      "pose-idle-6",
+      "pose-chase-6"
+    ],
+    "worst_joint": "pose-chase-0:left_arm:0.5",
+    "arm_torso_depth": 0.0,
+    "worst_arm_torso": "",
+    "visible_joint_gap": 2.0742416381835938e-05,
+    "head_body_gap": 0.0,
+    "storm_katana_entities": 0,
+    "maximum_katana_translation": 0.0,
+    "maximum_katana_interpolation_span": 0.0,
+    "storm_flash_frames": 0,
+    "premature_storm_flashes": 0,
+    "sounds": {},
+    "real_axe_clicks": 0
+  },
+  "world_and_ledger_saved": true
+}

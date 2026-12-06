@@ -24,8 +24,9 @@ public final class SurveillanceClientFixture implements ModInitializer {
     private final Map<String,Object> checks=new LinkedHashMap<>();
     private final List<ItemStack> inventory=new ArrayList<>();
     private final Map<Long,Boolean> forced=new LinkedHashMap<>();
+    private final Map<ServerLevel,Boolean> crossForces=new IdentityHashMap<>();
     private final Map<BlockPos,BlockState> blocks=new LinkedHashMap<>();
-    private ServerLevel level;private ServerPlayer player;private Cow cow,floorCow;private UUID cowId;private String bug;
+    private ServerLevel level,crossLevel;private ServerPlayer player;private Cow cow,floorCow;private UUID cowId;private String bug;
     private Vec3 oldPos;private float oldYaw,oldPitch,oldHealth;private boolean oldGravity;private GameType oldMode;
     private int age,stage,stageAge;private boolean done,prepared,nearWatched,farWatched;private Vec3 home;
     private Float watchingBodyYaw;
@@ -46,6 +47,10 @@ public final class SurveillanceClientFixture implements ModInitializer {
             require(player.position().distanceToSqr(home)<.001,"server_body_stays_home");
             require(player.getCamera()==player,"server_camera_stays_on_real_body");
             require(player.gameMode.getGameModeForPlayer()==GameType.SURVIVAL,"server_preserves_survival_gameplay");
+            var sender=RemoteSurveillanceView.observer(player);
+            var flow=(dev.govnoshevanie2.mixin.SurveillanceViewMixin.ChunkFlowAccess)(Object)
+                    (sender==null?player.connection.chunkSender:sender.connection.chunkSender);
+            require(flow.gv2$unacknowledged()>=0,"chunk_acknowledgement_window_stays_nonnegative");
             if(RemoteSurveillanceView.active(player)) {
                 if(watchingBodyYaw==null)watchingBodyYaw=player.getYRot();
                 require(Math.abs(player.getYRot()-watchingBodyYaw)<.01,"free_look_does_not_rotate_real_body");
@@ -89,17 +94,35 @@ public final class SurveillanceClientFixture implements ModInitializer {
             } else if(stage==3) {
                 var reloaded=level.getEntity(cowId);
                 if(stageAge>=20 && reloaded instanceof Cow found && !found.isRemoved()) {
-                    cow=found;
-                    // A loaded bug drops exactly once on the native death callback, then its link is tombstoned.
-                    int before=nearbyBugs(cow);cow.hurtServer(level,level.damageSources().genericKill(),10000);
+                    cow=found;moveAcross(server.getLevel(Level.NETHER),"nether-ready.json");stage=4;stageAge=0;
+                }
+            } else if(stage==4) {
+                if(Files.exists(work.resolve("nether-returned.flag"))&&!RemoteSurveillanceView.active(player)) {
+                    require(RemoteSurveillanceView.leaseCount()==0,"nether_return_releases_view_leases");
+                    require(crossLevel.players().stream().noneMatch(p->p instanceof SurveillanceObserver),"nether_return_removes_native_recipient");
+                    moveAcross(server.getLevel(Level.END),"end-ready.json");stage=5;stageAge=0;
+                }
+            } else if(stage==5) {
+                if(Files.exists(work.resolve("end-watched.flag"))&&RemoteSurveillanceView.active(player)) {
+                    require(player.level()==level,"cross_dimension_view_preserves_real_body_dimension");
+                    require(server.getPlayerList().getPlayers().stream().noneMatch(p->p instanceof SurveillanceObserver),"remote_recipient_never_enters_player_list");
+                    int before=nearbyBugs(cow);cow.hurtServer(crossLevel,crossLevel.damageSources().genericKill(),10000);
                     require(SurveillanceCameras.bug(cow)==null&&!SurveillanceCameras.data(server).links.containsKey(bug),"death_releases_bug_and_link");
                     require(nearbyBugs(cow)==before+1,"death_drops_one_tracking_bug");
-                    stage=4;stageAge=0;write("server-done.flag",Map.of());
+                    require(!RemoteSurveillanceView.active(player)&&RemoteSurveillanceView.leaseCount()==0,"remote_target_death_returns_and_releases_leases");
+                    require(crossLevel.players().stream().noneMatch(p->p instanceof SurveillanceObserver),"remote_death_removes_native_recipient");
+                    stage=6;stageAge=0;write("server-done.flag",Map.of());
                 }
-            } else if(stage==4 && Files.exists(work.resolve("client-verified.flag"))) finish(null);
+            } else if(stage==6 && Files.exists(work.resolve("client-verified.flag"))) finish(null);
         } catch(Throwable failure) {failure.printStackTrace();finish(failure.toString());}
     }
     private void setup() {
+        var book=new ItemStack(Content.ENGINEER_NOTES);
+        var content=book.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+        require(content!=null&&content.pages().size()==4,"new_engineer_book_includes_nether_page");
+        book.set(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT,new net.minecraft.world.item.component.WrittenBookContent(content.title(),content.author(),content.generation(),content.pages().subList(0,3),content.resolved()));
+        require(StoryBooks.refresh(book,"engineer")&&book.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT).equals(content),"old_engineer_book_refreshes_to_latest_pages");
+        require(!StoryBooks.refresh(book,"engineer"),"book_refresh_is_idempotent");
         oldPos=player.position();oldYaw=player.getYRot();oldPitch=player.getXRot();oldHealth=player.getHealth();oldMode=player.gameMode.getGameModeForPlayer();oldGravity=player.isNoGravity();
         for(int i=0;i<player.getInventory().getContainerSize();i++)inventory.add(player.getInventory().getItem(i).copy());
         force(0,0);level.getChunk(0,0);home=new Vec3(8.5,250,8.5);
@@ -121,7 +144,31 @@ public final class SurveillanceClientFixture implements ModInitializer {
         player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Content.SURVEILLANCE_CAMERA));player.inventoryMenu.broadcastFullState();
         write("near-ready.json",Map.of("x",11.5,"y",250,"z",8.5,"bodyX",home.x,"bodyY",home.y,"bodyZ",home.z,"uuid",cowId.toString()));
     }
-    private int nearbyBugs(LivingEntity at) {return level.getEntitiesOfClass(ItemEntity.class,at.getBoundingBox().inflate(3),e->e.getItem().is(Content.TRACKING_BUG)).stream().mapToInt(e->e.getItem().getCount()).sum();}
+    private void moveAcross(ServerLevel destination,String file){
+        checkChunkFlowHandoff();
+        crossForces.putIfAbsent(destination,destination.getForceLoadedChunks().contains(0));
+        destination.setChunkForced(0,0,true);destination.getChunk(0,0);
+        cow.setPortalCooldown(0);
+        var source=cow;
+        cow=(Cow)cow.teleport(new net.minecraft.world.level.portal.TeleportTransition(destination,new Vec3(8.5,160,8.5),Vec3.ZERO,0,0,net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING));
+        if(cow==null)throw new AssertionError("fixture teleport rejected from "+source.level().dimension()+" removed="+source.getRemovalReason()+" to "+destination.dimension());
+        crossLevel=destination;cow.setNoAi(true);cow.setNoGravity(true);SurveillanceCameras.remember(cow);
+        player.setItemInHand(InteractionHand.MAIN_HAND,player.getMainHandItem());player.inventoryMenu.broadcastFullState();
+        write(file,Map.of("x",8.5,"y",160,"z",8.5,"uuid",cowId.toString(),"dimension",destination.dimension().identifier().toString()));
+    }
+    private void checkChunkFlowHandoff(){
+        var source=new net.minecraft.server.network.PlayerChunkSender(false);
+        var destination=new net.minecraft.server.network.PlayerChunkSender(false);
+        var from=(dev.govnoshevanie2.mixin.SurveillanceViewMixin.ChunkFlowAccess)(Object)source;
+        var to=(dev.govnoshevanie2.mixin.SurveillanceViewMixin.ChunkFlowAccess)(Object)destination;
+        from.gv2$rate(2.5F);from.gv2$quota(.75F);from.gv2$unacknowledged(2);from.gv2$window(10);
+        SurveillanceObserver.copyFlow(source,destination);
+        require(to.gv2$rate()==2.5F&&to.gv2$quota()==.75F&&to.gv2$unacknowledged()==2&&to.gv2$window()==10,
+                "scene_change_preserves_in_flight_chunk_flow");
+        destination.onChunkBatchReceivedByClient(2.5F);destination.onChunkBatchReceivedByClient(2.5F);
+        require(to.gv2$unacknowledged()==0,"late_chunk_acknowledgements_drain_preserved_window");
+    }
+    private int nearbyBugs(LivingEntity at) {return ((ServerLevel)at.level()).getEntitiesOfClass(ItemEntity.class,at.getBoundingBox().inflate(3),e->e.getItem().is(Content.TRACKING_BUG)).stream().mapToInt(e->e.getItem().getCount()).sum();}
     private void force(int x,int z) {long key=new ChunkPos(x,z).pack();forced.putIfAbsent(key,level.getForceLoadedChunks().contains(key));level.setChunkForced(x,z,true);}
     private void require(boolean valid,String label) {if(!valid)throw new AssertionError(label);checks.put(label,true);}
     private void write(String name,Object value) {try{Files.createDirectories(work);Files.writeString(work.resolve(name),new GsonBuilder().setPrettyPrinting().create().toJson(value));}catch(Exception failure){throw new RuntimeException(failure);}}
@@ -130,7 +177,9 @@ public final class SurveillanceClientFixture implements ModInitializer {
         if(player!=null)RemoteSurveillanceView.stop(player);
         if(floorCow!=null){if(SurveillanceCameras.bug(floorCow)!=null)SurveillanceCameras.releaseBug(floorCow);for(var drop:level.getEntitiesOfClass(ItemEntity.class,floorCow.getBoundingBox().inflate(4),e->e.getItem().is(Content.TRACKING_BUG)))drop.discard();floorCow.discard();}
         if(level!=null&&cowId!=null) {
-            var entity=level.getEntity(cowId);if(entity instanceof LivingEntity living){if(SurveillanceCameras.bug(living)!=null)SurveillanceCameras.releaseBug(living);for(var drop:level.getEntitiesOfClass(ItemEntity.class,living.getBoundingBox().inflate(4),e->e.getItem().is(Content.TRACKING_BUG)))drop.discard();living.discard();}
+            for(var world:level.getServer().getAllLevels()){
+                var entity=world.getEntity(cowId);if(entity instanceof LivingEntity living){if(SurveillanceCameras.bug(living)!=null)SurveillanceCameras.releaseBug(living);for(var drop:world.getEntitiesOfClass(ItemEntity.class,living.getBoundingBox().inflate(4),e->e.getItem().is(Content.TRACKING_BUG)))drop.discard();living.discard();}
+            }
             if(bug!=null){SurveillanceCameras.data(level.getServer()).links.remove(bug);SurveillanceCameras.data(level.getServer()).setDirty();}
         }
         if(player!=null&&oldPos!=null&&!player.isRemoved()) {
@@ -138,7 +187,8 @@ public final class SurveillanceClientFixture implements ModInitializer {
             for(int i=0;i<inventory.size();i++)player.getInventory().setItem(i,inventory.get(i));player.inventoryMenu.broadcastFullState();
         }
         if(level!=null){for(var entry:blocks.entrySet())level.setBlock(entry.getKey(),entry.getValue(),3);for(var entry:forced.entrySet())if(!entry.getValue())level.setChunkForced(ChunkPos.getX(entry.getKey()),ChunkPos.getZ(entry.getKey()),false);}
-        checks.put("status",error==null&&stage==4?"PASS":"FAIL");checks.put("error",error==null?"":error);write("surveillance-server-result.json",checks);
+        for(var entry:crossForces.entrySet())if(!entry.getValue())entry.getKey().setChunkForced(0,0,false);
+        checks.put("status",error==null&&stage==6?"PASS":"FAIL");checks.put("error",error==null?"":error);write("surveillance-server-result.json",checks);
         System.out.println("GV2_SURVEILLANCE "+new GsonBuilder().create().toJson(checks));
     }
 }

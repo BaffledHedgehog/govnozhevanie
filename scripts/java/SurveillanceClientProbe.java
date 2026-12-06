@@ -28,6 +28,10 @@ public final class SurveillanceClientProbe implements ClientModInitializer {
     private void tick(Minecraft c) {
         if(finished)return;
         try {
+            if(Files.exists(work.resolve("surveillance-server-result.json"))){
+                var serverResult=JsonParser.parseString(Files.readString(work.resolve("surveillance-server-result.json"))).getAsJsonObject();
+                if(serverResult.get("status").getAsString().equals("FAIL"))throw new AssertionError(serverResult.get("error").getAsString());
+            }
             if(++age>2400)throw new AssertionError("surveillance client timeout phase="+phase);
             if(c.player==null||c.level==null||c.gameMode==null||c.gui.overlay()!=null)return;
             if(phase==0) {
@@ -74,10 +78,37 @@ public final class SurveillanceClientProbe implements ClientModInitializer {
             } else if(phase==5) {
                 if(!Files.exists(work.resolve("far-ready.json")))return;
                 if(++stable<10)return;c.gameMode.useItem(c.player,InteractionHand.MAIN_HAND);next();
-            } else if(phase==10) {
+            } else if(phase==10 || phase==15) {
+                if(!Files.exists(work.resolve(phase==10?"nether-ready.json":"end-ready.json")))return;
+                if(++stable<15)return;c.gameMode.useItem(c.player,InteractionHand.MAIN_HAND);next();
+            } else if(phase==11 || phase==16) {
+                if(!(c.gui.screen() instanceof DialogScreen<?>))return;
+                for(var b:buttons(c.gui.screen()))if(key(b,"text.govnoshevanie2.camera.watch")){b.onPress(new KeyEvent(257,0,0));next();break;}
+            } else if(phase==12 || phase==17) {
+                if(!c.player.isPassenger()||c.gui.screen()!=null)return;
+                if(++stable<30)return;
+                var scene=JsonParser.parseString(Files.readString(work.resolve(phase==12?"nether-ready.json":"end-ready.json"))).getAsJsonObject();
+                require(c.level.dimension().identifier().toString().equals(scene.get("dimension").getAsString()),phase==12?"native_client_loads_nether_scene":"native_client_loads_end_scene");
+                require(c.player.position().distanceToSqr(new Vec3(8.5,160,8.5))<9,"foreign_camera_at_target");
+                require(c.getCameraEntity()==c.player,"foreign_scene_retains_native_freelook");
+                look=c.player.getYRot()+90;c.player.setYRot(look);c.player.setXRot(10);next();
+            } else if(phase==13 || phase==18) {
+                if(++stable<15)return;
+                require(Math.abs(net.minecraft.util.Mth.wrapDegrees(c.player.getYRot()-look))<1,"foreign_freelook_retains_rotation");
+                capture(c,phase==13?"surveillance-nether.png":"surveillance-end.png");
+                if(phase==13)c.player.connection.send(new ServerboundPlayerInputPacket(new Input(false,false,false,false,false,true,false)));
+                else Files.writeString(work.resolve("end-watched.flag"),"remote scene verified, kill target");
+                next();
+            } else if(phase==14 || phase==19) {
+                if(c.player.isPassenger()||!c.level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD))return;
+                if(c.player.position().distanceToSqr(new Vec3(8.5,250,8.5))>.01)return;
+                require(c.getCameraEntity()==c.player,phase==14?"foreign_shift_returns_origin_scene":"foreign_target_death_returns_origin_scene");
+                if(phase==14)Files.writeString(work.resolve("nether-returned.flag"),"native shift acknowledged");
+                next();
+            } else if(phase==20) {
                 if(!Files.exists(work.resolve("server-done.flag")))return;
                 Files.writeString(work.resolve("client-verified.flag"),"render and protocol assertions passed");next();
-            } else if(phase==11 && Files.exists(work.resolve("surveillance-server-result.json"))) {
+            } else if(phase==21 && Files.exists(work.resolve("surveillance-server-result.json"))) {
                 var result=JsonParser.parseString(Files.readString(work.resolve("surveillance-server-result.json"))).getAsJsonObject();
                 require(result.get("status").getAsString().equals("PASS"),"server_confirms_real_body_unload_reload_and_lease_release");finish(c,null);
             }

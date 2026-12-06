@@ -1,0 +1,510 @@
+{
+  "minY": -64,
+  "maxY": 319,
+  "profiles": [
+    {
+      "distance": 100000,
+      "bands": {
+        "below0": {
+          "changedStates": 1885,
+          "changedSolidity": 1859,
+          "vanillaNonAir": 15473,
+          "cells": 16384,
+          "alteredNonAir": 14063
+        },
+        "0_63": {
+          "changedStates": 2353,
+          "changedSolidity": 1555,
+          "vanillaNonAir": 15616,
+          "cells": 16384,
+          "alteredNonAir": 14833
+        },
+        "64_127": {
+          "changedStates": 1668,
+          "changedSolidity": 1668,
+          "vanillaNonAir": 1130,
+          "cells": 16384,
+          "alteredNonAir": 2616
+        },
+        "128_255": {
+          "changedStates": 3141,
+          "changedSolidity": 3141,
+          "vanillaNonAir": 0,
+          "cells": 32768,
+          "alteredNonAir": 3141
+        },
+        "256_plus": {
+          "changedStates": 1105,
+          "changedSolidity": 1105,
+          "vanillaNonAir": 0,
+          "cells": 16128,
+          "alteredNonAir": 1105
+        }
+      },
+      "inputDensity": {
+        "below0": {
+          "min": -0.12264768034219742,
+          "zeros": 0.0,
+          "max": 0.37825942039489746,
+          "count": 16384.0
+        },
+        "0_63": {
+          "min": -0.3267896771430969,
+          "zeros": 0.0,
+          "max": 0.4453749656677246,
+          "count": 16384.0
+        },
+        "64_127": {
+          "min": -0.4583333432674408,
+          "zeros": 0.0,
+          "max": 0.411720335483551,
+          "count": 16384.0
+        },
+        "128_255": {
+          "min": -0.4583333432674408,
+          "zeros": 0.0,
+          "max": -0.04180415719747543,
+          "count": 32768.0
+        },
+        "256_plus": {
+          "min": -0.07393553853034973,
+          "zeros": 0.0,
+          "max": -0.02499479055404663,
+          "count": 16384.0
+        }
+      }
+    },
+    {
+      "distance": 150000,
+      "bands": {
+        "below0": {
+          "changedStates": 3358,
+          "changedSolidity": 3344,
+          "vanillaNonAir": 15459,
+          "cells": 16384,
+          "alteredNonAir": 12962
+        },
+        "0_63": {
+          "changedStates": 4399,
+          "changedSolidity": 3318,
+          "vanillaNonAir": 15637,
+          "cells": 16384,
+          "alteredNonAir": 14114
+        },
+        "64_127": {
+          "changedStates": 2698,
+          "changedSolidity": 2698,
+          "vanillaNonAir": 3701,
+          "cells": 16384,
+          "alteredNonAir": 5078
+        },
+        "128_255": {
+          "changedStates": 6733,
+          "changedSolidity": 6733,
+          "vanillaNonAir": 24,
+          "cells": 32768,
+          "alteredNonAir": 6749
+        },
+        "256_plus": {
+          "changedStates": 1862,
+          "changedSolidity": 1862,
+          "vanillaNonAir": 0,
+          "cells": 16128,
+          "alteredNonAir": 1862
+        }
+      },
+      "inputDensity": {
+        "below0": {
+          "min": -0.08905909210443497,
+          "zeros": 0.0,
+          "max": 0.2927694618701935,
+          "count": 16384.0
+        },
+        "0_63": {
+          "min": -0.4583333432674408,
+          "zeros": 0.0,
+          "max": 0.4524261951446533,
+          "count": 16384.0
+        },
+        "64_127": {
+          "min": -0.4583333432674408,
+          "zeros": 0.0,
+          "max": 0.4541809558868408,
+          "count": 16384.0
+        },
+        "128_255": {
+          "min": -0.4583333432674408,
+          "zeros": 0.0,
+          "max": 0.33070671558380127,
+          "count": 32768.0
+        },
+        "256_plus": {
+          "min": -0.07935157418251038,
+          "zeros": 0.0,
+          "max": -0.02499479055404663,
+          "count": 16384.0
+        }
+      }
+    },
+    {
+      "distance": 200000,
+      "bands": {
+        "below0": {
+          "changedStates": 4098,
+          "changedSolidity": 4062,
+          "vanillaNonAir": 15105,
+          "cells": 16384,
+          "alteredNonAir": 12399
+        },
+        "0_63": {
+          "changedStates": 4112,
+          "changedSolidity": 3627,
+          "vanillaNonAir": 15231,
+          "cells": 16384,
+          "alteredNonAir": 13322
+        },
+        "64_127": {
+          "changedStates": 3844,
+          "changedSolidity": 3844,
+          "vanillaNonAir": 2990,
+          "cells": 16384,
+          "alteredNonAir": 5306
+        },
+        "128_255": {
+          "changedStates": 8105,
+          "changedSolidity": 8105,
+          "vanillaNonAir": 0,
+          "cells": 32768,
+          "alteredNonAir": 8105
+        },
+        "256_plus": {
+          "changedStates": 2351,
+          "changedSolidity": 2351,
+          "vanillaNonAir": 0,
+          "cells": 16128,
+          "alteredNonAir": 2351
+        }
+      },
+      "inputDensity": {
+        "below0": {
+          "min": -0.11947039514780045,
+          "zeros": 0.0,
+          "max": 0.2754988968372345,
+          "count": 16384.0
+        },
+        "0_63": {
+          "min": -0.2836674749851227,
+          "zeros": 0.0,
+          "max": 0.4583052396774292,
+          "count": 16384.0
+        },
+        "64_127": {
+          "min": -0.4583333432674408,
+          "zeros": 0.0,
+          "max": 0.4452659785747528,
+          "count": 16384.0
+        },
+        "128_255": {
+          "min": -0.4583333432674408,
+          "zeros": 0.0,
+          "max": -0.009478661231696606,
+          "count": 32768.0
+        },
+        "256_plus": {
+          "min": -0.08154834806919098,
+          "zeros": 0.0,
+          "max": -0.02499479055404663,
+          "count": 16384.0
+        }
+      }
+    },
+    {
+      "distance": 300000,
+      "bands": {
+        "below0": {
+          "changedStates": 7206,
+          "changedSolidity": 7199,
+          "vanillaNonAir": 15297,
+          "cells": 16384,
+          "alteredNonAir": 10200
+        },
+        "0_63": {
+          "changedStates": 7189,
+          "changedSolidity": 6900,
+          "vanillaNonAir": 15402,
+          "cells": 16384,
+          "alteredNonAir": 10892
+        },
+        "64_127": {
+          "changedStates": 5151,
+          "changedSolidity": 5150,
+          "vanillaNonAir": 4195,
+          "cells": 16384,
+          "alteredNonAir": 6419
+        },
+        "128_255": {
+          "changedStates": 10161,
+          "changedSolidity": 10161,
+          "vanillaNonAir": 20,
+          "cells": 32768,
+          "alteredNonAir": 10147
+        },
+        "256_plus": {
+          "changedStates": 3895,
+          "changedSolidity": 3895,
+          "vanillaNonAir": 0,
+          "cells": 16128,
+          "alteredNonAir": 3895
+        }
+      },
+      "inputDensity": {
+        "below0": {
+          "min": -0.09147872030735016,
+          "zeros": 0.0,
+          "max": 0.2729369103908539,
+          "count": 16384.0
+        },
+        "0_63": {
+          "min": -0.33489444851875305,
+          "zeros": 0.0,
+          "max": 0.45681196451187134,
+          "count": 16384.0
+        },
+        "64_127": {
+          "min": -0.4583333432674408,
+          "zeros": 0.0,
+          "max": 0.45210015773773193,
+          "count": 16384.0
+        },
+        "128_255": {
+          "min": -0.4583333432674408,
+          "zeros": 0.0,
+          "max": 0.358749657869339,
+          "count": 32768.0
+        },
+        "256_plus": {
+          "min": -0.0706099271774292,
+          "zeros": 0.0,
+          "max": -0.02499479055404663,
+          "count": 16384.0
+        }
+      }
+    },
+    {
+      "distance": 500000,
+      "bands": {
+        "below0": {
+          "changedStates": 9589,
+          "changedSolidity": 9557,
+          "vanillaNonAir": 15167,
+          "cells": 16384,
+          "alteredNonAir": 6425
+        },
+        "0_63": {
+          "changedStates": 9364,
+          "changedSolidity": 8386,
+          "vanillaNonAir": 15294,
+          "cells": 16384,
+          "alteredNonAir": 9389
+        },
+        "64_127": {
+          "changedStates": 6020,
+          "changedSolidity": 6009,
+          "vanillaNonAir": 3664,
+          "cells": 16384,
+          "alteredNonAir": 7157
+        },
+        "128_255": {
+          "changedStates": 10837,
+          "changedSolidity": 10837,
+          "vanillaNonAir": 3,
+          "cells": 32768,
+          "alteredNonAir": 10840
+        },
+        "256_plus": {
+          "changedStates": 4105,
+          "changedSolidity": 4105,
+          "vanillaNonAir": 0,
+          "cells": 16128,
+          "alteredNonAir": 4105
+        }
+      },
+      "inputDensity": {
+        "below0": {
+          "min": -0.17633841931819916,
+          "zeros": 0.0,
+          "max": 0.2942112982273102,
+          "count": 16384.0
+        },
+        "0_63": {
+          "min": -0.2763257622718811,
+          "zeros": 0.0,
+          "max": 0.4559948444366455,
+          "count": 16384.0
+        },
+        "64_127": {
+          "min": -0.4583333432674408,
+          "zeros": 0.0,
+          "max": 0.4535762071609497,
+          "count": 16384.0
+        },
+        "128_255": {
+          "min": -0.4583333432674408,
+          "zeros": 0.0,
+          "max": 0.021779842674732208,
+          "count": 32768.0
+        },
+        "256_plus": {
+          "min": -0.07414303719997406,
+          "zeros": 0.0,
+          "max": -0.02499479055404663,
+          "count": 16384.0
+        }
+      }
+    },
+    {
+      "distance": 2000000,
+      "bands": {
+        "below0": {
+          "changedStates": 8851,
+          "changedSolidity": 8823,
+          "vanillaNonAir": 15578,
+          "cells": 16384,
+          "alteredNonAir": 7500
+        },
+        "0_63": {
+          "changedStates": 8998,
+          "changedSolidity": 8328,
+          "vanillaNonAir": 15646,
+          "cells": 16384,
+          "alteredNonAir": 9656
+        },
+        "64_127": {
+          "changedStates": 6288,
+          "changedSolidity": 6288,
+          "vanillaNonAir": 1338,
+          "cells": 16384,
+          "alteredNonAir": 6546
+        },
+        "128_255": {
+          "changedStates": 13073,
+          "changedSolidity": 13073,
+          "vanillaNonAir": 0,
+          "cells": 32768,
+          "alteredNonAir": 13073
+        },
+        "256_plus": {
+          "changedStates": 4857,
+          "changedSolidity": 4857,
+          "vanillaNonAir": 0,
+          "cells": 16128,
+          "alteredNonAir": 4857
+        }
+      },
+      "inputDensity": {
+        "below0": {
+          "min": -0.1140509843826294,
+          "zeros": 0.0,
+          "max": 0.357393741607666,
+          "count": 16384.0
+        },
+        "0_63": {
+          "min": -0.32303085923194885,
+          "zeros": 0.0,
+          "max": 0.45601463317871094,
+          "count": 16384.0
+        },
+        "64_127": {
+          "min": -0.4583333432674408,
+          "zeros": 0.0,
+          "max": 0.4554188847541809,
+          "count": 16384.0
+        },
+        "128_255": {
+          "min": -0.4583333432674408,
+          "zeros": 0.0,
+          "max": -0.04134427756071091,
+          "count": 32768.0
+        },
+        "256_plus": {
+          "min": -0.07171224057674408,
+          "zeros": 0.0,
+          "max": -0.02499479055404663,
+          "count": 16384.0
+        }
+      }
+    },
+    {
+      "distance": 29998000,
+      "bands": {
+        "below0": {
+          "changedStates": 9893,
+          "changedSolidity": 9848,
+          "vanillaNonAir": 15617,
+          "cells": 16384,
+          "alteredNonAir": 6286
+        },
+        "0_63": {
+          "changedStates": 9441,
+          "changedSolidity": 8524,
+          "vanillaNonAir": 15655,
+          "cells": 16384,
+          "alteredNonAir": 9655
+        },
+        "64_127": {
+          "changedStates": 6891,
+          "changedSolidity": 6891,
+          "vanillaNonAir": 649,
+          "cells": 16384,
+          "alteredNonAir": 7032
+        },
+        "128_255": {
+          "changedStates": 13010,
+          "changedSolidity": 13010,
+          "vanillaNonAir": 0,
+          "cells": 32768,
+          "alteredNonAir": 13010
+        },
+        "256_plus": {
+          "changedStates": 4969,
+          "changedSolidity": 4969,
+          "vanillaNonAir": 0,
+          "cells": 16128,
+          "alteredNonAir": 4969
+        }
+      },
+      "inputDensity": {
+        "below0": {
+          "min": -0.11429337412118912,
+          "zeros": 0.0,
+          "max": 0.3542470633983612,
+          "count": 16384.0
+        },
+        "0_63": {
+          "min": -0.3319627046585083,
+          "zeros": 0.0,
+          "max": 0.4573618173599243,
+          "count": 16384.0
+        },
+        "64_127": {
+          "min": -0.4583333432674408,
+          "zeros": 0.0,
+          "max": 0.35308051109313965,
+          "count": 16384.0
+        },
+        "128_255": {
+          "min": -0.4583333432674408,
+          "zeros": 0.0,
+          "max": -0.03677826747298241,
+          "count": 32768.0
+        },
+        "256_plus": {
+          "min": -0.07496999949216843,
+          "zeros": 0.0,
+          "max": -0.02499479055404663,
+          "count": 16384.0
+        }
+      }
+    }
+  ]
+}

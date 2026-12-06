@@ -43,7 +43,7 @@ for n in ['done.txt','scene.txt','heart-click.txt','server-result.json','client-
 with socket.socket() as sock:
  assert sock.connect_ex(('127.0.0.1',25577))!=0,'Test port busy'
 main=S/'mods/govnoshevanie2-0.1.0.jar'; old=main.read_bytes()
-disabled=['skinrestorer']
+disabled=['skinrestorer','lss']
 for p in (S/'mods').glob('*.jar'):
  try:
   with zipfile.ZipFile(p) as z:d=json.loads(z.read('fabric.mod.json'))
@@ -52,8 +52,9 @@ for p in (S/'mods').glob('*.jar'):
  except KeyError:pass
 server=None
 server_properties=['-Dgv2.roninWork='+str(W),'-Dfabric.addMods='+str(serverprobe),'-Dfabric.debug.disableModIds='+','.join(disabled)]
-if '--visual-only' in os.sys.argv or '--pose-tour' in os.sys.argv:server_properties.append('-Dgv2.roninVisualOnly=true')
-if '--pose-tour' in os.sys.argv:server_properties.append('-Dgv2.roninPoseTour=true')
+if any(flag in os.sys.argv for flag in ('--visual-only','--pose-tour','--belt-tour')):server_properties.append('-Dgv2.roninVisualOnly=true')
+if '--pose-tour' in os.sys.argv or '--belt-tour' in os.sys.argv:server_properties.append('-Dgv2.roninPoseTour=true')
+if '--belt-tour' in os.sys.argv:server_properties.append('-Dgv2.roninBeltTour=true')
 if '--interactions-only' in os.sys.argv:server_properties.append('-Dgv2.roninInteractionsOnly=true')
 try:
  shutil.copyfile(ROOT/'build/libs/govnoshevanie2-0.1.0.jar',main)
@@ -74,7 +75,13 @@ finally:
   server.communicate(b'stop\n',timeout=300)
   assert server.returncode==0 and 'Successfully drained database queue' in (W/'server.log').read_text(encoding='utf-8',errors='replace')
  main.write_bytes(old)
-if not any(flag in os.sys.argv for flag in ('--visual-only','--pose-tour','--interactions-only')):
+if '--belt-tour' in os.sys.argv:
+ report={'server':json.loads((W/'server-result.json').read_text()),'client':json.loads((W/'client-result.json').read_text()),'world_and_ledger_saved':True}
+ (ROOT/'validation/ronin-belt.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+ for view,name in ((0,'front'),(2,'side'),(4,'back')):
+  shot=W/('game/screenshots/ronin-pose-idle-'+str(view)+'-12.png')
+  if shot.exists():shutil.copyfile(shot,ROOT/('validation/ronin-belt-'+name+'.png'))
+elif not any(flag in os.sys.argv for flag in ('--visual-only','--pose-tour','--interactions-only')):
  report={'server':json.loads((W/'server-result.json').read_text()),'client':json.loads((W/'client-result.json').read_text()),'world_and_ledger_saved':True}
  (ROOT/'validation/ronin-aggro-and-death.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
  shot=W/'game/screenshots/ronin-death-12.png'

@@ -67,7 +67,7 @@ public final class FactoryStructure implements AutoCloseable {
             if(show && ghost==null){
                 if(holder==null){holder=new ElementHolder();ChunkAttachment.of(holder,level,Vec3.atLowerCornerOf(owner.getBlockPos()));}
                 ghost=new BlockDisplayElement(cell.state());
-                ghost.setScale(new Vector3f(.7f));ghost.setOffset(Vec3.atLowerCornerOf(cell.pos().subtract(owner.getBlockPos())).add(.15,.15,.15));
+                ghost.setScale(new Vector3f(.49f));ghost.setOffset(Vec3.atLowerCornerOf(cell.pos().subtract(owner.getBlockPos())).add(.255,.255,.255));
                 ghost.setShadowRadius(0);ghost.setShadowStrength(0);ghost.setViewRange(.75f);
                 holder.addElement(ghost);ghosts.put(cell.pos().asLong(),ghost);
             }else if(!show && ghost!=null){holder.removeElement(ghost);ghosts.remove(cell.pos().asLong());}

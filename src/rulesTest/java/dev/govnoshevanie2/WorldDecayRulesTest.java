@@ -26,7 +26,18 @@ public final class WorldDecayRulesTest {
         for(int x:new int[]{0,5000,40000,100000,1000000,30000000})for(int y:new int[]{-64,40,319}){
             double value=WorldDecayRules.densityOffset(42,x,y,x,Math.hypot(x,x),-64,320);
             require(Double.isFinite(value),"finite far-border density");
-            if(y==319)require(value==0,"native sky envelope preserved");
+            if(y==319)require(value==0,"smooth sky envelope");
+        }
+        for(int y:new int[]{-32,0,63,127,200,255,287}){
+            double near=WorldDecayRules.densityOffset(42,12345,y,-54321,200_000,-64,320);
+            double far=WorldDecayRules.densityOffset(42,12345,y,-54321,500_000,-64,320);
+            require(Math.abs(near)>1e-5,"distance noise remains active through height band y="+y);
+            require(Math.abs(far)>Math.abs(near),"distance amplification grows continuously through height band y="+y);
+        }
+        for(int y=64;y<288;y++){
+            double below=WorldDecayRules.terrainDensity(42,12345,y,-54321,200_000,-64,320,63,-.458333);
+            double above=WorldDecayRules.terrainDensity(42,12345,y,-54321,200_000,-64,320,63,-.025);
+            require(Math.signum(below)==Math.signum(above),"native negative density magnitude cannot create a separate upper terrain band");
         }
         System.out.println("WorldDecayRulesTest PASS: thresholds, rates, bounds, spawn-relative distance and continuous seeded terrain.");
     }

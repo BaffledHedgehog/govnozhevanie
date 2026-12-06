@@ -67,10 +67,10 @@ public final class AdvancedArmorProbe implements ModInitializer {
             for(var ability:AdvancedArmor.Ability.values())require(!AdvancedArmor.enabled(stack,ability),"new armor abilities must be off");
             String steel=switch(entry.getKey()){case HEAD->"steel_helmet";case CHEST->"steel_chestplate";case LEGS->"steel_leggings";default->"steel_boots";};
             var base=new ItemStack(Content.STEEL_EQUIPMENT.get(steel));
-            require(stack.getMaxDamage()==base.getMaxDamage() && stack.get(DataComponents.ATTRIBUTE_MODIFIERS).equals(base.get(DataComponents.ATTRIBUTE_MODIFIERS)),"identical native steel stats");
+            require(stack.getMaxDamage()==Math.round(base.getMaxDamage()*2.5f) && stack.get(DataComponents.ATTRIBUTE_MODIFIERS).equals(base.get(DataComponents.ATTRIBUTE_MODIFIERS)),"steel stats with advanced durability increased by 150 percent");
             require(stack.get(DataComponents.ENCHANTABLE).value()==25,"gold armor enchantability");
         }
-        checks.add("four steel-equivalent armor pieces, gold enchantability and all abilities initially disabled");
+        checks.add("four steel-equivalent armor pieces with 2.5x durability, gold enchantability and all abilities initially disabled");
         var helm=player.getItemBySlot(EquipmentSlot.HEAD);AdvancedArmor.toggle(helm,AdvancedArmor.Ability.NIGHT_VISION);
         var decoded=roundtrip(world,helm);require(AdvancedArmor.enabled(decoded,AdvancedArmor.Ability.NIGHT_VISION),"settings survive item codec");
         AdvancedArmor.tick(player);var night=player.getEffect(MobEffects.NIGHT_VISION);require(night!=null && night.getDuration()==300 && !night.isVisible() && !night.showIcon(),"hidden 15s night vision");

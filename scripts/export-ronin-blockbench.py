@@ -557,6 +557,10 @@ def write_models(model, output_dir):
         except OSError as exc:
             raise ValueError(f"missing model template {template_path}") from exc
         bone = groups[bone_name]
+        # The legacy player katana uses texture slot 2; authored rig meshes
+        # uniformly address skin. Keep the rig/echo aliases bound explicitly.
+        if bone_name == "katana":
+            document["textures"]["skin"] = document["textures"]["2"]
         document["source_bone"] = {"name": bone_name, "index": group_index[bone_name],
                                    "uuid": bone["uuid"]}
         if any(abs(value) > EPS for value in model_offsets[bone_name]):

@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 public final class SurveillanceCameraItem extends SimplePolymerItem {
@@ -13,4 +14,5 @@ public final class SurveillanceCameraItem extends SimplePolymerItem {
         if (player instanceof ServerPlayer serverPlayer) SurveillanceCameras.use(serverPlayer, hand);
         return InteractionResult.SUCCESS;
     }
+    @Override public InteractionResult useOn(UseOnContext context) { return use(context.getLevel(), context.getPlayer(), context.getHand()); }
 }

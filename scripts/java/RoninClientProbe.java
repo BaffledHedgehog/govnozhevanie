@@ -101,6 +101,7 @@ public final class RoninClientProbe implements ClientModInitializer {
                     int view=Integer.parseInt(scene.substring(scene.lastIndexOf('-')+1));
                     tourViews.add(Integer.toString(view));
                     tourCapture=view%2==0&&((scene.startsWith("pose-draw-")&&(sceneAge==8||sceneAge==16))
+                            ||scene.startsWith("pose-idle-")&&sceneAge==12
                             ||scene.startsWith("pose-slash-")&&sceneAge==2||scene.startsWith("pose-chase-")&&sceneAge==10
                             ||scene.startsWith("pose-dash_charge-")&&(sceneAge==3||sceneAge==8));
                     tourCapture|=view==0&&(scene.startsWith("pose-chase-")&&sceneAge==18

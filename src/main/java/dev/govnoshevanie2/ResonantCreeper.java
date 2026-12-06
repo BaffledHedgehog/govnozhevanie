@@ -27,7 +27,6 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.SwellGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import dev.govnoshevanie2.mixin.MobTargetGoalsAccess;
-import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
@@ -102,17 +101,16 @@ public final class ResonantCreeper {
             if (--pathCooldown > 0) return;
             pathCooldown = 10;
             double distance = creeper.position().subtract(player.position()).horizontalDistance();
-            if (distance < 12) {
-                creeper.getNavigation().stop();
-                var away = DefaultRandomPos.getPosAway(creeper, 16, 7, player.position());
-                if (away != null && away.subtract(player.position()).horizontalDistance() >= 10)
-                    creeper.getNavigation().moveTo(away.x, away.y, away.z, 1);
-            } else if (distance > 14) {
-                var away = creeper.position().subtract(player.position()).multiply(1, 0, 1).normalize().scale(13);
-                var destination = player.position().add(away);
-                creeper.getNavigation().moveTo(destination.x, destination.y, destination.z, 1);
-            }
-            else creeper.getNavigation().stop();
+            var away = creeper.position().subtract(player.position()).multiply(1, 0, 1);
+            if (away.lengthSqr() < 1e-6) {
+                double angle = creeper.getRandom().nextDouble() * Math.PI * 2;
+                away = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+            } else away = away.normalize();
+            // Withdraw from close range instead of camping in a static attack band.
+            // Cap the retreat radius to remain inside the native follow range.
+            double retreatDistance = Math.min(32, Math.max(16, distance + 8));
+            var destination = player.position().add(away.scale(retreatDistance));
+            creeper.getNavigation().moveTo(destination.x, destination.y, destination.z, 1);
         }
     }
 

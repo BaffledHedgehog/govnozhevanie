@@ -196,7 +196,9 @@ public final class RoninPresentation implements PolymerEntity {
         Ronin.Phase phase = state == null || clone ? Ronin.Phase.IDLE : state.phase;
         int tick = enderman.tickCount;
         if (phase != previousPhase) {
-            sheath = phase == Ronin.Phase.IDLE && previousPhase != null;
+            // Running already keeps the sword at the belt; do not replay a
+            // hand-to-belt animation when merely stopping a chase.
+            sheath = phase == Ronin.Phase.IDLE && previousPhase != null && previousPhase != Ronin.Phase.CHASE;
             idleBegan = tick;
             previousPhase = phase;
         }
@@ -220,6 +222,11 @@ public final class RoninPresentation implements PolymerEntity {
             } else { age = motion.age(); transition = walking ? "idle_walk" : "idle"; }
         }
         RIG.sample(clip, age / 20f, animation.target);
+        // The resting left forearm otherwise passes through the sheathed blade.
+        // Open the shoulder slightly while retaining the authored sword anchor;
+        // this pose participates in the same four-tick transition as the rig.
+        if (phase == Ronin.Phase.IDLE && !walking && clip.equals("idle"))
+            animation.target.rotation[BONE_INDICES[4]].rotateZ(8 * Mth.DEG_TO_RAD);
         boolean melee = clone || phase == Ronin.Phase.MELEE || phase == Ronin.Phase.RECOVERY_MELEE || phase == Ronin.Phase.ORBIT;
         boolean run = phase == Ronin.Phase.CHASE;
         if (melee || run || phase == Ronin.Phase.IDLE && walking) {

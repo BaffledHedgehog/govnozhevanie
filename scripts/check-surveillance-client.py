@@ -191,11 +191,13 @@ def main() -> int:
         for stale in (RESULT, SURVEILLANCE_WORK / "surveillance-server-result.json",
                       SURVEILLANCE_WORK / "near-ready.json", SURVEILLANCE_WORK / "far-ready.json",
                       SURVEILLANCE_WORK / "near-returned.flag", SURVEILLANCE_WORK / "far-returned.flag",
+                      SURVEILLANCE_WORK / "nether-ready.json", SURVEILLANCE_WORK / "end-ready.json",
+                      SURVEILLANCE_WORK / "nether-returned.flag", SURVEILLANCE_WORK / "end-watched.flag",
                       SURVEILLANCE_WORK / "waiting-unload.flag", SURVEILLANCE_WORK / "server-done.flag",
                       SURVEILLANCE_WORK / "client-verified.flag"):
             stale.unlink(missing_ok=True)
 
-        disabled_ids = ["skinrestorer"]
+        disabled_ids = ["skinrestorer", "lss"]
         for backup in server_backup.values():
             if backup.name in (main_mod.name, fixture_mod.name):
                 continue
@@ -243,7 +245,8 @@ def main() -> int:
             if result.get("status") != "PASS":
                 raise RuntimeError("Surveillance native client assertions failed")
             for name in ("surveillance-dialog-near.png", "surveillance-dialog-unloaded.png",
-                         "surveillance-own-body.png", "surveillance-unloaded-target.png"):
+                         "surveillance-own-body.png", "surveillance-unloaded-target.png",
+                         "surveillance-nether.png", "surveillance-end.png"):
                 screenshot = CLIENT_GAME / "screenshots" / name
                 if not screenshot.is_file() or screenshot.stat().st_mtime < began:
                     raise RuntimeError("Missing fresh client screenshot: " + name)

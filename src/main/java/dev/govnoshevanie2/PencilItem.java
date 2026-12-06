@@ -23,6 +23,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -56,9 +57,9 @@ public final class PencilItem extends SimplePolymerItem {
     }
 
     static void initialize() {
-        // Intercept before the other hand can eat/place/use its target, or a block can open a menu.
         UseItemCallback.EVENT.register((player, level, hand) -> useHeldPair(player, hand));
-        UseBlockCallback.EVENT.register((player, level, hand, hit) -> useHeldPair(player, hand, hit));
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> player.level().getBlockEntity(hit.getBlockPos()) instanceof net.minecraft.world.level.block.entity.SignBlockEntity
+                ? useHeldPair(player, hand, hit) : InteractionResult.PASS);
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             if (player instanceof ServerPlayer serverPlayer && entity instanceof ItemFrame frame
                     && frame.getItem().getItem() instanceof MapItem) {
@@ -72,6 +73,11 @@ public final class PencilItem extends SimplePolymerItem {
             }
             return useHeldPair(player, hand);
         });
+    }
+
+    @Override public InteractionResult useOn(UseOnContext context) {
+        return useHeldPair(context.getPlayer(), context.getHand(), new BlockHitResult(context.getClickLocation(),
+                context.getClickedFace(), context.getClickedPos(), false));
     }
 
     public static InteractionResult useHeldPair(Player player, InteractionHand hand) {

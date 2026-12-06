@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -367,7 +366,6 @@ public final class CartographerBags {
         void closePreview() { if (preview != null) { preview.close(); preview = null; } }
     }
     public static void initialize() {
-        UseBlockCallback.EVENT.register((player, level, hand, hit) -> use(player, hand));
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> use(player, hand));
         AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) ->
                 player instanceof ServerPlayer p && swing(p, hand) ? InteractionResult.FAIL : InteractionResult.PASS);

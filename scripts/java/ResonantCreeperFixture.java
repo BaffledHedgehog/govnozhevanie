@@ -30,6 +30,7 @@ public final class ResonantCreeperFixture implements ModInitializer {
     private final List<String> failures = new ArrayList<>();
     private final List<Integer> starts = new ArrayList<>(), detonations = new ArrayList<>();
     private final IdentityHashMap<WarningSphere, Integer> warnings = new IdentityHashMap<>();
+    private final IdentityHashMap<WarningSphere, Double> warningStartDistance = new IdentityHashMap<>();
     private final Set<WarningSphere> seen = Collections.newSetFromMap(new IdentityHashMap<>());
     private final Set<WarningSphere> spheresAtDeath = Collections.newSetFromMap(new IdentityHashMap<>());
     private MinecraftServer server;
@@ -39,15 +40,16 @@ public final class ResonantCreeperFixture implements ModInitializer {
     private Vec3 first, previousPosition, observationPosition = ORIGIN;
     private GameType previousMode;
     private int age, warmup, ticks;
-    private boolean done, setup, aggro, retreat, approach, hurt, followup, concurrentFleeFire;
+    private boolean done, setup, aggro, retreat, hurt, followup, concurrentFleeFire;
+    private boolean attackKeptAggro, attackLostAggro, fleeDuringAttack, distanceGrewDuringAttack, retargetRetreat;
     private boolean deathStarted, deathSphereSurvived;
     private int deathAge;
-    private double maxMovement, initialApproachDistance, nearestApproachDistance = Double.POSITIVE_INFINITY;
+    private double maxMovement, retargetStartDistance;
 
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(s -> {
             server = s; level = s.overworld();
-            for (int x = -39; x <= -37; x++) for (int z = 28; z <= 31; z++) {
+            for (int x = -43; x <= -35; x++) for (int z = 27; z <= 32; z++) {
                 long key = net.minecraft.world.level.ChunkPos.pack(x,z);
                 if (!level.getForceLoadedChunks().contains(key)) {
                     forced.add(key); level.setChunkForced(x,z,true);
@@ -69,7 +71,7 @@ public final class ResonantCreeperFixture implements ModInitializer {
         if (++ticks > 6000) { finish("fixture timeout"); return; }
         try {
             if (player == null) {
-                var candidate = s.getPlayerList().getPlayerByName("GV2RenderTest");
+                var candidate = s.getPlayerList().getPlayerByName("GV2CreeperTest");
                 if (candidate == null || !candidate.isAlive()) return;
                 player = candidate;
                 previousPosition = player.position(); previousMode = player.gameMode.getGameModeForPlayer();
@@ -84,21 +86,13 @@ public final class ResonantCreeperFixture implements ModInitializer {
             player.setHealth(player.getMaxHealth()); player.getFoodData().setFoodLevel(20);
             // Keep the real player on the observation position despite the intentionally strong blast knockback.
             player.setDeltaMovement(Vec3.ZERO);
-            if (age == 160) {
-                var direction = creeper.position().subtract(ORIGIN).multiply(1,0,1).normalize();
-                var next = creeper.position().subtract(direction.scale(15.5));
-                observationPosition = new Vec3(next.x,281,next.z);
-                player.teleportTo(level,next.x,281,next.z,Set.of(),player.getYRot(),0,false);
-                initialApproachDistance = creeper.distanceTo(player);
-                checks.add("player moved beyond ranged holding distance to test approach");
-            } else if (age > 160 && age < 260) {
-                nearestApproachDistance = Math.min(nearestApproachDistance,creeper.distanceTo(player));
-                approach |= nearestApproachDistance < initialApproachDistance - 1;
-            }
-            if (age == 260) {
+            if (age == 160 || age == 260) {
                 var next = creeper.position().add(3,0,0);
                 observationPosition = new Vec3(next.x,281,next.z);
-                player.teleportTo(level,next.x,281,next.z,Set.of(),90,0,false);
+                player.teleportTo(level,next.x,281,next.z,Set.of(),player.getYRot(),0,false);
+                if(age==160)retargetStartDistance=creeper.distanceTo(player);
+            } else if(age>160 && age<260 && creeper.distanceTo(player)>retargetStartDistance+2) {
+                retargetRetreat=true;
             }
             pin(observationPosition);
             faceMob();
@@ -107,7 +101,7 @@ public final class ResonantCreeperFixture implements ModInitializer {
             double targetDistance = creeper.distanceTo(player);
             if (age > 40 && age < 160 && targetDistance >= 10) retreat = true;
             var outward = creeper.position().subtract(player.position()).multiply(1,0,1).normalize();
-            concurrentFleeFire |= age > 40 && age < 160 && targetDistance < 12
+            concurrentFleeFire |= age > 0 && age < 160 && targetDistance < 20
                     && creeper.getTarget() == player && !activeSpheres().isEmpty()
                     && creeper.getDeltaMovement().multiply(1,0,1).dot(outward) > .01;
             if (age == 100) {
@@ -116,8 +110,15 @@ public final class ResonantCreeperFixture implements ModInitializer {
                 hurt = creeper.getHealth() < before;
             }
             var activeSpheres = activeSpheres();
+            if(!activeSpheres.isEmpty()){
+                if(creeper.getTarget()==player)attackKeptAggro=true;
+                else attackLostAggro=true;
+                fleeDuringAttack |= creeper.getDeltaMovement().multiply(1,0,1).dot(outward)>.01;
+                for(var sphere:activeSpheres)
+                    distanceGrewDuringAttack |= targetDistance>warningStartDistance.getOrDefault(sphere,targetDistance)+1;
+            }
             for (var sphere : activeSpheres) if (seen.add(sphere)) {
-                warnings.put(sphere,age); starts.add(age);
+                warnings.put(sphere,age);warningStartDistance.put(sphere,targetDistance);starts.add(age);
             }
             for (var it = warnings.entrySet().iterator(); it.hasNext();) {
                 var entry = it.next();
@@ -127,7 +128,7 @@ public final class ResonantCreeperFixture implements ModInitializer {
                     if (duration == 40) detonations.add(age);
                     else if (creeper.getTarget() == player && creeper.getSensing().hasLineOfSight(player))
                         throw new AssertionError("unexpected warning lifetime " + duration);
-                    it.remove();
+                    warningStartDistance.remove(entry.getKey());it.remove();
                 }
             }
             if (!deathStarted && age >= 351 && activeSpheres.stream()
@@ -146,8 +147,8 @@ public final class ResonantCreeperFixture implements ModInitializer {
                 require(aggro,"native target selector acquired the real survival player");
                 require(maxMovement >= 3,"native AI moved at least three blocks without manual ticking");
                 require(retreat,"AI retreated beyond ten blocks when the player was too close");
-                require(concurrentFleeFire,"native velocity moved away from its target while an emitted warning was active");
-                require(approach,"AI approached after the player moved beyond holding distance");
+                require(concurrentFleeFire,"native velocity moved away from its target during an emitted warning");
+                require(retargetRetreat,"AI kept retreating from the same player after close-range retargeting");
                 require(hurt,"the native creeper hitbox receives player damage");
                 require(creeper.isAlive() && !creeper.isNoAi(),"native mob remains alive with AI enabled");
                 require(creeper.getSwellDir() == -1 && !creeper.isIgnited(),"creeper never starts a native fuse");
@@ -158,6 +159,9 @@ public final class ResonantCreeperFixture implements ModInitializer {
                             throw new AssertionError("sphere spacing is not uniformly five ticks");
                 require(true,"every neighboring sphere within every full wave is exactly five ticks apart");
                 require(detonations.size() >= 5,"at least five warnings detonate after forty actual server ticks");
+                require(attackKeptAggro && !attackLostAggro,"active warning waves keep the original native aggro target");
+                require(fleeDuringAttack,"native velocity continues outward while a warning sphere is active");
+                require(distanceGrewDuringAttack,"target distance grows while the same warning remains active");
                 for (int wave=5;wave<starts.size();wave+=5)
                     if(starts.get(wave)-starts.get(wave-5)!=50)
                         throw new AssertionError("wave spacing is not uniformly fifty ticks");
@@ -183,11 +187,11 @@ public final class ResonantCreeperFixture implements ModInitializer {
 
     private void prepare() {
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"time set day");
-        for (int x=-621;x<=-579;x++) for (int z=459;z<=501;z++) {
+        for (int x=-676;x<=-560;x++) for (int z=432;z<=512;z++) {
             var pos = new BlockPos(x,280,z);
             if (!level.hasChunkAt(pos) || !level.getBlockState(pos).isAir()) throw new IllegalStateException("occupied arena: "+pos);
         }
-        for (int x=-621;x<=-579;x++) for (int z=459;z<=501;z++) {
+        for (int x=-676;x<=-560;x++) for (int z=432;z<=512;z++) {
             var pos = new BlockPos(x,280,z); floor.add(pos); level.setBlock(pos,Blocks.STONE.defaultBlockState(),2);
         }
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
@@ -228,8 +232,10 @@ public final class ResonantCreeperFixture implements ModInitializer {
         var report=new LinkedHashMap<String,Object>();
         report.put("status",failures.isEmpty()?"PASS":"FAIL"); report.put("checks",checks); report.put("failures",failures);
         report.put("movement",maxMovement); report.put("warning_start_ticks",starts);report.put("detonation_ticks",detonations);
-        report.put("initial_approach_distance",initialApproachDistance);
-        report.put("nearest_approach_distance",Double.isFinite(nearestApproachDistance)?nearestApproachDistance:-1);
+        report.put("retarget_start_distance",retargetStartDistance);
+        report.put("retarget_retreat",retargetRetreat);report.put("attack_kept_aggro",attackKeptAggro);
+        report.put("attack_lost_aggro",attackLostAggro);report.put("flee_during_attack",fleeDuringAttack);
+        report.put("distance_grew_during_attack",distanceGrewDuringAttack);
         report.put("concurrent_flee_fire",concurrentFleeFire); report.put("death_started",deathStarted);
         report.put("death_sphere_survived",deathSphereSurvived);
         try { Files.writeString(Path.of("../.tools/creeper-server-result.json"),new Gson().toJson(report)); }

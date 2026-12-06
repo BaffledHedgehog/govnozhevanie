@@ -1,7 +1,7 @@
 {
   "wants": {
     "id": "minecraft:cooked_rabbit",
-    "count": 64
+    "count": 1
   },
   "gives": {
     "id": "minecraft:knowledge_book",

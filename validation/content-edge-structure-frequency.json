@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "checks": [
+    "dimension generator state has attached immutable spawn context: minecraft:overworld",
+    "spawn origin is converted into native dimension coordinates: minecraft:overworld",
+    "dimension generator state has attached immutable spawn context: minecraft:the_nether",
+    "spawn origin is converted into native dimension coordinates: minecraft:the_nether",
+    "dimension generator state has attached immutable spawn context: minecraft:the_end",
+    "spawn origin is converted into native dimension coordinates: minecraft:the_end",
+    "distance-scaled random-spread placement exposes a valid extra village candidate",
+    "locate candidate is present in the shared deterministic cell set",
+    "the same added candidate passes the native generation placement predicate",
+    "fixture world allows structure searches",
+    "native findNearestMapStructure inspected the added candidate through the shared locator path",
+    "native findNearestMapStructure returned the deterministic added candidate",
+    "overworld has a native sparse structure placement to scale",
+    "sparse native frequency increases continuously while remaining below one at 100k",
+    "scaled candidate passes the exact native frequency reducer",
+    "native sparse candidate rejected at p0 is accepted by production pNew placement predicate"
+  ],
+  "locatorHits": 1,
+  "error": "",
+  "tested_mod_sha256": "d21fcacebfb87b23e23da01d674ed6d337424bfac94132cecb3c9189633f9ca7",
+  "world_and_ledger_saved": true
+}
