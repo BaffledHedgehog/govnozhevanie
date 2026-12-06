@@ -91,7 +91,7 @@ public final class Content {
     public static final Item CRIMSON_HEART = item("crimson_heart", p ->
             new SimplePolymerItem(described(p, "crimson_heart"), Items.AMETHYST_SHARD, true));
     public static final Item FIMOZ = item("fimoz", p -> new FimozItem(withDescriptions(p,
-            "item.govnoshevanie2.fimoz.description", "item.govnoshevanie2.fimoz.description.2")));
+            "item.govnoshevanie2.fimoz.description", "item.govnoshevanie2.fimoz.description.2", "item.govnoshevanie2.fimoz.description.3")));
     public static final Item BLOOD_WAND = item("blood_wand", p -> new BloodWandItem(withDescriptions(p.durability(5000).enchantable(15),
             "item.govnoshevanie2.blood_wand.description", "item.govnoshevanie2.blood_wand.description.2",
             "item.govnoshevanie2.blood_wand.description.3", "item.govnoshevanie2.blood_wand.description.4",

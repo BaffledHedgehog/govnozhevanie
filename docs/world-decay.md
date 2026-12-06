@@ -19,11 +19,15 @@ End retain their existing rules. No deployment is implied by building this patch
 * Thunder: native thunderstorm checks, rain, rods and game rules are retained.
   The native 100,000 random bound becomes
   `max(1, floor(100000 / (1 + distance / 10000)))`.
-* Beyond 100,000 blocks, generated water and waterlogged cells become lava.
+* Beyond 100,000 blocks, generated water and waterlogged cells become lava and
+  bedrock becomes air. New generation does this in the native aquifer, material
+  and feature pipelines, before chunk publication; it never queues a second pass.
   Loaded existing chunks enter an event-driven migration queue. Each tick checks
-  at most 4,096 states and changes at most 512 water cells. Palette checks skip
-  dry sections. Fluid ticks wait for conversion; replacement lava gets scheduled
-  fluid ticks after the bounded conversion window. Completion is a persistent
+  at most 4,096 states and changes at most 512 cells. Palette checks skip
+  unaffected sections. Only exposed/flowing lava needs a delayed fluid tick.
+  Reentrant chunk-load callbacks cannot invalidate a live iterator. These natural
+  migration writes bypass Ledger's action queue; player and machine edits remain
+  logged normally. Completion is a persistent
   chunk attachment. Unloading cancels the cursor, so a partially converted chunk
   resumes safely on its next load. This does not scan or load unloaded regions.
   Water subsequently placed by a player in a completed chunk is not converted.
@@ -66,11 +70,14 @@ before the piece count limit is reached; it does not depend on wall-clock timing
 Non-jigsaw structures do not have a puzzle depth and keep their native layout.
 
 Terrain uses the native density/aquifer pipeline, with additional seeded,
-C2-continuous world-coordinate value noise. Roughness grows by 0.03 per 40,000
-blocks. Noise-cave density widening grows by 0.006 per 15,000 blocks, up to 0.65;
-native carving ellipsoid radii grow by 2% per 15,000 blocks, up to 16 times.
-All growth is continuous between those distances. A vertical envelope preserves
-the native bottom and sky slide. Biome and climate sampling is unchanged. Existing
+C2-continuous world-coordinate value noise. Roughness grows by 0.004 per 40,000
+blocks; native carving ellipsoid radii grow by 2% per 15,000 blocks, up to 16 times.
+After 200,000 blocks, underground density gradually blends into a three-dimensional
+island field; radial blending completes at 400,000 blocks. Vertical blending
+covers 32 blocks below sea level + 8. Deep island voids are air rather than a
+continuous lava floor. The sky envelope remains; there is no restored horizontal
+vanilla floor or uniform negative cave-density offset producing an air slice.
+All growth is continuous between those distances. Biome and climate sampling is unchanged. Existing
 terrain is not regenerated or retroactively reshaped; water migration is separate.
 
 Ordinary feature ore deposits roll once per native feature attempt beyond
@@ -104,7 +111,9 @@ excluded. `/summon gv2:rotten_villager` guarantees the variant.
 `WorldDecayRulesTest` covers thresholds, rates, bounds, negative coordinates and
 continuity. `python scripts/check-content-edges.py world-decay` uses one reusable
 test dimension and one distant footprint under the existing two-CPU/2-GB fixture.
-It verifies native terrain/ore/fluid output, meteor data and save/load, old chunk
-migration, root and nested loot, spawner persistence, trial exclusion, attributes,
+It samples native vertical density/aquifer profiles spanning 1,024 blocks at seven
+distances without loading those chunks, and verifies native terrain/ore/fluid and
+bedrock output, meteor data and save/load, reentrant old chunk migration and
+Ledger scope, root and nested loot, spawner persistence, trial exclusion, attributes,
 template entity replacement and actual native jigsaw depth/radius. It restores
 owned blocks, entities, attachments and force tickets, then saves world/Ledger.

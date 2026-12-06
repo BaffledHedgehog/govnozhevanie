@@ -51,15 +51,26 @@ public final class WorldDecayRules {
 
     public static double densityOffset(long seed, int x, int y, int z, double distance, int minY, int maxY) {
         if (distance <= 0) return 0;
-        // A smooth vertical envelope preserves the floor/ceiling slide and avoids an opaque sky lid.
-        double envelope = Math.min(1, Math.max(0, (y - minY - 5) / 24.0))
-                * Math.min(1, Math.max(0, (maxY - y - 16) / 64.0));
-        double roughness = .03 * distance / 40_000;
+        // Never restore a horizontal vanilla floor underneath the distorted field.
+        double envelope = Math.min(1, Math.max(0, (maxY - y - 16) / 64.0));
+        double roughness = .004 * distance / 40_000;
         double terrain = noise(seed, x / 48.0, y / 40.0, z / 48.0)
                 + .35 * noise(seed ^ 0x24af957dd71e9c03L, x / 12.0, y / 16.0, z / 12.0);
-        double caveWidening = Math.min(.65, .006 * distance / 15_000);
-        double caveField = noise(seed ^ 0x73c7d167efecab39L, x / 64.0, y / 32.0, z / 64.0);
-        double caves = caveWidening * Math.max(0, 1 - Math.abs(caveField) / .55);
-        return envelope * (roughness * terrain - caves);
+        return envelope * roughness * terrain;
+    }
+
+    public static double islandBlend(double distance,int y,int seaLevel){
+        double radial=smooth(Math.clamp((distance-200_000)/200_000,0,1));
+        double underground=smooth(Math.clamp((seaLevel+8-y)/32.0,0,1));
+        return radial*underground;
+    }
+
+    public static double terrainDensity(long seed,int x,int y,int z,double distance,int minY,int maxY,int seaLevel,double vanilla){
+        double normal=vanilla+densityOffset(seed,x,y,z,distance,minY,maxY);
+        double blend=islandBlend(distance,y,seaLevel);
+        if(blend==0)return normal;
+        double islands=(.75*noise(seed^0x73c7d167efecab39L,x/64.0,y/24.0,z/64.0)
+                +.25*noise(seed^0x31ab4d17c8c0f69dL,x/24.0,y/9.0,z/24.0)-.08)*.35;
+        return lerp(normal,islands,blend);
     }
 }

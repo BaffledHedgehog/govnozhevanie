@@ -43,7 +43,7 @@ public final class FimozClientFixture implements ModInitializer {
     private ServerPlayer player;
     private Path work;
     private int age;
-    private boolean done, rejectionRecorded;
+    private boolean done, rejectionRecorded, loadingPassed, loadingFull;
 
     @Override public void onInitialize() {
         ServerTickEvents.END_SERVER_TICK.register(this::tick);
@@ -73,7 +73,28 @@ public final class FimozClientFixture implements ModInitializer {
             oldDrops.clear();
             for (ItemEntity entity : player.level().getEntitiesOfClass(ItemEntity.class,
                     player.getBoundingBox().inflate(8), ignored -> true)) oldDrops.add(entity.getUUID());
-            chest = new SimpleContainer(27);
+            player.getInventory().setItem(0,new ItemStack(Content.FIMOZ));
+            for(int i=1;i<=4;i++)player.getInventory().setItem(i,new ItemStack(Items.STONE,64));
+            player.getInventory().setItem(5,new ItemStack(Items.STONE));
+            player.getInventory().setSelectedSlot(0);player.inventoryMenu.broadcastFullState();
+            return;
+        }
+        if(!loadingPassed){
+            if(player.containerMenu instanceof FimozLoadingMenu){
+                checks.put("creative_shift_use_opened_native_tray",true);
+                var cursor=player.containerMenu.getCarried();
+                if(cursor.is(Content.FIMOZ) && count(cursor.getOrDefault(DataComponents.BUNDLE_CONTENTS,BundleContents.EMPTY))==256)loadingFull=true;
+            }
+            if(!Files.exists(work.resolve("fimoz-loading-closed.flag")))return;
+            int contained=0,bundles=0,loose=0;
+            for(int i=0;i<player.getInventory().getContainerSize();i++){
+                var item=player.getInventory().getItem(i);
+                if(item.is(Content.FIMOZ)){bundles+=item.getCount();contained+=count(item.getOrDefault(DataComponents.BUNDLE_CONTENTS,BundleContents.EMPTY));}
+                if(item.is(Items.STONE))loose+=item.getCount();
+            }
+            if(contained!=256 || bundles!=1 || loose!=1 || !loadingFull){finish("FAIL","creative_loading_tray_conservation");return;}
+            checks.put("creative_shift_use_loaded_256_and_returned_exactly_once",true);loadingPassed=true;
+            player.getInventory().clearContent();chest = new SimpleContainer(27);
             prepareChest(chest);
             player.openMenu(new SimpleMenuProvider((id, inventory, ignored) -> {
                 openedMenu = ChestMenu.threeRows(id, inventory, chest);

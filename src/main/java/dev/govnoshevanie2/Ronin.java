@@ -19,12 +19,15 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Enderman;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -86,12 +89,13 @@ public final class Ronin {
     public static void initialize() {
         PolymerEntityUtils.registerPolymerEntityConstructor(EntityTypes.ENDERMAN,
                 entity -> isRonin(entity) ? new RoninPresentation(entity) : null);
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim,source,amount)->
+                !(source.getEntity() instanceof Enderman owner) || !isRonin(owner) || canDamage(victim));
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, damage, blocked) -> {
             if (damage > 0 && !blocked && victim instanceof Enderman enderman && !isClone(enderman)) {
                 var state = state(enderman);
                 if (state != null && source.getEntity() instanceof LivingEntity attacker && validTarget(attacker, enderman)) {
-                    state.target = attacker;
-                    enderman.setTarget(attacker);
+                    state.acquire(attacker);
                     if (state.phase == Phase.IDLE) state.enter(Phase.DRAW);
                 }
             }
@@ -125,7 +129,33 @@ public final class Ronin {
     }
     private static boolean validTarget(LivingEntity target, Enderman owner) {
         return target != null && target.isAlive() && !target.isRemoved() && target.level() == owner.level()
-                && !target.isSpectator() && !(target instanceof Player player && player.isCreative());
+                && canDamage(target) && !target.isSpectator() && !(target instanceof Player player && player.isCreative());
+    }
+    static boolean canDamage(LivingEntity target){return (target instanceof Mob || target instanceof Player) && !(target instanceof Enemy);}
+
+    public static LivingEntity filterTarget(Enderman owner,LivingEntity requested){
+        if(!isRonin(owner) || requested==null || canDamage(requested))return requested;
+        var state=state(owner);return state!=null && validTarget(state.target,owner)?state.target:null;
+    }
+    /** Keep native persistent anger through vanilla goal resets and temporary unloaded targets. */
+    public static EntityReference<LivingEntity> retainAnger(Enderman owner,EntityReference<LivingEntity> requested){
+        if(!isRonin(owner) || isClone(owner))return requested;
+        var old=owner.getPersistentAngerTarget();
+        var target=EntityReference.getLivingEntity(requested!=null?requested:old,owner.level());
+        var state=state(owner);
+        if(requested!=null && target!=null && !canDamage(target))return old;
+        if(target==null && state!=null && state.target!=null && old!=null && old.matches(state.target))target=state.target;
+        if(target!=null && (!target.isAlive() || target.isSpectator() || !canDamage(target)
+                || target instanceof Player player && player.isCreative())){
+            if(requested!=null && state!=null && validTarget(state.target,owner))return EntityReference.of(state.target);
+            return null;
+        }
+        return requested==null?old:requested;
+    }
+    public static void provoked(Enderman owner,DamageSource source){
+        if(!isRonin(owner) || isClone(owner) || !(source.getEntity() instanceof LivingEntity attacker) || !validTarget(attacker,owner))return;
+        var state=state(owner);if(state==null){prepareTracking(owner);state=state(owner);}
+        state.acquire(attacker);if(state.phase==Phase.IDLE)state.enter(Phase.DRAW);
     }
     /** Projectile immunity is native; the special counter is only armed in combat. */
     public static boolean projectile(Enderman owner, DamageSource source) {
@@ -133,7 +163,7 @@ public final class Ronin {
         if (state == null || isClone(owner)) return false;
         LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : state.target;
         if (validTarget(attacker, owner)) {
-            state.target = attacker; owner.setTarget(attacker);
+            state.acquire(attacker);
             if (state.phase != Phase.IDLE && state.phase != Phase.DRAW && state.phase != Phase.DASH
                     && state.phase != Phase.DASH_CHARGE && state.phase != Phase.ORBIT) {
                 state.beginDash(state.phase == Phase.RECOVERY_MELEE);
@@ -203,7 +233,13 @@ public final class Ronin {
         private Vec3 stormOrigin;
         private int emitted, meleeCooldown;
         private double orbitAngle;
-        State(Enderman owner) { this.owner = owner; level = (ServerLevel) owner.level(); }
+        State(Enderman owner) { this.owner = owner; level = (ServerLevel) owner.level();target=EntityReference.getLivingEntity(owner.getPersistentAngerTarget(),level); }
+        void acquire(LivingEntity attacker){
+            target=attacker;owner.setTarget(attacker);
+            var old=owner.getPersistentAngerTarget();
+            if(old==null || !old.matches(attacker))owner.setPersistentAngerTarget(EntityReference.of(attacker));
+            owner.setPersistentAngerEndTime(Long.MAX_VALUE);
+        }
         boolean stationary() {
             return phase != Phase.IDLE && phase != Phase.CHASE && phase != Phase.MELEE && phase != Phase.RECOVERY_MELEE;
         }
@@ -247,14 +283,15 @@ public final class Ronin {
                 target = null; phase = Phase.IDLE; age = 0;
                 return;
             }
+            if (!validTarget(target, owner)) target = EntityReference.getLivingEntity(owner.getPersistentAngerTarget(),level);
             if (!validTarget(target, owner)) target = MobVariant.attackTarget(owner);
             if (!validTarget(target, owner)) {
                 if (phase != Phase.IDLE) { close(); owner.getNavigation().stop(); }
+                if(owner.getPersistentAngerTarget()!=null)owner.setPersistentAngerEndTime(Long.MAX_VALUE);
                 return;
             }
             // Enderman's ordinary anger and target goals must not forget a running-away target.
-            owner.setTimeToRemainAngry(600);
-            if (owner.getTarget() != target) owner.setTarget(target);
+            acquire(target);
             owner.getLookControl().setLookAt(target, 90, 90);
             if (phase == Phase.IDLE) {
                 enter(RoninClones.get(level).group(owner.getUUID()) != null ? Phase.ORBIT : Phase.DRAW);
@@ -426,7 +463,7 @@ public final class Ronin {
         private static RoninPatterns.Vec3 point(Vec3 at) { return new RoninPatterns.Vec3(at.x, at.y, at.z); }
         private void radiusDamage(float damage) {
             var box = owner.getBoundingBox().inflate(4, 0, 4);
-            for (var victim : level.getEntitiesOfClass(LivingEntity.class, box, entity -> !(entity instanceof Enderman)
+            for (var victim : level.getEntitiesOfClass(LivingEntity.class, box, entity -> canDamage(entity)
                     && entity.isAlive() && !entity.isSpectator())) {
                 AABB targetBox = victim.getBoundingBox();
                 double x = Math.max(targetBox.minX, Math.min(owner.getX(), targetBox.maxX));

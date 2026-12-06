@@ -6,8 +6,9 @@ mode=sys.argv[1];entry={'conveyor':'ConveyorQueueEdgeProbe','weak':'WeakPointEdg
 ns={'__file__':str(W/'run_scanner_map_render.py')}
 exec((W/'run_scanner_map_render.py').read_text(encoding='utf-8').split('server_classpath =',1)[0],ns)
 cp=str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar')+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip(chr(34))
+if mode=='world-decay':cp+=';'+str(ROOT/'server/mods/ledger-1.3.25.jar')
 sources=[ROOT/'scripts/java'/(entry+'.java')]
-if mode=='world-decay':sources.extend(ROOT/'scripts/java'/name for name in ('WorldDecayJigsawProbeMixin.java','WorldDecayScopeProbeMixin.java','ProbeActors.java'))
+if mode=='world-decay':sources.extend(ROOT/'scripts/java'/name for name in ('WorldDecayJigsawProbeMixin.java','WorldDecayScopeProbeMixin.java','WorldDecayMigrationProbeMixin.java','ProbeActors.java'))
 if mode=='house-backfill':sources.append(ROOT/'scripts/java/LostEngineerHouseBackfillSuppressMixin.java')
 if mode in ('weak','armor','shoes','idle-roof','mob-enchants','anvil-enchants','knockback','katana'):sources.extend(ROOT/'scripts/java'/name for name in ('ProbeActors.java','ProbePackets.java'))
 if mode=='factory-audio':sources.append(ROOT/'scripts/java/ProbePackets.java')

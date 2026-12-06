@@ -30,6 +30,7 @@ public final class KatanaClientProbe implements ClientModInitializer {
         if(!fileStage("arm.json",stage))return;
         if(!armed){
             double y=stage==0?200:260;
+            if(stage==1)c.player.setNoGravity(true);
             if(Math.abs(c.player.getX()-82.5)>.02||Math.abs(c.player.getY()-y)>.02||c.player.getDeltaMovement().horizontalDistance()>.01){stable=0;return;}
             c.player.setYRot(-90);c.player.setXRot(0);
             if(++stable<35)return;

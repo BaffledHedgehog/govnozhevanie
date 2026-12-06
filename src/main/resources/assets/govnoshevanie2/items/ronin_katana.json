@@ -1,7 +1,7 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "govnoshevanie2:item/ronin_katana",
+    "model": "govnoshevanie2:item/ronin_katana_player",
     "tints": [
       {
         "type": "minecraft:custom_model_data",

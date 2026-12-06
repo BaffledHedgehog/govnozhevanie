@@ -48,7 +48,7 @@ public final class RoninFixture implements ModInitializer {
     private ServerLevel level;
     private ServerPlayer player;
     private Enderman ronin;
-    private Husk target;
+    private net.minecraft.world.entity.Mob target;
     private int stage, age, timeout, stormTicks, meleeTicks, recoveryTicks, cloneKills;
     private boolean authenticated, done, sawRecovery;
     private Vec3 anchor;
@@ -94,7 +94,7 @@ public final class RoninFixture implements ModInitializer {
         player.setGameMode(GameType.CREATIVE);
         player.getAbilities().flying=true; player.onUpdateAbilities();
         player.teleportTo(level, 8.5, 162, -5.5, Set.of(), 0, 7, false);
-        target = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
+        target = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
         target.setNoAi(true); target.setPersistenceRequired();
         target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000); target.setHealth(target.getMaxHealth());
         target.snapTo(8.5, 160, 8.5, 180, 0); level.addFreshEntity(target); spawned.add(target);
@@ -160,6 +160,13 @@ public final class RoninFixture implements ModInitializer {
                 require(ronin.getNavigation().getPath()==path&&!path.isDone(),"neutral controller preserves native wandering navigation");
                 ronin.hurtServer(level, level.damageSources().mobAttack(target), 1);
                 require(state.phase == Ronin.Phase.DRAW, "melee provocation starts draw instead of vanilla melee");
+                require(ronin.getPersistentAngerTarget()!=null && ronin.getPersistentAngerTarget().matches(target),"provocation records native persisted anger target");
+                ronin.setTarget(null);ronin.setPersistentAngerTarget(null);state.target=null;
+                require(ronin.getPersistentAngerTarget()!=null && ronin.getPersistentAngerTarget().matches(target),"native goal resets cannot discard a living pursued target");
+                // Recreate the tracking controller as on chunk unload/load; native anger is the source of truth.
+                Ronin.prepareTracking(ronin);state=Ronin.state(ronin);
+                require(state.target==target,"tracking reload restores target from native persisted anger");
+                state.enter(Ronin.Phase.DRAW);
                 next(); scene("draw");
             }
             case 1 -> {
@@ -256,6 +263,16 @@ public final class RoninFixture implements ModInitializer {
                 target.setInvulnerableTime(0);
                 RoninBlade.hit(ronin, new Vec3(8.5,161,7.5), new Vec3(8.5,161,10.5), .1,.1,10,hits);
                 require(target.getHealth() == after, "one blade cannot hit the same target twice");
+                var hostile=EntityTypes.HUSK.create(level,EntitySpawnReason.COMMAND);hostile.setNoAi(true);
+                hostile.snapTo(target.position());level.addFreshEntity(hostile);spawned.add(hostile);
+                float hostileHealth=hostile.getHealth();
+                RoninBlade.hit(ronin,new Vec3(8.5,161,7.5),new Vec3(8.5,161,10.5),.1,.1,10,new HashSet<>());
+                hostile.hurtServer(level,level.damageSources().mobAttack(ronin),20);
+                require(hostile.getHealth()==hostileHealth,"Ronin sword sweeps and native melee cannot damage hostile mobs");
+                ronin.setTarget(hostile);
+                require(ronin.getTarget()!=hostile,"native retaliation cannot select hostile mobs");
+                ronin.setPersistentAngerTarget(net.minecraft.world.entity.EntityReference.of(hostile));
+                require(ronin.getPersistentAngerTarget()!=null && ronin.getPersistentAngerTarget().matches(target),"hostile retaliation cannot erase a retained target while its runtime pointer is empty");hostile.discard();
                 ronin.setNoAi(false); state.target = target; target.snapTo(-13,160,-13,0,0);
                 state.enter(Ronin.Phase.MELEE); next();
             }
@@ -330,8 +347,9 @@ public final class RoninFixture implements ModInitializer {
             } }
             case 17 -> { if(age>=15){
                 require(ronin.getHealth()<beforeClientHit,"actual client attack on interaction hitbox damages the native Ronin");
-                lifecycle();finish(null);
+                lifecycle();stage=24;age=0;scene("death");
             } }
+            case 24 -> {if(age>=19){require(ronin.deathTime>=18,"native death animation remains visible before entity removal");finish(null);}}
             default -> throw new AssertionError("unknown stage");
         }
     }
@@ -367,6 +385,8 @@ public final class RoninFixture implements ModInitializer {
     }
     private void lifecycle() throws Exception {
         var state = Ronin.state(ronin); state.close(); ronin.setNoAi(true);
+        player.setGameMode(GameType.SURVIVAL);
+        state.acquire(player);
         var savedRonin = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING,level.registryAccess());
         ronin.saveWithoutId(savedRonin);
         var reload = EntityTypes.ENDERMAN.create(level,EntitySpawnReason.COMMAND);
@@ -374,6 +394,8 @@ public final class RoninFixture implements ModInitializer {
         Ronin.prepareTracking(reload);
         require(Ronin.isRonin(reload) && reload.getHealth() == ronin.getHealth() && reload.getMaxHealth() == 200,
                 "NBT reload preserves Ronin selection and actual health");
+        require(reload.getPersistentAngerTarget()!=null && reload.getPersistentAngerTarget().matches(player)
+                && Ronin.state(reload).target==player,"native NBT save/load preserves Ronin aggro target");
         if(eu.pb4.polymer.core.api.entity.PolymerEntity.get(reload) instanceof RoninPresentation presentation) presentation.close();
         Ronin.state(reload).close(); reload.discard();
         var saved = new net.minecraft.nbt.CompoundTag();

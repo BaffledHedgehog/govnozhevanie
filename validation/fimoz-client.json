@@ -1,5 +1,7 @@
 {
   "client": {
+    "creative sneak-use opens native server-owned loading tray": true,
+    "creative tray accepts 256 items and rejects the 257th": true,
     "waiting_total": 256,
     "expected_total": 256,
     "server-authoritative contents total 64": true,
@@ -35,13 +37,15 @@
     "stored_entries": 17,
     "full slotted Fimoz keeps native overflow grid": true,
     "native use extracted a selected contained stack": true,
-    "server_result": "{\"cursor_contents\":256,\"cursor_fullness\":1.0,\"server_full_entry_count\":17,\"server_fullness\":1.0,\"server_visible_rows\":8,\"server_rejected_257th\":true,\"server_rejection_source_count\":1,\"server_extracted_item_count\":1,\"server_extracted_output_count\":1,\"server_remaining_contents\":255,\"server_rejection_persisted\":true,\"server_consumed_all_accepted_inputs\":true,\"server_item_conservation\":true,\"server_click_milestones\":true,\"server_expected_click_totals\":[64,128,192,243,244,245,246,247,248,249,250,251,252,253,254,255,256],\"server_observed_contents\":[64,128,192,243,244,245,246,247,248,249,250,251,252,253,254,255,256],\"server_full_12_row_view\":true,\"status\":\"PASS\",\"reason\":\"completed\"}",
+    "server_result": "{\"creative_shift_use_opened_native_tray\":true,\"creative_shift_use_loaded_256_and_returned_exactly_once\":true,\"cursor_contents\":256,\"cursor_fullness\":1.0,\"server_full_entry_count\":17,\"server_fullness\":1.0,\"server_visible_rows\":8,\"server_rejected_257th\":true,\"server_rejection_source_count\":1,\"server_extracted_item_count\":1,\"server_extracted_output_count\":1,\"server_remaining_contents\":255,\"server_rejection_persisted\":true,\"server_consumed_all_accepted_inputs\":true,\"server_item_conservation\":true,\"server_click_milestones\":true,\"server_expected_click_totals\":[64,128,192,243,244,245,246,247,248,249,250,251,252,253,254,255,256],\"server_observed_contents\":[0,64,128,192,243,244,245,246,247,248,249,250,251,252,253,254,255,256],\"server_full_12_row_view\":true,\"status\":\"PASS\",\"reason\":\"completed\"}",
     "server confirms rejection, extraction, and conservation": true,
     "status": "PASS",
     "phase": 25,
     "detail": "native inventory clicks and extraction passed"
   },
   "server": {
+    "creative_shift_use_opened_native_tray": true,
+    "creative_shift_use_loaded_256_and_returned_exactly_once": true,
     "cursor_contents": 256,
     "cursor_fullness": 1.0,
     "server_full_entry_count": 17,
@@ -76,6 +80,7 @@
       256
     ],
     "server_observed_contents": [
+      0,
       64,
       128,
       192,

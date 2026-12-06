@@ -52,7 +52,12 @@ public final class KatanaClientFixture implements ModInitializer {
             if(player==null)player=s.getPlayerList().getPlayerByName("GV2KatanaTest2");
             if(player==null)return;
             if(!prepared){setup();prepared=true;arm();return;}
-            if(roundAge<0){if(fileStage("armed.json",stage)){player.setNoGravity(false);roundAge=0;write("go.json",Map.of("stage",stage));}return;}
+            if(roundAge<0){
+                if(fileStage("armed.json",stage)){player.setNoGravity(false);roundAge=0;write("go.json",Map.of("stage",stage));}
+                else if(stage==1 && age%10==0 && Math.abs(player.getY()-260)>.01)
+                    player.teleportTo(level,82.5,260,81.5,Set.of(),-90,0,false);
+                return;
+            }
             roundAge++;
             if(stage==1 && roundAge==32){player.getAbilities().invulnerable=true;player.onUpdateAbilities();}
             if(stage==0 && roundAge==10){protectedHealth=player.getHealth();player.hurtServer(level,level.damageSources().generic(),4);afterImmuneHealth=player.getHealth();}

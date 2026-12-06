@@ -40,11 +40,17 @@ import java.util.*;
 /** Console-only native regressions, one distant footprint, restored blocks and owned force ticket. */
 public final class WorldDecayProbe implements ModInitializer {
     public static int observedDepth=-1,observedRadius=-1;
+    public static int normalLogs,migrationLogs;
+    private static Runnable onMigration;
+    public static void reenterMigration(){if(onMigration!=null){var action=onMigration;onMigration=null;action.run();}}
     private MinecraftServer server;private ServerLevel level;private ServerPlayer witness;private int ticks;private boolean finished;
-    private final BlockPos base=new BlockPos(2_000_008,250,8);
+    private final BlockPos base=new BlockPos(2_001_032,250,8);
+    private final int[] profileDistances={100_000,150_000,200_000,300_000,500_000,2_000_000,29_998_000};
+    private final List<Map<String,Object>> profiles=new ArrayList<>();
+    private final List<String> columns=new ArrayList<>();private int profileIndex,columnIndex;
     private final Map<BlockPos,BlockState> old=new LinkedHashMap<>();
     private final List<Entity> owned=new ArrayList<>();private final List<String> checks=new ArrayList<>();
-    private boolean oldForce;private Boolean oldWaterMark;private LevelChunk chunk;
+    private boolean oldForce;private Boolean oldWaterMark,oldBedrockMark;private LevelChunk chunk;
     @Override public void onInitialize(){
         ServerLifecycleEvents.SERVER_STARTED.register(server->{this.server=server;level=server.getLevel(ResourceKey.create(Registries.DIMENSION,Identifier.fromNamespaceAndPath("gv2_probe","decay")));
             try{
@@ -54,11 +60,47 @@ public final class WorldDecayProbe implements ModInitializer {
                 level.setChunkForced(base.getX()>>4,base.getZ()>>4,false);oldForce=false;
                 level.setChunkForced(base.getX()>>4,base.getZ()>>4,true);chunk=level.getChunkAt(base);
                 oldWaterMark=((AttachmentTarget)chunk).getAttached(WorldDecay.WATER_CONVERTED);
+                oldBedrockMark=((AttachmentTarget)chunk).getAttached(WorldDecay.BEDROCK_REMOVED);
             }catch(Throwable failure){finish(failure);}
         });
         ServerTickEvents.END_SERVER_TICK.register(server->{if(finished || level==null || ++ticks<100)return;
-            try{run();finish(null);}catch(Throwable failure){finish(failure);}
+            try{if(!profiles())return;run();finish(null);}catch(Throwable failure){finish(failure);}
         });
+    }
+    private boolean profiles() throws Exception {
+        if(profileIndex==profileDistances.length)return true;
+        var generator=(NoiseBasedChunkGenerator)level.getChunkSource().getGenerator();
+        var spawn=server.overworld().getRespawnData().pos();
+        // Eight native noise columns per tick; no chunks are loaded by getBaseColumn.
+        for(int batch=0;batch<8 && columnIndex<256;batch++,columnIndex++){
+            int x=spawn.getX()+profileDistances[profileIndex]+columnIndex*4;
+            var column=generator.getBaseColumn(x,spawn.getZ()+8,level,level.getChunkSource().randomState());
+            var row=new StringBuilder(level.getHeight());
+            for(int y=level.getMinY();y<level.getMaxY();y++){
+                var state=column.getBlock(y);
+                row.append(state.isAir()?'.':state.getFluidState().isEmpty()?'S':state.getFluidState().is(net.minecraft.tags.FluidTags.WATER)?'W':'L');
+            }
+            columns.add(row.toString());
+        }
+        if(columnIndex==256){
+            profiles.add(Map.of("distance",profileDistances[profileIndex],"columns",List.copyOf(columns)));
+            columns.clear();columnIndex=0;profileIndex++;
+            if(profileIndex==profileDistances.length){
+                var path=Path.of(System.getProperty("gv2.edgeReport")).resolveSibling("world-decay-profiles.json");
+                Files.writeString(path,new Gson().toJson(Map.of("minY",level.getMinY(),"maxY",level.getMaxY(),"profiles",profiles)));
+                for(var profile:profiles){
+                    @SuppressWarnings("unchecked") var rows=(List<String>)profile.get("columns");
+                    int distance=(int)profile.get("distance");
+                    int uniformAir=0;
+                    for(int y=0;y<level.getSeaLevel()-level.getMinY()-32;y++){
+                        final int index=y;
+                        if(rows.stream().allMatch(row->row.charAt(index)=='.'))uniformAir++;
+                    }
+                    require(distance<400_000 || uniformAir==0,"native 1024-block underground profile has no continuous horizontal air slice at "+distance+": "+uniformAir);
+                }
+            }
+        }
+        return false;
     }
     private void run() throws Exception {
         var ops=level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
@@ -68,16 +110,18 @@ public final class WorldDecayProbe implements ModInitializer {
         var original=nativeGenerator.getBaseColumn(base.getX(),base.getZ(),LevelHeightAccessor.create(level.getMinY(),level.getHeight()),random);
         int differences=0;for(int y=level.getMinY();y<level.getMaxY();y++)if(altered.getBlock(y)!=original.getBlock(y))differences++;
         require(differences>0,"native height-column path applies distance noise: "+differences+" changed cells");
-        int ores=0,tnt=0,water=0;
+        int ores=0,tnt=0,water=0,bedrock=0;
         for(var section:chunk.getSections())for(int x=0;x<16;x++)for(int y=0;y<16;y++)for(int z=0;z<16;z++){
-            var state=section.getBlockState(x,y,z);if(OreOrigins.isOre(state))ores++;if(state.is(Blocks.TNT))tnt++;if(state.getFluidState().is(net.minecraft.tags.FluidTags.WATER))water++;
+            var state=section.getBlockState(x,y,z);if(OreOrigins.isOre(state))ores++;if(state.is(Blocks.TNT))tnt++;if(state.getFluidState().is(net.minecraft.tags.FluidTags.WATER))water++;if(state.is(Blocks.BEDROCK))bedrock++;
         }
         require(tnt>0 && ores==0,"native feature and noise veins become TNT at capped chance: TNT="+tnt+", ores="+ores);
         require(water==0,"new distant generated chunk contains no water");
+        require(bedrock==0,"new distant generated chunk contains no bedrock");
+        require(Boolean.TRUE.equals(oldWaterMark) && Boolean.TRUE.equals(oldBedrockMark),"new generation is already marked complete without retro-generation jobs");
 
         var spawn=server.overworld().getRespawnData().pos();
         require(WorldDecay.spawnMeteor(level,new Vec3(spawn.getX()+40000,level.getMaxY()-8,spawn.getZ()))==null,"meteor creation itself rejects the exact 40000 boundary");
-        var edgeContext=new WorldDecay.Context(true,level.getSeed(),base.getX()-40000,base.getZ(),level.getMinY(),level.getMaxY());
+        var edgeContext=new WorldDecay.Context(true,level.getSeed(),base.getX()-40000,base.getZ(),level.getMinY(),level.getMaxY(),level.getSeaLevel());
         int accepted=0;
         for(int sample=0;sample<64;sample++){
             var candidate=WorldDecay.meteorPosition(level,edgeContext,chunk.getPos(),0,RandomSource.create(WorldDecayRules.mix(sample)));
@@ -107,10 +151,26 @@ public final class WorldDecayProbe implements ModInitializer {
         require(WorldDecay.replaceWater(context,base,flowing).getValue(BlockStateProperties.LEVEL)==7,"flow amount preserved");
         var wet=Blocks.OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED,true);
         require(WorldDecay.replaceWater(context,base,wet).is(Blocks.LAVA),"waterlogged fluid converted too");
-        var waterPos=base.offset(0,4,0);set(waterPos,Blocks.WATER.defaultBlockState());
+        var waterPos=base.offset(0,4,0);
+        for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++)for(int z=-2;z<=2;z++)
+            set(waterPos.offset(x,y,z),Math.abs(x)==2 || Math.abs(y)==2 || Math.abs(z)==2?Blocks.STONE.defaultBlockState():Blocks.WATER.defaultBlockState());
+        var bedrockPos=waterPos.east(3);set(bedrockPos,Blocks.BEDROCK.defaultBlockState());
         ((AttachmentTarget)chunk).setAttached(WorldDecay.WATER_CONVERTED,false);WorldDecay.queueWater(level,chunk);
+        var reentrant=new LevelChunk(level,new ChunkPos(chunk.getPos().x()+1,chunk.getPos().z()));
+        onMigration=()->WorldDecay.queueWater(level,reentrant);
         for(int i=0;i<64 && WorldDecay.waterMigrationPending(level,waterPos);i++)WorldDecay.migrateWater(level);
         require(level.getBlockState(waterPos).is(Blocks.LAVA),"loaded old chunk migration changes saved water");
+        require(level.getBlockState(waterPos.east()).is(Blocks.LAVA) && level.getBlockState(waterPos.west()).is(Blocks.LAVA),"adjacent migrated water remains lava instead of premature obsidian");
+        require(!level.getFluidTicks().hasScheduledTick(waterPos,net.minecraft.world.level.material.Fluids.LAVA),"enclosed migrated lava does not enqueue redundant native onPlace fluid ticks");
+        require(onMigration==null,"migration tolerates a reentrant queue insertion during native setBlock");
+        var logPos=base.offset(2,3,0);old.putIfAbsent(logPos,level.getBlockState(logPos));
+        // Ledger logs semantic callbacks, not every raw Level#setBlock invocation.
+        Runnable ledgerEvent=()->com.github.quiltservertools.ledger.listeners.BlockEventListenerKt.onBlockChange(
+                level,logPos,Blocks.STONE.defaultBlockState(),Blocks.DIRT.defaultBlockState(),null,null,"command",null);
+        ledgerEvent.run();ScopedValue.where(WorldDecay.MIGRATING,true).run(ledgerEvent);
+        require(normalLogs==1 && migrationLogs==0,"Ledger's native change listener queues normally and skips migration scope (normal="+normalLogs+", migration="+migrationLogs+")");
+        WorldDecay.migrateWater(level);
+        require(level.getBlockState(bedrockPos).isAir(),"loaded old chunk migration removes distant bedrock");
         require(Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(WorldDecay.WATER_CONVERTED)),"completed chunk migration has persistent attachment");
         set(waterPos,Blocks.WATER.defaultBlockState());WorldDecay.queueWater(level,chunk);
         require(!WorldDecay.waterMigrationPending(level,waterPos),"completed migration is idempotent and does not change player-placed water");
@@ -170,6 +230,7 @@ public final class WorldDecayProbe implements ModInitializer {
         try{
             owned.forEach(Entity::discard);old.forEach((pos,state)->level.setBlock(pos,state,2));
             if(chunk!=null){if(oldWaterMark==null)((AttachmentTarget)chunk).removeAttached(WorldDecay.WATER_CONVERTED);else((AttachmentTarget)chunk).setAttached(WorldDecay.WATER_CONVERTED,oldWaterMark);}
+            if(chunk!=null){if(oldBedrockMark==null)((AttachmentTarget)chunk).removeAttached(WorldDecay.BEDROCK_REMOVED);else((AttachmentTarget)chunk).setAttached(WorldDecay.BEDROCK_REMOVED,oldBedrockMark);}
             if(level!=null && !oldForce)level.setChunkForced(base.getX()>>4,base.getZ()>>4,false);
             if(witness!=null){server.getPlayerList().getPlayers().remove(witness);witness.discard();}
             var report=Map.of("status",failure==null?"PASS":"FAIL","checks",checks,"error",failure==null?"":failure.toString());

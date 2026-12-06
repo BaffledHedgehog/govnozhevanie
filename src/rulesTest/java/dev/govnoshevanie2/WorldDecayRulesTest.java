@@ -26,7 +26,7 @@ public final class WorldDecayRulesTest {
         for(int x:new int[]{0,5000,40000,100000,1000000,30000000})for(int y:new int[]{-64,40,319}){
             double value=WorldDecayRules.densityOffset(42,x,y,x,Math.hypot(x,x),-64,320);
             require(Double.isFinite(value),"finite far-border density");
-            if(y==-64 || y==319)require(value==0,"native floor/sky envelope preserved");
+            if(y==319)require(value==0,"native sky envelope preserved");
         }
         System.out.println("WorldDecayRulesTest PASS: thresholds, rates, bounds, spawn-relative distance and continuous seeded terrain.");
     }

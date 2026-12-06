@@ -251,11 +251,21 @@ public final class RoninPresentation implements PolymerEntity {
         pose[PARTS.length + 1] = new Pose("ronin_hilt_marker", enderman.yBodyRot, grip,
                 new Quaternionf(frame.worldRotation[KATANA_BONE]), new Vector3f(enderman.getScale()), tint);
         eyesPose = rendered(frame, EYES_BONE, "ronin_enderman_eyes");
+        if(enderman.deathTime>0){
+            float amount=Math.clamp((float)Math.sqrt((enderman.deathTime-1)/20f*1.6f),0,1);
+            var tilt=new Quaternionf().rotationZ(amount*(float)(Math.PI/2));
+            for(int i=0;i<pose.length;i++)pose[i]=deathPose(pose[i],tilt);
+            eyesPose=deathPose(eyesPose,tilt);
+        }
         if (!tint.equals(appliedHiltTint)) {
             appliedHiltTint = tint;
             ItemStack stack = hiltGlow.getItem().copy(); stack.set(DataComponents.CUSTOM_MODEL_DATA, tint); hiltGlow.setItem(stack);
         }
         applyPose();
+    }
+    private static Pose deathPose(Pose value,Quaternionf tilt){
+        return new Pose(value.model,value.yaw,new Vector3f(value.translation).rotate(tilt),
+                new Quaternionf(tilt).mul(value.rotation),new Vector3f(value.scale),value.tint);
     }
 
     private Pose rendered(RigAnimation.Frame frame, int bone, String model) {

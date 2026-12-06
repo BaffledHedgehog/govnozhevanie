@@ -21,7 +21,7 @@ import java.util.Map;
 /** Exercises Fimoz with serverbound vanilla container clicks and native use. */
 public final class FimozClientProbe implements ClientModInitializer {
     private final Map<String, Object> checks = new LinkedHashMap<>();
-    private int phase, age;
+    private int phase=-10, age;
     private boolean done, extracting;
     private long started = System.currentTimeMillis();
     private Path work;
@@ -38,6 +38,46 @@ public final class FimozClientProbe implements ClientModInitializer {
             if (mc.getCurrentServer() != null)
                 mc.getCurrentServer().setResourcePackStatus(net.minecraft.client.multiplayer.ServerData.ServerPackStatus.ENABLED);
             var menu = mc.player.containerMenu;
+            if(phase<0){
+                if(phase==-10){
+                    if(!cursorFimoz(mc.player.getMainHandItem()) || mc.gui.screen()!=null)return;
+                    mc.options.keyShift.setDown(true);
+                    mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundPlayerInputPacket(
+                            new net.minecraft.world.entity.player.Input(false,false,false,false,false,true,false)));
+                    phase=-9;age=0;return;
+                }
+                if(phase==-9){
+                    if(age<4)return;
+                    mc.gameMode.useItem(mc.player,InteractionHand.MAIN_HAND);phase=-8;age=0;return;
+                }
+                if(phase==-8){
+                    if(menu.slots.size()!=45 || !(mc.gui.screen() instanceof AbstractContainerScreen<?>))return;
+                    require(true,"creative sneak-use opens native server-owned loading tray");
+                    mc.options.keyShift.setDown(false);
+                    mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundPlayerInputPacket(
+                            new net.minecraft.world.entity.player.Input(false,false,false,false,false,false,false)));
+                    click(mc,36);phase=-7;age=0;return;
+                }
+                if(phase>=-7 && phase<=-4){
+                    int expected=(-7-phase)*-64;
+                    if(count(menu.getCarried())!=expected || !cursorFimoz(menu.getCarried()))return;
+                    click(mc,37+(phase+7));phase++;age=0;return;
+                }
+                if(phase==-3){
+                    if(count(menu.getCarried())!=256)return;
+                    click(mc,41);phase=-2;age=0;return;
+                }
+                if(phase==-2){
+                    if(age<5 || count(menu.getCarried())!=256 || menu.getSlot(41).getItem().getCount()!=1)return;
+                    require(true,"creative tray accepts 256 items and rejects the 257th");
+                    click(mc,0);phase=-1;age=0;return;
+                }
+                if(phase==-1){
+                    if(!cursorFimoz(menu.getSlot(0).getItem()) || !menu.getCarried().isEmpty())return;
+                    mc.player.closeContainer();Files.writeString(work.resolve("fimoz-loading-closed.flag"),"closed");phase=0;age=0;return;
+                }
+                return;
+            }
             if (phase <= 18) {
                 if (!(mc.gui.screen() instanceof AbstractContainerScreen<?>) || menu.slots.size() != 63) return;
                 if (phase == 0) {

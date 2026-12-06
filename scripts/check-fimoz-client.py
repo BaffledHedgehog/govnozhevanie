@@ -187,7 +187,8 @@ def main() -> int:
         for stale in (RESULT, FIMOZ_WORK / "fimoz-server-result.json",
                       FIMOZ_WORK / "fimoz-reject-attempted.flag",
                       FIMOZ_WORK / "fimoz-extraction-attempted.flag",
-                      FIMOZ_WORK / "fimoz-rejection-ack.flag"):
+                      FIMOZ_WORK / "fimoz-rejection-ack.flag",
+                      FIMOZ_WORK / "fimoz-loading-closed.flag"):
             stale.unlink(missing_ok=True)
 
         disabled_ids = ["skinrestorer"]

@@ -29,6 +29,7 @@ public final class RoninClientProbe implements ClientModInitializer {
     private double armTorsoDepth;
     private double visibleJointGap;
     private double headBodyGap;
+    private double deathHeadGap;private boolean deathRolled;
     private String worstJoint="",worstArmTorso="";
     private String worstIntersection="";
     private final HashSet<String> tourViews=new HashSet<>();
@@ -204,6 +205,11 @@ public final class RoninClientProbe implements ClientModInitializer {
                     }
                 }
             }
+            if(scene.equals("death") && sceneAge>=6 && geometry.containsKey("ronin_enderman_body") && geometry.containsKey("ronin_enderman_head")){
+                var axis=RoninMeshCheck.boneDirection(geometry.get("ronin_enderman_body"),new org.joml.Vector3f(0,1,0));
+                deathRolled|=Math.abs(axis.y)<.8;
+                deathHeadGap=Math.max(deathHeadGap,RoninMeshCheck.headBodyGap(geometry,work.getParent().getParent(),1));
+            }
             maxParts=Math.max(maxParts,parts);
             if (Files.exists(work.resolve("done.txt"))) stop(client,
                     interactionsOnly?(heartClicks==32?null:"incomplete native axe click matrix"):
@@ -218,11 +224,13 @@ public final class RoninClientProbe implements ClientModInitializer {
     private void stop(Minecraft client,String error) {
         done=true;
         client.options.keyShift.setDown(false);
+        if(error==null && scenes.contains("death") && (!deathRolled || deathHeadGap>.01))error="death animation absent or head detaches: "+deathRolled+", gap="+deathHeadGap;
         if(error==null&&sawStorm&&(stormSwords.size()<100||Math.max(maxSwordTravel,maxSwordInterpolationSpan)<9||stormFlashFrames<20||prematureStormFlashes>0
                 ||sounds.getOrDefault("ronin_attack",0)!=50||sounds.getOrDefault("ronin_execute_prepare",0)<3
                 ||sounds.getOrDefault("ronin_execute",0)<1||sounds.getOrDefault("ronin_dash_attack",0)<3))error="missing storm projectiles, launch flashes or phase sounds";
         try {
             var report=new java.util.LinkedHashMap<String,Object>();
+            report.put("death_tilt_visible",deathRolled);report.put("death_head_gap",deathHeadGap);
             report.put("error",error);report.put("max_limb_displays",maxParts);report.put("unique_warning_lines",warnings.size());
             report.put("unique_katanas",swords.size());report.put("vanilla_math_checked",vanillaMathChecked);
             report.put("native_run_checks",runChecks);report.put("native_melee_grip_checks",meleeGripChecks);report.put("native_katana_scale",katanaScaleChecked);

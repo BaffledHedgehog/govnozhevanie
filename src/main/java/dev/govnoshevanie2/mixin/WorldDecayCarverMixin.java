@@ -52,6 +52,16 @@ public final class WorldDecayCarverMixin {
             });
         }
     }
+    @Mixin(net.minecraft.world.level.levelgen.material.rule.BlockRule.class)
+    public static abstract class Bedrock {
+        @Inject(method="compile",at=@At("RETURN"),cancellable=true)
+        private void gv2$bedrock(MaterialRuleContext material,CallbackInfoReturnable<RuleEvaluator> ci){
+            var context=WorldDecayGeneration.MATERIALS.isBound()?WorldDecayGeneration.MATERIALS.get():null;
+            if(context==null || !context.enabled() || !((net.minecraft.world.level.levelgen.material.rule.BlockRule)(Object)this).resultState().is(Blocks.BEDROCK))return;
+            var original=ci.getReturnValue();
+            ci.setReturnValue((x,y,z)->WorldDecayRules.lavaWater(context.distance(x,z))?Blocks.AIR.defaultBlockState():original.tryApply(x,y,z));
+        }
+    }
     @Mixin(WorldCarver.class)
     public interface Ellipsoid {
         @WrapMethod(method="carveEllipsoid")

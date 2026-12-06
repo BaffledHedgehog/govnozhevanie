@@ -20,10 +20,13 @@ import java.util.*;
 public final class WorldDecay {
     static final AttachmentType<Boolean> WATER_CONVERTED = AttachmentRegistry.createPersistent(
             Govnoshevanie2.id("world_decay_water_v1"), Codec.BOOL);
+    static final AttachmentType<Boolean> BEDROCK_REMOVED = AttachmentRegistry.createPersistent(
+            Govnoshevanie2.id("world_decay_bedrock_v1"), Codec.BOOL);
+    public static final ScopedValue<Boolean> MIGRATING=ScopedValue.newInstance();
     private static final Map<ServerLevel, LinkedHashMap<Long, WaterJob>> WATER = new IdentityHashMap<>();
     private WorldDecay() {}
 
-    public record Context(boolean enabled, long seed, int originX, int originZ, int minY, int maxY) {
+    public record Context(boolean enabled, long seed, int originX, int originZ, int minY, int maxY,int seaLevel) {
         public double distance(double x, double z) { return WorldDecayRules.distance(x,z,originX,originZ); }
     }
     public interface RegionContext { Context gv2$context(); }
@@ -33,14 +36,20 @@ public final class WorldDecay {
         if(access instanceof RegionContext cached && cached.gv2$context()!=null)return cached.gv2$context();
         ServerLevel level = access instanceof ServerLevel server ? server
                 : access instanceof WorldGenRegion region ? region.getLevel() : null;
-        if (level == null) return new Context(false,0,0,0,access.getMinY(),access.getMaxY());
+        if (level == null) return new Context(false,0,0,0,access.getMinY(),access.getMaxY(),63);
         var spawn=level.getServer().overworld().getRespawnData().pos();
-        return new Context(applies(level),level.getSeed(),spawn.getX(),spawn.getZ(),level.getMinY(),level.getMaxY());
+        return new Context(applies(level),level.getSeed(),spawn.getX(),spawn.getZ(),level.getMinY(),level.getMaxY(),level.getSeaLevel());
     }
     public static double distance(ServerLevel level, double x, double z) { return context(level).distance(x,z); }
 
     public static void initialize() {
         ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->queueWater(level,chunk));
+        ServerChunkEvents.CHUNK_GENERATE.register((level,chunk)->{
+            if(!applies(level))return;
+            ((AttachmentTarget)chunk).setAttached(WATER_CONVERTED,true);
+            ((AttachmentTarget)chunk).setAttached(BEDROCK_REMOVED,true);
+            var jobs=WATER.get(level);if(jobs!=null){jobs.remove(chunk.getPos().pack());if(jobs.isEmpty())WATER.remove(level,jobs);}
+        });
         ServerChunkEvents.CHUNK_UNLOAD.register((level,chunk)->{
             var jobs=WATER.get(level);if(jobs!=null){jobs.remove(chunk.getPos().pack());if(jobs.isEmpty())WATER.remove(level);}
         });
@@ -64,7 +73,8 @@ public final class WorldDecay {
     }
 
     public static void queueWater(ServerLevel level, LevelChunk chunk) {
-        if(!applies(level) || Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(WATER_CONVERTED)))return;
+        if(!applies(level) || Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(WATER_CONVERTED))
+                && Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(BEDROCK_REMOVED)))return;
         Context context=context(level);
         int x=chunk.getPos().getMinBlockX(),z=chunk.getPos().getMinBlockZ();
         double farthest=0;for(int dx:new int[]{0,15})for(int dz:new int[]{0,15})farthest=Math.max(farthest,context.distance(x+dx,z+dz));
@@ -78,29 +88,55 @@ public final class WorldDecay {
 
     static void migrateWater(ServerLevel level) {
         var jobs=WATER.get(level);if(jobs==null || jobs.isEmpty())return;
-        var iterator=jobs.values().iterator();WaterJob job=iterator.next();
+        // A block update can synchronously load another chunk and re-enter queueWater.
+        // Never retain an iterator across callbacks into the level.
+        WaterJob job=jobs.values().iterator().next();long key=job.chunk.getPos().pack();
         int inspected=0,changed=0;
         while(job.section<job.chunk.getSections().length && inspected<4096 && changed<512){
             var section=job.chunk.getSection(job.section);
-            if(job.index==0 && !section.maybeHas(state->state.getFluidState().is(FluidTags.WATER))){job.section++;continue;}
+            if(job.index==0 && !section.maybeHas(state->state.is(Blocks.BEDROCK) || job.water && state.getFluidState().is(FluidTags.WATER))){job.section++;continue;}
             int index=job.index++,x=index&15,z=(index>>4)&15,y=(index>>8)&15;
             BlockState old=section.getBlockState(x,y,z);inspected++;
-            if(old.getFluidState().is(FluidTags.WATER)){
+            if(old.is(Blocks.BEDROCK) || job.water && old.getFluidState().is(FluidTags.WATER)){
                 var pos=new BlockPos(job.chunk.getPos().getMinBlockX()+x,job.chunk.getMinY()+job.section*16+y,job.chunk.getPos().getMinBlockZ()+z);
-                var replacement=replaceWater(job.context,pos,old);
+                var replacement=old.is(Blocks.BEDROCK) && WorldDecayRules.lavaWater(job.context.distance(pos.getX(),pos.getZ()))
+                        ?Blocks.AIR.defaultBlockState():replaceWater(job.context,pos,old);
                 if(replacement!=old){
-                    level.setBlock(pos,replacement,2);
+                    // Skip native lava onPlace/shape callbacks until the chunk's water is replaced.
+                    // Otherwise each cell immediately solidifies against its still-water neighbours,
+                    // queues its own fluid tick and floods Ledger before our delayed scheduling.
+                    ScopedValue.where(MIGRATING,true).run(()->level.setBlock(pos,replacement,
+                            net.minecraft.world.level.block.Block.UPDATE_CLIENTS
+                                    | net.minecraft.world.level.block.Block.UPDATE_SKIP_ON_PLACE
+                                    | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE));
                     // Finish the chunk before letting lava mix with water still in the conversion queue.
-                    level.scheduleTick(pos,replacement.getFluidState().getType(),job.chunk.getSections().length*8+32);
+                    if(!replacement.getFluidState().isEmpty() && needsFluidTick(level,pos,old))
+                        level.scheduleTick(pos,replacement.getFluidState().getType(),job.chunk.getSections().length*8+32);
                     changed++;
+                    if(WATER.get(level)!=jobs || jobs.get(key)!=job)return;
                 }
             }
             if(job.index==4096){job.index=0;job.section++;}
         }
         if(job.section==job.chunk.getSections().length){
-            ((AttachmentTarget)job.chunk).setAttached(WATER_CONVERTED,true);job.chunk.markUnsaved();iterator.remove();
-            if(jobs.isEmpty())WATER.remove(level);
+            ((AttachmentTarget)job.chunk).setAttached(WATER_CONVERTED,true);
+            ((AttachmentTarget)job.chunk).setAttached(BEDROCK_REMOVED,true);
+            job.chunk.markUnsaved();jobs.remove(key,job);
+            if(jobs.isEmpty())WATER.remove(level,jobs);
         }
+    }
+
+    private static boolean needsFluidTick(ServerLevel level,BlockPos pos,BlockState old){
+        if(old.is(Blocks.WATER) && old.getValue(BlockStateProperties.LEVEL)!=0)return true;
+        for(var direction:net.minecraft.core.Direction.values()){
+            if(direction==net.minecraft.core.Direction.UP)continue;
+            var adjacent=pos.relative(direction);
+            var neighbor=level.getChunkSource().getChunkNow(adjacent.getX()>>4,adjacent.getZ()>>4);
+            if(neighbor==null)return true;
+            var state=neighbor.getBlockState(adjacent);
+            if(state.getFluidState().isEmpty() && (state.isAir() || state.canBeReplaced()))return true;
+        }
+        return false;
     }
 
     private static void tickMeteors(ServerLevel level) {
@@ -143,7 +179,7 @@ public final class WorldDecay {
     }
 
     private static final class WaterJob {
-        final LevelChunk chunk;final Context context;int section,index;
-        WaterJob(LevelChunk chunk,Context context){this.chunk=chunk;this.context=context;}
+        final LevelChunk chunk;final Context context;final boolean water;int section,index;
+        WaterJob(LevelChunk chunk,Context context){this.chunk=chunk;this.context=context;water=!Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(WATER_CONVERTED));}
     }
 }

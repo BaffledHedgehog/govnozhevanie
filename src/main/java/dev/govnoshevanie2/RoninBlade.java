@@ -92,7 +92,7 @@ final class RoninBlade implements AutoCloseable {
         var sweep = new RoninPatterns.Segment(new RoninPatterns.Vec3(from.x,from.y,from.z),
                 new RoninPatterns.Vec3(to.x,to.y,to.z));
         for (var target : level.getEntitiesOfClass(LivingEntity.class, bounds,
-                entity -> !(entity instanceof Enderman) && entity.isAlive() && !entity.isSpectator()
+                entity -> Ronin.canDamage(entity) && entity.isAlive() && !entity.isSpectator()
                         && !hitIds.contains(entity.getId()))) {
             var box = target.getBoundingBox().inflate(horizontalRadius, verticalRadius, horizontalRadius);
             if (RoninPatterns.intersects(sweep,new RoninPatterns.Box(box.minX,box.minY,box.minZ,box.maxX,box.maxY,box.maxZ))) {
