@@ -1,0 +1,65 @@
+package dev.govnoshevanie2;
+
+/** Stateless world-coordinate rules: no per-chunk random, caches or quantized terrain bands. */
+public final class WorldDecayRules {
+    private WorldDecayRules() {}
+
+    public static double distance(double x, double z, double originX, double originZ) {
+        return Math.hypot(x - originX, z - originZ);
+    }
+
+    public static double meteorProbability(double distance) {
+        return distance > 40_000 ? Math.min(1, (distance - 30_000) / 100_000_000) : 0;
+    }
+
+    public static int lightningBound(double distance) {
+        return Math.max(1, (int) (100_000 / (1 + distance / 10_000)));
+    }
+
+    public static int bonusLootRolls(double distance) { return (int) (distance / 8_000); }
+    public static double extraJigsawDepth(double distance) { return distance / 5_000; }
+    public static double spawnerProbability(double distance) { return Math.min(1, distance / 400_000); }
+    public static boolean lavaWater(double distance) { return distance > 100_000; }
+    public static boolean zombieVillage(double distance) { return distance > 300_000; }
+    public static double tntVeinProbability(double distance) {
+        return distance > 50_000 ? Math.min(1, .01 + (distance - 50_000) / 1_000_000) : 0;
+    }
+
+    public static long mix(long value) {
+        value = (value ^ (value >>> 30)) * 0xbf58476d1ce4e5b9L;
+        value = (value ^ (value >>> 27)) * 0x94d049bb133111ebL;
+        return value ^ (value >>> 31);
+    }
+
+    private static double smooth(double value) { return value * value * value * (value * (value * 6 - 15) + 10); }
+    private static double lerp(double a, double b, double t) { return a + (b - a) * t; }
+    private static double corner(long seed, int x, int y, int z) {
+        long hash = mix(seed ^ x * 0x632be59bd9b4e019L ^ y * 0x9e3779b97f4a7c15L ^ z * 0xc6bc279692b5cc83L);
+        return (hash >>> 11) * 0x1.0p-52 - 1;
+    }
+
+    /** C2-continuous seeded value noise, stable on both sides of any chunk/band boundary. */
+    public static double noise(long seed, double x, double y, double z) {
+        int ix = (int) Math.floor(x), iy = (int) Math.floor(y), iz = (int) Math.floor(z);
+        double fx = smooth(x - ix), fy = smooth(y - iy), fz = smooth(z - iz);
+        double a = lerp(corner(seed, ix, iy, iz), corner(seed, ix + 1, iy, iz), fx);
+        double b = lerp(corner(seed, ix, iy + 1, iz), corner(seed, ix + 1, iy + 1, iz), fx);
+        double c = lerp(corner(seed, ix, iy, iz + 1), corner(seed, ix + 1, iy, iz + 1), fx);
+        double d = lerp(corner(seed, ix, iy + 1, iz + 1), corner(seed, ix + 1, iy + 1, iz + 1), fx);
+        return lerp(lerp(a, b, fy), lerp(c, d, fy), fz);
+    }
+
+    public static double densityOffset(long seed, int x, int y, int z, double distance, int minY, int maxY) {
+        if (distance <= 0) return 0;
+        // A smooth vertical envelope preserves the floor/ceiling slide and avoids an opaque sky lid.
+        double envelope = Math.min(1, Math.max(0, (y - minY - 5) / 24.0))
+                * Math.min(1, Math.max(0, (maxY - y - 16) / 64.0));
+        double roughness = .03 * distance / 40_000;
+        double terrain = noise(seed, x / 48.0, y / 40.0, z / 48.0)
+                + .35 * noise(seed ^ 0x24af957dd71e9c03L, x / 12.0, y / 16.0, z / 12.0);
+        double caveWidening = Math.min(.65, .006 * distance / 15_000);
+        double caveField = noise(seed ^ 0x73c7d167efecab39L, x / 64.0, y / 32.0, z / 64.0);
+        double caves = caveWidening * Math.max(0, 1 - Math.abs(caveField) / .55);
+        return envelope * (roughness * terrain - caves);
+    }
+}

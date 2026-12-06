@@ -1,0 +1,104 @@
+# World decay
+
+Default scope: the Overworld. Distance is horizontal Euclidean distance from the
+Overworld's current world-spawn position, not the player's bed. The Nether and
+End retain their existing rules. No deployment is implied by building this patch.
+
+## Runtime and old chunks
+
+* Meteors: one roll per occupied non-spectator player chunk per tick, independent
+  of the number of players sharing that chunk. Beyond 40,000 blocks the chance is
+  `min(1, (distance - 30000) / 100000000)`. A native large fireball starts in the
+  highest sky section with downward velocity and explosion power 250. Full-width
+  integer serialization preserves that power through saving/loading; vanilla's
+  signed-byte field would overflow. There is no extra forced chunk loading.
+* Thunder: native thunderstorm checks, rain, rods and game rules are retained.
+  The native 100,000 random bound becomes
+  `max(1, floor(100000 / (1 + distance / 10000)))`.
+* Beyond 100,000 blocks, generated water and waterlogged cells become lava.
+  Loaded existing chunks enter an event-driven migration queue. Each tick checks
+  at most 4,096 states and changes at most 512 water cells. Palette checks skip
+  dry sections. Fluid ticks wait for conversion; replacement lava gets scheduled
+  fluid ticks after the bounded conversion window. Completion is a persistent
+  chunk attachment. Unloading cancels the cursor, so a partially converted chunk
+  resumes safely on its next load. This does not scan or load unloaded regions.
+  Water subsequently placed by a player in a completed chunk is not converted.
+* Lazy container loot adds `floor(distance / 8000)` rolls to each root loot pool.
+  Pool conditions, weights, functions and native container slot limits remain in
+  force. Referenced nested tables do not receive the bonus a second time. Direct
+  mob, fishing and block drops do not use this container-fill scope.
+
+Expected meteor counts at 20 TPS, per occupied player chunk:
+
+| Distance | Meteors/minute |
+| ---: | ---: |
+| 40,000 | 0 |
+| 50,000 | 0.24 |
+| 100,000 | 0.84 |
+| 300,000 | 3.24 |
+| 1,000,000 | 11.64 |
+| 5,000,000 | 59.64 |
+| 10,000,000 | 119.64 |
+| 20,000,000 | 239.64 |
+| 30,000,000 | 359.64 |
+
+These are averages, not a timer or fixed quota. Multiple occupied chunks sum
+their rates. Power-250 explosions use the native explosion implementation.
+
+## Generation
+
+Jigsaw structures gain `distance / 5000` depth, with a deterministic fractional
+roll to preserve the requested average. The size codec accepts values above the
+vanilla depth-20 limit. Horizontal and vertical bounds grow by eight blocks per
+extra iteration, up to 128; native structure-reference discovery remains valid.
+The placer stops at 4,096 pieces, including inside a parent's expansion loop.
+For depths above the old native ceiling of 20, it also bounds voxel-boolean work
+deterministically: a collision grid
+may not exceed two million cells, and a structure may spend at most 32 million
+estimated cell visits. This prevents a pathological spatial merge from hanging
+before the piece count limit is reached; it does not depend on wall-clock timing.
+Non-jigsaw structures do not have a puzzle depth and keep their native layout.
+
+Terrain uses the native density/aquifer pipeline, with additional seeded,
+C2-continuous world-coordinate value noise. Roughness grows by 0.03 per 40,000
+blocks. Noise-cave density widening grows by 0.006 per 15,000 blocks, up to 0.65;
+native carving ellipsoid radii grow by 2% per 15,000 blocks, up to 16 times.
+All growth is continuous between those distances. A vertical envelope preserves
+the native bottom and sky slide. Biome and climate sampling is unchanged. Existing
+terrain is not regenerated or retroactively reshaped; water migration is separate.
+
+Ordinary feature ore deposits roll once per native feature attempt beyond
+50,000 blocks. TNT chance is `min(1, 0.01 + (distance - 50000) / 1000000)`, i.e.
+one initial percent plus one percentage point per 10,000 blocks. Geometry and host
+checks remain native. The custom surface deposit uses one roll for its connected
+patch. Large noise-generated iron/copper veins have no discrete feature identity;
+they share a deterministic roll per 512x128x512 geological cell. Filler rock stays
+rock. Generation wrappers hold only immutable lexical scopes and write no
+additional chunks.
+
+## Structures and inhabitants
+
+Ordinary block spawners mutate with probability `min(1, distance / 400000)`.
+The chosen registry mob type is uniform across all native mob categories,
+including villagers, golems and bosses. Non-mob entities are excluded. Both light
+ranges become 0..15 and mob environmental-obstruction rules are bypassed; native
+solid collision, player activation range, delays and population limits remain.
+The selected type and migration flags persist. Trial spawners are untouched.
+
+Beyond 300,000 blocks, template/generated village inhabitants become persistent
+zombie villagers with 150 health, double movement speed, triple attack damage and
+triple jump strength. Existing naturally zombified template inhabitants get the
+same stats. Vanilla fire immunity and zero burning-time attribute prevent fire
+damage; sunlight ignition and the fire overlay are disabled. Reapplying saved
+modifiers neither stacks bonuses nor heals an injured mob. The lost engineer is
+excluded. `/summon gv2:rotten_villager` guarantees the variant.
+
+## Validation
+
+`WorldDecayRulesTest` covers thresholds, rates, bounds, negative coordinates and
+continuity. `python scripts/check-content-edges.py world-decay` uses one reusable
+test dimension and one distant footprint under the existing two-CPU/2-GB fixture.
+It verifies native terrain/ore/fluid output, meteor data and save/load, old chunk
+migration, root and nested loot, spawner persistence, trial exclusion, attributes,
+template entity replacement and actual native jigsaw depth/radius. It restores
+owned blocks, entities, attachments and force tickets, then saves world/Ledger.

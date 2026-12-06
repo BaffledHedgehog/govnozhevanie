@@ -256,6 +256,7 @@ public final class Content {
         }
         SoundPatcher.convertIntoServerSound(net.minecraft.sounds.SoundEvents.SPYGLASS_USE);
         summonMob("lost_engineer", EntityTypes.VILLAGER, LostEngineer::prepareSummon);
+        summonMob("rotten_villager", EntityTypes.ZOMBIE_VILLAGER, RottenVillagers::prepareSummon);
         summonMob("phaseleon_zombie", EntityTypes.ZOMBIE, PhaseleonZombie::prepareSummon);
         summonMob("resonant_creeper", EntityTypes.CREEPER, ResonantCreeper::prepareSummon);
         summonMob("crimson_wither_skeleton", EntityTypes.WITHER_SKELETON, CrimsonWitherSkeleton::prepareSummon);

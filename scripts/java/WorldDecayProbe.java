@@ -1,0 +1,163 @@
+package dev.govnoshevanie2;
+
+import com.google.gson.*;
+import com.mojang.authlib.GameProfile;
+import com.mojang.serialization.JsonOps;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.fabric.api.event.lifecycle.v1.*;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.*;
+import net.minecraft.resources.*;
+import net.minecraft.server.*;
+import net.minecraft.server.level.*;
+import net.minecraft.util.*;
+import net.minecraft.world.*;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.zombie.ZombieVillager;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.*;
+import net.minecraft.world.level.block.state.*;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.*;
+import net.minecraft.world.level.levelgen.*;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.level.levelgen.structure.*;
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
+import net.minecraft.world.level.levelgen.structure.templatesystem.*;
+import net.minecraft.world.level.storage.*;
+import net.minecraft.world.level.storage.loot.*;
+import net.minecraft.world.level.storage.loot.parameters.*;
+import net.minecraft.world.phys.*;
+import java.nio.file.*;
+import java.util.*;
+
+/** Console-only native regressions, one distant footprint, restored blocks and owned force ticket. */
+public final class WorldDecayProbe implements ModInitializer {
+    public static int observedDepth=-1,observedRadius=-1;
+    private MinecraftServer server;private ServerLevel level;private ServerPlayer witness;private int ticks;private boolean finished;
+    private final BlockPos base=new BlockPos(2_000_008,250,8);
+    private final Map<BlockPos,BlockState> old=new LinkedHashMap<>();
+    private final List<Entity> owned=new ArrayList<>();private final List<String> checks=new ArrayList<>();
+    private boolean oldForce;private Boolean oldWaterMark;private LevelChunk chunk;
+    @Override public void onInitialize(){
+        ServerLifecycleEvents.SERVER_STARTED.register(server->{this.server=server;level=server.getLevel(ResourceKey.create(Registries.DIMENSION,Identifier.fromNamespaceAndPath("gv2_probe","decay")));
+            try{
+                witness=ProbeActors.create(level,new GameProfile(UUID.fromString("790d9e71-7dfd-4c7b-8b5c-19a2bc7d486a"),"GV2WorldRot"));
+                server.getPlayerList().getPlayers().add(witness);
+                // This entire dedicated fixture dimension/footprint belongs to this probe.
+                level.setChunkForced(base.getX()>>4,base.getZ()>>4,false);oldForce=false;
+                level.setChunkForced(base.getX()>>4,base.getZ()>>4,true);chunk=level.getChunkAt(base);
+                oldWaterMark=((AttachmentTarget)chunk).getAttached(WorldDecay.WATER_CONVERTED);
+            }catch(Throwable failure){finish(failure);}
+        });
+        ServerTickEvents.END_SERVER_TICK.register(server->{if(finished || level==null || ++ticks<100)return;
+            try{run();finish(null);}catch(Throwable failure){finish(failure);}
+        });
+    }
+    private void run() throws Exception {
+        var ops=level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        var nativeGenerator=(NoiseBasedChunkGenerator)level.getChunkSource().getGenerator();
+        var random=level.getChunkSource().randomState();
+        var altered=nativeGenerator.getBaseColumn(base.getX(),base.getZ(),level,random);
+        var original=nativeGenerator.getBaseColumn(base.getX(),base.getZ(),LevelHeightAccessor.create(level.getMinY(),level.getHeight()),random);
+        int differences=0;for(int y=level.getMinY();y<level.getMaxY();y++)if(altered.getBlock(y)!=original.getBlock(y))differences++;
+        require(differences>0,"native height-column path applies distance noise: "+differences+" changed cells");
+        int ores=0,tnt=0,water=0;
+        for(var section:chunk.getSections())for(int x=0;x<16;x++)for(int y=0;y<16;y++)for(int z=0;z<16;z++){
+            var state=section.getBlockState(x,y,z);if(OreOrigins.isOre(state))ores++;if(state.is(Blocks.TNT))tnt++;if(state.getFluidState().is(net.minecraft.tags.FluidTags.WATER))water++;
+        }
+        require(tnt>0 && ores==0,"native feature and noise veins become TNT at capped chance: TNT="+tnt+", ores="+ores);
+        require(water==0,"new distant generated chunk contains no water");
+
+        var fireball=WorldDecay.spawnMeteor(level,chunk.getPos());owned.add(fireball);
+        var output=TagValueOutput.createWithContext(ProblemReporter.DISCARDING,level.registryAccess());fireball.saveWithoutId(output);
+        require(output.buildResult().getIntOr("ExplosionPower",0)==250,"native meteor explosion strength 250");
+        var savedFireball=new net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball(EntityTypes.FIREBALL,level);
+        savedFireball.load(TagValueInput.create(ProblemReporter.DISCARDING,level.registryAccess(),output.buildResult()));
+        var restoredPower=TagValueOutput.createWithContext(ProblemReporter.DISCARDING,level.registryAccess());savedFireball.saveWithoutId(restoredPower);
+        require(restoredPower.buildResult().getIntOr("ExplosionPower",0)==250,"power 250 survives native save/load instead of overflowing byte");
+        require(fireball.getY()==level.getMaxY()-8 && fireball.getDeltaMovement().y==-1,"meteor spawns in top sky section and falls");fireball.discard();
+
+        var context=WorldDecay.context(level);
+        require(WorldDecay.replaceWater(context,base,Blocks.WATER.defaultBlockState()).is(Blocks.LAVA),"water sources convert");
+        var flowing=Blocks.WATER.defaultBlockState().setValue(BlockStateProperties.LEVEL,7);
+        require(WorldDecay.replaceWater(context,base,flowing).getValue(BlockStateProperties.LEVEL)==7,"flow amount preserved");
+        var wet=Blocks.OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED,true);
+        require(WorldDecay.replaceWater(context,base,wet).is(Blocks.LAVA),"waterlogged fluid converted too");
+        var waterPos=base.offset(0,4,0);set(waterPos,Blocks.WATER.defaultBlockState());
+        ((AttachmentTarget)chunk).setAttached(WorldDecay.WATER_CONVERTED,false);WorldDecay.queueWater(level,chunk);
+        for(int i=0;i<64 && WorldDecay.waterMigrationPending(level,waterPos);i++)WorldDecay.migrateWater(level);
+        require(level.getBlockState(waterPos).is(Blocks.LAVA),"loaded old chunk migration changes saved water");
+        require(Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(WorldDecay.WATER_CONVERTED)),"completed chunk migration has persistent attachment");
+        set(waterPos,Blocks.WATER.defaultBlockState());WorldDecay.queueWater(level,chunk);
+        require(!WorldDecay.waterMigrationPending(level,waterPos),"completed migration is idempotent and does not change player-placed water");
+
+        var table=LootTable.DIRECT_CODEC.parse(ops,JsonParser.parseString("{\"type\":\"minecraft:chest\",\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"minecraft:diamond\"}]}]}" )).getOrThrow();
+        var spawn=server.overworld().getRespawnData().pos();
+        var params=new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN,new Vec3(spawn.getX()+16000,250,spawn.getZ())).create(LootContextParamSets.CHEST);
+        var container=new SimpleContainer(27);table.fill(container,params,123);
+        require(container.countItem(Items.DIAMOND)==3,"container pool gets two additional rolls at 16k");
+        require(table.getRandomItems(params,123).stream().mapToInt(ItemStack::getCount).sum()==1 && WorldDecayLoot.bonus()==0,"bonus scope cannot leak into direct/mob loot");
+        var nested=LootTable.lootTable().setParamSet(LootContextParamSets.CHEST).withPool(LootPool.lootPool().add(net.minecraft.world.level.storage.loot.entries.NestedLootTable.inlineLootTable(table))).build();
+        var nestedContainer=new SimpleContainer(27);nested.fill(nestedContainer,params,123);
+        require(nestedContainer.countItem(Items.DIAMOND)==3,"nested tables do not multiply distance bonus again");
+
+        var spawnerPos=base.offset(2,0,0);set(spawnerPos,Blocks.SPAWNER.defaultBlockState());
+        var spawner=(SpawnerBlockEntity)level.getBlockEntity(spawnerPos);spawner.getSpawner().serverTick(level,spawnerPos);
+        var saved=spawner.saveWithoutMetadata(level.registryAccess());
+        require(saved.getBooleanOr("gv2_decay_unrestricted",false),"far spawner always mutates");
+        var data=SpawnData.CODEC.parse(level.registryAccess().createSerializationContext(NbtOps.INSTANCE),saved.getCompoundOrEmpty("SpawnData")).getOrThrow();
+        require(data.getCustomSpawnRules().orElseThrow().blockLightLimit().equals(new InclusiveRange<Integer>(0,15)),"spawner permits all block light levels");
+        require(data.getCustomSpawnRules().orElseThrow().skyLightLimit().equals(new InclusiveRange<Integer>(0,15)),"spawner permits all sky light levels");
+        var copy=new SpawnerBlockEntity(spawnerPos,Blocks.SPAWNER.defaultBlockState());copy.setLevel(level);
+        copy.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING,level.registryAccess(),saved));copy.getSpawner().serverTick(level,spawnerPos);
+        require(copy.saveWithoutMetadata(level.registryAccess()).getCompoundOrEmpty("SpawnData").equals(saved.getCompoundOrEmpty("SpawnData")),"spawner contents persist without reroll after reload");
+        var types=WorldDecaySpawners.mobTypes(level);
+        require(types.contains(EntityTypes.VILLAGER) && types.contains(EntityTypes.IRON_GOLEM) && types.contains(EntityTypes.ENDER_DRAGON) && !types.contains(EntityTypes.FIREBALL),"uniform registry pool contains all mob categories and excludes non-mobs");
+        var trialPos=base.offset(3,0,0);set(trialPos,Blocks.TRIAL_SPAWNER.defaultBlockState());
+        require(!level.getBlockEntity(trialPos).saveWithoutMetadata(level.registryAccess()).contains("gv2_decay_checked"),"trial spawner is untouched");
+
+        var villager=new Villager(EntityTypes.VILLAGER,level);villager.setPos(base.getX()+.5,base.getY(),base.getZ()+.5);
+        var entity=RottenVillagers.replace(level,villager);require(entity instanceof ZombieVillager,"distant template villager is replaced");
+        var zombie=(ZombieVillager)entity;owned.add(zombie);
+        require(zombie.getMaxHealth()==150 && zombie.getHealth()==150,"rotting villager has 150 health");
+        require(Math.abs(zombie.getAttributeValue(Attributes.MOVEMENT_SPEED)-.46)<1e-6 && zombie.getAttributeValue(Attributes.ATTACK_DAMAGE)==9,"movement +100% and attack +200%");
+        require(Math.abs(zombie.getAttributeValue(Attributes.JUMP_STRENGTH)-1.26)<1e-6 && zombie.fireImmune() && !zombie.displayFireAnimation(),"jump +200%, permanent fire immunity and no fire overlay");
+        zombie.setHealth(19);RottenVillagers.prepare(zombie,false);require(zombie.getHealth()==19,"variant reload does not heal or stack modifiers");
+
+        var template=new StructureTemplate();var templateTag=TagParser.parseCompoundFully("{size:[1,1,1],palette:[{id:\"minecraft:air\"}],blocks:[],entities:[{pos:[0.5d,0d,0.5d],blockPos:[0,0,0],nbt:{id:\"minecraft:villager\"}}]}");
+        template.load(level.registryAccess().lookupOrThrow(Registries.BLOCK),templateTag);
+        var at=base.offset(5,0,0);template.placeInWorld(level,at,at,new StructurePlaceSettings().setIgnoreEntities(false),RandomSource.create(1),2);
+        var spawned=level.getEntitiesOfClass(ZombieVillager.class,new AABB(at).inflate(2));owned.addAll(spawned);
+        require(spawned.stream().anyMatch(RottenVillagers::isRotten) && level.getEntitiesOfClass(Villager.class,new AABB(at).inflate(2)).isEmpty(),"native template entity insertion applies village replacement");
+
+        var village=(JigsawStructure)level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE,Identifier.withDefaultNamespace("village_plains"))).value();
+        var json=JigsawStructure.CODEC.codec().encodeStart(ops,village).getOrThrow().getAsJsonObject();json.addProperty("size",33);
+        require(JigsawStructure.CODEC.codec().parse(ops,json).result().isPresent(),"native jigsaw codec accepts depth above 20");
+        var generation=new Structure.GenerationContext(level.registryAccess(),nativeGenerator,nativeGenerator.getBiomeSource(),random.createClimateSampler(SamplerContext.EMPTY_UNCACHED),random,server.getStructureTemplateManager(),level.getSeed(),chunk.getPos(),level,biome->true);
+        observedDepth=-1;var stub=village.findGenerationPoint(generation);
+        require(observedDepth>400,"native jigsaw receives actual distance-based depth: "+observedDepth);
+        require(observedRadius==128,"native jigsaw spatial growth reaches bounded 128-block radius");
+        if(stub.isPresent())require(stub.get().getPiecesBuilder().build().pieces().size()<=4096,"actual expanded native structure stays within piece budget");
+    }
+    private void set(BlockPos pos,BlockState state){old.putIfAbsent(pos,level.getBlockState(pos));level.setBlock(pos,state,2);}
+    private void require(boolean value,String label){if(!value)throw new AssertionError(label);checks.add(label);}
+    private void finish(Throwable failure){
+        if(finished)return;finished=true;
+        if(failure!=null)failure.printStackTrace();
+        try{
+            owned.forEach(Entity::discard);old.forEach((pos,state)->level.setBlock(pos,state,2));
+            if(chunk!=null){if(oldWaterMark==null)((AttachmentTarget)chunk).removeAttached(WorldDecay.WATER_CONVERTED);else((AttachmentTarget)chunk).setAttached(WorldDecay.WATER_CONVERTED,oldWaterMark);}
+            if(level!=null && !oldForce)level.setChunkForced(base.getX()>>4,base.getZ()>>4,false);
+            if(witness!=null){server.getPlayerList().getPlayers().remove(witness);witness.discard();}
+            var report=Map.of("status",failure==null?"PASS":"FAIL","checks",checks,"error",failure==null?"":failure.toString());
+            var json=new GsonBuilder().setPrettyPrinting().create().toJson(report);Files.writeString(Path.of(System.getProperty("gv2.edgeReport")),json);System.out.println("WORLD_DECAY_PROBE "+json);
+        }catch(Exception exception){throw new RuntimeException(exception);}
+    }
+}

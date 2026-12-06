@@ -33,7 +33,9 @@ public final class SurfaceOreFeature implements Feature {
             if (eligible(level, next, surface)) patch.add(next);
         }
         if (patch.size() < target) return false;
-        for (var pos : patch) level.setBlock(pos, Content.ORE.defaultBlockState(), 2);
+        boolean tnt=WorldDecayGeneration.tnt(level,start,random);
+        var state=tnt?net.minecraft.world.level.block.Blocks.TNT.defaultBlockState():Content.ORE.defaultBlockState();
+        for (var pos : patch) level.setBlock(pos, state, 2);
         return true;
     }
     private static boolean eligible(WorldGenLevel level, BlockPos pos, int[] surface) {

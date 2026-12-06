@@ -2,18 +2,21 @@
 from pathlib import Path
 import json,shutil,socket,subprocess,time,zipfile,sys
 ROOT=Path(__file__).resolve().parents[1];W=ROOT/'.tools/ronin-check';S=ROOT/'.tools/scanner-beam-check/server';J=ROOT/'.tools/jdk-25.0.5+8/bin'
-mode=sys.argv[1];entry={'conveyor':'ConveyorQueueEdgeProbe','weak':'WeakPointEdgeProbe','armor':'AdvancedArmorProbe','piston':'PistonCargoEdgeProbe','sound':'SoundVibrationProbe','merge-perf':'ItemMergePerfProbe','merge':'ConveyorMergeProbe','crafter':'CopperCrafterProbe','tab':'TabDimensionProbe','shoes':'ShoeCoversProbe','idle-roof':'IdleRoofProbe','mob-enchants':'MobEnchantRebalanceProbe','anvil-enchants':'AnvilEnchantLevelProbe','discovery-ronin':'DiscoveryRoninProbe','fimoz':'FimozProbe','knockback':'StrongKnockbackProbe','katana':'KatanaProbe','factory-audio':'FactoryAudioProbe','processor':'ProcessorFactoryProbe','house':'LostEngineerHouseProbe','house-backfill':'LostEngineerHouseBackfillProbe','fast-frame':'FastUnloadingFrameProbe'}[mode]
+mode=sys.argv[1];entry={'conveyor':'ConveyorQueueEdgeProbe','weak':'WeakPointEdgeProbe','armor':'AdvancedArmorProbe','piston':'PistonCargoEdgeProbe','sound':'SoundVibrationProbe','merge-perf':'ItemMergePerfProbe','merge':'ConveyorMergeProbe','crafter':'CopperCrafterProbe','tab':'TabDimensionProbe','shoes':'ShoeCoversProbe','idle-roof':'IdleRoofProbe','mob-enchants':'MobEnchantRebalanceProbe','anvil-enchants':'AnvilEnchantLevelProbe','discovery-ronin':'DiscoveryRoninProbe','fimoz':'FimozProbe','knockback':'StrongKnockbackProbe','katana':'KatanaProbe','factory-audio':'FactoryAudioProbe','processor':'ProcessorFactoryProbe','house':'LostEngineerHouseProbe','house-backfill':'LostEngineerHouseBackfillProbe','fast-frame':'FastUnloadingFrameProbe','world-decay':'WorldDecayProbe'}[mode]
 ns={'__file__':str(W/'run_scanner_map_render.py')}
 exec((W/'run_scanner_map_render.py').read_text(encoding='utf-8').split('server_classpath =',1)[0],ns)
 cp=str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar')+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip(chr(34))
 sources=[ROOT/'scripts/java'/(entry+'.java')]
+if mode=='world-decay':sources.extend(ROOT/'scripts/java'/name for name in ('WorldDecayJigsawProbeMixin.java','WorldDecayScopeProbeMixin.java','ProbeActors.java'))
 if mode=='house-backfill':sources.append(ROOT/'scripts/java/LostEngineerHouseBackfillSuppressMixin.java')
 if mode in ('weak','armor','shoes','idle-roof','mob-enchants','anvil-enchants','knockback','katana'):sources.extend(ROOT/'scripts/java'/name for name in ('ProbeActors.java','ProbePackets.java'))
 if mode=='factory-audio':sources.append(ROOT/'scripts/java/ProbePackets.java')
 if mode=='armor':sources.append(ROOT/'scripts/java/VulnerableProbePlayer.java')
 if mode in ('tab','discovery-ronin','fimoz'):sources.append(ROOT/'scripts/java/ProbePackets.java')
 if mode=='merge-perf':sources.append(ROOT/'scripts/java/ItemMergePerfAccess.java')
-fixture=ns['compile_probe']('content_edge_'+mode+'_probe',sources,cp,'dev.govnoshevanie2.'+entry,'server','item-merge-perf-test.mixins.json' if mode=='merge-perf' else 'house-backfill-test.mixins.json' if mode=='house-backfill' else None)
+fixture=ns['compile_probe']('content_edge_'+mode+'_probe',sources,cp,'dev.govnoshevanie2.'+entry,'server','item-merge-perf-test.mixins.json' if mode=='merge-perf' else 'house-backfill-test.mixins.json' if mode=='house-backfill' else 'world-decay-test.mixins.json' if mode=='world-decay' else None)
+if mode=='world-decay':
+    with zipfile.ZipFile(fixture,'a') as archive:archive.write(ROOT/'scripts/resources/world-decay-dimension.json','data/gv2_probe/dimension/decay.json')
 with socket.socket() as test:
     if test.connect_ex(('127.0.0.1',25577))==0:raise RuntimeError('port busy')
 main=S/'mods/govnoshevanie2-0.1.0.jar';old=main.read_bytes();log=W/('content-edge-'+mode+'-server.log');report=W/('content-edge-'+mode+'.json');started=time.time();disabled=['easyauth']

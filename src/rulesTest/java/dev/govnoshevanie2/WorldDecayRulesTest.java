@@ -1,0 +1,34 @@
+package dev.govnoshevanie2;
+
+public final class WorldDecayRulesTest {
+    public static void run(){
+        require(WorldDecayRules.distance(13,24,10,20)==5,"spawn-relative radial distance");
+        require(WorldDecayRules.meteorProbability(40_000)==0,"strict meteor threshold");
+        require(Math.abs(WorldDecayRules.meteorProbability(100_000)*1200-.84)<1e-10,"100k meteors/minute");
+        require(Math.abs(WorldDecayRules.meteorProbability(30_000_000)*1200-359.64)<1e-8,"30M meteors/minute");
+        require(!WorldDecayRules.lavaWater(100_000) && WorldDecayRules.lavaWater(100_001),"strict lava threshold");
+        require(!WorldDecayRules.zombieVillage(300_000) && WorldDecayRules.zombieVillage(300_001),"strict village threshold");
+        require(WorldDecayRules.bonusLootRolls(7999)==0 && WorldDecayRules.bonusLootRolls(30_000_000)==3750,"loot growth");
+        require(WorldDecayRules.extraJigsawDepth(30_000_000)==6000,"no depth-20 clamp");
+        require(WorldDecayRules.lightningBound(0)==100000 && WorldDecayRules.lightningBound(10000)==50000 && WorldDecayRules.lightningBound(30000000)==33,"native storm bound scales with distance");
+        require(WorldDecayRules.spawnerProbability(4000)==.01 && WorldDecayRules.spawnerProbability(400_000)==1,"spawner probability cap");
+        require(WorldDecayRules.tntVeinProbability(50_000)==0 && WorldDecayRules.tntVeinProbability(60_000)==.02 && WorldDecayRules.tntVeinProbability(2_000_000)==1,"TNT chance per vein");
+        for(int boundary:new int[]{0,15000,40000,80000,100000,300000,30000000}){
+            double a=WorldDecayRules.densityOffset(123,boundary,40,-16,boundary-1e-5,-64,320);
+            double b=WorldDecayRules.densityOffset(123,boundary,40,-16,boundary+1e-5,-64,320);
+            require(Double.isFinite(a) && Math.abs(a-b)<1e-7,"continuous amplitudes at every distance band");
+        }
+        for(int coordinate=-100;coordinate<=100;coordinate++){
+            double left=WorldDecayRules.noise(123,coordinate-1e-7,-3.1,2.4);
+            double right=WorldDecayRules.noise(123,coordinate+1e-7,-3.1,2.4);
+            require(Math.abs(left-right)<1e-9,"smooth world lattice including negative coordinates");
+        }
+        for(int x:new int[]{0,5000,40000,100000,1000000,30000000})for(int y:new int[]{-64,40,319}){
+            double value=WorldDecayRules.densityOffset(42,x,y,x,Math.hypot(x,x),-64,320);
+            require(Double.isFinite(value),"finite far-border density");
+            if(y==-64 || y==319)require(value==0,"native floor/sky envelope preserved");
+        }
+        System.out.println("WorldDecayRulesTest PASS: thresholds, rates, bounds, spawn-relative distance and continuous seeded terrain.");
+    }
+    private static void require(boolean value,String reason){if(!value)throw new AssertionError(reason);}
+}

@@ -29,6 +29,8 @@ public final class Govnoshevanie2 implements ModInitializer {
         FactoryStructure.initialize();
         LostEngineer.initialize();
         LostEngineerHouse.initialize();
+        WorldDecay.initialize();
+        RottenVillagers.initialize();
         WirelessRedstone.initialize();
         WorldAttacks.initialize();
         MobEquipmentScaling.initialize();
