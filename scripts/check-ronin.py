@@ -67,9 +67,9 @@ try:
  else:raise RuntimeError('Server startup timeout')
  subprocess.run([os.sys.executable,str(W/'launch.py'),*(['--vanilla-renderer'] if '--vanilla-renderer' in os.sys.argv else [])],cwd=W,timeout=240,check=True)
  print((W/'client-result.json').read_text(encoding='utf-8'))
- assert json.loads((W/'client-result.json').read_text())['error'] is None
  print((W/'server-result.json').read_text(encoding='utf-8'))
  assert json.loads((W/'server-result.json').read_text())['status']=='PASS'
+ assert json.loads((W/'client-result.json').read_text())['error'] is None
 finally:
  if server is not None and server.poll() is None:
   server.communicate(b'stop\n',timeout=300)
@@ -86,3 +86,5 @@ elif not any(flag in os.sys.argv for flag in ('--visual-only','--pose-tour','--i
  (ROOT/'validation/ronin-aggro-and-death.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
  shot=W/'game/screenshots/ronin-death-12.png'
  if shot.exists():shutil.copyfile(shot,ROOT/'validation/ronin-death.png')
+ shot=W/'game/screenshots/ronin-hurt.png'
+ if shot.exists():shutil.copyfile(shot,ROOT/'validation/ronin-hurt.png')

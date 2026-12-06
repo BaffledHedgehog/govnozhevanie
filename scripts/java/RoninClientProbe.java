@@ -21,6 +21,7 @@ public final class RoninClientProbe implements ClientModInitializer {
     private boolean done;
     private boolean scopeStarted, hitSent;
     private boolean katanaScaleChecked, vanillaMathChecked;
+    private boolean hurtObserved;private int hurtFrames;
     private int runChecks, meleeGripChecks;
     private boolean poseTour;
     private int meshChecks;
@@ -123,7 +124,7 @@ public final class RoninClientProbe implements ClientModInitializer {
                     }
                 }
             }
-            int parts = 0;
+            int parts = 0,hurtParts=0;
             var limbs=new java.util.HashMap<String,com.mojang.math.Transformation>();
             var geometry=new java.util.HashMap<String,Display.ItemDisplay>();
             for (var entity : client.level.entitiesForRendering()) {
@@ -132,6 +133,10 @@ public final class RoninClientProbe implements ClientModInitializer {
                 var model=render.itemStack().get(DataComponents.ITEM_MODEL);
                 if (model == null || !model.getNamespace().equals("govnoshevanie2")) continue;
                 String name=model.getPath();
+                if(name.startsWith("ronin_enderman_")&&!name.contains("echo")&&!name.endsWith("_eyes")){
+                    var data=render.itemStack().get(DataComponents.CUSTOM_MODEL_DATA);
+                    if(data!=null&&Boolean.TRUE.equals(data.getBoolean(0)))hurtParts++;
+                }
                 if(scene.equals("storm")){
                     sawStorm=true;
                     if(name.equals("ronin_hilt_marker")){
@@ -212,6 +217,10 @@ public final class RoninClientProbe implements ClientModInitializer {
                 deathHeadGap=Math.max(deathHeadGap,RoninMeshCheck.headBodyGap(geometry,work.getParent().getParent(),1));
             }
             maxParts=Math.max(maxParts,parts);
+            if(scene.equals("pick-hit")&&hurtParts==10){
+                hurtObserved=true;
+                if(++hurtFrames==3)Screenshot.grab(client.gameDirectory,"ronin-hurt.png",client.gameRenderer.mainRenderTarget(),1,result->{});
+            }
             if (Files.exists(work.resolve("done.txt"))) stop(client,
                     interactionsOnly?(heartClicks==32?null:"incomplete native axe click matrix"):
                     poseTour&&worstPenetration>.025?"deep katana/body intersection "+worstIntersection:
@@ -223,6 +232,7 @@ public final class RoninClientProbe implements ClientModInitializer {
         } catch(Throwable failure) { stop(client,failure.toString()); }
     }
     private void stop(Minecraft client,String error) {
+        if(error==null&&scenes.contains("pick-hit")&&!hurtObserved)error="all ten body parts must show the nonlethal hurt overlay";
         done=true;
         client.options.keyShift.setDown(false);
         if(error==null && scenes.contains("death") && (!deathRolled || deathHeadGap>.01))error="death animation absent or head detaches: "+deathRolled+", gap="+deathHeadGap;
@@ -232,6 +242,7 @@ public final class RoninClientProbe implements ClientModInitializer {
         try {
             var report=new java.util.LinkedHashMap<String,Object>();
             report.put("death_tilt_visible",deathRolled);report.put("death_head_gap",deathHeadGap);
+            report.put("hurt_overlay_seen_on_all_body_parts",hurtObserved);
             report.put("error",error);report.put("max_limb_displays",maxParts);report.put("unique_warning_lines",warnings.size());
             report.put("unique_katanas",swords.size());report.put("vanilla_math_checked",vanillaMathChecked);
             report.put("native_run_checks",runChecks);report.put("native_melee_grip_checks",meleeGripChecks);report.put("native_katana_scale",katanaScaleChecked);

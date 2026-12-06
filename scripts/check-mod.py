@@ -9,6 +9,8 @@ from pathlib import Path
 import re
 import struct
 import zipfile
+from io import BytesIO
+from PIL import Image
 import zlib
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -183,6 +185,70 @@ def validate_echo_models(archive: zipfile.ZipFile, names: set[str], errors: list
             errors.append(f"Echo bone geometry/pivot differs from the native avatar: {model_path}")
 
 
+def validate_mob_hurt_assets(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
+    """Check generated hurt textures, inherited geometry, and item dispatch contracts."""
+    groups = {
+        "ronin_enderman": ["head", "body"] + [
+            f"{side}_{segment}_{limb}"
+            for side in ("left", "right")
+            for limb in ("arm", "leg")
+            for segment in ("upper", "lower")
+        ],
+        "resonant_creeper": ["head", "body", "left_front_leg", "right_front_leg",
+                             "left_hind_leg", "right_hind_leg"],
+    }
+    for mob, parts in groups.items():
+        source_path = f"assets/govnoshevanie2/textures/item/{mob}.png"
+        hurt_path = f"assets/govnoshevanie2/textures/item/{mob}_hurt.png"
+        if source_path not in names or hurt_path not in names:
+            errors.append(f"Missing {mob} base/hurt texture")
+        else:
+            try:
+                with Image.open(BytesIO(archive.read(source_path))) as source_image:
+                    source = source_image.convert("RGBA")
+                with Image.open(BytesIO(archive.read(hurt_path))) as hurt_image:
+                    hurt = hurt_image.convert("RGBA")
+                if source.size != hurt.size:
+                    errors.append(f"{mob} hurt texture dimensions differ from its source")
+                else:
+                    source_pixels,hurt_pixels=source.load(),hurt.load()
+                    for y,x in ((y,x) for y in range(source.height) for x in range(source.width)):
+                        red,green,blue,alpha=source_pixels[x,y]
+                        hr,hg,hb,ha=hurt_pixels[x,y]
+                        if (hr, hg, hb, ha) != (round(255 * .3 + red * .7), round(green * .7),
+                                                round(blue * .7), alpha):
+                            errors.append(f"{mob} hurt texture differs from required red mix/alpha")
+                            break
+            except Exception as exc:
+                errors.append(f"Cannot decode {mob} base/hurt texture: {exc}")
+
+        for part in parts:
+            name = f"{mob}_{part}"
+            item_path = f"assets/govnoshevanie2/items/{name}.json"
+            child_path = f"assets/govnoshevanie2/models/item/{name}_hurt.json"
+            base_id = f"govnoshevanie2:item/{name}"
+            hurt_id = f"govnoshevanie2:item/{name}_hurt"
+            if item_path not in names or child_path not in names:
+                errors.append(f"Missing hurt model dispatcher/child for {name}")
+                continue
+            model = json.loads(archive.read(item_path)).get("model", {})
+            expected_tint = [{"type": "minecraft:constant", "value": 4834274}]
+            valid = (model.get("type") == "minecraft:condition"
+                     and model.get("property") == "minecraft:custom_model_data"
+                     and model.get("index") == 0)
+            branches = ((model.get("on_false", {}), base_id), (model.get("on_true", {}), hurt_id))
+            for branch, expected_id in branches:
+                valid = valid and branch.get("type") == "minecraft:model" and branch.get("model") == expected_id
+                if mob == "resonant_creeper":
+                    valid = valid and branch.get("tints") == expected_tint
+            if not valid:
+                errors.append(f"Unexpected hurt model condition/tint for {name}")
+            child = json.loads(archive.read(child_path))
+            if (child.get("parent") != base_id
+                    or child.get("textures", {}).get("skin") != f"govnoshevanie2:item/{mob}_hurt"):
+                errors.append(f"Unexpected hurt child parent/skin for {name}")
+
+
 def validate_creeper_drill_models(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
     """Check the native creeper skin parts and the living drill's cropped bore geometry."""
     skin_path = "assets/govnoshevanie2/textures/item/resonant_creeper.png"
@@ -222,12 +288,6 @@ def validate_creeper_drill_models(archive: zipfile.ZipFile, names: set[str], err
         if item_path not in names or model_path not in names:
             errors.append(f"Missing resonant creeper {part} item/model")
             continue
-        definition = json.loads(archive.read(item_path))
-        model_ref = definition.get("model", {}).get("model")
-        if model_ref != f"govnoshevanie2:item/resonant_creeper_{part}":
-            errors.append(f"Unexpected resonant creeper item model id: {item_path} -> {model_ref}")
-        if definition.get("model", {}).get("tints") != [{"type": "minecraft:constant", "value": 4834274}]:
-            errors.append(f"Missing private resonant creeper lighting tint: {item_path}")
         model = json.loads(archive.read(model_path))
         textures = model.get("textures", {})
         elements = model.get("elements", [])
@@ -824,6 +884,7 @@ def main() -> int:
         validate_item_atlas(archive, names, errors)
         validate_telescope_content(archive, names, errors)
         validate_echo_models(archive, names, errors)
+        validate_mob_hurt_assets(archive, names, errors)
         validate_creeper_drill_models(archive, names, errors)
         validate_recipe_book(archive, names, errors)
         for name in sorted(names):

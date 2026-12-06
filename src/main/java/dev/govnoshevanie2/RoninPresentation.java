@@ -74,6 +74,7 @@ public final class RoninPresentation implements PolymerEntity {
     private EntityAttachment scopeAttachment;
     private ItemDisplayElement[] scopeParts;
     private CustomModelData appliedHiltTint;
+    private final MobHurtOverlay hurtOverlay = new MobHurtOverlay();
     private final RigAnimation.Player animation = RIG.new Player();
     private Ronin.Phase previousPhase;
     private int idleBegan;
@@ -191,6 +192,7 @@ public final class RoninPresentation implements PolymerEntity {
     }
 
     private void updateParts() {
+        hurtOverlay.update(enderman,parts);
         Ronin.State state = Ronin.state(enderman);
         boolean clone = Ronin.isClone(enderman);
         Ronin.Phase phase = state == null || clone ? Ronin.Phase.IDLE : state.phase;

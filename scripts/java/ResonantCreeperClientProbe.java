@@ -33,6 +33,7 @@ public final class ResonantCreeperClientProbe implements ClientModInitializer {
     private boolean nativeSeen, sixPartsSeen, movedEnough, partsFollow, legAnimation;
     private boolean warningScaleSeen, movingScreenshotDone, sphereScreenshotDone, stopped;
     private boolean deathTiltSeen, deathCleanupSeen, deathScreenshotDone;
+    private boolean hurtOverlaySeen,hurtOverlayCleared;private int hurtFrames;
     private Vec3 initialMobPosition, lastMobPosition;
     private double maxMobTravel, maxPartOffset, maxWarningScale, minWarningScale = Double.POSITIVE_INFINITY;
     private float firstLegRotation, lastLegRotation;
@@ -72,6 +73,16 @@ public final class ResonantCreeperClientProbe implements ClientModInitializer {
         }
         maxPartCount = Math.max(maxPartCount, parts.size());
         warningCount = Math.max(warningCount, warnings.size());
+        if(parts.size()==6){
+            boolean allHurt=parts.stream().allMatch(part->{
+                var data=part.itemRenderState().itemStack().get(DataComponents.CUSTOM_MODEL_DATA);
+                return data!=null&&Boolean.TRUE.equals(data.getBoolean(0));
+            });
+            if(allHurt&&creeper!=null&&creeper.deathTime==0){
+                hurtOverlaySeen=true;
+                if(++hurtFrames==3)capture(minecraft,"creeper-hurt.png");
+            }else if(hurtOverlaySeen&&creeper!=null&&creeper.deathTime==0)hurtOverlayCleared=true;
+        }
         if (creeper != null) {
             nativeId = creeper.getId();
             nativeSeen = true;
@@ -157,7 +168,7 @@ public final class ResonantCreeperClientProbe implements ClientModInitializer {
         return nativeSeen && sixPartsSeen && maxPartCount == 6 && movedEnough && partsFollow && legAnimation
                 && warningScaleSeen && minWarningScale <= 0.1 && movingScreenshotDone && sphereScreenshotDone
                 && maxMobTravel >= 3.0 && maxPartOffset <= 1.8 && deathTiltSeen && deathCleanupSeen
-                && observedTicks >= REQUIRED_OBSERVATION_TICKS;
+                && observedTicks >= REQUIRED_OBSERVATION_TICKS && hurtOverlaySeen && hurtOverlayCleared;
     }
 
     private void capture(Minecraft minecraft, String filename) {
@@ -171,6 +182,8 @@ public final class ResonantCreeperClientProbe implements ClientModInitializer {
         stopped = true;
         JsonObject result = new JsonObject();
         result.addProperty("passed", passed); result.addProperty("reason", reason);
+        result.addProperty("hurt_overlay_seen_on_all_body_parts",hurtOverlaySeen);
+        result.addProperty("hurt_overlay_clears_after_native_hurt_timer",hurtOverlayCleared);
         result.addProperty("client_ticks", ticks); result.addProperty("observed_ticks_after_first_creeper", observedTicks);
         result.addProperty("native_creeper_seen", nativeSeen); result.addProperty("exactly_six_parts_seen", sixPartsSeen && maxPartCount == 6);
         result.addProperty("part_count_max", maxPartCount); result.addProperty("mob_moved_at_least_3_blocks", movedEnough);

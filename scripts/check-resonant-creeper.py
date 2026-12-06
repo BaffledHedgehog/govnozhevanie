@@ -37,7 +37,7 @@ SERVER_REPORT = SERVER_DIR.parent / ".tools/creeper-server-result.json"
 CLIENT_REPORT = CLIENT_GAME / "creeper-client-result.json"
 SERVER_LOG = WORK / "server.log"
 CLIENT_LOG = WORK / "client.log"
-SCREENSHOTS = ["creeper-moving.png", "creeper-spheres.png", "creeper-death.png"]
+SCREENSHOTS = ["creeper-moving.png", "creeper-spheres.png", "creeper-death.png", "creeper-hurt.png"]
 
 
 def java_classpath(path: Path) -> str:

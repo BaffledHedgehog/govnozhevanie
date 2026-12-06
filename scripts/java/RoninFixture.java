@@ -231,7 +231,11 @@ public final class RoninFixture implements ModInitializer {
                     for (var id : List.copyOf(group.clones)) {
                         if (!(level.getEntity(id) instanceof Enderman clone)) continue;
                         require(clone.getMaxHealth() == 1, "shadow clones have one health");
-                        require(Math.abs(clone.getAttributeValue(Attributes.MOVEMENT_SPEED) - .375) < 1e-8,
+                        var ordinary=EntityTypes.ENDERMAN.create(level,EntitySpawnReason.COMMAND);
+                        ordinary.setTarget(target);
+                        double expectedSpeed=ordinary.getAttributeValue(Attributes.MOVEMENT_SPEED)*1.25;
+                        ordinary.discard();
+                        require(Math.abs(clone.getAttributeValue(Attributes.MOVEMENT_SPEED) - expectedSpeed) < 1e-8,
                                 "shadow clone movement is 1.25 times vanilla Enderman speed");
                         Vec3 before = clone.position();
                         require(!clone.teleport(before.x + 1, before.y, before.z), "clone cannot teleport");

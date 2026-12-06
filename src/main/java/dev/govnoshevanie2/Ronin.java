@@ -232,6 +232,8 @@ public final class Ronin {
         private RoninPatterns.Variation variation;
         private Vec3 stormOrigin;
         private int emitted, meleeCooldown;
+        private int chaseStalledTicks;
+        private double chaseBestDistance;
         private double orbitAngle;
         State(Enderman owner) { this.owner = owner; level = (ServerLevel) owner.level();target=EntityReference.getLivingEntity(owner.getPersistentAngerTarget(),level); }
         void acquire(LivingEntity attacker){
@@ -246,6 +248,7 @@ public final class Ronin {
         void enter(Phase next) {
             if (telegraph != null) { telegraph.close(); telegraph = null; }
             phase = next; age = 0;
+            if(next==Phase.CHASE){chaseStalledTicks=0;chaseBestDistance=owner.distanceToSqr(target);}
             owner.getNavigation().stop();
             owner.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(CHASE_SPEED);
             owner.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(MELEE_SPEED);
@@ -343,7 +346,24 @@ public final class Ronin {
                 }
                 case CHASE -> {
                     if (age++ % 10 == 0) owner.getNavigation().moveTo(target, 1);
-                    if (owner.distanceToSqr(target) < 100) enter(afterChase);
+                    double distance=owner.distanceToSqr(target);
+                    if (distance < 100) enter(afterChase);
+                    else {
+                        if(distance<chaseBestDistance-1){chaseBestDistance=distance;chaseStalledTicks=0;}
+                        else chaseStalledTicks++;
+                        // A native path may fail behind a wall/ledge. Do not stay in
+                        // a non-attacking chase forever after the sword storm.
+                        if(chaseStalledTicks>=60){
+                            chaseStalledTicks=0;chaseBestDistance=distance;
+                            boolean arrived=false;
+                            for(int attempt=0;attempt<16;attempt++){
+                                Vec3 destination=ringDestination(target.position(),attempt*2.399963,6);
+                                if(destination!=null&&teleport(destination)){arrived=true;break;}
+                            }
+                            if(arrived)enter(afterChase);
+                            else beginDash(afterChase==Phase.RECOVERY_MELEE);
+                        }
+                    }
                 }
                 case MELEE, RECOVERY_MELEE -> {
                     if (age % 10 == 0) owner.getNavigation().moveTo(target, 1);

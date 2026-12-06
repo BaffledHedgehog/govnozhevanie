@@ -104,7 +104,7 @@ public final class ResonantCreeperFixture implements ModInitializer {
             concurrentFleeFire |= age > 0 && age < 160 && targetDistance < 20
                     && creeper.getTarget() == player && !activeSpheres().isEmpty()
                     && creeper.getDeltaMovement().multiply(1,0,1).dot(outward) > .01;
-            if (age == 100) {
+            if (age == 162) {
                 float before = creeper.getHealth();
                 creeper.hurtServer(level,level.damageSources().playerAttack(player),3);
                 hurt = creeper.getHealth() < before;

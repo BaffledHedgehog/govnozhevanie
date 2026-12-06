@@ -1,0 +1,12 @@
+{
+  "status": "FAIL",
+  "checks": [
+    "storm locks onto the survival player",
+    "full native sword storm completes before pursuit",
+    "storm continues into chase at fourteen blocks",
+    "blocked pursuit retains the same player target"
+  ],
+  "error": "java.lang.AssertionError: post-storm chase remains stuck: phase=CHASE age=91",
+  "tested_mod_sha256": "e8b7ab4e8c07f61450e8ebae1b2e1a28003623b4c15c14afadb412b9a64b3928",
+  "world_and_ledger_saved": true
+}

@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib,json,shutil,socket,subprocess,time,zipfile,sys
 ROOT=Path(__file__).resolve().parents[1];W=ROOT/'.tools/ronin-check';S=ROOT/'.tools/scanner-beam-check/server';J=ROOT/'.tools/jdk-25.0.5+8/bin'
-mode=sys.argv[1];entry={'armor-resistance':'AdvancedArmorEnchantResistanceProbe','block-use':'BlockUsePriorityProbe','conveyor':'ConveyorQueueEdgeProbe','weak':'WeakPointEdgeProbe','armor':'AdvancedArmorProbe','piston':'PistonCargoEdgeProbe','sound':'SoundVibrationProbe','merge-perf':'ItemMergePerfProbe','merge':'ConveyorMergeProbe','crafter':'CopperCrafterProbe','tab':'TabDimensionProbe','shoes':'ShoeCoversProbe','idle-roof':'IdleRoofProbe','mob-enchants':'MobEnchantRebalanceProbe','anvil-enchants':'AnvilEnchantLevelProbe','discovery-ronin':'DiscoveryRoninProbe','fimoz':'FimozProbe','knockback':'StrongKnockbackProbe','katana':'KatanaProbe','factory-audio':'FactoryAudioProbe','processor':'ProcessorFactoryProbe','house':'LostEngineerHouseProbe','house-backfill':'LostEngineerHouseBackfillProbe','fast-frame':'FastUnloadingFrameProbe','world-decay':'WorldDecayProbe','structure-frequency':'WorldDecayStructureProbe','laser-magnet':'LaserMagnetProbe'}[mode]
+mode=sys.argv[1];entry={'ronin-continuation':'RoninContinuationProbe','armor-resistance':'AdvancedArmorEnchantResistanceProbe','block-use':'BlockUsePriorityProbe','conveyor':'ConveyorQueueEdgeProbe','weak':'WeakPointEdgeProbe','armor':'AdvancedArmorProbe','piston':'PistonCargoEdgeProbe','sound':'SoundVibrationProbe','merge-perf':'ItemMergePerfProbe','merge':'ConveyorMergeProbe','crafter':'CopperCrafterProbe','tab':'TabDimensionProbe','shoes':'ShoeCoversProbe','idle-roof':'IdleRoofProbe','mob-enchants':'MobEnchantRebalanceProbe','anvil-enchants':'AnvilEnchantLevelProbe','discovery-ronin':'DiscoveryRoninProbe','fimoz':'FimozProbe','knockback':'StrongKnockbackProbe','katana':'KatanaProbe','factory-audio':'FactoryAudioProbe','processor':'ProcessorFactoryProbe','house':'LostEngineerHouseProbe','house-backfill':'LostEngineerHouseBackfillProbe','fast-frame':'FastUnloadingFrameProbe','world-decay':'WorldDecayProbe','structure-frequency':'WorldDecayStructureProbe','laser-magnet':'LaserMagnetProbe'}[mode]
 source=Path(sys.argv[sys.argv.index('--jar')+1]).resolve() if '--jar' in sys.argv else ROOT/'build/libs/govnoshevanie2-0.1.0.jar'
 ns={'__file__':str(W/'run_scanner_map_render.py')}
 exec((W/'run_scanner_map_render.py').read_text(encoding='utf-8').split('server_classpath =',1)[0],ns)
@@ -13,7 +13,7 @@ if mode=='armor-resistance':sources.extend(ROOT/'scripts/java'/name for name in 
 if mode=='world-decay':sources.extend(ROOT/'scripts/java'/name for name in ('WorldDecayJigsawProbeMixin.java','WorldDecayScopeProbeMixin.java','WorldDecayMigrationProbeMixin.java','WorldDecayDensityProbeMixin.java','ProbeActors.java'))
 if mode=='structure-frequency':sources.append(ROOT/'scripts/java/WorldDecayStructureLocatorProbeMixin.java')
 if mode=='house-backfill':sources.append(ROOT/'scripts/java/LostEngineerHouseBackfillSuppressMixin.java')
-if mode in ('armor-resistance','block-use','weak','armor','shoes','idle-roof','mob-enchants','anvil-enchants','knockback','katana'):sources.extend(ROOT/'scripts/java'/name for name in ('ProbeActors.java','ProbePackets.java'))
+if mode in ('ronin-continuation','armor-resistance','block-use','weak','armor','shoes','idle-roof','mob-enchants','anvil-enchants','knockback','katana'):sources.extend(ROOT/'scripts/java'/name for name in ('ProbeActors.java','ProbePackets.java'))
 if mode=='factory-audio':sources.append(ROOT/'scripts/java/ProbePackets.java')
 if mode=='armor':sources.append(ROOT/'scripts/java/VulnerableProbePlayer.java')
 if mode in ('tab','discovery-ronin','fimoz'):sources.append(ROOT/'scripts/java/ProbePackets.java')
@@ -87,3 +87,8 @@ finally:
         if server is not None and server.poll() is None:server.communicate(b'stop\n',timeout=300)
     finally:
         if server is None or server.poll() is not None:main.write_bytes(old)
+        if mode=='ronin-continuation' and (server is None or server.poll() is not None):
+            for path in (fixture,W/'content_edge_ronin-continuation_probe.args',W/'content_edge_ronin-continuation_probe-classes'):
+                if not path.resolve().is_relative_to(W.resolve()):raise RuntimeError('probe cleanup outside fixture directory')
+                if path.is_dir():shutil.rmtree(path)
+                else:path.unlink(missing_ok=True)

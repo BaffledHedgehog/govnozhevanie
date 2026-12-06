@@ -46,6 +46,7 @@ public final class ResonantCreeperPresentation implements PolymerEntity {
     private final ElementHolder holder = new ElementHolder();
     private final EntityAttachment attachment;
     private final ItemDisplayElement[] parts = new ItemDisplayElement[PARTS.length];
+    private final MobHurtOverlay hurtOverlay = new MobHurtOverlay();
     private final ArrayList<ServerGamePacketListenerImpl> visibleConnections = new ArrayList<>();
 
     public ResonantCreeperPresentation(Creeper creeper) {
@@ -131,6 +132,7 @@ public final class ResonantCreeperPresentation implements PolymerEntity {
     }
 
     private void updateParts() {
+        hurtOverlay.update(creeper,parts);
         float scale = creeper.getScale();
         float deathProgress = creeper.deathTime > 0 ? Math.clamp((float)Math.sqrt((creeper.deathTime - 1) / 20f * 1.6f), 0f, 1f) : 0f;
         Quaternionf deathTilt = new Quaternionf().rotationZ(deathProgress * (float)(Math.PI / 2));

@@ -21,6 +21,7 @@ processResources {
     inputs.property 'version', project.version
     inputs.file('scripts/java/PrepareSkin.java')
     inputs.file('scripts/export-ronin-blockbench.py')
+    inputs.file('scripts/generate-hurt-overlays.py')
     inputs.file('docs/models/ronin.bbmodel')
     inputs.file('src/main/resources/assets/govnoshevanie2/textures/block/serenotenous_ore.png')
     inputs.file('src/main/resources/assets/govnoshevanie2/textures/block/serenotenous_ore.png.mcmeta')
@@ -97,6 +98,11 @@ processResources {
                 '--models-output', new File(destinationDir, 'assets/govnoshevanie2/models/item').absolutePath)
                 .inheritIO().start().waitFor()
         if (exit != 0) throw new GradleException('Ronin animation/model compilation failed')
+
+        // Hurt overlays derive from the finalized generated skins and part geometry.
+        exit = new ProcessBuilder('python', file('scripts/generate-hurt-overlays.py').absolutePath,
+                destinationDir.absolutePath).inheritIO().start().waitFor()
+        if (exit != 0) throw new GradleException('Mob hurt overlay generation failed')
     }
 }
 sourceSets {

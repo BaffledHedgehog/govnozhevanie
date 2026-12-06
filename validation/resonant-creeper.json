@@ -2,15 +2,17 @@
   "client": {
     "passed": true,
     "reason": "observations_complete",
-    "client_ticks": 641,
-    "observed_ticks_after_first_creeper": 361,
+    "hurt_overlay_seen_on_all_body_parts": true,
+    "hurt_overlay_clears_after_native_hurt_timer": true,
+    "client_ticks": 739,
+    "observed_ticks_after_first_creeper": 368,
     "native_creeper_seen": true,
     "exactly_six_parts_seen": true,
     "part_count_max": 6,
     "mob_moved_at_least_3_blocks": true,
-    "max_mob_travel": 67.44298550380063,
+    "max_mob_travel": 64.51819774426265,
     "parts_follow_native_mob": true,
-    "max_part_offset": 1.3411692182646084,
+    "max_part_offset": 1.2953813466276212,
     "leg_rotation_animation_seen": true,
     "warning_sphere_count_max": 5,
     "warning_scale_0_to_4_seen": true,
@@ -27,15 +29,15 @@
       "z": 474.5
     },
     "last_mob_position": {
-      "x": -661.2733561198693,
+      "x": -658.90576171875,
       "y": 281.0,
-      "z": 445.2569584414786
+      "z": 447.0889650282888
     },
     "first_leg_rotation": 0.0,
     "last_leg_rotation": 1.5707964,
     "samples": [
       {
-        "tick": 281,
+        "tick": 372,
         "mob": {
           "x": -600.5,
           "y": 281.0,
@@ -46,7 +48,7 @@
         "warning_spheres": 0
       },
       {
-        "tick": 282,
+        "tick": 373,
         "mob": {
           "x": -600.5,
           "y": 281.0,
@@ -57,7 +59,7 @@
         "warning_spheres": 0
       },
       {
-        "tick": 283,
+        "tick": 374,
         "mob": {
           "x": -600.5,
           "y": 281.0,
@@ -68,7 +70,150 @@
         "warning_spheres": 0
       },
       {
-        "tick": 284,
+        "tick": 375,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 376,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 377,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 378,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 379,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 380,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 381,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 382,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 383,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 384,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 385,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 386,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 387,
+        "mob": {
+          "x": -600.5,
+          "y": 281.0,
+          "z": 474.5
+        },
+        "parts": 6,
+        "farthest_part_offset": 0.0,
+        "warning_spheres": 0
+      },
+      {
+        "tick": 388,
         "mob": {
           "x": -600.5,
           "y": 281.0,
@@ -79,290 +224,147 @@
         "warning_spheres": 1
       },
       {
-        "tick": 285,
+        "tick": 389,
         "mob": {
           "x": -600.5,
           "y": 281.0,
           "z": 474.5
         },
         "parts": 6,
-        "farthest_part_offset": 0.375,
+        "farthest_part_offset": 0.45527859166709417,
         "warning_spheres": 1
       },
       {
-        "tick": 286,
-        "mob": {
-          "x": -600.5,
-          "y": 281.0,
-          "z": 474.5
-        },
-        "parts": 6,
-        "farthest_part_offset": 0.5625,
-        "warning_spheres": 1
-      },
-      {
-        "tick": 287,
-        "mob": {
-          "x": -600.5,
-          "y": 281.0,
-          "z": 474.5
-        },
-        "parts": 6,
-        "farthest_part_offset": 0.5625,
-        "warning_spheres": 1
-      },
-      {
-        "tick": 288,
-        "mob": {
-          "x": -600.5,
-          "y": 281.0,
-          "z": 474.5
-        },
-        "parts": 6,
-        "farthest_part_offset": 0.5625,
-        "warning_spheres": 1
-      },
-      {
-        "tick": 289,
-        "mob": {
-          "x": -600.5,
-          "y": 281.0,
-          "z": 474.5
-        },
-        "parts": 6,
-        "farthest_part_offset": 0.5625,
-        "warning_spheres": 1
-      },
-      {
-        "tick": 290,
-        "mob": {
-          "x": -600.5,
-          "y": 281.0,
-          "z": 474.5
-        },
-        "parts": 6,
-        "farthest_part_offset": 0.5625,
-        "warning_spheres": 1
-      },
-      {
-        "tick": 291,
-        "mob": {
-          "x": -600.5,
-          "y": 281.0,
-          "z": 474.5
-        },
-        "parts": 6,
-        "farthest_part_offset": 0.6908087630249476,
-        "warning_spheres": 1
-      },
-      {
-        "tick": 292,
+        "tick": 390,
         "mob": {
           "x": -600.3216959582278,
           "y": 281.0,
           "z": 474.1258951711425
         },
         "parts": 6,
-        "farthest_part_offset": 0.4605391672094398,
+        "farthest_part_offset": 0.3035190516774759,
         "warning_spheres": 1
       },
       {
-        "tick": 293,
+        "tick": 391,
         "mob": {
           "x": -600.1433919164556,
           "y": 281.0,
           "z": 473.75179034228495
         },
         "parts": 6,
-        "farthest_part_offset": 0.02020205339363627,
+        "farthest_part_offset": 0.12024044760698042,
         "warning_spheres": 1
       },
       {
-        "tick": 294,
+        "tick": 392,
         "mob": {
           "x": -599.965087890625,
           "y": 281.0,
           "z": 473.377685546875
         },
         "parts": 6,
-        "farthest_part_offset": 0.5439787981688338,
+        "farthest_part_offset": 0.6178877239307687,
         "warning_spheres": 2
       },
       {
-        "tick": 295,
+        "tick": 393,
         "mob": {
           "x": -600.2964681088342,
           "y": 281.0,
           "z": 472.9424641797377
         },
         "parts": 6,
-        "farthest_part_offset": 0.32524688325523926,
+        "farthest_part_offset": 0.41192005064716725,
         "warning_spheres": 2
       },
       {
-        "tick": 296,
+        "tick": 394,
         "mob": {
           "x": -600.6278483270435,
           "y": 281.0,
           "z": 472.50724281260045
         },
         "parts": 6,
-        "farthest_part_offset": 0.5020539832088848,
+        "farthest_part_offset": 0.10531354590631029,
         "warning_spheres": 2
       },
       {
-        "tick": 297,
+        "tick": 395,
         "mob": {
           "x": -600.959228515625,
           "y": 281.0,
           "z": 472.072021484375
         },
         "parts": 6,
-        "farthest_part_offset": 1.0834125235466567,
+        "farthest_part_offset": 0.572571198892761,
         "warning_spheres": 2
       },
       {
-        "tick": 298,
+        "tick": 396,
         "mob": {
-          "x": -600.6951045157621,
+          "x": -600.721516919999,
           "y": 281.0,
-          "z": 471.072853323305
+          "z": 471.1727701554919
         },
         "parts": 6,
-        "farthest_part_offset": 0.8946632025067554,
+        "farthest_part_offset": 0.38166748837910836,
         "warning_spheres": 2
       },
       {
-        "tick": 299,
+        "tick": 397,
         "mob": {
-          "x": -600.4397846010543,
+          "x": -600.483805324373,
           "y": 281.0,
-          "z": 470.10699058536557
+          "z": 470.2735188266088
         },
         "parts": 6,
-        "farthest_part_offset": 0.904758316638308,
-        "warning_spheres": 3
+        "farthest_part_offset": 0.19076381286739727,
+        "warning_spheres": 2
       },
       {
-        "tick": 300,
+        "tick": 398,
         "mob": {
           "x": -600.24609375,
           "y": 281.0,
           "z": 469.374267578125
         },
         "parts": 6,
-        "farthest_part_offset": 1.251532331045402,
+        "farthest_part_offset": 0.28569898542372085,
         "warning_spheres": 3
       },
       {
-        "tick": 301,
+        "tick": 399,
         "mob": {
           "x": -600.3601074252729,
           "y": 281.0,
           "z": 468.21427405397117
         },
         "parts": 6,
-        "farthest_part_offset": 1.2253349556259823,
+        "farthest_part_offset": 0.19039916202019194,
         "warning_spheres": 3
       },
       {
-        "tick": 302,
+        "tick": 400,
         "mob": {
           "x": -600.4741211005457,
           "y": 281.0,
           "z": 467.05428052981733
         },
         "parts": 6,
-        "farthest_part_offset": 1.2104666419653387,
+        "farthest_part_offset": 0.11820599884451176,
         "warning_spheres": 3
       },
       {
-        "tick": 303,
+        "tick": 401,
         "mob": {
           "x": -600.588134765625,
           "y": 281.0,
           "z": 465.894287109375
         },
         "parts": 6,
-        "farthest_part_offset": 1.0375432322587883,
-        "warning_spheres": 4
-      },
-      {
-        "tick": 304,
-        "mob": {
-          "x": -600.7600278583122,
-          "y": 281.0,
-          "z": 464.78245256561786
-        },
-        "parts": 6,
-        "farthest_part_offset": 0.911933952585508,
-        "warning_spheres": 4
-      },
-      {
-        "tick": 305,
-        "mob": {
-          "x": -600.9261912125949,
-          "y": 281.0,
-          "z": 463.70767897053156
-        },
-        "parts": 6,
-        "farthest_part_offset": 0.12798245649198337,
-        "warning_spheres": 4
-      },
-      {
-        "tick": 306,
-        "mob": {
-          "x": -601.05224609375,
-          "y": 281.0,
-          "z": 462.892333984375
-        },
-        "parts": 6,
-        "farthest_part_offset": 0.897829822173415,
-        "warning_spheres": 4
-      },
-      {
-        "tick": 307,
-        "mob": {
-          "x": -600.9304199182443,
-          "y": 281.0,
-          "z": 463.43326824528776
-        },
-        "parts": 6,
-        "farthest_part_offset": 0.6598040458723787,
-        "warning_spheres": 4
-      },
-      {
-        "tick": 308,
-        "mob": {
-          "x": -600.8085937427386,
-          "y": 281.0,
-          "z": 463.9742025062005
-        },
-        "parts": 6,
-        "farthest_part_offset": 0.5648946811346307,
-        "warning_spheres": 4
-      },
-      {
-        "tick": 309,
-        "mob": {
-          "x": -600.686767578125,
-          "y": 281.0,
-          "z": 464.51513671875
-        },
-        "parts": 6,
-        "farthest_part_offset": 0.8072442016599493,
-        "warning_spheres": 5
-      },
-      {
-        "tick": 310,
-        "mob": {
-          "x": -600.2477665444603,
-          "y": 281.0,
-          "z": 464.08572046563495
-        },
-        "parts": 6,
-        "farthest_part_offset": 0.6183738539281595,
-        "warning_spheres": 5
+        "farthest_part_offset": 0.1573963874369126,
+        "warning_spheres": 3
       }
     ]
   },
@@ -390,7 +392,7 @@
       "blasts never destroy the arena floor"
     ],
     "failures": [],
-    "movement": 67.44555606266053,
+    "movement": 64.52228281355539,
     "warning_start_ticks": [
       19,
       24,
