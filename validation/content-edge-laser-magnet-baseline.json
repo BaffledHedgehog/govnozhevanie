@@ -1,0 +1,24 @@
+{
+  "phase": 8,
+  "error": "",
+  "status": "PASS",
+  "checks": [
+    "fixture starts in empty sky",
+    "both regions stay loaded by circuit tickets, without test forceloads or nearby players",
+    "remote generator has no local heart",
+    "8192-block link makes one component with one heart",
+    "remote magnetic pulse supplies 25 at both ends",
+    "remote pulse expires without stored or duplicated energy",
+    "native sticky piston pushes remote lodestone",
+    "real remote piston extension generates through heartless branch",
+    "one movement generates once despite two connected copper contacts",
+    "real remote sticky retraction generates through heartless branch",
+    "sticky retraction has no duplicate pulse",
+    "removing the only heart disables both linked regions",
+    "heartless linked graph cannot generate energy",
+    "moving the sole heart to the generator end preserves bidirectional generation"
+  ],
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "a003507252bfa2076f7a5eced4b8ef13493ef2900a5779f2947c0df1feb42905",
+  "baseline_source": "Read-only hosting mod copy, modified 2026-12-03; no hosting writes."
+}

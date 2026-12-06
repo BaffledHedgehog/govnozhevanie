@@ -1,8 +1,9 @@
 """Serial, bounded native regressions for newly introduced content interactions."""
 from pathlib import Path
-import json,shutil,socket,subprocess,time,zipfile,sys
+import hashlib,json,shutil,socket,subprocess,time,zipfile,sys
 ROOT=Path(__file__).resolve().parents[1];W=ROOT/'.tools/ronin-check';S=ROOT/'.tools/scanner-beam-check/server';J=ROOT/'.tools/jdk-25.0.5+8/bin'
-mode=sys.argv[1];entry={'conveyor':'ConveyorQueueEdgeProbe','weak':'WeakPointEdgeProbe','armor':'AdvancedArmorProbe','piston':'PistonCargoEdgeProbe','sound':'SoundVibrationProbe','merge-perf':'ItemMergePerfProbe','merge':'ConveyorMergeProbe','crafter':'CopperCrafterProbe','tab':'TabDimensionProbe','shoes':'ShoeCoversProbe','idle-roof':'IdleRoofProbe','mob-enchants':'MobEnchantRebalanceProbe','anvil-enchants':'AnvilEnchantLevelProbe','discovery-ronin':'DiscoveryRoninProbe','fimoz':'FimozProbe','knockback':'StrongKnockbackProbe','katana':'KatanaProbe','factory-audio':'FactoryAudioProbe','processor':'ProcessorFactoryProbe','house':'LostEngineerHouseProbe','house-backfill':'LostEngineerHouseBackfillProbe','fast-frame':'FastUnloadingFrameProbe','world-decay':'WorldDecayProbe'}[mode]
+mode=sys.argv[1];entry={'conveyor':'ConveyorQueueEdgeProbe','weak':'WeakPointEdgeProbe','armor':'AdvancedArmorProbe','piston':'PistonCargoEdgeProbe','sound':'SoundVibrationProbe','merge-perf':'ItemMergePerfProbe','merge':'ConveyorMergeProbe','crafter':'CopperCrafterProbe','tab':'TabDimensionProbe','shoes':'ShoeCoversProbe','idle-roof':'IdleRoofProbe','mob-enchants':'MobEnchantRebalanceProbe','anvil-enchants':'AnvilEnchantLevelProbe','discovery-ronin':'DiscoveryRoninProbe','fimoz':'FimozProbe','knockback':'StrongKnockbackProbe','katana':'KatanaProbe','factory-audio':'FactoryAudioProbe','processor':'ProcessorFactoryProbe','house':'LostEngineerHouseProbe','house-backfill':'LostEngineerHouseBackfillProbe','fast-frame':'FastUnloadingFrameProbe','world-decay':'WorldDecayProbe','laser-magnet':'LaserMagnetProbe'}[mode]
+source=Path(sys.argv[sys.argv.index('--jar')+1]).resolve() if '--jar' in sys.argv else ROOT/'build/libs/govnoshevanie2-0.1.0.jar'
 ns={'__file__':str(W/'run_scanner_map_render.py')}
 exec((W/'run_scanner_map_render.py').read_text(encoding='utf-8').split('server_classpath =',1)[0],ns)
 cp=str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar')+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip(chr(34))
@@ -28,7 +29,7 @@ for path in (S/'mods').glob('*.jar'):
     except (KeyError,zipfile.BadZipFile):pass
 server=None
 try:
-    shutil.copyfile(ROOT/'build/libs/govnoshevanie2-0.1.0.jar',main)
+    shutil.copyfile(source,main)
     if mode=='house-backfill':
         phases=[]
         token=time.time_ns()//1000
@@ -70,7 +71,9 @@ try:
                 if report.exists() and report.stat().st_mtime>=started and 'Done (' in log.read_text(encoding='utf-8',errors='replace'):break
                 time.sleep(1)
             else:raise TimeoutError('no report/startup')
-            result=json.loads(report.read_text());print(json.dumps({'mode':mode,'status':result['status'],'checks':len(result.get('checks',[])),'failures':result.get('failures',[]),'error':result.get('error','')}),flush=True)
+            result=json.loads(report.read_text())
+            with source.open('rb') as tested:result['tested_mod_sha256']=hashlib.file_digest(tested,'sha256').hexdigest()
+            print(json.dumps({'mode':mode,'status':result['status'],'checks':len(result.get('checks',[])),'failures':result.get('failures',[]),'error':result.get('error','')}),flush=True)
             server.communicate(b'stop\n',timeout=300)
             assert server.returncode==0 and 'Successfully drained database queue' in log.read_text(encoding='utf-8',errors='replace')
             result['world_and_ledger_saved']=True
