@@ -75,7 +75,24 @@ public final class WorldDecayProbe implements ModInitializer {
         require(tnt>0 && ores==0,"native feature and noise veins become TNT at capped chance: TNT="+tnt+", ores="+ores);
         require(water==0,"new distant generated chunk contains no water");
 
-        var fireball=WorldDecay.spawnMeteor(level,chunk.getPos());owned.add(fireball);
+        var spawn=server.overworld().getRespawnData().pos();
+        require(WorldDecay.spawnMeteor(level,new Vec3(spawn.getX()+40000,level.getMaxY()-8,spawn.getZ()))==null,"meteor creation itself rejects the exact 40000 boundary");
+        var edgeContext=new WorldDecay.Context(true,level.getSeed(),base.getX()-40000,base.getZ(),level.getMinY(),level.getMaxY());
+        int accepted=0;
+        for(int sample=0;sample<64;sample++){
+            var candidate=WorldDecay.meteorPosition(level,edgeContext,chunk.getPos(),0,RandomSource.create(WorldDecayRules.mix(sample)));
+            if(candidate==null)continue;
+            accepted++;
+            require(edgeContext.distance(candidate.x,candidate.z)>40000 && ChunkPos.containing(BlockPos.containing(candidate)).equals(chunk.getPos()),"chosen boundary point is safe and stays in the loaded candidate chunk");
+        }
+        require(accepted>0 && accepted<64,"boundary chunk supplies outer positions and rejects its inner portion");
+        require(WorldDecay.meteorPosition(level,WorldDecay.context(level),new ChunkPos(chunk.getPos().x()+10000,chunk.getPos().z()),1,RandomSource.create(1))==null,"unloaded surrounding chunks are never generated for a meteor");
+        var position=WorldDecay.meteorPosition(level,WorldDecay.context(level),chunk.getPos(),0,RandomSource.create(1));
+        require(position!=null,"loaded nearby chunk yields a random meteor point");
+        var collision=BlockPos.containing(position);var previous=level.getBlockState(collision);set(collision,Blocks.STONE.defaultBlockState());
+        require(WorldDecay.meteorPosition(level,WorldDecay.context(level),chunk.getPos(),0,RandomSource.create(1))==null,"blocked sky position is rejected");
+        level.setBlock(collision,previous,2);
+        var fireball=WorldDecay.spawnMeteor(level,position);require(fireball!=null,"eligible meteor is added");owned.add(fireball);
         var output=TagValueOutput.createWithContext(ProblemReporter.DISCARDING,level.registryAccess());fireball.saveWithoutId(output);
         require(output.buildResult().getIntOr("ExplosionPower",0)==250,"native meteor explosion strength 250");
         var savedFireball=new net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball(EntityTypes.FIREBALL,level);
@@ -99,7 +116,6 @@ public final class WorldDecayProbe implements ModInitializer {
         require(!WorldDecay.waterMigrationPending(level,waterPos),"completed migration is idempotent and does not change player-placed water");
 
         var table=LootTable.DIRECT_CODEC.parse(ops,JsonParser.parseString("{\"type\":\"minecraft:chest\",\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"minecraft:diamond\"}]}]}" )).getOrThrow();
-        var spawn=server.overworld().getRespawnData().pos();
         var params=new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN,new Vec3(spawn.getX()+16000,250,spawn.getZ())).create(LootContextParamSets.CHEST);
         var container=new SimpleContainer(27);table.fill(container,params,123);
         require(container.countItem(Items.DIAMOND)==3,"container pool gets two additional rolls at 16k");

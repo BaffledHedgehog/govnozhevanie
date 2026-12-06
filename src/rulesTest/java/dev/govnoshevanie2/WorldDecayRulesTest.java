@@ -4,8 +4,8 @@ public final class WorldDecayRulesTest {
     public static void run(){
         require(WorldDecayRules.distance(13,24,10,20)==5,"spawn-relative radial distance");
         require(WorldDecayRules.meteorProbability(40_000)==0,"strict meteor threshold");
-        require(Math.abs(WorldDecayRules.meteorProbability(100_000)*1200-.84)<1e-10,"100k meteors/minute");
-        require(Math.abs(WorldDecayRules.meteorProbability(30_000_000)*1200-359.64)<1e-8,"30M meteors/minute");
+        require(Math.abs(WorldDecayRules.meteorProbability(100_000)*1200-.084)<1e-10,"100k meteors/minute, tenfold reduction");
+        require(Math.abs(WorldDecayRules.meteorProbability(30_000_000)*1200-35.964)<1e-8,"30M meteors/minute, per player");
         require(!WorldDecayRules.lavaWater(100_000) && WorldDecayRules.lavaWater(100_001),"strict lava threshold");
         require(!WorldDecayRules.zombieVillage(300_000) && WorldDecayRules.zombieVillage(300_001),"strict village threshold");
         require(WorldDecayRules.bonusLootRolls(7999)==0 && WorldDecayRules.bonusLootRolls(30_000_000)==3750,"loot growth");

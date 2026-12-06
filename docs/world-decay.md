@@ -6,9 +6,13 @@ End retain their existing rules. No deployment is implied by building this patch
 
 ## Runtime and old chunks
 
-* Meteors: one roll per occupied non-spectator player chunk per tick, independent
-  of the number of players sharing that chunk. Beyond 40,000 blocks the chance is
-  `min(1, (distance - 30000) / 100000000)`. A native large fireball starts in the
+* Meteors: one roll per non-spectator player per tick, using that player's distance.
+  Beyond 40,000 blocks the chance is `min(1, (distance - 30000) / 1000000000)`:
+  ten times rarer than the initial implementation. A successful roll chooses a
+  random suitable point among already loaded chunks within the server view radius
+  around that player. Every point must itself be strictly beyond 40,000 blocks,
+  inside the world border and free of collision. No roll is made per candidate
+  chunk. A native large fireball starts in the
   highest sky section with downward velocity and explosion power 250. Full-width
   integer serialization preserves that power through saving/loading; vanilla's
   signed-byte field would overflow. There is no extra forced chunk loading.
@@ -28,22 +32,24 @@ End retain their existing rules. No deployment is implied by building this patch
   force. Referenced nested tables do not receive the bonus a second time. Direct
   mob, fishing and block drops do not use this container-fill scope.
 
-Expected meteor counts at 20 TPS, per occupied player chunk:
+Expected meteor counts at 20 TPS, per player:
 
 | Distance | Meteors/minute |
 | ---: | ---: |
 | 40,000 | 0 |
-| 50,000 | 0.24 |
-| 100,000 | 0.84 |
-| 300,000 | 3.24 |
-| 1,000,000 | 11.64 |
-| 5,000,000 | 59.64 |
-| 10,000,000 | 119.64 |
-| 20,000,000 | 239.64 |
-| 30,000,000 | 359.64 |
+| 50,000 | 0.024 |
+| 100,000 | 0.084 |
+| 300,000 | 0.324 |
+| 1,000,000 | 1.164 |
+| 5,000,000 | 5.964 |
+| 10,000,000 | 11.964 |
+| 20,000,000 | 23.964 |
+| 30,000,000 | 35.964 |
 
-These are averages, not a timer or fixed quota. Multiple occupied chunks sum
-their rates. Power-250 explosions use the native explosion implementation.
+These are averages, not a timer or fixed quota. Multiple players sum their rates;
+loading more chunks never increases an individual player's chance. An event with
+no suitable loaded position is skipped. Power-250 explosions use the native
+explosion implementation.
 
 ## Generation
 

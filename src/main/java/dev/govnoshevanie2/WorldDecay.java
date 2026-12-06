@@ -104,19 +104,41 @@ public final class WorldDecay {
     }
 
     private static void tickMeteors(ServerLevel level) {
-        var visited=new HashSet<Long>();
+        var context=context(level);
+        int radius=level.getServer().getPlayerList().getViewDistance();
         for(var player:level.players()){
-            if(player.isSpectator() || !visited.add(player.chunkPosition().pack()))continue;
-            double distance=distance(level,player.getX(),player.getZ());
+            if(player.isSpectator())continue;
+            double distance=context.distance(player.getX(),player.getZ());
             if(level.getRandom().nextDouble()>=WorldDecayRules.meteorProbability(distance))continue;
-            spawnMeteor(level,player.chunkPosition());
+            var position=meteorPosition(level,context,player.chunkPosition(),radius,level.getRandom());
+            if(position!=null)spawnMeteor(level,position);
         }
     }
 
-    static LargeFireball spawnMeteor(ServerLevel level,ChunkPos chunk){
+    /** Reservoir sampling: one event roll per player, then choose among loaded, valid nearby chunks. */
+    static Vec3 meteorPosition(ServerLevel level,Context context,ChunkPos center,int radius,net.minecraft.util.RandomSource random){
+        Vec3 selected=null;int candidates=0;
+        for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++){
+            int chunkX=center.x()+dx,chunkZ=center.z()+dz;
+            if(level.getChunkSource().getChunkNow(chunkX,chunkZ)==null)continue;
+            double x=chunkX*16.0+1+random.nextDouble()*14,z=chunkZ*16.0+1+random.nextDouble()*14;
+            if(context.distance(x,z)<=40_000)continue;
+            double y=level.getMaxY()-8;
+            if(!level.getWorldBorder().isWithinBounds(BlockPos.containing(x,y,z)))continue;
+            if(!level.noCollision(net.minecraft.world.entity.EntityTypes.FIREBALL.getSpawnAABB(x,y,z)))continue;
+            if(random.nextInt(++candidates)==0)selected=new Vec3(x,y,z);
+        }
+        return selected;
+    }
+
+    static LargeFireball spawnMeteor(ServerLevel level,Vec3 position){
+        if(distance(level,position.x,position.z)<=40_000
+                || !level.getWorldBorder().isWithinBounds(BlockPos.containing(position))
+                || level.getChunkSource().getChunkNow(net.minecraft.util.Mth.floor(position.x)>>4,net.minecraft.util.Mth.floor(position.z)>>4)==null
+                || !level.noCollision(net.minecraft.world.entity.EntityTypes.FIREBALL.getSpawnAABB(position.x,position.y,position.z)))return null;
         LargeFireball fireball=new LargeFireball(net.minecraft.world.entity.EntityTypes.FIREBALL,level);
         ((dev.govnoshevanie2.mixin.WorldDecayEnvironmentMixin.MeteorPower)fireball).gv2$power(250);
-        fireball.setPos(chunk.getMinBlockX()+level.getRandom().nextDouble()*16,level.getMaxY()-8,chunk.getMinBlockZ()+level.getRandom().nextDouble()*16);
+        fireball.setPos(position);
         fireball.setDeltaMovement(0,-1,0);level.addFreshEntity(fireball);return fireball;
     }
 
