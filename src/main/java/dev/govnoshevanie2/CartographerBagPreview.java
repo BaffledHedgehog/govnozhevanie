@@ -62,6 +62,11 @@ final class CartographerBagPreview implements AutoCloseable {
         protected void startWatchingExtraPackets(ServerGamePacketListenerImpl viewer,
                 java.util.function.Consumer<Packet<ClientGamePacketListener>> consumer) {
             for (var image : images) consumer.accept(image);
+            ServerPlayer player = viewer.player;
+            List<SurveillanceCameras.Link> links = SurveillanceCameras.visibleLinks(player);
+            var sourceData = sourceDataCache();
+            for (int index = 0; index < images.size(); index++)
+                consumer.accept(personalizedPacket(index, player, links, sourceData.get(tileSources.get(index).mapId())));
         }
     };
     private int tile;
@@ -147,7 +152,44 @@ final class CartographerBagPreview implements AutoCloseable {
                 || !CartographerBags.carries(player, bag)) return false;
         for (int reads = 0; reads < 4 && tile < tileSources.size(); reads++) buildTile();
         updatePlayerMarker();
+        if (level.getGameTime() % 10 == 0) refreshTrackingArrows();
         return true;
+    }
+
+    /** These packets are sent separately to each watcher; target pointers never enter shared map data. */
+    private void refreshTrackingArrows() {
+        var sourceData = sourceDataCache();
+        for (ServerGamePacketListenerImpl connection : holder.getWatchingPlayers()) {
+            ServerPlayer viewer = connection.player;
+            if (viewer.level() != level) continue;
+            List<SurveillanceCameras.Link> links = SurveillanceCameras.visibleLinks(viewer);
+            for (int index = 0; index < images.size(); index++)
+                viewer.connection.send(personalizedPacket(index, viewer, links,
+                        sourceData.get(tileSources.get(index).mapId())));
+        }
+    }
+
+    private java.util.Map<Integer, MapItemSavedData> sourceDataCache() {
+        var result = new java.util.HashMap<Integer, MapItemSavedData>();
+        for (TileSource source : tileSources) {
+            if (result.containsKey(source.mapId())) continue;
+            MapItemSavedData data = MapItem.getSavedData(new MapId(source.mapId()), level);
+            if (data != null) result.put(source.mapId(), data);
+        }
+        return result;
+    }
+
+    private ClientboundMapItemDataPacket personalizedPacket(int index, ServerPlayer viewer,
+            List<SurveillanceCameras.Link> links, MapItemSavedData sourceData) {
+        var decorations = new java.util.ArrayList<>(tileDecorations.get(index));
+        if (playerMarker != null && playerMarker.tile() == index)
+            decorations.add(new MapDecoration(MapDecorationTypes.FRAME, playerMarker.x(), playerMarker.y(),
+                    playerMarker.rotation(), java.util.Optional.empty()));
+        if (sourceData != null && viewer.level() == level)
+            decorations.addAll(TrackingMapArrows.arrows(sourceData, links,
+                    Math.max(0, MapItemSavedData.TRACKED_DECORATION_LIMIT - decorations.size())));
+        var image = images.get(index);
+        return new ClientboundMapItemDataPacket(image.mapId(), (byte) 0, true, decorations, null);
     }
 
     /** Decorations exist only in the projection's disposable map IDs, never in saved maps. */
@@ -181,7 +223,14 @@ final class CartographerBagPreview implements AutoCloseable {
         }
         var image = images.get(index);
         images.set(index, new ClientboundMapItemDataPacket(image.mapId(), (byte) 0, true, markers, image.colorPatch().orElse(null)));
-        holder.sendPacket(new ClientboundMapItemDataPacket(image.mapId(), (byte) 0, true, markers, null));
+        TileSource source = tileSources.get(index);
+        MapItemSavedData sourceData = MapItem.getSavedData(new MapId(source.mapId()), level);
+        for (ServerGamePacketListenerImpl connection : holder.getWatchingPlayers()) {
+            ServerPlayer viewer = connection.player;
+            if (viewer.level() != level) continue;
+            List<SurveillanceCameras.Link> links = SurveillanceCameras.visibleLinks(viewer);
+            viewer.connection.send(personalizedPacket(index, viewer, links, sourceData));
+        }
     }
 
     private void buildTile() {
@@ -241,7 +290,7 @@ final class CartographerBagPreview implements AutoCloseable {
         var result = new java.util.ArrayList<MapDecoration>();
         if (data == null) return List.of();
         for (MapDecoration marker : data.getDecorations()) {
-            if (!marker.renderOnFrame() || result.size() >= MapItemSavedData.TRACKED_DECORATION_LIMIT) continue;
+            if (!marker.renderOnFrame() || result.size() >= MapItemSavedData.TRACKED_DECORATION_LIMIT - 1) continue;
             result.add(new MapDecoration(marker.type(), marker.x(), marker.y(), marker.rot(), marker.name()));
         }
         return List.copyOf(result);

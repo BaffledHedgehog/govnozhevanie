@@ -96,12 +96,11 @@ public final class Content {
             "item.govnoshevanie2.blood_wand.description", "item.govnoshevanie2.blood_wand.description.2",
             "item.govnoshevanie2.blood_wand.description.3", "item.govnoshevanie2.blood_wand.description.4",
             "item.govnoshevanie2.blood_wand.description.5", "item.govnoshevanie2.blood_wand.description.6")));
-    public static final Item GOODWILL_SCEPTER = item("goodwill_scepter", p -> new GoodwillScepterItem(withDescriptions(p.durability(250).enchantable(15),
-            "item.govnoshevanie2.goodwill_scepter.description", "item.govnoshevanie2.goodwill_scepter.description.2",
-            "item.govnoshevanie2.goodwill_scepter.description.3", "item.govnoshevanie2.goodwill_scepter.description.4",
-            "item.govnoshevanie2.goodwill_scepter.description.5", "item.govnoshevanie2.goodwill_scepter.description.6",
-            "item.govnoshevanie2.goodwill_scepter.description.7", "item.govnoshevanie2.goodwill_scepter.description.8",
-            "item.govnoshevanie2.goodwill_scepter.description.9", "item.govnoshevanie2.goodwill_scepter.description.10")));
+    public static final Item GOODWILL_SCEPTER = item("goodwill_scepter", p -> new GoodwillScepterItem(withYellowDescriptions(
+            p.durability(250).enchantable(15), List.of("item.govnoshevanie2.goodwill_scepter.description",
+                    "item.govnoshevanie2.goodwill_scepter.description.2", "item.govnoshevanie2.goodwill_scepter.description.3",
+                    "item.govnoshevanie2.goodwill_scepter.description.4", "item.govnoshevanie2.goodwill_scepter.description.5"),
+            "item.govnoshevanie2.goodwill_scepter.description.6", "item.govnoshevanie2.goodwill_scepter.description.7")));
     public static final Item RESONATOR = item("resonator", p -> new ResonatorItem(withDescriptions(p.durability(52).enchantable(15),
             "item.govnoshevanie2.resonator.description", "item.govnoshevanie2.resonator.description.2",
             "item.govnoshevanie2.resonator.description.3", "item.govnoshevanie2.resonator.description.4",
@@ -238,6 +237,9 @@ public final class Content {
     public static final SoundEvent MICROPROCESSOR_FACTORY_LOOP = sound("microprocessor_factory_loop");
     public static final SoundEvent SILICON_FURNACE_LOOP = sound("silicon_furnace_loop");
     public static final SoundEvent RESONATOR_USE = sound("resonator_use");
+    public static final SoundEvent WEAK_POINT_MARK = sound("weak_point_mark");
+    public static final SoundEvent WEAK_POINT_CAST = sound("weak_point_cast");
+    public static final SoundEvent WEAK_POINT_HIT = sound("weak_point_hit");
     private Content() {}
     public static void initialize() {
         // The vanilla client predicts NoteBlock (wood) sounds for our allocated model state.
@@ -288,6 +290,12 @@ public final class Content {
     }
     public static Item.Properties withDescriptions(Item.Properties properties,String... keys){
         return properties.component(DataComponents.LORE,new ItemLore(java.util.Arrays.stream(keys).map(Content::description).toList()));
+    }
+    public static Item.Properties withYellowDescriptions(Item.Properties properties, List<String> aquaKeys, String... yellowKeys) {
+        var lore = new java.util.ArrayList<Component>();
+        aquaKeys.stream().map(Content::description).forEach(lore::add);
+        java.util.Arrays.stream(yellowKeys).map(key -> description(key).copy().withStyle(ChatFormatting.YELLOW)).forEach(lore::add);
+        return properties.component(DataComponents.LORE, new ItemLore(lore));
     }
     public static void summonMob(String name, EntityType<?> type, Consumer<CompoundTag> prepare) {
         MobSummons.register(name, type, prepare);

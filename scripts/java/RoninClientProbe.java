@@ -22,6 +22,12 @@ public final class RoninClientProbe implements ClientModInitializer {
     private boolean scopeStarted, hitSent;
     private boolean katanaScaleChecked, vanillaMathChecked;
     private boolean hurtObserved;private int hurtFrames;
+    private net.minecraft.world.phys.Vec3 nativeChaseStart,nativeChaseLast;
+    private double nativeChaseTravel,nativeChaseMaxStep;
+    private int nativeChaseUpdates;
+    private double raisedCircleLift=Double.NaN,raisedRectangleLift=Double.NaN;
+    private int configuratorIcons,configuratorRows;
+    private boolean configuratorClicked,configuratorGreen;
     private int runChecks, meleeGripChecks;
     private boolean poseTour;
     private int meshChecks;
@@ -59,7 +65,7 @@ public final class RoninClientProbe implements ClientModInitializer {
         if(client.player!=null&&client.player.isDeadOrDying()){client.player.respawn();return;}
         ServerData server = client.getCurrentServer();
         if (server != null) server.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
-        if (client.player == null || client.level == null || client.gui.screen() != null || client.gui.overlay() != null) return;
+        if (client.player == null || client.level == null || (client.gui.screen() != null && !(client.gui.screen() instanceof net.minecraft.client.gui.screens.dialog.DialogScreen<?>)) || client.gui.overlay() != null) return;
         if (stage == 0) { client.player.connection.sendCommand("register gv2-isolated-render gv2-isolated-render"); stage=1; sceneAge=0; }
         else if (stage == 1 && ++sceneAge >= 25) { client.player.connection.sendCommand("login gv2-isolated-render"); stage=2; sceneAge=0; }
         else if (stage == 2 && ++sceneAge >= 25) { client.player.connection.sendChat("gv2_ronin_ready"); stage=3; sceneAge=0; }
@@ -127,12 +133,17 @@ public final class RoninClientProbe implements ClientModInitializer {
             int parts = 0,hurtParts=0;
             var limbs=new java.util.HashMap<String,com.mojang.math.Transformation>();
             var geometry=new java.util.HashMap<String,Display.ItemDisplay>();
+            var warningHeights=new java.util.HashMap<String,Double>();
             for (var entity : client.level.entitiesForRendering()) {
                 if (!(entity instanceof Display.ItemDisplay display)) continue;
                 var render=display.itemRenderState();if(render==null||render.itemStack()==null)continue;
                 var model=render.itemStack().get(DataComponents.ITEM_MODEL);
                 if (model == null || !model.getNamespace().equals("govnoshevanie2")) continue;
                 String name=model.getPath();
+                if(name.equals("ronin_warning_circle")||name.equals("ronin_warning_border")||name.equals("ronin_warning_band_inner")||name.equals("ronin_warning_band_outer")){
+                    var state=display.renderState();
+                    if(state!=null)warningHeights.put(name,display.getY()+state.transformation().get(1).translation().y());
+                }
                 if(name.startsWith("ronin_enderman_")&&!name.contains("echo")&&!name.endsWith("_eyes")){
                     var data=render.itemStack().get(DataComponents.CUSTOM_MODEL_DATA);
                     if(data!=null&&Boolean.TRUE.equals(data.getBoolean(0)))hurtParts++;
@@ -149,7 +160,7 @@ public final class RoninClientProbe implements ClientModInitializer {
                         }
                     }
                 }
-                if(display.renderState()!=null)geometry.put(name,display);
+                if(display.renderState()!=null)geometry.merge(name,display,(a,b)->a.distanceToSqr(client.player)<=b.distanceToSqr(client.player)?a:b);
                 if(name.startsWith("ronin_enderman_")&&!name.contains("echo"))parts++;
                 if(name.equals("ronin_warning_line"))warnings.add(entity.getId());
                 if(name.equals("ronin_katana")||name.equals("ronin_flying_katana")){
@@ -180,9 +191,8 @@ public final class RoninClientProbe implements ClientModInitializer {
                     if(upper==null||lower==null)throw new IllegalStateException("missing native run arm");
                     var a=RoninMeshCheck.direction(upper,side+"_upper_arm",work.getParent().getParent());
                     var b=RoninMeshCheck.direction(lower,side+"_lower_arm",work.getParent().getParent());
-                    var expected=new org.joml.Vector3f(side.equals("right")?-.4330127f:.4330127f,-.75f,-.5f);
-                    if(a.distance(expected)>.04f||b.distance(expected)>.04f||a.distance(b)>.02f)
-                        throw new IllegalStateException("run arms are not straight at 30 degrees: "+side+" "+a+" "+b);
+                    if(a.distance(b)>.02f||Math.abs(a.x)>.15f)
+                        throw new IllegalStateException("chase must use ordinary straight vanilla arms: "+side+" "+a+" "+b);
                 }
                 runChecks++;
             }
@@ -217,6 +227,45 @@ public final class RoninClientProbe implements ClientModInitializer {
                 deathHeadGap=Math.max(deathHeadGap,RoninMeshCheck.headBodyGap(geometry,work.getParent().getParent(),1));
             }
             maxParts=Math.max(maxParts,parts);
+            var nativeBody=geometry.get("ronin_enderman_body");
+            if(scene.equals("native-chase")&&nativeBody!=null){
+                var at=nativeBody.position();
+                if(nativeChaseStart==null)nativeChaseStart=nativeChaseLast=at;
+                nativeChaseTravel=Math.max(nativeChaseTravel,at.distanceTo(nativeChaseStart));
+                double step=at.distanceTo(nativeChaseLast);if(step>.001)nativeChaseUpdates++;
+                nativeChaseMaxStep=Math.max(nativeChaseMaxStep,step);nativeChaseLast=at;
+            }
+            if(nativeBody!=null&&sceneAge>=5){
+                if(scene.equals("raised-circle")&&warningHeights.containsKey("ronin_warning_circle"))
+                    raisedCircleLift=warningHeights.get("ronin_warning_circle")-nativeBody.getY();
+                if(scene.equals("raised-rectangle")&&warningHeights.containsKey("ronin_warning_border")){
+                    raisedRectangleLift=warningHeights.get("ronin_warning_border")-nativeBody.getY();
+                    for(String band:java.util.List.of("ronin_warning_band_inner","ronin_warning_band_outer"))
+                        if(warningHeights.containsKey(band)&&Math.abs(warningHeights.get(band)-warningHeights.get("ronin_warning_border"))>.001)
+                            throw new IllegalStateException("dash bands and border must share the raised plane");
+                }
+            }
+            if(scene.equals("armor-configurator")&&client.gui.screen() instanceof net.minecraft.client.gui.screens.dialog.DialogScreen<?> dialog){
+                int[] icons={0},rows={0};net.minecraft.network.chat.ClickEvent[] transfer={null};
+                for(var widget:dialogWidgets(client.gui.screen()))if(widget instanceof net.minecraft.client.gui.components.AbstractStringWidget textWidget){
+                    int before=icons[0];
+                    textWidget.getMessage().visit((style,text)->{
+                        for(char rune:text.toCharArray())if(rune>=0xE220&&rune<=0xE225||rune>=0xE230&&rune<=0xE235){
+                            if(!(style.getClickEvent() instanceof net.minecraft.network.chat.ClickEvent.Custom action)||!action.id().toString().equals("govnoshevanie2:armor_configurator"))
+                                throw new IllegalStateException("configurator icon lacks a native click action");
+                            var glyph=Component.literal(String.valueOf(rune)).withStyle(style);
+                            int expected=rune==0xE220||rune==0xE230?21:19;
+                            if(client.font.width(glyph)!=expected)throw new IllegalStateException("configurator glyph is missing or resized: "+(int)rune);
+                            icons[0]++;if(rune==0xE235)transfer[0]=action;if(rune==0xE225)configuratorGreen=true;
+                        }
+                        return java.util.Optional.empty();
+                    },net.minecraft.network.chat.Style.EMPTY);
+                    if(icons[0]>before)rows[0]++;
+                }
+                configuratorIcons=Math.max(configuratorIcons,icons[0]);configuratorRows=Math.max(configuratorRows,rows[0]);
+                if(sceneAge>=20&&!configuratorClicked&&transfer[0]!=null){configuratorClicked=true;dialog.runAction(java.util.Optional.of(transfer[0]));}
+                if(sceneAge==35&&configuratorGreen)Screenshot.grab(client.gameDirectory,"armor-configurator-enabled.png",client.gameRenderer.mainRenderTarget(),1,result->{});
+            }
             if(scene.equals("pick-hit")&&hurtParts==10){
                 hurtObserved=true;
                 if(++hurtFrames==3)Screenshot.grab(client.gameDirectory,"ronin-hurt.png",client.gameRenderer.mainRenderTarget(),1,result->{});
@@ -232,6 +281,12 @@ public final class RoninClientProbe implements ClientModInitializer {
         } catch(Throwable failure) { stop(client,failure.toString()); }
     }
     private void stop(Minecraft client,String error) {
+        if(error==null&&scenes.contains("armor-configurator")&&(configuratorIcons!=6||configuratorRows!=5||!configuratorClicked||!configuratorGreen))
+            error="one armor dialog must show five rows, six clickable native icons and acknowledge transfer-all";
+        if(error==null&&scenes.contains("native-chase")&&(nativeChaseTravel<8||nativeChaseUpdates<8||nativeChaseMaxStep>2.5))
+            error="client did not observe continuous native pursuit: distance="+nativeChaseTravel+" updates="+nativeChaseUpdates+" step="+nativeChaseMaxStep;
+        if(error==null&&scenes.contains("raised-circle")&&(Math.abs(raisedCircleLift-.512)>.001||Math.abs(raisedRectangleLift-.514)>.001||Double.isNaN(raisedCircleLift)||Double.isNaN(raisedRectangleLift)))
+            error="warnings must be raised by .5: circle="+raisedCircleLift+" rectangle="+raisedRectangleLift;
         if(error==null&&scenes.contains("pick-hit")&&!hurtObserved)error="all ten body parts must show the nonlethal hurt overlay";
         done=true;
         client.options.keyShift.setDown(false);
@@ -243,6 +298,12 @@ public final class RoninClientProbe implements ClientModInitializer {
             var report=new java.util.LinkedHashMap<String,Object>();
             report.put("death_tilt_visible",deathRolled);report.put("death_head_gap",deathHeadGap);
             report.put("hurt_overlay_seen_on_all_body_parts",hurtObserved);
+            report.put("native_chase_distance",nativeChaseTravel);report.put("native_chase_position_updates",nativeChaseUpdates);
+            report.put("native_chase_max_step",nativeChaseMaxStep);
+            if(!Double.isNaN(raisedCircleLift))report.put("raised_circle_height",raisedCircleLift);
+            if(!Double.isNaN(raisedRectangleLift))report.put("raised_rectangle_height",raisedRectangleLift);
+            report.put("configurator_rows",configuratorRows);report.put("configurator_clickable_icons",configuratorIcons);
+            report.put("configurator_transfer_all_acknowledged",configuratorClicked&&configuratorGreen);
             report.put("error",error);report.put("max_limb_displays",maxParts);report.put("unique_warning_lines",warnings.size());
             report.put("unique_katanas",swords.size());report.put("vanilla_math_checked",vanillaMathChecked);
             report.put("native_run_checks",runChecks);report.put("native_melee_grip_checks",meleeGripChecks);report.put("native_katana_scale",katanaScaleChecked);
@@ -259,5 +320,11 @@ public final class RoninClientProbe implements ClientModInitializer {
         }
         catch(Exception failure){failure.printStackTrace();}
         client.stop();
+    }
+    private static java.util.List<net.minecraft.client.gui.components.events.GuiEventListener> dialogWidgets(net.minecraft.client.gui.components.events.GuiEventListener parent){
+        var result=new java.util.ArrayList<net.minecraft.client.gui.components.events.GuiEventListener>();
+        if(parent instanceof net.minecraft.client.gui.components.events.ContainerEventHandler container)
+            for(var child:container.children()){result.add(child);result.addAll(dialogWidgets(child));}
+        return result;
     }
 }

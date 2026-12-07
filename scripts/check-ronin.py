@@ -56,6 +56,7 @@ if any(flag in os.sys.argv for flag in ('--visual-only','--pose-tour','--belt-to
 if '--pose-tour' in os.sys.argv or '--belt-tour' in os.sys.argv:server_properties.append('-Dgv2.roninPoseTour=true')
 if '--belt-tour' in os.sys.argv:server_properties.append('-Dgv2.roninBeltTour=true')
 if '--interactions-only' in os.sys.argv:server_properties.append('-Dgv2.roninInteractionsOnly=true')
+if '--chase-check' in os.sys.argv:server_properties.append('-Dgv2.roninChaseCheck=true')
 try:
  shutil.copyfile(ROOT/'build/libs/govnoshevanie2-0.1.0.jar',main)
  log=(W/'server.log').open('w',encoding='utf-8')
@@ -75,7 +76,15 @@ finally:
   server.communicate(b'stop\n',timeout=300)
   assert server.returncode==0 and 'Successfully drained database queue' in (W/'server.log').read_text(encoding='utf-8',errors='replace')
  main.write_bytes(old)
-if '--belt-tour' in os.sys.argv:
+if '--chase-check' in os.sys.argv:
+ report={'server':json.loads((W/'server-result.json').read_text()),'client':json.loads((W/'client-result.json').read_text()),'world_and_ledger_saved':True}
+ (ROOT/'validation/ronin-native-chase.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+ for name in ('native-chase','raised-circle','raised-rectangle','armor-configurator'):
+  shot=W/('game/screenshots/ronin-'+name+'-12.png')
+  if shot.exists():shutil.copyfile(shot,ROOT/('validation/ronin-'+name+'.png'))
+ shot=W/'game/screenshots/armor-configurator-enabled.png'
+ if shot.exists():shutil.copyfile(shot,ROOT/'validation/armor-configurator-enabled.png')
+elif '--belt-tour' in os.sys.argv:
  report={'server':json.loads((W/'server-result.json').read_text()),'client':json.loads((W/'client-result.json').read_text()),'world_and_ledger_saved':True}
  (ROOT/'validation/ronin-belt.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
  for view,name in ((0,'front'),(2,'side'),(4,'back')):

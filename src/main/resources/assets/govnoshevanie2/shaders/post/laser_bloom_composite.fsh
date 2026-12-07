@@ -30,6 +30,7 @@ void main() {
             hue /= max(max(hue.r, hue.g), hue.b);
             scene.rgb = mix(hue, vec3(1.0), strength);
         }
+        else if (id == LASER_WEAK_POINT_ID) scene.rgb = vec3(.08, .85, 1.0) * strength;
         else scene.rgb = vec3(strength);
     }
     float alpha = taggedSurface ? 1.0 : scene.a;

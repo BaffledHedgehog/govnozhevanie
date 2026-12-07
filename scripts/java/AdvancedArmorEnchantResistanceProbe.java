@@ -161,6 +161,35 @@ public final class AdvancedArmorEnchantResistanceProbe implements ModInitializer
         var scepter=new ItemStack(Content.GOODWILL_SCEPTER);
         scepter.enchant(power,2);scepter.enchant(knockback,2);scepter.enchant(enchantments.getOrThrow(Enchantments.FORTUNE),3);
         scepter.enchant(enchantments.getOrThrow(Enchantments.EFFICIENCY),1);
+        Cow farFaceTarget=null;
+        try{
+            var farFaceScepter=new ItemStack(Content.GOODWILL_SCEPTER);
+            for(int seed=0;seed<64;seed++){
+                var candidate=cow(0,8.5,250,12.5);candidate.getRandom().setSeed(seed);
+                WeakPoints.apply(attacker,candidate,farFaceScepter);
+                if(WeakPoints.bounds(candidate).getFirst().minZ>=candidate.getBoundingBox().getCenter().z-.00001){farFaceTarget=candidate;break;}
+                candidate.discard();
+            }
+            if(farFaceTarget==null)throw new AssertionError("could not generate one isolated far-side weak point");
+            var farMark=WeakPoints.bounds(farFaceTarget).getFirst();
+            double reach=attacker.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+            attacker.setPos(farMark.getCenter().x,farMark.getCenter().y-attacker.getEyeHeight(),farFaceTarget.getBoundingBox().minZ-reach+.05);
+            attacker.setYRot(0);attacker.setXRot(0);
+            var farRayEnd=attacker.getEyePosition().add(attacker.getLookAngle().scale(reach));
+            var bodyEntry=farFaceTarget.getBoundingBox().clip(attacker.getEyePosition(),farRayEnd);
+            require(bodyEntry.isPresent()&&farMark.clip(attacker.getEyePosition(),farRayEnd).isEmpty(),
+                    "victim is within melee reach while its isolated far-face mark is beyond that reach");
+            try(var melee=WeakPoints.melee(attacker,farFaceTarget)){
+                require(WeakPoints.hit(farFaceTarget,level.damageSources().playerAttack(attacker))!=null,
+                        "legal melee traverses the whole victim to reach its isolated far-face mark");
+                var wall=net.minecraft.core.BlockPos.containing(attacker.getEyePosition().add(attacker.getLookAngle()));
+                var previous=level.getBlockState(wall);
+                try{
+                    level.setBlock(wall,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),2);
+                    require(WeakPoints.hit(farFaceTarget,level.damageSources().playerAttack(attacker))==null,"solid wall blocks a weak-point bonus");
+                }finally{level.setBlock(wall,previous,2);}
+            }
+        }finally{if(farFaceTarget!=null)farFaceTarget.discard();}
         long originalTime=level.getGameTime();
         try{
             for(int pieces=0;pieces<=4;pieces++){
@@ -177,8 +206,11 @@ public final class AdvancedArmorEnchantResistanceProbe implements ModInitializer
                     var source=level.damageSources().playerAttack(attacker);WeakPoints.Hit active;
                     try(var melee=WeakPoints.melee(attacker,target)){active=WeakPoints.hit(target,source);}
                     if(active==null)throw new AssertionError("marked-box ray did not select a weak point at "+pieces+" armor pieces");
+                    attacker.setYRot(attacker.getYRot()+90);
+                    try(var melee=WeakPoints.melee(attacker,target)){require(WeakPoints.hit(target,source)==null,"scepter ray misses marks when aimed away at "+pieces+" armor pieces");}
+                    aimAtMark(attacker,mark.getCenter());
                     require(active!=null&&close(active.multiplier(),2+.6F*armorScale),"actual scepter ray scales only Power's bonus above 2 at "+pieces+" pieces");
-                    require(active!=null&&active.stunTicks()==20+Math.round(40*armorScale),"actual scepter ray scales Knockback's stun bonus above 20 at "+pieces+" pieces");
+                    require(active!=null&&active.stunTicks()==40+Math.round(40*armorScale),"actual scepter ray preserves the 40-tick stun base and scales Knockback's bonus at "+pieces+" pieces");
                     long expires=originalTime+1200+Math.round(60*armorScale);
                     ((net.minecraft.world.level.storage.ServerLevelData)level.getLevelData()).setGameTime(expires-1);
                     try(var melee=WeakPoints.melee(attacker,target)){require(WeakPoints.hit(target,source)!=null,"Efficiency mark remains through its last active tick at "+pieces+" pieces");}

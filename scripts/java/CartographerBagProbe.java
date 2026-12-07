@@ -73,8 +73,11 @@ public final class CartographerBagProbe implements ModInitializer {
                     result.add("checks", new GsonBuilder().create().toJsonTree(checks));
                     result.add("error", failure == null ? com.google.gson.JsonNull.INSTANCE
                             : new com.google.gson.JsonPrimitive(failure.toString()));
+                    String serialized = new GsonBuilder().setPrettyPrinting().create().toJson(result) + "\n";
                     Files.writeString(WORK.resolve(Boolean.getBoolean("gv2.bagRestart")
-                            ? "phase2.json" : "phase1.json"), new GsonBuilder().setPrettyPrinting().create().toJson(result) + "\n");
+                            ? "phase2.json" : "phase1.json"), serialized);
+                    String edgeReport = System.getProperty("gv2.edgeReport");
+                    if (edgeReport != null) Files.writeString(Path.of(edgeReport), serialized);
                 } catch (Exception outputFailure) {
                     outputFailure.printStackTrace();
                 }
@@ -125,6 +128,7 @@ public final class CartographerBagProbe implements ModInitializer {
         storage.set(0, mapA);
         storage.set(45, mapB);
         storage.set(Long.MAX_VALUE, mapScaleOne);
+        trackingArrows(level, owner, other, ownerPackets, otherPackets, storage, mapAId, mapBId);
         var cellA = new CartographerBags.StoredMap(mapA, data(mapA, level).centerX, data(mapA, level).centerZ,
                 0, level.dimension()).cell();
         var cellB = new CartographerBags.StoredMap(mapB, data(mapB, level).centerX, data(mapB, level).centerZ,
@@ -521,6 +525,91 @@ public final class CartographerBagProbe implements ModInitializer {
                 .get(45).get(DataComponents.MAP_ID).id());
         saved.addProperty("mapScaleOne", bag.get(DataComponents.MAP_ID).id());
         Files.writeString(WORK.resolve(CARRIER_FILE), saved.toString());
+    }
+
+    private void trackingArrows(ServerLevel level, ServerPlayer owner, ServerPlayer other,
+                               ProbePackets ownerPackets, ProbePackets otherPackets, CartographerBags.Storage storage,
+                               int mapAId, int mapBId) {
+        var mapA = MapItem.getSavedData(new net.minecraft.world.level.saveddata.maps.MapId(mapAId), level);
+        var mapB = MapItem.getSavedData(new net.minecraft.world.level.saveddata.maps.MapId(mapBId), level);
+        var position = net.minecraft.core.GlobalPos.of(level.dimension(), new BlockPos(mapA.centerX, 64, mapA.centerZ));
+        var target = new SurveillanceCameras.Link("probe", UUID.randomUUID(),
+                net.minecraft.network.chat.Component.literal("Probe"), position, 1L, 45.0f);
+        var cameraData = SurveillanceCameras.data(level.getServer());
+        cameraData.links.put(target.id(), target);
+        cameraData.setDirty();
+        owner.getInventory().setItem(30, SurveillanceCameras.card(target));
+        var ownerTargets = SurveillanceCameras.visibleLinks(owner);
+        var otherTargets = SurveillanceCameras.visibleLinks(other);
+        var authorized = TrackingMapArrows.arrows(mapA, ownerTargets);
+        var unauthorized = TrackingMapArrows.arrows(mapA, otherTargets);
+        require(authorized.size() == 1 && authorized.getFirst().type().equals(
+                        net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME)
+                        && authorized.getFirst().rot() == 2 && unauthorized.isEmpty(),
+                "recipient with an active target gets its yaw pointer; a viewer without cards gets none");
+        byte before = mapA.colors[0];
+        try {
+            mapA.getHoldingPlayer(owner);mapA.getHoldingPlayer(other);
+            mapA.setColor(0,0,(byte)(before == 1 ? 2 : 1));
+            var nativeOwnerPacket = mapA.getUpdatePacket(new net.minecraft.world.level.saveddata.maps.MapId(mapAId), owner);
+            var nativeOtherPacket = mapA.getUpdatePacket(new net.minecraft.world.level.saveddata.maps.MapId(mapAId), other);
+            require(nativeOwnerPacket instanceof ClientboundMapItemDataPacket packet
+                            && packet.colorPatch().isPresent()
+                            && packet.decorations().orElse(List.of()).stream().anyMatch(marker -> marker.type().equals(
+                                net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME)),
+                    "native MapItemSavedData update packet combines colored pixels with the authorized pointer");
+            require(nativeOtherPacket instanceof ClientboundMapItemDataPacket packet
+                            && packet.decorations().orElse(List.of()).stream().noneMatch(marker -> marker.type().equals(
+                                net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME)),
+                    "native map packet never exposes that pointer to a viewer without a card");
+        } finally { mapA.setColor(0,0,before); }
+        var unrelated = TrackingMapArrows.arrows(mapB, List.of(target));
+        require(unrelated.isEmpty(), "target outside a map gets no edge pointer on that map");
+        var otherDimension = new SurveillanceCameras.Link("probe", UUID.randomUUID(), target.name(),
+                net.minecraft.core.GlobalPos.of(net.minecraft.world.level.Level.NETHER, position.pos()), 1L, 45.0f);
+        require(TrackingMapArrows.arrows(mapA, List.of(otherDimension)).isEmpty(),
+                "target in another dimension produces no pointer");
+        var stored = CartographerBags.visibleMaps(owner, List.of(target));
+        require(stored.stream().anyMatch(map -> map.stack().get(DataComponents.MAP_ID).id() == mapAId),
+                "target-cell lookup includes maps stored inside a carried cartographer bag");
+        var base = new ArrayList<net.minecraft.world.level.saveddata.maps.MapDecoration>();
+        mapA.getDecorations().forEach(base::add);
+        var ownerPacketDecorations = TrackingMapArrows.overlay(mapA, base, ownerTargets);
+        var outsiderPacketDecorations = TrackingMapArrows.overlay(mapA, base, otherTargets);
+        require(ownerPacketDecorations.stream().anyMatch(marker -> marker.type().equals(
+                        net.minecraft.world.level.saveddata.maps.MapDecorationTypes.RED_BANNER))
+                        && ownerPacketDecorations.size() == outsiderPacketDecorations.size() + 1,
+                "recipient overlay preserves saved banner decorations and isolates the green pointer");
+        ownerPackets.sent.clear(); otherPackets.sent.clear();
+        TrackingMapArrows.updateMaps(owner);
+        TrackingMapArrows.updateMaps(other);
+        var authorizedPacket = ownerPackets.sent.stream().filter(ClientboundMapItemDataPacket.class::isInstance)
+                .map(ClientboundMapItemDataPacket.class::cast)
+                .filter(packet -> packet.mapId().id() == mapAId).findFirst().orElse(null);
+        require(authorizedPacket != null && authorizedPacket.decorations().orElse(List.of()).stream()
+                        .anyMatch(marker -> marker.type().equals(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME))
+                        && otherPackets.sent.stream().filter(ClientboundMapItemDataPacket.class::isInstance)
+                        .map(ClientboundMapItemDataPacket.class::cast).noneMatch(packet -> packet.mapId().id() == mapAId),
+                "native refresh sends the stored bag map pointer only to its authorized card holder");
+        owner.getInventory().setItem(30, ItemStack.EMPTY);
+        ownerPackets.sent.clear();
+        TrackingMapArrows.updateMaps(owner);
+        var clearedPacket = ownerPackets.sent.stream().filter(ClientboundMapItemDataPacket.class::isInstance)
+                .map(ClientboundMapItemDataPacket.class::cast)
+                .filter(packet -> packet.mapId().id() == mapAId).findFirst().orElse(null);
+        require(SurveillanceCameras.visibleLinks(owner).isEmpty()
+                        && TrackingMapArrows.arrows(mapA, SurveillanceCameras.visibleLinks(owner)).isEmpty()
+                        && clearedPacket != null && clearedPacket.decorations().orElse(List.of()).stream()
+                        .noneMatch(marker -> marker.type().equals(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME))
+                        && clearedPacket.decorations().orElse(List.of()).stream().anyMatch(marker -> marker.type().equals(
+                        net.minecraft.world.level.saveddata.maps.MapDecorationTypes.RED_BANNER)),
+                "removing the final card sends a clean map update that keeps saved banners");
+        cameraData.links.remove(target.id());
+        cameraData.setDirty();
+        require(java.util.stream.StreamSupport.stream(mapA.getDecorations().spliterator(), false)
+                        .noneMatch(marker -> marker.type().equals(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME)),
+                "tracking pointers are packet-only and never enter saved map decorations");
+        checks.add("tracking arrow yaw, privacy, authorization loss, dimension and edge filtering, bag-cell lookup");
     }
 
     private void require(boolean passed, String message) {

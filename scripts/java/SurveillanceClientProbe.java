@@ -5,11 +5,11 @@ import com.google.gson.JsonParser;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.*;
-import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.screens.dialog.DialogScreen;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.*;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
 import net.minecraft.world.InteractionHand;
@@ -24,6 +24,7 @@ public final class SurveillanceClientProbe implements ClientModInitializer {
     private final Path work=Path.of(System.getProperty("gv2.surveillanceWork"));
     private final Map<String,Object> checks=new LinkedHashMap<>();
     private int phase,age,stable;private boolean finished;private float look;
+    private record InlineTarget(AbstractWidget widget,double x,double y,String tooltip,ClickEvent.Custom action){}
     @Override public void onInitializeClient() {ClientTickEvents.END_CLIENT_TICK.register(this::tick);}
     private void tick(Minecraft c) {
         if(finished)return;
@@ -41,12 +42,13 @@ public final class SurveillanceClientProbe implements ClientModInitializer {
                 if(++stable<30)return;c.options.setCameraType(CameraType.FIRST_PERSON);c.gameMode.useItem(c.player,InteractionHand.MAIN_HAND);next();
             } else if(phase==1 || phase==6) {
                 if(!(c.gui.screen() instanceof DialogScreen<?>))return;
-                var buttons=buttons(c.gui.screen());
-                require(buttons.stream().anyMatch(b->key(b,"text.govnoshevanie2.camera.export")),"native_dialog_offers_access_card");
-                for(var b:buttons)if(key(b,"text.govnoshevanie2.camera.watch")) {
-                    capture(c,phase==1?"surveillance-dialog-near.png":"surveillance-dialog-unloaded.png");
-                    b.onPress(new KeyEvent(257,0,0));next();break;
-                }
+                var export=inline(c,"export");require(export!=null,"native_dialog_offers_access_card_icon");
+                require(export.tooltip().equals("text.govnoshevanie2.camera.export.tooltip"),"export_icon_has_localized_tooltip");
+                var watch=inline(c,"watch");require(watch!=null,"native_dialog_offers_watch_icon");
+                require(watch.tooltip().equals("text.govnoshevanie2.camera.watch.tooltip"),"watch_icon_has_localized_tooltip");
+                if(++stable==1){capture(c,phase==1?"surveillance-dialog-near.png":"surveillance-dialog-unloaded.png");return;}
+                if(stable<3)return;
+                require(clickInline(c,watch),"native_dialog_watch_icon_clicks");next();
             } else if(phase==2 || phase==7) {
                 if(!c.player.isPassenger()||c.gui.screen()!=null)return;
                 if(++stable<25)return;
@@ -83,7 +85,7 @@ public final class SurveillanceClientProbe implements ClientModInitializer {
                 if(++stable<15)return;c.gameMode.useItem(c.player,InteractionHand.MAIN_HAND);next();
             } else if(phase==11 || phase==16) {
                 if(!(c.gui.screen() instanceof DialogScreen<?>))return;
-                for(var b:buttons(c.gui.screen()))if(key(b,"text.govnoshevanie2.camera.watch")){b.onPress(new KeyEvent(257,0,0));next();break;}
+                var watch=inline(c,"watch");if(watch!=null&&clickInline(c,watch))next();
             } else if(phase==12 || phase==17) {
                 if(!c.player.isPassenger()||c.gui.screen()!=null)return;
                 if(++stable<30)return;
@@ -115,8 +117,37 @@ public final class SurveillanceClientProbe implements ClientModInitializer {
         } catch(Throwable failure) {failure.printStackTrace();finish(c,failure.toString());}
     }
     private void next(){phase++;stable=0;}
-    private boolean key(AbstractButton button,String key){return button.getMessage().getContents() instanceof TranslatableContents text&&text.getKey().equals(key);}
-    private static List<AbstractButton> buttons(ContainerEventHandler root) {var result=new ArrayList<AbstractButton>();for(var child:root.children()){if(child instanceof AbstractButton button)result.add(button);if(child instanceof ContainerEventHandler nested)result.addAll(buttons(nested));}return result;}
+    private static List<AbstractWidget> widgets(ContainerEventHandler root) {var result=new ArrayList<AbstractWidget>();for(var child:root.children()){if(child instanceof AbstractWidget widget)result.add(widget);if(child instanceof ContainerEventHandler nested)result.addAll(widgets(nested));}return result;}
+    private InlineTarget inline(Minecraft c,String action){
+        for(var widget:widgets(c.gui.screen())){
+            var message=widget.getMessage();int[] offset={0};InlineTarget[] found={null};
+            message.visit((style,text)->{
+                var part=Component.literal(text).withStyle(style);int width=c.font.width(part);
+                if(style.getClickEvent() instanceof ClickEvent.Custom click && click.payload().orElse(null) instanceof net.minecraft.nbt.CompoundTag tag
+                        && tag.getStringOr("action","").equals(action)){
+                    String tooltip=style.getHoverEvent() instanceof HoverEvent.ShowText show && show.value().getContents() instanceof TranslatableContents translatable?translatable.getKey():"";
+                    found[0]=new InlineTarget(widget,widget.getX()+offset[0]+width/2.0,widget.getY()+widget.getHeight()/2.0,tooltip,click);
+                }
+                offset[0]+=width;return Optional.empty();
+            },Style.EMPTY);
+            if(found[0]!=null)return found[0];
+        }
+        return null;
+    }
+    private boolean clickInline(Minecraft c,InlineTarget target){
+        if(!(target.widget() instanceof net.minecraft.client.gui.components.AbstractStringWidget text))return false;
+        // Use the client's own shaped text hit-testing, including centering, padding and wrapping.
+        for(int y=target.widget().getY();y<target.widget().getBottom();y++)
+            for(int x=target.widget().getX();x<target.widget().getRight();x++){
+                var finder=new net.minecraft.client.gui.ActiveTextCollector.ClickableStyleFinder(c.font,x,y);
+                text.visitLines(finder);var style=finder.result();
+                if(style!=null&&target.action().equals(style.getClickEvent())){
+                    return c.gui.screen().mouseClicked(new net.minecraft.client.input.MouseButtonEvent(x,y,
+                            new net.minecraft.client.input.MouseButtonInfo(1,0)),false);
+                }
+            }
+        return false;
+    }
     private void require(boolean valid,String label) {if(!valid)throw new AssertionError(label);checks.put(label,true);}
     private void capture(Minecraft client,String name){Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->{});}
     private void finish(Minecraft client,String error){

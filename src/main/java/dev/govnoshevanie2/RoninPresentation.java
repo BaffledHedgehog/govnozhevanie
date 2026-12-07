@@ -232,7 +232,7 @@ public final class RoninPresentation implements PolymerEntity {
         boolean melee = clone || phase == Ronin.Phase.MELEE || phase == Ronin.Phase.RECOVERY_MELEE || phase == Ronin.Phase.ORBIT;
         boolean run = phase == Ronin.Phase.CHASE;
         if (melee || run || phase == Ronin.Phase.IDLE && walking) {
-            nativePose(animation.target, run, melee);
+            nativePose(animation.target, melee);
             if (clone) transition = "clone";
         } else {
             int head = BONE_INDICES[0];
@@ -284,7 +284,7 @@ public final class RoninPresentation implements PolymerEntity {
                 new Vector3f(frame.worldScale[bone]).mul(enderman.getScale()), null);
     }
 
-    private void nativePose(RigAnimation.Frame frame, boolean run, boolean melee) {
+    private void nativePose(RigAnimation.Frame frame, boolean melee) {
         RIG.forward(frame);
         float headYaw = Mth.wrapDegrees(enderman.yHeadRot - enderman.yBodyRot) * Mth.DEG_TO_RAD;
         float headPitch = enderman.getXRot() * Mth.DEG_TO_RAD;
@@ -300,9 +300,7 @@ public final class RoninPresentation implements PolymerEntity {
         for (int limb = 0; limb < 4; limb++) {
             int index = 2 + limb * 2, upper = BONE_INDICES[index], lower = BONE_INDICES[index + 1];
             HumanoidPose.Part part = vanilla[2 + limb];
-            Quaternionf direction;
-            if (run && limb < 2) direction = rotation((float)Math.PI / 6, 0, (limb == 0 ? 1 : -1) * (float)Math.PI / 6);
-            else direction = rotation(part.xRot(), part.yRot(), part.zRot());
+            Quaternionf direction = rotation(part.xRot(), part.yRot(), part.zRot());
             Vector3f root = new Vector3f(BIND.worldPosition[upper]);
             if (limb < 2) root.add(part.x() - (limb == 0 ? -5 : 5), 0, -part.z());
             RIG.segment(frame, upper, root, direction);

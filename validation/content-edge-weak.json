@@ -2,14 +2,22 @@
   "status": "PASS",
   "failures": [],
   "checks": [
+    "mark application, cast, and hit sound events are registered",
+    "stun clears mob aggro without changing persistent NoAI data",
+    "stun clears Warden attack, hurt, angry memories and all saved anger",
+    "stun clears Enderman persistent target and anger deadline",
+    "mob stun preserves gravity and accepts knockback",
     "shorter refresh preserves existing longer native blindness",
     "shorter refresh retains the original attribute lock",
     "longer refresh extends blindness together with stun",
     "removing vanilla blindness does not remove independent stun attributes",
     "entity removal releases transient stun modifiers",
+    "mobs remain unable to attack or reacquire through tick 39",
     "reapplying a stun restores a cleared blindness effect",
+    "mob AI restores after the full 40-tick stun",
     "both refreshed effects remain until their longest deadline",
     "last deadline restores player movement"
   ],
+  "tested_mod_sha256": "33aa158dec21ecce74646666abec82ade95d6dcc78f0229b0568ff101e51fe0b",
   "world_and_ledger_saved": true
 }

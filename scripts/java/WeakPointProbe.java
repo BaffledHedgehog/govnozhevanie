@@ -48,20 +48,21 @@ public final class WeakPointProbe implements ModInitializer {
                 if (!basicDone) { basic(); basicDone = true; Files.writeString(work.resolve("weak-native-ready"),"ready"); return; }
                 caster.getCooldowns().tick(); victim.getCooldowns().tick(); age++;
                 if (age == 10) {
-                    require(WeakPoints.stunned(target) && WeakPoints.stunned(victim), "mob/player remain stunned for the first 20 ticks");
+                    require(WeakPoints.stunned(target) && WeakPoints.stunned(victim), "mob/player remain stunned for the first 40 ticks");
                     require(target.getY() < initial.y && target.position().subtract(initial).horizontalDistance() > .1,
                             "stunned mob retains gravity and external horizontal knockback");
-                    require(target.getTarget() == null && !target.isNoAi(), "stun clears aggro without persisting NoAI");
+                    require(target.getTarget() == null && !target.isNoAi(), "stun clears aggro without changing persistent NoAI");
                     target.setTarget(caster); require(target.getTarget() == null, "stunned mob cannot reacquire its target");
                 }
-                if (age == 21) {
-                    require(!WeakPoints.stunned(target) && !WeakPoints.stunned(victim), "base stun expires after 20 actual world ticks");
+                if (age == 41) {
+                    require(!WeakPoints.stunned(target) && !WeakPoints.stunned(victim), "base stun expires after 40 actual world ticks");
                     require(target.getAttributeValue(Attributes.MOVEMENT_SPEED) == beforeSpeed
                             && victim.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0, "stun restores native attributes");
+                    require(!target.isNoAi(), "mob restores its original AI setting after stun");
                     target.setTarget(caster); require(target.getTarget() == caster, "mob targeting works after recovery");
                     target.setNoAi(true);
                 }
-                if (age == 65) require(!WeakPoints.stunned(visual), "Knockback II stun has expired after 60 ticks");
+                if (age == 85) require(!WeakPoints.stunned(visual), "Knockback II stun has expired after 80 ticks");
                 if (!visualDone && viewer == null) {
                     viewer = server.getPlayerList().getPlayers().stream().filter(p -> p.getGameProfile().name().equals("GV2RenderTest")).findFirst().orElse(null);
                     var ready=work.resolve("weak-client-render-ready");
@@ -113,11 +114,11 @@ public final class WeakPointProbe implements ModInitializer {
         require(WeakPoints.hit(target,BloodWandItem.damageSource(caster,base))==null,"blood-wand circles cannot activate marks despite projectile damage tags");
         require(WeakPoints.hit(target,world.damageSources().explosion(caster,caster))==null,"explosion damage cannot activate a mark");
         align(caster,mark.getCenter());
+        target.setNoAi(false);
         float hp=target.getHealth();
         try(var ignored=WeakPoints.melee(caster,target)){ target.hurtServer(world,world.damageSources().playerAttack(caster),3); }
         require(Math.abs(hp-target.getHealth()-6)<.01,"native melee ray doubles raw damage");
         require(WeakPoints.bounds(target).isEmpty() && WeakPoints.stunned(target),"successful hit consumes its mark and stuns the mob");
-        target.setNoAi(false);
         initial=target.position(); target.setDeltaMovement(.3,.1,0);
         require(WeakPoints.apply(caster,target,base),"consumed mark can immediately be applied again"); expiry=world.getGameTime()+1200;
         // Miss a marked player, then use an actual projectile trajectory to hit it.
@@ -180,10 +181,12 @@ public final class WeakPointProbe implements ModInitializer {
         for(int i=0;i<30;i++){var candidate=zombie(8.5,280,8.5);WeakPoints.apply(caster,candidate,new ItemStack(Content.GOODWILL_SCEPTER));var box=WeakPoints.bounds(candidate).getFirst();if(box.minZ==candidate.getBoundingBox().minZ&&box.getCenter().y>280.4){visual.discard();visual=candidate;break;}candidate.discard();}
         if(WeakPoints.bounds(visual).isEmpty())WeakPoints.apply(caster,visual,new ItemStack(Content.GOODWILL_SCEPTER));
         visual.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.NETHERITE_HELMET));
+        WeakPoints.use(viewer,InteractionHand.MAIN_HAND);
         Files.writeString(work.resolve("weak-visual-ready"),"ready");
     }
     void tickVisual() throws Exception {
         visualAge++; viewer.setDeltaMovement(Vec3.ZERO);
+        if (visualAge >= 20 && visualAge <= 40) visual.setPos(visual.position().add(0,0,.03));
         if(visualAge==60){var mark=WeakPoints.bounds(visual).getFirst();align(caster,mark.getCenter());
             try(var ignored=WeakPoints.melee(caster,visual)){visual.hurtServer(world,world.damageSources().playerAttack(caster),1);}
         }

@@ -1,5 +1,6 @@
 package dev.govnoshevanie2;
 
+import dev.govnoshevanie2.mixin.WardenAngerAccessor;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import net.fabricmc.fabric.api.event.lifecycle.v1.*;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -11,12 +12,18 @@ import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.monster.warden.AngerManagement;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.*;
 import org.joml.Vector3f;
 import java.util.*;
@@ -49,7 +56,7 @@ public final class WeakPoints {
                 if (!entity.isAlive() || entity.isRemoved() || entity.level() != stun.level
                         || stun.level.getGameTime() >= stun.expires) {
                     stun.close(entity); stuns.remove();
-                }
+                } else stun.suppressAggro(entity);
             }
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -69,6 +76,7 @@ public final class WeakPoints {
         ItemStack stack = caster.getItemInHand(hand);
         if (caster.isSpectator() || caster.getCooldowns().isOnCooldown(stack)) return InteractionResult.SUCCESS;
         caster.getCooldowns().addCooldown(stack, 10);
+        caster.level().playSound(null, caster.getX(), caster.getY(), caster.getZ(), Content.WEAK_POINT_CAST, SoundSource.PLAYERS, 1, 1);
         var aim = LoadedRay.aim(caster);
         LivingEntity chosen = null; double best = 25;
         for (var candidate : caster.level().getEntities(caster, new AABB(aim, aim).inflate(5),
@@ -97,7 +105,8 @@ public final class WeakPoints {
         int count = 1;
         for (int i = 0; i < fortune; i++) if (scale==1?caster.getRandom().nextBoolean():caster.getRandom().nextFloat()<.5F*scale) count++;
         MARKS.put(target, new MarkSet(target, 1200L + Math.round(60.0 * efficiency * scale), 2 + .3F * power,
-                (int) Math.min(Integer.MAX_VALUE, 20L + 20L * knockback), count));
+                (int) Math.min(Integer.MAX_VALUE, 40L + 20L * knockback), count));
+        target.level().playSound(null, target.getX(), target.getY(), target.getZ(), Content.WEAK_POINT_MARK, SoundSource.PLAYERS, 1, 1);
         return true;
     }
 
@@ -133,7 +142,12 @@ public final class WeakPoints {
         var eye = melee.attacker.getEyePosition();
         double reach = melee.attacker instanceof Player player ? player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE)
                 : melee.attacker.getBbWidth() + target.getBbWidth() + 2;
-        return new Ray(eye, eye.add(melee.attacker.getLookAngle().scale(reach + .1)));
+        var direction=melee.attacker.getLookAngle();var body=target.getBoundingBox();
+        // Reach applies to the selected entity's near surface, not its far-side
+        // weak point. A legal melee hit may traverse the whole same hitbox.
+        if(!body.contains(eye)&&body.clip(eye,eye.add(direction.scale(reach))).isEmpty())return null;
+        double diameter=Math.sqrt(body.getXsize()*body.getXsize()+body.getYsize()*body.getYsize()+body.getZsize()*body.getZsize());
+        return new Ray(eye, eye.add(direction.scale(reach+diameter)));
     }
 
     public record Hit(LivingEntity target, Object mark, float multiplier, int stunTicks) {}
@@ -142,17 +156,21 @@ public final class WeakPoints {
         if (set == null || set.expires <= set.level.getGameTime() || target.level() != set.level) return null;
         var ray = ray(target, source); if (ray == null) return null;
         Mark closest = null; double best = Double.POSITIVE_INFINITY;
-        var direction = ray.end.subtract(ray.start); double length = direction.lengthSqr();
+        var melee = MELEE.get();
+        var wallHit = target.level().clip(new ClipContext(ray.start, ray.end, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, melee == null ? source.getEntity() : melee.attacker));
+        double wallDistance = wallHit.getType() == HitResult.Type.MISS ? Double.POSITIVE_INFINITY
+                : wallHit.getLocation().distanceToSqr(ray.start);
         for (var mark : set.marks) {
             var box = mark.bounds(target);
-            if (!box.contains(ray.start) && box.clip(ray.start, ray.end).isEmpty()) continue;
-            var center = box.getCenter();
-            double fraction = Math.clamp(center.subtract(ray.start).dot(direction) / length, 0, 1);
-            double distance = center.distanceToSqr(ray.start.add(direction.scale(fraction)));
+            var intersection = box.contains(ray.start)?Optional.of(ray.start):box.clip(ray.start, ray.end);
+            if (intersection.isEmpty()) continue;
+            double distance = intersection.get().distanceToSqr(ray.start);
+            if (distance > wallDistance) continue;
             if (distance < best) { closest = mark; best = distance; }
         }
         return closest == null ? null : new Hit(target, closest, AdvancedEnchantmentResistance.delta(target,2,set.multiplier),
-                20+Math.round((set.stunTicks-20)*AdvancedEnchantmentResistance.scale(target)));
+                40+Math.round((set.stunTicks-40)*AdvancedEnchantmentResistance.scale(target)));
     }
     public static void consume(Hit hit) {
         var set = MARKS.get(hit.target);
@@ -162,13 +180,17 @@ public final class WeakPoints {
         mark.close();
         if (set.marks.isEmpty()) MARKS.remove(hit.target);
         stun(hit.target, hit.stunTicks);
+        hit.target.level().playSound(null, hit.target.getX(), hit.target.getY(), hit.target.getZ(), Content.WEAK_POINT_HIT, SoundSource.PLAYERS, 1, 1);
     }
     public static boolean stunned(LivingEntity entity) { return STUNS.containsKey(entity); }
     static void stun(LivingEntity entity, int ticks) {
         if (entity instanceof Player) entity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, ticks, 0, false, false, false));
         var old = STUNS.get(entity);
-        if (old != null) { old.expires = Math.max(old.expires, entity.level().getGameTime() + ticks); return; }
-        STUNS.put(entity, new Stun(entity, ticks));
+        if (old != null) {
+            old.expires = Math.max(old.expires, entity.level().getGameTime() + ticks);
+            old.suppressAggro(entity); return;
+        }
+        var stun = new Stun(entity, ticks); STUNS.put(entity, stun); stun.suppressAggro(entity);
     }
 
     static List<AABB> bounds(LivingEntity target) {
@@ -187,13 +209,22 @@ public final class WeakPoints {
         void close() { marks.forEach(Mark::close); }
     }
     private static final class Mark {
-        final double x, y, z; final WorldEffect effect; final ItemDisplayElement display;
+        final double x, y, z; final WorldEffect effect; final ItemDisplayElement display, glow;
         Mark(LivingEntity target) {
             var random = target.getRandom();
             double[] local = {random.nextDouble(), random.nextDouble(), random.nextDouble()};
             local[random.nextInt(3)] = random.nextBoolean() ? 1 : 0;
             x = local[0]; y = local[1]; z = local[2];
-            effect = new WorldEffect(target); display = effect.model("weak_point", new Vector3f(1));
+            effect = new WorldEffect(target);
+            var box=bounds(target);var center=box.getCenter().subtract(target.position());
+            display = model("weak_point", box, center);
+            glow = model("weak_point_glow", box, center);
+        }
+        private ItemDisplayElement model(String model, AABB box, Vec3 center) {
+            return effect.model(model, new Vector3f((float)box.getXsize()), part->{
+                part.setTranslation(center.toVector3f());
+                part.setInterpolationDuration(3);part.setTeleportDuration(3);
+            });
         }
         AABB bounds(LivingEntity target) {
             var box = target.getBoundingBox(); double side = Math.min(box.getXsize(), Math.min(box.getYsize(), box.getZsize())) / 2;
@@ -203,8 +234,10 @@ public final class WeakPoints {
         }
         void tick(LivingEntity target, int age) {
             var box = bounds(target); var center = box.getCenter().subtract(target.position());
-            display.setTranslation(new Vector3f((float) center.x, (float) center.y, (float) center.z));
-            display.setScale(new Vector3f((float) box.getXsize())); effect.tick(age);
+            update(display,box,center);update(glow,box,center);effect.tick(age);
+        }
+        private void update(ItemDisplayElement part,AABB box,Vec3 center) {
+            part.setTranslation(center.toVector3f());part.setScale(new Vector3f((float)box.getXsize()));part.startInterpolationIfDirty();
         }
         void close() { effect.close(); }
     }
@@ -232,12 +265,30 @@ public final class WeakPoints {
                 if (instance != null) instance.addOrUpdateTransientModifier(new AttributeModifier(STUN, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             }
             if (entity instanceof Mob mob) {
-                mob.setTarget(null); mob.getNavigation().stop();
+                mob.getNavigation().stop();
                 mob.setSpeed(0); mob.xxa = 0; mob.yya = 0; mob.zza = 0;
             }
         }
         void close(LivingEntity entity) {
             for (var attribute : LOCKED) { var instance = entity.getAttribute(attribute); if (instance != null) instance.removeModifier(STUN); }
+            suppressAggro(entity);
+        }
+        void suppressAggro(LivingEntity entity) {
+            if (!(entity instanceof Mob mob)) return;
+            @SuppressWarnings("unchecked") Brain<Mob> brain = (Brain<Mob>) (Brain<?>) mob.getBrain();
+            brain.stopAll(level, mob);
+            if (mob instanceof Warden warden) {
+                ((WardenAngerAccessor) warden).gv2$setAngerManagement(
+                        new AngerManagement(warden::canTargetEntity, List.of()));
+                ((WardenAngerAccessor) warden).gv2$syncClientAngerLevel();
+            }
+            if (mob instanceof NeutralMob neutral) neutral.stopBeingAngry();
+            mob.setTarget(null);
+            mob.setLastHurtByMob(null);
+            brain.eraseMemory(MemoryModuleType.ATTACK_TARGET);
+            brain.eraseMemory(MemoryModuleType.HURT_BY);
+            brain.eraseMemory(MemoryModuleType.HURT_BY_ENTITY);
+            brain.eraseMemory(MemoryModuleType.ANGRY_AT);
         }
     }
 }

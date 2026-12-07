@@ -65,6 +65,9 @@ void main() {
     bool weakSprite = all(equal(laserTexel, ivec4(23, 221, 246, 247)));
     bool weakPoint = weakSprite && abs(modelTint.r - 19.0 / 255.0) < .5 / 255.0
         && abs(modelTint.b - 1.0) < .5 / 255.0;
+    bool weakPointGlow = all(equal(laserTexel, ivec4(23, 221, 248, 255)))
+        && abs(modelTint.r - 19.0 / 255.0) < .5 / 255.0
+        && abs(modelTint.b - 1.0) < .5 / 255.0;
     bool weakFlash = all(equal(laserTexel, ivec4(23, 221, 247, 255))) && abs(modelTint.r - 20.0 / 255.0) < .5 / 255.0
         && abs(modelTint.b - 1.0) < .5 / 255.0;
     bool exchangerLaser = laserTexel.a == 255 && laserTexel.r == 255 && laserTexel.g == 35
@@ -108,6 +111,7 @@ void main() {
         && abs(modelTint.b - 1.0) <= 1.5 / 255.0;
     vec4 materialColor = vertexColor;
     if (weakPoint) { color = vec4(.08, .85, 1.0, .4); materialColor = vec4(1.0); }
+    if (weakPointGlow) { color = vec4(.08, .85, 1.0, 1.0); materialColor = vec4(1.0); }
     if (weakFlash) { color = vec4(vec3(modelTint.g), 1.0); materialColor = vec4(1.0); }
     if (resonantCreeperModel) materialColor.rgb = vec3(1.0);
     if (roninWarning) {
@@ -206,7 +210,14 @@ void main() {
     // marker channel stores post-fog intensity so the composite can restore white.
     #ifndef OIT_ACCUMULATE
         fragColor = laser_unmark_ordinary_color(fragColor);
-        if (weakFlash) {
+        if (weakPointGlow) {
+            float fogVisibility = 1.0 - clamp(total_fog_value(
+                sphericalVertexDistance, cylindricalVertexDistance,
+                FogEnvironmentalStart, FogEnvironmentalEnd,
+                FogRenderDistanceStart, FogRenderDistanceEnd) * FogColor.a, 0.0, 1.0);
+            fragColor = laser_mark_scene_color(fragColor, LASER_WEAK_POINT_ID, fogVisibility);
+        }
+        else if (weakFlash) {
             float fogVisibility = 1.0 - clamp(total_fog_value(
                 sphericalVertexDistance, cylindricalVertexDistance,
                 FogEnvironmentalStart, FogEnvironmentalEnd,

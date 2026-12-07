@@ -1,17 +1,18 @@
 {
+  "status": "PASS",
+  "error": "",
   "checks": [
     "storm locks onto the survival player",
     "full native sword storm completes before pursuit",
     "storm continues into chase at fourteen blocks",
-    "blocked pursuit retains the same player target",
-    "stalled chase escapes the enclosure by safe teleport",
-    "recovery does not teleport inside a solid block",
-    "blocked post-storm chase resumes melee within ninety ticks",
+    "native pursuit retains the same player target",
+    "chase retains the forty-percent speed bonus",
+    "native pursuit actually walks more than twenty blocks toward a staring player",
+    "native pursuit uses continuous movement, without teleport recovery",
+    "post-storm native pursuit reaches melee within 180 ticks",
     "native melee damages the survival player after recovery",
     "vanilla target reset does not erase combat ownership"
   ],
-  "error": "",
-  "status": "PASS",
-  "tested_mod_sha256": "e4fbb766ec2153faf29160cc969a8b8eeb32dd217b8adab330a2d33bbcb9fa34",
+  "tested_mod_sha256": "33aa158dec21ecce74646666abec82ade95d6dcc78f0229b0568ff101e51fe0b",
   "world_and_ledger_saved": true
 }

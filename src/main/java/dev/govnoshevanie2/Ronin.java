@@ -25,6 +25,7 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.Mob;
@@ -80,8 +81,11 @@ public final class Ronin {
             if (!speed.hasModifier(CLONE_SPEED)) speed.addPermanentModifier(new AttributeModifier(
                     CLONE_SPEED, .25, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
-        enderman.getGoalSelector().removeAllGoals(goal -> goal instanceof CombatGoal);
-        if (!isClone(enderman)) enderman.getGoalSelector().addGoal(0, new CombatGoal(enderman));
+        enderman.getGoalSelector().removeAllGoals(goal -> goal instanceof CombatGoal || goal instanceof CombatMeleeGoal);
+        if (!isClone(enderman)) {
+            enderman.getGoalSelector().addGoal(0, new CombatGoal(enderman));
+            enderman.getGoalSelector().addGoal(0, new CombatMeleeGoal(enderman));
+        }
         ((AttachmentTarget) enderman).setAttached(RUNTIME, new State(enderman));
         if (PolymerEntity.get(enderman) instanceof RoninPresentation presentation) presentation.close();
         PolymerEntityUtils.setPolymerEntity(enderman, new RoninPresentation(enderman));
@@ -94,7 +98,7 @@ public final class Ronin {
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, damage, blocked) -> {
             if (damage > 0 && !blocked && victim instanceof Enderman enderman && !isClone(enderman)) {
                 var state = state(enderman);
-                if (state != null && source.getEntity() instanceof LivingEntity attacker && validTarget(attacker, enderman)) {
+                if (state != null && !WeakPoints.stunned(enderman) && source.getEntity() instanceof LivingEntity attacker && validTarget(attacker, enderman)) {
                     state.acquire(attacker);
                     if (state.phase == Phase.IDLE) state.enter(Phase.DRAW);
                 }
@@ -134,11 +138,13 @@ public final class Ronin {
     static boolean canDamage(LivingEntity target){return (target instanceof Mob || target instanceof Player) && !(target instanceof Enemy);}
 
     public static LivingEntity filterTarget(Enderman owner,LivingEntity requested){
+        if(WeakPoints.stunned(owner))return null;
         if(!isRonin(owner) || requested==null || canDamage(requested))return requested;
         var state=state(owner);return state!=null && validTarget(state.target,owner)?state.target:null;
     }
     /** Keep native persistent anger through vanilla goal resets and temporary unloaded targets. */
     public static EntityReference<LivingEntity> retainAnger(Enderman owner,EntityReference<LivingEntity> requested){
+        if(WeakPoints.stunned(owner))return null;
         if(!isRonin(owner) || isClone(owner))return requested;
         var old=owner.getPersistentAngerTarget();
         var target=EntityReference.getLivingEntity(requested!=null?requested:old,owner.level());
@@ -153,12 +159,14 @@ public final class Ronin {
         return requested==null?old:requested;
     }
     public static void provoked(Enderman owner,DamageSource source){
+        if(WeakPoints.stunned(owner))return;
         if(!isRonin(owner) || isClone(owner) || !(source.getEntity() instanceof LivingEntity attacker) || !validTarget(attacker,owner))return;
         var state=state(owner);if(state==null){prepareTracking(owner);state=state(owner);}
         state.acquire(attacker);if(state.phase==Phase.IDLE)state.enter(Phase.DRAW);
     }
     /** Projectile immunity is native; the special counter is only armed in combat. */
     public static boolean projectile(Enderman owner, DamageSource source) {
+        if(WeakPoints.stunned(owner))return false;
         var state = state(owner);
         if (state == null || isClone(owner)) return false;
         LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : state.target;
@@ -179,6 +187,7 @@ public final class Ronin {
         return false;
     }
     public static boolean suppressTeleport(Enderman owner) {
+        if(WeakPoints.stunned(owner))return true;
         var state = state(owner);
         return isClone(owner) || state != null && !state.intentionalTeleport && state.phase != Phase.IDLE;
     }
@@ -203,7 +212,7 @@ public final class Ronin {
         CombatGoal(Enderman owner) { this.owner = owner; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() {
             var state = state(owner);
-            return state != null && (validTarget(state.target, owner) || MobVariant.attackTarget(owner) != null);
+            return state != null && state.stationary() && validTarget(state.target, owner);
         }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() {
@@ -211,6 +220,18 @@ public final class Ronin {
             if (state != null && state.stationary()) owner.getNavigation().stop();
         }
         @Override public void stop() { owner.getNavigation().stop(); }
+    }
+
+    /** Native path following, repathing, swings and attack cooldown; phase gates only. */
+    private static final class CombatMeleeGoal extends MeleeAttackGoal {
+        private final Enderman owner;
+        CombatMeleeGoal(Enderman owner) { super(owner, 1, true); this.owner = owner; }
+        private boolean enabled() {
+            var state=state(owner);
+            return state!=null && (state.phase==Phase.CHASE || state.phase==Phase.MELEE || state.phase==Phase.RECOVERY_MELEE);
+        }
+        @Override public boolean canUse() { return enabled() && super.canUse(); }
+        @Override public boolean canContinueToUse() { return enabled() && super.canContinueToUse(); }
     }
 
     public static final class State implements AutoCloseable {
@@ -231,9 +252,7 @@ public final class Ronin {
         private RoninPatterns.Pattern pattern;
         private RoninPatterns.Variation variation;
         private Vec3 stormOrigin;
-        private int emitted, meleeCooldown;
-        private int chaseStalledTicks;
-        private double chaseBestDistance;
+        private int emitted;
         private double orbitAngle;
         State(Enderman owner) { this.owner = owner; level = (ServerLevel) owner.level();target=EntityReference.getLivingEntity(owner.getPersistentAngerTarget(),level); }
         void acquire(LivingEntity attacker){
@@ -248,8 +267,7 @@ public final class Ronin {
         void enter(Phase next) {
             if (telegraph != null) { telegraph.close(); telegraph = null; }
             phase = next; age = 0;
-            if(next==Phase.CHASE){chaseStalledTicks=0;chaseBestDistance=owner.distanceToSqr(target);}
-            owner.getNavigation().stop();
+            if(stationary())owner.getNavigation().stop();
             owner.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(CHASE_SPEED);
             owner.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(MELEE_SPEED);
             if (next == Phase.CHASE) owner.getAttribute(Attributes.MOVEMENT_SPEED).addTransientModifier(
@@ -345,34 +363,10 @@ public final class Ronin {
                     if (++age >= RoninPatterns.ATTACK_TICKS && blades.isEmpty()) beginMelee(false);
                 }
                 case CHASE -> {
-                    if (age++ % 10 == 0) owner.getNavigation().moveTo(target, 1);
-                    double distance=owner.distanceToSqr(target);
-                    if (distance < 100) enter(afterChase);
-                    else {
-                        if(distance<chaseBestDistance-1){chaseBestDistance=distance;chaseStalledTicks=0;}
-                        else chaseStalledTicks++;
-                        // A native path may fail behind a wall/ledge. Do not stay in
-                        // a non-attacking chase forever after the sword storm.
-                        if(chaseStalledTicks>=60){
-                            chaseStalledTicks=0;chaseBestDistance=distance;
-                            boolean arrived=false;
-                            for(int attempt=0;attempt<16;attempt++){
-                                Vec3 destination=ringDestination(target.position(),attempt*2.399963,6);
-                                if(destination!=null&&teleport(destination)){arrived=true;break;}
-                            }
-                            if(arrived)enter(afterChase);
-                            else beginDash(afterChase==Phase.RECOVERY_MELEE);
-                        }
-                    }
+                    age++;
+                    if (owner.distanceToSqr(target) < 100) enter(afterChase);
                 }
                 case MELEE, RECOVERY_MELEE -> {
-                    if (age % 10 == 0) owner.getNavigation().moveTo(target, 1);
-                    if (meleeCooldown > 0) meleeCooldown--;
-                    if (meleeCooldown == 0 && owner.isWithinMeleeAttackRange(target) && owner.getSensing().hasLineOfSight(target)) {
-                        owner.swing(net.minecraft.world.InteractionHand.MAIN_HAND,
-                                net.minecraft.world.item.component.SwingAnimation.DEFAULT);
-                        owner.doHurtTarget(level, target); meleeCooldown = 20; swing = 1;
-                    }
                     int duration = phase == Phase.RECOVERY_MELEE ? 140 : 60;
                     if (++age >= duration) {
                         if (phase == Phase.RECOVERY_MELEE) enter(Phase.DRAW);

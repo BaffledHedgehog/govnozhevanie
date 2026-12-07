@@ -43,6 +43,8 @@ void main() {
                 selected = max(selected, vec3(1.0, 35.0 / 255.0, 30.0 / 255.0) * strength);
             } else if (id == LASER_RONIN_ID) {
                 selected = max(selected, vec3(153.0 / 216.0, 83.0 / 216.0, 1.0) * strength);
+            } else if (id == LASER_WEAK_POINT_ID) {
+                selected = max(selected, vec3(.08, .85, 1.0) * strength * .18);
             } else if (id == LASER_WEAK_FLASH_ID) {
                 selected = max(selected, vec3(strength));
             } else if (id >= LASER_ABSORPTION_FIRST_ID && id <= LASER_ABSORPTION_LAST_ID) {

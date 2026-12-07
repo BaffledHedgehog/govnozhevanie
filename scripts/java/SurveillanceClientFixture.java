@@ -61,14 +61,40 @@ public final class SurveillanceClientFixture implements ModInitializer {
                 require(nearbyBugs(floorCow)==1,"lodestone_floor_drops_exactly_one_bug");
             }
             if(stage==0) {
+                if(stageAge>300&&!nearWatched)throw new AssertionError("near camera was not activated by native dialog click");
                 if(RemoteSurveillanceView.active(player))nearWatched=true;
                 if(nearWatched && Files.exists(work.resolve("near-returned.flag"))&&!RemoteSurveillanceView.active(player)) {
                     checks.put("near_shift_return",true);
                     require(RemoteSurveillanceView.leaseCount()==0,"near_shift_releases_all_view_leases");
-                    // Export/import is separately tested with real item components before moving the same target.
-                    var camera=player.getMainHandItem();var card=new ItemStack(Content.ENTITY_TRACKING_CARD);card.set(SurveillanceCameras.CARD,bug);
-                    var second=new ItemStack(Content.SURVEILLANCE_CAMERA);
-                    require(SurveillanceCameras.importCard(player,second,card)&&second.get(SurveillanceCameras.ENTRIES).contains(bug),"access_card_imports_camera_component");
+                    // A shared card imports once, then export removes access and returns that card.
+                    var camera=player.getMainHandItem();var second=new ItemStack(Content.SURVEILLANCE_CAMERA);
+                    var link=SurveillanceCameras.data(server).links.get(bug);var card=SurveillanceCameras.card(link);
+                    var cardCustom=card.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag();
+                    require(card.get(SurveillanceCameras.CARD).equals(bug)&&cardCustom.contains("installed_at")&&cardCustom.contains("name")
+                                    &&card.get(net.minecraft.core.component.DataComponents.LORE).lines().size()>=4,
+                            "physical_card_persists_target_name_install_time_and_lore");
+                    require(SurveillanceCameras.importCard(player,second,card)&&card.isEmpty()
+                                    &&second.get(SurveillanceCameras.ENTRIES).contains(bug),"access_card_imports_and_consumes_one");
+                    var duplicate=SurveillanceCameras.card(link);
+                    require(!SurveillanceCameras.importCard(player,second,duplicate)&&duplicate.getCount()==1,
+                            "duplicate_camera_import_keeps_the_physical_card");
+                    var savedSlots=new ArrayList<ItemStack>();for(int slot=0;slot<36;slot++)savedSlots.add(player.getInventory().getItem(slot).copy());
+                    for(int slot=0;slot<36;slot++)player.getInventory().setItem(slot,new ItemStack(net.minecraft.world.item.Items.STONE,64));
+                    require(SurveillanceCameras.exportCard(player,second,bug)&&!second.getOrDefault(SurveillanceCameras.ENTRIES,List.of()).contains(bug),
+                            "export_removes_camera_access");
+                    var exportedCards=level.getEntitiesOfClass(ItemEntity.class,player.getBoundingBox().inflate(5),item->item.getItem().is(Content.ENTITY_TRACKING_CARD)
+                            &&bug.equals(item.getItem().get(SurveillanceCameras.CARD)));
+                    var exported=exportedCards.stream().findFirst().orElse(null);
+                    require(exported!=null&&exportedCards.stream().mapToInt(item->item.getItem().getCount()).sum()==1,
+                            "full_inventory_export_drops_one_physical_card");
+                    var exportedStack=exported.getItem();var exportedCustom=exportedStack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag();
+                    require(exportedCustom.contains("installed_at")&&exportedCustom.contains("name")
+                                    &&exportedStack.get(net.minecraft.core.component.DataComponents.LORE).lines().size()>=4,
+                            "exported_card_retains_installation_metadata");
+                    for(int slot=0;slot<36;slot++)player.getInventory().setItem(slot,savedSlots.get(slot));
+                    require(SurveillanceCameras.importCard(player,second,exportedStack)&&exportedStack.isEmpty()
+                                    &&second.get(SurveillanceCameras.ENTRIES).contains(bug),"exported_card_reimports_once");
+                    exported.discard();player.inventoryMenu.broadcastFullState();
                     player.setItemInHand(InteractionHand.MAIN_HAND,camera);player.setItemInHand(InteractionHand.OFF_HAND,ItemStack.EMPTY);
                     force(256,0);level.getChunk(256,0);cow.setPos(4100.5,250,14.5);SurveillanceCameras.remember(cow);
                     level.getChunkSource().move(player);cowId=cow.getUUID();
@@ -133,15 +159,41 @@ public final class SurveillanceClientFixture implements ModInitializer {
         player.setGameMode(GameType.SURVIVAL);player.setNoGravity(true);player.setHealth(player.getMaxHealth());
         player.getInventory().clearContent();player.teleportTo(level,home.x,home.y,home.z,Set.of(),-90,0,false);player.setDeltaMovement(Vec3.ZERO);
         cow=EntityTypes.COW.create(level,EntitySpawnReason.COMMAND);cow.setPos(11.5,250,8.5);cow.setNoAi(true);cow.setNoGravity(true);cow.setPersistenceRequired();level.addFreshEntity(cow);cowId=cow.getUUID();
+        var emptyCamera=new ItemStack(Content.SURVEILLANCE_CAMERA);player.setItemInHand(InteractionHand.OFF_HAND,emptyCamera);
         player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Content.TRACKING_BUG,2));
         SurveillanceCameras.attach(player,InteractionHand.MAIN_HAND,cow);bug=SurveillanceCameras.bug(cow);
         require(bug!=null&&player.getMainHandItem().getCount()==1,"bug_attaches_without_camera_and_consumes_one");
+        require(emptyCamera.getOrDefault(SurveillanceCameras.ENTRIES,List.of()).isEmpty(),"attaching_bug_does_not_add_target_to_camera");
+        ItemStack physicalCard=ItemStack.EMPTY;
+        for(int slot=0;slot<player.getInventory().getContainerSize();slot++) {
+            var candidate=player.getInventory().getItem(slot);
+            if(candidate.is(Content.ENTITY_TRACKING_CARD)&&bug.equals(candidate.get(SurveillanceCameras.CARD))) {physicalCard=candidate;break;}
+        }
+        var initialLink=SurveillanceCameras.data(player.level().getServer()).links.get(bug);
+        var ops=net.minecraft.resources.RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE,level.registryAccess());
+        var encoded=SurveillanceCameras.Link.CODEC.encodeStart(ops,initialLink).getOrThrow().getAsJsonObject();
+        var restored=SurveillanceCameras.Link.CODEC.parse(ops,encoded).getOrThrow();
+        require(restored.installedAt()==initialLink.installedAt()&&restored.yaw()==initialLink.yaw()
+                        &&restored.name().equals(initialLink.name()),"saved_link_codec_retains_original_name_time_and_yaw");
+        encoded.remove("installed_at");encoded.remove("yaw");
+        var legacy=SurveillanceCameras.Link.CODEC.parse(ops,encoded).getOrThrow();
+        require(legacy.installedAt()==0&&legacy.yaw()==0&&legacy.entity().equals(initialLink.entity()),
+                "pre_patch_saved_links_decode_with_safe_metadata_defaults");
+        var initialCustom=physicalCard.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag();
+        require(!physicalCard.isEmpty()&&initialCustom.contains("installed_at")&&initialCustom.contains("name")
+                        &&physicalCard.get(net.minecraft.core.component.DataComponents.LORE).lines().size()>=4
+                        &&initialLink.installedAt()>0,"attachment_gives_physical_card_with_original_metadata");
+        require(SurveillanceCameras.visibleLinks(player).stream().anyMatch(link->link.id().equals(bug)),"physical_card_exposes_its_active_map_target");
+        player.setItemInHand(InteractionHand.MAIN_HAND,emptyCamera);player.setItemInHand(InteractionHand.OFF_HAND,ItemStack.EMPTY);
+        require(SurveillanceCameras.importCard(player,emptyCamera,physicalCard)&&physicalCard.isEmpty()
+                        &&emptyCamera.getOrDefault(SurveillanceCameras.ENTRIES,List.of()).contains(bug),"physical_card_import_consumes_one");
         force(1,0);level.getChunk(1,0);
         for(int x=29;x<=31;x++)for(int z=7;z<=9;z++){var pos=new BlockPos(x,249,z);blocks.put(pos,level.getBlockState(pos));level.setBlock(pos,Blocks.LODESTONE.defaultBlockState(),3);}
         floorCow=EntityTypes.COW.create(level,EntitySpawnReason.COMMAND);floorCow.setPos(30.5,250,8.5);floorCow.setNoAi(true);floorCow.setNoGravity(true);floorCow.setOnGround(true);level.addFreshEntity(floorCow);
+        player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Content.TRACKING_BUG));
         SurveillanceCameras.attach(player,InteractionHand.MAIN_HAND,floorCow);
         require(floorCow.isPersistenceRequired(),"bug_protects_mob_from_distance_despawn");
-        player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Content.SURVEILLANCE_CAMERA));player.inventoryMenu.broadcastFullState();
+        player.setItemInHand(InteractionHand.MAIN_HAND,emptyCamera);player.inventoryMenu.broadcastFullState();
         write("near-ready.json",Map.of("x",11.5,"y",250,"z",8.5,"bodyX",home.x,"bodyY",home.y,"bodyZ",home.z,"uuid",cowId.toString()));
     }
     private void moveAcross(ServerLevel destination,String file){

@@ -1,5 +1,4 @@
 {
-  "status": "PASS",
   "checks": [
     "scepter has 250 native durability",
     "scepter never marks its own caster",
@@ -38,25 +37,35 @@
     "native Unbreaking reduces durability use",
     "one cast marks only the nearest mob at the aim point",
     "ten-tick cooldown rejects repeated use without spending durability",
-    "mob/player remain stunned for the first 20 ticks",
+    "mob/player remain stunned for the first 40 ticks",
     "stunned mob retains gravity and external horizontal knockback",
-    "stun clears aggro without persisting NoAI",
+    "stun clears aggro without changing persistent NoAI",
     "stunned mob cannot reacquire its target",
-    "base stun expires after 20 actual world ticks",
+    "base stun expires after 40 actual world ticks",
     "stun restores native attributes",
+    "mob restores its original AI setting after stun",
     "mob targeting works after recovery",
-    "Knockback II stun has expired after 60 ticks",
+    "Knockback II stun has expired after 80 ticks",
     "unused mark remains until the last tick of its minute",
     "unused marks expire after one minute"
   ],
   "error": "",
+  "status": "PASS",
   "client": {
+    "flash_observed_ticks": 2,
     "passed": true,
+    "full_brightness_no_shadow": true,
+    "mark_movement": 0.630615234375,
+    "sounds": {
+      "weak_point_cast": 1,
+      "weak_point_hit": 1,
+      "weak_point_mark": 7
+    },
+    "moving_mark_interpolated": true,
     "flash_seen": true,
     "mark_seen": true,
-    "flash_observed_ticks": 2,
-    "cyan_mark_pixels": 357,
-    "white_flash_pixels": 545
+    "cyan_mark_pixels": 439,
+    "white_flash_pixels": 321
   },
   "world_and_ledger_saved": true
 }

@@ -1,4 +1,5 @@
 package dev.govnoshevanie2;
+import net.minecraft.server.dialog.body.PlainMessage;
 
 import com.mojang.authlib.GameProfile;
 import com.google.gson.GsonBuilder;
@@ -9,6 +10,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.server.dialog.*;
@@ -95,15 +97,46 @@ public final class AdvancedArmorProbe implements ModInitializer {
         checks.add("native anvil 7+7=8 and 8 cap; ordinary armor preserves overleveled book; native table selection offers Unbreaking VI versus III");
     }
     private static ItemEnchantments enchants(Holder<Enchantment> holder,int level){var builder=new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);builder.set(holder,level);return builder.toImmutable();}
-    private MultiActionDialog dialog(){return (MultiActionDialog)packets.sent.stream().filter(p->p instanceof ClientboundShowDialogPacket).map(p->((ClientboundShowDialogPacket)p).dialog().value()).reduce((a,b)->b).orElseThrow();}
-    private static Optional<Tag> payload(ActionButton button){return ((ClickEvent.Custom)button.action().orElseThrow().createAction(Map.of()).orElseThrow()).payload();}
+    private NoticeDialog dialog(){return (NoticeDialog)packets.sent.stream().filter(p->p instanceof ClientboundShowDialogPacket).map(p->((ClientboundShowDialogPacket)p).dialog().value()).reduce((a,b)->b).orElseThrow();}
+    private Optional<Tag> payload(String action){
+        for(var body:dialog().common().body())if(body instanceof PlainMessage message){
+            var found=message.contents().visit((style,text)->{
+                if(style.getClickEvent() instanceof ClickEvent.Custom custom && custom.payload().orElse(null) instanceof CompoundTag tag && tag.getStringOr("action","").equals(action))return Optional.of((Tag)tag);
+                return Optional.empty();
+            },Style.EMPTY);
+            if(found.isPresent())return found;
+        }
+        return Optional.empty();
+    }
+    private int clickableIcons(){
+        int[] count={0};
+        for(var body:dialog().common().body())if(body instanceof PlainMessage message)message.contents().visit((style,text)->{
+            if(style.getClickEvent() instanceof ClickEvent.Custom custom && custom.payload().isPresent())count[0]++;
+            return Optional.empty();
+        },Style.EMPTY);
+        return count[0];
+    }
     private void checkDialog(){
-        player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Content.ARMOR_CONFIGURATOR));ArmorConfigurator.open(player);require(dialog().actions().size()==4,"four worn categories");
-        ArmorConfigurator.handle(player,payload(dialog().actions().getFirst()));require(dialog().actions().size()==4,"helmet three abilities and back");
-        var helm=player.getItemBySlot(EquipmentSlot.HEAD);var request=payload(dialog().actions().getFirst());ArmorConfigurator.handle(player,request);require(AdvancedArmor.enabled(helm,AdvancedArmor.Ability.NIGHT_VISION),"live dialog toggles equipped item");
+        player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Content.ARMOR_CONFIGURATOR));ArmorConfigurator.open(player);require(clickableIcons()==6,"one dialog has five equipped-piece icons and one all-armor icon");
+        var helm=player.getItemBySlot(EquipmentSlot.HEAD);var request=payload("NIGHT_VISION");ArmorConfigurator.handle(player,request);require(AdvancedArmor.enabled(helm,AdvancedArmor.Ability.NIGHT_VISION),"live inline icon toggles equipped item");
         var forged=((CompoundTag)request.orElseThrow()).copy();forged.putString("nonce","wrong");ArmorConfigurator.handle(player,Optional.of(forged));require(AdvancedArmor.enabled(helm,AdvancedArmor.Ability.NIGHT_VISION),"forged nonce ignored");
-        var replacement=new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.HEAD));player.setItemSlot(EquipmentSlot.HEAD,replacement);ArmorConfigurator.handle(player,request);require(!AdvancedArmor.enabled(replacement,AdvancedArmor.Ability.NIGHT_VISION),"stale dialog cannot alter replacement item");
-        AdvancedArmor.tick(player);checks.add("native dialogs show worn categories, change live item settings, reject forged and stale clicks");
+        AdvancedArmor.toggle(player.getItemBySlot(EquipmentSlot.CHEST),AdvancedArmor.Ability.TRANSFER);
+        ArmorConfigurator.handle(player,payload("transfer_all"));
+        for(var slot:List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET))require(AdvancedArmor.enabled(player.getItemBySlot(slot),AdvancedArmor.Ability.TRANSFER),"mixed transfer state enables every equipped piece");
+        ArmorConfigurator.handle(player,payload("transfer_all"));
+        for(var slot:List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET))require(!AdvancedArmor.enabled(player.getItemBySlot(slot),AdvancedArmor.Ability.TRANSFER),"all-on transfer state disables every equipped piece");
+        var ordinaryBoots=new ItemStack(Items.IRON_BOOTS);player.setItemSlot(EquipmentSlot.FEET,ordinaryBoots);ArmorConfigurator.open(player);require(clickableIcons()==5,"partial set has four equipped ability icons and one aggregate icon");
+        ArmorConfigurator.handle(player,payload("transfer_all"));
+        for(var slot:List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS))require(AdvancedArmor.enabled(player.getItemBySlot(slot),AdvancedArmor.Ability.TRANSFER),"partial set enables transfer on every advanced piece");
+        ArmorConfigurator.handle(player,payload("transfer_all"));
+        for(var slot:List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS))require(!AdvancedArmor.enabled(player.getItemBySlot(slot),AdvancedArmor.Ability.TRANSFER),"partial set all-on toggles transfer off");
+        request=payload("transfer_all");var chestReplacement=new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.CHEST));player.setItemSlot(EquipmentSlot.CHEST,chestReplacement);
+        ArmorConfigurator.handle(player,request);require(!AdvancedArmor.enabled(player.getItemBySlot(EquipmentSlot.HEAD),AdvancedArmor.Ability.TRANSFER)
+                && !AdvancedArmor.enabled(player.getItemBySlot(EquipmentSlot.LEGS),AdvancedArmor.Ability.TRANSFER),"stale aggregate click refreshes without toggling remaining pieces");
+        request=payload("NIGHT_VISION");var helmetReplacement=new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.HEAD));player.setItemSlot(EquipmentSlot.HEAD,helmetReplacement);
+        ArmorConfigurator.handle(player,request);require(!AdvancedArmor.enabled(helmetReplacement,AdvancedArmor.Ability.NIGHT_VISION),"stale per-piece click cannot alter replacement item");
+        player.setItemSlot(EquipmentSlot.FEET,new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.FEET)));
+        AdvancedArmor.tick(player);checks.add("one inline-icon dialog toggles full and partial transfer states, ignores ordinary gear, and rejects forged or stale clicks");
     }
     private void checkTransfer(ServerLevel world){
         for(var slot:List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET))AdvancedArmor.toggle(player.getItemBySlot(slot),AdvancedArmor.Ability.TRANSFER);

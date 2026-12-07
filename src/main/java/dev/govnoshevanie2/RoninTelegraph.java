@@ -32,12 +32,12 @@ final class RoninTelegraph implements AutoCloseable {
     static RoninTelegraph circle(Enderman owner, float radius) {
         var effect = new WorldEffect(owner);
         var circle = effect.model("ronin_warning_circle", new Vector3f(radius * 2, 1, radius * 2));
-        circle.setTranslation(new Vector3f(0, .012f, 0));
+        circle.setTranslation(new Vector3f(0, .512f, 0));
         return new RoninTelegraph(effect, circle, null, null, radius * 2, radius * 2);
     }
     static RoninTelegraph rectangle(Enderman owner, Vec3 origin, Vec3 vector, float width) {
         float length = (float) vector.length();
-        var center = origin.add(vector.scale(.5)).add(0, .014, 0);
+        var center = origin.add(vector.scale(.5)).add(0, .514, 0);
         var effect = new WorldEffect((ServerLevel) owner.level(), center);
         var border = effect.model("ronin_warning_border", new Vector3f(width, 1, length));
         var outer = effect.model("ronin_warning_band_outer", new Vector3f(.001f, 1, length));

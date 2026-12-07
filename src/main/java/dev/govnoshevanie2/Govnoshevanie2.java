@@ -37,6 +37,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         LegacyLootEnchantments.initialize();
         MachineInventory.initialize();
         PencilItem.initialize();
+        TrackingMapArrows.initialize();
         CartographerBags.initialize();
         EndElytra.initialize();
         EndDragonMechanics.initialize();

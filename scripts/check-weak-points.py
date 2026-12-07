@@ -17,7 +17,7 @@ launch=launch.replace('subprocess.call(args, cwd=game, stdout=output, stderr=sub
 launch_path=W/'launch_weak_point.py';launch_path.write_text(launch,encoding='utf-8')
 with socket.socket() as test:
     if test.connect_ex(('127.0.0.1',25577))==0:raise RuntimeError('port busy')
-main=S/'mods/govnoshevanie2-0.1.0.jar';old=main.read_bytes();log=W/'weak-server.log';report=W/'weak-server-result.json';started=time.time();disabled=['easyauth']
+main=S/'mods/govnoshevanie2-0.1.0.jar';old=main.read_bytes();log=W/'weak-server.log';report=W/'weak-server-result.json';started=time.time();disabled=['easyauth','lss','skinrestorer']
 for path in (S/'mods').glob('*.jar'):
     try:
         with zipfile.ZipFile(path) as z:mid=json.loads(z.read('fabric.mod.json'))['id']

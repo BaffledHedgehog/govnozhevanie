@@ -1,35 +1,73 @@
 {
+  "weak_point_mark": {
+    "sounds": [
+      "govnoshevanie2:true"
+    ],
+    "subtitle": "subtitles.govnoshevanie2.weak_point_mark"
+  },
+  "weak_point_cast": {
+    "sounds": [
+      "govnoshevanie2:will_cast"
+    ],
+    "subtitle": "subtitles.govnoshevanie2.weak_point_cast"
+  },
+  "weak_point_hit": {
+    "sounds": [
+      "govnoshevanie2:ultrahurt"
+    ],
+    "subtitle": "subtitles.govnoshevanie2.weak_point_hit"
+  },
   "ronin_attack": {
     "subtitle": "subtitles.govnoshevanie2.ronin.attack",
-    "sounds": ["govnoshevanie2:ronin_attack_1", "govnoshevanie2:ronin_attack_2", "govnoshevanie2:ronin_attack_3", "govnoshevanie2:ronin_attack_4", "govnoshevanie2:ronin_attack_5"]
+    "sounds": [
+      "govnoshevanie2:ronin_attack_1",
+      "govnoshevanie2:ronin_attack_2",
+      "govnoshevanie2:ronin_attack_3",
+      "govnoshevanie2:ronin_attack_4",
+      "govnoshevanie2:ronin_attack_5"
+    ]
   },
   "ronin_execute_prepare": {
     "subtitle": "subtitles.govnoshevanie2.ronin.prepare",
-    "sounds": ["govnoshevanie2:ronin_execute_prepare"]
+    "sounds": [
+      "govnoshevanie2:ronin_execute_prepare"
+    ]
   },
   "ronin_execute": {
     "subtitle": "subtitles.govnoshevanie2.ronin.execute",
-    "sounds": ["govnoshevanie2:ronin_execute"]
+    "sounds": [
+      "govnoshevanie2:ronin_execute"
+    ]
   },
   "ronin_dash_attack": {
     "subtitle": "subtitles.govnoshevanie2.ronin.dash",
-    "sounds": ["govnoshevanie2:ronin_dash_attack"]
+    "sounds": [
+      "govnoshevanie2:ronin_dash_attack"
+    ]
   },
   "microprocessor_factory_fail": {
     "subtitle": "subtitles.govnoshevanie2.microprocessor_factory.fail",
-    "sounds": ["govnoshevanie2:microprocessor_factory_fail"]
+    "sounds": [
+      "govnoshevanie2:microprocessor_factory_fail"
+    ]
   },
   "microprocessor_factory_finish": {
     "subtitle": "subtitles.govnoshevanie2.microprocessor_factory.finish",
-    "sounds": ["govnoshevanie2:microprocessor_factory_finish"]
+    "sounds": [
+      "govnoshevanie2:microprocessor_factory_finish"
+    ]
   },
   "microprocessor_factory_loop": {
     "subtitle": "subtitles.govnoshevanie2.microprocessor_factory.loop",
-    "sounds": ["govnoshevanie2:microprocessor_factory_loop"]
+    "sounds": [
+      "govnoshevanie2:microprocessor_factory_loop"
+    ]
   },
   "silicon_furnace_loop": {
     "subtitle": "subtitles.govnoshevanie2.silicon_furnace.loop",
-    "sounds": ["govnoshevanie2:silicon_furnace_loop"]
+    "sounds": [
+      "govnoshevanie2:silicon_furnace_loop"
+    ]
   },
   "entity.phaseleon_zombie.appear": {
     "subtitle": "subtitles.govnoshevanie2.phaseleon_zombie.appear",

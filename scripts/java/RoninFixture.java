@@ -61,6 +61,9 @@ public final class RoninFixture implements ModInitializer {
     private static final BlockPos AXE_HEART = new BlockPos(4,160,4);
     private List<net.minecraft.world.item.Item> testAxes;
     private int axeCase;
+    private Vec3 chaseStart,chaseLast;
+    private double chaseTravel,chaseMaxStep;
+    private RoninTelegraph testWarning;
     @Override public void onInitialize() {
         ServerMessageEvents.CHAT_MESSAGE.register((message, sender, bound) -> {
             if (sender.getScoreboardName().equals("GV2RoninTest") && message.signedContent().equals("gv2_ronin_ready")) authenticated = true;
@@ -120,6 +123,14 @@ public final class RoninFixture implements ModInitializer {
         checks.add("256 seeded endermen use the one-percent natural selection once; forced summon still selects Ronin");
         checks.addAll(RoninAuthoredChecks.verify(work.resolve("authored-poses.json")));
         scene("idle");
+        if(Boolean.getBoolean("gv2.roninChaseCheck")){
+            target.discard();player.setGameMode(GameType.SURVIVAL);
+            player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);player.setHealth(1000);
+            player.teleportTo(level,8.5,160,-10.5,Set.of(),0,-2,false);
+            ronin.snapTo(8.5,160,27.5,180,0);ronin.setNoAi(false);
+            var state=Ronin.state(ronin);state.acquire(player);state.enter(Ronin.Phase.CHASE);
+            chaseStart=chaseLast=ronin.position();stage=25;age=0;scene("native-chase");return;
+        }
         if(Boolean.getBoolean("gv2.roninInteractionsOnly")){
             target.discard();
             checks.addAll(RecolorRecipeChecks.verify(server,level,player));
@@ -147,6 +158,7 @@ public final class RoninFixture implements ModInitializer {
         require(state != null, "native Ronin has runtime controller");
         if(stage==22){tour(state);return;}
         age++;
+        if(stage>=25){nativeChase(state);return;}
         switch (stage) {
             case 0 -> {
                 if (age < 25) return;
@@ -283,7 +295,7 @@ public final class RoninFixture implements ModInitializer {
                 state.enter(Ronin.Phase.MELEE); next();
             }
             case 11 -> {
-                require(state.phase == Ronin.Phase.CHASE, "distant target starts Naruto chase");
+                require(state.phase == Ronin.Phase.CHASE, "distant target starts native chase");
                 require(ronin.getTarget() == target, "chase retains aggro outside twenty blocks");
                 require(ronin.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(Govnoshevanie2.id("ronin_chase")), "chase adds forty-percent speed modifier");
                 scene("chase"); next();
@@ -357,6 +369,52 @@ public final class RoninFixture implements ModInitializer {
             } }
             case 24 -> {if(age>=19){require(ronin.deathTime>=18,"native death animation remains visible before entity removal");finish(null);}}
             default -> throw new AssertionError("unknown stage");
+        }
+    }
+    private void nativeChase(Ronin.State state) throws Exception {
+        if(stage==28){
+            if(age<65)return;
+            require(java.util.Arrays.stream(new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD,net.minecraft.world.entity.EquipmentSlot.CHEST,net.minecraft.world.entity.EquipmentSlot.LEGS,net.minecraft.world.entity.EquipmentSlot.FEET})
+                    .allMatch(slot->AdvancedArmor.enabled(player.getItemBySlot(slot),AdvancedArmor.Ability.TRANSFER)),"real client icon click enables transfer on all worn armor");
+            finish(null);return;
+        }
+        Vec3 aim=(stage==25?ronin.getEyePosition():ronin.position().add(0,.512,0)).subtract(player.getEyePosition());
+        float yaw=(float)Math.toDegrees(Math.atan2(-aim.x,aim.z));
+        float pitch=(float)-Math.toDegrees(Math.atan2(aim.y,aim.horizontalDistance()));
+        player.setYRot(yaw);player.setXRot(pitch);Files.writeString(work.resolve("camera.txt"),yaw+","+pitch);
+        if(stage==25){
+            chaseTravel=Math.max(chaseTravel,ronin.position().distanceTo(chaseStart));
+            chaseMaxStep=Math.max(chaseMaxStep,ronin.position().distanceTo(chaseLast));chaseLast=ronin.position();
+            require(state.target==player&&ronin.getTarget()==player,"native chase retains the staring survival player");
+            if(state.phase==Ronin.Phase.CHASE)checkSpeed(1.4);
+            if(state.phase==Ronin.Phase.MELEE){
+                require(chaseTravel>20&&chaseMaxStep<1.5,"native AI walks more than twenty blocks continuously, without teleports");
+                ronin.setNoAi(true);ronin.setDeltaMovement(Vec3.ZERO);
+                var at=ronin.blockPosition();
+                for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++){
+                    var p=new BlockPos(at.getX()+x,160,at.getZ()+z);floor.putIfAbsent(p,level.getBlockState(p));
+                    level.setBlock(p,Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS,4),2);
+                }
+                ronin.setPos(ronin.getX(),160.5,ronin.getZ());
+                testWarning=RoninTelegraph.circle(ronin,4);testWarning.opacity(1);testWarning.tick(0);
+                stage=26;age=0;scene("raised-circle");
+            }else if(age>180)throw new AssertionError("native chase stalls at "+ronin.position());
+        }else{
+            testWarning.tick(age);
+            if(age<25)return;
+            if(stage==26){
+                testWarning.close();
+                testWarning=RoninTelegraph.rectangle(ronin,ronin.position(),player.position().subtract(ronin.position()).multiply(2,0,2),4);
+                testWarning.progress(1);testWarning.tick(0);stage=27;age=0;scene("raised-rectangle");
+            }else{
+                checks.add("circle and dash rectangle render over four layers of snow");testWarning.close();testWarning=null;
+                for(var slot:java.util.List.of(net.minecraft.world.entity.EquipmentSlot.HEAD,net.minecraft.world.entity.EquipmentSlot.CHEST,net.minecraft.world.entity.EquipmentSlot.LEGS,net.minecraft.world.entity.EquipmentSlot.FEET))
+                    player.setItemSlot(slot,new ItemStack(Content.ADVANCED_ARMOR.get(slot)));
+                AdvancedArmor.toggle(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD),AdvancedArmor.Ability.NIGHT_VISION);
+                AdvancedArmor.toggle(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD),AdvancedArmor.Ability.TRANSFER);
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Content.ARMOR_CONFIGURATOR));
+                ArmorConfigurator.open(player);stage=28;age=0;scene("armor-configurator");
+            }
         }
     }
     private void tour(Ronin.State state) throws Exception {
@@ -501,7 +559,7 @@ public final class RoninFixture implements ModInitializer {
         require(Math.abs(actual-ordinary*multiplier)<1e-8,multiplier>1?"chase retains forty-percent speed bonus":"melee speed is twenty percent below ordinary movement");
     }
     private void scene(String name) throws Exception {
-        if(ronin!=null){
+        if(ronin!=null&&!name.equals("native-chase")){
             double x=ronin.getX()+5,z=ronin.getZ()-7,y=ronin.getY()+.4;
             float yaw=(float)Math.toDegrees(Math.atan2(5,7)),pitch=(float)Math.toDegrees(Math.atan2(.52,Math.sqrt(74)));
             player.teleportTo(level,x,y,z,Set.of(),yaw,pitch,false);
@@ -516,6 +574,7 @@ public final class RoninFixture implements ModInitializer {
     private void finish(Throwable failure) {
         if (done) return; done = true;
         try {
+            if(testWarning!=null)testWarning.close();
             if (ronin != null) { RoninClones.get(level).retire(level, ronin.getUUID()); Ronin.state(ronin).close(); }
             for (var entity : spawned) entity.discard();
             if (level != null) {

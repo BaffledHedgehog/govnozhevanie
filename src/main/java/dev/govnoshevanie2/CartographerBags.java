@@ -241,6 +241,38 @@ public final class CartographerBags {
         return data;
     }
 
+    /** Bag maps in cells currently intersecting a tracking target, using each storage's cached cell index. */
+    static List<StoredMap> visibleMaps(ServerPlayer player, List<SurveillanceCameras.Link> targets) {
+        if (targets.isEmpty()) return List.of();
+        var result = new LinkedHashMap<net.minecraft.world.level.saveddata.maps.MapId, StoredMap>();
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack bag = inventory.getItem(slot);
+            if (!bag.is(Content.CARTOGRAPHER_BAG)) continue;
+            id(bag).ifPresent(uuid -> {
+                Storage data = storage(player.level(), uuid);
+                Map<Cell, List<StoredMap>> index = data.index();
+                for (SurveillanceCameras.Link target : targets) {
+                    var loaded = SurveillanceCameras.loadedTarget(target);
+                    var dimension = loaded == null ? target.position().dimension() : loaded.level().dimension();
+                    if (!dimension.equals(player.level().dimension())) continue;
+                    double x = loaded == null ? target.position().pos().getX() + 0.5 : loaded.getX();
+                    double z = loaded == null ? target.position().pos().getZ() + 0.5 : loaded.getZ();
+                    for (int scale = 0; scale <= 4; scale++) {
+                        int width = 128 << scale;
+                        Cell cell = new Cell(dimension, scale, Math.floorDiv((int) Math.floor(x) + 64, width),
+                                Math.floorDiv((int) Math.floor(z) + 64, width));
+                        for (StoredMap map : index.getOrDefault(cell, List.of())) {
+                            var mapId = map.stack().get(DataComponents.MAP_ID);
+                            if (mapId != null) result.putIfAbsent(mapId, map);
+                        }
+                    }
+                }
+            });
+        }
+        return List.copyOf(result.values());
+    }
+
     /** One native terrain update per carrier/tick, shared fairly across bags and map scales. */
     private static void updateCarriedMaps(Session session) {
         ServerPlayer player = session.carrier;

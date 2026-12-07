@@ -1,0 +1,112 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/armor_configurator_night_vision_on.png",
+      "height": 20,
+      "ascent": 17,
+      "chars": [
+        "\ue220"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/armor_configurator_night_vision_off.png",
+      "height": 20,
+      "ascent": 17,
+      "chars": [
+        "\ue230"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/armor_configurator_reacting_spyglass_on.png",
+      "height": 18,
+      "ascent": 15,
+      "chars": [
+        "\ue221"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/armor_configurator_reacting_spyglass_off.png",
+      "height": 18,
+      "ascent": 15,
+      "chars": [
+        "\ue231"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/armor_configurator_dragon_chestplate_on.png",
+      "height": 18,
+      "ascent": 15,
+      "chars": [
+        "\ue222"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/armor_configurator_dragon_chestplate_off.png",
+      "height": 18,
+      "ascent": 15,
+      "chars": [
+        "\ue232"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/armor_configurator_elytra_on.png",
+      "height": 18,
+      "ascent": 15,
+      "chars": [
+        "\ue223"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/armor_configurator_elytra_off.png",
+      "height": 18,
+      "ascent": 15,
+      "chars": [
+        "\ue233"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/armor_configurator_totem_on.png",
+      "height": 18,
+      "ascent": 15,
+      "chars": [
+        "\ue224"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/armor_configurator_totem_off.png",
+      "height": 18,
+      "ascent": 15,
+      "chars": [
+        "\ue234"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/armor_configurator_unreachable_gem_on.png",
+      "height": 18,
+      "ascent": 15,
+      "chars": [
+        "\ue225"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/armor_configurator_unreachable_gem_off.png",
+      "height": 18,
+      "ascent": 15,
+      "chars": [
+        "\ue235"
+      ]
+    }
+  ]
+}
