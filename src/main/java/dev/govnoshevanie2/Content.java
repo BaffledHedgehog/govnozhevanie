@@ -33,6 +33,8 @@ import java.util.Set;
 
 /** Register new daily content here; all visual/network conversion stays in reusable types. */
 public final class Content {
+    public static final ResourceKey<net.minecraft.world.item.enchantment.Enchantment> MAGIC_PROTECTION =
+            ResourceKey.create(Registries.ENCHANTMENT, Govnoshevanie2.id("magic_protection"));
     public static final Block ORE = block("serenotenous_ore",
             p -> new TexturedBlock(p.randomTicks(), "serenotenous_ore", OreMovement.HOST_BLOCKS, "serenotenous_ore_reacting"));
     public static final Item ORE_ITEM = blockItem("serenotenous_ore", ORE);

@@ -1,4 +1,6 @@
 {
+  "failures": [],
+  "status": "PASS",
   "checks": [
     "native Sharpness, Power, and Knockback add positive values",
     "native Density and Breach have separate offensive enchantment components",
@@ -148,8 +150,6 @@
     "Sweeping Edge bonus is reduced per secondary victim while native attack base and other ratio modifiers remain at 4 pieces",
     "actual native sweep applies only the resisted enchantment ratio against secondary target at 4 pieces"
   ],
-  "failures": [],
-  "status": "PASS",
-  "tested_mod_sha256": "33aa158dec21ecce74646666abec82ade95d6dcc78f0229b0568ff101e51fe0b",
+  "tested_mod_sha256": "369c1f4d86931c65bb3f92e6943c80b98acf72cbac6e1b4cffadeb8537c666b7",
   "world_and_ledger_saved": true
 }

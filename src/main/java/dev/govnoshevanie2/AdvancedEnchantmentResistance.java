@@ -4,6 +4,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -30,9 +31,16 @@ public final class AdvancedEnchantmentResistance {
         return stack.getItem() instanceof AdvancedArmor.Piece piece && piece.slot == slot ? 1 : 0;
     }
 
-    /** Remaining share of enchantment bonuses after one fifth per correctly worn piece. */
+    /** Each advanced piece and worn Magic Protection level adds one fifth, capped at full resistance. */
     public static float scale(Entity entity) {
-        return 1.0F - Math.min(4, wornPieces(entity)) * 0.2F;
+        if (!(entity instanceof net.minecraft.world.entity.LivingEntity living)) return 1;
+        int protection = wornPieces(entity);
+        var enchantment = living.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Content.MAGIC_PROTECTION);
+        for (var slot : EquipmentSlotGroup.ARMOR) {
+            protection += Math.min(5, EnchantmentHelper.getItemEnchantmentLevel(enchantment, living.getItemBySlot(slot)));
+            if (protection >= 5) return 0;
+        }
+        return 1.0F - protection * 0.2F;
     }
 
     public static float delta(Entity target, float base, float enchanted) {
