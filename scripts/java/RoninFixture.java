@@ -105,7 +105,7 @@ public final class RoninFixture implements ModInitializer {
         ronin = level.getEntitiesOfClass(Enderman.class, new AABB(-16, 160, -16, 32, 164, 32), Ronin::isRonin).getFirst();
         spawned.add(ronin); anchor = ronin.position();
         ronin.setNoAi(true);
-        require(ronin.getMaxHealth() == 200 && ronin.getHealth() == 200, "summon guarantees 200-health Ronin");
+        require(ronin.getMaxHealth() == 240 && ronin.getHealth() == 240, "summon guarantees 240-health Ronin");
         var completions = server.getCommands().getDispatcher().getCompletionSuggestions(
                 server.getCommands().getDispatcher().parse("summon gv2:ro", server.createCommandSourceStack())).join();
         require(completions.getList().stream().anyMatch(x -> x.getText().equals("gv2:ronin")), "native summon tab completion");
@@ -312,7 +312,7 @@ public final class RoninFixture implements ModInitializer {
             case 18 -> {
                 if(state.phase!=Ronin.Phase.DASH_CHARGE)return;
                 require(age==3,"circular slash lasts three ticks before retreat counter");
-                require(Math.abs(beforeSlashHealth-target.getHealth()-20)<.001,"circular slash deals twenty damage without armor");
+                require(Math.abs(beforeSlashHealth-target.getHealth()-50)<.001,"circular slash deals fifty damage without armor");
                 Vec3 away=beforeRetreat.subtract(target.position()).multiply(1,0,1).normalize();
                 double backward=ronin.position().subtract(beforeRetreat).dot(away);
                 require(backward>3.5&&backward<4.5,"slash teleports four blocks away from the target before dash");
@@ -459,7 +459,7 @@ public final class RoninFixture implements ModInitializer {
         var reload = EntityTypes.ENDERMAN.create(level,EntitySpawnReason.COMMAND);
         reload.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,level.registryAccess(),savedRonin.buildResult()));
         Ronin.prepareTracking(reload);
-        require(Ronin.isRonin(reload) && reload.getHealth() == ronin.getHealth() && reload.getMaxHealth() == 200,
+        require(Ronin.isRonin(reload) && reload.getHealth() == ronin.getHealth() && reload.getMaxHealth() == 240,
                 "NBT reload preserves Ronin selection and actual health");
         require(reload.getPersistentAngerTarget()!=null && reload.getPersistentAngerTarget().matches(player)
                 && Ronin.state(reload).target==player,"native NBT save/load preserves Ronin aggro target");

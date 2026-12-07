@@ -103,8 +103,8 @@ public final class DiscoveryRoninProbe implements ModInitializer {
     }
     void ronin() {
         var selected = enderman(world, 0, 0); Ronin.prepareTracking(selected);
-        require(Ronin.isRonin(selected) && selected.getMaxHealth() == 200 && selected.getHealth() == 200 && selected.getTarget() == null,
-                "native zero-percentile roll selects a neutral 200-HP Ronin at the origin");
+        require(Ronin.isRonin(selected) && selected.getMaxHealth() == 240 && selected.getHealth() == 240 && selected.getTarget() == null,
+                "native zero-percentile roll selects a neutral 240-HP Ronin at the origin");
         var ordinary = enderman(world, 0, 1); Ronin.prepareTracking(ordinary);
         require(!Ronin.isRonin(ordinary), "origin roll one remains ordinary: base threshold is one percent");
         ordinary.setPos(100_000, 80, 0); ordinary.getRandom().setSeed(seed(0)); Ronin.prepareTracking(ordinary);
@@ -119,11 +119,11 @@ public final class DiscoveryRoninProbe implements ModInitializer {
         selected.setHealth(61); var stored = save(selected);
         var restored = enderman(world, 0, 99); restored.load(TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), stored));
         Ronin.prepareTracking(restored);
-        require(Ronin.isRonin(restored) && restored.getHealth() == 61 && restored.getMaxHealth() == 200,
+        require(Ronin.isRonin(restored) && restored.getHealth() == 61 && restored.getMaxHealth() == 240,
                 "native entity NBT reload preserves selection and current health");
         var forced = enderman(world, 0, 99); var tag = new CompoundTag(); Ronin.prepareSummon(tag);
         forced.load(TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), tag)); Ronin.prepareTracking(forced);
-        require(Ronin.isRonin(forced) && forced.getMaxHealth() == 200, "explicit summon selection still bypasses random failure");
+        require(Ronin.isRonin(forced) && forced.getMaxHealth() == 240, "explicit summon selection still bypasses random failure");
         var clone = enderman(world, 0, 99); var cloneTag = new CompoundTag(); Ronin.prepareCloneSummon(cloneTag);
         clone.load(TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), cloneTag)); Ronin.prepareTracking(clone);
         require(Ronin.isClone(clone) && Ronin.isRonin(clone) && clone.getMaxHealth() == 1, "clone selection and one-HP stats remain unchanged");

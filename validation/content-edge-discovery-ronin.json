@@ -1,5 +1,4 @@
 {
-  "status": "PASS",
   "error": "",
   "checks": [
     "tick criteria no longer unlock unloading frame for a new player",
@@ -15,7 +14,7 @@
     "recipe and new one-time migration survive native player NBT reload without ingredients",
     "completed native advancement preserves recipe during first migration without held ingredients",
     "shared migration still discovers the spyglass from a held lens",
-    "native zero-percentile roll selects a neutral 200-HP Ronin at the origin",
+    "native zero-percentile roll selects a neutral 240-HP Ronin at the origin",
     "origin roll one remains ordinary: base threshold is one percent",
     "a saved negative decision is not rerolled after moving or retracking",
     "five-thousand-block threshold is six percent in minecraft:overworld",
@@ -26,6 +25,7 @@
     "explicit summon selection still bypasses random failure",
     "clone selection and one-HP stats remain unchanged"
   ],
-  "tested_mod_sha256": "d23da80683df865a592fd5d0870945b242c3cddd0cae23970a8ac8ca63525064",
+  "status": "PASS",
+  "tested_mod_sha256": "4ecc0de90070a24ea44e3ec3e3e96446f611fcc846ae5b070425f15095823f6a",
   "world_and_ledger_saved": true
 }

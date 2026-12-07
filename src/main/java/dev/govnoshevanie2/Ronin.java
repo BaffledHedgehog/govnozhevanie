@@ -50,6 +50,7 @@ public final class Ronin {
     private static final AttachmentType<State> RUNTIME = AttachmentRegistry.create(Govnoshevanie2.id("ronin_runtime"));
     private static final Identifier CHASE_SPEED = Govnoshevanie2.id("ronin_chase");
     private static final Identifier MELEE_SPEED = Govnoshevanie2.id("ronin_melee");
+    private static final Identifier MELEE_DAMAGE = Govnoshevanie2.id("ronin_melee_damage");
     private static final Identifier CLONE_SPEED = Govnoshevanie2.id("ronin_clone_speed");
     private static final UUID STANDALONE_CLONE = new UUID(0, 0);
     public enum Phase { IDLE, DRAW, STANCE, SLASH, DASH_CHARGE, DASH, STORM, CHASE, MELEE, ORBIT, RECOVERY_MELEE }
@@ -71,11 +72,15 @@ public final class Ronin {
         if (!VARIANT.select(enderman)) return;
         var previous = state(enderman);
         if (previous != null) previous.close();
-        double maximum = isClone(enderman) ? 1 : 200;
+        double maximum = isClone(enderman) ? 1 : 240;
         float previousMaximum = enderman.getMaxHealth();
         float healthRatio = enderman.getHealth() / previousMaximum;
         VARIANT.health(enderman, maximum);
         if (previousMaximum != maximum) enderman.setHealth((float) maximum * Math.min(1, healthRatio));
+        var attack=enderman.getAttribute(Attributes.ATTACK_DAMAGE);
+        if(isClone(enderman))attack.removeModifier(MELEE_DAMAGE);
+        else if(!attack.hasModifier(MELEE_DAMAGE))attack.addPermanentModifier(new AttributeModifier(
+                MELEE_DAMAGE,.3,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         if (isClone(enderman)) {
             var speed = enderman.getAttribute(Attributes.MOVEMENT_SPEED);
             if (!speed.hasModifier(CLONE_SPEED)) speed.addPermanentModifier(new AttributeModifier(
@@ -340,7 +345,7 @@ public final class Ronin {
                 }
                 case SLASH -> {
                     swing = 1;
-                    if (age++ == 1) { RoninSounds.play(owner, Content.RONIN_EXECUTE); radiusDamage(20); }
+                    if (age++ == 1) { RoninSounds.play(owner, Content.RONIN_EXECUTE); radiusDamage(50); }
                     if (age >= 3) beginDash(false, true);
                 }
                 case DASH_CHARGE -> {

@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "checks": [
+    "fresh Ronin has 240 HP",
+    "ordinary attack modifier is thirty percent and never stacks on retracking",
+    "clone HP stays one",
+    "clone normal damage remains unchanged",
+    "old saved Ronin migrates 200 to 240 HP preserving injured health ratio",
+    "reloaded health and attack bonus are idempotent",
+    "native baseline Enderman melee hits unarmored target",
+    "native Ronin ordinary melee hits unarmored target",
+    "actual ordinary melee damage is thirty percent higher (baseline=7.0, boosted=9.099976, attributes=7.0/9.1)",
+    "execution circle deals exactly fifty damage (actual=50.0, phase=SLASH, age=2, owner=(8.5, 250.0, 8.5), target=(8.5, 250.0, 10.5), noAi=false)",
+    "native dash begins with rectangle warning",
+    "actual three-tick dash deals twenty damage once"
+  ],
+  "error": "",
+  "tested_mod_sha256": "4ecc0de90070a24ea44e3ec3e3e96446f611fcc846ae5b070425f15095823f6a",
+  "world_and_ledger_saved": true
+}
