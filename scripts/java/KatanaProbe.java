@@ -97,7 +97,7 @@ public final class KatanaProbe implements ModInitializer {
                             && player.getDeltaMovement().equals(Vec3.ZERO),
                     "native item cooldown blocks a second impulse");
 
-            checkSweepContact();
+            checkSweepContact(0);
             checkCombatFilters();
             checkIntersectionGeometry();
             checkLoot();
@@ -118,6 +118,13 @@ public final class KatanaProbe implements ModInitializer {
             ((net.minecraft.world.level.storage.ServerLevelData) level.getLevelData()).setGameTime(originalTime + 40);
             KatanaDash.tick(player);
             require(!player.shouldDiscardFriction(), "inertia restores previous friction at tick 40");
+            for(int i=0;i<160;i++)player.getCooldowns().tick();
+            player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Content.RONIN_KATANA));
+            player.getMainHandItem().enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS),5);
+            player.setPos(8.5,250,8.5);player.motion=Vec3.ZERO;player.setYRot(0);player.setXRot(0);
+            require(KatanaDash.use(player,InteractionHand.MAIN_HAND).consumesAction()&&KatanaDash.immune(player),"enchanted katana starts a fresh dash");
+            checkSweepContact(3); // Native Sharpness V contributes three raw damage before the ability nerf.
+
         } catch (Throwable failure) {
             failure.printStackTrace(); failures.add(failure.toString());
         } finally {
@@ -130,7 +137,7 @@ public final class KatanaProbe implements ModInitializer {
         }
     }
 
-    private void checkSweepContact() {
+    private void checkSweepContact(float enchantmentBonus) {
         player.setPos(8.5, 250, 8.5); player.motion = new Vec3(0, 0, 2);
         cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND); own(cow);
         cow.setPos(8.5, 250, 9.5); cow.setNoAi(true); cow.setNoGravity(true);
@@ -138,12 +145,13 @@ public final class KatanaProbe implements ModInitializer {
         level.addFreshEntity(cow);
         double before = cow.getHealth();
         var kinetic = Items.NETHERITE_SPEAR.getDefaultInstance().get(DataComponents.KINETIC_WEAPON);
-        float expected = (float) player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE)
-                + (int) Math.floor(40 * kinetic.damageMultiplier());
+        float expected = ((float) player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE)
+                + (int) Math.floor(40 * kinetic.damageMultiplier()) + enchantmentBonus) * .4F;
         KatanaDash.moved(player);
         player.setPos(8.5, 250, 10.5);
         KatanaDash.moved(player);
-        require(before - cow.getHealth() == expected, "swept dash contact deals native kinetic damage formula");
+        require(Math.abs(before-cow.getHealth()-expected)<1E-4, "dash contact including enchantment bonus is exactly forty percent of the original hit: bonus="+enchantmentBonus);
+        cow.discard();
     }
 
     private void checkCombatFilters() {

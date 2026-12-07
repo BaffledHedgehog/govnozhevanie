@@ -28,7 +28,7 @@
     "death_tilt_visible": false,
     "death_head_gap": 0.0,
     "hurt_overlay_seen_on_all_body_parts": false,
-    "native_chase_distance": 18.175791337786546,
+    "native_chase_distance": 18.17578505939651,
     "native_chase_position_updates": 35,
     "native_chase_max_step": 2.3333333333333357,
     "raised_circle_height": 0.5120000243186951,
@@ -36,6 +36,7 @@
     "configurator_rows": 5,
     "configurator_clickable_icons": 6,
     "configurator_transfer_all_acknowledged": true,
+    "configurator_done_closes_without_waiting": true,
     "error": null,
     "max_limb_displays": 22,
     "unique_warning_lines": 0,
@@ -62,11 +63,15 @@
     "head_body_gap": 0.0,
     "storm_katana_entities": 0,
     "maximum_katana_translation": 1.6374146938323975,
-    "maximum_katana_interpolation_span": 0.7576138973236084,
+    "maximum_katana_interpolation_span": 0.7779543399810791,
     "storm_flash_frames": 0,
     "premature_storm_flashes": 0,
     "sounds": {},
-    "real_axe_clicks": 0
+    "real_axe_clicks": 0,
+    "complete_icon_borders": {
+      "night_vision": 1,
+      "other_icons": 5
+    }
   },
   "world_and_ledger_saved": true
 }

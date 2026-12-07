@@ -1,4 +1,5 @@
 {
+  "status": "PASS",
   "checks": [
     "katana native main-hand attack damage is 10",
     "katana native main-hand attack speed is 1.8",
@@ -10,7 +11,7 @@
     "dash starts native item cooldown",
     "dash disables friction during inertia",
     "native item cooldown blocks a second impulse",
-    "swept dash contact deals native kinetic damage formula",
+    "dash contact including enchantment bonus is exactly forty percent of the original hit: bonus=0.0",
     "dash combat filter excludes item entities and armor stands",
     "dash combat filter includes players and mobs",
     "swept player body intersects a target along the movement segment",
@@ -152,9 +153,11 @@
     "dash immunity expires at tick 30",
     "native player damage is accepted starting at tick 30",
     "inertia friction remains disabled through tick 39",
-    "inertia restores previous friction at tick 40"
+    "inertia restores previous friction at tick 40",
+    "enchanted katana starts a fresh dash",
+    "dash contact including enchantment bonus is exactly forty percent of the original hit: bonus=3.0"
   ],
   "failures": [],
-  "status": "PASS",
+  "tested_mod_sha256": "effbedd525b257e471f8730332f4aec96074eaa7cb74f69e89147a4dc3dd3801",
   "world_and_ledger_saved": true
 }

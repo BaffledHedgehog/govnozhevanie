@@ -10,8 +10,8 @@
     "two native lethal hits: free totem then live spawn teleport; inventory/XP intact, no death/corpse path; persisted independent thirty-minute cooldowns",
     "one native actionbar combines dragon charge and zero reincarnation charges with a 30:00 timer"
   ],
-  "error": "",
   "status": "PASS",
-  "tested_mod_sha256": "6092568a0aad802aff420fc05fefe379e67d9f33a308bf87cbfc12cbe566af1a",
+  "error": "",
+  "tested_mod_sha256": "effbedd525b257e471f8730332f4aec96074eaa7cb74f69e89147a4dc3dd3801",
   "world_and_ledger_saved": true
 }

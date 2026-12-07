@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /** Run native spear contact combat with the casting sword, independently of the melee swing cooldown. */
 @Mixin(Player.class)
@@ -32,6 +33,11 @@ abstract class KatanaAttackMixin {
         var attack=KatanaDash.attack(player);
         return attack==null ? original.call(player,target,damage,source)
                 : EnchantmentHelper.modifyDamage(((ServerPlayer)player).level(),attack.weapon(),target,source,damage);
+    }
+    /** Scale the completed contact hit, including enchantments, only inside the dash scope. */
+    @ModifyArg(method="stabAttack",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/Entity;hurtOrSimulate(Lnet/minecraft/world/damagesource/DamageSource;F)Z"),index=1)
+    private float gv2$dashDamage(float damage) {
+        return KatanaDash.attack((Player)(Object)this)==null ? damage : damage * .4F;
     }
     @WrapOperation(method="stabAttack",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/player/Player;getAttackStrengthScale(F)F"))
     private float gv2$abilityEnchantScale(Player player,float partialTick,Operation<Float> original) {

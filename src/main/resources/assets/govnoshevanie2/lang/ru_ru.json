@@ -153,7 +153,7 @@
   "item.govnoshevanie2.ronin_katana": "Катана Техноронина",
   "item.govnoshevanie2.ronin_katana.description": "ПКМ: рывок и неуязвимость на 1,5 секунды.",
   "item.govnoshevanie2.ronin_katana.description.2": "Без трения 2 секунды. Перезарядка: 8 секунд.",
-  "item.govnoshevanie2.ronin_katana.description.3": "Касание на рывке наносит урон от скорости, как копьё.",
+  "item.govnoshevanie2.ronin_katana.description.3": "Урон от скорости в 2,5 раза слабее копья.",
   "text.govnoshevanie2.katana.cooldown": "%s",
   "text.govnoshevanie2.katana.ready": "Готов",
   "item.govnoshevanie2.blood_wand.description": "При удержании ПКМ:",

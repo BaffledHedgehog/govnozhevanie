@@ -27,7 +27,7 @@ public final class RoninClientProbe implements ClientModInitializer {
     private int nativeChaseUpdates;
     private double raisedCircleLift=Double.NaN,raisedRectangleLift=Double.NaN;
     private int configuratorIcons,configuratorRows;
-    private boolean configuratorClicked,configuratorGreen;
+    private boolean configuratorClicked,configuratorGreen,configuratorDoneClicked,configuratorClosed;
     private int runChecks, meleeGripChecks;
     private boolean poseTour;
     private int meshChecks;
@@ -62,6 +62,7 @@ public final class RoninClientProbe implements ClientModInitializer {
         if(stage>=3&&Files.exists(work.resolve("done.txt"))&&interactionsOnly){
             stop(client,heartClicks==32?null:"incomplete native axe click matrix");return;
         }
+        if(scene.equals("armor-configurator")&&client.gui.screen() instanceof net.minecraft.client.gui.screens.dialog.WaitingForResponseScreen){stop(client,"configurator entered the blocking waiting screen");return;}
         if(client.player!=null&&client.player.isDeadOrDying()){client.player.respawn();return;}
         ServerData server = client.getCurrentServer();
         if (server != null) server.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
@@ -245,6 +246,7 @@ public final class RoninClientProbe implements ClientModInitializer {
                             throw new IllegalStateException("dash bands and border must share the raised plane");
                 }
             }
+            if(scene.equals("armor-configurator")&&configuratorDoneClicked&&client.gui.screen()==null)configuratorClosed=true;
             if(scene.equals("armor-configurator")&&client.gui.screen() instanceof net.minecraft.client.gui.screens.dialog.DialogScreen<?> dialog){
                 int[] icons={0},rows={0};net.minecraft.network.chat.ClickEvent[] transfer={null};
                 for(var widget:dialogWidgets(client.gui.screen()))if(widget instanceof net.minecraft.client.gui.components.AbstractStringWidget textWidget){
@@ -264,6 +266,14 @@ public final class RoninClientProbe implements ClientModInitializer {
                 }
                 configuratorIcons=Math.max(configuratorIcons,icons[0]);configuratorRows=Math.max(configuratorRows,rows[0]);
                 if(sceneAge>=20&&!configuratorClicked&&transfer[0]!=null){configuratorClicked=true;dialog.runAction(java.util.Optional.of(transfer[0]));}
+                if(sceneAge>=45&&configuratorGreen&&!configuratorDoneClicked){
+                    for(var widget:dialogWidgets(client.gui.screen()))if(widget instanceof net.minecraft.client.gui.components.Button button
+                            && button.getMessage().getString().equals(Component.translatable("gui.done").getString())){
+                        configuratorDoneClicked=client.gui.screen().mouseClicked(new net.minecraft.client.input.MouseButtonEvent(
+                                button.getX()+button.getWidth()/2.0,button.getY()+button.getHeight()/2.0,
+                                new net.minecraft.client.input.MouseButtonInfo(1,0)),false);break;
+                    }
+                }
                 if(sceneAge==35&&configuratorGreen)Screenshot.grab(client.gameDirectory,"armor-configurator-enabled.png",client.gameRenderer.mainRenderTarget(),1,result->{});
             }
             if(scene.equals("pick-hit")&&hurtParts==10){
@@ -281,8 +291,8 @@ public final class RoninClientProbe implements ClientModInitializer {
         } catch(Throwable failure) { stop(client,failure.toString()); }
     }
     private void stop(Minecraft client,String error) {
-        if(error==null&&scenes.contains("armor-configurator")&&(configuratorIcons!=6||configuratorRows!=5||!configuratorClicked||!configuratorGreen))
-            error="one armor dialog must show five rows, six clickable native icons and acknowledge transfer-all";
+        if(error==null&&scenes.contains("armor-configurator")&&(configuratorIcons!=6||configuratorRows!=5||!configuratorClicked||!configuratorGreen||!configuratorDoneClicked||!configuratorClosed))
+            error="one armor dialog must acknowledge transfer-all and close Done without a waiting screen";
         if(error==null&&scenes.contains("native-chase")&&(nativeChaseTravel<8||nativeChaseUpdates<8||nativeChaseMaxStep>2.5))
             error="client did not observe continuous native pursuit: distance="+nativeChaseTravel+" updates="+nativeChaseUpdates+" step="+nativeChaseMaxStep;
         if(error==null&&scenes.contains("raised-circle")&&(Math.abs(raisedCircleLift-.512)>.001||Math.abs(raisedRectangleLift-.514)>.001||Double.isNaN(raisedCircleLift)||Double.isNaN(raisedRectangleLift)))
@@ -304,6 +314,7 @@ public final class RoninClientProbe implements ClientModInitializer {
             if(!Double.isNaN(raisedRectangleLift))report.put("raised_rectangle_height",raisedRectangleLift);
             report.put("configurator_rows",configuratorRows);report.put("configurator_clickable_icons",configuratorIcons);
             report.put("configurator_transfer_all_acknowledged",configuratorClicked&&configuratorGreen);
+            report.put("configurator_done_closes_without_waiting",configuratorDoneClicked&&configuratorClosed);
             report.put("error",error);report.put("max_limb_displays",maxParts);report.put("unique_warning_lines",warnings.size());
             report.put("unique_katanas",swords.size());report.put("vanilla_math_checked",vanillaMathChecked);
             report.put("native_run_checks",runChecks);report.put("native_melee_grip_checks",meleeGripChecks);report.put("native_katana_scale",katanaScaleChecked);

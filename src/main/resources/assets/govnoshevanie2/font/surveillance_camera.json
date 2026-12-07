@@ -4,7 +4,7 @@
       "type": "bitmap",
       "file": "govnoshevanie2:font/surveillance_camera_eye.png",
       "height": 16,
-      "ascent": 12,
+      "ascent": 11,
       "chars": [
         "\ue240"
       ]
@@ -13,7 +13,7 @@
       "type": "bitmap",
       "file": "govnoshevanie2:font/surveillance_camera_card.png",
       "height": 16,
-      "ascent": 12,
+      "ascent": 11,
       "chars": [
         "\ue241"
       ]

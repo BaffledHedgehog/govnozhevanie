@@ -12,8 +12,10 @@ import net.minecraft.nbt.*;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
+import net.minecraft.network.protocol.common.ClientboundClearDialogPacket;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.server.dialog.*;
+import net.minecraft.server.dialog.action.StaticAction;
 import net.minecraft.server.level.*;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.*;
@@ -116,8 +118,13 @@ public final class AdvancedArmorProbe implements ModInitializer {
         },Style.EMPTY);
         return count[0];
     }
+    private Optional<Tag> donePayload(){
+        var action=(StaticAction)dialog().action().action().orElseThrow();
+        if(action.value() instanceof ClickEvent.Custom custom)return custom.payload().map(tag->(Tag)tag);
+        return Optional.empty();
+    }
     private void checkDialog(){
-        player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Content.ARMOR_CONFIGURATOR));ArmorConfigurator.open(player);require(clickableIcons()==6,"one dialog has five equipped-piece icons and one all-armor icon");
+        player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Content.ARMOR_CONFIGURATOR));ArmorConfigurator.open(player);require(dialog().common().afterAction()==DialogAction.NONE,"dialog does not enter native wait-for-response state");require(clickableIcons()==6,"one dialog has five equipped-piece icons and one all-armor icon");
         var helm=player.getItemBySlot(EquipmentSlot.HEAD);var request=payload("NIGHT_VISION");ArmorConfigurator.handle(player,request);require(AdvancedArmor.enabled(helm,AdvancedArmor.Ability.NIGHT_VISION),"live inline icon toggles equipped item");
         var forged=((CompoundTag)request.orElseThrow()).copy();forged.putString("nonce","wrong");ArmorConfigurator.handle(player,Optional.of(forged));require(AdvancedArmor.enabled(helm,AdvancedArmor.Ability.NIGHT_VISION),"forged nonce ignored");
         AdvancedArmor.toggle(player.getItemBySlot(EquipmentSlot.CHEST),AdvancedArmor.Ability.TRANSFER);
@@ -135,6 +142,18 @@ public final class AdvancedArmorProbe implements ModInitializer {
                 && !AdvancedArmor.enabled(player.getItemBySlot(EquipmentSlot.LEGS),AdvancedArmor.Ability.TRANSFER),"stale aggregate click refreshes without toggling remaining pieces");
         request=payload("NIGHT_VISION");var helmetReplacement=new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.HEAD));player.setItemSlot(EquipmentSlot.HEAD,helmetReplacement);
         ArmorConfigurator.handle(player,request);require(!AdvancedArmor.enabled(helmetReplacement,AdvancedArmor.Ability.NIGHT_VISION),"stale per-piece click cannot alter replacement item");
+        request=payload("NIGHT_VISION");player.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);ArmorConfigurator.handle(player,request);
+        require(!AdvancedArmor.enabled(helmetReplacement,AdvancedArmor.Ability.NIGHT_VISION)&&dialog().common().afterAction()==DialogAction.NONE,"missing configurator tool ignores ability click without waiting or mutation");
+        long beforeExpiry=player.level().getServer().overworld().getGameTime();
+        var levelData=(net.minecraft.world.level.storage.ServerLevelData)player.level().getServer().overworld().getLevelData();
+        try{
+            levelData.setGameTime(beforeExpiry+1201);
+            ArmorConfigurator.handle(player,payload("NIGHT_VISION"));
+            require(!AdvancedArmor.enabled(helmetReplacement,AdvancedArmor.Ability.NIGHT_VISION),"expired request cannot mutate equipment");
+            ArmorConfigurator.handle(player,donePayload());
+            require(packets.sent.stream().anyMatch(ClientboundClearDialogPacket.class::isInstance),"Done clears an expired dialog even without the configurator in hand");
+        }finally{levelData.setGameTime(beforeExpiry);}
+        player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Content.ARMOR_CONFIGURATOR));
         player.setItemSlot(EquipmentSlot.FEET,new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.FEET)));
         AdvancedArmor.tick(player);checks.add("one inline-icon dialog toggles full and partial transfer states, ignores ordinary gear, and rejects forged or stale clicks");
     }

@@ -153,7 +153,7 @@
   "item.govnoshevanie2.ronin_katana": "Technoronin's Katana",
   "item.govnoshevanie2.ronin_katana.description": "Use: dash with 1.5 seconds of invulnerability.",
   "item.govnoshevanie2.ronin_katana.description.2": "No friction for 2 seconds. Cooldown: 8 seconds.",
-  "item.govnoshevanie2.ronin_katana.description.3": "Dash contact deals spear damage based on speed.",
+  "item.govnoshevanie2.ronin_katana.description.3": "Dash contact deals 40% of speed-based spear damage.",
   "text.govnoshevanie2.katana.cooldown": "%s",
   "text.govnoshevanie2.katana.ready": "Ready",
   "item.govnoshevanie2.blood_wand.description": "Hold use: after one second, creates attack circles around the aim point.",

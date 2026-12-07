@@ -39,6 +39,7 @@ with zipfile.ZipFile(CLIENT) as jar:
             border += [target.getpixel((0,y)) for y in range(1,target.height-1)] + [target.getpixel((target.width-1,y)) for y in range(1,target.height-1)]
             assert all(pixel == color for pixel in border), f'{filename}: bad {suffix} border'
             assert row['height'] == src.height+2, f'{filename}: font provider scales source'
+            assert 7-row['ascent']+row['height']/2 == 4, f'{filename}: icon is not centered on the text line'
     camera_font = json.loads((ROOT / 'src/main/resources/assets/govnoshevanie2/font/surveillance_camera.json').read_text(encoding='utf-8'))['providers']
     assert len(camera_font) == 2, 'surveillance font must contain eye and access-card glyphs'
     camera_by_glyph = {row['chars'][0]: row for row in camera_font}
@@ -53,5 +54,6 @@ with zipfile.ZipFile(CLIENT) as jar:
     for glyph,row in camera_by_glyph.items():
         filename = Path(row['file'].split(':',1)[1]).name
         assert row['height'] == 16 and (camera_textures / filename).is_file(), 'surveillance glyph source missing or scaled'
+        assert 7-row['ascent']+row['height']/2 == 4, 'surveillance icon is not centered on the text line'
     print('PASS: six source sprites each have exact unchanged inner pixels, +2 dimensions, and red/green one-pixel borders')
     print('PASS: surveillance eye/card glyphs are 16x16; card PNG is an exact byte copy')

@@ -8,8 +8,10 @@ import net.minecraft.core.Holder;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.*;
 import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
+import net.minecraft.network.protocol.common.ClientboundClearDialogPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.dialog.*;
+import net.minecraft.server.dialog.action.StaticAction;
 import net.minecraft.server.dialog.body.*;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
@@ -43,10 +45,10 @@ public final class ArmorConfigurator extends SimplePolymerItem {
         var data=new CompoundTag();data.putString("nonce",session.nonce());data.putString("action",action);if(slot!=null)data.putString("slot",slot.getName());
         return new ClickEvent.Custom(ACTION,Optional.of(data));
     }
-    private static ActionButton exit(){return new ActionButton(new CommonButtonData(Component.translatable("gui.done"),150),Optional.empty());}
-    private static void show(ServerPlayer player,Component title,List<DialogBody> body){
-        var common=new CommonDialogData(title,Optional.empty(),true,false,DialogAction.WAIT_FOR_RESPONSE,body,List.of());
-        player.connection.send(new ClientboundShowDialogPacket(Holder.direct(new NoticeDialog(common,exit()))));
+    private static ActionButton exit(Session session){return new ActionButton(new CommonButtonData(Component.translatable("gui.done"),150),Optional.of(new StaticAction(click(session,"close",null))));}
+    private static void show(ServerPlayer player,Session session,Component title,List<DialogBody> body){
+        var common=new CommonDialogData(title,Optional.empty(),true,false,DialogAction.NONE,body,List.of());
+        player.connection.send(new ClientboundShowDialogPacket(Holder.direct(new NoticeDialog(common,exit(session)))));
     }
     private static Component icon(String glyph,String tooltip,Session session,String action,EquipmentSlot slot){
         return Component.literal(glyph).withStyle(style->style.withFont(new FontDescription.Resource(Govnoshevanie2.id("armor_configurator")))
@@ -64,6 +66,8 @@ public final class ArmorConfigurator extends SimplePolymerItem {
                 String glyph=String.valueOf((char)((enabled?0xE220:0xE230)+ability.ordinal()));
                 row.append(icon(glyph,"text.govnoshevanie2.armor_configurator.tooltip."+key,session,ability.name(),slot)).append(Component.literal(" "));
             }
+            // Native dialog scrolling clips glyphs above the first text widget.
+            if(body.isEmpty())row=Component.literal("\n").append(row);
             body.add(new PlainMessage(row,350));
         }
         if(!session.armor().isEmpty()){
@@ -72,13 +76,14 @@ public final class ArmorConfigurator extends SimplePolymerItem {
             row.append(icon(String.valueOf((char)(allOn?0xE225:0xE235)),"text.govnoshevanie2.armor_configurator.tooltip.transfer_all",session,"transfer_all",null));
             body.add(new PlainMessage(row,350));
         }else body.add(new PlainMessage(Component.translatable("text.govnoshevanie2.armor_configurator.empty"),200));
-        show(player,Component.translatable("item.govnoshevanie2.armor_configurator"),body);
+        show(player,session,Component.translatable("item.govnoshevanie2.armor_configurator"),body);
     }
     public static void handle(ServerPlayer player,Optional<Tag> payload){
         var session=SESSIONS.get(player);
-        if(session==null || !player.isAlive() || player.isRemoved() || !holding(player) || session.expires()<player.level().getServer().overworld().getGameTime()
-                || payload.isEmpty() || !(payload.get() instanceof CompoundTag tag) || !session.nonce().equals(tag.getStringOr("nonce","")))return;
+        if(session==null || payload.isEmpty() || !(payload.get() instanceof CompoundTag tag) || !session.nonce().equals(tag.getStringOr("nonce","")))return;
         String action=tag.getStringOr("action","");
+        if(action.equals("close")){SESSIONS.remove(player);player.connection.send(ClientboundClearDialogPacket.INSTANCE);return;}
+        if(!player.isAlive() || player.isRemoved() || !holding(player) || session.expires()<player.level().getServer().overworld().getGameTime())return;
         if(action.equals("transfer_all")){
             for(var slot:SLOTS){
                 var captured=session.armor().get(slot);var current=player.getItemBySlot(slot);

@@ -50,7 +50,7 @@ for p in (S/'mods').glob('*.jar'):
   if 'probe' in d.get('id','') or 'fixture' in d.get('id',''):
    disabled.append(d['id'])
  except KeyError:pass
-server=None
+server=None;check_started=time.time()
 server_properties=['-Dgv2.roninWork='+str(W),'-Dfabric.addMods='+str(serverprobe),'-Dfabric.debug.disableModIds='+','.join(disabled)]
 if any(flag in os.sys.argv for flag in ('--visual-only','--pose-tour','--belt-tour')):server_properties.append('-Dgv2.roninVisualOnly=true')
 if '--pose-tour' in os.sys.argv or '--belt-tour' in os.sys.argv:server_properties.append('-Dgv2.roninPoseTour=true')
@@ -77,7 +77,23 @@ finally:
   assert server.returncode==0 and 'Successfully drained database queue' in (W/'server.log').read_text(encoding='utf-8',errors='replace')
  main.write_bytes(old)
 if '--chase-check' in os.sys.argv:
+ from PIL import Image
+ frame=W/'game/screenshots/ronin-armor-configurator-12.png'
+ assert frame.exists() and frame.stat().st_mtime>=check_started,'missing current configurator frame'
+ image=Image.open(frame).convert('RGB');pixels=image.load()
+ borders={}
+ for color,size,label,expected in (((48,220,90),20,'night_vision',1),((242,54,54),18,'other_icons',5)):
+  found=0
+  for y in range(image.height-size+1):
+   for x in range(image.width-size+1):
+    if pixels[x,y]!=color or pixels[x+size-1,y]!=color:continue
+    if all(pixels[x+offset,y]==color and pixels[x+offset,y+size-1]==color
+           and pixels[x,y+offset]==color and pixels[x+size-1,y+offset]==color for offset in range(size)):
+     found+=1
+  assert found==expected,f'clipped {label} icon borders: {found}/{expected}'
+  borders[label]=found
  report={'server':json.loads((W/'server-result.json').read_text()),'client':json.loads((W/'client-result.json').read_text()),'world_and_ledger_saved':True}
+ report['client']['complete_icon_borders']=borders
  (ROOT/'validation/ronin-native-chase.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
  for name in ('native-chase','raised-circle','raised-rectangle','armor-configurator'):
   shot=W/('game/screenshots/ronin-'+name+'-12.png')
