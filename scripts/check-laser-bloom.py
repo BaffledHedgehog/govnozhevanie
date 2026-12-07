@@ -9,6 +9,7 @@ CLIENT=ROOT/'.tools/scope-render-client'
 JAVA=ROOT/'.tools/jdk-25.0.5+8/bin'
 WORK.mkdir(exist_ok=True)
 label=sys.argv[1] if len(sys.argv)>1 else 'current'
+crater='--crater' in sys.argv
 assert label.replace('-','').isalnum()
 cp=(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip('"')
 
@@ -30,13 +31,15 @@ def compile_probe(side,entry,source,classpath):
             z.writestr('assets/gv2_bloom_server/shaders/post/mask_view.fsh','#version 330\n#extension GL_ARB_separate_shader_objects : require\nlayout(location=0) in vec2 texCoord; uniform sampler2D MaskSampler;layout(location=0) out vec4 fragColor;void main(){fragColor=vec4(texture(MaskSampler,texCoord).rgb,1.0);}\n')
     return output
 
-server_probe=compile_probe('server','dev.govnoshevanie2.LaserBloomRegressionFixture',ROOT/'scripts/java/LaserBloomRegressionFixture.java',str(ROOT/'build/classes/java/main')+';'+cp)
+server_fixture='MeteorCraterRenderFixture' if crater else 'LaserBloomRegressionFixture'
+client_fixture='MeteorCraterRenderClient' if crater else 'LaserBloomRegressionClient'
+server_probe=compile_probe('server','dev.govnoshevanie2.'+server_fixture,ROOT/'scripts/java'/(server_fixture+'.java'),str(ROOT/'build/classes/java/main')+';'+cp)
 api=WORK/'regression-api';api.mkdir(exist_ok=True)
 with zipfile.ZipFile(next(Path('C:/Users/yarik_temp/AppData/Roaming/FreesmLauncher/instances/26.3/minecraft/mods').glob('fabric-api-*.jar'))) as z:
     for name in z.namelist():
         if name.startswith(('META-INF/jars/fabric-api-base-','META-INF/jars/fabric-lifecycle-events-v1-')) and name.endswith('.jar'):(api/Path(name).name).write_bytes(z.read(name))
 client_cp=(CLIENT/'classpath.txt').read_text().strip()+';'+';'.join(p.as_posix() for p in api.glob('*.jar'))
-client_probe=compile_probe('client','LaserBloomRegressionClient',ROOT/'scripts/java/LaserBloomRegressionClient.java',client_cp)
+client_probe=compile_probe('client',client_fixture,ROOT/'scripts/java'/(client_fixture+'.java'),client_cp)
 source=(CLIENT/'launch.py').read_text(encoding='utf-8').replace('127.0.0.1:25565','127.0.0.1:25577').replace('GV2RenderTest','GV2BloomCheck').replace("'-Xmx2G'","'-Xmx1200M'").replace('fov:1.0','fov:0.0')
 source=source.replace('args = [',"mods.append(str(work/'regression-client.jar'))\nimport sys\nsys.path.insert(0,str(project/'scripts'))\nfrom client_process import run_client\nargs = [",1)
 source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomWork='+str(work),'-Dgv2.bloomLabel="+label+"',",1)
@@ -45,9 +48,10 @@ for path in (WORK/'game/mods').glob('*.jar'):
     with zipfile.ZipFile(path) as z: client_disabled.append(json.loads(z.read('fabric.mod.json'))['id'])
 source=source.replace("'-Dfabric.addMods='",repr('-Dfabric.debug.disableModIds='+','.join(client_disabled))+",'-Dfabric.addMods='",1)
 source=source.replace('subprocess.call(args, cwd=game, stdout=output, stderr=subprocess.STDOUT)','run_client(args, cwd=game, stdout=output, stderr=subprocess.STDOUT,timeout=240)')
+if crater:source=source.replace('renderDistance:4','renderDistance:10').replace('timeout=240','timeout=600')
 source=source.replace("'--width', '960', '--height', '540'", "'--width', '"+os.environ.get('GV2_BLOOM_WIDTH','960')+"', '--height', '"+os.environ.get('GV2_BLOOM_HEIGHT','540')+"'")
 (WORK/'regression-launch.py').write_text(source,encoding='utf-8')
-for name in ('request.txt','ready.txt','client-result.json'):(WORK/name).unlink(missing_ok=True)
+for name in ('request.txt','ready.txt','client-result.json','crater-ready.txt','crater-captured.txt','crater-restored.txt'):(WORK/name).unlink(missing_ok=True)
 with socket.socket() as sock:assert sock.connect_ex(('127.0.0.1',25577))!=0,'Test port busy'
 main=SERVER/'mods/govnoshevanie2-0.1.0.jar';previous=main.read_bytes()
 disabled=['skinrestorer','lss']
@@ -67,7 +71,7 @@ try:
             time.sleep(1)
         else:raise TimeoutError('Server startup')
         flags=['--vanilla-renderer'] if '--vanilla-renderer' in sys.argv else ['--no-nvidium']
-        subprocess.run([sys.executable,str(WORK/'regression-launch.py'),*flags],cwd=WORK,timeout=260,check=True)
+        subprocess.run([sys.executable,str(WORK/'regression-launch.py'),*flags],cwd=WORK,timeout=620 if crater else 260,check=True)
         result=json.loads((WORK/'client-result.json').read_text())
         print(json.dumps(result,indent=2));assert result.get('error') is None
 finally:
@@ -76,7 +80,11 @@ finally:
         assert server.returncode==0 and 'Successfully drained database queue' in (WORK/'regression-server.log').read_text(encoding='utf-8',errors='replace')
     main.write_bytes(previous)
 print('World and Ledger saved; no test server remains.')
-if label.startswith('final'):
+if crater:
+    assert result.get('restored'),'crater fixture did not restore its footprint'
+    shutil.copyfile(WORK/'game/screenshots/meteor-crater-side.png',ROOT/'validation/meteor-crater.png')
+    (ROOT/'validation/meteor-crater-render.json').write_text(json.dumps({'client':result,'world_and_ledger_saved':True},indent=2)+'\n')
+elif label.startswith('final'):
     from PIL import Image
     import hashlib
     shots=WORK/'game/screenshots'
