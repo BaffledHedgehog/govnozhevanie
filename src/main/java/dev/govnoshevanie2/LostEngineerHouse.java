@@ -1,6 +1,8 @@
 package dev.govnoshevanie2;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.datafixers.util.Either;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -47,7 +49,8 @@ import java.util.regex.Pattern;
 
 /** Deterministic Nether house placement and a bounded header-only backfill for existing regions. */
 final class LostEngineerHouse {
-    private static final int CELL_BLOCKS = 2048;
+    private static final int CELL_BLOCKS = 512;
+    private static final int LEGACY_CELL_BLOCKS = 2048;
     private static final int CELL_CHUNKS = CELL_BLOCKS / 16;
     private static final int MAX_QUEUED = 16;
     private static final long PLACEMENT_INTERVAL_TICKS = 20;
@@ -167,7 +170,7 @@ final class LostEngineerHouse {
                     regionX = Integer.parseInt(name.group(1));
                     regionZ = Integer.parseInt(name.group(2));
                 } catch (NumberFormatException ignored) { continue; }
-                long cellX = Math.floorDiv(regionX, 4), cellZ = Math.floorDiv(regionZ, 4);
+                long cellX = regionX, cellZ = regionZ;
                 BlockPos candidate = candidate(scan.level.getSeed(), cellX, cellZ);
                 int chunkX = candidate.getX() >> 4, chunkZ = candidate.getZ() >> 4;
                 if (Math.floorDiv(chunkX, 32) != regionX || Math.floorDiv(chunkZ, 32) != regionZ) continue;
@@ -235,14 +238,24 @@ final class LostEngineerHouse {
     }
 
     static BlockPos candidate(long worldSeed, long cellX, long cellZ) {
+        return candidate(worldSeed, cellX, cellZ, CELL_BLOCKS);
+    }
+
+    private static BlockPos candidate(long worldSeed, long cellX, long cellZ, int cellBlocks) {
         long seed = worldSeed ^ mix(cellX * 0x9E3779B97F4A7C15L) ^ mix(cellZ * 0xC2B2AE3D27D4EB4FL);
         RandomSource random = RandomSource.create(mix(seed));
-        return new BlockPos(Math.toIntExact(cellX * CELL_BLOCKS + random.nextInt(CELL_BLOCKS)), 0,
-                Math.toIntExact(cellZ * CELL_BLOCKS + random.nextInt(CELL_BLOCKS)));
+        return new BlockPos(Math.toIntExact(cellX * cellBlocks + random.nextInt(cellBlocks)), 0,
+                Math.toIntExact(cellZ * cellBlocks + random.nextInt(cellBlocks)));
     }
 
     static boolean wasPlaced(ServerLevel level, long cellX, long cellZ) {
-        return level.getServer().overworld().getDataStorage().computeIfAbsent(Claims.TYPE).placed.contains(cellKey(cellX, cellZ));
+        return claims(level).placed.contains(cellKey(cellX, cellZ));
+    }
+
+    private static Claims claims(ServerLevel level) {
+        Claims claims = level.getServer().overworld().getDataStorage().computeIfAbsent(Claims.TYPE);
+        claims.migrate(level.getSeed());
+        return claims;
     }
 
     private static long cellKey(long cellX, long cellZ) {
@@ -264,7 +277,7 @@ final class LostEngineerHouse {
         var settings = new StructurePlaceSettings().setRotation(Rotation.NONE).setMirror(Mirror.NONE)
                 .setIgnoreEntities(false).setKnownShape(true);
         if (!template.placeInWorld(level, origin, origin, settings, RandomSource.create(seed), 2)) return false;
-        Claims claims = level.getServer().overworld().getDataStorage().computeIfAbsent(Claims.TYPE);
+        Claims claims = claims(level);
         claims.placed.add(cellKey);
         claims.setDirty();
         return true;
@@ -296,11 +309,28 @@ final class LostEngineerHouse {
         void cancel() { cancelled = true; if (job != null) job.cancel(true); }
     }
 
-    private static final class Claims extends SavedData {
-        static final Codec<Claims> CODEC = Codec.LONG.listOf().xmap(Claims::new, c -> List.copyOf(c.placed));
+    static final class Claims extends SavedData {
+        private static final Codec<Claims> REGIONS_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.LONG.listOf().fieldOf("regions").forGetter(c -> List.copyOf(c.placed)),
+                Codec.LONG.listOf().optionalFieldOf("legacy_cells", List.of()).forGetter(c -> List.copyOf(c.legacyCells))
+        ).apply(instance, Claims::new));
+        static final Codec<Claims> CODEC = Codec.either(REGIONS_CODEC, Codec.LONG.listOf()).xmap(
+                saved -> saved.map(c -> c, legacy -> new Claims(List.of(), legacy)), Either::left);
         static final SavedDataType<Claims> TYPE = new SavedDataType<>(Govnoshevanie2.id("lost_engineer_house_claims"), Claims::new, CODEC, DataFixTypes.LEVEL);
         final Set<Long> placed = new HashSet<>();
+        final Set<Long> legacyCells = new HashSet<>();
         Claims() {}
-        Claims(List<Long> saved) { placed.addAll(saved); }
+        Claims(List<Long> regions, List<Long> legacy) { placed.addAll(regions); legacyCells.addAll(legacy); }
+
+        /** Old keys are 2048-block cells, so convert their actual house positions, never the numerical keys. */
+        void migrate(long worldSeed) {
+            if (legacyCells.isEmpty()) return;
+            for (long cell : legacyCells) {
+                BlockPos house = candidate(worldSeed, ChunkPos.getX(cell), ChunkPos.getZ(cell), LEGACY_CELL_BLOCKS);
+                placed.add(cellKey(Math.floorDiv(house.getX(), CELL_BLOCKS), Math.floorDiv(house.getZ(), CELL_BLOCKS)));
+            }
+            legacyCells.clear();
+            setDirty();
+        }
     }
 }

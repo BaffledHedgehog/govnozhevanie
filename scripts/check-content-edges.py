@@ -39,7 +39,7 @@ try:
         phases=[]
         token=time.time_ns()//1000
         cell_x=64+(token%900);cell_z=-73-(token//900%900)
-        for phase in ('prepare','check'):
+        for phase in ('prepare','check','repeat'):
             phase_report=W/('content-edge-house-backfill-'+phase+'.json')
             phase_log=W/('content-edge-house-backfill-'+phase+'-server.log')
             if phase_report.exists():phase_report.unlink()
@@ -48,6 +48,7 @@ try:
                      '-Dgv2.edgeReport='+str(phase_report),'-Dgv2.houseCellX='+str(cell_x),'-Dgv2.houseCellZ='+str(cell_z),'-Dfabric.addMods='+str(fixture),
                      '-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','nogui']
             if phase=='prepare':command.insert(4,'-Dgv2.houseBackfillPrepare=true')
+            elif phase=='repeat':command.insert(4,'-Dgv2.houseBackfillRepeat=true')
             with phase_log.open('w',encoding='utf-8') as output:
                 server=subprocess.Popen(command,cwd=S,stdin=subprocess.PIPE,stdout=output,stderr=subprocess.STDOUT,creationflags=0x4000)
                 for i in range(300):
@@ -63,7 +64,7 @@ try:
                 server=None
         result={'status':'PASS' if all(p.get('status')=='PASS' for p in phases) else 'FAIL',
                 'checks':[check for phase_result in phases for check in phase_result.get('checks',[])],
-                'phases':{'prepare':phases[0],'startup_backfill':phases[1]},'world_and_ledger_saved':True}
+                'phases':{'prepare':phases[0],'startup_backfill':phases[1],'restart_idempotence':phases[2]},'world_and_ledger_saved':True}
         print(json.dumps({'mode':mode,'status':result['status'],'checks':len(result['checks'])}),flush=True)
         name='content-edge-'+mode+('-baseline' if '--baseline' in sys.argv else '')+'.json'
         (ROOT/'validation'/name).write_text(json.dumps(result,indent=2)+'\n')

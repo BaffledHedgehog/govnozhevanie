@@ -22,7 +22,18 @@
     "PASS scanner loaded candidate chunk only after selecting its saved region header slot",
     "PASS startup backfill replaced saved diamond with template roof",
     "PASS exactly one restored lost engineer exists in the placed house: 1",
-    "PASS automatic old-region scan placed house without a player/candidate visit"
+    "PASS automatic old-region scan placed house without a player/candidate visit",
+    "PASS Nether level exists",
+    "PASS expected supplied 13-block-tall house",
+    "PASS candidate x/z is a named top-roof template position",
+    "PASS named roof position is candidate x, Y=127, candidate z",
+    "PASS diamond marker differs from native roof state",
+    "PASS candidate chunk is not loaded before startup backfill",
+    "PASS regional claim survives the next server restart",
+    "PASS backfill skips loading an already claimed region",
+    "PASS startup backfill replaced saved diamond with template roof",
+    "PASS exactly one restored lost engineer exists in the placed house: 1",
+    "PASS saved regional house and engineer remain single after restart and chunk reload"
   ],
   "phases": {
     "prepare": {
@@ -54,6 +65,22 @@
         "PASS startup backfill replaced saved diamond with template roof",
         "PASS exactly one restored lost engineer exists in the placed house: 1",
         "PASS automatic old-region scan placed house without a player/candidate visit"
+      ],
+      "status": "PASS"
+    },
+    "restart_idempotence": {
+      "checks": [
+        "PASS Nether level exists",
+        "PASS expected supplied 13-block-tall house",
+        "PASS candidate x/z is a named top-roof template position",
+        "PASS named roof position is candidate x, Y=127, candidate z",
+        "PASS diamond marker differs from native roof state",
+        "PASS candidate chunk is not loaded before startup backfill",
+        "PASS regional claim survives the next server restart",
+        "PASS backfill skips loading an already claimed region",
+        "PASS startup backfill replaced saved diamond with template roof",
+        "PASS exactly one restored lost engineer exists in the placed house: 1",
+        "PASS saved regional house and engineer remain single after restart and chunk reload"
       ],
       "status": "PASS"
     }

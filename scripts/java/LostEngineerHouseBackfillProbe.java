@@ -22,12 +22,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Two-process proof that startup header backfill handles an old, unloaded candidate chunk. */
+/** Startup header backfill handles old unloaded terrain and retains a single house after another restart. */
 public final class LostEngineerHouseBackfillProbe implements ModInitializer {
     private final Map<Long,Boolean> forced = new LinkedHashMap<>();
     private static final long CELL_X = Long.getLong("gv2.houseCellX", 64L);
     private static final long CELL_Z = Long.getLong("gv2.houseCellZ", -73L);
     private static final boolean PREPARE = Boolean.getBoolean("gv2.houseBackfillPrepare");
+    private static final boolean REPEAT = Boolean.getBoolean("gv2.houseBackfillRepeat");
     private final Map<String, Object> report = new LinkedHashMap<>();
     private ServerLevel level;
     private BlockPos candidate, origin, roof;
@@ -73,7 +74,8 @@ public final class LostEngineerHouseBackfillProbe implements ModInitializer {
             else {
                 boolean initiallyUnloaded = level.getChunkSource().getChunkNow(candidate.getX() >> 4, candidate.getZ() >> 4) == null;
                 require(initiallyUnloaded, "candidate chunk is not loaded before startup backfill");
-                require(!LostEngineerHouse.wasPlaced(level, CELL_X, CELL_Z), "cell is unclaimed before startup backfill");
+                require(LostEngineerHouse.wasPlaced(level, CELL_X, CELL_Z) == REPEAT,
+                        REPEAT ? "regional claim survives the next server restart" : "cell is unclaimed before startup backfill");
             }
         } catch (Throwable error) { finish(error); }
     }
@@ -99,8 +101,9 @@ public final class LostEngineerHouseBackfillProbe implements ModInitializer {
         try {
             if (LostEngineerHouse.wasPlaced(level, CELL_X, CELL_Z)) {
                 if (!verificationChunksLoaded) {
-                    require(level.getChunkSource().getChunkNow(candidate.getX() >> 4, candidate.getZ() >> 4) != null,
-                            "scanner loaded candidate chunk only after selecting its saved region header slot");
+                    boolean unloaded = level.getChunkSource().getChunkNow(candidate.getX() >> 4, candidate.getZ() >> 4) == null;
+                    require(unloaded == REPEAT, REPEAT ? "backfill skips loading an already claimed region"
+                            : "scanner loaded candidate chunk only after selecting its saved region header slot");
                     for (int x = origin.getX() >> 4; x <= (origin.getX() + 11) >> 4; x++)
                         for (int z = origin.getZ() >> 4; z <= (origin.getZ() + 11) >> 4; z++) {
                             long packed=net.minecraft.world.level.ChunkPos.pack(x,z);
@@ -118,7 +121,8 @@ public final class LostEngineerHouseBackfillProbe implements ModInitializer {
                         LostEngineer::isEngineer);
                 if(engineers.isEmpty() && server.getTickCount()-claimObservedTick<200)return;
                 require(engineers.size() == 1, "exactly one restored lost engineer exists in the placed house: "+engineers.size());
-                checks().add("PASS automatic old-region scan placed house without a player/candidate visit");
+                checks().add(REPEAT ? "PASS saved regional house and engineer remain single after restart and chunk reload"
+                        : "PASS automatic old-region scan placed house without a player/candidate visit");
                 report.put("status", "PASS");
                 writeReport();
                 done = true;

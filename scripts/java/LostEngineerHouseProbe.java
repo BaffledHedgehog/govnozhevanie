@@ -40,11 +40,13 @@ public final class LostEngineerHouseProbe implements ModInitializer {
             try {
                 nether = server.getLevel(Level.NETHER);
                 require(nether != null, "Nether level exists");
+                checkRegionDensity();
+                checkLegacyClaims();
                 long seed = nether.getSeed();
                 BlockPos candidate = LostEngineerHouse.candidate(seed, CELL_X, CELL_Z);
                 require(candidate.equals(LostEngineerHouse.candidate(seed, CELL_X, CELL_Z)), "candidate deterministic");
                 require(!candidate.equals(LostEngineerHouse.candidate(seed, CELL_X, CELL_Z + 1)), "neighboring cell differs");
-                require(LostEngineerHouse.candidate(seed, -1, -2).getX() >= -2048
+                require(LostEngineerHouse.candidate(seed, -1, -2).getX() >= -512
                         && LostEngineerHouse.candidate(seed, -1, -2).getX() < 0, "negative cell floor mapping");
                 var template = server.getStructureTemplateManager().get(Govnoshevanie2.id("lost_engineer_house")).orElseThrow();
                 CompoundTag data = template.save(new CompoundTag());
@@ -124,6 +126,51 @@ public final class LostEngineerHouseProbe implements ModInitializer {
         @SuppressWarnings("unchecked") List<String> checks = (List<String>) report.computeIfAbsent("checks", ignored -> new ArrayList<String>());
         checks.add((valid ? "PASS " : "FAIL ") + check);
         if (!valid) throw new IllegalStateException(check);
+    }
+
+    private void checkRegionDensity() {
+        for (long seed : new long[]{0, 123, -1, Long.MAX_VALUE}) {
+            var positions = new java.util.HashSet<BlockPos>();
+            for (int regionX = -4; regionX < 4; regionX++) for (int regionZ = -4; regionZ < 4; regionZ++) {
+                BlockPos at = LostEngineerHouse.candidate(seed, regionX, regionZ);
+                if (Math.floorDiv(at.getX(), 512) != regionX || Math.floorDiv(at.getZ(), 512) != regionZ)
+                    throw new AssertionError("candidate left its 512-block region: " + seed + " / " + regionX + "," + regionZ);
+                if (!positions.add(at)) throw new AssertionError("duplicate region candidate");
+            }
+            require(positions.size() == 64, "one distinct house candidate per region across negative and positive coordinates");
+        }
+        var oldArea = new java.util.HashSet<BlockPos>();
+        for (int x = 0; x < 4; x++) for (int z = 0; z < 4; z++) oldArea.add(LostEngineerHouse.candidate(123, x, z));
+        require(oldArea.size() == 16 && oldArea.stream().allMatch(at -> at.getX() >= 0 && at.getX() < 2048
+                && at.getZ() >= 0 && at.getZ() < 2048), "old 2048-square area now contains sixteen distinct regional candidates");
+    }
+
+    private void checkLegacyClaims() {
+        // Golden regions reconstructed from the shipped 2048-cell algorithm, including signed coordinates/seeds.
+        long[][] cases = {{0,0,0,2,3}, {0,1,-1,7,-3}, {123,-1,-2,-4,-5}, {2468,12,-34,50,-133},
+                {-1,-17,9,-67,37}, {Long.MAX_VALUE,61,-73,246,-289}};
+        for (long[] sample : cases) {
+            long oldKey = net.minecraft.world.level.ChunkPos.pack((int)sample[1], (int)sample[2]);
+            long newKey = net.minecraft.world.level.ChunkPos.pack((int)sample[3], (int)sample[4]);
+            var legacy = new net.minecraft.nbt.ListTag();legacy.add(net.minecraft.nbt.LongTag.valueOf(oldKey));
+            var decoded = LostEngineerHouse.Claims.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, legacy).getOrThrow();
+            require(decoded.placed.isEmpty() && decoded.legacyCells.contains(oldKey), "native codec recognizes old 2048-cell claim list");
+            var pending = LostEngineerHouse.Claims.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, decoded).getOrThrow();
+            decoded = LostEngineerHouse.Claims.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, pending).getOrThrow();
+            require(decoded.legacyCells.contains(oldKey), "saving before lazy migration preserves legacy claims");
+            decoded.migrate(sample[0]);
+            require(decoded.placed.equals(java.util.Set.of(newKey)) && decoded.legacyCells.isEmpty(),
+                    "old house preserved by its actual 512-region, not numerical old-cell key: " + sample[1] + "," + sample[2]);
+            require(!decoded.placed.contains(oldKey), "old numerical cell key no longer blocks an unrelated region");
+            var saved = LostEngineerHouse.Claims.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, decoded).getOrThrow();
+            require(saved instanceof CompoundTag tag && tag.contains("regions"), "migrated claims save in explicit regional format");
+            var restored = LostEngineerHouse.Claims.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow();
+            restored.migrate(sample[0]);
+            require(restored.placed.equals(decoded.placed) && restored.legacyCells.isEmpty(), "reload cannot reinterpret regional claims as legacy cells");
+            long other = net.minecraft.world.level.ChunkPos.pack(20000, -20000);
+            var mixed = new LostEngineerHouse.Claims(List.of(other), List.of(oldKey));mixed.migrate(sample[0]);
+            require(mixed.placed.equals(java.util.Set.of(other,newKey)), "migration retains already recorded new regional houses");
+        }
     }
 
     private void writeReport() {

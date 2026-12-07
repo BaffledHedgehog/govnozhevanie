@@ -31,7 +31,7 @@ Processing definitions live in `data/govnoshevanie2/factory_recipe/*.json`.
 Crafting definitions remain native datapack recipes. Factory recipe books come
 only from the lost engineer, independently of the smith's existing book pool.
 The engineer is a persistent native villager variant, explicitly summonable with
-`/summon gv2:lost_engineer`, and appears in one Nether roof house per 2048×2048 area.
+`/summon gv2:lost_engineer`, and appears in one Nether roof house per 512×512 region.
 Five native trade sets use native
 villager progression, restocking, usage limits and XP. Only the workstation
 dependency is removed. Future component trades belong in its level-5 trade tag.
