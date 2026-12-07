@@ -75,6 +75,7 @@ public final class MagicProtectionProbe implements ModInitializer {
             }
         }
         require(selected>0,"native random enchanting table produces Magic Protection");
+        checkMobEquipment();
         player=ProbeActors.create(level,new GameProfile(UUID.randomUUID(),"GV2MagicGuard"));player.initInventoryMenu();player.setGameMode(GameType.SURVIVAL);player.setPos(8.5,250,6.5);
         var applied=anvil(new ItemStack(Items.IRON_HELMET),enchanted(Items.ENCHANTED_BOOK,4)).getSlot(2).getItem();
         require(!applied.isEmpty()&&EnchantmentHelper.getItemEnchantmentLevel(magic,applied)==4,"native anvil applies Magic Protection IV book");
@@ -98,9 +99,9 @@ public final class MagicProtectionProbe implements ModInitializer {
             float base=(float)attacker.getAttributeValue(Attributes.ATTACK_DAMAGE);
             float plain=EnchantmentHelper.modifyDamage(level,sword,victim,source,base);
             float plainPower=EnchantmentHelper.modifyDamage(level,bow,victim,projectileSource,base);
-            for(int[] levels:new int[][]{{0,0,0,0},{1,0,0,0},{2,0,0,0},{3,0,0,0},{4,0,0,0},{4,1,0,0},{2,1,1,1},{4,4,4,4},{1000,0,0,0}}){
-                equip(levels);int total=Arrays.stream(levels).sum();float scale=Math.max(0,1-.2F*total);
-                require(close(AdvancedEnchantmentResistance.scale(victim),scale),"sum of worn levels, capped at five: "+Arrays.toString(levels));
+            for(int[] levels:new int[][]{{0,0,0,0},{1,0,0,0},{2,0,0,0},{3,0,0,0},{4,0,0,0},{4,1,0,0},{2,1,1,1},{4,2,0,0},{4,3,0,0},{4,4,4,4},{1000,0,0,0}}){
+                equip(levels);int total=Arrays.stream(levels).sum();float scale=Math.max(0,1-.15F*total);
+                require(close(AdvancedEnchantmentResistance.scale(victim),scale),"fifteen percent per worn level, full resistance at seven: "+Arrays.toString(levels));
                 float raw=base+(plain-base)*scale;
                 require(close(EnchantmentHelper.modifyDamage(level,sword,victim,source,base),raw),"Sharpness only is resisted; native damage base retained: "+total);
                 require(close(EnchantmentHelper.modifyDamage(level,bow,victim,projectileSource,base),base+(plainPower-base)*scale),"Power only is resisted: "+total);
@@ -114,8 +115,13 @@ public final class MagicProtectionProbe implements ModInitializer {
         require(AdvancedEnchantmentResistance.scale(victim)==1,"held enchanted armor supplies no protection");victim.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
         victim.setItemSlot(EquipmentSlot.CHEST,new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.CHEST)));
         victim.setItemSlot(EquipmentSlot.HEAD,enchanted(Items.IRON_HELMET,4));
-        require(AdvancedEnchantmentResistance.scale(victim)==0,"advanced intrinsic resistance and four enchantment levels add to full resistance");
-        equip(new int[]{4,1,0,0});reset();var wand=new ItemStack(Content.BLOOD_WAND);wand.enchant(power,2);
+        require(close(AdvancedEnchantmentResistance.scale(victim),.2F),"advanced intrinsic twenty percent plus four enchantment levels gives eighty percent resistance");
+        for(var slot:SLOTS)victim.setItemSlot(slot,new ItemStack(Content.ADVANCED_ARMOR.get(slot)));
+        victim.getItemBySlot(EquipmentSlot.HEAD).enchant(magic,1);
+        require(close(AdvancedEnchantmentResistance.scale(victim),.05F),"full advanced armor plus Magic Protection I gives ninety-five percent resistance");
+        victim.getItemBySlot(EquipmentSlot.HEAD).enchant(magic,2);
+        require(AdvancedEnchantmentResistance.scale(victim)==0,"combined intrinsic and enchantment protection is capped at one hundred percent");
+        equip(new int[]{4,3,0,0});reset();var wand=new ItemStack(Content.BLOOD_WAND);wand.enchant(power,2);
         var circleSource=BloodWandItem.damageSource(player,wand);
         float expected=CombatRules.getDamageAfterAbsorb(victim,7,circleSource,victim.getArmorValue(),(float)victim.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
         var circle=new CrimsonCircle(player,victim.position(),2,circleSource,9,false,0);
@@ -130,6 +136,24 @@ public final class MagicProtectionProbe implements ModInitializer {
     try{Files.writeString(Path.of(System.getProperty("gv2.edgeReport")),new GsonBuilder().setPrettyPrinting().create().toJson(Map.of(
             "status",failure==null?"PASS":"FAIL","checks",checks,"error",failure==null?"":failure.toString())));}catch(Exception error){throw new RuntimeException(error);}}
     private ItemStack enchanted(Item item,int level){var stack=new ItemStack(item);stack.enchant(magic,level);return stack;}
+    private void checkMobEquipment(){
+        for(var dimension:List.of(net.minecraft.world.level.Level.OVERWORLD,net.minecraft.world.level.Level.NETHER)){
+            var world=level.getServer().getLevel(dimension);int found=0,projectiles=0;
+            var reference=world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROJECTILE_PROTECTION);
+            for(int seed=0;seed<256&&(found==0||projectiles==0);seed++){
+                var mob=EntityTypes.ZOMBIE.create(world,EntitySpawnReason.COMMAND);
+                try{
+                    mob.setPos(6000,80,0);mob.getRandom().setSeed(seed);
+                    MobEquipmentScaling.captureSpawnDistance(mob);MobEquipmentScaling.initializeAtTracking(mob);
+                    for(var slot:SLOTS){
+                        if(EnchantmentHelper.getItemEnchantmentLevel(magic,mob.getItemBySlot(slot))>0)found++;
+                        if(EnchantmentHelper.getItemEnchantmentLevel(reference,mob.getItemBySlot(slot))>0)projectiles++;
+                    }
+                }finally{mob.discard();}
+            }
+            require(found>0&&projectiles>0,"actual mob loadout generation produces both Magic and Projectile Protection in "+dimension.identifier());
+        }
+    }
     private AnvilMenu anvil(ItemStack left,ItemStack right){var menu=new AnvilMenu(42,player.getInventory(),ContainerLevelAccess.NULL);menu.getSlot(0).set(left);menu.getSlot(1).set(right);return menu;}
     private void equip(int[] levels){for(int i=0;i<4;i++)victim.setItemSlot(SLOTS[i],levels[i]>0?enchanted(ARMOR[i],levels[i]):ItemStack.EMPTY);}
     private void reset(){victim.setHealth(1000);victim.damageCooldownTime=0;victim.hurtTime=0;victim.setInvulnerableTime(0);}

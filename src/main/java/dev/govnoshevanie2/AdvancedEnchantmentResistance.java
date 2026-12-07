@@ -31,16 +31,16 @@ public final class AdvancedEnchantmentResistance {
         return stack.getItem() instanceof AdvancedArmor.Piece piece && piece.slot == slot ? 1 : 0;
     }
 
-    /** Each advanced piece and worn Magic Protection level adds one fifth, capped at full resistance. */
+    /** Advanced pieces add 20%, worn Magic Protection levels add 15%, capped at full resistance. */
     public static float scale(Entity entity) {
         if (!(entity instanceof net.minecraft.world.entity.LivingEntity living)) return 1;
-        int protection = wornPieces(entity);
+        int protection = wornPieces(entity) * 20;
         var enchantment = living.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Content.MAGIC_PROTECTION);
         for (var slot : EquipmentSlotGroup.ARMOR) {
-            protection += Math.min(5, EnchantmentHelper.getItemEnchantmentLevel(enchantment, living.getItemBySlot(slot)));
-            if (protection >= 5) return 0;
+            protection += Math.min(7, EnchantmentHelper.getItemEnchantmentLevel(enchantment, living.getItemBySlot(slot))) * 15;
+            if (protection >= 100) return 0;
         }
-        return 1.0F - protection * 0.2F;
+        return (100 - protection) / 100.0F;
     }
 
     public static float delta(Entity target, float base, float enchanted) {
