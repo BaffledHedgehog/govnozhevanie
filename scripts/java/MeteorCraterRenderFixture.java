@@ -58,7 +58,7 @@ public final class MeteorCraterRenderFixture implements ModInitializer {
                     String requested=Files.readString(request).trim();
                     if(!requested.equals(view)){
                         view=requested;
-                        Vec3 position=switch(view){case "top"->new Vec3(X+.5,ground+155,Z+.5);case "side"->new Vec3(X+.5,ground+45,Z-95);default->new Vec3(X+82,ground+95,Z-82);};
+                        Vec3 position=switch(view){case "top"->new Vec3(X+.5,ground+90,Z+.5);case "side"->new Vec3(X+.5,ground+55,Z-80);default->new Vec3(X+62,ground+75,Z-62);};
                         player.teleportTo(level,position.x,position.y,position.z,Set.of(),0,45,false);Files.writeString(work.resolve("ready.txt"),view);
                     }
                 }

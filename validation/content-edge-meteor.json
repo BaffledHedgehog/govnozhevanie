@@ -1,9 +1,6 @@
 {
-  "max_changed_per_tick": 195,
-  "status": "PASS",
-  "error": "",
-  "work_ticks": 118,
-  "ticks": 119,
+  "work_ticks": 122,
+  "ticks": 123,
   "checks": [
     "real native collision intercept cancels inner-world meteor before explosion damage",
     "ordinary ghast fireballs unchanged",
@@ -32,6 +29,9 @@
     "persisted saturated impact retries through real projectile tick",
     "unloaded impact terrain is never generated"
   ],
-  "tested_mod_sha256": "d23da80683df865a592fd5d0870945b242c3cddd0cae23970a8ac8ca63525064",
+  "max_changed_per_tick": 213,
+  "status": "PASS",
+  "error": "",
+  "tested_mod_sha256": "4a9c3f4179d89283e1c96149f6cf32a70d3315a97e0484f31ff687e59a40c71a",
   "world_and_ledger_saved": true
 }

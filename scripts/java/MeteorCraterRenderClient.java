@@ -14,6 +14,7 @@ public final class MeteorCraterRenderClient implements ClientModInitializer {
     public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(mc->{try{
         if(done)return;if(++ticks>8800)throw new AssertionError("crater client timeout");
         if(mc.getCurrentServer()!=null)mc.getCurrentServer().setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
+        mc.options.cloudStatus().set(CloudStatus.OFF);mc.options.fov().set(80);
         if(mc.player==null||mc.level==null||mc.gui.screen()!=null||mc.gui.overlay()!=null)return;
         if(!auth){auth=true;mc.player.connection.sendCommand("register gv2-isolated-render gv2-isolated-render");mc.player.connection.sendCommand("login gv2-isolated-render");}
         if(!mc.gui.hud.isHidden()&&ticks%30==0)KeyMapping.click(mc.options.keyToggleGui.getDefaultKey());

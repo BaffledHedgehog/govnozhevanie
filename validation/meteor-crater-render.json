@@ -4,11 +4,7 @@
     "radius": 64,
     "depth": 28,
     "restored": true,
-    "ticks": 1244
+    "ticks": 1094
   },
-  "terrain": "isolated flat stone world, temporary grass surface",
-  "production_entry": "MeteorExplosions.enqueue",
-  "crater_seed": 123,
-  "world_and_ledger_saved": true,
-  "tested_mod_sha256": "d23da80683df865a592fd5d0870945b242c3cddd0cae23970a8ac8ca63525064"
+  "world_and_ledger_saved": true
 }

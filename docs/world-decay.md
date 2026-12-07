@@ -58,8 +58,13 @@ Expected meteor counts at 20 TPS, per player:
 These are averages, not a timer or fixed quota. Multiple players sum their rates;
 loading more chunks never increases an individual player's chance. An event with
 no suitable loaded position is skipped. A low-priority worker prepares a pure
-64-block-radius saucer profile (28 blocks deep at the center, shallow toward the
-rim). Only the server thread changes blocks: at most 768 writes / 8192 inspections
+nominal 64-block-radius saucer (28 blocks deep at the center, shallow toward the
+rim). The contour varies by direction, with anchored domain distortion,
+multi-scale coherent floor relief and a narrow eroded fringe. This replaces
+the former nearly radial profile that produced concentric stair-step rings.
+A fixed 76-block candidate radius leaves room for outward-warped lobes without
+clipping them to a circular wall; arrays and work stay bounded.
+Only the server thread changes blocks: at most 768 writes / 8192 inspections
 and a cooperative 2 ms budget per tick. Unloaded chunks are skipped; obsidian and
 fluids are removed, negative-hardness infrastructure remains protected. Ordinary
 block drops are suppressed rather than spawning hundreds of thousands of items.
@@ -73,6 +78,15 @@ are used. Each reachable living entity receives damage and knockback once;
 sealed solid shelters block the wave. Entity scans and damage processing are
 bounded as well. This is asynchronous preparation and incremental server-thread
 application, not background writes into live chunks.
+
+Shape references: LuckyTNTLib's
+[ImprovedExplosion](https://github.com/SlimingHD/LuckyTNTLib/blob/5093f98503a89c2e568b6fe220ee113b99405148/src/main/java/luckytntlib/util/explosions/ImprovedExplosion.java)
+uses different propagation lengths by direction; LuckyTNTMod's
+[MeteorEffect](https://github.com/SlimingHD/LuckyTNTMod/blob/8940a1470a500fa21fb125d127b2f9a27f8a65cc/src/main/java/luckytnt/tnteffects/projectile/MeteorEffect.java)
+has a solid inner volume and stochastic outer erosion. These principles are
+implemented independently as a bounded, seeded geometry field. The library
+itself is not bundled, and its synchronous world-reading/destruction loops and
+entity exposure rays are not used.
 
 ## Generation
 
