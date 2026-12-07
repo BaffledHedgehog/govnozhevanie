@@ -99,9 +99,9 @@ public final class MagicProtectionProbe implements ModInitializer {
             float base=(float)attacker.getAttributeValue(Attributes.ATTACK_DAMAGE);
             float plain=EnchantmentHelper.modifyDamage(level,sword,victim,source,base);
             float plainPower=EnchantmentHelper.modifyDamage(level,bow,victim,projectileSource,base);
-            for(int[] levels:new int[][]{{0,0,0,0},{1,0,0,0},{2,0,0,0},{3,0,0,0},{4,0,0,0},{4,1,0,0},{2,1,1,1},{4,2,0,0},{4,3,0,0},{4,4,4,4},{1000,0,0,0}}){
-                equip(levels);int total=Arrays.stream(levels).sum();float scale=Math.max(0,1-.15F*total);
-                require(close(AdvancedEnchantmentResistance.scale(victim),scale),"fifteen percent per worn level, full resistance at seven: "+Arrays.toString(levels));
+            for(int[] levels:new int[][]{{0,0,0,0},{1,0,0,0},{2,0,0,0},{3,0,0,0},{4,0,0,0},{4,1,0,0},{2,1,1,1},{4,2,0,0},{4,3,0,0},{4,4,0,0},{4,4,1,0},{4,4,2,0},{4,4,4,4},{1000,0,0,0}}){
+                equip(levels);int total=Arrays.stream(levels).sum();float scale=Math.max(0,1-.1F*total);
+                require(close(AdvancedEnchantmentResistance.scale(victim),scale),"ten percent per worn level, full resistance at ten: "+Arrays.toString(levels));
                 float raw=base+(plain-base)*scale;
                 require(close(EnchantmentHelper.modifyDamage(level,sword,victim,source,base),raw),"Sharpness only is resisted; native damage base retained: "+total);
                 require(close(EnchantmentHelper.modifyDamage(level,bow,victim,projectileSource,base),base+(plainPower-base)*scale),"Power only is resisted: "+total);
@@ -115,13 +115,13 @@ public final class MagicProtectionProbe implements ModInitializer {
         require(AdvancedEnchantmentResistance.scale(victim)==1,"held enchanted armor supplies no protection");victim.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
         victim.setItemSlot(EquipmentSlot.CHEST,new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.CHEST)));
         victim.setItemSlot(EquipmentSlot.HEAD,enchanted(Items.IRON_HELMET,4));
-        require(close(AdvancedEnchantmentResistance.scale(victim),.2F),"advanced intrinsic twenty percent plus four enchantment levels gives eighty percent resistance");
+        require(close(AdvancedEnchantmentResistance.scale(victim),.4F),"advanced intrinsic twenty percent plus four enchantment levels gives sixty percent resistance");
         for(var slot:SLOTS)victim.setItemSlot(slot,new ItemStack(Content.ADVANCED_ARMOR.get(slot)));
         victim.getItemBySlot(EquipmentSlot.HEAD).enchant(magic,1);
-        require(close(AdvancedEnchantmentResistance.scale(victim),.05F),"full advanced armor plus Magic Protection I gives ninety-five percent resistance");
+        require(close(AdvancedEnchantmentResistance.scale(victim),.1F),"full advanced armor plus Magic Protection I gives ninety percent resistance");
         victim.getItemBySlot(EquipmentSlot.HEAD).enchant(magic,2);
         require(AdvancedEnchantmentResistance.scale(victim)==0,"combined intrinsic and enchantment protection is capped at one hundred percent");
-        equip(new int[]{4,3,0,0});reset();var wand=new ItemStack(Content.BLOOD_WAND);wand.enchant(power,2);
+        equip(new int[]{4,4,2,0});reset();var wand=new ItemStack(Content.BLOOD_WAND);wand.enchant(power,2);
         var circleSource=BloodWandItem.damageSource(player,wand);
         float expected=CombatRules.getDamageAfterAbsorb(victim,7,circleSource,victim.getArmorValue(),(float)victim.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
         var circle=new CrimsonCircle(player,victim.position(),2,circleSource,9,false,0);
