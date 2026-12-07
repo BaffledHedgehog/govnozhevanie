@@ -66,6 +66,37 @@ def confirm_stopped(sftp,recover_watchdog_crash=False):
     if any(tail.rfind(marker)>drained for marker in ['Loading Minecraft','Starting minecraft server version','Done (']):
         raise RuntimeError('Server restarted after the last completed save')
 
+def replace_offline_file(sftp, source, destination):
+    """Use standard SFTP with rollback when the host rejects POSIX replacement."""
+    try:
+        sftp.posix_rename(source, destination)
+        return
+    except OSError:
+        pass
+    retired = destination + '.govnoshevanie2-previous.tmp'
+    try:
+        sftp.stat(retired)
+    except FileNotFoundError:
+        pass
+    else:
+        raise RuntimeError('Previous interrupted file replacement requires recovery: ' + retired)
+    try:
+        sftp.stat(destination)
+        exists = True
+    except FileNotFoundError:
+        exists = False
+    if exists:
+        sftp.rename(destination, retired)
+    try:
+        sftp.rename(source, destination)
+    except Exception:
+        if exists:
+            sftp.rename(retired, destination)
+        raise
+    if exists:
+        sftp.remove(retired)
+
+
 def update_pause_when_empty(sftp):
     """Set only the native empty-server pause property, with one recoverable backup."""
     path='server.properties'
@@ -87,14 +118,20 @@ def update_pause_when_empty(sftp):
     mkdir(sftp,'backups');mkdir(sftp,'backups/govnoshevanie2-mod')
     try:
         with sftp.open(backup_temp,'wb') as file:file.write(original)
-        sftp.posix_rename(backup_temp,backup)
+        replace_offline_file(sftp,backup_temp,backup)
         with sftp.open(temp,'wb') as file:file.write(updated)
-        sftp.posix_rename(temp,path)
+        replace_offline_file(sftp,temp,path)
     except Exception:
         for leftover in (temp,backup_temp):
             try:sftp.remove(leftover)
             except Exception:pass
-        raise RuntimeError('Atomic server.properties replacement failed; original kept') from None
+        try:
+            with sftp.open(path,'rb') as file:restored=file.read()==original
+        except Exception:
+            restored=False
+        if restored:
+            raise RuntimeError('server.properties replacement failed; original kept') from None
+        raise RuntimeError('server.properties replacement incomplete; keep server stopped; original backup retained at '+backup) from None
     return True
 
 def deploy(sftp,source,mod_id,recover_watchdog_crash=False):

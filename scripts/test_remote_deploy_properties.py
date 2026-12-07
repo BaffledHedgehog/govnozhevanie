@@ -11,10 +11,12 @@ spec.loader.exec_module(remote_deploy)
 
 
 class MemorySftp:
-    def __init__(self, files, fail_target=None):
+    def __init__(self, files, fail_target=None, no_posix=False, fail_rename=None):
         self.files = dict(files)
         self.fail_target = fail_target
         self.operations = []
+        self.no_posix = no_posix
+        self.fail_rename = fail_rename
 
     def open(self, path, mode):
         self.operations.append(('open', path, mode))
@@ -32,8 +34,16 @@ class MemorySftp:
 
     def posix_rename(self, source, destination):
         self.operations.append(('posix_rename', source, destination))
-        if destination == self.fail_target:
+        if destination == self.fail_target or self.no_posix:
             raise OSError('atomic rename unavailable')
+        self.files[destination] = self.files.pop(source)
+
+    def rename(self, source, destination):
+        self.operations.append(('rename', source, destination))
+        if (source, destination) == self.fail_rename or (destination == self.fail_target and not source.endswith('.govnoshevanie2-previous.tmp')):
+            raise OSError('rename failed')
+        if destination in self.files:
+            raise FileExistsError(destination)
         self.files[destination] = self.files.pop(source)
 
     def remove(self, path):
@@ -115,6 +125,30 @@ class PausePropertyTests(unittest.TestCase):
         sftp = MemorySftp({'server.properties': self.original}, fail_target=backup)
         with self.assertRaisesRegex(RuntimeError, 'original kept'):
             remote_deploy.update_pause_when_empty(sftp)
+        self.assertEqual(sftp.files['server.properties'], self.original)
+
+    def test_standard_sftp_fallback_replaces_existing_config_and_backup(self):
+        backup = 'backups/govnoshevanie2-mod/previous-server.properties'
+        sftp = MemorySftp({'server.properties': self.original, backup: b'older backup'}, no_posix=True)
+        self.assertTrue(remote_deploy.update_pause_when_empty(sftp))
+        self.assertEqual(sftp.files[backup], self.original)
+        self.assertEqual(sftp.files['server.properties'], self.original.replace(b'seconds=0', b'seconds=1'))
+        self.assertEqual(set(sftp.files), {'server.properties', backup})
+
+    def test_standard_sftp_failure_rolls_original_back(self):
+        sftp = MemorySftp({'server.properties': self.original}, no_posix=True,
+                          fail_rename=('server.properties.govnoshevanie2-update.tmp', 'server.properties'))
+        with self.assertRaisesRegex(RuntimeError, 'original kept'):
+            remote_deploy.update_pause_when_empty(sftp)
+        self.assertEqual(sftp.files['server.properties'], self.original)
+        self.assertNotIn('server.properties.govnoshevanie2-previous.tmp', sftp.files)
+
+    def test_interrupted_recovery_file_is_preserved(self):
+        retired = 'server.properties.govnoshevanie2-previous.tmp'
+        sftp = MemorySftp({'server.properties': self.original, retired: b'recovery'}, no_posix=True)
+        with self.assertRaisesRegex(RuntimeError, 'original kept'):
+            remote_deploy.update_pause_when_empty(sftp)
+        self.assertEqual(sftp.files[retired], b'recovery')
         self.assertEqual(sftp.files['server.properties'], self.original)
 
 
