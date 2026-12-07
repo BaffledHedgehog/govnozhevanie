@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "renderer": "vanilla",
+  "resolution": [
+    960,
+    540
+  ],
+  "core_columns": 230,
+  "continuous_core_columns": 230,
+  "minimum_core_brightness": 207,
+  "unrelated_bloom_pixels": 0,
+  "beam_pixels_through_opaque_wall": 0,
+  "client": {
+    "mid": {
+      "position": "(0.0, 200.0, 0.0)",
+      "pitch": -4.194183,
+      "yaw": -0.0
+    },
+    "near": {
+      "position": "(0.0, 200.0, 10.5)",
+      "pitch": -30.398727,
+      "yaw": -0.0
+    },
+    "far": {
+      "position": "(0.0, 200.0, -36.0)",
+      "pitch": -1.050305,
+      "yaw": -0.0
+    },
+    "oblique": {
+      "position": "(-7.0, 200.0, -2.0)",
+      "pitch": -3.2178464,
+      "yaw": -26.565052
+    },
+    "glass": {
+      "position": "(0.0, 200.0, 0.0)",
+      "pitch": -4.194183,
+      "yaw": -0.0
+    },
+    "covered": {
+      "position": "(0.0, 200.0, 0.0)",
+      "pitch": -4.194183,
+      "yaw": -0.0
+    },
+    "negative": {
+      "position": "(0.0, 200.0, 0.0)",
+      "pitch": -4.194183,
+      "yaw": -0.0
+    },
+    "thunder": {
+      "distance": 999.0,
+      "active": true,
+      "range": 160000.0,
+      "volume": 10000.0
+    },
+    "thunder-in": {
+      "position": "(0.0, 200.0, 0.0)",
+      "pitch": -4.194183,
+      "yaw": -0.0
+    },
+    "thunder-out": {
+      "position": "(0.0, 200.0, 0.0)",
+      "pitch": -4.194183,
+      "yaw": -0.0
+    },
+    "ticks": 862
+  },
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "a7bf361982857e36ea74ca230ecd3096bd605ce76e1cb9c89c17b1dcd2d73663"
+}

@@ -32,7 +32,23 @@ public final class WorldDecayEnvironmentMixin {
         @Inject(method="addAdditionalSaveData",at=@At("TAIL"))
         private void gv2$savePower(net.minecraft.world.level.storage.ValueOutput output,CallbackInfo ci){output.putInt("ExplosionPower",explosionPower);}
         @Inject(method="readAdditionalSaveData",at=@At("TAIL"))
-        private void gv2$loadPower(net.minecraft.world.level.storage.ValueInput input,CallbackInfo ci){explosionPower=input.getIntOr("ExplosionPower",explosionPower);}
+        private void gv2$loadPower(net.minecraft.world.level.storage.ValueInput input,CallbackInfo ci){
+            explosionPower=input.getIntOr("ExplosionPower",explosionPower);
+            var fireball=(net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball)(Object)this;
+            if(explosionPower==250&&fireball.getOwner()==null&&WorldDecay.applies(fireball.level()))MeteorExplosions.markLegacy(fireball);
+        }
+        @Inject(method="onHit",at=@At("HEAD"),cancellable=true)
+        private void gv2$meteorImpact(net.minecraft.world.phys.HitResult hit,CallbackInfo ci){
+            if(MeteorExplosions.impact((net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball)(Object)this,hit.getLocation()))ci.cancel();
+        }
+    }
+    @Mixin(net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile.class)
+    public static abstract class MeteorFlight {
+        @Inject(method="tick",at=@At("HEAD"),cancellable=true)
+        private void gv2$waitingImpact(CallbackInfo ci){
+            if((Object)this instanceof net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball fireball
+                    && MeteorExplosions.retryImpact(fireball))ci.cancel();
+        }
     }
     @Mixin(ServerLevel.class)
     public static abstract class Lightning {
@@ -46,7 +62,7 @@ public final class WorldDecayEnvironmentMixin {
     public static abstract class DeferredFluids {
         @Inject(method="tick",at=@At("HEAD"),cancellable=true)
         private void gv2$waitForConversion(ServerLevel level,BlockPos pos,BlockState state,CallbackInfo ci){
-            if(WorldDecay.waterMigrationPending(level,pos)){
+            if(WorldDecay.waterMigrationPending(level,pos)||MeteorExplosions.fluidPending(level,pos)){
                 level.scheduleTick(pos,((FluidState)(Object)this).getType(),5);ci.cancel();
             }
         }

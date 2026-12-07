@@ -114,7 +114,7 @@ SavedData хранит завершённые области и защищает
 
 `/summon gv2:ronin` принудительно выбирает редкую вариацию эндермена с 200 HP;
 `/summon gv2:ronin_clone` создаёт отдельную подделку для просмотра. Обычные
-эндермены снова могут стать Ронином: базовый шанс 1%, вне Края он растёт
+эндермены снова могут стать Ронином: базовый шанс 1%, во всех измерениях он растёт
 на 1 процентный пункт за каждую тысячу блоков от центра. Решение сохраняется;
 ручной призыв и сохранённые варианты продолжают работать. Нейтральная навигация и
 выбор цели остаются ванильными. Подвижная модель и катана — Polymer displays;
@@ -440,6 +440,17 @@ Any sculk shrieker connected to a heart-backed copper network captures explosion
 Native server reports are in `validation/factory-*.json`. The render fixture checks steel equipment, the frame arrow, warning circles over glass and depth-occluded bloom rays with a real client. Warning circles use a private depth-checked outline mask and smooth post composite, so they do not write scene depth or erase translucent blocks. There is no circle coverage dithering. Working-machine audio uses real-time overlap and explicit stops when work ends.
 
 
+## Laser bloom validation
+
+Thin ray cross-sections use a stable filtered core and a per-observer minimum
+visible width. This prevents a straight distant/oblique ray from alternating
+between colored edges and isolated white peaks. Material matching still requires
+the private sprite and tint; ordinary scene colors never select bloom by brightness.
+`python scripts/check-laser-bloom.py final` runs a real client on a private desktop,
+checks continuous core coverage, glass/opaque occlusion, unrelated-source masks,
+and native thunder audibility at 999 blocks. `--vanilla-renderer` selects the
+vanilla pipeline; the default uses Sodium. JVMs stop and drain Ledger after each run.
+
 ## End update and item changes
 
 Unreachable shale generates only in the four outer End biomes. Each eligible chunk gets 20 deterministic candidates at uniformly chosen heights from the world floor to the chunk's highest surface; a separate 1-in-40 gate keeps candidates forty times rarer than the original generation. Each surviving successful attempt places one or two connected End-stone ore blocks, with separate deposits kept apart. Player mining and miner-core work schedule a three-tick swap with loaded End stone within 20 blocks; piston push/pull attempts also trigger a swap. Immediate breaking, drilling suspension and TNT can win without starting a teleport. The ore retains native Fortune, Silk Touch and diamond-style XP, and preserves natural/placed provenance when it moves.
@@ -466,7 +477,7 @@ Packagers skip all shulker-box items during future packing, leaving them in thei
 
 ## Distance equipment and stack safety
 
-Ordinary supported vanilla mobs scale their visible equipment in the Overworld and Nether; the End and other custom variants retain their own rules. Phaseleon zombies and crimson skeletons now receive equipment too, including a one-time migration for existing saved variants; their fixed XP and special combat rules are preserved. Distance is sampled once on initial spawn. Gear approaches iron and native level-30 enchanting at 10,000 blocks, then netherite at 50,000. Enchantment levels keep the original progression through 100,000 blocks (including the 20-30 range there), then rise linearly from that saved-roll endpoint to 1000 at 30,000,000 blocks, remaining capped at 1000 along the diagonal too. Beyond 100,000 the random spread only shrinks towards the cap; Quick Charge and Loyalty retain their existing operational limits. XP scales from actual equipment, while native Looting and preserved player equipment remain in effect. Default equipment drop chance rises from 8.5% to 15%; generated damageable drops retain at least half durability, with the existing chance of a completely undamaged drop. Rare replacements gain one percentage point per 1,000 blocks outside the End; natural Ronin replacement is enabled with the same base one-percent chance and distance bonus.
+Ordinary supported vanilla mobs scale their visible equipment in the Overworld and Nether; the End and other custom variants retain their own rules. Phaseleon zombies and crimson skeletons now receive equipment too, including a one-time migration for existing saved variants; their fixed XP and special combat rules are preserved. Distance is sampled once on initial spawn. Gear approaches iron and native level-30 enchanting at 10,000 blocks, then netherite at 50,000. Enchantment levels keep the original progression through 100,000 blocks (including the 20-30 range there), then rise linearly from that saved-roll endpoint to 1000 at 30,000,000 blocks, remaining capped at 1000 along the diagonal too. Beyond 100,000 the random spread only shrinks towards the cap; Quick Charge and Loyalty retain their existing operational limits. XP scales from actual equipment, while native Looting and preserved player equipment remain in effect. Default equipment drop chance rises from 8.5% to 15%; generated damageable drops retain at least half durability, with the existing chance of a completely undamaged drop. Rare replacements gain one percentage point per 1,000 blocks outside the End; natural Ronin replacement has the same base one-percent chance and distance bonus in every dimension, including the End.
 
 Existing supported mobs migrate once at tracking start using their saved spawn distance and roll, matching only enchantments generated by the old curve and preserving guaranteed player-supplied equipment. New gear stores distance and curve version in native `custom_data`. Unmarked legacy loot is eligible when any normal or stored enchantment exceeds X; all its enchantments are then reduced via the inverse old average curve followed by the new curve, never upgraded. A version marker prevents repeat conversion. Login repairs inventory and ender-chest contents; loaded dropped items and changed menu/cursor stacks repair on access. Nested native containers, bundles and charged payloads are copied without losing slots, counts or bundle selection. Traversal is bounded per event; deeply nested leftovers can repair when accessed separately. No global chest/world scan or chunk loading is needed. Verification: `python scripts/check-content-edges.py mob-enchants`.
 

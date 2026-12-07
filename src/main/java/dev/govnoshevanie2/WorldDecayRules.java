@@ -2,6 +2,7 @@ package dev.govnoshevanie2;
 
 /** Stateless world-coordinate rules: no per-chunk random, caches or quantized terrain bands. */
 public final class WorldDecayRules {
+    public static final int METEOR_MIN_DISTANCE=1_000_000;
     private WorldDecayRules() {}
 
     public static double distance(double x, double z, double originX, double originZ) {
@@ -9,7 +10,7 @@ public final class WorldDecayRules {
     }
 
     public static double meteorProbability(double distance) {
-        return distance > 40_000 ? Math.min(1, (distance - 30_000) / 1_000_000_000) : 0;
+        return distance >= METEOR_MIN_DISTANCE ? Math.min(1, (distance - 30_000) / 1_000_000_000) : 0;
     }
 
     public static int lightningBound(double distance) {

@@ -170,14 +170,14 @@ public final class WorldDecayProbe implements ModInitializer {
         require(Boolean.TRUE.equals(oldWaterMark) && Boolean.TRUE.equals(oldBedrockMark),"new generation is already marked complete without retro-generation jobs");
 
         var spawn=server.overworld().getRespawnData().pos();
-        require(WorldDecay.spawnMeteor(level,new Vec3(spawn.getX()+40000,level.getMaxY()-8,spawn.getZ()))==null,"meteor creation itself rejects the exact 40000 boundary");
-        var edgeContext=new WorldDecay.Context(true,level.getSeed(),base.getX()-40000,base.getZ(),level.getMinY(),level.getMaxY(),level.getSeaLevel());
+        require(WorldDecay.spawnMeteor(level,new Vec3(spawn.getX()+999999,level.getMaxY()-8,spawn.getZ()))==null,"meteor creation itself rejects the inner one-million boundary");
+        var edgeContext=new WorldDecay.Context(true,level.getSeed(),base.getX()-WorldDecayRules.METEOR_MIN_DISTANCE,base.getZ(),level.getMinY(),level.getMaxY(),level.getSeaLevel());
         int accepted=0;
         for(int sample=0;sample<64;sample++){
             var candidate=WorldDecay.meteorPosition(level,edgeContext,chunk.getPos(),0,RandomSource.create(WorldDecayRules.mix(sample)));
             if(candidate==null)continue;
             accepted++;
-            require(edgeContext.distance(candidate.x,candidate.z)>40000 && ChunkPos.containing(BlockPos.containing(candidate)).equals(chunk.getPos()),"chosen boundary point is safe and stays in the loaded candidate chunk");
+            require(edgeContext.distance(candidate.x,candidate.z)>=WorldDecayRules.METEOR_MIN_DISTANCE && ChunkPos.containing(BlockPos.containing(candidate)).equals(chunk.getPos()),"chosen boundary point is safe and stays in the loaded candidate chunk");
         }
         require(accepted>0 && accepted<64,"boundary chunk supplies outer positions and rejects its inner portion");
         require(WorldDecay.meteorPosition(level,WorldDecay.context(level),new ChunkPos(chunk.getPos().x()+10000,chunk.getPos().z()),1,RandomSource.create(1))==null,"unloaded surrounding chunks are never generated for a meteor");
@@ -188,7 +188,7 @@ public final class WorldDecayProbe implements ModInitializer {
         level.setBlock(collision,previous,2);
         var fireball=WorldDecay.spawnMeteor(level,position);require(fireball!=null,"eligible meteor is added");owned.add(fireball);
         var output=TagValueOutput.createWithContext(ProblemReporter.DISCARDING,level.registryAccess());fireball.saveWithoutId(output);
-        require(output.buildResult().getIntOr("ExplosionPower",0)==250,"native meteor explosion strength 250");
+        require(output.buildResult().getIntOr("ExplosionPower",0)==250,"legacy power tag 250 retained for saved meteor migration");
         var savedFireball=new net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball(EntityTypes.FIREBALL,level);
         savedFireball.load(TagValueInput.create(ProblemReporter.DISCARDING,level.registryAccess(),output.buildResult()));
         var restoredPower=TagValueOutput.createWithContext(ProblemReporter.DISCARDING,level.registryAccess());savedFireball.saveWithoutId(restoredPower);

@@ -15,15 +15,17 @@
     "recipe and new one-time migration survive native player NBT reload without ingredients",
     "completed native advancement preserves recipe during first migration without held ingredients",
     "shared migration still discovers the spyglass from a held lens",
-    "native zero-percentile roll selects a neutral 80-HP Ronin at the origin",
+    "native zero-percentile roll selects a neutral 200-HP Ronin at the origin",
     "origin roll one remains ordinary: base threshold is one percent",
     "a saved negative decision is not rerolled after moving or retracking",
     "five-thousand-block threshold is six percent in minecraft:overworld",
     "five-thousand-block threshold is six percent in minecraft:the_nether",
-    "End keeps the one-percent base chance at large distance",
+    "five-thousand-block threshold is six percent in minecraft:the_end",
+    "End also scales Ronin probability with distance",
     "native entity NBT reload preserves selection and current health",
     "explicit summon selection still bypasses random failure",
     "clone selection and one-HP stats remain unchanged"
   ],
+  "tested_mod_sha256": "d23da80683df865a592fd5d0870945b242c3cddd0cae23970a8ac8ca63525064",
   "world_and_ledger_saved": true
 }

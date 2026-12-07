@@ -17,6 +17,7 @@
     "WorldDecayEnvironmentMixin$Lightning",
     "WorldDecayEnvironmentMixin$MeteorPower",
     "WorldDecayEnvironmentMixin$MeteorPersistence",
+    "WorldDecayEnvironmentMixin$MeteorFlight",
     "WorldDecayEnvironmentMixin$DeferredFluids",
     "WorldDecayEnvironmentMixin$Features",
     "WorldDecayEnvironmentMixin$TemplateEntities",

@@ -74,7 +74,12 @@ final class WorldBeam implements AutoCloseable {
         for(int i=first;i<=last;i++){
             double a=i*segmentLength,b=Math.min(length,(i+1)*segmentLength);if(b<=a)continue;
             var display=parts.get(i);
-            if(display!=null&&!changed)continue;
+            double closest=Math.clamp(projection,a,b);
+            // Keep a light ray rasterizable when its physical diameter falls
+            // below a pixel. Otherwise diagonal/long beams undersample their
+            // luminous core before bloom extraction. Each view is private.
+            float renderWidth=Math.max(width,(float)viewer.getEyePosition().distanceTo(start.add(unit.scale(closest)))/20f);
+            if(display!=null&&!changed&&Math.abs(display.getScale().x()-renderWidth)<Math.max(.001f,renderWidth*.02f))continue;
             boolean newlyCreated=display==null;
             if(rotation==null)rotation=new Quaternionf().rotationTo(0,0,1,(float)unit.x,(float)unit.y,(float)unit.z);
             if(newlyCreated){
@@ -89,7 +94,7 @@ final class WorldBeam implements AutoCloseable {
             Vec3 center=start.add(unit.scale((a+b)/2));
             display.setOverridePos(anchor);
             display.setTranslation(center.subtract(anchor).toVector3f());
-            display.setLeftRotation(rotation);display.setScale(new Vector3f(width,width,(float)(b-a)));display.startInterpolation();
+            display.setLeftRotation(rotation);display.setScale(new Vector3f(renderWidth,renderWidth,(float)(b-a)));display.startInterpolation();
             if(newlyCreated)holder.addElement(display);
         }
         lastStart=start;lastEnd=end;lastAnchor=anchor;

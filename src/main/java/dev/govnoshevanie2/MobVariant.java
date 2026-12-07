@@ -55,7 +55,8 @@ final class MobVariant {
         var data = (AttachmentTarget)mob;
         if (!data.hasAttached(selected)) {
             int chance = 1;
-            if (mob.level().dimension() != net.minecraft.world.level.Level.END)
+            if (type == net.minecraft.world.entity.EntityTypes.ENDERMAN
+                    || mob.level().dimension() != net.minecraft.world.level.Level.END)
                 chance += (int)Math.min(99, Math.hypot(mob.getX(), mob.getZ()) / 1000);
             data.setAttached(selected, allowRandomSpawn && mob.getRandom().nextInt(100) < chance);
         }

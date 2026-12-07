@@ -56,6 +56,10 @@ vec4 calculateFinalColor(vec4 color) {
 
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
+    // Evaluate derivatives before the per-material branch: thin geometry leaves
+    // inactive lanes in a fragment quad, where conditional derivatives are undefined.
+    float beamRadialFootprint = length(vec2(dFdx(texCoord0.y), dFdy(texCoord0.y)))
+            * float(textureSize(Sampler0, 0).y);
     if (all(equal(ivec4(round(color * 255.0)), ivec4(255, 142, 50, 244)))) discard;
     ivec4 laserTexel = ivec4(round(color * 255.0));
     float tintScale = max(max(vertexColor.r, vertexColor.g), vertexColor.b);
@@ -130,6 +134,11 @@ void main() {
             ? float(laserTexel.b - (exchangerLaser ? 30 : (yellowLaser ? 36 : 91)))
             : float(laserTexel.r - 15);
         laserCore = clamp(encoded / 31.0, 0.0, 1.0);
+        // A 16-texel radial profile becomes undersampled on thin/oblique rays.
+        // Nearest sprite sampling otherwise alternates red edges and white peaks
+        // along one straight beam. Resolve the sub-pixel cross-section to one
+        // stable luminous core, while preserving the gradient on nearby rays.
+        laserCore = mix(laserCore, 0.88, smoothstep(4.0, 8.0, beamRadialFootprint));
         color.a = 1.0;
         if (exchangerLaser) color.rgb = vec3(1.0, 35.0 / 255.0, 30.0 / 255.0);
         else if (minerLaser) color.rgb = vec3(15.0 / 255.0, 225.0 / 255.0, 1.0);

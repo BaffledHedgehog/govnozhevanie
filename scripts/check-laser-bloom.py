@@ -1,0 +1,103 @@
+"""Bounded real-client beam captures, using the existing isolated server and private desktop."""
+from pathlib import Path
+import json, os, shutil, socket, subprocess, sys, time, zipfile
+
+ROOT=Path(__file__).resolve().parents[1]
+WORK=ROOT/'.tools/laser-bloom-regression'
+SERVER=ROOT/'.tools/scanner-beam-check/server'
+CLIENT=ROOT/'.tools/scope-render-client'
+JAVA=ROOT/'.tools/jdk-25.0.5+8/bin'
+WORK.mkdir(exist_ok=True)
+label=sys.argv[1] if len(sys.argv)>1 else 'current'
+assert label.replace('-','').isalnum()
+cp=(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip('"')
+
+def compile_probe(side,entry,source,classpath):
+    classes=WORK/('regression-'+side+'-classes');classes.mkdir(exist_ok=True)
+    args=WORK/('regression-'+side+'.args')
+    args.write_text('-encoding\nUTF-8\n-cp\n"'+classpath.replace('\\','/')+'"\n-d\n"'+classes.as_posix()+'"\n"'+source.as_posix()+'"\n',encoding='utf-8')
+    subprocess.run([str(JAVA/'javac.exe'),'-J-Xmx256m','@'+str(args)],check=True)
+    output=WORK/('regression-'+side+'.jar')
+    with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as z:
+        z.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'gv2_bloom_'+side,'version':'1','environment':side,'entrypoints':{'main' if side=='server' else 'client':[entry]},'depends':{'fabric-api':'*'}}))
+        for path in classes.rglob('*.class'):z.write(path,path.relative_to(classes).as_posix())
+        if side=='server':
+            blit=lambda a,b:{'vertex_shader':'minecraft:core/screenquad','fragment_shader':'minecraft:post/blit','inputs':[{'sampler_name':'In','target':a}],'output':b,'uniforms':{'BlitConfig':[{'name':'ColorModulate','type':'vec4','value':[1,1,1,1]}]}}
+            z.writestr('assets/gv2_bloom_server/post_effect/off.json',json.dumps({'targets':{'copy':{}},'passes':[blit('minecraft:main','copy'),blit('copy','minecraft:main')]}))
+            z.writestr('assets/gv2_bloom_server/post_effect/mask.json',json.dumps({'targets':{'mask':{'width':768,'height':432}},'passes':[
+                {'vertex_shader':'minecraft:core/screenquad','fragment_shader':'govnoshevanie2:post/laser_bloom_extract','inputs':[{'sampler_name':'Scene','target':'minecraft:main'},{'sampler_name':'Depth','target':'minecraft:main','use_depth_buffer':True}],'output':'mask'},
+                {'vertex_shader':'minecraft:core/screenquad','fragment_shader':'gv2_bloom_server:post/mask_view','inputs':[{'sampler_name':'Mask','target':'mask'}],'output':'minecraft:main'}]}))
+            z.writestr('assets/gv2_bloom_server/shaders/post/mask_view.fsh','#version 330\n#extension GL_ARB_separate_shader_objects : require\nlayout(location=0) in vec2 texCoord; uniform sampler2D MaskSampler;layout(location=0) out vec4 fragColor;void main(){fragColor=vec4(texture(MaskSampler,texCoord).rgb,1.0);}\n')
+    return output
+
+server_probe=compile_probe('server','dev.govnoshevanie2.LaserBloomRegressionFixture',ROOT/'scripts/java/LaserBloomRegressionFixture.java',str(ROOT/'build/classes/java/main')+';'+cp)
+api=WORK/'regression-api';api.mkdir(exist_ok=True)
+with zipfile.ZipFile(next(Path('C:/Users/yarik_temp/AppData/Roaming/FreesmLauncher/instances/26.3/minecraft/mods').glob('fabric-api-*.jar'))) as z:
+    for name in z.namelist():
+        if name.startswith(('META-INF/jars/fabric-api-base-','META-INF/jars/fabric-lifecycle-events-v1-')) and name.endswith('.jar'):(api/Path(name).name).write_bytes(z.read(name))
+client_cp=(CLIENT/'classpath.txt').read_text().strip()+';'+';'.join(p.as_posix() for p in api.glob('*.jar'))
+client_probe=compile_probe('client','LaserBloomRegressionClient',ROOT/'scripts/java/LaserBloomRegressionClient.java',client_cp)
+source=(CLIENT/'launch.py').read_text(encoding='utf-8').replace('127.0.0.1:25565','127.0.0.1:25577').replace('GV2RenderTest','GV2BloomCheck').replace("'-Xmx2G'","'-Xmx1200M'").replace('fov:1.0','fov:0.0')
+source=source.replace('args = [',"mods.append(str(work/'regression-client.jar'))\nimport sys\nsys.path.insert(0,str(project/'scripts'))\nfrom client_process import run_client\nargs = [",1)
+source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomWork='+str(work),'-Dgv2.bloomLabel="+label+"',",1)
+client_disabled=[]
+for path in (WORK/'game/mods').glob('*.jar'):
+    with zipfile.ZipFile(path) as z: client_disabled.append(json.loads(z.read('fabric.mod.json'))['id'])
+source=source.replace("'-Dfabric.addMods='",repr('-Dfabric.debug.disableModIds='+','.join(client_disabled))+",'-Dfabric.addMods='",1)
+source=source.replace('subprocess.call(args, cwd=game, stdout=output, stderr=subprocess.STDOUT)','run_client(args, cwd=game, stdout=output, stderr=subprocess.STDOUT,timeout=240)')
+source=source.replace("'--width', '960', '--height', '540'", "'--width', '"+os.environ.get('GV2_BLOOM_WIDTH','960')+"', '--height', '"+os.environ.get('GV2_BLOOM_HEIGHT','540')+"'")
+(WORK/'regression-launch.py').write_text(source,encoding='utf-8')
+for name in ('request.txt','ready.txt','client-result.json'):(WORK/name).unlink(missing_ok=True)
+with socket.socket() as sock:assert sock.connect_ex(('127.0.0.1',25577))!=0,'Test port busy'
+main=SERVER/'mods/govnoshevanie2-0.1.0.jar';previous=main.read_bytes()
+disabled=['skinrestorer','lss']
+for path in (SERVER/'mods').glob('*.jar'):
+    try:
+        with zipfile.ZipFile(path) as z:mod=json.loads(z.read('fabric.mod.json')).get('id','')
+        if 'probe' in mod or 'fixture' in mod:disabled.append(mod)
+    except KeyError:pass
+server=None
+try:
+    shutil.copyfile(Path(os.environ.get('GV2_BLOOM_SOURCE_JAR',str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar'))),main)
+    with (WORK/'regression-server.log').open('w',encoding='utf-8') as log:
+        server=subprocess.Popen([str(JAVA/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2','-Dgv2.bloomWork='+str(WORK),'-Dfabric.addMods='+str(server_probe),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','nogui'],cwd=SERVER,stdin=subprocess.PIPE,stdout=log,stderr=subprocess.STDOUT,creationflags=0x00004000)
+        for _ in range(120):
+            if server.poll() is not None:raise RuntimeError('Test server exited')
+            if 'Done (' in (WORK/'regression-server.log').read_text(encoding='utf-8',errors='replace'):break
+            time.sleep(1)
+        else:raise TimeoutError('Server startup')
+        flags=['--vanilla-renderer'] if '--vanilla-renderer' in sys.argv else ['--no-nvidium']
+        subprocess.run([sys.executable,str(WORK/'regression-launch.py'),*flags],cwd=WORK,timeout=260,check=True)
+        result=json.loads((WORK/'client-result.json').read_text())
+        print(json.dumps(result,indent=2));assert result.get('error') is None
+finally:
+    if server is not None and server.poll() is None:
+        server.communicate(b'stop\n',timeout=300)
+        assert server.returncode==0 and 'Successfully drained database queue' in (WORK/'regression-server.log').read_text(encoding='utf-8',errors='replace')
+    main.write_bytes(previous)
+print('World and Ledger saved; no test server remains.')
+if label.startswith('final'):
+    from PIL import Image
+    import hashlib
+    shots=WORK/'game/screenshots'
+    image=Image.open(shots/(label+'-oblique.png')).convert('RGB')
+    scale=image.width/960
+    def rectangle(box):return tuple(round(value*scale) for value in box)
+    x0,y0,x1,y1=rectangle((710,150,940,200))
+    core=[]
+    for x in range(x0,x1):
+        core.append(max((min(g,b) for r,g,b in (image.getpixel((x,y)) for y in range(y0,y1)) if r>240),default=0))
+    assert all(value>=190 for value in core),'white core still breaks into bright points'
+    negative=Image.open(shots/(label+'-negative.png')).convert('RGB')
+    x0,y0,x1,y1=rectangle((20,160,940,450)); cx,cy=round(480*scale),round(270*scale)
+    false_sources=sum(max(negative.getpixel((x,y)))>4 for y in range(y0,y1) for x in range(x0,x1) if abs(x-cx)>9*scale or abs(y-cy)>9*scale)
+    assert false_sources==0,'ordinary blocks/sky entered bloom mask'
+    covered=Image.open(shots/(label+'-covered.png')).convert('RGB')
+    blocked_red=sum(r>200 and r>g+70 and r>b+70 for r,g,b in covered.crop(rectangle((340,170,570,340))).get_flattened_data())
+    assert blocked_red==0,'opaque wall failed to hide beam'
+    report={'status':'PASS','renderer':'vanilla' if '--vanilla-renderer' in sys.argv else 'Sodium 0.9.2','resolution':list(image.size),'core_columns':len(core),'continuous_core_columns':sum(value>=190 for value in core),'minimum_core_brightness':min(core),'unrelated_bloom_pixels':false_sources,'beam_pixels_through_opaque_wall':blocked_red,'client':result,'world_and_ledger_saved':True}
+    report['tested_mod_sha256']=hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()
+    (ROOT/'validation'/('laser-bloom-'+label+'.json')).write_text(json.dumps(report,indent=2)+'\n')
+    for scene in ('oblique','near','glass'):
+        shutil.copyfile(shots/(label+'-'+scene+'.png'),ROOT/'validation'/('laser-bloom-'+label+'-'+scene+'.png'))
+    print(json.dumps({key:report[key] for key in ('status','resolution','continuous_core_columns','unrelated_bloom_pixels','beam_pixels_through_opaque_wall')}))

@@ -1,0 +1,53 @@
+package dev.govnoshevanie2;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import java.nio.file.*;
+import java.util.*;
+
+/** Isolated real-client fixture. No player-facing diagnostics or gameplay commands. */
+public final class LaserBloomRegressionFixture implements ModInitializer {
+    private final Path work=Path.of(System.getProperty("gv2.bloomWork"));
+    private final Map<BlockPos,BlockState> original=new LinkedHashMap<>();
+    private final List<WorldBeam> beams=new ArrayList<>();
+    private ServerPlayer player; private String scene=""; private int ticks;
+    private final Vec3[] starts={new Vec3(-4,202.5,12),new Vec3(-4,203.2,12),new Vec3(-4,203.9,12),new Vec3(-4,204.6,12),new Vec3(-4,201.1,12),new Vec3(-4096,206,16)};
+    private final Vec3[] ends={new Vec3(4,202.5,12),new Vec3(4,203.2,12),new Vec3(4,203.9,12),new Vec3(4,204.6,12),new Vec3(4,201.8,12),new Vec3(4096,206,16)};
+    public void onInitialize(){
+        eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils.addModAssets("gv2_bloom_server");
+        ServerTickEvents.END_SERVER_TICK.register(server->{try{
+            if(player==null){player=server.getPlayerList().getPlayerByName("GV2BloomCheck");if(player==null)return;}
+            if(++ticks>3000)throw new AssertionError("bloom fixture timeout");
+            Path request=work.resolve("request.txt");if(!Files.exists(request))return;
+            String next=Files.readString(request).trim();
+            if(!next.equals(scene)){
+                scene=next;beams.forEach(WorldBeam::close);beams.clear();
+                for(var entry:original.entrySet())player.level().setBlock(entry.getKey(),entry.getValue(),3);original.clear();
+                player.setGameMode(GameType.CREATIVE);player.getAbilities().flying=true;player.onUpdateAbilities();player.getInventory().clearContent();player.inventoryMenu.broadcastFullState();
+                double x=scene.equals("oblique")?-7:0,z=scene.equals("near")?10.5:scene.equals("far")?-36:scene.equals("oblique")?-2:0;
+                player.teleportTo(player.level(),x,200,z,Set.of(),0,0,false);
+                // Stable dark background makes halo, core gaps and foreign highlights measurable.
+                for(int bx=-9;bx<=9;bx++)for(int by=198;by<=209;by++)place(new BlockPos(bx,by,18),Blocks.DEEPSLATE.defaultBlockState());
+                for(int bx:new int[]{-5,5})for(int by=200;by<=204;by++)place(new BlockPos(bx,by,10),net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(bx<0?"red_wool":"cyan_wool")).defaultBlockState());
+                if(scene.equals("glass")||scene.equals("covered"))for(int bx=-2;bx<=2;bx++)for(int by=199;by<=208;by++)place(new BlockPos(bx,by,6),(scene.equals("glass")?Blocks.GLASS:Blocks.DEEPSLATE).defaultBlockState());
+                if(!scene.equals("negative")){
+                    String[] models={"laser_link_red","miner_laser","laser_link_yellow","explosion_laser","laser_link_red","laser_link_red"};
+                    int[] colors={0xff231e,0x0fe1ff,0xffeb24,0x1b3e68,0xff231e,0xff231e};
+                    for(int i=0;i<models.length;i++){var beam=new WorldBeam(player,Govnoshevanie2.id(models[i]));beam.style(.34f,colors[i]);beams.add(beam);}
+                }
+                Files.writeString(work.resolve("ready.txt"),scene);
+                if(scene.startsWith("thunder"))WorldDecay.meteorThunder(player.level(),player.position().add(scene.equals("thunder-in")?999:1001,0,0));
+            }
+            for(int i=0;i<beams.size();i++)beams.get(i).update(starts[i],ends[i]);
+        }catch(Exception e){throw new RuntimeException(e);}});
+        ServerLifecycleEvents.SERVER_STOPPING.register(server->{beams.forEach(WorldBeam::close);if(player!=null)for(var entry:original.entrySet())player.level().setBlock(entry.getKey(),entry.getValue(),3);});
+    }
+    private void place(BlockPos pos,BlockState state){original.putIfAbsent(pos,player.level().getBlockState(pos));player.level().setBlock(pos,state,3);}
+}

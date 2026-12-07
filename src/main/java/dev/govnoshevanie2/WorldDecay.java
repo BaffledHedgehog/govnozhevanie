@@ -43,6 +43,7 @@ public final class WorldDecay {
     public static double distance(ServerLevel level, double x, double z) { return context(level).distance(x,z); }
 
     public static void initialize() {
+        MeteorExplosions.initialize();
         ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->queueWater(level,chunk));
         ServerChunkEvents.CHUNK_GENERATE.register((level,chunk)->{
             if(!applies(level))return;
@@ -143,7 +144,7 @@ public final class WorldDecay {
         var context=context(level);
         int radius=level.getServer().getPlayerList().getViewDistance();
         for(var player:level.players()){
-            if(player.isSpectator())continue;
+            if(player.isSpectator()||!MeteorExplosions.hasCapacity(level))continue;
             double distance=context.distance(player.getX(),player.getZ());
             if(level.getRandom().nextDouble()>=WorldDecayRules.meteorProbability(distance))continue;
             var position=meteorPosition(level,context,player.chunkPosition(),radius,level.getRandom());
@@ -158,7 +159,7 @@ public final class WorldDecay {
             int chunkX=center.x()+dx,chunkZ=center.z()+dz;
             if(level.getChunkSource().getChunkNow(chunkX,chunkZ)==null)continue;
             double x=chunkX*16.0+1+random.nextDouble()*14,z=chunkZ*16.0+1+random.nextDouble()*14;
-            if(context.distance(x,z)<=40_000)continue;
+            if(context.distance(x,z)<WorldDecayRules.METEOR_MIN_DISTANCE)continue;
             double y=level.getMaxY()-8;
             if(!level.getWorldBorder().isWithinBounds(BlockPos.containing(x,y,z)))continue;
             if(!level.noCollision(net.minecraft.world.entity.EntityTypes.FIREBALL.getSpawnAABB(x,y,z)))continue;
@@ -168,14 +169,26 @@ public final class WorldDecay {
     }
 
     static LargeFireball spawnMeteor(ServerLevel level,Vec3 position){
-        if(distance(level,position.x,position.z)<=40_000
+        if(distance(level,position.x,position.z)<WorldDecayRules.METEOR_MIN_DISTANCE
+                || !MeteorExplosions.hasCapacity(level)
                 || !level.getWorldBorder().isWithinBounds(BlockPos.containing(position))
                 || level.getChunkSource().getChunkNow(net.minecraft.util.Mth.floor(position.x)>>4,net.minecraft.util.Mth.floor(position.z)>>4)==null
                 || !level.noCollision(net.minecraft.world.entity.EntityTypes.FIREBALL.getSpawnAABB(position.x,position.y,position.z)))return null;
         LargeFireball fireball=new LargeFireball(net.minecraft.world.entity.EntityTypes.FIREBALL,level);
         ((dev.govnoshevanie2.mixin.WorldDecayEnvironmentMixin.MeteorPower)fireball).gv2$power(250);
+        MeteorExplosions.mark(fireball);
         fireball.setPos(position);
-        fireball.setDeltaMovement(0,-1,0);level.addFreshEntity(fireball);return fireball;
+        fireball.setDeltaMovement(0,-1,0);
+        if(!level.addFreshEntity(fireball))return null;
+        meteorThunder(level,position);return fireball;
+    }
+
+    static void meteorThunder(ServerLevel level,Vec3 position){
+        long seed=level.getRandom().nextLong();
+        var sound=net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_THUNDER);
+        for(var player:level.players())if(player.position().distanceToSqr(position)<1_000_000)
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(sound,
+                    net.minecraft.sounds.SoundSource.WEATHER,position.x,position.y,position.z,10000,1,seed));
     }
 
     private static final class WaterJob {

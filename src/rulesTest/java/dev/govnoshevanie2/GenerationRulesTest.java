@@ -16,6 +16,7 @@ public final class GenerationRulesTest {
         RoninPatternsRulesTest.run();
         MobDistanceCurveRulesTest.run();
         WorldDecayRulesTest.run();
+        MeteorCraterRulesTest.run();
         WorldDecayStructuresTest.run();
         int plans = 0;
         for (long seed = -10; seed <= 10; seed++) {

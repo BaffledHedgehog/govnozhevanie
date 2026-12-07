@@ -8,15 +8,19 @@ and applies in every dimension. No deployment is implied by building this patch.
 ## Runtime and old chunks
 
 * Meteors: one roll per non-spectator player per tick, using that player's distance.
-  Beyond 40,000 blocks the chance is `min(1, (distance - 30000) / 1000000000)`:
+  From 1,000,000 blocks the chance is `min(1, (distance - 30000) / 1000000000)`:
   ten times rarer than the initial implementation. A successful roll chooses a
   random suitable point among already loaded chunks within the server view radius
-  around that player. Every point must itself be strictly beyond 40,000 blocks,
+  around that player. Every point must itself be at least 1,000,000 blocks away,
   inside the world border and free of collision. No roll is made per candidate
   chunk. A native large fireball starts in the
   highest sky section with downward velocity and explosion power 250. Full-width
   integer serialization preserves that power through saving/loading; vanilla's
-  signed-byte field would overflow. There is no extra forced chunk loading.
+  signed-byte field would overflow. The projectile is persistently marked and
+  never invokes the native power-250 detonation. Spawn plays
+  `minecraft:entity.lightning_bolt.thunder` at volume 10000 only to listeners
+  strictly closer than 1000 blocks in the same dimension.
+  There is no extra forced chunk loading.
 * Thunder: native thunderstorm checks, rain, rods and game rules are retained.
   The native 100,000 random bound becomes
   `max(1, floor(100000 / (1 + distance / 10000)))`.
@@ -42,9 +46,9 @@ Expected meteor counts at 20 TPS, per player:
 | Distance | Meteors/minute |
 | ---: | ---: |
 | 40,000 | 0 |
-| 50,000 | 0.024 |
-| 100,000 | 0.084 |
-| 300,000 | 0.324 |
+| 50,000 | 0 |
+| 100,000 | 0 |
+| 300,000 | 0 |
 | 1,000,000 | 1.164 |
 | 5,000,000 | 5.964 |
 | 10,000,000 | 11.964 |
@@ -53,8 +57,22 @@ Expected meteor counts at 20 TPS, per player:
 
 These are averages, not a timer or fixed quota. Multiple players sum their rates;
 loading more chunks never increases an individual player's chance. An event with
-no suitable loaded position is skipped. Power-250 explosions use the native
-explosion implementation.
+no suitable loaded position is skipped. A low-priority worker prepares a pure
+64-block-radius saucer profile (28 blocks deep at the center, shallow toward the
+rim). Only the server thread changes blocks: at most 768 writes / 8192 inspections
+and a cooperative 2 ms budget per tick. Unloaded chunks are skipped; obsidian and
+fluids are removed, negative-hardness infrastructure remains protected. Ordinary
+block drops are suppressed rather than spawning hundreds of thousands of items.
+Fluid ticks inside an unfinished crater wait for excavation. Up to four strikes
+are queued; saturated impacts persist on the projectile and retry without a
+native explosion. The planning worker expires when idle and stops with the server.
+
+After the final excavation cell, a separately budgeted pressure wave flood-fills
+collision-free, already loaded cells up to 80 blocks away. No exposure raycasts
+are used. Each reachable living entity receives damage and knockback once;
+sealed solid shelters block the wave. Entity scans and damage processing are
+bounded as well. This is asynchronous preparation and incremental server-thread
+application, not background writes into live chunks.
 
 ## Generation
 

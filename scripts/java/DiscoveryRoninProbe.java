@@ -103,27 +103,27 @@ public final class DiscoveryRoninProbe implements ModInitializer {
     }
     void ronin() {
         var selected = enderman(world, 0, 0); Ronin.prepareTracking(selected);
-        require(Ronin.isRonin(selected) && selected.getMaxHealth() == 80 && selected.getHealth() == 80 && selected.getTarget() == null,
-                "native zero-percentile roll selects a neutral 80-HP Ronin at the origin");
+        require(Ronin.isRonin(selected) && selected.getMaxHealth() == 200 && selected.getHealth() == 200 && selected.getTarget() == null,
+                "native zero-percentile roll selects a neutral 200-HP Ronin at the origin");
         var ordinary = enderman(world, 0, 1); Ronin.prepareTracking(ordinary);
         require(!Ronin.isRonin(ordinary), "origin roll one remains ordinary: base threshold is one percent");
         ordinary.setPos(100_000, 80, 0); ordinary.getRandom().setSeed(seed(0)); Ronin.prepareTracking(ordinary);
         require(!Ronin.isRonin(ordinary), "a saved negative decision is not rerolled after moving or retracking");
-        for (var level : List.of(world, world.getServer().getLevel(Level.NETHER))) {
+        for (var level : List.of(world, world.getServer().getLevel(Level.NETHER), world.getServer().getLevel(Level.END))) {
             var within = enderman(level, 5000, 5); Ronin.prepareTracking(within);
             var outside = enderman(level, 5000, 6); Ronin.prepareTracking(outside);
             require(Ronin.isRonin(within) && !Ronin.isRonin(outside), "five-thousand-block threshold is six percent in " + level.dimension().identifier());
         }
         var farEnd = enderman(world.getServer().getLevel(Level.END), 100_000, 1); Ronin.prepareTracking(farEnd);
-        require(!Ronin.isRonin(farEnd), "End keeps the one-percent base chance at large distance");
+        require(Ronin.isRonin(farEnd), "End also scales Ronin probability with distance");
         selected.setHealth(61); var stored = save(selected);
         var restored = enderman(world, 0, 99); restored.load(TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), stored));
         Ronin.prepareTracking(restored);
-        require(Ronin.isRonin(restored) && restored.getHealth() == 61 && restored.getMaxHealth() == 80,
+        require(Ronin.isRonin(restored) && restored.getHealth() == 61 && restored.getMaxHealth() == 200,
                 "native entity NBT reload preserves selection and current health");
         var forced = enderman(world, 0, 99); var tag = new CompoundTag(); Ronin.prepareSummon(tag);
         forced.load(TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), tag)); Ronin.prepareTracking(forced);
-        require(Ronin.isRonin(forced) && forced.getMaxHealth() == 80, "explicit summon selection still bypasses random failure");
+        require(Ronin.isRonin(forced) && forced.getMaxHealth() == 200, "explicit summon selection still bypasses random failure");
         var clone = enderman(world, 0, 99); var cloneTag = new CompoundTag(); Ronin.prepareCloneSummon(cloneTag);
         clone.load(TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), cloneTag)); Ronin.prepareTracking(clone);
         require(Ronin.isClone(clone) && Ronin.isRonin(clone) && clone.getMaxHealth() == 1, "clone selection and one-HP stats remain unchanged");

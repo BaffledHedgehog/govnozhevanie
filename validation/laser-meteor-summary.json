@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "full_offline_build": "PASS (including generationRulesTest and MeteorCraterRulesTest)",
+  "shader_gpu": {
+    "compiled_program_variants": 59,
+    "native_lighting_positive_material_readbacks": 861,
+    "ordinary_color_and_alpha_negatives": "PASS"
+  },
+  "meteor_native_checks": 26,
+  "meteor_max_changed_per_tick": 195,
+  "clients": [
+    {
+      "renderer": "Sodium 0.9.2",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "continuous_core_columns": 460,
+      "unrelated_bloom_pixels": 0,
+      "beam_pixels_through_opaque_wall": 0
+    },
+    {
+      "renderer": "vanilla",
+      "resolution": [
+        960,
+        540
+      ],
+      "continuous_core_columns": 230,
+      "unrelated_bloom_pixels": 0,
+      "beam_pixels_through_opaque_wall": 0
+    }
+  ],
+  "spawn_thunder": {
+    "volume": 10000.0,
+    "distance": 999.0,
+    "active": true,
+    "range": 160000.0
+  },
+  "tested_final_jar_sha256": "d23da80683df865a592fd5d0870945b242c3cddd0cae23970a8ac8ca63525064",
+  "remote_deployment": false
+}
