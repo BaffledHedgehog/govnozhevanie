@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "http_status": 200,
+  "bytes": 3454333,
+  "sha1": "a221ee7ed0bff9296488dbc5d342b9040db86197",
+  "expected_sha1_matches": true,
+  "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+a221ee7ed0bff9296488dbc5d342b9040db86197.zip",
+  "elapsed_seconds": 6.75,
+  "java_process_probe": "blocked by automatic approval review",
+  "previous_client_error": "Unexpected end of file from server for domain with trailing DNS dot",
+  "checked_after_server_restart": true,
+  "configured_forced_address": "http://d12.joinserver.xyz:25916"
+}
