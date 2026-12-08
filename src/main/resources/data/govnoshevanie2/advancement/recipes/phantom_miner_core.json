@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "obtained_miner_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "govnoshevanie2:miner_core"}]}
+    },
+    "tick": {"trigger": "minecraft:tick"}
+  },
+  "requirements": [["obtained_miner_core"], ["tick"]],
+  "rewards": {"recipes": ["govnoshevanie2:phantom_miner_core"]}
+}

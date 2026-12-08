@@ -11,8 +11,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 public final class MinerCoreBlock extends TexturedBlock {
-    public MinerCoreBlock(Properties properties) {
-        super(properties, "miner_core");
+    public MinerCoreBlock(Properties properties) { this(properties, "miner_core"); }
+
+    public MinerCoreBlock(Properties properties, String model) {
+        super(properties, model);
     }
 
     @Override

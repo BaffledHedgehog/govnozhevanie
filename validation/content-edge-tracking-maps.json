@@ -19,6 +19,7 @@
     "recipient overlay preserves saved banner decorations and isolates the green pointer",
     "native refresh sends the stored bag map pointer only to its authorized card holder",
     "removing the final card sends a clean map update that keeps saved banners",
+    "revoked card is purged from accessed storage and camera entries, and its tombstone survives saved-data round trip",
     "tracking pointers are packet-only and never enter saved map decorations",
     "tracking arrow yaw, privacy, authorization loss, dimension and edge filtering, bag-cell lookup",
     "seeded maps occupy adjacent cells",
@@ -171,6 +172,6 @@
     "master trade addition preserves existing level-4 cartographer offers",
     "master cartographer offer price, idempotence, and level-4 offer preservation"
   ],
-  "tested_mod_sha256": "11703eb07a7777f3a68810b67f8870a5c91828ce4fbe1472bce8ee30623e6fa5",
+  "tested_mod_sha256": "0e46cc082023eaf13147807ce61448d73289aa4c3f5809b41d4f254a9cdc0e04",
   "world_and_ledger_saved": true
 }

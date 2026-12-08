@@ -25,6 +25,7 @@ final class WorldBeam implements AutoCloseable {
     private final boolean shaderTaper;
     private final boolean absorption;
     private final int beamType;
+    private final float widthFactor;
     private float width = .34f;
     private int tint = -1;
     private int fadeColor = -1;
@@ -36,9 +37,13 @@ final class WorldBeam implements AutoCloseable {
     WorldBeam(ServerPlayer viewer,Identifier itemModel){
         this.viewer=viewer;model=new ItemStack(Content.MINER_LASER);
         absorption=itemModel.getPath().equals("explosion_laser");
-        beamType=itemModel.getPath().equals("miner_laser")?250:itemModel.getPath().equals("laser_link_yellow")?249:251;
+        String path=itemModel.getPath();
+        beamType=path.equals("miner_laser")?250:path.equals("laser_link_yellow")?249:
+                path.equals("linked_barrel_laser")?252:path.equals("phantom_miner_laser")?253:251;
+        widthFactor=path.equals("linked_barrel_laser")?.25f:1f;
         shaderTaper=absorption||itemModel.getPath().equals("laser_link_red")
-                ||itemModel.getPath().equals("laser_link_yellow")||itemModel.getPath().equals("miner_laser");
+                ||itemModel.getPath().equals("laser_link_yellow")||itemModel.getPath().equals("miner_laser")
+                ||itemModel.getPath().equals("linked_barrel_laser")||itemModel.getPath().equals("phantom_miner_laser");
         model.set(DataComponents.ITEM_MODEL,itemModel);
         new ManualAttachment(holder,viewer.level(),viewer::position);holder.startWatching(viewer);
     }
@@ -86,9 +91,12 @@ final class WorldBeam implements AutoCloseable {
             var display=parts.get(i);
             // Quantize absolute endpoint widths, rather than one width per segment.
             // Both sides of every joint therefore reconstruct the same width.
-            int widthA=widthCode(Math.max(width,eye.distanceTo(start.add(unit.scale(a)))*.035));
-            int widthB=widthCode(Math.max(width,eye.distanceTo(start.add(unit.scale(b)))*.035));
+            int widthA=widthCode(Math.max(width*widthFactor,eye.distanceTo(start.add(unit.scale(a)))*.035*widthFactor));
+            int widthB=widthCode(Math.max(width*widthFactor,eye.distanceTo(start.add(unit.scale(b)))*.035*widthFactor));
             float renderWidth=shaderTaper?widthFromCode(Math.max(widthA,widthB)):width;
+            // Keep a rasterizable proxy for subpixel barrel links. Their actual
+            // quarter-width profile is applied in the fragment shader.
+            if (beamType == 252) renderWidth /= widthFactor;
             if(display!=null&&!changed&&Math.abs(display.getScale().x()-renderWidth)<Math.max(.001f,renderWidth*.02f))continue;
             boolean newlyCreated=display==null;
             if(rotation==null){
@@ -114,7 +122,7 @@ final class WorldBeam implements AutoCloseable {
                 if(previous==null||previous.colors().isEmpty()||previous.colors().getFirst()!=encoded){
                     var item=model.copy();item.set(DataComponents.CUSTOM_MODEL_DATA,new CustomModelData(
                             java.util.List.of(),java.util.List.of(),java.util.List.of(),java.util.List.of(encoded)));
-                    display.setItem(item);
+                display.setItem(item);
                 }
             }
             Vec3 center=start.add(unit.scale((a+b)/2));

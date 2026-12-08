@@ -1,0 +1,18 @@
+{
+  "phase": "check",
+  "status": "PASS",
+  "checks": [
+    "check runs in the fixture's saved dimension",
+    "both endpoint UUIDs survive restart",
+    "restart restores one central inventory shared by both endpoints",
+    "restart preserves exact counts and item components at both endpoints",
+    "both restarted endpoints expose the same live ItemStack objects",
+    "endpoint NBT contains no duplicate shared inventory after restart",
+    "breaking one endpoint leaves all contents in the surviving barrel",
+    "breaking the final endpoint drops each item exactly once",
+    "phase_check_complete"
+  ],
+  "error": "",
+  "tested_mod_sha256": "649826f7c1036e850c9a5679e8f423daaa8160ce157f3026397ac9427e6cd406",
+  "world_and_ledger_saved": true
+}

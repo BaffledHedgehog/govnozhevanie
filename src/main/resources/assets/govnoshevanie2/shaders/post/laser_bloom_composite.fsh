@@ -24,6 +24,36 @@ void main() {
             scene.rgb = mix(vec3(15.0 / 255.0, 225.0 / 255.0, 1.0), vec3(1.0), strength);
         else if (id == LASER_YELLOW_ID)
             scene.rgb = mix(vec3(1.0, 235.0 / 255.0, 36.0 / 255.0), vec3(1.0), strength);
+        else if (id == LASER_LINKED_BARREL_ID)
+            scene.rgb = mix(vec3(38.0 / 255.0, 1.0, 72.0 / 255.0), vec3(1.0), strength);
+        else if (id == LASER_PHANTOM_MINER_ID) {
+            // The marker replaced this pixel's original scene color. Rebuild a
+            // local underlay from adjacent non-marker samples before adding the
+            // faint purple core, so it remains translucent on light surfaces.
+            ivec2 size = textureSize(SceneSampler, 0);
+            ivec2 directions[8] = ivec2[8](ivec2(-1, 0), ivec2(1, 0), ivec2(0, -1), ivec2(0, 1),
+                ivec2(-1, -1), ivec2(-1, 1), ivec2(1, -1), ivec2(1, 1));
+            int radii[6] = int[6](1, 2, 4, 8, 16, 32);
+            vec3 underlay = vec3(0.0);
+            float samples = 0.0;
+            float beamDepth = texelFetch(DepthSampler, pixel, 0).r;
+            for (int ring = 0; ring < 6 && samples == 0.0; ++ring) {
+                for (int i = 0; i < 8; ++i) {
+                    ivec2 neighbor = clamp(pixel + directions[i] * radii[ring], ivec2(0), size - ivec2(1));
+                    vec4 neighborScene = texelFetch(SceneSampler, neighbor, 0);
+                    int neighborId = laser_scene_id(neighborScene.rgb);
+                    bool neighborMarker = int(round(neighborScene.a * 255.0)) == LASER_SCENE_ALPHA_TAG
+                        && laser_scene_valid_id(neighborId);
+                    float neighborDepth = texelFetch(DepthSampler, neighbor, 0).r;
+                    // Reversed depth: a larger value is in front of this beam.
+                    if (neighborMarker || neighborDepth > beamDepth + 0.000001) continue;
+                    underlay += neighborScene.rgb;
+                    samples += 1.0;
+                }
+            }
+            if (samples > 0.0) underlay /= samples;
+            scene.rgb = mix(underlay, vec3(152.0 / 255.0, 72.0 / 255.0, 1.0), strength);
+        }
         else if (id >= LASER_ABSORPTION_FIRST_ID && id <= LASER_ABSORPTION_LAST_ID) {
             float stage = float(id - LASER_ABSORPTION_FIRST_ID) / 19.0;
             vec3 hue = mix(vec3(27.0, 62.0, 104.0), vec3(255.0, 138.0, 32.0), stage);

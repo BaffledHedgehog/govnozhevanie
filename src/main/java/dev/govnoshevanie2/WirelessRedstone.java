@@ -75,8 +75,8 @@ public final class WirelessRedstone {
             for (Chunk chunk : runtime.endpoints.keySet()) runtime.pending.put(chunk, true);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(SERVERS::remove);
-        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> queueChunk(level, chunk, true));
-        ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> queueChunk(level, chunk, false));
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> { if (!PhantomTerrainSampler.isIsolated(level)) queueChunk(level, chunk, true); });
+        ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> { if (!PhantomTerrainSampler.isIsolated(level)) queueChunk(level, chunk, false); });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             Runtime runtime = SERVERS.get(server);
             if (runtime == null) return;

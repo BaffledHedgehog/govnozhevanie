@@ -21,6 +21,7 @@ public final class LegacyLootEnchantments {
     static void initialize() {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> repairPlayer(handler.player));
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+            if (PhantomTerrainSampler.isIsolated(level)) return;
             if (entity instanceof ItemEntity item && repair(item.getItem())) item.setItem(item.getItem().copy());
         });
     }

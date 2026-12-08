@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_exchanger": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "govnoshevanie2:laser_exchanger"}]}},
+    "refresh": {"trigger": "minecraft:tick"}
+  },
+  "requirements": [["has_exchanger"], ["refresh"]],
+  "rewards": {"recipes": ["govnoshevanie2:linked_barrel"]}
+}

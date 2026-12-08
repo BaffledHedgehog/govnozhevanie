@@ -38,7 +38,9 @@ public final class MechanismMiner {
             Codec.LONG.optionalFieldOf("last_game_tick", -1L).forGetter(State::lastGameTick),
             Codec.LONG.optionalFieldOf("next_rescan_game_time", 0L).forGetter(State::nextRescanGameTime),
             UUID_CODEC.optionalFieldOf("owner_id").forGetter(state -> java.util.Optional.ofNullable(state.ownerId)),
-            Codec.STRING.optionalFieldOf("owner_name").forGetter(state -> java.util.Optional.ofNullable(state.ownerName))
+            Codec.STRING.optionalFieldOf("owner_name").forGetter(state -> java.util.Optional.ofNullable(state.ownerName)),
+            Codec.LONG.optionalFieldOf("phantom_target", Long.MIN_VALUE).forGetter(State::phantomTarget),
+            Codec.FLOAT.optionalFieldOf("phantom_damage", 0.0F).forGetter(State::phantomDamage)
     ).apply(instance, State::new));
 
     private MechanismMiner() {}
@@ -141,7 +143,7 @@ public final class MechanismMiner {
         }
     }
 
-    private static boolean insertIntoNearest(ServerLevel level, List<Port> ports, ItemStack stack, BlockPos breaking) {
+    static boolean insertIntoNearest(ServerLevel level, List<Port> ports, ItemStack stack, BlockPos breaking) {
         for (Port port : ports) {
             if (port.pos().equals(breaking)) continue;
             if (!level.hasChunkAt(port.pos())) continue;
@@ -194,13 +196,17 @@ public final class MechanismMiner {
         }
 
         private long nextRescanGameTime;
+        private long phantomTarget = Long.MIN_VALUE;
+        private float phantomDamage;
         public State(int cursor, long lastGameTick, long nextRescanGameTime, java.util.Optional<UUID> ownerId,
-                     java.util.Optional<String> ownerName) {
+                     java.util.Optional<String> ownerName, long phantomTarget, float phantomDamage) {
             this.cursor = Math.max(0, cursor);
             this.lastGameTick = lastGameTick;
             this.nextRescanGameTime = nextRescanGameTime;
             this.ownerId = ownerId.orElse(null);
             this.ownerName = ownerName.orElse(null);
+            this.phantomTarget = phantomTarget;
+            this.phantomDamage = Math.max(0, Math.min(1, phantomDamage));
             if (this.ownerId == null || this.ownerName == null) {
                 this.ownerId = null;
                 this.ownerName = null;
@@ -208,18 +214,31 @@ public final class MechanismMiner {
         }
 
         public State() {
-            this(0, -1, 0, java.util.Optional.empty(), java.util.Optional.empty());
+            this(0, -1, 0, java.util.Optional.empty(), java.util.Optional.empty(), Long.MIN_VALUE, 0);
         }
 
         public static State owned(GameProfile profile) {
-            return new State(0, -1, 0, java.util.Optional.of(profile.id()), java.util.Optional.of(profile.name()));
+            return new State(0, -1, 0, java.util.Optional.of(profile.id()), java.util.Optional.of(profile.name()), Long.MIN_VALUE, 0);
         }
 
         public int cursor() { return cursor; }
+        void lastGameTick(long tick) { lastGameTick = tick; }
         public long lastGameTick() { return lastGameTick; }
         public long nextRescanGameTime() { return nextRescanGameTime; }
         public UUID ownerId() { return ownerId; }
         public String ownerName() { return ownerName; }
+        public long phantomTarget() { return phantomTarget; }
+        public float phantomDamage() { return phantomDamage; }
+        void phantomProgress(long target, float damage) { phantomTarget = target; phantomDamage = damage; }
+        void resetPhantomCursor() { cursor = 0; nextRescanGameTime = 0; phantomProgress(Long.MIN_VALUE, 0); }
+        void phantomBeam(ServerLevel level, BlockPos core, BlockPos target, long gameTick) {
+            if (laser == null || !laser.isAlive()) laser = new MinerLaser(level, core, Govnoshevanie2.id("phantom_miner_laser"));
+            laser.target(target);
+            if (gameTick >= nextAmbientGameTime) {
+                level.playSound(null, core, Content.DRILL_AMBIENT, net.minecraft.sounds.SoundSource.BLOCKS, .65F, .75F);
+                nextAmbientGameTime = gameTick + AMBIENT_PERIOD;
+            }
+        }
 
         public void setOwner(GameProfile profile) {
             if (profile == null || profile.id() == null || profile.name() == null) {
@@ -231,7 +250,7 @@ public final class MechanismMiner {
             ownerName = profile.name();
         }
 
-        private boolean advance(int totalPositions, long gameTick) {
+        boolean advance(int totalPositions, long gameTick) {
             cursor++;
             if (cursor >= totalPositions) {
                 cursor = totalPositions;
@@ -241,7 +260,18 @@ public final class MechanismMiner {
             return false;
         }
 
-        private List<Port> orderedContainers(ServerLevel level, BlockPos core, List<Port> ports) {
+        boolean advancePhantom(int totalPositions) {
+            cursor++;
+            if (cursor >= totalPositions) {
+                cursor = 0;
+                nextRescanGameTime = 0;
+                phantomProgress(Long.MIN_VALUE, 0);
+                return true;
+            }
+            return false;
+        }
+
+        List<Port> orderedContainers(ServerLevel level, BlockPos core, List<Port> ports) {
             if (portSnapshot != ports) {
                 portSnapshot = ports;
                 orderedPorts = MechanismMiner.orderedContainers(level, core, ports);

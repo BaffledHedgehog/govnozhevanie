@@ -18,7 +18,7 @@ abstract class DrillingSuspensionCaptureMixin {
     @Inject(method = "addFreshEntity", at = @At("HEAD"), cancellable = true)
     private void govnoshevanie2$captureItemDrop(Entity entity, CallbackInfoReturnable<Boolean> cir) {
         if (entity instanceof ItemEntity item && MiningDrops.captureItemDrop(item)) cir.setReturnValue(false);
-        else if (entity instanceof ExperienceOrb orb) MiningDrops.captureExperienceDrop(orb);
+        else if (entity instanceof ExperienceOrb orb && MiningDrops.captureExperienceDrop(orb)) cir.setReturnValue(false);
     }
 
 }

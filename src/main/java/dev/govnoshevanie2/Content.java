@@ -56,8 +56,8 @@ public final class Content {
             "item.govnoshevanie2.tracking_bug.description", "item.govnoshevanie2.tracking_bug.description.2"), Items.SPIDER_EYE, true));
     public static final Item SURVEILLANCE_CAMERA = item("surveillance_camera", p -> new SurveillanceCameraItem(withDescriptions(p,
             "item.govnoshevanie2.surveillance_camera.description", "item.govnoshevanie2.surveillance_camera.description.2")));
-    public static final Item ENTITY_TRACKING_CARD = item("entity_tracking_card", p -> new SimplePolymerItem(withDescriptions(p,
-            "item.govnoshevanie2.entity_tracking_card.description", "item.govnoshevanie2.entity_tracking_card.description.2"), Items.PAPER, true));
+    public static final Item ENTITY_TRACKING_CARD = item("entity_tracking_card", p -> new EntityTrackingCardItem(withDescriptions(p,
+            "item.govnoshevanie2.entity_tracking_card.description", "item.govnoshevanie2.entity_tracking_card.description.2")));
     public static final java.util.Map<net.minecraft.world.item.DyeColor, Item> PENCILS = PencilItem.registerItems();
     public static final Item CARTOGRAPHER_BAG = item("cartographer_bag", p -> new CartographerBagItem(withDescriptions(p,
             "item.govnoshevanie2.cartographer_bag.description", "item.govnoshevanie2.cartographer_bag.description.2",
@@ -157,6 +157,7 @@ public final class Content {
             "block.govnoshevanie2.mechanism_heart.description", "block.govnoshevanie2.mechanism_heart.description.2",
             "block.govnoshevanie2.mechanism_heart.description.5", "block.govnoshevanie2.mechanism_heart.description.6");
     public static final Block MINER_CORE = block("miner_core", p -> new MinerCoreBlock(p.sound(SoundType.METAL)));
+    public static final Block PHANTOM_MINER_CORE = block("phantom_miner_core", p -> new MinerCoreBlock(p.sound(SoundType.METAL), "phantom_miner_core"));
     public static final Block REDSTONE_RECEIVER = block("redstone_receiver", p -> new WirelessRedstoneBlock(
             p.strength(3.5F).sound(SoundType.STONE).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE), true));
     public static final Item REDSTONE_RECEIVER_ITEM = blockItem("redstone_receiver", REDSTONE_RECEIVER,
@@ -199,6 +200,11 @@ public final class Content {
             "block.govnoshevanie2.mechanical_conveyor.description.2",
             "item.minecraft.crafter.description", "item.minecraft.crafter.description.2");
     public static final Block LASER_EXCHANGER = block("laser_exchanger", LaserExchangerBlock::new);
+    public static final Block LINKED_BARREL = block("linked_barrel", Blocks.BARREL, LinkedBarrelBlock::new);
+    public static final Item LINKED_BARREL_ITEM = blockItem("linked_barrel", LINKED_BARREL,
+            "block.govnoshevanie2.linked_barrel.description", "block.govnoshevanie2.linked_barrel.description.2");
+    public static final BlockEntityType<LinkedBarrelBlockEntity> LINKED_BARREL_ENTITY = blockEntity("linked_barrel",
+            new BlockEntityType<>(LinkedBarrelBlockEntity::new, Set.of(LINKED_BARREL)));
     public static final Item LASER_EXCHANGER_ITEM = blockItem("laser_exchanger", LASER_EXCHANGER,
             "block.govnoshevanie2.laser_exchanger.description",
             "block.govnoshevanie2.laser_exchanger.description.2");
@@ -206,6 +212,9 @@ public final class Content {
     public static final Item MINER_CORE_ITEM = blockItem("miner_core", MINER_CORE,
             "block.govnoshevanie2.miner_core.description", "block.govnoshevanie2.miner_core.description.2",
             "block.govnoshevanie2.miner_core.description.3", "block.govnoshevanie2.miner_core.description.4");
+    public static final Item PHANTOM_MINER_CORE_ITEM = blockItem("phantom_miner_core", PHANTOM_MINER_CORE,
+            "block.govnoshevanie2.phantom_miner_core.description", "block.govnoshevanie2.phantom_miner_core.description.2",
+            "block.govnoshevanie2.phantom_miner_core.description.3", "block.govnoshevanie2.phantom_miner_core.description.4");
     public static final Block LIVING_DRILL = block("living_drill", LivingDrillBlock::new);
     public static final Item LIVING_DRILL_ITEM = blockItem("living_drill", LIVING_DRILL,
             "block.govnoshevanie2.living_drill.description");
@@ -281,7 +290,9 @@ public final class Content {
         DrillProductionData.initialize();
         StoryLoot.initialize();
         StoryMaps.initialize();
-        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> LivingDrillBlockEntity.loadedChunk(level, chunk));
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
+            if (!PhantomTerrainSampler.isIsolated(level)) LivingDrillBlockEntity.loadedChunk(level, chunk);
+        });
     }
     public static Component description(String translationKey) {
         return Component.translatable(translationKey)
@@ -330,8 +341,11 @@ public final class Content {
         return Registry.register(BuiltInRegistries.ITEM, id, factory.apply(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
     }
     public static Block block(String name, Function<BlockBehaviour.Properties, Block> factory) {
+        return block(name, Blocks.IRON_ORE, factory);
+    }
+    public static Block block(String name, Block template, Function<BlockBehaviour.Properties, Block> factory) {
         var id = Govnoshevanie2.id(name);
-        return Registry.register(BuiltInRegistries.BLOCK, id, factory.apply(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE)
+        return Registry.register(BuiltInRegistries.BLOCK, id, factory.apply(BlockBehaviour.Properties.ofFullCopy(template)
                 .setId(ResourceKey.create(Registries.BLOCK, id))));
     }
     private static <T extends BlockEntity> BlockEntityType<T> blockEntity(String name, BlockEntityType<T> type) {

@@ -46,7 +46,7 @@ public final class Voltmeters {
         return Collections.unmodifiableMap(items);
     }
     public static void initialize(){
-        ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->{for(var be:chunk.getBlockEntities().values())if(be instanceof SignBlockEntity sign&&((AttachmentTarget)sign).hasAttached(WOOD))track(level,sign);});
+        ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->{if(PhantomTerrainSampler.isIsolated(level))return;for(var be:chunk.getBlockEntities().values())if(be instanceof SignBlockEntity sign&&((AttachmentTarget)sign).hasAttached(WOOD))track(level,sign);});
         ServerChunkEvents.CHUNK_UNLOAD.register((level,chunk)->{var meters=ACTIVE.get(level);if(meters!=null)for(var be:chunk.getBlockEntities().values())meters.remove(be.getBlockPos().asLong());});
         ServerLevelEvents.UNLOAD.register((server,level)->ACTIVE.remove(level));
         ServerTickEvents.END_LEVEL_TICK.register(Voltmeters::tick);

@@ -1,4 +1,10 @@
 {
+  "block.govnoshevanie2.linked_barrel": "Linked Barrel",
+  "block.govnoshevanie2.linked_barrel.description": "Place two barrels to link their inventories.",
+  "block.govnoshevanie2.linked_barrel.description.2": "Break one and its contents remain in the other.",
+  "text.govnoshevanie2.linked_barrel.connected": "Barrels linked.",
+  "text.govnoshevanie2.linked_barrel.first": "Place another linked barrel to connect them.",
+  "text.govnoshevanie2.linked_barrel.full": "The contents do not fit. A new first barrel is selected.",
   "item.govnoshevanie2.advanced_armor.description.3": "Hostile enchantment bonuses: -20% per piece, up to -80%.",
   "item.govnoshevanie2.advanced_armor.description.4": "150% more durability than steel armor.",
   "item.govnoshevanie2.advanced_armor_recipe_book": "Advanced Armor",
@@ -1453,5 +1459,11 @@
   "enchantment.level.998": "§4998",
   "enchantment.level.999": "§4999",
   "enchantment.level.1000": "§41000",
-  "enchantment.govnoshevanie2.magic_protection": "Magic Protection"
+  "enchantment.govnoshevanie2.magic_protection": "Magic Protection",
+  "item.govnoshevanie2.phantom_miner_core": "Phantom Miner Core",
+  "block.govnoshevanie2.phantom_miner_core": "Phantom Miner Core",
+  "block.govnoshevanie2.phantom_miner_core.description": "Runs on the Mechanism Heart's copper circuit.",
+  "block.govnoshevanie2.phantom_miner_core.description.2": "Consumes 50 points per work tick.",
+  "block.govnoshevanie2.phantom_miner_core.description.3": "Endlessly mines a 7x7 column of untouched terrain.",
+  "block.govnoshevanie2.phantom_miner_core.description.4": "Loot goes to the nearest circuit container, or below."
 }

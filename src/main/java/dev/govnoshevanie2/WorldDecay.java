@@ -38,7 +38,7 @@ public final class WorldDecay {
                 : access instanceof WorldGenRegion region ? region.getLevel() : null;
         if (level == null) return new Context(false,0,0,0,access.getMinY(),access.getMaxY(),63);
         var spawn=level.getServer().overworld().getRespawnData().pos();
-        return new Context(applies(level),level.getSeed(),spawn.getX(),spawn.getZ(),level.getMinY(),level.getMaxY(),level.getSeaLevel());
+        return new Context(PhantomTerrainSampler.sourceDimension(level).equals(Level.OVERWORLD),level.getSeed(),spawn.getX(),spawn.getZ(),level.getMinY(),level.getMaxY(),level.getSeaLevel());
     }
     public static double distance(ServerLevel level, double x, double z) { return context(level).distance(x,z); }
 
@@ -46,7 +46,7 @@ public final class WorldDecay {
         MeteorExplosions.initialize();
         ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->queueWater(level,chunk));
         ServerChunkEvents.CHUNK_GENERATE.register((level,chunk)->{
-            if(!applies(level))return;
+            if(PhantomTerrainSampler.isIsolated(level) || !applies(level))return;
             ((AttachmentTarget)chunk).setAttached(WATER_CONVERTED,true);
             ((AttachmentTarget)chunk).setAttached(BEDROCK_REMOVED,true);
             var jobs=WATER.get(level);if(jobs!=null){jobs.remove(chunk.getPos().pack());if(jobs.isEmpty())WATER.remove(level,jobs);}
@@ -74,7 +74,7 @@ public final class WorldDecay {
     }
 
     public static void queueWater(ServerLevel level, LevelChunk chunk) {
-        if(!applies(level) || Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(WATER_CONVERTED))
+        if(PhantomTerrainSampler.isIsolated(level) || !applies(level) || Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(WATER_CONVERTED))
                 && Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(BEDROCK_REMOVED)))return;
         Context context=context(level);
         int x=chunk.getPos().getMinBlockX(),z=chunk.getPos().getMinBlockZ();
@@ -88,6 +88,7 @@ public final class WorldDecay {
     }
 
     static void migrateWater(ServerLevel level) {
+        if (PhantomTerrainSampler.isIsolated(level)) return;
         var jobs=WATER.get(level);if(jobs==null || jobs.isEmpty())return;
         // A block update can synchronously load another chunk and re-enter queueWater.
         // Never retain an iterator across callbacks into the level.

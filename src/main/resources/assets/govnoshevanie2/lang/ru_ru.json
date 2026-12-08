@@ -1,4 +1,10 @@
 {
+  "block.govnoshevanie2.linked_barrel": "Связная бочка",
+  "block.govnoshevanie2.linked_barrel.description": "Поставьте две бочки, чтобы связать их инвентари.",
+  "block.govnoshevanie2.linked_barrel.description.2": "При разрушении одной всё остаётся во второй.",
+  "text.govnoshevanie2.linked_barrel.connected": "Бочки связаны.",
+  "text.govnoshevanie2.linked_barrel.first": "Поставьте вторую связную бочку для соединения.",
+  "text.govnoshevanie2.linked_barrel.full": "Содержимое не вмещается. Выбрана новая первая бочка.",
   "item.govnoshevanie2.advanced_armor.description.3": "Бонусы вражеских чар: -20% за часть, до -80%.",
   "item.govnoshevanie2.advanced_armor.description.4": "Прочность на 150% выше стальной брони.",
   "item.govnoshevanie2.advanced_armor_recipe_book": "Продвинутая броня",
@@ -1453,5 +1459,11 @@
   "enchantment.level.998": "§4998",
   "enchantment.level.999": "§4999",
   "enchantment.level.1000": "§41000",
-  "enchantment.govnoshevanie2.magic_protection": "Защита от магии"
+  "enchantment.govnoshevanie2.magic_protection": "Защита от магии",
+  "item.govnoshevanie2.phantom_miner_core": "Фантомный буровой модуль",
+  "block.govnoshevanie2.phantom_miner_core": "Фантомный буровой модуль",
+  "block.govnoshevanie2.phantom_miner_core.description": "Работает от медной цепи сердца механизмов.",
+  "block.govnoshevanie2.phantom_miner_core.description.2": "Расходует 50 энергии за рабочий тик.",
+  "block.govnoshevanie2.phantom_miner_core.description.3": "Бесконечно добывает нетронутую генерацию в области 7x7.",
+  "block.govnoshevanie2.phantom_miner_core.description.4": "Добыча идёт в ближайший контейнер цепи или вниз."
 }

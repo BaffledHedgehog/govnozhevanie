@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "renderer": "vanilla",
+  "client": {
+    "material-near": {
+      "yaw": -0.0,
+      "position": "(0.0, 200.0, 0.0)",
+      "pitch": -4.194183
+    },
+    "material-oblique": {
+      "yaw": -26.565052,
+      "position": "(-7.0, 200.0, -2.0)",
+      "pitch": -3.2178464
+    },
+    "material-far": {
+      "yaw": -0.0,
+      "position": "(0.0, 200.0, -36.0)",
+      "pitch": -1.050305
+    },
+    "ticks": 436
+  },
+  "green_continuous_columns": 260,
+  "green_minimum_core_brightness": 255,
+  "phantom_red_marker_pixels": 0,
+  "frames": [
+    "validation/industrial-beams-industrial-vanilla-near.png",
+    "validation/industrial-beams-industrial-vanilla-oblique.png",
+    "validation/industrial-beams-industrial-vanilla-far.png"
+  ],
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "649826f7c1036e850c9a5679e8f423daaa8160ce157f3026397ac9427e6cd406"
+}

@@ -1698,7 +1698,7 @@ def check_laser_bloom_marker_readback(context, compiler: ShaderCompiler,
             gl["glReadPixels"](0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, result)
             return tuple(result)
 
-        for effect_id in (1, 2, 3, *range(5, 25), 40, 41):
+        for effect_id in (1, 2, 3, *range(5, 25), 40, 41, 44, 45):
             marker = (254, effect_id, 255, 254)
             extracted = draw(extract, marker, 255)
             if not any(extracted[:3]):
@@ -1724,6 +1724,16 @@ def check_laser_bloom_marker_readback(context, compiler: ShaderCompiler,
                 raise ShaderCheckError(f"laser material {material} has a dark or colorless near edge: {edge}")
             if core != (255, 255, 255, 255) or far_edge != edge:
                 raise ShaderCheckError(f"laser material {material} lost its white core or changed with depth: {core}/{far_edge}")
+        linked_core = draw(composite, (254, 44, 255, 254), 255)
+        if linked_core != (255, 255, 255, 255):
+            raise ShaderCheckError(f"linked barrel green core was not restored: {linked_core}")
+        phantom_core = draw(composite, (254, 45, 20, 254), 255)
+        if phantom_core != (12, 6, 20, 255):
+            raise ShaderCheckError(f"phantom miner core was not kept faint purple: {phantom_core}")
+        linked_glow = draw(extract, (254, 44, 255, 254), 255)
+        phantom_glow = draw(extract, (254, 45, 255, 254), 255)
+        if not any(linked_glow[:3]) or not (0 < max(phantom_glow[:3]) < max(linked_glow[:3]) / 8):
+            raise ShaderCheckError(f"new beam bloom strengths are not isolated: green={linked_glow}, phantom={phantom_glow}")
         restored_star = draw(composite, (254, 40, 204, 254), 255)
         if restored_star[:3] != (204, 28, 24) or restored_star[3] != 255:
             raise ShaderCheckError(f"casting-star pulse/fog brightness was not restored: {restored_star}")
@@ -1738,6 +1748,40 @@ def check_laser_bloom_marker_readback(context, compiler: ShaderCompiler,
             expected=tuple(round(channel*221/255) for channel in hue)
             if any(abs(exposed[i]-expected[i])>1 for i in range(3)):
                 raise ShaderCheckError(f"strong bloom changed its hue: {hue} -> {exposed}")
+        # A phantom marker overwrites its scene pixel, so the composite restores
+        # a translucent-looking core from adjacent background pixels. A closer
+        # reversed-depth sample must not leak across the beam's visible edge.
+        gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
+        gl["glBindTexture"](GL_TEXTURE_2D, textures[3])
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 9, 9, 0, GL_RGBA, GL_UNSIGNED_BYTE, None)
+        gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, textures[3], 0)
+        if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
+            raise UnsupportedGL("phantom translucent-core framebuffer is incomplete")
+        background=(220,220,220,255)
+        scene_pixels=bytearray(background*81)
+        depth_pixels=bytearray((0,0,0,255)*81)
+        for y in range(3,6):
+            for x in range(3,6):
+                offset=(y*9+x)*4
+                scene_pixels[offset:offset+4]=(254,45,20,254)
+                depth_pixels[offset:offset+4]=(128,0,0,255)
+        depth_pixels[(4*9+2)*4:(4*9+2)*4+4]=(255,0,0,255) # closer foreground at radius 2 is excluded
+        gl["glUseProgram"](composite)
+        for unit, name in enumerate((b"SceneSampler",b"DepthSampler",b"BloomSampler")):
+            location=gl["glGetUniformLocation"](composite,name)
+            if location>=0:gl["glUniform1i"](location,unit)
+        for unit, pixels in enumerate((scene_pixels,depth_pixels,bytearray((0,0,0,0)*81))):
+            payload=(ctypes.c_ubyte*len(pixels)).from_buffer_copy(pixels)
+            gl["glActiveTexture"](GL_TEXTURE0+unit)
+            gl["glBindTexture"](GL_TEXTURE_2D,textures[unit])
+            gl["glTexImage2D"](GL_TEXTURE_2D,0,GL_RGBA8,9,9,0,GL_RGBA,GL_UNSIGNED_BYTE,payload)
+        gl["glViewport"](0,0,9,9)
+        gl["glUseProgram"](composite)
+        gl["glDrawArrays"](GL_TRIANGLES,0,3)
+        translucent=(ctypes.c_ubyte*4)()
+        gl["glReadPixels"](4,4,1,1,GL_RGBA,GL_UNSIGNED_BYTE,translucent)
+        if tuple(translucent)!=(215,208,223,255):
+            raise ShaderCheckError(f"phantom core did not retain a light underlay at 8% opacity: {tuple(translucent)}")
         print("PASS: laser bloom GPU marker palette, legacy alpha negatives, sky depth, and core/star restoration")
     finally:
         gl["glUseProgram"](0)
@@ -1758,6 +1802,7 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
     uniform vec3 TestTint;
     uniform vec3 TestNormal;
     uniform vec2 TestAcross;
+    uniform float TestRaster;
     layout(location = 0) out float sphericalVertexDistance;
     layout(location = 1) out float cylindricalVertexDistance;
     layout(location = 2) out vec4 vertexColor;
@@ -1776,6 +1821,7 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
                                            vec4(TestTint, 1.0));
         laserParameters = ivec3(round(TestTint * 255.0));
         laserPlaneCoord = TestAcross;
+        if (TestRaster > 0.0) laserPlaneCoord = vec2(0.0, (p.y - p.x * 0.10 - 0.02) * 16.0);
         lightMapColor = vec4(1.0);
         overlayColor = vec4(0.0, 0.0, 0.0, 1.0);
         texCoord0 = vec2(0.5);
@@ -1868,26 +1914,34 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
             ("red", (255, 35, 30, 255), (251, 64, 64), 1),
             ("cyan", (15, 225, 255, 255), (250, 64, 64), 2),
             ("yellow", (255, 235, 36, 255), (249, 64, 64), 3),
+            ("linked barrel green", (38, 255, 72, 255), (252, 64, 64), 44),
+            ("phantom purple", (152, 72, 255, 255), (253, 64, 64), 45),
         )
         cases = 0
         for name, texel, tint, effect_id in textures:
             for normal_name, normal, light_scale in normal_cases:
                 marker = draw(texel, tint, normal)
-                if marker != (254, effect_id, 255, 254):
+                expected_center = 20 if effect_id == 45 else 255
+                if marker != (254, effect_id, expected_center, 254):
                     raise ShaderCheckError(f"{name} laser tint failed under {normal_name} light {light_scale}: {marker}")
                 cases += 1
             for across in (0.12, 0.16, 0.20, 0.24, 0.28, 0.31):
                 t = (across - 0.12) / 0.20
                 core = 1.0 - (3.0 * t * t - 2.0 * t * t * t)
-                expected = math.floor(255.0 * core + 0.5)
-                marker = draw(texel, tint, (0.0, 1.0, 0.0), across)
+                expected = math.floor(255.0 * core * (0.08 if effect_id == 45 else 1.0) + 0.5)
+                marker = draw(texel, tint, (0.0, 1.0, 0.0), across * (0.25 if effect_id == 44 else 1.0))
+                if effect_id == 45 and expected == 0:
+                    if marker[3] == 254:
+                        raise ShaderCheckError("phantom edge emitted a visible zero-strength material marker")
+                    cases += 1
+                    continue
                 if marker[0] != 254 or marker[1] != effect_id or marker[3] != 254 or abs(marker[2] - expected) > 1:
                     raise ShaderCheckError(f"{name} analytic profile at across={across}: {marker}, expected B={expected}")
                 cases += 1
             outside = draw(texel, tint, (0.0, 1.0, 0.0), 1.01)
             if outside[3] == 254:
                 raise ShaderCheckError(f"{name} analytic beam did not discard outside its width: {outside}")
-            boundary = draw(texel, tint, (0.0, 1.0, 0.0), 0.32)
+            boundary = draw(texel, tint, (0.0, 1.0, 0.0), 0.32 * (0.25 if effect_id == 44 else 1.0))
             if boundary[3] == 254:
                 raise ShaderCheckError(f"{name} analytic beam retained its marker at the outer boundary: {boundary}")
         absorption_texel = (14, 52, 91, 255)
@@ -1929,6 +1983,8 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
         for texel, wrong_tint in (((255, 35, 30, 255), (255, 255, 255)),
                                   ((15, 225, 255, 255), (255, 255, 255)),
                                   ((255, 235, 36, 255), (255, 255, 255)),
+                                  ((38, 255, 72, 255), (255, 255, 255)),
+                                  ((152, 72, 255, 255), (255, 255, 255)),
                                   ((14, 52, 91, 255), (255, 255, 255)),
                                   ((254, 35, 30, 255), (255, 255, 255)),
                                   ((184, 30, 255, 255), (255, 255, 255))):
@@ -1939,10 +1995,32 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
                 ((255, 35, 31, 255), (251, 64, 64), "red"),
                 ((16, 225, 255, 255), (250, 64, 64), "cyan"),
                 ((255, 235, 37, 255), (249, 64, 64), "yellow"),
+                ((38, 255, 73, 255), (252, 64, 64), "linked barrel edge"),
+                ((152, 72, 254, 255), (253, 64, 64), "phantom edge"),
                 ((14, 52, 92, 255), (160, 64, 64), "absorption")):
             edge = draw(texel, tint, (0.0, 1.0, 0.0))
             if edge[3] == 254:
                 raise ShaderCheckError(f"non-core {name} laser edge received a marker: {edge}")
+        gl["glActiveTexture"](GL_TEXTURE0)
+        gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
+        payload = (ctypes.c_ubyte * 4)(38, 255, 72, 255)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, payload)
+        gl["glBindTexture"](GL_TEXTURE_2D, output_texture.value)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 32, 32, 0, GL_RGBA, GL_UNSIGNED_BYTE, None)
+        gl["glViewport"](0, 0, 32, 32)
+        gl["glActiveTexture"](GL_TEXTURE0)
+        gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
+        gl["glUniform3f"](tint_location, 252 / 255.0, 64 / 255.0, 64 / 255.0)
+        gl["glUniform3f"](normal_location, 0.0, 1.0, 0.0)
+        gl["glUniform1f"](gl["glGetUniformLocation"](program, b"TestRaster"), 1.0)
+        gl["glClear"](GL_COLOR_BUFFER_BIT)
+        gl["glDrawArrays"](GL_TRIANGLES, 0, 3)
+        raster = (ctypes.c_ubyte * (32 * 32 * 4))()
+        gl["glReadPixels"](0, 0, 32, 32, GL_RGBA, GL_UNSIGNED_BYTE, raster)
+        for x in range(1, 31):
+            if not any(tuple(raster[(y * 32 + x) * 4:(y * 32 + x) * 4 + 2]) == (254, 44) for y in range(32)):
+                raise ShaderCheckError(f"subpixel oblique linked-barrel beam has a raster gap at column {x}")
+        print("PASS: quarter-width oblique green core has no subpixel raster gaps")
         print(f"PASS: actual item.fsh private tints survive {len(normal_cases)} native light normals/scales; {cases} positive material reads and wrong-tint/edge negatives")
     finally:
         gl["glUseProgram"](0)

@@ -599,7 +599,9 @@ public final class MapSurfaceCache {
 
     static void initialize() {
         // Keep attachment registration eager, including for worlds whose chunks were saved earlier.
-        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> cache(level).warm(chunk, generated));
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
+            if (!PhantomTerrainSampler.isIsolated(level)) cache(level).warm(chunk, generated);
+        });
         ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
             WorldCache cache = WORLDS.get(level);
             if (cache != null) cache.unload(chunk);

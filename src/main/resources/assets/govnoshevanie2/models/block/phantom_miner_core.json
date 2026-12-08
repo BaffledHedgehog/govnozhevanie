@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "govnoshevanie2:block/phantom_miner_core",
+    "particle": "govnoshevanie2:block/phantom_miner_core"
+  }
+}

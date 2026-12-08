@@ -676,7 +676,34 @@ public final class CartographerBagProbe implements ModInitializer {
                         net.minecraft.world.level.saveddata.maps.MapDecorationTypes.RED_BANNER)),
                 "removing the final card sends a clean map update that keeps saved banners");
         cameraData.links.remove(target.id());
+        cameraData.revoked.add(target.id());
         cameraData.setDirty();
+        var staleStorage = new net.minecraft.world.SimpleContainer(1);
+        staleStorage.setItem(0, SurveillanceCameras.card(target));
+        SurveillanceCameras.pruneContainer(staleStorage, level.getServer());
+        var nestedCard = SurveillanceCameras.card(target);
+        var staleBundle = new ItemStack(Items.BUNDLE);
+        staleBundle.set(DataComponents.BUNDLE_CONTENTS, new net.minecraft.world.item.component.BundleContents(
+                List.of(net.minecraft.world.item.ItemStackTemplate.fromStack(nestedCard.copy()))));
+        SurveillanceCameras.pruneRevoked(staleBundle, level.getServer());
+        var staleShulker = new ItemStack(Items.SHULKER_BOX);
+        staleShulker.set(DataComponents.CONTAINER,
+                net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(nestedCard.copy())));
+        SurveillanceCameras.pruneRevoked(staleShulker, level.getServer());
+        var staleCamera = new ItemStack(Content.SURVEILLANCE_CAMERA);
+        SurveillanceCameras.addEntry(staleCamera, target.id());
+        SurveillanceCameras.pruneRevoked(staleCamera, level.getServer());
+        var ops = RegistryOps.create(JsonOps.INSTANCE, level.registryAccess());
+        var savedRevocation = SurveillanceCameras.Data.CODEC.encodeStart(ops, cameraData).getOrThrow();
+        var loadedRevocation = SurveillanceCameras.Data.CODEC.parse(ops, savedRevocation).getOrThrow();
+        require(staleStorage.getItem(0).isEmpty()
+                        && staleBundle.getOrDefault(DataComponents.BUNDLE_CONTENTS, net.minecraft.world.item.component.BundleContents.EMPTY)
+                        .itemCopies().noneMatch(stack -> stack.is(Content.ENTITY_TRACKING_CARD))
+                        && staleShulker.getOrDefault(DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.EMPTY)
+                        .itemCopies().noneMatch(stack -> stack.is(Content.ENTITY_TRACKING_CARD))
+                        && staleCamera.getOrDefault(SurveillanceCameras.ENTRIES, List.of()).isEmpty()
+                        && loadedRevocation.revoked.contains(target.id()),
+                "revoked card is purged from accessed storage and camera entries, and its tombstone survives saved-data round trip");
         require(java.util.stream.StreamSupport.stream(mapA.getDecorations().spliterator(), false)
                         .noneMatch(marker -> marker.type().equals(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME)),
                 "tracking pointers are packet-only and never enter saved map decorations");

@@ -72,7 +72,7 @@ final class LostEngineerHouse {
 
     static void initialize() {
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
-            if (level.dimension().equals(Level.NETHER)) placeCandidate(level, chunk.getPos());
+            if (!PhantomTerrainSampler.isIsolated(level) && level.dimension().equals(Level.NETHER)) placeCandidate(level, chunk.getPos());
         });
         ServerTickEvents.END_SERVER_TICK.register(LostEngineerHouse::tickPlacements);
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {

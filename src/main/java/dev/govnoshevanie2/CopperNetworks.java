@@ -198,7 +198,7 @@ public final class CopperNetworks {
     }
     private static int nodeFlags(BlockState state) {
         if (state.is(Content.MECHANISM_HEART)) return HEART;
-        if (state.is(Content.MINER_CORE) || state.is(Content.CARTOGRAPHIC_SCANNER)
+        if (state.is(Content.MINER_CORE) || state.is(Content.PHANTOM_MINER_CORE) || state.is(Content.CARTOGRAPHIC_SCANNER)
                 || state.is(Content.MECHANICAL_CONVEYOR) || state.getBlock() instanceof SteelFurnaceBlock
                 || state.is(Content.CIRCULAR_SAW)) return RESPONSIVE;
         if (!CopperContacts.isConductor(state)) return -1;
@@ -313,7 +313,7 @@ public final class CopperNetworks {
             var state = chunk.getBlockState(pos);
             if (state.isAir()) return -1;
             int flags = 0;
-            if (state.is(Content.MINER_CORE)) flags |= CORE;
+            if (state.is(Content.MINER_CORE) || state.is(Content.PHANTOM_MINER_CORE)) flags |= CORE;
             if (state.is(Content.CARTOGRAPHIC_SCANNER)) flags |= SCANNER;
             if (state.is(Content.MECHANICAL_CONVEYOR)) flags |= CONVEYOR;
             if (state.getBlock() instanceof SteelFurnaceBlock) flags |= FURNACE;
@@ -358,7 +358,8 @@ public final class CopperNetworks {
             }
             if (old.is(Content.LASER_EXCHANGER) && !state.is(Content.LASER_EXCHANGER)) LaserExchangers.removed(level,pos);
             int before = nodeFlags(old), after = nodeFlags(state);
-            if (old.is(Content.MINER_CORE) && !state.is(Content.MINER_CORE)) {
+            if ((old.is(Content.MINER_CORE) || old.is(Content.PHANTOM_MINER_CORE))
+                    && !state.is(Content.MINER_CORE) && !state.is(Content.PHANTOM_MINER_CORE)) {
                 var miner = data.miners.remove(pos.asLong());
                 if (miner != null) miner.stopLaser();
                 data.setDirty();
@@ -615,7 +616,8 @@ public final class CopperNetworks {
                     boolean scanner = blockState.is(Content.CARTOGRAPHIC_SCANNER), conveyor = blockState.is(Content.MECHANICAL_CONVEYOR);
                     boolean furnace = blockState.getBlock() instanceof SteelFurnaceBlock;
                     boolean saw = blockState.is(Content.CIRCULAR_SAW);
-                    if (!scanner && !conveyor && !furnace && !saw && !blockState.is(Content.MINER_CORE)) continue;
+                    boolean miner = blockState.is(Content.MINER_CORE) || blockState.is(Content.PHANTOM_MINER_CORE);
+                    if (!scanner && !conveyor && !furnace && !saw && !miner) continue;
                     // Belts need an energized connection but reserve no energy. Evaluate
                     // the shared source snapshot so consumer ordering cannot flicker them.
                     if (conveyor) {
@@ -644,6 +646,9 @@ public final class CopperNetworks {
                     } else if (scanner) {
                         var state = data.scanners.computeIfAbsent(packed, ignored -> new CartographicScanner.State());
                         worked = CartographicScanner.work(level, pos, state);
+                    } else if (blockState.is(Content.PHANTOM_MINER_CORE)) {
+                        var state = data.miners.computeIfAbsent(packed, ignored -> new MechanismMiner.State());
+                        worked = PhantomMiner.work(level, pos, state, component.containers);
                     } else {
                         var state=data.miners.computeIfAbsent(packed, ignored -> new MechanismMiner.State());
                         worked = MechanismMiner.work(level,pos,state,component.containers);

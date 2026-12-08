@@ -1,0 +1,15 @@
+{
+  "tool": "built-in image_gen",
+  "generation_id": "exec-02767bf1-e32a-472d-92ed-fcf8be3a7487",
+  "prompt": "Use case: game-asset. Asset type: Minecraft resource-pack block texture atlas, to be cropped into four 16x16 RGBA PNG textures. Input images: Image 1 is the vanilla barrel side texture reference; Image 2 is the closed top texture reference; Image 3 is the bottom texture reference; Image 4 is the open-top texture reference. Primary request: create one exact 2-by-2 atlas of four square, tileable Minecraft-style pixel textures for an enchanted linked barrel. Layout: top-left SIDE, top-right CLOSED TOP, bottom-left BOTTOM, bottom-right OPEN TOP. Each tile must be a clean square with no margins, gutters, dividers, labels, perspective, or external border; atlas is square. Match the vanilla references' rustic medium-brown oak planks, black-brown seams, pixel scale, shading, barrel stave construction, and top geometry. Add a distinct but subtle emerald-green treatment: dark green metal bands/rings on the SIDE aligned with the two existing barrel hoops, plus tiny restrained emerald glints along a few band pixels. Closed TOP: keep the original concentric barrel lid/plank pattern and add a very fine dark emerald ring near the outer rim with only a few subdued green pixels. BOTTOM: retain vanilla wooden plank face and add no major markings, at most a faint green edge accent. OPEN TOP: retain the reference's round dark hollow opening and wooden rim, with a thin muted green rim glint; do not fill the hole. Style: authentic Minecraft 16x16 nearest-neighbor pixel-art block textures, crisp square pixels, limited palette, flat orthographic texture art. Lighting: vanilla-like modest top-left pixel shading. Constraints: no text, icons, gem emblems, symbols, magic particles, gradients, anti-aliased edges, smooth pixels, perspective, shadows outside the texture, objects, or background. Keep all geometry and motifs inside each tile. Output only the four-tile atlas.",
+  "outputs": [
+    "src/main/resources/assets/govnoshevanie2/textures/block/linked_barrel_side.png",
+    "src/main/resources/assets/govnoshevanie2/textures/block/linked_barrel_top.png",
+    "src/main/resources/assets/govnoshevanie2/textures/block/linked_barrel_bottom.png",
+    "src/main/resources/assets/govnoshevanie2/textures/block/linked_barrel_top_open.png"
+  ],
+  "processing": "Four atlas tiles cropped and nearest-neighbor downsampled to 16x16 RGBA.",
+  "active_model_note": "Six facing states share the closed lid appearance to preserve scarce stable Polymer states. The open texture is prepared as an optional asset.",
+  "phantom_miner_texture": "src/main/resources/assets/govnoshevanie2/textures/block/phantom_miner_core.png",
+  "phantom_miner_texture_source": "Exact copy of the existing miner_core.png, as requested."
+}

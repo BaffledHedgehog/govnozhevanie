@@ -42,9 +42,11 @@ public final class UnloadingFrames {
 
     public static void initialize() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+            if (PhantomTerrainSampler.isIsolated(level)) return;
             if (entity instanceof ItemFrame frame && isUnloading(frame)) show(frame, level);
         });
         ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+            if (PhantomTerrainSampler.isIsolated(level)) return;
             if (entity instanceof ItemFrame frame) hide(frame);
         });
     }

@@ -27,11 +27,13 @@ public final class HopperEnhancers {
     private HopperEnhancers() {}
     public static void initialize() {
         ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((entity, level) -> {
+            if (PhantomTerrainSampler.isIsolated(level)) return;
             // Chunk integration and attachment restoration may not have completed inside this callback.
             if (entity instanceof HopperBlockEntity hopper)
                 PENDING.computeIfAbsent(level, ignored -> new ArrayList<>()).add(hopper);
         });
         ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((entity, level) -> {
+            if (PhantomTerrainSampler.isIsolated(level)) return;
             if (entity instanceof HopperBlockEntity hopper) hide(hopper);
         });
         ServerTickEvents.END_LEVEL_TICK.register(level -> {

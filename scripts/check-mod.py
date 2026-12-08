@@ -629,6 +629,25 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             or wireless_gate.get("requirements") != [["obtained_redstone"]]):
         errors.append("Wireless redstone recipes must unlock together on obtaining redstone dust")
     expected -= wireless_recipes
+    for recipe, material in (("phantom_miner_core", "govnoshevanie2:miner_core"),
+                             ("linked_barrel", "govnoshevanie2:laser_exchanger")):
+        gate = json.loads(archive.read(f"data/govnoshevanie2/advancement/recipes/{recipe}.json"))
+        criteria = gate.get("criteria", {})
+        inventory = [key for key, value in criteria.items() if value.get("trigger") == "minecraft:inventory_changed"
+                     and value.get("conditions", {}).get("items") == [{"items": material}]]
+        ticks = [key for key, value in criteria.items() if value.get("trigger") == "minecraft:tick"]
+        if (len(inventory) != 1 or len(ticks) != 1
+                or set(gate.get("rewards", {}).get("recipes", [])) != {"govnoshevanie2:" + recipe}
+                or gate.get("requirements") != [[inventory[0]], [ticks[0]]]):
+            errors.append(f"{recipe} must unlock from its material with a tick refresh")
+        expected.discard("govnoshevanie2:" + recipe)
+    barrel_loot = json.loads(archive.read("data/govnoshevanie2/loot_table/blocks/linked_barrel.json"))
+    barrel_pool = barrel_loot["pools"][0]
+    barrel_entry = barrel_pool["entries"][0]
+    if (barrel_pool.get("condition") != {"type": "minecraft:survives_explosion"}
+            or barrel_entry.get("modifier") != {"type": "minecraft:copy_components", "source": "block_entity", "include": ["minecraft:custom_name"]}
+            or "conditions" in barrel_pool or "functions" in barrel_entry):
+        errors.append("Linked barrel loot must preserve names using native 26.3 condition/modifier fields")
     awarded = set(advancement.get("rewards", {}).get("recipes", []))
     if awarded != expected:
         errors.append("Recipe book does not unlock every custom crafting recipe")

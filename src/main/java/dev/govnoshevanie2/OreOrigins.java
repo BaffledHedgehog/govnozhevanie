@@ -63,7 +63,9 @@ public final class OreOrigins {
 
     /** Marks a chunk eligible only after the server reports completed generation. */
     public static void initialize() {
-        ServerChunkEvents.CHUNK_GENERATE.register((level, chunk) -> markGenerationTracked(chunk));
+        ServerChunkEvents.CHUNK_GENERATE.register((level, chunk) -> {
+            if (!PhantomTerrainSampler.isIsolated(level)) markGenerationTracked(chunk);
+        });
     }
 
     public static boolean isOre(BlockState state) {

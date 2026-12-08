@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "checks": [
+    "native attachment creates the physical creature card",
+    "unchanged revocation state does not rescan idle container contents on hopper transfers",
+    "camera dialog initially contains the attached target row",
+    "native remote surveillance session starts for the target",
+    "new revocation invalidates the previously checked container cache",
+    "lodestone platform removes the live link and persists its revocation tombstone",
+    "platform release restores the mob's original persistence",
+    "platform release immediately stops surveillance and releases its chunk leases",
+    "revoked cards disappear from player, ender chest, opened chest and nested bundle or shulker storage",
+    "camera tracking entry is removed with its target",
+    "open camera dialog immediately removes the revoked target row",
+    "stepping onto the complete 3x3 lodestone platform drops exactly one tracking bug",
+    "repeated release cannot duplicate the dropped bug",
+    "death after revocation cannot produce a second tracking bug"
+  ],
+  "error": "",
+  "tested_mod_sha256": "0e46cc082023eaf13147807ce61448d73289aa4c3f5809b41d4f254a9cdc0e04",
+  "world_and_ledger_saved": true
+}

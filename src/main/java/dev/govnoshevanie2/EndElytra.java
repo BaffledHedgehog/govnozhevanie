@@ -66,6 +66,7 @@ final class EndElytra {
             }
         });
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
+            if (PhantomTerrainSampler.isIsolated(level)) return;
             if (level.dimension().equals(Level.END)) onChunkLoad(level, chunk);
         });
         ServerLevelEvents.UNLOAD.register((server, level) -> {

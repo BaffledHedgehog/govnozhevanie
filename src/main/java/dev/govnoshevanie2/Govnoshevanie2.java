@@ -59,6 +59,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         CopperNetworks.initialize();
         ExplosionAbsorption.initialize();
         LaserExchangers.initialize();
+        LinkedBarrels.initialize();
         Voltmeters.initialize();
         MapSurfaceCache.initialize();
         CartographicScanner.initialize();
@@ -66,6 +67,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         StoryRecipeMigration.initialize();
         LivingDrillChunks.initialize();
         MinerLaser.initialize();
+        PhantomTerrainSampler.initialize();
         NetherRoofSafety.initialize();
         PlayerCorpses.initialize();
         NetherPortalLinks.initialize();

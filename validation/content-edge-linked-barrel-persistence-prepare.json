@@ -1,0 +1,12 @@
+{
+  "phase": "prepare",
+  "status": "PASS",
+  "checks": [
+    "prepare connects two endpoints to one central stock",
+    "prepare stores 64 named diamonds and 37 marked gold ingots",
+    "fixture_sidecar_written"
+  ],
+  "error": "",
+  "tested_mod_sha256": "649826f7c1036e850c9a5679e8f423daaa8160ce157f3026397ac9427e6cd406",
+  "world_and_ledger_saved": true
+}

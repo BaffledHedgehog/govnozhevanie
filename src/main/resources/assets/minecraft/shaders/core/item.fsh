@@ -58,10 +58,11 @@ vec4 calculateFinalColor(vec4 color) {
 
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
-    bool encodedBeam = (laserParameters.r >= 249 && laserParameters.r <= 251) || (laserParameters.r >= 160 && laserParameters.r <= 179);
+    bool encodedBeam = (laserParameters.r >= 249 && laserParameters.r <= 253) || (laserParameters.r >= 160 && laserParameters.r <= 179);
     float widthCodeMax = float(max(laserParameters.g, laserParameters.b));
     vec2 endpointWidths = exp2((vec2(laserParameters.gb) - widthCodeMax) / 16.0);
     float planeWidth = encodedBeam ? mix(endpointWidths.x, endpointWidths.y, clamp(laserPlaneCoord.x, 0.0, 1.0)) : 1.0;
+    if (laserParameters.r == 252) planeWidth *= 0.25;
     float beamAcross = laserPlaneCoord.y / max(planeWidth, 0.00001);
     // Evaluate the analytic profile's derivative before material-dependent control flow.
     float beamFootprint = fwidth(beamAcross);
@@ -85,6 +86,8 @@ void main() {
         && (laserParameters.r == 250 || laser_model_tint_matches(modelTint, vec3(15.0, 225.0, 255.0)));
     bool yellowLaser = all(equal(laserTexel, ivec4(255,235,36,255)))
         && (laserParameters.r == 249 || laser_model_tint_matches(modelTint, vec3(255.0, 235.0, 36.0)));
+    bool linkedBarrelLaser = all(equal(laserTexel, ivec4(38,255,72,255))) && laserParameters.r == 252;
+    bool phantomMinerLaser = all(equal(laserTexel, ivec4(152,72,255,255))) && laserParameters.r == 253;
     int absorptionStage = -1;
     float closestStageError = 1000000.0;
     bool absorptionSprite = all(equal(laserTexel, ivec4(14,52,91,255)));
@@ -131,8 +134,11 @@ void main() {
         materialColor.rgb = vec3(1.0);
     }
     float laserCore = 0.0;
-    if (exchangerLaser || minerLaser || absorptionLaser || yellowLaser) {
-        if (abs(beamAcross) > 1.0) discard;
+    if (exchangerLaser || minerLaser || absorptionLaser || yellowLaser || linkedBarrelLaser || phantomMinerLaser) {
+        // The narrow barrel profile needs the widened proxy's coverage for
+        // derivative antialiasing; clipping it to its subpixel physical width
+        // first creates dashed lines under oblique views.
+        if (!linkedBarrelLaser && abs(beamAcross) > 1.0) discard;
         // A single, shader-drawn centerline. No radial pattern lives in the texture.
         float inner = max(0.12, beamFootprint * 0.55);
         float outer = max(0.32, inner + beamFootprint * 0.35);
@@ -144,13 +150,15 @@ void main() {
         if (exchangerLaser) color.rgb = vec3(1.0, 35.0 / 255.0, 30.0 / 255.0);
         else if (minerLaser) color.rgb = vec3(15.0 / 255.0, 225.0 / 255.0, 1.0);
         else if (yellowLaser) color.rgb = vec3(1.0, 235.0 / 255.0, 36.0 / 255.0);
+        else if (linkedBarrelLaser) color.rgb = vec3(38.0 / 255.0, 1.0, 72.0 / 255.0);
+        else if (phantomMinerLaser) color.rgb = vec3(152.0 / 255.0, 72.0 / 255.0, 1.0);
         else color.rgb = vec3(14.0 / 255.0, 52.0 / 255.0, 91.0 / 255.0);
     }
     if (absorptionLaser) {
         vec3 hue = mix(vec3(27.0,62.0,104.0), vec3(255.0,138.0,32.0), float(absorptionStage)/19.0) / 255.0;
         color = vec4(hue, 1.0); materialColor.rgb = vec3(1.0);
     }
-    if (exchangerLaser || minerLaser || yellowLaser) materialColor.rgb = vec3(1.0);
+    if (exchangerLaser || minerLaser || yellowLaser || linkedBarrelLaser || phantomMinerLaser) materialColor.rgb = vec3(1.0);
     if (castingStar) {
         float pulse = vertexColor.r > 0.001 ? clamp(vertexColor.g / vertexColor.r, 0.0, 1.0) : 0.0;
         if (pulse <= 0.001) discard;
@@ -256,9 +264,16 @@ void main() {
             // Thin beams can minify between texels, so retain every nonzero
             // private core sample and carry its radial strength into bloom.
             float coreStrength = max(max(color.rgb.r, color.rgb.g), color.rgb.b) * laserCore;
+            if (linkedBarrelLaser) coreStrength = laserCore;
+            else if (phantomMinerLaser) coreStrength = laserCore * 0.08;
+            // A rounded zero would cease to be a valid bloom marker and expose
+            // the packed red/material bytes as visible red dots at faint edges.
+            if (phantomMinerLaser && coreStrength < 0.5 / 255.0) discard;
             if (exchangerLaser) fragColor = laser_mark_scene_color(fragColor, LASER_RED_ID, coreStrength);
             else if (minerLaser) fragColor = laser_mark_scene_color(fragColor, LASER_CYAN_ID, coreStrength);
             else if (yellowLaser) fragColor = laser_mark_scene_color(fragColor, LASER_YELLOW_ID, coreStrength);
+            else if (linkedBarrelLaser) fragColor = laser_mark_scene_color(fragColor, LASER_LINKED_BARREL_ID, coreStrength);
+            else if (phantomMinerLaser) fragColor = laser_mark_scene_color(fragColor, LASER_PHANTOM_MINER_ID, coreStrength);
             else if (absorptionLaser) {
                 fragColor = laser_mark_scene_color(fragColor, LASER_ABSORPTION_FIRST_ID + absorptionStage, coreStrength);
             }

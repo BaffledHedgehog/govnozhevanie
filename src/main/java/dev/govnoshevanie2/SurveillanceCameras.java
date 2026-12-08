@@ -3,6 +3,7 @@ package dev.govnoshevanie2;
 import net.minecraft.ChatFormatting;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.datafixers.util.Either;
 import net.fabricmc.fabric.api.attachment.v1.*;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.*;
@@ -10,6 +11,7 @@ import net.fabricmc.fabric.api.event.player.*;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.*;
 import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
@@ -30,6 +32,8 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.decoration.*;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.ContainerComponent;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.saveddata.*;
 import java.util.*;
@@ -48,6 +52,9 @@ public final class SurveillanceCameras {
     private static final AttachmentType<List<String>> OWNED = AttachmentRegistry.create(Govnoshevanie2.id("owned_tracking_bugs"), builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
     private static final Map<UUID, LivingEntity> LOADED = new HashMap<>();
     private static final Map<ServerPlayer, Menu> MENUS = new IdentityHashMap<>();
+    private static final Map<ServerLevel, LinkedHashMap<Long, net.minecraft.world.level.chunk.LevelChunk>> STORAGE_LOADS = new IdentityHashMap<>();
+    private record Pruned(Data data, long revision) {}
+    private static final Map<Container, Pruned> PRUNED = new WeakHashMap<>();
     private record Menu(String nonce, long expires, ItemStack camera, List<String> entries) {}
     record Link(String id, UUID entity, Component name, GlobalPos position, long installedAt, float yaw) {
         static final Codec<Link> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -56,11 +63,22 @@ public final class SurveillanceCameras {
                 Codec.LONG.optionalFieldOf("installed_at", 0L).forGetter(Link::installedAt), Codec.FLOAT.optionalFieldOf("yaw", 0.0F).forGetter(Link::yaw)).apply(i, Link::new));
     }
     static final class Data extends SavedData {
-        static final Codec<Data> CODEC = Link.CODEC.listOf().xmap(Data::new, Data::links);
+        private record Saved(List<Link> links, List<String> revoked) {
+            static final Codec<Saved> CODEC = RecordCodecBuilder.create(i -> i.group(
+                    Link.CODEC.listOf().fieldOf("links").forGetter(Saved::links),
+                    Codec.STRING.listOf().optionalFieldOf("revoked", List.of()).forGetter(Saved::revoked)).apply(i, Saved::new));
+        }
+        static final Codec<Data> CODEC = Codec.either(Saved.CODEC, Link.CODEC.listOf()).xmap(
+                saved -> saved.map(value -> new Data(value.links(), value.revoked()), Data::new),
+                data -> Either.left(data.saved()));
         static final SavedDataType<Data> TYPE = new SavedDataType<>(Govnoshevanie2.id("tracking_bugs"), () -> new Data(List.of()), CODEC, DataFixTypes.LEVEL);
         final Map<String, Link> links = new LinkedHashMap<>();
-        Data(List<Link> entries) { for (var link : entries) links.put(link.id(), link); }
+        final Set<String> revoked = new HashSet<>();
+        long revision;
+        Data(List<Link> entries) { this(entries, List.of()); }
+        Data(List<Link> entries, List<String> revoked) { for (var link : entries) links.put(link.id(), link); this.revoked.addAll(revoked); }
         List<Link> links() { return List.copyOf(links.values()); }
+        Saved saved() { return new Saved(links(), List.copyOf(revoked)); }
     }
     private SurveillanceCameras() {}
     static Data data(MinecraftServer server) { return server.overworld().getDataStorage().computeIfAbsent(Data.TYPE); }
@@ -73,15 +91,46 @@ public final class SurveillanceCameras {
         var data = data(entity.level().getServer());
         var old = data.links.get(id);
         // A release/death tombstone wins over stale entity saves.
-        if (old == null || !old.entity().equals(entity.getUUID())) { attached(entity).removeAttached(BUG); restorePersistence(entity); return; }
+        if (old == null || !old.entity().equals(entity.getUUID())) {
+            attached(entity).removeAttached(BUG); restorePersistence(entity);
+            if (data.revoked.add(id)) data.setDirty();
+            RemoteSurveillanceView.stopTarget(id); refreshMenus(id); return;
+        }
         var current = describe(id, entity);
         var next = new Link(id, old.entity(), old.name(), current.position(), old.installedAt(), current.yaw());
         if (!next.equals(old)) { data.links.put(id, next); data.setDirty(); }
     }
     public static void initialize() {
         RemoteSurveillanceView.initialize();
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            pruneContainer(handler.player.getInventory(), server);
+            pruneContainer(handler.player.getEnderChestInventory(), server);
+        });
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+            if (PhantomTerrainSampler.isIsolated(level)) return;
+            if (entity instanceof ItemEntity item) pruneRevoked(item.getItem(), level.getServer());
             if (entity instanceof LivingEntity living && bug(entity) != null) { remember(living); if (bug(living) != null) { protectFromDespawn(living); LOADED.put(entity.getUUID(), living); } }
+        });
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
+            if (PhantomTerrainSampler.isIsolated(level)) return;
+            // C2ME publishes this event before getBlockState/getItem can safely re-enter
+            // the chunk. Defer all inventory access until publication is complete.
+            var pending = STORAGE_LOADS.computeIfAbsent(level, key -> new LinkedHashMap<>());
+            if (pending.size() < 64) pending.put(chunk.getPos().pack(), chunk);
+        });
+        ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
+            var pending = STORAGE_LOADS.get(level); if (pending != null) pending.remove(chunk.getPos().pack());
+        });
+        ServerTickEvents.END_LEVEL_TICK.register(level -> {
+            var pending = STORAGE_LOADS.get(level); if (pending == null || pending.isEmpty()) return;
+            var entries = pending.entrySet().iterator(); int count = 0;
+            while (entries.hasNext() && count++ < 2) {
+                var entry = entries.next(); var chunk = entry.getValue();
+                if (level.getChunkSource().getChunkNow(chunk.getPos().x(), chunk.getPos().z()) != chunk) continue;
+                entries.remove();
+                for (var blockEntity : chunk.getBlockEntities().values())
+                    if (blockEntity instanceof Container container) pruneContainer(container, level.getServer());
+            }
         });
         ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
             if (entity instanceof LivingEntity living && bug(entity) != null
@@ -108,17 +157,15 @@ public final class SurveillanceCameras {
         UseItemCallback.EVENT.register(SurveillanceCameras::pairUse);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> { MENUS.remove(handler.player); RemoteSurveillanceView.stop(handler.player); });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTickCount() % 10 == 0) {
-                for (var entity : List.copyOf(LOADED.values())) {
-                    if (entity.isRemoved()) { LOADED.remove(entity.getUUID(), entity); continue; }
-                    if (!entity.isAlive() || lodestoneFloor(entity)) releaseBug(entity); else remember(entity);
-                }
-                MENUS.entrySet().removeIf(e -> e.getValue().expires() < server.overworld().getGameTime());
+            for (var entity : List.copyOf(LOADED.values())) {
+                if (entity.isRemoved()) { LOADED.remove(entity.getUUID(), entity); continue; }
+                if (!entity.isAlive() || lodestoneFloor(entity)) releaseBug(entity); else remember(entity);
             }
+            MENUS.entrySet().removeIf(e -> e.getValue().expires() < server.overworld().getGameTime());
             RemoteSurveillanceView.tick();
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> RemoteSurveillanceView.stopAll());
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { LOADED.clear(); MENUS.clear(); });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { LOADED.clear(); MENUS.clear(); STORAGE_LOADS.clear(); PRUNED.clear(); });
     }
     private static InteractionResult pairUse(net.minecraft.world.entity.player.Player player, InteractionHand hand) {
         if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;
@@ -170,8 +217,16 @@ public final class SurveillanceCameras {
     private static void releaseBug(LivingEntity entity, boolean drop) {
         String id = bug(entity); if (id == null) return;
         attached(entity).removeAttached(BUG); restorePersistence(entity); LOADED.remove(entity.getUUID(), entity);
-        var data = data(entity.level().getServer()); var link = data.links.remove(id); data.setDirty();
+        var data = data(entity.level().getServer()); var link = data.links.remove(id);
+        data.revoked.add(id); data.revision++; data.setDirty();
         RemoteSurveillanceView.stopTarget(id);
+        for (var player : entity.level().getServer().getPlayerList().getPlayers()) {
+            pruneContainer(player.getInventory(), entity.level().getServer());
+            pruneContainer(player.getEnderChestInventory(), entity.level().getServer());
+            pruneMenu(player.containerMenu, entity.level().getServer());
+            player.inventoryMenu.broadcastChanges(); player.containerMenu.broadcastChanges();
+        }
+        refreshMenus(id);
         if (drop && link != null) entity.level().addFreshEntity(new ItemEntity(entity.level(), entity.getX(), entity.getY(), entity.getZ(), new ItemStack(Content.TRACKING_BUG)));
     }
     private static boolean lodestoneFloor(LivingEntity entity) {
@@ -186,7 +241,7 @@ public final class SurveillanceCameras {
     static boolean importCard(ServerPlayer player, ItemStack camera, ItemStack card) {
         if (!camera.is(Content.SURVEILLANCE_CAMERA) || !card.is(Content.ENTITY_TRACKING_CARD)) return false;
         String id = card.get(CARD);
-        if (id == null || !data(player.level().getServer()).links.containsKey(id)) { message(player, "invalid_card"); return false; }
+        if (id == null || !data(player.level().getServer()).links.containsKey(id)) { card.setCount(0); message(player, "invalid_card"); return false; }
         if (camera.getOrDefault(ENTRIES, List.of()).contains(id)) { message(player, "already_in_camera"); return false; }
         addEntry(camera, id); card.shrink(1); MENUS.remove(player); sync(player); message(player, "imported"); return true;
     }
@@ -197,6 +252,7 @@ public final class SurveillanceCameras {
     }
     static void open(ServerPlayer player, ItemStack camera) {
         var data = data(player.level().getServer());
+        pruneRevoked(camera, player.level().getServer());
         List<String> entries = camera.getOrDefault(ENTRIES, List.<String>of()).stream().filter(data.links::containsKey).distinct().toList();
         camera.set(ENTRIES, entries);
         var menu = new Menu(UUID.randomUUID().toString(), player.level().getServer().overworld().getGameTime() + 1200, camera, entries); MENUS.put(player, menu);
@@ -214,6 +270,96 @@ public final class SurveillanceCameras {
         var common = new CommonDialogData(Component.translatable("item.govnoshevanie2.surveillance_camera"), Optional.empty(), true, false, DialogAction.CLOSE, body, List.of());
         var exit = new ActionButton(new CommonButtonData(Component.translatable("gui.done"), 150), Optional.empty());
         player.connection.send(new ClientboundShowDialogPacket(Holder.direct(new NoticeDialog(common, exit))));
+    }
+    private static void refreshMenus(String revokedId) {
+        for (var entry : List.copyOf(MENUS.entrySet())) {
+            var menu = entry.getValue();
+            if (menu.entries().contains(revokedId)) open(entry.getKey(), menu.camera());
+        }
+    }
+    static boolean revoked(MinecraftServer server, String id) {
+        return id != null && data(server).revoked.contains(id);
+    }
+    public static boolean pruneRevoked(ItemStack stack, MinecraftServer server) {
+        var current = data(server);
+        boolean changed = pruneDirect(stack, current);
+        if (!stack.isEmpty() && (stack.has(DataComponents.CONTAINER) || stack.has(DataComponents.BUNDLE_CONTENTS)
+                || stack.has(DataComponents.CHARGED_PROJECTILES)))
+            changed |= pruneNested(stack, current, 0, new int[]{512});
+        return changed;
+    }
+    private static boolean pruneNested(ItemStack stack, Data current, int depth, int[] budget) {
+        if (stack.isEmpty() || depth > 16 || --budget[0] < 0) return false;
+        boolean changed = pruneDirect(stack, current);
+        if (depth >= 16 || budget[0] <= 0) return changed;
+        changed |= pruneContents(stack, DataComponents.CONTAINER, current, depth, budget);
+        changed |= pruneContents(stack, DataComponents.BUNDLE_CONTENTS, current, depth, budget);
+        changed |= pruneContents(stack, DataComponents.CHARGED_PROJECTILES, current, depth, budget);
+        return changed;
+    }
+    private static boolean pruneDirect(ItemStack stack, Data current) {
+        if (stack.isEmpty()) return false;
+        boolean changed = false;
+        if (stack.is(Content.ENTITY_TRACKING_CARD)) {
+            String id = stack.get(CARD);
+            if (id != null && (current.revoked.contains(id) || !current.links.containsKey(id))) {
+                stack.setCount(0); return true;
+            }
+        } else if (stack.is(Content.SURVEILLANCE_CAMERA)) {
+            var old = stack.getOrDefault(ENTRIES, List.<String>of());
+            var valid = old.stream().filter(id -> current.links.containsKey(id)).distinct().toList();
+            if (!old.equals(valid)) { stack.set(ENTRIES, valid); changed = true; }
+        }
+        return changed;
+    }
+    private static <T extends ContainerComponent<T>> boolean pruneContents(ItemStack owner,
+            DataComponentType<T> type, Data current, int depth, int[] budget) {
+        T component = owner.get(type);
+        if (component == null || budget[0] <= 0) return false;
+        var copies = component.itemCopies().toList();
+        boolean changed = false;
+        for (var item : copies) {
+            if (budget[0] <= 0) break;
+            changed |= pruneNested(item, current, depth + 1, budget);
+        }
+        if (!changed) return false;
+        if (component instanceof BundleContents bundle) {
+            int selected = bundle.getSelectedItemIndex();
+            var rows = new ArrayList<ItemStackTemplate>();
+            int newSelected = -1;
+            for (int i = 0; i < copies.size(); i++) {
+                var item = copies.get(i);
+                if (item.isEmpty()) continue;
+                if (i == selected) newSelected = rows.size();
+                rows.add(ItemStackTemplate.fromStack(item));
+            }
+            var editor = new BundleContents(rows).asMutable();
+            if (newSelected >= 0) editor.toggleSelectedItem(newSelected);
+            owner.set(DataComponents.BUNDLE_CONTENTS, editor.toImmutable());
+        } else owner.set(type, component.copyWithContents(copies.stream()));
+        return true;
+    }
+    public static void pruneContainer(Container container, MinecraftServer server) {
+        // An unopened loot table cannot contain a player-created tracking card.
+        // Inspecting it would roll loot early and can synchronously load neighbors.
+        if (container instanceof RandomizableContainer randomizable && randomizable.getLootTable() != null) return;
+        var current = data(server); var previous = PRUNED.get(container);
+        if (previous != null && previous.data == current && previous.revision == current.revision) return;
+        var budget = new int[]{4096};
+        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+            var stack = container.getItem(slot);
+            if (pruneNested(stack, current, 0, budget)) container.setItem(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
+            if (budget[0] <= 0) break;
+        }
+        if (budget[0] > 0) PRUNED.put(container, new Pruned(current, current.revision));
+    }
+    public static void pruneMenu(net.minecraft.world.inventory.AbstractContainerMenu menu, MinecraftServer server) {
+        var visited = Collections.newSetFromMap(new IdentityHashMap<Container, Boolean>());
+        for (var slot : menu.slots) {
+            if (visited.add(slot.container)) pruneContainer(slot.container, server);
+        }
+        var carried = menu.getCarried();
+        if (pruneRevoked(carried, server)) menu.setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
     }
     private static Component icon(Menu menu, String id, String action, String tooltip, char glyph) {
         var tag = new CompoundTag(); tag.putString("nonce", menu.nonce()); tag.putString("bug", id); tag.putString("action", action);
@@ -294,8 +440,10 @@ public final class SurveillanceCameras {
         var data = data(viewer.level().getServer());
         var ids = new LinkedHashSet<String>();
         var inventory = viewer.getInventory();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) collectVisibleIds(inventory.getItem(slot), ids);
-        collectVisibleIds(viewer.getOffhandItem(), ids);
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            var stack = inventory.getItem(slot); pruneDirect(stack, data); collectVisibleIds(stack, ids);
+        }
+        var offhand = viewer.getOffhandItem(); pruneDirect(offhand, data); collectVisibleIds(offhand, ids);
         var result = new LinkedHashMap<UUID, Link>();
         for (String id : ids) {
             var link = data.links.get(id);
@@ -309,10 +457,14 @@ public final class SurveillanceCameras {
         return entity != null && !entity.isRemoved() && entity.isAlive() && link.id().equals(bug(entity)) ? entity : null;
     }
     public static boolean hasTrackingCard(ServerPlayer viewer) {
+        var data = data(viewer.level().getServer());
         var inventory = viewer.getInventory();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++)
-            if (inventory.getItem(slot).is(Content.ENTITY_TRACKING_CARD)) return true;
-        return viewer.getOffhandItem().is(Content.ENTITY_TRACKING_CARD);
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            var stack = inventory.getItem(slot); pruneDirect(stack, data);
+            if (stack.is(Content.ENTITY_TRACKING_CARD)) return true;
+        }
+        var offhand = viewer.getOffhandItem(); pruneDirect(offhand, data);
+        return offhand.is(Content.ENTITY_TRACKING_CARD);
     }
     private static void collectVisibleIds(ItemStack stack, Set<String> ids) {
         if (stack.is(Content.ENTITY_TRACKING_CARD)) {

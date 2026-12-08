@@ -48,6 +48,7 @@ public final class CorpseRecovery {
         ServerLifecycleEvents.SERVER_STARTED.register(CorpseRecovery::loadIndex);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> clear());
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
+            if (PhantomTerrainSampler.isIsolated(level)) return;
             Set<UUID> ids = idsAt(level.dimension().identifier(), chunk.getPos().pack());
             if (ids == null) return;
             for (UUID id : List.copyOf(ids)) enqueue(id, level.dimension().identifier(), chunk.getPos().pack());

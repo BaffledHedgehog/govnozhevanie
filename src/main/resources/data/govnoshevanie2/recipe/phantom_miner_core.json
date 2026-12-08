@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": ["   ", "212", "232"],
+  "key": {
+    "1": "govnoshevanie2:miner_core",
+    "2": "govnoshevanie2:unreachable_gem",
+    "3": "govnoshevanie2:phantom_ender_pearl"
+  },
+  "result": {"id": "govnoshevanie2:phantom_miner_core"}
+}

@@ -1,0 +1,4 @@
+{
+  "parent": "govnoshevanie2:block/linked_barrel",
+  "textures": {"top": "govnoshevanie2:block/linked_barrel_top_open"}
+}

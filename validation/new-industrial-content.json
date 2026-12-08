@@ -1,0 +1,107 @@
+{
+  "status": "PASS",
+  "final_mod_sha256": "b6740059b02f12134b358582d1edae171cabbdf5ff075c885e76f3c518b3f6e5",
+  "full_offline_build": "PASS (build includes contentRulesTest and generationRulesTest)",
+  "native": {
+    "linked-barrel": {
+      "status": "PASS",
+      "checks": 32,
+      "report": "validation/content-edge-linked-barrel.json",
+      "tested_mod_sha256": "b6740059b02f12134b358582d1edae171cabbdf5ff075c885e76f3c518b3f6e5",
+      "world_and_ledger_saved": true
+    },
+    "linked-barrel-persistence-prepare": {
+      "status": "PASS",
+      "checks": 3,
+      "report": "validation/content-edge-linked-barrel-persistence-prepare.json",
+      "tested_mod_sha256": "649826f7c1036e850c9a5679e8f423daaa8160ce157f3026397ac9427e6cd406",
+      "world_and_ledger_saved": true
+    },
+    "linked-barrel-persistence-check": {
+      "status": "PASS",
+      "checks": 9,
+      "report": "validation/content-edge-linked-barrel-persistence-check.json",
+      "tested_mod_sha256": "649826f7c1036e850c9a5679e8f423daaa8160ce157f3026397ac9427e6cd406",
+      "world_and_ledger_saved": true
+    },
+    "tracking-revocation": {
+      "status": "PASS",
+      "checks": 14,
+      "report": "validation/content-edge-tracking-revocation.json",
+      "tested_mod_sha256": "0e46cc082023eaf13147807ce61448d73289aa4c3f5809b41d4f254a9cdc0e04",
+      "world_and_ledger_saved": true
+    },
+    "tracking-maps": {
+      "status": "PASS",
+      "checks": 170,
+      "report": "validation/content-edge-tracking-maps.json",
+      "tested_mod_sha256": "0e46cc082023eaf13147807ce61448d73289aa4c3f5809b41d4f254a9cdc0e04",
+      "world_and_ledger_saved": true
+    },
+    "phantom-miner": {
+      "status": "PASS",
+      "checks": 36,
+      "report": "validation/content-edge-phantom-miner.json",
+      "tested_mod_sha256": "6b9b6c5a6d01c56bedfcdfd6e87b796142fc77c1e61a537bd90270288ea74302",
+      "world_and_ledger_saved": true
+    }
+  },
+  "gpu": {
+    "status": "PASS",
+    "program_variants": 59,
+    "positive_native_light_material_reads": 821,
+    "oblique_subpixel_green_test": "PASS",
+    "phantom_light_background_underlay_test": "PASS"
+  },
+  "real_client_framebuffers": {
+    "industrial-nvidium": {
+      "report": "validation/industrial-beams-industrial-nvidium.json",
+      "renderer": "Sodium + Nvidium",
+      "green_continuous_columns": 260,
+      "green_minimum_core_brightness": 255,
+      "phantom_red_marker_pixels": 0,
+      "tested_mod_sha256": "649826f7c1036e850c9a5679e8f423daaa8160ce157f3026397ac9427e6cd406"
+    },
+    "industrial-vanilla": {
+      "report": "validation/industrial-beams-industrial-vanilla.json",
+      "renderer": "vanilla",
+      "green_continuous_columns": 260,
+      "green_minimum_core_brightness": 255,
+      "phantom_red_marker_pixels": 0,
+      "tested_mod_sha256": "649826f7c1036e850c9a5679e8f423daaa8160ce157f3026397ac9427e6cd406"
+    }
+  },
+  "scope_of_final_retest": "The final barrel regression also covers automatic linking through native placement callbacks, native shift-break and relinking, breaking with both native menus open, rejection of stale menu packets, prevention of block resurrection, and exact single-drop behavior. The final sampler probe includes a full decorated noise-based Nether chunk without loading its real source chunk. Earlier report hashes remain explicit.",
+  "mechanics": {
+    "phantom_miner": {
+      "area": "7x7 below the module",
+      "energy_per_work_tick": 50,
+      "sampling": "Independent copy of the active source generator and native biome seed; full decorated chunks; no real-world writes; repeatable cycles.",
+      "bounds": "One in-flight full chunk, 64 queued, 12 cached; cache maintenance 2 ms/tick; no retained scratch world after shutdown."
+    },
+    "linked_barrels": {
+      "shared_slots": 27,
+      "pair_size": 2,
+      "break_policy": "All contents remain at the surviving endpoint; last endpoint drops once.",
+      "overfull_merge": "Rejected without modifying either stock.",
+      "piston_cargo": "Only endpoint identity; shared inventory saved once.",
+      "visual_note": "Six facing states share the closed lid appearance to preserve scarce stable Polymer states; open-lid asset is provided."
+    },
+    "tracking_revocation": {
+      "active_access": "Revoked immediately; viewer stopped; open camera dialog refreshed.",
+      "stored_cards": "Loaded holder/menu, nested contents, container access, hopper transfer and chunk load cleanup; unloaded/offline storage purged lazily.",
+      "performance": "Weak per-container revocation revision cache prevents repeat hopper inventory scans."
+    }
+  },
+  "issues_found_and_fixed": [
+    "C2ME early chunk load callback inventory reentry deadlock: defer until full publication and do not roll unopened loot.",
+    "Stable Polymer state exhaustion: six barrel facing models instead of twelve.",
+    "Sampler preset/source-context and biome seed mismatch: clone the live generator; preserve source rules and native zoom seed.",
+    "Subpixel green core gaps: widened proxy and derivative antialiasing without early width clipping.",
+    "Faint purple zero-strength material marker leaks: discard before encoding.",
+    "Ignored old loot JSON fields: native 26.3 modifier and condition plus actual name preservation check.",
+    "Opener callbacks during block removal are forbidden after endpoint release, preventing reentrant block resurrection."
+  ],
+  "remote_deployment": "Not requested for this patch; no remote files or server restart.",
+  "native_checks_total": 264
+}

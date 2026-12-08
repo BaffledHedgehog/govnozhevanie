@@ -54,7 +54,7 @@ void main() {
     laserParameters = ivec3(round(Color.rgb * 255.0));
     laserPlaneCoord = vec2(0.0);
     int material = laserParameters.r;
-    if ((material >= 249 && material <= 251) || (material >= 160 && material <= 179)) {
+    if ((material >= 249 && material <= 253) || (material >= 160 && material <= 179)) {
         // A quarter-texel inset in our monotone models explicitly identifies
         // each corner, even with native atlas padding and integer edge UVs.
         vec2 corner=step(vec2(.5),fract(UV0*vec2(textureSize(Sampler0,0))));

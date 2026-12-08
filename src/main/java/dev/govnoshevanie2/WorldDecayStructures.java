@@ -38,9 +38,8 @@ public final class WorldDecayStructures {
     }
 
     public static ChunkGeneratorStructureState attach(ChunkGeneratorStructureState state, ServerLevel level) {
-        BlockPos spawn = level.dimension().equals(Level.OVERWORLD)
-                ? level.getRespawnData().pos()
-                : level.getServer().overworld().getRespawnData().pos();
+        var overworld = level.getServer().overworld();
+        BlockPos spawn = (overworld == null ? level : overworld).getRespawnData().pos();
         double coordinateScale = level.dimensionType().coordinateScale();
         ((StateData) state).gv2$setContext(new Context(
                 true, level.getSeed(), spawn.getX() / coordinateScale, spawn.getZ() / coordinateScale));

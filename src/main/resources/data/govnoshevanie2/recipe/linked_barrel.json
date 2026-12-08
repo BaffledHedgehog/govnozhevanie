@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": ["212"],
+  "key": {"1": "minecraft:barrel", "2": "govnoshevanie2:laser_exchanger"},
+  "result": {"id": "govnoshevanie2:linked_barrel", "count": 2}
+}

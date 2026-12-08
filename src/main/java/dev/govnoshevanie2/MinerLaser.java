@@ -18,6 +18,7 @@ final class MinerLaser {
     }
     private final ServerLevel level;
     private final Vec3 origin;
+    private final net.minecraft.resources.Identifier beamModel;
     private final java.util.Map<net.minecraft.server.level.ServerPlayer,WorldBeam> views=new HashMap<>();
     private Vec3 destination;
     private long endpoint = Long.MIN_VALUE, expires;
@@ -43,8 +44,13 @@ final class MinerLaser {
     }
 
     MinerLaser(ServerLevel level, BlockPos core) {
+        this(level, core, Govnoshevanie2.id("miner_laser"));
+    }
+
+    MinerLaser(ServerLevel level, BlockPos core, net.minecraft.resources.Identifier beamModel) {
         this.level = level;
         origin = Vec3.atCenterOf(core);
+        this.beamModel = beamModel;
         expires = level.getGameTime() + 6;
         EXPIRIES.computeIfAbsent(level, ignored -> new PriorityQueue<>()).add(new Expiry(expires, this));
         // Set the initial geometry before the holder is spawned to its first viewers.
@@ -64,7 +70,7 @@ final class MinerLaser {
         views.entrySet().removeIf(entry->{var player=entry.getKey();if(player.isRemoved()||player.level()!=level
                 ||!WorldBeam.inRange(player,origin,destination)){entry.getValue().close();return true;}return false;});
         for(var player:level.players())if(player.connection.hasClientLoaded()&&WorldBeam.inRange(player,origin,destination))
-            views.computeIfAbsent(player,p->new WorldBeam(p,Govnoshevanie2.id("miner_laser"))).update(origin,destination);
+            views.computeIfAbsent(player,p->new WorldBeam(p,beamModel)).update(origin,destination);
     }
 
     boolean isAlive() { return alive; }

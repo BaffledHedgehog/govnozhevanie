@@ -13,6 +13,7 @@ crater='--crater' in sys.argv
 resonator='--resonator' in sys.argv
 trade='--trade' in sys.argv
 crimson='--crimson' in sys.argv
+new_materials='--new-materials' in sys.argv
 assert label.replace('-','').isalnum()
 cp=(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip('"')
 
@@ -58,7 +59,9 @@ client_probe=compile_probe('client',client_entry,ROOT/'scripts/java'/(client_fix
 source=(CLIENT/'launch.py').read_text(encoding='utf-8').replace('127.0.0.1:25565','127.0.0.1:25577').replace('GV2RenderTest','GV2BloomCheck').replace("'-Xmx2G'","'-Xmx1200M'").replace('fov:1.0','fov:0.0')
 source=source.replace('args = [',"mods.append(str(work/'regression-client.jar'))\nimport sys\nsys.path.insert(0,str(project/'scripts'))\nfrom client_process import run_client\nargs = [",1)
 source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomWork='+str(work),'-Dgv2.bloomLabel="+label+"',",1)
-if '--diagnostic' in sys.argv:source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomScenes=natural,near,seam',",1)
+if new_materials:
+    source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.newBeamMaterials=true','-Dgv2.bloomScenes=material-near,material-oblique,material-far',",1)
+if '--diagnostic' in sys.argv and not new_materials:source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomScenes=natural,near,seam',",1)
 client_disabled=[]
 for path in (WORK/'game/mods').glob('*.jar'):
     with zipfile.ZipFile(path) as z: client_disabled.append(json.loads(z.read('fabric.mod.json'))['id'])
@@ -80,7 +83,8 @@ server=None
 try:
     shutil.copyfile(Path(os.environ.get('GV2_BLOOM_SOURCE_JAR',str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar'))),main)
     with (WORK/'regression-server.log').open('w',encoding='utf-8') as log:
-        server=subprocess.Popen([str(JAVA/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2','-Dgv2.bloomWork='+str(WORK),'-Dfabric.addMods='+str(server_probe),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','nogui'],cwd=SERVER,stdin=subprocess.PIPE,stdout=log,stderr=subprocess.STDOUT,creationflags=0x00004000)
+        server_properties=['-Dgv2.newBeamMaterials=true'] if new_materials else []
+        server=subprocess.Popen([str(JAVA/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2',*server_properties,'-Dgv2.bloomWork='+str(WORK),'-Dfabric.addMods='+str(server_probe),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','nogui'],cwd=SERVER,stdin=subprocess.PIPE,stdout=log,stderr=subprocess.STDOUT,creationflags=0x00004000)
         for _ in range(120):
             if server.poll() is not None:raise RuntimeError('Test server exited')
             if 'Done (' in (WORK/'regression-server.log').read_text(encoding='utf-8',errors='replace'):break
@@ -96,7 +100,31 @@ finally:
         assert server.returncode==0 and 'Successfully drained database queue' in (WORK/'regression-server.log').read_text(encoding='utf-8',errors='replace')
     main.write_bytes(previous)
 print('World and Ledger saved; no test server remains.')
-if crater:
+if new_materials:
+    import hashlib
+    from PIL import Image
+    shots=WORK/'game/screenshots'
+    picture=Image.open(shots/(label+'-material-oblique.png')).convert('RGB')
+    sx,sy=picture.width/1920,picture.height/1080
+    white=[]
+    for x in range(round(850*sx),round(1110*sx)):
+        white.append(max((min(r,b) for y in range(round(535*sy),round(566*sy))
+                          for r,g,b in (picture.getpixel((x,y)),) if g>220),default=0))
+    assert white and min(white)>=180, 'narrow green beam still has oblique core gaps'
+    red_leaks=sum(r>g+30 and r>b+30 for y in range(round(490*sy),round(535*sy))
+                  for x in range(round(800*sx),round(1160*sx)) for r,g,b in (picture.getpixel((x,y)),))
+    assert red_leaks==0, 'faint phantom beam exposes packed red marker dots'
+    saved=[]
+    for scene in ('near','oblique','far'):
+        path=ROOT/'validation'/('industrial-beams-'+label+'-'+scene+'.png')
+        shutil.copyfile(shots/(label+'-material-'+scene+'.png'),path);saved.append(path.relative_to(ROOT).as_posix())
+    report={'status':'PASS','renderer':'Sodium + Nvidium' if '--nvidium' in sys.argv else 'vanilla' if '--vanilla-renderer' in sys.argv else 'Sodium',
+            'client':result,'green_continuous_columns':len(white),'green_minimum_core_brightness':min(white),
+            'phantom_red_marker_pixels':red_leaks,'frames':saved,'world_and_ledger_saved':True,
+            'tested_mod_sha256':hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()}
+    (ROOT/'validation'/('industrial-beams-'+label+'.json')).write_text(json.dumps(report,indent=2)+'\n')
+    print(json.dumps({key:report[key] for key in ('status','renderer','green_continuous_columns','green_minimum_core_brightness','phantom_red_marker_pixels')}))
+elif crater:
     assert result.get('restored'),'crater fixture did not restore its footprint'
     shutil.copyfile(WORK/'game/screenshots/meteor-crater-side.png',ROOT/'validation/meteor-crater.png')
     (ROOT/'validation/meteor-crater-render.json').write_text(json.dumps({'client':result,'world_and_ledger_saved':True},indent=2)+'\n')
