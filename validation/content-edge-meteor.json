@@ -33,5 +33,18 @@
   "status": "PASS",
   "error": "",
   "tested_mod_sha256": "4ab3534e8f884a505acff028595d04d6812a50e345dcb81949fedd5de397eeb4",
-  "world_and_ledger_saved": true
+  "world_and_ledger_saved": true,
+  "remote_deployment": {
+    "commit": "62f95df",
+    "meteor_minimum_distance": 200000,
+    "katana_dash_ticks": 20,
+    "jar_sha256": "2b6ea221934f0e366574c66fb1d395c4c56fe1dd776d711080f7f5f5a4fbf1fd",
+    "jar_bytes": 5902369,
+    "transport": "hosting file API after SFTP banner failure",
+    "previous_world_and_ledger_saved": true,
+    "fresh_server_startup_done": true,
+    "resource_pack_http_status": 200,
+    "resource_pack_sha1": "0e24cab067b265a05f8ca41d96111c8dc94deb21",
+    "resource_pack_bytes": 3468385
+  }
 }
