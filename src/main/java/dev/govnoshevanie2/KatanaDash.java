@@ -40,7 +40,8 @@ import java.util.*;
 
 /** Native sword combat plus a short, server-authorized inertial dash for vanilla clients. */
 public final class KatanaDash {
-    static final int COOLDOWN_TICKS = 160, IMMUNE_TICKS = 30, INERTIA_TICKS = 40;
+    static final int DASH_TICKS = 20;
+    static final int COOLDOWN_TICKS = 160, IMMUNE_TICKS = DASH_TICKS, INERTIA_TICKS = DASH_TICKS;
     private static final Map<ServerPlayer, Dash> ACTIVE = new IdentityHashMap<>();
     private static final Map<ServerPlayer, Integer> HUD = new IdentityHashMap<>();
     private static final ScopedValue<Attack> ATTACK = ScopedValue.newInstance();
