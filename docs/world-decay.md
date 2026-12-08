@@ -8,10 +8,10 @@ and applies in every dimension. No deployment is implied by building this patch.
 ## Runtime and old chunks
 
 * Meteors: one roll per non-spectator player per tick, using that player's distance.
-  From 1,000,000 blocks the chance is `min(1, (distance - 30000) / 1000000000)`:
+  From 200,000 blocks the chance is `min(1, (distance - 30000) / 1000000000)`:
   ten times rarer than the initial implementation. A successful roll chooses a
   random suitable point among already loaded chunks within the server view radius
-  around that player. Every point must itself be at least 1,000,000 blocks away,
+  around that player. Every point must itself be at least 200,000 blocks away,
   inside the world border and free of collision. No roll is made per candidate
   chunk. A native large fireball starts in the
   highest sky section with downward velocity and explosion power 250. Full-width
@@ -48,7 +48,8 @@ Expected meteor counts at 20 TPS, per player:
 | 40,000 | 0 |
 | 50,000 | 0 |
 | 100,000 | 0 |
-| 300,000 | 0 |
+| 200,000 | 0.204 |
+| 300,000 | 0.324 |
 | 1,000,000 | 1.164 |
 | 5,000,000 | 5.964 |
 | 10,000,000 | 11.964 |

@@ -3,8 +3,9 @@ package dev.govnoshevanie2;
 public final class WorldDecayRulesTest {
     public static void run(){
         require(WorldDecayRules.distance(13,24,10,20)==5,"spawn-relative radial distance");
-        require(WorldDecayRules.meteorProbability(999_999.99)==0,"no meteors inside one million blocks");
-        require(Math.abs(WorldDecayRules.meteorProbability(1_000_000)*1200-1.164)<1e-10,"one-million threshold and preserved far-distance rate");
+        require(WorldDecayRules.meteorProbability(199_999.99)==0,"no meteors inside two hundred thousand blocks");
+        require(Math.abs(WorldDecayRules.meteorProbability(200_000)*1200-.204)<1e-10,"inclusive two-hundred-thousand threshold");
+        require(Math.abs(WorldDecayRules.meteorProbability(1_000_000)*1200-1.164)<1e-10,"preserved far-distance rate");
         require(Math.abs(WorldDecayRules.meteorProbability(30_000_000)*1200-35.964)<1e-8,"30M meteors/minute, per player");
         require(!WorldDecayRules.lavaWater(100_000) && WorldDecayRules.lavaWater(100_001),"strict lava threshold");
         require(!WorldDecayRules.zombieVillage(300_000) && WorldDecayRules.zombieVillage(300_001),"strict village threshold");

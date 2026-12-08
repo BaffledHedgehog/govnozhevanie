@@ -2,7 +2,7 @@ package dev.govnoshevanie2;
 
 /** Stateless world-coordinate rules: no per-chunk random, caches or quantized terrain bands. */
 public final class WorldDecayRules {
-    public static final int METEOR_MIN_DISTANCE=1_000_000;
+    public static final int METEOR_MIN_DISTANCE=200_000;
     private WorldDecayRules() {}
 
     public static double distance(double x, double z, double originX, double originZ) {
