@@ -20,13 +20,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ItemEntity.class)
 public abstract class ItemEntityMixin {
 	@Shadow public abstract ItemStack getItem();
-	@Shadow private int age;
 
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void gv2async$finishDroppedMap(CallbackInfo ci) {
 		ItemStack stack = getItem();
 		ItemEntity item = (ItemEntity) (Object) this;
-		if (Conveyors.isResident(item)) age = 0;
 		if (!stack.isEmpty() && item.level() instanceof ServerLevel level) MapLogic.resolve(stack, level, null);
 	}
 

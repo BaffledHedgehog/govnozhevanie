@@ -1,7 +1,7 @@
 {
   "checks": [
     "phase 0: blocked output conserves all 2 items",
-    "different incoming item queues before occupied cap instead of overlapping its resident; front=(40.5, 293.0, 8.5), rear=(40.5, 293.0, 7.874)",
+    "different incoming item queues before occupied cap instead of overlapping its resident; front=(40.874, 293.0, 8.5), rear=(40.5, 293.0, 8.5)",
     "phase 0: clearing the output drains the entire queue exactly once",
     "phase 1: blocked output conserves all 70 items",
     "same-item handoff never exceeds native stack capacity",
@@ -9,5 +9,6 @@
   ],
   "failures": [],
   "status": "PASS",
+  "tested_mod_sha256": "eca87e7386e317b154010d47d988adacf2e355eda30acdf776ece4567af32303",
   "world_and_ledger_saved": true
 }

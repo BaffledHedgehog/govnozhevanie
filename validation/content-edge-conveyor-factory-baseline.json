@@ -1,0 +1,35 @@
+{
+  "checks": [
+    "phase 0: blocked input and factory contents conserved exactly",
+    "phase 1: blocked input and factory contents conserved exactly",
+    "phase 2: blocked input and factory contents conserved exactly",
+    "phase 3: blocked input and factory contents conserved exactly",
+    "phase 4: blocked input and factory contents conserved exactly",
+    "phase 5: blocked input and factory contents conserved exactly",
+    "phase 6: blocked input and factory contents conserved exactly",
+    "phase 7: blocked input and factory contents conserved exactly",
+    "crowded queue keeps both inputs full before consumption at tick 5",
+    "twelve queued stacks survive repeated refills without loss or duplication",
+    "expiry fixture uses the native age field"
+  ],
+  "status": "FAIL",
+  "failures": [
+    "phase 0 east: a full front ingredient never starves the other factory slot",
+    "phase 1 west: a full front ingredient never starves the other factory slot",
+    "phase 2 north: a full front ingredient never starves the other factory slot",
+    "phase 3 south: a full front ingredient never starves the other factory slot",
+    "phase 4 east: a full front ingredient never starves the other factory slot",
+    "phase 5 west: a full front ingredient never starves the other factory slot",
+    "phase 6 north: a full front ingredient never starves the other factory slot",
+    "phase 7 south: a full front ingredient never starves the other factory slot",
+    "old queued entities refill both freed input slots without being rethrown at tick 6",
+    "crowded queue keeps both inputs full before consumption at tick 10",
+    "old queued entities refill both freed input slots without being rethrown at tick 11",
+    "crowded queue keeps both inputs full before consumption at tick 15",
+    "old queued entities refill both freed input slots without being rethrown at tick 16",
+    "ordinary items expire on a conveyor at the native lifetime limit",
+    "conveyors preserve explicitly unlimited native items"
+  ],
+  "tested_mod_sha256": "719f137375c43afe12da1bc804ac78cbc4ac81696b804af74fdd4b64639615f8",
+  "world_and_ledger_saved": true
+}

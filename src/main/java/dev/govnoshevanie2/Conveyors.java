@@ -68,29 +68,26 @@ public final class Conveyors {
                 markResident(item, pos, level.getGameTime());
                 mergeForwardQueue(item, direction, pos, level);
                 if (item.isRemoved()) continue;
-                boolean blocked = direction.getAxis().isHorizontal() && queueBlocked(item, direction, pos, level);
-                var contactVelocity = blocked
-                        ? direction.getAxis() == Direction.Axis.X ? new Vec3(0, planned.y, planned.z)
-                        : new Vec3(planned.x, planned.y, 0)
-                        : planned;
+                // Try the reachable input before queue spacing stops this item. A full
+                // ingredient slot must not let its waiting stack starve another slot.
                 BlockPos output = pos.relative(direction);
                 int inserted = direction.getAxis().isVertical()
-                        ? insertAtVerticalOutput(level, item, pos, direction, contactVelocity)
-                        : insertAtOutput(level, item, output, direction, contactVelocity, pos.getY());
+                        ? insertAtVerticalOutput(level, item, pos, direction, planned)
+                        : insertAtOutput(level, item, output, direction, planned, pos.getY());
                 if (inserted == -1 && direction.getAxis().isHorizontal())
-                    inserted = insertAtOutput(level, item, output.above(), direction, contactVelocity, pos.getY());
+                    inserted = insertAtOutput(level, item, output.above(), direction, planned, pos.getY());
                 if (item.isRemoved()) {
                     marker.setAttached(MOVED, level.getGameTime());
                     worked = inserted >= 0;
                     continue;
                 }
                 if (inserted >= 0) {
-                    stopForward(item, direction);
+                    waitAtOutput(level, item, pos, output, direction, planned);
                     marker.setAttached(MOVED, level.getGameTime());
                     worked = true;
                     continue;
                 }
-                if (blocked) {
+                if (direction.getAxis().isHorizontal() && queueBlocked(item, direction, pos, level)) {
                     stopForward(item, direction);
                     marker.setAttached(MOVED, level.getGameTime());
                     worked = true;
@@ -348,6 +345,25 @@ public final class Conveyors {
             case Z -> new Vec3(0, stopped.y, 0);
         });
         item.syncVelocity = true;
+    }
+
+    /** A full input holds the queue at its lip, leaving room for the next belt to deliver another ingredient. */
+    private static void waitAtOutput(ServerLevel level, ItemEntity item, BlockPos belt, BlockPos output,
+                                      Direction direction, Vec3 planned) {
+        stopForward(item, direction);
+        if (direction.getAxis().isVertical() || queueBlocked(item, direction, belt, level)) return;
+        AABB box = item.getBoundingBox();
+        double gap = switch (direction) {
+            case EAST -> output.getX() - box.maxX;
+            case WEST -> box.minX - (output.getX() + 1);
+            case SOUTH -> output.getZ() - box.maxZ;
+            case NORTH -> box.minZ - (output.getZ() + 1);
+            default -> 0;
+        };
+        double speed = direction.getAxis() == Direction.Axis.X ? Math.abs(planned.x) : Math.abs(planned.z);
+        double step = Math.min(speed, Math.max(0, gap - .001));
+        if (step > 1.0E-6)
+            move(item, new Vec3(direction.getStepX() * step, item.getDeltaMovement().y, direction.getStepZ() * step));
     }
     private static boolean blockedByForwardBlock(ServerLevel level, Entity entity, Vec3 planned) {
         Vec3 horizontal = new Vec3(planned.x, 0, planned.z);

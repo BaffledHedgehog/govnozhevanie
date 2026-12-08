@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "final_mod_sha256": "eca87e7386e317b154010d47d988adacf2e355eda30acdf776ece4567af32303",
+  "full_offline_build": "PASS (content rules and generation rules included)",
+  "native": {
+    "conveyor-factory": {
+      "checks": 34,
+      "report": "validation/content-edge-conveyor-factory.json"
+    },
+    "conveyor": {
+      "checks": 6,
+      "report": "validation/content-edge-conveyor.json"
+    },
+    "merge": {
+      "checks": 4,
+      "report": "validation/content-edge-merge.json"
+    }
+  },
+  "checks_total": 44,
+  "baseline": "The previous artifact starved factory input in all four horizontal directions at both target heights, failed repeated mixed-stack refills, and reset native expiry/unlimited ages.",
+  "coverage": [
+    "Eight full-front-slot steel factory configurations",
+    "Twelve queued full stacks and three rounds of capacity reopening, with exact item conservation",
+    "Four neighboring-belt handoffs with both processing orders",
+    "Native item despawn at age 6000 and preservation of explicit unlimited lifetime",
+    "Backed-up riser/cap reopening, component-sensitive stacking, stack capacity and native merge boundaries"
+  ],
+  "fix": "Attempt reachable input with planned belt motion before stopping for queue spacing. Queued remainders approach the port lip without crossing it, freeing entry for the preceding belt. Remove the conveyor age reset.",
+  "runtime": "Serial checks, 2 CPU / 2 GB server heap, below-normal priority; worlds and Ledger saved; temporary forceloads removed.",
+  "remote_deployment": "Not requested; no remote update or restart."
+}
