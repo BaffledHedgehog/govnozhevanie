@@ -52,6 +52,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         Ronin.initialize();
         KatanaDash.initialize();
         SurveillanceCameras.initialize();
+        LifeFactorMaskers.initialize();
         BloodWandItem.initialize();
         WeakPoints.initialize();
         Resonance.initialize();

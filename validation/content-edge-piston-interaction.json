@@ -1,0 +1,28 @@
+{
+  "failures": [],
+  "checks": [
+    "interaction response bundle reasserts the moving BE and proxy block state together",
+    "lodestone remains in a native moving BE after rejected placement",
+    "placement attempt is rejected against occupied adjacent cells",
+    "settled correction restores the real lodestone instead of its movable carrier",
+    "sticky retraction completes with the real lodestone at its authoritative source"
+  ],
+  "status": "PASS",
+  "mover_pos": "BlockPos{x=-599, y=317, z=485}",
+  "packets": [
+    "ClientboundBlockUpdatePacket",
+    "ClientboundBlockUpdatePacket",
+    "ClientboundBlockUpdatePacket",
+    "ClientboundBlockUpdatePacket",
+    "ClientboundBlockUpdatePacket",
+    "ClientboundBlockUpdatePacket",
+    "ClientboundBlockUpdatePacket",
+    "ClientboundBlockEntityDataPacket",
+    "ClientboundBlockUpdatePacket",
+    "ClientboundBundlePacket",
+    "  block BlockPos{x=-599, y=317, z=485} Block{minecraft:moving_piston}[facing=east,type=normal]",
+    "  BE BlockPos{x=-599, y=317, z=485} {blockState:{id:\"minecraft:beehive\",properties:{facing:\"east\",honey_level:\"1\"}},extending:1b,facing:5b,progress:0.0f,source:0b}"
+  ],
+  "tested_mod_sha256": "719f137375c43afe12da1bc804ac78cbc4ac81696b804af74fdd4b64639615f8",
+  "world_and_ledger_saved": true
+}

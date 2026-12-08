@@ -1,0 +1,16 @@
+{
+  "status": "FAIL",
+  "checks": [
+    "PASS: native merge pair added to world",
+    "PASS: overflow pair added to world",
+    "PASS: unequal native value/count stacks at 2.5 blocks merge to exact XP 31 with pickup count one",
+    "PASS: merged orb value/count survive native save and reload",
+    "PASS: aggregate above the saved short value limit remains as separate orbs",
+    "PASS: one native pickup grants the merged orb's exact 31 XP",
+    "PASS: counted native spawn orb added",
+    "FAIL: one native pickup grants all 512 XP stored in a small counted orb",
+    "FAIL: AssertionError: one native pickup grants all 512 XP stored in a small counted orb"
+  ],
+  "tested_mod_sha256": "b6740059b02f12134b358582d1edae171cabbdf5ff075c885e76f3c518b3f6e5",
+  "world_and_ledger_saved": true
+}

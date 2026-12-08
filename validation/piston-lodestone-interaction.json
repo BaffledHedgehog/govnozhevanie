@@ -1,0 +1,102 @@
+{
+  "passed": true,
+  "reason": "completed",
+  "vanilla_moving_block_entity_observed": true,
+  "active_screenshot": "screenshots/piston-motion-active.png",
+  "saw_extension": true,
+  "saw_sticky_retraction": true,
+  "extension_progress_min": 0.5,
+  "extension_progress_max": 1.0,
+  "retraction_progress_min": 0.5,
+  "retraction_progress_max": 1.0,
+  "lodestone_interaction_probe": true,
+  "extension_interaction_invoked": true,
+  "retraction_interaction_invoked": true,
+  "extension_held_lodestone": true,
+  "retraction_held_lodestone": true,
+  "extension_placement_rejected": true,
+  "retraction_placement_rejected": true,
+  "final_source_is_lodestone": true,
+  "final_destination_is_air": true,
+  "final_proxy_carriers_absent": true,
+  "interaction_attempts": [
+    {
+      "phase": "extension",
+      "x": -599,
+      "y": 317,
+      "z": 485,
+      "held_lodestone": true,
+      "placement_rejected_by_solid_neighbor": true,
+      "result": "Fail[]"
+    },
+    {
+      "phase": "retraction",
+      "x": -600,
+      "y": 317,
+      "z": 485,
+      "held_lodestone": true,
+      "placement_rejected_by_solid_neighbor": true,
+      "result": "Fail[]"
+    }
+  ],
+  "moving_block_entity_samples": [
+    {
+      "tick": 355,
+      "x": -599,
+      "y": 317,
+      "z": 485,
+      "movement": "east",
+      "client_block_state": "Block{minecraft:beehive}[facing=east,honey_level=1]",
+      "progress": 0.5
+    },
+    {
+      "tick": 356,
+      "x": -599,
+      "y": 317,
+      "z": 485,
+      "movement": "east",
+      "client_block_state": "Block{minecraft:beehive}[facing=east,honey_level=1]",
+      "progress": 1.0
+    },
+    {
+      "tick": 357,
+      "x": -599,
+      "y": 317,
+      "z": 485,
+      "movement": "east",
+      "client_block_state": "Block{minecraft:beehive}[facing=east,honey_level=1]",
+      "progress": 1.0
+    },
+    {
+      "tick": 365,
+      "x": -600,
+      "y": 317,
+      "z": 485,
+      "movement": "west",
+      "client_block_state": "Block{minecraft:beehive}[facing=east,honey_level=1]",
+      "progress": 0.5
+    },
+    {
+      "tick": 366,
+      "x": -600,
+      "y": 317,
+      "z": 485,
+      "movement": "west",
+      "client_block_state": "Block{minecraft:beehive}[facing=east,honey_level=1]",
+      "progress": 1.0
+    },
+    {
+      "tick": 367,
+      "x": -600,
+      "y": 317,
+      "z": 485,
+      "movement": "west",
+      "client_block_state": "Block{minecraft:beehive}[facing=east,honey_level=1]",
+      "progress": 1.0
+    }
+  ],
+  "screenshot": "screenshots/piston-motion.png",
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "719f137375c43afe12da1bc804ac78cbc4ac81696b804af74fdd4b64639615f8",
+  "renderer": "vanilla"
+}

@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "final_mod_sha256": "719f137375c43afe12da1bc804ac78cbc4ac81696b804af74fdd4b64639615f8",
+  "full_offline_build": "PASS (includes content and generation rules)",
+  "native": {
+    "experience": {
+      "status": "PASS",
+      "checks": 99,
+      "report": "validation/content-edge-experience.json",
+      "tested_mod_sha256": "036e54f2386437e7e1673a9c1c2395847c090931ef0103edaf55b4a7cc305994"
+    },
+    "life-masker": {
+      "status": "PASS",
+      "checks": 21,
+      "report": "validation/content-edge-life-masker.json",
+      "tested_mod_sha256": "9ba4cec086b61eb2e4462faff074aad6a38e23789895ca7a8a3b1dc7e195e323"
+    },
+    "piston-interaction": {
+      "status": "PASS",
+      "checks": 5,
+      "report": "validation/content-edge-piston-interaction.json",
+      "tested_mod_sha256": "719f137375c43afe12da1bc804ac78cbc4ac81696b804af74fdd4b64639615f8"
+    }
+  },
+  "real_client": {
+    "status": "PASS",
+    "renderer": "vanilla",
+    "report": "validation/piston-lodestone-interaction.json",
+    "tested_mod_sha256": "719f137375c43afe12da1bc804ac78cbc4ac81696b804af74fdd4b64639615f8",
+    "scope": "Actual client gameMode useItemOn while extending/retracting, rejected placement, final native lodestone and air destination; framebuffer inspected from the unobstructed side."
+  },
+  "native_retest_scope": "XP passed before the later masker/piston changes; XP implementation was unchanged afterward. The masker passed before the final piston-only wire-state split. Exact per-report artifact hashes are retained.",
+  "experience_findings": [
+    "Native counted spawn merge could retain 512 one-point portions and grant only one per pickup. Compact to client-visible total; pick counted legacy orbs in one native payout.",
+    "Piglin overrides Mob.getBaseExperienceReward; apply the gear factor in the common LivingEntity reward path before native enchantment processing.",
+    "Native equipment drops clear slots before XP calculation. Capture gear reward at death-loot entry; test with both geared piglins dropping all equipment: 666 XP expected and collected.",
+    "Merged values above 32767 have an additional native int save field; the one-million-point round trip and counted legacy reload passed."
+  ],
+  "piston_findings": [
+    "Only moving block entity tags use the movable lodestone carrier. Static reconciliation restores real lodestone.",
+    "After block interaction, reassert the moving block plus its complete native tag, then current static source/destination states after settlement.",
+    "Interaction queues and recorded positions are bounded; no global block scan or chunk loading."
+  ],
+  "masker_findings": [
+    "One exact ItemStack per LivingEntity attachment; native save/load preserves components.",
+    "Player inventory masking is independent of installed masking. Dragon part clicks normalize to their living parent.",
+    "Removal/death clears attachment before return/drop; killed-removal fallback covers nonstandard death paths."
+  ],
+  "test_processes_stopped": true,
+  "remote_deployment": "Not requested; no remote update or restart."
+}

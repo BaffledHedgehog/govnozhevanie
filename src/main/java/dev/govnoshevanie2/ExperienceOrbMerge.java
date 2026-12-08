@@ -4,7 +4,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 
 /** Exact value aggregation for the native orb scan and merge lifecycle. */
 public final class ExperienceOrbMerge {
-    private static final long MAX_SAVED_VALUE = Short.MAX_VALUE;
+    private static final long MAX_VALUE = Integer.MAX_VALUE;
 
     private ExperienceOrbMerge() {}
 
@@ -15,8 +15,8 @@ public final class ExperienceOrbMerge {
         int sourceCount = access(source).govnoshevanie2$getCount();
         if (targetValue <= 0 || sourceValue <= 0 || targetCount <= 0 || sourceCount <= 0) return false;
         long total = (long) targetValue * targetCount + (long) sourceValue * sourceCount;
-        // Vanilla persists Value as a signed short, so larger aggregates would not survive a save.
-        return total <= MAX_SAVED_VALUE;
+        // Wide values are persisted separately by our native save hook.
+        return total <= MAX_VALUE;
     }
 
     public static boolean merge(ExperienceOrb target, ExperienceOrb source) {
@@ -33,6 +33,26 @@ public final class ExperienceOrbMerge {
 
     public static long totalExperience(ExperienceOrb orb) {
         return (long) orb.getValue() * access(orb).govnoshevanie2$getCount();
+    }
+
+    /** Keep the client-visible native value equal to the full amount whenever it fits one payout. */
+    public static void compact(ExperienceOrb orb) {
+        if (access(orb).govnoshevanie2$getCount() <= 1 || orb.getValue() <= 0) return;
+        long total = totalExperience(orb);
+        if (total <= 0 || total > MAX_VALUE) return;
+        access(orb).govnoshevanie2$setValue((int) total);
+        access(orb).govnoshevanie2$setCount(1);
+    }
+
+    /** Consume native spawn-merged portions in the same pickup, without changing their saved Value. */
+    public static int pickupExperience(ExperienceOrb orb, int value) {
+        int count = access(orb).govnoshevanie2$getCount();
+        if (value <= 0 || count <= 1) return value;
+        int portions = Math.min(count, Integer.MAX_VALUE / value);
+        // Native playerTouch subtracts one more portion after applying Mending and XP.
+        // Leave any amount beyond a single int payout in the original orb.
+        access(orb).govnoshevanie2$setCount(count - portions + 1);
+        return value * portions;
     }
 
     private static ExperienceOrbMergeAccess access(ExperienceOrb orb) {

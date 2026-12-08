@@ -682,6 +682,7 @@
   "item.govnoshevanie2.life_factor_masker": "Маскировщик жизненного фактора",
   "item.govnoshevanie2.life_factor_masker.description": "Скрывает владельца от жизненного зрения.",
   "item.govnoshevanie2.life_factor_masker.description.2": "Действует в любом слоте инвентаря.",
+  "item.govnoshevanie2.life_factor_masker.description.3": "ПКМ - надеть; Shift+ПКМ магнетитом - снять.",
   "item.govnoshevanie2.tracking_bug": "Жучок",
   "item.govnoshevanie2.tracking_bug.description": "ПКМ по существу: прикрепить жучок.",
   "item.govnoshevanie2.tracking_bug.description.2": "Площадка магнетита 3×3 снимает жучок.",

@@ -3,6 +3,12 @@ package dev.govnoshevanie2.mixin;
 import dev.govnoshevanie2.ExperienceOrbMerge;
 import dev.govnoshevanie2.ExperienceOrbMergeAccess;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import com.llamalad7.mixinextras.sugar.Local;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
@@ -24,6 +30,37 @@ abstract class ExperienceOrbMergeMixin implements ExperienceOrbMergeAccess {
     @Override @Accessor("age") public abstract int govnoshevanie2$getAge();
     @Override @Accessor("age") public abstract void govnoshevanie2$setAge(int age);
     @Override @Invoker("setValue") public abstract void govnoshevanie2$setValue(int value);
+
+    @ModifyArg(method = "playerTouch", at = @At(value = "INVOKE", target =
+            "Lnet/minecraft/world/entity/ExperienceOrb;repairPlayerItems(Lnet/minecraft/server/level/ServerPlayer;I)I"), index = 1)
+    private int govnoshevanie2$takeCountedExperience(int value) {
+        return ExperienceOrbMerge.pickupExperience((ExperienceOrb) (Object) this, value);
+    }
+
+    @Inject(method = "tryMergeToExisting", at = @At(value = "FIELD", target =
+            "Lnet/minecraft/world/entity/ExperienceOrb;count:I", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
+    private static void govnoshevanie2$compactSpawnMerge(ServerLevel level, Vec3 pos, int value,
+            CallbackInfoReturnable<Boolean> result, @Local ExperienceOrb target) {
+        ExperienceOrbMerge.compact(target);
+    }
+
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void govnoshevanie2$compactLegacyCount(CallbackInfo callback) {
+        ExperienceOrbMerge.compact((ExperienceOrb) (Object) this);
+    }
+
+    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
+    private void govnoshevanie2$saveWideValue(ValueOutput output, CallbackInfo callback) {
+        int value = ((ExperienceOrb) (Object) this).getValue();
+        if (value > Short.MAX_VALUE) output.putInt("gv2_xp_value", value);
+    }
+
+    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
+    private void govnoshevanie2$loadWideValue(ValueInput input, CallbackInfo callback) {
+        int value = input.getIntOr("gv2_xp_value", 0);
+        if (value > 0) govnoshevanie2$setValue(value);
+        ExperienceOrbMerge.compact((ExperienceOrb) (Object) this);
+    }
 
     @Inject(method = "canMerge(Lnet/minecraft/world/entity/ExperienceOrb;)Z", at = @At("RETURN"), cancellable = true)
     private void govnoshevanie2$allowExactValueMerge(ExperienceOrb other, CallbackInfoReturnable<Boolean> result) {

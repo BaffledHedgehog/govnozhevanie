@@ -18,12 +18,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 /** Disposable fixture for validating native lodestone piston animation with a vanilla client. */
 public final class PistonMotionFixture implements ModInitializer {
-    private static final net.minecraft.world.level.block.Block TEST_BLOCK = Boolean.getBoolean("gv2.pistonBlockEntity") ? Blocks.FURNACE : Boolean.getBoolean("gv2.pistonCompact")
+    private static final boolean LODESTONE_INTERACTION = Boolean.getBoolean("gv2.pistonInteractionProbe");
+    private static final net.minecraft.world.level.block.Block TEST_BLOCK = LODESTONE_INTERACTION ? Blocks.LODESTONE
+            : Boolean.getBoolean("gv2.pistonBlockEntity") ? Blocks.FURNACE : Boolean.getBoolean("gv2.pistonCompact")
             ? Content.MINER_CORE : Blocks.LODESTONE;
     private static final String PLAYER_NAME = "GV2RenderTest";
     private static final int CHUNK_X = -38, CHUNK_Z = 30;
@@ -50,6 +53,8 @@ public final class PistonMotionFixture implements ModInitializer {
     private net.minecraft.world.phys.Vec3 oldPosition;
     private float oldYaw, oldPitch;
     private GameType oldGameType;
+    private net.minecraft.world.item.ItemStack oldMainHand;
+    private int oldSelectedSlot;
     private int clientWarmup;
 
     @Override public void onInitialize() {
@@ -81,10 +86,16 @@ public final class PistonMotionFixture implements ModInitializer {
                 oldGameType = player.gameMode.getGameModeForPlayer();
                 oldFlying = player.getAbilities().flying;
                 oldLevel = player.level();
+                oldSelectedSlot = player.getInventory().getSelectedSlot();
+                oldMainHand = player.getMainHandItem().copy();
                 player.setGameMode(GameType.CREATIVE);
+                if (LODESTONE_INTERACTION) player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LODESTONE));
                 player.getAbilities().flying = true;
                 player.onUpdateAbilities();
-                player.teleportTo(level, -600.5, 318.0, 481.5, java.util.Set.of(), -8.0F, 30.0F, false);
+                if (LODESTONE_INTERACTION)
+                    player.teleportTo(level, -596.5, 318.0, 487.5, java.util.Set.of(), 125.0F, 26.0F, false);
+                else player.teleportTo(level, -600.5, 318.0, 481.5, java.util.Set.of(), -8.0F, 30.0F, false);
                 System.out.println("GV2_PISTON_MOTION_FIXTURE client_teleported; warming_chunk_and_resource_pack");
             }
             if (level.getChunkSource().getChunkNow(CHUNK_X, CHUNK_Z) == null || ++clientWarmup < 100) return;
@@ -124,7 +135,11 @@ public final class PistonMotionFixture implements ModInitializer {
     }
 
     private void setup() {
-        List<BlockPos> positions = List.of(PISTON, SUPPORT, SOURCE, DESTINATION, POWER);
+        List<BlockPos> positions = new ArrayList<>(List.of(PISTON, SUPPORT, SOURCE, DESTINATION, POWER));
+        if (LODESTONE_INTERACTION) {
+            positions.add(SOURCE.relative(Direction.NORTH));
+            positions.add(DESTINATION.relative(Direction.NORTH));
+        }
         for (BlockPos pos : positions) {
             if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null)
                 throw new IllegalStateException("fixture position is unloaded: " + pos);
@@ -137,6 +152,10 @@ public final class PistonMotionFixture implements ModInitializer {
         set(SUPPORT, Blocks.STONE.defaultBlockState());
         set(PISTON, Blocks.STICKY_PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.EAST));
         set(SOURCE, TEST_BLOCK.defaultBlockState());
+        if (LODESTONE_INTERACTION) {
+            set(SOURCE.relative(Direction.NORTH), Blocks.STONE.defaultBlockState());
+            set(DESTINATION.relative(Direction.NORTH), Blocks.STONE.defaultBlockState());
+        }
         phase = 0;
         settleTicks = 0;
         System.out.println("GV2_PISTON_MOTION_FIXTURE geometry_prepared piston=" + PISTON
@@ -161,6 +180,8 @@ public final class PistonMotionFixture implements ModInitializer {
                 player.teleportTo(oldLevel, oldPosition.x, oldPosition.y, oldPosition.z,
                         java.util.Set.of(), oldYaw, oldPitch, false);
                 if (oldGameType != null) player.setGameMode(oldGameType);
+                if (oldMainHand != null) player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, oldMainHand);
+                player.getInventory().setSelectedSlot(oldSelectedSlot);
                 player.getAbilities().flying = oldFlying;
                 player.onUpdateAbilities();
             }

@@ -13,13 +13,19 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -38,6 +44,11 @@ public final class ExperienceOrbMergeProbe implements ModInitializer {
     private boolean wasForced, started, done;
     private int ticks, waitTicks;
     private ExperienceOrb first, second, overflowFirst, overflowSecond;
+    private final List<Mob> mobs = new ArrayList<>();
+    private boolean waitingForDeath;
+    private int deathTicks;
+    private long expectedDeathExperience;
+    private static final AABB DEATH_AREA = new AABB(0, 235, 0, 16, 275, 16);
 
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -54,6 +65,22 @@ public final class ExperienceOrbMergeProbe implements ModInitializer {
         if (done || level == null) return;
         try {
             if (++ticks < 40) return;
+            if (waitingForDeath) {
+                if (++deathTicks < 24) return;
+                var drops = level.getEntitiesOfClass(ExperienceOrb.class, DEATH_AREA);
+                long total = drops.stream().mapToLong(ExperienceOrbMerge::totalExperience).sum();
+                check(total == expectedDeathExperience,
+                        "native deaths of geared piglin and zombified piglin drop exact scaled XP: " + total);
+                var collector = player(server, "PiglinXPCollector");
+                for (var drop : drops) {
+                    collector.takeXpDelay = 0;
+                    drop.playerTouch(collector);
+                    check(drop.isRemoved(), "native piglin XP orb fully consumed");
+                }
+                check(collector.totalExperience == total, "native piglin XP pickup preserves total reward");
+                finish(server);
+                return;
+            }
             if (!started) {
                 started = true;
                 createFixtures();
@@ -73,8 +100,11 @@ public final class ExperienceOrbMergeProbe implements ModInitializer {
             verifyMergedOrb();
             verifyOverflowPair();
             verifyPickup(server);
+            verifyCountedPickup(server);
             verifyMending(server);
-            finish(server);
+            verifyDrillDrops(server);
+            createPiglinDeaths(server);
+            waitingForDeath = true;
         } catch (Throwable failure) {
             failure.printStackTrace();
             checks.add("FAIL: " + failure.getClass().getSimpleName() + ": " + failure.getMessage());
@@ -87,7 +117,7 @@ public final class ExperienceOrbMergeProbe implements ModInitializer {
         var overflowPos = new Vec3(12.5, 220, 14.5);
         first = orb(firstPos, 7); setCount(first, 3); setAge(first, 120);
         second = orb(firstPos.add(2.5, 0, 0), 5); setCount(second, 2); setAge(second, 20);
-        overflowFirst = orb(overflowPos, Short.MAX_VALUE);
+        overflowFirst = orb(overflowPos, Integer.MAX_VALUE);
         overflowSecond = orb(overflowPos.add(.35, 0, 0), 1);
         check(level.addFreshEntity(first) && level.addFreshEntity(second), "native merge pair added to world");
         check(level.addFreshEntity(overflowFirst) && level.addFreshEntity(overflowSecond), "overflow pair added to world");
@@ -126,8 +156,8 @@ public final class ExperienceOrbMergeProbe implements ModInitializer {
 
     private void verifyOverflowPair() {
         check(!overflowFirst.isRemoved() && !overflowSecond.isRemoved()
-                        && overflowFirst.getValue() == Short.MAX_VALUE && overflowSecond.getValue() == 1,
-                "aggregate above the saved short value limit remains as separate orbs");
+                        && overflowFirst.getValue() == Integer.MAX_VALUE && overflowSecond.getValue() == 1,
+                "aggregate above the int payout limit remains as separate orbs");
     }
 
     private void verifyPickup(MinecraftServer server) {
@@ -153,11 +183,101 @@ public final class ExperienceOrbMergeProbe implements ModInitializer {
         player.discard();
     }
 
+    private void verifyCountedPickup(MinecraftServer server) {
+        var player = player(server, "CountedOrbPickup");
+        var counted = orb(new Vec3(8.5, 250, 8.5), 1);
+        setCount(counted, 512);
+        check(level.addFreshEntity(counted), "counted native spawn orb added");
+        counted.playerTouch(player);
+        check(counted.isRemoved() && player.totalExperience == 512,
+                "one native pickup grants all 512 XP stored in a small counted orb");
+        player.discard();
+        player = player(server, "LargeCountedOrbPickup");
+        counted = orb(new Vec3(8.5, 250, 8.5), 2477);
+        setCount(counted, 100);
+        var saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        counted.saveWithoutId(saved);
+        var reloaded = EntityTypes.EXPERIENCE_ORB.create(level, EntitySpawnReason.LOAD);
+        orbs.add(reloaded);
+        reloaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
+        check(ExperienceOrbMerge.totalExperience(reloaded) == 247700,
+                "large counted orb survives native save without short overflow");
+        check(level.addFreshEntity(reloaded), "large counted orb added");
+        reloaded.playerTouch(player);
+        check(reloaded.isRemoved() && player.totalExperience == 247700,
+                "one native pickup grants all 247700 XP stored in a counted orb");
+        var wide = orb(new Vec3(8.5, 250, 8.5), 1_000_003);
+        saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        wide.saveWithoutId(saved);
+        reloaded = EntityTypes.EXPERIENCE_ORB.create(level, EntitySpawnReason.LOAD);
+        orbs.add(reloaded);
+        reloaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
+        check(reloaded.getValue() == 1_000_003 && ExperienceOrbMerge.totalExperience(reloaded) == 1_000_003,
+                "wide merged value survives native save without truncation");
+        var delayed = orb(new Vec3(8.5, 250, 8.5), 3);
+        setCount(delayed, 50);
+        player.takeXpDelay = 2;
+        delayed.playerTouch(player);
+        check(ExperienceOrbMerge.totalExperience(delayed) == 150 && player.totalExperience == 247700,
+                "pickup delay never consumes counted XP before native acceptance");
+        player.discard();
+    }
+
+    private void verifyDrillDrops(MinecraftServer server) {
+        var output = new Vec3(4, 230, 4);
+        var area = new AABB(0, 225, 0, 7, 234, 7);
+        var tool = new ItemStack(Items.NETHERITE_PICKAXE);
+        try (var scope = MiningDrops.open(level, output, stack -> true)) {
+            for (int i = 0; i < 128; i++)
+                Blocks.COAL_ORE.defaultBlockState().spawnAfterBreak(level, new BlockPos(1, 200, 1), tool, true);
+        }
+        var drops = level.getEntitiesOfClass(ExperienceOrb.class, area);
+        long total = drops.stream().mapToLong(ExperienceOrbMerge::totalExperience).sum();
+        check(total > 50, "living drill native coal XP path produces routed experience");
+        check(drops.stream().allMatch(drop -> drop.getValue() == ExperienceOrbMerge.totalExperience(drop)),
+                "spawn-merged drill XP exposes its full value to the vanilla client");
+        var player = player(server, "DrillXPCollector");
+        for (var drop : drops) {
+            player.takeXpDelay = 0;
+            drop.playerTouch(player);
+            check(drop.isRemoved(), "one pickup fully consumes each native drill XP orb");
+        }
+        check(player.totalExperience == total, "native drill XP total is preserved through pickup");
+        player.discard();
+    }
+
+    private void createPiglinDeaths(MinecraftServer server) {
+        var killer = player(server, "GearedPiglinKill");
+        int i = 0;
+        for (var type : List.of(EntityTypes.PIGLIN, EntityTypes.ZOMBIFIED_PIGLIN)) {
+            Mob mob = type.create(level, EntitySpawnReason.COMMAND);
+            mobs.add(mob);
+            mob.setPos(5 + i++ * 7, 260, 5);
+            mob.setNoAi(true);
+            mob.setPersistenceRequired();
+            check(level.addFreshEntity(mob), "native piglin fixture added");
+            for (var slot : EquipmentSlot.values()) mob.setItemSlot(slot, ItemStack.EMPTY);
+            mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
+            mob.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
+            mob.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.NETHERITE_LEGGINGS));
+            mob.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS));
+            var sword = new ItemStack(Items.NETHERITE_SWORD);
+            sword.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 100);
+            mob.setItemSlot(EquipmentSlot.MAINHAND, sword);
+            for (var slot : EquipmentSlot.values()) mob.setDropChance(slot, 2.0F);
+            int expected = MobEquipmentScaling.scaleExperience(mob, 5);
+            int actual = mob.getExperienceReward(level, killer);
+            check(expected > 100 && actual == expected,
+                    "species XP override respects gear multiplier for " + type + ": expected=" + expected + ", actual=" + actual);
+            expectedDeathExperience += expected;
+            mob.hurtServer(level, level.damageSources().playerAttack(killer), 100_000);
+            check(mob.isDeadOrDying(), "native player attack kills geared piglin");
+        }
+    }
+
     private ServerPlayer player(MinecraftServer server, String name) {
         var profile = new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(java.nio.charset.StandardCharsets.UTF_8)), name);
-        var player = new ServerPlayer(server, server.overworld(), profile,
-                net.minecraft.server.level.ClientInformation.createDefault());
-        player.connection = new net.fabricmc.fabric.impl.event.interaction.FakePlayerPacketListener(player);
+        var player = ProbeActors.create(server.overworld(), profile);
         players.add(player);
         return player;
     }
@@ -170,6 +290,11 @@ public final class ExperienceOrbMergeProbe implements ModInitializer {
     private void finish(MinecraftServer server) {
         done = true;
         for (var orb : orbs) if (!orb.isRemoved()) orb.discard();
+        if (level != null) {
+            for (var orb : level.getEntitiesOfClass(ExperienceOrb.class, DEATH_AREA)) orb.discard();
+            for (var item : level.getEntitiesOfClass(ItemEntity.class, DEATH_AREA)) item.discard();
+        }
+        for (var mob : mobs) if (!mob.isRemoved()) mob.discard();
         for (var player : players) if (!player.isRemoved()) player.discard();
         if (!wasForced && level != null) level.setChunkForced(0, 0, false);
         var report = new LinkedHashMap<String, Object>();

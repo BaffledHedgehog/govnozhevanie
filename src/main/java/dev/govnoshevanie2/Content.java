@@ -74,7 +74,8 @@ public final class Content {
     public static final Item EXCELLENT_MICROCIRCUIT = material("excellent_microcircuit");
     public static final Item LIFE_FACTOR_MASKER = item("life_factor_masker", p -> new SimplePolymerItem(
             withDescriptions(p, "item.govnoshevanie2.life_factor_masker.description",
-                    "item.govnoshevanie2.life_factor_masker.description.2"), Items.ECHO_SHARD, true));
+                    "item.govnoshevanie2.life_factor_masker.description.2",
+                    "item.govnoshevanie2.life_factor_masker.description.3"), Items.ECHO_SHARD, true));
     public static final Item INSTANT_MAINFRAME = material("instant_mainframe");
     public static final Item LOST_ENGINEER_JOURNAL = item("lost_engineer_journal", p -> new StoryBookItem("lost_engineer", StoryBooks.properties(p,"lost_engineer")));
     public static final Item BASIC_MICROPROCESSOR_DEVELOPMENT = item("basic_microprocessor_development", p -> new StoryBookItem("basic_microprocessor", StoryBooks.properties(p,"basic_microprocessor")));

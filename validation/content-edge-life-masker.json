@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "checks": [
+    "PASS: cow, hostile mob, and non-mob living entity fixtures added",
+    "PASS: survival use consumes one masker and hides the cow from life vision",
+    "PASS: repeated use does not install or consume another masker",
+    "PASS: non-mob living armor stand accepts and consumes a masker",
+    "PASS: installed masker persists through native entity save and load",
+    "PASS: existing player inventory masker behavior remains active",
+    "PASS: entity-mounted masker also works on a player who has an inventory masker",
+    "PASS: removing player attachment preserves inventory-based masking",
+    "PASS: player is visible again after both inventory and attached maskers are removed",
+    "PASS: clicking a dragon body part installs the masker on its living parent",
+    "PASS: lodestone also removes a masker through a dragon body part",
+    "PASS: creative use installs a masker without consuming it",
+    "PASS: sneak-use with lodestone removes an installed masker",
+    "PASS: removal returns the installed item with its custom components",
+    "PASS: lodestone removes masker from a non-mob living entity",
+    "PASS: fallback fixture masker installed",
+    "PASS: removal clears attachment when inventory has no room",
+    "PASS: full-inventory removal drops exactly one masker",
+    "PASS: death returns installed masker exactly once and clears the attachment",
+    "PASS: native killed removal returns a masker for nonstandard mob death paths",
+    "PASS: unmasked non-mob living entity remains visible"
+  ],
+  "tested_mod_sha256": "9ba4cec086b61eb2e4462faff074aad6a38e23789895ca7a8a3b1dc7e195e323",
+  "world_and_ledger_saved": true
+}

@@ -150,6 +150,7 @@ public final class TelescopeVision {
 
     /** Recipient-only target filter; it never changes native invisibility or glowing state. */
     static boolean isHiddenFromLifeVision(Entity entity) {
+        if (LifeFactorMaskers.isMasked(entity)) return true;
         if (LostEngineer.isEngineer(entity)) return true;
         if (!(entity instanceof ServerPlayer player)) return false;
         var inventory = player.getInventory();
