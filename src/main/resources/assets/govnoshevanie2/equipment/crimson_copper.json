@@ -1,0 +1,20 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "govnoshevanie2:crimson_wither_skeleton"
+      },
+      {
+        "texture": "minecraft:copper"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "govnoshevanie2:crimson_wither_skeleton"
+      },
+      {
+        "texture": "minecraft:copper"
+      }
+    ]
+  }
+}

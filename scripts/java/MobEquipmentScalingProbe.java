@@ -35,6 +35,7 @@ import net.minecraft.world.level.ChunkPos;
 
 /** Temporary server-only native fixture. Register as an entrypoint only for the isolated probe run. */
 public final class MobEquipmentScalingProbe implements ModInitializer {
+    private static final java.util.List<String> CHECKS=new java.util.ArrayList<>();
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             ServerLevel level = server.overworld();
@@ -51,9 +52,10 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
                 try {
                     run(server);
                     System.out.println("MOB_EQUIPMENT_PROBE PASS: spawn distance, native skeleton goals, dimensions, variants, reload, XP and drops");
+                    report("");
                 } catch (Throwable failure) {
                     System.err.println("MOB_EQUIPMENT_PROBE FAIL: " + failure);
-                    throw new IllegalStateException("Mob equipment native probe failed", failure);
+                    report(failure.toString());
                 } finally {
                     if (!wasForced) level.setChunkForced(fixtureChunkX, fixtureChunkZ, false);
                 }
@@ -355,10 +357,48 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
             require(mob.getItemBySlot(EquipmentSlot.HEAD).is(Items.IRON_HELMET)
                     && mob.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE)
                     && mob.getMainHandItem().is(Items.NETHERITE_SWORD), "crimson armor/mandatory sword");
+            var presentation = eu.pb4.polymer.core.api.entity.PolymerEntity.get(mob);
+            var visibleGear = presentation.getPolymerVisibleEquipment(java.util.List.of(
+                    com.mojang.datafixers.util.Pair.of(EquipmentSlot.HEAD, mob.getItemBySlot(EquipmentSlot.HEAD)),
+                    com.mojang.datafixers.util.Pair.of(EquipmentSlot.CHEST, mob.getItemBySlot(EquipmentSlot.CHEST)),
+                    com.mojang.datafixers.util.Pair.of(EquipmentSlot.LEGS, mob.getItemBySlot(EquipmentSlot.LEGS)),
+                    com.mojang.datafixers.util.Pair.of(EquipmentSlot.FEET, mob.getItemBySlot(EquipmentSlot.FEET))), null);
+            var visibleHead = visibleGear.stream().filter(pair -> pair.getFirst() == EquipmentSlot.HEAD)
+                    .findFirst().orElseThrow().getSecond();
+            var visibleChest = visibleGear.stream().filter(pair -> pair.getFirst() == EquipmentSlot.CHEST)
+                    .findFirst().orElseThrow().getSecond();
+            var actualIronHead = mob.getItemBySlot(EquipmentSlot.HEAD).copy();
+            var actualIronChest = mob.getItemBySlot(EquipmentSlot.CHEST).copy();
+            require(visibleHead.is(Items.IRON_HELMET) && !visibleHead.has(DataComponents.EQUIPPABLE)
+                            && Govnoshevanie2.id("crimson_iron_helmet").equals(visibleHead.get(DataComponents.ITEM_MODEL))
+                            && visibleChest.is(Items.IRON_CHESTPLATE)
+                            && visibleChest.get(DataComponents.EQUIPPABLE).assetId().orElseThrow().identifier()
+                            .equals(Govnoshevanie2.id("crimson_iron"))
+                            && mob.getItemBySlot(EquipmentSlot.HEAD).get(DataComponents.EQUIPPABLE).assetId()
+                            .orElseThrow().identifier().equals(net.minecraft.resources.Identifier.withDefaultNamespace("iron")),
+                    "Polymer Crimson equipment composes skull/body with native armor while server gear stays vanilla");
+            var steelHelmet = new ItemStack(Content.STEEL_EQUIPMENT.get("steel_helmet"));
+            mob.setItemSlot(EquipmentSlot.HEAD, steelHelmet);
+            var steelHead = presentation.getPolymerVisibleEquipment(java.util.List.of(
+                    com.mojang.datafixers.util.Pair.of(EquipmentSlot.HEAD, steelHelmet)), null).getFirst().getSecond();
+            require(Govnoshevanie2.id("crimson_steel_helmet").equals(steelHead.get(DataComponents.ITEM_MODEL))
+                            && steelHelmet.get(DataComponents.EQUIPPABLE).assetId().orElseThrow().identifier()
+                            .equals(Govnoshevanie2.id("steel")),
+                    "owned steel helmet receives a view-only Crimson composite and keeps server gear unchanged");
+            var advancedChest = new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.CHEST));
+            mob.setItemSlot(EquipmentSlot.CHEST, advancedChest);
+            var advancedVisible = presentation.getPolymerVisibleEquipment(java.util.List.of(
+                    com.mojang.datafixers.util.Pair.of(EquipmentSlot.CHEST, advancedChest)), null).getFirst().getSecond();
+            require(advancedVisible.get(DataComponents.EQUIPPABLE).assetId().orElseThrow().identifier()
+                            .equals(Govnoshevanie2.id("crimson_advanced"))
+                            && advancedChest.get(DataComponents.EQUIPPABLE).assetId().orElseThrow().identifier()
+                            .equals(Govnoshevanie2.id("advanced")),
+                    "owned advanced chestplate receives a view-only Crimson composite and keeps server gear unchanged");
+            mob.setItemSlot(EquipmentSlot.HEAD, actualIronHead);
+            mob.setItemSlot(EquipmentSlot.CHEST, actualIronChest);
             var gear = copyEquipment(mob); CrimsonWitherSkeleton.prepareTracking(mob);
             MobEquipmentScaling.initializeAtTracking(mob);
             require(equipmentMatches(gear, mob), "crimson retracking erased real equipment");
-            var presentation = eu.pb4.polymer.core.api.entity.PolymerEntity.get(mob);
             var partial = presentation.getPolymerVisibleEquipment(java.util.List.of(
                     com.mojang.datafixers.util.Pair.of(EquipmentSlot.MAINHAND, mob.getMainHandItem())), null);
             require(partial.size() == 1, "partial hand packet overwrote real armor with cosmetics");
@@ -596,5 +636,12 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
 
     private static void require(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
+        CHECKS.add(message);
+    }
+    private static void report(String error){
+        String path=System.getProperty("gv2.edgeReport");if(path==null){if(!error.isEmpty())throw new AssertionError(error);return;}
+        try{java.nio.file.Files.writeString(java.nio.file.Path.of(path),new com.google.gson.Gson().toJson(
+                java.util.Map.of("status",error.isEmpty()?"PASS":"FAIL","checks",CHECKS,"error",error)));}
+        catch(java.io.IOException failure){throw new RuntimeException(failure);}
     }
 }

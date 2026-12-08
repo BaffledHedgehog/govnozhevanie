@@ -16,6 +16,7 @@ layout(location = 4) in ivec2 UV2;
 layout(location = 5) in vec2 UV3;
 #endif
 layout(location = 6) in vec3 Normal;
+uniform sampler2D Sampler0;
 
 #ifndef OIT_ALPHA_ONLY
 uniform sampler2D Sampler1;
@@ -31,6 +32,8 @@ layout(location = 4) out vec4 overlayColor;
 #endif
 
 layout(location = 5) out vec2 texCoord0;
+layout(location = 7) out vec2 laserPlaneCoord;
+layout(location = 8) flat out ivec3 laserParameters;
 #ifdef GLINT
 layout(location = 6) out vec2 texCoordGlint;
 #endif
@@ -48,6 +51,15 @@ void main() {
     #endif
 
     texCoord0 = UV0;
+    laserParameters = ivec3(round(Color.rgb * 255.0));
+    laserPlaneCoord = vec2(0.0);
+    int material = laserParameters.r;
+    if ((material >= 249 && material <= 251) || (material >= 160 && material <= 179)) {
+        // A quarter-texel inset in our monotone models explicitly identifies
+        // each corner, even with native atlas padding and integer edge UVs.
+        vec2 corner=step(vec2(.5),fract(UV0*vec2(textureSize(Sampler0,0))));
+        laserPlaneCoord=vec2(1.0-corner.y,corner.x*2.0-1.0);
+    }
     #ifdef GLINT
     #ifdef GLINT_SPECIAL
     texCoordGlint = (TextureMat * vec4(UV3, 0.0, 1.0)).xy;

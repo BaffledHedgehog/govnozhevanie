@@ -157,7 +157,7 @@
     "StoryTradeSuccessMixin",
     "StoryRecipeCraftingMixin",
     "StoryOfferFactory",
-    "MerchantOfferStackSizeMixin",
+    "ItemCostDisplayStackSizeMixin",
     "PistonStructureResolverMixin",
     "ItemPropertiesAccessor",
     "ItemStackDefaultsMixin",

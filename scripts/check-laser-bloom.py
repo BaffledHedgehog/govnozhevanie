@@ -10,6 +10,9 @@ JAVA=ROOT/'.tools/jdk-25.0.5+8/bin'
 WORK.mkdir(exist_ok=True)
 label=sys.argv[1] if len(sys.argv)>1 else 'current'
 crater='--crater' in sys.argv
+resonator='--resonator' in sys.argv
+trade='--trade' in sys.argv
+crimson='--crimson' in sys.argv
 assert label.replace('-','').isalnum()
 cp=(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip('"')
 
@@ -23,6 +26,17 @@ def compile_probe(side,entry,source,classpath):
         z.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'gv2_bloom_'+side,'version':'1','environment':side,'entrypoints':{'main' if side=='server' else 'client':[entry]},'depends':{'fabric-api':'*'}}))
         for path in classes.rglob('*.class'):z.write(path,path.relative_to(classes).as_posix())
         if side=='server':
+            if '--diagnostic' in sys.argv:
+                debug=(ROOT/'src/main/resources/assets/minecraft/shaders/core/item.fsh').read_text(encoding='utf-8')
+                debug=debug.replace('bool encodedBeam =', '''#ifndef OIT_ALPHA_ONLY
+    ivec4 debugTexel=ivec4(round(color*255.0));
+    if(all(equal(debugTexel,ivec4(255,35,30,255)))||all(equal(debugTexel,ivec4(15,225,255,255)))||all(equal(debugTexel,ivec4(255,235,36,255)))){
+        fragColor=vec4(vec3(laserParameters)/255.0,1.0);return;
+    }
+    #endif
+    bool encodedBeam =''',1)
+                if '--coordinates' in sys.argv:debug=debug.replace('vec4(vec3(laserParameters)/255.0,1.0)','vec4((laserPlaneCoord.y+1.0)*.5,laserPlaneCoord.x,0.0,1.0)')
+                z.writestr('assets/minecraft/shaders/core/item.fsh',debug)
             blit=lambda a,b:{'vertex_shader':'minecraft:core/screenquad','fragment_shader':'minecraft:post/blit','inputs':[{'sampler_name':'In','target':a}],'output':b,'uniforms':{'BlitConfig':[{'name':'ColorModulate','type':'vec4','value':[1,1,1,1]}]}}
             z.writestr('assets/gv2_bloom_server/post_effect/off.json',json.dumps({'targets':{'copy':{}},'passes':[blit('minecraft:main','copy'),blit('copy','minecraft:main')]}))
             z.writestr('assets/gv2_bloom_server/post_effect/mask.json',json.dumps({'targets':{'mask':{'width':768,'height':432}},'passes':[
@@ -31,18 +45,20 @@ def compile_probe(side,entry,source,classpath):
             z.writestr('assets/gv2_bloom_server/shaders/post/mask_view.fsh','#version 330\n#extension GL_ARB_separate_shader_objects : require\nlayout(location=0) in vec2 texCoord; uniform sampler2D MaskSampler;layout(location=0) out vec4 fragColor;void main(){fragColor=vec4(texture(MaskSampler,texCoord).rgb,1.0);}\n')
     return output
 
-server_fixture='MeteorCraterRenderFixture' if crater else 'LaserBloomRegressionFixture'
-client_fixture='MeteorCraterRenderClient' if crater else 'LaserBloomRegressionClient'
+server_fixture='CrimsonArmorFixture' if crimson else 'EngineerTradeDisplayFixture' if trade else 'ResonatorRangeFixture' if resonator else 'MeteorCraterRenderFixture' if crater else 'LaserBloomRegressionFixture'
+client_fixture='CrimsonArmorClient' if crimson else 'EngineerTradeDisplayClient' if trade else 'ResonatorRangeClient' if resonator else 'MeteorCraterRenderClient' if crater else 'LaserBloomRegressionClient'
 server_probe=compile_probe('server','dev.govnoshevanie2.'+server_fixture,ROOT/'scripts/java'/(server_fixture+'.java'),str(ROOT/'build/classes/java/main')+';'+cp)
 api=WORK/'regression-api';api.mkdir(exist_ok=True)
 with zipfile.ZipFile(next(Path('C:/Users/yarik_temp/AppData/Roaming/FreesmLauncher/instances/26.3/minecraft/mods').glob('fabric-api-*.jar'))) as z:
     for name in z.namelist():
         if name.startswith(('META-INF/jars/fabric-api-base-','META-INF/jars/fabric-lifecycle-events-v1-')) and name.endswith('.jar'):(api/Path(name).name).write_bytes(z.read(name))
 client_cp=(CLIENT/'classpath.txt').read_text().strip()+';'+';'.join(p.as_posix() for p in api.glob('*.jar'))
-client_probe=compile_probe('client',client_fixture,ROOT/'scripts/java'/(client_fixture+'.java'),client_cp)
+client_entry=('dev.govnoshevanie2.' if resonator or trade or crimson else '')+client_fixture
+client_probe=compile_probe('client',client_entry,ROOT/'scripts/java'/(client_fixture+'.java'),client_cp)
 source=(CLIENT/'launch.py').read_text(encoding='utf-8').replace('127.0.0.1:25565','127.0.0.1:25577').replace('GV2RenderTest','GV2BloomCheck').replace("'-Xmx2G'","'-Xmx1200M'").replace('fov:1.0','fov:0.0')
 source=source.replace('args = [',"mods.append(str(work/'regression-client.jar'))\nimport sys\nsys.path.insert(0,str(project/'scripts'))\nfrom client_process import run_client\nargs = [",1)
 source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomWork='+str(work),'-Dgv2.bloomLabel="+label+"',",1)
+if '--diagnostic' in sys.argv:source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomScenes=natural,near,seam',",1)
 client_disabled=[]
 for path in (WORK/'game/mods').glob('*.jar'):
     with zipfile.ZipFile(path) as z: client_disabled.append(json.loads(z.read('fabric.mod.json'))['id'])
@@ -51,7 +67,7 @@ source=source.replace('subprocess.call(args, cwd=game, stdout=output, stderr=sub
 if crater:source=source.replace('renderDistance:4','renderDistance:10').replace('timeout=240','timeout=600')
 source=source.replace("'--width', '960', '--height', '540'", "'--width', '"+os.environ.get('GV2_BLOOM_WIDTH','960')+"', '--height', '"+os.environ.get('GV2_BLOOM_HEIGHT','540')+"'")
 (WORK/'regression-launch.py').write_text(source,encoding='utf-8')
-for name in ('request.txt','ready.txt','client-result.json','crater-ready.txt','crater-captured.txt','crater-restored.txt'):(WORK/name).unlink(missing_ok=True)
+for name in ('request.txt','ready.txt','client-result.json','crater-ready.txt','crater-captured.txt','crater-restored.txt','resonator-range-request.txt','resonator-range-active.txt','resonator-range-scene-ready.txt','resonator-range-client-result.json'):(WORK/name).unlink(missing_ok=True)
 with socket.socket() as sock:assert sock.connect_ex(('127.0.0.1',25577))!=0,'Test port busy'
 main=SERVER/'mods/govnoshevanie2-0.1.0.jar';previous=main.read_bytes()
 disabled=['skinrestorer','lss']
@@ -70,9 +86,9 @@ try:
             if 'Done (' in (WORK/'regression-server.log').read_text(encoding='utf-8',errors='replace'):break
             time.sleep(1)
         else:raise TimeoutError('Server startup')
-        flags=['--vanilla-renderer'] if '--vanilla-renderer' in sys.argv else ['--no-nvidium']
+        flags=['--vanilla-renderer'] if '--vanilla-renderer' in sys.argv else [] if '--nvidium' in sys.argv else ['--no-nvidium']
         subprocess.run([sys.executable,str(WORK/'regression-launch.py'),*flags],cwd=WORK,timeout=620 if crater else 260,check=True)
-        result=json.loads((WORK/'client-result.json').read_text())
+        result=json.loads((WORK/('resonator-range-client-result.json' if resonator else 'client-result.json')).read_text())
         print(json.dumps(result,indent=2));assert result.get('error') is None
 finally:
     if server is not None and server.poll() is None:
@@ -103,7 +119,7 @@ elif label.startswith('final'):
     covered=Image.open(shots/(label+'-covered.png')).convert('RGB')
     blocked_red=sum(r>200 and r>g+70 and r>b+70 for r,g,b in covered.crop(rectangle((340,170,570,340))).get_flattened_data())
     assert blocked_red==0,'opaque wall failed to hide beam'
-    report={'status':'PASS','renderer':'vanilla' if '--vanilla-renderer' in sys.argv else 'Sodium 0.9.2','resolution':list(image.size),'core_columns':len(core),'continuous_core_columns':sum(value>=190 for value in core),'minimum_core_brightness':min(core),'unrelated_bloom_pixels':false_sources,'beam_pixels_through_opaque_wall':blocked_red,'client':result,'world_and_ledger_saved':True}
+    report={'status':'PASS','renderer':'vanilla' if '--vanilla-renderer' in sys.argv else 'Sodium + Nvidium' if '--nvidium' in sys.argv else 'Sodium 0.9.2','resolution':list(image.size),'core_columns':len(core),'continuous_core_columns':sum(value>=190 for value in core),'minimum_core_brightness':min(core),'unrelated_bloom_pixels':false_sources,'beam_pixels_through_opaque_wall':blocked_red,'client':result,'world_and_ledger_saved':True}
     report['tested_mod_sha256']=hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()
     (ROOT/'validation'/('laser-bloom-'+label+'.json')).write_text(json.dumps(report,indent=2)+'\n')
     for scene in ('oblique','near','glass'):

@@ -9,6 +9,61 @@
       "type": "minecraft:single",
       "resource": "govnoshevanie2:entity/steel_shield_base_nopattern",
       "sprite": "govnoshevanie2:entity/steel_shield_base_nopattern"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "govnoshevanie2:entity/equipment/humanoid/advanced",
+      "sprite": "govnoshevanie2:entity/equipment/humanoid/advanced"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "govnoshevanie2:entity/equipment/humanoid/dragon",
+      "sprite": "govnoshevanie2:entity/equipment/humanoid/dragon"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "govnoshevanie2:entity/equipment/humanoid/steel",
+      "sprite": "govnoshevanie2:entity/equipment/humanoid/steel"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/equipment/humanoid/chainmail",
+      "sprite": "minecraft:entity/equipment/humanoid/chainmail"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/equipment/humanoid/copper",
+      "sprite": "minecraft:entity/equipment/humanoid/copper"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/equipment/humanoid/diamond",
+      "sprite": "minecraft:entity/equipment/humanoid/diamond"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/equipment/humanoid/gold",
+      "sprite": "minecraft:entity/equipment/humanoid/gold"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/equipment/humanoid/iron",
+      "sprite": "minecraft:entity/equipment/humanoid/iron"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/equipment/humanoid/leather",
+      "sprite": "minecraft:entity/equipment/humanoid/leather"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/equipment/humanoid/leather_overlay",
+      "sprite": "minecraft:entity/equipment/humanoid/leather_overlay"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/equipment/humanoid/netherite",
+      "sprite": "minecraft:entity/equipment/humanoid/netherite"
     }
   ]
 }

@@ -29,7 +29,11 @@ void main() {
             vec3 material = laser_scene_rgb(pixel.rgb);
             float strength = max(max(material.r, material.g), material.b);
             if (strength <= 0.0) continue;
-            nearWeight = max(nearWeight, smoothstep(0.001, 0.007, texelFetch(DepthSampler, p, 0).r));
+            bool beam = id == LASER_RED_ID || id == LASER_CYAN_ID || id == LASER_YELLOW_ID
+                || (id >= LASER_ABSORPTION_FIRST_ID && id <= LASER_ABSORPTION_LAST_ID);
+            // Rays retain a broad halo even at distance. Keep the existing
+            // broad-glow energy of stars/weak points separate from this boost.
+            nearWeight = max(nearWeight, beam ? 1.0 : .2 * smoothstep(0.001, 0.007, texelFetch(DepthSampler, p, 0).r));
             if (id == LASER_RED_ID) {
                 // Use brightness rather than saturation: the white laser core must
                 // still contribute the exchanger's red glow.

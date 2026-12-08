@@ -1,0 +1,187 @@
+{
+  "status": "PASS",
+  "offers": [
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:rabbit_stew",
+      "current_cost_count": 8,
+      "demand": 0,
+      "base_cost_count": 8,
+      "item_cost_count": 8,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:cooked_chicken",
+      "current_cost_count": 1,
+      "demand": 0,
+      "base_cost_count": 1,
+      "item_cost_count": 1,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:cooked_beef",
+      "current_cost_count": 1,
+      "demand": 0,
+      "base_cost_count": 1,
+      "item_cost_count": 1,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:bread",
+      "current_cost_count": 3,
+      "demand": 0,
+      "base_cost_count": 3,
+      "item_cost_count": 3,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:beetroot_soup",
+      "current_cost_count": 16,
+      "demand": 0,
+      "base_cost_count": 16,
+      "item_cost_count": 16,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:carrot",
+      "current_cost_count": 2,
+      "demand": 0,
+      "base_cost_count": 2,
+      "item_cost_count": 2,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:beetroot_soup",
+      "current_cost_count": 16,
+      "demand": 0,
+      "base_cost_count": 16,
+      "item_cost_count": 16,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:bread",
+      "current_cost_count": 2,
+      "demand": 0,
+      "base_cost_count": 2,
+      "item_cost_count": 2,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:cooked_cod",
+      "current_cost_count": 6,
+      "demand": 0,
+      "base_cost_count": 6,
+      "item_cost_count": 6,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:cooked_rabbit",
+      "current_cost_count": 64,
+      "demand": 0,
+      "base_cost_count": 64,
+      "item_cost_count": 64,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:rabbit_stew",
+      "current_cost_count": 2,
+      "demand": 0,
+      "base_cost_count": 2,
+      "item_cost_count": 2,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:cooked_salmon",
+      "current_cost_count": 2,
+      "demand": 0,
+      "base_cost_count": 2,
+      "item_cost_count": 2,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:cooked_salmon",
+      "current_cost_count": 2,
+      "demand": 0,
+      "base_cost_count": 2,
+      "item_cost_count": 2,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:cooked_chicken",
+      "current_cost_count": 2,
+      "demand": 0,
+      "base_cost_count": 2,
+      "item_cost_count": 2,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:mushroom_stew",
+      "current_cost_count": 2,
+      "demand": 0,
+      "base_cost_count": 2,
+      "item_cost_count": 2,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:apple",
+      "current_cost_count": 8,
+      "demand": 0,
+      "base_cost_count": 8,
+      "item_cost_count": 8,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:baked_potato",
+      "current_cost_count": 12,
+      "demand": 0,
+      "base_cost_count": 12,
+      "item_cost_count": 12,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:kelp",
+      "current_cost_count": 32,
+      "demand": 0,
+      "base_cost_count": 32,
+      "item_cost_count": 32,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:cooked_mutton",
+      "current_cost_count": 12,
+      "demand": 0,
+      "base_cost_count": 12,
+      "item_cost_count": 12,
+      "special_price_diff": 0
+    },
+    {
+      "current_cost_max_stack_size": 64,
+      "item": "minecraft:amethyst_shard",
+      "current_cost_count": 16,
+      "demand": 0,
+      "base_cost_count": 16,
+      "item_cost_count": 16,
+      "special_price_diff": 0
+    }
+  ],
+  "rabbit_stew_8_displayed": true,
+  "beetroot_soup_16_displayed": true
+}

@@ -127,9 +127,14 @@ public final class CrimsonWitherSkeleton {
                 if (pair.getFirst() == EquipmentSlot.HEAD) {
                     hasHead = true;
                     if (pair.getSecond().isEmpty()) result.set(i, Pair.of(EquipmentSlot.HEAD, crimsonHead()));
+                    else result.set(i, Pair.of(EquipmentSlot.HEAD, crimsonHelmet(pair.getSecond())));
                 } else if (pair.getFirst() == EquipmentSlot.CHEST) {
                     hasChest = true;
                     if (pair.getSecond().isEmpty()) result.set(i, Pair.of(EquipmentSlot.CHEST, crimsonChest()));
+                    else result.set(i, Pair.of(EquipmentSlot.CHEST, crimsonBodyArmor(pair.getSecond())));
+                } else if ((pair.getFirst() == EquipmentSlot.LEGS || pair.getFirst() == EquipmentSlot.FEET)
+                        && !pair.getSecond().isEmpty()) {
+                    result.set(i, Pair.of(pair.getFirst(), crimsonBodyArmor(pair.getSecond())));
                 }
             }
             // Equipment packets can contain only the changed hand. Never overwrite actual
@@ -139,6 +144,48 @@ public final class CrimsonWitherSkeleton {
             if (!hasChest && skeleton.getItemBySlot(EquipmentSlot.CHEST).isEmpty())
                 result.add(Pair.of(EquipmentSlot.CHEST, crimsonChest()));
             return result;
+        }
+
+        private static ItemStack crimsonHelmet(ItemStack original) {
+            var equippable = original.get(DataComponents.EQUIPPABLE);
+            String material = crimsonArmorMaterial(equippable);
+            if (material == null) {
+                ItemStack visible = original.copy();
+                visible.set(DataComponents.ITEM_MODEL, Govnoshevanie2.id("crimson_skeleton_head"));
+                return visible;
+            }
+            ItemStack visible = original.copy();
+            visible.remove(DataComponents.EQUIPPABLE);
+            visible.set(DataComponents.ITEM_MODEL, Govnoshevanie2.id("crimson_" + material + "_helmet"));
+            return visible;
+        }
+
+        private static ItemStack crimsonBodyArmor(ItemStack original) {
+            var equippable = original.get(DataComponents.EQUIPPABLE);
+            String material = crimsonArmorMaterial(equippable);
+            if (material == null) return original;
+            var asset = ResourceKey.create(EquipmentAssets.ROOT_ID, Govnoshevanie2.id("crimson_" + material));
+            ItemStack visible = original.copy();
+            visible.set(DataComponents.EQUIPPABLE, new Equippable(equippable.slot(), equippable.equipSound(),
+                    java.util.Optional.of(asset), equippable.cameraOverlay(), equippable.allowedEntities(),
+                    equippable.dispensable(), equippable.swappable(), equippable.damageOnHurt(),
+                    equippable.equipOnInteract(), equippable.canBeSheared(), equippable.shearingSound()));
+            return visible;
+        }
+
+        private static String crimsonArmorMaterial(Equippable equippable) {
+            if (equippable == null || equippable.assetId().isEmpty()) return null;
+            var id = equippable.assetId().orElseThrow().identifier();
+            if ("minecraft".equals(id.getNamespace())) return switch (id.getPath()) {
+                case "gold" -> "golden";
+                case "leather", "chainmail", "copper", "iron", "diamond", "netherite" -> id.getPath();
+                default -> null;
+            };
+            if (Govnoshevanie2.ID.equals(id.getNamespace())) return switch (id.getPath()) {
+                case "steel", "advanced", "dragon" -> id.getPath();
+                default -> null;
+            };
+            return null;
         }
 
         private static ItemStack crimsonHead() {

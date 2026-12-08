@@ -7,6 +7,12 @@
     "recipient with an active target gets its yaw pointer; a viewer without cards gets none",
     "native MapItemSavedData update packet combines colored pixels with the authorized pointer",
     "native map packet never exposes that pointer to a viewer without a card",
+    "native framed map sends the authorized yaw pointer only to its card holder; owner=[MapDecoration[type=Reference{ResourceKey[minecraft:map_decoration_type / minecraft:banner_red]=MapDecorationType[assetId=minecraft:red_banner, showOnItemFrame=true, trackCount=true]}, x=60, y=60, rot=8, name=Optional.empty], MapDecoration[type=Reference{ResourceKey[minecraft:map_decoration_type / minecraft:frame]=MapDecorationType[assetId=minecraft:frame, showOnItemFrame=true, trackCount=true]}, x=0, y=0, rot=8, name=Optional.empty], MapDecoration[type=Reference{ResourceKey[minecraft:map_decoration_type / minecraft:frame]=MapDecorationType[assetId=minecraft:frame, showOnItemFrame=true, trackCount=true]}, x=49, y=49, rot=2, name=Optional.empty]], outsider=[MapDecoration[type=Reference{ResourceKey[minecraft:map_decoration_type / minecraft:banner_red]=MapDecorationType[assetId=minecraft:red_banner, showOnItemFrame=true, trackCount=true]}, x=60, y=60, rot=8, name=Optional.empty], MapDecoration[type=Reference{ResourceKey[minecraft:map_decoration_type / minecraft:frame]=MapDecorationType[assetId=minecraft:frame, showOnItemFrame=true, trackCount=true]}, x=0, y=0, rot=8, name=Optional.empty]]",
+    "native framed map updates target rotation without waiting for map decoration polling",
+    "pencil mark is stored on the native framed map",
+    "native framed map pushes pencil decorations to its viewers without map polling",
+    "native white player pointer rotates immediately alongside personal tracking pointers",
+    "unchanged native frame pointers do not resend packets",
     "target outside a map gets no edge pointer on that map",
     "target in another dimension produces no pointer",
     "target-cell lookup includes maps stored inside a carried cartographer bag",
@@ -165,6 +171,6 @@
     "master trade addition preserves existing level-4 cartographer offers",
     "master cartographer offer price, idempotence, and level-4 offer preservation"
   ],
-  "tested_mod_sha256": "6960fca07b35b359efc1290b267d2f874704befc51e382a4ad85c790ce61d871",
+  "tested_mod_sha256": "11703eb07a7777f3a68810b67f8870a5c91828ce4fbe1472bce8ee30623e6fa5",
   "world_and_ledger_saved": true
 }

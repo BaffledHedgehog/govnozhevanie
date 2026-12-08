@@ -1,23 +1,16 @@
 package dev.govnoshevanie2;
 
-import eu.pb4.polymer.virtualentity.api.ElementHolder;
-import eu.pb4.polymer.virtualentity.api.attachment.ChunkAttachment;
-import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Brightness;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 import java.util.IdentityHashMap;
 import java.util.PriorityQueue;
+import java.util.HashMap;
 
-/** One event-updated virtual display per working core; only expiry deadlines need a ticker. */
+/** Private camera-facing rays; only expiry deadlines need a ticker. */
 final class MinerLaser {
     private static final IdentityHashMap<ServerLevel, PriorityQueue<Expiry>> EXPIRIES = new IdentityHashMap<>();
     private record Expiry(long tick, MinerLaser beam) implements Comparable<Expiry> {
@@ -25,8 +18,8 @@ final class MinerLaser {
     }
     private final ServerLevel level;
     private final Vec3 origin;
-    private final ElementHolder holder = new ElementHolder();
-    private final ItemDisplayElement display = new ItemDisplayElement(new ItemStack(Content.MINER_LASER));
+    private final java.util.Map<net.minecraft.server.level.ServerPlayer,WorldBeam> views=new HashMap<>();
+    private Vec3 destination;
     private long endpoint = Long.MIN_VALUE, expires;
     private boolean alive = true;
 
@@ -39,7 +32,7 @@ final class MinerLaser {
                 var beam = queue.poll().beam;
                 if (!beam.alive) continue;
                 if (beam.expires <= now) beam.destroy();
-                else queue.add(new Expiry(beam.expires, beam));
+                else {beam.updateViews();queue.add(new Expiry(beam.expires, beam));}
             }
             if (queue.isEmpty()) EXPIRIES.remove(level);
         });
@@ -52,14 +45,6 @@ final class MinerLaser {
     MinerLaser(ServerLevel level, BlockPos core) {
         this.level = level;
         origin = Vec3.atCenterOf(core);
-        display.setItemDisplayContext(ItemDisplayContext.NONE);
-        display.setBrightness(Brightness.FULL_BRIGHT);
-        display.setShadowRadius(0);
-        display.setShadowStrength(0);
-        // Native display bounds grow upward from its position; this ray extends downward.
-        display.setDisplaySize(0, 0);
-        display.setViewRange(Math.max(1F, (level.getHeight() + 16F) / 64F));
-        holder.addElement(display);
         expires = level.getGameTime() + 6;
         EXPIRIES.computeIfAbsent(level, ignored -> new PriorityQueue<>()).add(new Expiry(expires, this));
         // Set the initial geometry before the holder is spawned to its first viewers.
@@ -69,19 +54,19 @@ final class MinerLaser {
         expires = level.getGameTime() + 6;
         long next = target.asLong();
         if (endpoint == next) return;
-        boolean first = endpoint == Long.MIN_VALUE;
         endpoint = next;
-        Vec3 delta = Vec3.atCenterOf(target).subtract(origin);
-        float length = (float) delta.length();
-        var unit = delta.scale(1 / length);
-        display.setInterpolationDuration(first ? 0 : 2);
-        display.setLeftRotation(new Quaternionf().rotationTo(0, 0, 1, (float)unit.x, (float)unit.y, (float)unit.z));
-        display.setScale(new Vector3f(.34F, .34F, 2 * length));
-        display.startInterpolation();
-        if (first) ChunkAttachment.of(holder, level, origin);
-        else holder.tick();
+        destination=Vec3.atCenterOf(target);
+        updateViews();
+    }
+
+    private void updateViews(){
+        if(destination==null)return;
+        views.entrySet().removeIf(entry->{var player=entry.getKey();if(player.isRemoved()||player.level()!=level
+                ||!WorldBeam.inRange(player,origin,destination)){entry.getValue().close();return true;}return false;});
+        for(var player:level.players())if(player.connection.hasClientLoaded()&&WorldBeam.inRange(player,origin,destination))
+            views.computeIfAbsent(player,p->new WorldBeam(p,Govnoshevanie2.id("miner_laser"))).update(origin,destination);
     }
 
     boolean isAlive() { return alive; }
-    void destroy() { if (alive) { alive = false; holder.destroy(); } }
+    void destroy() { if (alive) { alive = false; views.values().forEach(WorldBeam::close);views.clear(); } }
 }

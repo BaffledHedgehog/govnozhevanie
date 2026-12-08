@@ -1,0 +1,73 @@
+{
+  "client_ticks": 432,
+  "stages": [
+    {
+      "type": "minecraft:wither_skeleton",
+      "head_item": "minecraft:stick",
+      "head_item_model": "govnoshevanie2:crimson_skeleton_head",
+      "head_equipment_asset": "",
+      "chest_item": "minecraft:stick",
+      "chest_item_model": "minecraft:stick",
+      "chest_equipment_asset": "govnoshevanie2:crimson_wither_skeleton",
+      "legs_item": "minecraft:air",
+      "legs_item_model": "",
+      "legs_equipment_asset": "",
+      "feet_item": "minecraft:air",
+      "feet_item_model": "",
+      "feet_equipment_asset": "",
+      "stage": "bare",
+      "entity_id": 31
+    },
+    {
+      "type": "minecraft:wither_skeleton",
+      "head_item": "minecraft:iron_helmet",
+      "head_item_model": "govnoshevanie2:crimson_iron_helmet",
+      "head_equipment_asset": "",
+      "chest_item": "minecraft:iron_chestplate",
+      "chest_item_model": "minecraft:iron_chestplate",
+      "chest_equipment_asset": "govnoshevanie2:crimson_iron",
+      "legs_item": "minecraft:iron_leggings",
+      "legs_item_model": "minecraft:iron_leggings",
+      "legs_equipment_asset": "govnoshevanie2:crimson_iron",
+      "feet_item": "minecraft:iron_boots",
+      "feet_item_model": "minecraft:iron_boots",
+      "feet_equipment_asset": "govnoshevanie2:crimson_iron",
+      "stage": "iron",
+      "entity_id": 31
+    },
+    {
+      "type": "minecraft:wither_skeleton",
+      "head_item": "minecraft:diamond_helmet",
+      "head_item_model": "govnoshevanie2:crimson_diamond_helmet",
+      "head_equipment_asset": "",
+      "chest_item": "minecraft:diamond_chestplate",
+      "chest_item_model": "minecraft:diamond_chestplate",
+      "chest_equipment_asset": "govnoshevanie2:crimson_diamond",
+      "legs_item": "minecraft:diamond_leggings",
+      "legs_item_model": "minecraft:diamond_leggings",
+      "legs_equipment_asset": "govnoshevanie2:crimson_diamond",
+      "feet_item": "minecraft:diamond_boots",
+      "feet_item_model": "minecraft:diamond_boots",
+      "feet_equipment_asset": "govnoshevanie2:crimson_diamond",
+      "stage": "diamond",
+      "entity_id": 31
+    },
+    {
+      "type": "minecraft:wither_skeleton",
+      "head_item": "minecraft:diamond_helmet",
+      "head_item_model": "govnoshevanie2:crimson_diamond_helmet",
+      "head_equipment_asset": "",
+      "chest_item": "minecraft:diamond_chestplate",
+      "chest_item_model": "minecraft:diamond_chestplate",
+      "chest_equipment_asset": "govnoshevanie2:crimson_diamond",
+      "legs_item": "minecraft:diamond_leggings",
+      "legs_item_model": "minecraft:diamond_leggings",
+      "legs_equipment_asset": "govnoshevanie2:crimson_diamond",
+      "feet_item": "minecraft:diamond_boots",
+      "feet_item_model": "minecraft:diamond_boots",
+      "feet_equipment_asset": "govnoshevanie2:crimson_diamond",
+      "stage": "side",
+      "entity_id": 31
+    }
+  ]
+}

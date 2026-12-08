@@ -1,0 +1,60 @@
+{
+  "age_10": {
+    "post_effect": "minecraft:end_of_frame",
+    "yaw": 0.0,
+    "pitch": 0.0,
+    "camera": "(0.5, 200.0, 8.5)",
+    "markers": {
+      "distances": [
+        3.1645536811917743,
+        6.08394608795512,
+        10.198745020890776,
+        14.318323924298696,
+        20.39643106038761,
+        30.414049385130294
+      ],
+      "near_three_present": true,
+      "near_three_count": 1,
+      "count": 6
+    }
+  },
+  "age_30": {
+    "post_effect": "minecraft:end_of_frame",
+    "yaw": 0.0,
+    "pitch": 0.0,
+    "camera": "(0.5, 200.0, 8.5)",
+    "markers": {
+      "distances": [
+        3.1645536811917743,
+        6.08394608795512,
+        10.198745020890776,
+        14.318323924298696,
+        20.39643106038761,
+        30.414049385130294
+      ],
+      "near_three_present": true,
+      "near_three_count": 1,
+      "count": 6
+    }
+  },
+  "age_60": {
+    "post_effect": "minecraft:end_of_frame",
+    "yaw": 0.0,
+    "pitch": 0.0,
+    "camera": "(0.5, 200.0, 8.5)",
+    "markers": {
+      "distances": [
+        3.1645536811917743,
+        6.08394608795512,
+        10.198745020890776,
+        14.318323924298696,
+        20.39643106038761,
+        30.414049385130294
+      ],
+      "near_three_present": true,
+      "near_three_count": 1,
+      "count": 6
+    }
+  },
+  "client_ticks": 411
+}

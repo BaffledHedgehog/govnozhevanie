@@ -31,21 +31,34 @@ public final class LaserBloomRegressionFixture implements ModInitializer {
                 scene=next;beams.forEach(WorldBeam::close);beams.clear();
                 for(var entry:original.entrySet())player.level().setBlock(entry.getKey(),entry.getValue(),3);original.clear();
                 player.setGameMode(GameType.CREATIVE);player.getAbilities().flying=true;player.onUpdateAbilities();player.getInventory().clearContent();player.inventoryMenu.broadcastFullState();
-                double x=scene.equals("oblique")?-7:0,z=scene.equals("near")?10.5:scene.equals("far")?-36:scene.equals("oblique")?-2:0;
+                double x=scene.equals("seam")?-1500:scene.equals("oblique")?-7:0,z=scene.equals("vertical")?10:scene.equals("near")?10.5:scene.equals("far")?-36:scene.equals("oblique")?-2:0;
                 player.teleportTo(player.level(),x,200,z,Set.of(),0,0,false);
+                // Keep earlier bounded fixture scenes from obscuring the rays.
+                // Skip block entities: only their owners may restore their data.
+                for(int bx=-6;bx<=6;bx++)for(int by=198;by<=209;by++)for(int bz=0;bz<=17;bz++){
+                    var pos=new BlockPos(bx,by,bz);
+                    if(player.level().getBlockEntity(pos)==null&&!player.level().getBlockState(pos).isAir())place(pos,Blocks.AIR.defaultBlockState());
+                }
                 // Stable dark background makes halo, core gaps and foreign highlights measurable.
-                for(int bx=-9;bx<=9;bx++)for(int by=198;by<=209;by++)place(new BlockPos(bx,by,18),Blocks.DEEPSLATE.defaultBlockState());
+                var backdrop=scene.equals("dark")?net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("black_concrete")):Blocks.DEEPSLATE;
+                for(int bx=-9;bx<=9;bx++)for(int by=198;by<=209;by++)place(new BlockPos(bx,by,18),backdrop.defaultBlockState());
                 for(int bx:new int[]{-5,5})for(int by=200;by<=204;by++)place(new BlockPos(bx,by,10),net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(bx<0?"red_wool":"cyan_wool")).defaultBlockState());
                 if(scene.equals("glass")||scene.equals("covered"))for(int bx=-2;bx<=2;bx++)for(int by=199;by<=208;by++)place(new BlockPos(bx,by,6),(scene.equals("glass")?Blocks.GLASS:Blocks.DEEPSLATE).defaultBlockState());
                 if(!scene.equals("negative")){
                     String[] models={"laser_link_red","miner_laser","laser_link_yellow","explosion_laser","laser_link_red","laser_link_red"};
                     int[] colors={0xff231e,0x0fe1ff,0xffeb24,0x1b3e68,0xff231e,0xff231e};
-                    for(int i=0;i<models.length;i++){var beam=new WorldBeam(player,Govnoshevanie2.id(models[i]));beam.style(.34f,colors[i]);beams.add(beam);}
+                    for(int i=0;i<models.length;i++){
+                        if(scene.equals("vertical")&&i!=2||scene.equals("seam")&&i!=5)continue;
+                        var beam=new WorldBeam(player,Govnoshevanie2.id(models[i]));beam.style(.34f,colors[i]);beams.add(beam);
+                    }
                 }
                 Files.writeString(work.resolve("ready.txt"),scene);
                 if(scene.startsWith("thunder"))WorldDecay.meteorThunder(player.level(),player.position().add(scene.equals("thunder-in")?999:1001,0,0));
             }
-            for(int i=0;i<beams.size();i++)beams.get(i).update(starts[i],ends[i]);
+            for(int i=0;i<beams.size();i++){
+                if(scene.equals("vertical"))beams.get(i).update(new Vec3(0,200.5,12),new Vec3(0,207.5,12));
+                else {int ray=scene.equals("seam")?5:i;beams.get(i).update(starts[ray],ends[ray]);}
+            }
         }catch(Exception e){throw new RuntimeException(e);}});
         ServerLifecycleEvents.SERVER_STOPPING.register(server->{beams.forEach(WorldBeam::close);if(player!=null)for(var entry:original.entrySet())player.level().setBlock(entry.getKey(),entry.getValue(),3);});
     }

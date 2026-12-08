@@ -952,6 +952,8 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
     layout(location = 3) out vec4 lightMapColor;
     layout(location = 4) out vec4 overlayColor;
     layout(location = 5) out vec2 texCoord0;
+    layout(location = 7) out vec2 laserPlaneCoord;
+    layout(location = 8) flat out ivec3 laserParameters;
     void main() {
         vec2 p = gl_VertexID == 0 ? vec2(-1.0, -1.0) :
                  gl_VertexID == 1 ? vec2(3.0, -1.0) : vec2(-1.0, 3.0);
@@ -962,6 +964,8 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         lightMapColor = vec4(1.0);
         overlayColor = vec4(0.0, 0.0, 0.0, 1.0);
         texCoord0 = p * 0.5 + 0.5;
+        laserPlaneCoord = vec2(0.0, p.x * 2.0 - 0.5);
+        laserParameters = ivec3(round(TestVertexColor.rgb * 255.0));
     }
     """
     outline_vertex = """#version 330
@@ -1142,21 +1146,21 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         if item_ordinary != (100, 23, 80, 251):
             raise ShaderCheckError(f"ordinary semitransparent alpha-251 item changed: {item_ordinary}")
 
-        source_pixels[marker_offset:marker_offset + 4] = (255, 35, 61, 255)
+        source_pixels[marker_offset:marker_offset + 4] = (255, 35, 30, 255)
         source_pixels[ordinary_offset:ordinary_offset + 4] = (255, 35, 30, 255)
         upload()
         white_core, colored_edge = draw(item_program, item=True, vertex_color=(255, 35, 30))
         if white_core != (254, 1, 255, 254):
             raise ShaderCheckError(f"laser core did not receive the exact bloom signature: {white_core}")
-        if colored_edge != (255, 35, 30, 255):
-            raise ShaderCheckError(f"laser edge did not preserve its hue: {colored_edge}")
-        print("PASS: opaque RGB mask tags only the white laser core; the hue edge stays ordinary")
+        if colored_edge != (0, 0, 0, 0):
+            raise ShaderCheckError(f"opaque laser ribbon remains outside the luminous core: {colored_edge}")
+        print("PASS: uniform sprite has one shader-drawn core; the outer ribbon does not hide the scene")
 
         material_cases = (
-            ((255, 35, 61, 255), (255, 35, 30), 1),
-            ((46, 225, 255, 255), (15, 225, 255), 2),
-            ((255, 235, 67, 255), (255, 235, 36), 3),
-            ((14, 52, 122, 255), (27, 62, 104), 5),
+            ((255, 35, 30, 255), (251, 64, 64), 1),
+            ((15, 225, 255, 255), (250, 64, 64), 2),
+            ((255, 235, 36, 255), (249, 64, 64), 3),
+            ((14, 52, 91, 255), (160, 64, 64), 5),
             ((254, 35, 30, 255), (255, 128, 254), 40),
         )
         for material, tint, code in material_cases:
@@ -1237,7 +1241,7 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
             raise ShaderCheckError(f"academy sphere lost its orange 20% opacity material: {warning}")
         print("PASS: academy warning sphere preserves orange RGB and 20% opacity")
         print("PASS: real private ore marker PNG is hidden in item rendering and emits the lilac outline mask")
-        print("PASS: miner laser adds no outline/bloom; ordinary lime outlines and phase filtering remain intact")
+        print("PASS: miner laser adds no team-outline marker; ordinary lime outlines and phase filtering remain intact")
         print("PASS: ordinary semitransparent alpha-251 item keeps its original pixels")
     finally:
         gl["glUseProgram"](0)
@@ -1640,6 +1644,9 @@ def check_laser_bloom_marker_readback(context, compiler: ShaderCompiler,
         "laser bloom composite readback", resolver)
     extract = compiler.check_program("laser bloom extract marker readback", vertex, extract_source, keep=True)
     composite = compiler.check_program("laser bloom composite marker readback", vertex, composite_source, keep=True)
+    combine_source=read_shader(source_root / "assets/govnoshevanie2/shaders/post/laser_bloom_combine.fsh",
+                               "laser bloom exposure readback", resolver)
+    combine=compiler.check_program("laser bloom exposure readback",vertex,combine_source,keep=True)
     gl = context.functions
     vao, framebuffer = ctypes.c_uint(), ctypes.c_uint()
     textures = (ctypes.c_uint * 4)()
@@ -1677,6 +1684,9 @@ def check_laser_bloom_marker_readback(context, compiler: ShaderCompiler,
                 location = gl["glGetUniformLocation"](program, name.encode("ascii"))
                 if location >= 0:
                     gl["glUniform1i"](location, unit)
+            for name in (b"SmallBloomSampler",b"NearBloomSampler"):
+                location=gl["glGetUniformLocation"](program,name)
+                if location>=0:gl["glUniform1i"](location,0)
             inputs = (scene_pixel, (depth, 0, 0, 255), bloom_pixel)
             for unit, pixel in enumerate(inputs):
                 gl["glActiveTexture"](GL_TEXTURE0 + unit)
@@ -1720,6 +1730,14 @@ def check_laser_bloom_marker_readback(context, compiler: ShaderCompiler,
         ordinary_sky = (24, 18, 30, 255)
         if draw(composite, ordinary_sky, 0) != ordinary_sky:
             raise ShaderCheckError("unmarked sky changed when the bloom texture was black")
+        for hue in ((255,35,30),(255,235,36),(15,225,255)):
+            combined=draw(combine,(*hue,255),255)
+            if combined!=(*hue,255):
+                raise ShaderCheckError(f"RGBA8 bloom combine clipped its hue at high exposure: {hue} -> {combined}")
+            exposed=draw(composite,(0,0,0,255),255,(*hue,221))
+            expected=tuple(round(channel*221/255) for channel in hue)
+            if any(abs(exposed[i]-expected[i])>1 for i in range(3)):
+                raise ShaderCheckError(f"strong bloom changed its hue: {hue} -> {exposed}")
         print("PASS: laser bloom GPU marker palette, legacy alpha negatives, sky depth, and core/star restoration")
     finally:
         gl["glUseProgram"](0)
@@ -1732,19 +1750,22 @@ def check_laser_bloom_marker_readback(context, compiler: ShaderCompiler,
 
 def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
                                    source_root: Path, jar: Path, resolver: IncludeResolver) -> None:
-    """Run actual item.fsh gates with vertex tint after native directional lighting."""
+    """Run actual item.fsh analytic laser gates with flat pre-lighting metadata."""
     item_fragment = read_minecraft_shader(source_root, jar, "shaders/core/item.fsh", resolver)
     vertex = r"""#version 330
     #extension GL_ARB_separate_shader_objects : require
     #include <minecraft:light.glsl>
     uniform vec3 TestTint;
     uniform vec3 TestNormal;
+    uniform vec2 TestAcross;
     layout(location = 0) out float sphericalVertexDistance;
     layout(location = 1) out float cylindricalVertexDistance;
     layout(location = 2) out vec4 vertexColor;
     layout(location = 3) out vec4 lightMapColor;
     layout(location = 4) out vec4 overlayColor;
     layout(location = 5) out vec2 texCoord0;
+    layout(location = 7) out vec2 laserPlaneCoord;
+    layout(location = 8) flat out ivec3 laserParameters;
     void main() {
         vec2 p = gl_VertexID == 0 ? vec2(-1.0, -1.0) :
                  gl_VertexID == 1 ? vec2(3.0, -1.0) : vec2(-1.0, 3.0);
@@ -1753,6 +1774,8 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
         cylindricalVertexDistance = 0.0;
         vertexColor = minecraft_mix_light(Light0_Direction, Light1_Direction, TestNormal,
                                            vec4(TestTint, 1.0));
+        laserParameters = ivec3(round(TestTint * 255.0));
+        laserPlaneCoord = TestAcross;
         lightMapColor = vec4(1.0);
         overlayColor = vec4(0.0, 0.0, 0.0, 1.0);
         texCoord0 = vec2(0.5);
@@ -1817,6 +1840,7 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
         gl["glUniform1i"](sampler, 0)
         tint_location = gl["glGetUniformLocation"](program, b"TestTint")
         normal_location = gl["glGetUniformLocation"](program, b"TestNormal")
+        across_location = gl["glGetUniformLocation"](program, b"TestAcross")
         normal_cases = (
             ("-X", (-1.0, 0.0, 0.0), 0.4), ("+X", (1.0, 0.0, 0.0), 0.4),
             ("-Y", (0.0, -1.0, 0.0), 0.4), ("+Y", (0.0, 1.0, 0.0), 1.0),
@@ -1825,7 +1849,7 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
         )
 
         def draw(texel: tuple[int, int, int, int], tint: tuple[int, int, int],
-                 normal: tuple[float, float, float]) -> tuple[int, int, int, int]:
+                 normal: tuple[float, float, float], across: float = 0.0) -> tuple[int, int, int, int]:
             source = (ctypes.c_ubyte * 4)(*texel)
             gl["glActiveTexture"](GL_TEXTURE0)
             gl["glBindTexture"](GL_TEXTURE_2D, input_texture.value)
@@ -1834,15 +1858,16 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
             gl["glClear"](GL_COLOR_BUFFER_BIT)
             gl["glUniform3f"](tint_location, *(channel / 255.0 for channel in tint))
             gl["glUniform3f"](normal_location, *normal)
+            gl["glUniform2f"](across_location, 0.0, across)
             gl["glDrawArrays"](GL_TRIANGLES, 0, 3)
             result = (ctypes.c_ubyte * 4)()
             gl["glReadPixels"](0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, result)
             return tuple(result)
 
         textures = (
-            ("red", (255, 35, 61, 255), (255, 35, 30), 1),
-            ("cyan", (46, 225, 255, 255), (15, 225, 255), 2),
-            ("yellow", (255, 235, 67, 255), (255, 235, 36), 3),
+            ("red", (255, 35, 30, 255), (251, 64, 64), 1),
+            ("cyan", (15, 225, 255, 255), (250, 64, 64), 2),
+            ("yellow", (255, 235, 36, 255), (249, 64, 64), 3),
         )
         cases = 0
         for name, texel, tint, effect_id in textures:
@@ -1851,41 +1876,41 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
                 if marker != (254, effect_id, 255, 254):
                     raise ShaderCheckError(f"{name} laser tint failed under {normal_name} light {light_scale}: {marker}")
                 cases += 1
-            # A thin beam can be minified between source texels. Every nonzero
-            # radial core sample must retain its ID and scale bloom by its core.
-            for core_step in (1, 8, 16, 30):
-                partial_texel = ((255, 35, 30 + core_step, 255) if name == "red" else
-                                 (15 + core_step, 225, 255, 255) if name == "cyan" else
-                                 (255, 235, 36 + core_step, 255))
-                for normal_name, normal, light_scale in normal_cases:
-                    marker = draw(partial_texel, tint, normal)
-                    expected = round(255.0 * core_step / 31.0)
-                    if marker[0] != 254 or marker[1] != effect_id or marker[3] != 254 or abs(marker[2] - expected) > 1:
-                        raise ShaderCheckError(
-                            f"{name} partial core {core_step}/31 lost its ID/intensity under {normal_name}: {marker}, expected B={expected}")
-                    cases += 1
-        absorption_texel = (14, 52, 122, 255)
+            for across in (0.12, 0.16, 0.20, 0.24, 0.28, 0.31):
+                t = (across - 0.12) / 0.20
+                core = 1.0 - (3.0 * t * t - 2.0 * t * t * t)
+                expected = math.floor(255.0 * core + 0.5)
+                marker = draw(texel, tint, (0.0, 1.0, 0.0), across)
+                if marker[0] != 254 or marker[1] != effect_id or marker[3] != 254 or abs(marker[2] - expected) > 1:
+                    raise ShaderCheckError(f"{name} analytic profile at across={across}: {marker}, expected B={expected}")
+                cases += 1
+            outside = draw(texel, tint, (0.0, 1.0, 0.0), 1.01)
+            if outside[3] == 254:
+                raise ShaderCheckError(f"{name} analytic beam did not discard outside its width: {outside}")
+            boundary = draw(texel, tint, (0.0, 1.0, 0.0), 0.32)
+            if boundary[3] == 254:
+                raise ShaderCheckError(f"{name} analytic beam retained its marker at the outer boundary: {boundary}")
+        absorption_texel = (14, 52, 91, 255)
         for stage in range(20):
-            t = stage / 19.0
-            tint = (math.floor(27 + (255 - 27) * t + 0.5),
-                    math.floor(62 + (138 - 62) * t + 0.5),
-                    math.floor(104 + (32 - 104) * t + 0.5))
+            hue_t = stage / 19.0
+            hue_max = max(27 + (255 - 27) * hue_t,
+                          62 + (138 - 62) * hue_t,
+                          104 + (32 - 104) * hue_t)
+            tint = (160 + stage, 64, 64)
             for normal_name, normal, light_scale in normal_cases:
                 marker = draw(absorption_texel, tint, normal)
-                if marker != (254, 5 + stage, 255, 254):
+                expected_center = 255
+                if marker != (254, 5 + stage, expected_center, 254):
                     raise ShaderCheckError(f"absorption stage {stage} tint failed under {normal_name} light {light_scale}: {marker}")
                 cases += 1
-            for core_step in (1, 8, 16, 30):
-                partial_texel = (14, 52, 91 + core_step, 255)
-                tint_max = max(tint) / 255.0
+            for across in (0.12, 0.20, 0.28, 0.31):
+                t = (across - 0.12) / 0.20
+                core = 1.0 - (3.0 * t * t - 2.0 * t * t * t)
+                expected = math.floor((hue_max + (255-hue_max)*core) * core + 0.5)
                 for normal_name, normal, light_scale in normal_cases:
-                    core = core_step / 31.0
-                    lit_base = tint_max * light_scale
-                    expected = round(255.0 * (lit_base + (1.0 - lit_base) * core) * core)
-                    marker = draw(partial_texel, tint, normal)
+                    marker = draw(absorption_texel, tint, normal, across)
                     if marker[0] != 254 or marker[1] != 5 + stage or marker[3] != 254 or abs(marker[2] - expected) > 1:
-                        raise ShaderCheckError(
-                            f"absorption partial core stage {stage} {core_step}/31 failed under {normal_name}: {marker}, expected B={expected}")
+                        raise ShaderCheckError(f"absorption analytic profile stage {stage} across={across} under {normal_name}: {marker}, expected B={expected}")
                     cases += 1
         for pulse in (51, 128, 204, 255):
             tint = (255, pulse, 254)
@@ -1901,20 +1926,20 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
                 if marker != (254, 41, pulse, 254):
                     raise ShaderCheckError(f"Ronin hilt pulse {pulse} failed under {normal_name}: {marker}")
                 cases += 1
-        for texel, wrong_tint in (((255, 35, 61, 255), (255, 255, 255)),
-                                  ((46, 225, 255, 255), (255, 255, 255)),
-                                  ((255, 235, 67, 255), (255, 255, 255)),
-                                  ((14, 52, 122, 255), (255, 255, 255)),
+        for texel, wrong_tint in (((255, 35, 30, 255), (255, 255, 255)),
+                                  ((15, 225, 255, 255), (255, 255, 255)),
+                                  ((255, 235, 36, 255), (255, 255, 255)),
+                                  ((14, 52, 91, 255), (255, 255, 255)),
                                   ((254, 35, 30, 255), (255, 255, 255)),
                                   ((184, 30, 255, 255), (255, 255, 255))):
             ordinary = draw(texel, wrong_tint, (0.0, 1.0, 0.0))
             if ordinary[3] == 254:
                 raise ShaderCheckError(f"ordinary/wrong private item tint entered laser bloom: {texel}, {ordinary}")
         for texel, tint, name in (
-                ((255, 35, 30, 255), (255, 35, 30), "red"),
-                ((15, 225, 255, 255), (15, 225, 255), "cyan"),
-                ((255, 235, 36, 255), (255, 235, 36), "yellow"),
-                ((14, 52, 91, 255), (27, 62, 104), "absorption")):
+                ((255, 35, 31, 255), (251, 64, 64), "red"),
+                ((16, 225, 255, 255), (250, 64, 64), "cyan"),
+                ((255, 235, 37, 255), (249, 64, 64), "yellow"),
+                ((14, 52, 92, 255), (160, 64, 64), "absorption")):
             edge = draw(texel, tint, (0.0, 1.0, 0.0))
             if edge[3] == 254:
                 raise ShaderCheckError(f"non-core {name} laser edge received a marker: {edge}")

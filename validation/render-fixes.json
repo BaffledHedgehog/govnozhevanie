@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "full_offline_build": true,
+  "glsl_variants": 59,
+  "native_lighting_material_cases": 795,
+  "native_checks": {
+    "tracking-maps": 169,
+    "mob-equipment": 361,
+    "resonator-enchants": 39
+  },
+  "real_client_reports": [
+    "laser-bloom-final-hue-nvidium.json",
+    "laser-bloom-final-hue-vanilla.json",
+    "engineer-trade-display.json",
+    "crimson-armor-client.json",
+    "resonator-range-client.json"
+  ],
+  "tested_mod_sha256": "2135e5210a8c37f6affcad0a4976d1de0aa155fd6bf68bf6e5f4aeb5f1c5f627",
+  "world_and_ledger_saved": true
+}

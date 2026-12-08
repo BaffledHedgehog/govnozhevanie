@@ -1,0 +1,25 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "model": "govnoshevanie2:item/crimson_skeleton_head",
+        "type": "minecraft:model"
+      },
+      {
+        "tints": [
+          {
+            "default": -6265536,
+            "type": "minecraft:dye"
+          }
+        ],
+        "model": "govnoshevanie2:item/crimson_leather_helmet",
+        "type": "minecraft:model"
+      },
+      {
+        "model": "govnoshevanie2:item/crimson_leather_helmet_overlay",
+        "type": "minecraft:model"
+      }
+    ]
+  }
+}

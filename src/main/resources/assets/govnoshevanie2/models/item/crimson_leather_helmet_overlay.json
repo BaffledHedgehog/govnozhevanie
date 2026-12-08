@@ -1,0 +1,94 @@
+{
+  "credit": "Crimson skeleton leather helmet overlay",
+  "texture_size": [
+    64,
+    32
+  ],
+  "textures": {
+    "shell": "minecraft:entity/equipment/humanoid/leather_overlay"
+  },
+  "elements": [
+    {
+      "faces": {
+        "south": {
+          "uv": [
+            6,
+            4,
+            8,
+            8
+          ],
+          "texture": "#shell"
+        },
+        "north": {
+          "uv": [
+            2,
+            4,
+            4,
+            8
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            2,
+            0,
+            4,
+            4
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            4,
+            4,
+            6,
+            8
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            4,
+            0,
+            6,
+            4
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            2,
+            8
+          ],
+          "texture": "#shell"
+        }
+      },
+      "from": [
+        3.4,
+        19.4,
+        3.4
+      ],
+      "to": [
+        12.6,
+        30.6,
+        12.6
+      ]
+    }
+  ],
+  "display": {
+    "head": {
+      "scale": [
+        1.64648,
+        1.64648,
+        1.64648
+      ],
+      "translation": [
+        0,
+        -29.75,
+        0
+      ]
+    }
+  }
+}

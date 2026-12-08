@@ -1,0 +1,5 @@
+{
+  "required": true,
+  "package": "dev.govnoshevanie2.probe.mixin",
+  "mixins": ["MobEquipmentDropAccess"]
+}

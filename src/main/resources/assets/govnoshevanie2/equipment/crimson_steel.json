@@ -1,0 +1,20 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "govnoshevanie2:crimson_wither_skeleton"
+      },
+      {
+        "texture": "govnoshevanie2:steel"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "govnoshevanie2:crimson_wither_skeleton"
+      },
+      {
+        "texture": "govnoshevanie2:steel"
+      }
+    ]
+  }
+}

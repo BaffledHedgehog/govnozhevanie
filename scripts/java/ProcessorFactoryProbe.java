@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.nbt.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
@@ -109,7 +108,6 @@ public final class ProcessorFactoryProbe implements ModInitializer {
         try{var report=Map.of("status",error.isEmpty()?"PASS":"FAIL","checks",checks,"error",error);String json=new GsonBuilder().setPrettyPrinting().create().toJson(report);Files.writeString(Path.of(System.getProperty("gv2.processorReport")),json);System.out.println("PROCESSOR_FACTORY_PROBE "+json);}catch(Exception failure){throw new RuntimeException(failure);}
     });}
     private void checkTrades(ServerLevel world){
-            checkMerchantCostWire(world);
             checkCookedCodPromotion(world);
             checkEngineerFoodBookPrices(world);
             Villager villager=new Villager(EntityTypes.VILLAGER,world);var tag=new CompoundTag();LostEngineer.prepareSummon(tag);villager.load(TagValueInput.create(ProblemReporter.DISCARDING,world.registryAccess(),tag));
@@ -150,30 +148,6 @@ public final class ProcessorFactoryProbe implements ModInitializer {
             require(refreshedNow.getBaseCostA().getCount()==expectedPrice && java.util.Objects.equals(refreshedNow.getResult().get(DataComponents.CUSTOM_NAME),expectedName),"saved engineer receives updated prices and result components");
             checks.add("all 20 native datapack engineer trades, eight recipe books, saved-book reconciliation, five levels, workstation independence and native restock");
         }finally{villager.discard();}
-    }
-    private void checkMerchantCostWire(ServerLevel world){
-        var offers=new net.minecraft.world.item.trading.MerchantOffers();
-        offers.add(new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.RABBIT_STEW,8),
-                new ItemStack(Items.EMERALD),12,1,0.0F));
-        offers.add(new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.BEETROOT_SOUP,16),
-                new ItemStack(Items.EMERALD),12,1,0.0F));
-        var serverCost=offers.getFirst().getItemCostA();
-        var buffer=new RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),world.registryAccess());
-        try{
-            net.minecraft.world.item.trading.MerchantOffers.STREAM_CODEC.encode(buffer,offers);
-            buffer.readerIndex(0);
-            var clientOffers=net.minecraft.world.item.trading.MerchantOffers.STREAM_CODEC.decode(buffer);
-            for(int i=0;i<2;i++){
-                var displayed=clientOffers.get(i).getCostA();
-                require(displayed.getCount()==(i==0?8:16) && displayed.getMaxStackSize()==64,
-                        "merchant cost wire view retains full stack count for nonstackable vanilla item "+i);
-                require(Integer.valueOf(64).equals(clientOffers.get(i).getItemCostA().components().asPatch()
-                        .split().added().get(DataComponents.MAX_STACK_SIZE)),"wire explicitly carries stack size independent of client item defaults "+i);
-            }
-            require(serverCost.components().isEmpty() && offers.getFirst().getItemCostA().components().isEmpty(),
-                    "merchant wire display components do not mutate server-side item matching");
-            checks.add("merchant offer wire view carries stack-size override without changing server cost predicates");
-        }finally{buffer.release();}
     }
     private void checkCookedCodPromotion(ServerLevel world){
         Villager villager=new Villager(EntityTypes.VILLAGER,world);

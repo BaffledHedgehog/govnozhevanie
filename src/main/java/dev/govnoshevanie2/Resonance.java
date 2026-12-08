@@ -59,14 +59,21 @@ public final class Resonance {
         return new Settings(Math.max(1,(int)Math.ceil(100/(1+.1*efficiency))),
                 (int)Math.min(Integer.MAX_VALUE-100,40L*power),Math.min(89,10+3.0*sweeping));
     }
+    static boolean intersectsCone(double depth,double distanceSquared,double cosAngle,double sinAngle){
+        if(depth<0)return false;
+        double perpendicular=Math.sqrt(Math.max(0,distanceSquared-depth*depth));
+        // A block is highlighted when its bounding sphere touches the cone,
+        // while its center still assigns it to exactly one depth slice.
+        return perpendicular*cosAngle-depth*sinAngle<=Math.sqrt(3.0)*.5;
+    }
     private record Mask(ItemDisplayElement display,int strength,int layer){}
     private static final class Session {
         final ServerPlayer player;final net.minecraft.server.level.ServerLevel level;
-        final int glowExtraTicks;final double cos2,tan;
+        final int glowExtraTicks;final double cosAngle,sinAngle,tan;
         final Vec3 eye,look;final ElementHolder holder=new ElementHolder();final ArrayList<Mask> masks=new ArrayList<>();
         int age;
         Session(ServerPlayer player,Settings settings){this.player=player;level=player.level();eye=player.getEyePosition();look=player.getLookAngle();
-            glowExtraTicks=settings.glowExtraTicks();double angle=Math.toRadians(settings.coneDegrees());cos2=Math.pow(Math.cos(angle),2);tan=Math.tan(angle);
+            glowExtraTicks=settings.glowExtraTicks();double angle=Math.toRadians(settings.coneDegrees());cosAngle=Math.cos(angle);sinAngle=Math.sin(angle);tan=Math.tan(angle);
             new ManualAttachment(holder,level,()->eye);holder.startWatching(player);}
         boolean tick(){
             if(player.isRemoved()||!player.isAlive()||player.level()!=level||age>=100+glowExtraTicks)return true;
@@ -82,7 +89,7 @@ public final class Resonance {
         void addSlice(int from,int to){
             var a=eye.add(look.scale(from));var b=eye.add(look.scale(to));
             // Even exceptionally high Sweeping levels stay within the loaded 200-block scan volume.
-            double radius=Math.min(200,to*tan)+1;var box=new AABB(a,b).inflate(radius);
+            double radius=Math.min(200,to*tan+Math.sqrt(3.0)*.5/cosAngle+.5);var box=new AABB(a,b).inflate(radius);
             var selected=new LongOpenHashSet();var pos=new BlockPos.MutableBlockPos();
             for(int cx=((int)Math.floor(box.minX))>>4;cx<=((int)Math.floor(box.maxX))>>4;cx++)
                 for(int cz=((int)Math.floor(box.minZ))>>4;cz<=((int)Math.floor(box.maxZ))>>4;cz++){
@@ -100,7 +107,8 @@ public final class Resonance {
                             double vx=x+.5-eye.x,vy=y+.5-eye.y,vz=z+.5-eye.z;
                             double depth=vx*look.x+vy*look.y+vz*look.z;
                             double distance2=vx*vx+vy*vy+vz*vz;
-                            if(depth<from||depth>=to||distance2>200*200||depth*depth<cos2*distance2)continue;
+                            if(depth<from||depth>=to||distance2>200*200
+                                    ||!intersectsCone(depth,distance2,cosAngle,sinAngle))continue;
                             if(section.getBlockState(x&15,y&15,z&15).is(METALS)&&level.getWorldBorder().isWithinBounds(pos.set(x,y,z)))selected.add(pos.asLong());
                         }
                     }

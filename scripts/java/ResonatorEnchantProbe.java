@@ -46,6 +46,10 @@ public final class ResonatorEnchantProbe implements ModInitializer {
     }
     void basic(){
         var registry=world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);var base=new ItemStack(Content.RESONATOR);require(base.get(DataComponents.ENCHANTABLE).value()>0,"resonator has native enchantability");
+        double cos=Math.cos(Math.toRadians(10)),sin=Math.sin(Math.toRadians(10));
+        require(Resonance.intersectsCone(3,3*3+1+0.12*0.12,cos,sin),"base cone includes a near block whose corner intersects it");
+        require(Resonance.intersectsCone(3,3*3,cos,sin),"base cone includes its near axis");
+        require(!Resonance.intersectsCone(3,3*3+4,cos,sin),"base cone excludes a near block wholly outside its bounding sphere");
         int copper=0;for(var id:net.minecraft.core.registries.BuiltInRegistries.BLOCK.keySet())if(id.getNamespace().equals("minecraft") && id.getPath().contains("copper")){
             if(!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(id).defaultBlockState().is(Resonance.METALS))throw new AssertionError("missing copper metal "+id);copper++;
         }

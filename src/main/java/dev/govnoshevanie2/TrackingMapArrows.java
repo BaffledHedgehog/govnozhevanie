@@ -2,10 +2,13 @@ package dev.govnoshevanie2;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -25,13 +28,20 @@ import java.util.UUID;
 /** Sends transient tracking pointers only to the player whose cards authorize them. */
 public final class TrackingMapArrows {
     private record ViewerState(net.minecraft.resources.ResourceKey<Level> dimension, Set<Integer> maps) {}
+    private record FrameMapKey(net.minecraft.resources.ResourceKey<Level> dimension, int mapId) {}
+    private record FrameState(List<MapDecoration> decorations, long lastSeenTick) {}
     private static final Map<UUID, ViewerState> LAST_SENT = new HashMap<>();
+    private static final Map<UUID, Map<FrameMapKey, FrameState>> FRAME_SENT = new HashMap<>();
 
     private TrackingMapArrows() {}
 
     static void initialize() {
         ServerTickEvents.END_SERVER_TICK.register(TrackingMapArrows::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST_SENT.clear());
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            LAST_SENT.remove(handler.player.getUUID());
+            FRAME_SENT.remove(handler.player.getUUID());
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { LAST_SENT.clear(); FRAME_SENT.clear(); });
     }
 
     private static void tick(MinecraftServer server) {
@@ -42,6 +52,45 @@ public final class TrackingMapArrows {
             updateMaps(viewer);
         }
         LAST_SENT.keySet().removeIf(id -> !online.contains(id));
+        FRAME_SENT.keySet().removeIf(id -> !online.contains(id));
+        long tick = server.getTickCount();
+        FRAME_SENT.values().forEach(maps -> maps.values().removeIf(state -> tick - state.lastSeenTick() > 200));
+    }
+
+    /** Refreshes vanilla map markers and personalized pointers only for viewers of this native frame. */
+    public static void updateFrame(ItemFrame frame) {
+        updateFrame(frame, PlayerLookup.tracking(frame));
+    }
+
+    static void updateFrame(ItemFrame frame, Iterable<ServerPlayer> viewers) {
+        if ((frame.tickCount & 1) != 0) return;
+        if (!(frame.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        MapId id = frame.getItem().get(DataComponents.MAP_ID);
+        if (id == null) return;
+        MapItemSavedData data = MapItem.getSavedData(id, level);
+        if (data == null) return;
+        long tick = level.getServer().getTickCount();
+        List<ServerPlayer> watching = new ArrayList<>();
+        for (ServerPlayer viewer : viewers)
+            if (!viewer.isRemoved() && viewer.level() == level) watching.add(viewer);
+        if (watching.isEmpty()) return;
+        for (ServerPlayer viewer : watching) data.tickCarriedBy(viewer, frame.getItem(), frame);
+        List<MapDecoration> base = copyDecorations(data);
+        int arrowLimit = Math.max(0, MapItemSavedData.TRACKED_DECORATION_LIMIT - base.size());
+        for (ServerPlayer viewer : watching) {
+            List<MapDecoration> arrows = arrows(data, SurveillanceCameras.visibleLinks(viewer), arrowLimit);
+            Map<FrameMapKey, FrameState> sent = FRAME_SENT.computeIfAbsent(viewer.getUUID(), ignored -> new HashMap<>());
+            FrameMapKey key = new FrameMapKey(level.dimension(), id.id());
+            FrameState previous = sent.get(key);
+            List<MapDecoration> decorations = withArrows(base, arrows);
+            if (decorations.equals(previous == null ? List.of() : previous.decorations())) {
+                if (previous != null) sent.put(key, new FrameState(previous.decorations(), tick));
+                continue;
+            }
+            viewer.connection.send(new ClientboundMapItemDataPacket(id, (byte) data.scale, data.locked, decorations, null));
+            if (decorations.isEmpty()) sent.remove(key);
+            else sent.put(key, new FrameState(List.copyOf(decorations), tick));
+        }
     }
 
     static void updateMaps(ServerPlayer viewer) {

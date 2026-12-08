@@ -1,0 +1,90 @@
+{
+  "credit": "Crimson skeleton armor presentation",
+  "textures": {
+    "shell": "minecraft:entity/equipment/humanoid/chainmail"
+  },
+  "elements": [
+    {
+      "faces": {
+        "south": {
+          "uv": [
+            6,
+            4,
+            8,
+            8
+          ],
+          "texture": "#shell"
+        },
+        "north": {
+          "uv": [
+            2,
+            4,
+            4,
+            8
+          ],
+          "texture": "#shell"
+        },
+        "up": {
+          "uv": [
+            2,
+            0,
+            4,
+            4
+          ],
+          "texture": "#shell"
+        },
+        "west": {
+          "uv": [
+            4,
+            4,
+            6,
+            8
+          ],
+          "texture": "#shell"
+        },
+        "down": {
+          "uv": [
+            4,
+            0,
+            6,
+            4
+          ],
+          "texture": "#shell"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            2,
+            8
+          ],
+          "texture": "#shell"
+        }
+      },
+      "from": [
+        3.5,
+        19.5,
+        3.5
+      ],
+      "to": [
+        12.5,
+        30.5,
+        12.5
+      ]
+    }
+  ],
+  "display": {
+    "head": {
+      "scale": [
+        1.64648,
+        1.64648,
+        1.64648
+      ],
+      "translation": [
+        0,
+        -29.75,
+        0
+      ]
+    }
+  }
+}

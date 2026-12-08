@@ -12,6 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.joml.Matrix3f;
 import org.joml.Vector3f;
 
 /** Private nearby ray segments: world anchors, native depth/fog and no midpoint chunk ticket. */
@@ -21,16 +22,23 @@ final class WorldBeam implements AutoCloseable {
     private final ElementHolder holder=new ElementHolder();
     private final Int2ObjectOpenHashMap<ItemDisplayElement> parts=new Int2ObjectOpenHashMap<>();
     private final ItemStack model;
+    private final boolean shaderTaper;
+    private final boolean absorption;
+    private final int beamType;
     private float width = .34f;
     private int tint = -1;
     private int fadeColor = -1;
-    private Vec3 lastStart,lastEnd,lastAnchor;
+    private Vec3 lastStart,lastEnd,lastAnchor,lastEye;
     private double segmentLength=64;
     WorldBeam(ServerPlayer viewer,boolean connected){
         this(viewer,Govnoshevanie2.id(connected?"laser_link_red":"laser_link_yellow"));
     }
     WorldBeam(ServerPlayer viewer,Identifier itemModel){
         this.viewer=viewer;model=new ItemStack(Content.MINER_LASER);
+        absorption=itemModel.getPath().equals("explosion_laser");
+        beamType=itemModel.getPath().equals("miner_laser")?250:itemModel.getPath().equals("laser_link_yellow")?249:251;
+        shaderTaper=absorption||itemModel.getPath().equals("laser_link_red")
+                ||itemModel.getPath().equals("laser_link_yellow")||itemModel.getPath().equals("miner_laser");
         model.set(DataComponents.ITEM_MODEL,itemModel);
         new ManualAttachment(holder,viewer.level(),viewer::position);holder.startWatching(viewer);
     }
@@ -55,7 +63,8 @@ final class WorldBeam implements AutoCloseable {
         if(!viewer.connection.hasClientLoaded()){holder.stopWatching(viewer);return;}
         holder.startWatching(viewer);
         Vec3 anchor=viewerSectionAnchor(viewer);
-        boolean changed=!start.equals(lastStart)||!end.equals(lastEnd)||!anchor.equals(lastAnchor);
+        Vec3 eye=viewer.getEyePosition();
+        boolean changed=!start.equals(lastStart)||!end.equals(lastEnd)||!anchor.equals(lastAnchor)||!eye.equals(lastEye);
         double length=start.distanceTo(end);
         if(length<.001){clear();return;}
         Vec3 unit=end.subtract(start).scale(1/length),relative=viewer.getEyePosition().subtract(start);
@@ -71,17 +80,25 @@ final class WorldBeam implements AutoCloseable {
         int first=(int)Math.floor(Math.max(0,projection-half)/segmentLength),last=(int)Math.floor(Math.min(length,projection+half)/segmentLength);
         for(var iterator=parts.int2ObjectEntrySet().iterator();iterator.hasNext();){var entry=iterator.next();if(entry.getIntKey()<first||entry.getIntKey()>last){holder.removeElement(entry.getValue());iterator.remove();}}
         Quaternionf rotation=null;
+        int parameterRed=parameterRed();
         for(int i=first;i<=last;i++){
             double a=i*segmentLength,b=Math.min(length,(i+1)*segmentLength);if(b<=a)continue;
             var display=parts.get(i);
-            double closest=Math.clamp(projection,a,b);
-            // Keep a light ray rasterizable when its physical diameter falls
-            // below a pixel. Otherwise diagonal/long beams undersample their
-            // luminous core before bloom extraction. Each view is private.
-            float renderWidth=Math.max(width,(float)viewer.getEyePosition().distanceTo(start.add(unit.scale(closest)))/20f);
+            // Quantize absolute endpoint widths, rather than one width per segment.
+            // Both sides of every joint therefore reconstruct the same width.
+            int widthA=widthCode(Math.max(width,eye.distanceTo(start.add(unit.scale(a)))*.035));
+            int widthB=widthCode(Math.max(width,eye.distanceTo(start.add(unit.scale(b)))*.035));
+            float renderWidth=shaderTaper?widthFromCode(Math.max(widthA,widthB)):width;
             if(display!=null&&!changed&&Math.abs(display.getScale().x()-renderWidth)<Math.max(.001f,renderWidth*.02f))continue;
             boolean newlyCreated=display==null;
-            if(rotation==null)rotation=new Quaternionf().rotationTo(0,0,1,(float)unit.x,(float)unit.y,(float)unit.z);
+            if(rotation==null){
+                Vec3 towardEye=eye.subtract(start.add(unit.scale(nearest)));
+                Vec3 across=towardEye.cross(unit);
+                if(across.lengthSqr()<1e-10)across=(Math.abs(unit.y)<.9?new Vec3(0,1,0):new Vec3(1,0,0)).cross(unit);
+                across=across.normalize();Vec3 normal=unit.cross(across).normalize();
+                rotation=new Quaternionf().setFromNormalized(new Matrix3f().setColumn(0,across.toVector3f())
+                        .setColumn(1,normal.toVector3f()).setColumn(2,unit.toVector3f()));
+            }
             if(newlyCreated){
                 display=new ItemDisplayElement(model.copy());display.setItemDisplayContext(ItemDisplayContext.NONE);
                 display.setBrightness(Brightness.FULL_BRIGHT);display.setShadowRadius(0);display.setShadowStrength(0);
@@ -91,14 +108,35 @@ final class WorldBeam implements AutoCloseable {
                 if (fadeColor != -1) { display.setGlowing(true);display.setGlowColorOverride(fadeColor); }
                 parts.put(i,display);
             }
+            if(shaderTaper){
+                int encoded=parameterRed<<16|widthA<<8|widthB;
+                var previous=display.getItem().get(DataComponents.CUSTOM_MODEL_DATA);
+                if(previous==null||previous.colors().isEmpty()||previous.colors().getFirst()!=encoded){
+                    var item=model.copy();item.set(DataComponents.CUSTOM_MODEL_DATA,new CustomModelData(
+                            java.util.List.of(),java.util.List.of(),java.util.List.of(),java.util.List.of(encoded)));
+                    display.setItem(item);
+                }
+            }
             Vec3 center=start.add(unit.scale((a+b)/2));
             display.setOverridePos(anchor);
             display.setTranslation(center.subtract(anchor).toVector3f());
             display.setLeftRotation(rotation);display.setScale(new Vector3f(renderWidth,renderWidth,(float)(b-a)));display.startInterpolation();
             if(newlyCreated)holder.addElement(display);
         }
-        lastStart=start;lastEnd=end;lastAnchor=anchor;
+        lastStart=start;lastEnd=end;lastAnchor=anchor;lastEye=eye;
         holder.tick();
+    }
+    private static int widthCode(double width){return Math.clamp((int)Math.round(Math.log(width)/Math.log(2)*16+64),0,255);}
+    private static float widthFromCode(int code){return (float)Math.pow(2,(code-64)/16.0);}
+    private int parameterRed(){
+        if(!absorption)return beamType;
+        int best=0;double error=Double.MAX_VALUE;
+        for(int stage=0;stage<20;stage++){
+            double t=stage/19.0,r=27+228*t,g=62+76*t,b=104-72*t;
+            double delta=Math.pow((tint>>16&255)-r,2)+Math.pow((tint>>8&255)-g,2)+Math.pow((tint&255)-b,2);
+            if(delta<error){error=delta;best=stage;}
+        }
+        return 160+best;
     }
     private static Vec3 viewerSectionAnchor(ServerPlayer viewer){
         var pos=viewer.blockPosition();

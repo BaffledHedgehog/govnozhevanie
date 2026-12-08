@@ -9,5 +9,10 @@ void main() {
     vec2 uv = gl_FragCoord.xy / vec2(textureSize(SmallBloomSampler, 0));
     vec3 smallBloom = texture(SmallBloomSampler, uv).rgb;
     vec3 nearBloom = texture(NearBloomSampler, uv).rgb;
-    fragColor = vec4(smallBloom + nearBloom * 0.8, 1.0);
+    vec3 radiance = smallBloom + nearBloom * 4.0;
+    float energy = max(max(radiance.r,radiance.g),radiance.b);
+    // The target is RGBA8. Store hue and exposure separately so strong yellow
+    // or red bloom cannot clip its channels independently and turn white.
+    vec3 hue = radiance / max(energy,0.00001);
+    fragColor = vec4(hue,1.0-exp(-energy*2.0));
 }

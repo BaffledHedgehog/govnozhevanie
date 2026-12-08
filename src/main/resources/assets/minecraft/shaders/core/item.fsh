@@ -25,6 +25,8 @@ layout(location = 3) in vec4 lightMapColor;
 layout(location = 4) in vec4 overlayColor;
 #endif
 layout(location = 5) in vec2 texCoord0;
+layout(location = 7) in vec2 laserPlaneCoord;
+layout(location = 8) flat in ivec3 laserParameters;
 #ifdef GLINT
 layout(location = 6) in vec2 texCoordGlint;
 #endif
@@ -56,10 +58,13 @@ vec4 calculateFinalColor(vec4 color) {
 
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
-    // Evaluate derivatives before the per-material branch: thin geometry leaves
-    // inactive lanes in a fragment quad, where conditional derivatives are undefined.
-    float beamRadialFootprint = length(vec2(dFdx(texCoord0.y), dFdy(texCoord0.y)))
-            * float(textureSize(Sampler0, 0).y);
+    bool encodedBeam = (laserParameters.r >= 249 && laserParameters.r <= 251) || (laserParameters.r >= 160 && laserParameters.r <= 179);
+    float widthCodeMax = float(max(laserParameters.g, laserParameters.b));
+    vec2 endpointWidths = exp2((vec2(laserParameters.gb) - widthCodeMax) / 16.0);
+    float planeWidth = encodedBeam ? mix(endpointWidths.x, endpointWidths.y, clamp(laserPlaneCoord.x, 0.0, 1.0)) : 1.0;
+    float beamAcross = laserPlaneCoord.y / max(planeWidth, 0.00001);
+    // Evaluate the analytic profile's derivative before material-dependent control flow.
+    float beamFootprint = fwidth(beamAcross);
     if (all(equal(ivec4(round(color * 255.0)), ivec4(255, 142, 50, 244)))) discard;
     ivec4 laserTexel = ivec4(round(color * 255.0));
     float tintScale = max(max(vertexColor.r, vertexColor.g), vertexColor.b);
@@ -74,18 +79,17 @@ void main() {
         && abs(modelTint.b - 1.0) < .5 / 255.0;
     bool weakFlash = all(equal(laserTexel, ivec4(23, 221, 247, 255))) && abs(modelTint.r - 20.0 / 255.0) < .5 / 255.0
         && abs(modelTint.b - 1.0) < .5 / 255.0;
-    bool exchangerLaser = laserTexel.a == 255 && laserTexel.r == 255 && laserTexel.g == 35
-        && laserTexel.b >= 30 && laserTexel.b <= 61
-        && laser_model_tint_matches(modelTint, vec3(255.0, 35.0, 30.0));
-    bool minerLaser = laserTexel.a == 255 && laserTexel.r >= 15 && laserTexel.r <= 46
-        && laserTexel.g == 225 && laserTexel.b == 255
-        && laser_model_tint_matches(modelTint, vec3(15.0, 225.0, 255.0));
-    bool yellowLaser = laserTexel.a == 255 && laserTexel.r == 255 && laserTexel.g == 235
-        && laserTexel.b >= 36 && laserTexel.b <= 67
-        && laser_model_tint_matches(modelTint, vec3(255.0, 235.0, 36.0));
+    bool exchangerLaser = all(equal(laserTexel, ivec4(255,35,30,255)))
+        && (laserParameters.r == 251 || laser_model_tint_matches(modelTint, vec3(255.0, 35.0, 30.0)));
+    bool minerLaser = all(equal(laserTexel, ivec4(15,225,255,255)))
+        && (laserParameters.r == 250 || laser_model_tint_matches(modelTint, vec3(15.0, 225.0, 255.0)));
+    bool yellowLaser = all(equal(laserTexel, ivec4(255,235,36,255)))
+        && (laserParameters.r == 249 || laser_model_tint_matches(modelTint, vec3(255.0, 235.0, 36.0)));
     int absorptionStage = -1;
     float closestStageError = 1000000.0;
-    for (int i = 0; i <= 19; ++i) {
+    bool absorptionSprite = all(equal(laserTexel, ivec4(14,52,91,255)));
+    if (absorptionSprite && laserParameters.r >= 160 && laserParameters.r <= 179) absorptionStage = laserParameters.r - 160;
+    else if (absorptionSprite) for (int i = 0; i <= 19; ++i) {
         vec3 hue = mix(vec3(27.0, 62.0, 104.0), vec3(255.0, 138.0, 32.0), float(i) / 19.0);
         hue /= max(max(hue.r, hue.g), hue.b);
         float stageError = max(max(abs(modelTint.r - hue.r), abs(modelTint.g - hue.g)), abs(modelTint.b - hue.b));
@@ -94,9 +98,8 @@ void main() {
             absorptionStage = i;
         }
     }
-    if (closestStageError > 3.0 / 255.0) absorptionStage = -1;
-    bool absorptionLaser = laserTexel.a == 255 && laserTexel.r == 14 && laserTexel.g == 52
-        && laserTexel.b >= 91 && laserTexel.b <= 122 && absorptionStage >= 0;
+    if (!(laserParameters.r >= 160 && laserParameters.r <= 179) && closestStageError > 3.0 / 255.0) absorptionStage = -1;
+    bool absorptionLaser = absorptionSprite && absorptionStage >= 0;
     bool castingStar = all(equal(laserTexel, ivec4(254, 35, 30, 255)))
         && abs(modelTint.r - 1.0) <= 0.5 / 255.0
         && abs(modelTint.b - 254.0 / 255.0) <= 0.5 / 255.0;
@@ -129,23 +132,24 @@ void main() {
     }
     float laserCore = 0.0;
     if (exchangerLaser || minerLaser || absorptionLaser || yellowLaser) {
-        // Encode the radial mask in one RGB channel; texture alpha stays fully opaque.
-        float encoded = exchangerLaser || yellowLaser || absorptionLaser
-            ? float(laserTexel.b - (exchangerLaser ? 30 : (yellowLaser ? 36 : 91)))
-            : float(laserTexel.r - 15);
-        laserCore = clamp(encoded / 31.0, 0.0, 1.0);
-        // A 16-texel radial profile becomes undersampled on thin/oblique rays.
-        // Nearest sprite sampling otherwise alternates red edges and white peaks
-        // along one straight beam. Resolve the sub-pixel cross-section to one
-        // stable luminous core, while preserving the gradient on nearby rays.
-        laserCore = mix(laserCore, 0.88, smoothstep(4.0, 8.0, beamRadialFootprint));
+        if (abs(beamAcross) > 1.0) discard;
+        // A single, shader-drawn centerline. No radial pattern lives in the texture.
+        float inner = max(0.12, beamFootprint * 0.55);
+        float outer = max(0.32, inner + beamFootprint * 0.35);
+        laserCore = 1.0 - smoothstep(inner, outer, abs(beamAcross));
+        // The colored light lives in the smooth screen-blended halo. Keeping an
+        // opaque colored ribbon outside the hot core made the ray look solid.
+        if (laserCore < 0.5 / 255.0) discard;
         color.a = 1.0;
         if (exchangerLaser) color.rgb = vec3(1.0, 35.0 / 255.0, 30.0 / 255.0);
         else if (minerLaser) color.rgb = vec3(15.0 / 255.0, 225.0 / 255.0, 1.0);
         else if (yellowLaser) color.rgb = vec3(1.0, 235.0 / 255.0, 36.0 / 255.0);
         else color.rgb = vec3(14.0 / 255.0, 52.0 / 255.0, 91.0 / 255.0);
     }
-    if (absorptionLaser) { color = vec4(vertexColor.rgb, 1.0); materialColor.rgb = vec3(1.0); }
+    if (absorptionLaser) {
+        vec3 hue = mix(vec3(27.0,62.0,104.0), vec3(255.0,138.0,32.0), float(absorptionStage)/19.0) / 255.0;
+        color = vec4(hue, 1.0); materialColor.rgb = vec3(1.0);
+    }
     if (exchangerLaser || minerLaser || yellowLaser) materialColor.rgb = vec3(1.0);
     if (castingStar) {
         float pulse = vertexColor.r > 0.001 ? clamp(vertexColor.g / vertexColor.r, 0.0, 1.0) : 0.0;
@@ -248,7 +252,7 @@ void main() {
             float starStrength = modelTint.g * fogVisibility;
             fragColor = laser_mark_scene_color(fragColor, LASER_STAR_ID, starStrength);
         }
-        else if (laserCore > 0.0) {
+        else if (laserCore >= 0.5 / 255.0) {
             // Thin beams can minify between texels, so retain every nonzero
             // private core sample and carry its radial strength into bloom.
             float coreStrength = max(max(color.rgb.r, color.rgb.g), color.rgb.b) * laserCore;

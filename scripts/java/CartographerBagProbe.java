@@ -532,7 +532,8 @@ public final class CartographerBagProbe implements ModInitializer {
                                int mapAId, int mapBId) {
         var mapA = MapItem.getSavedData(new net.minecraft.world.level.saveddata.maps.MapId(mapAId), level);
         var mapB = MapItem.getSavedData(new net.minecraft.world.level.saveddata.maps.MapId(mapBId), level);
-        var position = net.minecraft.core.GlobalPos.of(level.dimension(), new BlockPos(mapA.centerX, 64, mapA.centerZ));
+        var position = net.minecraft.core.GlobalPos.of(level.dimension(),
+                new BlockPos(mapA.centerX + 24, 64, mapA.centerZ + 24));
         var target = new SurveillanceCameras.Link("probe", UUID.randomUUID(),
                 net.minecraft.network.chat.Component.literal("Probe"), position, 1L, 45.0f);
         var cameraData = SurveillanceCameras.data(level.getServer());
@@ -548,6 +549,8 @@ public final class CartographerBagProbe implements ModInitializer {
                         && authorized.getFirst().rot() == 2 && unauthorized.isEmpty(),
                 "recipient with an active target gets its yaw pointer; a viewer without cards gets none");
         byte before = mapA.colors[0];
+        var oldMapSlot=owner.getInventory().getItem(29).copy();
+        var oldMarkerPosition=owner.position();float oldMarkerYaw=owner.getYRot();
         try {
             mapA.getHoldingPlayer(owner);mapA.getHoldingPlayer(other);
             mapA.setColor(0,0,(byte)(before == 1 ? 2 : 1));
@@ -562,7 +565,75 @@ public final class CartographerBagProbe implements ModInitializer {
                             && packet.decorations().orElse(List.of()).stream().noneMatch(marker -> marker.type().equals(
                                 net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME)),
                     "native map packet never exposes that pointer to a viewer without a card");
-        } finally { mapA.setColor(0,0,before); }
+        ItemFrame frame = new ItemFrame(level, new BlockPos(0, 80, 0), net.minecraft.core.Direction.NORTH);
+        ItemStack framedMap = new ItemStack(Items.FILLED_MAP);
+        framedMap.set(DataComponents.MAP_ID, new net.minecraft.world.level.saveddata.maps.MapId(mapAId));
+        frame.setItem(framedMap, false);
+        ownerPackets.sent.clear(); otherPackets.sent.clear();
+        TrackingMapArrows.updateFrame(frame, List.of(owner, other));
+        var framePointer = ownerPackets.sent.stream().filter(ClientboundMapItemDataPacket.class::isInstance)
+                .map(ClientboundMapItemDataPacket.class::cast)
+                .filter(packet -> packet.mapId().id() == mapAId).findFirst().orElse(null);
+        var otherFramePacket = otherPackets.sent.stream().filter(ClientboundMapItemDataPacket.class::isInstance)
+                .map(ClientboundMapItemDataPacket.class::cast)
+                .filter(packet -> packet.mapId().id() == mapAId).findFirst().orElse(null);
+        var expectedFramePointer = authorized.getFirst();
+        var ownerFrameDecorations = framePointer == null ? List.<net.minecraft.world.level.saveddata.maps.MapDecoration>of()
+                : framePointer.decorations().orElse(List.of());
+        var otherFrameDecorations = otherFramePacket == null ? List.<net.minecraft.world.level.saveddata.maps.MapDecoration>of()
+                : otherFramePacket.decorations().orElse(List.of());
+        require(framePointer != null && ownerFrameDecorations.contains(expectedFramePointer)
+                        && !otherFrameDecorations.contains(expectedFramePointer),
+                "native framed map sends the authorized yaw pointer only to its card holder; owner="
+                        + ownerFrameDecorations + ", outsider=" + otherFrameDecorations);
+        cameraData.links.put(target.id(), new SurveillanceCameras.Link(target.id(), target.entity(), target.name(),
+                target.position(), target.installedAt(), 90.0f));
+        ownerPackets.sent.clear();
+        TrackingMapArrows.updateFrame(frame, List.of(owner, other));
+        var rotatedFramePointer = ownerPackets.sent.stream().filter(ClientboundMapItemDataPacket.class::isInstance)
+                .map(ClientboundMapItemDataPacket.class::cast)
+                .filter(packet -> packet.mapId().id() == mapAId).findFirst().orElse(null);
+        require(rotatedFramePointer != null && rotatedFramePointer.decorations().orElse(List.of()).stream()
+                        .anyMatch(marker -> marker.type().equals(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME)
+                                && marker.rot() == 4),
+                "native framed map updates target rotation without waiting for map decoration polling");
+        var pencilLabel = net.minecraft.network.chat.Component.literal("Frame pencil probe");
+        require(PencilMarks.markPixel(owner, framedMap, net.minecraft.world.item.DyeColor.RED,
+                        pencilLabel, 64, 64).consumesAction(),
+                "pencil mark is stored on the native framed map");
+        ownerPackets.sent.clear(); otherPackets.sent.clear();
+        TrackingMapArrows.updateFrame(frame, List.of(owner, other));
+        var pencilFramePacket = ownerPackets.sent.stream().filter(ClientboundMapItemDataPacket.class::isInstance)
+                .map(ClientboundMapItemDataPacket.class::cast)
+                .filter(packet -> packet.mapId().id() == mapAId).findFirst().orElse(null);
+        require(pencilFramePacket != null && pencilFramePacket.decorations().orElse(List.of()).stream()
+                        .anyMatch(marker -> marker.name().filter(pencilLabel::equals).isPresent())
+                        && otherPackets.sent.stream().filter(ClientboundMapItemDataPacket.class::isInstance)
+                        .map(ClientboundMapItemDataPacket.class::cast)
+                        .filter(packet -> packet.mapId().id() == mapAId).anyMatch(packet -> packet.decorations()
+                                .orElse(List.of()).stream().anyMatch(marker -> marker.name().filter(pencilLabel::equals).isPresent())),
+                "native framed map pushes pencil decorations to its viewers without map polling");
+        owner.getInventory().setItem(29,framedMap.copy());
+        owner.setPos(mapA.centerX+5,80,mapA.centerZ+5);owner.setYRot(0);
+        Items.FILLED_MAP.inventoryTick(owner.getInventory().getItem(29),level,owner,null);
+        TrackingMapArrows.updateFrame(frame,List.of(owner,other));
+        owner.setYRot(90);ownerPackets.sent.clear();
+        Items.FILLED_MAP.inventoryTick(owner.getInventory().getItem(29),level,owner,null);
+        TrackingMapArrows.updateFrame(frame,List.of(owner,other));
+        require(ownerPackets.sent.stream().filter(ClientboundMapItemDataPacket.class::isInstance)
+                        .map(ClientboundMapItemDataPacket.class::cast).filter(packet->packet.mapId().id()==mapAId)
+                        .flatMap(packet->packet.decorations().orElse(List.of()).stream())
+                        .anyMatch(marker->marker.type().equals(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.PLAYER)&&marker.rot()==4),
+                "native white player pointer rotates immediately alongside personal tracking pointers");
+        ownerPackets.sent.clear();
+        TrackingMapArrows.updateFrame(frame, List.of(owner, other));
+        require(ownerPackets.sent.stream().filter(ClientboundMapItemDataPacket.class::isInstance)
+                        .map(ClientboundMapItemDataPacket.class::cast)
+                        .noneMatch(packet -> packet.mapId().id() == mapAId),
+                "unchanged native frame pointers do not resend packets");
+        mapA.removedFromFrame(frame.getPos(),frame.getId());
+        } finally { mapA.setColor(0,0,before);owner.getInventory().setItem(29,oldMapSlot);
+            owner.setPos(oldMarkerPosition);owner.setYRot(oldMarkerYaw); }
         var unrelated = TrackingMapArrows.arrows(mapB, List.of(target));
         require(unrelated.isEmpty(), "target outside a map gets no edge pointer on that map");
         var otherDimension = new SurveillanceCameras.Link("probe", UUID.randomUUID(), target.name(),

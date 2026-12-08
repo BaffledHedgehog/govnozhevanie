@@ -10,7 +10,7 @@ layout(location = 0) out vec4 fragColor;
 void main() {
     ivec2 pixel = ivec2(gl_FragCoord.xy);
     vec4 scene = texelFetch(SceneSampler, pixel, 0);
-    vec3 bloom = texture(BloomSampler, gl_FragCoord.xy / vec2(textureSize(SceneSampler, 0))).rgb;
+    vec4 bloom = texture(BloomSampler, gl_FragCoord.xy / vec2(textureSize(SceneSampler, 0)));
     int id = laser_scene_id(scene.rgb);
     float strength = laser_scene_rgb(scene.rgb).r;
     bool taggedSurface = texelFetch(DepthSampler, pixel, 0).r > 0.0
@@ -34,7 +34,7 @@ void main() {
         else scene.rgb = vec3(strength);
     }
     float alpha = taggedSurface ? 1.0 : scene.a;
-    vec3 glow = clamp(bloom * 2.0, 0.0, 1.0);
+    vec3 glow = bloom.rgb * bloom.a;
     // Screen blend adds colored light without washing the beam or its hue to white.
     fragColor = vec4(1.0 - (1.0 - scene.rgb) * (1.0 - glow), alpha);
 }

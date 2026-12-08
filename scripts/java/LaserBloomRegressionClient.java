@@ -12,7 +12,7 @@ import java.util.*;
 /** Framebuffer captures only; does not activate a window or inject operating-system input. */
 public final class LaserBloomRegressionClient implements ClientModInitializer {
     private final Path work=Path.of(System.getProperty("gv2.bloomWork"));
-    private final String[] scenes={"mid","near","far","oblique","glass","covered","negative","thunder-in","thunder-out"};
+    private final String[] scenes=System.getProperty("gv2.bloomScenes","natural,mid,near,dark,far,oblique,seam,vertical,glass,covered,negative,thunder-in,thunder-out").split(",");
     private int ticks,stage,age,authAge;private boolean auth,done;
     private final Map<String,Object> results=new LinkedHashMap<>();
     private net.minecraft.client.resources.sounds.SoundInstance thunder;private int thunderCount;private float thunderRange;
@@ -28,12 +28,21 @@ public final class LaserBloomRegressionClient implements ClientModInitializer {
         if(++authAge<50)return;
         int index=stage/3; if(index>=scenes.length){finish(mc,null);return;}
         String scene=scenes[index];
-        if(stage%3==0){GameRenderer.END_OF_FRAME_POST_EFFECT=scene.equals("negative")?Identifier.fromNamespaceAndPath("gv2_bloom_server","mask"):Identifier.withDefaultNamespace("end_of_frame");Files.writeString(work.resolve("request.txt"),scene);stage++;age=0;return;}
+        if(stage%3==0){if(scene.equals("natural"))results.put("natural_post_effect",String.valueOf(GameRenderer.END_OF_FRAME_POST_EFFECT));else GameRenderer.END_OF_FRAME_POST_EFFECT=scene.equals("negative")?Identifier.fromNamespaceAndPath("gv2_bloom_server","mask"):Identifier.withDefaultNamespace("end_of_frame");Files.writeString(work.resolve("request.txt"),scene);stage++;age=0;return;}
         if(!Files.exists(work.resolve("ready.txt"))||!Files.readString(work.resolve("ready.txt")).equals(scene))return;
-        Vec3 delta=new Vec3(0,202.5,12).subtract(mc.player.getEyePosition());
+        Vec3 look=scene.equals("seam")?new Vec3(2000,206,16):scene.equals("vertical")?new Vec3(0,203,12):new Vec3(0,202.5,12);
+        Vec3 delta=look.subtract(mc.player.getEyePosition());
         mc.player.setYRot((float)Math.toDegrees(Math.atan2(-delta.x,delta.z)));mc.player.setXRot((float)-Math.toDegrees(Math.atan2(delta.y,delta.horizontalDistance())));mc.player.setOldRot();
         if(++age<35)return;
         if(stage%3==1){
+            if(scene.equals("natural")){
+                var displays=new ArrayList<String>();
+                for(var entity:mc.level.entitiesForRendering())if(entity instanceof net.minecraft.world.entity.Display.ItemDisplay display&&display.itemRenderState()!=null){
+                    var item=display.itemRenderState().itemStack();
+                    displays.add(item.get(net.minecraft.core.component.DataComponents.ITEM_MODEL)+" "+item.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA));
+                }
+                results.put("display_materials",displays);
+            }
             if(scene.equals("thunder-in")){
                 if(thunder==null||thunderCount!=1||thunder.getVolume()!=10000||!mc.getSoundManager().isActive(thunder))throw new AssertionError("thunder not active/audible at 999 blocks");
                 results.put("thunder",Map.of("volume",thunder.getVolume(),"range",thunderRange,"active",true,"distance",mc.player.position().distanceTo(new Vec3(thunder.getX(),thunder.getY(),thunder.getZ()))));
