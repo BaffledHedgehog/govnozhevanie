@@ -115,12 +115,13 @@ public final class MagicProtectionProbe implements ModInitializer {
         require(AdvancedEnchantmentResistance.scale(victim)==1,"held enchanted armor supplies no protection");victim.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
         victim.setItemSlot(EquipmentSlot.CHEST,new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.CHEST)));
         victim.setItemSlot(EquipmentSlot.HEAD,enchanted(Items.IRON_HELMET,4));
-        require(close(AdvancedEnchantmentResistance.scale(victim),.4F),"advanced intrinsic twenty percent plus four enchantment levels gives sixty percent resistance");
+        require(close(AdvancedEnchantmentResistance.scale(victim),.6F),"advanced armor adds no resistance to the forty percent from Magic Protection IV");
         for(var slot:SLOTS)victim.setItemSlot(slot,new ItemStack(Content.ADVANCED_ARMOR.get(slot)));
+        require(AdvancedEnchantmentResistance.scale(victim)==1,"full unenchanted advanced armor has no intrinsic enchantment resistance");
         victim.getItemBySlot(EquipmentSlot.HEAD).enchant(magic,1);
-        require(close(AdvancedEnchantmentResistance.scale(victim),.1F),"full advanced armor plus Magic Protection I gives ninety percent resistance");
+        require(close(AdvancedEnchantmentResistance.scale(victim),.9F),"full advanced armor plus Magic Protection I gives only ten percent resistance");
         victim.getItemBySlot(EquipmentSlot.HEAD).enchant(magic,2);
-        require(AdvancedEnchantmentResistance.scale(victim)==0,"combined intrinsic and enchantment protection is capped at one hundred percent");
+        require(close(AdvancedEnchantmentResistance.scale(victim),.8F),"Magic Protection II gives only twenty percent resistance on advanced armor");
         equip(new int[]{4,4,2,0});reset();var wand=new ItemStack(Content.BLOOD_WAND);wand.enchant(power,2);
         var circleSource=BloodWandItem.damageSource(player,wand);
         float expected=CombatRules.getDamageAfterAbsorb(victim,7,circleSource,victim.getArmorValue(),(float)victim.getAttributeValue(Attributes.ARMOR_TOUGHNESS));

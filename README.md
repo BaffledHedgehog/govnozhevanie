@@ -121,11 +121,11 @@ SavedData хранит завершённые области и защищает
 блоку (например, покраска строки таблички) остаются отдельными интеракциями.
 
 Продвинутая броня имеет в 2,5 раза больше прочности, чем стальная, и сохраняет
-её дополнительную защиту от снарядов: 10% за часть, до 40%. Каждая правильно
-надетая часть уменьшает добавку входящих атак от зачарований на 20%, до 80%:
-урон, отбрасывание и длительность зачарованного поджигания. Базовые значения
-атак не меняются. То же разделение применяется к багровому жезлу и скипетру
-доброй воли. Проверки: `python scripts/check-content-edges.py armor-resistance`.
+её дополнительную защиту от снарядов: 10% за часть, до 40%. Шанс переноса урона
+при включённой способности: шлем 3%, нагрудник 8%, поножи 7%, ботинки 2%,
+в сумме до 20%. Сопротивление бонусам вражеских чар даёт зачарование
+«Защита от магии», сама броня его не добавляет.
+Проверки: `python scripts/check-content-edges.py armor-resistance`.
 
 ## Сильное отбрасывание игроков
 
@@ -578,7 +578,7 @@ Phaseleon fading at five to seven blocks no longer sets vanilla glowing. Real-cl
 
 Advanced helmet, chestplate, leggings, boots and the configurator unlock together through the excellent-microcircuit discovery advancement. Armor retains steel defense, toughness, knockback resistance, durability, repair material, fire resistance and projectile reduction, with gold armor enchantability. Native table selection and anvil equal-level upgrades use twice each enchantment's normal cap only for these pieces. All anvil inputs, including ordinary gear and books, preserve already higher enchantment levels.
 
-Magic Protection I–IV uses Projectile Protection's native weight, costs, armor slots and acquisition pools, including mob equipment. It conflicts with Protection, Fire Protection, Blast Protection and Projectile Protection. Each worn level removes 10% of enchantment-added combat values through the same calculation as advanced armor; level IV removes 40%, nine total levels remove 90%, and ten total levels remove the whole enchantment contribution while preserving the unenchanted base. Advanced armor's intrinsic 20% per piece adds to this percentage, capped at 100%. Held armor does not contribute.
+Magic Protection I–IV uses Projectile Protection's native weight, costs, armor slots and acquisition pools, including mob equipment. It conflicts with Protection, Fire Protection, Blast Protection and Projectile Protection. Each worn level removes 10% of enchantment-added combat values; level IV removes 40%, nine total levels remove 90%, and ten total levels remove the whole enchantment contribution while preserving the unenchanted base. Advanced armor receives this resistance only from the enchantment itself. Held armor does not contribute.
 
 Beyond 10,000 blocks, newly generated mob armor samples native enchanting costs from 1 to 30
 before applying the existing distance-based level curve. A fixed level-30 selection almost

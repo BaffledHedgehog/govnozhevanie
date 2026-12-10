@@ -63,7 +63,7 @@ public final class AdvancedArmor {
             result.put(slot,Content.item("advanced_"+name,p->new Piece(Content.withDescriptions(
                     SteelEquipment.armor(p,type,material).durability(durability).component(Content.ADVANCED_ARMOR_SETTINGS,Settings.DEFAULT),
                     "item.govnoshevanie2.advanced_armor.description","item.govnoshevanie2.advanced_armor.description.2",
-                    "item.govnoshevanie2.steel_armor.description","item.govnoshevanie2.advanced_armor.description.3",
+                    "item.govnoshevanie2.steel_armor.description","item.govnoshevanie2.advanced_"+name+".transfer_chance",
                     "item.govnoshevanie2.advanced_armor.description.4"),client,slot)));
         }
         return Map.copyOf(result);

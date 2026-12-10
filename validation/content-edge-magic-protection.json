@@ -1,6 +1,6 @@
 {
-  "error": "",
   "status": "PASS",
+  "error": "",
   "checks": [
     "all native weight, levels, costs, supported items and slot rules match Projectile Protection",
     "natural levels I-IV and weight five",
@@ -142,12 +142,13 @@
     "unenchanted damage never reduced by Magic Protection: 1000",
     "native melee damage matches resisted enchantment contribution: 1000",
     "held enchanted armor supplies no protection",
-    "advanced intrinsic twenty percent plus four enchantment levels gives sixty percent resistance",
-    "full advanced armor plus Magic Protection I gives ninety percent resistance",
-    "combined intrinsic and enchantment protection is capped at one hundred percent",
+    "advanced armor adds no resistance to the forty percent from Magic Protection IV",
+    "full unenchanted advanced armor has no intrinsic enchantment resistance",
+    "full advanced armor plus Magic Protection I gives only ten percent resistance",
+    "Magic Protection II gives only twenty percent resistance on advanced armor",
     "actual blood-wand circle keeps seven base damage while fully blocking Power bonus",
     "ordinary magic damage without an enchantment contribution is unchanged"
   ],
-  "tested_mod_sha256": "3be3c12253b530982153e1e837cdc22b13fbf16cb26c27eb853a9fb9db92f5cc",
+  "tested_mod_sha256": "ddff96cceb9ca1cc0c27edb0089f2845a3a6ce05ebc34c06525b9c8bcd13606f",
   "world_and_ledger_saved": true
 }

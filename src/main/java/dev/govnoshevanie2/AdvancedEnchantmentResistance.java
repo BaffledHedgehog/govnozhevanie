@@ -19,22 +19,10 @@ import net.minecraft.world.level.Level;
 public final class AdvancedEnchantmentResistance {
     private AdvancedEnchantmentResistance() {}
 
-    public static int wornPieces(Entity entity) {
-        if (!(entity instanceof net.minecraft.world.entity.LivingEntity living)) return 0;
-        return isPiece(living.getItemBySlot(EquipmentSlot.HEAD), EquipmentSlot.HEAD)
-                + isPiece(living.getItemBySlot(EquipmentSlot.CHEST), EquipmentSlot.CHEST)
-                + isPiece(living.getItemBySlot(EquipmentSlot.LEGS), EquipmentSlot.LEGS)
-                + isPiece(living.getItemBySlot(EquipmentSlot.FEET), EquipmentSlot.FEET);
-    }
-
-    private static int isPiece(ItemStack stack, EquipmentSlot slot) {
-        return stack.getItem() instanceof AdvancedArmor.Piece piece && piece.slot == slot ? 1 : 0;
-    }
-
-    /** Advanced pieces add 20%, worn Magic Protection levels add 10%, capped at full resistance. */
+    /** Only worn Magic Protection levels add resistance: 10% per level, capped at 100%. */
     public static float scale(Entity entity) {
         if (!(entity instanceof net.minecraft.world.entity.LivingEntity living)) return 1;
-        int protection = wornPieces(entity) * 20;
+        int protection = 0;
         var enchantment = living.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Content.MAGIC_PROTECTION);
         for (var slot : EquipmentSlotGroup.ARMOR) {
             protection += Math.min(10, EnchantmentHelper.getItemEnchantmentLevel(enchantment, living.getItemBySlot(slot))) * 10;

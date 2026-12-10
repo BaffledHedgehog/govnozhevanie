@@ -5,7 +5,7 @@
   "text.govnoshevanie2.linked_barrel.connected": "Бочки связаны.",
   "text.govnoshevanie2.linked_barrel.first": "Поставьте вторую связную бочку для соединения.",
   "text.govnoshevanie2.linked_barrel.full": "Содержимое не вмещается. Выбрана новая первая бочка.",
-  "item.govnoshevanie2.advanced_armor.description.3": "Бонусы вражеских чар: -20% за часть, до -80%.",
+  "item.govnoshevanie2.advanced_armor.description.3": "Шанс переноса урона: до 20% с полным комплектом.",
   "item.govnoshevanie2.advanced_armor.description.4": "Прочность на 150% выше стальной брони.",
   "item.govnoshevanie2.advanced_armor_recipe_book": "Продвинутая броня",
   "story.govnoshevanie2.engineer.nether.before": "06.12.2026\nЯ заметил большое скопление металлов у крыши ада с помощью ",
@@ -1473,5 +1473,9 @@
   "block.govnoshevanie2.electric_lamp.description": "Расходует 20 энергии за такт.",
   "block.govnoshevanie2.electric_lamp.description.2": "Освещает область радиусом 200 блоков.",
   "item.govnoshevanie2.electric_lamp_recipe": "Электролампа",
-  "text.govnoshevanie2.reincarnation.ready_charges": " x%s"
+  "text.govnoshevanie2.reincarnation.ready_charges": " x%s",
+  "item.govnoshevanie2.advanced_helmet.transfer_chance": "Шанс переноса урона: 3%.",
+  "item.govnoshevanie2.advanced_chestplate.transfer_chance": "Шанс переноса урона: 8%.",
+  "item.govnoshevanie2.advanced_leggings.transfer_chance": "Шанс переноса урона: 7%.",
+  "item.govnoshevanie2.advanced_boots.transfer_chance": "Шанс переноса урона: 2%."
 }

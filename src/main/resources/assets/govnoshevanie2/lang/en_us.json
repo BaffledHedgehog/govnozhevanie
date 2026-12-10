@@ -5,7 +5,7 @@
   "text.govnoshevanie2.linked_barrel.connected": "Barrels linked.",
   "text.govnoshevanie2.linked_barrel.first": "Place another linked barrel to connect them.",
   "text.govnoshevanie2.linked_barrel.full": "The contents do not fit. A new first barrel is selected.",
-  "item.govnoshevanie2.advanced_armor.description.3": "Hostile enchantment bonuses: -20% per piece, up to -80%.",
+  "item.govnoshevanie2.advanced_armor.description.3": "Damage transfer chance: up to 20% with the full set.",
   "item.govnoshevanie2.advanced_armor.description.4": "150% more durability than steel armor.",
   "item.govnoshevanie2.advanced_armor_recipe_book": "Advanced Armor",
   "story.govnoshevanie2.engineer.nether.before": "06.12.2026\nI noticed a large concentration of metals near the Nether roof using a ",
@@ -1473,5 +1473,9 @@
   "block.govnoshevanie2.electric_lamp.description": "Uses 20 energy per tick.",
   "block.govnoshevanie2.electric_lamp.description.2": "Emits light within a 200 block radius.",
   "item.govnoshevanie2.electric_lamp_recipe": "Electric Lamp",
-  "text.govnoshevanie2.reincarnation.ready_charges": " x%s"
+  "text.govnoshevanie2.reincarnation.ready_charges": " x%s",
+  "item.govnoshevanie2.advanced_helmet.transfer_chance": "Damage transfer chance: 3%.",
+  "item.govnoshevanie2.advanced_chestplate.transfer_chance": "Damage transfer chance: 8%.",
+  "item.govnoshevanie2.advanced_leggings.transfer_chance": "Damage transfer chance: 7%.",
+  "item.govnoshevanie2.advanced_boots.transfer_chance": "Damage transfer chance: 2%."
 }

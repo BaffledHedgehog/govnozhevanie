@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "ddff96cceb9ca1cc0c27edb0089f2845a3a6ce05ebc34c06525b9c8bcd13606f",
+  "full_offline_build": "PASS (contentRulesTest, generationRulesTest, skinRulesTest)",
+  "intrinsic_enchantment_resistance": 0,
+  "magic_protection_resistance_per_level": 0.1,
+  "damage_transfer_percent": {
+    "helmet": 3,
+    "chestplate": 8,
+    "leggings": 7,
+    "boots": 2,
+    "full_set": 20
+  },
+  "checks": {
+    "content-edge-armor-resistance": 152,
+    "content-edge-magic-protection": 146,
+    "content-edge-armor": 9
+  },
+  "reports": [
+    "content-edge-armor-resistance.json",
+    "content-edge-magic-protection.json",
+    "content-edge-armor.json"
+  ],
+  "notes": [
+    "Plain advanced armor is tested against native Sharpness, Power and Knockback at zero through four worn pieces.",
+    "The former 20%-per-piece combat fixtures now explicitly enchant each piece with Magic Protection II; native arrows, wand effects, fire, knockback and sweeping still use the enchantment resistance.",
+    "Armor transfer and reincarnation checks remain unchanged. Translation keys shipped previously are preserved."
+  ],
+  "world_and_ledger_saved": true
+}

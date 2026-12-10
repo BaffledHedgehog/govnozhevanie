@@ -71,15 +71,25 @@ public final class AdvancedArmorEnchantResistanceProbe implements ModInitializer
                     "unenchanted incoming base damage remains unchanged");
             for(int pieces=0;pieces<=4;pieces++){
                 equip(pieces);
+                for(var slot:net.minecraft.world.entity.EquipmentSlotGroup.ARMOR){
+                    var armor=wearer.getItemBySlot(slot);
+                    if(!armor.isEmpty())armor.remove(net.minecraft.core.component.DataComponents.ENCHANTMENTS);
+                }
+                require(AdvancedEnchantmentResistance.scale(wearer)==1
+                                && close(EnchantmentHelper.modifyDamage(level,sword,wearer,melee,base),sharpPlain)
+                                && close(EnchantmentHelper.modifyDamage(level,powerBow,wearer,projectile,base),powerPlain)
+                                && close(EnchantmentHelper.modifyKnockback(level,knockbackSword,wearer,melee,1),knockbackPlain),
+                        "unenchanted advanced armor leaves hostile Sharpness, Power and Knockback unchanged at "+pieces+" pieces");
+                equip(pieces); // Explicit Magic Protection II now supplies the 20% per piece below.
                 float alreadyCriticalAndSprintScaledBase=17.5F;
                 require(EnchantmentHelper.modifyDamage(level,ItemStack.EMPTY,wearer,melee,alreadyCriticalAndSprintScaledBase)==alreadyCriticalAndSprintScaledBase,
                         "unenchanted crit/sprint-scaled damage base is unchanged at "+pieces);
                 require(close(EnchantmentHelper.modifyDamage(level,sword,wearer,melee,base),expected(base,sharpPlain,pieces)),
-                        "Sharpness bonus reduced by 20% per piece; base remains unchanged at "+pieces);
+                        "Magic Protection II reduces Sharpness by 20% per piece; base remains unchanged at "+pieces);
                 require(close(EnchantmentHelper.modifyDamage(level,powerBow,wearer,projectile,base),expected(base,powerPlain,pieces)),
-                        "Power bonus reduced by 20% per piece at "+pieces);
+                        "Magic Protection II reduces Power by 20% per piece at "+pieces);
                 require(close(EnchantmentHelper.modifyKnockback(level,knockbackSword,wearer,melee,1),expected(1,knockbackPlain,pieces)),
-                        "Knockback bonus reduced by 20% per piece at "+pieces);
+                        "Magic Protection II reduces Knockback by 20% per piece at "+pieces);
                 require(close(EnchantmentHelper.modifyFallBasedDamage(level,densityMace,wearer,melee,base),expected(base,densityPlain,pieces)),
                         "Density adds only its armor-scaled damage while base smash remains intact at "+pieces);
                 require(close(EnchantmentHelper.modifyArmorEffectiveness(level,breachMace,wearer,melee,1),1+(breachPlain-1)*(1-.2F*pieces)),
@@ -115,7 +125,7 @@ public final class AdvancedArmorEnchantResistanceProbe implements ModInitializer
             try{
                 target.setPos(8.5,250,8.5);target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);target.setHealth(1000);
                 var slots=new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
-                for(int index=0;index<count;index++)target.setItemSlot(slots[index],new ItemStack(Content.ADVANCED_ARMOR.get(slots[index])));
+                for(int index=0;index<count;index++)target.setItemSlot(slots[index],protectedPiece(slots[index]));
                 shot.setDeltaMovement(1,0,0);shot.igniteForSeconds(100);shot.hit(target);
                 require(Math.abs(target.getRemainingFireTicks()-(enchanted?Math.floor(100*(1-.2F*count)):100))<=1,
                         "actual arrow hit transfers only resisted Flame fire, preserving natural fire: count="+count+" flame="+enchanted);
@@ -279,7 +289,7 @@ public final class AdvancedArmorEnchantResistanceProbe implements ModInitializer
         Cow cow=EntityTypes.COW.create(level,EntitySpawnReason.COMMAND);cow.setPos(x,y,z);cow.setNoAi(true);cow.setNoGravity(true);
         cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);cow.setHealth(1000);
         EquipmentSlot[] slots={EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
-        for(int i=0;i<pieces;i++)cow.setItemSlot(slots[i],new ItemStack(Content.ADVANCED_ARMOR.get(slots[i])));
+        for(int i=0;i<pieces;i++)cow.setItemSlot(slots[i],protectedPiece(slots[i]));
         if(!level.addFreshEntity(cow))throw new AssertionError("could not add loaded cow fixture");return cow;
     }
     private float fireCircle(Cow target,ItemStack wand,float damage,boolean flame,int knockback){
@@ -300,7 +310,12 @@ public final class AdvancedArmorEnchantResistanceProbe implements ModInitializer
     }
     private void equip(int count){
         EquipmentSlot[] slots={EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
-        for(int i=0;i<slots.length;i++)wearer.setItemSlot(slots[i],i<count?new ItemStack(Content.ADVANCED_ARMOR.get(slots[i])):ItemStack.EMPTY);
+        for(int i=0;i<slots.length;i++)wearer.setItemSlot(slots[i],i<count?protectedPiece(slots[i]):ItemStack.EMPTY);
+    }
+    private ItemStack protectedPiece(EquipmentSlot slot){
+        var stack=new ItemStack(Content.ADVANCED_ARMOR.get(slot));
+        stack.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Content.MAGIC_PROTECTION),2);
+        return stack;
     }
     private float expected(float base,float enchanted,int pieces){return base+Math.max(0,enchanted-base)*(1-.2F*pieces);}
     private boolean close(float a,float b){return Math.abs(a-b)<.002F;}
