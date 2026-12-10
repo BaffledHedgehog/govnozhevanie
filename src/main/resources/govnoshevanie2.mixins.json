@@ -265,6 +265,8 @@
     "AdvancedEnchantmentDamageEntityResistanceMixin",
     "AdvancedSweepingEdgeResistanceMixin",
     "AdvancedArmorEnchantmentMixin",
+    "AdvancedGliderDurabilityMixin",
+    "AdvancedGliderUnbreakingMixin",
     "SurveillanceViewMixin$Connection",
     "SurveillanceViewMixin$Presentation",
     "SurveillanceViewMixin$Chunks",

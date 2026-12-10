@@ -44,6 +44,7 @@ public final class AdvancedArmor {
     private static final EquipmentSlot[] SLOTS={EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
     private static final int[] TRANSFER_CHANCE={3,8,7,2};
     private static final ScopedValue<Boolean> TRANSFERRING=ScopedValue.newInstance();
+    private static final ScopedValue<ItemStack> GLIDER_WEAR=ScopedValue.newInstance();
     private static final Map<ServerPlayer,MobEffectInstance> NIGHT_EFFECTS=new WeakHashMap<>();
     private static final Map<ServerPlayer,Hud> HUD=new WeakHashMap<>();
     private static final class Hud { int charges=-1;long seconds=-1; }
@@ -68,6 +69,20 @@ public final class AdvancedArmor {
         return Map.copyOf(result);
     }
     public static boolean isPiece(ItemStack stack){return stack.getItem() instanceof Piece;}
+    /** Scope only native flight wear, leaving ordinary armor damage and its enchantments alone. */
+    public static void gliderWear(ItemStack stack, EquipmentSlot slot, Runnable wear) {
+        if (slot == EquipmentSlot.LEGS && stack.getItem() instanceof Piece piece && piece.slot == slot)
+            ScopedValue.where(GLIDER_WEAR, stack).run(wear);
+        else wear.run();
+    }
+    public static ItemStack gliderUnbreakingTool(ItemStack stack) {
+        if (!GLIDER_WEAR.isBound() || GLIDER_WEAR.get() != stack) return stack;
+        // Evaluate this enchantment's native data with elytra tags, preserving all
+        // components. The real leggings never change item type or armor tags.
+        var tool = new ItemStack(Items.ELYTRA, stack.getCount());
+        tool.applyComponents(stack.getComponents());
+        return tool;
+    }
     public static Settings settings(ItemStack stack){return stack.getOrDefault(Content.ADVANCED_ARMOR_SETTINGS,Settings.DEFAULT);}
     public static boolean enabled(ItemStack stack,Ability ability){return stack.getItem() instanceof Piece piece && ability.supports(piece.slot) && (settings(stack).flags()&ability.bit)!=0;}
     public static boolean equipped(LivingEntity entity,EquipmentSlot slot,Ability ability){var stack=entity.getItemBySlot(slot);return stack.getItem() instanceof Piece piece && piece.slot==slot && enabled(stack,ability);}

@@ -1,0 +1,67 @@
+{
+  "checks": [
+    "phase 0: native wear preserves item and enchantment components",
+    "phase 1: native wear preserves item and enchantment components",
+    "phase 2: native wear preserves item and enchantment components",
+    "phase 3: native wear preserves item and enchantment components",
+    "phase 4: native wear preserves item and enchantment components",
+    "phase 5: native wear preserves item and enchantment components",
+    "phase 6: native wear preserves item and enchantment components",
+    "phase 7: native wear preserves item and enchantment components",
+    "phase 8: native wear preserves item and enchantment components",
+    "phase 9: native wear preserves item and enchantment components",
+    "phase 10: native wear preserves item and enchantment components",
+    "phase 11: native wear preserves item and enchantment components",
+    "phase 12: native wear preserves item and enchantment components",
+    "phase 13: native wear preserves item and enchantment components",
+    "phase 14: native wear preserves item and enchantment components",
+    "phase 15: native wear preserves item and enchantment components",
+    "Unbreaking 0: flight wear matches native elytra: 512/512 versus 512",
+    "Unbreaking 0: ordinary armor wear stays vanilla: 512/512 versus 512",
+    "Unbreaking 1: flight wear matches native elytra: 241/512 versus 241",
+    "Unbreaking 1: ordinary armor wear stays vanilla: 404/512 versus 404",
+    "Unbreaking 3: flight wear matches native elytra: 122/512 versus 122",
+    "Unbreaking 3: ordinary armor wear stays vanilla: 344/512 versus 344",
+    "Unbreaking 6: flight wear matches native elytra: 57/512 versus 57",
+    "Unbreaking 6: ordinary armor wear stays vanilla: 325/512 versus 325",
+    "unenchanted flight always wears the item and native level-six elytra reduce wear",
+    "disabled glider does not consume flight durability",
+    "native flight wear cadence is unchanged before tick twenty",
+    "native twentieth flight tick consumes one unenchanted durability",
+    "gliding stops at the last durability point without destroying the armor",
+    "creative gliding does not consume durability",
+    "glider setting and component remain enabled after wear processing"
+  ],
+  "count_order": "elytra flight, advanced flight, advanced armor wear, vanilla armor wear",
+  "samples_per_case": 512,
+  "wear": {
+    "0": [
+      512,
+      512,
+      512,
+      512
+    ],
+    "1": [
+      241,
+      241,
+      404,
+      404
+    ],
+    "3": [
+      122,
+      122,
+      344,
+      344
+    ],
+    "6": [
+      57,
+      57,
+      325,
+      325
+    ]
+  },
+  "status": "PASS",
+  "failures": [],
+  "tested_mod_sha256": "a76ed85673ae637aaf51929d6b7c9648ddf3653248625cce7f0f79975bb4f7e4",
+  "world_and_ledger_saved": true
+}
