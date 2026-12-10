@@ -262,7 +262,13 @@ public final class MobEquipmentScaling {
                     && slot != EquipmentSlot.FEET && slot != EquipmentSlot.MAINHAND && slot != EquipmentSlot.OFFHAND) continue;
             ItemStack stack = mob.getItemBySlot(slot);
             if (stack.isEmpty() || !isEnchantableMobEquipment(stack)) continue;
-            ItemStack enchanted = EnchantmentHelper.enchantItem(mob.getRandom(), stack, cost,
+            // A fixed level-30 roll almost excludes Magic/Projectile Protection:
+            // their native cost windows end below the modified level-30 power.
+            // Beyond 10k the selected levels are raised separately, so sample the
+            // native armor options across all costs without weakening those levels.
+            int selectionCost = distance > MobDistanceCurve.IRON_ANCHOR && armorItemTier(stack.getItem()) >= 0
+                    ? 1 + mob.getRandom().nextInt(cost) : cost;
+            ItemStack enchanted = EnchantmentHelper.enchantItem(mob.getRandom(), stack, selectionCost,
                     mob.registryAccess(), Optional.empty());
             if (distance > MobDistanceCurve.IRON_ANCHOR) raiseSelectedEnchantmentLevels(enchanted, distance, levelRoll);
             if (!enchanted.isEmpty() && enchanted.has(DataComponents.ENCHANTMENTS))

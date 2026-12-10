@@ -1,4 +1,6 @@
 {
+  "status": "PASS",
+  "error": "",
   "checks": [
     "vanilla test dimensions are loaded",
     "required vanilla skeleton type exists: skeleton",
@@ -362,8 +364,6 @@
     "zombie fixture entity is created",
     "native equipment drop did not retain at least half durability"
   ],
-  "error": "",
-  "status": "PASS",
-  "tested_mod_sha256": "11703eb07a7777f3a68810b67f8870a5c91828ce4fbe1472bce8ee30623e6fa5",
+  "tested_mod_sha256": "3be3c12253b530982153e1e837cdc22b13fbf16cb26c27eb853a9fb9db92f5cc",
   "world_and_ledger_saved": true
 }

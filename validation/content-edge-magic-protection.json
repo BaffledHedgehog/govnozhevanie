@@ -1,5 +1,6 @@
 {
   "error": "",
+  "status": "PASS",
   "checks": [
     "all native weight, levels, costs, supported items and slot rules match Projectile Protection",
     "natural levels I-IV and weight five",
@@ -147,7 +148,6 @@
     "actual blood-wand circle keeps seven base damage while fully blocking Power bonus",
     "ordinary magic damage without an enchantment contribution is unchanged"
   ],
-  "status": "PASS",
-  "tested_mod_sha256": "3ffe5230637fb8cb3100521d0ca892eb9cbd04a93de2704ad617062694641d1f",
+  "tested_mod_sha256": "3be3c12253b530982153e1e837cdc22b13fbf16cb26c27eb853a9fb9db92f5cc",
   "world_and_ledger_saved": true
 }

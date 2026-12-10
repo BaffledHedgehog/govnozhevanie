@@ -590,7 +590,9 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
     }
 
     private static int baseExperience(Zombie mob, ServerLevel level) {
-        return ((dev.govnoshevanie2.probe.mixin.MobEquipmentDropAccess) mob).gv2$baseExperienceReward(level);
+        // Gear scaling now wraps the final reward, covering species overrides and
+        // equipment removed during death. The base-only invoker bypasses that hook.
+        return mob.getExperienceReward(level, null);
     }
 
     private static void addHeavyNativeEnchants(Zombie zombie, ServerLevel level) {

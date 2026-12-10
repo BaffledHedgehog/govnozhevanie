@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "3be3c12253b530982153e1e837cdc22b13fbf16cb26c27eb853a9fb9db92f5cc",
+  "build": "Full offline build passed, including contentRulesTest, generationRulesTest and skinRulesTest.",
+  "sampling": "256 deterministic zombie loadouts per dimension/distance; 2,048 mobs on each compared build; at most 32 untracked test mobs per server tick. Sample frequencies are not fixed spawn probabilities.",
+  "cause": "Native level-30 selection almost starved Magic and Projectile Protection; their tags and definitions were correct.",
+  "fix": "Beyond 10,000 blocks, armor selects native enchants using costs 1-30 before applying the existing distance level curve. Existing equipment is not rerolled.",
+  "near_origin_and_exact_10000_distribution": "All recorded counts match the baseline exactly.",
+  "comparison": [
+    {
+      "dimension": "minecraft:overworld",
+      "distance": 50000,
+      "armor_pieces": 1024,
+      "magic_before": 2,
+      "magic_after": 136,
+      "projectile_before": 1,
+      "projectile_after": 121
+    },
+    {
+      "dimension": "minecraft:overworld",
+      "distance": 100000,
+      "armor_pieces": 1024,
+      "magic_before": 2,
+      "magic_after": 136,
+      "projectile_before": 1,
+      "projectile_after": 121
+    },
+    {
+      "dimension": "minecraft:the_nether",
+      "distance": 50000,
+      "armor_pieces": 1024,
+      "magic_before": 2,
+      "magic_after": 136,
+      "projectile_before": 1,
+      "projectile_after": 121
+    },
+    {
+      "dimension": "minecraft:the_nether",
+      "distance": 100000,
+      "armor_pieces": 1024,
+      "magic_before": 2,
+      "magic_after": 136,
+      "projectile_before": 1,
+      "projectile_after": 121
+    }
+  ],
+  "checks": {
+    "availability": 8,
+    "magic_acquisition_and_damage": 145,
+    "mob_gear_drop_and_experience": 361
+  },
+  "fixture_note": "The equipment XP regression now calls the final native getExperienceReward path. Its old base-only invoker bypassed the XP hook introduced in an earlier patch; production XP code is unchanged.",
+  "world_and_ledger_saved": true,
+  "reports": [
+    "content-edge-magic-availability-baseline.json",
+    "content-edge-magic-availability.json",
+    "content-edge-magic-protection.json",
+    "content-edge-mob-equipment.json"
+  ]
+}
