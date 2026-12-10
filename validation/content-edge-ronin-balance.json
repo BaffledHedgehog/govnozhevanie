@@ -1,5 +1,6 @@
 {
   "status": "PASS",
+  "error": "",
   "checks": [
     "fresh Ronin has 240 HP",
     "ordinary attack modifier is thirty percent and never stacks on retracking",
@@ -14,7 +15,6 @@
     "native dash begins with rectangle warning",
     "actual three-tick dash deals twenty damage once"
   ],
-  "error": "",
-  "tested_mod_sha256": "4ecc0de90070a24ea44e3ec3e3e96446f611fcc846ae5b070425f15095823f6a",
+  "tested_mod_sha256": "70dbcc5b8d4abd1a1228dc383b3f25a70dba4734cdd11f3ea137f3ddd0fc503c",
   "world_and_ledger_saved": true
 }

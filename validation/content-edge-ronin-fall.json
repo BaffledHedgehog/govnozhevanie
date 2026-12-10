@@ -1,0 +1,20 @@
+{
+  "error": "",
+  "checks": [
+    "exactly ten blocks does not trigger an early teleport",
+    "more than ten blocks returns to the heightmap surface",
+    "recovery clears accumulated fall and downward momentum",
+    "an empty column returns to the cached safe ground",
+    "native impact hook catches a landing before the next AI tick",
+    "void damage recovers a loaded Ronin to safe ground without health loss; hp=240.0 pos=(158.65707404666045, 80.0, 192.0414093708033) fall=0.0",
+    "fall recovery cancels the old dash trajectory",
+    "recovery preserves the combat target",
+    "ordinary Endermen retain native fall damage",
+    "native falling Ronin loses no health",
+    "real gravity returns Ronin to the surface after ten blocks",
+    "fall recovery happens before a long fall can reach the void"
+  ],
+  "status": "PASS",
+  "tested_mod_sha256": "70dbcc5b8d4abd1a1228dc383b3f25a70dba4734cdd11f3ea137f3ddd0fc503c",
+  "world_and_ledger_saved": true
+}

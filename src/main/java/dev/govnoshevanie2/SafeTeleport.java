@@ -46,7 +46,7 @@ public final class SafeTeleport {
                 if (travelSquared > radiusSquared || travelSquared < minimumTravel * minimumTravel) continue;
                 if (avoid != null && destination.distanceToSqr(avoid.position())
                         < minimumAvoidDistance * minimumAvoidDistance) continue;
-                if (isSafe(level, entity, destination, originBox, originSeesSky)) return destination;
+                if (isSafe(level, entity, destination, originBox, originSeesSky, true)) return destination;
             }
         }
         return null;
@@ -56,11 +56,16 @@ public final class SafeTeleport {
     public static boolean isSafe(ServerLevel level, LivingEntity entity, Vec3 destination) {
         AABB originBox = entity.getBoundingBox();
         return allTouchedChunksLoaded(level, originBox) && isSafe(level, entity, destination, originBox,
-                level.canSeeSky(entity.blockPosition()));
+                level.canSeeSky(entity.blockPosition()), true);
+    }
+
+    /** Emergency landing may cross a cave roof or return from below an End island. */
+    public static boolean isSafeLanding(ServerLevel level, LivingEntity entity, Vec3 destination) {
+        return isSafe(level, entity, destination, entity.getBoundingBox(), false, false);
     }
 
     private static boolean isSafe(ServerLevel level, LivingEntity entity, Vec3 destination, AABB originBox,
-                                  boolean originSeesSky) {
+                                  boolean originSeesSky, boolean matchSky) {
         BlockPos feet = BlockPos.containing(destination), floor = feet.below();
         if (!level.getWorldBorder().isWithinBounds(feet) || !level.getWorldBorder().isWithinBounds(floor)) return false;
         if (destination.y < level.dimensionType().minY() || destination.y + entity.getBbHeight()
@@ -71,7 +76,7 @@ public final class SafeTeleport {
         Vec3 origin = entity.position();
         AABB box = originBox.move(destination.x - origin.x, destination.y - origin.y, destination.z - origin.z);
         return level.getWorldBorder().isWithinBounds(box) && allTouchedChunksLoaded(level, box)
-                && bodyIsClear(level, box) && level.canSeeSky(feet) == originSeesSky && level.noCollision(entity, box);
+                && bodyIsClear(level, box) && (!matchSky || level.canSeeSky(feet) == originSeesSky) && level.noCollision(entity, box);
     }
 
     private static boolean allTouchedChunksLoaded(ServerLevel level, AABB box) {

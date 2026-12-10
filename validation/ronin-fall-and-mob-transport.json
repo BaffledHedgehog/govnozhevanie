@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "build": "powershell -NoProfile -File scripts/build.ps1 -Offline",
+  "tested_mod_sha256": "70dbcc5b8d4abd1a1228dc383b3f25a70dba4734cdd11f3ea137f3ddd0fc503c",
+  "native_server_checks": {
+    "ronin-fall": 12,
+    "mob-transport": 14,
+    "ronin-balance": 12
+  },
+  "total_checks": 38,
+  "scope": [
+    "Fall threshold 10/10.01, empty-column cached landing, native landing-damage hook, void damage, target preservation and cancellation of stale dash trajectory.",
+    "Real native gravity with AI enabled returns Ronin to safe ground without health loss.",
+    "Actual native passenger ticks in boats and furnace minecarts; jump exits, zombie teleport, Ronin teleport and dash preparation, idle Ronin no invented target, clones no teleport, unchanged vanilla cow passengers.",
+    "Existing Ronin health, normal attack, execution and dash damage regressions.",
+    "Searches are bounded to loaded landing columns; absent safe terrain causes a bounded retry while fall/void damage is suppressed."
+  ],
+  "real_client_run": false,
+  "world_and_ledger_saved": true
+}

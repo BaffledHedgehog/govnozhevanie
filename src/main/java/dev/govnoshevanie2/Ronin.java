@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -16,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -33,6 +35,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -98,8 +101,13 @@ public final class Ronin {
     public static void initialize() {
         PolymerEntityUtils.registerPolymerEntityConstructor(EntityTypes.ENDERMAN,
                 entity -> isRonin(entity) ? new RoninPresentation(entity) : null);
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim,source,amount)->
-                !(source.getEntity() instanceof Enderman owner) || !isRonin(owner) || canDamage(victim));
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim,source,amount)-> {
+            if (source.is(DamageTypes.FELL_OUT_OF_WORLD) && victim instanceof Enderman owner
+                    && isRonin(owner) && !isClone(owner)) {
+                recoverFallDamage(owner, Math.max(11, owner.fallDistance)); return false;
+            }
+            return !(source.getEntity() instanceof Enderman owner) || !isRonin(owner) || canDamage(victim);
+        });
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, damage, blocked) -> {
             if (damage > 0 && !blocked && victim instanceof Enderman enderman && !isClone(enderman)) {
                 var state = state(enderman);
@@ -200,6 +208,25 @@ public final class Ronin {
         var state = state(entity);
         if (state != null) state.tick();
     }
+    public static boolean recoverFallDamage(LivingEntity entity, double distance) {
+        if (!(entity instanceof Enderman owner) || !isRonin(owner) || isClone(owner) || distance <= 10) return false;
+        var state = state(owner);
+        if (state == null) { prepareTracking(owner); state = state(owner); }
+        if (state != null) state.recoverFall(distance);
+        return true;
+    }
+    public static void escapeTransport(Enderman owner) {
+        var state = state(owner);
+        if (state == null) { prepareTracking(owner); state = state(owner); }
+        owner.stopRiding();
+        if (state == null) return;
+        LivingEntity target = validTarget(state.target, owner) ? state.target : owner.getTarget();
+        if (validTarget(target, owner)) { state.acquire(target); state.beginDash(false); }
+        else {
+            var destination = SafeTeleport.find((ServerLevel) owner.level(), owner, 10, 2, null, 0);
+            if (destination != null) state.teleport(destination);
+        }
+    }
     static void smoke(Enderman clone) {
         var level = (ServerLevel) clone.level();
         var random = clone.getRandom();
@@ -259,6 +286,8 @@ public final class Ronin {
         private Vec3 stormOrigin;
         private int emitted;
         private double orbitAngle;
+        private Vec3 safeGround;
+        private int fallRetry;
         State(Enderman owner) { this.owner = owner; level = (ServerLevel) owner.level();target=EntityReference.getLivingEntity(owner.getPersistentAngerTarget(),level); }
         void acquire(LivingEntity attacker){
             target=attacker;owner.setTarget(attacker);
@@ -288,7 +317,13 @@ public final class Ronin {
             }
         }
         void tick() {
-            if (!owner.isAlive() || owner.isNoAi()) return;
+            if (!owner.isAlive()) return;
+            if (!isClone(owner)) {
+                if (fallRetry > 0) fallRetry--;
+                if (owner.onGround() && SafeTeleport.isSafeLanding(level, owner, owner.position())) safeGround = owner.position();
+                if (recoverFall(owner.fallDistance)) return;
+            }
+            if (owner.isNoAi()) return;
             if (isClone(owner)) {
                 UUID parent = ((AttachmentTarget) owner).getAttached(CLONE_OWNER);
                 if (STANDALONE_CLONE.equals(parent)) return;
@@ -433,8 +468,39 @@ public final class Ronin {
         }
         private boolean teleport(Vec3 destination) {
             intentionalTeleport = true;
-            try { return owner.teleport(destination.x, destination.y, destination.z); }
+            try {
+                boolean moved = owner.teleport(destination.x, destination.y, destination.z);
+                if (moved && SafeTeleport.isSafeLanding(level, owner, owner.position())) safeGround = owner.position();
+                return moved;
+            }
             finally { intentionalTeleport = false; }
+        }
+        private boolean recoverFall(double distance) {
+            if (distance <= 10 || fallRetry > 0) return false;
+            fallRetry = 10;
+            Vec3 destination = recoverySurface(owner.position());
+            if (destination == null && safeGround != null && SafeTeleport.isSafeLanding(level, owner, safeGround)) destination = safeGround;
+            if (destination == null && validTarget(target, owner)) destination = recoverySurface(target.position());
+            for (int radius = 2; destination == null && radius <= 16; radius *= 2) {
+                for (int i = 0; destination == null && i < 8; i++) {
+                    double angle = i * Math.PI / 4;
+                    destination = recoverySurface(owner.position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius));
+                }
+            }
+            if (destination == null || !teleport(destination)) return false;
+            owner.resetFallDistance(); owner.setDeltaMovement(Vec3.ZERO); owner.getNavigation().stop(); fallRetry = 0;
+            if (phase == Phase.DASH || phase == Phase.DASH_CHARGE) {
+                if (validTarget(target, owner)) beginMelee(recoveryDash); else enter(Phase.IDLE);
+            }
+            return true;
+        }
+        private Vec3 recoverySurface(Vec3 at) {
+            var pos = BlockPos.containing(at);
+            var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+            if (chunk == null) return null;
+            int y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX() & 15, pos.getZ() & 15) + 1;
+            var destination = new Vec3(at.x, y, at.z);
+            return SafeTeleport.isSafeLanding(level, owner, destination) ? destination : null;
         }
         private void spawnClone(RoninClones.Group group) {
             var clone = EntityTypes.ENDERMAN.create(level, EntitySpawnReason.MOB_SUMMONED);

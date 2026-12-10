@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "checks": [
+    "combat variant escaped entity.minecraft.creeper ticks=5 pos=(434.90547124990474, 251.1661093118376, 435.6666618733882) motion=(0.0796328670324959, 0.083077829901502, -0.020742334658913307) vehicle=null",
+    "combat variant escaped entity.minecraft.wither_skeleton ticks=5 pos=(437.90281244358573, 251.1661093118376, 435.706935626054) motion=(0.07911068853004014, 0.083077829901502, -0.02265252566979026) vehicle=null",
+    "combat variant escaped entity.minecraft.zombie ticks=5 pos=(433.5, 250.0, 445.5) motion=(0.0, -0.0784000015258789, 0.0) vehicle=null",
+    "phaseleon actually teleports out of transport",
+    "shadow clone jumps out without teleporting",
+    "combat variant escaped entity.minecraft.creeper ticks=5 pos=(434.19598360269816, 251.1661093118376, 438.7883322387817) motion=(-0.059707555955498294, 0.083077829901502, 0.056627252456203224) vehicle=null",
+    "combat variant escaped entity.minecraft.wither_skeleton ticks=5 pos=(437.5394903423888, 251.1661093118376, 438.08286457521893) motion=(0.007755738995677469, 0.083077829901502, -0.08192366246420175) vehicle=null",
+    "combat variant escaped entity.minecraft.zombie ticks=5 pos=(433.5, 250.0, 432.5) motion=(0.0, -0.0784000015258789, 0.0) vehicle=null",
+    "phaseleon actually teleports out of transport",
+    "shadow clone jumps out without teleporting",
+    "targeted Ronin dismounts and starts DASH_CHARGE",
+    "targeted Ronin teleports before preparing its dash",
+    "targetless Ronin dismounts without inventing a target",
+    "vanilla controls remain mounted in boat and furnace minecart"
+  ],
+  "errors": [],
+  "error": "",
+  "tested_mod_sha256": "70dbcc5b8d4abd1a1228dc383b3f25a70dba4734cdd11f3ea137f3ddd0fc503c",
+  "world_and_ledger_saved": true
+}
