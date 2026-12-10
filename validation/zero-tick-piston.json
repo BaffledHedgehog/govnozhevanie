@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "28f910d84005f867769aa9455ec45f294e3923aff7726faeb18f2040b3073366",
+  "build": {
+    "command": "powershell -NoProfile -File scripts/build.ps1 -Offline",
+    "status": "PASS",
+    "includes": [
+      "contentRulesTest",
+      "generationRulesTest",
+      "skinRulesTest"
+    ]
+  },
+  "reproduction": "On the prior build, stone has a client mover before the same-tick type-2 retraction; lodestone, compact steel and a furnace do not. All three are repaired on this build.",
+  "native_fixture": "Power is removed after the native extension event, scheduling a native type-2 retraction in the same runBlockEvents loop. The fixture verifies both events have the same gameTime.",
+  "client_cases_passed": 5,
+  "native_interaction_checks_passed": 5,
+  "inventory": "Furnace input 17 raw iron and output 3 copper ingots survive the zero-tick movement.",
+  "scope": "Vanilla renderer on a separate non-input desktop. Diagnostic hooks observe packet handling; they do not change client blocks or movement. The framebuffer image is the ordinary-motion control, not a zero-tick animation recording.",
+  "world_and_ledger_saved": true,
+  "reports": [
+    "zero-tick-piston-client-baseline.json",
+    "zero-tick-piston-client.json",
+    "content-edge-piston-interaction.json"
+  ]
+}

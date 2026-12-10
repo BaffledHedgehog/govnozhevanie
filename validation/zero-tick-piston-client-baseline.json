@@ -1,0 +1,79 @@
+{
+  "passed": false,
+  "tested_mod_sha256": "98a49ee6c6628a995160d8fdff55588fdc1068cdf119db8e6321bb06ee28dd50",
+  "world_and_ledger_saved": true,
+  "server_fixture": {
+    "passed": true,
+    "error": "",
+    "checks": [
+      "same-tick extension/drop: Block{minecraft:stone}",
+      "same-tick extension/drop: Block{minecraft:lodestone}",
+      "same-tick extension/drop: Block{govnoshevanie2:steel_block}",
+      "zero-tick furnace preserves both inventory stacks",
+      "same-tick extension/drop: Block{minecraft:furnace}",
+      "ordinary sticky push/pull: Block{minecraft:lodestone}"
+    ],
+    "fixture_restored": true
+  },
+  "vanilla_client": {
+    "passed": false,
+    "error": "",
+    "cases": [
+      {
+        "case": 0,
+        "zero_tick": true,
+        "server_block": "Block{minecraft:stone}",
+        "moving_block_before_zero_tick_retraction": true,
+        "authoritative_moving_tags": 0,
+        "final_client_blocks_match_server": true,
+        "passed": true
+      },
+      {
+        "case": 1,
+        "zero_tick": true,
+        "server_block": "Block{minecraft:lodestone}",
+        "moving_block_before_zero_tick_retraction": false,
+        "authoritative_moving_tags": 0,
+        "final_client_blocks_match_server": true,
+        "passed": false
+      },
+      {
+        "case": 2,
+        "zero_tick": true,
+        "server_block": "Block{govnoshevanie2:steel_block}",
+        "moving_block_before_zero_tick_retraction": false,
+        "authoritative_moving_tags": 0,
+        "final_client_blocks_match_server": true,
+        "passed": false
+      },
+      {
+        "case": 3,
+        "zero_tick": true,
+        "server_block": "Block{minecraft:furnace}",
+        "moving_block_before_zero_tick_retraction": false,
+        "authoritative_moving_tags": 0,
+        "final_client_blocks_match_server": true,
+        "passed": false
+      },
+      {
+        "case": 4,
+        "zero_tick": false,
+        "server_block": "Block{minecraft:lodestone}",
+        "moving_block_before_zero_tick_retraction": false,
+        "authoritative_moving_tags": 2,
+        "final_client_blocks_match_server": true,
+        "passed": true
+      }
+    ],
+    "packet_observations": [
+      {
+        "case": 0,
+        "state_before_retraction": "Block{minecraft:stone}"
+      }
+    ],
+    "ordinary_push_and_pull_observed": true,
+    "ordinary_progress_min": 0.5,
+    "ordinary_progress_max": 1.0
+  },
+  "framebuffer_screenshots": {}
+}

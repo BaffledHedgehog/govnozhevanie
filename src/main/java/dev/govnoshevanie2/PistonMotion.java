@@ -124,8 +124,8 @@ public final class PistonMotion {
         pending.operations.addLast(repair);
     }
 
-    /** Flush after ServerLevel has broadcast its queued native block events. */
-    private static void flush(ServerLevel level) {
+    /** Repair this event before the next event can finish or replace its moving entities. */
+    public static void afterBlockEvent(ServerLevel level) {
         PendingRepairs pending = PENDING.remove(level);
         if (pending != null) {
             for (Repair repair : pending.operations) {
@@ -136,6 +136,11 @@ public final class PistonMotion {
                 }
             }
         }
+    }
+
+    private static void flush(ServerLevel level) {
+        // Fallback for moves started outside the ordinary native block-event queue.
+        afterBlockEvent(level);
         LinkedHashMap<BlockPos, LinkedHashSet<ServerPlayer>> interactions = INTERACTION_RESYNC.remove(level);
         if (interactions != null) interactions.forEach((center, players) -> resyncMovingLodestones(level, center, players));
         var finalCorrections = FINAL_CORRECTIONS.get(level);
