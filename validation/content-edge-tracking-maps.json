@@ -172,6 +172,6 @@
     "master trade addition preserves existing level-4 cartographer offers",
     "master cartographer offer price, idempotence, and level-4 offer preservation"
   ],
-  "tested_mod_sha256": "0e46cc082023eaf13147807ce61448d73289aa4c3f5809b41d4f254a9cdc0e04",
+  "tested_mod_sha256": "5d23ee8326dd81201284fcccbe24229eed8ec4ca22a3ace6f21257f7eba4e4ff",
   "world_and_ledger_saved": true
 }

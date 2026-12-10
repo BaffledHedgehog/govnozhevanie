@@ -53,11 +53,13 @@ public final class Content {
     public static final Item SHOE_COVERS = item("shoe_covers", ShoeCoversItem::new);
     public static final Item RONIN_KATANA = item("ronin_katana", RoninKatanaItem::new);
     public static final Item TRACKING_BUG = item("tracking_bug", p -> new SimplePolymerItem(withDescriptions(p,
-            "item.govnoshevanie2.tracking_bug.description", "item.govnoshevanie2.tracking_bug.description.2"), Items.SPIDER_EYE, true));
+            "item.govnoshevanie2.tracking_bug.description", "item.govnoshevanie2.tracking_bug.description.2",
+            "item.govnoshevanie2.tracking_bug.description.3"), Items.SPIDER_EYE, true));
     public static final Item SURVEILLANCE_CAMERA = item("surveillance_camera", p -> new SurveillanceCameraItem(withDescriptions(p,
             "item.govnoshevanie2.surveillance_camera.description", "item.govnoshevanie2.surveillance_camera.description.2")));
     public static final Item ENTITY_TRACKING_CARD = item("entity_tracking_card", p -> new EntityTrackingCardItem(withDescriptions(p,
-            "item.govnoshevanie2.entity_tracking_card.description", "item.govnoshevanie2.entity_tracking_card.description.2")));
+            "item.govnoshevanie2.entity_tracking_card.description", "item.govnoshevanie2.entity_tracking_card.description.2",
+            "item.govnoshevanie2.entity_tracking_card.description.3")));
     public static final java.util.Map<net.minecraft.world.item.DyeColor, Item> PENCILS = PencilItem.registerItems();
     public static final Item CARTOGRAPHER_BAG = item("cartographer_bag", p -> new CartographerBagItem(withDescriptions(p,
             "item.govnoshevanie2.cartographer_bag.description", "item.govnoshevanie2.cartographer_bag.description.2",

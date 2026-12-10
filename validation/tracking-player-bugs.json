@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "build": "powershell -NoProfile -File scripts/build.ps1 -Offline",
+  "tested_mod_sha256": "5d23ee8326dd81201284fcccbe24229eed8ec4ca22a3ace6f21257f7eba4e4ff",
+  "native_server_checks": {
+    "tracking-player": 23,
+    "tracking-revocation": 14,
+    "tracking-maps": 170
+  },
+  "total_checks": 207,
+  "scope": [
+    "Self-use callback checks both native block and entity rays, main/offhand, duplicate attachment and camera/card hand orientations.",
+    "Actual ServerPlayer.die, one dead server tick, native restoreFrom(false), AFTER_RESPAWN, target object rebinding and magnetic revocation. KEEP_INVENTORY temporarily enabled to isolate bug persistence from corpse inventory mechanics.",
+    "Existing-card lore migration preserves identity and installation data and does not duplicate its hint.",
+    "Map fixture now uses a fresh bug ID instead of reusing its own persisted revocation tombstone."
+  ],
+  "real_client_run": false,
+  "world_and_ledger_saved": true
+}

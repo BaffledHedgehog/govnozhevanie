@@ -534,7 +534,7 @@ public final class CartographerBagProbe implements ModInitializer {
         var mapB = MapItem.getSavedData(new net.minecraft.world.level.saveddata.maps.MapId(mapBId), level);
         var position = net.minecraft.core.GlobalPos.of(level.dimension(),
                 new BlockPos(mapA.centerX + 24, 64, mapA.centerZ + 24));
-        var target = new SurveillanceCameras.Link("probe", UUID.randomUUID(),
+        var target = new SurveillanceCameras.Link(UUID.randomUUID().toString(), UUID.randomUUID(),
                 net.minecraft.network.chat.Component.literal("Probe"), position, 1L, 45.0f);
         var cameraData = SurveillanceCameras.data(level.getServer());
         cameraData.links.put(target.id(), target);
@@ -636,7 +636,7 @@ public final class CartographerBagProbe implements ModInitializer {
             owner.setPos(oldMarkerPosition);owner.setYRot(oldMarkerYaw); }
         var unrelated = TrackingMapArrows.arrows(mapB, List.of(target));
         require(unrelated.isEmpty(), "target outside a map gets no edge pointer on that map");
-        var otherDimension = new SurveillanceCameras.Link("probe", UUID.randomUUID(), target.name(),
+        var otherDimension = new SurveillanceCameras.Link(target.id(), UUID.randomUUID(), target.name(),
                 net.minecraft.core.GlobalPos.of(net.minecraft.world.level.Level.NETHER, position.pos()), 1L, 45.0f);
         require(TrackingMapArrows.arrows(mapA, List.of(otherDimension)).isEmpty(),
                 "target in another dimension produces no pointer");
@@ -708,6 +708,7 @@ public final class CartographerBagProbe implements ModInitializer {
                         .noneMatch(marker -> marker.type().equals(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME)),
                 "tracking pointers are packet-only and never enter saved map decorations");
         checks.add("tracking arrow yaw, privacy, authorization loss, dimension and edge filtering, bag-cell lookup");
+        cameraData.revoked.remove(target.id()); cameraData.setDirty();
     }
 
     private void require(boolean passed, String message) {

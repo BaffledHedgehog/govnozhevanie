@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "checks": [
+    "self-use without Shift passes and preserves the bug",
+    "Shift air use self-attaches through UseItemCallback",
+    "self attach assigns the player's tracking id",
+    "self attach creates the id-bound tracking card",
+    "legacy card gains the hand instruction without changing target or installation date",
+    "card lore migration is idempotent",
+    "main-hand camera imports an offhand card",
+    "offhand camera imports a main-hand card",
+    "duplicate self use does not consume another bug",
+    "looking at a block rejects air self-use without item loss",
+    "living entity in the look ray rejects air self-use; eye=(308.5, 253.62000000476837, 308.5) look=(0.0, -0.0, 1.0) cow=AABB[308.05000001192093, 253.0, 309.65000001192095] -> [308.94999998807907, 254.39999997615814, 310.5499999880791] pickable=true removed=false query=true",
+    "normal UseEntityCallback still attaches a mob",
+    "ordinary tracked mob death drops one bug",
+    "offhand air self-use attaches and consumes once",
+    "dead END_SERVER_TICK retains the player's bug id",
+    "dead tick neither revokes the link nor drops a bug",
+    "native restoreFrom(false) and AFTER_RESPAWN rebind the same bug id",
+    "respawn preserves the saved player link",
+    "camera resolves the new player object after death and respawn",
+    "keepInventory respawn preserves valid card and camera entry",
+    "player death produces no tracking bug drop",
+    "3x3 lodestone platform alone revokes the player's bug and invalidates cards",
+    "lodestone removal drops one bug after player death preserved it"
+  ],
+  "error": "",
+  "tested_mod_sha256": "5d23ee8326dd81201284fcccbe24229eed8ec4ca22a3ace6f21257f7eba4e4ff",
+  "world_and_ledger_saved": true
+}

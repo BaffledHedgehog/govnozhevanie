@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mojang.datafixers.util.Either;
 import net.fabricmc.fabric.api.attachment.v1.*;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.*;
 import net.fabricmc.fabric.api.event.player.*;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -14,6 +15,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
@@ -31,11 +33,14 @@ import net.minecraft.world.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.decoration.*;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ContainerComponent;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.saveddata.*;
+import net.minecraft.world.phys.HitResult;
 import java.util.*;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -47,7 +52,7 @@ public final class SurveillanceCameras {
     static final DataComponentType<List<String>> ENTRIES = Content.component("camera_entries", Codec.STRING.listOf());
     static final DataComponentType<String> CARD = Content.component("tracking_card", Codec.STRING);
     private static final DateTimeFormatter CARD_TIME = DateTimeFormatter.ofPattern("dd.MM.yyyy | HH:mm").withZone(ZoneId.of("Europe/Moscow"));
-    static final AttachmentType<String> BUG = AttachmentRegistry.createPersistent(Govnoshevanie2.id("tracking_bug"), Codec.STRING);
+    static final AttachmentType<String> BUG = AttachmentRegistry.create(Govnoshevanie2.id("tracking_bug"), builder -> builder.persistent(Codec.STRING).copyOnDeath());
     private static final AttachmentType<Boolean> PERSISTENCE = AttachmentRegistry.createPersistent(Govnoshevanie2.id("tracking_bug_original_persistence"), Codec.BOOL);
     private static final AttachmentType<List<String>> OWNED = AttachmentRegistry.create(Govnoshevanie2.id("owned_tracking_bugs"), builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
     private static final Map<UUID, LivingEntity> LOADED = new HashMap<>();
@@ -133,15 +138,22 @@ public final class SurveillanceCameras {
             }
         });
         ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
-            if (entity instanceof LivingEntity living && bug(entity) != null
+            if (entity instanceof LivingEntity living && !(entity instanceof ServerPlayer) && bug(entity) != null
                     && (entity.getRemovalReason() == Entity.RemovalReason.DISCARDED || entity.getRemovalReason() == Entity.RemovalReason.KILLED)) {
                 releaseBug(living, entity.getRemovalReason() == Entity.RemovalReason.KILLED); return;
             }
             if (entity instanceof LivingEntity living && LOADED.get(entity.getUUID()) == entity) { remember(living); LOADED.remove(entity.getUUID(), living); }
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-            if (bug(entity) != null) releaseBug(entity);
+            if (!(entity instanceof ServerPlayer) && bug(entity) != null) releaseBug(entity);
             if (entity instanceof ServerPlayer player) RemoteSurveillanceView.stop(player);
+        });
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, player, alive) -> {
+            LOADED.remove(oldPlayer.getUUID(), oldPlayer);
+            if (bug(player) != null) {
+                remember(player);
+                if (bug(player) != null) LOADED.put(player.getUUID(), player);
+            }
         });
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;
@@ -154,12 +166,21 @@ public final class SurveillanceCameras {
             else message(serverPlayer, "invalid_target");
             return InteractionResult.SUCCESS;
         });
-        UseItemCallback.EVENT.register(SurveillanceCameras::pairUse);
+        UseItemCallback.EVENT.register((player, level, hand) -> {
+            var pair = pairUse(player, hand);
+            if (pair.consumesAction()) return pair;
+            if (player instanceof ServerPlayer actor && actor.isShiftKeyDown()
+                    && actor.getItemInHand(hand).is(Content.TRACKING_BUG) && aimsAtAir(actor)) {
+                attach(actor, hand, actor);
+                return InteractionResult.SUCCESS;
+            }
+            return InteractionResult.PASS;
+        });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> { MENUS.remove(handler.player); RemoteSurveillanceView.stop(handler.player); });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (var entity : List.copyOf(LOADED.values())) {
                 if (entity.isRemoved()) { LOADED.remove(entity.getUUID(), entity); continue; }
-                if (!entity.isAlive() || lodestoneFloor(entity)) releaseBug(entity); else remember(entity);
+                if ((!(entity instanceof ServerPlayer) && !entity.isAlive()) || lodestoneFloor(entity)) releaseBug(entity); else remember(entity);
             }
             MENUS.entrySet().removeIf(e -> e.getValue().expires() < server.overworld().getGameTime());
             RemoteSurveillanceView.tick();
@@ -173,8 +194,19 @@ public final class SurveillanceCameras {
         if (camera.isEmpty() || card.isEmpty()) return InteractionResult.PASS;
         importCard(serverPlayer, camera, card); return InteractionResult.SUCCESS;
     }
-    // Signature shared with UseItemCallback's level-aware callback.
-    private static InteractionResult pairUse(net.minecraft.world.entity.player.Player player, net.minecraft.world.level.Level level, InteractionHand hand) { return pairUse(player, hand); }
+    private static boolean aimsAtAir(ServerPlayer player) {
+        var eye = player.getEyePosition(); var look = player.getLookAngle();
+        double loaded = LoadedRay.loadedDistance(player.level(), eye, look,
+                Math.max(player.blockInteractionRange(), player.entityInteractionRange()));
+        var blockEnd = eye.add(look.scale(Math.min(loaded, player.blockInteractionRange())));
+        if (player.level().clip(new ClipContext(eye, blockEnd, ClipContext.Block.OUTLINE,
+                ClipContext.Fluid.NONE, player)).getType() != HitResult.Type.MISS) return false;
+        double reach = Math.min(loaded, player.entityInteractionRange());
+        var end = eye.add(look.scale(reach));
+        return ProjectileUtil.getEntityHitResult(player, eye, end,
+                player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1),
+                entity -> !entity.isSpectator() && entity.isPickable(), reach * reach) == null;
+    }
     static ItemStack heldCamera(ServerPlayer player) {
         if (player.getMainHandItem().is(Content.SURVEILLANCE_CAMERA)) return player.getMainHandItem();
         return player.getOffhandItem().is(Content.SURVEILLANCE_CAMERA) ? player.getOffhandItem() : ItemStack.EMPTY;
@@ -304,6 +336,12 @@ public final class SurveillanceCameras {
             String id = stack.get(CARD);
             if (id != null && (current.revoked.contains(id) || !current.links.containsKey(id))) {
                 stack.setCount(0); return true;
+            }
+            var lore = stack.getOrDefault(DataComponents.LORE, net.minecraft.world.item.component.ItemLore.EMPTY);
+            String hint = "item.govnoshevanie2.entity_tracking_card.description.3";
+            if (lore.lines().stream().noneMatch(line -> line.getContents() instanceof TranslatableContents text && text.getKey().equals(hint))) {
+                var lines = new ArrayList<>(lore.lines()); lines.add(Content.description(hint));
+                stack.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(lines)); changed = true;
             }
         } else if (stack.is(Content.SURVEILLANCE_CAMERA)) {
             var old = stack.getOrDefault(ENTRIES, List.<String>of());
