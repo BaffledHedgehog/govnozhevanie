@@ -1472,5 +1472,6 @@
   "block.govnoshevanie2.electric_lamp": "Электролампа",
   "block.govnoshevanie2.electric_lamp.description": "Расходует 20 энергии за такт.",
   "block.govnoshevanie2.electric_lamp.description.2": "Освещает область радиусом 200 блоков.",
-  "item.govnoshevanie2.electric_lamp_recipe": "Электролампа"
+  "item.govnoshevanie2.electric_lamp_recipe": "Электролампа",
+  "text.govnoshevanie2.reincarnation.ready_charges": " x%s"
 }

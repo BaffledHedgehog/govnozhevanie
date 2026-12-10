@@ -1472,5 +1472,6 @@
   "block.govnoshevanie2.electric_lamp": "Electric Lamp",
   "block.govnoshevanie2.electric_lamp.description": "Uses 20 energy per tick.",
   "block.govnoshevanie2.electric_lamp.description.2": "Emits light within a 200 block radius.",
-  "item.govnoshevanie2.electric_lamp_recipe": "Electric Lamp"
+  "item.govnoshevanie2.electric_lamp_recipe": "Electric Lamp",
+  "text.govnoshevanie2.reincarnation.ready_charges": " x%s"
 }

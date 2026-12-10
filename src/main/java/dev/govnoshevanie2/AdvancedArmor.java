@@ -126,7 +126,10 @@ public final class AdvancedArmor {
         if(hud.charges==charges && hud.seconds==seconds)return;hud.charges=charges;hud.seconds=seconds;
         String timer=(seconds/60<10?"0":"")+(seconds/60)+":"+(seconds%60<10?"0":"")+(seconds%60);
         var text=Component.empty().append(Component.literal("\uE232").withStyle(style->style.withFont(new FontDescription.Resource(Govnoshevanie2.id("tab_hearts"))).withoutShadow()))
-                .append(Component.translatable("text.govnoshevanie2.reincarnation.charges",charges,timer).withStyle(charges==0?ChatFormatting.RED:ChatFormatting.LIGHT_PURPLE));
+                .append((charges==2
+                        ? Component.translatable("text.govnoshevanie2.reincarnation.ready_charges",charges)
+                        : Component.translatable("text.govnoshevanie2.reincarnation.charges",charges,timer))
+                        .withStyle(charges==0?ChatFormatting.RED:ChatFormatting.LIGHT_PURPLE));
         AbilityHud.set(player,AbilityHud.Channel.REINCARNATION,text);
     }
     static int charges(Settings settings,long now){return (settings.readyA()<=now?1:0)+(settings.readyB()<=now?1:0);}
