@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "powered=false": {"model": "govnoshevanie2:block/electric_lamp"},
+    "powered=true": {"model": "govnoshevanie2:block/electric_lamp_lit"}
+  }
+}

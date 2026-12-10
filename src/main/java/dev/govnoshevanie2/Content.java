@@ -172,6 +172,9 @@ public final class Content {
     public static final Block STEEL_BLOCK = block("steel_block", p -> new TexturedBlock(
             p.strength(5, 1200).sound(SoundType.METAL), "steel_block"));
     public static final Item STEEL_BLOCK_ITEM = blockItem("steel_block", STEEL_BLOCK);
+    public static final Block ELECTRIC_LAMP = block("electric_lamp", p -> new ElectricLampBlock(p.strength(3).sound(SoundType.GLASS)));
+    public static final Item ELECTRIC_LAMP_ITEM = blockItem("electric_lamp", ELECTRIC_LAMP,
+            "block.govnoshevanie2.electric_lamp.description", "block.govnoshevanie2.electric_lamp.description.2");
     public static final Item CIRCULAR_SAW_BLADE = simpleItem("circular_saw_blade");
     public static final Block CIRCULAR_SAW = block("circular_saw", p -> new CircularSawBlock(p.strength(5, 1200).sound(SoundType.METAL)));
     public static final Item CIRCULAR_SAW_ITEM = blockItem("circular_saw", CIRCULAR_SAW,

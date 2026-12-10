@@ -23,7 +23,7 @@ import java.util.HashSet;
 public final class LostEngineer {
     private static final AttachmentType<Boolean> MARKER = AttachmentRegistry.createPersistent(Govnoshevanie2.id("lost_engineer"), Codec.BOOL);
     private static final java.util.Set<String> FOOD_PRICED_RECIPES=java.util.Set.of("tracking_bug","surveillance_camera","life_factor_masker",
-            "advanced_helmet","advanced_chestplate","advanced_leggings","advanced_boots","armor_configurator");
+            "advanced_helmet","advanced_chestplate","advanced_leggings","advanced_boots","armor_configurator","electric_lamp");
     private static final java.util.List<net.minecraft.world.item.Item> PREPARED_FOODS=java.util.List.of(
             Items.COOKED_BEEF,Items.COOKED_PORKCHOP,Items.COOKED_MUTTON,Items.COOKED_CHICKEN,Items.COOKED_RABBIT,
             Items.COOKED_COD,Items.COOKED_SALMON,Items.BAKED_POTATO,Items.BREAD,Items.COOKIE,Items.PUMPKIN_PIE,

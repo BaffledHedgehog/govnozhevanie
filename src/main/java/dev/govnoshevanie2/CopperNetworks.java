@@ -42,7 +42,7 @@ public final class CopperNetworks {
             net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(Govnoshevanie2.id("mechanism_piston_pulse"));
     private static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Long> SHOCK_UNTIL =
             net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(Govnoshevanie2.id("copper_shock_until"));
-    static final int HEART = 1, RESPONSIVE = 2, CONTAINER = 1, CORE = 2, ROD = 4, POWERED = 8, SCANNER = 16, CONVEYOR = 32, FURNACE = 64, SHRIEKER = 128, SAW = 256;
+    static final int HEART = 1, RESPONSIVE = 2, CONTAINER = 1, CORE = 2, ROD = 4, POWERED = 8, SCANNER = 16, CONVEYOR = 32, FURNACE = 64, SHRIEKER = 128, SAW = 256, LAMP = 512;
     private CopperNetworks() {}
 
     public static void initialize() {
@@ -200,7 +200,7 @@ public final class CopperNetworks {
         if (state.is(Content.MECHANISM_HEART)) return HEART;
         if (state.is(Content.MINER_CORE) || state.is(Content.PHANTOM_MINER_CORE) || state.is(Content.CARTOGRAPHIC_SCANNER)
                 || state.is(Content.MECHANICAL_CONVEYOR) || state.getBlock() instanceof SteelFurnaceBlock
-                || state.is(Content.CIRCULAR_SAW)) return RESPONSIVE;
+                || state.is(Content.CIRCULAR_SAW) || state.is(Content.ELECTRIC_LAMP)) return RESPONSIVE;
         if (!CopperContacts.isConductor(state)) return -1;
         return state.hasProperty(BlockStateProperties.POWERED) ? RESPONSIVE : 0;
     }
@@ -318,6 +318,7 @@ public final class CopperNetworks {
             if (state.is(Content.MECHANICAL_CONVEYOR)) flags |= CONVEYOR;
             if (state.getBlock() instanceof SteelFurnaceBlock) flags |= FURNACE;
             if (state.is(Content.CIRCULAR_SAW)) flags |= SAW;
+            if (state.is(Content.ELECTRIC_LAMP)) flags |= LAMP;
             if (state.is(Blocks.SCULK_SHRIEKER)) flags |= SHRIEKER;
             if (state.getBlock() instanceof LightningRodBlock) flags |= ROD | (state.getValue(BlockStateProperties.POWERED) ? POWERED : 0);
             var entity = chunk.getBlockEntity(pos);
@@ -420,7 +421,7 @@ public final class CopperNetworks {
                 int previousEffective = previous < 0 ? 0 : previous;
                 int currentEffective = attachedFlags < 0 ? 0 : attachedFlags;
                 int changedFlags = previousEffective ^ currentEffective;
-                if ((changedFlags & (CONTAINER | CORE | ROD | POWERED | SCANNER | CONVEYOR | FURNACE | SHRIEKER | SAW)) != 0
+                if ((changedFlags & (CONTAINER | CORE | ROD | POWERED | SCANNER | CONVEYOR | FURNACE | SHRIEKER | SAW | LAMP)) != 0
                         || (geometryChanged || storagePriorityChanged) && (currentEffective & CONTAINER) != 0)
                     refreshPorts(component, (changedFlags & (ROD | POWERED)) != 0);
                 if (component.rods > 0 || component.voltage > 0 || !component.pulses.isEmpty()) active.add(component);
@@ -431,7 +432,7 @@ public final class CopperNetworks {
             var oldCores = new LongOpenHashSet(component.cores); component.cores.clear();
             for (var entry : component.endpoints.long2IntEntrySet()) {
                 long packed = entry.getLongKey(); int flags = entry.getIntValue();
-                if ((flags & (CORE | SCANNER | CONVEYOR | FURNACE | SAW)) != 0) component.cores.add(packed);
+                if ((flags & (CORE | SCANNER | CONVEYOR | FURNACE | SAW | LAMP)) != 0) component.cores.add(packed);
                 if ((flags & CONTAINER) != 0) {
                     var pos = BlockPos.of(packed);
                     for (var direction : Direction.values()) if (component.nodes.contains(pos.relative(direction).asLong())
@@ -467,6 +468,7 @@ public final class CopperNetworks {
             var known = indexedChunks.get(key);
             if (known != null) for (long packed : known.toLongArray()) {
                 var pos = BlockPos.of(packed); var node = data.nodes.get(packed);
+                if (chunk.getBlockState(pos).is(Content.ELECTRIC_LAMP)) ElectricLamps.found(level, pos);
                 if (node != null && (node.flags() != nodeFlags(chunk.getBlockState(pos)) || node.state() != chunk.getBlockState(pos))) {
                     int flags = nodeFlags(chunk.getBlockState(pos));
                     if (flags < 0) removeNode(packed); else putNode(packed, flags);
@@ -482,7 +484,7 @@ public final class CopperNetworks {
             }
             if (frontier != null) ticketsDirty = true;
             for (int section = 0; section < chunk.getSections().length; section++) {
-                if (chunk.getSections()[section].maybeHas(state -> state.is(Content.MECHANISM_HEART)))
+                if (chunk.getSections()[section].maybeHas(state -> state.is(Content.MECHANISM_HEART) || state.is(Content.ELECTRIC_LAMP)))
                     heartSections.addLast(new long[]{key, section});
             }
         }
@@ -498,6 +500,8 @@ public final class CopperNetworks {
                     if (section.getBlockState(x,y,z).is(Content.MECHANISM_HEART)) {
                         var pos = new BlockPos(chunk.getPos().getMinBlockX()+x,sy+y,chunk.getPos().getMinBlockZ()+z);
                         if (!data.nodes.containsKey(pos.asLong())) { putNode(pos.asLong(),HEART); scheduleAround(pos); }
+                    } else if (section.getBlockState(x,y,z).is(Content.ELECTRIC_LAMP)) {
+                        ElectricLamps.found(level, new BlockPos(chunk.getPos().getMinBlockX()+x,sy+y,chunk.getPos().getMinBlockZ()+z));
                     }
             }
         }
@@ -616,8 +620,9 @@ public final class CopperNetworks {
                     boolean scanner = blockState.is(Content.CARTOGRAPHIC_SCANNER), conveyor = blockState.is(Content.MECHANICAL_CONVEYOR);
                     boolean furnace = blockState.getBlock() instanceof SteelFurnaceBlock;
                     boolean saw = blockState.is(Content.CIRCULAR_SAW);
+                    boolean lamp = blockState.is(Content.ELECTRIC_LAMP);
                     boolean miner = blockState.is(Content.MINER_CORE) || blockState.is(Content.PHANTOM_MINER_CORE);
-                    if (!scanner && !conveyor && !furnace && !saw && !miner) continue;
+                    if (!scanner && !conveyor && !furnace && !saw && !miner && !lamp) continue;
                     // Belts need an energized connection but reserve no energy. Evaluate
                     // the shared source snapshot so consumer ordering cannot flicker them.
                     if (conveyor) {
@@ -629,7 +634,7 @@ public final class CopperNetworks {
                     if (saw && available < 5) continue;
                     SteelFurnaceBlockEntity factory = furnace && chunk.getBlockEntity(pos) instanceof SteelFurnaceBlockEntity machine ? machine : null;
                     int price = saw ? sawState.energy(level, pos)
-                            : furnace ? factory == null ? 0 : factory.requestedEnergy(available) : scanner ? 10 : 50;
+                            : lamp ? 20 : furnace ? factory == null ? 0 : factory.requestedEnergy(available) : scanner ? 10 : 50;
                     if (price <= 0) continue;
                     if (saw && available < price) price = 5;
                     if (available < price) continue;
@@ -638,7 +643,9 @@ public final class CopperNetworks {
                         price = 5;
                     }
                     boolean worked;
-                    if (saw) {
+                    if (lamp) {
+                        ElectricLamps.paid(level, pos); worked = true;
+                    } else if (saw) {
                         worked = sawState.work(level, pos, component.containers, price);
                         if (worked) { paidSaws.add(packed); CircularSawBlock.powered(level, pos, true); }
                     } else if (furnace) {
@@ -657,7 +664,7 @@ public final class CopperNetworks {
                         available-=price;
                         if (component.power != null) component.power.consumed(packed, price);
                     } else if (component.power != null) component.power.cancel();
-                    data.setDirty();
+                    if (!lamp) data.setDirty();
                     if (component.dirty) break;
                 }
                 if (cores.length>0) component.rotation=(component.rotation+1)%cores.length;

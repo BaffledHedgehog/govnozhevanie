@@ -1468,5 +1468,9 @@
   "block.govnoshevanie2.phantom_miner_core.description": "Работает от медной цепи сердца механизмов.",
   "block.govnoshevanie2.phantom_miner_core.description.2": "Расходует 50 энергии за рабочий тик.",
   "block.govnoshevanie2.phantom_miner_core.description.3": "Бесконечно добывает нетронутую генерацию в области 7x7.",
-  "block.govnoshevanie2.phantom_miner_core.description.4": "Добыча идёт в ближайший контейнер цепи или вниз."
+  "block.govnoshevanie2.phantom_miner_core.description.4": "Добыча идёт в ближайший контейнер цепи или вниз.",
+  "block.govnoshevanie2.electric_lamp": "Электролампа",
+  "block.govnoshevanie2.electric_lamp.description": "Расходует 20 энергии за такт.",
+  "block.govnoshevanie2.electric_lamp.description.2": "Освещает область радиусом 200 блоков.",
+  "item.govnoshevanie2.electric_lamp_recipe": "Электролампа"
 }

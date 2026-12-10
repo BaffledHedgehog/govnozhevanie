@@ -3,6 +3,9 @@
   "package": "dev.govnoshevanie2.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "ElectricLampLightMixin$Packets",
+    "ElectricLampLightMixin$RawBrightness",
+    "ElectricLampLightMixin$Brightness",
     "RoninFallMixin",
     "MobTransportEscapeMixin",
     "SurveillanceViewMixin$ChunkFlowAccess",

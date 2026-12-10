@@ -537,7 +537,7 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             if recipe.get("type", "").startswith("minecraft:crafting_"):
                 expected.add("govnoshevanie2:" + name[len(prefix):-5])
     expected -= validate_recolor_recipes(archive, names, errors)
-    book_gated = {"govnoshevanie2:" + name for name in ("mechanism_heart", "miner_core", "cartographic_scanner", "mechanical_conveyor", "laser_exchanger", "steel_furnace", "circular_saw", "silicon_smelter", "microprocessor_factory", "smart_mechanisms", "tracking_bug", "surveillance_camera", "life_factor_masker")}
+    book_gated = {"govnoshevanie2:" + name for name in ("mechanism_heart", "miner_core", "cartographic_scanner", "mechanical_conveyor", "laser_exchanger", "steel_furnace", "circular_saw", "silicon_smelter", "microprocessor_factory", "smart_mechanisms", "tracking_bug", "surveillance_camera", "life_factor_masker", "electric_lamp")}
     book_gated |= {name for name in expected if name.endswith("_voltmeter")}
     vanilla_gates = set()
     def ingredient_ids(value):

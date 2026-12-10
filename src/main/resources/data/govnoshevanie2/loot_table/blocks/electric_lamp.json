@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:block",
+  "pools": [{
+    "rolls": 1,
+    "entries": [{"type": "minecraft:item", "name": "govnoshevanie2:electric_lamp"}]
+  }],
+  "random_sequence": "govnoshevanie2:blocks/electric_lamp"
+}

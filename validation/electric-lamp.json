@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "98a49ee6c6628a995160d8fdff55588fdc1068cdf119db8e6321bb06ee28dd50",
+  "full_offline_build": "PASS (build includes contentRulesTest and generationRulesTest)",
+  "native_checks": 40,
+  "processor_regression_checks": 7,
+  "vanilla_renderer_client": "PASS; real framebuffer captures; separate non-input desktop",
+  "metrics": {
+    "solve_ms": 417.9779,
+    "max_snapshot_slice_ms": 0.2207,
+    "visited_cells": 7780025,
+    "benchmark_thread": "gv2-lamp-detached-checks",
+    "open_air_sections": 3640,
+    "open_air_solve_ms": 770.1021,
+    "open_air_cells": 10587199
+  },
+  "notes": [
+    "Times are measurements of the isolated fixture, not a guarantee of zero server load.",
+    "Light propagation and saved chunk reads use one low-priority worker; live palettes are copied in bounded main-thread slices.",
+    "The cold terrain test removes a cached/loaded input column and verifies saved-region reads without adding a gameplay chunk; it does not physically unload the forced fixture chunk.",
+    "Client light is capped at 15; native four-bit propagation arrays are unchanged.",
+    "Client check covers source on/off and an opaque block edit. Maximum 3D range is checked by the detached solver and native packets.",
+    "Asynchronous computation and a two-chunk-packet-per-tick limit introduce a delay before all visible chunks refresh."
+  ],
+  "reports": [
+    "content-edge-electric-lamp.json",
+    "electric-lamp-client.json",
+    "content-edge-processor.json"
+  ]
+}

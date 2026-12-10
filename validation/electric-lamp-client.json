@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "tested_mod_sha256": "98a49ee6c6628a995160d8fdff55588fdc1068cdf119db8e6321bb06ee28dd50",
+  "world_and_ledger_saved": true,
+  "server_fixture": {
+    "passed": true,
+    "lamp_powered_off": true,
+    "source_off_extended_light": 0,
+    "edited_block": "32, 252, 4",
+    "far_block": "56, 252, 4",
+    "forced_chunks_restored": true,
+    "world_restored": true
+  },
+  "vanilla_client": {
+    "passed": true,
+    "reason": "completed",
+    "far_position": "56, 252, 4",
+    "block_light_on": 15,
+    "block_light_after_edit_min": 15,
+    "stable_ticks_after_edit": 60,
+    "block_light_off": 0,
+    "near_block_light_off": 0,
+    "near_sky_light": 0,
+    "on_screenshot": "screenshots/electric-lamp-on.png",
+    "off_screenshot": "screenshots/electric-lamp-off.png"
+  },
+  "framebuffer_screenshots": {
+    "on": "electric-lamp-client-on.png",
+    "off": "electric-lamp-client-off.png"
+  }
+}

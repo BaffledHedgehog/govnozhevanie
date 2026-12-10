@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [" 2 ", "232", "212"],
+  "key": {
+    "1": "govnoshevanie2:simple_chip",
+    "2": "minecraft:glass_pane",
+    "3": "minecraft:copper_ingot"
+  },
+  "result": {"id": "govnoshevanie2:electric_lamp"}
+}

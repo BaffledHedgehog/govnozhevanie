@@ -271,22 +271,8 @@ public final class MapSurfaceBackfill {
 
         private Map<Integer, PalettedContainerRO<BlockState>> decodeSections(CompoundTag root,
                                                                              net.minecraft.core.RegistryAccess registries) {
-            var codec = PalettedContainerFactory.create(registries).blockStatesContainerCodec();
-            Map<Integer, PalettedContainerRO<BlockState>> sections = new HashMap<>();
-            ListTag list = root.getListOrEmpty("sections");
-            for (int i = 0; i < list.size(); i++) {
-                CompoundTag section = list.getCompound(i).orElse(null);
-                if (section == null) continue;
-                int sectionY = section.getByteOr("Y", (byte) 0);
-                // Vanilla also stores light-only sections outside the block volume.
-                // Absence of block_states denotes air, not a malformed palette.
-                CompoundTag states = section.getCompound("block_states").orElse(null);
-                if (states == null) continue;
-                var decoded = codec.parse(NbtOps.INSTANCE, states).result().orElse(null);
-                if (decoded == null) return null;
-                sections.put(sectionY, decoded);
-            }
-            return sections;
+            var decoded = ChunkBlockSnapshots.decode(root, registries);
+            return decoded == null ? null : new HashMap<>(decoded);
         }
 
         private int[] decodeSurfaceHeightmap(CompoundTag root,

@@ -89,6 +89,7 @@
     "minecraft:weathered_lightning_rod",
     "govnoshevanie2:circular_saw",
     "govnoshevanie2:silicon_smelter",
-    "govnoshevanie2:microprocessor_factory"
+    "govnoshevanie2:microprocessor_factory",
+    "govnoshevanie2:electric_lamp"
   ]
 }
