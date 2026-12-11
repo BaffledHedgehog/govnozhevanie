@@ -617,7 +617,16 @@ public final class CopperNetworks {
                 for (int i=0;i<cores.length;i++) {
                     long packed=cores[(i+component.rotation)%cores.length];
                     var pos=BlockPos.of(packed); var chunk=chunk(pos);
-                    if (chunk==null) continue;
+                    if (chunk==null) {
+                        // The lamp index survives unloads. Keep charging its normal
+                        // per-tick price without loading the chunk or reading its blocks.
+                        if (!ElectricLamps.known(level, packed) || contactPriority || available < 20) continue;
+                        if (component.power != null && !component.power.reserve(packed, 20)) continue;
+                        ElectricLamps.paid(level, pos);
+                        available -= 20;
+                        if (component.power != null) component.power.consumed(packed, 20);
+                        continue;
+                    }
                     var blockState = chunk.getBlockState(pos);
                     boolean scanner = blockState.is(Content.CARTOGRAPHIC_SCANNER), conveyor = Conveyors.isConveyor(blockState);
                     boolean furnace = blockState.getBlock() instanceof SteelFurnaceBlock;

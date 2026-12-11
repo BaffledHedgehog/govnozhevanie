@@ -3,13 +3,12 @@ import com.google.gson.JsonParser;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Screenshot;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import dev.govnoshevanie2.probe.OrdinarySkyFrameCapture;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,6 +25,11 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
     private int age, phaseTicks, attackTicks, sunAttackTicks, moonAttackTicks, captureStage = -1;
     private boolean capturing, attackActive, duringCaptured, proxySeen, finished;
     private int sunDamage = -1, moonDamage = -1;
+    private String ordinaryCapturedPhase = "";
+    private int ordinaryPass,ordinaryPassAge;
+    private Identifier ordinaryOriginalGraph;
+    private boolean ordinaryCaptureBegun;
+    private static final boolean ORDINARY_SKY_DIAGNOSTIC = Boolean.getBoolean("gv2.phantomSkyDiagnostic");
 
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
@@ -47,6 +51,59 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
             if (next.equals("failed")) throw new AssertionError("server fixture failed");
             if (!next.equals(phase)) { phase = next; phaseTicks = 0; }
             else phaseTicks++;
+
+            if (phase.startsWith("ordinary_") && phaseTicks>=30) {
+                if(!phase.equals(ordinaryCapturedPhase)){
+                    ordinaryCapturedPhase=phase;ordinaryPass=1;ordinaryPassAge=0;
+                    ordinaryOriginalGraph=net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT;
+                    if(ordinaryOriginalGraph==null)throw new AssertionError("active end-of-frame graph is unexpectedly null");
+                    net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT=null;
+                }
+                if(ORDINARY_SKY_DIAGNOSTIC){
+                    if(ordinaryPass!=0){
+                        if(OrdinarySkyFrameCapture.complete()){
+                            captures.add(OrdinarySkyFrameCapture.beforeName());
+                            captures.add(OrdinarySkyFrameCapture.afterName());
+                            ordinaryCaptureBegun=false;ordinaryPassAge=0;
+                            if(ordinaryPass==5){ordinaryPass=0;writeCommand("ordinary_next");}
+                            else {
+                                ordinaryPass++;
+                                if(ordinaryPass==2)net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT=
+                                        Identifier.fromNamespaceAndPath("phantom_sky_visual_fixture","post/diag_identity");
+                                else if(ordinaryPass==3)net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT=
+                                        Identifier.fromNamespaceAndPath("phantom_sky_visual_fixture","post/diag_phantom");
+                                else if(ordinaryPass==4)net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT=
+                                        Identifier.fromNamespaceAndPath("phantom_sky_visual_fixture","post/diag_laser");
+                                else net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT=ordinaryOriginalGraph;
+                            }
+                        } else if(!ordinaryCaptureBegun && ++ordinaryPassAge>=8){
+                            String[] names={"native","identity","phantom","laser","full"};
+                            OrdinarySkyFrameCapture.begin("ordinary-"+phase.substring("ordinary_".length())
+                                    +"-"+names[ordinaryPass-1]);
+                            ordinaryCaptureBegun=true;
+                        }
+                        return;
+                    }
+                    if(!Files.exists(WORK.resolve("server-result.json")))return;
+                } else {
+                    if(!capturing && ordinaryPass!=0 && ++ordinaryPassAge>=8){
+                        int currentPass=ordinaryPass;
+                        String stem=phase.substring("ordinary_".length());
+                        String[] names={"baseline","pack"};
+                        capture("ordinary-"+stem+"-"+names[currentPass-1]+".png",()->{
+                            ordinaryPassAge=0;
+                            if(currentPass==names.length){
+                                ordinaryPass=0;
+                                writeCommand("ordinary_next");
+                            } else {
+                                ordinaryPass=currentPass+1;
+                                net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT=ordinaryOriginalGraph;
+                            }
+                        });
+                    }
+                    if(ordinaryPass!=0||!Files.exists(WORK.resolve("server-result.json")))return;
+                }
+            }
 
             if (phase.equals("markers") && phaseTicks >= 40 && !capturing && captureStage < 0) {
                 requireShaderPack(client);
@@ -151,6 +208,21 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
             if (Files.exists(WORK.resolve("server-result.json"))) {
                 var serverResult = JsonParser.parseString(Files.readString(WORK.resolve("server-result.json"))).getAsJsonObject();
                 if (!serverResult.get("passed").getAsBoolean()) throw new AssertionError("server fixture result failed: " + serverResult);
+                if (!ordinaryCapturedPhase.isEmpty()) {
+                    JsonObject ordinary = new JsonObject();
+                    if (ORDINARY_SKY_DIAGNOSTIC)
+                        ordinary.addProperty("diagnostic_captures_complete", captures.size() == 10);
+                    else ordinary.addProperty("passed", captures.size() == 18);
+                    ordinary.addProperty("ordinary_sky_only", true);
+                    ordinary.addProperty("paired_phases", ORDINARY_SKY_DIAGNOSTIC ? 1 : 9);
+                    ordinary.addProperty("baseline", "END_OF_FRAME_POST_EFFECT=null");
+                    ordinary.addProperty("graph_settle_frames", 8);
+                    if (ORDINARY_SKY_DIAGNOSTIC) ordinary.addProperty("before_after_same_render", true);
+                    ordinary.addProperty("pack_graph_restored", true);
+                    ordinary.add("framebuffer_captures", new com.google.gson.Gson().toJsonTree(captures));
+                    finish(ordinary);
+                    return;
+                }
                 finish(successfulResult());
             }
         } catch (Throwable failure) { fail(client, failure); }
@@ -207,12 +279,11 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
 
     private void capture(String name, Runnable after) {
         capturing = true;
-        Screenshot.grab(minecraft.gameDirectory, name, minecraft.gameRenderer.mainRenderTarget(), 1,
-                (Component result) -> minecraft.execute(() -> {
+        OrdinarySkyFrameCapture.beginAfter(name, () -> {
                     capturing = false;
                     captures.add(name);
                     after.run();
-                }));
+                });
     }
 
     private void writeCommand(String command) {

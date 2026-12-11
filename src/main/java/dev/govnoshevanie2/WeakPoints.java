@@ -162,12 +162,13 @@ public final class WeakPoints {
         double wallDistance = wallHit.getType() == HitResult.Type.MISS ? Double.POSITIVE_INFINITY
                 : wallHit.getLocation().distanceToSqr(ray.start);
         for (var mark : set.marks) {
-            var box = mark.bounds(target);
-            var intersection = box.contains(ray.start)?Optional.of(ray.start):box.clip(ray.start, ray.end);
-            if (intersection.isEmpty()) continue;
-            double distance = intersection.get().distanceToSqr(ray.start);
-            if (distance > wallDistance) continue;
-            if (distance < best) { closest = mark; best = distance; }
+            for (var box : mark.hitBounds(target)) {
+                var intersection = box.contains(ray.start)?Optional.of(ray.start):box.clip(ray.start, ray.end);
+                if (intersection.isEmpty()) continue;
+                double distance = intersection.get().distanceToSqr(ray.start);
+                if (distance > wallDistance) continue;
+                if (distance < best) { closest = mark; best = distance; }
+            }
         }
         return closest == null ? null : new Hit(target, closest, AdvancedEnchantmentResistance.delta(target,2,set.multiplier),
                 40+Math.round((set.stunTicks-40)*AdvancedEnchantmentResistance.scale(target)));
@@ -210,13 +211,15 @@ public final class WeakPoints {
     }
     private static final class Mark {
         final double x, y, z; final WorldEffect effect; final ItemDisplayElement display, glow;
+        private record BoundsAt(long tick, AABB box) {}
+        private final ArrayDeque<BoundsAt> recentBounds = new ArrayDeque<>(4);
         Mark(LivingEntity target) {
             var random = target.getRandom();
             double[] local = {random.nextDouble(), random.nextDouble(), random.nextDouble()};
             local[random.nextInt(3)] = random.nextBoolean() ? 1 : 0;
             x = local[0]; y = local[1]; z = local[2];
             effect = new WorldEffect(target);
-            var box=bounds(target);var center=box.getCenter().subtract(target.position());
+            var box=bounds(target);remember(target,box);var center=box.getCenter().subtract(target.position());
             display = model("weak_point", box, center);
             glow = model("weak_point_glow", box, center);
         }
@@ -233,8 +236,27 @@ public final class WeakPoints {
             return new AABB(left, bottom, back, left + side, bottom + side, back + side);
         }
         void tick(LivingEntity target, int age) {
-            var box = bounds(target); var center = box.getCenter().subtract(target.position());
+            var box = bounds(target); remember(target,box);var center = box.getCenter().subtract(target.position());
             update(display,box,center);update(glow,box,center);effect.tick(age);
+        }
+        List<AABB> hitBounds(LivingEntity target) {
+            var current = bounds(target);remember(target,current);
+            long now = target.level().getGameTime();
+            var result = new ArrayList<AABB>(4);
+            result.add(current);
+            for (var previous : recentBounds) {
+                if (now - previous.tick <= 3 && !sameBounds(previous.box,current)) result.add(previous.box);
+            }
+            return result;
+        }
+        private void remember(LivingEntity target,AABB box) {
+            long now = target.level().getGameTime();
+            var last = recentBounds.peekLast();
+            if (last == null || last.tick != now || !sameBounds(last.box,box)) recentBounds.addLast(new BoundsAt(now,box));
+            while (recentBounds.size() > 4 || !recentBounds.isEmpty() && now - recentBounds.peekFirst().tick > 3) recentBounds.removeFirst();
+        }
+        private static boolean sameBounds(AABB a,AABB b) {
+            return a.minX==b.minX&&a.minY==b.minY&&a.minZ==b.minZ&&a.maxX==b.maxX&&a.maxY==b.maxY&&a.maxZ==b.maxZ;
         }
         private void update(ItemDisplayElement part,AABB box,Vec3 center) {
             part.setTranslation(center.toVector3f());part.setScale(new Vector3f((float)box.getXsize()));part.startInterpolationIfDirty();

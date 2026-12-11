@@ -7,6 +7,13 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,7 +23,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.clock.WorldClock;
+import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,18 +46,28 @@ public final class ElectricLampVisualFixture implements ModInitializer {
     private static final BlockPos ROD = new BlockPos(6, 251, 1);
     private static final BlockPos EDIT = new BlockPos(32, 252, 4);
     private static final BlockPos FAR = new BlockPos(56, 252, 4);
+    private static final BlockPos SUN_SOURCE = new BlockPos(8, 300, 8);
+    private static final BlockPos SUN_SAMPLE = new BlockPos(9, 202, 8);
+    private static final BlockPos SUN_DISPLAY = new BlockPos(10, 200, 7);
     private static final int FIRST_CHUNK_X = 0, LAST_CHUNK_X = 5, CHUNK_Z = 0;
 
     private final Map<BlockPos, BlockState> originals = new LinkedHashMap<>();
     private final List<Long> newlyForced = new ArrayList<>();
+    private final List<ItemStack> oldInventory = new ArrayList<>();
+    private final boolean sunMode = Boolean.getBoolean("gv2.sunVisual");
     private ServerLevel level;
     private MinecraftServer server;
     private ServerPlayer player;
+    private Holder<WorldClock> clock;
     private Vec3 oldPosition;
     private ServerLevel oldLevel;
     private float oldYaw, oldPitch;
     private GameType oldGameType;
     private boolean oldFlying;
+    private long oldDayTime;
+    private long testDay;
+    private int sunLootBefore, moonLootBefore, beehiveBefore;
+    private int sunLootCount = -1, moonLootCount = -1, beehiveLootCount = -1;
     private boolean worldChanged;
     private boolean cleaned;
     private boolean cleanupSucceeded;
@@ -64,6 +84,7 @@ public final class ElectricLampVisualFixture implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(started -> {
             server = started;
             level = started.overworld();
+            clock = level.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK).getOrThrow(WorldClocks.OVERWORLD);
             try {
                 Files.createDirectories(WORK);
                 Files.deleteIfExists(WORK.resolve("command.txt"));
@@ -101,6 +122,7 @@ public final class ElectricLampVisualFixture implements ModInitializer {
             if (stage == 0) {
                 if (player == null) player = server.getPlayerList().getPlayerByName(PLAYER_NAME);
                 if (player == null || !allChunksLoaded() || ++warmTicks < 10) return;
+                if (sunMode) { setupSun(); return; }
                 setupHall();
                 rememberPlayer();
                 player.setGameMode(GameType.SPECTATOR);
@@ -108,6 +130,7 @@ public final class ElectricLampVisualFixture implements ModInitializer {
                 stage = 1;
                 return;
             }
+            if (sunMode) { tickSun(); return; }
             if (stage == 1) {
                 var component = CopperNetworks.get(level).members.get(LAMP.asLong());
                 if (component == null || component.dirty || component.hearts == 0) return;
@@ -179,6 +202,185 @@ public final class ElectricLampVisualFixture implements ModInitializer {
         }
     }
 
+    private void setupSun() throws Exception {
+        rememberPlayer();
+        oldDayTime = level.getDefaultClockTime();
+        testDay = (Math.floorDiv(oldDayTime, 24_000L) + 3) * 24_000L;
+        buildSunRoom();
+        player.setGameMode(GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Content.SUN_BLOCK.asItem()));
+        player.teleportTo(level, 9.5, 200.0, 6.4, Set.of(), -42.0F, 37.0F, false);
+        setClock(testDay + 18000);
+        put(SUN_DISPLAY, Content.SUN_BLOCK.defaultBlockState());
+        stage = 90;
+    }
+
+    private void tickSun() throws Exception {
+        switch (stage) {
+            case 90 -> { if (ElectricLamps.skyLight(level.getLightEngine(), SUN_SAMPLE) == 60 && !ElectricLamps.state(level).dirty) {
+                setPhase("sun-asset"); stage = 91;
+            } }
+            case 91 -> { if (consumeCommand("asset-done")) { put(SUN_DISPLAY, Blocks.AIR.defaultBlockState()); stage = 92; } }
+            case 92 -> { if (ElectricLamps.skyLight(level.getLightEngine(), SUN_SAMPLE) == 0 && !ElectricLamps.state(level).dirty) {
+                setPhase("night-off"); stage = 10; System.out.println("GV2_SUN_VISUAL phase=night-off");
+            } }
+            case 10 -> { if (consumeCommand("sun-on")) { put(SUN_SOURCE, Content.SUN_BLOCK.defaultBlockState()); stage = 11; } }
+            case 11 -> { if (ElectricLamps.skyLight(level.getLightEngine(), SUN_SAMPLE) == 63 && !ElectricLamps.state(level).dirty) {
+                setPhase("night-on"); stage = 12; System.out.println("GV2_SUN_VISUAL phase=night-on sky=" + samplePacketSky());
+            } }
+            case 12 -> { if (consumeCommand("sun-off")) { put(SUN_SOURCE, Blocks.AIR.defaultBlockState()); stage = 13; } }
+            case 13 -> { if (ElectricLamps.skyLight(level.getLightEngine(), SUN_SAMPLE) == 0 && !ElectricLamps.state(level).dirty) {
+                setClock(testDay + 24_000L + 6000); stage = 14; editedTicks = 0;
+            } }
+            case 14 -> { if (++editedTicks >= 40) { setPhase("day-off"); stage = 15; System.out.println("GV2_SUN_VISUAL phase=day-off sky=" + samplePacketSky()); } }
+            case 15 -> { if (consumeCommand("sun-on")) { put(SUN_SOURCE, Content.SUN_BLOCK.defaultBlockState()); stage = 16; } }
+            case 16 -> { if (ElectricLamps.skyLight(level.getLightEngine(), SUN_SAMPLE) == 63 && !ElectricLamps.state(level).dirty) {
+                setPhase("day-on"); stage = 17; System.out.println("GV2_SUN_VISUAL phase=day-on sky=" + samplePacketSky());
+            } }
+            case 17 -> { if (consumeCommand("break-sun")) {
+                put(SUN_SOURCE, originals.get(SUN_SOURCE));
+                player.setGameMode(GameType.SURVIVAL);
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_PICKAXE));
+                player.teleportTo(level, 9.5, 200.0, 6.4, Set.of(), -42.0F, 37.0F, false);
+                sunLootBefore = countItem(Content.SUN_BLOCK_ITEM.asItem());
+                beehiveBefore = countItem(Blocks.BEEHIVE.asItem());
+                put(SUN_DISPLAY, Content.SUN_BLOCK.defaultBlockState());
+                setPhase("break-sun"); stage = 18; editedTicks = 0;
+            } }
+            case 18 -> { if (level.getBlockState(SUN_DISPLAY).isAir()) {
+                player.teleportTo(level, 10.3, 200.0, 7.0, Set.of(), player.getYRot(), player.getXRot(), false);
+                if (++editedTicks < 20) return;
+                sunLootCount = countItem(Content.SUN_BLOCK_ITEM.asItem()) - sunLootBefore
+                        + countGroundItem(Content.SUN_BLOCK_ITEM.asItem());
+                beehiveLootCount = countItem(Blocks.BEEHIVE.asItem()) - beehiveBefore
+                        + countGroundItem(Blocks.BEEHIVE.asItem());
+                if (sunLootCount != 1 || beehiveLootCount != 0)
+                    throw new AssertionError("SUN break drops: sun=" + sunLootCount + " beehive=" + beehiveLootCount);
+                setPhase("sun-broken"); stage = 19;
+            } }
+            case 19 -> { if (consumeCommand("break-moon")) {
+                moonLootBefore = countItem(Content.MOON_BLOCK_ITEM.asItem());
+                beehiveBefore = countItem(Blocks.BEEHIVE.asItem());
+                player.teleportTo(level, 9.5, 200.0, 6.4, Set.of(), -42.0F, 37.0F, false);
+                put(SUN_DISPLAY, Content.MOON_BLOCK.defaultBlockState());
+                setPhase("break-moon"); stage = 20; editedTicks = 0;
+            } }
+            case 20 -> { if (level.getBlockState(SUN_DISPLAY).isAir()) {
+                player.teleportTo(level, 10.3, 200.0, 7.0, Set.of(), player.getYRot(), player.getXRot(), false);
+                if (++editedTicks < 20) return;
+                moonLootCount = countItem(Content.MOON_BLOCK_ITEM.asItem()) - moonLootBefore
+                        + countGroundItem(Content.MOON_BLOCK_ITEM.asItem());
+                beehiveLootCount += countItem(Blocks.BEEHIVE.asItem()) - beehiveBefore
+                        + countGroundItem(Blocks.BEEHIVE.asItem());
+                if (moonLootCount != 1 || beehiveLootCount != 0)
+                    throw new AssertionError("MOON break drops: moon=" + moonLootCount + " beehive=" + beehiveLootCount);
+                setPhase("moon-broken"); stage = 21;
+            } }
+            case 21 -> { if (consumeCommand("all-mining-captured")) {
+                put(SUN_SOURCE, originals.get(SUN_SOURCE)); stage = 22;
+            } }
+            case 22 -> { if (ElectricLamps.skyLight(level.getLightEngine(), SUN_SAMPLE) == 0
+                    && !ElectricLamps.state(level).dirty) {
+                boolean clientPassed = JsonParser.parseString(Files.readString(WORK.resolve("result.json")))
+                        .getAsJsonObject().get("passed").getAsBoolean();
+                done = true; cleanup();
+                boolean chunksRestored = newlyForced.stream().noneMatch(level.getForceLoadedChunks()::contains);
+                var report = new LinkedHashMap<String, Object>();
+                report.put("passed", clientPassed && cleanupSucceeded && chunksRestored
+                        && sunLootCount == 1 && moonLootCount == 1 && beehiveLootCount == 0);
+                report.put("sun_sky_field_at_sample", 63);
+                report.put("sample_packet_sky", samplePacketSky());
+                report.put("sun_loot_count", sunLootCount);
+                report.put("moon_loot_count", moonLootCount);
+                report.put("beehive_loot_count", beehiveLootCount);
+                report.put("world_restored", cleanupSucceeded);
+                report.put("forced_chunks_restored", chunksRestored);
+                Files.writeString(WORK.resolve("server-result.json"), new GsonBuilder().setPrettyPrinting().create().toJson(report));
+            } }
+        }
+    }
+
+    private void buildSunRoom() {
+        // A 7x7 dark room has a narrow, unobstructed shaft 100 blocks above it.
+        // The sample is one block off the shaft so it does not receive direct vanilla sky.
+        var fixtureCells = new ArrayList<BlockPos>();
+        for (int x = 5; x <= 11; x++) for (int z = 5; z <= 11; z++) {
+            fixtureCells.add(new BlockPos(x, 199, z)); fixtureCells.add(new BlockPos(x, 204, z));
+        }
+        for (int y = 200; y <= 203; y++) for (int i = 5; i <= 11; i++) {
+            fixtureCells.add(new BlockPos(i, y, 5)); fixtureCells.add(new BlockPos(i, y, 11));
+            fixtureCells.add(new BlockPos(5, y, i)); fixtureCells.add(new BlockPos(11, y, i));
+        }
+        for (int y = 205; y < 300; y++) fixtureCells.add(new BlockPos(8, y, 8));
+        fixtureCells.add(SUN_SOURCE); fixtureCells.add(SUN_SAMPLE); fixtureCells.add(SUN_DISPLAY);
+        for (BlockPos pos : fixtureCells) {
+            if (!level.getBlockState(pos).isAir() || level.getBlockEntity(pos) != null)
+                throw new IllegalStateException("fixture cell is occupied: " + pos);
+        }
+        if (!level.getEntitiesOfClass(ItemEntity.class, new AABB(SUN_DISPLAY).inflate(4)).isEmpty())
+            throw new IllegalStateException("fixture item-drop area is occupied");
+        worldChanged = true;
+        for (int x = 5; x <= 11; x++) for (int z = 5; z <= 11; z++) {
+            remember(new BlockPos(x, 199, z));
+            remember(new BlockPos(x, 204, z));
+            put(new BlockPos(x, 199, z), Blocks.BLACKSTONE.defaultBlockState());
+            if (x != 8 || z != 8) put(new BlockPos(x, 204, z), Blocks.BLACKSTONE.defaultBlockState());
+        }
+        for (int y = 200; y <= 203; y++) for (int i = 5; i <= 11; i++) {
+            put(new BlockPos(i, y, 5), Blocks.BLACKSTONE.defaultBlockState());
+            put(new BlockPos(i, y, 11), Blocks.BLACKSTONE.defaultBlockState());
+            put(new BlockPos(5, y, i), Blocks.BLACKSTONE.defaultBlockState());
+            put(new BlockPos(11, y, i), Blocks.BLACKSTONE.defaultBlockState());
+        }
+        for (int y = 205; y < 300; y++) put(new BlockPos(8, y, 8), Blocks.AIR.defaultBlockState());
+        remember(SUN_SOURCE); remember(SUN_SAMPLE);
+        put(SUN_SOURCE, Blocks.AIR.defaultBlockState());
+        put(SUN_SAMPLE, Blocks.AIR.defaultBlockState());
+    }
+
+    private void remember(BlockPos pos) { originals.putIfAbsent(pos.immutable(), level.getBlockState(pos)); }
+
+    private int countItem(Item item) {
+        int count = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            var stack = player.getInventory().getItem(slot);
+            if (stack.is(item)) count += stack.getCount();
+        }
+        return count;
+    }
+
+    private int countGroundItem(Item item) {
+        return level.getEntitiesOfClass(ItemEntity.class, new AABB(SUN_DISPLAY).inflate(4)).stream()
+                .filter(entity -> entity.getItem().is(item)).mapToInt(entity -> entity.getItem().getCount()).sum();
+    }
+
+    private void setClock(long value) {
+        level.clockManager().setTotalTicks(clock, value);
+        if (player != null) player.connection.send(level.clockManager().createFullSyncPacket());
+    }
+
+    private int samplePacketSky() {
+        var packet = new net.minecraft.network.protocol.game.ClientboundLightUpdatePacketData(
+                new ChunkPos(SUN_SAMPLE.getX() >> 4, SUN_SAMPLE.getZ() >> 4), level.getLightEngine(), null, null);
+        return packetValue(packet, true);
+    }
+
+    private int samplePacketBlock() {
+        var packet = new net.minecraft.network.protocol.game.ClientboundLightUpdatePacketData(
+                new ChunkPos(SUN_SAMPLE.getX() >> 4, SUN_SAMPLE.getZ() >> 4), level.getLightEngine(), null, null);
+        return packetValue(packet, false);
+    }
+
+    private int packetValue(net.minecraft.network.protocol.game.ClientboundLightUpdatePacketData packet, boolean sky) {
+        int bit = (SUN_SAMPLE.getY() >> 4) - level.getLightEngine().getMinLightSection();
+        var mask = sky ? packet.skyYMask() : packet.blockYMask();
+        if (!mask.get(bit)) return 0;
+        var updates = sky ? packet.skyUpdates() : packet.blockUpdates();
+        int ordinal = mask.get(0, bit).cardinality();
+        int cell = ((SUN_SAMPLE.getY() & 15) << 8) | ((SUN_SAMPLE.getZ() & 15) << 4) | (SUN_SAMPLE.getX() & 15);
+        return (updates.get(ordinal)[cell >> 1] >>> ((cell & 1) * 4)) & 15;
+    }
+
     private void clearPower() {
         if (fixturePulse == null || level == null) return;
         var network = CopperNetworks.get(level); network.data.pulses.remove(fixturePulse);
@@ -239,6 +441,10 @@ public final class ElectricLampVisualFixture implements ModInitializer {
         oldPitch = player.getXRot();
         oldGameType = player.gameMode.getGameModeForPlayer();
         oldFlying = player.getAbilities().flying;
+        oldDayTime = level.getDefaultClockTime();
+        oldInventory.clear();
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++)
+            oldInventory.add(player.getInventory().getItem(slot).copy());
     }
 
     private boolean allChunksLoaded() {
@@ -263,7 +469,19 @@ public final class ElectricLampVisualFixture implements ModInitializer {
 
     private void setPhase(String value) throws Exception {
         phase = value;
-        Files.writeString(WORK.resolve("phase.json"), new GsonBuilder().create().toJson(Map.of("phase", value)));
+        var phaseData = new LinkedHashMap<String, Object>();
+        phaseData.put("phase", value);
+        if (sunMode && level != null && !value.equals("waiting")) {
+            phaseData.put("sky_field", ElectricLamps.skyLight(level.getLightEngine(), SUN_SAMPLE));
+            phaseData.put("packet_sky", samplePacketSky());
+            phaseData.put("packet_block", samplePacketBlock());
+            phaseData.put("time_of_day", Math.floorMod(level.getDefaultClockTime(), 24000L));
+            if (value.equals("sun-asset") || value.equals("break-sun"))
+                phaseData.put("display_model", "govnoshevanie2:block/sun_block");
+            else if (value.equals("break-moon"))
+                phaseData.put("display_model", "govnoshevanie2:block/moon_block");
+        }
+        Files.writeString(WORK.resolve("phase.json"), new GsonBuilder().create().toJson(phaseData));
     }
 
     private void fail(Throwable failure) {
@@ -284,13 +502,18 @@ public final class ElectricLampVisualFixture implements ModInitializer {
         boolean restored = true;
         try {
             clearPower();
+            if (sunMode) setClock(oldDayTime);
             if (player != null && player.isAlive() && oldPosition != null) {
                 player.teleportTo(oldLevel, oldPosition.x, oldPosition.y, oldPosition.z,
                         Set.of(), oldYaw, oldPitch, false);
                 if (oldGameType != null) player.setGameMode(oldGameType);
                 player.getAbilities().flying = oldFlying;
+                if (sunMode && !oldInventory.isEmpty()) for (int slot = 0; slot < oldInventory.size(); slot++)
+                    player.getInventory().setItem(slot, oldInventory.get(slot));
                 player.onUpdateAbilities();
             }
+            if (sunMode) for (var item : level.getEntitiesOfClass(ItemEntity.class, new AABB(SUN_DISPLAY).inflate(4)))
+                item.discard();
             if (worldChanged) for (var entry : originals.entrySet()) {
                 BlockPos pos = entry.getKey();
                 if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null)

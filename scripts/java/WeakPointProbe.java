@@ -138,6 +138,49 @@ public final class WeakPointProbe implements ModInitializer {
         align(caster,WeakPoints.bounds(physical).getFirst().getCenter()); caster.setOnGround(true);caster.resetFallDistance();
         caster.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY); caster.attack(physical);
         require(WeakPoints.bounds(physical).isEmpty(),"native Player.attack enters the physical-melee context and consumes a hit mark");physical.discard();
+        Zombie farFace = null;
+        for (int seed = 0; seed < 64; seed++) {
+            var candidate = zombie(12,250,12); candidate.getRandom().setSeed(seed);
+            WeakPoints.apply(caster,candidate,base);
+            var candidateMark = WeakPoints.bounds(candidate).getFirst();
+            if (candidateMark.maxZ >= candidate.getBoundingBox().maxZ - 1.0E-5) { farFace = candidate; break; }
+            candidate.discard();
+        }
+        if (farFace == null) throw new AssertionError("could not generate a far-face melee regression mark");
+        var farMark = WeakPoints.bounds(farFace).getFirst(); var farBody = farFace.getBoundingBox();
+        double meleeReach = caster.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+        caster.setPos(farMark.getCenter().x,farMark.getCenter().y-caster.getEyeHeight(),farBody.minZ-meleeReach+.05);
+        caster.setYRot(0);caster.setXRot(0);caster.setOnGround(true);caster.resetFallDistance();
+        require(farBody.clip(caster.getEyePosition(),caster.getEyePosition().add(caster.getLookAngle().scale(meleeReach))).isPresent()
+                        && farMark.clip(caster.getEyePosition(),caster.getEyePosition().add(caster.getLookAngle().scale(meleeReach))).isEmpty(),
+                "far-face regression ray reaches the body within melee reach but the marked surface lies beyond reach");
+        caster.attack(farFace);
+        require(WeakPoints.bounds(farFace).isEmpty(),"native Player.attack continues through the target body and consumes a far-face mark");
+        farFace.discard();
+        Zombie movingMarkTarget = null;
+        for (int seed = 0; seed < 64; seed++) {
+            var candidate = zombie(12,250,12); candidate.getRandom().setSeed(seed);
+            WeakPoints.apply(caster,candidate,base);
+            var candidateMark = WeakPoints.bounds(candidate).getFirst();
+            if (candidateMark.maxZ >= candidate.getBoundingBox().maxZ - 1.0E-5) { movingMarkTarget = candidate; break; }
+            candidate.discard();
+        }
+        if (movingMarkTarget == null) throw new AssertionError("could not generate a moving far-face interpolation mark");
+        var visibleMark = WeakPoints.bounds(movingMarkTarget).getFirst(); var bodyBeforeMove = movingMarkTarget.getBoundingBox();
+        double lateral = visibleMark.getCenter().x - bodyBeforeMove.getCenter().x;
+        double moveX = Math.copySign(.2,lateral==0?1:lateral);
+        caster.setPos(visibleMark.getCenter().x,visibleMark.getCenter().y-caster.getEyeHeight(),bodyBeforeMove.minZ-meleeReach+.05);
+        caster.setYRot(0);caster.setXRot(0);caster.setOnGround(true);caster.resetFallDistance();
+        movingMarkTarget.setPos(movingMarkTarget.getX()+moveX,movingMarkTarget.getY(),movingMarkTarget.getZ());
+        var bodyAfterMove = movingMarkTarget.getBoundingBox(); var currentMark = WeakPoints.bounds(movingMarkTarget).getFirst();
+        var moveRayStart=caster.getEyePosition();var moveRayEnd=moveRayStart.add(caster.getLookAngle().scale(meleeReach+Math.sqrt(
+                bodyAfterMove.getXsize()*bodyAfterMove.getXsize()+bodyAfterMove.getYsize()*bodyAfterMove.getYsize()+bodyAfterMove.getZsize()*bodyAfterMove.getZsize())));
+        require(bodyAfterMove.clip(moveRayStart,moveRayStart.add(caster.getLookAngle().scale(meleeReach))).isPresent()
+                        && visibleMark.clip(moveRayStart,moveRayEnd).isPresent() && currentMark.clip(moveRayStart,moveRayEnd).isEmpty(),
+                "recent mark position matches the visible ray while the current body remains inside reach");
+        caster.resetAttackStrengthTicker();caster.attack(movingMarkTarget);
+        require(WeakPoints.bounds(movingMarkTarget).isEmpty(),"native Player.attack accepts a visible mark during the three-tick display interpolation");
+        movingMarkTarget.discard();
         var projectileTarget = zombie(12,250,12);WeakPoints.apply(caster,projectileTarget,base);
         var crossing=WeakPoints.bounds(projectileTarget).getFirst().getCenter();
         var movingArrow=new Arrow(world,caster,new ItemStack(Items.ARROW),null);movingArrow.setPos(crossing.add(0,0,-1.2));movingArrow.setDeltaMovement(0,0,2);

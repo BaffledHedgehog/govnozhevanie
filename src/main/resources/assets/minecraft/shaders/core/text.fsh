@@ -47,12 +47,13 @@ void main() {
 #endif
     ivec3 marker = ivec3(round(vertexColor.rgb * 255.0));
 #if !defined(IS_GUI)
+    bool phantomOutline = phantomGlyphToken == 2 || phantomGlyphToken == 3;
     bool phantomControl = false;
     #if defined(IS_SEE_THROUGH)
     phantomControl = phantomGlyphToken != 0 && marker.r == 231 && marker.g < 7;
     #endif
-    bool phantomBody = phantomGlyphToken != 0 && (marker.r == 232 || marker.r == 233);
-    if (phantomControl || phantomBody) {
+    bool phantomBody = phantomGlyphToken == 1 && (marker.r == 232 || marker.r == 233);
+    if (phantomOutline || phantomControl || phantomBody) {
         float markerDepth = gl_FragCoord.z;
         if (phantomBody) {
             uint u = uint(round(clamp(vertexColor.g, 0.0, 1.0) * 255.0));
@@ -62,7 +63,9 @@ void main() {
         #ifdef OIT_ALPHA_ONLY
         executeAlphaOnlyPhase(markerDepth, 1.0);
         #else
-        vec4 markerColor = vec4(phantomBody ? vec3(1.0, 2.0, 3.0) / 255.0 : vertexColor.rgb, 1.0);
+        vec3 outlineColor = phantomGlyphToken == 3 ? vec3(234.0, 98.0, 173.0) / 255.0 : vertexColor.rgb;
+        vec4 markerColor = vec4(phantomBody ? vec3(1.0, 2.0, 3.0) / 255.0
+                : phantomOutline ? outlineColor : vertexColor.rgb, 1.0);
         #ifdef OIT_ACCUMULATE
         markerColor = sampleColorForAccumulation(markerColor);
         #endif

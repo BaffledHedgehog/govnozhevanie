@@ -1,8 +1,8 @@
 {
   "passed": true,
   "renderer": "vanilla",
-  "tested_mod_sha256": "7fa65c337731927a812d6ef431aa2ba55e927b643b4eff1e80e096bea916ed88",
-  "tested_pack_sha256": "1efa4c969e43750deb1de25acfd5c140a36a8e2e05607a36186299b2ef3ac42e",
+  "tested_mod_sha256": "48de068fec59cb1a73af5408bd5e8f37e16df7592900b8447dabadff827aaf2b",
+  "tested_pack_sha256": "97f9880c901d78676024950b112c0ca04ebc4799322ba274df675b91b9c6ea57",
   "world_and_player_restored": true,
   "server_fixture": {
     "passed": true,
@@ -16,7 +16,7 @@
     "world_and_player_restored": true,
     "client": {
       "passed": true,
-      "native_attack_ticks_sun": 60,
+      "native_attack_ticks_sun": 61,
       "native_attack_ticks_moon": 60,
       "sun_durability": 1,
       "moon_durability": 2,
@@ -37,7 +37,7 @@
   },
   "vanilla_client": {
     "passed": true,
-    "native_attack_ticks_sun": 60,
+    "native_attack_ticks_sun": 61,
     "native_attack_ticks_moon": 60,
     "sun_durability": 1,
     "moon_durability": 2,
@@ -72,12 +72,13 @@
       "after": 0
     },
     "moon": {
-      "before": 67,
+      "before": 78,
       "after": 0
     }
   },
   "sun_crack_white_pixels_before_during": [
     455,
-    323
-  ]
+    327
+  ],
+  "sun_private_outline_dark_pixels": 0
 }

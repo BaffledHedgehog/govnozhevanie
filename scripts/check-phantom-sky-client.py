@@ -9,7 +9,7 @@ import subprocess
 import sys
 import time
 import zipfile
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 W = ROOT / ".tools/ronin-check"
@@ -19,9 +19,19 @@ J = ROOT / ".tools/jdk-25.0.5+8/bin"
 WORK = W / "phantom-sky-visual"
 PORT = 25577
 MAIN = S / "mods/govnoshevanie2-0.1.0.jar"
-SODIUM = "--sodium" in sys.argv
-REPORT = ROOT / ("validation/phantom-sky-client-sodium.json" if SODIUM else "validation/phantom-sky-client.json")
+NVIDIUM = "--nvidium" in sys.argv
+SODIUM = "--sodium" in sys.argv or NVIDIUM
+RENDERER = "Nvidium" if NVIDIUM else "Sodium" if SODIUM else "vanilla"
+DIAGNOSE_SKY = "--diagnose-sky" in sys.argv
+ORDINARY_SKY_ONLY = "--ordinary-sky-only" in sys.argv or DIAGNOSE_SKY
+REPORT = ROOT / ("validation/phantom-sky-sky-diagnostic-sodium.json" if DIAGNOSE_SKY and SODIUM else
+                 "validation/phantom-sky-sky-diagnostic.json" if DIAGNOSE_SKY else
+                 "validation/phantom-sky-ordinary-sky-sodium.json" if ORDINARY_SKY_ONLY and SODIUM else
+                 "validation/phantom-sky-ordinary-sky.json" if ORDINARY_SKY_ONLY else
+                 "validation/phantom-sky-client-sodium.json" if SODIUM else "validation/phantom-sky-client.json")
 FIXTURE_ID = "phantom_sky_visual_fixture"
+if NVIDIUM:
+    REPORT = REPORT.with_name(REPORT.name.replace("-sodium", "-nvidium"))
 CLIENT_ID = "phantom_sky_visual_client"
 
 helper = {"__file__": str(W / "run_scanner_map_render.py")}
@@ -53,12 +63,45 @@ if "--diagnostic" in sys.argv or "--development" in sys.argv:
         if "--diagnostic" in sys.argv:
             fragment = fragment.replace("int sunHidden = controlValue", "if(pixel.x<16 && pixel.y<16){fragColor=vec4(validRow?vec3(0,1,0):vec3(1,0,0),1);return;}\n    int sunHidden = controlValue", 1)
         diagnostic.writestr("assets/govnoshevanie2/shaders/post/phantom_sky.fsh", fragment)
+if DIAGNOSE_SKY:
+    with zipfile.ZipFile(fixture, "a") as diagnostic:
+        source_graph = json.loads((ROOT / "src/main/resources/assets/minecraft/post_effect/end_of_frame.json")
+                                  .read_text(encoding="utf-8"))
+        passes = source_graph["passes"]
+        graphs = {
+            "diag_identity": {
+                "targets": {"gv2_diag_copy": {}},
+                "passes": [
+                    {"vertex_shader": "minecraft:core/screenquad", "fragment_shader": "minecraft:post/blit",
+                     "inputs": [{"sampler_name": "In", "target": "minecraft:main"}], "output": "gv2_diag_copy",
+                     "uniforms": {"BlitConfig": [{"name": "ColorModulate", "type": "vec4", "value": [1, 1, 1, 1]}]}},
+                    {"vertex_shader": "minecraft:core/screenquad", "fragment_shader": "minecraft:post/blit",
+                     "inputs": [{"sampler_name": "In", "target": "gv2_diag_copy"}], "output": "minecraft:main",
+                     "uniforms": {"BlitConfig": [{"name": "ColorModulate", "type": "vec4", "value": [1, 1, 1, 1]}]}},
+                ],
+            },
+            "diag_phantom": {
+                "targets": {name: source_graph["targets"][name] for name in
+                            ("gv2_phantom_state", "gv2_phantom_sky_scene")},
+                "passes": passes[:3],
+            },
+            "diag_laser": {
+                "targets": {name: target for name, target in source_graph["targets"].items()
+                            if name.startswith("gv2_laser_bloom_")},
+                "passes": passes[3:],
+            },
+        }
+        for name, graph in graphs.items():
+            diagnostic.writestr(f"assets/phantom_sky_visual_fixture/post_effect/{name}.json",
+                                json.dumps(graph, separators=(",", ":")))
 
 client_classpath = (T / "classpath.txt").read_text(encoding="utf-8").strip() + ";" + ";".join(
     path.as_posix() for path in (W / "scanner-map-client-api").glob("*.jar"))
 client_probe = compile_probe(CLIENT_ID,
-    [ROOT / "scripts/java/PhantomSkyClientProbe.java"], client_classpath,
-    "PhantomSkyClientProbe", "client")
+    [ROOT / "scripts/java/PhantomSkyClientProbe.java",
+     ROOT / "scripts/java/probe/OrdinarySkyFrameCapture.java",
+     ROOT / "scripts/java/probe/OrdinarySkyRenderCaptureMixin.java"], client_classpath,
+    "PhantomSkyClientProbe", "client", "phantom-sky-client.mixins.json")
 
 launch = (T / "launch.py").read_text(encoding="utf-8")
 launch = launch.replace("GV2RenderTest", "GV2PhantomSky")
@@ -66,7 +109,8 @@ launch = launch.replace("127.0.0.1:25565", f"127.0.0.1:{PORT}")
 launch = launch.replace("'-Xmx2G'", "'-Xmx1200M'")
 launch = launch.replace("mods = []", "mods = [" + repr(str(client_probe)) + "]", 1)
 launch = launch.replace("'-XX:ActiveProcessorCount=2',",
-    "'-XX:ActiveProcessorCount=2', " + repr("-Dgv2.phantomSkyWork=" + str(WORK)) + ",", 1)
+    "'-XX:ActiveProcessorCount=2', " + repr("-Dgv2.phantomSkyWork=" + str(WORK)) + "," +
+    (" " + repr("-Dgv2.phantomSkyDiagnostic=true") + "," if DIAGNOSE_SKY else ""), 1)
 launch = launch.replace("args = [", "import sys\nsys.path.insert(0,str(project/'scripts'))\n"
     "from client_process import run_client\nargs = [", 1)
 launch = launch.replace("'client-console.log'", "'phantom-sky-visual-client.log'")
@@ -80,11 +124,20 @@ for name in ("phase.json", "phase.json.tmp", "command.txt", "command.txt.tmp", "
              "result.json.tmp", "server-result.json", "server-result.json.tmp"):
     (WORK / name).unlink(missing_ok=True)
 client_game = W / "game"
-capture_names = (
-    "phantom-sky-marker-safety.png", "phantom-sun-before.png", "phantom-sun-during.png",
-    "phantom-sun-after.png", "phantom-sun-return-night.png", "phantom-moon-before.png",
-    "phantom-moon-during.png", "phantom-moon-after.png", "phantom-moon-return-day.png",
-)
+if DIAGNOSE_SKY:
+    capture_names = tuple(f"ordinary-sun-{name}-{edge}.png"
+                          for name in ("native", "identity", "phantom", "laser", "full")
+                          for edge in ("before", "after"))
+elif ORDINARY_SKY_ONLY:
+    capture_names = tuple(f"ordinary-{phase}-{pass_name}.png"
+                          for phase in ("sun", *(f"moon_{index}" for index in range(1, 9)))
+                          for pass_name in ("baseline", "pack"))
+else:
+    capture_names = (
+        "phantom-sky-marker-safety.png", "phantom-sun-before.png", "phantom-sun-during.png",
+        "phantom-sun-after.png", "phantom-sun-return-night.png", "phantom-moon-before.png",
+        "phantom-moon-during.png", "phantom-moon-after.png", "phantom-moon-return-day.png",
+    )
 for name in capture_names:
     (client_game / "screenshots" / name).unlink(missing_ok=True)
 
@@ -111,7 +164,10 @@ try:
     with server_log.open("w", encoding="utf-8") as output:
         server = subprocess.Popen([
             str(J / "java.exe"), "-Xms256m", "-Xmx2G", "-XX:ActiveProcessorCount=2",
-            "-Dgv2.phantomSkyWork=" + str(WORK), "-Dfabric.addMods=" + str(fixture),
+            "-Dgv2.phantomSkyWork=" + str(WORK),
+            *( ["-Dgv2.phantomSkyOrdinaryOnly=true"] if ORDINARY_SKY_ONLY else []),
+            *( ["-Dgv2.phantomSkyOrdinarySunOnly=true"] if DIAGNOSE_SKY else []),
+            "-Dfabric.addMods=" + str(fixture),
             "-Dfabric.debug.disableModIds=" + ",".join(disabled),
             "-jar", "fabric-server-launch.jar", "nogui"],
             cwd=S, stdin=subprocess.PIPE, stdout=output, stderr=subprocess.STDOUT,
@@ -125,7 +181,7 @@ try:
         else:
             raise TimeoutError("phantom sky fixture server startup timed out")
 
-    subprocess.run([sys.executable, str(launch_path), "--no-nvidium" if SODIUM else "--vanilla-renderer"],
+    subprocess.run([sys.executable, str(launch_path), *([] if NVIDIUM else ["--no-nvidium" if SODIUM else "--vanilla-renderer"])],
                    cwd=W, timeout=260, check=True)
     for _ in range(300):
         if (WORK / "server-result.json").exists():
@@ -146,7 +202,9 @@ try:
         raise RuntimeError("missing phantom sky client or server result")
     client_result = json.loads(client_result_path.read_text(encoding="utf-8"))
     server_result = json.loads(server_result_path.read_text(encoding="utf-8"))
-    if not client_result.get("passed") or not server_result.get("passed"):
+    client_ok = (client_result.get("diagnostic_captures_complete") if DIAGNOSE_SKY
+                 else client_result.get("passed"))
+    if not client_ok or not server_result.get("passed"):
         raise AssertionError({"client": client_result, "server": server_result})
 
     images = {}
@@ -154,9 +212,104 @@ try:
         image = client_game / "screenshots" / name
         if not image.exists() or image.stat().st_mtime < started:
             raise RuntimeError(f"missing current framebuffer capture: {image}")
-        destination = ROOT / "validation" / (("sodium-" if SODIUM else "") + name)
+        destination = ROOT / "validation" / (("nvidium-" if NVIDIUM else "sodium-" if SODIUM else "") + name)
         shutil.copyfile(image, destination)
         images[name] = destination.name
+
+    if ORDINARY_SKY_ONLY:
+        comparison = {}
+        visual_pass = True
+
+        def image_stats(before_path, after_path):
+            before = Image.open(before_path).convert("RGB")
+            after = Image.open(after_path).convert("RGB")
+            if before.size != after.size:
+                raise AssertionError(f"same-frame framebuffer sizes differ: {before.size} vs {after.size}")
+            before_luma, after_luma = before.convert("L"), after.convert("L")
+            pixels = before.width * before.height
+            delta_histogram = ImageChops.difference(before_luma, after_luma).histogram()
+            return {
+                "before_mean_luma": round(ImageStat.Stat(before_luma).mean[0], 3),
+                "after_mean_luma": round(ImageStat.Stat(after_luma).mean[0], 3),
+                "mean_absolute_luma_delta": round(sum(value * count for value, count
+                                                       in enumerate(delta_histogram)) / pixels, 3),
+                "pixels_over_8_luma_delta": sum(delta_histogram[9:]),
+                "after_center_white_pixels": center_white_pixels(after),
+            }
+
+        def center_white_pixels(image):
+            cx, cy = image.width // 2, image.height // 2
+            region = image.crop((max(0, cx - 40), max(0, cy - 40),
+                                 min(image.width, cx + 40), min(image.height, cy + 40)))
+            return sum(1 for red, green, blue in region.getdata()
+                       if min(red, green, blue) >= 225
+                       and max(red, green, blue) - min(red, green, blue) <= 35)
+
+        if DIAGNOSE_SKY:
+            stages = ("native", "identity", "phantom", "laser", "full")
+            for stage in stages:
+                before_path = client_game / "screenshots" / f"ordinary-sun-{stage}-before.png"
+                after_path = client_game / "screenshots" / f"ordinary-sun-{stage}-after.png"
+                comparison[stage] = image_stats(before_path, after_path)
+            native_white = comparison["native"]["after_center_white_pixels"]
+            if native_white < 50:
+                visual_pass = False
+            for stage in stages:
+                count = comparison[stage]["after_center_white_pixels"]
+                comparison[stage]["white_pixels_vs_native"] = round(count / max(1, native_white), 4)
+                comparison[stage]["sun_preserved"] = native_white >= 50 and count >= native_white * 0.70
+                visual_pass &= comparison[stage]["sun_preserved"]
+        else:
+            for phase in ("sun", *(f"moon_{index}" for index in range(1, 9))):
+                baseline = client_game / "screenshots" / f"ordinary-{phase}-baseline.png"
+                packed = client_game / "screenshots" / f"ordinary-{phase}-pack.png"
+                luma_a = Image.open(baseline).convert("L")
+                luma_b = Image.open(packed).convert("L")
+                pixels = luma_a.width * luma_a.height
+                delta_histogram = ImageChops.difference(luma_a, luma_b).histogram()
+                baseline_rgb = Image.open(baseline).convert("RGB")
+                packed_rgb = Image.open(packed).convert("RGB")
+                baseline_white = center_white_pixels(baseline_rgb)
+                pack_white = center_white_pixels(packed_rgb)
+                comparison[phase] = {
+                    "baseline_mean_luma": round(ImageStat.Stat(luma_a).mean[0], 3),
+                    "pack_mean_luma": round(ImageStat.Stat(luma_b).mean[0], 3),
+                    "mean_absolute_luma_delta": round(sum(value * count for value, count
+                                                           in enumerate(delta_histogram)) / pixels, 3),
+                    "pixels_over_8_luma_delta": sum(delta_histogram[9:]),
+                    "baseline_center_white_pixels": baseline_white,
+                    "pack_center_white_pixels": pack_white,
+                    "center_white_ratio": round(pack_white / max(1, baseline_white), 4),
+                }
+                if phase == "sun":
+                    comparison[phase]["sun_preserved"] = baseline_white >= 50 and pack_white >= baseline_white * 0.70
+                    visual_pass &= comparison[phase]["sun_preserved"]
+        REPORT.parent.mkdir(parents=True, exist_ok=True)
+        report = {
+            "passed": visual_pass,
+            **({"diagnostic_harness_completed": True,
+                "ordinary_sun_preserved": visual_pass,
+                "white_pixel_rule": "center 80x80, RGB min >=225, channel spread <=35; each graph >=70% of native"}
+               if DIAGNOSE_SKY else {"ordinary_sun_preserved": visual_pass}),
+            "mode": "ordinary_sky_diagnostic" if DIAGNOSE_SKY else "ordinary_sky_only",
+            "renderer": RENDERER,
+            "tested_mod_sha256": hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest(),
+            "tested_pack_sha256": hashlib.sha256((S / "polymer/resource_pack.zip").read_bytes()).hexdigest(),
+            "server_fixture": server_result,
+            "private_client": client_result,
+            "paired_native_sky_frames": images,
+            "paired_frame_luma_comparison": comparison,
+            "pairing_note": ("Diagnostic pairs copy mainRenderTarget at applyPostEffects HEAD (input) and RETURN "
+                             "(output) in one render. Other screenshots are copied at RETURN after all end-of-frame passes."
+                             if DIAGNOSE_SKY else
+                             "Every screenshot is copied at applyPostEffects RETURN after the active post graph."),
+        }
+        REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({"passed": report["passed"], "mode": report["mode"], "renderer": report["renderer"],
+                          "screenshots": len(images), "report": str(REPORT)}))
+        if DIAGNOSE_SKY and not visual_pass:
+            raise SystemExit(2)
+        raise SystemExit(0)
 
     visibility = {}
     for body, threshold in (("sun", 225), ("moon", 20)):
@@ -172,6 +325,13 @@ try:
         if counts[0] < 30 or counts[1] > max(20, counts[0] // 4):
             raise AssertionError(f"{body} remains visible in framebuffer after mining: {counts}")
 
+    mining_frame = Image.open(client_game / "screenshots" / "phantom-sun-during.png").convert("RGB")
+    cx, cy = mining_frame.width // 2, mining_frame.height // 2
+    outline_pixels = sum(max(mining_frame.getpixel((x, y))) < 45
+                         for x in range(cx - 45, cx - 18) for y in range(cy - 45, cy + 45))
+    if outline_pixels:
+        raise AssertionError(f"private mining-target outline remains beside the Sun: {outline_pixels} dark pixels")
+
     crack_white = []
     for moment in ("before", "during"):
         frame = Image.open(client_game / "screenshots" / f"phantom-sun-{moment}.png").convert("RGB")
@@ -185,7 +345,7 @@ try:
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     report = {
         "passed": True,
-        "renderer": "Sodium" if SODIUM else "vanilla",
+        "renderer": RENDERER,
         "tested_mod_sha256": hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest(),
         "tested_pack_sha256": hashlib.sha256((S / "polymer/resource_pack.zip").read_bytes()).hexdigest(),
         "world_and_player_restored": server_result.get("world_and_player_restored"),
@@ -194,6 +354,7 @@ try:
         "framebuffer_screenshots": images,
         "celestial_framebuffer_visibility": visibility,
         "sun_crack_white_pixels_before_during": crack_white,
+        "sun_private_outline_dark_pixels": outline_pixels,
     }
     REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"passed": True, "server_fixture": server_result,

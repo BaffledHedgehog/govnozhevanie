@@ -21,7 +21,14 @@ void main() {
         valid = valid && red == 231 && green == slot;
     }
 
-    if (gl_FragCoord.x < 1.5) {
+    if (gl_FragCoord.x >= 2.0) {
+        int slot = int(gl_FragCoord.x) - 2;
+        ivec2 header = clamp(ivec2(vec2(0.012 + 8.0 * 0.016, 0.030) * vec2(size)), ivec2(0), size - 1);
+        ivec3 signature = ivec3(round(texelFetch(SceneSampler, header, 0).rgb * 255.0));
+        bool outline = valid && all(equal(signature, ivec3(234, 98, 173)));
+        ivec2 source = clamp(ivec2(vec2(0.012 + float(slot) * 0.016, 0.030) * vec2(size)), ivec2(0), size - 1);
+        fragColor = vec4(texelFetch(SceneSampler, source, 0).rgb, outline ? 1.0 : 0.0);
+    } else if (gl_FragCoord.x < 1.5) {
         fragColor = vec4(float(data[0]), float(data[1]), float(data[2]), float(data[3])) / 255.0;
     } else {
         fragColor = vec4(float(data[4]), float(data[5]), float(data[6]), valid ? 255.0 : 0.0) / 255.0;

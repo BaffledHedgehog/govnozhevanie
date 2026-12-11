@@ -16,24 +16,31 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Detects resolved vanilla item movement collisions without a world/entity scan. */
 @Mixin(ItemEntity.class)
 public abstract class ObsceneBallEntityMixin {
+    @org.spongepowered.asm.mixin.Shadow private int pickupDelay;
     @Unique private Vec3 govnoshevanie2$incomingVelocity;
     @Unique private Vec3 govnoshevanie2$positionBeforeMove;
     @Unique private Vec3 govnoshevanie2$blockedAxes;
 
-    @Inject(method = "tick", at = @At("HEAD"))
+    @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void govnoshevanie2$clearMoveCapture(CallbackInfo ci) {
         ItemEntity entity = (ItemEntity)(Object)this;
+        govnoshevanie2$incomingVelocity = null;
+        govnoshevanie2$positionBeforeMove = null;
+        govnoshevanie2$blockedAxes = null;
         if (entity.getItem().is(Content.DRILLING_SUSPENSION)) {
+            int age = entity.getAge();
+            if (entity.level() instanceof ServerLevel && pickupDelay == 32_767
+                    && (age == 5_999 || age == -32_768)) {
+                entity.discard();
+                ci.cancel();
+                return;
+            }
             entity.setUnlimitedLifetime();
-        } else if (entity.level() instanceof ServerLevel && entity.getAge() >= 5999
-                && entity.getItem().getItem() instanceof ObsceneBallItem) {
+        } else if (ObsceneBallItem.shouldConvertExpiredOrb(entity)) {
             int count = entity.getItem().getCount();
             entity.setItem(new ItemStack(Content.DRILLING_SUSPENSION, count));
             entity.setUnlimitedLifetime();
         }
-        govnoshevanie2$incomingVelocity = null;
-        govnoshevanie2$positionBeforeMove = null;
-        govnoshevanie2$blockedAxes = null;
     }
 
     @Inject(method = "tick", at = @At(value = "INVOKE",

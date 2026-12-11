@@ -59,6 +59,10 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
     private int age, stage, stageAge;
     private String phase = "starting";
     private boolean sunCompleted, moonCompleted;
+    private static final boolean ORDINARY_SKY_ONLY = Boolean.getBoolean("gv2.phantomSkyOrdinaryOnly");
+    private static final boolean ORDINARY_SKY_SUN_ONLY = Boolean.getBoolean("gv2.phantomSkyOrdinarySunOnly");
+    private int ordinarySkyIndex;
+    private boolean ordinarySunHidden, ordinaryMoonHidden;
 
     @Override public void onInitialize() {
         eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils.addModAssets("phantom_sky_visual_fixture");
@@ -68,7 +72,7 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
             clock = world.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK)
                     .getOrThrow(WorldClocks.OVERWORLD);
             oldTime = world.getDefaultClockTime();
-            testDay = (Math.floorDiv(oldTime, 24_000L) + 1) * 24_000L;
+            testDay = (Math.floorDiv(oldTime, 24_000L) + 3) * 24_000L;
             try {
                 Files.createDirectories(WORK);
                 for (String file : List.of("phase.json", "command.txt", "result.json", "server-result.json"))
@@ -104,8 +108,29 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                 if (player == null) player = server.getPlayerList().getPlayerByName(PLAYER_NAME);
                 if (player == null || !player.connection.hasClientLoaded()) return;
                 setup();
+                if (ORDINARY_SKY_ONLY) {
+                    stage = 10;
+                    ordinarySkyIndex = 0;
+                    setOrdinarySkyPhase();
+                    return;
+                }
                 setPhase("markers");
                 stage = 1;
+                return;
+            }
+            if (stage == 10 && consumeCommand("ordinary_next")) {
+                ordinarySkyIndex++;
+                if (ordinarySkyIndex == (ORDINARY_SKY_SUN_ONLY ? 1 : 9)) {
+                    done = true;
+                    cleanup();
+                    Files.writeString(WORK.resolve("server-result.json"), new GsonBuilder().setPrettyPrinting()
+                            .create().toJson(Map.of("passed", cleanupSucceeded, "ordinary_sky_only", true,
+                                    "phases", ordinarySkyIndex, "world_and_player_restored", cleanupSucceeded,
+                                    "phantom_mining_sun_hidden", ordinarySunHidden,
+                                    "phantom_mining_moon_hidden", ordinaryMoonHidden)));
+                    return;
+                }
+                setOrdinarySkyPhase();
                 return;
             }
             if (consumeCommand("sun")) {
@@ -167,7 +192,7 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                 return;
             }
             if (stage == 6 && consumeCommand("moon_after")) {
-                setClock(testDay + 24_000);
+                setClock(testDay + 30_000);
                 require(!PhantomMining.moonHidden(world), "moon hidden state resets on the following day");
                 setPhase("moon_return_day");
                 stage = 7;
@@ -209,6 +234,12 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
         player.setGameMode(GameType.SURVIVAL);
         player.setPermanentlyInvulnerable(true);
 
+        if (ORDINARY_SKY_ONLY) {
+            player.teleportTo(world, 8.5, 280, 8.5, Set.of(), 0, -90, false);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.setNoGravity(true);
+            return;
+        }
         var fixtureBlocks = new LinkedHashMap<BlockPos, BlockState>();
         for (int x = 5; x <= 11; x++) fixtureBlocks.put(new BlockPos(x, 278, 8), Blocks.STONE.defaultBlockState());
         fixtureBlocks.put(PLAYER_FLOOR, Blocks.STONE.defaultBlockState());
@@ -240,6 +271,19 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
                 new ItemStack(Content.PHANTOM_PICKAXE));
         System.out.println("GV2_PHANTOM_SKY scene_ready");
+    }
+
+    private void setOrdinarySkyPhase() throws Exception {
+        long value = ordinarySkyIndex == 0 ? testDay + 6_000
+                : testDay + 18_000L + (ordinarySkyIndex - 1) * 24_000L;
+        setClock(value);
+        if (ordinarySkyIndex == 0) {
+            ordinarySunHidden = PhantomMining.sunHidden(world);
+            ordinaryMoonHidden = PhantomMining.moonHidden(world);
+        }
+        player.teleportTo(world, 8.5, 280, 8.5, Set.of(), 0, -90, false);
+        player.setDeltaMovement(Vec3.ZERO);
+        setPhase("ordinary_" + (ordinarySkyIndex == 0 ? "sun" : "moon_" + ordinarySkyIndex));
     }
 
     private void aimStraightUp() {

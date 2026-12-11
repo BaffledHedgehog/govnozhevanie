@@ -65,6 +65,9 @@ void main() {
     vec2 uv = clamp(uvRaw, min(min(uv0, uv2), uvp) + halfShift, max(max(uv0, uv2), uvp) - halfShift);
     #endif
     vec4 color = useRGSS() ? sampleRGSS(tex_diffuse, uv, texelSize) : sampleNearest(tex_diffuse, uv, texelSize);
+    ivec3 materialMarker = ivec3(round(color.rgb * 255.0));
+    bool daySkyMarker = all(lessThanEqual(abs(materialMarker - ivec3(231, 17, 193)), ivec3(1)));
+    bool nightSkyMarker = all(lessThanEqual(abs(materialMarker - ivec3(17, 231, 193)), ivec3(1)));
     #ifdef USE_NV_FRAGMENT_SHADER_BARYCENTRIC
     computeOutputColour(color.rgb);
     #else
@@ -88,6 +91,9 @@ void main() {
     fragColor = color;
     #ifndef OIT_ACCUMULATE
     fragColor = laser_unmark_ordinary_color(fragColor);
+    vec2 faceUv = fract(uv / texelSize / 16.0);
+    if (daySkyMarker) fragColor = vec4(229.0 / 255.0, faceUv, 253.0 / 255.0);
+    else if (nightSkyMarker) fragColor = vec4(230.0 / 255.0, faceUv, 253.0 / 255.0);
     #endif
     #endif
 }

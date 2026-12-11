@@ -20,6 +20,13 @@ public final class ObsceneBallItem extends SimplePolymerItem {
         super(properties, Items.AMETHYST_SHARD, true);
     }
 
+    public static boolean shouldConvertExpiredOrb(ItemEntity entity) {
+        return entity.level() instanceof ServerLevel
+                && entity.getAge() >= 5_999
+                && !entity.hasPickUpDelay()
+                && entity.getItem().getItem() instanceof ObsceneBallItem;
+    }
+
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);

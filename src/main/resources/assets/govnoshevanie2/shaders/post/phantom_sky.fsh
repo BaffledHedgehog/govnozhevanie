@@ -26,6 +26,33 @@ bool controlRowValid(vec4 state1) {
     return state1.a > 0.5;
 }
 
+bool outlineActive() { return texelFetch(PhantomStateSampler, ivec2(2, 0), 0).a > 0.5; }
+bool inOutlineRow(ivec2 pixel, ivec2 size) {
+    vec2 uv = (vec2(pixel) + 0.5) / vec2(size);
+    if (abs(uv.y - 0.030) > 0.0051) return false;
+    for (int slot = 0; slot < 9; ++slot)
+        if (abs(uv.x - (0.012 + float(slot) * 0.016)) <= 0.0051) return true;
+    return false;
+}
+vec2 proxyCorner(int index, ivec2 size) {
+    uvec3 data = uvec3(round(texelFetch(PhantomStateSampler, ivec2(index + 2, 0), 0).rgb * 255.0));
+    return vec2((data.r << 4) | (data.g >> 4), ((data.g & 15u) << 8) | data.b) / 4095.0 * vec2(size);
+}
+bool proxyOutline(ivec2 pixel, ivec2 size) {
+    vec2 p = vec2(pixel) + 0.5;
+    for (int a = 0; a < 8; ++a) {
+        vec2 start = proxyCorner(a, size);
+        for (int axis = 0; axis < 3; ++axis) {
+            int b = a ^ (1 << axis);
+            if (b < a) continue;
+            vec2 delta = proxyCorner(b, size) - start;
+            float t = clamp(dot(p - start, delta) / max(dot(delta, delta), 0.001), 0.0, 1.0);
+            if (length(p - start - t * delta) < 2.5) return true;
+        }
+    }
+    return false;
+}
+
 bool inControlRow(ivec2 pixel, ivec2 size) {
     vec2 uv = (vec2(pixel) + vec2(0.5)) / vec2(size);
     if (abs(uv.y - 0.012) > 0.0051) return false;
@@ -39,6 +66,7 @@ bool privateMarker(vec4 color, ivec2 pixel, ivec2 size, bool validRow) {
     int tag = redTag(color);
     if (tag == CONTROL_RED && validRow && inControlRow(pixel, size)
             && int(round(color.g * 255.0)) < 7) return true;
+    if (validRow && outlineActive() && inOutlineRow(pixel, size)) return true;
     if (bodyDepth(texelFetch(DepthSampler, pixel, 0).r)) return true;
     return (tag == DAY_SKY_RED || tag == NIGHT_SKY_RED) && alphaByte(color) == 253;
 }
@@ -175,6 +203,7 @@ void main() {
     ivec2 size = textureSize(SceneSampler, 0);
     ivec2 pixel = clamp(ivec2(gl_FragCoord.xy), ivec2(0), size - ivec2(1));
     vec4 scene = texelFetch(SceneSampler, pixel, 0);
+    float recoveredBodyDepth = -1.0;
     int tag = redTag(scene);
     vec4 state0 = texelFetch(PhantomStateSampler, ivec2(0, 0), 0);
     vec4 state1 = texelFetch(PhantomStateSampler, ivec2(1, 0), 0);
@@ -189,6 +218,45 @@ void main() {
     int moonData = controlValue(6, state0, state1);
     int moonPhase = moonData & 7;
 
+    bool outline = validRow && outlineActive();
+    bool maskedOutline = outline && (inOutlineRow(pixel, size) || proxyOutline(pixel, size));
+    if (maskedOutline && bodyDepth(texelFetch(DepthSampler, pixel, 0).r)) {
+        // The native selection line does not write depth. Recover the celestial
+        // payload beneath it and let the normal body/crack branch render it.
+        scene.rgb = vec3(1.0, 2.0, 3.0) / 255.0;
+    } else if (maskedOutline) {
+        float currentDepth = texelFetch(DepthSampler, pixel, 0).r;
+        if (currentDepth == 0.0) fragColor = vec4(skyBackground(pixel, size, validRow, dayPhase), scene.a);
+        else {
+            // Only reconstruct the narrow edges of the private, collision-free
+            // mining target. Never suppress outlines on real blocks.
+            vec3 sum = vec3(0.0); float count = 0.0;
+            vec2 bodyUvSum = vec2(0.0); float bodyCount = 0.0; uint bodyKind = 0u;
+            for (int y = -4; y <= 4; y += 4) for (int x = -4; x <= 4; x += 4) {
+                ivec2 p = clamp(pixel + ivec2(x, y), ivec2(0), size - 1);
+                vec4 value = texelFetch(SceneSampler, p, 0);
+                float candidateDepth = texelFetch(DepthSampler, p, 0).r;
+                if (bodyDepth(candidateDepth)) {
+                    uint packed = floatBitsToUint(candidateDepth);
+                    bodyUvSum += vec2(float((packed >> 9) & 255u), float((packed >> 1) & 255u));
+                    bodyKind = packed & 1u; bodyCount += 1.0;
+                    continue;
+                }
+                if (proxyOutline(p, size) || privateMarker(value, p, size, validRow)) continue;
+                sum += value.rgb; count += 1.0;
+            }
+            if (bodyCount > 0.0) {
+                uvec2 uv = uvec2(round(bodyUvSum / bodyCount));
+                recoveredBodyDepth = uintBitsToFloat(0x33d60000u | (uv.x << 9) | (uv.y << 1) | bodyKind);
+                scene.rgb = vec3(1.0, 2.0, 3.0) / 255.0;
+            } else {
+                fragColor = vec4(count > 0.0 ? sum / count : scene.rgb, scene.a);
+                return;
+            }
+        }
+        if (currentDepth == 0.0) return;
+    }
+
     if (tag == CONTROL_RED && validRow && inControlRow(pixel, size)
             && int(round(scene.g * 255.0)) < 7) {
         float depth = texelFetch(DepthSampler, pixel, 0).r;
@@ -202,7 +270,7 @@ void main() {
         return;
     }
 
-    float depth = texelFetch(DepthSampler, pixel, 0).r;
+    float depth = recoveredBodyDepth >= 0.0 ? recoveredBodyDepth : texelFetch(DepthSampler, pixel, 0).r;
     bool bodyMarker = bodyDepth(depth)
             && all(lessThan(abs(scene.rgb - vec3(1.0, 2.0, 3.0) / 255.0), vec3(0.5 / 255.0)));
     if (bodyMarker) {
@@ -227,8 +295,8 @@ void main() {
         int bodyRow = sun ? 0 : 1 + moonPhase;
         vec4 body = atlasTexel(bodyRow, uv);
         vec3 celestialColor = clamp(background + body.rgb * body.a, 0.0, 1.0);
-        if (minedKind == expectedKind) {
-            vec4 crack = atlasTexel(9 + stage, uv);
+        if (minedKind == expectedKind && all(greaterThanEqual(uv,vec2(0.375))) && all(lessThan(uv,vec2(0.625)))) {
+            vec4 crack = atlasTexel(9 + stage, (uv-vec2(0.375))*4.0);
             if (crack.a >= 0.1) {
                 float bodyOpacity = max(body.r, max(body.g, body.b)) * body.a;
                 celestialColor = mix(celestialColor, clamp(2.0 * crack.rgb * celestialColor, 0.0, 1.0), bodyOpacity);

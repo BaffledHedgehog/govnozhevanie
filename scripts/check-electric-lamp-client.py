@@ -3,6 +3,7 @@
 from pathlib import Path
 import json
 import hashlib
+import argparse
 import shutil
 import socket
 import subprocess
@@ -11,6 +12,10 @@ import time
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--sun", action="store_true", help="capture the SUN_BLOCK night/day sky-light fixture")
+parser.add_argument("--sodium", action="store_true", help="run the visual client with Sodium enabled")
+OPTIONS = parser.parse_args()
 W = ROOT / ".tools/ronin-check"
 S = ROOT / ".tools/scanner-beam-check/server"
 T = ROOT / ".tools/scope-render-client"
@@ -18,7 +23,8 @@ J = ROOT / ".tools/jdk-25.0.5+8/bin"
 WORK = W / "lamp-visual"
 PORT = 25577
 MAIN = S / "mods/govnoshevanie2-0.1.0.jar"
-REPORT = ROOT / "validation/electric-lamp-client.json"
+SUN_MODE = OPTIONS.sun
+REPORT = ROOT / ("validation/sun-light-client.json" if SUN_MODE else "validation/electric-lamp-client.json")
 
 helper = {"__file__": str(W / "run_scanner_map_render.py")}
 prefix = (W / "run_scanner_map_render.py").read_text(encoding="utf-8").split("server_classpath =", 1)[0]
@@ -43,7 +49,8 @@ launch = launch.replace("127.0.0.1:25565", f"127.0.0.1:{PORT}")
 launch = launch.replace("'-Xmx2G'", "'-Xmx1200M'")
 launch = launch.replace("mods = []", "mods = [" + repr(str(client_probe)) + "]", 1)
 launch = launch.replace("'-XX:ActiveProcessorCount=2',",
-    "'-XX:ActiveProcessorCount=2', " + repr("-Dgv2.lampVisualWork=" + str(WORK)) + ",", 1)
+    "'-XX:ActiveProcessorCount=2', " + repr("-Dgv2.lampVisualWork=" + str(WORK)) + ","
+    + ((" " + repr("-Dgv2.sunVisual=true") + ",") if SUN_MODE else ""), 1)
 launch = launch.replace("args = [", "import sys\nsys.path.insert(0,str(project/'scripts'))\n"
     "from client_process import run_client\nargs = [", 1)
 launch = launch.replace("'client-console.log'", "'electric-lamp-visual-client.log'")
@@ -57,7 +64,10 @@ for name in ("phase.json", "command.txt", "result.json", "result.json.tmp",
              "server-result.json", "server-result.json.tmp"):
     (WORK / name).unlink(missing_ok=True)
 client_game = W / "game"
-for name in ("electric-lamp-on.png", "electric-lamp-off.png"):
+screenshots = (["sun-asset.png", "sun-broken.png", "moon-broken.png"]
+               + [f"sun-{phase}.png" for phase in ("night-off", "night-on", "day-off", "day-on")]
+               if SUN_MODE else ["electric-lamp-on.png", "electric-lamp-off.png"])
+for name in screenshots:
     (client_game / "screenshots" / name).unlink(missing_ok=True)
 
 with socket.socket() as check:
@@ -83,7 +93,8 @@ try:
     with server_log.open("w", encoding="utf-8") as output:
         server = subprocess.Popen([
             str(J / "java.exe"), "-Xms256m", "-Xmx2G", "-XX:ActiveProcessorCount=2",
-            "-Dgv2.lampVisualWork=" + str(WORK), "-Dfabric.addMods=" + str(fixture),
+            "-Dgv2.lampVisualWork=" + str(WORK),
+            *( ["-Dgv2.sunVisual=true"] if SUN_MODE else [] ), "-Dfabric.addMods=" + str(fixture),
             "-Dfabric.debug.disableModIds=" + ",".join(disabled),
             "-jar", "fabric-server-launch.jar", "nogui"],
             cwd=S, stdin=subprocess.PIPE, stdout=output, stderr=subprocess.STDOUT,
@@ -97,7 +108,8 @@ try:
         else:
             raise TimeoutError("lamp visual server startup timed out")
 
-    subprocess.run([sys.executable, str(launch_path), "--vanilla-renderer"],
+    client_renderer_args = ["--no-nvidium"] if OPTIONS.sodium else ["--vanilla-renderer"]
+    subprocess.run([sys.executable, str(launch_path), *client_renderer_args],
                    cwd=W, timeout=260, check=True)
     for _ in range(100):
         if (WORK / "server-result.json").exists():
@@ -122,11 +134,16 @@ try:
         raise AssertionError({"client": client_result, "server": server_result})
 
     images = {}
-    for key, name in (("on", "electric-lamp-on.png"), ("off", "electric-lamp-off.png")):
+    capture_keys = ([ ("asset", "sun-asset.png"), ("sun_broken", "sun-broken.png"),
+                      ("moon_broken", "moon-broken.png") ] + [(phase.replace("-", "_"), f"sun-{phase}.png")
+                     for phase in ("night-off", "night-on", "day-off", "day-on")]
+                    if SUN_MODE else [("on", "electric-lamp-on.png"), ("off", "electric-lamp-off.png")])
+    for key, name in capture_keys:
         image = client_game / "screenshots" / name
         if not image.exists() or image.stat().st_mtime < started:
             raise RuntimeError(f"missing current framebuffer capture: {image}")
-        destination = ROOT / "validation" / f"electric-lamp-client-{key}.png"
+        prefix = "sun-light-client" if SUN_MODE else "electric-lamp-client"
+        destination = ROOT / "validation" / f"{prefix}-{key}.png"
         shutil.copyfile(image, destination)
         images[key] = destination.name
 
@@ -134,6 +151,7 @@ try:
     report = {
         "passed": True,
         "tested_mod_sha256": hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest(),
+        "client_renderer": "sodium" if OPTIONS.sodium else "vanilla",
         "world_and_ledger_saved": True,
         "server_fixture": server_result,
         "vanilla_client": client_result,

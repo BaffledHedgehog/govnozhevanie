@@ -4,6 +4,8 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "PhantomMiningInputMixin",
+    "PhantomSkyClockPacketMixin",
+    "PhantomSkyDarkenMixin",
     "PistonBlockEventSyncMixin",
     "ElectricLampLightMixin$Packets",
     "ElectricLampLightMixin$RawBrightness",

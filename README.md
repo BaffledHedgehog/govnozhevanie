@@ -25,13 +25,16 @@
 mines one sky object in 60 ticks and consumes one of its 67 durability points.
 It cannot break real blocks. A recipient-only, invisible level-zero light target
 provides native held-mining input; it never changes the server world or collision.
+Its selection outline is masked only for the private mining target.
 Leaving, changing dimensions, looking away or releasing attack clears the target.
 
 Sun and moon drops appear 200 blocks along the view direction. Mining a body
-hides it for every viewer until the next day/night phase; that state survives a
-restart. Other upward views yield day/night sky or End sky; horizontal/downward
+hides it for every viewer until the next midnight (Sun) or noon (Moon); that state
+survives a restart. A mined Sun darkens the remaining daytime without advancing
+the server clock or showing an early Moon. Other upward views yield day/night sky or End sky; horizontal/downward
 empty views yield a stackable, transparent air item four blocks away. Air cannot
-place a block. Sky decoration has zero hardness and blast resistance.
+place a block. Air can also be mined while aiming at blocks beyond reach.
+Sky decoration has zero hardness and blast resistance; Sun and Moon cubes use stone harvesting.
 
 Sun cubes add strength-64 skylight with free downward propagation. Moon cubes
 subtract up to 80 light over the same horizontal reach. Native light and the

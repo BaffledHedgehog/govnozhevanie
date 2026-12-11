@@ -102,6 +102,13 @@ public final class PhantomLightProbe implements ModInitializer {
                     "sun field reaches the point 100 blocks below and composes into sky brightness");
             require(packetValue(new ClientboundLightUpdatePacketData(ChunkPos.containing(POINT), level.getLightEngine(), null, null), POINT, LightLayer.SKY) == 15,
                     "sun sky field is encoded in the outgoing native light packet");
+            require(level.getBrightness(LightLayer.BLOCK, POINT) == 15
+                            && ElectricLamps.composed(level.getLightEngine(), POINT, LightLayer.BLOCK, nativeBlockBefore) == 15,
+                    "sunlight also provides full-strength block illumination at night");
+            require(level.getLightEngine().getLayerListener(LightLayer.BLOCK).getLightValue(POINT) == nativeBlockBefore,
+                    "sun block-light presentation leaves native block storage unchanged");
+            require(packetValue(new ClientboundLightUpdatePacketData(ChunkPos.containing(POINT), level.getLightEngine(), null, null), POINT, LightLayer.BLOCK) == 15,
+                    "sun block-light presentation is encoded in the outgoing native packet");
             metrics.put("sun_field_at_100_down", ElectricLamps.skyLight(level.getLightEngine(), POINT));
             baselineJobs = state.completedJobs;
             set(SOURCE, Content.MOON_BLOCK.defaultBlockState());

@@ -9,6 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -32,7 +33,7 @@ public final class PhantomMiningProbe implements ModInitializer {
     @Override public void onInitialize(){
         ServerLifecycleEvents.SERVER_STARTED.register(server->{
             world=server.overworld();clock=world.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK).getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
-            originalTime=world.getDefaultClockTime();baseTime=(Math.floorDiv(originalTime,24000)+1)*24000;
+            originalTime=world.getDefaultClockTime();baseTime=(Math.floorDiv(originalTime,24000)+7)*24000;
             forced=!world.getForceLoadedChunks().contains(0);if(forced)world.setChunkForced(0,0,true);
         });
         ServerTickEvents.END_SERVER_TICK.register(this::tick);
@@ -45,22 +46,33 @@ public final class PhantomMiningProbe implements ModInitializer {
             if(player==null){
                 world.getChunk(0,0);newPlayer(world);world.clockManager().setTotalTicks(clock,baseTime+6000);
                 player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Content.PHANTOM_PICKAXE));
-                stone=new BlockPos(9,100,8);oldStone=world.getBlockState(stone);world.setBlock(stone,Blocks.STONE.defaultBlockState(),3);
+                stone=new BlockPos(9,281,8);oldStone=world.getBlockState(stone);world.setBlock(stone,Blocks.STONE.defaultBlockState(),3);
                 for(var mode:List.of(GameType.SURVIVAL,GameType.CREATIVE)){
                     player.setGameMode(mode);
+                    packets.sent.clear();
                     packets.handlePlayerAction(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,stone,Direction.UP,1));
                     require(world.getBlockState(stone).is(Blocks.STONE),"phantom pickaxe cannot break a real stone block in "+mode);
+                    require(packets.sent.stream().anyMatch(p->p instanceof ClientboundBlockUpdatePacket b && b.getPos().equals(stone)
+                                    && b.getBlockState().equals(Blocks.STONE.defaultBlockState())),
+                            "phantom proxy action restores the real carrier block state in "+mode);
                 }
                 player.setGameMode(GameType.SURVIVAL);world.setBlock(stone,oldStone,3);
+                checkCelestialBlockMining();
                 require(Content.AIR_BLOCK_ITEM.getDefaultInstance().getMaxStackSize()==64,"air loot stacks to64");
                 require(player.getMainHandItem().getMaxDamage()==67,"phantom pickaxe has exactly 67 durability");
                 require(Content.SUN_BLOCK.defaultBlockState().getBlock() instanceof TexturedBlock && !Content.SUN_BLOCK.defaultBlockState().hasBlockEntity(),"sun and moon use ordinary full cubes without block entities");
                 require(Content.END_SKY_BLOCK.defaultBlockState().getDestroySpeed(world,stone)==0 && Content.DAY_SKY_BLOCK.defaultBlockState().getDestroySpeed(world,stone)==0 && Content.NIGHT_SKY_BLOCK.defaultBlockState().getDestroySpeed(world,stone)==0,"decorative sky blocks have zero hardness");
                 require(world.recipeAccess().byKey(net.minecraft.resources.ResourceKey.create(Registries.RECIPE,Govnoshevanie2.id("phantom_pickaxe"))).isPresent(),"native phantom pickaxe crafting recipe loads");
+                checkAirReach();
                 startCase();return;
             }
             PhantomMining.punch(player);PhantomMining.tick(player);
-            if(++miningTicks<MINE_DURATION())return;
+            if(++miningTicks<MINE_DURATION()){
+                if(miningTicks==MINE_DURATION()-1){var kind=kinds[stage];var at=player.getEyePosition().add(player.getLookAngle().scale(kind==PhantomMining.Kind.AIR?4:200));
+                    require(player.level().getEntitiesOfClass(ItemEntity.class,new AABB(at,at).inflate(.5),e->e.getItem().is(kind.item())).isEmpty(),
+                            kind+" produces no drop before the full 60-tick mining interval");}
+                return;
+            }
             var kind=kinds[stage];var at=player.getEyePosition().add(player.getLookAngle().scale(kind==PhantomMining.Kind.AIR?4:200));
             var found=player.level().getEntitiesOfClass(ItemEntity.class,new AABB(at,at).inflate(.5),e->e.getItem().is(kind.item()));
             require(found.size()==1,"exactly one "+kind+" drop appears at look distance "+(kind==PhantomMining.Kind.AIR?4:200)+", found="+found.size());
@@ -71,8 +83,26 @@ public final class PhantomMiningProbe implements ModInitializer {
             if(kind==PhantomMining.Kind.MOON)require(PhantomMining.moonHidden(world),"moon is hidden for all viewers after successful mining");
             abort();
             if(++stage==kinds.length){finish(null);return;}
-            if(stage==2){world.clockManager().setTotalTicks(clock,baseTime+18000);require(!PhantomMining.sunHidden(world),"sun returns when night begins");}
-            if(stage==4){world.clockManager().setTotalTicks(clock,baseTime+24000);require(!PhantomMining.moonHidden(world),"moon returns when day begins");player.setPos(8.5,300,8.5);}
+            if(kind==PhantomMining.Kind.SUN){
+                world.clockManager().setTotalTicks(clock,baseTime+11999);
+                require(PhantomMining.sunHidden(world)&&PhantomMining.solarNight(world)&&PhantomMining.target(player)==PhantomMining.Kind.NIGHT,
+                        "hidden sun makes daytime view a moonless solar night until actual night");
+                world.clockManager().setTotalTicks(clock,baseTime+12000);
+                require(PhantomMining.sunHidden(world)&&!PhantomMining.solarNight(world),"solar-night clock spoof ends at actual night while sun stays hidden");
+                world.clockManager().setTotalTicks(clock,baseTime+17999);
+                require(PhantomMining.sunHidden(world),"mined sun remains hidden up to midnight");
+                world.clockManager().setTotalTicks(clock,baseTime+18000);
+                require(!PhantomMining.sunHidden(world),"mined sun restores at midnight 18000");
+                world.clockManager().setTotalTicks(clock,baseTime+6000);
+            }
+            if(stage==2){world.clockManager().setTotalTicks(clock,baseTime+18000);require(!PhantomMining.sunHidden(world),"sun remains restored before the moon mining case");}
+            if(stage==4){
+                world.clockManager().setTotalTicks(clock,baseTime+23999);require(PhantomMining.moonHidden(world),"mined moon stays hidden before sunrise");
+                world.clockManager().setTotalTicks(clock,baseTime+24000);require(PhantomMining.moonHidden(world),"mined moon stays hidden at sunrise");
+                world.clockManager().setTotalTicks(clock,baseTime+29999);require(PhantomMining.moonHidden(world),"mined moon stays hidden until next noon");
+                world.clockManager().setTotalTicks(clock,baseTime+30000);require(!PhantomMining.moonHidden(world),"mined moon restores at next noon 6000");
+                world.clockManager().setTotalTicks(clock,baseTime+24000);player.setPos(8.5,300,8.5);
+            }
             if(stage==5){
                 player.discard();PhantomSkyPresentation.clear(player);
                 var end=server.getLevel(Level.END);endForced=!end.getForceLoadedChunks().contains(0);if(endForced)end.setChunkForced(0,0,true);end.getChunk(0,0);newPlayer(end);
@@ -82,11 +112,40 @@ public final class PhantomMiningProbe implements ModInitializer {
         }catch(Throwable failure){finish(failure);}
     }
     private int MINE_DURATION(){return PhantomMining.MINE_TICKS;}
+    private void checkCelestialBlockMining(){
+        var oldHand=player.getMainHandItem().copy();var oldPos=player.position();float oldYaw=player.getYRot(),oldPitch=player.getXRot();
+        BlockPos pos=new BlockPos(9,280,8);var old=world.getBlockState(pos);
+        try{
+            player.setGameMode(GameType.SURVIVAL);player.setPos(8.5,280,8.5);player.setYRot(-90);player.setXRot(0);
+            player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.NETHERITE_PICKAXE));
+            for(var test:List.of(Map.entry(Content.SUN_BLOCK,Content.SUN_BLOCK_ITEM),Map.entry(Content.MOON_BLOCK,Content.MOON_BLOCK_ITEM))){
+                world.setBlock(pos,test.getKey().defaultBlockState(),3);
+                require(world.getBlockState(pos).is(BlockTags.MINEABLE_WITH_PICKAXE),test.getKey()+" belongs to the native pickaxe-mining tag");
+                require(player.gameMode.destroyBlock(pos),"native player mining destroys "+test.getKey());
+                var dropsHere=world.getEntitiesOfClass(ItemEntity.class,new AABB(pos).inflate(2),entity->entity.getItem().is(test.getValue()));
+                require(world.getBlockState(pos).isAir()&&dropsHere.size()==1,"native pickaxe mining drops the matching "+test.getValue()+" item");
+                dropsHere.forEach(ItemEntity::discard);
+            }
+        }finally{world.setBlock(pos,old,3);player.setItemInHand(InteractionHand.MAIN_HAND,oldHand);player.setPos(oldPos);player.setYRot(oldYaw);player.setXRot(oldPitch);}
+    }
+    private void checkAirReach(){
+        var eye=player.getEyePosition();BlockPos near=BlockPos.containing(eye.add(0,0,2.5)),far=BlockPos.containing(eye.add(0,0,5.5));
+        var oldNear=world.getBlockState(near);var oldFar=world.getBlockState(far);float oldYaw=player.getYRot(),oldPitch=player.getXRot();
+        try{
+            player.setYRot(0);player.setXRot(0);world.setBlock(near,Blocks.AIR.defaultBlockState(),3);world.setBlock(far,Blocks.STONE.defaultBlockState(),3);
+            require(PhantomMining.target(player)==PhantomMining.Kind.AIR,"empty view before an out-of-reach block still selects air mining");
+            world.setBlock(near,Blocks.STONE.defaultBlockState(),3);
+            require(PhantomMining.target(player)==PhantomMining.Kind.NONE,"a real block inside block-interaction reach prevents air mining");
+        }finally{world.setBlock(near,oldNear,3);world.setBlock(far,oldFar,3);player.setYRot(oldYaw);player.setXRot(oldPitch);}
+    }
     private void newPlayer(ServerLevel level){
         player=ProbeActors.create(level,new GameProfile(UUID.randomUUID(),"GV2PhantomPick"));packets=new ProbePackets(player);player.initInventoryMenu();player.setGameMode(GameType.SURVIVAL);player.setPos(8.5,level.dimension()==Level.END?100:280,8.5);
         player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Content.PHANTOM_PICKAXE));
     }
     private void startCase(){
+        if(kinds[stage]==PhantomMining.Kind.DAY)world.clockManager().setTotalTicks(clock,baseTime+1000);
+        if(kinds[stage]==PhantomMining.Kind.NIGHT)world.clockManager().setTotalTicks(clock,baseTime+19000);
+        player.level().environmentAttributes().invalidateTickCache();
         player.setYRot(0);player.setXRot(kinds[stage]==PhantomMining.Kind.AIR?0:-90);miningTicks=0;
         require(PhantomMining.target(player)==kinds[stage],"view selects "+kinds[stage]+", actual="+PhantomMining.target(player));
         PhantomMining.punch(player);

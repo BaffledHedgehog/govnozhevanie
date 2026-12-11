@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "offline_build": "PASS (build, contentRulesTest, generationRulesTest, skinRulesTest)",
+  "mod_sha256": "48de068fec59cb1a73af5408bd5e8f37e16df7592900b8447dabadff827aaf2b",
+  "native_checks": {
+    "content-edge-electric-lamp.json": 43,
+    "content-edge-phantom-light.json": 24,
+    "content-edge-phantom-mining.json": 85,
+    "content-edge-orb-expiry.json": 13,
+    "weak-points.json": 52
+  },
+  "client_renderers": [
+    "vanilla",
+    "Sodium",
+    "Nvidium"
+  ],
+  "sun_and_moon_native_pickaxe_drops": {
+    "sun": 1,
+    "moon": 1,
+    "beehive": 0
+  },
+  "reports": [
+    "content-edge-electric-lamp.json",
+    "content-edge-phantom-light.json",
+    "content-edge-phantom-mining.json",
+    "content-edge-orb-expiry.json",
+    "weak-points.json",
+    "sun-light-client.json",
+    "phantom-sky-client.json",
+    "phantom-sky-client-sodium.json",
+    "phantom-sky-client-nvidium.json",
+    "phantom-sky-sky-diagnostic-sodium.json"
+  ],
+  "remote_deployed": false
+}

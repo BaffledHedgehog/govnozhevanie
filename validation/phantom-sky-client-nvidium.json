@@ -1,0 +1,84 @@
+{
+  "passed": true,
+  "renderer": "Nvidium",
+  "tested_mod_sha256": "48de068fec59cb1a73af5408bd5e8f37e16df7592900b8447dabadff827aaf2b",
+  "tested_pack_sha256": "97f9880c901d78676024950b112c0ca04ebc4799322ba274df675b91b9c6ea57",
+  "world_and_player_restored": true,
+  "server_fixture": {
+    "passed": true,
+    "native_sun_mining": true,
+    "native_moon_mining": true,
+    "sun_durability": 1,
+    "moon_durability": 2,
+    "sun_return_at_night": true,
+    "moon_return_next_day": true,
+    "forced_chunks_restored": true,
+    "world_and_player_restored": true,
+    "client": {
+      "passed": true,
+      "native_attack_ticks_sun": 61,
+      "native_attack_ticks_moon": 60,
+      "sun_durability": 1,
+      "moon_durability": 2,
+      "proxy_seen_as_level_zero_light": true,
+      "sky_resources_loaded": true,
+      "framebuffer_captures": [
+        "phantom-sky-marker-safety.png",
+        "phantom-sun-before.png",
+        "phantom-sun-during.png",
+        "phantom-sun-after.png",
+        "phantom-sun-return-night.png",
+        "phantom-moon-before.png",
+        "phantom-moon-during.png",
+        "phantom-moon-after.png",
+        "phantom-moon-return-day.png"
+      ]
+    }
+  },
+  "vanilla_client": {
+    "passed": true,
+    "native_attack_ticks_sun": 61,
+    "native_attack_ticks_moon": 60,
+    "sun_durability": 1,
+    "moon_durability": 2,
+    "proxy_seen_as_level_zero_light": true,
+    "sky_resources_loaded": true,
+    "framebuffer_captures": [
+      "phantom-sky-marker-safety.png",
+      "phantom-sun-before.png",
+      "phantom-sun-during.png",
+      "phantom-sun-after.png",
+      "phantom-sun-return-night.png",
+      "phantom-moon-before.png",
+      "phantom-moon-during.png",
+      "phantom-moon-after.png",
+      "phantom-moon-return-day.png"
+    ]
+  },
+  "framebuffer_screenshots": {
+    "phantom-sky-marker-safety.png": "nvidium-phantom-sky-marker-safety.png",
+    "phantom-sun-before.png": "nvidium-phantom-sun-before.png",
+    "phantom-sun-during.png": "nvidium-phantom-sun-during.png",
+    "phantom-sun-after.png": "nvidium-phantom-sun-after.png",
+    "phantom-sun-return-night.png": "nvidium-phantom-sun-return-night.png",
+    "phantom-moon-before.png": "nvidium-phantom-moon-before.png",
+    "phantom-moon-during.png": "nvidium-phantom-moon-during.png",
+    "phantom-moon-after.png": "nvidium-phantom-moon-after.png",
+    "phantom-moon-return-day.png": "nvidium-phantom-moon-return-day.png"
+  },
+  "celestial_framebuffer_visibility": {
+    "sun": {
+      "before": 439,
+      "after": 0
+    },
+    "moon": {
+      "before": 78,
+      "after": 0
+    }
+  },
+  "sun_crack_white_pixels_before_during": [
+    455,
+    327
+  ],
+  "sun_private_outline_dark_pixels": 0
+}

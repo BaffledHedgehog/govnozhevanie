@@ -17,6 +17,10 @@
     "native arrow damage crossing the cube doubles and consumes it (damage=4.0, marks=0)",
     "player stun locks speed, attack and jump, and applies blindness",
     "native Player.attack enters the physical-melee context and consumes a hit mark",
+    "far-face regression ray reaches the body within melee reach but the marked surface lies beyond reach",
+    "native Player.attack continues through the target body and consumes a far-face mark",
+    "recent mark position matches the visible ray while the current body remains inside reach",
+    "native Player.attack accepts a visible mark during the three-tick display interpolation",
     "native Arrow.tick collision crosses and consumes the mark",
     "scepter supports minecraft:unbreaking",
     "native anvil applies minecraft:unbreaking",
@@ -53,19 +57,19 @@
   "status": "PASS",
   "client": {
     "flash_observed_ticks": 2,
-    "passed": true,
-    "full_brightness_no_shadow": true,
-    "mark_movement": 0.630615234375,
+    "mark_seen": true,
+    "flash_seen": true,
+    "moving_mark_interpolated": true,
     "sounds": {
       "weak_point_cast": 1,
       "weak_point_hit": 1,
-      "weak_point_mark": 7
+      "weak_point_mark": 1
     },
-    "moving_mark_interpolated": true,
-    "flash_seen": true,
-    "mark_seen": true,
-    "cyan_mark_pixels": 439,
-    "white_flash_pixels": 321
+    "mark_movement": 0.630615234375,
+    "full_brightness_no_shadow": true,
+    "passed": true,
+    "cyan_mark_pixels": 92,
+    "white_flash_pixels": 223
   },
   "world_and_ledger_saved": true
 }

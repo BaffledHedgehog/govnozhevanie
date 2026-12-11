@@ -1,0 +1,21 @@
+{
+  "checks": [
+    "native GiveCommand overflow uses the non-pickup age-5999 fake-item sentinel",
+    "native GiveCommand suspension overflow uses the same non-pickup sentinel",
+    "native /give inserts the requested orb and suspension into the player's inventory",
+    "full-inventory GiveCommand uses an ordinary item entity rather than the age-5999 fake sentinel",
+    "native /give orb proxy expires as a fake item without conversion",
+    "native /give suspension proxy is discarded instead of immortalized",
+    "legacy converted fake suspension is discarded on its next server tick",
+    "full-inventory /give overflow remains a real pickable orb entity",
+    "fake /give overflow drop never becomes a real suspension",
+    "real full-inventory /give drop remains an orb through the expiry window",
+    "an aged collectible orb converts only at expiry and gains unlimited lifetime",
+    "a real full-inventory /give orb can be picked up after inventory space opens",
+    "the converted real server item remains pickable by a player"
+  ],
+  "error": "",
+  "status": "PASS",
+  "tested_mod_sha256": "27084776144e76d664e78004614a0491b5345f81c1de87f36b3b4fae36c32315",
+  "world_and_ledger_saved": true
+}

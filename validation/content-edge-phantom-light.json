@@ -8,6 +8,9 @@
     "native block light starts at zero at the sample point",
     "sun field reaches the point 100 blocks below and composes into sky brightness",
     "sun sky field is encoded in the outgoing native light packet",
+    "sunlight also provides full-strength block illumination at night",
+    "sun block-light presentation leaves native block storage unchanged",
+    "sun block-light presentation is encoded in the outgoing native packet",
     "moon does not add block light",
     "native block light stays zero under moon darkness",
     "strength 80 moon darkness subtracts both native light channels",
@@ -29,10 +32,10 @@
     "moon_darkness_at_100_down": 80,
     "lamp_field_at_point": 199,
     "detached_visited": 452416,
-    "detached_solve_ms": 494.9625
+    "detached_solve_ms": 91.2436
   },
   "error": "",
-  "ticks": 101,
-  "tested_mod_sha256": "06939d4db372d7fdf0705aa47fa8ab2339618c8f70849a91dcbe62de2faca432",
+  "ticks": 83,
+  "tested_mod_sha256": "27084776144e76d664e78004614a0491b5345f81c1de87f36b3b4fae36c32315",
   "world_and_ledger_saved": true
 }

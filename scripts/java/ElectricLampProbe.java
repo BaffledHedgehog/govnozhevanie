@@ -3,6 +3,7 @@ package dev.govnoshevanie2;
 import com.google.gson.GsonBuilder;
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.*;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
@@ -54,16 +55,37 @@ public final class ElectricLampProbe implements ModInitializer {
             require(level.getBrightness(LightLayer.BLOCK,FAR)==1&&level.getLightEngine().getRawBrightness(FAR,15)==1,"native gameplay brightness sees clamped extended light");
             require(level.getLightEngine().getLayerListener(LightLayer.BLOCK).getLightValue(FAR)==0,"native propagation storage is not polluted by the overlay");
             packet(FAR,1);packet(LAMP.east(40),15);
-            var diagnostics=ElectricLamps.state(level);metrics.put("solve_ms",diagnostics.lastSolveNanos/1e6);metrics.put("max_snapshot_slice_ms",diagnostics.maxSnapshotNanos/1e6);metrics.put("visited_cells",diagnostics.lastVisited);
+            var lampChunk = level.getChunkSource().getChunkNow(0, 0);
+            ServerChunkEvents.CHUNK_UNLOAD.invoker().onChunkUnload(level, lampChunk);
+            require(ElectricLamps.known(level, LAMP.asLong()),
+                    "chunk unload preserves the indexed lamp for its next copper reservation");
+            changedAt = ticks; stage = 25; return;
+        }
+        if(stage==25){
+            if(ticks-changedAt<2)return;
+            require(circuit.voltage==980&&ElectricLamps.extended(level,FAR)==1,
+                    "lamp keeps its regular twenty-energy reservation and light across the unload callback");
+            var lampChunk=level.getChunkSource().getChunkNow(0,0);
+            ServerChunkEvents.CHUNK_LOAD.invoker().onChunkLoad(level,lampChunk,false);
+            require(ElectricLamps.known(level,LAMP.asLong()),
+                    "reloading the lamp chunk reconciles the cached lamp index");
+            stage=26;return;
+        }
+        if(stage==26){
+            var diagnostics=ElectricLamps.state(level);
+            if(diagnostics.builder!=null||diagnostics.future!=null||diagnostics.dirty)return;
+            metrics.put("solve_ms",diagnostics.lastSolveNanos/1e6);metrics.put("max_snapshot_slice_ms",diagnostics.maxSnapshotNanos/1e6);metrics.put("visited_cells",diagnostics.lastVisited);
             gapPublication=diagnostics.completedJobs;
-            diagnostics.loaded.remove(ChunkPos.pack(5,0));
+            long coldColumn=ChunkPos.pack(5,0);
+            diagnostics.loaded.remove(coldColumn);
             var cold=new HashMap<>(diagnostics.terrain);cold.keySet().removeIf(key->SectionPos.x(key)==5&&SectionPos.z(key)==0);
-            diagnostics.terrain=Map.copyOf(cold);diagnostics.dirty=true;stage=20;return;
+            var missing=new HashSet<>(diagnostics.missing);missing.remove(coldColumn);
+            diagnostics.terrain=Map.copyOf(cold);diagnostics.missing=Set.copyOf(missing);diagnostics.dirty=true;stage=20;return;
         }
         if(stage==20){
             var diagnostics=ElectricLamps.state(level);if(diagnostics.completedJobs<=gapPublication)return;
             require(diagnostics.lastDiskReads>0&&ElectricLamps.extended(level,FAR)==1,
-                    "cold unloaded terrain is read from saved chunks and light crosses the snapshot gap");
+                    "cold unloaded terrain is read from saved chunks and light crosses the snapshot gap: reads="+diagnostics.lastDiskReads+" light="+ElectricLamps.extended(level,FAR));
             require(!diagnostics.loaded.contains(ChunkPos.pack(5,0)),"reading saved terrain does not integrate a gameplay chunk");
             diagnostics.loaded.add(ChunkPos.pack(5,0));
             set(LAMP.east(),Blocks.STONE.defaultBlockState());changedAt=ticks;stage=3;return;

@@ -33,17 +33,20 @@ public final class PhantomMining {
     }
     private static final Map<ServerPlayer,Session> PLAYERS=new IdentityHashMap<>();
     private static final Map<ServerLevel,SkyData> SKIES=new IdentityHashMap<>();
+    private static final Map<ServerPlayer,Boolean> SOLAR_VIEWS=new IdentityHashMap<>();
     private static final class Session {
         final ServerLevel level;BlockPos proxy;Kind kind=Kind.NONE;long started,lastPunch,lastRefresh;boolean mining,clientStarted;
-        int stage=-1;WorldEffect cracks;eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement crackModel;
+        int stage=-1;WorldEffect cracks;PhantomOutlineMask outline;eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement crackModel;
         Session(ServerLevel level){this.level=level;}
     }
     private static final class SkyData extends SavedData {
-        long sunPhase=Long.MIN_VALUE,moonPhase=Long.MIN_VALUE;
+        long sunPhase=Long.MIN_VALUE,moonPhase=Long.MIN_VALUE,sunUntil=Long.MIN_VALUE,moonUntil=Long.MIN_VALUE;
         private static final Codec<SkyData> CODEC=RecordCodecBuilder.create(i->i.group(
                 Codec.LONG.optionalFieldOf("sun_phase",Long.MIN_VALUE).forGetter(d->d.sunPhase),
-                Codec.LONG.optionalFieldOf("moon_phase",Long.MIN_VALUE).forGetter(d->d.moonPhase)
-        ).apply(i,(sun,moon)->{var d=new SkyData();d.sunPhase=sun;d.moonPhase=moon;return d;}));
+                Codec.LONG.optionalFieldOf("moon_phase",Long.MIN_VALUE).forGetter(d->d.moonPhase),
+                Codec.LONG.optionalFieldOf("sun_until",Long.MIN_VALUE).forGetter(d->d.sunUntil),
+                Codec.LONG.optionalFieldOf("moon_until",Long.MIN_VALUE).forGetter(d->d.moonUntil)
+        ).apply(i,(sun,moon,sunUntil,moonUntil)->{var d=new SkyData();d.sunPhase=sun;d.moonPhase=moon;d.sunUntil=sunUntil;d.moonUntil=moonUntil;return d;}));
         static final SavedDataType<SkyData> TYPE=new SavedDataType<>(Govnoshevanie2.id("phantom_sky"),SkyData::new,CODEC,DataFixTypes.LEVEL);
     }
     private PhantomMining(){}
@@ -51,20 +54,23 @@ public final class PhantomMining {
         ServerTickEvents.END_SERVER_TICK.register(server->{
             for(var player:server.getPlayerList().getPlayers())tick(player);
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->clear(handler.player,false));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{clear(handler.player,false);SOLAR_VIEWS.remove(handler.player);});
         ServerLifecycleEvents.SERVER_STOPPING.register(server->{for(var player:List.copyOf(PLAYERS.keySet()))clear(player,true);});
-        ServerLifecycleEvents.SERVER_STOPPED.register(server->{PLAYERS.clear();SKIES.clear();});
+        ServerLifecycleEvents.SERVER_STOPPED.register(server->{PLAYERS.clear();SKIES.clear();SOLAR_VIEWS.clear();});
     }
     private static SkyData sky(ServerLevel level){return SKIES.computeIfAbsent(level,l->l.getDataStorage().computeIfAbsent(SkyData.TYPE));}
-    private static long phase(ServerLevel level){return Math.floorDiv(level.getDefaultClockTime(),12000);}
+    private static long nextTime(long now,long offset){long target=Math.floorDiv(now,24000)*24000+offset;return target>now?target:target+24000;}
     private static SkyData activeSky(ServerLevel level){
-        var data=sky(level);long phase=phase(level);boolean changed=false;
-        if(data.sunPhase!=Long.MIN_VALUE && data.sunPhase!=phase){data.sunPhase=Long.MIN_VALUE;changed=true;}
-        if(data.moonPhase!=Long.MIN_VALUE && data.moonPhase!=phase){data.moonPhase=Long.MIN_VALUE;changed=true;}
+        var data=sky(level);long now=level.getDefaultClockTime();boolean changed=false;
+        if(data.sunPhase!=Long.MIN_VALUE){if(data.sunUntil==Long.MIN_VALUE)data.sunUntil=nextTime(data.sunPhase*12000,18000);data.sunPhase=Long.MIN_VALUE;changed=true;}
+        if(data.moonPhase!=Long.MIN_VALUE){if(data.moonUntil==Long.MIN_VALUE)data.moonUntil=nextTime(data.moonPhase*12000,6000);data.moonPhase=Long.MIN_VALUE;changed=true;}
+        if(data.sunUntil!=Long.MIN_VALUE && now>=data.sunUntil){data.sunUntil=Long.MIN_VALUE;changed=true;}
+        if(data.moonUntil!=Long.MIN_VALUE && now>=data.moonUntil){data.moonUntil=Long.MIN_VALUE;changed=true;}
         if(changed)data.setDirty();return data;
     }
-    static boolean sunHidden(ServerLevel level){return level.dimension()==Level.OVERWORLD && activeSky(level).sunPhase==phase(level);}
-    static boolean moonHidden(ServerLevel level){return level.dimension()==Level.OVERWORLD && activeSky(level).moonPhase==phase(level);}
+    static boolean sunHidden(ServerLevel level){return level.dimension()==Level.OVERWORLD && activeSky(level).sunUntil!=Long.MIN_VALUE;}
+    static boolean moonHidden(ServerLevel level){return level.dimension()==Level.OVERWORLD && activeSky(level).moonUntil!=Long.MIN_VALUE;}
+    public static boolean solarNight(ServerLevel level){return level.dimension()==Level.OVERWORLD && Math.floorMod(level.getDefaultClockTime(),24000)<12000 && sunHidden(level);}
     static Vec3 celestialDirection(ServerPlayer player,boolean moon){
         double radians=Math.toRadians(player.level().environmentAttributes().getValue(moon?EnvironmentAttributes.MOON_ANGLE:EnvironmentAttributes.SUN_ANGLE,player.getEyePosition()));
         return new Vec3(-Math.sin(radians),Math.cos(radians),0);
@@ -79,11 +85,14 @@ public final class PhantomMining {
         double length=LoadedRay.loadedDistance(world,eye,look,200);
         if(length<=0)return Kind.NONE;
         var hit=world.clip(new ClipContext(eye,eye.add(look.scale(length)),ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,player));
-        if(hit.getType()==HitResult.Type.BLOCK)return Kind.NONE;
+        if(hit.getType()==HitResult.Type.BLOCK){
+            double reach=player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
+            return eye.distanceToSqr(hit.getLocation())>reach*reach?Kind.AIR:Kind.NONE;
+        }
         if(world.dimension()==Level.OVERWORLD){
             if(!sunHidden(world)&&pointsAt(look,celestialDirection(player,false),.3))return Kind.SUN;
             if(!moonHidden(world)&&pointsAt(look,celestialDirection(player,true),.2))return Kind.MOON;
-            if(look.y>0)return Math.floorMod(world.getDefaultClockTime(),24000)<12000?Kind.DAY:Kind.NIGHT;
+            if(look.y>0)return !solarNight(world)&&Math.floorMod(world.getDefaultClockTime(),24000)<12000?Kind.DAY:Kind.NIGHT;
         }else if(world.dimension()==Level.END && look.y>0)return Kind.END;
         return Kind.AIR;
     }
@@ -141,15 +150,17 @@ public final class PhantomMining {
                         if(state.cracks!=null)state.cracks.tick((int)(now-state.started));
                     }
                 }
-                if(state!=null && now-state.lastRefresh>=10)sendProxy(player,state);
+                if(state!=null){if(state.outline!=null)state.outline.tick();if(now-state.lastRefresh>=10)sendProxy(player,state);}
             }
         }
-        PhantomSkyPresentation.update(player,sunHidden(world),moonHidden(world),state!=null&&state.mining?state.kind.id:0,state==null?-1:state.stage);
+        boolean night=solarNight(world);Boolean previousNight=SOLAR_VIEWS.put(player,night);
+        if(previousNight==null||previousNight!=night)PhantomSkyClock.synchronize(player);
+        PhantomSkyPresentation.update(player,sunHidden(world),moonHidden(world)||night,state!=null&&state.mining?state.kind.id:0,state==null?-1:state.stage);
     }
     private static void installProxy(ServerPlayer player,Session state){
         if(target(player)==Kind.NONE)return;
         var pos=BlockPos.containing(player.getEyePosition().add(player.getLookAngle().scale(4)));
-        if(!realAir(player.level(),pos))return;state.proxy=pos;sendProxy(player,state);
+        if(!realAir(player.level(),pos))return;state.proxy=pos;state.outline=new PhantomOutlineMask(player,pos);sendProxy(player,state);
     }
     private static boolean realAir(ServerLevel world,BlockPos pos){
         if(world.isOutsideBuildHeight(pos))return false;
@@ -178,13 +189,14 @@ public final class PhantomMining {
         var entity=new ItemEntity(world,drop.x,drop.y,drop.z,new ItemStack(kind.item()));entity.setDeltaMovement(Vec3.ZERO);entity.setDefaultPickUpDelay();
         if(!world.addFreshEntity(entity))return;
         player.getMainHandItem().hurtAndBreak(1,player,net.minecraft.world.entity.EquipmentSlot.MAINHAND);
-        if(kind==Kind.SUN || kind==Kind.MOON){var data=sky(world);if(kind==Kind.SUN)data.sunPhase=phase(world);else data.moonPhase=phase(world);data.setDirty();}
+        if(kind==Kind.SUN || kind==Kind.MOON){var data=sky(world);if(kind==Kind.SUN)data.sunUntil=nextTime(world.getDefaultClockTime(),18000);else data.moonUntil=nextTime(world.getDefaultClockTime(),6000);data.setDirty();}
         world.playSound(null,state.proxy,SoundEvents.STONE_BREAK,SoundSource.BLOCKS,1,.8F);
         if(state.cracks!=null){state.cracks.close();state.cracks=null;}
     }
     private static void clear(ServerPlayer player,boolean restore){
         var state=PLAYERS.remove(player);if(state==null)return;
         if(state.cracks!=null)state.cracks.close();
+        if(state.outline!=null)state.outline.close();
         if(restore && state.level==player.level() && state.proxy!=null)restore(player,state.proxy);
     }
 }

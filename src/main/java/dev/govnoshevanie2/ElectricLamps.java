@@ -50,9 +50,9 @@ public final class ElectricLamps {
         });
         ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
             var state = WORLDS.get(level); if (state == null) return;
-            long key = chunk.getPos().pack(); state.loaded.remove(key);
-            // Previously captured palettes remain valid while a chunk is unloaded.
-            state.lamps.keySet().removeIf(pos -> chunkKey(pos) == key);
+            state.loaded.remove(chunk.getPos().pack());
+            // Lamp positions are an index of discovered blocks, not loaded chunks.
+            // CopperNetworks continues reserving their normal energy while unloaded.
         });
         // Registered after the copper network: this tick's completed reservations are authoritative.
         ServerTickEvents.END_LEVEL_TICK.register(level -> { var state = WORLDS.get(level); if (state != null) state.power(); });
@@ -68,6 +68,10 @@ public final class ElectricLamps {
         ENGINES.putIfAbsent(level.getLightEngine(), state); return state;
     }
     public static void found(ServerLevel level, BlockPos pos) { state(level).lamps.putIfAbsent(pos.asLong(), Long.MIN_VALUE); }
+    static boolean known(ServerLevel level, long packedPos) {
+        var state = WORLDS.get(level);
+        return state != null && state.lamps.containsKey(packedPos);
+    }
     static void paid(ServerLevel level, BlockPos pos) { state(level).lamps.put(pos.asLong(), level.getGameTime()); }
     public static void changed(LevelChunk chunk, BlockPos pos, BlockState old, BlockState current) {
         if (old == null || old == current || !(chunk.getLevel() instanceof ServerLevel level)
@@ -108,9 +112,9 @@ public final class ElectricLamps {
     public static int composed(LevelLightEngine engine, BlockPos pos, net.minecraft.world.level.LightLayer layer, int nativeValue) {
         int positive;
         if (layer == net.minecraft.world.level.LightLayer.BLOCK) {
-            positive = rawLight(engine, pos);
-            var state = ENGINES.get(engine);
-            if (state != null && !state.level.dimensionType().hasSkyLight()) positive = Math.max(positive, skyLight(engine, pos));
+            // Sunlight also has a block-light presentation so it remains fully
+            // visible at night when vanilla dims the SKY channel.
+            positive = Math.max(rawLight(engine, pos), skyLight(engine, pos));
         } else {
             positive = skyLight(engine, pos);
         }
@@ -124,8 +128,8 @@ public final class ElectricLamps {
     public static void mergePacket(LevelLightEngine engine, ChunkPos chunk, BitSet skySelected, BitSet blockSelected, ClientboundLightUpdatePacketData packet) {
         var state = ENGINES.get(engine); if (state == null) return;
         if (state.visible.isEmpty() && state.skyVisible.isEmpty() && state.darknessVisible.isEmpty() && !EXPLICIT_UPDATE.isBound()) return;
-        Map<Long, byte[]> solarFallback = state.level.dimensionType().hasSkyLight() ? Map.of() : state.skyVisible;
-        mergeChannel(engine, chunk, blockSelected, packet.blockYMask(), packet.emptyBlockYMask(), packet.blockUpdates(), state.visible, solarFallback, state.darknessVisible);
+        Map<Long, byte[]> solarBlockLight = state.skyVisible;
+        mergeChannel(engine, chunk, blockSelected, packet.blockYMask(), packet.emptyBlockYMask(), packet.blockUpdates(), state.visible, solarBlockLight, state.darknessVisible);
         if (state.level.dimensionType().hasSkyLight())
             mergeChannel(engine, chunk, skySelected, packet.skyYMask(), packet.emptySkyYMask(), packet.skyUpdates(), state.skyVisible, Map.of(), state.darknessVisible);
     }
@@ -163,12 +167,20 @@ public final class ElectricLamps {
                 try {
                     var computed = state.future.get();
                     if (computed != null && state.jobEpoch == state.sourceEpoch) {
-                        var result = computed.field(); state.visible = result.levels();
-                        state.skyVisible = result.skyLevels(); state.darknessVisible = result.darkness();
-                        state.terrain = computed.terrain().sections(); state.missing = computed.terrain().missing();
-                        state.lastDiskReads = computed.terrain().reads(); state.completedJobs++;
-                        computed.changed().forEach((key, bits) -> state.notices.computeIfAbsent(key, ignored -> new BitSet()).or(bits));
-                        state.lastSolveNanos = result.elapsedNanos(); state.lastVisited = result.visited();
+                        if (state.sourceChunkMissing(computed.terrain().missing())) {
+                            // Keep the last published field until cold source-chunk data is readable.
+                            // Recheck asynchronously later without loading or generating the chunk.
+                            state.dirty = true;
+                            state.retryAfter = state.level.getGameTime() + 20;
+                            state.missing = Set.of();
+                        } else {
+                            var result = computed.field(); state.visible = result.levels();
+                            state.skyVisible = result.skyLevels(); state.darknessVisible = result.darkness();
+                            state.terrain = computed.terrain().sections(); state.missing = computed.terrain().missing();
+                            state.lastDiskReads = computed.terrain().reads(); state.completedJobs++;
+                            computed.changed().forEach((key, bits) -> state.notices.computeIfAbsent(key, ignored -> new BitSet()).or(bits));
+                            state.lastSolveNanos = result.elapsedNanos(); state.lastVisited = result.visited();
+                        }
                     }
                 } catch (CancellationException ignored) {
                 } catch (Exception failure) {
@@ -232,6 +244,7 @@ public final class ElectricLamps {
         void indexExtendedBlocks(LevelChunk chunk) {
             boolean changed = false;
             long chunkKey = chunk.getPos().pack();
+            lamps.keySet().removeIf(pos -> chunkKey(pos) == chunkKey);
             var suns = sunPositions.iterator();
             while (suns.hasNext()) if (chunkKey(suns.nextLong()) == chunkKey) { suns.remove(); changed = true; }
             var moons = moonPositions.iterator();
@@ -239,9 +252,15 @@ public final class ElectricLamps {
             int minSection = chunk.getMinY() >> 4;
             for (int i = 0; i < chunk.getSections().length; i++) {
                 var states = chunk.getSections()[i].getStates(); int sy = minSection + i;
-                if (!states.maybeHas(block -> block.is(Content.SUN_BLOCK) || block.is(Content.MOON_BLOCK))) continue;
+                if (!states.maybeHas(block -> block.is(Content.SUN_BLOCK) || block.is(Content.MOON_BLOCK)
+                        || block.is(Content.ELECTRIC_LAMP))) continue;
                 for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
                     var block = states.get(x, y, z);
+                    if (block.is(Content.ELECTRIC_LAMP)) {
+                        long pos = new BlockPos((chunk.getPos().x() << 4) + x, (sy << 4) + y,
+                                (chunk.getPos().z() << 4) + z).asLong();
+                        lamps.put(pos, Long.MIN_VALUE);
+                    }
                     if (!block.is(Content.SUN_BLOCK) && !block.is(Content.MOON_BLOCK)) continue;
                     long pos = new BlockPos((chunk.getPos().x() << 4) + x, (sy << 4) + y, (chunk.getPos().z() << 4) + z).asLong();
                     changed |= setSpecial(pos, block.is(Content.SUN_BLOCK), block.is(Content.MOON_BLOCK));
@@ -264,17 +283,26 @@ public final class ElectricLamps {
             for (var source : sources) if (distance(source.getX(), cx * 16) + distance(source.getZ(), cz * 16) <= 200) return true;
             return false;
         }
+        boolean sourceChunkMissing(Set<Long> missing) {
+            for (var source : sources) if (missing.contains(chunkKey(source.asLong()))) return true;
+            for (long source : sunPositions) if (missing.contains(chunkKey(source))) return true;
+            for (long source : moonPositions) if (missing.contains(chunkKey(source))) return true;
+            return false;
+        }
         void power() {
             paidSources.clear(); boolean same = true; long now = level.getGameTime();
             var entries = lamps.long2LongEntrySet().iterator();
             while (entries.hasNext()) {
                 var entry = entries.next(); var pos = BlockPos.of(entry.getLongKey());
                 var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-                if (chunk == null) continue;
-                var block = chunk.getBlockState(pos);
-                if (!block.is(Content.ELECTRIC_LAMP)) { entries.remove(); continue; }
+                BlockState block = null;
+                if (chunk != null) {
+                    block = chunk.getBlockState(pos);
+                    if (!block.is(Content.ELECTRIC_LAMP)) { entries.remove(); continue; }
+                }
                 boolean paid = entry.getLongValue() == now;
                 if (paid) { paidSources.add(entry.getLongKey()); same &= activeSources.contains(entry.getLongKey()); }
+                if (chunk == null) continue;
                 if (block.getValue(BlockStateProperties.POWERED) != paid)
                     level.setBlock(pos, block.setValue(BlockStateProperties.POWERED, paid), 2);
             }

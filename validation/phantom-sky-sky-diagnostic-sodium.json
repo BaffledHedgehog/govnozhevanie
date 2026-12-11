@@ -1,0 +1,99 @@
+{
+  "passed": true,
+  "diagnostic_harness_completed": true,
+  "ordinary_sun_preserved": true,
+  "white_pixel_rule": "center 80x80, RGB min >=225, channel spread <=35; each graph >=70% of native",
+  "mode": "ordinary_sky_diagnostic",
+  "renderer": "Sodium",
+  "tested_mod_sha256": "511e24cd94ce4354eac8176f53c6b142721a5df791daf20c377539e54f696d02",
+  "tested_pack_sha256": "72482b1083bc7a70caf04410171d0727c231a312c50edb3d9b7376733a13d08d",
+  "server_fixture": {
+    "passed": true,
+    "phantom_mining_sun_hidden": false,
+    "ordinary_sky_only": true,
+    "phases": 1,
+    "phantom_mining_moon_hidden": true,
+    "world_and_player_restored": true
+  },
+  "private_client": {
+    "diagnostic_captures_complete": true,
+    "ordinary_sky_only": true,
+    "paired_phases": 1,
+    "baseline": "END_OF_FRAME_POST_EFFECT=null",
+    "graph_settle_frames": 8,
+    "repeat_frames_per_graph": 2,
+    "pack_graph_restored": true,
+    "framebuffer_captures": [
+      "ordinary-sun-native-before.png",
+      "ordinary-sun-native-after.png",
+      "ordinary-sun-identity-before.png",
+      "ordinary-sun-identity-after.png",
+      "ordinary-sun-phantom-before.png",
+      "ordinary-sun-phantom-after.png",
+      "ordinary-sun-laser-before.png",
+      "ordinary-sun-laser-after.png",
+      "ordinary-sun-full-before.png",
+      "ordinary-sun-full-after.png"
+    ]
+  },
+  "paired_native_sky_frames": {
+    "ordinary-sun-native-before.png": "sodium-ordinary-sun-native-before.png",
+    "ordinary-sun-native-after.png": "sodium-ordinary-sun-native-after.png",
+    "ordinary-sun-identity-before.png": "sodium-ordinary-sun-identity-before.png",
+    "ordinary-sun-identity-after.png": "sodium-ordinary-sun-identity-after.png",
+    "ordinary-sun-phantom-before.png": "sodium-ordinary-sun-phantom-before.png",
+    "ordinary-sun-phantom-after.png": "sodium-ordinary-sun-phantom-after.png",
+    "ordinary-sun-laser-before.png": "sodium-ordinary-sun-laser-before.png",
+    "ordinary-sun-laser-after.png": "sodium-ordinary-sun-laser-after.png",
+    "ordinary-sun-full-before.png": "sodium-ordinary-sun-full-before.png",
+    "ordinary-sun-full-after.png": "sodium-ordinary-sun-full-after.png"
+  },
+  "paired_frame_luma_comparison": {
+    "native": {
+      "before_mean_luma": 190.159,
+      "after_mean_luma": 190.159,
+      "mean_absolute_luma_delta": 0.0,
+      "pixels_over_8_luma_delta": 0,
+      "after_center_white_pixels": 784,
+      "white_pixels_vs_native": 1.0,
+      "sun_preserved": true
+    },
+    "identity": {
+      "before_mean_luma": 190.159,
+      "after_mean_luma": 190.159,
+      "mean_absolute_luma_delta": 0.0,
+      "pixels_over_8_luma_delta": 0,
+      "after_center_white_pixels": 784,
+      "white_pixels_vs_native": 1.0,
+      "sun_preserved": true
+    },
+    "phantom": {
+      "before_mean_luma": 190.159,
+      "after_mean_luma": 190.159,
+      "mean_absolute_luma_delta": 0.0,
+      "pixels_over_8_luma_delta": 0,
+      "after_center_white_pixels": 784,
+      "white_pixels_vs_native": 1.0,
+      "sun_preserved": true
+    },
+    "laser": {
+      "before_mean_luma": 190.159,
+      "after_mean_luma": 190.159,
+      "mean_absolute_luma_delta": 0.0,
+      "pixels_over_8_luma_delta": 0,
+      "after_center_white_pixels": 784,
+      "white_pixels_vs_native": 1.0,
+      "sun_preserved": true
+    },
+    "full": {
+      "before_mean_luma": 190.159,
+      "after_mean_luma": 190.242,
+      "mean_absolute_luma_delta": 0.082,
+      "pixels_over_8_luma_delta": 330,
+      "after_center_white_pixels": 784,
+      "white_pixels_vs_native": 1.0,
+      "sun_preserved": true
+    }
+  },
+  "pairing_note": "Each stage captures mainRenderTarget at applyPostEffects HEAD (input) and RETURN (output) within the same render invocation."
+}

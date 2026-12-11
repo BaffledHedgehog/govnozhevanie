@@ -1,0 +1,77 @@
+{
+  "passed": true,
+  "tested_mod_sha256": "48de068fec59cb1a73af5408bd5e8f37e16df7592900b8447dabadff827aaf2b",
+  "client_renderer": "sodium",
+  "world_and_ledger_saved": true,
+  "server_fixture": {
+    "passed": true,
+    "sun_sky_field_at_sample": 63,
+    "sample_packet_sky": 14,
+    "sun_loot_count": 1,
+    "moon_loot_count": 1,
+    "beehive_loot_count": 0,
+    "world_restored": true,
+    "forced_chunks_restored": true
+  },
+  "vanilla_client": {
+    "passed": true,
+    "asset": {
+      "sky": 15,
+      "block": 15,
+      "server_extended_sky": 60,
+      "server_packet_sky": 15,
+      "server_packet_block": 15,
+      "time_of_day": 18000,
+      "display_model": "govnoshevanie2:block/sun_block",
+      "screenshot": "screenshots/sun-asset.png"
+    },
+    "night_off": {
+      "sky": 14,
+      "block": 0,
+      "server_extended_sky": 0,
+      "server_packet_sky": 14,
+      "server_packet_block": 0,
+      "time_of_day": 18000,
+      "screenshot": "screenshots/sun-night-off.png"
+    },
+    "night_on": {
+      "sky": 15,
+      "block": 15,
+      "server_extended_sky": 63,
+      "server_packet_sky": 15,
+      "server_packet_block": 15,
+      "time_of_day": 18000,
+      "screenshot": "screenshots/sun-night-on.png"
+    },
+    "day_off": {
+      "sky": 14,
+      "block": 0,
+      "server_extended_sky": 0,
+      "server_packet_sky": 14,
+      "server_packet_block": 0,
+      "time_of_day": 6000,
+      "screenshot": "screenshots/sun-day-off.png"
+    },
+    "day_on": {
+      "sky": 15,
+      "block": 15,
+      "server_extended_sky": 63,
+      "server_packet_sky": 15,
+      "server_packet_block": 15,
+      "time_of_day": 6000,
+      "screenshot": "screenshots/sun-day-on.png"
+    },
+    "sun_client_block_air": true,
+    "moon_client_block_air": true,
+    "reason": "completed"
+  },
+  "framebuffer_screenshots": {
+    "asset": "sun-light-client-asset.png",
+    "sun_broken": "sun-light-client-sun_broken.png",
+    "moon_broken": "sun-light-client-moon_broken.png",
+    "night_off": "sun-light-client-night_off.png",
+    "night_on": "sun-light-client-night_on.png",
+    "day_off": "sun-light-client-day_off.png",
+    "day_on": "sun-light-client-day_on.png"
+  }
+}

@@ -98,15 +98,16 @@ public final class PhantomSkyPresentation {
             int kind = Math.max(0, Math.min(6, newMinedKind));
             int destroyStage = Math.max(0, Math.min(9, newStage));
             var eye = playerEye();
-            int encodedDayTime = (int) (Math.floorMod(level.getDefaultClockTime(), 24_000L) * 4_096L / 24_000L) << 4;
+            boolean solarNight=PhantomMining.solarNight(level);
+            int encodedDayTime = (int) ((solarNight?18_000L:Math.floorMod(level.getDefaultClockTime(),24_000L)) * 4_096L / 24_000L) << 4;
             int encodedMoonPhase = level.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, eye).index()
                     | (level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? 0 : 8);
             boolean showSun = newSunHidden || kind == 1;
             boolean showMoon = newMoonHidden || kind == 2;
             int encodedSunAngle = showSun
-                    ? encodeAngle(level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, eye)) : -1;
+                    ? encodeAngle(solarNight?180:level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, eye)) : -1;
             int encodedMoonAngle = showMoon
-                    ? encodeAngle(level.environmentAttributes().getValue(EnvironmentAttributes.MOON_ANGLE, eye)) : -1;
+                    ? encodeAngle(solarNight?0:level.environmentAttributes().getValue(EnvironmentAttributes.MOON_ANGLE, eye)) : -1;
             if (sunHidden != (newSunHidden ? 1 : 0) || moonHidden != (newMoonHidden ? 1 : 0)
                     || minedKind != kind || stage != destroyStage || dayTime != encodedDayTime || moonPhase != encodedMoonPhase) {
                 sunHidden = newSunHidden ? 1 : 0;

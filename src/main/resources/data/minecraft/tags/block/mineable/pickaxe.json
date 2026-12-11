@@ -20,6 +20,8 @@
     "govnoshevanie2:smart_mechanisms",
     "govnoshevanie2:electric_lamp",
     "govnoshevanie2:conveyor_crossing",
-    "govnoshevanie2:conveyor_router"
+    "govnoshevanie2:conveyor_router",
+    "govnoshevanie2:sun_block",
+    "govnoshevanie2:moon_block"
   ]
 }
