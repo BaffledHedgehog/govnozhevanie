@@ -35,6 +35,7 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
     private static final Path WORK = Path.of(System.getProperty("gv2.phantomSkyWork"));
     private static final int CHUNK_X = 0, CHUNK_Z = 0;
     private static final BlockPos PLAYER_FLOOR = new BlockPos(8, 279, 8);
+    private static final BlockPos STONE_INPUT_TARGET = new BlockPos(8, 281, 10);
     private static final BlockPos[] DISPLAY = {
             new BlockPos(5, 281, 13), new BlockPos(6, 281, 13), new BlockPos(7, 281, 13),
             new BlockPos(8, 281, 13), new BlockPos(9, 281, 13), new BlockPos(10, 281, 13),
@@ -59,6 +60,9 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
     private int age, stage, stageAge;
     private String phase = "starting";
     private boolean sunCompleted, moonCompleted;
+    private boolean shortHoldObserved;
+    private int shortHoldMiningTicks;
+    private long shortReleaseAt = -1;
     private static final boolean ORDINARY_SKY_ONLY = Boolean.getBoolean("gv2.phantomSkyOrdinaryOnly");
     private static final boolean ORDINARY_SKY_SUN_ONLY = Boolean.getBoolean("gv2.phantomSkyOrdinarySunOnly");
     private int ordinarySkyIndex;
@@ -116,6 +120,23 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                     setOrdinarySkyPhase();
                     return;
                 }
+                if (!world.getBlockState(STONE_INPUT_TARGET).isAir() || world.getBlockEntity(STONE_INPUT_TARGET) != null)
+                    throw new IllegalStateException("stone input test position is occupied: " + STONE_INPUT_TARGET);
+                originalBlocks.put(STONE_INPUT_TARGET, world.getBlockState(STONE_INPUT_TARGET));
+                put(STONE_INPUT_TARGET, Blocks.STONE.defaultBlockState());
+                player.setGameMode(GameType.SURVIVAL);
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new ItemStack(net.minecraft.world.item.Items.WOODEN_PICKAXE));
+                player.teleportTo(world, 8.5, 280, 8.5, Set.of(), 0, 0, false);
+                setPhase("stone_ready");
+                stage = 11;
+                return;
+            }
+            if (stage == 11 && consumeCommand("stone_done")) {
+                require(world.getBlockState(STONE_INPUT_TARGET).is(Blocks.STONE),
+                        "native held attack and release leave the ordinary stone target intact");
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new ItemStack(Content.PHANTOM_PICKAXE));
                 setPhase("markers");
                 stage = 1;
                 return;
@@ -144,9 +165,45 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                 require(PhantomMining.target(player) == PhantomMining.Kind.SUN,
                         "noon view selects the sun before mining");
                 stageAge = 0;
-                setPhase("sun_ready");
-                stage = 2;
+                setPhase("sun_short_click");
+                stage = 20;
                 return;
+            }
+            if (stage == 20) {
+                if (++stageAge >= 16) {
+                    require(!PhantomMining.isMining(player), "single native sky click does not start held mining");
+                    require(player.getMainHandItem().getDamageValue() == 0,
+                            "single native sky click does not consume pickaxe durability");
+                    setPhase("sun_short_hold");
+                    stage = 21;
+                    stageAge = 0;
+                }
+                return;
+            }
+            if (stage == 21) {
+                if (PhantomMining.isMining(player)) {
+                    shortHoldObserved = true;
+                    shortHoldMiningTicks++;
+                }
+                if (consumeCommand("sun_short_release")) shortReleaseAt = world.getGameTime();
+                if (shortReleaseAt >= 0) {
+                    // The shared-file marker precedes the next client input tick
+                    // and its network ABORT. Observe the actual packet result.
+                    if (PhantomMining.isMining(player) && world.getGameTime() - shortReleaseAt < 8) return;
+                    require(shortHoldObserved, "native short held attack reached server-side phantom mining");
+                    require(shortHoldMiningTicks >= 8, "phantom short hold remained active for "
+                            + shortHoldMiningTicks + " server ticks");
+                    require(!PhantomMining.isMining(player), "native short hold release sends the mining abort");
+                    require(player.getMainHandItem().getDamageValue() == 0,
+                            "native short hold release does not consume pickaxe durability");
+                    Files.writeString(WORK.resolve("phantom-short-hold.json"),
+                            new GsonBuilder().create().toJson(Map.of("active_ticks", shortHoldMiningTicks)));
+                    PhantomInputTrace.reset();
+                    setPhase("sun_ready");
+                    stage = 2;
+                    stageAge = 0;
+                    return;
+                }
             }
             if (stage == 2) {
                 stageAge++;
@@ -158,7 +215,8 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                     return;
                 }
                 if (stageAge > 180) throw new AssertionError("held client input did not mine sun within 180 ticks; damage="
-                        + player.getMainHandItem().getDamageValue() + " target=" + PhantomMining.target(player));
+                        + player.getMainHandItem().getDamageValue() + " target=" + PhantomMining.target(player)
+                        + ", inputTrace=" + PhantomInputTrace.dump());
                 return;
             }
             if (stage == 3 && consumeCommand("sun_after")) {
@@ -337,7 +395,8 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
         try {
             setPhase("failed");
             Files.writeString(WORK.resolve("server-result.json"), new GsonBuilder().setPrettyPrinting().create()
-                    .toJson(Map.of("passed", false, "error", failure.toString(), "stage", stage, "phase", phase)));
+                    .toJson(Map.of("passed", false, "error", failure.toString(), "stage", stage, "phase", phase,
+                            "input_trace", PhantomInputTrace.dump())));
         } catch (Exception writeFailure) { failure.addSuppressed(writeFailure); }
         cleanup();
     }

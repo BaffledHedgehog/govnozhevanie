@@ -1,8 +1,8 @@
 {
   "passed": true,
   "renderer": "Sodium",
-  "tested_mod_sha256": "3d1f3fb5e06c247045a0bbb91a0b6fa085c72f51ecefa7c507649794b75f7b93",
-  "tested_pack_sha256": "b7a16e38d0e60c5c1657dfd8c626894837122ae591e3e265521fff79abae01d4",
+  "tested_mod_sha256": "1d1fa078d3c6a85b828e09fe179c848ebb4a93b1a2670d2875159cda14ba025d",
+  "tested_pack_sha256": "d9d3e5f99396792aa0ecfac2a4f56d70e0239e0c973fce00f701644b002585f8",
   "world_and_player_restored": true,
   "server_fixture": {
     "passed": true,
@@ -16,11 +16,21 @@
     "world_and_player_restored": true,
     "client": {
       "passed": true,
-      "native_attack_ticks_sun": 60,
-      "native_attack_ticks_moon": 61,
+      "native_attack_ticks_sun": 72,
+      "native_attack_ticks_moon": 70,
       "sun_durability": 1,
       "moon_durability": 2,
       "proxy_seen_as_level_zero_light": true,
+      "ordinary_stone_hit_sounds_during_short_hold": 5,
+      "ordinary_stone_hit_sounds_by_hold_tick_8": 2,
+      "ordinary_stone_hit_sounds_by_hold_tick_16": 4,
+      "ordinary_stone_hit_sounds_after_release_grace": 5,
+      "ordinary_stone_hit_sounds_after_release": 5,
+      "phantom_short_hold_server_mining_ticks": 22,
+      "phantom_short_hold_sound_count": 6,
+      "phantom_short_hold_native_cadence_matched": true,
+      "native_short_click_tested": true,
+      "native_short_hold_release_tested": true,
       "sky_resources_loaded": true,
       "framebuffer_captures": [
         "phantom-sky-marker-safety.png",
@@ -38,11 +48,21 @@
   },
   "vanilla_client": {
     "passed": true,
-    "native_attack_ticks_sun": 60,
-    "native_attack_ticks_moon": 61,
+    "native_attack_ticks_sun": 72,
+    "native_attack_ticks_moon": 70,
     "sun_durability": 1,
     "moon_durability": 2,
     "proxy_seen_as_level_zero_light": true,
+    "ordinary_stone_hit_sounds_during_short_hold": 5,
+    "ordinary_stone_hit_sounds_by_hold_tick_8": 2,
+    "ordinary_stone_hit_sounds_by_hold_tick_16": 4,
+    "ordinary_stone_hit_sounds_after_release_grace": 5,
+    "ordinary_stone_hit_sounds_after_release": 5,
+    "phantom_short_hold_server_mining_ticks": 22,
+    "phantom_short_hold_sound_count": 6,
+    "phantom_short_hold_native_cadence_matched": true,
+    "native_short_click_tested": true,
+    "native_short_hold_release_tested": true,
     "sky_resources_loaded": true,
     "framebuffer_captures": [
       "phantom-sky-marker-safety.png",
@@ -81,7 +101,7 @@
   },
   "sun_crack_white_pixels_before_during": [
     455,
-    327
+    390
   ],
   "sun_private_outline_dark_pixels": 0,
   "moon_mining_orientation_centroids": {
@@ -90,10 +110,10 @@
       14.181191828840808
     ],
     "start": [
-      9.542671669346674,
-      14.19587874456554
+      9.469902091139852,
+      14.181191828840808
     ]
   },
-  "moon_mining_orientation_shift_pixels": 0.07276957820682206,
-  "moon_high_contrast_crack_pixels": 28
+  "moon_mining_orientation_shift_pixels": 0.0,
+  "moon_high_contrast_crack_pixels": 13
 }

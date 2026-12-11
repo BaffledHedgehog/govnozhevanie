@@ -32,12 +32,16 @@ Sun and moon drops appear 200 blocks along the view direction. Mining a body
 hides it for every viewer until the next midnight (Sun) or noon (Moon); that state
 survives a restart. A mined Sun darkens the remaining daytime without advancing
 the server clock or showing an early Moon. Other upward views yield day/night sky or End sky; horizontal/downward
-empty views yield a stackable, transparent air item four blocks away. Air cannot
-place a block. Air can also be mined while aiming at blocks beyond reach.
+empty views yield a stackable, transparent air item four blocks away. Using an air item clears the targeted fluid or removes waterlogging without
+destroying its host block; empty-space placement consumes it without collision.
+Air can also be mined while aiming at blocks beyond reach.
 Sky decoration has zero hardness and blast resistance; Sun and Moon cubes use stone harvesting.
 
 Sun cubes add strength-64 skylight with free downward propagation. Moon cubes
-subtract up to 80 light over the same horizontal reach. Native light and the
+subtract up to 80 light over the same horizontal reach. Sun-block light also
+activates native undead burning, sun avoidance and daylight detectors underground
+and at night. Water, helmets, opaque cover and Moon darkening retain their normal
+roles; electric-lamp light cannot burn mobs. Native light and the
 unclamped extended sources compose before the final 0–15 packet clamp, so an
 electric lamp can overpower a moon. Computation stays on the bounded lighting
 worker, with no chunk generation. All five cubes use Polymer block states;
@@ -46,8 +50,10 @@ beehive and note-family pools.
 
 The resource pack applies celestial cracks/hiding through private font markers,
 an exact depth-bit prefix plus RGB signature, and a post pass before the existing laser bloom. Ordinary scene
-pixels retain their RGBA. Day/night sky materials sample visible native sky;
-the opposite time uses an approximate sky and native celestial sprites.
+pixels retain their RGBA. Day/night sky materials use the camera world ray,
+native environment attributes and the original star pattern. The opposite sky
+is evaluated with a read-only clock exactly 12000 ticks ahead, without
+advancing world time. Cube faces and terrain behind them do not alter the sky.
 
 ## Фантомный бур и связные бочки
 

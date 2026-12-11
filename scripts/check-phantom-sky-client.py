@@ -43,8 +43,9 @@ server_classpath = (ROOT / "build/libs/govnoshevanie2-0.1.0.jar").as_posix() + "
     (ROOT / ".tools/scanner-beam-check/factory-render-server.args").read_text(
         encoding="utf-8").splitlines()[3].strip('"')
 fixture = compile_probe(FIXTURE_ID,
-    [ROOT / "scripts/java/PhantomSkyVisualFixture.java"], server_classpath,
-    "dev.govnoshevanie2.PhantomSkyVisualFixture", "server")
+    [ROOT / "scripts/java/PhantomSkyVisualFixture.java", ROOT / "scripts/java/PhantomInputTrace.java",
+     ROOT / "scripts/java/PhantomInputTraceMixin.java"], server_classpath,
+    "dev.govnoshevanie2.PhantomSkyVisualFixture", "server", "phantom-input-trace-test.mixins.json")
 if "--diagnostic" in sys.argv or "--development" in sys.argv:
     with zipfile.ZipFile(fixture, "a") as diagnostic:
         vertex = (ROOT / "src/main/resources/assets/minecraft/shaders/core/text.vsh").read_text()
@@ -99,6 +100,8 @@ client_classpath = (T / "classpath.txt").read_text(encoding="utf-8").strip() + "
     path.as_posix() for path in (W / "scanner-map-client-api").glob("*.jar"))
 client_probe = compile_probe(CLIENT_ID,
     [ROOT / "scripts/java/PhantomSkyClientProbe.java",
+     ROOT / "scripts/java/PhantomSkySoundCaptureMixin.java",
+     ROOT / "scripts/java/PhantomSkySoundEvents.java",
      ROOT / "scripts/java/probe/OrdinarySkyFrameCapture.java",
      ROOT / "scripts/java/probe/OrdinarySkyRenderCaptureMixin.java"], client_classpath,
     "PhantomSkyClientProbe", "client", "phantom-sky-client.mixins.json")

@@ -61,13 +61,18 @@ public final class Conveyors {
             data.removeAttached(ROUTE);
     }
     static boolean work(ServerLevel level,BlockPos pos,BlockState state){
-        if(!state.is(Content.MECHANICAL_CONVEYOR))return workJunction(level,pos,state);
+        return work(level,pos,state,null);
+    }
+    private static boolean work(ServerLevel level,BlockPos pos,BlockState state,Entity incoming){
+        if(!state.is(Content.MECHANICAL_CONVEYOR))return workJunction(level,pos,state,incoming);
         var direction=state.getValue(BlockStateProperties.FACING);
         var bounds=new AABB(pos).inflate(.03).expandTowards(0,1,0);
         BlockPos cap = risingCap(level, pos, direction);
         resumeOutputCrafters(level, pos, direction);
         boolean worked=false;
-        for(var entity:level.getEntitiesOfClass(Entity.class,bounds,e->!e.isRemoved()&&!e.isSpectator()&&!e.isPassenger())){
+        var candidates=incoming==null?level.getEntitiesOfClass(Entity.class,bounds,e->!e.isRemoved()&&!e.isSpectator()&&!e.isPassenger())
+                :java.util.List.of(incoming);
+        for(var entity:candidates){
             var marker=(AttachmentTarget)entity;
             if(marker.getAttachedOrElse(MOVED,Long.MIN_VALUE)==level.getGameTime())continue;
             Direction incomingDirection=flowDirection(entity);
@@ -91,6 +96,19 @@ public final class Conveyors {
                         rememberDirection(entity,pos,direction);
                     workJunction(level,next,level.getBlockState(next),entity);
                     if(marker.getAttachedOrElse(MOVED,Long.MIN_VALUE)==level.getGameTime()){worked=true;continue;}
+                }
+                // Give an UP belt above the horizontal output the lip item first.
+                // Otherwise this belt claims its one movement slot every tick and
+                // the vertical belt can never apply its upward impulse.
+                BlockPos risingInput=next.above();
+                if(level.hasChunkAt(risingInput)){
+                    var risingState=level.getBlockState(risingInput);
+                    if(risingState.is(Content.MECHANICAL_CONVEYOR)
+                            && risingState.getValue(BlockStateProperties.FACING)==Direction.UP
+                            && entity.getBoundingBox().inflate(.035).intersects(new AABB(risingInput))){
+                        work(level,risingInput,risingState,entity);
+                        if(marker.getAttachedOrElse(MOVED,Long.MIN_VALUE)==level.getGameTime()){worked=true;continue;}
+                    }
                 }
             }
             rememberDirection(entity,pos,direction);

@@ -77,6 +77,8 @@ bool phantomGlyph(out vec2 corner) {
 bool isPhantomBodyMarker(ivec3 color) {
     return color.r == 232 || color.r == 233;
 }
+bool isPhantomCamera(ivec3 color) { return (color.r == 236 && color.g < 8) || (color.r == 237 && color.g == 0); }
+bool isPhantomEnvironment(ivec3 color) { return color.r == 238 && color.g < 48; }
 
 vec3 phantomCelestialVertex(vec2 uv, float angle, float radius) {
     float sine = sin(angle);
@@ -114,13 +116,38 @@ void main() {
     ivec3 textColor = ivec3(round(Color.rgb * 255.0));
     vec2 quadUv = vec2(0.0);
     if (isPhantomSkyControl(textColor) || isPhantomBodyMarker(textColor)
-            || isPhantomOutlineCorner(textColor) || isPhantomOutlineHeader(textColor)) {
+            || isPhantomOutlineCorner(textColor) || isPhantomOutlineHeader(textColor)
+            || isPhantomCamera(textColor) || isPhantomEnvironment(textColor)) {
         if (phantomGlyph(quadUv)) {
             phantomGlyphToken = isPhantomOutlineCorner(textColor) ? 2
-                    : isPhantomOutlineHeader(textColor) ? 3 : 1;
+                    : isPhantomOutlineHeader(textColor) ? 3 : isPhantomCamera(textColor) ? 4
+                    : isPhantomEnvironment(textColor) ? 5 : 1;
         }
     }
 #if defined(IS_SEE_THROUGH) && !defined(IS_GUI)
+    if (phantomGlyphToken == 4) {
+        int slot = textColor.r == 237 ? 8 : textColor.g;
+        vec2 uv = vec2(0.012 + float(slot) * 0.016, 0.045) + (quadUv - 0.5) * vec2(0.010, -0.010);
+        gl_Position = vec4(uv * 2.0 - 1.0, 1.0, 1.0);
+        if (slot == 8) vertexColor = vec4(237.0, 81.0, 153.0, 255.0) / 255.0;
+        else {
+            int corner = slot / 2;
+            vec2 ndc = vec2((corner & 1) == 0 ? -1.0 : 1.0, (corner & 2) == 0 ? -1.0 : 1.0);
+            vec3 viewRay = (inverse(ProjMat) * vec4(ndc, 0.0, 1.0)).xyz;
+            vec3 worldRay = normalize(transpose(phantomCameraRotation()) * viewRay);
+            uvec3 q = uvec3(round((worldRay * 0.5 + 0.5) * 65535.0));
+            uvec3 bytes = slot % 2 == 0 ? uvec3(q.x >> 8, q.x & 255u, q.y >> 8)
+                    : uvec3(q.y & 255u, q.z >> 8, q.z & 255u);
+            vertexColor = vec4(vec3(bytes) / 255.0, 1.0);
+        }
+    }
+    if (phantomGlyphToken == 5) {
+        int slot = textColor.g;
+        vec2 uv = vec2(0.012 + float(slot % 16) * 0.006, 0.060 + float(slot / 16) * 0.008)
+                + (quadUv - 0.5) * vec2(0.004, -0.004);
+        gl_Position = vec4(uv * 2.0 - 1.0, 1.0, 1.0);
+        vertexColor = vec4(Color.rgb, 1.0);
+    }
     if (phantomGlyphToken != 0 && isPhantomSkyControl(textColor)) {
         // The text display is visible only to its owner. Re-map each one-pixel
         // bitmap glyph into a stable bottom-left framebuffer control row.
@@ -175,17 +202,13 @@ void main() {
         texCoord0 = vec2(0.5);
     }
 #endif
-    if (!(phantomGlyphToken != 0 && (isPhantomSkyControl(textColor) || isPhantomOutlineCorner(textColor)
-            || isPhantomOutlineHeader(textColor))) && !(phantomGlyphToken != 0 && isPhantomBodyMarker(textColor))
-            && isDragonActionbarIconMarker(textColor)) {
+    if (phantomGlyphToken == 0 && isDragonActionbarIconMarker(textColor)) {
 #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
         vertexColor = sample_lightmap(Sampler2, UV2);
 #else
         vertexColor = vec4(1.0);
 #endif
-    } else if (!(phantomGlyphToken != 0 && (isPhantomSkyControl(textColor) || isPhantomOutlineCorner(textColor)
-            || isPhantomOutlineHeader(textColor))) && !(phantomGlyphToken != 0 && isPhantomBodyMarker(textColor))
-            && isDragonActionbarIconShadow(textColor)) {
+    } else if (phantomGlyphToken == 0 && isDragonActionbarIconShadow(textColor)) {
         vertexColor = vec4(0.0);
     }
 }

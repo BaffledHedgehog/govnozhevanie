@@ -158,9 +158,20 @@ public final class AnvilRecipeProbe implements ModInitializer {
         expensive.getSlot(1).set(new ItemStack(Items.IRON_INGOT));
         long expensivePrice = price(expensive);
         check("over_40_result_and_native_cost", expensive.getSlot(2).hasItem()
-                && expensivePrice > AnvilExperience.pointsAtLevel(40), "price=" + expensivePrice);
+                && expensivePrice > AnvilExperience.pointsAtLevel(40) && expensive.getCost() == 39,
+                "price=" + expensivePrice + ", clientCost=" + expensive.getCost());
         setXp(player, 0, 0);
         check("over_40_insufficient_rejected", !expensive.getSlot(2).mayPickup(player), "zero XP allowed");
+        setXp(player, 1000, 0);
+        double beforeExpensivePayment = AnvilExperience.available(player);
+        expensive.clicked(2, 0, ContainerInput.PICKUP, player);
+        check("over_40_full_points_charged_and_inputs_consumed",
+                expensive.getCarried().is(Items.IRON_SWORD)
+                        && expensive.getSlot(0).getItem().isEmpty()
+                        && expensive.getSlot(1).getItem().isEmpty()
+                        && Math.abs(beforeExpensivePayment - AnvilExperience.available(player) - expensivePrice) < .01,
+                "price=" + expensivePrice + ", remaining=" + AnvilExperience.available(player)
+                        + ", left=" + expensive.getSlot(0).getItem() + ", right=" + expensive.getSlot(1).getItem());
         long once = price(expensive);
         check("price_stable_without_input_change", price(expensive) == once, "price changed");
     }
@@ -350,8 +361,10 @@ public final class AnvilRecipeProbe implements ModInitializer {
     }
 
     private static ServerPlayer fake(ServerLevel level, String name) {
-        ServerPlayer player = new ServerPlayer(level.getServer(), level,
-                new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name.substring(0, Math.min(16, name.length()))),
+        var profile = new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)),
+                name.substring(0, Math.min(16, name.length())));
+        ProbeActors.create(level, profile).discard();
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, profile,
                 net.minecraft.server.level.ClientInformation.createDefault());
         player.connection = new net.fabricmc.fabric.impl.event.interaction.FakePlayerPacketListener(player);
         player.setGameMode(GameType.SURVIVAL);

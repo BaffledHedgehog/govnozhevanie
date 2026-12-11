@@ -63,12 +63,19 @@ public final class ElectricLampProbe implements ModInitializer {
         }
         if(stage==25){
             if(ticks-changedAt<2)return;
+            long paidAt = ElectricLamps.state(level).lamps.get(LAMP.asLong());
+            require(ElectricLamps.withinLightGrace(paidAt + 19, paidAt)
+                            && !ElectricLamps.withinLightGrace(paidAt + 20, paidAt)
+                            && !ElectricLamps.withinLightGrace(paidAt - 1, paidAt),
+                    "lamp grace is exactly twenty game ticks and rejects future payment stamps");
             require(circuit.voltage==980&&ElectricLamps.extended(level,FAR)==1,
                     "lamp keeps its regular twenty-energy reservation and light across the unload callback");
             var lampChunk=level.getChunkSource().getChunkNow(0,0);
             ServerChunkEvents.CHUNK_LOAD.invoker().onChunkLoad(level,lampChunk,false);
             require(ElectricLamps.known(level,LAMP.asLong()),
                     "reloading the lamp chunk reconciles the cached lamp index");
+            require(ElectricLamps.state(level).lamps.get(LAMP.asLong()) == paidAt,
+                    "chunk-load reconciliation preserves the last fully paid lamp tick");
             stage=26;return;
         }
         if(stage==26){
@@ -101,7 +108,7 @@ public final class ElectricLampProbe implements ModInitializer {
             feed(19);changedAt=ticks;stage=5;return;
         }
         if(stage==5){
-            if(ticks-changedAt<4)return;
+            if(ticks-changedAt<ElectricLamps.LIGHT_GRACE_TICKS+2)return;
             require(!level.getBlockState(LAMP).getValue(BlockStateProperties.POWERED)&&ElectricLamps.extended(level,FAR)==0,"nineteen energy cannot power a lamp and old light is removed");
             var bits=new BitSet();bits.set((FAR.getY()>>4)-level.getLightEngine().getMinLightSection());
             var off=new ClientboundLightUpdatePacketData(ChunkPos.containing(FAR),level.getLightEngine(),new BitSet(),bits);

@@ -1,11 +1,11 @@
 package dev.govnoshevanie2.clientprobe.mixin;
 
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.inventory.AnvilScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(AnvilScreen.class)
+@Mixin(AbstractContainerScreen.class)
 public interface AnvilScreenProbeAccess {
-    @Accessor("name") EditBox gv2$name();
+    @Accessor("leftPos") int gv2$leftPos();
+    @Accessor("topPos") int gv2$topPos();
 }

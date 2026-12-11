@@ -21,7 +21,30 @@ void main() {
         valid = valid && red == 231 && green == slot;
     }
 
-    if (gl_FragCoord.x >= 2.0) {
+    int outputSlot = int(gl_FragCoord.x);
+    if (outputSlot >= 10) {
+        ivec2 header = clamp(ivec2(vec2(0.012 + 8.0 * 0.016, 0.045) * vec2(size)), ivec2(0), size - 1);
+        bool cameraValid = all(equal(ivec3(round(texelFetch(SceneSampler, header, 0).rgb * 255.0)), ivec3(237,81,153)));
+        int environment[48]; bool environmentValid = true;
+        for (int i = 0; i < 48; ++i) {
+            vec2 uv = vec2(0.012 + float(i % 16) * 0.006, 0.060 + float(i / 16) * 0.008);
+            ivec2 p = clamp(ivec2(uv * vec2(size)), ivec2(0), size - 1);
+            ivec3 bytes = ivec3(round(texelFetch(SceneSampler, p, 0).rgb * 255.0));
+            environment[i] = bytes.b;
+            environmentValid = environmentValid && bytes.r == 238 && bytes.g == i;
+        }
+        environmentValid = environmentValid && environment[47] == 179;
+        if (outputSlot < 18) {
+            vec2 uv = vec2(0.012 + float(outputSlot - 10) * 0.016, 0.045);
+            fragColor = vec4(texelFetch(SceneSampler, clamp(ivec2(uv * vec2(size)), ivec2(0), size - 1), 0).rgb, cameraValid ? 1.0 : 0.0);
+        } else if (outputSlot < 30) {
+            int base = (outputSlot - 18) * 4;
+            fragColor = vec4(environment[base], environment[base+1], environment[base+2], environment[base+3]) / 255.0;
+        } else if (outputSlot == 30) {
+            fragColor = vec4(cameraValid ? 1.0 : 0.0, environmentValid ? 1.0 : 0.0, 0.0,
+                            cameraValid && environmentValid ? 1.0 : 0.0);
+        } else fragColor = vec4(0.0);
+    } else if (gl_FragCoord.x >= 2.0) {
         int slot = int(gl_FragCoord.x) - 2;
         ivec2 header = clamp(ivec2(vec2(0.012 + 8.0 * 0.016, 0.030) * vec2(size)), ivec2(0), size - 1);
         ivec3 signature = ivec3(round(texelFetch(SceneSampler, header, 0).rgb * 255.0));

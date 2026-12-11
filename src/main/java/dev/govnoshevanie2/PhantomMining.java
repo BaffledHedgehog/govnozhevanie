@@ -35,7 +35,8 @@ public final class PhantomMining {
     private static final Map<ServerLevel,SkyData> SKIES=new IdentityHashMap<>();
     private static final Map<ServerPlayer,Boolean> SOLAR_VIEWS=new IdentityHashMap<>();
     private static final class Session {
-        final ServerLevel level;BlockPos proxy;Kind kind=Kind.NONE;long started,lastPunch,lastRefresh;boolean mining,clientStarted;
+        final ServerLevel level;BlockPos proxy;Kind kind=Kind.NONE;long started,lastPunch,lastRefresh,lastPulseTick=Long.MIN_VALUE;
+        boolean mining,pulseStarted;int punchStreak;
         int stage=-1;WorldEffect cracks;PhantomOutlineMask outline;eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement crackModel;
         Session(ServerLevel level){this.level=level;}
     }
@@ -100,15 +101,24 @@ public final class PhantomMining {
         if(!player.getMainHandItem().is(Content.PHANTOM_PICKAXE) || player.isSpectator() || !player.getAbilities().mayBuild)return;
         var state=PLAYERS.computeIfAbsent(player,p->new Session(p.level()));
         if(state.level!=player.level()){clear(player,false);return;}
-        state.lastPunch=player.level().getGameTime();
+        long now=player.level().getGameTime();
+        state.lastPunch=now;
+        if(state.lastPulseTick!=now){
+            state.punchStreak=state.lastPulseTick==now-1?Math.min(3,state.punchStreak+1):1;
+            state.lastPulseTick=now;
+        }
         if(state.proxy==null)installProxy(player,state);
-        // A native air punch adds a ten-tick client miss delay before it can
-        // start hitting the arriving proxy. Count from that first punch.
-        if(state.proxy!=null && !state.mining){
+        // Vanilla can resume its cached target with PUNCH and no new START.
+        // Three distinct held-input ticks distinguish that from an isolated click.
+        if(!state.mining&&state.punchStreak>=3&&state.proxy!=null){
             var kind=target(player);
-            if(kind!=Kind.NONE){state.kind=kind;state.started=state.lastPunch;state.mining=true;}
+            if(kind!=Kind.NONE){
+                state.started=now;state.stage=-1;state.kind=kind;state.mining=true;state.pulseStarted=true;
+                player.level().playSound(null,state.proxy,SoundEvents.STONE_HIT,SoundSource.BLOCKS,.25F,.5F);
+            }
         }
     }
+    static boolean isMining(ServerPlayer player){var state=PLAYERS.get(player);return state!=null&&state.mining;}
     /** Returns true only for native break actions; inventory/drop actions keep their normal path. */
     public static boolean action(ServerPlayer player,ServerboundPlayerActionPacket packet){
         var action=packet.getAction();
@@ -117,15 +127,26 @@ public final class PhantomMining {
         if(!player.getMainHandItem().is(Content.PHANTOM_PICKAXE))return false;
         player.connection.ackBlockChangesUpTo(packet.getSequence());
         if(!player.getAbilities().mayBuild || player.isSpectator())return true;
+        var state=PLAYERS.get(player);
+        if(action==ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK
+                && state!=null && state.level==player.level()){
+            clear(player,true);
+            return true;
+        }
         double reach=player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE)+1;
         if(player.getEyePosition().distanceToSqr(Vec3.atCenterOf(packet.getPos()))>reach*reach)return true;
-        var state=PLAYERS.get(player);
         if(state!=null && state.level==player.level() && packet.getPos().equals(state.proxy)){
             if(action==ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK){
-                state.clientStarted=true;
                 var kind=target(player);
-                if(kind!=Kind.NONE){if(!state.mining || state.kind!=kind){state.started=player.level().getGameTime();state.stage=-1;}state.kind=kind;state.mining=true;state.lastPunch=player.level().getGameTime();}
-            }else if(action==ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK){clear(player,true);return true;}
+                if(kind!=Kind.NONE){
+                    if(!state.mining || state.kind!=kind){
+                        state.started=player.level().getGameTime();state.stage=-1;
+                        player.level().playSound(player,state.proxy,SoundEvents.STONE_HIT,SoundSource.BLOCKS,.25F,.5F);
+                    }
+                    state.kind=kind;state.mining=true;state.lastPunch=player.level().getGameTime();
+                    state.pulseStarted=false;state.punchStreak=0;state.lastPulseTick=Long.MIN_VALUE;
+                }
+            }
             sendProxy(player,state);
         }else restore(player,packet.getPos());
         return true;
@@ -135,6 +156,9 @@ public final class PhantomMining {
         if(state!=null){
             if(state.level!=world || !player.isAlive() || player.isSpectator() || !player.getAbilities().mayBuild || !player.getMainHandItem().is(Content.PHANTOM_PICKAXE)){
                 clear(player,state.level==world);state=null;
+            }else if(state.pulseStarted&&now-state.lastPunch>3){
+                state.mining=false;state.pulseStarted=false;state.punchStreak=0;state.lastPulseTick=Long.MIN_VALUE;state.stage=-1;
+                if(state.cracks!=null){state.cracks.close();state.cracks=null;}
             }else if(now-state.lastPunch>25){clear(player,true);state=null;}
             else if(state.proxy!=null){
                 var desired=BlockPos.containing(player.getEyePosition().add(player.getLookAngle().scale(4)));
@@ -145,7 +169,11 @@ public final class PhantomMining {
                     if(kind!=Kind.NONE){
                         int progress=(int)Math.clamp((now-state.started)*10/MINE_TICKS,0,9);
                         if(progress!=state.stage){state.stage=progress;if(kind==Kind.AIR)airCracks(state);}
-                        if((now-state.started)%4==0)world.playSound(state.clientStarted?player:null,state.proxy,SoundEvents.STONE_HIT,SoundSource.BLOCKS,1,.8F);
+                        // The invisible LIGHT target supplies the native start hit,
+                        // but omits normal terrain hit effects while held. Match
+                        // stone's four-tick cadence and native volume/pitch.
+                        if(now>state.started && (now-state.started)%4==0)
+                            world.playSound(null,state.proxy,SoundEvents.STONE_HIT,SoundSource.BLOCKS,.25F,.5F);
                         if(now-state.started>=MINE_TICKS){complete(player,state);state.started=now;state.stage=-1;}
                         if(state.cracks!=null)state.cracks.tick((int)(now-state.started));
                     }

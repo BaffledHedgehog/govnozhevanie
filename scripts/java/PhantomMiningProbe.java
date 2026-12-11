@@ -26,6 +26,7 @@ public final class PhantomMiningProbe implements ModInitializer {
     private ServerLevel world;private ServerPlayer player;private ProbePackets packets;
     private net.minecraft.core.Holder<net.minecraft.world.clock.WorldClock> clock;
     private long originalTime,baseTime;private int age,stage,miningTicks;private boolean forced,done;
+    private boolean pulseProbe;private int pulseCount;private long pulseLastTick;private int pulseStartDamage;
     private final PhantomMining.Kind[] kinds={PhantomMining.Kind.SUN,PhantomMining.Kind.DAY,PhantomMining.Kind.MOON,PhantomMining.Kind.NIGHT,PhantomMining.Kind.AIR,PhantomMining.Kind.END,PhantomMining.Kind.AIR};
     private final List<ItemEntity> drops=new ArrayList<>();
     private BlockPos stone;private net.minecraft.world.level.block.state.BlockState oldStone;
@@ -64,8 +65,13 @@ public final class PhantomMiningProbe implements ModInitializer {
                 require(Content.END_SKY_BLOCK.defaultBlockState().getDestroySpeed(world,stone)==0 && Content.DAY_SKY_BLOCK.defaultBlockState().getDestroySpeed(world,stone)==0 && Content.NIGHT_SKY_BLOCK.defaultBlockState().getDestroySpeed(world,stone)==0,"decorative sky blocks have zero hardness");
                 require(world.recipeAccess().byKey(net.minecraft.resources.ResourceKey.create(Registries.RECIPE,Govnoshevanie2.id("phantom_pickaxe"))).isPresent(),"native phantom pickaxe crafting recipe loads");
                 checkAirReach();
-                startCase();return;
+                checkClickHoldRelease();
+                pulseProbe=true;pulseCount=1;pulseLastTick=world.getGameTime();pulseStartDamage=player.getMainHandItem().getDamageValue();
+                PhantomMining.punch(player);
+                require(!PhantomMining.isMining(player),"one native punch does not start pulse mining");
+                return;
             }
+            if(pulseProbe){advancePulseProbe();return;}
             PhantomMining.punch(player);PhantomMining.tick(player);
             if(++miningTicks<MINE_DURATION()){
                 if(miningTicks==MINE_DURATION()-1){var kind=kinds[stage];var at=player.getEyePosition().add(player.getLookAngle().scale(kind==PhantomMining.Kind.AIR?4:200));
@@ -137,6 +143,48 @@ public final class PhantomMiningProbe implements ModInitializer {
             world.setBlock(near,Blocks.STONE.defaultBlockState(),3);
             require(PhantomMining.target(player)==PhantomMining.Kind.NONE,"a real block inside block-interaction reach prevents air mining");
         }finally{world.setBlock(near,oldNear,3);world.setBlock(far,oldFar,3);player.setYRot(oldYaw);player.setXRot(oldPitch);}
+    }
+    private void checkClickHoldRelease(){
+        player.setYRot(0);player.setXRot(-90);
+        require(PhantomMining.target(player)==PhantomMining.Kind.SUN,"input regression points at a valid sky target");
+        PhantomMining.punch(player);
+        require(!PhantomMining.isMining(player),"a single native punch installs a target without starting mining");
+
+        PhantomMining.punch(player);
+        var target=BlockPos.containing(player.getEyePosition().add(player.getLookAngle().scale(4)));
+        packets.handlePlayerAction(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,target,Direction.DOWN,4));
+        require(PhantomMining.isMining(player),"native start-destroy begins held phantom mining");
+        packets.handlePlayerAction(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK,target,Direction.DOWN,5));
+        require(!PhantomMining.isMining(player),"native abort-destroy stops phantom mining on release");
+
+        player.setXRot(-80);
+        PhantomMining.tick(player);
+        PhantomMining.punch(player);
+        var movedTarget=BlockPos.containing(player.getEyePosition().add(player.getLookAngle().scale(4)));
+        require(!movedTarget.equals(target),"moving the view installs a different phantom target");
+        packets.handlePlayerAction(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,
+                movedTarget,Direction.DOWN,6));
+        require(PhantomMining.isMining(player),"new proxy begins held phantom mining");
+        packets.handlePlayerAction(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK,
+                target,Direction.DOWN,7));
+        require(!PhantomMining.isMining(player),"stale native abort for the previous proxy stops current phantom mining");
+        player.setXRot(-90);
+    }
+    private void advancePulseProbe(){
+        long now=world.getGameTime();
+        if(pulseCount<3){
+            require(now==pulseLastTick+1,"native punch pulse arrives on a distinct consecutive server tick");
+            PhantomMining.punch(player);PhantomMining.tick(player);pulseCount++;pulseLastTick=now;
+            require(PhantomMining.isMining(player)==(pulseCount==3),pulseCount==3
+                    ?"three consecutive native punches start pulse mining"
+                    :"two native punches do not start pulse mining");
+            return;
+        }
+        PhantomMining.tick(player);
+        if(now-pulseLastTick<=3)return;
+        require(!PhantomMining.isMining(player),"pulse mining stops after four silent server ticks");
+        require(player.getMainHandItem().getDamageValue()==pulseStartDamage,"an incomplete pulse mining attempt consumes no durability");
+        pulseProbe=false;player.setXRot(-90);startCase();
     }
     private void newPlayer(ServerLevel level){
         player=ProbeActors.create(level,new GameProfile(UUID.randomUUID(),"GV2PhantomPick"));packets=new ProbePackets(player);player.initInventoryMenu();player.setGameMode(GameType.SURVIVAL);player.setPos(8.5,level.dimension()==Level.END?100:280,8.5);

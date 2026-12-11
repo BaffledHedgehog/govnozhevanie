@@ -113,8 +113,11 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
         boolean rename = !Objects.equals(input.get(DataComponents.CUSTOM_NAME), output.get(DataComponents.CUSTOM_NAME));
         int levels = output.isEmpty() || onlyRenaming ? 0 : Math.max(0, cost.get() - (rename ? 1 : 0));
         gv2$price = AnvilExperience.pointsAtLevel(levels);
-        // Preserve the native level requirement; only the actual charge uses absolute XP.
-        cost.set(levels);
+        // The client uses this synchronized property as a hard GUI lock at 40,
+        // even though the server accepts the operation and charges absolute XP.
+        // Keep the advertised amount below that UI-only threshold; gv2$price
+        // retains the full point cost and mayPickup remains the authority.
+        cost.set(Math.min(levels, 39));
     }
 
     @Inject(method = "mayPickup", at = @At("HEAD"), cancellable = true)

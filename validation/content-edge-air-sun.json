@@ -1,0 +1,33 @@
+{
+  "error": "",
+  "checks": [
+    "AIR clears adjacent water and consumes one item",
+    "clearing adjacent fluid preserves host block entity identity and contents",
+    "AIR clears adjacent lava and consumes one item",
+    "AIR also clears clicked water directly",
+    "AIR unwaterlogs a host block while preserving the neighboring chest and its inventory count",
+    "empty-space AIR use consumes one item without destroying its clicked host",
+    "right-clicking open air consumes AIR without creating world state",
+    "spectator placement permission prevents fluid removal and item consumption",
+    "creative AIR use does not consume its stack",
+    "Sun component reaches an undead eye below a roofed underground source",
+    "exposure test has no native stored skylight; Sun overlay is not saved into native light",
+    "Sun avoidance regression is running at native midnight",
+    "native RestrictSunGoal activates from Sun-component light at night underground",
+    "electric-lamp light is excluded from Sun exposure",
+    "paid electric-lamp field contributes visible light at night",
+    "ordinary electric-lamp light does not activate undead Sun burning",
+    "a sealed opaque roof blocks the Sun component",
+    "native Mob.isSunBurnTick burns undead from Sun light at night underground",
+    "native helmet protection prevents ignition and retains its durability behavior",
+    "wetness control is in native water contact",
+    "native water protection still suppresses Sun-block burning",
+    "Moon component cancels Sun exposure at the undead eye",
+    "Moon cancellation prevents native Sun-block undead burning",
+    "Sun component cannot pass through the sealed cave roof",
+    "native daylight detector responds to Sun-component brightness at night"
+  ],
+  "status": "PASS",
+  "tested_mod_sha256": "73ac30bf87c4f3978cc973774c5617915df717363389f7ecc10c8a8a4ffc1955",
+  "world_and_ledger_saved": true
+}

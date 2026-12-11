@@ -16,6 +16,7 @@ import net.minecraft.world.entity.Display;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Arrays;
 
 /** Sends the current per-player celestial/mining state through world-pass glyph pixels. */
 public final class PhantomSkyPresentation {
@@ -33,6 +34,7 @@ public final class PhantomSkyPresentation {
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             PLAYERS.values().forEach(State::close);
             PLAYERS.clear();
+            PhantomSkyEnvironment.clear();
         });
     }
 
@@ -63,6 +65,9 @@ public final class PhantomSkyPresentation {
         private final ElementHolder holder = new ElementHolder();
         private final TextDisplayElement controlGlyphs = new TextDisplayElement();
         private final TextDisplayElement bodyGlyphs = new TextDisplayElement();
+        private final TextDisplayElement cameraGlyphs = new TextDisplayElement();
+        private final TextDisplayElement environmentGlyphs = new TextDisplayElement();
+        private int[] skyEnvironment;
         private int sunHidden = -1;
         private int moonHidden = -1;
         private int minedKind = -1;
@@ -79,8 +84,16 @@ public final class PhantomSkyPresentation {
             this.viewer = player;
             configure(controlGlyphs, true);
             configure(bodyGlyphs, false);
+            configure(cameraGlyphs, true);
+            configure(environmentGlyphs, true);
             holder.addElement(controlGlyphs);
             holder.addElement(bodyGlyphs);
+            holder.addElement(cameraGlyphs);
+            holder.addElement(environmentGlyphs);
+            MutableComponent camera = Component.empty();
+            for (int i = 0; i < 8; i++) camera.append(glyph((236 << 16) | (i << 8)));
+            camera.append(glyph(237 << 16));
+            cameraGlyphs.setText(camera);
             new ManualAttachment(holder, level, player::getEyePosition);
             // ManualAttachment has no automatic chunk watcher registration. Keep this
             // control entity private to the player whose shader will consume it.
@@ -95,6 +108,13 @@ public final class PhantomSkyPresentation {
             // Polymer detaches observers during the initial world load and
             // client-world resets. Reattach once that world is ready.
             holder.startWatching(viewer);
+            int[] environment = PhantomSkyEnvironment.packet(viewer);
+            if (!Arrays.equals(skyEnvironment, environment)) {
+                skyEnvironment = environment;
+                MutableComponent line = Component.empty();
+                for (int i = 0; i < environment.length; i++) line.append(glyph((238 << 16) | (i << 8) | environment[i]));
+                environmentGlyphs.setText(line);
+            }
             int kind = Math.max(0, Math.min(6, newMinedKind));
             int destroyStage = Math.max(0, Math.min(9, newStage));
             var eye = playerEye();

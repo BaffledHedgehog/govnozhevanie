@@ -183,7 +183,7 @@ public final class Content {
     public static final Item END_SKY_BLOCK_ITEM = blockItem("end_sky_block", END_SKY_BLOCK);
     public static final Item DAY_SKY_BLOCK_ITEM = blockItem("day_sky_block", DAY_SKY_BLOCK);
     public static final Item NIGHT_SKY_BLOCK_ITEM = blockItem("night_sky_block", NIGHT_SKY_BLOCK);
-    public static final Item AIR_BLOCK_ITEM = item("air_block", p -> new SimplePolymerItem(p, Items.PAPER, true));
+    public static final Item AIR_BLOCK_ITEM = item("air_block", AirBlockItem::new);
     public static final Item PHANTOM_PICKAXE = item("phantom_pickaxe", p -> new PhantomPickaxeItem(withDescriptions(p,
             "item.govnoshevanie2.phantom_pickaxe.description", "item.govnoshevanie2.phantom_pickaxe.description.2",
             "item.govnoshevanie2.phantom_pickaxe.description.3")));

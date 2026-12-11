@@ -53,7 +53,8 @@ void main() {
     phantomControl = phantomGlyphToken != 0 && marker.r == 231 && marker.g < 7;
     #endif
     bool phantomBody = phantomGlyphToken == 1 && (marker.r == 232 || marker.r == 233);
-    if (phantomOutline || phantomControl || phantomBody) {
+    bool phantomSkyData = phantomGlyphToken == 4 || phantomGlyphToken == 5;
+    if (phantomOutline || phantomControl || phantomBody || phantomSkyData) {
         float markerDepth = gl_FragCoord.z;
         if (phantomBody) {
             uint u = uint(round(clamp(vertexColor.g, 0.0, 1.0) * 255.0));

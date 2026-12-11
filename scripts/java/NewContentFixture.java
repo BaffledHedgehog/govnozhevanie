@@ -48,8 +48,10 @@ import java.util.*;
 public final class NewContentFixture implements ModInitializer {
     static boolean nativeGeometryReady;
     private static final Path WORK = Path.of(System.getProperty("gv2.contentWork"));
+    private static final boolean ANVIL_ONLY = Boolean.getBoolean("gv2.anvilOnly");
     private final List<String> checks = new ArrayList<>(), failures = new ArrayList<>();
     private final ArrayList<CrimsonCircle> visualCircles = new ArrayList<>();
+    private final Set<Long> newlyForcedChunks = new HashSet<>();
     private MinecraftServer server;
     private ServerLevel level;
     private ServerPlayer viewer;
@@ -67,7 +69,7 @@ public final class NewContentFixture implements ModInitializer {
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(s -> {
             server = s; level = s.overworld();
-            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) level.setChunkForced(x,z,true);
+            forceFixtureChunks();
         });
         ServerTickEvents.END_SERVER_TICK.register(s -> tick());
         ServerTickEvents.START_SERVER_TICK.register(s -> {
@@ -84,7 +86,7 @@ public final class NewContentFixture implements ModInitializer {
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
             cleanupVisual();
-            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) level.setChunkForced(x,z,false);
+            releaseFixtureChunks();
         });
     }
 
@@ -92,7 +94,10 @@ public final class NewContentFixture implements ModInitializer {
         if (Files.exists(WORK.resolve("stop.flag"))) { server.halt(false); return; }
         if (server == null) return;
         ticks++;
-        if (!nativeDone && ticks > 60 && ready()) { nativeDone = true; nativeChecks(); }
+        if (!nativeDone && ticks > 60 && ready()) {
+            nativeDone = true;
+            if (!ANVIL_ONLY) nativeChecks();
+        }
         if (aiSkeleton != null && ++aiTicks >= 40) {
             try { require(!aiSkeleton.isNoAi() && aiSkeleton.position().subtract(aiStart).horizontalDistance() > .5,
                     "native wither skeleton AI moves toward its aggro target"); }
@@ -105,13 +110,13 @@ public final class NewContentFixture implements ModInitializer {
         if (viewer.getGameProfile().name().equals("GV2AnvilTest")) {
             if (!paidAnvilPrepared && Files.exists(WORK.resolve("game/anvil-paid.flag"))) {
                 paidAnvilPrepared=true;
-                viewer.closeContainer(); viewer.experienceLevel=100; viewer.experienceProgress=.25F;
+                clearAnvilTestInventory(); viewer.experienceLevel=100; viewer.experienceProgress=.25F;
                 viewer.totalExperience=(int)AnvilExperience.available(viewer);
                 viewer.giveExperiencePoints(0);
                 viewer.connection.send(new net.minecraft.network.protocol.game.ClientboundSetExperiencePacket(
                         viewer.experienceProgress,viewer.totalExperience,viewer.experienceLevel));
                 openAnvil();
-                var sword = new ItemStack(Items.IRON_SWORD); sword.setDamageValue(100); sword.set(DataComponents.REPAIR_COST,9);
+                var sword = new ItemStack(Items.IRON_SWORD); sword.setDamageValue(100); sword.set(DataComponents.REPAIR_COST,41);
                 viewer.containerMenu.getSlot(0).set(sword);
                 viewer.containerMenu.getSlot(1).set(new ItemStack(Items.IRON_INGOT));
             }
@@ -144,9 +149,29 @@ public final class NewContentFixture implements ModInitializer {
     }
 
     private boolean ready() {
-        for (int x=-3;x<=3;x++) for (int z=-3;z<=3;z++)
+        int radius = ANVIL_ONLY ? 0 : 3;
+        for (int x=-radius;x<=radius;x++) for (int z=-radius;z<=radius;z++)
             if (level.getChunkSource().getChunkNow(x,z)==null) return false;
         return true;
+    }
+
+    private void forceFixtureChunks() {
+        int radius = ANVIL_ONLY ? 0 : 3;
+        for (int x=-radius;x<=radius;x++) for (int z=-radius;z<=radius;z++) {
+            long key = net.minecraft.world.level.ChunkPos.pack(x,z);
+            if (!level.getForceLoadedChunks().contains(key)) {
+                level.setChunkForced(x,z,true);
+                newlyForcedChunks.add(key);
+            }
+        }
+    }
+
+    private void releaseFixtureChunks() {
+        if (level == null) return;
+        for (long key : newlyForcedChunks)
+            level.setChunkForced(net.minecraft.world.level.ChunkPos.getX(key),
+                    net.minecraft.world.level.ChunkPos.getZ(key),false);
+        newlyForcedChunks.clear();
     }
 
     private void nativeChecks() {
@@ -240,7 +265,7 @@ public final class NewContentFixture implements ModInitializer {
         viewer.setGameMode(GameType.SURVIVAL); viewer.getAbilities().invulnerable = true;
         viewer.teleportTo(level,8.5,80,.5,Set.of(),0,5,true);
         if (viewer.getGameProfile().name().equals("GV2AnvilTest")) {
-            viewer.experienceLevel=0; viewer.experienceProgress=0; viewer.totalExperience=0;
+            clearAnvilTestInventory(); viewer.experienceLevel=0; viewer.experienceProgress=0; viewer.totalExperience=0;
             openAnvil();
             viewer.containerMenu.getSlot(0).set(new ItemStack(Items.IRON_SWORD));
             visualPrepared=true; return;
@@ -264,6 +289,13 @@ public final class NewContentFixture implements ModInitializer {
         var menu = new SimpleMenuProvider((id,inventory,player)->new AnvilMenu(id,inventory,ContainerLevelAccess.NULL),
                 net.minecraft.network.chat.Component.translatable("container.repair"));
         viewer.openMenu(menu);
+    }
+
+    private void clearAnvilTestInventory() {
+        viewer.closeContainer();
+        viewer.getInventory().clearContent();
+        viewer.containerMenu.setCarried(ItemStack.EMPTY);
+        viewer.containerMenu.broadcastChanges();
     }
 
     private void cleanupVisual() {

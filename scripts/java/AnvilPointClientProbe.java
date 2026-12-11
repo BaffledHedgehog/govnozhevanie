@@ -22,7 +22,8 @@ public final class AnvilPointClientProbe implements ClientModInitializer {
     final ArrayList<String> failures=new ArrayList<>();
     int ticks,phase,phaseTick,firstMenu;
     double before,after;
-    boolean done;
+    boolean done,paidLabelWatchStarted;
+    int paidLabelStableTicks;
     @Override public void onInitializeClient() { ClientTickEvents.END_CLIENT_TICK.register(this::tick); }
     private void tick(Minecraft mc) {
         if(done)return;
@@ -34,7 +35,8 @@ public final class AnvilPointClientProbe implements ClientModInitializer {
         try {
             if(phase==0 && menu.getSlot(0).hasItem()) {
                 firstMenu=menu.containerId;
-                ((dev.govnoshevanie2.clientprobe.mixin.AnvilScreenProbeAccess) mc.gui.screen()).gv2$name().setValue("Anvil probe");
+                ((dev.govnoshevanie2.clientprobe.mixin.AnvilScreenNameProbeAccess) mc.gui.screen())
+                        .gv2$name().setValue("Anvil probe");
                 next();
             } else if(phase==1 && menu.getSlot(2).hasItem()) {
                 check("rename_client_level_zero",mc.player.experienceLevel==0);
@@ -49,19 +51,39 @@ public final class AnvilPointClientProbe implements ClientModInitializer {
                 check("repeated_pickup_no_duplicate",swords(mc,menu)==1);
                 mc.gameMode.handleContainerInput(menu.containerId,3,0,ContainerInput.PICKUP,mc.player);next();
             } else if(phase==4 && menu.getCarried().isEmpty()) {
+                dev.govnoshevanie2.probe.AnvilLabelState.clearTooExpensiveRendered();
                 Files.writeString(mc.gameDirectory.toPath().resolve("anvil-paid.flag"),"ready");next();
             } else if(phase==5 && menu.containerId!=firstMenu && menu.getSlot(2).hasItem() && mc.player.experienceLevel==100) {
+                if(menu.getCost()!=39){paidLabelWatchStarted=false;paidLabelStableTicks=0;return;}
+                if(!paidLabelWatchStarted){
+                    dev.govnoshevanie2.probe.AnvilLabelState.clearTooExpensiveRendered();
+                    paidLabelWatchStarted=true;
+                    paidLabelStableTicks=0;
+                    return;
+                }
+                if(++paidLabelStableTicks<5)return;
                 before=points(mc);checks.put("points_before",before);
-                check("paid_native_level_cost_visible",menu.getCost()==10);
+                check("over_40_full_operation_has_safe_client_cost",menu.getCost()==39);
+                check("too_expensive_label_threshold_not_triggered",menu.getCost()<40);
+                check("too_expensive_label_not_rendered",
+                        !dev.govnoshevanie2.probe.AnvilLabelState.tooExpensiveRendered());
                 Screenshot.grab(mc.gameDirectory,"anvil-paid.png",mc.gameRenderer.mainRenderTarget(),1,c->{});
-                mc.gameMode.handleContainerInput(menu.containerId,2,0,ContainerInput.QUICK_MOVE,mc.player);next();
-            } else if(phase==6 && !menu.getSlot(2).hasItem() && swords(mc,menu)==2 && phaseTick>=30) {
+                var screen=(dev.govnoshevanie2.clientprobe.mixin.AnvilScreenProbeAccess)mc.gui.screen();
+                var resultSlot=menu.getSlot(2);
+                boolean clicked=mc.gui.screen().mouseClicked(new net.minecraft.client.input.MouseButtonEvent(
+                        screen.gv2$leftPos()+resultSlot.x+8,screen.gv2$topPos()+resultSlot.y+8,
+                        new net.minecraft.client.input.MouseButtonInfo(
+                                com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT,0)),false);
+                check("native_anvil_screen_accepted_result_click",clicked);
+                next();
+            } else if(phase==6 && menu.getCarried().is(Items.IRON_SWORD) && phaseTick>=30) {
                 after=points(mc);checks.put("points_after",after);
-                check("charged_160_points_at_level_100",Math.abs(before-after-160)<.01);
-                mc.gameMode.handleContainerInput(menu.containerId,2,0,ContainerInput.QUICK_MOVE,mc.player);next();
+                check("high_cost_pickup_consumed_inputs",!menu.getSlot(0).hasItem()&&!menu.getSlot(1).hasItem());
+                check("full_actual_cost_of_3333_points_charged",Math.abs(before-after-3333)<.01);
+                mc.gameMode.handleContainerInput(menu.containerId,3,0,ContainerInput.PICKUP,mc.player);next();
             } else if(phase==7 && phaseTick>=20) {
-                check("shift_pickup_no_duplicate",swords(mc,menu)==2);
-                check("repeated_shift_does_not_charge",Math.abs(points(mc)-after)<.01);
+                check("result_taken_once",swords(mc,menu)==1);
+                check("rename_points_unchanged_after_high_cost",Math.abs(points(mc)-after)<.01);
                 finish(mc);
             }
         } catch(Throwable e){failures.add(e.toString());finish(mc);}

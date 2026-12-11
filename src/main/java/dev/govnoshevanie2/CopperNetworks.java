@@ -622,9 +622,10 @@ public final class CopperNetworks {
                         // per-tick price without loading the chunk or reading its blocks.
                         if (!ElectricLamps.known(level, packed) || contactPriority || available < 20) continue;
                         if (component.power != null && !component.power.reserve(packed, 20)) continue;
-                        ElectricLamps.paid(level, pos);
                         available -= 20;
                         if (component.power != null) component.power.consumed(packed, 20);
+                        // The grace clock advances only after this tick's full price is consumed.
+                        ElectricLamps.paid(level, pos);
                         continue;
                     }
                     var blockState = chunk.getBlockState(pos);
@@ -655,7 +656,7 @@ public final class CopperNetworks {
                     }
                     boolean worked;
                     if (lamp) {
-                        ElectricLamps.paid(level, pos); worked = true;
+                        worked = true;
                     } else if (saw) {
                         worked = sawState.work(level, pos, component.containers, price);
                         if (worked) { paidSaws.add(packed); CircularSawBlock.powered(level, pos, true); }
@@ -674,6 +675,8 @@ public final class CopperNetworks {
                     if (worked) {
                         available-=price;
                         if (component.power != null) component.power.consumed(packed, price);
+                        // The grace clock advances only after this tick's full price is consumed.
+                        if (lamp) ElectricLamps.paid(level, pos);
                     } else if (component.power != null) component.power.cancel();
                     if (!lamp) data.setDirty();
                     if (component.dirty) break;

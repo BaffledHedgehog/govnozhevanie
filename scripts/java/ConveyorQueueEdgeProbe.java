@@ -23,7 +23,7 @@ public final class ConveyorQueueEdgeProbe implements ModInitializer {
     final Map<BlockPos,BlockState> saved=new LinkedHashMap<>();
     final List<String> checks=new ArrayList<>(),failures=new ArrayList<>();
     final List<ItemEntity> owned=new ArrayList<>();
-    ServerLevel world;ItemEntity front,rear;boolean forced,ready,done;int age,phase;
+    ServerLevel world;ItemEntity front,rear;boolean forced,ready,done,handoffActive;int age,phase;
     @Override public void onInitialize(){
         ServerLifecycleEvents.SERVER_STARTED.register(server->{world=server.overworld();forced=world.getForceLoadedChunks().contains(net.minecraft.world.level.ChunkPos.pack(2,0));if(!forced)world.setChunkForced(2,0,true);});
         ServerTickEvents.END_SERVER_TICK.register(server->{
@@ -33,8 +33,9 @@ public final class ConveyorQueueEdgeProbe implements ModInitializer {
                     for(int x=38;x<=42;x++)for(int z=6;z<=10;z++)for(int y=289;y<=294;y++){
                         var pos=new BlockPos(x,y,z);if(!world.getBlockState(pos).isAir()||world.getBlockEntity(pos)!=null)throw new AssertionError("occupied fixture: "+pos);
                     }
-                    ready=true;begin();
+                    ready=true;beginHandoff();
                 }
+                if(handoffActive){tickHandoff();return;}
                 age++;
                 if(age==35){
                     int expected=phase==0?2:70;
@@ -57,6 +58,22 @@ public final class ConveyorQueueEdgeProbe implements ModInitializer {
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server->{if(!done)finish(new AssertionError("stopped early"));});
     }
+    void beginHandoff(){
+        clean();age=0;handoffActive=true;
+        var vertical=base.east().above();
+        set(base,belt(Direction.EAST));set(vertical,belt(Direction.UP));set(vertical.above(),belt(Direction.UP));
+        front=spawn(base.getX()+.5,base.getY()+1.01,base.getZ()+.5,1,"handoff");
+    }
+    void tickHandoff(){
+        age++;
+        Conveyors.work(world,base,world.getBlockState(base));
+        if(front.isAlive()&&front.getY()>base.getY()+1.12){
+            check(true,"horizontal-to-UP handoff rises within "+age+" native item ticks; y="+front.getY());
+            handoffActive=false;clean();begin();return;
+        }
+        if(age>8)throw new AssertionError("horizontal-to-UP handoff stayed at lip for 8 ticks; item="
+                +front.position()+", velocity="+front.getDeltaMovement());
+    }
     void begin(){
         clean();age=0;
         for(int x=38;x<=42;x++)for(int z=6;z<=10;z++)set(new BlockPos(x,289,z),Blocks.STONE.defaultBlockState());
@@ -72,7 +89,7 @@ public final class ConveyorQueueEdgeProbe implements ModInitializer {
         var item=new ItemEntity(world,x,y,z,stack);item.setDeltaMovement(Vec3.ZERO);world.addFreshEntity(item);owned.add(item);return item;
     }
     void check(boolean valid,String message){(valid?checks:failures).add(message);}
-    void clean(){owned.forEach(ItemEntity::discard);owned.clear();if(world.getBlockEntity(output) instanceof Container c)c.clearContent();saved.forEach((p,s)->world.setBlock(p,s,3));saved.clear();}
+    void clean(){owned.forEach(ItemEntity::discard);owned.clear();if(output!=null&&world.getBlockEntity(output) instanceof Container c)c.clearContent();saved.forEach((p,s)->world.setBlock(p,s,3));saved.clear();}
     void finish(Throwable failure){
         if(done)return;done=true;if(failure!=null)failures.add(failure.toString());
         if(world!=null){clean();if(!forced)world.setChunkForced(2,0,false);}

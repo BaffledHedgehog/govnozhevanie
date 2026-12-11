@@ -1,4 +1,5 @@
 {
+  "status": "PASS",
   "checks": [
     "phantom pickaxe cannot break a real stone block in SURVIVAL",
     "phantom proxy action restores the real carrier block state in SURVIVAL",
@@ -17,6 +18,20 @@
     "native phantom pickaxe crafting recipe loads",
     "empty view before an out-of-reach block still selects air mining",
     "a real block inside block-interaction reach prevents air mining",
+    "input regression points at a valid sky target",
+    "a single native punch installs a target without starting mining",
+    "native start-destroy begins held phantom mining",
+    "native abort-destroy stops phantom mining on release",
+    "moving the view installs a different phantom target",
+    "new proxy begins held phantom mining",
+    "stale native abort for the previous proxy stops current phantom mining",
+    "one native punch does not start pulse mining",
+    "native punch pulse arrives on a distinct consecutive server tick",
+    "two native punches do not start pulse mining",
+    "native punch pulse arrives on a distinct consecutive server tick",
+    "three consecutive native punches start pulse mining",
+    "pulse mining stops after four silent server ticks",
+    "an incomplete pulse mining attempt consumes no durability",
     "view selects SUN, actual=SUN",
     "mining target never changes real world blocks",
     "client receives collision-free light-zero target",
@@ -87,7 +102,6 @@
     "abort leaves only original air on server"
   ],
   "error": "",
-  "status": "PASS",
-  "tested_mod_sha256": "27084776144e76d664e78004614a0491b5345f81c1de87f36b3b4fae36c32315",
+  "tested_mod_sha256": "1d1fa078d3c6a85b828e09fe179c848ebb4a93b1a2670d2875159cda14ba025d",
   "world_and_ledger_saved": true
 }

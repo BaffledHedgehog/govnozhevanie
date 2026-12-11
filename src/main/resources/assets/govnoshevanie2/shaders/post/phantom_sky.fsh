@@ -5,6 +5,7 @@ uniform sampler2D SceneSampler;
 uniform sampler2D DepthSampler;
 uniform sampler2D CelestialAtlasSampler;
 uniform sampler2D PhantomStateSampler;
+uniform sampler2D StarsSampler;
 layout(location = 0) out vec4 fragColor;
 
 const int CONTROL_RED = 231;
@@ -24,6 +25,18 @@ int controlValue(int slot, vec4 state0, vec4 state1) {
 
 bool controlRowValid(vec4 state1) {
     return state1.a > 0.5;
+}
+
+bool environmentReady() { return texelFetch(PhantomStateSampler, ivec2(30, 0), 0).a > 0.5; }
+bool inEnvironmentRows(ivec2 pixel, ivec2 size) {
+    vec2 uv = (vec2(pixel) + 0.5) / vec2(size);
+    if (abs(uv.y - 0.045) < 0.0051)
+        for (int i = 0; i < 9; ++i)
+            if (abs(uv.x - (0.012 + float(i) * 0.016)) < 0.0051) return true;
+    for (int y = 0; y < 3; ++y) if (abs(uv.y - (0.060 + float(y) * 0.008)) < 0.0021)
+        for (int x = 0; x < 16; ++x)
+            if (abs(uv.x - (0.012 + float(x) * 0.006)) < 0.0021) return true;
+    return false;
 }
 
 bool outlineActive() { return texelFetch(PhantomStateSampler, ivec2(2, 0), 0).a > 0.5; }
@@ -67,6 +80,7 @@ bool privateMarker(vec4 color, ivec2 pixel, ivec2 size, bool validRow) {
     if (tag == CONTROL_RED && validRow && inControlRow(pixel, size)
             && int(round(color.g * 255.0)) < 7) return true;
     if (validRow && outlineActive() && inOutlineRow(pixel, size)) return true;
+    if (environmentReady() && inEnvironmentRows(pixel, size)) return true;
     if (bodyDepth(texelFetch(DepthSampler, pixel, 0).r)) return true;
     return (tag == DAY_SKY_RED || tag == NIGHT_SKY_RED) && alphaByte(color) == 253;
 }
@@ -165,38 +179,93 @@ vec3 nearbyWorldColor(ivec2 pixel, float depth, ivec2 size, bool validRow) {
     return texelFetch(SceneSampler, pixel, 0).rgb;
 }
 
-float hash21(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
+// The sky is evaluated from the camera's world ray. It never samples terrain
+// behind a sky block, and never resets its coordinates at cube-face boundaries.
+int skyByte(int index) {
+    vec4 fields = texelFetch(PhantomStateSampler, ivec2(18 + index / 4, 0), 0);
+    return int(round(fields[index % 4] * 255.0));
 }
-
-vec3 proceduralSkyCube(bool night, vec2 uv, float dayPhase, int moonPhase, vec3 currentSky, bool overworld) {
-    if (overworld && ((night && dayPhase >= 0.5) || (!night && dayPhase < 0.5))) return currentSky;
-
-    float elevation = clamp(uv.y, 0.0, 1.0);
-    vec3 sky;
-    if (!night) {
-        vec3 horizon = vec3(0.57, 0.73, 0.94);
-        vec3 zenith = vec3(0.20, 0.40, 0.78);
-        sky = mix(horizon, zenith, smoothstep(0.0, 1.0, elevation));
-        vec2 sunCenter = vec2(0.5 + 0.32 * cos(dayPhase * 6.2831853),
-                              0.50 + 0.24 * sin(dayPhase * 6.2831853));
-        vec2 delta = uv - sunCenter;
-        vec4 sun = atlasTexel(0, delta / 0.17 + vec2(0.5));
-        if (max(abs(delta.x), abs(delta.y)) <= 0.085) sky = clamp(sky + sun.rgb * sun.a, 0.0, 1.0);
-    } else {
-        sky = mix(vec3(0.012, 0.018, 0.045), vec3(0.025, 0.045, 0.13), elevation);
-        vec2 cell = floor(uv * vec2(384.0, 192.0));
-        float star = step(0.996, hash21(cell));
-        sky += vec3(star * 0.75);
-        vec2 moonCenter = vec2(0.5 + 0.32 * cos(dayPhase * 6.2831853 + 3.14159265),
-                               0.50 + 0.24 * sin(dayPhase * 6.2831853 + 3.14159265));
-        vec2 delta = uv - moonCenter;
-        vec4 moon = atlasTexel(1 + moonPhase, delta / 0.12 + vec2(0.5));
-        if (max(abs(delta.x), abs(delta.y)) <= 0.06) sky = clamp(sky + moon.rgb * moon.a, 0.0, 1.0);
+vec3 skyColor(int index) { return vec3(skyByte(index), skyByte(index+1), skyByte(index+2)) / 255.0; }
+float skyAngle(int index) { return float(skyByte(index)*256 + skyByte(index+1)) * (6.28318530718 / 65536.0); }
+vec3 cameraCorner(int corner) {
+    uvec3 a = uvec3(round(texelFetch(PhantomStateSampler, ivec2(10 + corner*2, 0), 0).rgb * 255.0));
+    uvec3 b = uvec3(round(texelFetch(PhantomStateSampler, ivec2(11 + corner*2, 0), 0).rgb * 255.0));
+    return vec3((a.r<<8)|a.g, (a.b<<8)|b.r, (b.g<<8)|b.b) / 65535.0 * 2.0 - 1.0;
+}
+vec3 cameraRay(vec2 uv) { return normalize(mix(mix(cameraCorner(0),cameraCorner(1),uv.x),mix(cameraCorner(2),cameraCorner(3),uv.x),uv.y)); }
+vec3 weatherSky(vec3 color) {
+    float rain = 1.0-float(skyByte(40))/255.0, thunder = float(skyByte(42))/255.0;
+    return color * vec3(1.0-rain*0.5, 1.0-rain*0.5, 1.0-rain*0.4) * (1.0-thunder*0.5);
+}
+vec3 rotateX(vec3 p,float a) { return vec3(p.x,cos(a)*p.y-sin(a)*p.z,sin(a)*p.y+cos(a)*p.z); }
+vec3 sunriseVertex(int i, float angle, float opacity) {
+    float a = float(i) * (6.28318530718/16.0);
+    vec3 p = vec3(sin(a)*120.0,cos(a)*120.0,-cos(a)*40.0*opacity);
+    float z = sin(angle)<0.0 ? 4.71238898038 : 1.57079632679;
+    p = vec3(cos(z)*p.x-sin(z)*p.y,sin(z)*p.x+cos(z)*p.y,p.z);
+    return rotateX(p,1.57079632679);
+}
+float sunriseCoverage(vec3 ray,float angle,float opacity) {
+    float z = sin(angle)<0.0 ? 4.71238898038 : 1.57079632679;
+    vec3 center = rotateX(vec3(-sin(z)*100.0,cos(z)*100.0,0),1.57079632679);
+    for(int i=0;i<16;++i) {
+        vec3 a=sunriseVertex(i,angle,opacity)-center,b=sunriseVertex(i+1,angle,opacity)-center;
+        vec3 h=cross(ray,b); float determinant=dot(a,h);
+        if(abs(determinant)<0.00001) continue;
+        float inv=1.0/determinant; vec3 v=-center;
+        float u=dot(v,h)*inv; vec3 q=cross(v,a);
+        float w=dot(ray,q)*inv,t=dot(b,q)*inv;
+        if(t>0.0 && u>=0.0 && w>=0.0 && u+w<=1.0) return 1.0-u-w;
     }
-    return sky;
+    return 0.0;
+}
+vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase) {
+    if (!environmentReady()) return fallbackSky(night?0.75:0.25,float(pixel.y)/float(size.y));
+    int base = (night == (phase>=0.5)) ? 0 : 20;
+    vec3 ray = cameraRay((vec2(pixel)+0.5)/vec2(size));
+    vec3 sky = skyColor(base), fog = skyColor(base+3);
+    vec3 sunrise = skyColor(base+6); float sunriseAlpha=float(skyByte(base+9))/255.0;
+    float sunAngle=skyAngle(base+10),moonAngle=skyAngle(base+12),starAngle=skyAngle(base+14);
+    float chunks=float(skyByte(41));
+    float fogEnd=min(chunks*16.0,float(skyByte(base+17)*256+skyByte(base+18)));
+    if(chunks>=4.0) {
+        float facing=max(cameraRay(vec2(0.5)).x*(sin(sunAngle)>0.0?-1.0:1.0),0.0);
+        fog=mix(fog,sunrise,facing*sunriseAlpha);
+    }
+    float fogSkyMix=1.0-pow(mix(0.25,1.0,clamp(fogEnd/512.0,0.0,1.0)),0.25);
+    fog=mix(fog,weatherSky(sky),fogSkyMix);
+    // Native sky fan: center y=16, eight vertices at radius 512. Interpolate
+    // its spherical fog distance continuously down to the horizon.
+    float skyFog=1.0;
+    if(ray.y>0.0) {
+        vec2 hit=ray.xz*(16.0/ray.y);
+        float a=atan(hit.y,hit.x);
+        float edge=512.0*cos(0.3926990817)/cos(mod(a,0.7853981634)-0.3926990817);
+        float ring=clamp(length(hit)/edge,0.0,1.0);
+        skyFog=clamp(mix(16.0,sqrt(512.0*512.0+256.0),ring)/max(fogEnd,1.0),0.0,1.0);
+    }
+    vec3 result=mix(sky,fog,skyFog);
+    if(sunriseAlpha>0.001) result=mix(result,sunrise,sunriseAlpha*sunriseCoverage(ray,sunAngle,sunriseAlpha));
+    float rainBrightness=float(skyByte(40))/255.0;
+    // Inverse of native Ry(-90)*Rx(starAngle), with the original 1500-candidate
+    // star geometry baked into an angular lookup, rather than random face UVs.
+    vec3 starRay=rotateX(vec3(ray.z,ray.y,-ray.x),-starAngle);
+    vec2 starUv=vec2(atan(starRay.z,starRay.x)/6.28318530718+0.5,acos(clamp(starRay.y,-1.0,1.0))/3.14159265359);
+    float stars=texture(StarsSampler,starUv).a;
+    float brightness=float(skyByte(base+16))/255.0*rainBrightness;
+    result+=vec3(stars*brightness*brightness);
+    for(int body=0;body<2;++body) {
+        float angle=body==0?sunAngle:moonAngle;
+        vec3 direction=vec3(-sin(angle),cos(angle),0),vertical=vec3(cos(angle),sin(angle),0);
+        float facing=dot(ray,direction),radius=body==0?0.30:0.20;
+        if(facing<=0.0) continue;
+        vec2 uv=vec2(0.5+ray.z/(facing*radius*2.0),0.5-dot(ray,vertical)/(facing*radius*2.0));
+        if(any(lessThan(uv,vec2(0)))||any(greaterThanEqual(uv,vec2(1)))) continue;
+        if(body==1) uv=vec2(1)-uv;
+        vec4 sprite=atlasTexel(body==0?0:1+skyByte(base+19),uv);
+        result+=sprite.rgb*sprite.a*rainBrightness;
+    }
+    return clamp(result,0.0,1.0);
 }
 
 void main() {
@@ -257,6 +326,10 @@ void main() {
         if (currentDepth == 0.0) return;
     }
 
+    if (environmentReady() && inEnvironmentRows(pixel,size)) {
+        fragColor=vec4(nearbyWorldColor(pixel,texelFetch(DepthSampler,pixel,0).r,size,validRow),scene.a);
+        return;
+    }
     if (tag == CONTROL_RED && validRow && inControlRow(pixel, size)
             && int(round(scene.g * 255.0)) < 7) {
         float depth = texelFetch(DepthSampler, pixel, 0).r;
@@ -265,8 +338,7 @@ void main() {
     }
 
     if ((tag == DAY_SKY_RED || tag == NIGHT_SKY_RED) && alphaByte(scene) == 253) {
-        vec3 currentSky = skyBackground(pixel, size, validRow, dayPhase);
-        fragColor = vec4(proceduralSkyCube(tag == NIGHT_SKY_RED, scene.gb, dayPhase, moonPhase, currentSky, (moonData & 8) == 0), 1.0);
+        fragColor = vec4(nativeSkyCube(tag == NIGHT_SKY_RED,pixel,size,dayPhase),1.0);
         return;
     }
 

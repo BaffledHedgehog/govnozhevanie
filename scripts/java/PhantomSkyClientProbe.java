@@ -9,6 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import dev.govnoshevanie2.probe.OrdinarySkyFrameCapture;
+import dev.govnoshevanie2.probe.PhantomSkySoundEvents;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,6 +25,14 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
     private String phase = "";
     private int age, phaseTicks, attackTicks, sunAttackTicks, moonAttackTicks, captureStage = -1;
     private boolean capturing, attackActive, duringCaptured, proxySeen, finished, moonStartCaptured;
+    private boolean shortClickSent, shortHoldActive, shortHoldReleased;
+    private boolean stoneAttackStarted;
+    private int shortHoldTicks, stoneHitCount = -1, stoneHitsDuringHold = -1, stoneReleaseTicks;
+    private int stoneSoundBaseline = -1;
+    private int stoneHitsBy8 = -1, stoneHitsBy16 = -1, stoneHitsAfterRelease = -1;
+    private int stoneHitsAfterReleaseGrace = -1;
+    private int phantomShortSoundBaseline = -1, phantomShortSoundCount = -1, phantomShortMiningTicks = -1;
+    private boolean phantomShortCadenceMatched;
     private int sunDamage = -1, moonDamage = -1;
     private String ordinaryCapturedPhase = "";
     private int ordinaryPass,ordinaryPassAge;
@@ -51,6 +60,111 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
             if (next.equals("failed")) throw new AssertionError("server fixture failed");
             if (!next.equals(phase)) { phase = next; phaseTicks = 0; }
             else phaseTicks++;
+
+            if (phase.equals("stone_ready")) {
+                if (!stoneAttackStarted && phaseTicks >= 30) {
+                    BlockPos stoneTarget = new BlockPos(8, 281, 10);
+                    if (!client.level.getBlockState(stoneTarget).is(Blocks.STONE))
+                        throw new AssertionError("ordinary stone sound target did not arrive on the client");
+                    if (client.player.getAbilities().instabuild
+                            || !client.player.getMainHandItem().is(net.minecraft.world.item.Items.WOODEN_PICKAXE))
+                        throw new AssertionError("stone audio fixture requires survival with a wooden pickaxe");
+                    if (!(client.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit)
+                            || !hit.getBlockPos().equals(stoneTarget))
+                        throw new AssertionError("native crosshair does not hit the ordinary stone fixture: "
+                                + client.hitResult);
+                    if (client.gui.screen() != null)
+                        throw new AssertionError("stone input unexpectedly has an open screen: "
+                                + stoneDiagnostics(client, stoneTarget));
+                    stoneAttackStarted = true;
+                    stoneSoundBaseline = soundCount("minecraft:block.stone.hit");
+                    attackActive = true;
+                    attackTicks = 0;
+                    client.options.keyAttack.setDown(true);
+                    net.minecraft.client.KeyMapping.click(client.options.keyAttack.getDefaultKey());
+                } else if (attackActive) {
+                    client.options.keyAttack.setDown(true);
+                    if (++attackTicks == 8) {
+                        stoneHitsDuringHold = soundCount("minecraft:block.stone.hit") - stoneSoundBaseline;
+                        stoneHitsBy8 = stoneHitsDuringHold;
+                        if (stoneHitsBy8 < 1 || stoneHitsBy8 > 3)
+                            throw new AssertionError("native stone attack has implausible hit count by tick 8: "
+                                    + stoneHitsBy8 + "; " + stoneDiagnostics(client, new BlockPos(8, 281, 10)));
+                    }
+                    if (attackTicks == 16) {
+                        stoneHitsBy16 = soundCount("minecraft:block.stone.hit") - stoneSoundBaseline;
+                        if (stoneHitsBy16 < 3 || stoneHitsBy16 > 5 || stoneHitsBy16 <= stoneHitsBy8)
+                            throw new AssertionError("native stone hit cadence by tick 16 is " + stoneHitsBy16
+                                    + " after " + stoneHitsBy8 + " at tick 8; "
+                                    + stoneDiagnostics(client, new BlockPos(8, 281, 10)));
+                    }
+                    if (attackTicks >= 16) {
+                        client.options.keyAttack.setDown(false);
+                        attackActive = false;
+                    }
+                } else if (stoneAttackStarted && !attackActive && ++stoneReleaseTicks == 2) {
+                    int count = soundCount("minecraft:block.stone.hit") - stoneSoundBaseline;
+                    stoneHitsAfterReleaseGrace = count;
+                    if (count > stoneHitsBy16 + 1) throw new AssertionError("native stone attack played " + count
+                            + " sounds by two ticks after release; expected at most one queued hit beyond "
+                            + stoneHitsBy16 + "; "
+                            + stoneDiagnostics(client, new BlockPos(8, 281, 10)));
+                } else if (stoneAttackStarted && !attackActive && stoneReleaseTicks > 2 && stoneReleaseTicks >= 6) {
+                    stoneHitsAfterRelease = soundCount("minecraft:block.stone.hit") - stoneSoundBaseline;
+                    if (stoneHitsAfterRelease != stoneHitsAfterReleaseGrace
+                            || stoneHitsAfterRelease > stoneHitsBy16 + 1)
+                        throw new AssertionError("native stone hit count continued after the audio grace window: "
+                                + stoneHitsAfterReleaseGrace + " at tick 2, " + stoneHitsAfterRelease + " at tick 6; "
+                                + stoneDiagnostics(client, new BlockPos(8, 281, 10)));
+                    if (client.gameMode.isDestroying() || !client.level.getBlockState(new BlockPos(8, 281, 10)).is(Blocks.STONE))
+                        throw new AssertionError("stone attack did not stop with the target intact; "
+                                + stoneDiagnostics(client, new BlockPos(8, 281, 10)));
+                    stoneHitCount = stoneHitsAfterRelease;
+                    writeCommand("stone_done");
+                }
+                return;
+            }
+            if (phase.equals("sun_short_click")) {
+                if (!shortClickSent && phaseTicks >= 5) {
+                    shortClickSent = true;
+                    client.options.keyAttack.setDown(true);
+                    net.minecraft.client.KeyMapping.click(client.options.keyAttack.getDefaultKey());
+                    client.options.keyAttack.setDown(false);
+                }
+                return;
+            }
+            if (phase.equals("sun_short_hold")) {
+                if (!shortHoldActive && !shortHoldReleased && phaseTicks >= 5) {
+                    shortHoldActive = true;
+                    shortHoldTicks = 0;
+                    phantomShortSoundBaseline = soundCount("minecraft:block.stone.hit");
+                    client.options.keyAttack.setDown(true);
+                    net.minecraft.client.KeyMapping.click(client.options.keyAttack.getDefaultKey());
+                } else if (shortHoldActive) {
+                    client.options.keyAttack.setDown(true);
+                    if (++shortHoldTicks >= 22) {
+                        client.options.keyAttack.setDown(false);
+                        shortHoldActive = false;
+                        shortHoldReleased = true;
+                        writeCommand("sun_short_release");
+                    }
+                }
+                return;
+            }
+            if (phase.equals("sun_ready") && !phantomShortCadenceMatched) {
+                var active = JsonParser.parseString(Files.readString(WORK.resolve("phantom-short-hold.json")))
+                        .getAsJsonObject().get("active_ticks").getAsInt();
+                phantomShortMiningTicks = active;
+                phantomShortSoundCount = soundCount("minecraft:block.stone.hit") - phantomShortSoundBaseline;
+                float nativeRate = stoneHitsBy16 / 16.0f;
+                float expected = nativeRate * active;
+                phantomShortCadenceMatched = Math.abs(phantomShortSoundCount - expected) <= 1.0f;
+                if (!phantomShortCadenceMatched)
+                    throw new AssertionError("phantom short-hold hit sounds " + phantomShortSoundCount
+                            + " differ from measured native cadence " + nativeRate + "/tick over " + active
+                            + " server mining ticks (expected about " + expected + "); "
+                            + stoneDiagnostics(client, new BlockPos(8, 281, 10)));
+            }
 
             if (phase.startsWith("ordinary_") && phaseTicks>=30) {
                 if(!phase.equals(ordinaryCapturedPhase)){
@@ -251,15 +365,41 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
 
     private JsonObject successfulResult() {
         JsonObject result = new JsonObject();
-        result.addProperty("passed", sunDamage == 1 && moonDamage == 2 && proxySeen && captures.size() == 10);
+        result.addProperty("passed", sunDamage == 1 && moonDamage == 2 && proxySeen && captures.size() == 10
+                && stoneHitsBy8 >= 1 && stoneHitsBy16 > stoneHitsBy8
+                && stoneHitsAfterReleaseGrace <= stoneHitsBy16 + 1
+                && stoneHitsAfterRelease == stoneHitsAfterReleaseGrace && phantomShortCadenceMatched
+                && shortClickSent && shortHoldReleased);
         result.addProperty("native_attack_ticks_sun", sunAttackTicks);
         result.addProperty("native_attack_ticks_moon", moonAttackTicks);
         result.addProperty("sun_durability", sunDamage);
         result.addProperty("moon_durability", moonDamage);
         result.addProperty("proxy_seen_as_level_zero_light", proxySeen);
+        result.addProperty("ordinary_stone_hit_sounds_during_short_hold", stoneHitCount);
+        result.addProperty("ordinary_stone_hit_sounds_by_hold_tick_8", stoneHitsBy8);
+        result.addProperty("ordinary_stone_hit_sounds_by_hold_tick_16", stoneHitsBy16);
+        result.addProperty("ordinary_stone_hit_sounds_after_release_grace", stoneHitsAfterReleaseGrace);
+        result.addProperty("ordinary_stone_hit_sounds_after_release", stoneHitsAfterRelease);
+        result.addProperty("phantom_short_hold_server_mining_ticks", phantomShortMiningTicks);
+        result.addProperty("phantom_short_hold_sound_count", phantomShortSoundCount);
+        result.addProperty("phantom_short_hold_native_cadence_matched", phantomShortCadenceMatched);
+        result.addProperty("native_short_click_tested", shortClickSent);
+        result.addProperty("native_short_hold_release_tested", shortHoldReleased);
         result.addProperty("sky_resources_loaded", true);
         result.add("framebuffer_captures", new com.google.gson.Gson().toJsonTree(captures));
         return result;
+    }
+
+    private static int soundCount(String identifier) {
+        return identifier.equals("minecraft:block.stone.hit") ? PhantomSkySoundEvents.stoneHitCount() : 0;
+    }
+
+    private static String stoneDiagnostics(Minecraft client, BlockPos target) {
+        return "screen=" + client.gui.screen() + ", overlay=" + client.gui.overlay()
+                + ", destroying=" + client.gameMode.isDestroying() + ", destroyStage=" + client.gameMode.getDestroyStage()
+                + ", targetState=" + client.level.getBlockState(target) + ", hitResult=" + client.hitResult
+                + ", attackDown=" + client.options.keyAttack.isDown()
+                + ", soundIds=" + PhantomSkySoundEvents.soundIdentifiers();
     }
 
     private void requirePickaxeModel(Minecraft client) {

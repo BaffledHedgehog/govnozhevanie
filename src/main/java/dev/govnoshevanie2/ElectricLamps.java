@@ -24,6 +24,7 @@ import java.util.concurrent.*;
 
 /** Extended light is detached from native four-bit storage and never saved into chunk light. */
 public final class ElectricLamps {
+    static final long LIGHT_GRACE_TICKS = 20;
     private static final Map<ServerLevel, State> WORLDS = new IdentityHashMap<>();
     private static final ConcurrentHashMap<LevelLightEngine, State> ENGINES = new ConcurrentHashMap<>();
     private static final ScopedValue<Boolean> EXPLICIT_UPDATE = ScopedValue.newInstance();
@@ -73,6 +74,9 @@ public final class ElectricLamps {
         return state != null && state.lamps.containsKey(packedPos);
     }
     static void paid(ServerLevel level, BlockPos pos) { state(level).lamps.put(pos.asLong(), level.getGameTime()); }
+    static boolean withinLightGrace(long now, long lastPaid) {
+        return lastPaid != Long.MIN_VALUE && now >= lastPaid && now - lastPaid < LIGHT_GRACE_TICKS;
+    }
     public static void changed(LevelChunk chunk, BlockPos pos, BlockState old, BlockState current) {
         if (old == null || old == current || !(chunk.getLevel() instanceof ServerLevel level)
                 || !level.getServer().isSameThread() || PhantomTerrainSampler.isIsolated(level)) return;
@@ -108,6 +112,23 @@ public final class ElectricLamps {
         var state = ENGINES.get(engine); if (state == null) return 0;
         var values = state.darknessVisible.get(SectionPos.asLong(pos));
         return values == null ? 0 : Byte.toUnsignedInt(values[((pos.getY() & 15) << 8) | ((pos.getZ() & 15) << 4) | (pos.getX() & 15)]);
+    }
+    /** True where the published Sun-block component reaches this position. */
+    public static boolean directSunlight(net.minecraft.world.level.Level level, BlockPos pos) {
+        return localSunlight(level, pos) > 0;
+    }
+    /** Sun-block daylight for native sensors and sun-sensitive mobs; lamps are excluded. */
+    public static int localSunlight(net.minecraft.world.level.Level level, BlockPos pos) {
+        if (!(level instanceof ServerLevel serverLevel)) return 0;
+        var state = WORLDS.get(serverLevel); if (state == null) return 0;
+        int positive = valueAt(state.skyVisible, pos);
+        int negative = valueAt(state.darknessVisible, pos);
+        return Math.max(0, Math.min(15, positive - negative));
+    }
+    private static int valueAt(Map<Long, byte[]> values, BlockPos pos) {
+        var section = values.get(SectionPos.asLong(pos));
+        return section == null ? 0 : Byte.toUnsignedInt(section[((pos.getY() & 15) << 8)
+                | ((pos.getZ() & 15) << 4) | (pos.getX() & 15)]);
     }
     public static int composed(LevelLightEngine engine, BlockPos pos, net.minecraft.world.level.LightLayer layer, int nativeValue) {
         int positive;
@@ -244,7 +265,7 @@ public final class ElectricLamps {
         void indexExtendedBlocks(LevelChunk chunk) {
             boolean changed = false;
             long chunkKey = chunk.getPos().pack();
-            lamps.keySet().removeIf(pos -> chunkKey(pos) == chunkKey);
+            var seenLamps = new LongOpenHashSet();
             var suns = sunPositions.iterator();
             while (suns.hasNext()) if (chunkKey(suns.nextLong()) == chunkKey) { suns.remove(); changed = true; }
             var moons = moonPositions.iterator();
@@ -259,13 +280,16 @@ public final class ElectricLamps {
                     if (block.is(Content.ELECTRIC_LAMP)) {
                         long pos = new BlockPos((chunk.getPos().x() << 4) + x, (sy << 4) + y,
                                 (chunk.getPos().z() << 4) + z).asLong();
-                        lamps.put(pos, Long.MIN_VALUE);
+                        seenLamps.add(pos);
+                        lamps.putIfAbsent(pos, Long.MIN_VALUE);
                     }
                     if (!block.is(Content.SUN_BLOCK) && !block.is(Content.MOON_BLOCK)) continue;
                     long pos = new BlockPos((chunk.getPos().x() << 4) + x, (sy << 4) + y, (chunk.getPos().z() << 4) + z).asLong();
                     changed |= setSpecial(pos, block.is(Content.SUN_BLOCK), block.is(Content.MOON_BLOCK));
                 }
             }
+            // Reconcile stale entries without resetting payment time for lamps that remain.
+            lamps.keySet().removeIf(pos -> chunkKey(pos) == chunkKey && !seenLamps.contains(pos));
             if (changed) {
                 sourceEpoch++;
                 dirty = !sources.isEmpty() || !sunPositions.isEmpty() || !moonPositions.isEmpty();
@@ -300,8 +324,10 @@ public final class ElectricLamps {
                     block = chunk.getBlockState(pos);
                     if (!block.is(Content.ELECTRIC_LAMP)) { entries.remove(); continue; }
                 }
-                boolean paid = entry.getLongValue() == now;
-                if (paid) { paidSources.add(entry.getLongKey()); same &= activeSources.contains(entry.getLongKey()); }
+                long lastPaid = entry.getLongValue();
+                boolean paid = lastPaid == now;
+                boolean visible = withinLightGrace(now, lastPaid);
+                if (visible) { paidSources.add(entry.getLongKey()); same &= activeSources.contains(entry.getLongKey()); }
                 if (chunk == null) continue;
                 if (block.getValue(BlockStateProperties.POWERED) != paid)
                     level.setBlock(pos, block.setValue(BlockStateProperties.POWERED, paid), 2);

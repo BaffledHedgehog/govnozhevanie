@@ -1,0 +1,194 @@
+{
+  "status": "PASS",
+  "native_anvil": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "rename_free_at_level_zero",
+        "passed": true,
+        "detail": "rename output/price"
+      },
+      {
+        "name": "rename_taken_without_xp",
+        "passed": true,
+        "detail": "rename pickup"
+      },
+      {
+        "name": "repeat_pickup_no_duplicate",
+        "passed": true,
+        "detail": "second pickup duplicated output"
+      },
+      {
+        "name": "unchanged_name_has_no_output",
+        "passed": true,
+        "detail": "same-name result slot nonempty"
+      },
+      {
+        "name": "combined_rename_free_contribution",
+        "passed": true,
+        "detail": "combined price=7"
+      },
+      {
+        "name": "native_level_ten_cost_160",
+        "passed": true,
+        "detail": "price=160"
+      },
+      {
+        "name": "159_points_rejected",
+        "passed": true,
+        "detail": "159-point player allowed"
+      },
+      {
+        "name": "160_points_charged_exactly",
+        "passed": true,
+        "detail": "post-payment level=0,progress=1.847744E-6,cursor=1 minecraft:iron_sword"
+      },
+      {
+        "name": "same_absolute_charge_at_high_level",
+        "passed": true,
+        "detail": "progress=0.28436658 expected=0.28436658"
+      },
+      {
+        "name": "over_40_result_and_native_cost",
+        "passed": true,
+        "detail": "price=31712, clientCost=39"
+      },
+      {
+        "name": "over_40_insufficient_rejected",
+        "passed": true,
+        "detail": "zero XP allowed"
+      },
+      {
+        "name": "over_40_full_points_charged_and_inputs_consumed",
+        "passed": true,
+        "detail": "price=31712, remaining=4308007.998822808, left=0 minecraft:air, right=0 minecraft:air"
+      },
+      {
+        "name": "price_stable_without_input_change",
+        "passed": true,
+        "detail": "price changed"
+      },
+      {
+        "name": "anvil_wear_fixture_available",
+        "passed": true,
+        "detail": "no air block in bounded spawn column"
+      },
+      {
+        "name": "stacked_rename_output_keeps_count",
+        "passed": true,
+        "detail": "output=5 minecraft:paper"
+      },
+      {
+        "name": "pure_rename_does_not_damage_anvil",
+        "passed": true,
+        "detail": "state=Block{minecraft:anvil}[facing=north],count=5"
+      },
+      {
+        "name": "repair_keeps_vanilla_anvil_damage",
+        "passed": true,
+        "detail": "state=Block{minecraft:chipped_anvil}[facing=north]"
+      },
+      {
+        "name": "enchant_keeps_vanilla_anvil_damage",
+        "passed": true,
+        "detail": "state=Block{minecraft:chipped_anvil}[facing=north]"
+      },
+      {
+        "name": "any_one_cmy_ingredient_starts_locked",
+        "passed": true,
+        "detail": "recipe initially unlocked"
+      },
+      {
+        "name": "one_of_multiple_ingredients_unlocks",
+        "passed": true,
+        "detail": "one ingredient failed OR criterion"
+      },
+      {
+        "name": "unrelated_item_leaves_recipe_locked",
+        "passed": true,
+        "detail": "unrelated item unlocked recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_iron_block_from_raw_iron_block",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_green_dye_from_ukraine",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_gold_block_from_raw_gold_block",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_copper_block_from_raw_copper_block",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_brown_dye_from_red_and_green",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_black_dye_from_rgb",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_black_dye_from_coal",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_black_dye_from_cmy",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_black_dye_from_charcoal",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_amethyst_shard_from_amethyst_block",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "book_gated_scanner_starts_locked",
+        "passed": true,
+        "detail": "scanner unlocked"
+      },
+      {
+        "name": "scanner_book_unlocks_only_scanner",
+        "passed": true,
+        "detail": "scanner book membership"
+      }
+    ]
+  },
+  "real_client": {
+    "rename_client_level_zero": true,
+    "no_native_level_cost": true,
+    "free_rename_authoritative_cursor": true,
+    "rename_consumed_no_experience": true,
+    "repeated_pickup_no_duplicate": true,
+    "points_before": 31155.5,
+    "over_40_full_operation_has_safe_client_cost": true,
+    "too_expensive_label_threshold_not_triggered": true,
+    "too_expensive_label_not_rendered": true,
+    "native_anvil_screen_accepted_result_click": true,
+    "points_after": 27822.499905109406,
+    "high_cost_pickup_consumed_inputs": true,
+    "full_actual_cost_of_3333_points_charged": true,
+    "result_taken_once": true,
+    "rename_points_unchanged_after_high_cost": true,
+    "status": "PASS",
+    "failures": [],
+    "ticks": 302
+  },
+  "world_and_ledger_saved": true
+}

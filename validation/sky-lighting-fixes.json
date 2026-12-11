@@ -1,0 +1,66 @@
+{
+  "passed": true,
+  "build": {
+    "full_offline_build": "PASS",
+    "mod_sha256": "1d1fa078d3c6a85b828e09fe179c848ebb4a93b1a2670d2875159cda14ba025d"
+  },
+  "server_checks": {
+    "air-sun": {
+      "checks": 25,
+      "report": "content-edge-air-sun.json",
+      "tested_mod_sha256": "73ac30bf87c4f3978cc973774c5617915df717363389f7ecc10c8a8a4ffc1955"
+    },
+    "electric-lamp": {
+      "checks": 45,
+      "report": "content-edge-electric-lamp.json",
+      "tested_mod_sha256": "4cfec9d0182ea161a0f7da3b0f6f9c955bc9acd1a4137347c159689af43494f8"
+    },
+    "conveyor": {
+      "checks": 7,
+      "report": "content-edge-conveyor.json",
+      "tested_mod_sha256": "73ac30bf87c4f3978cc973774c5617915df717363389f7ecc10c8a8a4ffc1955"
+    },
+    "phantom-mining": {
+      "checks": 99,
+      "report": "content-edge-phantom-mining.json",
+      "tested_mod_sha256": "1d1fa078d3c6a85b828e09fe179c848ebb4a93b1a2670d2875159cda14ba025d"
+    }
+  },
+  "client_checks": {
+    "phantom-sky-client-sodium": {
+      "report": "phantom-sky-client-sodium.json",
+      "passed": true
+    },
+    "phantom-sky-ordinary-sky-sodium": {
+      "report": "phantom-sky-ordinary-sky-sodium.json",
+      "passed": true
+    },
+    "sky-block-client": {
+      "report": "sky-block-client.json",
+      "passed": true
+    },
+    "sky-block-client-sodium": {
+      "report": "sky-block-client-sodium.json",
+      "passed": true
+    },
+    "anvil-real-client": {
+      "report": "anvil-real-client.json",
+      "passed": true
+    },
+    "native-shader-compile": {
+      "report": "native-shader-compile.json",
+      "passed": true,
+      "graphics_context_created": false
+    }
+  },
+  "remote_server_changed": false,
+  "test_runtime_processes_left": 0,
+  "cleanup": {
+    "removed_files": 126,
+    "freed_bytes": 15207691,
+    "source_and_world_files_removed": false,
+    "private_proof_frames_retained": 8,
+    "additional_agent_compile_files_removed": 35,
+    "additional_agent_compile_bytes_removed": 293534
+  }
+}
