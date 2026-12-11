@@ -1,8 +1,8 @@
 {
   "passed": true,
   "renderer": "Sodium",
-  "tested_mod_sha256": "48de068fec59cb1a73af5408bd5e8f37e16df7592900b8447dabadff827aaf2b",
-  "tested_pack_sha256": "97f9880c901d78676024950b112c0ca04ebc4799322ba274df675b91b9c6ea57",
+  "tested_mod_sha256": "3d1f3fb5e06c247045a0bbb91a0b6fa085c72f51ecefa7c507649794b75f7b93",
+  "tested_pack_sha256": "b7a16e38d0e60c5c1657dfd8c626894837122ae591e3e265521fff79abae01d4",
   "world_and_player_restored": true,
   "server_fixture": {
     "passed": true,
@@ -16,8 +16,8 @@
     "world_and_player_restored": true,
     "client": {
       "passed": true,
-      "native_attack_ticks_sun": 59,
-      "native_attack_ticks_moon": 60,
+      "native_attack_ticks_sun": 60,
+      "native_attack_ticks_moon": 61,
       "sun_durability": 1,
       "moon_durability": 2,
       "proxy_seen_as_level_zero_light": true,
@@ -29,6 +29,7 @@
         "phantom-sun-after.png",
         "phantom-sun-return-night.png",
         "phantom-moon-before.png",
+        "phantom-moon-start.png",
         "phantom-moon-during.png",
         "phantom-moon-after.png",
         "phantom-moon-return-day.png"
@@ -37,8 +38,8 @@
   },
   "vanilla_client": {
     "passed": true,
-    "native_attack_ticks_sun": 59,
-    "native_attack_ticks_moon": 60,
+    "native_attack_ticks_sun": 60,
+    "native_attack_ticks_moon": 61,
     "sun_durability": 1,
     "moon_durability": 2,
     "proxy_seen_as_level_zero_light": true,
@@ -50,6 +51,7 @@
       "phantom-sun-after.png",
       "phantom-sun-return-night.png",
       "phantom-moon-before.png",
+      "phantom-moon-start.png",
       "phantom-moon-during.png",
       "phantom-moon-after.png",
       "phantom-moon-return-day.png"
@@ -62,6 +64,7 @@
     "phantom-sun-after.png": "sodium-phantom-sun-after.png",
     "phantom-sun-return-night.png": "sodium-phantom-sun-return-night.png",
     "phantom-moon-before.png": "sodium-phantom-moon-before.png",
+    "phantom-moon-start.png": "sodium-phantom-moon-start.png",
     "phantom-moon-during.png": "sodium-phantom-moon-during.png",
     "phantom-moon-after.png": "sodium-phantom-moon-after.png",
     "phantom-moon-return-day.png": "sodium-phantom-moon-return-day.png"
@@ -72,7 +75,7 @@
       "after": 0
     },
     "moon": {
-      "before": 78,
+      "before": 90,
       "after": 0
     }
   },
@@ -80,5 +83,17 @@
     455,
     327
   ],
-  "sun_private_outline_dark_pixels": 0
+  "sun_private_outline_dark_pixels": 0,
+  "moon_mining_orientation_centroids": {
+    "before": [
+      9.469902091139852,
+      14.181191828840808
+    ],
+    "start": [
+      9.542671669346674,
+      14.19587874456554
+    ]
+  },
+  "moon_mining_orientation_shift_pixels": 0.07276957820682206,
+  "moon_high_contrast_crack_pixels": 28
 }

@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "offline_build": "PASS (full build)",
+  "renderer": "Sodium",
+  "mod_sha256": "3d1f3fb5e06c247045a0bbb91a0b6fa085c72f51ecefa7c507649794b75f7b93",
+  "previous_capture_centroid_shift_pixels": 12.84,
+  "fixed_centroid_shift_pixels": 0.07276957820682206,
+  "high_contrast_crack_pixels": 28,
+  "fixture": "asymmetric first-quarter Moon; native image, early mining, late mining",
+  "report": "phantom-sky-client-sodium.json",
+  "world_and_player_restored": true
+}

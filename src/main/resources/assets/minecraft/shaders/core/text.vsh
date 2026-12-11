@@ -169,7 +169,9 @@ void main() {
         // Reversed-depth sky is 0. Give the marker a reserved far-plane value:
         // it passes over sky but fails against any nearer terrain.
         gl_Position = vec4(bodyClip.xy, bodyClip.w * 1.0e-7, bodyClip.w);
-        vertexColor = vec4(float(textColor.r) / 255.0, bodyUv, 1.0);
+        // Native moon quads reverse both texture axes relative to the Sun.
+        vec2 textureUv = textColor.r == 233 ? vec2(1.0) - bodyUv : bodyUv;
+        vertexColor = vec4(float(textColor.r) / 255.0, textureUv, 1.0);
         texCoord0 = vec2(0.5);
     }
 #endif

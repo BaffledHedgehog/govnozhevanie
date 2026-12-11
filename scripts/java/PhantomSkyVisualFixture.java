@@ -72,7 +72,9 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
             clock = world.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK)
                     .getOrThrow(WorldClocks.OVERWORLD);
             oldTime = world.getDefaultClockTime();
-            testDay = (Math.floorDiv(oldTime, 24_000L) + 3) * 24_000L;
+            // First quarter exposes a UV reversal immediately; a nearly uniform
+            // full Moon can hide it. Move beyond previous fixture hide timers.
+            testDay = (Math.floorDiv(oldTime, 192_000L) + 2) * 192_000L + 6 * 24_000L;
             try {
                 Files.createDirectories(WORK);
                 for (String file : List.of("phase.json", "command.txt", "result.json", "server-result.json"))

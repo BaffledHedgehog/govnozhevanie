@@ -9,7 +9,7 @@ import subprocess
 import sys
 import time
 import zipfile
-from PIL import Image, ImageChops, ImageStat
+from PIL import Image, ImageChops, ImageStat, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 W = ROOT / ".tools/ronin-check"
@@ -136,7 +136,7 @@ else:
     capture_names = (
         "phantom-sky-marker-safety.png", "phantom-sun-before.png", "phantom-sun-during.png",
         "phantom-sun-after.png", "phantom-sun-return-night.png", "phantom-moon-before.png",
-        "phantom-moon-during.png", "phantom-moon-after.png", "phantom-moon-return-day.png",
+        "phantom-moon-start.png", "phantom-moon-during.png", "phantom-moon-after.png", "phantom-moon-return-day.png",
     )
 for name in capture_names:
     (client_game / "screenshots" / name).unlink(missing_ok=True)
@@ -325,6 +325,29 @@ try:
         if counts[0] < 30 or counts[1] > max(20, counts[0] // 4):
             raise AssertionError(f"{body} remains visible in framebuffer after mining: {counts}")
 
+    moon_frames = {moment: Image.open(client_game / "screenshots" / f"phantom-moon-{moment}.png").convert("L")
+                   for moment in ("before", "start", "during")}
+    cx, cy = moon_frames["before"].width // 2, moon_frames["before"].height // 2
+    moon_region = (cx - 15, cy - 15, cx + 15, cy + 15)
+    moon_crops = {name: frame.crop(moon_region) for name, frame in moon_frames.items()}
+
+    def moon_centroid(frame):
+        lit = [(x, y, max(0, frame.getpixel((x, y)) - 40)) for y in range(30) for x in range(30)]
+        weight = sum(p[2] for p in lit)
+        if weight < 1000:
+            raise AssertionError("orientation fixture needs a visible asymmetric Moon")
+        return [sum(p[axis] * p[2] for p in lit) / weight for axis in (0, 1)]
+
+    moon_centroids = {name: moon_centroid(moon_crops[name]) for name in ("before", "start")}
+    moon_centroid_shift = max(abs(a - b) for a, b in zip(moon_centroids["before"], moon_centroids["start"]))
+    if moon_centroid_shift > 2.0:
+        raise AssertionError(f"Moon mirrors or moves when mining starts: {moon_centroids}")
+    moon_mask = moon_crops["before"].point(lambda value: 255 if value > 80 else 0).filter(ImageFilter.MinFilter(3))
+    dark_veins = sum(moon_mask.getpixel((x, y)) > 0 and moon_crops["during"].getpixel((x, y)) < 30
+                     for y in range(30) for x in range(30))
+    if dark_veins < 4:
+        raise AssertionError(f"Moon cracks lack contrast: only {dark_veins} deep crack pixels")
+
     mining_frame = Image.open(client_game / "screenshots" / "phantom-sun-during.png").convert("RGB")
     cx, cy = mining_frame.width // 2, mining_frame.height // 2
     outline_pixels = sum(max(mining_frame.getpixel((x, y))) < 45
@@ -355,6 +378,9 @@ try:
         "celestial_framebuffer_visibility": visibility,
         "sun_crack_white_pixels_before_during": crack_white,
         "sun_private_outline_dark_pixels": outline_pixels,
+        "moon_mining_orientation_centroids": moon_centroids,
+        "moon_mining_orientation_shift_pixels": moon_centroid_shift,
+        "moon_high_contrast_crack_pixels": dark_veins,
     }
     REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"passed": True, "server_fixture": server_result,

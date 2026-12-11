@@ -299,7 +299,15 @@ void main() {
             vec4 crack = atlasTexel(9 + stage, (uv-vec2(0.375))*4.0);
             if (crack.a >= 0.1) {
                 float bodyOpacity = max(body.r, max(body.g, body.b)) * body.a;
-                celestialColor = mix(celestialColor, clamp(2.0 * crack.rgb * celestialColor, 0.0, 1.0), bodyOpacity);
+                if (sun) {
+                    celestialColor = mix(celestialColor, clamp(2.0 * crack.rgb * celestialColor, 0.0, 1.0), bodyOpacity);
+                } else {
+                    // Retain the native crack pattern, with dark veins and pale
+                    // edges that stay readable over the Moon's gray craters.
+                    vec3 crackColor = crack.r < 0.4 ? vec3(0.005) : vec3(0.96);
+                    float coverage = smoothstep(0.015, 0.12, bodyOpacity);
+                    celestialColor = mix(celestialColor, crackColor, 0.92 * coverage);
+                }
             }
         }
         fragColor = vec4(celestialColor, scene.a);

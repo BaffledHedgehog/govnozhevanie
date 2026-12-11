@@ -23,7 +23,7 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
     private Minecraft minecraft;
     private String phase = "";
     private int age, phaseTicks, attackTicks, sunAttackTicks, moonAttackTicks, captureStage = -1;
-    private boolean capturing, attackActive, duringCaptured, proxySeen, finished;
+    private boolean capturing, attackActive, duringCaptured, proxySeen, finished, moonStartCaptured;
     private int sunDamage = -1, moonDamage = -1;
     private String ordinaryCapturedPhase = "";
     private int ordinaryPass,ordinaryPassAge;
@@ -173,6 +173,10 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
                     client.options.keyAttack.setDown(true);
                     attackTicks++;
                     proxySeen |= clientProxyIsLight(client);
+                    if (attackTicks >= 4 && !moonStartCaptured && !capturing) {
+                        capture("phantom-moon-start.png", () -> moonStartCaptured = true);
+                        return;
+                    }
                     if (attackTicks >= 44 && !duringCaptured && !capturing) {
                         capture("phantom-moon-during.png", () -> duringCaptured = true);
                         return;
@@ -247,7 +251,7 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
 
     private JsonObject successfulResult() {
         JsonObject result = new JsonObject();
-        result.addProperty("passed", sunDamage == 1 && moonDamage == 2 && proxySeen && captures.size() == 9);
+        result.addProperty("passed", sunDamage == 1 && moonDamage == 2 && proxySeen && captures.size() == 10);
         result.addProperty("native_attack_ticks_sun", sunAttackTicks);
         result.addProperty("native_attack_ticks_moon", moonAttackTicks);
         result.addProperty("sun_durability", sunDamage);
