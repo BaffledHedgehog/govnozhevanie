@@ -1,0 +1,74 @@
+{
+  "status": "PASS",
+  "full_offline_build": true,
+  "tested_mod_sha256": "fedeb3a025145033240c3b6475bec030dd743360a11e6c7f25e3f3a091cefed7",
+  "independent_textures": {
+    "conveyor_crossing.png": {
+      "source": "conveyor_mechanical.png",
+      "sha256": "1e1b7e5c0354ac18e31b7ca178de21f392d3b432c7d6b1372d4b0e50bb7230e1",
+      "present_in_generated_pack": true
+    },
+    "conveyor_router_side.png": {
+      "source": "conveyor_mechanical.png",
+      "sha256": "1e1b7e5c0354ac18e31b7ca178de21f392d3b432c7d6b1372d4b0e50bb7230e1",
+      "present_in_generated_pack": true
+    },
+    "conveyor_router_top.png": {
+      "source": "conveyor_mechanical_top.png",
+      "sha256": "64eb80bb33a3a3198f19f7da74b2b8f4bdfb9341d67ee9a2349f12e9d51424a1",
+      "present_in_generated_pack": true
+    },
+    "conveyor_router_bottom.png": {
+      "source": "conveyor_mechanical_bottom.png",
+      "sha256": "f7ebc363e8dc4ce9a6deac1a9c6f97256fd32538683fb2ed30d4965534681039",
+      "present_in_generated_pack": true
+    }
+  },
+  "native_routing": {
+    "status": "PASS",
+    "failures": [],
+    "checks": [
+      "crossing recipe loaded",
+      "router recipe loaded",
+      "both routing blocks are mineable with a pickaxe",
+      "both routing blocks retain native mechanic tags",
+      "source belt records down, actual=down",
+      "crossing inherits down from prior mechanical belt, actual=down",
+      "source belt records up, actual=up",
+      "crossing inherits up from prior mechanical belt, actual=up",
+      "source belt records north, actual=north",
+      "crossing inherits north from prior mechanical belt, actual=north",
+      "source belt records south, actual=south",
+      "crossing inherits south from prior mechanical belt, actual=south",
+      "source belt records west, actual=west",
+      "crossing inherits west from prior mechanical belt, actual=west",
+      "source belt records east, actual=east",
+      "crossing inherits east from prior mechanical belt, actual=east",
+      "router excludes incoming/back side",
+      "router keeps a stable route for one entry",
+      "router excludes incoming/back side",
+      "router keeps a stable route for one entry",
+      "router excludes incoming/back side",
+      "router keeps a stable route for one entry",
+      "router excludes incoming/back side",
+      "router keeps a stable route for one entry",
+      "router excludes incoming/back side",
+      "router keeps a stable route for one entry",
+      "router cycles through all five eligible exits before repeating",
+      "router with only air outlets holds the item",
+      "air outlets never consume item (total=1)",
+      "crossing sends the full stack into the vertical container",
+      "crossing sends the full stack into the lower vertical container",
+      "different incoming crossing flows retain separate routing identity",
+      "different incoming flows do not merge",
+      "mark crafter as conveyor-automated before pausing input",
+      "empty crossing resumes the waiting crafter and preserves its sample",
+      "resumed crafter creates exactly 256 planks",
+      "mark crafter as conveyor-automated before pausing input",
+      "empty router resumes the waiting crafter and preserves its sample",
+      "resumed crafter creates exactly 256 planks"
+    ],
+    "tested_mod_sha256": "fedeb3a025145033240c3b6475bec030dd743360a11e6c7f25e3f3a091cefed7",
+    "world_and_ledger_saved": true
+  }
+}

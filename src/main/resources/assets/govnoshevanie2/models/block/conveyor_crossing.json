@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "govnoshevanie2:block/conveyor_mechanical"
+    "all": "govnoshevanie2:block/conveyor_crossing"
   }
 }
