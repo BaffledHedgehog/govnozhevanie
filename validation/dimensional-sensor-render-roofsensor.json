@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "renderer": "Sodium",
+  "client": {
+    "sensor-near": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "sensor-oblique": {
+      "yaw": -26.565052,
+      "pitch": -3.2178464,
+      "position": "(-7.0, 200.0, -2.0)"
+    },
+    "sensor-far": {
+      "yaw": -0.0,
+      "pitch": -1.050305,
+      "position": "(0.0, 200.0, -36.0)"
+    },
+    "sensor-glass": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "sensor-covered": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "negative": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "ticks": 775
+  },
+  "frames": [
+    "roofsensor-sensor-near.png"
+  ],
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "3bd57f383fb9e402b68abdcae1f82de3ecd9fa94a06ad12a4b2c2f08b95a5851",
+  "black_core_columns": 201,
+  "maximum_core_brightness": 0,
+  "minimum_white_halo_brightness": 243,
+  "white_beam_pixels_through_wall": 0,
+  "unrelated_bloom_pixels": 0,
+  "visual_review": "Near, oblique, far, glass, opaque wall: one black core with a white halo; existing red/cyan materials preserved.",
+  "captured_scenes": [
+    "sensor-near",
+    "sensor-oblique",
+    "sensor-far",
+    "sensor-glass",
+    "sensor-covered",
+    "negative"
+  ]
+}

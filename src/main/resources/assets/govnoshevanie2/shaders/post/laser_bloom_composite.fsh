@@ -26,6 +26,7 @@ void main() {
             scene.rgb = mix(vec3(1.0, 235.0 / 255.0, 36.0 / 255.0), vec3(1.0), strength);
         else if (id == LASER_LINKED_BARREL_ID)
             scene.rgb = mix(vec3(38.0 / 255.0, 1.0, 72.0 / 255.0), vec3(1.0), strength);
+        else if (id == LASER_DIMENSIONAL_SENSOR_ID) scene.rgb = vec3(0.0);
         else if (id == LASER_PHANTOM_MINER_ID) {
             // The marker replaced this pixel's original scene color. Rebuild a
             // local underlay from adjacent non-marker samples before adding the
@@ -66,5 +67,9 @@ void main() {
     float alpha = taggedSurface ? 1.0 : scene.a;
     vec3 glow = bloom.rgb * bloom.a;
     // Screen blend adds colored light without washing the beam or its hue to white.
-    fragColor = vec4(1.0 - (1.0 - scene.rgb) * (1.0 - glow), alpha);
+    vec3 composed = 1.0 - (1.0 - scene.rgb) * (1.0 - glow);
+    // This private material absorbs at its center while its halo remains white.
+    // It must not whiten its own black core through the final screen blend.
+    if (taggedSurface && id == LASER_DIMENSIONAL_SENSOR_ID) composed *= 1.0 - strength;
+    fragColor = vec4(composed, alpha);
 }

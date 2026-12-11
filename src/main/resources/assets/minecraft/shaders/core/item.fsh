@@ -58,7 +58,7 @@ vec4 calculateFinalColor(vec4 color) {
 
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
-    bool encodedBeam = (laserParameters.r >= 249 && laserParameters.r <= 253) || (laserParameters.r >= 160 && laserParameters.r <= 179);
+    bool encodedBeam = (laserParameters.r >= 248 && laserParameters.r <= 253) || (laserParameters.r >= 160 && laserParameters.r <= 179);
     float widthCodeMax = float(max(laserParameters.g, laserParameters.b));
     vec2 endpointWidths = exp2((vec2(laserParameters.gb) - widthCodeMax) / 16.0);
     float planeWidth = encodedBeam ? mix(endpointWidths.x, endpointWidths.y, clamp(laserPlaneCoord.x, 0.0, 1.0)) : 1.0;
@@ -88,6 +88,7 @@ void main() {
         && (laserParameters.r == 249 || laser_model_tint_matches(modelTint, vec3(255.0, 235.0, 36.0)));
     bool linkedBarrelLaser = all(equal(laserTexel, ivec4(38,255,72,255))) && laserParameters.r == 252;
     bool phantomMinerLaser = all(equal(laserTexel, ivec4(152,72,255,255))) && laserParameters.r == 253;
+    bool dimensionalSensorLaser = all(equal(laserTexel, ivec4(181,183,185,255))) && laserParameters.r == 248;
     int absorptionStage = -1;
     float closestStageError = 1000000.0;
     bool absorptionSprite = all(equal(laserTexel, ivec4(14,52,91,255)));
@@ -134,7 +135,7 @@ void main() {
         materialColor.rgb = vec3(1.0);
     }
     float laserCore = 0.0;
-    if (exchangerLaser || minerLaser || absorptionLaser || yellowLaser || linkedBarrelLaser || phantomMinerLaser) {
+    if (exchangerLaser || minerLaser || absorptionLaser || yellowLaser || linkedBarrelLaser || phantomMinerLaser || dimensionalSensorLaser) {
         // The narrow barrel profile needs the widened proxy's coverage for
         // derivative antialiasing; clipping it to its subpixel physical width
         // first creates dashed lines under oblique views.
@@ -151,6 +152,7 @@ void main() {
         else if (minerLaser) color.rgb = vec3(15.0 / 255.0, 225.0 / 255.0, 1.0);
         else if (yellowLaser) color.rgb = vec3(1.0, 235.0 / 255.0, 36.0 / 255.0);
         else if (linkedBarrelLaser) color.rgb = vec3(38.0 / 255.0, 1.0, 72.0 / 255.0);
+        else if (dimensionalSensorLaser) color.rgb = vec3(1.0);
         else if (phantomMinerLaser) color.rgb = vec3(152.0 / 255.0, 72.0 / 255.0, 1.0);
         else color.rgb = vec3(14.0 / 255.0, 52.0 / 255.0, 91.0 / 255.0);
     }
@@ -158,7 +160,7 @@ void main() {
         vec3 hue = mix(vec3(27.0,62.0,104.0), vec3(255.0,138.0,32.0), float(absorptionStage)/19.0) / 255.0;
         color = vec4(hue, 1.0); materialColor.rgb = vec3(1.0);
     }
-    if (exchangerLaser || minerLaser || yellowLaser || linkedBarrelLaser || phantomMinerLaser) materialColor.rgb = vec3(1.0);
+    if (exchangerLaser || minerLaser || yellowLaser || linkedBarrelLaser || phantomMinerLaser || dimensionalSensorLaser) materialColor.rgb = vec3(1.0);
     if (castingStar) {
         float pulse = vertexColor.r > 0.001 ? clamp(vertexColor.g / vertexColor.r, 0.0, 1.0) : 0.0;
         if (pulse <= 0.001) discard;
@@ -273,6 +275,7 @@ void main() {
             else if (minerLaser) fragColor = laser_mark_scene_color(fragColor, LASER_CYAN_ID, coreStrength);
             else if (yellowLaser) fragColor = laser_mark_scene_color(fragColor, LASER_YELLOW_ID, coreStrength);
             else if (linkedBarrelLaser) fragColor = laser_mark_scene_color(fragColor, LASER_LINKED_BARREL_ID, coreStrength);
+            else if (dimensionalSensorLaser) fragColor = laser_mark_scene_color(fragColor, LASER_DIMENSIONAL_SENSOR_ID, coreStrength);
             else if (phantomMinerLaser) fragColor = laser_mark_scene_color(fragColor, LASER_PHANTOM_MINER_ID, coreStrength);
             else if (absorptionLaser) {
                 fragColor = laser_mark_scene_color(fragColor, LASER_ABSORPTION_FIRST_ID + absorptionStage, coreStrength);

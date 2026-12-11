@@ -30,7 +30,7 @@ void main() {
             float strength = max(max(material.r, material.g), material.b);
             if (strength <= 0.0) continue;
             bool beam = id == LASER_RED_ID || id == LASER_CYAN_ID || id == LASER_YELLOW_ID
-                || id == LASER_LINKED_BARREL_ID || (id >= LASER_ABSORPTION_FIRST_ID && id <= LASER_ABSORPTION_LAST_ID);
+                || id == LASER_LINKED_BARREL_ID || id == LASER_DIMENSIONAL_SENSOR_ID || (id >= LASER_ABSORPTION_FIRST_ID && id <= LASER_ABSORPTION_LAST_ID);
             // Rays retain a broad halo even at distance. Keep the existing
             // broad-glow energy of stars/weak points separate from this boost.
             nearWeight = max(nearWeight, beam ? 1.0 : .2 * smoothstep(0.001, 0.007, texelFetch(DepthSampler, p, 0).r));
@@ -45,6 +45,8 @@ void main() {
                 selected = max(selected, vec3(1.0, 235.0 / 255.0, 36.0 / 255.0) * strength);
             } else if (id == LASER_LINKED_BARREL_ID) {
                 selected = max(selected, vec3(38.0 / 255.0, 1.0, 72.0 / 255.0) * strength);
+            } else if (id == LASER_DIMENSIONAL_SENSOR_ID) {
+                selected = max(selected, vec3(strength));
             } else if (id == LASER_PHANTOM_MINER_ID) {
                 selected = max(selected, vec3(152.0 / 255.0, 72.0 / 255.0, 1.0) * strength * 0.04);
             } else if (id == LASER_STAR_ID) {

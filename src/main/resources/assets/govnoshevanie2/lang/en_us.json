@@ -1493,5 +1493,10 @@
   "block.govnoshevanie2.conveyor_crossing.description": "Keeps belt directions across every axis.",
   "block.govnoshevanie2.conveyor_router": "Conveyor Router",
   "block.govnoshevanie2.conveyor_router.description": "Cycles connected belts and receivers.",
-  "block.govnoshevanie2.conveyor_router.description.2": "Skips exits with no destination."
+  "block.govnoshevanie2.conveyor_router.description.2": "Skips exits with no destination.",
+  "block.govnoshevanie2.dimensional_vulnerability_sensor": "Dimensional Vulnerability Sensor",
+  "block.govnoshevanie2.dimensional_vulnerability_sensor.description": "Consumes 1,488 energy per tick.",
+  "block.govnoshevanie2.dimensional_vulnerability_sensor.description.2": "A black beam with a white glow points to the passage.",
+  "block.govnoshevanie2.dimensional_vulnerability_sensor.description.3": "Finds the nearest natural passage through the Nether roof.",
+  "block.govnoshevanie2.dimensional_vulnerability_sensor.description.4": "Works only in the Nether."
 }

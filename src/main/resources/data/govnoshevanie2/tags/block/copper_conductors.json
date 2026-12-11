@@ -92,6 +92,7 @@
     "govnoshevanie2:microprocessor_factory",
     "govnoshevanie2:electric_lamp",
     "govnoshevanie2:conveyor_crossing",
-    "govnoshevanie2:conveyor_router"
+    "govnoshevanie2:conveyor_router",
+    "govnoshevanie2:dimensional_vulnerability_sensor"
   ]
 }

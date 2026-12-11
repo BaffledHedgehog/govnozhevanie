@@ -402,6 +402,24 @@ Polymer показывает его ванильному клиенту как �
 
 Players above the Nether roof are returned below it to a safe floor, preferring the same column. If necessary, a nearby search continues across ticks, with temporary chunk tickets released after the rescue. A landing requires two literal air blocks above a sturdy, dry, non-hazardous floor.
 
+The dimensional vulnerability sensor costs 1,488 energy per successful Nether tick
+and points to the nearest seeded roof shaft with a black core and a white bloom.
+Its recipe unlocks on obtaining an instant mainframe, including an inventory-conditioned
+tick refresh for existing players. One 1x1 shaft crosses Y123-127 per 4096x4096 cell
+(64 region files). A dedicated seed salt makes the candidate independent of engineer
+houses; current and legacy house footprints are excluded. Existing chunks receive the
+shaft on their first load after this patch; the persisted marker preserves later edits.
+Lookup never loads target or intermediate chunks. This ordinary insulated full cube
+has no block entity, display entity for its block model, or random tick.
+
+Physical traversal through a live shaft earns a player-specific roof trip, including
+fast flight. Server teleports clear movement history and cannot grant it. The trip
+survives save/load and repeated native Nether portal returns. Descending below the
+roof revokes it; death clears it. Other roof entries retain the normal safe rescue.
+The private beam material requires its exact sprite and parameter signature, keeps
+the core black after screen blending, and leaves existing beam profiles unchanged.
+
+
 With `keepInventory` disabled, native player death drops (inventory, equipment, cursor, crafting contents and vanilla death XP) go into an invulnerable native mannequin corpse. Right-clicking releases that loot once with vanilla item scatter. `keepInventory` retains normal vanilla behavior. Corpses use the player's profile and a lying pose, fall normally, and reject damage, `/kill` and vanilla void destruction.
 
 The player's last safe grounded position is a persistent attachment copied through respawn. Each corpse also retains that fallback independently of the owner. Void deaths and corpses falling below the world return to the saved safe floor, even across dimensions; an invalidated floor uses a nearby safe surface or the world spawn. The database is `<world>/govnoshevanie2/corpses/`: one compressed NBT record per uncollected corpse, written via atomic replacement. Inventories are not stored on mannequins. Claiming removes the record before releasing loot, so repeated interactions and stale entity saves cannot pay twice. A metadata index recreates missing mannequin handles when their chunks load, without permanently loading corpse chunks.

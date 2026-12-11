@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "artifact_sha256": "e05be96ed6d462b4c698a1715b9f7c1097f2834656e179844ca872adfe298cb7",
+  "full_offline_build": "PASS, including generationRulesTest",
+  "roof_cell_blocks": 4096,
+  "regions_per_shaft": 64,
+  "shaft_y": [
+    123,
+    127
+  ],
+  "sensor_energy_per_tick": 1488,
+  "native_checks": 24,
+  "real_client_checks": 9,
+  "real_portal_round_trips": 2,
+  "fast_physical_climb_tested": true,
+  "server_teleport_does_not_grant_access": true,
+  "renderers": [
+    "Sodium",
+    "vanilla"
+  ],
+  "black_core_columns_per_renderer": 201,
+  "ordinary_bloom_pixels": 0,
+  "world_and_ledger_saved": true,
+  "remote_deployed": false,
+  "backfill": "event-driven when old candidate chunks load; no world scan or target-chunk loads"
+}

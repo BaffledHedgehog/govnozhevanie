@@ -33,11 +33,12 @@ public final class LaserBloomRegressionFixture implements ModInitializer {
                 scene=next;beams.forEach(WorldBeam::close);beams.clear();
                 for(var entry:original.entrySet())player.level().setBlock(entry.getKey(),entry.getValue(),3);original.clear();
                 player.setGameMode(GameType.CREATIVE);player.getAbilities().flying=true;player.onUpdateAbilities();player.getInventory().clearContent();player.inventoryMenu.broadcastFullState();
-                boolean materialScene=Boolean.getBoolean("gv2.newBeamMaterials")&&scene.startsWith("material-");
-                double x=scene.equals("seam")?-1500:scene.equals("oblique")||scene.equals("material-oblique")?-7:0,
-                        z=scene.equals("vertical")?10:scene.equals("near")?10.5:scene.equals("far")||scene.equals("material-far")?-36:
-                                scene.equals("material-near")?0:scene.equals("oblique")||scene.equals("material-oblique")?-2:0;
-                player.teleportTo(player.level(),x,200,z,Set.of(),0,0,false);
+                boolean sensorScene=Boolean.getBoolean("gv2.sensorBeamMaterial")&&scene.startsWith("sensor-");
+                boolean materialScene=(Boolean.getBoolean("gv2.newBeamMaterials")&&scene.startsWith("material-"))||sensorScene;
+                double x=scene.equals("seam")?-1500:scene.equals("oblique")||scene.equals("material-oblique")||scene.equals("sensor-oblique")?-7:0,
+                        z=scene.equals("vertical")?10:scene.equals("near")?10.5:scene.equals("far")||scene.equals("material-far")||scene.equals("sensor-far")?-36:
+                                scene.equals("material-near")?0:scene.equals("oblique")||scene.equals("material-oblique")||scene.equals("sensor-oblique")?-2:0;
+                player.teleportTo(server.overworld(),x,200,z,Set.of(),0,0,false);
                 // Keep earlier bounded fixture scenes from obscuring the rays.
                 // Skip block entities: only their owners may restore their data.
                 for(int bx=-6;bx<=6;bx++)for(int by=198;by<=209;by++)for(int bz=0;bz<=17;bz++){
@@ -49,8 +50,12 @@ public final class LaserBloomRegressionFixture implements ModInitializer {
                 for(int bx=-9;bx<=9;bx++)for(int by=198;by<=209;by++)place(new BlockPos(bx,by,18),backdrop.defaultBlockState());
                 if(materialScene)for(int bx=-9;bx<=9;bx++)for(int by=203;by<=204;by++)place(new BlockPos(bx,by,18),net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("light_gray_concrete")).defaultBlockState());
                 if(!materialScene)for(int bx:new int[]{-5,5})for(int by=200;by<=204;by++)place(new BlockPos(bx,by,10),net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(bx<0?"red_wool":"cyan_wool")).defaultBlockState());
-                if(scene.equals("glass")||scene.equals("covered"))for(int bx=-2;bx<=2;bx++)for(int by=199;by<=208;by++)place(new BlockPos(bx,by,6),(scene.equals("glass")?Blocks.GLASS:Blocks.DEEPSLATE).defaultBlockState());
-                if(materialScene){
+                if(scene.equals("glass")||scene.equals("covered")||scene.equals("sensor-glass")||scene.equals("sensor-covered"))for(int bx=-2;bx<=2;bx++)for(int by=199;by<=208;by++)place(new BlockPos(bx,by,6),((scene.equals("glass")||scene.equals("sensor-glass"))?Blocks.GLASS:Blocks.DEEPSLATE).defaultBlockState());
+                if(sensorScene){
+                    String[] models={"dimensional_sensor_laser","laser_link_red","miner_laser"};
+                    for(var model:models)beams.add(new WorldBeam(player,Govnoshevanie2.id(model)));
+                    place(new BlockPos(-5,201,12),Content.DIMENSIONAL_VULNERABILITY_SENSOR.defaultBlockState());
+                }else if(materialScene){
                     var barrel=Content.LINKED_BARREL.defaultBlockState();
                     place(new BlockPos(-2,199,17),barrel.setValue(BarrelBlock.FACING,Direction.NORTH));
                     place(new BlockPos(0,199,17),barrel.setValue(BarrelBlock.FACING,Direction.NORTH).setValue(BarrelBlock.OPEN,true));
@@ -71,7 +76,7 @@ public final class LaserBloomRegressionFixture implements ModInitializer {
             }
             for(int i=0;i<beams.size();i++){
                 if(scene.equals("vertical"))beams.get(i).update(new Vec3(0,200.5,12),new Vec3(0,207.5,12));
-                else if(Boolean.getBoolean("gv2.newBeamMaterials")&&scene.startsWith("material-")){double y=201.5+i*.8;beams.get(i).update(new Vec3(-4,y,12),new Vec3(4,y,12));}
+                else if((Boolean.getBoolean("gv2.newBeamMaterials")&&scene.startsWith("material-"))||(Boolean.getBoolean("gv2.sensorBeamMaterial")&&scene.startsWith("sensor-"))){double y=(scene.startsWith("sensor-")?203.1:201.5)+i*.8;beams.get(i).update(new Vec3(-4,y,12),new Vec3(4,y,12));}
                 else {int ray=scene.equals("seam")?5:i;beams.get(i).update(starts[ray],ends[ray]);}
             }
         }catch(Exception e){throw new RuntimeException(e);}});

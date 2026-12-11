@@ -36,6 +36,10 @@ public final class NetherRoofSafety {
 
     /** Call from a server player tick hook. Searches a fixed number of columns per tick. */
     public static void check(ServerPlayer player) {
+        if (NetherRoofAccess.allow(player)) {
+            clear(player.getUUID());
+            return;
+        }
         if (!(player.level() instanceof ServerLevel level) || level.dimension() != Level.NETHER
                 // Boat seats can put a rider's feet just below 128 while the hull is on the roof.
                 || Math.max(player.getY(), player.getRootVehicle().getY()) < 128.0) {

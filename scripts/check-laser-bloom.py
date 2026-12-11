@@ -14,6 +14,8 @@ resonator='--resonator' in sys.argv
 trade='--trade' in sys.argv
 crimson='--crimson' in sys.argv
 new_materials='--new-materials' in sys.argv
+sensor='--sensor' in sys.argv
+roof_access='--roof-access' in sys.argv
 assert label.replace('-','').isalnum()
 cp=(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip('"')
 
@@ -46,8 +48,8 @@ def compile_probe(side,entry,source,classpath):
             z.writestr('assets/gv2_bloom_server/shaders/post/mask_view.fsh','#version 330\n#extension GL_ARB_separate_shader_objects : require\nlayout(location=0) in vec2 texCoord; uniform sampler2D MaskSampler;layout(location=0) out vec4 fragColor;void main(){fragColor=vec4(texture(MaskSampler,texCoord).rgb,1.0);}\n')
     return output
 
-server_fixture='CrimsonArmorFixture' if crimson else 'EngineerTradeDisplayFixture' if trade else 'ResonatorRangeFixture' if resonator else 'MeteorCraterRenderFixture' if crater else 'LaserBloomRegressionFixture'
-client_fixture='CrimsonArmorClient' if crimson else 'EngineerTradeDisplayClient' if trade else 'ResonatorRangeClient' if resonator else 'MeteorCraterRenderClient' if crater else 'LaserBloomRegressionClient'
+server_fixture='NetherRoofTravelFixture' if roof_access else 'CrimsonArmorFixture' if crimson else 'EngineerTradeDisplayFixture' if trade else 'ResonatorRangeFixture' if resonator else 'MeteorCraterRenderFixture' if crater else 'LaserBloomRegressionFixture'
+client_fixture='NetherRoofTravelClient' if roof_access else 'CrimsonArmorClient' if crimson else 'EngineerTradeDisplayClient' if trade else 'ResonatorRangeClient' if resonator else 'MeteorCraterRenderClient' if crater else 'LaserBloomRegressionClient'
 server_probe=compile_probe('server','dev.govnoshevanie2.'+server_fixture,ROOT/'scripts/java'/(server_fixture+'.java'),str(ROOT/'build/classes/java/main')+';'+cp)
 api=WORK/'regression-api';api.mkdir(exist_ok=True)
 with zipfile.ZipFile(next(Path('C:/Users/yarik_temp/AppData/Roaming/FreesmLauncher/instances/26.3/minecraft/mods').glob('fabric-api-*.jar'))) as z:
@@ -59,6 +61,8 @@ client_probe=compile_probe('client',client_entry,ROOT/'scripts/java'/(client_fix
 source=(CLIENT/'launch.py').read_text(encoding='utf-8').replace('127.0.0.1:25565','127.0.0.1:25577').replace('GV2RenderTest','GV2BloomCheck').replace("'-Xmx2G'","'-Xmx1200M'").replace('fov:1.0','fov:0.0')
 source=source.replace('args = [',"mods.append(str(work/'regression-client.jar'))\nimport sys\nsys.path.insert(0,str(project/'scripts'))\nfrom client_process import run_client\nargs = [",1)
 source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomWork='+str(work),'-Dgv2.bloomLabel="+label+"',",1)
+if sensor:
+    source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.sensorBeamMaterial=true','-Dgv2.bloomScenes=sensor-near,sensor-oblique,sensor-far,sensor-glass,sensor-covered,negative',",1)
 if new_materials:
     source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.newBeamMaterials=true','-Dgv2.bloomScenes=material-near,material-oblique,material-far',",1)
 if '--diagnostic' in sys.argv and not new_materials:source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomScenes=natural,near,seam',",1)
@@ -70,7 +74,7 @@ source=source.replace('subprocess.call(args, cwd=game, stdout=output, stderr=sub
 if crater:source=source.replace('renderDistance:4','renderDistance:10').replace('timeout=240','timeout=600')
 source=source.replace("'--width', '960', '--height', '540'", "'--width', '"+os.environ.get('GV2_BLOOM_WIDTH','960')+"', '--height', '"+os.environ.get('GV2_BLOOM_HEIGHT','540')+"'")
 (WORK/'regression-launch.py').write_text(source,encoding='utf-8')
-for name in ('request.txt','ready.txt','client-result.json','crater-ready.txt','crater-captured.txt','crater-restored.txt','resonator-range-request.txt','resonator-range-active.txt','resonator-range-scene-ready.txt','resonator-range-client-result.json'):(WORK/name).unlink(missing_ok=True)
+for name in ('roof-access-ready','roof-access-state.json','request.txt','ready.txt','client-result.json','crater-ready.txt','crater-captured.txt','crater-restored.txt','resonator-range-request.txt','resonator-range-active.txt','resonator-range-scene-ready.txt','resonator-range-client-result.json'):(WORK/name).unlink(missing_ok=True)
 with socket.socket() as sock:assert sock.connect_ex(('127.0.0.1',25577))!=0,'Test port busy'
 main=SERVER/'mods/govnoshevanie2-0.1.0.jar';previous=main.read_bytes()
 disabled=['skinrestorer','lss']
@@ -83,7 +87,7 @@ server=None
 try:
     shutil.copyfile(Path(os.environ.get('GV2_BLOOM_SOURCE_JAR',str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar'))),main)
     with (WORK/'regression-server.log').open('w',encoding='utf-8') as log:
-        server_properties=['-Dgv2.newBeamMaterials=true'] if new_materials else []
+        server_properties=['-Dgv2.newBeamMaterials=true'] if new_materials else ['-Dgv2.sensorBeamMaterial=true'] if sensor else []
         server=subprocess.Popen([str(JAVA/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2',*server_properties,'-Dgv2.bloomWork='+str(WORK),'-Dfabric.addMods='+str(server_probe),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','nogui'],cwd=SERVER,stdin=subprocess.PIPE,stdout=log,stderr=subprocess.STDOUT,creationflags=0x00004000)
         for _ in range(120):
             if server.poll() is not None:raise RuntimeError('Test server exited')
@@ -124,6 +128,41 @@ if new_materials:
             'tested_mod_sha256':hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()}
     (ROOT/'validation'/('industrial-beams-'+label+'.json')).write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps({key:report[key] for key in ('status','renderer','green_continuous_columns','green_minimum_core_brightness','phantom_red_marker_pixels')}))
+elif roof_access:
+    import hashlib
+    assert result.get('phase')=='done' and len(result.get('checks',[]))>=6
+    report={'status':'PASS','client':result,'world_and_ledger_saved':True,
+            'tested_mod_sha256':hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()}
+    (ROOT/'validation/roof-access-client.json').write_text(json.dumps(report,indent=2)+'\n')
+    print(json.dumps({'status':'PASS','checks':len(result['checks'])}))
+elif sensor:
+    import hashlib
+    from PIL import Image
+    shots=WORK/'game/screenshots';frames=[]
+    for scene in ('sensor-near','sensor-oblique','sensor-far','sensor-glass','sensor-covered','negative'):
+        name=label+'-'+scene+'.png'
+        if scene=='sensor-near':
+            shutil.copyfile(shots/name,ROOT/'validation'/name);frames.append(name)
+    near=Image.open(shots/(label+'-sensor-near.png')).convert('RGB');scale=near.width/960
+    cores=[];halos=[]
+    for x in range(round(380*scale),round(581*scale)):
+        cores.append(min(max(near.getpixel((x,y))) for y in range(round(250*scale),round(256*scale))))
+        halos.append(max(min(near.getpixel((x,y))) for y in range(round(245*scale),round(264*scale))))
+    assert max(cores)<=25, 'sensor core is not black and continuous'
+    assert min(halos)>=230, 'sensor halo is not bright white'
+    covered=Image.open(shots/(label+'-sensor-covered.png')).convert('RGB')
+    leaks=sum(min(covered.getpixel((x,y)))>=230 for x in range(round(380*scale),round(581*scale)) for y in range(round(245*scale),round(264*scale)))
+    assert leaks==0, 'sensor halo leaked through an opaque wall'
+    negative=Image.open(shots/(label+'-negative.png')).convert('RGB')
+    false=sum(max(negative.getpixel((x,y)))>4 for y in range(round(220*scale),round(450*scale)) for x in range(round(20*scale),round(940*scale)) if abs(x-480*scale)>10*scale or abs(y-270*scale)>10*scale)
+    assert false==0, 'ordinary scene pixels entered bloom'
+    report={'status':'PASS','renderer':'vanilla' if '--vanilla-renderer' in sys.argv else 'Sodium',
+            'client':result,'frames':frames,'black_core_columns':len(cores),'maximum_core_brightness':max(cores),
+            'minimum_white_halo_brightness':min(halos),'white_beam_pixels_through_wall':leaks,'unrelated_bloom_pixels':false,
+            'world_and_ledger_saved':True,
+            'tested_mod_sha256':hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()}
+    (ROOT/'validation'/('dimensional-sensor-render-'+label+'.json')).write_text(json.dumps(report,indent=2)+'\n')
+    print(json.dumps({key:report[key] for key in ('status','black_core_columns','maximum_core_brightness','minimum_white_halo_brightness','unrelated_bloom_pixels')}))
 elif crater:
     assert result.get('restored'),'crater fixture did not restore its footprint'
     shutil.copyfile(WORK/'game/screenshots/meteor-crater-side.png',ROOT/'validation/meteor-crater.png')

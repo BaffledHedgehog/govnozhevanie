@@ -42,7 +42,7 @@ public final class CopperNetworks {
             net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(Govnoshevanie2.id("mechanism_piston_pulse"));
     private static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Long> SHOCK_UNTIL =
             net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(Govnoshevanie2.id("copper_shock_until"));
-    static final int HEART = 1, RESPONSIVE = 2, CONTAINER = 1, CORE = 2, ROD = 4, POWERED = 8, SCANNER = 16, CONVEYOR = 32, FURNACE = 64, SHRIEKER = 128, SAW = 256, LAMP = 512;
+    static final int HEART = 1, RESPONSIVE = 2, CONTAINER = 1, CORE = 2, ROD = 4, POWERED = 8, SCANNER = 16, CONVEYOR = 32, FURNACE = 64, SHRIEKER = 128, SAW = 256, LAMP = 512, ROOF_SENSOR = 1024;
     private CopperNetworks() {}
 
     public static void initialize() {
@@ -202,7 +202,8 @@ public final class CopperNetworks {
         if (state.is(Content.MECHANISM_HEART)) return HEART;
         if (state.is(Content.MINER_CORE) || state.is(Content.PHANTOM_MINER_CORE) || state.is(Content.CARTOGRAPHIC_SCANNER)
                 || Conveyors.isConveyor(state) || state.getBlock() instanceof SteelFurnaceBlock
-                || state.is(Content.CIRCULAR_SAW) || state.is(Content.ELECTRIC_LAMP)) return RESPONSIVE;
+                || state.is(Content.CIRCULAR_SAW) || state.is(Content.ELECTRIC_LAMP)
+                || state.is(Content.DIMENSIONAL_VULNERABILITY_SENSOR)) return RESPONSIVE;
         if (!CopperContacts.isConductor(state)) return -1;
         return state.hasProperty(BlockStateProperties.POWERED) ? RESPONSIVE : 0;
     }
@@ -321,6 +322,7 @@ public final class CopperNetworks {
             if (state.getBlock() instanceof SteelFurnaceBlock) flags |= FURNACE;
             if (state.is(Content.CIRCULAR_SAW)) flags |= SAW;
             if (state.is(Content.ELECTRIC_LAMP)) flags |= LAMP;
+            if (state.is(Content.DIMENSIONAL_VULNERABILITY_SENSOR)) flags |= ROOF_SENSOR;
             if (state.is(Blocks.SCULK_SHRIEKER)) flags |= SHRIEKER;
             if (state.getBlock() instanceof LightningRodBlock) flags |= ROD | (state.getValue(BlockStateProperties.POWERED) ? POWERED : 0);
             var entity = chunk.getBlockEntity(pos);
@@ -423,7 +425,7 @@ public final class CopperNetworks {
                 int previousEffective = previous < 0 ? 0 : previous;
                 int currentEffective = attachedFlags < 0 ? 0 : attachedFlags;
                 int changedFlags = previousEffective ^ currentEffective;
-                if ((changedFlags & (CONTAINER | CORE | ROD | POWERED | SCANNER | CONVEYOR | FURNACE | SHRIEKER | SAW | LAMP)) != 0
+                if ((changedFlags & (CONTAINER | CORE | ROD | POWERED | SCANNER | CONVEYOR | FURNACE | SHRIEKER | SAW | LAMP | ROOF_SENSOR)) != 0
                         || (geometryChanged || storagePriorityChanged) && (currentEffective & CONTAINER) != 0)
                     refreshPorts(component, (changedFlags & (ROD | POWERED)) != 0);
                 if (component.rods > 0 || component.voltage > 0 || !component.pulses.isEmpty()) active.add(component);
@@ -434,7 +436,7 @@ public final class CopperNetworks {
             var oldCores = new LongOpenHashSet(component.cores); component.cores.clear();
             for (var entry : component.endpoints.long2IntEntrySet()) {
                 long packed = entry.getLongKey(); int flags = entry.getIntValue();
-                if ((flags & (CORE | SCANNER | CONVEYOR | FURNACE | SAW | LAMP)) != 0) component.cores.add(packed);
+                if ((flags & (CORE | SCANNER | CONVEYOR | FURNACE | SAW | LAMP | ROOF_SENSOR)) != 0) component.cores.add(packed);
                 if ((flags & CONTAINER) != 0) {
                     var pos = BlockPos.of(packed);
                     for (var direction : Direction.values()) if (component.nodes.contains(pos.relative(direction).asLong())
@@ -633,8 +635,10 @@ public final class CopperNetworks {
                     boolean furnace = blockState.getBlock() instanceof SteelFurnaceBlock;
                     boolean saw = blockState.is(Content.CIRCULAR_SAW);
                     boolean lamp = blockState.is(Content.ELECTRIC_LAMP);
+                    boolean roofSensor = blockState.is(Content.DIMENSIONAL_VULNERABILITY_SENSOR);
                     boolean miner = blockState.is(Content.MINER_CORE) || blockState.is(Content.PHANTOM_MINER_CORE);
-                    if (!scanner && !conveyor && !furnace && !saw && !miner && !lamp) continue;
+                    if (!scanner && !conveyor && !furnace && !saw && !miner && !lamp && !roofSensor) continue;
+                    if (roofSensor && !level.dimension().equals(net.minecraft.world.level.Level.NETHER)) continue;
                     // Belts need an energized connection but reserve no energy. Evaluate
                     // the shared source snapshot so consumer ordering cannot flicker them.
                     if (conveyor) {
@@ -646,7 +650,7 @@ public final class CopperNetworks {
                     if (saw && available < 5) continue;
                     SteelFurnaceBlockEntity factory = furnace && chunk.getBlockEntity(pos) instanceof SteelFurnaceBlockEntity machine ? machine : null;
                     int price = saw ? sawState.energy(level, pos)
-                            : lamp ? 20 : furnace ? factory == null ? 0 : factory.requestedEnergy(available) : scanner ? 10 : 50;
+                            : roofSensor ? 1488 : lamp ? 20 : furnace ? factory == null ? 0 : factory.requestedEnergy(available) : scanner ? 10 : 50;
                     if (price <= 0) continue;
                     if (saw && available < price) price = 5;
                     if (available < price) continue;
@@ -655,7 +659,9 @@ public final class CopperNetworks {
                         price = 5;
                     }
                     boolean worked;
-                    if (lamp) {
+                    if (roofSensor) {
+                        worked = DimensionalVulnerabilitySensors.work(level, pos);
+                    } else if (lamp) {
                         worked = true;
                     } else if (saw) {
                         worked = sawState.work(level, pos, component.containers, price);
@@ -678,7 +684,7 @@ public final class CopperNetworks {
                         // The grace clock advances only after this tick's full price is consumed.
                         if (lamp) ElectricLamps.paid(level, pos);
                     } else if (component.power != null) component.power.cancel();
-                    if (!lamp) data.setDirty();
+                    if (!lamp && !roofSensor) data.setDirty();
                     if (component.dirty) break;
                 }
                 if (cores.length>0) component.rotation=(component.rotation+1)%cores.length;

@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "renderer": "vanilla",
+  "client": {
+    "sensor-near": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "sensor-oblique": {
+      "yaw": -26.565052,
+      "pitch": -3.2178464,
+      "position": "(-7.0, 200.0, -2.0)"
+    },
+    "sensor-far": {
+      "yaw": -0.0,
+      "pitch": -1.050305,
+      "position": "(0.0, 200.0, -36.0)"
+    },
+    "sensor-glass": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "sensor-covered": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "negative": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "ticks": 668
+  },
+  "frames": [
+    "roofsensorvanilla-sensor-near.png"
+  ],
+  "black_core_columns": 201,
+  "maximum_core_brightness": 0,
+  "minimum_white_halo_brightness": 243,
+  "white_beam_pixels_through_wall": 0,
+  "unrelated_bloom_pixels": 0,
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "e05be96ed6d462b4c698a1715b9f7c1097f2834656e179844ca872adfe298cb7",
+  "captured_scenes": [
+    "sensor-near",
+    "sensor-oblique",
+    "sensor-far",
+    "sensor-glass",
+    "sensor-covered",
+    "negative"
+  ]
+}

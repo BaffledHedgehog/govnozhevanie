@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "client": {
+    "checks": [
+      "real-client fixture uses a naturally generated five-air-block shaft",
+      "both native portal rectangles are valid",
+      "real client flight through the generated shaft earns access",
+      "native Nether portal exit reaches the Overworld",
+      "native portal return keeps earned roof access (round trip 1)",
+      "native Nether portal exit reaches the Overworld",
+      "native portal return keeps earned roof access (round trip 2)",
+      "returning below the roof revokes the trip",
+      "server teleport above the natural shaft still triggers rescue without a fresh physical crossing"
+    ],
+    "phase": "done",
+    "ticks": 96
+  },
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "e05be96ed6d462b4c698a1715b9f7c1097f2834656e179844ca872adfe298cb7"
+}

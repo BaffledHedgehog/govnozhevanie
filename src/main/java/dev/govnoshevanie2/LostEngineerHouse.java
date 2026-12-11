@@ -31,6 +31,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -239,6 +240,42 @@ final class LostEngineerHouse {
 
     static BlockPos candidate(long worldSeed, long cellX, long cellZ) {
         return candidate(worldSeed, cellX, cellZ, CELL_BLOCKS);
+    }
+
+    static boolean protectsRoofColumn(ServerLevel level, int x, int z) {
+        for (var house : roofFootprints(level, x, z, x, z)) if (house.contains(x, z)) return true;
+        return false;
+    }
+
+    static List<RoofFootprint> roofFootprints(ServerLevel level, int minX, int minZ, int maxX, int maxZ) {
+        var template = level.getServer().getStructureTemplateManager().get(TEMPLATE_ID).orElse(null);
+        if (template == null) return List.of();
+        var size = template.getSize();
+        long seed = level.getSeed();
+        var footprints = new ArrayList<RoofFootprint>();
+        addCandidateFootprints(footprints, seed, CELL_BLOCKS, size.getX(), size.getZ(), minX, minZ, maxX, maxZ);
+        addCandidateFootprints(footprints, seed, LEGACY_CELL_BLOCKS, size.getX(), size.getZ(), minX, minZ, maxX, maxZ);
+        return footprints;
+    }
+
+    private static void addCandidateFootprints(List<RoofFootprint> footprints, long seed, int cellBlocks,
+                                               int sizeX, int sizeZ, int minX, int minZ, int maxX, int maxZ) {
+        long minCellX = Math.floorDiv((long)minX - sizeX + 1, cellBlocks);
+        long maxCellX = Math.floorDiv((long)maxX, cellBlocks);
+        long minCellZ = Math.floorDiv((long)minZ - sizeZ + 1, cellBlocks);
+        long maxCellZ = Math.floorDiv((long)maxZ, cellBlocks);
+        for (long cellX = minCellX; cellX <= maxCellX; cellX++) {
+            for (long cellZ = minCellZ; cellZ <= maxCellZ; cellZ++) {
+                BlockPos origin = candidate(seed, cellX, cellZ, cellBlocks);
+                int houseMaxX = origin.getX() + sizeX - 1, houseMaxZ = origin.getZ() + sizeZ - 1;
+                if (houseMaxX >= minX && origin.getX() <= maxX && houseMaxZ >= minZ && origin.getZ() <= maxZ)
+                    footprints.add(new RoofFootprint(origin.getX(), origin.getZ(), houseMaxX, houseMaxZ));
+            }
+        }
+    }
+
+    record RoofFootprint(int minX, int minZ, int maxX, int maxZ) {
+        boolean contains(int x, int z) { return x >= minX && x <= maxX && z >= minZ && z <= maxZ; }
     }
 
     private static BlockPos candidate(long worldSeed, long cellX, long cellZ, int cellBlocks) {

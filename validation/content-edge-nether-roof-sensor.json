@@ -1,0 +1,33 @@
+{
+  "mode": "nether-roof-sensor",
+  "status": "PASS",
+  "checks": [
+    "deterministic shaft candidate avoids current and legacy engineer-house footprints",
+    "native Nether chunk generation applies the five-block shaft",
+    "native old-chunk load clears all five pre-existing bedrock layers once",
+    "a player-filled shaft stays blocked after later chunk-load callbacks",
+    "restored fixture hole has five live air blocks",
+    "nearest roof-target lookup returns the local candidate without loading its chunk",
+    "a live 127-to-128 movement through the generated shaft earns roof access",
+    "legitimate roof access survives native player NBT serialization",
+    "descending below the Nether roof clears the earned trip",
+    "standing on the roof does not grant access",
+    "walking on the roof does not grant access",
+    "adjacent solid column cannot start a roof trip",
+    "climbing a neighboring column does not grant roof access",
+    "large-teleport fixture begins without roof access",
+    "large teleport through a hole cannot earn roof access",
+    "fast continuous flight through the shaft also earns access",
+    "sensor is insulated, has no redstone output, block entity, or random tick",
+    "native crafting recipe assembles one vulnerability sensor from the documented pattern",
+    "Nether sensor is attached to a live native copper-heart circuit",
+    "Overworld control sensor is attached to a live native copper-heart circuit",
+    "1,487 energy cannot reserve a sensor tick and starts no beam",
+    "a successful Nether sensor tick reserves and debits exactly 1,488 energy",
+    "paid sensor resolves the nearest natural roof target",
+    "non-Nether sensor stays idle without consuming circuit energy"
+  ],
+  "ticks": 4,
+  "tested_mod_sha256": "e05be96ed6d462b4c698a1715b9f7c1097f2834656e179844ca872adfe298cb7",
+  "world_and_ledger_saved": true
+}

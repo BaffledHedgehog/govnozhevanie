@@ -225,6 +225,13 @@ public final class Content {
     public static final Block CONVEYOR_ROUTER = block("conveyor_router", p -> new TexturedBlock(p, "conveyor_router"));
     public static final Item CONVEYOR_ROUTER_ITEM = blockItem("conveyor_router", CONVEYOR_ROUTER,
             "block.govnoshevanie2.conveyor_router.description", "block.govnoshevanie2.conveyor_router.description.2");
+    public static final Block DIMENSIONAL_VULNERABILITY_SENSOR = block("dimensional_vulnerability_sensor", p ->
+            new TexturedBlock(p.strength(5, 6).sound(SoundType.METAL), "dimensional_vulnerability_sensor"));
+    public static final Item DIMENSIONAL_VULNERABILITY_SENSOR_ITEM = blockItem("dimensional_vulnerability_sensor", DIMENSIONAL_VULNERABILITY_SENSOR,
+            "block.govnoshevanie2.dimensional_vulnerability_sensor.description",
+            "block.govnoshevanie2.dimensional_vulnerability_sensor.description.2",
+            "block.govnoshevanie2.dimensional_vulnerability_sensor.description.3",
+            "block.govnoshevanie2.dimensional_vulnerability_sensor.description.4");
     public static final Block LASER_EXCHANGER = block("laser_exchanger", LaserExchangerBlock::new);
     public static final Block LINKED_BARREL = block("linked_barrel", Blocks.BARREL, LinkedBarrelBlock::new);
     public static final Item LINKED_BARREL_ITEM = blockItem("linked_barrel", LINKED_BARREL,

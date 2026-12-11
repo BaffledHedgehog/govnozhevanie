@@ -38,12 +38,12 @@ final class WorldBeam implements AutoCloseable {
         this.viewer=viewer;model=new ItemStack(Content.MINER_LASER);
         absorption=itemModel.getPath().equals("explosion_laser");
         String path=itemModel.getPath();
-        beamType=path.equals("miner_laser")?250:path.equals("laser_link_yellow")?249:
+        beamType=path.equals("dimensional_sensor_laser")?248:path.equals("miner_laser")?250:path.equals("laser_link_yellow")?249:
                 path.equals("linked_barrel_laser")?252:path.equals("phantom_miner_laser")?253:251;
         widthFactor=path.equals("linked_barrel_laser")?.25f:1f;
         shaderTaper=absorption||itemModel.getPath().equals("laser_link_red")
                 ||itemModel.getPath().equals("laser_link_yellow")||itemModel.getPath().equals("miner_laser")
-                ||itemModel.getPath().equals("linked_barrel_laser")||itemModel.getPath().equals("phantom_miner_laser");
+                ||itemModel.getPath().equals("dimensional_sensor_laser")||itemModel.getPath().equals("linked_barrel_laser")||itemModel.getPath().equals("phantom_miner_laser");
         model.set(DataComponents.ITEM_MODEL,itemModel);
         new ManualAttachment(holder,viewer.level(),viewer::position);holder.startWatching(viewer);
     }

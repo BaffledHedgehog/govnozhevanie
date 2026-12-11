@@ -1493,5 +1493,10 @@
   "block.govnoshevanie2.conveyor_crossing.description": "Сохраняет направления лент по всем осям.",
   "block.govnoshevanie2.conveyor_router": "Маршрутизатор",
   "block.govnoshevanie2.conveyor_router.description": "Переключает подключённые ленты и приёмники.",
-  "block.govnoshevanie2.conveyor_router.description.2": "Пропускает выходы без получателя."
+  "block.govnoshevanie2.conveyor_router.description.2": "Пропускает выходы без получателя.",
+  "block.govnoshevanie2.dimensional_vulnerability_sensor": "Дименсивный датчик уязвимостей",
+  "block.govnoshevanie2.dimensional_vulnerability_sensor.description": "Потребляет 1488 энергии каждый тик.",
+  "block.govnoshevanie2.dimensional_vulnerability_sensor.description.2": "Чёрный луч с белым свечением указывает на проход.",
+  "block.govnoshevanie2.dimensional_vulnerability_sensor.description.3": "Находит ближайшую природную дыру в крыше ада.",
+  "block.govnoshevanie2.dimensional_vulnerability_sensor.description.4": "Работает только в аду."
 }

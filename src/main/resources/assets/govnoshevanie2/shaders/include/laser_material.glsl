@@ -11,6 +11,7 @@ const int LASER_WEAK_FLASH_ID = 42;
 const int LASER_WEAK_POINT_ID = 43;
 const int LASER_LINKED_BARREL_ID = 44;
 const int LASER_PHANTOM_MINER_ID = 45;
+const int LASER_DIMENSIONAL_SENSOR_ID = 46;
 const int LASER_ABSORPTION_FIRST_ID = 5;
 const int LASER_ABSORPTION_LAST_ID = 24;
 
@@ -23,7 +24,7 @@ bool laser_scene_valid_id(int id) {
     return id == LASER_RED_ID || id == LASER_CYAN_ID || id == LASER_YELLOW_ID
         || (id >= LASER_ABSORPTION_FIRST_ID && id <= LASER_ABSORPTION_LAST_ID)
         || id == LASER_STAR_ID || id == LASER_RONIN_ID || id == LASER_WEAK_FLASH_ID || id == LASER_WEAK_POINT_ID
-        || id == LASER_LINKED_BARREL_ID || id == LASER_PHANTOM_MINER_ID;
+        || id == LASER_LINKED_BARREL_ID || id == LASER_PHANTOM_MINER_ID || id == LASER_DIMENSIONAL_SENSOR_ID;
 }
 
 bool laser_model_tint_matches(vec3 normalizedTint, vec3 expectedRgb) {

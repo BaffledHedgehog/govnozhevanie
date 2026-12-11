@@ -665,6 +665,16 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             or routing.get("requirements") != [["has_mechanical_conveyor"], ["refresh"]]):
         errors.append("Conveyor variants must unlock from obtaining a conveyor, with a tick refresh")
     expected -= routing_recipes
+    sensor_path = "data/govnoshevanie2/advancement/recipes/dimensional_vulnerability_sensor.json"
+    sensor = json.loads(archive.read(sensor_path)) if sensor_path in names else {}
+    sensor_id = "govnoshevanie2:dimensional_vulnerability_sensor"
+    if (sensor.get("rewards", {}).get("recipes") != [sensor_id]
+            or sensor.get("requirements") != [["has_mainframe", "refresh"]]
+            or sensor.get("criteria", {}).get("has_mainframe", {}).get("conditions", {}).get("items")
+                != [{"items": "govnoshevanie2:instant_mainframe"}]
+            or not sensor.get("criteria", {}).get("refresh", {}).get("conditions", {}).get("player")):
+        errors.append("Dimensional sensor must unlock from a mainframe, including an inventory-conditioned tick refresh")
+    expected.discard(sensor_id)
     awarded = set(advancement.get("rewards", {}).get("recipes", []))
     if awarded != expected:
         errors.append("Recipe book does not unlock every custom crafting recipe")
