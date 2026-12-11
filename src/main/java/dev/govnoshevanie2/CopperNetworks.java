@@ -146,6 +146,8 @@ public final class CopperNetworks {
     public static void changed(LevelChunk chunk, BlockPos pos, BlockState oldState, BlockState state) {
         if (oldState == null || oldState == state || !(chunk.getLevel() instanceof ServerLevel level)
                 || !level.getServer().isSameThread()) return;
+        if (oldState.is(Content.CONVEYOR_ROUTER) && !state.is(Content.CONVEYOR_ROUTER))
+            Conveyors.forgetRouter(chunk, pos);
         var network = WORLDS.get(level);
         if (network != null) network.changed(pos, oldState, state);
     }
@@ -199,7 +201,7 @@ public final class CopperNetworks {
     private static int nodeFlags(BlockState state) {
         if (state.is(Content.MECHANISM_HEART)) return HEART;
         if (state.is(Content.MINER_CORE) || state.is(Content.PHANTOM_MINER_CORE) || state.is(Content.CARTOGRAPHIC_SCANNER)
-                || state.is(Content.MECHANICAL_CONVEYOR) || state.getBlock() instanceof SteelFurnaceBlock
+                || Conveyors.isConveyor(state) || state.getBlock() instanceof SteelFurnaceBlock
                 || state.is(Content.CIRCULAR_SAW) || state.is(Content.ELECTRIC_LAMP)) return RESPONSIVE;
         if (!CopperContacts.isConductor(state)) return -1;
         return state.hasProperty(BlockStateProperties.POWERED) ? RESPONSIVE : 0;
@@ -315,7 +317,7 @@ public final class CopperNetworks {
             int flags = 0;
             if (state.is(Content.MINER_CORE) || state.is(Content.PHANTOM_MINER_CORE)) flags |= CORE;
             if (state.is(Content.CARTOGRAPHIC_SCANNER)) flags |= SCANNER;
-            if (state.is(Content.MECHANICAL_CONVEYOR)) flags |= CONVEYOR;
+            if (Conveyors.isConveyor(state)) flags |= CONVEYOR;
             if (state.getBlock() instanceof SteelFurnaceBlock) flags |= FURNACE;
             if (state.is(Content.CIRCULAR_SAW)) flags |= SAW;
             if (state.is(Content.ELECTRIC_LAMP)) flags |= LAMP;
@@ -617,7 +619,7 @@ public final class CopperNetworks {
                     var pos=BlockPos.of(packed); var chunk=chunk(pos);
                     if (chunk==null) continue;
                     var blockState = chunk.getBlockState(pos);
-                    boolean scanner = blockState.is(Content.CARTOGRAPHIC_SCANNER), conveyor = blockState.is(Content.MECHANICAL_CONVEYOR);
+                    boolean scanner = blockState.is(Content.CARTOGRAPHIC_SCANNER), conveyor = Conveyors.isConveyor(blockState);
                     boolean furnace = blockState.getBlock() instanceof SteelFurnaceBlock;
                     boolean saw = blockState.is(Content.CIRCULAR_SAW);
                     boolean lamp = blockState.is(Content.ELECTRIC_LAMP);

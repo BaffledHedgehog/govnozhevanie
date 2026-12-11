@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "checks": [
+    "all three conveyor types register as active circuit terminals",
+    "ordinary conveyor works at one voltage",
+    "crossing works at one voltage",
+    "router feeds its output at one voltage",
+    "conveyor does not spend the shared point at BlockPos{x=43, y=280, z=8}",
+    "conveyor does not spend the shared point at BlockPos{x=42, y=280, z=7}",
+    "conveyor does not spend the shared point at BlockPos{x=42, y=280, z=9}",
+    "unpowered conveyors apply no movement",
+    "circuit transfer conserves all 51 items"
+  ],
+  "error": "",
+  "tested_mod_sha256": "fa946032a78ccf59ef657d6cd527e27a917daf6e82f23105584e3842dd659672",
+  "world_and_ledger_saved": true
+}

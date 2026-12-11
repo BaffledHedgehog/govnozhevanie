@@ -1,0 +1,26 @@
+{
+  "error": "",
+  "status": "PASS",
+  "checks": [
+    "path 1 naturally delivered all 17 ores to its final barrel",
+    "path 2 naturally delivered all 17 ores to its final barrel",
+    "path 3 naturally delivered all 17 ores to its final barrel",
+    "path 4 naturally delivered all 17 ores to its final barrel",
+    "path 5 naturally delivered all 17 ores to its final barrel",
+    "path 6 naturally delivered all 17 ores to its final barrel",
+    "path 7 naturally delivered all 17 ores to its final barrel",
+    "path 8 naturally transfers a living mob through routing blocks",
+    "path 9 naturally transfers a living mob through routing blocks"
+  ],
+  "trace": [
+    "mob=(40.5, 289.05, 7.549000190734863), velocity=(0.0, -0.0784000015258789, 0.0), flow=null",
+    "mob=(40.5, 290.05, 7.549000190734863), velocity=(0.0, 0.9016000175476074, 0.0), flow=up",
+    "mob=(40.5, 291.0, 7.549000190734863), velocity=(0.0, 0.852600016593922, 0.0), flow=east",
+    "mob=(40.5, 291.0, 8.5), velocity=(0.0, -0.0784000015258789, 0.8654098513722372), flow=east",
+    "mob=(41.5, 291.0, 8.5), velocity=(0.9100000262260437, -0.0784000015258789, 0.0), flow=east",
+    "mob=(42.5, 291.0, 8.5), velocity=(0.9100000262260437, -0.0784000015258789, 0.0), flow=east",
+    "mob=(43.5, 291.0, 8.5), velocity=(0.9100000262260437, -0.0784000015258789, 0.0), flow=east"
+  ],
+  "tested_mod_sha256": "fa946032a78ccf59ef657d6cd527e27a917daf6e82f23105584e3842dd659672",
+  "world_and_ledger_saved": true
+}

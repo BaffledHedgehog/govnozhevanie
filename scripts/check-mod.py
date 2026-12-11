@@ -654,6 +654,17 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             or phantom.get("criteria", {}).get("refresh", {}).get("trigger") != "minecraft:tick"):
         errors.append("Phantom pickaxe must unlock from either crafting material with a tick refresh")
     expected.discard("govnoshevanie2:phantom_pickaxe")
+    routing_path = "data/govnoshevanie2/advancement/recipes/conveyor_variants.json"
+    routing = json.loads(archive.read(routing_path)) if routing_path in names else {}
+    routing_recipes = {"govnoshevanie2:conveyor_crossing", "govnoshevanie2:conveyor_router"}
+    if (set(routing.get("rewards", {}).get("recipes", [])) != routing_recipes
+            or routing.get("criteria") != {
+                "has_mechanical_conveyor": {"trigger": "minecraft:inventory_changed", "conditions": {
+                    "items": [{"items": "govnoshevanie2:mechanical_conveyor"}]}},
+                "refresh": {"trigger": "minecraft:tick"}}
+            or routing.get("requirements") != [["has_mechanical_conveyor"], ["refresh"]]):
+        errors.append("Conveyor variants must unlock from obtaining a conveyor, with a tick refresh")
+    expected -= routing_recipes
     awarded = set(advancement.get("rewards", {}).get("recipes", []))
     if awarded != expected:
         errors.append("Recipe book does not unlock every custom crafting recipe")

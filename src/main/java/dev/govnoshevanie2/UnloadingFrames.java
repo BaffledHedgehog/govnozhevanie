@@ -289,7 +289,7 @@ public final class UnloadingFrames {
             BlockPos pos = new BlockPos(origin.getX(), y, origin.getZ());
             if (!level.hasChunkAt(pos)) return false;
             BlockState state = level.getBlockState(pos);
-            if (state.is(Content.MECHANICAL_CONVEYOR)) {
+            if (Conveyors.isConveyor(state)) {
                 AABB cell = new AABB(pos.getX(), pos.getY() + 1, pos.getZ(),
                         pos.getX() + 1, pos.getY() + 2, pos.getZ() + 1);
                 return level.getEntitiesOfClass(ItemEntity.class, cell, e -> !e.isRemoved()).size() > 4;

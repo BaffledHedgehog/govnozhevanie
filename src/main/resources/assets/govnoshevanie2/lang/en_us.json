@@ -1488,5 +1488,10 @@
   "block.govnoshevanie2.day_sky_block": "Day Sky Block",
   "block.govnoshevanie2.night_sky_block": "Night Sky Block",
   "item.govnoshevanie2.air_block": "Air Block",
-  "block.govnoshevanie2.air_block": "Air Block"
+  "block.govnoshevanie2.air_block": "Air Block",
+  "block.govnoshevanie2.conveyor_crossing": "Conveyor Crossing",
+  "block.govnoshevanie2.conveyor_crossing.description": "Keeps belt directions across every axis.",
+  "block.govnoshevanie2.conveyor_router": "Conveyor Router",
+  "block.govnoshevanie2.conveyor_router.description": "Cycles connected belts and receivers.",
+  "block.govnoshevanie2.conveyor_router.description.2": "Skips exits with no destination."
 }

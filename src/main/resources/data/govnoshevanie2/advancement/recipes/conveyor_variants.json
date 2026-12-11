@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_mechanical_conveyor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [{"items": "govnoshevanie2:mechanical_conveyor"}]
+      }
+    },
+    "refresh": {"trigger": "minecraft:tick"}
+  },
+  "requirements": [["has_mechanical_conveyor"], ["refresh"]],
+  "rewards": {
+    "recipes": [
+      "govnoshevanie2:conveyor_crossing",
+      "govnoshevanie2:conveyor_router"
+    ]
+  }
+}

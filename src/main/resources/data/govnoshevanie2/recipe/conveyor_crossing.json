@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [" C ", "CCC", " C "],
+  "key": {
+    "C": "govnoshevanie2:mechanical_conveyor"
+  },
+  "result": {"id": "govnoshevanie2:conveyor_crossing", "count": 5}
+}

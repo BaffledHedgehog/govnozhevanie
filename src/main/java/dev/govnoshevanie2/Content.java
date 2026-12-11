@@ -219,6 +219,12 @@ public final class Content {
             "block.govnoshevanie2.mechanical_conveyor.description",
             "block.govnoshevanie2.mechanical_conveyor.description.2",
             "item.minecraft.crafter.description", "item.minecraft.crafter.description.2");
+    public static final Block CONVEYOR_CROSSING = block("conveyor_crossing", p -> new TexturedBlock(p, "conveyor_crossing"));
+    public static final Item CONVEYOR_CROSSING_ITEM = blockItem("conveyor_crossing", CONVEYOR_CROSSING,
+            "block.govnoshevanie2.conveyor_crossing.description");
+    public static final Block CONVEYOR_ROUTER = block("conveyor_router", p -> new TexturedBlock(p, "conveyor_router"));
+    public static final Item CONVEYOR_ROUTER_ITEM = blockItem("conveyor_router", CONVEYOR_ROUTER,
+            "block.govnoshevanie2.conveyor_router.description", "block.govnoshevanie2.conveyor_router.description.2");
     public static final Block LASER_EXCHANGER = block("laser_exchanger", LaserExchangerBlock::new);
     public static final Block LINKED_BARREL = block("linked_barrel", Blocks.BARREL, LinkedBarrelBlock::new);
     public static final Item LINKED_BARREL_ITEM = blockItem("linked_barrel", LINKED_BARREL,

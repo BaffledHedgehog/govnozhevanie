@@ -19,13 +19,49 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** One paid native velocity update per entity/tick, including turns and vertical belts. */
+/** One native velocity update per entity/tick; circuits require voltage without consuming it. */
 public final class Conveyors {
     private static final AttachmentType<Long> MOVED=AttachmentRegistry.create(Govnoshevanie2.id("conveyor_moved"));
     private static final AttachmentType<Long> BELT_POS=AttachmentRegistry.create(Govnoshevanie2.id("conveyor_belt_pos"));
     private static final AttachmentType<Long> BELT_TICK=AttachmentRegistry.create(Govnoshevanie2.id("conveyor_belt_tick"));
+    private static final AttachmentType<Direction> LAST_DIRECTION=AttachmentRegistry.createPersistent(
+            Govnoshevanie2.id("conveyor_direction"),Direction.CODEC);
+    private static final AttachmentType<net.minecraft.core.GlobalPos> DIRECTION_SOURCE=AttachmentRegistry.createPersistent(
+            Govnoshevanie2.id("conveyor_direction_source"),net.minecraft.core.GlobalPos.CODEC);
+    private static final AttachmentType<Route> ROUTE=AttachmentRegistry.createPersistent(Govnoshevanie2.id("conveyor_route"),
+            com.mojang.serialization.codecs.RecordCodecBuilder.create(i->i.group(
+                    net.minecraft.core.GlobalPos.CODEC.fieldOf("node").forGetter(Route::node),
+                    Direction.CODEC.optionalFieldOf("input").forGetter(r->java.util.Optional.ofNullable(r.input())),
+                    Direction.CODEC.fieldOf("output").forGetter(Route::output)
+            ).apply(i,(node,input,output)->new Route(node,input.orElse(null),output))));
+    // Chunk-owned, nonpersistent cursor: no retained global block index or ticker.
+    private static final AttachmentType<it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap> ROUTER_NEXT=
+            AttachmentRegistry.create(Govnoshevanie2.id("conveyor_router_next"));
+    private static final Direction[] EXITS={Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST,Direction.UP,Direction.DOWN};
+    private record Route(net.minecraft.core.GlobalPos node,Direction input,Direction output){}
     private Conveyors(){}
+    public static boolean isConveyor(BlockState state){
+        return state.is(Content.MECHANICAL_CONVEYOR)||state.is(Content.CONVEYOR_CROSSING)||state.is(Content.CONVEYOR_ROUTER);
+    }
+    static Direction flowDirection(Entity entity){
+        return ((AttachmentTarget)entity).getAttached(LAST_DIRECTION);
+    }
+    static void forgetRouter(net.minecraft.world.level.chunk.LevelChunk chunk,BlockPos pos){
+        var cursors=((AttachmentTarget)chunk).getAttached(ROUTER_NEXT);
+        if(cursors!=null)cursors.remove(pos.asLong());
+    }
+    private static void rememberDirection(Entity entity,BlockPos pos,Direction direction){
+        var data=(AttachmentTarget)entity;
+        if(data.getAttached(LAST_DIRECTION)!=direction)data.setAttached(LAST_DIRECTION,direction);
+        var source=data.getAttached(DIRECTION_SOURCE);
+        if(source==null || !source.dimension().equals(entity.level().dimension()) || !source.pos().equals(pos))
+            data.setAttached(DIRECTION_SOURCE,net.minecraft.core.GlobalPos.of(entity.level().dimension(),pos.immutable()));
+        var route=data.getAttached(ROUTE);
+        if(route!=null && (!route.node().dimension().equals(entity.level().dimension())||!route.node().pos().equals(pos)))
+            data.removeAttached(ROUTE);
+    }
     static boolean work(ServerLevel level,BlockPos pos,BlockState state){
+        if(!state.is(Content.MECHANICAL_CONVEYOR))return workJunction(level,pos,state);
         var direction=state.getValue(BlockStateProperties.FACING);
         var bounds=new AABB(pos).inflate(.03).expandTowards(0,1,0);
         BlockPos cap = risingCap(level, pos, direction);
@@ -34,6 +70,7 @@ public final class Conveyors {
         for(var entity:level.getEntitiesOfClass(Entity.class,bounds,e->!e.isRemoved()&&!e.isSpectator()&&!e.isPassenger())){
             var marker=(AttachmentTarget)entity;
             if(marker.getAttachedOrElse(MOVED,Long.MIN_VALUE)==level.getGameTime())continue;
+            Direction incomingDirection=flowDirection(entity);
             if(direction.getAxis().isHorizontal()){
                 boolean onTop = entity.getY()>=pos.getY()+.97 && entity.getY()<=pos.getY()+1.3
                         && BlockPos.containing(entity.getX(),pos.getY(),entity.getZ()).equals(pos);
@@ -41,7 +78,22 @@ public final class Conveyors {
                 // Admit only a fresh conveyor handoff; loose neighboring items stay loose.
                 if(!onTop && (cap==null || entity.getY()<pos.getY()-.03
                         || marker.getAttachedOrElse(MOVED,Long.MIN_VALUE)<level.getGameTime()-1))continue;
+                if(!onTop && isJunctionAt(level,pos.below()) && incomingDirection!=Direction.UP)continue;
             }else if(entity.getY()>=pos.getY()+.99||!entity.getBoundingBox().inflate(.035).intersects(new AABB(pos)))continue;
+            // A vertical output above a junction can block an incoming item at
+            // the lip before its center leaves this belt. Let the junction own
+            // that contact, irrespective of the circuit's block iteration order.
+            if(direction.getAxis().isHorizontal()){
+                BlockPos next=pos.relative(direction);
+                if(isJunctionAt(level,next) && entity.getBoundingBox().inflate(.035).intersects(new AABB(next))){
+                    var route=marker.getAttached(ROUTE);
+                    if(route==null||!route.node().dimension().equals(level.dimension())||!route.node().pos().equals(next))
+                        rememberDirection(entity,pos,direction);
+                    workJunction(level,next,level.getBlockState(next),entity);
+                    if(marker.getAttachedOrElse(MOVED,Long.MIN_VALUE)==level.getGameTime()){worked=true;continue;}
+                }
+            }
+            rememberDirection(entity,pos,direction);
             Vec3 lift = cap==null ? null : ontoCap(level,cap,entity);
             if(lift!=null){
                 if(entity instanceof ItemEntity item){
@@ -59,7 +111,7 @@ public final class Conveyors {
                 continue;
             }
             var previous = entity.getDeltaMovement();
-            if (direction.getAxis().isHorizontal() && verticalHandoff(level, pos))
+            if (direction.getAxis().isHorizontal() && verticalHandoff(level, pos, incomingDirection))
                 previous = new Vec3(previous.x, 0, previous.z);
             var planned = velocity(direction, pos, entity.position(), previous);
             if (direction.getAxis() == Direction.Axis.Y && entity instanceof ItemEntity && !entity.isNoGravity())
@@ -104,6 +156,131 @@ public final class Conveyors {
             worked=true;
         }
         return worked;
+    }
+
+    private static boolean workJunction(ServerLevel level,BlockPos pos,BlockState state){
+        return workJunction(level,pos,state,null);
+    }
+    private static boolean workJunction(ServerLevel level,BlockPos pos,BlockState state,Entity incoming){
+        boolean router=state.is(Content.CONVEYOR_ROUTER),worked=false;
+        if(!router&&!state.is(Content.CONVEYOR_CROSSING))return false;
+        // Resume an already planned crafter after power returns even if this
+        // junction currently has no arriving items to trigger another insertion.
+        for(Direction exit:EXITS)resumeCrafterAt(level,pos.relative(exit));
+        long now=level.getGameTime();
+        AABB cube=new AABB(pos),bounds=cube.inflate(.03).expandTowards(0,1,0);
+        var candidates=incoming==null?level.getEntitiesOfClass(Entity.class,bounds,e->!e.isRemoved()&&!e.isSpectator()&&!e.isPassenger())
+                :java.util.List.of(incoming);
+        for(var entity:candidates){
+            var data=(AttachmentTarget)entity;
+            if(data.getAttachedOrElse(MOVED,Long.MIN_VALUE)==now)continue;
+            boolean onTop=entity.getY()>=pos.getY()+.97&&entity.getY()<=pos.getY()+1.3
+                    && BlockPos.containing(entity.getX(),pos.getY(),entity.getZ()).equals(pos);
+            if(!onTop && !entity.getBoundingBox().inflate(.035).intersects(cube))continue;
+            // At a stacked turn several full cubes can touch the same item.
+            // Only the next node along the incoming flow may take that side
+            // contact; a diagonal cube must not bypass the intervening router.
+            var source=data.getAttached(DIRECTION_SOURCE);var incomingDirection=flowDirection(entity);
+            if(!onTop && source!=null && source.dimension().equals(level.dimension())
+                    && !source.pos().equals(pos) && incomingDirection!=null
+                    && !source.pos().relative(incomingDirection).equals(pos))continue;
+            Direction direction=router?route(level,pos,entity):flowDirection(entity);
+            if(direction==null){
+                if(router){hold(entity);if(entity instanceof ItemEntity item)markResident(item,pos,now);data.setAttached(MOVED,now);worked=true;}
+                continue;
+            }
+            rememberDirection(entity,pos,direction);
+            if(entity instanceof ItemEntity item){
+                markResident(item,pos,now);
+                mergeForwardQueue(item,direction,pos,level);
+                if(item.isRemoved()){data.setAttached(MOVED,now);worked=true;continue;}
+                // A junction is the transfer node itself. Vertical ports may be
+                // below its solid support, so do not require the item to cross it.
+                if(insertJunctionOutput(level,item,pos,direction)>=0){
+                    if(!item.isRemoved())hold(item);
+                    data.setAttached(MOVED,now);worked=true;continue;
+                }
+            }
+            Vec3 planned;
+            if(direction.getAxis().isHorizontal()){
+                planned=ontoCap(level,pos,entity);
+                if(planned==null)planned=velocity(direction,pos,entity.position(),new Vec3(0,0,0));
+            }else{
+                BlockPos cap=risingCap(level,pos,direction);
+                planned=cap==null?verticalJunctionMotion(level,pos,entity,direction):ontoCap(level,cap,entity);
+                if(planned==null)planned=new Vec3(0,direction.getStepY(),0);
+                if(cap!=null && entity instanceof ItemEntity item && entity.getY()>=cap.getY()+.99){
+                    markResident(item,cap,now);
+                    if(capEntryBlocked(item,cap,planned,level))planned=Vec3.ZERO;
+                }
+            }
+            if(entity instanceof ItemEntity item){
+                if(queueBlocked(item,direction,pos,level))planned=Vec3.ZERO;
+                if(!item.isNoGravity())planned=planned.add(0,item.getGravity(),0);
+            }else if(direction.getAxis().isHorizontal() && entity instanceof LivingEntity
+                    && blockedByForwardBlock(level,entity,planned))planned=new Vec3(0,planned.y,0);
+            move(entity,planned);data.setAttached(MOVED,now);worked=true;
+        }
+        return worked;
+    }
+
+    private static Direction route(ServerLevel level,BlockPos pos,Entity entity){
+        var data=(AttachmentTarget)entity;var previous=data.getAttached(ROUTE);
+        boolean same=previous!=null && previous.node().dimension().equals(level.dimension())&&previous.node().pos().equals(pos);
+        Direction input=same?previous.input():flowDirection(entity);
+        if(same && connectedExit(level,pos,previous.output()))return previous.output();
+        var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
+        if(chunk==null)return null;
+        var chunkData=(AttachmentTarget)chunk;var cursors=chunkData.getAttached(ROUTER_NEXT);
+        int next=cursors==null?0:cursors.get(pos.asLong());
+        for(int offset=0;offset<EXITS.length;offset++){
+            int index=(next+offset)%EXITS.length;Direction exit=EXITS[index];
+            if(input!=null&&exit==input.getOpposite()||!connectedExit(level,pos,exit))continue;
+            if(cursors==null){cursors=new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();chunkData.setAttached(ROUTER_NEXT,cursors);}
+            cursors.put(pos.asLong(),(index+1)%EXITS.length);
+            data.setAttached(ROUTE,new Route(net.minecraft.core.GlobalPos.of(level.dimension(),pos.immutable()),input,exit));
+            return exit;
+        }
+        return null;
+    }
+    private static boolean connectedExit(ServerLevel level,BlockPos pos,Direction exit){
+        BlockPos neighbor=pos.relative(exit);
+        return level.hasChunkAt(neighbor) && (isConveyor(level.getBlockState(neighbor))||MachineInventory.containerAt(level,neighbor)!=null);
+    }
+    private static int insertJunctionOutput(ServerLevel level,ItemEntity item,BlockPos pos,Direction direction){
+        BlockPos output=pos.relative(direction);
+        if(!level.hasChunkAt(output))return -1;
+        var container=MachineInventory.containerAt(level,output);
+        if(container==null)return -1;
+        ItemStack remaining=item.getItem().copy();
+        Direction face=direction.getAxis().isHorizontal()?Direction.UP:direction.getOpposite();
+        int inserted=container instanceof CrafterBlockEntity crafter?MachineInventory.insertCrafter(crafter,remaining,level,face)
+                :MachineInventory.insert(container,remaining,face);
+        if(inserted>0){
+            level.updateNeighbourForOutputSignal(output,level.getBlockState(output).getBlock());
+            if(remaining.isEmpty())item.discard();else item.setItem(remaining);
+        }
+        return inserted;
+    }
+    private static void hold(Entity entity){
+        move(entity,new Vec3(0,entity.isNoGravity()?0:entity.getGravity(),0));
+    }
+    /** Step around solid columns before moving vertically; keep native collision. */
+    private static Vec3 verticalJunctionMotion(ServerLevel level,BlockPos pos,Entity entity,Direction direction){
+        Vec3 vertical=new Vec3(0,direction.getStepY(),0);
+        AABB box=entity.getBoundingBox();
+        if(clear(level,entity,box.expandTowards(vertical)))return vertical;
+        double margin=entity.getBbWidth()/2+.001;
+        Vec3 best=null;double distance=Double.POSITIVE_INFINITY;
+        for(Direction side:Direction.Plane.HORIZONTAL){
+            double x=side.getAxis()==Direction.Axis.X?pos.getX()+(side==Direction.WEST?-margin:1+margin):entity.getX();
+            double z=side.getAxis()==Direction.Axis.Z?pos.getZ()+(side==Direction.NORTH?-margin:1+margin):entity.getZ();
+            Vec3 offset=new Vec3(x-entity.getX(),0,z-entity.getZ());
+            if(offset.lengthSqr()<1.0E-8 || offset.lengthSqr()>=distance
+                    || !clear(level,entity,box.expandTowards(offset))||!clear(level,entity,box.move(offset).expandTowards(vertical)))continue;
+            best=offset;distance=offset.lengthSqr();
+        }
+        return best==null?Vec3.ZERO:best.scale(1/Math.max(1,best.length()));
     }
 
     /** Bounded redrive for a conveyor's output crafter after its power returns. */
@@ -184,7 +361,10 @@ public final class Conveyors {
         BlockPos neighbor=direction==Direction.UP?pos.above():pos.below();
         if(!level.hasChunkAt(neighbor))return null;
         BlockState next=level.getBlockState(neighbor);
-        if(!next.is(Content.MECHANICAL_CONVEYOR))return null;
+        if(!isConveyor(next))return null;
+        // A junction above a riser chooses its own route when it receives the
+        // entity beside the column. A horizontal belt above a junction can cap it.
+        if(!next.hasProperty(BlockStateProperties.FACING))return direction.getAxis().isHorizontal()?pos:null;
         Direction facing=next.getValue(BlockStateProperties.FACING);
         return direction==Direction.UP ? (facing.getAxis().isHorizontal()?neighbor:null)
                 : (facing==Direction.UP?pos:null);
@@ -207,10 +387,10 @@ public final class Conveyors {
         if (tick != null && tick >= item.level().getGameTime() - 1 && belt != null) return belt;
         if (!(item.level() instanceof ServerLevel level)) return null;
         BlockPos support = item.getBlockPosBelowThatAffectsMyMovement();
-        if (level.hasChunkAt(support) && level.getBlockState(support).is(Content.MECHANICAL_CONVEYOR))
+        if (level.hasChunkAt(support) && isConveyor(level.getBlockState(support)))
             return support.asLong();
         BlockPos occupied = item.blockPosition();
-        return level.hasChunkAt(occupied) && level.getBlockState(occupied).is(Content.MECHANICAL_CONVEYOR)
+        return level.hasChunkAt(occupied) && isConveyor(level.getBlockState(occupied))
                 && item.getBoundingBox().intersects(new AABB(occupied)) ? occupied.asLong() : null;
     }
 
@@ -218,8 +398,17 @@ public final class Conveyors {
     public static boolean mayUseNativeItemMerge(ItemEntity first, ItemEntity second) {
         Long firstBelt = residentBelt(first);
         Long secondBelt = residentBelt(second);
-        return firstBelt == null && secondBelt == null
-                || firstBelt != null && firstBelt.equals(secondBelt);
+        if(firstBelt==null&&secondBelt==null)return true;
+        if(firstBelt==null||!firstBelt.equals(secondBelt))return false;
+        if(flowDirection(first)==flowDirection(second))return true;
+        return !(first.level() instanceof ServerLevel level)
+                || !isJunctionAt(level,BlockPos.of(firstBelt)) || flowDirection(first)==flowDirection(second);
+    }
+
+    private static boolean isJunctionAt(ServerLevel level,BlockPos pos){
+        if(!level.hasChunkAt(pos))return false;
+        var state=level.getBlockState(pos);
+        return state.is(Content.CONVEYOR_CROSSING)||state.is(Content.CONVEYOR_ROUTER);
     }
 
     private static void mergeForwardQueue(ItemEntity rear, Direction direction, BlockPos belt, ServerLevel level) {
@@ -231,6 +420,7 @@ public final class Conveyors {
             var data = (AttachmentTarget) front;
             if (!Long.valueOf(belt.asLong()).equals(data.getAttached(BELT_POS))
                     || !isResident(front)) continue;
+            if(isJunctionAt(level,belt)&&flowDirection(front)!=direction)continue;
             double ahead = (front.getX() - rear.getX()) * direction.getStepX()
                     + (front.getZ() - rear.getZ()) * direction.getStepZ();
             if (ahead < -.02 || (Math.abs(ahead) <= .02 && rear.getId() > front.getId())
@@ -248,7 +438,7 @@ public final class Conveyors {
     }
 
     private static boolean queueBlocked(ItemEntity item, Direction direction, BlockPos belt, ServerLevel level) {
-        AABB near = new AABB(belt).inflate(.4).expandTowards(direction.getStepX() * 1.2, 0, direction.getStepZ() * 1.2);
+        AABB near = new AABB(belt).inflate(.4).expandTowards(direction.getStepX() * 1.2, direction.getStepY() * 1.2, direction.getStepZ() * 1.2);
         for (ItemEntity other : level.getEntitiesOfClass(ItemEntity.class, near, e -> e != item && !e.isRemoved())) {
             var data = (AttachmentTarget) other;
             Long attachedBelt = data.getAttached(BELT_POS);
@@ -257,9 +447,11 @@ public final class Conveyors {
             if (!otherBelt.equals(belt) && !otherBelt.equals(belt.relative(direction))) continue;
             if (!level.hasChunkAt(otherBelt)) continue;
             BlockState otherBeltState = level.getBlockState(otherBelt);
-            if (!otherBeltState.is(Content.MECHANICAL_CONVEYOR)
-                    || otherBeltState.getValue(BlockStateProperties.FACING) != direction) continue;
+            if (!isConveyor(otherBeltState)
+                    || (otherBeltState.hasProperty(BlockStateProperties.FACING)
+                        ? otherBeltState.getValue(BlockStateProperties.FACING)!=direction : flowDirection(other)!=direction)) continue;
             double ahead = (other.getX() - item.getX()) * direction.getStepX()
+                    + (other.getY() - item.getY()) * direction.getStepY()
                     + (other.getZ() - item.getZ()) * direction.getStepZ();
             if ((ahead > .02 && ahead < 1.05) || (Math.abs(ahead) <= .02 && other.getId() < item.getId())) return true;
         }
@@ -389,17 +581,17 @@ public final class Conveyors {
                 :new Vec3(cross,previous.y,direction.getStepZ()*forward);
     }
 
-    private static boolean verticalHandoff(ServerLevel level, BlockPos horizontal) {
+    private static boolean verticalHandoff(ServerLevel level, BlockPos horizontal, Direction incoming) {
         BlockPos below = horizontal.below();
         if (level.hasChunkAt(below)) {
             BlockState state = level.getBlockState(below);
-            if (state.is(Content.MECHANICAL_CONVEYOR)
-                    && state.getValue(BlockStateProperties.FACING) == Direction.UP) return true;
+            if (isConveyor(state)
+                    && (state.hasProperty(BlockStateProperties.FACING)?state.getValue(BlockStateProperties.FACING) == Direction.UP:incoming==Direction.UP)) return true;
         }
         BlockPos above = horizontal.above();
         if (!level.hasChunkAt(above)) return false;
         BlockState state = level.getBlockState(above);
-        return state.is(Content.MECHANICAL_CONVEYOR)
-                && state.getValue(BlockStateProperties.FACING) == Direction.DOWN;
+        return isConveyor(state)
+                && (state.hasProperty(BlockStateProperties.FACING)?state.getValue(BlockStateProperties.FACING) == Direction.DOWN:incoming==Direction.DOWN);
     }
 }

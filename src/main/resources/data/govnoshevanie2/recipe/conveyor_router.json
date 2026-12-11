@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": ["govnoshevanie2:mechanical_conveyor"],
+  "result": {"id": "govnoshevanie2:conveyor_router", "count": 1}
+}
