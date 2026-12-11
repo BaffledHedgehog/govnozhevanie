@@ -1,6 +1,8 @@
 package dev.govnoshevanie2.mixin;
 
 import dev.govnoshevanie2.EndFightRecovery;
+import dev.govnoshevanie2.EndDragonRebirth;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.level.dimension.end.EnderDragonFight;
@@ -17,5 +19,11 @@ public abstract class EnderDragonFightRecoveryMixin {
     @Inject(method = "setDragonKilled", at = @At("TAIL"))
     private void govnoshevanie2$cancelCrystalRespawns(EnderDragon dragon, CallbackInfo ci) {
         EndFightRecovery.dragonDefeated(level, (EnderDragonFight) (Object) this);
+        EndDragonRebirth.dragonDefeated(level, (EnderDragonFight) (Object) this, dragon);
+    }
+
+    @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Ljava/util/Collection;isEmpty()Z"))
+    private boolean govnoshevanie2$keepAutomaticRitualTicking(boolean empty) {
+        return empty && !EndDragonRebirth.keepsArenaActive(level);
     }
 }

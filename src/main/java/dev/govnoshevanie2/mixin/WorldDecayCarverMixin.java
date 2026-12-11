@@ -59,7 +59,7 @@ public final class WorldDecayCarverMixin {
             var context=WorldDecayGeneration.MATERIALS.isBound()?WorldDecayGeneration.MATERIALS.get():null;
             if(context==null || !context.enabled() || !((net.minecraft.world.level.levelgen.material.rule.BlockRule)(Object)this).resultState().is(Blocks.BEDROCK))return;
             var original=ci.getReturnValue();
-            ci.setReturnValue((x,y,z)->WorldDecayRules.lavaWater(context.distance(x,z))?Blocks.AIR.defaultBlockState():original.tryApply(x,y,z));
+            ci.setReturnValue((x,y,z)->WorldDecayRules.removeBedrock(context.distance(x,z))?Blocks.AIR.defaultBlockState():original.tryApply(x,y,z));
         }
     }
     @Mixin(WorldCarver.class)

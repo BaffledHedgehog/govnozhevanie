@@ -6,7 +6,8 @@
     "EndDragonProjectileAccess",
     "EndDragonContactAccess",
     "EndDragonStrafeAccess",
-    "EndDragonCombatFightAccess"
+    "EndDragonCombatFightAccess",
+    "EndDragonFightCrystalsProbeAccess"
   ],
   "injectors": { "defaultRequire": 1 }
 }

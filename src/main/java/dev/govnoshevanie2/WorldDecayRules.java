@@ -20,7 +20,8 @@ public final class WorldDecayRules {
     public static int bonusLootRolls(double distance) { return (int) (distance / 8_000); }
     public static double extraJigsawDepth(double distance) { return distance / 5_000; }
     public static double spawnerProbability(double distance) { return Math.min(1, distance / 400_000); }
-    public static boolean lavaWater(double distance) { return distance > 100_000; }
+    public static boolean lavaWater(double distance) { return false; }
+    public static boolean removeBedrock(double distance) { return distance > 100_000; }
     public static boolean zombieVillage(double distance) { return distance > 300_000; }
     public static double tntVeinProbability(double distance) {
         return distance > 50_000 ? Math.min(1, .01 + (distance - 50_000) / 1_000_000) : 0;

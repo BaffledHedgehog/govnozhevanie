@@ -76,7 +76,7 @@ public final class WorldDecayProbe implements ModInitializer {
             }catch(Throwable failure){finish(failure);}
         });
         ServerTickEvents.END_SERVER_TICK.register(server->{if(finished || level==null || ++ticks<100)return;
-            try{if(!profiles())return;run();finish(null);}catch(Throwable failure){finish(failure);}
+            try{if(Boolean.getBoolean("gv2.waterOnly")){waterPreservation();finish(null);return;}if(!profiles())return;run();finish(null);}catch(Throwable failure){finish(failure);}
         });
     }
     private boolean profiles() throws Exception {
@@ -195,35 +195,14 @@ public final class WorldDecayProbe implements ModInitializer {
         require(restoredPower.buildResult().getIntOr("ExplosionPower",0)==250,"power 250 survives native save/load instead of overflowing byte");
         require(fireball.getY()==level.getMaxY()-8 && fireball.getDeltaMovement().y==-1,"meteor spawns in top sky section and falls");fireball.discard();
 
-        var context=WorldDecay.context(level);
-        require(WorldDecay.replaceWater(context,base,Blocks.WATER.defaultBlockState()).is(Blocks.LAVA),"water sources convert");
-        var flowing=Blocks.WATER.defaultBlockState().setValue(BlockStateProperties.LEVEL,7);
-        require(WorldDecay.replaceWater(context,base,flowing).getValue(BlockStateProperties.LEVEL)==7,"flow amount preserved");
-        var wet=Blocks.OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED,true);
-        require(WorldDecay.replaceWater(context,base,wet).is(Blocks.LAVA),"waterlogged fluid converted too");
-        var waterPos=base.offset(0,4,0);
-        for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++)for(int z=-2;z<=2;z++)
-            set(waterPos.offset(x,y,z),Math.abs(x)==2 || Math.abs(y)==2 || Math.abs(z)==2?Blocks.STONE.defaultBlockState():Blocks.WATER.defaultBlockState());
-        var bedrockPos=waterPos.east(3);set(bedrockPos,Blocks.BEDROCK.defaultBlockState());
-        ((AttachmentTarget)chunk).setAttached(WorldDecay.WATER_CONVERTED,false);WorldDecay.queueWater(level,chunk);
-        var reentrant=new LevelChunk(level,new ChunkPos(chunk.getPos().x()+1,chunk.getPos().z()));
-        onMigration=()->WorldDecay.queueWater(level,reentrant);
-        for(int i=0;i<64 && WorldDecay.waterMigrationPending(level,waterPos);i++)WorldDecay.migrateWater(level);
-        require(level.getBlockState(waterPos).is(Blocks.LAVA),"loaded old chunk migration changes saved water");
-        require(level.getBlockState(waterPos.east()).is(Blocks.LAVA) && level.getBlockState(waterPos.west()).is(Blocks.LAVA),"adjacent migrated water remains lava instead of premature obsidian");
-        require(!level.getFluidTicks().hasScheduledTick(waterPos,net.minecraft.world.level.material.Fluids.LAVA),"enclosed migrated lava does not enqueue redundant native onPlace fluid ticks");
-        require(onMigration==null,"migration tolerates a reentrant queue insertion during native setBlock");
+        waterPreservation();
         var logPos=base.offset(2,3,0);old.putIfAbsent(logPos,level.getBlockState(logPos));
         // Ledger logs semantic callbacks, not every raw Level#setBlock invocation.
         Runnable ledgerEvent=()->com.github.quiltservertools.ledger.listeners.BlockEventListenerKt.onBlockChange(
                 level,logPos,Blocks.STONE.defaultBlockState(),Blocks.DIRT.defaultBlockState(),null,null,"command",null);
         ledgerEvent.run();ScopedValue.where(WorldDecay.MIGRATING,true).run(ledgerEvent);
         require(normalLogs==1 && migrationLogs==0,"Ledger's native change listener queues normally and skips migration scope (normal="+normalLogs+", migration="+migrationLogs+")");
-        WorldDecay.migrateWater(level);
-        require(level.getBlockState(bedrockPos).isAir(),"loaded old chunk migration removes distant bedrock");
-        require(Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(WorldDecay.WATER_CONVERTED)),"completed chunk migration has persistent attachment");
-        set(waterPos,Blocks.WATER.defaultBlockState());WorldDecay.queueWater(level,chunk);
-        require(!WorldDecay.waterMigrationPending(level,waterPos),"completed migration is idempotent and does not change player-placed water");
+
 
         var table=LootTable.DIRECT_CODEC.parse(ops,JsonParser.parseString("{\"type\":\"minecraft:chest\",\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"minecraft:diamond\"}]}]}" )).getOrThrow();
         var params=new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN,new Vec3(spawn.getX()+16000,250,spawn.getZ())).create(LootContextParamSets.CHEST);
@@ -271,6 +250,36 @@ public final class WorldDecayProbe implements ModInitializer {
         require(observedDepth>400,"native jigsaw receives actual distance-based depth: "+observedDepth);
         require(observedRadius==128,"native jigsaw spatial growth reaches bounded 128-block radius");
         if(stub.isPresent())require(stub.get().getPiecesBuilder().build().pieces().size()<=4096,"actual expanded native structure stays within piece budget");
+    }
+    private void waterPreservation(){
+        var context=WorldDecay.context(level);
+        require(WorldDecay.replaceWater(context,base,Blocks.WATER.defaultBlockState()).is(Blocks.WATER),"generated water remains water");
+        var flowing=Blocks.WATER.defaultBlockState().setValue(BlockStateProperties.LEVEL,7);
+        require(WorldDecay.replaceWater(context,base,flowing).getValue(BlockStateProperties.LEVEL)==7 && WorldDecay.replaceWater(context,base,flowing).is(Blocks.WATER),"flowing water remains water");
+        var wet=Blocks.OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED,true);
+        require(WorldDecay.replaceWater(context,base,wet).getValue(BlockStateProperties.WATERLOGGED),"waterlogged blocks remain waterlogged");
+        var lavaPos=base.offset(5,4,0);set(lavaPos,Blocks.LAVA.defaultBlockState());
+        var waterPos=base.offset(0,4,0);
+        for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++)for(int z=-2;z<=2;z++)
+            set(waterPos.offset(x,y,z),Math.abs(x)==2 || Math.abs(y)==2 || Math.abs(z)==2?Blocks.STONE.defaultBlockState():Blocks.WATER.defaultBlockState());
+        var bedrockPos=waterPos.east(3);set(bedrockPos,Blocks.BEDROCK.defaultBlockState());
+        ((AttachmentTarget)chunk).setAttached(WorldDecay.WATER_CONVERTED,false);
+        ((AttachmentTarget)chunk).setAttached(WorldDecay.BEDROCK_REMOVED,false);WorldDecay.queueWater(level,chunk);
+        var reentrant=new LevelChunk(level,new ChunkPos(chunk.getPos().x()+1,chunk.getPos().z()));
+        onMigration=()->WorldDecay.queueWater(level,reentrant);
+        require(!WorldDecay.waterMigrationPending(level,waterPos),"bedrock cleanup no longer defers native water ticks");
+        for(int i=0;i<64;i++)WorldDecay.migrateWater(level);
+        require(level.getBlockState(waterPos).is(Blocks.WATER),"loaded old chunk migration leaves saved water unchanged");
+        require(level.getBlockState(waterPos.east()).is(Blocks.WATER) && level.getBlockState(waterPos.west()).is(Blocks.WATER),"loaded water remains water");
+        require(!level.getFluidTicks().hasScheduledTick(waterPos,net.minecraft.world.level.material.Fluids.LAVA),"water migration does not enqueue lava fluid ticks");
+        require(level.getBlockState(lavaPos).is(Blocks.LAVA),"pre-existing lava is left untouched");
+        require(level.getBlockState(bedrockPos).isAir(),"distant bedrock removal remains active");
+        require(onMigration==null,"migration tolerates a reentrant queue insertion during native setBlock");
+        WorldDecay.migrateWater(level);
+        require(level.getBlockState(bedrockPos).isAir(),"loaded old chunk migration removes distant bedrock");
+        require(Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(WorldDecay.WATER_CONVERTED)),"completed chunk migration has persistent attachment");
+        set(waterPos,Blocks.WATER.defaultBlockState());WorldDecay.queueWater(level,chunk);
+        require(!WorldDecay.waterMigrationPending(level,waterPos),"completed migration is idempotent and does not change player-placed water");
     }
     private void set(BlockPos pos,BlockState state){old.putIfAbsent(pos,level.getBlockState(pos));level.setBlock(pos,state,2);}
     private void require(boolean value,String label){if(!value)throw new AssertionError(label);checks.add(label);}

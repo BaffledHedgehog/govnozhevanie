@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "offline_full_build": "PASS (including generationRulesTest)",
+  "artifact_sha256": "fd2ce584f56cae446e1712121f3915fa2dec6b52da82d6d256de11b060bfa2b6",
+  "native_checks": {
+    "dragon-rebirth": 23,
+    "dragon-combat": 72,
+    "world-decay": 108
+  },
+  "clean_world_and_ledger_shutdown": true,
+  "client_runtime_required": false,
+  "remote_deployed": false,
+  "notes": [
+    "Full unaccelerated resurrection completed with only an Overworld player online.",
+    "Absolute 120-minute deadline and automatic state survive codec save/load; no real two-hour wait was used.",
+    "Combat probe reached the player target and sitting phase with ten live crystals.",
+    "The legacy terrain fixture now explicitly activates its isolated dimension context."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "checks": [
+    "generated water remains water",
+    "flowing water remains water",
+    "waterlogged blocks remain waterlogged",
+    "bedrock cleanup no longer defers native water ticks",
+    "loaded old chunk migration leaves saved water unchanged",
+    "loaded water remains water",
+    "water migration does not enqueue lava fluid ticks",
+    "pre-existing lava is left untouched",
+    "distant bedrock removal remains active",
+    "migration tolerates a reentrant queue insertion during native setBlock",
+    "loaded old chunk migration removes distant bedrock",
+    "completed chunk migration has persistent attachment",
+    "completed migration is idempotent and does not change player-placed water"
+  ],
+  "error": "",
+  "status": "PASS",
+  "tested_mod_sha256": "6fbaac2c8e2cc92c38a2e5ec81de23c00fc33788b7257c25c1ac4c10b5eb3d05",
+  "world_and_ledger_saved": true
+}

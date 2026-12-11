@@ -24,18 +24,10 @@ and applies in every dimension. No deployment is implied by building this patch.
 * Thunder: native thunderstorm checks, rain, rods and game rules are retained.
   The native 100,000 random bound becomes
   `max(1, floor(100000 / (1 + distance / 10000)))`.
-* Beyond 100,000 blocks, generated water and waterlogged cells become lava and
-  bedrock becomes air. New generation does this in the native aquifer, material
-  and feature pipelines, before chunk publication; it never queues a second pass.
-  Loaded existing chunks enter an event-driven migration queue. Each tick checks
-  at most 4,096 states and changes at most 512 cells. Palette checks skip
-  unaffected sections. Only exposed/flowing lava needs a delayed fluid tick.
-  Reentrant chunk-load callbacks cannot invalidate a live iterator. These natural
-  migration writes bypass Ledger's action queue; player and machine edits remain
-  logged normally. Completion is a persistent
-  chunk attachment. Unloading cancels the cursor, so a partially converted chunk
-  resumes safely on its next load. This does not scan or load unloaded regions.
-  Water subsequently placed by a player in a completed chunk is not converted.
+* Water to lava conversion is disabled in terrain generation and loaded-chunk
+  processing. Existing lava remains untouched. The bounded, event-driven loaded
+  chunk queue remains for distant bedrock removal; it does not scan or load
+  unloaded regions. Completion retains the existing persistent attachment keys.
 * Lazy container loot adds `floor(distance / 8000)` rolls to each root loot pool.
   Pool conditions, weights, functions and native container slot limits remain in
   force. Referenced nested tables do not receive the bonus a second time. Direct

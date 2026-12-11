@@ -7,7 +7,8 @@ public final class WorldDecayRulesTest {
         require(Math.abs(WorldDecayRules.meteorProbability(200_000)*1200-.204)<1e-10,"inclusive two-hundred-thousand threshold");
         require(Math.abs(WorldDecayRules.meteorProbability(1_000_000)*1200-1.164)<1e-10,"preserved far-distance rate");
         require(Math.abs(WorldDecayRules.meteorProbability(30_000_000)*1200-35.964)<1e-8,"30M meteors/minute, per player");
-        require(!WorldDecayRules.lavaWater(100_000) && WorldDecayRules.lavaWater(100_001),"strict lava threshold");
+        require(!WorldDecayRules.lavaWater(100_000) && !WorldDecayRules.lavaWater(100_001),"lava conversion is disabled at every distance");
+        require(!WorldDecayRules.removeBedrock(100_000) && WorldDecayRules.removeBedrock(100_001),"strict bedrock threshold remains");
         require(!WorldDecayRules.zombieVillage(300_000) && WorldDecayRules.zombieVillage(300_001),"strict village threshold");
         require(WorldDecayRules.bonusLootRolls(7999)==0 && WorldDecayRules.bonusLootRolls(30_000_000)==3750,"loot growth");
         require(WorldDecayRules.extraJigsawDepth(30_000_000)==6000,"no depth-20 clamp");

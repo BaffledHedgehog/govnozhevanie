@@ -32,7 +32,7 @@ public final class EndDragonMechanics {
     private static final double COS_SPREAD = Math.cos(Math.toRadians(22.5));
 
     private static final class State {
-        long nextCharge, nextMite;
+        long nextCharge, nextLanding, nextMite;
         int missingOwnerTicks;
         final List<EnderDragon> copies = new ArrayList<>(5);
     }
@@ -95,8 +95,10 @@ public final class EndDragonMechanics {
                 || level.getEntity(dragon.getUUID()) != dragon) return;
         var phase = current.getPhase();
         if (portalApproach(phase) || phase == EnderDragonPhase.DYING) clearCopies(dragon);
-        if (!dragon.isNoAi() && phase == EnderDragonPhase.TAKEOFF && previous != null && previous.isSitting())
+        if (!dragon.isNoAi() && phase == EnderDragonPhase.TAKEOFF && previous != null && previous.isSitting()) {
             spawnCopies(dragon, level, dragon.getRandom().nextInt(6));
+            state(dragon).nextLanding = level.getGameTime() + landingDelay(dragon);
+        }
     }
     private static void clearCopies(EnderDragon dragon) {
         ((AttachmentTarget)dragon).setAttached(CYCLE, cycle(dragon) + 1);
@@ -164,27 +166,42 @@ public final class EndDragonMechanics {
                 if (target != null) launchMite(level, dragon, target);
             }
         } else state.nextMite = 0;
-        if (state.nextCharge == 0) state.nextCharge = now + (phantom ? chargeDelay(dragon, true)
-                : 200 + dragon.getRandom().nextInt(201));
+        if (state.nextCharge == 0) state.nextCharge = now + (phantom
+                ? 60 + dragon.getRandom().nextInt(61) : 200 + dragon.getRandom().nextInt(201));
+        if (!phantom && state.nextLanding == 0) state.nextLanding = now + landingDelay(dragon);
         var phaseType = phase.getPhase();
-        // A ready charge must not lose its opportunity during a strafe or takeoff,
-        // nor restart its cooldown while all survival players are out of range.
-        boolean airborne = phaseType == EnderDragonPhase.HOLDING_PATTERN
-                || phaseType == EnderDragonPhase.STRAFE_PLAYER || phaseType == EnderDragonPhase.TAKEOFF;
-        if (airborne && now >= state.nextCharge) {
-            var target = nearestPlayer(level, dragon);
+        // Keep a ready charge queued through phases that need to finish their native actions.
+        boolean chargeEligible = phaseType == EnderDragonPhase.HOLDING_PATTERN
+                || phantom && (phaseType == EnderDragonPhase.STRAFE_PLAYER || phaseType == EnderDragonPhase.TAKEOFF);
+        if (chargeEligible && now >= state.nextCharge) {
+            var target = phantom ? nearestPlayer(level, dragon) : nearestCombatPlayer(level, dragon);
             if (target != null) {
                 state.nextCharge = now + chargeDelay(dragon, phantom);
                 dragon.getPhaseManager().setPhase(EnderDragonPhase.CHARGING_PLAYER);
                 dragon.getPhaseManager().getPhase(EnderDragonPhase.CHARGING_PLAYER).setTarget(target.getBoundingBox().getCenter());
+                return;
             }
+        }
+        if (!phantom && phaseType == EnderDragonPhase.HOLDING_PATTERN && now >= state.nextLanding) {
+            // Enter the native landing approach so its pathing and portal checks still run.
+            state.nextLanding = now + landingDelay(dragon);
+            dragon.getPhaseManager().setPhase(EnderDragonPhase.LANDING_APPROACH);
         }
     }
     private static int chargeDelay(EnderDragon dragon, boolean phantom) {
         return phantom ? 60 + dragon.getRandom().nextInt(61) : 400 + dragon.getRandom().nextInt(401);
     }
+    private static int landingDelay(EnderDragon dragon) {
+        return 1_200 + dragon.getRandom().nextInt(601);
+    }
     private static ServerPlayer nearestPlayer(ServerLevel level, EnderDragon dragon) {
-        ServerPlayer closest = null; double best = 128 * 128;
+        return nearestPlayer(level, dragon, 128);
+    }
+    private static ServerPlayer nearestCombatPlayer(ServerLevel level, EnderDragon dragon) {
+        return nearestPlayer(level, dragon, 145);
+    }
+    private static ServerPlayer nearestPlayer(ServerLevel level, EnderDragon dragon, double range) {
+        ServerPlayer closest = null; double best = range * range;
         for (var player : level.players()) {
             if (!player.isAlive() || player.isSpectator() || player.isCreative()) continue;
             double distance = player.distanceToSqr(dragon);

@@ -40,7 +40,10 @@ public final class EndFightRecovery {
 
     public static void initialize() {
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
-            if (level.dimension().equals(Level.END)) tick(level);
+            if (level.dimension().equals(Level.END)) {
+                tick(level);
+                EndDragonRebirth.tick(level, System.currentTimeMillis());
+            }
         });
     }
 

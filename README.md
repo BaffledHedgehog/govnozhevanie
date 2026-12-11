@@ -87,7 +87,7 @@ advancing world time. Cube faces and terrain behind them do not alter the sky.
 
 ## Гниение мира
 
-Дистанционные метеориты, молнии, лава, расширение jigsaw, шум рельефа и пещер,
+Дистанционные метеориты, молнии, расширение jigsaw, шум рельефа и пещер,
 изменённые спавнеры, зомби-деревни, бонусные роллы контейнеров и TNT-жилы
 описаны в [world-decay.md](docs/world-decay.md), включая формулы и ограничения.
 По умолчанию изменения действуют в обычном мире относительно мирового спавна.
@@ -572,7 +572,7 @@ The dragon chestplate uses iron armor attributes and repairs only with Unreachab
 
 Grim movement prediction, movement-only packet checks, vehicle heuristics, velocity enforcement and corrective setbacks are disabled. Combat and general packet checks remain active; native teleport acknowledgements remain intact. Block-placement decisions use the native server path. Real-client checks covered 36 corner placements, dragon flight and landing, and 80 ticks of native experimental minecart movement up to 2.56 blocks per tick with no movement corrections. This does not establish compatibility for every other mount, elytra or riptide scenario; details are in `validation/end-update.json`.
 
-The native End fight restores destroyed spike crystals after 400 game ticks, saves pending deadlines, keeps its exit portal active after the first native fight scan, and excludes phantom dragons from fight ownership. The real dragon occasionally charges, launches eight non-self-colliding fireballs, summons dragon-immune endermites while sitting, and creates disposable flight/charge-only copies on takeoff. Console-only native probes exercise these paths and restart recovery.
+The native End fight restores destroyed spike crystals after 400 game ticks, saves pending deadlines, keeps its exit portal active after the first native fight scan, and excludes phantom dragons from fight ownership. A real-clock deadline saved with the End starts a complete native resurrection ritual 120 minutes after each main-dragon victory; it survives server restarts and restores the pillars, their crystals and one new main dragon. A due automatic ritual temporarily uses the normal arena ticket even while online players are elsewhere; empty servers remain paused. Manual rituals take precedence. Existing defeated arenas start their first deadline on upgrade. A native landing approach is scheduled after 60-90 airborne seconds even with all ten crystals alive. Charges keep their existing cooldowns, use targets within the native 150-block limit, and wait for strafe/takeoff to finish. The real dragon occasionally charges, launches eight non-self-colliding fireballs, summons dragon-immune endermites while sitting, and creates disposable flight/charge-only copies on takeoff. Console-only native probes exercise these paths and restart recovery.
 
 Item descriptions default to aqua without italics; explicitly colored spans retain their colors. Existing engineer journals refresh their research page when read. Voltmeter descriptions have two lines, including translated poplar variants. A timed-out obscene ball becomes the existing drilling suspension in the same item entity; suspension item entities have unlimited lifetime and reject damage, fire and explosions.
 

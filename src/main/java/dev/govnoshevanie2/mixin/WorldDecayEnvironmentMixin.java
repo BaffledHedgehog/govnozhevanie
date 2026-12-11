@@ -62,7 +62,7 @@ public final class WorldDecayEnvironmentMixin {
     public static abstract class DeferredFluids {
         @Inject(method="tick",at=@At("HEAD"),cancellable=true)
         private void gv2$waitForConversion(ServerLevel level,BlockPos pos,BlockState state,CallbackInfo ci){
-            if(WorldDecay.waterMigrationPending(level,pos)||MeteorExplosions.fluidPending(level,pos)){
+            if(MeteorExplosions.fluidPending(level,pos)){
                 level.scheduleTick(pos,((FluidState)(Object)this).getType(),5);ci.cancel();
             }
         }

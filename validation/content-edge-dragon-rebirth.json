@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "checks": [
+    "exactly 120 real minutes after victory",
+    "restart codec retains absolute deadline and running ritual",
+    "native main-dragon victory schedules deadline",
+    "repeated victory callback cannot delay resurrection",
+    "unrelated dragon cannot change the main fight timer",
+    "no resurrection before the two-hour deadline",
+    "empty server never acquires an automatic arena ticket",
+    "due ritual activates with the only online player in another dimension",
+    "exactly one restored crystal on pillar 42,0",
+    "exactly one restored crystal on pillar 33,24",
+    "exactly one restored crystal on pillar 12,39",
+    "exactly one restored crystal on pillar -13,39",
+    "exactly one restored crystal on pillar -34,24",
+    "exactly one restored crystal on pillar -42,-1",
+    "exactly one restored crystal on pillar -34,-25",
+    "exactly one restored crystal on pillar -13,-40",
+    "exactly one restored crystal on pillar 12,-40",
+    "exactly one restored crystal on pillar 33,-25",
+    "native ritual actually rebuilds pillars and summons the dragon through every stage",
+    "new main dragon has full health and a new identity",
+    "only one real dragon exists after completion and thirty further ticks: [c3b316c8-0e19-497c-a638-2bc3909d42f4]",
+    "completion clears the deadline and releases automatic arena ownership",
+    "ritual crystals are consumed"
+  ],
+  "native_ticks": 635,
+  "native_stages": "[START, PREPARING_TO_SUMMON_PILLARS, SUMMONING_PILLARS, SUMMONING_DRAGON]",
+  "tested_mod_sha256": "fd2ce584f56cae446e1712121f3915fa2dec6b52da82d6d256de11b060bfa2b6",
+  "world_and_ledger_saved": true
+}

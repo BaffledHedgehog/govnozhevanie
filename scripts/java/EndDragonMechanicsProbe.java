@@ -20,6 +20,7 @@ import dev.govnoshevanie2.endprobe.mixin.EndDragonProjectileAccess;
 import dev.govnoshevanie2.endprobe.mixin.EndDragonContactAccess;
 import dev.govnoshevanie2.endprobe.mixin.EndDragonStrafeAccess;
 import dev.govnoshevanie2.endprobe.mixin.EndDragonCombatFightAccess;
+import dev.govnoshevanie2.endprobe.mixin.EndDragonFightCrystalsProbeAccess;
 import java.nio.file.*;
 import java.util.*;
 
@@ -36,6 +37,9 @@ public final class EndDragonMechanicsProbe implements ModInitializer {
     private int miteWatchTicks;
     private int chargeMotionTicks;
     private boolean chargePhaseSeen;
+    private boolean chargeMotionVerified;
+    private boolean chargeReachedTarget;
+    private boolean landingPhaseSeen;
     private Vec3 chargeTarget;
     private Vec3 chargeStart;
     private double chargeStartDistance;
@@ -47,15 +51,19 @@ public final class EndDragonMechanicsProbe implements ModInitializer {
     private final AABB area = new AABB(BASE_X-80, 65, BASE_Z-80, BASE_X+80, 180, BASE_Z+80);
     @Override public void onInitialize() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (done) return;
             try {
                 if (++ticks == 80) {
                     level = server.getLevel(Level.END);
-                    for (int x = 78; x <= 82; x++) for (int z = 78; z <= 82; z++) {
+                    for (int x = 76; x <= 84; x++) for (int z = 76; z <= 84; z++) {
+                        // Dedicated probe footprint: retire tickets from an interrupted fixture first.
+                        level.setChunkForced(x, z, false);
                         if (level.setChunkForced(x, z, true)) forced.add(new ChunkPos(x, z));
                         level.getChunk(x, z);
                     }
                 } else if (ticks == 100) {
                     actor = ProbeActors.create(level, new GameProfile(UUID.randomUUID(), "GV2DragonProbe"));
+                    server.getPlayerList().getPlayers().add(actor);
                     actor.setGameMode(GameType.SURVIVAL);
                     actor.getAbilities().invulnerable = true;
                     actor.updateOptions(new ClientInformation("en_us", 2, net.minecraft.world.entity.player.ChatVisiblity.FULL,
@@ -163,6 +171,7 @@ public final class EndDragonMechanicsProbe implements ModInitializer {
                 java.util.Optional.empty(), 0, java.util.Optional.empty(), java.util.Optional.empty(),
                 List.of(), List.of());
         chargeFight.init(level, 0L, origin);
+        ((EndDragonFightCrystalsProbeAccess)(Object)chargeFight).gv2$setCrystalsAlive(10);
         chargeProbe = ((EndDragonCombatFightAccess) (Object) chargeFight).gv2$createNativeFightDragon();
         require(chargeProbe != null, "native dragon can be created for the live AI charge check");
         spawned.add(chargeProbe);
@@ -172,6 +181,9 @@ public final class EndDragonMechanicsProbe implements ModInitializer {
 
     private void tickNaturalCombatChecks(net.minecraft.server.MinecraftServer server) {
         chargeRuntimeTicks++;
+        ((EndDragonFightCrystalsProbeAccess)(Object)chargeFight).gv2$setCrystalsAlive(10);
+        require(chargeFight.aliveCrystals() == 10,
+                "native combat test keeps all ten End crystals alive during the phase cycle");
         if (miteWatcher != null && !miteWatcher.isRemoved() && dragonMite != null && !dragonMite.isRemoved()) {
             miteWatchTicks++;
             require(miteWatcher.getTarget() != dragonMite,
@@ -191,21 +203,30 @@ public final class EndDragonMechanicsProbe implements ModInitializer {
                 chargeStartDistance = position.distanceTo(chargeTarget);
                 require(chargeTarget.distanceTo(actor.getBoundingBox().getCenter()) < .001,
                         "live dragon AI charge phase targets the nearby survival player");
-                require(chargeRuntimeTicks <= 1000,
+                require(chargeRuntimeTicks <= 1_000,
                         "live dragon AI enters its charge phase within 1,000 gameplay ticks (actual=" + chargeRuntimeTicks + ")");
-            } else if (++chargeMotionTicks >= 5) {
+            } else if (!chargeMotionVerified && ++chargeMotionTicks >= 5) {
                 Vec3 movement = position.subtract(chargeStart);
                 Vec3 towardTarget = chargeTarget.subtract(chargeStart).normalize();
                 double finalDistance = position.distanceTo(chargeTarget);
                 require(movement.dot(towardTarget) > 0 && finalDistance < chargeStartDistance,
                         "native charging phase moves the dragon toward its target (start=" + chargeStartDistance
                                 + ", end=" + finalDistance + ")");
-                finish(server, null);
+                chargeMotionVerified = true;
             }
-        } else if (chargePhaseSeen) {
-            throw new IllegalStateException("native charging phase ended before measurable movement toward its target");
-        } else if (chargeRuntimeTicks >= 1000) {
-            throw new IllegalStateException("live dragon AI did not enter CHARGING_PLAYER within 1,000 ticks; phase="
+            if (chargeMotionVerified && position.distanceTo(chargeTarget) <= 12) chargeReachedTarget = true;
+        } else if (chargePhaseSeen && !chargeReachedTarget) {
+            throw new IllegalStateException("native charge ended before reaching its player target; distance="
+                    + chargeProbe.position().distanceTo(chargeTarget));
+        }
+        var current = chargeProbe.getPhaseManager().getCurrentPhase();
+        if (current.getPhase() == EnderDragonPhase.LANDING_APPROACH || current.getPhase() == EnderDragonPhase.LANDING)
+            landingPhaseSeen = true;
+        if (chargeReachedTarget && current.isSitting()) {
+            require(landingPhaseSeen, "native landing approach progresses to the dragon's sitting perch phase");
+            finish(server, null);
+        } else if (chargeRuntimeTicks >= 5000) {
+            throw new IllegalStateException("native charge/perch cycle did not complete within 5,000 ticks; phase="
                     + chargeProbe.getPhaseManager().getCurrentPhase().getPhase());
         }
     }
@@ -223,7 +244,7 @@ public final class EndDragonMechanicsProbe implements ModInitializer {
                 }
             }
             for (var entity : spawned) entity.discard();
-            if (actor != null) level.removePlayerImmediately(actor, Entity.RemovalReason.DISCARDED);
+            if (actor != null) { server.getPlayerList().getPlayers().remove(actor); level.removePlayerImmediately(actor, Entity.RemovalReason.DISCARDED); }
             for (var chunk : forced) level.setChunkForced(chunk.x(), chunk.z(), false);
         }
         try {
@@ -232,6 +253,5 @@ public final class EndDragonMechanicsProbe implements ModInitializer {
             Files.writeString(Path.of(System.getProperty("gv2.dragonResult")), new GsonBuilder().setPrettyPrinting().create().toJson(result));
             System.out.println("GV2_DRAGON_PROBE " + result);
         } catch (Exception output) { output.printStackTrace(); }
-        server.halt(false);
     }
 }
