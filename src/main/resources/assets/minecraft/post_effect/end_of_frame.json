@@ -1,5 +1,10 @@
 {
   "targets": {
+    "gv2_phantom_state": {
+      "width": 2,
+      "height": 1
+    },
+    "gv2_phantom_sky_scene": {},
     "gv2_laser_bloom_source": {
       "width": 768,
       "height": 432
@@ -23,6 +28,64 @@
     "gv2_laser_bloom_scene": {}
   },
   "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "govnoshevanie2:post/phantom_state",
+      "inputs": [
+        {
+          "sampler_name": "Scene",
+          "target": "minecraft:main"
+        }
+      ],
+      "output": "gv2_phantom_state"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "govnoshevanie2:post/phantom_sky",
+      "inputs": [
+        {
+          "sampler_name": "Scene",
+          "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "Depth",
+          "target": "minecraft:main",
+          "use_depth_buffer": true
+        },
+        {
+          "sampler_name": "CelestialAtlas",
+          "location": "govnoshevanie2:phantom_celestial",
+          "width": 32,
+          "height": 608,
+          "bilinear": false
+        },
+        {
+          "sampler_name": "PhantomState",
+          "target": "gv2_phantom_state"
+        }
+      ],
+      "output": "gv2_phantom_sky_scene"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "gv2_phantom_sky_scene"
+        }
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [1, 1, 1, 1]
+          }
+        ]
+      }
+    },
     {
       "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "govnoshevanie2:post/laser_bloom_extract",

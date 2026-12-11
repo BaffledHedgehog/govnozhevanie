@@ -97,7 +97,12 @@ vec4 sampleRGSS(sampler2D source, vec2 uv, vec2 pixelSize) {
 }
 
 void main() {
-    vec4 color = u_UseRGSS ? sampleRGSS(u_BlockTex, v_TexCoord, u_TexelSize) : sampleNearest(u_BlockTex, v_TexCoord, u_TexelSize);
+    vec4 texel = u_UseRGSS ? sampleRGSS(u_BlockTex, v_TexCoord, u_TexelSize)
+                           : sampleNearest(u_BlockTex, v_TexCoord, u_TexelSize);
+    ivec3 materialMarker = ivec3(round(texel.rgb * 255.0));
+    bool daySkyMarker = all(lessThanEqual(abs(materialMarker - ivec3(231, 17, 193)), ivec3(1)));
+    bool nightSkyMarker = all(lessThanEqual(abs(materialMarker - ivec3(17, 231, 193)), ivec3(1)));
+    vec4 color = texel;
     color *= v_Color; // Apply per-vertex color modulator
 
 #ifdef ALPHA_CUTOUT
@@ -112,6 +117,9 @@ void main() {
     fragColor = calculateFinalColor(color);
     #ifndef OIT_ACCUMULATE
     fragColor = laser_unmark_ordinary_color(fragColor);
+    vec2 faceUv = fract(v_TexCoord / u_TexelSize / 16.0);
+    if (daySkyMarker) fragColor = vec4(229.0 / 255.0, faceUv, 253.0 / 255.0);
+    else if (nightSkyMarker) fragColor = vec4(230.0 / 255.0, faceUv, 253.0 / 255.0);
     #endif
     #endif
 }

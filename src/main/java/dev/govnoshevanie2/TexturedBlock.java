@@ -93,6 +93,13 @@ public class TexturedBlock extends Block implements PolymerTexturedBlock {
             }
             return Blocks.NOTE_BLOCK.defaultBlockState().setValue(NoteBlock.NOTE, value);
         }
+        // Polymer also reserves target powers. They have no block entities or
+        // placement/neighbor shape transitions; the real server block retains
+        // its own redstone and projectile behavior.
+        for (var state : available) {
+            if (state.is(Blocks.TARGET))
+                return creator.requestBlock(BlockModelType.FULL_BLOCK, state::equals, polymerModel);
+        }
         throw new IllegalStateException("No stable Polymer full-block state available for " + polymerModel);
     }
 
@@ -102,6 +109,14 @@ public class TexturedBlock extends Block implements PolymerTexturedBlock {
 
     @Override protected boolean hasAnalogOutputSignal(BlockState state) {
         return CopperContacts.isMechanicalConductor(state);
+    }
+
+    @Override protected void onProjectileHit(Level level, BlockState state, BlockHitResult hit,
+                                              net.minecraft.world.entity.projectile.Projectile projectile) {
+        // A client arrow can predict a target carrier's power change. The real
+        // custom block has no target behavior; resynchronize its exact model.
+        if (level instanceof ServerLevel serverLevel && getPolymerBlockState(state, null).is(Blocks.TARGET))
+            serverLevel.getChunkSource().blockChanged(hit.getBlockPos());
     }
 
     @Override protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {

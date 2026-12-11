@@ -1,0 +1,258 @@
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Drives the real vanilla attack key and records framebuffer views without OS input. */
+public final class PhantomSkyClientProbe implements ClientModInitializer {
+    private static final Path WORK = Path.of(System.getProperty("gv2.phantomSkyWork"));
+    private static final List<String> captures = new ArrayList<>();
+    private Minecraft minecraft;
+    private String phase = "";
+    private int age, phaseTicks, attackTicks, sunAttackTicks, moonAttackTicks, captureStage = -1;
+    private boolean capturing, attackActive, duringCaptured, proxySeen, finished;
+    private int sunDamage = -1, moonDamage = -1;
+
+    @Override public void onInitializeClient() {
+        ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        System.out.println("[phantom-sky-client] waiting for server fixture");
+    }
+
+    private void tick(Minecraft client) {
+        minecraft = client;
+        if (finished) return;
+        try {
+            if (++age > 4_800) throw new AssertionError("client timeout phase=" + phase + " age=" + age);
+            if (client.player == null || client.level == null) {
+                if (age > 1600)
+                    throw new AssertionError("private client did not enter the world; inspect shader/resource-pack log");
+                return;
+            }
+            client.options.keyAttack.setDown(false);
+            String next = readPhase();
+            if (next.equals("failed")) throw new AssertionError("server fixture failed");
+            if (!next.equals(phase)) { phase = next; phaseTicks = 0; }
+            else phaseTicks++;
+
+            if (phase.equals("markers") && phaseTicks >= 40 && !capturing && captureStage < 0) {
+                requireShaderPack(client);
+                capture("phantom-sky-marker-safety.png", () -> {
+                    captureStage = 0;
+                    writeCommand("sun");
+                });
+                return;
+            }
+            if (phase.equals("sun_ready") && phaseTicks >= 25) {
+                requirePickaxeModel(client);
+                if (captureStage < 1 && !capturing) {
+                    capture("phantom-sun-before.png", () -> {
+                        captureStage = 1;
+                        attackTicks = 0; duringCaptured = false; attackActive = true;
+                        client.options.keyAttack.setDown(true);
+                        net.minecraft.client.KeyMapping.click(client.options.keyAttack.getDefaultKey());
+                    });
+                    return;
+                }
+                if (attackActive) {
+                    client.options.keyAttack.setDown(true);
+                    attackTicks++;
+                    proxySeen |= clientProxyIsLight(client);
+                    if (attackTicks >= 44 && !duringCaptured && !capturing) {
+                        capture("phantom-sun-during.png", () -> duringCaptured = true);
+                        return;
+                    }
+                    if (attackTicks > 150) throw new AssertionError("native sun attack timed out; proxy_seen=" + proxySeen);
+                }
+                return;
+            }
+            if (phase.equals("sun_complete") && phaseTicks >= 2 && !capturing && captureStage < 2) {
+                client.options.keyAttack.setDown(false);
+                attackActive = false;
+                sunDamage = client.player.getMainHandItem().getDamageValue();
+                if (sunDamage != 1 && phaseTicks < 30) return;
+                if (sunDamage != 1) throw new AssertionError("sun mining durability=" + sunDamage + ", expected 1");
+                if (!duringCaptured) throw new AssertionError("missing sun mining framebuffer capture");
+                if (!proxySeen) throw new AssertionError("vanilla client never observed the level-zero LIGHT proxy");
+                sunAttackTicks = attackTicks;
+                capture("phantom-sun-after.png", () -> {
+                    captureStage = 2;
+                    writeCommand("sun_after");
+                });
+                return;
+            }
+            if (phase.equals("sun_return_night") && phaseTicks >= 35 && !capturing && captureStage < 3) {
+                capture("phantom-sun-return-night.png", () -> {
+                    captureStage = 3;
+                    writeCommand("moon");
+                });
+                return;
+            }
+            if (phase.equals("moon_ready") && phaseTicks >= 25) {
+                requirePickaxeModel(client);
+                if (captureStage < 4 && !capturing) {
+                    capture("phantom-moon-before.png", () -> {
+                        captureStage = 4;
+                        attackTicks = 0; duringCaptured = false; attackActive = true;
+                        client.options.keyAttack.setDown(true);
+                        net.minecraft.client.KeyMapping.click(client.options.keyAttack.getDefaultKey());
+                    });
+                    return;
+                }
+                if (attackActive) {
+                    client.options.keyAttack.setDown(true);
+                    attackTicks++;
+                    proxySeen |= clientProxyIsLight(client);
+                    if (attackTicks >= 44 && !duringCaptured && !capturing) {
+                        capture("phantom-moon-during.png", () -> duringCaptured = true);
+                        return;
+                    }
+                    if (attackTicks > 150) throw new AssertionError("native moon attack timed out; proxy_seen=" + proxySeen);
+                }
+                return;
+            }
+            if (phase.equals("moon_complete") && phaseTicks >= 2 && !capturing && captureStage < 5) {
+                client.options.keyAttack.setDown(false);
+                attackActive = false;
+                moonDamage = client.player.getMainHandItem().getDamageValue();
+                if (moonDamage != 2 && phaseTicks < 30) return;
+                if (moonDamage != 2) throw new AssertionError("moon mining durability=" + moonDamage + ", expected 2");
+                if (!duringCaptured) throw new AssertionError("missing moon mining framebuffer capture");
+                if (!proxySeen) throw new AssertionError("vanilla client never observed the level-zero LIGHT proxy");
+                moonAttackTicks = attackTicks;
+                capture("phantom-moon-after.png", () -> {
+                    captureStage = 5;
+                    writeCommand("moon_after");
+                });
+                return;
+            }
+            if (phase.equals("moon_return_day") && phaseTicks >= 35 && !capturing && captureStage < 6) {
+                capture("phantom-moon-return-day.png", () -> {
+                    captureStage = 6;
+                    JsonObject result = successfulResult();
+                    try { writeAtomically(WORK.resolve("result.json"), result.toString()); }
+                    catch (Exception error) { throw new RuntimeException("pre-finish result write failed", error); }
+                    writeCommand("finish");
+                });
+            }
+            if (Files.exists(WORK.resolve("server-result.json"))) {
+                var serverResult = JsonParser.parseString(Files.readString(WORK.resolve("server-result.json"))).getAsJsonObject();
+                if (!serverResult.get("passed").getAsBoolean()) throw new AssertionError("server fixture result failed: " + serverResult);
+                finish(successfulResult());
+            }
+        } catch (Throwable failure) { fail(client, failure); }
+    }
+
+    private void requireShaderPack(Minecraft client) {
+        var shader = Identifier.fromNamespaceAndPath("govnoshevanie2", "shaders/post/phantom_sky.fsh");
+        var endOfFrame = Identifier.fromNamespaceAndPath("minecraft", "post_effect/end_of_frame.json");
+        var marker = Identifier.fromNamespaceAndPath("govnoshevanie2", "textures/block/day_sky_block.png");
+        if (client.getResourceManager().getResource(shader).isEmpty())
+            throw new AssertionError("server resource pack did not load phantom_sky shader");
+        if (client.getResourceManager().getResource(marker).isEmpty())
+            throw new AssertionError("server resource pack did not load day marker texture");
+        try (var input = client.getResourceManager().getResource(endOfFrame).orElseThrow().open()) {
+            String effectJson = new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            if (!effectJson.contains("govnoshevanie2:post/phantom_sky"))
+                throw new AssertionError("resource-pack end_of_frame effect does not include phantom sky pass");
+        } catch (java.io.IOException error) {
+            throw new AssertionError("could not read active end_of_frame effect", error);
+        }
+    }
+
+    private JsonObject successfulResult() {
+        JsonObject result = new JsonObject();
+        result.addProperty("passed", sunDamage == 1 && moonDamage == 2 && proxySeen && captures.size() == 9);
+        result.addProperty("native_attack_ticks_sun", sunAttackTicks);
+        result.addProperty("native_attack_ticks_moon", moonAttackTicks);
+        result.addProperty("sun_durability", sunDamage);
+        result.addProperty("moon_durability", moonDamage);
+        result.addProperty("proxy_seen_as_level_zero_light", proxySeen);
+        result.addProperty("sky_resources_loaded", true);
+        result.add("framebuffer_captures", new com.google.gson.Gson().toJsonTree(captures));
+        return result;
+    }
+
+    private void requirePickaxeModel(Minecraft client) {
+        var expected = Identifier.fromNamespaceAndPath("govnoshevanie2", "phantom_pickaxe");
+        var actual = client.player.getMainHandItem().get(DataComponents.ITEM_MODEL);
+        if (!expected.equals(actual)) throw new AssertionError("phantom pickaxe model missing on vanilla client: " + actual);
+    }
+
+    private boolean clientProxyIsLight(Minecraft client) {
+        var pos = BlockPos.containing(client.player.getEyePosition().add(client.player.getLookAngle().scale(4)));
+        if (!client.level.hasChunkAt(pos)) return false;
+        var state = client.level.getBlockState(pos);
+        return state.is(Blocks.LIGHT) && state.getValue(BlockStateProperties.LEVEL) == 0;
+    }
+
+    private String readPhase() {
+        try { return JsonParser.parseString(Files.readString(WORK.resolve("phase.json")))
+                .getAsJsonObject().get("phase").getAsString(); }
+        catch (Exception ignored) { return "waiting"; }
+    }
+
+    private void capture(String name, Runnable after) {
+        capturing = true;
+        Screenshot.grab(minecraft.gameDirectory, name, minecraft.gameRenderer.mainRenderTarget(), 1,
+                (Component result) -> minecraft.execute(() -> {
+                    capturing = false;
+                    captures.add(name);
+                    after.run();
+                }));
+    }
+
+    private void writeCommand(String command) {
+        try { writeAtomically(WORK.resolve("command.txt"), command); }
+        catch (Exception error) { throw new RuntimeException("fixture command write failed", error); }
+    }
+
+    private void finish(JsonObject result) {
+        if (finished) return;
+        finished = true;
+        minecraft.options.keyAttack.setDown(false);
+        try { writeAtomically(WORK.resolve("result.json"), result.toString()); }
+        catch (Exception error) { System.err.println("[phantom-sky-client] result write failed: " + error); }
+        System.out.println("[phantom-sky-client] " + result);
+        minecraft.stop();
+    }
+
+    private void fail(Minecraft client, Throwable failure) {
+        if (finished) return;
+        client.options.keyAttack.setDown(false);
+        try {
+            JsonObject result = new JsonObject();
+            result.addProperty("passed", false); result.addProperty("phase", phase);
+            result.addProperty("age_ticks", age); result.addProperty("reason", failure.toString());
+            result.addProperty("proxy_seen_as_level_zero_light", proxySeen);
+            result.add("framebuffer_captures", new com.google.gson.Gson().toJsonTree(captures));
+            writeAtomically(WORK.resolve("result.json"), result.toString());
+            writeCommand("fail");
+        } catch (Exception writeFailure) { failure.addSuppressed(writeFailure); }
+        failure.printStackTrace();
+        finished = true;
+        client.stop();
+    }
+
+    private static void writeAtomically(Path target, String contents) throws Exception {
+        Path temporary = target.resolveSibling(target.getFileName() + ".tmp");
+        Files.writeString(temporary, contents);
+        try { Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
+        catch (java.nio.file.AtomicMoveNotSupportedException ignored) {
+            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+}

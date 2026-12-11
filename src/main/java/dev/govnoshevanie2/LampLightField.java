@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
-/** Detached, worker-safe block-light propagation for powered lamps. */
+/** Detached, worker-safe extended light propagation. */
 public final class LampLightField {
     public static final int SOURCE_LEVEL = 200;
     private static final int SECTION_VOLUME = 4096;
@@ -29,22 +29,60 @@ public final class LampLightField {
 
     /** Containers must be detached copies; entries include loaded all-air sections. */
     public record Snapshot(Map<Long, PalettedContainer<BlockState>> sections,
-                           List<BlockPos> sources, int minY, int maxY) {
+                           List<BlockPos> sources, List<BlockPos> sunSources,
+                           List<BlockPos> moonSources, int minY, int maxY) {
+        public Snapshot(Map<Long, PalettedContainer<BlockState>> sections, List<BlockPos> sources, int minY, int maxY) {
+            this(sections, sources, List.of(), List.of(), minY, maxY);
+        }
         public Snapshot {
             sections = Map.copyOf(sections);
             sources = List.copyOf(sources);
+            sunSources = List.copyOf(sunSources);
+            moonSources = List.copyOf(moonSources);
             if (minY > maxY) throw new IllegalArgumentException("minY exceeds maxY");
         }
     }
 
-    /** Each included byte array has 4096 entries; levels are unsigned 0..200. */
-    public record Result(Map<Long, byte[]> levels, long elapsedNanos, int visited) {}
+    /** Each included byte array has 4096 entries; lamp levels may reach 200. */
+    public record Result(Map<Long, byte[]> levels, Map<Long, byte[]> skyLevels,
+                         Map<Long, byte[]> darkness, long elapsedNanos, int visited) {
+        public Result(Map<Long, byte[]> levels, long elapsedNanos, int visited) {
+            this(levels, Map.of(), Map.of(), elapsedNanos, visited);
+        }
+    }
 
     /**
      * Propagates through captured sections only. Cancellation returns {@code null};
      * callers must discard partial work and leave the currently published field intact.
      */
     public static Result solve(Snapshot snapshot, BooleanSupplier cancelled) {
+        long start = System.nanoTime();
+        Result lamps = solveField(snapshot, snapshot.sources(), SOURCE_LEVEL, 0, cancelled);
+        if (lamps == null) return null;
+        Result sun = solveField(snapshot, snapshot.sunSources(), 64, 1, cancelled);
+        if (sun == null) return null;
+        // Unit falloff yields a 64-block radius; the visible strength scales to 80.
+        Result moon = solveField(snapshot, snapshot.moonSources(), 64, 2, cancelled);
+        if (moon == null) return null;
+        return new Result(lamps.levels(), sun.levels(), scaleMoon(moon.levels()), System.nanoTime() - start,
+                lamps.visited() + sun.visited() + moon.visited());
+    }
+
+    private static Map<Long, byte[]> scaleMoon(Map<Long, byte[]> source) {
+        var result = new HashMap<Long, byte[]>(source.size());
+        source.forEach((section, input) -> {
+            byte[] output = new byte[input.length];
+            for (int i = 0; i < input.length; i++) {
+                int raw = Byte.toUnsignedInt(input[i]);
+                output[i] = (byte) ((raw * 80 + 63) / 64);
+            }
+            result.put(section, output);
+        });
+        return Map.copyOf(result);
+    }
+
+    private static Result solveField(Snapshot snapshot, List<BlockPos> sources, int sourceLevel,
+                                     int mode, BooleanSupplier cancelled) {
         Objects.requireNonNull(snapshot, "snapshot");
         Objects.requireNonNull(cancelled, "cancelled");
         long start = System.nanoTime();
@@ -52,7 +90,7 @@ public final class LampLightField {
         if (sectionCount > MAX_SECTIONS) {
             throw new IllegalArgumentException("lamp light snapshot has too many sections: " + sectionCount);
         }
-        if (sectionCount == 0 || snapshot.sources().isEmpty()) {
+        if (sectionCount == 0 || sources.isEmpty()) {
             return new Result(Map.of(), System.nanoTime() - start, 0);
         }
 
@@ -84,24 +122,24 @@ public final class LampLightField {
         IdentityHashMap<BlockState, IdentityHashMap<BlockState, byte[]>> occlusionCache = new IdentityHashMap<>();
         IntQueue[] buckets = new IntQueue[LEVEL_COUNT];
         int visited = 0;
-        for (int i = 0; i < snapshot.sources().size(); i++) {
+        for (int i = 0; i < sources.size(); i++) {
             if ((i & 4095) == 0 && isCancelled(cancelled)) return null;
-            BlockPos source = snapshot.sources().get(i);
+            BlockPos source = sources.get(i);
             if (source.getY() < snapshot.minY() || source.getY() > snapshot.maxY()) continue;
             int section = sectionIds.getOrDefault(SectionPos.asLong(source), -1);
             if (section < 0) continue;
             int local = localIndex(source.getX(), source.getY(), source.getZ());
             if (light[section] == null) light[section] = new byte[SECTION_VOLUME];
-            if (Byte.toUnsignedInt(light[section][local]) < SOURCE_LEVEL) {
+            if (Byte.toUnsignedInt(light[section][local]) < sourceLevel) {
                 if (light[section][local] == 0) visited++;
-                light[section][local] = (byte) SOURCE_LEVEL;
-                if (buckets[SOURCE_LEVEL] == null) buckets[SOURCE_LEVEL] = new IntQueue();
-                buckets[SOURCE_LEVEL].add((section << 12) | local);
+                light[section][local] = (byte) sourceLevel;
+                if (buckets[sourceLevel] == null) buckets[sourceLevel] = new IntQueue();
+                buckets[sourceLevel].add((section << 12) | local);
             }
         }
 
         long pops = 0;
-        for (int level = SOURCE_LEVEL; level > 0; level--) {
+        for (int level = sourceLevel; level > 0; level--) {
             IntQueue queue = buckets[level];
             if (queue == null) continue;
             while (!queue.isEmpty()) {
@@ -111,13 +149,21 @@ public final class LampLightField {
                 int local = encoded & 4095;
                 byte[] sourceLevels = light[section];
                 if (Byte.toUnsignedInt(sourceLevels[local]) != level) continue;
-                if (level <= 1) continue;
+                if (level <= 1 && mode == 0) continue;
                 BlockState sourceState = stateAt(containers[section], local);
                 int x = local & 15;
                 int z = (local >>> 4) & 15;
                 int y = (local >>> 8) & 15;
                 for (int d = 0; d < DIRECTIONS.length; d++) {
                     Direction direction = DIRECTIONS[d];
+                    int cost;
+                    if (mode == 0) {
+                        cost = 1;
+                    } else if (direction == Direction.DOWN) {
+                        cost = 0;
+                    } else {
+                        cost = 1;
+                    }
                     int nextLocal;
                     int nextSection = section;
                     switch (d) {
@@ -129,18 +175,19 @@ public final class LampLightField {
                         default -> { if (x == 15) { nextSection = adjacent[section * 6 + 5]; nextLocal = local - 15; } else nextLocal = local + 1; }
                     }
                     if (nextSection < 0) continue;
-                    byte[] existing = light[nextSection];
-                    if (existing != null && Byte.toUnsignedInt(existing[nextLocal]) >= level - 1) continue;
                     int worldY = (SectionPos.y(keys[nextSection]) << 4) + (nextLocal >>> 8);
                     if (worldY < snapshot.minY() || worldY > snapshot.maxY()) continue;
 
                     BlockState destinationState = stateAt(containers[nextSection], nextLocal);
-                    int attenuation = Math.max(1, destinationState.getLightDampening());
+                    int opacity = Math.max(1, destinationState.getLightDampening());
                     // Vanilla light cannot enter a fully opaque block; high lamp values do
                     // not turn opaque stone into a merely 15-level attenuator.
-                    if (attenuation >= 15) continue;
+                    if (opacity >= 15) continue;
                     if (isFaceOccluded(sourceState, destinationState, direction, occlusionCache)) continue;
-                    int nextLevel = level - attenuation;
+                    if (mode == 0 || direction != Direction.DOWN) cost = opacity;
+                    int nextLevel = level - cost;
+                    byte[] existing = light[nextSection];
+                    if (existing != null && Byte.toUnsignedInt(existing[nextLocal]) >= nextLevel) continue;
                     if (nextLevel <= 0) continue;
                     byte[] destinationLevels = light[nextSection];
                     if (destinationLevels == null) light[nextSection] = destinationLevels = new byte[SECTION_VOLUME];

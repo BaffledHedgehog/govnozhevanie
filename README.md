@@ -1,5 +1,32 @@
 # Разработка Govnoshevanie2
 
+## Phantom pickaxe and sky blocks
+
+`phantom_pickaxe` uses three phantom pearls and two breeze rods. Holding attack
+mines one sky object in 60 ticks and consumes one of its 67 durability points.
+It cannot break real blocks. A recipient-only, invisible level-zero light target
+provides native held-mining input; it never changes the server world or collision.
+Leaving, changing dimensions, looking away or releasing attack clears the target.
+
+Sun and moon drops appear 200 blocks along the view direction. Mining a body
+hides it for every viewer until the next day/night phase; that state survives a
+restart. Other upward views yield day/night sky or End sky; horizontal/downward
+empty views yield a stackable, transparent air item four blocks away. Air cannot
+place a block. Sky decoration has zero hardness and blast resistance.
+
+Sun cubes add strength-64 skylight with free downward propagation. Moon cubes
+subtract up to 80 light over the same horizontal reach. Native light and the
+unclamped extended sources compose before the final 0–15 packet clamp, so an
+electric lamp can overpower a moon. Computation stays on the bounded lighting
+worker, with no chunk generation. All five cubes use Polymer block states;
+target states provide a final allocation fallback after the existing compact
+beehive and note-family pools.
+
+The resource pack applies celestial cracks/hiding through private font markers,
+an exact depth-bit prefix plus RGB signature, and a post pass before the existing laser bloom. Ordinary scene
+pixels retain their RGBA. Day/night sky materials sample visible native sky;
+the opposite time uses an approximate sky and native celestial sprites.
+
 ## Фантомный бур и связные бочки
 
 `phantom_miner_core` добывает блоки в такой же области, как буровое ядро,

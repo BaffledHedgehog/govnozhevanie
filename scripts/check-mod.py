@@ -648,6 +648,12 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             or barrel_entry.get("modifier") != {"type": "minecraft:copy_components", "source": "block_entity", "include": ["minecraft:custom_name"]}
             or "conditions" in barrel_pool or "functions" in barrel_entry):
         errors.append("Linked barrel loot must preserve names using native 26.3 condition/modifier fields")
+    phantom = json.loads(archive.read("data/govnoshevanie2/advancement/recipes/phantom_pickaxe.json"))
+    if (phantom.get("rewards", {}).get("recipes") != ["govnoshevanie2:phantom_pickaxe"]
+            or phantom.get("requirements") != [["has_phantom_pearl", "has_breeze_rod"], ["refresh"]]
+            or phantom.get("criteria", {}).get("refresh", {}).get("trigger") != "minecraft:tick"):
+        errors.append("Phantom pickaxe must unlock from either crafting material with a tick refresh")
+    expected.discard("govnoshevanie2:phantom_pickaxe")
     awarded = set(advancement.get("rewards", {}).get("recipes", []))
     if awarded != expected:
         errors.append("Recipe book does not unlock every custom crafting recipe")
@@ -909,9 +915,18 @@ def main() -> int:
         for name in sorted(names):
             if name.endswith(".json"):
                 try:
-                    json.loads(archive.read(name))
+                    document = json.loads(archive.read(name))
+                    if name.startswith("assets/") and "/font/" in name:
+                        for provider in document.get("providers", []):
+                            file = provider.get("file", "")
+                            if provider.get("type", "").removeprefix("minecraft:") == "bitmap" and file.startswith("govnoshevanie2:"):
+                                texture = "assets/" + file.replace(":", "/textures/", 1)
+                                if texture not in names:
+                                    errors.append(f"Font bitmap references missing texture: {name} -> {texture}")
                 except (ValueError, UnicodeDecodeError) as exc:
                     errors.append(f"{name}: {exc}")
+            if name.endswith(".vsh") and re.search(r"\bgl_VertexID\b", archive.read(name).decode("utf-8")):
+                errors.append(f"26.3 shaders require gl_VertexIndex: {name}")
             parts = name.split("/")
             if (len(parts) > 2 and parts[0] == "data" and parts[2] in
                     ("recipes", "loot_tables", "configured_feature", "block_tags", "advancements")):

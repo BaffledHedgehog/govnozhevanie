@@ -173,6 +173,20 @@ public final class Content {
             p.strength(5, 1200).sound(SoundType.METAL), "steel_block"));
     public static final Item STEEL_BLOCK_ITEM = blockItem("steel_block", STEEL_BLOCK);
     public static final Block ELECTRIC_LAMP = block("electric_lamp", p -> new ElectricLampBlock(p.strength(3).sound(SoundType.GLASS)));
+    public static final Block SUN_BLOCK = block("sun_block", p -> new TexturedBlock(p.strength(1.5F).sound(SoundType.STONE), "sun_block"));
+    public static final Block MOON_BLOCK = block("moon_block", p -> new TexturedBlock(p.strength(1.5F).sound(SoundType.STONE), "moon_block"));
+    public static final Block END_SKY_BLOCK = block("end_sky_block", p -> new TexturedBlock(p.strength(0).sound(SoundType.STONE), "end_sky_block"));
+    public static final Block DAY_SKY_BLOCK = block("day_sky_block", p -> new TexturedBlock(p.strength(0).sound(SoundType.STONE), "day_sky_block"));
+    public static final Block NIGHT_SKY_BLOCK = block("night_sky_block", p -> new TexturedBlock(p.strength(0).sound(SoundType.STONE), "night_sky_block"));
+    public static final Item SUN_BLOCK_ITEM = blockItem("sun_block", SUN_BLOCK);
+    public static final Item MOON_BLOCK_ITEM = blockItem("moon_block", MOON_BLOCK);
+    public static final Item END_SKY_BLOCK_ITEM = blockItem("end_sky_block", END_SKY_BLOCK);
+    public static final Item DAY_SKY_BLOCK_ITEM = blockItem("day_sky_block", DAY_SKY_BLOCK);
+    public static final Item NIGHT_SKY_BLOCK_ITEM = blockItem("night_sky_block", NIGHT_SKY_BLOCK);
+    public static final Item AIR_BLOCK_ITEM = item("air_block", p -> new SimplePolymerItem(p, Items.PAPER, true));
+    public static final Item PHANTOM_PICKAXE = item("phantom_pickaxe", p -> new PhantomPickaxeItem(withDescriptions(p,
+            "item.govnoshevanie2.phantom_pickaxe.description", "item.govnoshevanie2.phantom_pickaxe.description.2",
+            "item.govnoshevanie2.phantom_pickaxe.description.3")));
     public static final Item ELECTRIC_LAMP_ITEM = blockItem("electric_lamp", ELECTRIC_LAMP,
             "block.govnoshevanie2.electric_lamp.description", "block.govnoshevanie2.electric_lamp.description.2");
     public static final Item CIRCULAR_SAW_BLADE = simpleItem("circular_saw_blade");

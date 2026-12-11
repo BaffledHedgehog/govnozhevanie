@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "checks": [
+    "fixture overworld has native skylight",
+    "temporary fixture position is original air with no block entity: BlockPos{x=8, y=300, z=8}",
+    "temporary fixture position is original air with no block entity: BlockPos{x=8, y=200, z=8}",
+    "temporary fixture position is original air with no block entity: BlockPos{x=8, y=199, z=8}",
+    "native block light starts at zero at the sample point",
+    "sun field reaches the point 100 blocks below and composes into sky brightness",
+    "sun sky field is encoded in the outgoing native light packet",
+    "moon does not add block light",
+    "native block light stays zero under moon darkness",
+    "strength 80 moon darkness subtracts both native light channels",
+    "moon darkness is subtracted from both outgoing native packet channels",
+    "unclamped +200 lamp field overpowers moon darkness",
+    "positive block light wins after moon subtraction and client clamp",
+    "unclamped lamp strength is applied before moon subtraction in block packets",
+    "turning the lamp off restores darkness in both composed channels",
+    "lamp overlay leaves native block light unchanged",
+    "removing the moon restores the original native block and sky fields",
+    "removing the moon restores native composed brightness",
+    "removing the moon restores native packet channels",
+    "detached falloff checks completed",
+    "detached sun/moon radius and free-down checks: []"
+  ],
+  "metrics": {
+    "native_sky_before": 15,
+    "sun_field_at_100_down": 64,
+    "moon_darkness_at_100_down": 80,
+    "lamp_field_at_point": 199,
+    "detached_visited": 452416,
+    "detached_solve_ms": 494.9625
+  },
+  "error": "",
+  "ticks": 101,
+  "tested_mod_sha256": "06939d4db372d7fdf0705aa47fa8ab2339618c8f70849a91dcbe62de2faca432",
+  "world_and_ledger_saved": true
+}

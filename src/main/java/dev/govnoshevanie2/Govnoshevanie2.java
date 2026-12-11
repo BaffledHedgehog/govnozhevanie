@@ -59,6 +59,8 @@ public final class Govnoshevanie2 implements ModInitializer {
         PackagerItem.initialize();
         CopperNetworks.initialize();
         ElectricLamps.initialize();
+        PhantomMining.initialize();
+        PhantomSkyPresentation.initialize();
         ExplosionAbsorption.initialize();
         LaserExchangers.initialize();
         LinkedBarrels.initialize();

@@ -34,7 +34,12 @@ vec4 calculateFinalColor(vec4 color) {
 }
 
 void main() {
-    vec4 color = (UseRgss == 1 ? sampleRGSS(Sampler0, texCoord0, 1.0f / TextureSize) : sampleNearest(Sampler0, texCoord0, 1.0f / TextureSize)) * vertexColor;
+    vec4 texel = UseRgss == 1 ? sampleRGSS(Sampler0, texCoord0, 1.0f / TextureSize)
+                              : sampleNearest(Sampler0, texCoord0, 1.0f / TextureSize);
+    ivec3 materialMarker = ivec3(round(texel.rgb * 255.0));
+    bool daySkyMarker = all(lessThanEqual(abs(materialMarker - ivec3(231, 17, 193)), ivec3(1)));
+    bool nightSkyMarker = all(lessThanEqual(abs(materialMarker - ivec3(17, 231, 193)), ivec3(1)));
+    vec4 color = texel * vertexColor;
     #ifndef OIT_ALPHA_ONLY
     color = mix(FogColor * vec4(1, 1, 1, color.a), color, chunkVisibility);
     #endif
@@ -49,5 +54,8 @@ void main() {
     #else
     fragColor = calculateFinalColor(color);
     fragColor = laser_unmark_ordinary_color(fragColor);
+    vec2 faceUv = fract(texCoord0 * TextureSize / 16.0);
+    if (daySkyMarker) fragColor = vec4(229.0 / 255.0, faceUv, 253.0 / 255.0);
+    else if (nightSkyMarker) fragColor = vec4(230.0 / 255.0, faceUv, 253.0 / 255.0);
     #endif
 }

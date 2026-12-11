@@ -1477,5 +1477,16 @@
   "item.govnoshevanie2.advanced_helmet.transfer_chance": "Шанс переноса урона: 3%.",
   "item.govnoshevanie2.advanced_chestplate.transfer_chance": "Шанс переноса урона: 8%.",
   "item.govnoshevanie2.advanced_leggings.transfer_chance": "Шанс переноса урона: 7%.",
-  "item.govnoshevanie2.advanced_boots.transfer_chance": "Шанс переноса урона: 2%."
+  "item.govnoshevanie2.advanced_boots.transfer_chance": "Шанс переноса урона: 2%.",
+  "item.govnoshevanie2.phantom_pickaxe": "Фантомная кирка",
+  "item.govnoshevanie2.phantom_pickaxe.description": "Может добыть:",
+  "item.govnoshevanie2.phantom_pickaxe.description.2": "Солнце, Луна, Воздух, Блок дня, Блок ночи,",
+  "item.govnoshevanie2.phantom_pickaxe.description.3": "Небо Энда",
+  "block.govnoshevanie2.sun_block": "Блок солнца",
+  "block.govnoshevanie2.moon_block": "Блок луны",
+  "block.govnoshevanie2.end_sky_block": "Блок неба Края",
+  "block.govnoshevanie2.day_sky_block": "Блок дневного неба",
+  "block.govnoshevanie2.night_sky_block": "Блок ночного неба",
+  "item.govnoshevanie2.air_block": "Блок Воздуха",
+  "block.govnoshevanie2.air_block": "Блок Воздуха"
 }

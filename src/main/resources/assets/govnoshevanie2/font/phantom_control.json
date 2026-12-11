@@ -1,0 +1,11 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "govnoshevanie2:font/phantom_control.png",
+      "ascent": 2,
+      "height": 2,
+      "chars": ["\ue200"]
+    }
+  ]
+}

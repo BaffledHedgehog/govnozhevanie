@@ -1,0 +1,331 @@
+package dev.govnoshevanie2;
+
+import com.google.gson.GsonBuilder;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.clock.WorldClock;
+import net.minecraft.world.clock.WorldClocks;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** Reversible fixture for native held-input phantom mining and the sky shader. */
+public final class PhantomSkyVisualFixture implements ModInitializer {
+    private static final String PLAYER_NAME = "GV2PhantomSky";
+    private static final Path WORK = Path.of(System.getProperty("gv2.phantomSkyWork"));
+    private static final int CHUNK_X = 0, CHUNK_Z = 0;
+    private static final BlockPos PLAYER_FLOOR = new BlockPos(8, 279, 8);
+    private static final BlockPos[] DISPLAY = {
+            new BlockPos(5, 281, 13), new BlockPos(6, 281, 13), new BlockPos(7, 281, 13),
+            new BlockPos(8, 281, 13), new BlockPos(9, 281, 13), new BlockPos(10, 281, 13),
+            new BlockPos(11, 281, 13), new BlockPos(4, 281, 15), new BlockPos(5, 281, 15),
+            new BlockPos(4, 281, 14), new BlockPos(5, 281, 14)
+    };
+
+    private final Map<BlockPos, BlockState> originalBlocks = new LinkedHashMap<>();
+    private final List<ItemStack> originalInventory = new ArrayList<>();
+    private final List<Long> newlyForced = new ArrayList<>();
+    private ServerLevel world;
+    private MinecraftServer server;
+    private ServerPlayer player;
+    private net.minecraft.core.Holder<WorldClock> clock;
+    private Vec3 oldPosition;
+    private ServerLevel oldLevel;
+    private GameType oldGameMode;
+    private float oldYaw, oldPitch;
+    private long oldTime, testDay;
+    private boolean oldInvulnerable, oldNoGravity;
+    private boolean worldChanged, playerChanged, cleaned, cleanupSucceeded, done;
+    private int age, stage, stageAge;
+    private String phase = "starting";
+    private boolean sunCompleted, moonCompleted;
+
+    @Override public void onInitialize() {
+        eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils.addModAssets("phantom_sky_visual_fixture");
+        ServerLifecycleEvents.SERVER_STARTED.register(started -> {
+            server = started;
+            world = server.overworld();
+            clock = world.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK)
+                    .getOrThrow(WorldClocks.OVERWORLD);
+            oldTime = world.getDefaultClockTime();
+            testDay = (Math.floorDiv(oldTime, 24_000L) + 1) * 24_000L;
+            try {
+                Files.createDirectories(WORK);
+                for (String file : List.of("phase.json", "command.txt", "result.json", "server-result.json"))
+                    Files.deleteIfExists(WORK.resolve(file));
+                setPhase("waiting");
+                long key = new ChunkPos(CHUNK_X, CHUNK_Z).pack();
+                if (!world.getForceLoadedChunks().contains(key)) {
+                    newlyForced.add(key);
+                    world.setChunkForced(CHUNK_X, CHUNK_Z, true);
+                }
+                world.getChunk(CHUNK_X, CHUNK_Z);
+                System.out.println("GV2_PHANTOM_SKY waiting_for=" + PLAYER_NAME);
+            } catch (Throwable failure) { fail(failure); }
+        });
+        ServerTickEvents.END_SERVER_TICK.register(this::tick);
+        ServerLifecycleEvents.SERVER_STOPPING.register(stopping -> {
+            if (stopping == server) {
+                if (!done) fail(new IllegalStateException("server stopped before fixture completion"));
+                cleanup();
+            }
+        });
+    }
+
+    private void tick(MinecraftServer tickingServer) {
+        if (done || tickingServer != server) return;
+        if (++age > 4_800) { fail(new IllegalStateException("fixture timeout at stage=" + stage + " phase=" + phase)); return; }
+        try {
+            if (Files.exists(WORK.resolve("result.json"))) {
+                var result = com.google.gson.JsonParser.parseString(Files.readString(WORK.resolve("result.json"))).getAsJsonObject();
+                if (!result.get("passed").getAsBoolean()) throw new AssertionError("private client failed: " + result);
+            }
+            if (stage == 0) {
+                if (player == null) player = server.getPlayerList().getPlayerByName(PLAYER_NAME);
+                if (player == null || !player.connection.hasClientLoaded()) return;
+                setup();
+                setPhase("markers");
+                stage = 1;
+                return;
+            }
+            if (consumeCommand("sun")) {
+                setClock(testDay + 6_000);
+                player.setGameMode(GameType.SURVIVAL);
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new ItemStack(Content.PHANTOM_PICKAXE));
+                aimStraightUp();
+                require(PhantomMining.target(player) == PhantomMining.Kind.SUN,
+                        "noon view selects the sun before mining");
+                stageAge = 0;
+                setPhase("sun_ready");
+                stage = 2;
+                return;
+            }
+            if (stage == 2) {
+                stageAge++;
+                if (player.getMainHandItem().getDamageValue() == 1 && PhantomMining.sunHidden(world)) {
+                    sunCompleted = true;
+                    setPhase("sun_complete");
+                    stage = 3;
+                    stageAge = 0;
+                    return;
+                }
+                if (stageAge > 180) throw new AssertionError("held client input did not mine sun within 180 ticks; damage="
+                        + player.getMainHandItem().getDamageValue() + " target=" + PhantomMining.target(player));
+                return;
+            }
+            if (stage == 3 && consumeCommand("sun_after")) {
+                setClock(testDay + 18_000);
+                require(!PhantomMining.sunHidden(world), "sun hidden state resets at night");
+                aimAtCelestial(true);
+                require(PhantomMining.target(player) == PhantomMining.Kind.MOON,
+                        "night view selects the moon after sun mining");
+                setPhase("sun_return_night");
+                stage = 4;
+                return;
+            }
+            if (stage == 4 && consumeCommand("moon")) {
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        player.getMainHandItem().copy());
+                require(PhantomMining.target(player) == PhantomMining.Kind.MOON,
+                        "moon remains the selected target before mining");
+                stageAge = 0;
+                setPhase("moon_ready");
+                stage = 5;
+                return;
+            }
+            if (stage == 5) {
+                stageAge++;
+                if (player.getMainHandItem().getDamageValue() == 2 && PhantomMining.moonHidden(world)) {
+                    moonCompleted = true;
+                    setPhase("moon_complete");
+                    stage = 6;
+                    return;
+                }
+                if (stageAge > 180) throw new AssertionError("held client input did not mine moon within 180 ticks; damage="
+                        + player.getMainHandItem().getDamageValue() + " target=" + PhantomMining.target(player));
+                return;
+            }
+            if (stage == 6 && consumeCommand("moon_after")) {
+                setClock(testDay + 24_000);
+                require(!PhantomMining.moonHidden(world), "moon hidden state resets on the following day");
+                setPhase("moon_return_day");
+                stage = 7;
+                return;
+            }
+            if (stage == 7 && consumeCommand("finish")) {
+                var clientResult = com.google.gson.JsonParser.parseString(
+                        Files.readString(WORK.resolve("result.json"))).getAsJsonObject();
+                require(clientResult.get("passed").getAsBoolean(), "vanilla client completed all captures and input checks");
+                done = true;
+                cleanup();
+                boolean chunksRestored = newlyForced.stream().noneMatch(world.getForceLoadedChunks()::contains);
+                var report = new LinkedHashMap<String, Object>();
+                report.put("passed", cleanupSucceeded && chunksRestored && sunCompleted && moonCompleted);
+                report.put("native_sun_mining", sunCompleted);
+                report.put("native_moon_mining", moonCompleted);
+                report.put("sun_durability", 1);
+                report.put("moon_durability", 2);
+                report.put("sun_return_at_night", true);
+                report.put("moon_return_next_day", true);
+                report.put("forced_chunks_restored", chunksRestored);
+                report.put("world_and_player_restored", cleanupSucceeded);
+                report.put("client", clientResult);
+                Files.writeString(WORK.resolve("server-result.json"),
+                        new GsonBuilder().setPrettyPrinting().create().toJson(report));
+                System.out.println("GV2_PHANTOM_SKY passed=" + (cleanupSucceeded && chunksRestored));
+            }
+        } catch (Throwable failure) { fail(failure); }
+    }
+
+    private void setup() throws Exception {
+        oldPosition = player.position(); oldLevel = (ServerLevel) player.level();
+        oldYaw = player.getYRot(); oldPitch = player.getXRot(); oldGameMode = player.gameMode.getGameModeForPlayer();
+        oldInvulnerable = player.isPermanentlyInvulnerable(); oldNoGravity = player.isNoGravity();
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++)
+            originalInventory.add(player.getInventory().getItem(i).copy());
+        playerChanged = true;
+        player.stopUsingItem();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setPermanentlyInvulnerable(true);
+
+        var fixtureBlocks = new LinkedHashMap<BlockPos, BlockState>();
+        for (int x = 5; x <= 11; x++) fixtureBlocks.put(new BlockPos(x, 278, 8), Blocks.STONE.defaultBlockState());
+        fixtureBlocks.put(PLAYER_FLOOR, Blocks.STONE.defaultBlockState());
+        fixtureBlocks.put(DISPLAY[0], Content.SUN_BLOCK.defaultBlockState());
+        fixtureBlocks.put(DISPLAY[1], Content.MOON_BLOCK.defaultBlockState());
+        fixtureBlocks.put(DISPLAY[2], Content.END_SKY_BLOCK.defaultBlockState());
+        fixtureBlocks.put(DISPLAY[3], Content.DAY_SKY_BLOCK.defaultBlockState());
+        fixtureBlocks.put(DISPLAY[4], Content.NIGHT_SKY_BLOCK.defaultBlockState());
+        fixtureBlocks.put(DISPLAY[5], net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+                net.minecraft.resources.Identifier.withDefaultNamespace("red_concrete")).defaultBlockState());
+        fixtureBlocks.put(DISPLAY[6], Blocks.REDSTONE_BLOCK.defaultBlockState());
+        fixtureBlocks.put(DISPLAY[7], Content.DAY_SKY_BLOCK.defaultBlockState());
+        fixtureBlocks.put(DISPLAY[8], Content.NIGHT_SKY_BLOCK.defaultBlockState());
+        fixtureBlocks.put(DISPLAY[9], Blocks.STONE.defaultBlockState());
+        fixtureBlocks.put(DISPLAY[10], Blocks.STONE.defaultBlockState());
+        for (var entry : fixtureBlocks.entrySet()) {
+            BlockPos pos = entry.getKey();
+            if (world.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null)
+                throw new IllegalStateException("fixture chunk is not loaded: " + pos);
+            if (!world.getBlockState(pos).isAir() || world.getBlockEntity(pos) != null)
+                throw new IllegalStateException("fixture position is occupied: " + pos);
+            originalBlocks.put(pos.immutable(), world.getBlockState(pos));
+        }
+        worldChanged = true;
+        fixtureBlocks.forEach(this::put);
+        player.teleportTo(world, 8.5, 280, 8.5, Set.of(), 0, 0, false);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.setNoGravity(true);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new ItemStack(Content.PHANTOM_PICKAXE));
+        System.out.println("GV2_PHANTOM_SKY scene_ready");
+    }
+
+    private void aimStraightUp() {
+        player.teleportTo(world, 8.5, 280, 8.5, Set.of(), 0, -90, false);
+        player.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private void aimAtCelestial(boolean moon) {
+        Vec3 body = PhantomMining.celestialDirection(player, moon);
+        float yaw = (float) Math.toDegrees(Math.atan2(-body.x, body.z));
+        float pitch = (float) Math.toDegrees(Math.asin(Math.clamp(-body.y, -1.0, 1.0)));
+        player.teleportTo(world, 8.5, 280, 8.5, Set.of(), yaw, pitch, false);
+        player.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private void setClock(long value) {
+        world.clockManager().setTotalTicks(clock, value);
+        if (player != null) player.connection.send(world.clockManager().createFullSyncPacket());
+    }
+
+    private void put(BlockPos pos, BlockState state) { world.setBlock(pos, state, Block.UPDATE_CLIENTS); }
+
+    private boolean consumeCommand(String expected) throws Exception {
+        Path command = WORK.resolve("command.txt");
+        if (!Files.exists(command)) return false;
+        String value = Files.readString(command).trim();
+        if (value.equals("fail")) throw new IllegalStateException("client probe reported failure");
+        if (!expected.equals(value)) return false;
+        Files.deleteIfExists(command);
+        return true;
+    }
+
+    private void setPhase(String value) throws Exception {
+        phase = value;
+        Path temporary = WORK.resolve("phase.json.tmp");
+        Files.writeString(temporary, new GsonBuilder().create().toJson(Map.of("phase", value)));
+        Files.move(temporary, WORK.resolve("phase.json"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    private void require(boolean valid, String message) {
+        if (!valid) throw new AssertionError(message);
+        System.out.println("GV2_PHANTOM_SKY check=" + message);
+    }
+
+    private void fail(Throwable failure) {
+        if (done) return;
+        done = true;
+        System.err.println("GV2_PHANTOM_SKY failed=" + failure);
+        try {
+            setPhase("failed");
+            Files.writeString(WORK.resolve("server-result.json"), new GsonBuilder().setPrettyPrinting().create()
+                    .toJson(Map.of("passed", false, "error", failure.toString(), "stage", stage, "phase", phase)));
+        } catch (Exception writeFailure) { failure.addSuppressed(writeFailure); }
+        cleanup();
+    }
+
+    private void cleanup() {
+        if (cleaned || world == null) return;
+        cleaned = true;
+        boolean restored = true;
+        try {
+            if (player != null && player.isAlive() && oldPosition != null) {
+                player.stopUsingItem();
+                player.setPermanentlyInvulnerable(oldInvulnerable);
+                player.setNoGravity(oldNoGravity);
+                if (oldGameMode != null) player.setGameMode(oldGameMode);
+                player.getInventory().clearContent();
+                for (int i = 0; i < originalInventory.size(); i++)
+                    player.getInventory().setItem(i, originalInventory.get(i));
+                player.teleportTo(oldLevel, oldPosition.x, oldPosition.y, oldPosition.z,
+                        Set.of(), oldYaw, oldPitch, false);
+                player.setDeltaMovement(Vec3.ZERO);
+                player.onUpdateAbilities();
+            }
+            if (worldChanged) for (var entry : originalBlocks.entrySet())
+                world.setBlock(entry.getKey(), entry.getValue(), Block.UPDATE_ALL);
+            setClock(oldTime);
+            PhantomMining.sunHidden(world);
+            PhantomMining.moonHidden(world);
+        } catch (Throwable failure) {
+            restored = false;
+            System.err.println("GV2_PHANTOM_SKY cleanup_failed=" + failure);
+        } finally {
+            for (long key : newlyForced) world.setChunkForced(ChunkPos.getX(key), ChunkPos.getZ(key), false);
+            System.out.println("GV2_PHANTOM_SKY cleaned");
+        }
+        cleanupSucceeded = restored;
+    }
+}

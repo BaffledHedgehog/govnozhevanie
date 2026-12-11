@@ -1,0 +1,190 @@
+package dev.govnoshevanie2;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import eu.pb4.polymer.core.api.block.PolymerBlockUtils;
+import net.fabricmc.fabric.api.event.lifecycle.v1.*;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContextProvider;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.*;
+import net.minecraft.server.level.*;
+import net.minecraft.sounds.*;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.saveddata.*;
+import net.minecraft.world.phys.*;
+import org.joml.Vector3f;
+import java.util.*;
+
+/** Native held-mining input against one recipient-only, collision-free light-zero target. */
+public final class PhantomMining {
+    static final int MINE_TICKS=60;
+    public enum Kind {
+        NONE(0),SUN(1),MOON(2),AIR(3),END(4),DAY(5),NIGHT(6);
+        final int id;Kind(int id){this.id=id;}
+        Item item(){return switch(this){case SUN->Content.SUN_BLOCK_ITEM;case MOON->Content.MOON_BLOCK_ITEM;
+            case AIR->Content.AIR_BLOCK_ITEM;case END->Content.END_SKY_BLOCK_ITEM;case DAY->Content.DAY_SKY_BLOCK_ITEM;
+            case NIGHT->Content.NIGHT_SKY_BLOCK_ITEM;default->Items.AIR;};}
+    }
+    private static final Map<ServerPlayer,Session> PLAYERS=new IdentityHashMap<>();
+    private static final Map<ServerLevel,SkyData> SKIES=new IdentityHashMap<>();
+    private static final class Session {
+        final ServerLevel level;BlockPos proxy;Kind kind=Kind.NONE;long started,lastPunch,lastRefresh;boolean mining,clientStarted;
+        int stage=-1;WorldEffect cracks;eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement crackModel;
+        Session(ServerLevel level){this.level=level;}
+    }
+    private static final class SkyData extends SavedData {
+        long sunPhase=Long.MIN_VALUE,moonPhase=Long.MIN_VALUE;
+        private static final Codec<SkyData> CODEC=RecordCodecBuilder.create(i->i.group(
+                Codec.LONG.optionalFieldOf("sun_phase",Long.MIN_VALUE).forGetter(d->d.sunPhase),
+                Codec.LONG.optionalFieldOf("moon_phase",Long.MIN_VALUE).forGetter(d->d.moonPhase)
+        ).apply(i,(sun,moon)->{var d=new SkyData();d.sunPhase=sun;d.moonPhase=moon;return d;}));
+        static final SavedDataType<SkyData> TYPE=new SavedDataType<>(Govnoshevanie2.id("phantom_sky"),SkyData::new,CODEC,DataFixTypes.LEVEL);
+    }
+    private PhantomMining(){}
+    public static void initialize(){
+        ServerTickEvents.END_SERVER_TICK.register(server->{
+            for(var player:server.getPlayerList().getPlayers())tick(player);
+        });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->clear(handler.player,false));
+        ServerLifecycleEvents.SERVER_STOPPING.register(server->{for(var player:List.copyOf(PLAYERS.keySet()))clear(player,true);});
+        ServerLifecycleEvents.SERVER_STOPPED.register(server->{PLAYERS.clear();SKIES.clear();});
+    }
+    private static SkyData sky(ServerLevel level){return SKIES.computeIfAbsent(level,l->l.getDataStorage().computeIfAbsent(SkyData.TYPE));}
+    private static long phase(ServerLevel level){return Math.floorDiv(level.getDefaultClockTime(),12000);}
+    private static SkyData activeSky(ServerLevel level){
+        var data=sky(level);long phase=phase(level);boolean changed=false;
+        if(data.sunPhase!=Long.MIN_VALUE && data.sunPhase!=phase){data.sunPhase=Long.MIN_VALUE;changed=true;}
+        if(data.moonPhase!=Long.MIN_VALUE && data.moonPhase!=phase){data.moonPhase=Long.MIN_VALUE;changed=true;}
+        if(changed)data.setDirty();return data;
+    }
+    static boolean sunHidden(ServerLevel level){return level.dimension()==Level.OVERWORLD && activeSky(level).sunPhase==phase(level);}
+    static boolean moonHidden(ServerLevel level){return level.dimension()==Level.OVERWORLD && activeSky(level).moonPhase==phase(level);}
+    static Vec3 celestialDirection(ServerPlayer player,boolean moon){
+        double radians=Math.toRadians(player.level().environmentAttributes().getValue(moon?EnvironmentAttributes.MOON_ANGLE:EnvironmentAttributes.SUN_ANGLE,player.getEyePosition()));
+        return new Vec3(-Math.sin(radians),Math.cos(radians),0);
+    }
+    private static boolean pointsAt(Vec3 look,Vec3 body,double halfSize){
+        double forward=look.dot(body);if(body.y<=.0001 || forward<=0)return false;
+        var vertical=new Vec3(body.y,-body.x,0);
+        return Math.abs(look.z/forward)<=halfSize && Math.abs(look.dot(vertical)/forward)<=halfSize;
+    }
+    static Kind target(ServerPlayer player){
+        var world=player.level();var eye=player.getEyePosition();var look=player.getLookAngle();
+        double length=LoadedRay.loadedDistance(world,eye,look,200);
+        if(length<=0)return Kind.NONE;
+        var hit=world.clip(new ClipContext(eye,eye.add(look.scale(length)),ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,player));
+        if(hit.getType()==HitResult.Type.BLOCK)return Kind.NONE;
+        if(world.dimension()==Level.OVERWORLD){
+            if(!sunHidden(world)&&pointsAt(look,celestialDirection(player,false),.3))return Kind.SUN;
+            if(!moonHidden(world)&&pointsAt(look,celestialDirection(player,true),.2))return Kind.MOON;
+            if(look.y>0)return Math.floorMod(world.getDefaultClockTime(),24000)<12000?Kind.DAY:Kind.NIGHT;
+        }else if(world.dimension()==Level.END && look.y>0)return Kind.END;
+        return Kind.AIR;
+    }
+    public static void punch(ServerPlayer player){
+        if(!player.getMainHandItem().is(Content.PHANTOM_PICKAXE) || player.isSpectator() || !player.getAbilities().mayBuild)return;
+        var state=PLAYERS.computeIfAbsent(player,p->new Session(p.level()));
+        if(state.level!=player.level()){clear(player,false);return;}
+        state.lastPunch=player.level().getGameTime();
+        if(state.proxy==null)installProxy(player,state);
+        // A native air punch adds a ten-tick client miss delay before it can
+        // start hitting the arriving proxy. Count from that first punch.
+        if(state.proxy!=null && !state.mining){
+            var kind=target(player);
+            if(kind!=Kind.NONE){state.kind=kind;state.started=state.lastPunch;state.mining=true;}
+        }
+    }
+    /** Returns true only for native break actions; inventory/drop actions keep their normal path. */
+    public static boolean action(ServerPlayer player,ServerboundPlayerActionPacket packet){
+        var action=packet.getAction();
+        if(action!=ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK && action!=ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK
+                && action!=ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK)return false;
+        if(!player.getMainHandItem().is(Content.PHANTOM_PICKAXE))return false;
+        player.connection.ackBlockChangesUpTo(packet.getSequence());
+        if(!player.getAbilities().mayBuild || player.isSpectator())return true;
+        double reach=player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE)+1;
+        if(player.getEyePosition().distanceToSqr(Vec3.atCenterOf(packet.getPos()))>reach*reach)return true;
+        var state=PLAYERS.get(player);
+        if(state!=null && state.level==player.level() && packet.getPos().equals(state.proxy)){
+            if(action==ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK){
+                state.clientStarted=true;
+                var kind=target(player);
+                if(kind!=Kind.NONE){if(!state.mining || state.kind!=kind){state.started=player.level().getGameTime();state.stage=-1;}state.kind=kind;state.mining=true;state.lastPunch=player.level().getGameTime();}
+            }else if(action==ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK){clear(player,true);return true;}
+            sendProxy(player,state);
+        }else restore(player,packet.getPos());
+        return true;
+    }
+    static void tick(ServerPlayer player){
+        var world=player.level();var state=PLAYERS.get(player);long now=world.getGameTime();
+        if(state!=null){
+            if(state.level!=world || !player.isAlive() || player.isSpectator() || !player.getAbilities().mayBuild || !player.getMainHandItem().is(Content.PHANTOM_PICKAXE)){
+                clear(player,state.level==world);state=null;
+            }else if(now-state.lastPunch>25){clear(player,true);state=null;}
+            else if(state.proxy!=null){
+                var desired=BlockPos.containing(player.getEyePosition().add(player.getLookAngle().scale(4)));
+                if(!desired.equals(state.proxy) || !realAir(world,state.proxy)){clear(player,true);state=null;}
+                else if(state.mining){
+                    var kind=target(player);
+                    if(kind!=state.kind){state.kind=kind;state.started=now;state.stage=-1;if(state.cracks!=null){state.cracks.close();state.cracks=null;}}
+                    if(kind!=Kind.NONE){
+                        int progress=(int)Math.clamp((now-state.started)*10/MINE_TICKS,0,9);
+                        if(progress!=state.stage){state.stage=progress;if(kind==Kind.AIR)airCracks(state);}
+                        if((now-state.started)%4==0)world.playSound(state.clientStarted?player:null,state.proxy,SoundEvents.STONE_HIT,SoundSource.BLOCKS,1,.8F);
+                        if(now-state.started>=MINE_TICKS){complete(player,state);state.started=now;state.stage=-1;}
+                        if(state.cracks!=null)state.cracks.tick((int)(now-state.started));
+                    }
+                }
+                if(state!=null && now-state.lastRefresh>=10)sendProxy(player,state);
+            }
+        }
+        PhantomSkyPresentation.update(player,sunHidden(world),moonHidden(world),state!=null&&state.mining?state.kind.id:0,state==null?-1:state.stage);
+    }
+    private static void installProxy(ServerPlayer player,Session state){
+        if(target(player)==Kind.NONE)return;
+        var pos=BlockPos.containing(player.getEyePosition().add(player.getLookAngle().scale(4)));
+        if(!realAir(player.level(),pos))return;state.proxy=pos;sendProxy(player,state);
+    }
+    private static boolean realAir(ServerLevel world,BlockPos pos){
+        if(world.isOutsideBuildHeight(pos))return false;
+        var chunk=world.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
+        return chunk!=null && chunk.getBlockState(pos).isAir();
+    }
+    private static void sendProxy(ServerPlayer player,Session state){
+        if(state.proxy==null || state.level!=player.level() || !realAir(state.level,state.proxy))return;
+        player.connection.send(new ClientboundBlockUpdatePacket(state.proxy,Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LEVEL,0)));
+        state.lastRefresh=state.level.getGameTime();
+    }
+    public static void restore(ServerPlayer player,BlockPos pos){
+        var world=player.level();if(world.isOutsideBuildHeight(pos))return;
+        var chunk=world.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);if(chunk==null)return;
+        var context=((PacketContextProvider)player.connection).getPacketContext();
+        player.connection.send(new ClientboundBlockUpdatePacket(pos,PolymerBlockUtils.getPolymerBlockState(chunk.getBlockState(pos),context)));
+    }
+    private static void airCracks(Session state){
+        if(state.cracks==null){state.cracks=new WorldEffect(state.level,Vec3.atCenterOf(state.proxy));state.crackModel=state.cracks.model("phantom_cracks_0",new Vector3f(1));state.cracks.tick(0);}
+        var stack=new ItemStack(Content.PHASE_ECHO);stack.set(net.minecraft.core.component.DataComponents.ITEM_MODEL,Govnoshevanie2.id("phantom_cracks_"+state.stage));state.crackModel.setItem(stack);
+    }
+    private static void complete(ServerPlayer player,Session state){
+        if(!player.getAbilities().mayBuild || player.isSpectator())return;
+        var world=player.level();var kind=target(player);if(kind!=state.kind || kind==Kind.NONE)return;
+        var drop=player.getEyePosition().add(player.getLookAngle().scale(kind==Kind.AIR?4:200));
+        var entity=new ItemEntity(world,drop.x,drop.y,drop.z,new ItemStack(kind.item()));entity.setDeltaMovement(Vec3.ZERO);entity.setDefaultPickUpDelay();
+        if(!world.addFreshEntity(entity))return;
+        player.getMainHandItem().hurtAndBreak(1,player,net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        if(kind==Kind.SUN || kind==Kind.MOON){var data=sky(world);if(kind==Kind.SUN)data.sunPhase=phase(world);else data.moonPhase=phase(world);data.setDirty();}
+        world.playSound(null,state.proxy,SoundEvents.STONE_BREAK,SoundSource.BLOCKS,1,.8F);
+        if(state.cracks!=null){state.cracks.close();state.cracks=null;}
+    }
+    private static void clear(ServerPlayer player,boolean restore){
+        var state=PLAYERS.remove(player);if(state==null)return;
+        if(state.cracks!=null)state.cracks.close();
+        if(restore && state.level==player.level() && state.proxy!=null)restore(player,state.proxy);
+    }
+}

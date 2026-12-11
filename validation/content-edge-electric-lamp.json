@@ -1,13 +1,15 @@
 {
   "metrics": {
-    "solve_ms": 417.9779,
-    "max_snapshot_slice_ms": 0.2207,
+    "solve_ms": 499.6534,
+    "max_snapshot_slice_ms": 0.2143,
     "visited_cells": 7780025,
     "benchmark_thread": "gv2-lamp-detached-checks",
-    "open_air_sections": 3640,
-    "open_air_solve_ms": 770.1021,
-    "open_air_cells": 10587199
+    "open_air_cells": 10587199,
+    "open_air_solve_ms": 979.0306,
+    "open_air_sections": 3640
   },
+  "error": "",
+  "status": "PASS",
   "checks": [
     "native electric-lamp crafting recipe is loaded",
     "recipe is locked until the purchased book teaches it",
@@ -50,8 +52,6 @@
     "full three-dimensional radius-200 propagation completes on a background thread",
     "breaking the lamp removes its field"
   ],
-  "status": "PASS",
-  "error": "",
-  "tested_mod_sha256": "98a49ee6c6628a995160d8fdff55588fdc1068cdf119db8e6321bb06ee28dd50",
+  "tested_mod_sha256": "c95659cb477b05e5f7cccf021da4b03d84eb27030b49645f9286a72054711a80",
   "world_and_ledger_saved": true
 }

@@ -1,0 +1,83 @@
+{
+  "passed": true,
+  "renderer": "Sodium",
+  "tested_mod_sha256": "06939d4db372d7fdf0705aa47fa8ab2339618c8f70849a91dcbe62de2faca432",
+  "tested_pack_sha256": "c3e7528837caae4fb90e8c60af31523cd04320d98dca488b6602ac62efe83425",
+  "world_and_player_restored": true,
+  "server_fixture": {
+    "passed": true,
+    "native_sun_mining": true,
+    "native_moon_mining": true,
+    "sun_durability": 1,
+    "moon_durability": 2,
+    "sun_return_at_night": true,
+    "moon_return_next_day": true,
+    "forced_chunks_restored": true,
+    "world_and_player_restored": true,
+    "client": {
+      "passed": true,
+      "native_attack_ticks_sun": 60,
+      "native_attack_ticks_moon": 60,
+      "sun_durability": 1,
+      "moon_durability": 2,
+      "proxy_seen_as_level_zero_light": true,
+      "sky_resources_loaded": true,
+      "framebuffer_captures": [
+        "phantom-sky-marker-safety.png",
+        "phantom-sun-before.png",
+        "phantom-sun-during.png",
+        "phantom-sun-after.png",
+        "phantom-sun-return-night.png",
+        "phantom-moon-before.png",
+        "phantom-moon-during.png",
+        "phantom-moon-after.png",
+        "phantom-moon-return-day.png"
+      ]
+    }
+  },
+  "vanilla_client": {
+    "passed": true,
+    "native_attack_ticks_sun": 60,
+    "native_attack_ticks_moon": 60,
+    "sun_durability": 1,
+    "moon_durability": 2,
+    "proxy_seen_as_level_zero_light": true,
+    "sky_resources_loaded": true,
+    "framebuffer_captures": [
+      "phantom-sky-marker-safety.png",
+      "phantom-sun-before.png",
+      "phantom-sun-during.png",
+      "phantom-sun-after.png",
+      "phantom-sun-return-night.png",
+      "phantom-moon-before.png",
+      "phantom-moon-during.png",
+      "phantom-moon-after.png",
+      "phantom-moon-return-day.png"
+    ]
+  },
+  "framebuffer_screenshots": {
+    "phantom-sky-marker-safety.png": "sodium-phantom-sky-marker-safety.png",
+    "phantom-sun-before.png": "sodium-phantom-sun-before.png",
+    "phantom-sun-during.png": "sodium-phantom-sun-during.png",
+    "phantom-sun-after.png": "sodium-phantom-sun-after.png",
+    "phantom-sun-return-night.png": "sodium-phantom-sun-return-night.png",
+    "phantom-moon-before.png": "sodium-phantom-moon-before.png",
+    "phantom-moon-during.png": "sodium-phantom-moon-during.png",
+    "phantom-moon-after.png": "sodium-phantom-moon-after.png",
+    "phantom-moon-return-day.png": "sodium-phantom-moon-return-day.png"
+  },
+  "celestial_framebuffer_visibility": {
+    "sun": {
+      "before": 439,
+      "after": 0
+    },
+    "moon": {
+      "before": 67,
+      "after": 0
+    }
+  },
+  "sun_crack_white_pixels_before_during": [
+    455,
+    323
+  ]
+}

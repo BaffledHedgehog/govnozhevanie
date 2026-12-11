@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "govnoshevanie2:end_sky_block"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "govnoshevanie2:blocks/end_sky_block"
+}

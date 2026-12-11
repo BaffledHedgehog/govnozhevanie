@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_phantom_pearl": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:phantom_ender_pearl"
+          }
+        ]
+      }
+    },
+    "has_breeze_rod": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:breeze_rod"
+          }
+        ]
+      }
+    },
+    "refresh": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "has_phantom_pearl",
+      "has_breeze_rod"
+    ],
+    [
+      "refresh"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "govnoshevanie2:phantom_pickaxe"
+    ]
+  }
+}

@@ -1477,5 +1477,16 @@
   "item.govnoshevanie2.advanced_helmet.transfer_chance": "Damage transfer chance: 3%.",
   "item.govnoshevanie2.advanced_chestplate.transfer_chance": "Damage transfer chance: 8%.",
   "item.govnoshevanie2.advanced_leggings.transfer_chance": "Damage transfer chance: 7%.",
-  "item.govnoshevanie2.advanced_boots.transfer_chance": "Damage transfer chance: 2%."
+  "item.govnoshevanie2.advanced_boots.transfer_chance": "Damage transfer chance: 2%.",
+  "item.govnoshevanie2.phantom_pickaxe": "Phantom Pickaxe",
+  "item.govnoshevanie2.phantom_pickaxe.description": "Can mine:",
+  "item.govnoshevanie2.phantom_pickaxe.description.2": "Sun, Moon, Air, Day Block, Night Block,",
+  "item.govnoshevanie2.phantom_pickaxe.description.3": "End Sky",
+  "block.govnoshevanie2.sun_block": "Sun Block",
+  "block.govnoshevanie2.moon_block": "Moon Block",
+  "block.govnoshevanie2.end_sky_block": "End Sky Block",
+  "block.govnoshevanie2.day_sky_block": "Day Sky Block",
+  "block.govnoshevanie2.night_sky_block": "Night Sky Block",
+  "item.govnoshevanie2.air_block": "Air Block",
+  "block.govnoshevanie2.air_block": "Air Block"
 }

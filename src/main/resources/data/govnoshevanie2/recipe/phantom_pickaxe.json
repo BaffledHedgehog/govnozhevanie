@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "111",
+    " 2 ",
+    " 2 "
+  ],
+  "key": {
+    "1": "govnoshevanie2:phantom_ender_pearl",
+    "2": "minecraft:breeze_rod"
+  },
+  "result": {
+    "id": "govnoshevanie2:phantom_pickaxe"
+  }
+}

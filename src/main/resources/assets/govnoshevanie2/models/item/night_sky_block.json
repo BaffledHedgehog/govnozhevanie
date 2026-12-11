@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "govnoshevanie2:item/night_sky_block"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "renderer": "vanilla",
+  "client": {
+    "material-near": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "material-oblique": {
+      "yaw": -26.565052,
+      "pitch": -3.2178464,
+      "position": "(-7.0, 200.0, -2.0)"
+    },
+    "material-far": {
+      "yaw": -0.0,
+      "pitch": -1.050305,
+      "position": "(0.0, 200.0, -36.0)"
+    },
+    "ticks": 618
+  },
+  "green_continuous_columns": 130,
+  "green_minimum_core_brightness": 255,
+  "phantom_red_marker_pixels": 0,
+  "frames": [
+    "validation/industrial-beams-phantom-sky-near.png",
+    "validation/industrial-beams-phantom-sky-oblique.png",
+    "validation/industrial-beams-phantom-sky-far.png"
+  ],
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "7fa65c337731927a812d6ef431aa2ba55e927b643b4eff1e80e096bea916ed88"
+}
