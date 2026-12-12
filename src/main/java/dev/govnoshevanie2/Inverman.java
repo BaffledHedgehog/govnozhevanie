@@ -26,9 +26,7 @@ public final class Inverman {
     private static final MobVariant VARIANT = new MobVariant("inverman", "inverman_health_initialized", EntityTypes.ENDERMAN);
     private static final AttachmentType<State> STATE = AttachmentRegistry.create(Govnoshevanie2.id("inverman_runtime"));
     private static final int ATTACK_COOLDOWN = 20;
-    private static final double MIN_ATTACK_RANGE = 5.0;
     private static final double MAX_ATTACK_RANGE = 64.0;
-    private static final double RETREAT_BELOW = 45.0;
     private static final double PURSUE_ABOVE = 55.0;
     private static final float ATTACK_FACING_LIMIT = 45.0F;
 
@@ -125,20 +123,14 @@ public final class Inverman {
 
         double distanceSqr = enderman.distanceToSqr(target);
         double distance = Math.sqrt(distanceSqr);
-        if (--state.moveCooldown <= 0) {
-            state.moveCooldown = 8;
-            if (distance > PURSUE_ABOVE) {
+        if (distance > PURSUE_ABOVE) {
+            if (--state.moveCooldown <= 0) {
+                state.moveCooldown = 8;
                 enderman.getNavigation().moveTo(target, 1.0);
-            } else if (distance < RETREAT_BELOW) {
-                Vec3 away = enderman.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
-                if (away.lengthSqr() < 1.0E-6) {
-                    double angle = enderman.getRandom().nextDouble() * Math.PI * 2.0;
-                    away = new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
-                } else away = away.normalize();
-                double retreat = Math.min(24.0, Math.max(8.0, PURSUE_ABOVE - distance));
-                Vec3 destination = enderman.position().add(away.scale(retreat));
-                enderman.getNavigation().moveTo(destination.x, destination.y, destination.z, 1.0);
-            } else enderman.getNavigation().stop();
+            }
+        } else {
+            state.moveCooldown = 0;
+            enderman.getNavigation().stop();
         }
 
         if (state.attackCooldown > 0) state.attackCooldown--;
@@ -151,16 +143,14 @@ public final class Inverman {
         }
     }
 
-    /** Attack only outside the retreat phase and while both head and body face the target. */
+    /** Attack within range while both head and body face the target. */
     public static boolean canAttackTarget(Enderman enderman, LivingEntity target) {
         if (target == null) return false;
         double distanceSqr = enderman.distanceToSqr(target);
-        if (distanceSqr < RETREAT_BELOW * RETREAT_BELOW
-                || distanceSqr < MIN_ATTACK_RANGE * MIN_ATTACK_RANGE
-                || distanceSqr > MAX_ATTACK_RANGE * MAX_ATTACK_RANGE) return false;
+        if (distanceSqr > MAX_ATTACK_RANGE * MAX_ATTACK_RANGE) return false;
         double dx = target.getX() - enderman.getX();
         double dz = target.getZ() - enderman.getZ();
-        if (dx * dx + dz * dz < 1.0E-6) return false;
+        if (dx * dx + dz * dz < 1.0E-6) return true;
         float targetYaw = (float)(Math.atan2(-dx, dz) * Mth.RAD_TO_DEG);
         return Math.abs(Mth.wrapDegrees(targetYaw - enderman.yHeadRot)) <= ATTACK_FACING_LIMIT
                 && Math.abs(Mth.wrapDegrees(targetYaw - enderman.yBodyRot)) <= ATTACK_FACING_LIMIT;

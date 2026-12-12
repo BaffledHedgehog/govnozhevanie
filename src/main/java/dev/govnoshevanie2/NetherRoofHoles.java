@@ -33,18 +33,68 @@ public final class NetherRoofHoles {
 
     public static void initialize() {
         NetherRoofDisplacement.initialize();
-        ServerChunkEvents.CHUNK_GENERATE.register(NetherRoofHoles::processChunk);
-        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> processChunk(level, chunk));
+        ServerChunkEvents.CHUNK_GENERATE.register(NetherRoofHoles::queueChunk);
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> queueChunk(level, chunk));
         ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
             var pending=RETRY.get(level);
             if(pending!=null){pending.remove(chunk.getPos().pack());if(pending.isEmpty())RETRY.remove(level);}
+            var queued=PENDING.get(level);
+            if(queued!=null){queued.remove(chunk.getPos().pack());if(queued.isEmpty())PENDING.remove(level);}
         });
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK.register(NetherRoofHoles::retryBlockedChunks);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> RETRY.clear());
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK.register(NetherRoofHoles::processPending);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {RETRY.clear();PENDING.clear();});
         NetherRoofDynamicTerrain.initialize();
     }
 
     private static final java.util.Map<ServerLevel, java.util.LinkedHashSet<Long>> RETRY = new java.util.HashMap<>();
+    private static final java.util.Map<ServerLevel, java.util.LinkedHashMap<Long, Fill>> PENDING = new java.util.HashMap<>();
+    private static final long FILL_BUDGET_NANOS=2_000_000;
+    private static final class Fill {
+        final LevelChunk chunk;
+        int cursor;
+        boolean retry;
+        Fill(LevelChunk chunk){this.chunk=chunk;}
+    }
+
+    private static void queueChunk(ServerLevel level,LevelChunk chunk) {
+        if(PhantomTerrainSampler.isIsolated(level)||level.dimension()!=Level.NETHER
+                ||Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(PROCESSED_V4)))return;
+        var existing=PENDING.get(level);
+        if(existing!=null&&existing.containsKey(chunk.getPos().pack()))return;
+        // Chunk-load callbacks must never query collision or teleport entities:
+        // C2ME has not completed this chunk's accessibility future yet.
+        carveShaft(level,chunk);
+        PENDING.computeIfAbsent(level,ignored->new java.util.LinkedHashMap<>())
+                .computeIfAbsent(chunk.getPos().pack(),ignored->new Fill(chunk));
+    }
+
+    private static void processPending(ServerLevel level) {
+        var queued=PENDING.get(level);
+        if(queued==null||queued.isEmpty())return;
+        long deadline=System.nanoTime()+FILL_BUDGET_NANOS;
+        Fill selected=null;double nearest=Double.POSITIVE_INFINITY;
+        // Direct lookups keep priority selection bounded, even with many forced
+        // chunks. Every fourth tick advances the FIFO queue to prevent starvation.
+        if(level.getGameTime()%4!=0)for(var player:level.players())if(!player.isSpectator()&&player.getY()>=128){
+            int cx=player.blockPosition().getX()>>4,cz=player.blockPosition().getZ()>>4;
+            for(int ox=-1;ox<=1;ox++)for(int oz=-1;oz<=1;oz++){
+                var fill=queued.get(ChunkPos.pack(cx+ox,cz+oz));
+                if(fill==null)continue;
+                double dx=player.getX()-(fill.chunk.getPos().getMinBlockX()+8);
+                double dz=player.getZ()-(fill.chunk.getPos().getMinBlockZ()+8);
+                double distance=dx*dx+dz*dz;
+                if(selected==null||distance<nearest){selected=fill;nearest=distance;}
+            }
+        }
+        if(selected==null)selected=queued.values().iterator().next();
+        var chunk=selected.chunk;
+        boolean finished=level.getChunkSource().getChunkNow(chunk.getPos().x(),chunk.getPos().z())!=chunk
+                ||processChunk(level,chunk,selected,deadline);
+        queued.remove(chunk.getPos().pack());
+        if(!finished)queued.put(chunk.getPos().pack(),selected);
+        if(queued.isEmpty())PENDING.remove(level);
+    }
 
     private static void retryBlockedChunks(ServerLevel level) {
         var pending = RETRY.get(level);
@@ -54,7 +104,8 @@ public final class NetherRoofHoles {
         if (pending.isEmpty()) RETRY.remove(level);
         int cx = ChunkPos.getX(key), cz = ChunkPos.getZ(key);
         LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
-        if (chunk != null) processChunk(level, chunk);
+        if (chunk != null) PENDING.computeIfAbsent(level,ignored->new java.util.LinkedHashMap<>())
+                .computeIfAbsent(key,ignored->new Fill(chunk));
     }
 
     /** Base deterministic candidate before house-footprint exclusion. */
@@ -151,16 +202,17 @@ public final class NetherRoofHoles {
                 && isHole(level, pos.getX(), pos.getZ());
     }
 
-    private static void processChunk(ServerLevel level, LevelChunk chunk) {
+    private static boolean processChunk(ServerLevel level, LevelChunk chunk, Fill fill,long deadline) {
         if (PhantomTerrainSampler.isIsolated(level) || !level.dimension().equals(Level.NETHER)
-                || Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(PROCESSED_V4))) return;
+                || Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(PROCESSED_V4))) return true;
         int maxY = level.getMaxY();
         int minX = chunk.getPos().getMinBlockX(), minZ = chunk.getPos().getMinBlockZ();
         var roofEntities = level.getEntities((Entity)null, new AABB(minX, 128, minZ, minX + 16, maxY, minZ + 16),
                 entity -> entity.isAlive());
         // Heightmap gives the highest non-air block without scanning up to the build limit.
-        boolean retry = false;
-        for (int dx = 0; dx < 16; dx++) for (int dz = 0; dz < 16; dz++) {
+        for (;fill.cursor<256;fill.cursor++) {
+            if(System.nanoTime()>=deadline){chunk.markUnsaved();return false;}
+            int dx=fill.cursor>>4,dz=fill.cursor&15;
             int x = minX + dx, z = minZ + dz;
             int surface = NetherRoofTerrainRules.surfaceY(level.getSeed(), x, z, maxY);
             int existingTop = chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, dx, dz);
@@ -179,7 +231,7 @@ public final class NetherRoofHoles {
                     entityInGrowth = true; break;
                 }
             }
-            if (entityInGrowth) { retry = true; continue; }
+            if (entityInGrowth) { fill.retry = true; continue; }
             boolean spike = NetherRoofTerrainRules.isSpikeColumn(level.getSeed(), x, z, maxY);
             if (currentTop >= 127 && !chunk.getBlockState(new BlockPos(x, currentTop, z)).is(Blocks.BEDROCK)) {
                 NetherRoofDynamicTerrain.clearOwnership(chunk, x, z);
@@ -197,8 +249,11 @@ public final class NetherRoofHoles {
             if (!houseBase && existingTop <= currentTop) {
                 // Empty columns retain the original bounded bulk fill path.
                 for (int y = currentTop + 1; y <= targetSurface; y++)
-                    chunk.setBlockState(new BlockPos(x, y, z), Blocks.BEDROCK.defaultBlockState(),
-                            net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+                    // This now runs after chunk delivery, so use the level
+                    // update path to synchronize client blocks and lighting.
+                    level.setBlock(new BlockPos(x, y, z), Blocks.BEDROCK.defaultBlockState(),
+                            net.minecraft.world.level.block.Block.UPDATE_CLIENTS
+                                    |net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
                 // A saved wave crest may already exceed the static baseline.
                 // Never lower only its ownership while leaving bedrock above it.
                 currentTop = Math.max(currentTop, targetSurface);
@@ -216,8 +271,20 @@ public final class NetherRoofHoles {
                 NetherRoofDynamicTerrain.markInitial(chunk, x, z, currentTop,
                         spike);
             }
-            if (currentTop < targetSurface) retry = true;
+            if (currentTop < targetSurface) fill.retry = true;
         }
+        if (fill.retry) RETRY.computeIfAbsent(level, ignored -> new java.util.LinkedHashSet<>()).add(chunk.getPos().pack());
+        else {
+            ((AttachmentTarget)chunk).setAttached(PROCESSED_V4, true);
+            var pending = RETRY.get(level);
+            if (pending != null) pending.remove(chunk.getPos().pack());
+        }
+        chunk.markUnsaved();
+        return true;
+    }
+
+    private static void carveShaft(ServerLevel level,LevelChunk chunk) {
+        int maxY=level.getMaxY();
         long cellX = Math.floorDiv(chunk.getPos().getMinBlockX(), NetherRoofHoleRules.CELL_BLOCKS);
         long cellZ = Math.floorDiv(chunk.getPos().getMinBlockZ(), NetherRoofHoleRules.CELL_BLOCKS);
         BlockPos candidate = candidate(level, cellX, cellZ);
@@ -240,12 +307,7 @@ public final class NetherRoofHoles {
             }
             NetherRoofDynamicTerrain.clearOwnership(chunk, candidate.getX(), candidate.getZ());
         }
-        if (retry) RETRY.computeIfAbsent(level, ignored -> new java.util.LinkedHashSet<>()).add(ChunkPos.pack(chunk.getPos().x(), chunk.getPos().z()));
-        else {
-            ((AttachmentTarget)chunk).setAttached(PROCESSED_V4, true);
-            var pending = RETRY.get(level);
-            if (pending != null) pending.remove(ChunkPos.pack(chunk.getPos().x(), chunk.getPos().z()));
-        }
+        ((AttachmentTarget)chunk).setAttached(LEGACY_PROCESSED,true);
         chunk.markUnsaved();
     }
 

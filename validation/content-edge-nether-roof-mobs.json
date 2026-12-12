@@ -194,10 +194,18 @@
     "Silent still suppresses reversed native and stare audio",
     "Inverman damages a visible player fifty blocks away while facing it",
     "actual ranged attacks use reversed teleport effects without a vanilla teleport overlay",
-    "Inverman cannot attack during its retreat phase",
+    "Inverman attacks a visible target at 20.0 blocks",
+    "Inverman stops pursuit at 20.0 blocks",
+    "Inverman attacks a visible target at 5.0 blocks",
+    "Inverman stops pursuit at 5.0 blocks",
+    "Inverman attacks a visible target at 2.0 blocks",
+    "Inverman stops pursuit at 2.0 blocks",
+    "Inverman attacks a visible target at 0.25 blocks",
+    "Inverman stops pursuit at 0.25 blocks",
+    "Inverman attacks a visible target at 0.0 blocks",
+    "Inverman stops pursuit at 0.0 blocks",
     "Inverman cannot strike with its back towards the target",
     "Inverman retains aggro through a native target reset",
-    "Inverman never attacks inside the five-block minimum distance",
     "blocked line of sight teleports the target after sixty combat ticks",
     "leaving the roof releases Inverman aggro",
     "native arrow redirects to solo shooter and applies its normal player damage",
@@ -254,6 +262,6 @@
     "roof controller respects local caps (8,3,1)",
     "creative roof viewers also activate natural spawns without becoming hostile targets"
   ],
-  "tested_mod_sha256": "47b9fa2007e9fe0205c5df51603de17d28c45fa96e717285d84c5bf6d33f5105",
+  "tested_mod_sha256": "c5e3b7743940cf97e76b73e528065b9ef67a94402eaef7c0e601df0f581098fa",
   "world_and_ledger_saved": true
 }

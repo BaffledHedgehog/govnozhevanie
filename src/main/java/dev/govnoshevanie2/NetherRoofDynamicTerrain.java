@@ -41,6 +41,7 @@ final class NetherRoofDynamicTerrain {
             Govnoshevanie2.id("nether_roof_owned_columns"), Codec.list(Codec.INT)
                     .xmap(OwnedColumns::new, OwnedColumns::toList));
     private static final Map<ServerLevel, Map<Long, LevelChunk>> LOADED = new HashMap<>();
+    private static final Map<ServerLevel,java.util.LinkedHashSet<Entity>> ENTITY_REPAIRS=new HashMap<>();
     private static final AtomicReference<Work> PENDING = new AtomicReference<>();
     private static final AtomicBoolean WORKER_RUNNING = new AtomicBoolean();
     private static volatile Result READY;
@@ -70,12 +71,24 @@ final class NetherRoofDynamicTerrain {
             }
         });
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-            if (level.dimension().equals(Level.NETHER) && !PhantomTerrainSampler.isIsolated(level))
-                repairLoadedEntity(level, entity.getRootVehicle());
+            if (level.dimension().equals(Level.NETHER) && !PhantomTerrainSampler.isIsolated(level)
+                    &&entity.getBoundingBox().maxY>128)
+                ENTITY_REPAIRS.computeIfAbsent(level,ignored->new java.util.LinkedHashSet<>()).add(entity);
         });
-        ServerTickEvents.END_LEVEL_TICK.register(NetherRoofDynamicTerrain::tick);
+        ServerTickEvents.END_LEVEL_TICK.register(level->{
+            var queued=ENTITY_REPAIRS.get(level);
+            if(queued!=null){
+                long until=System.nanoTime()+1_000_000;int count=0;
+                while(!queued.isEmpty()&&count++<64&&System.nanoTime()<until){
+                    Entity entity=queued.removeFirst();
+                    if(entity.level()==level&&entity.isAlive()&&!entity.isRemoved())repairLoadedEntity(level,entity.getRootVehicle());
+                }
+                if(queued.isEmpty())ENTITY_REPAIRS.remove(level);
+            }
+            tick(level);
+        });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-            LOADED.clear(); applying = null; READY = null; PENDING.set(null); roundRobinCursor = 0;
+            LOADED.clear();ENTITY_REPAIRS.clear(); applying = null; READY = null; PENDING.set(null); roundRobinCursor = 0;
             if (worker != null) worker.shutdownNow();
             worker = null; WORKER_RUNNING.set(false);
         });
@@ -181,7 +194,7 @@ final class NetherRoofDynamicTerrain {
 
     /** Entity-load repair is event bounded; no global tick entity scan is used. */
     static void repairLoadedEntity(ServerLevel level, Entity root) {
-        if (root == null || !root.isAlive()) return;
+        if (root == null || root.level()!=level || root.isRemoved() || !root.isAlive()) return;
         AABB box = root.getBoundingBox();
         if (box.maxY <= 128) return;
         int minX = (int)Math.floor(box.minX), maxX = (int)Math.floor(Math.nextDown(box.maxX));
@@ -252,7 +265,7 @@ final class NetherRoofDynamicTerrain {
             int maxChunkZ = (int)Math.floor(Math.nextDown(target.maxZ)) >> 4;
             for (int cx = minChunkX; cx <= maxChunkX; cx++) for (int cz = minChunkZ; cz <= maxChunkZ; cz++)
                 if (level.getChunkSource().getChunkNow(cx, cz) == null) return false;
-            if (!level.noCollision(member, target)) return false;
+            if (!LoadedCollisionView.isClear(level,member,target)) return false;
         }
         return true;
     }

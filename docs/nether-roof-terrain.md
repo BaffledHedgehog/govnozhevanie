@@ -16,6 +16,15 @@ The designated shaft is cleared through the build limit and excluded from motion
 Previously blocked lower shafts retain their existing player edits. Containers
 in a shaft prevent destructive backfill.
 
+Chunk-load/generation callbacks only carve the local shaft and enqueue terrain
+work. Resumable initial fills run at the end of level ticks with a two-millisecond
+budget including selection. Direct 3x3 lookups prioritize roof viewers, with one
+FIFO turn every fourth tick. Unloads discard pending work. Block updates use the
+normal client/light synchronization path because delivery can already have occurred.
+Entity-load rescues are deferred too. Their collision view resolves resident
+chunks directly, checks the native one-block sweep halo, and rejects unavailable
+neighbors instead of synchronously waiting on C2ME's chunk-accessibility future.
+
 Low terrain samples coherent three-dimensional noise at server-clock phases
 five ticks apart. One low-priority worker receives copied primitive arrays;
 it never reads or mutates a live world. Pending phases are coalesced rather

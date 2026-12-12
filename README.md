@@ -442,6 +442,10 @@ first; block changes and safe upward displacement stay on the server thread.
 Pending motion stops as soon as no player remains above the roof, including
 in loaded or forced chunks while players are underground.
 Spikes and shaft columns remain fixed. Ownership persists with each chunk.
+Initial roof backfill runs after chunk-accessibility callbacks, in resumable
+two-millisecond batches. The nearest 3x3 roof-viewer neighborhood has priority;
+every fourth tick advances the FIFO queue. Entity rescue uses a loaded-only
+collision view and never requests a missing neighbor chunk from a load callback.
 Roof variants spawn on the actual bedrock surface at light 0-3, including near
 creative viewers, while spectators do not activate them. Their roof cap is
 independent of underground monsters. Biome and fortress restrictions remain.
@@ -463,7 +467,7 @@ Invermen use time-reversed recordings for all six Enderman sound events (17 clip
 Native voice timing, pitch and volume are retained; stare audio is sent by the
 server for the interaction carrier, and ability teleports use the same reversed set.
 Their meshes use native Enderman face geometry/UVs with inverted colors. Ranged
-attacks require facing the target and stop while retreating inside 45 blocks.
+attacks require facing the target, work at close range and stop pursuit within 55 blocks.
 Darkst voices, charge and shooting use sixteen half-speed, ring-modulated clips;
 native Ghast charge/shoot level events are replaced as well as entity voices.
 Hell Tower volleys start 200 ticks apart, with three shots spaced 21 ticks apart.

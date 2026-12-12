@@ -60,6 +60,7 @@ public final class NetherRoofTerrainProbe implements ModInitializer {
         forced = !nether.getForceLoadedChunks().contains(key);
         if (forced) nether.setChunkForced(cx, cz, true);
         chunk = nether.getChunk(cx, cz);
+        drainPendingUntilV4Processed();
         processedBefore = Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessedV4()));
         processedV3Before = Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessed()));
         require(processedBefore, "native generation stamped the v4 terrain pass");
@@ -113,6 +114,7 @@ public final class NetherRoofTerrainProbe implements ModInitializer {
         NetherRoofDynamicTerrain.clearOwnership(chunk, mushroomHigh.getX(), mushroomHigh.getZ());
         NetherRoofDynamicTerrain.clearOwnership(chunk, mushroomNeighbor.getX(), mushroomNeighbor.getZ());
         ServerChunkEvents.CHUNK_LOAD.invoker().onChunkLoad(nether, chunk, false);
+        drainPendingUntilV4Processed();
         require(Boolean.TRUE.equals(target.getAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessed()))
                         && Boolean.TRUE.equals(target.getAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessedV4())),
                 "v3-marked legacy chunks run the v4 repair pass once");
@@ -169,6 +171,7 @@ public final class NetherRoofTerrainProbe implements ModInitializer {
         NetherRoofDynamicTerrain.markInitial(chunk,empty.getX(),empty.getZ(),crest,false);
         target.removeAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessedV4());
         ServerChunkEvents.CHUNK_LOAD.invoker().onChunkLoad(nether,chunk,false);
+        drainPendingUntilV4Processed();
         require(NetherRoofDynamicTerrain.ownedTop(chunk,empty.getX(),empty.getZ())==crest
                         &&chunk.getBlockState(new BlockPos(empty.getX(),crest,empty.getZ())).is(Blocks.BEDROCK),
                 "migration preserves an existing wave crest above the static baseline");
@@ -177,6 +180,7 @@ public final class NetherRoofTerrainProbe implements ModInitializer {
         BlockPos marker = new BlockPos(empty.getX(), emptyTop + 1, empty.getZ());
         put(marker, Blocks.DIAMOND_BLOCK.defaultBlockState());
         ServerChunkEvents.CHUNK_LOAD.invoker().onChunkLoad(nether, chunk, false);
+        drainPendingUntilV4Processed();
         require(chunk.getBlockState(marker).is(Blocks.DIAMOND_BLOCK), "v4 processed chunk does not regenerate on later load");
         check("v4-one-shot-backfill");
         finish(null);
@@ -189,6 +193,16 @@ public final class NetherRoofTerrainProbe implements ModInitializer {
             if(!state.isAir())result.add(y+":"+state);
         }
         return result;
+    }
+
+    private void drainPendingUntilV4Processed() {
+        AttachmentTarget target = (AttachmentTarget) chunk;
+        for (int call = 0; call < 2048; call++) {
+            if (Boolean.TRUE.equals(target.getAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessedV4()))) return;
+            NetherRoofHoleTerrainProbeAccess.gv2$processPending(nether);
+        }
+        require(Boolean.TRUE.equals(target.getAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessedV4())),
+                "queued v4 terrain work completes within the bounded probe drain");
     }
 
     private void chooseColumns() {

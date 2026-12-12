@@ -3,6 +3,7 @@ package dev.govnoshevanie2;
 import com.google.gson.GsonBuilder;
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import eu.pb4.polymer.core.api.entity.PolymerEntity;
+import dev.govnoshevanie2.terrainprobe.mixin.NetherRoofHoleTerrainProbeAccess;
 import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -89,8 +91,17 @@ public final class NetherRoofMobsProbe implements ModInitializer {
 
         forced=!nether.getForceLoadedChunks().contains(net.minecraft.world.level.ChunkPos.pack(1500>>4,1500>>4));
         if(forced)nether.setChunkForced(1500>>4,1500>>4,true);
-        nether.getChunk(1500>>4,1500>>4);
+        drainQueuedTerrain(nether,nether.getChunk(1500>>4,1500>>4));
         waitUntil=nether.getGameTime()+21;
+    }
+
+    static void drainQueuedTerrain(ServerLevel level,LevelChunk chunk) {
+        AttachmentTarget target=(AttachmentTarget)chunk;
+        for(int calls=0;calls<2048&&!Boolean.TRUE.equals(
+                target.getAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessedV4()));calls++)
+            NetherRoofHoleTerrainProbeAccess.gv2$processPending(level);
+        if(!Boolean.TRUE.equals(target.getAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessedV4())))
+            throw new AssertionError("queued Nether roof terrain did not finish within 2048 drain calls for "+chunk.getPos());
     }
 
     private void setupCombat() {
@@ -130,16 +141,20 @@ public final class NetherRoofMobsProbe implements ModInitializer {
                         && attackSounds.stream().noneMatch(p->p instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket sound
                         && sound.getSound().value().equals(net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT)),
                 "actual ranged attacks use reversed teleport effects without a vanilla teleport overlay");
-        actor.setPos(1530.5,150,1510.5);hp=actor.getHealth();actor.damageCooldownTime=0;
-        for(int i=0;i<30;i++)Inverman.tick(mob);
-        require(actor.getHealth()==hp&&!Inverman.canAttackTarget(mob,actor),"Inverman cannot attack during its retreat phase");
+        mob.getNavigation().moveTo(1515.5,150,1510.5,1.0);
+        double[] closeDistances={20,5,2,.25,0};
+        for(double distance:closeDistances) {
+            actor.setPos(1510.5+distance,150,1510.5);actor.setInvulnerableTime(0);actor.damageCooldownTime=0;
+            mob.yHeadRot=-90;mob.yBodyRot=-90;mob.setYRot(-90);
+            hp=actor.getHealth();
+            for(int i=0;i<20;i++)Inverman.tick(mob);
+            require(actor.getHealth()<hp,"Inverman attacks a visible target at "+distance+" blocks");
+            require(mob.getNavigation().isDone(),"Inverman stops pursuit at "+distance+" blocks");
+        }
         actor.setPos(1560.5,150,1510.5);mob.yHeadRot=90;mob.yBodyRot=90;
         require(!Inverman.canAttackTarget(mob,actor),"Inverman cannot strike with its back towards the target");
         mob.setTarget(null);
         require(mob.getTarget()==actor,"Inverman retains aggro through a native target reset");
-        actor.setPos(1512.5,150,1510.5);actor.setInvulnerableTime(0);actor.damageCooldownTime=0;hp=actor.getHealth();
-        for(int i=0;i<30;i++)Inverman.tick(mob);
-        require(actor.getHealth()==hp,"Inverman never attacks inside the five-block minimum distance");
         actor.setPos(1530.5,150,1510.5);Vec3 previous=actor.position();
         for(int y=150;y<=155;y++)for(int z=1508;z<=1513;z++){
             BlockPos wall=new BlockPos(1520,y,z);oldBlocks.putIfAbsent(wall,nether.getBlockState(wall));

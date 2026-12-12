@@ -22,7 +22,7 @@ final class DarkstSpikeSpawnChecks {
             for(int x=cx-1;x<=cx+1;x++)for(int z=cz-1;z<=cz+1;z++) {
                 var pos=new ChunkPos(x,z);
                 if(!level.getForceLoadedChunks().contains(pos.pack())){tickets.add(pos);level.setChunkForced(x,z,true);}
-                level.getChunk(x,z);
+                NetherRoofMobsProbe.drainQueuedTerrain(level,level.getChunk(x,z));
             }
             actor.setPos(spike.x()+40.5,127+spike.height()*.5+4,spike.z()+.5);
             net.minecraft.world.entity.Mob mob=null;
