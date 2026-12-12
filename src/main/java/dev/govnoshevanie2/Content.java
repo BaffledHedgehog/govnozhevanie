@@ -293,6 +293,12 @@ public final class Content {
     public static final SoundEvent WEAK_POINT_CAST = sound("weak_point_cast");
     public static final SoundEvent WEAK_POINT_HIT = sound("weak_point_hit");
     public static final SoundEvent BEDROCK_PIGLIN_IDLE = sound("bedrock_piglin_idle");
+    public static final SoundEvent INVERMAN_AMBIENT = sound("entity.inverman.ambient");
+    public static final SoundEvent INVERMAN_DEATH = sound("entity.inverman.death");
+    public static final SoundEvent INVERMAN_HURT = sound("entity.inverman.hurt");
+    public static final SoundEvent INVERMAN_SCREAM = sound("entity.inverman.scream");
+    public static final SoundEvent INVERMAN_STARE = sound("entity.inverman.stare");
+    public static final SoundEvent INVERMAN_TELEPORT = sound("entity.inverman.teleport");
     private Content() {}
     public static void initialize() {
         // The vanilla client predicts NoteBlock (wood) sounds for our allocated model state.

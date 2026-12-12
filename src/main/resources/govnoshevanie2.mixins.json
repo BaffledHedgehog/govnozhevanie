@@ -8,6 +8,7 @@
     "NetherRoofMobNameMixin",
     "BedrockZombifiedPiglinMeleeMixin",
     "EndermanInvermanMixin",
+    "InvermanSoundMixin",
     "RoofMobProjectileMixin",
     "DarkstGhastFireballMixin",
     "HellTowerBlazeMixin",

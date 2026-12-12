@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "command": "powershell -NoProfile -File scripts/build.ps1 -Offline",
+  "tested_mod_sha256": "cdfd19365a81f294c6321125f9d30e70356510255538364abbdb1f667f4dc495",
+  "checks": [
+    "contentRulesTest",
+    "generationRulesTest",
+    "skinRulesTest",
+    "build"
+  ],
+  "server_checks": 239,
+  "server_report": "content-edge-nether-roof-mobs.json",
+  "audio_report": "inverman-audio.json",
+  "world_and_ledger_saved": true
+}

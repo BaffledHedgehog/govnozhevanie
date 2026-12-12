@@ -1,0 +1,249 @@
+{
+  "minecraft_version": "26.3",
+  "asset_index": "34",
+  "events": {
+    "ambient": [
+      {
+        "source": "mob/endermen/idle1.ogg",
+        "sha1": "7c42f197c2b4dfd98ffb6a30b50ee2777db18bef",
+        "source_bytes": 7544,
+        "output": "sounds/inverman/idle1.ogg",
+        "output_bytes": 8357,
+        "duration_seconds": 0.36877551,
+        "sample_count_per_channel": 16263,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.99934208,
+        "source_variant": "idle1"
+      },
+      {
+        "source": "mob/endermen/idle2.ogg",
+        "sha1": "d1faf091c1aa0be81a3ce71110a5c07c91c3141a",
+        "source_bytes": 8772,
+        "output": "sounds/inverman/idle2.ogg",
+        "output_bytes": 9484,
+        "duration_seconds": 0.49712018,
+        "sample_count_per_channel": 21923,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.99910488,
+        "source_variant": "idle2"
+      },
+      {
+        "source": "mob/endermen/idle3.ogg",
+        "sha1": "14cce45307ffc5fe7f50e9f0d0ed3d32ab24beb0",
+        "source_bytes": 10651,
+        "output": "sounds/inverman/idle3.ogg",
+        "output_bytes": 11638,
+        "duration_seconds": 0.74709751,
+        "sample_count_per_channel": 32947,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.99944669,
+        "source_variant": "idle3"
+      },
+      {
+        "source": "mob/endermen/idle4.ogg",
+        "sha1": "ed7ddfb460eb5246d6cbbdf3b6eb381bbd3fe26a",
+        "source_bytes": 11678,
+        "output": "sounds/inverman/idle4.ogg",
+        "output_bytes": 13395,
+        "duration_seconds": 0.93460317,
+        "sample_count_per_channel": 41216,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.99818819,
+        "source_variant": "idle4"
+      },
+      {
+        "source": "mob/endermen/idle5.ogg",
+        "sha1": "ad2675a08adbe28d8a6247a36debfbf70983b0ca",
+        "source_bytes": 9685,
+        "output": "sounds/inverman/idle5.ogg",
+        "output_bytes": 11166,
+        "duration_seconds": 0.74709751,
+        "sample_count_per_channel": 32947,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.99954994,
+        "source_variant": "idle5"
+      }
+    ],
+    "death": [
+      {
+        "source": "mob/endermen/death.ogg",
+        "sha1": "85a616fdd30fb3782da596048a034fbbd8df30ab",
+        "source_bytes": 16735,
+        "output": "sounds/inverman/death.ogg",
+        "output_bytes": 19138,
+        "duration_seconds": 1.55981859,
+        "sample_count_per_channel": 68788,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.98563234,
+        "source_variant": "death"
+      }
+    ],
+    "hurt": [
+      {
+        "source": "mob/endermen/hit1.ogg",
+        "sha1": "a6edf57f2e84d56a45c1936f34f88da69184ebb4",
+        "source_bytes": 7373,
+        "output": "sounds/inverman/hit1.ogg",
+        "output_bytes": 8358,
+        "duration_seconds": 0.4576644,
+        "sample_count_per_channel": 20183,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.99753886,
+        "source_variant": "hit1"
+      },
+      {
+        "source": "mob/endermen/hit2.ogg",
+        "sha1": "54ab48277ef3c82cf46e0b044180aced6fa08c9c",
+        "source_bytes": 7102,
+        "output": "sounds/inverman/hit2.ogg",
+        "output_bytes": 7767,
+        "duration_seconds": 0.39029478,
+        "sample_count_per_channel": 17212,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.99758921,
+        "source_variant": "hit2"
+      },
+      {
+        "source": "mob/endermen/hit3.ogg",
+        "sha1": "6e9c3f42dabbab33be160964f49f145ac181c711",
+        "source_bytes": 7158,
+        "output": "sounds/inverman/hit3.ogg",
+        "output_bytes": 8094,
+        "duration_seconds": 0.44598639,
+        "sample_count_per_channel": 19668,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.99212545,
+        "source_variant": "hit3"
+      },
+      {
+        "source": "mob/endermen/hit4.ogg",
+        "sha1": "f0af45e814823e47963d702a38ef90c7d515bdc9",
+        "source_bytes": 6079,
+        "output": "sounds/inverman/hit4.ogg",
+        "output_bytes": 6745,
+        "duration_seconds": 0.27222222,
+        "sample_count_per_channel": 12005,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.98562322,
+        "source_variant": "hit4"
+      }
+    ],
+    "scream": [
+      {
+        "source": "mob/endermen/scream1.ogg",
+        "sha1": "712e0aaea2e31ba6872912dddc28640ad3a4207e",
+        "source_bytes": 13460,
+        "output": "sounds/inverman/scream1.ogg",
+        "output_bytes": 13680,
+        "duration_seconds": 0.97015873,
+        "sample_count_per_channel": 42784,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.97886144,
+        "source_variant": "scream1"
+      },
+      {
+        "source": "mob/endermen/scream2.ogg",
+        "sha1": "86a0b94f4f328875c20b338c3cb8cda44a55d942",
+        "source_bytes": 11447,
+        "output": "sounds/inverman/scream2.ogg",
+        "output_bytes": 13178,
+        "duration_seconds": 0.99410431,
+        "sample_count_per_channel": 43840,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.97948851,
+        "source_variant": "scream2"
+      },
+      {
+        "source": "mob/endermen/scream3.ogg",
+        "sha1": "71d7fdda5f0ff979adb0f6c7895d8b6be16ad624",
+        "source_bytes": 11179,
+        "output": "sounds/inverman/scream3.ogg",
+        "output_bytes": 11902,
+        "duration_seconds": 0.85478458,
+        "sample_count_per_channel": 37696,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.98247522,
+        "source_variant": "scream3"
+      },
+      {
+        "source": "mob/endermen/scream4.ogg",
+        "sha1": "a66c9a44027dc9c57cef179b4896c5cddcb1da59",
+        "source_bytes": 11384,
+        "output": "sounds/inverman/scream4.ogg",
+        "output_bytes": 12300,
+        "duration_seconds": 0.83115646,
+        "sample_count_per_channel": 36654,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.98140131,
+        "source_variant": "scream4"
+      }
+    ],
+    "stare": [
+      {
+        "source": "mob/endermen/stare.ogg",
+        "sha1": "75b6933acfef6d24e2205b01f34d8907c5fb9dad",
+        "source_bytes": 130195,
+        "output": "sounds/inverman/stare.ogg",
+        "output_bytes": 145201,
+        "duration_seconds": 14.4568254,
+        "sample_count_per_channel": 637546,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.99182874,
+        "source_variant": "stare"
+      }
+    ],
+    "teleport": [
+      {
+        "source": "mob/endermen/portal.ogg",
+        "sha1": "15eb7f0940b43b5422524c8f20db44b72b310233",
+        "source_bytes": 11343,
+        "output": "sounds/inverman/portal.ogg",
+        "output_bytes": 11893,
+        "duration_seconds": 0.91281179,
+        "sample_count_per_channel": 40255,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.99773265,
+        "source_variant": "portal"
+      },
+      {
+        "source": "mob/endermen/portal2.ogg",
+        "sha1": "e513adbd9b3ea95b7c2d5726c8ae7a5f497e0328",
+        "source_bytes": 8158,
+        "output": "sounds/inverman/portal2.ogg",
+        "output_bytes": 8978,
+        "duration_seconds": 0.51746032,
+        "sample_count_per_channel": 22820,
+        "sample_rate": 44100,
+        "channels": 1,
+        "reversed_pcm_correlation": 0.99914593,
+        "source_variant": "portal2"
+      }
+    ]
+  },
+  "summary": {
+    "event_count": 6,
+    "sample_count": 17,
+    "output_ogg_count": 17,
+    "total_source_bytes": 289943,
+    "total_output_bytes": 321274,
+    "reversal_check": "Source and output decode to equal per-channel sample counts at unchanged rates/channels; output PCM compared to reversed source PCM after lossy Vorbis encoding.",
+    "minimum_reversed_pcm_correlation": 0.97886144,
+    "maximum_sample_count_delta": 0
+  }
+}

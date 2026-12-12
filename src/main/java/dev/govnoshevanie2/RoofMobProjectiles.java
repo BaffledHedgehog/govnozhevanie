@@ -88,8 +88,11 @@ public final class RoofMobProjectiles {
 
         Vec3 destination = findSafePointOnPath(level, nearest, from, mobImpact, nativeMargin);
         if (destination == null) return;
+        Vec3 departure=nearest.position();
         if (!nearest.teleportTo(level, destination.x, destination.y, destination.z,
                 java.util.Set.of(), nearest.getYRot(), nearest.getXRot(), true)) return;
+        InvermanSounds.teleportAt(level,departure);
+        InvermanSounds.teleportAt(level,nearest.position());
         nearest.fallDistance = 0.0F;
         attachment.setAttached(LAST_REDIRECT_TICK, gameTime);
     }

@@ -1515,5 +1515,11 @@
   "item.govnoshevanie2.bedrock_chocolate.description": "Can be eaten endlessly without being consumed.",
   "item.govnoshevanie2.bedrock_chocolate.description.2": "Every 4 seconds: +1 hunger and +1 saturation.",
   "block.govnoshevanie2.laser_exchanger.description.3": "Transmission loses 0.1 energy per block each tick.",
-  "block.govnoshevanie2.laser_exchanger.description.4": "Losses are paid after all other mechanisms."
+  "block.govnoshevanie2.laser_exchanger.description.4": "Losses are paid after all other mechanisms.",
+  "subtitles.govnoshevanie2.inverman.ambient": "Inverman murmurs",
+  "subtitles.govnoshevanie2.inverman.death": "Inverman dies",
+  "subtitles.govnoshevanie2.inverman.hurt": "Inverman hurts",
+  "subtitles.govnoshevanie2.inverman.scream": "Inverman screams",
+  "subtitles.govnoshevanie2.inverman.stare": "Inverman notices a stare",
+  "subtitles.govnoshevanie2.inverman.teleport": "Inverman teleports"
 }

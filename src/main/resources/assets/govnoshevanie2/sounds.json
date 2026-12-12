@@ -231,5 +231,52 @@
       "govnoshevanie2:bedrock_piglin/idle_4",
       "govnoshevanie2:bedrock_piglin/idle_5"
     ]
+  },
+  "entity.inverman.ambient": {
+    "subtitle": "subtitles.govnoshevanie2.inverman.ambient",
+    "sounds": [
+      "govnoshevanie2:inverman/idle1",
+      "govnoshevanie2:inverman/idle2",
+      "govnoshevanie2:inverman/idle3",
+      "govnoshevanie2:inverman/idle4",
+      "govnoshevanie2:inverman/idle5"
+    ]
+  },
+  "entity.inverman.death": {
+    "subtitle": "subtitles.govnoshevanie2.inverman.death",
+    "sounds": [
+      "govnoshevanie2:inverman/death"
+    ]
+  },
+  "entity.inverman.hurt": {
+    "subtitle": "subtitles.govnoshevanie2.inverman.hurt",
+    "sounds": [
+      "govnoshevanie2:inverman/hit1",
+      "govnoshevanie2:inverman/hit2",
+      "govnoshevanie2:inverman/hit3",
+      "govnoshevanie2:inverman/hit4"
+    ]
+  },
+  "entity.inverman.scream": {
+    "subtitle": "subtitles.govnoshevanie2.inverman.scream",
+    "sounds": [
+      "govnoshevanie2:inverman/scream1",
+      "govnoshevanie2:inverman/scream2",
+      "govnoshevanie2:inverman/scream3",
+      "govnoshevanie2:inverman/scream4"
+    ]
+  },
+  "entity.inverman.stare": {
+    "subtitle": "subtitles.govnoshevanie2.inverman.stare",
+    "sounds": [
+      "govnoshevanie2:inverman/stare"
+    ]
+  },
+  "entity.inverman.teleport": {
+    "subtitle": "subtitles.govnoshevanie2.inverman.teleport",
+    "sounds": [
+      "govnoshevanie2:inverman/portal",
+      "govnoshevanie2:inverman/portal2"
+    ]
   }
 }

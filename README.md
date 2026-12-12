@@ -444,6 +444,9 @@ names are cleared on tracking/load, while player-applied names remain native.
 Bedrock piglins retain visible armor over an invisible Silent body and use five
 stone-break grunt clips at native ambient intervals. Darkst's display rig cancels
 the native item-display half-turn, and black holes respect the native hurt cooldown.
+Invermen use time-reversed recordings for all six Enderman sound events (17 clips).
+Native voice timing, pitch and volume are retained; stare audio is sent by the
+server for the interaction carrier, and ability teleports use the same reversed set.
 
 
 With `keepInventory` disabled, native player death drops (inventory, equipment, cursor, crafting contents and vanilla death XP) go into an invulnerable native mannequin corpse. Right-clicking releases that loot once with vanilla item scatter. `keepInventory` retains normal vanilla behavior. Corpses use the player's profile and a lying pose, fall normally, and reject damage, `/kill` and vanilla void destruction.

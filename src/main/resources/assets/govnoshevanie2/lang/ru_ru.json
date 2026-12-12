@@ -1515,5 +1515,11 @@
   "item.govnoshevanie2.bedrock_chocolate.description": "Можно есть бесконечно, не расходуя предмет.",
   "item.govnoshevanie2.bedrock_chocolate.description.2": "Каждые 4 секунды: +1 сытости и +1 насыщения.",
   "block.govnoshevanie2.laser_exchanger.description.3": "При передаче теряет 0,1 энергии/тик на блок.",
-  "block.govnoshevanie2.laser_exchanger.description.4": "Потери оплачиваются после остальных механизмов."
+  "block.govnoshevanie2.laser_exchanger.description.4": "Потери оплачиваются после остальных механизмов.",
+  "subtitles.govnoshevanie2.inverman.ambient": "Инвермен бормочет",
+  "subtitles.govnoshevanie2.inverman.death": "Инвермен погибает",
+  "subtitles.govnoshevanie2.inverman.hurt": "Инвермен ранен",
+  "subtitles.govnoshevanie2.inverman.scream": "Инвермен кричит",
+  "subtitles.govnoshevanie2.inverman.stare": "Инвермен заметил взгляд",
+  "subtitles.govnoshevanie2.inverman.teleport": "Инвермен телепортируется"
 }

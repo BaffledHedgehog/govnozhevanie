@@ -118,9 +118,17 @@ public final class NetherRoofMobsProbe implements ModInitializer {
         }
         mob.setPos(1510.5,150,1510.5);mob.setOnGround(true);
         actor.setPos(1530.5,150,1510.5);actor.setHealth(100);actor.setInvulnerableTime(0);actor.damageCooldownTime=0;
+        checkInvermanSounds(mob);
         mob.setTarget(actor);
+        int soundStart=((LoadedPackets)actor.connection).sent.size();
         float hp=actor.getHealth();Inverman.tick(mob);
         require(actor.getHealth()<hp,"Inverman damages a visible player twenty blocks away");
+        var attackSounds=((LoadedPackets)actor.connection).sent.subList(soundStart,((LoadedPackets)actor.connection).sent.size());
+        require(attackSounds.stream().anyMatch(p->p instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket sound
+                        && sound.getSound().value().equals(Content.INVERMAN_TELEPORT))
+                        && attackSounds.stream().noneMatch(p->p instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket sound
+                        && sound.getSound().value().equals(net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT)),
+                "actual ranged attacks use reversed teleport effects without a vanilla teleport overlay");
         require(!mob.getNavigation().isDone(),"Inverman starts retreat navigation during the same ranged attack");
         mob.setTarget(null);
         require(mob.getTarget()==actor,"Inverman retains aggro through a native target reset");
@@ -470,6 +478,57 @@ public final class NetherRoofMobsProbe implements ModInitializer {
         require(entity.getCustomName()!=null && entity.getName().getString().equals("Probe name"),
                 kind+" preserves genuine names applied by players");
         entity.setCustomName(null);
+    }
+
+    private void checkInvermanSounds(net.minecraft.world.entity.monster.Enderman mob) {
+        Vec3 oldPosition=actor.position();boolean silent=mob.isSilent();int age=mob.tickCount;
+        float health=mob.getHealth();
+        actor.setPos(mob.getX()+1,mob.getY(),mob.getZ());mob.setSilent(false);
+        var packets=((LoadedPackets)actor.connection).sent;
+        var original=new net.minecraft.sounds.SoundEvent[]{net.minecraft.sounds.SoundEvents.ENDERMAN_AMBIENT,
+                net.minecraft.sounds.SoundEvents.ENDERMAN_DEATH,net.minecraft.sounds.SoundEvents.ENDERMAN_HURT,
+                net.minecraft.sounds.SoundEvents.ENDERMAN_SCREAM,net.minecraft.sounds.SoundEvents.ENDERMAN_STARE,
+                net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT};
+        var reversed=new net.minecraft.sounds.SoundEvent[]{Content.INVERMAN_AMBIENT,Content.INVERMAN_DEATH,
+                Content.INVERMAN_HURT,Content.INVERMAN_SCREAM,Content.INVERMAN_STARE,Content.INVERMAN_TELEPORT};
+        var ordinary=own(EntityTypes.ENDERMAN.create(nether,EntitySpawnReason.COMMAND));ordinary.setPos(mob.position());
+        for(int i=0;i<original.length;i++) {
+            int start=packets.size();mob.playSound(original[i],.7f,1.125f);
+            var emitted=packets.subList(start,packets.size()).stream()
+                    .filter(p->p instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket)
+                    .map(p->(net.minecraft.network.protocol.game.ClientboundSoundPacket)p).toList();
+            require(emitted.size()==1 && emitted.getFirst().getSound().value().equals(reversed[i])
+                            && emitted.getFirst().getVolume()==.7f && emitted.getFirst().getPitch()==1.125f,
+                    "Inverman replaces only its native sound event, retaining volume and pitch: "+original[i].location());
+            start=packets.size();ordinary.playSound(original[i],.7f,1.125f);
+            var plain=packets.subList(start,packets.size()).stream()
+                    .filter(p->p instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket)
+                    .map(p->(net.minecraft.network.protocol.game.ClientboundSoundPacket)p).toList();
+            require(plain.size()==1 && plain.getFirst().getSound().value().equals(original[i]),
+                    "ordinary Enderman retains its vanilla sound: "+original[i].location());
+        }
+        int start=packets.size();mob.playAmbientSound();
+        require(soundSince(packets,start,Content.INVERMAN_AMBIENT),"native idle callback uses reversed ambient audio");
+        mob.tickCount=500;mob.setBeingStaredAt();start=packets.size();mob.setTarget(actor);
+        require(soundSince(packets,start,Content.INVERMAN_STARE),"entering the stared-at state sends the reversed stare sound server-side");
+        start=packets.size();mob.playStareSound();
+        require(packets.size()==start,"reversed stare preserves the native 400-tick cooldown");
+        mob.playAmbientSound();
+        require(soundSince(packets,start,Content.INVERMAN_SCREAM),"native angry ambient callback uses reversed scream audio");
+        mob.setTarget(null);mob.setInvulnerableTime(0);mob.damageCooldownTime=0;start=packets.size();
+        mob.hurtServer(nether,nether.damageSources().generic(),1);
+        require(soundSince(packets,start,Content.INVERMAN_HURT),"actual native damage plays the reversed hurt sound");
+        mob.setSilent(true);mob.tickCount+=400;start=packets.size();
+        for(var sound:original)mob.playSound(sound,1,1);
+        mob.playStareSound();mob.playAmbientSound();
+        require(packets.size()==start,"Silent still suppresses reversed native and stare audio");
+        mob.setSilent(silent);mob.setHealth(health);mob.tickCount=age;
+        mob.setInvulnerableTime(0);mob.damageCooldownTime=0;actor.setPos(oldPosition);
+    }
+
+    private boolean soundSince(List<net.minecraft.network.protocol.Packet<?>> packets,int start,net.minecraft.sounds.SoundEvent expected) {
+        return packets.subList(start,packets.size()).stream().anyMatch(p->p instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket sound
+                && sound.getSound().value().equals(expected));
     }
 
     private void finish(Throwable failure) {

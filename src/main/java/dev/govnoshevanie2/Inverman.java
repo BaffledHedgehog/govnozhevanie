@@ -9,8 +9,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -208,8 +206,7 @@ public final class Inverman {
     }
 
     private static void playTeleportEffect(ServerLevel level, Vec3 position) {
-        level.playSound(null, position.x, position.y, position.z, SoundEvents.ENDERMAN_TELEPORT,
-                SoundSource.HOSTILE, 0.8F, 1.0F);
+        InvermanSounds.teleportAt(level,position);
         level.sendParticles(ParticleTypes.PORTAL, position.x, position.y, position.z, 24, 0.45, 0.75, 0.45, 0.1);
     }
 
