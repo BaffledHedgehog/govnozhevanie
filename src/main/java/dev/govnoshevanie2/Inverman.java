@@ -50,8 +50,7 @@ public final class Inverman {
     public static void prepareTracking(Entity entity) {
         if (!(entity instanceof Enderman enderman) || !VARIANT.select(enderman, false)) return;
         VARIANT.health(enderman, 80);
-        if (enderman.getCustomName() == null)
-            enderman.setCustomName(net.minecraft.network.chat.Component.translatable("entity.govnoshevanie2.inverman"));
+        NetherRoofMobs.clearGeneratedName(enderman);
         if (!(eu.pb4.polymer.core.api.entity.PolymerEntity.get(enderman) instanceof InvermanPresentation))
             eu.pb4.polymer.core.api.entity.PolymerEntityUtils.setPolymerEntity(enderman, new InvermanPresentation(enderman));
         enderman.getGoalSelector().removeAllGoals(goal -> goal instanceof MeleeAttackGoal);

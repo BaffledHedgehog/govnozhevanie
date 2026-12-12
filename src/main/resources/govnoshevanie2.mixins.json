@@ -4,6 +4,8 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "BedrockZombifiedPiglinDamageMixin",
+    "BedrockZombifiedPiglinSoundMixin",
+    "NetherRoofMobNameMixin",
     "BedrockZombifiedPiglinMeleeMixin",
     "EndermanInvermanMixin",
     "RoofMobProjectileMixin",

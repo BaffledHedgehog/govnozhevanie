@@ -109,6 +109,7 @@ public final class NetherRoofMobsProbe implements ModInitializer {
     }
 
     private void checkInvermanCombat(net.minecraft.world.entity.monster.Enderman mob) {
+        checkName(mob,"inverman",()->Inverman.prepareTracking(mob));
         require(mob.getMaxHealth()==80,"Inverman initializes exactly 80 health");
         // Keep this combat fixture above the newly generated low roof terrain.
         for(int x=1496;x<=1516;x++)for(int z=1500;z<=1520;z++) {
@@ -144,6 +145,18 @@ public final class NetherRoofMobsProbe implements ModInitializer {
         ZombifiedPiglin marked = own(EntityTypes.ZOMBIFIED_PIGLIN.create(nether, EntitySpawnReason.COMMAND));
         BedrockZombifiedPiglin.markNatural(marked);
         BedrockZombifiedPiglin.prepareTracking(marked);
+        checkName(marked,"bedrock_zombified_piglin",()->BedrockZombifiedPiglin.prepareTracking(marked));
+        require(marked.isInvisible() && marked.isSilent(),"bedrock piglin has an invisible Silent native body");
+        var oldPosition=marked.position();marked.setPos(actor.position());
+        var sounds=((LoadedPackets)actor.connection).sent;
+        int beforeSound=sounds.size();
+        marked.playSound(net.minecraft.sounds.SoundEvents.ZOMBIFIED_PIGLIN_AMBIENT,1,1);
+        require(sounds.size()==beforeSound,"Silent piglin suppresses its vanilla sound packets");
+        marked.playAmbientSound();
+        require(sounds.stream().skip(beforeSound).anyMatch(p->p instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket sound
+                        && sound.getSound().value().equals(Content.BEDROCK_PIGLIN_IDLE) && sound.getPitch()==1f),
+                "native ambient callback sends the custom bedrock idle despite Silent");
+        marked.setPos(oldPosition);
         marked.setHealth(marked.getMaxHealth());
         nether.addFreshEntity(marked);
         require(BedrockZombifiedPiglin.isBedrock(marked) && marked.getMaxHealth() == 20.0,
@@ -265,11 +278,12 @@ public final class NetherRoofMobsProbe implements ModInitializer {
         Ghast marked = own(EntityTypes.GHAST.create(nether, EntitySpawnReason.COMMAND));
         Darkst.markNatural(marked);
         Darkst.prepareTracking(marked);
+        checkName(marked,"darkst",()->Darkst.prepareTracking(marked));
         marked.setHealth(marked.getMaxHealth());
         require(Darkst.isDarkst(marked) && marked.getMaxHealth() == 800.0,
                 "marked Darkst keeps native Ghast type with 800 health");
-        require(marked.getCustomName() != null && PolymerEntity.get(marked) instanceof DarkstPresentation,
-                "marked Darkst receives translated name and custom Polymer presentation");
+        require(marked.getCustomName() == null && PolymerEntity.get(marked) instanceof DarkstPresentation,
+                "marked Darkst has no automatic nametag and keeps its custom Polymer presentation");
 
         BlockPos bedrock = new BlockPos(centerX, 127, centerZ);
         var before = nether.getBlockState(bedrock);
@@ -315,8 +329,14 @@ public final class NetherRoofMobsProbe implements ModInitializer {
         actor.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);actor.setPos(x+1,y,z);actor.setHealth(100);actor.setInvulnerableTime(0);actor.damageCooldownTime=0;
         var hole=new DarkstBlackHoles.Hole(caster,new Vec3(x,y,z),Vec3.ZERO);
         require(hole.tick()&&hole.tick(),"Darkst hole crosses ordinary solid terrain without exploding");
-        require(actor.getHealth()==80,"black-hole player damage remains ten per tick independent of world difficulty");
-        require(target.getHealth()==80,"black-hole damage bypasses armor and native hurt cooldown: ten health per tick");
+        require(actor.getHealth()==90,"black-hole repeat hits respect the player's native hurt cooldown");
+        require(target.getHealth()==90,"black-hole damage bypasses armor but respects native mob hurt cooldown");
+        require(hole.tick() && actor.getHealth()==90 && target.getHealth()==90,
+                "continued overlap cannot deal repeated damage during the same hurt window");
+        actor.setInvulnerableTime(0);actor.damageCooldownTime=0;
+        target.setInvulnerableTime(0);target.damageCooldownTime=0;
+        require(hole.tick() && actor.getHealth()==80 && target.getHealth()==80,
+                "black-hole damage resumes once the native hurt cooldown expires");
         require(immune.getHealth()==ghastHp&&immune.getDeltaMovement().lengthSqr()==0,"black holes neither hurt nor pull ordinary Ghasts");
         require(item.isAlive()&&item.getItem().getCount()==8&&item.getDeltaMovement().equals(itemVelocity),"black holes preserve dropped item counts and movement");
         require(nether.getBlockState(solid).is(Blocks.OBSIDIAN),"black-hole physics never removes terrain blocks");
@@ -424,17 +444,32 @@ public final class NetherRoofMobsProbe implements ModInitializer {
     }
 
     private static final class LoadedPackets extends net.minecraft.server.network.ServerGamePacketListenerImpl implements net.fabricmc.fabric.impl.networking.UntrackedPacketListener {
+        final List<net.minecraft.network.protocol.Packet<?>> sent=new ArrayList<>();
         LoadedPackets(ServerPlayer player) {
             super(player.level().getServer(),new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND),player,
                     net.minecraft.server.network.CommonListenerCookie.createInitial(player.getGameProfile(),false));player.connection=this;
         }
         @Override public boolean hasClientLoaded(){return true;}
-        @Override public void send(net.minecraft.network.protocol.Packet<?> packet){}
+        @Override public void send(net.minecraft.network.protocol.Packet<?> packet){sent.add(packet);}
         @Override public boolean isAcceptingMessages(){return true;}
     }
     private void require(boolean valid, String text) {
         if (!valid) throw new AssertionError(text);
         checks.add(text);
+    }
+
+    private void checkName(Entity entity,String kind,Runnable prepare) {
+        String key="entity.govnoshevanie2."+kind;
+        entity.setCustomName(net.minecraft.network.chat.Component.translatable(key));
+        entity.setCustomNameVisible(true);prepare.run();
+        require(entity.getCustomName()==null && !entity.isCustomNameVisible(),
+                kind+" removes automatic nametags retained in older saves");
+        require(entity.getName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text
+                        && text.getKey().equals(key),kind+" retains its translated entity name without a nametag");
+        entity.setCustomName(net.minecraft.network.chat.Component.literal("Probe name"));prepare.run();
+        require(entity.getCustomName()!=null && entity.getName().getString().equals("Probe name"),
+                kind+" preserves genuine names applied by players");
+        entity.setCustomName(null);
     }
 
     private void finish(Throwable failure) {

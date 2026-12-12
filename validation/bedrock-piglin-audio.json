@@ -1,0 +1,122 @@
+{
+  "method": "ffmpeg rubberband pitch scaling, 0.4-second delayed mix, Vorbis q5; durations reflect encoded outputs",
+  "variants": [
+    {
+      "sources": [
+        "minecraft/sounds/dig/stone1.ogg",
+        "minecraft/sounds/dig/stone2.ogg",
+        "minecraft/sounds/dig/stone3.ogg"
+      ],
+      "onsets_sec": [
+        0,
+        0.4,
+        0.8
+      ],
+      "duration_sec": 1.29,
+      "file": "bedrock_piglin/idle_1.ogg",
+      "pitches": [
+        0.5,
+        0.4,
+        0.3
+      ]
+    },
+    {
+      "sources": [
+        "minecraft/sounds/dig/stone2.ogg",
+        "minecraft/sounds/dig/stone3.ogg",
+        "minecraft/sounds/dig/stone4.ogg",
+        "minecraft/sounds/dig/stone1.ogg"
+      ],
+      "onsets_sec": [
+        0,
+        0.4,
+        0.8,
+        1.2
+      ],
+      "duration_sec": 1.69,
+      "file": "bedrock_piglin/idle_2.ogg",
+      "pitches": [
+        0.5,
+        0.4,
+        0.3,
+        0.2
+      ]
+    },
+    {
+      "sources": [
+        "minecraft/sounds/dig/stone3.ogg",
+        "minecraft/sounds/dig/stone4.ogg",
+        "minecraft/sounds/dig/stone1.ogg"
+      ],
+      "onsets_sec": [
+        0.0,
+        0.4,
+        0.8
+      ],
+      "duration_sec": 1.29,
+      "file": "bedrock_piglin/idle_3.ogg",
+      "pitches": [
+        0.5,
+        0.6,
+        0.7
+      ],
+      "pitch_direction": "ascending"
+    },
+    {
+      "sources": [
+        "minecraft/sounds/dig/stone4.ogg",
+        "minecraft/sounds/dig/stone1.ogg",
+        "minecraft/sounds/dig/stone2.ogg",
+        "minecraft/sounds/dig/stone3.ogg"
+      ],
+      "onsets_sec": [
+        0,
+        0.4,
+        0.8,
+        1.2
+      ],
+      "duration_sec": 1.69,
+      "file": "bedrock_piglin/idle_4.ogg",
+      "pitches": [
+        0.5,
+        0.4,
+        0.3,
+        0.2
+      ]
+    },
+    {
+      "sources": [
+        "minecraft/sounds/dig/stone1.ogg",
+        "minecraft/sounds/dig/stone4.ogg",
+        "minecraft/sounds/dig/stone2.ogg",
+        "minecraft/sounds/dig/stone3.ogg",
+        "minecraft/sounds/dig/stone1.ogg"
+      ],
+      "onsets_sec": [
+        0.0,
+        0.4,
+        0.8,
+        1.2,
+        1.6
+      ],
+      "duration_sec": 2.09,
+      "file": "bedrock_piglin/idle_5.ogg",
+      "pitches": [
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9
+      ],
+      "pitch_direction": "ascending"
+    }
+  ],
+  "sample_rate_hz": 44100,
+  "event": "govnoshevanie2:bedrock_piglin_idle",
+  "peak_check": {
+    "method": "ffmpeg volumedetect on encoded OGG output",
+    "idle_3_max_volume_db": -14.7,
+    "idle_5_max_volume_db": -14.7,
+    "clipping_detected": false
+  }
+}

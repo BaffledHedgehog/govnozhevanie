@@ -302,6 +302,12 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
         tower.setPos(1499.5, 200, 1499.5);tower.setNoAi(true);tower.setNoGravity(true);
         HellTower.markNatural(tower);
         nether.addFreshEntity(tower);HellTower.prepareTracking(tower);
+        tower.setCustomName(net.minecraft.network.chat.Component.translatable("entity.govnoshevanie2.hell_tower"));
+        tower.setCustomNameVisible(true);HellTower.prepareTracking(tower);
+        require(tower.getCustomName()==null && !tower.isCustomNameVisible()
+                        && tower.getName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents name
+                        && name.getKey().equals("entity.govnoshevanie2.hell_tower"),
+                "Hell Tower migrates old nametags while retaining its translated entity name");
         towerState = HellTower.state(tower);
         require(HellTower.isTower(tower)
                         && Math.abs(tower.getAttribute(Attributes.SCALE).getBaseValue() - 1.5) < 1e-6,

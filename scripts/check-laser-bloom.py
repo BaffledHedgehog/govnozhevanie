@@ -153,8 +153,8 @@ elif roof_mobs:
     assert green>=2, 'Inverman eyes do not face with the native model or lack inverted emission'
     saved=[]
     suffix='-vanilla' if '--vanilla-renderer' in sys.argv else ''
-    keep={'roof-mobs-ghast-comparison.png','roof-mobs-enderman-comparison.png','roof-mobs-black-hole.png','roof-mobs-squirtularity-gui.png'}
-    if not suffix:keep.update({'roof-mobs-ghast-charging.png','roof-mobs-bedrock-piglin.png'})
+    keep={'roof-mobs-ghast-comparison.png','roof-mobs-enderman-comparison.png','roof-mobs-black-hole.png','roof-mobs-squirtularity-gui.png',
+          'roof-mobs-ghast-charging.png','roof-mobs-bedrock-piglin.png'}
     for frame in result['captures']:
         name=frame['frame']
         if name not in keep:continue

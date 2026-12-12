@@ -225,6 +225,27 @@ public final class NetherRoofMobs {
                 || Inverman.isInverman(entity) || HellTower.isTower(entity);
     }
 
+    /** A translated entity type name without populating the client's nametag. */
+    public static net.minecraft.network.chat.Component defaultName(Entity entity) {
+        String key = BedrockZombifiedPiglin.isBedrock(entity) ? "entity.govnoshevanie2.bedrock_zombified_piglin"
+                : Darkst.isDarkst(entity) ? "entity.govnoshevanie2.darkst"
+                : Inverman.isInverman(entity) ? "entity.govnoshevanie2.inverman"
+                : HellTower.isTower(entity) ? "entity.govnoshevanie2.hell_tower" : null;
+        return key == null ? null : net.minecraft.network.chat.Component.translatable(key);
+    }
+
+    /** Migrate automatic names from earlier saves; genuine player names stay native. */
+    static void clearGeneratedName(Entity entity) {
+        var old = entity.getCustomName();
+        var expected = defaultName(entity);
+        if (old != null && expected != null && old.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text
+                && expected.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents type
+                && text.getKey().equals(type.getKey())) {
+            entity.setCustomName(null);
+            entity.setCustomNameVisible(false);
+        }
+    }
+
     enum SpawnKind { PIGLIN, INVERMAN, DARKST, TOWER }
     private record Counts(int pigs, int invermen, int darksts, int towers) {}
 }

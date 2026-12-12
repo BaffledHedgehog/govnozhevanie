@@ -4,7 +4,6 @@ import eu.pb4.polymer.core.api.entity.PolymerEntity;
 import eu.pb4.polymer.core.api.entity.PolymerEntityUtils;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.Ghast;
@@ -30,8 +29,7 @@ public final class Darkst {
     public static void prepareTracking(Entity entity) {
         if (!(entity instanceof Ghast ghast) || !VARIANT.select(ghast, false)) return;
         VARIANT.health(ghast, 800);
-        if (ghast.getCustomName() == null)
-            ghast.setCustomName(Component.translatable("entity.govnoshevanie2.darkst"));
+        NetherRoofMobs.clearGeneratedName(ghast);
         if (!(PolymerEntity.get(ghast) instanceof DarkstPresentation))
             PolymerEntityUtils.setPolymerEntity(ghast, new DarkstPresentation(ghast));
     }

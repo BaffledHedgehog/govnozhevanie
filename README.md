@@ -439,6 +439,12 @@ creative viewers, while spectators do not activate them. Their roof cap is
 independent of underground monsters. Biome and fortress restrictions remain.
 Implementation and validation are described in [nether-roof-terrain.md](docs/nether-roof-terrain.md).
 
+Roof variants use translated type names without automatic nametags; old generated
+names are cleared on tracking/load, while player-applied names remain native.
+Bedrock piglins retain visible armor over an invisible Silent body and use five
+stone-break grunt clips at native ambient intervals. Darkst's display rig cancels
+the native item-display half-turn, and black holes respect the native hurt cooldown.
+
 
 With `keepInventory` disabled, native player death drops (inventory, equipment, cursor, crafting contents and vanilla death XP) go into an invulnerable native mannequin corpse. Right-clicking releases that loot once with vanilla item scatter. `keepInventory` retains normal vanilla behavior. Corpses use the player's profile and a lying pose, fall normally, and reject damage, `/kill` and vanilla void destruction.
 

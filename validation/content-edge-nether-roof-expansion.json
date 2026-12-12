@@ -26,6 +26,7 @@
     "tower spawns above the horizontal footprint of a native fortress piece",
     "tower rejects columns outside the fortress without loading their chunk",
     "ordinary Blaze remains unmarked at native scale",
+    "Hell Tower migrates old nametags while retaining its translated entity name",
     "Hell Tower receives scale 1.5 (marked=true, scale=1.5)",
     "Hell Tower creates exactly seven rod rings",
     "each Hell Tower ring contains two to eight rods",
@@ -35,7 +36,7 @@
     "each Hell Tower ring contains two to eight rods",
     "each Hell Tower ring contains two to eight rods",
     "each Hell Tower ring contains two to eight rods",
-    "Hell Tower contains 14\u0432\u0402\u201c56 orbiting rods (41)",
+    "Hell Tower contains 14\u0432\u0402\u201c56 orbiting rods (31)",
     "Hell Tower fireball allows player damage and native knockback",
     "Hell Tower fireball excludes roof mobs from damage and knockback",
     "native fireball path clips the fixed parabolic trajectory in loaded chunks",
@@ -87,6 +88,6 @@
     "emitted rod flight survives its owner closing and death",
     "emitted rod flight completes its full 60 tick path before cleanup"
   ],
-  "tested_mod_sha256": "5084a3e78886e0978ab6de8b0a504d8ef750104b365430b45c6174932da8551b",
+  "tested_mod_sha256": "a24b5b3d851dfaf261bf03346cdaa077070eb5c582d32cf31911e1bd7035eac4",
   "world_and_ledger_saved": true
 }

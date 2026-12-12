@@ -38,8 +38,9 @@ public final class BedrockZombifiedPiglin {
         if (!(entity instanceof ZombifiedPiglin piglin) || !VARIANT.select(piglin, false)) return;
         VARIANT.health(piglin, 20);
         piglin.setBaby(false);
-        if (piglin.getCustomName() == null)
-            piglin.setCustomName(net.minecraft.network.chat.Component.translatable("entity.govnoshevanie2.bedrock_zombified_piglin"));
+        NetherRoofMobs.clearGeneratedName(piglin);
+        piglin.setInvisible(true);
+        piglin.setSilent(true);
         piglin.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(30);
         piglin.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         piglin.setCanPickUpLoot(false);
@@ -58,6 +59,15 @@ public final class BedrockZombifiedPiglin {
 
     public static float capActualDamage(Entity entity, float amount) {
         return isBedrock(entity) ? Math.min(Math.max(0, amount), .001f) : amount;
+    }
+
+    /** Native ambient timing, with direct level playback despite the Silent shell. */
+    public static boolean playIdle(net.minecraft.world.entity.Mob mob) {
+        if (!isBedrock(mob)) return false;
+        if (mob.isAlive() && mob.level() instanceof net.minecraft.server.level.ServerLevel level)
+            level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), Content.BEDROCK_PIGLIN_IDLE,
+                    net.minecraft.sounds.SoundSource.HOSTILE, 1f, 1f);
+        return true;
     }
 
     public static void applyHitKnockback(Entity attacker, Entity target) {

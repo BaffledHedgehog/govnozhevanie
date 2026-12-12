@@ -5,14 +5,20 @@
     "captures": [
       {
         "stage": 0,
+        "blazes": 0,
+        "fireballs": 0,
         "displays": 46,
         "ghasts": 2,
         "endermen": 0,
         "hidden_native_shells": 1,
+        "forward_facing_parts": 46,
+        "darkst_nametag_absent": true,
         "frame": "roof-mobs-ghast-comparison.png"
       },
       {
         "stage": 1,
+        "blazes": 0,
+        "fireballs": 0,
         "displays": 8,
         "ghasts": 0,
         "endermen": 1,
@@ -21,6 +27,8 @@
       },
       {
         "stage": 2,
+        "blazes": 0,
+        "fireballs": 0,
         "displays": 8,
         "ghasts": 0,
         "endermen": 0,
@@ -29,14 +37,19 @@
       },
       {
         "stage": 3,
+        "blazes": 0,
+        "fireballs": 0,
         "displays": 0,
         "ghasts": 0,
         "endermen": 0,
         "hidden_native_shells": 0,
+        "invisible_silent_piglin_without_nametag": true,
         "frame": "roof-mobs-bedrock-piglin.png"
       },
       {
         "stage": 4,
+        "blazes": 0,
+        "fireballs": 0,
         "displays": 2,
         "ghasts": 0,
         "endermen": 0,
@@ -45,6 +58,8 @@
       },
       {
         "stage": 5,
+        "blazes": 0,
+        "fireballs": 0,
         "displays": 1,
         "ghasts": 0,
         "endermen": 0,
@@ -53,14 +68,20 @@
       },
       {
         "stage": 6,
+        "blazes": 0,
+        "fireballs": 0,
         "displays": 46,
         "ghasts": 2,
         "endermen": 0,
         "hidden_native_shells": 1,
+        "forward_facing_parts": 46,
+        "darkst_nametag_absent": true,
         "frame": "roof-mobs-ghast-charging.png"
       },
       {
         "stage": 7,
+        "blazes": 0,
+        "fireballs": 0,
         "displays": 0,
         "ghasts": 0,
         "endermen": 0,
@@ -73,12 +94,14 @@
     "validation/roof-mobs-ghast-comparison-vanilla.png",
     "validation/roof-mobs-enderman-comparison-vanilla.png",
     "validation/roof-mobs-black-hole-vanilla.png",
-    "validation/roof-mobs-squirtularity-gui-vanilla.png"
+    "validation/roof-mobs-squirtularity-gui-vanilla.png",
+    "validation/roof-mobs-bedrock-piglin-vanilla.png",
+    "validation/roof-mobs-ghast-charging-vanilla.png"
   ],
-  "world_horizon_pixels": 554,
+  "world_horizon_pixels": 555,
   "gui_horizon_pixels": 44,
   "inverted_eye_pixels": 2,
   "world_and_ledger_saved": true,
   "fixture_restored": true,
-  "tested_mod_sha256": "bbe9ef6d36011313e469a45b9ebcae8541830f2764401ac68edf8ce34932e6ef"
+  "tested_mod_sha256": "a24b5b3d851dfaf261bf03346cdaa077070eb5c582d32cf31911e1bd7035eac4"
 }

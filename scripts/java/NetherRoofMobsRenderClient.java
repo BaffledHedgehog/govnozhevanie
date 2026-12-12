@@ -63,6 +63,31 @@ public final class NetherRoofMobsRenderClient implements ClientModInitializer {
             if(tower&&stage==0&&(displays<14||displays>56||blazes!=2))throw new AssertionError("tower/nativeBlaze comparison "+values);
             if(tower&&(stage==4||stage==5)&&fireballs==0)throw new AssertionError("no airborne native fireball during warning capture "+values);
             if(!tower&&stage==0&&(displays<46||ghasts!=2||hidden!=1))throw new AssertionError("native/custom ghast display pairing "+values);
+            if(!tower&&(stage==0||stage==6)) {
+                Ghast darkst=null;
+                for(Entity entity:mc.level.entitiesForRendering())
+                    if(entity instanceof Ghast ghast&&ghast.isInvisible())darkst=ghast;
+                if(darkst==null||darkst.getCustomName()!=null)throw new AssertionError("Darkst nametag reached the vanilla client");
+                int facingParts=0;
+                for(Entity entity:mc.level.entitiesForRendering())if(entity instanceof Display.ItemDisplay
+                        && entity.position().distanceToSqr(darkst.position())<.1) {
+                    if(Math.abs(net.minecraft.util.Mth.wrapDegrees(entity.getYRot()-darkst.getYRot()-180f))>2)
+                        throw new AssertionError("Darkst display faces away from native firing yaw");
+                    facingParts++;
+                }
+                if(facingParts<46)throw new AssertionError("Darkst rig missing orientation checks: "+facingParts);
+                values.put("forward_facing_parts",facingParts);values.put("darkst_nametag_absent",true);
+            }
+            if(!tower&&stage==3) {
+                int bodies=0;
+                for(Entity entity:mc.level.entitiesForRendering())if(entity.getType()==net.minecraft.world.entity.EntityTypes.ZOMBIFIED_PIGLIN) {
+                    if(!entity.isInvisible()||!entity.isSilent()||entity.getCustomName()!=null)
+                        throw new AssertionError("bedrock piglin body/sound/nametag metadata is wrong");
+                    bodies++;
+                }
+                if(bodies!=1)throw new AssertionError("missing bedrock piglin on vanilla client");
+                values.put("invisible_silent_piglin_without_nametag",true);
+            }
             if(!tower&&stage==1&&(displays<6||endermen!=1||hidden!=0))throw new AssertionError("native/custom Enderman pairing "+values);
             String[] labels={"ghast-comparison","enderman-comparison","inverman-side","bedrock-piglin","black-hole","background","ghast-charging","squirtularity-gui"};
             String[] towerLabels={"comparison","close","warning","ribbon","fireball","fireball-close","chocolate-use","materials"};

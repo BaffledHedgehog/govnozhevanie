@@ -89,7 +89,9 @@ public final class DarkstPresentation implements PolymerEntity {
         BlockPos probe = BlockPos.containing(ghast.getLightProbePosition(1));
         Brightness light = new Brightness(ghast.isOnFire() ? 15 : ghast.level().getBrightness(LightLayer.BLOCK, probe),
                 ghast.level().getBrightness(LightLayer.SKY, probe));
-        float yaw = ghast.yBodyRot;
+        // ItemDisplayRenderer adds a native 180-degree Y rotation. Cancel it
+        // so the model's south/front face follows the Ghast's firing direction.
+        float yaw = ghast.yBodyRot + 180f;
         for (int i = 0; i < COUNT; i++) {
             ItemDisplayElement display = parts[i];
             display.setBrightness(light);

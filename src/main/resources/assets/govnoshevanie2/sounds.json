@@ -221,5 +221,15 @@
       }
     ],
     "subtitle": "subtitles.govnoshevanie2.steel_saw"
+  },
+  "bedrock_piglin_idle": {
+    "subtitle": "entity.govnoshevanie2.bedrock_zombified_piglin",
+    "sounds": [
+      "govnoshevanie2:bedrock_piglin/idle_1",
+      "govnoshevanie2:bedrock_piglin/idle_2",
+      "govnoshevanie2:bedrock_piglin/idle_3",
+      "govnoshevanie2:bedrock_piglin/idle_4",
+      "govnoshevanie2:bedrock_piglin/idle_5"
+    ]
   }
 }

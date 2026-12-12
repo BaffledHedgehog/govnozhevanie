@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "command": "powershell -NoProfile -File scripts/build.ps1 -Offline",
+  "tested_mod_sha256": "a24b5b3d851dfaf261bf03346cdaa077070eb5c582d32cf31911e1bd7035eac4",
+  "checks": [
+    "contentRulesTest",
+    "generationRulesTest",
+    "skinRulesTest",
+    "build"
+  ],
+  "audio_event": "govnoshevanie2:bedrock_piglin_idle",
+  "audio_variants": 5,
+  "audio_details": "bedrock-piglin-audio.json",
+  "runtime_reports": [
+    "content-edge-nether-roof-mobs.json",
+    "content-edge-nether-roof-expansion.json",
+    "nether-roof-mobs-render-vanilla.json"
+  ]
+}

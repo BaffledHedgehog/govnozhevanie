@@ -47,7 +47,7 @@ public final class HellTower {
         if (!(entity instanceof Blaze blaze) || !VARIANT.select(blaze, false)) return;
         blaze.getAttribute(Attributes.SCALE).setBaseValue(1.5);
         blaze.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(64);
-        if (blaze.getCustomName() == null) blaze.setCustomName(Component.translatable("entity.govnoshevanie2.hell_tower"));
+        NetherRoofMobs.clearGeneratedName(blaze);
         if (((AttachmentTarget)blaze).getAttached(STATE) != null) return;
         ((AttachmentTarget)blaze).setAttached(STATE, new State(blaze));
         blaze.getGoalSelector().addGoal(0, new CombatGoal(blaze));
