@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "commit": "036d254",
+  "tested_and_installed_sha256": "5bfd9cc387d4eb1f6efb695e98dab5581ddb4a177e6f8274a3ca09c6233d27f1",
+  "resource_pack_http_status": 200,
+  "resource_pack_bytes": 4982224,
+  "resource_pack_sha1": "2b4ed9b1274018f7886eba49c454bbc176e9d614",
+  "stability_observation_seconds": 60,
+  "fresh_startup_completed": true,
+  "server_errors": [],
+  "world_and_ledger_saved_before_replacement": true,
+  "previous_mod_backup_outside_mods": true
+}
