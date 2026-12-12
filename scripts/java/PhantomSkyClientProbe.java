@@ -38,6 +38,7 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
     private int ordinaryPass,ordinaryPassAge;
     private Identifier ordinaryOriginalGraph;
     private boolean ordinaryCaptureBegun;
+    private boolean dataRowCaptureBegun;
     private static final boolean ORDINARY_SKY_DIAGNOSTIC = Boolean.getBoolean("gv2.phantomSkyDiagnostic");
 
     @Override public void onInitializeClient() {
@@ -142,7 +143,7 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
                     net.minecraft.client.KeyMapping.click(client.options.keyAttack.getDefaultKey());
                 } else if (shortHoldActive) {
                     client.options.keyAttack.setDown(true);
-                    if (++shortHoldTicks >= 22) {
+                    if (++shortHoldTicks >= 8) {
                         client.options.keyAttack.setDown(false);
                         shortHoldActive = false;
                         shortHoldReleased = true;
@@ -221,6 +222,12 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
 
             if (phase.equals("markers") && phaseTicks >= 40 && !capturing && captureStage < 0) {
                 requireShaderPack(client);
+                if (!dataRowCaptureBegun) {
+                    dataRowCaptureBegun = true;
+                    OrdinarySkyFrameCapture.begin("phantom-data-row");
+                    return;
+                }
+                if (!OrdinarySkyFrameCapture.complete()) return;
                 capture("phantom-sky-marker-safety.png", () -> {
                     captureStage = 0;
                     writeCommand("sun");
@@ -242,7 +249,7 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
                     client.options.keyAttack.setDown(true);
                     attackTicks++;
                     proxySeen |= clientProxyIsLight(client);
-                    if (attackTicks >= 44 && !duringCaptured && !capturing) {
+                    if (receivedMiningStage(client) >= 8 && !duringCaptured && !capturing) {
                         capture("phantom-sun-during.png", () -> duringCaptured = true);
                         return;
                     }
@@ -287,11 +294,11 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
                     client.options.keyAttack.setDown(true);
                     attackTicks++;
                     proxySeen |= clientProxyIsLight(client);
-                    if (attackTicks >= 4 && !moonStartCaptured && !capturing) {
+                    if (attackTicks >= 1 && !moonStartCaptured && !capturing) {
                         capture("phantom-moon-start.png", () -> moonStartCaptured = true);
                         return;
                     }
-                    if (attackTicks >= 44 && !duringCaptured && !capturing) {
+                    if (receivedMiningStage(client) >= 8 && !duringCaptured && !capturing) {
                         capture("phantom-moon-during.png", () -> duringCaptured = true);
                         return;
                     }
@@ -413,6 +420,21 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
         if (!client.level.hasChunkAt(pos)) return false;
         var state = client.level.getBlockState(pos);
         return state.is(Blocks.LIGHT) && state.getValue(BlockStateProperties.LEVEL) == 0;
+    }
+
+    private int receivedMiningStage(Minecraft client) {
+        int[] stage = {-1};
+        for (var entity : client.level.entitiesForRendering()) {
+            if (!(entity instanceof net.minecraft.world.entity.Display.TextDisplay display)
+                    || display.textRenderState() == null) continue;
+            display.textRenderState().text().visit((style, text) -> {
+                var color = style.getColor();
+                if (color != null && (color.getValue() >>> 8) == 0xE703)
+                    stage[0] = color.getValue() & 255;
+                return java.util.Optional.<Void>empty();
+            }, net.minecraft.network.chat.Style.EMPTY);
+        }
+        return stage[0];
     }
 
     private String readPhase() {

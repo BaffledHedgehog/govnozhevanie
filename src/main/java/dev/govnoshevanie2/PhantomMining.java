@@ -23,7 +23,7 @@ import java.util.*;
 
 /** Native held-mining input against one recipient-only, collision-free light-zero target. */
 public final class PhantomMining {
-    static final int MINE_TICKS=60;
+    static final int MINE_TICKS=15;
     public enum Kind {
         NONE(0),SUN(1),MOON(2),AIR(3),END(4),DAY(5),NIGHT(6);
         final int id;Kind(int id){this.id=id;}

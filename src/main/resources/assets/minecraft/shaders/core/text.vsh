@@ -8,6 +8,8 @@
 
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:projection.glsl>
+#include <minecraft:globals.glsl>
+#include <govnoshevanie2:phantom_data.glsl>
 
 uniform sampler2D Sampler0;
 
@@ -100,6 +102,12 @@ mat3 phantomCameraRotation() {
                  normalize(ModelViewMat[2].xyz));
 }
 
+vec4 phantomDataPosition(int index, vec2 corner) {
+    vec2 pixel = vec2(phantomDataPixel(index, ivec2(ScreenSize)));
+    vec2 edge = vec2(corner.x, 1.0 - corner.y);
+    return vec4((pixel + edge) / ScreenSize * 2.0 - 1.0, 1.0, 1.0);
+}
+
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
 
@@ -127,8 +135,7 @@ void main() {
 #if defined(IS_SEE_THROUGH) && !defined(IS_GUI)
     if (phantomGlyphToken == 4) {
         int slot = textColor.r == 237 ? 8 : textColor.g;
-        vec2 uv = vec2(0.012 + float(slot) * 0.016, 0.045) + (quadUv - 0.5) * vec2(0.010, -0.010);
-        gl_Position = vec4(uv * 2.0 - 1.0, 1.0, 1.0);
+        gl_Position = phantomDataPosition(GV2_PHANTOM_CAMERA + slot, quadUv);
         if (slot == 8) vertexColor = vec4(237.0, 81.0, 153.0, 255.0) / 255.0;
         else {
             int corner = slot / 2;
@@ -143,23 +150,16 @@ void main() {
     }
     if (phantomGlyphToken == 5) {
         int slot = textColor.g;
-        vec2 uv = vec2(0.012 + float(slot % 16) * 0.006, 0.060 + float(slot / 16) * 0.008)
-                + (quadUv - 0.5) * vec2(0.004, -0.004);
-        gl_Position = vec4(uv * 2.0 - 1.0, 1.0, 1.0);
+        gl_Position = phantomDataPosition(GV2_PHANTOM_ENVIRONMENT + slot, quadUv);
         vertexColor = vec4(Color.rgb, 1.0);
     }
     if (phantomGlyphToken != 0 && isPhantomSkyControl(textColor)) {
-        // The text display is visible only to its owner. Re-map each one-pixel
-        // bitmap glyph into a stable bottom-left framebuffer control row.
-        float slot = float(textColor.g);
-        vec2 uv = vec2(0.012 + slot * 0.016, 0.012) + (quadUv - vec2(0.5)) * vec2(0.010, -0.010);
-        gl_Position = vec4(uv * 2.0 - 1.0, 1.0, 1.0);
+        gl_Position = phantomDataPosition(GV2_PHANTOM_CONTROL + textColor.g, quadUv);
         vertexColor = vec4(Color.rgb, 1.0);
     }
     if (phantomGlyphToken == 2 || phantomGlyphToken == 3) {
-        float slot = phantomGlyphToken == 3 ? 8.0 : float(textColor.g);
-        vec2 uv = vec2(0.012 + slot * 0.016, 0.030) + (quadUv - vec2(0.5)) * vec2(0.010, -0.010);
-        gl_Position = vec4(uv * 2.0 - 1.0, 1.0, 1.0);
+        int slot = phantomGlyphToken == 3 ? 8 : textColor.g;
+        gl_Position = phantomDataPosition(GV2_PHANTOM_OUTLINE + slot, quadUv);
         if (phantomGlyphToken == 2) {
             int corner = textColor.g;
             vec3 offset = vec3((corner & 1) != 0 ? 0.5 : -0.5,

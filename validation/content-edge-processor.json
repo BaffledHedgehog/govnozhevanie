@@ -1,6 +1,5 @@
 {
   "status": "PASS",
-  "error": "",
   "checks": [
     "silicon: 300 energy x60 ticks, gap reset, preserved inputs, save/reload and one output",
     "packaged factory template has its controller, smart mechanisms, and valid transformed cells/facing in all four rotations",
@@ -8,8 +7,9 @@
     "template controller anchor, construction change invalidation and four concurrent recipes with exact stock/energy accounting",
     "cooked cod 6 for sand 16 adds ten cumulative villager XP; level-up resets only the relative bar",
     "food-priced recipe books persist one-time randomized prices and legacy migration; explicit trades retain declared costs",
-    "all 21 native datapack engineer trades, nine recipe books, saved-book reconciliation, five levels, workstation independence and native restock"
+    "all 22 native datapack engineer trades, ten recipe books, saved-book reconciliation, five levels, workstation independence and native restock"
   ],
-  "tested_mod_sha256": "98a49ee6c6628a995160d8fdff55588fdc1068cdf119db8e6321bb06ee28dd50",
+  "error": "",
+  "tested_mod_sha256": "a0ecfe428ed836a732cf38d9171da8a0e72ac2828186ff5cc36f74d96bd42abc",
   "world_and_ledger_saved": true
 }

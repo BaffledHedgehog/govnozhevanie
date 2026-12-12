@@ -110,6 +110,12 @@ launch = (T / "launch.py").read_text(encoding="utf-8")
 launch = launch.replace("GV2RenderTest", "GV2PhantomSky")
 launch = launch.replace("127.0.0.1:25565", f"127.0.0.1:{PORT}")
 launch = launch.replace("'-Xmx2G'", "'-Xmx1200M'")
+if "--width" in sys.argv:
+    width = int(sys.argv[sys.argv.index("--width") + 1])
+    height = int(sys.argv[sys.argv.index("--height") + 1])
+    assert 320 <= width <= 3840 and 240 <= height <= 2160
+    launch = launch.replace("'--width', '960', '--height', '540'",
+                            f"'--width', '{width}', '--height', '{height}'")
 launch = launch.replace("mods = []", "mods = [" + repr(str(client_probe)) + "]", 1)
 launch = launch.replace("'-XX:ActiveProcessorCount=2',",
     "'-XX:ActiveProcessorCount=2', " + repr("-Dgv2.phantomSkyWork=" + str(WORK)) + "," +
@@ -137,6 +143,7 @@ elif ORDINARY_SKY_ONLY:
                           for pass_name in ("baseline", "pack"))
 else:
     capture_names = (
+        "phantom-data-row-before.png", "phantom-data-row-after.png",
         "phantom-sky-marker-safety.png", "phantom-sun-before.png", "phantom-sun-during.png",
         "phantom-sun-after.png", "phantom-sun-return-night.png", "phantom-moon-before.png",
         "phantom-moon-start.png", "phantom-moon-during.png", "phantom-moon-after.png", "phantom-moon-return-day.png",
@@ -314,6 +321,29 @@ try:
             raise SystemExit(2)
         raise SystemExit(0)
 
+    raw = Image.open(client_game / "screenshots" / "phantom-data-row-before.png").convert("RGB")
+    restored = Image.open(client_game / "screenshots" / "phantom-data-row-after.png").convert("RGB")
+    bottom = raw.height - 1
+    for slot in range(7):
+        red, green, _ = raw.getpixel((slot, bottom))
+        assert red == 231 and green == slot, f"control data missing at physical pixel {slot}"
+    assert raw.getpixel((24, bottom)) == (237, 81, 153), "camera header missing from compact row"
+    for slot in range(48):
+        red, green, _ = raw.getpixel((25 + slot, bottom))
+        assert red == 238 and green == slot, f"environment data missing at physical pixel {25 + slot}"
+
+    def private_data_pixels(image):
+        return [(index % image.width, index // image.width) for index, (r, g, b) in enumerate(image.getdata())
+                if (r == 231 and g < 7) or (r == 238 and g < 48) or (r, g, b) == (237, 81, 153)]
+
+    raw_data = private_data_pixels(raw)
+    assert raw_data and all(y == bottom and x < 73 for x, y in raw_data), "shader data spread outside bottom row"
+    visible_data = private_data_pixels(restored)
+    assert not visible_data, f"post processing left visible data pixels: {visible_data[:8]}"
+    packet_layout = {"framebuffer_size": list(raw.size), "physical_rows": 1,
+                     "reserved_pixels": 73, "verified_control_pixels": 7,
+                     "verified_environment_pixels": 48, "visible_data_pixels_after_post": len(visible_data)}
+
     visibility = {}
     for body, threshold in (("sun", 225), ("moon", 20)):
         counts = []
@@ -384,6 +414,7 @@ try:
         "moon_mining_orientation_centroids": moon_centroids,
         "moon_mining_orientation_shift_pixels": moon_centroid_shift,
         "moon_high_contrast_crack_pixels": dark_veins,
+        "compact_shader_data": packet_layout,
     }
     REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"passed": True, "server_fixture": server_result,

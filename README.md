@@ -22,7 +22,7 @@
 ## Phantom pickaxe and sky blocks
 
 `phantom_pickaxe` uses three phantom pearls and two breeze rods. Holding attack
-mines one sky object in 60 ticks and consumes one of its 67 durability points.
+mines one sky object in 15 ticks and consumes one of its 67 durability points.
 It cannot break real blocks. A recipient-only, invisible level-zero light target
 provides native held-mining input; it never changes the server world or collision.
 Its selection outline is masked only for the private mining target.
@@ -36,6 +36,8 @@ empty views yield a stackable, transparent air item four blocks away. Using an a
 destroying its host block; empty-space placement consumes it without collision.
 Air can also be mined while aiming at blocks beyond reach.
 Sky decoration has zero hardness and blast resistance; Sun and Moon cubes use stone harvesting.
+Placed day, night and End sky cubes drop themselves by hand or with an ordinary
+held item. Sun and Moon cubes retain native pickaxe harvesting and their own drops.
 
 Sun cubes add strength-64 skylight with free downward propagation. Moon cubes
 subtract up to 80 light over the same horizontal reach. Sun-block light also
@@ -55,7 +57,13 @@ Polymer's native light adjustments run before the extended-light composition.
 
 The resource pack applies celestial cracks/hiding through private font markers,
 an exact depth-bit prefix plus RGB signature, and a post pass before the existing laser bloom. Ordinary scene
-pixels retain their RGBA. Day/night sky materials use the camera world ray,
+pixels retain their RGBA.
+
+The 73 font data pixels occupy consecutive framebuffer pixels from the bottom-left,
+wrapping to the next row only when the physical width is exhausted. Writers,
+readers and cleanup share one layout, independent of resolution and GUI scale.
+
+Day/night sky materials use the camera world ray,
 native environment attributes and the original star pattern. The opposite sky
 is evaluated with a read-only clock exactly 12000 ticks ahead, without
 advancing world time. Cube faces and terrain behind them do not alter the sky.

@@ -181,9 +181,9 @@ public final class Content {
     public static final Block ELECTRIC_LAMP = block("electric_lamp", p -> new ElectricLampBlock(p.strength(3).sound(SoundType.GLASS)));
     public static final Block SUN_BLOCK = block("sun_block", p -> new TexturedBlock(p.strength(1.5F,6F).sound(SoundType.STONE).requiresCorrectToolForDrops().lightLevel(s->15), "sun_block"));
     public static final Block MOON_BLOCK = block("moon_block", p -> new TexturedBlock(p.strength(1.5F,6F).sound(SoundType.STONE).requiresCorrectToolForDrops(), "moon_block"));
-    public static final Block END_SKY_BLOCK = block("end_sky_block", p -> new TexturedBlock(p.strength(0).sound(SoundType.STONE), "end_sky_block"));
-    public static final Block DAY_SKY_BLOCK = block("day_sky_block", p -> new TexturedBlock(p.strength(0).sound(SoundType.STONE), "day_sky_block"));
-    public static final Block NIGHT_SKY_BLOCK = block("night_sky_block", p -> new TexturedBlock(p.strength(0).sound(SoundType.STONE), "night_sky_block"));
+    public static final Block END_SKY_BLOCK = block("end_sky_block", Blocks.DIRT, p -> new TexturedBlock(p.strength(0).sound(SoundType.STONE), "end_sky_block"));
+    public static final Block DAY_SKY_BLOCK = block("day_sky_block", Blocks.DIRT, p -> new TexturedBlock(p.strength(0).sound(SoundType.STONE), "day_sky_block"));
+    public static final Block NIGHT_SKY_BLOCK = block("night_sky_block", Blocks.DIRT, p -> new TexturedBlock(p.strength(0).sound(SoundType.STONE), "night_sky_block"));
     public static final Item SUN_BLOCK_ITEM = blockItem("sun_block", SUN_BLOCK);
     public static final Item MOON_BLOCK_ITEM = blockItem("moon_block", MOON_BLOCK);
     public static final Item END_SKY_BLOCK_ITEM = blockItem("end_sky_block", END_SKY_BLOCK);

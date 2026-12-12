@@ -1,5 +1,6 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
+#include <govnoshevanie2:phantom_data.glsl>
 
 uniform sampler2D SceneSampler;
 uniform sampler2D DepthSampler;
@@ -31,23 +32,12 @@ bool controlRowValid(vec4 state1) {
 
 bool environmentReady() { return texelFetch(PhantomStateSampler, ivec2(30, 0), 0).a > 0.5; }
 bool inEnvironmentRows(ivec2 pixel, ivec2 size) {
-    vec2 uv = (vec2(pixel) + 0.5) / vec2(size);
-    if (abs(uv.y - 0.045) < 0.0051)
-        for (int i = 0; i < 9; ++i)
-            if (abs(uv.x - (0.012 + float(i) * 0.016)) < 0.0051) return true;
-    for (int y = 0; y < 3; ++y) if (abs(uv.y - (0.060 + float(y) * 0.008)) < 0.0021)
-        for (int x = 0; x < 16; ++x)
-            if (abs(uv.x - (0.012 + float(x) * 0.006)) < 0.0021) return true;
-    return false;
+    return phantomDataRange(pixel, size, GV2_PHANTOM_CAMERA, 9 + 48);
 }
 
 bool outlineActive() { return texelFetch(PhantomStateSampler, ivec2(2, 0), 0).a > 0.5; }
 bool inOutlineRow(ivec2 pixel, ivec2 size) {
-    vec2 uv = (vec2(pixel) + 0.5) / vec2(size);
-    if (abs(uv.y - 0.030) > 0.0051) return false;
-    for (int slot = 0; slot < 9; ++slot)
-        if (abs(uv.x - (0.012 + float(slot) * 0.016)) <= 0.0051) return true;
-    return false;
+    return phantomDataRange(pixel, size, GV2_PHANTOM_OUTLINE, 9);
 }
 vec2 proxyCorner(int index, ivec2 size) {
     uvec3 data = uvec3(round(texelFetch(PhantomStateSampler, ivec2(index + 2, 0), 0).rgb * 255.0));
@@ -69,12 +59,7 @@ bool proxyOutline(ivec2 pixel, ivec2 size) {
 }
 
 bool inControlRow(ivec2 pixel, ivec2 size) {
-    vec2 uv = (vec2(pixel) + vec2(0.5)) / vec2(size);
-    if (abs(uv.y - 0.012) > 0.0051) return false;
-    for (int slot = 0; slot < 7; ++slot) {
-        if (abs(uv.x - (0.012 + float(slot) * 0.016)) <= 0.0051) return true;
-    }
-    return false;
+    return phantomDataRange(pixel, size, GV2_PHANTOM_CONTROL, 7);
 }
 
 bool privateMarker(vec4 color, ivec2 pixel, ivec2 size, bool validRow) {

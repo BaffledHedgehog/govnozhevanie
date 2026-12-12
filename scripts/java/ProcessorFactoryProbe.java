@@ -15,6 +15,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.*;
@@ -54,7 +55,17 @@ public final class ProcessorFactoryProbe implements ModInitializer {
             checks.add("silicon: 300 energy x60 ticks, gap reset, preserved inputs, save/reload and one output");
             world.setBlock(pos,Content.MICROPROCESSOR_FACTORY.defaultBlockState(),3);
             machine=(SteelFurnaceBlockEntity)world.getBlockEntity(pos);
-            for(var entry:Map.of(0,new ItemStack(Content.SILICON_BALL,64),1,new ItemStack(Items.COPPER_NUGGET,8),2,new ItemStack(Items.SULFUR,4),3,new ItemStack(Items.GOLD_INGOT,26),4,new ItemStack(Items.IRON_INGOT,5),5,new ItemStack(Content.STEEL_INGOT,12),6,new ItemStack(Content.UNREACHABLE_GEM,4),7,new ItemStack(Items.GLASS_PANE),8,new ItemStack(Items.GLASS)).entrySet())machine.setItem(entry.getKey(),entry.getValue());
+            require(machine.getContainerSize()==10 && machine.machineInputSlot(new ItemStack(Items.RESIN_BRICK))==9,"resin brick uses new factory slot 9");
+            for(var entry:Map.of(0,new ItemStack(Content.SILICON_BALL,64),1,new ItemStack(Items.COPPER_NUGGET,8),2,new ItemStack(Items.SULFUR,4),3,new ItemStack(Items.GOLD_INGOT,26),4,new ItemStack(Items.IRON_INGOT,5),5,new ItemStack(Content.STEEL_INGOT,12),6,new ItemStack(Content.UNREACHABLE_GEM,4),7,new ItemStack(Items.GLASS_PANE),8,new ItemStack(Items.GLASS),9,new ItemStack(Items.RESIN_BRICK)).entrySet())machine.setItem(entry.getKey(),entry.getValue());
+            machine.setItem(9,ItemStack.EMPTY);
+            var legacyData=TagValueOutput.createWithContext(ProblemReporter.DISCARDING,world.registryAccess());machine.saveWithoutMetadata(legacyData);
+            var legacyReload=new SteelFurnaceBlockEntity(pos,world.getBlockState(pos));legacyReload.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING,world.registryAccess(),legacyData.buildResult()));
+            require(legacyReload.getContainerSize()==10 && legacyReload.getItem(0).getCount()==64 && legacyReload.getItem(8).is(Items.GLASS) && legacyReload.getItem(9).isEmpty(),"legacy 9-slot save preserves slots 0-8 and leaves new slot empty");
+            machine.setItem(9,ItemStack.EMPTY);
+            require(HopperBlockEntity.addItem(null,machine,new ItemStack(Items.RESIN_BRICK),Direction.UP).isEmpty() && machine.getItem(9).is(Items.RESIN_BRICK),"native hopper routes resin brick to slot 9");
+            machine.setItem(9,ItemStack.EMPTY);
+            require(MachineInventory.insert(machine,new ItemStack(Items.RESIN_BRICK),Direction.UP)==1 && machine.getItem(9).is(Items.RESIN_BRICK),"conveyor insertion routes resin brick to slot 9");
+            machine.setItem(9,ItemStack.EMPTY);
             require(machine.requestedEnergy(20_000)==0 && !machine.assembled(),"missing actual structure disables production");
             machine.clearContent();
             var supplied=world.getServer().getStructureTemplateManager().get(FactoryStructure.TEMPLATE).orElseThrow(()->new AssertionError("packaged microprocessor factory template is missing"));
@@ -90,6 +101,10 @@ public final class ProcessorFactoryProbe implements ModInitializer {
             require(!machine.assembled(),"incomplete synthetic structure rejected");
             world.setBlock(pos.south(),Blocks.IRON_BLOCK.defaultBlockState(),3);((ServerLevelData)world.getLevelData()).setGameTime(start+101);require(machine.assembled(),"structure change enables assembly");
             machine.setItem(0,new ItemStack(Content.SILICON_BALL,64));machine.setItem(1,new ItemStack(Items.COPPER_NUGGET,8));machine.setItem(2,new ItemStack(Items.SULFUR,4));machine.setItem(3,new ItemStack(Items.GOLD_INGOT,26));machine.setItem(4,new ItemStack(Items.IRON_INGOT,5));machine.setItem(5,new ItemStack(Content.STEEL_INGOT,12));machine.setItem(6,new ItemStack(Content.UNREACHABLE_GEM,4));machine.setItem(7,new ItemStack(Items.GLASS_PANE));machine.setItem(8,new ItemStack(Items.GLASS));
+            require(machine.requestedEnergy(13900)==13300,"medium board lane stays idle without resin brick");
+            require(HopperBlockEntity.addItem(null,machine,new ItemStack(Items.RESIN_BRICK),Direction.UP).isEmpty(),"native hopper inserts the medium-board resin brick");
+            require(MachineInventory.insert(machine,new ItemStack(Items.RESIN_BRICK),Direction.UP)==1 && machine.getItem(9).getCount()==2,"conveyor input merges compatible resin bricks in slot 9");
+            machine.setItem(9,new ItemStack(Items.RESIN_BRICK));
             require(machine.requestedEnergy(13900)==13900,"all four lanes reserve exact sum of 13900 energy");
             for(int i=0;i<12000;i++)step(machine,world,start+102+i,13900);
             require(count(world,pos,Content.SIMPLE_CHIP)==1 && count(world,pos,Content.MEDIUM_BOARD)==1 && count(world,pos,Content.EXCELLENT_MICROCIRCUIT)==1 && count(world,pos,Content.INSTANT_MAINFRAME)==1,"four parallel products complete exactly once: "+List.of(count(world,pos,Content.SIMPLE_CHIP),count(world,pos,Content.MEDIUM_BOARD),count(world,pos,Content.EXCELLENT_MICROCIRCUIT),count(world,pos,Content.INSTANT_MAINFRAME)));
@@ -112,7 +127,7 @@ public final class ProcessorFactoryProbe implements ModInitializer {
             checkEngineerFoodBookPrices(world);
             Villager villager=new Villager(EntityTypes.VILLAGER,world);var tag=new CompoundTag();LostEngineer.prepareSummon(tag);villager.load(TagValueInput.create(ProblemReporter.DISCARDING,world.registryAccess(),tag));
         try{
-            require(LostEngineer.isEngineer(villager),"explicit engineer selection");int[] count={0,3,7,16,19,21};
+            require(LostEngineer.isEngineer(villager),"explicit engineer selection");int[] count={0,3,7,16,19,22};
             for(int level=1;level<=5;level++){
                 villager.setVillagerData(villager.getVillagerData().withLevel(level).withProfession(world.registryAccess(),VillagerProfession.NONE));
                 require(villager.getVillagerData().profession().is(VillagerProfession.TOOLSMITH),"profession cannot be lost without workstation");
@@ -123,7 +138,7 @@ public final class ProcessorFactoryProbe implements ModInitializer {
             var savedOffer=villager.getOffers().getFirst();var savedAccess=(StoryOfferFactory)(Object)savedOffer;
             savedOffer.setSpecialPriceDiff(-8);savedAccess.gv2$setPriceMultiplier(.25f);StoryTrades.resetStoryPrices(villager);
             require(villager.getOffers().stream().allMatch(o->o.getSpecialPriceDiff()==0 && ((StoryOfferFactory)(Object)o).gv2$getPriceMultiplier()==0),"saved engineer offers retain declared prices after reputation and demand updates");
-            var book=villager.getOffers().stream().filter(o->o.getResult().is(Items.KNOWLEDGE_BOOK)).toList();require(book.size()==9,"nine unlock books including the electric lamp, advanced armor and its configurator");
+            var book=villager.getOffers().stream().filter(o->o.getResult().is(Items.KNOWLEDGE_BOOK)).toList();require(book.size()==10,"ten unlock books including the electric lamp, advanced armor, configurator and roof sensor");
             require(villager.getOffers().stream().anyMatch(offer->offer.getResult().is(Content.UNREACHABLE_GEM)),"master gem reward");
             require(villager.getOffers().stream().anyMatch(offer->offer.getResult().is(Items.ELYTRA)
                     && offer.getResult().getCount()==1 && offer.getItemCostA().item().value()==Content.UNREACHABLE_GEM
@@ -137,7 +152,7 @@ public final class ProcessorFactoryProbe implements ModInitializer {
             var restoredRecipes=new HashSet<String>();for(var offer:villager.getOffers())if(offer.getResult().is(Items.KNOWLEDGE_BOOK)){
                 var recipes=offer.getResult().get(DataComponents.RECIPES);if(recipes!=null)recipes.forEach(recipe->restoredRecipes.add(recipe.identifier().getPath()));
             }
-            require(villager.getOffers().stream().filter(o->o.getResult().is(Items.KNOWLEDGE_BOOK)).count()==9 && restoredRecipes.containsAll(recentBooks),"missing saved engineer book offers are restored");
+            require(villager.getOffers().stream().filter(o->o.getResult().is(Items.KNOWLEDGE_BOOK)).count()==10 && restoredRecipes.containsAll(recentBooks),"missing saved engineer book offers are restored");
             var stale=villager.getOffers().getFirst();int expectedPrice=stale.getBaseCostA().getCount();var expectedName=stale.getResult().get(DataComponents.CUSTOM_NAME);
             var staleResult=stale.getResult().copy();staleResult.set(DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("old fixture result"));
             villager.getOffers().set(0,StoryOfferFactory.govnoshevanie2$offer(new net.minecraft.world.item.trading.ItemCost(stale.getBaseCostA().getItem(),64),stale.getItemCostB(),staleResult,stale.getUses(),stale.getMaxUses(),stale.shouldRewardExp(),-5,stale.getDemand(),.25f,stale.getXp()));
@@ -146,7 +161,7 @@ public final class ProcessorFactoryProbe implements ModInitializer {
             var refreshedNow=villager.getOffers().stream().filter(o->o.getResult().getItem()==stale.getResult().getItem() && java.util.Objects.equals(o.getResult().get(DataComponents.RECIPES),stale.getResult().get(DataComponents.RECIPES))).findFirst().orElseThrow();
             require(villager.getOffers().size()==restoredCount && preservedNow.getUses()==preservedUses,"offer reconciliation is idempotent and preserves saved offer uses");
             require(refreshedNow.getBaseCostA().getCount()==expectedPrice && java.util.Objects.equals(refreshedNow.getResult().get(DataComponents.CUSTOM_NAME),expectedName),"saved engineer receives updated prices and result components");
-            checks.add("all 21 native datapack engineer trades, nine recipe books, saved-book reconciliation, five levels, workstation independence and native restock");
+            checks.add("all 22 native datapack engineer trades, ten recipe books, saved-book reconciliation, five levels, workstation independence and native restock");
         }finally{villager.discard();}
     }
     private void checkCookedCodPromotion(ServerLevel world){

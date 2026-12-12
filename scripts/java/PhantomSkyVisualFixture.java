@@ -191,7 +191,7 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                     // and its network ABORT. Observe the actual packet result.
                     if (PhantomMining.isMining(player) && world.getGameTime() - shortReleaseAt < 8) return;
                     require(shortHoldObserved, "native short held attack reached server-side phantom mining");
-                    require(shortHoldMiningTicks >= 8, "phantom short hold remained active for "
+                    require(shortHoldMiningTicks >= 4 && shortHoldMiningTicks < PhantomMining.MINE_TICKS, "phantom short hold remained active for "
                             + shortHoldMiningTicks + " server ticks");
                     require(!PhantomMining.isMining(player), "native short hold release sends the mining abort");
                     require(player.getMainHandItem().getDamageValue() == 0,

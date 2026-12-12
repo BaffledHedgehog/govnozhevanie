@@ -76,7 +76,7 @@ public final class PhantomMiningProbe implements ModInitializer {
             if(++miningTicks<MINE_DURATION()){
                 if(miningTicks==MINE_DURATION()-1){var kind=kinds[stage];var at=player.getEyePosition().add(player.getLookAngle().scale(kind==PhantomMining.Kind.AIR?4:200));
                     require(player.level().getEntitiesOfClass(ItemEntity.class,new AABB(at,at).inflate(.5),e->e.getItem().is(kind.item())).isEmpty(),
-                            kind+" produces no drop before the full 60-tick mining interval");}
+                            kind+" produces no drop before the full 15-tick mining interval");}
                 return;
             }
             var kind=kinds[stage];var at=player.getEyePosition().add(player.getLookAngle().scale(kind==PhantomMining.Kind.AIR?4:200));

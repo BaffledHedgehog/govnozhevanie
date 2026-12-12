@@ -18,6 +18,10 @@
     {
       "item": "minecraft:iron_ingot",
       "count": 3
+    },
+    {
+      "item": "minecraft:resin_brick",
+      "count": 1
     }
   ],
   "result": {

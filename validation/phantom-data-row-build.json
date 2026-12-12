@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "full_offline_build": true,
+  "tested_mod_sha256": "33b53e394d277922660be6898b91f8855eeda7f139d7e43d9d65a81414845006",
+  "phantom_mining_ticks": 15,
+  "medium_board_extra_input": {
+    "item": "minecraft:resin_brick",
+    "count": 1,
+    "slot": 9
+  },
+  "shader_data_pixels": 73,
+  "physical_data_rows": 1,
+  "gui_scale_independent_layout": true,
+  "native_reports": [
+    "content-edge-processor.json",
+    "content-edge-sky-harvest.json",
+    "content-edge-phantom-mining.json"
+  ],
+  "client_reports": [
+    "phantom-sky-client-sodium.json",
+    "phantom-sky-client.json"
+  ],
+  "native_block_harvest_cases": 13,
+  "native_block_harvest_checks": 108,
+  "native_phantom_mining_checks": 99,
+  "world_and_ledger_saved": true
+}

@@ -36,7 +36,7 @@ public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity impl
     public SteelFurnaceBlockEntity(BlockPos pos, BlockState state) {
         super(Content.STEEL_FURNACE_ENTITY, pos, state);
         machine = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
-        int size = machine.equals("microprocessor_factory") ? 9 : 2;
+        int size = machine.equals("microprocessor_factory") ? 10 : 2;
         items = NonNullList.withSize(size, ItemStack.EMPTY);
         slots = new int[size]; for (int i=0;i<size;i++) slots[i]=i;
         claimed = new int[size]; allocation = new int[size];
@@ -61,7 +61,8 @@ public final class SteelFurnaceBlockEntity extends BaseContainerBlockEntity impl
         if (stack.is(Content.STEEL_INGOT)) return 5;
         if (stack.is(Content.UNREACHABLE_GEM)) return 6;
         if (stack.is(Items.GLASS_PANE)) return 7;
-        return stack.is(Items.GLASS) ? 8 : -1;
+        if (stack.is(Items.GLASS)) return 8;
+        return stack.is(Items.RESIN_BRICK) ? 9 : -1;
     }
     private void refreshRecipes() {
         if (revision == FactoryRecipes.revision) return;

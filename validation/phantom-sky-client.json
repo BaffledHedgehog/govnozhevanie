@@ -1,8 +1,8 @@
 {
   "passed": true,
   "renderer": "vanilla",
-  "tested_mod_sha256": "48de068fec59cb1a73af5408bd5e8f37e16df7592900b8447dabadff827aaf2b",
-  "tested_pack_sha256": "97f9880c901d78676024950b112c0ca04ebc4799322ba274df675b91b9c6ea57",
+  "tested_mod_sha256": "33b53e394d277922660be6898b91f8855eeda7f139d7e43d9d65a81414845006",
+  "tested_pack_sha256": "57c677fb3df435a2664deb12cbcfbcd413028af226f552c8fb0f92c59cb95361",
   "world_and_player_restored": true,
   "server_fixture": {
     "passed": true,
@@ -16,11 +16,21 @@
     "world_and_player_restored": true,
     "client": {
       "passed": true,
-      "native_attack_ticks_sun": 61,
-      "native_attack_ticks_moon": 60,
+      "native_attack_ticks_sun": 47,
+      "native_attack_ticks_moon": 25,
       "sun_durability": 1,
       "moon_durability": 2,
       "proxy_seen_as_level_zero_light": true,
+      "ordinary_stone_hit_sounds_during_short_hold": 4,
+      "ordinary_stone_hit_sounds_by_hold_tick_8": 2,
+      "ordinary_stone_hit_sounds_by_hold_tick_16": 4,
+      "ordinary_stone_hit_sounds_after_release_grace": 4,
+      "ordinary_stone_hit_sounds_after_release": 4,
+      "phantom_short_hold_server_mining_ticks": 8,
+      "phantom_short_hold_sound_count": 3,
+      "phantom_short_hold_native_cadence_matched": true,
+      "native_short_click_tested": true,
+      "native_short_hold_release_tested": true,
       "sky_resources_loaded": true,
       "framebuffer_captures": [
         "phantom-sky-marker-safety.png",
@@ -29,6 +39,7 @@
         "phantom-sun-after.png",
         "phantom-sun-return-night.png",
         "phantom-moon-before.png",
+        "phantom-moon-start.png",
         "phantom-moon-during.png",
         "phantom-moon-after.png",
         "phantom-moon-return-day.png"
@@ -37,11 +48,21 @@
   },
   "vanilla_client": {
     "passed": true,
-    "native_attack_ticks_sun": 61,
-    "native_attack_ticks_moon": 60,
+    "native_attack_ticks_sun": 47,
+    "native_attack_ticks_moon": 25,
     "sun_durability": 1,
     "moon_durability": 2,
     "proxy_seen_as_level_zero_light": true,
+    "ordinary_stone_hit_sounds_during_short_hold": 4,
+    "ordinary_stone_hit_sounds_by_hold_tick_8": 2,
+    "ordinary_stone_hit_sounds_by_hold_tick_16": 4,
+    "ordinary_stone_hit_sounds_after_release_grace": 4,
+    "ordinary_stone_hit_sounds_after_release": 4,
+    "phantom_short_hold_server_mining_ticks": 8,
+    "phantom_short_hold_sound_count": 3,
+    "phantom_short_hold_native_cadence_matched": true,
+    "native_short_click_tested": true,
+    "native_short_hold_release_tested": true,
     "sky_resources_loaded": true,
     "framebuffer_captures": [
       "phantom-sky-marker-safety.png",
@@ -50,18 +71,22 @@
       "phantom-sun-after.png",
       "phantom-sun-return-night.png",
       "phantom-moon-before.png",
+      "phantom-moon-start.png",
       "phantom-moon-during.png",
       "phantom-moon-after.png",
       "phantom-moon-return-day.png"
     ]
   },
   "framebuffer_screenshots": {
+    "phantom-data-row-before.png": "phantom-data-row-before.png",
+    "phantom-data-row-after.png": "phantom-data-row-after.png",
     "phantom-sky-marker-safety.png": "phantom-sky-marker-safety.png",
     "phantom-sun-before.png": "phantom-sun-before.png",
     "phantom-sun-during.png": "phantom-sun-during.png",
     "phantom-sun-after.png": "phantom-sun-after.png",
     "phantom-sun-return-night.png": "phantom-sun-return-night.png",
     "phantom-moon-before.png": "phantom-moon-before.png",
+    "phantom-moon-start.png": "phantom-moon-start.png",
     "phantom-moon-during.png": "phantom-moon-during.png",
     "phantom-moon-after.png": "phantom-moon-after.png",
     "phantom-moon-return-day.png": "phantom-moon-return-day.png"
@@ -72,13 +97,36 @@
       "after": 0
     },
     "moon": {
-      "before": 78,
+      "before": 90,
       "after": 0
     }
   },
   "sun_crack_white_pixels_before_during": [
     455,
-    327
+    299
   ],
-  "sun_private_outline_dark_pixels": 0
+  "sun_private_outline_dark_pixels": 0,
+  "moon_mining_orientation_centroids": {
+    "before": [
+      9.469902091139852,
+      14.181191828840808
+    ],
+    "start": [
+      9.469902091139852,
+      14.181191828840808
+    ]
+  },
+  "moon_mining_orientation_shift_pixels": 0.0,
+  "moon_high_contrast_crack_pixels": 37,
+  "compact_shader_data": {
+    "framebuffer_size": [
+      960,
+      540
+    ],
+    "physical_rows": 1,
+    "reserved_pixels": 73,
+    "verified_control_pixels": 7,
+    "verified_environment_pixels": 48,
+    "visible_data_pixels_after_post": 0
+  }
 }
