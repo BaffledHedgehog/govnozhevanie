@@ -46,6 +46,9 @@ public final class LostEngineer {
             villager.setVillagerData(villager.getVillagerData().withProfession(level.registryAccess(),VillagerProfession.TOOLSMITH));
             if(!villager.hasCustomName())villager.setCustomName(Component.translatable("entity.govnoshevanie2.lost_engineer"));
             villager.setPersistenceRequired();
+            // Vanilla's armor dispenser only equips mobs that are allowed to pick up loot.
+            // Persistence prevents despawning but does not enable that equipment path.
+            villager.setCanPickUpLoot(true);
             PolymerEntityUtils.setPolymerEntity(villager,PRESENTATION);
             reconcileOffers(villager,level);
         });

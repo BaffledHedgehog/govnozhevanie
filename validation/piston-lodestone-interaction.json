@@ -41,7 +41,7 @@
   ],
   "moving_block_entity_samples": [
     {
-      "tick": 355,
+      "tick": 496,
       "x": -599,
       "y": 317,
       "z": 485,
@@ -50,7 +50,7 @@
       "progress": 0.5
     },
     {
-      "tick": 356,
+      "tick": 497,
       "x": -599,
       "y": 317,
       "z": 485,
@@ -59,16 +59,7 @@
       "progress": 1.0
     },
     {
-      "tick": 357,
-      "x": -599,
-      "y": 317,
-      "z": 485,
-      "movement": "east",
-      "client_block_state": "Block{minecraft:beehive}[facing=east,honey_level=1]",
-      "progress": 1.0
-    },
-    {
-      "tick": 365,
+      "tick": 505,
       "x": -600,
       "y": 317,
       "z": 485,
@@ -77,7 +68,7 @@
       "progress": 0.5
     },
     {
-      "tick": 366,
+      "tick": 506,
       "x": -600,
       "y": 317,
       "z": 485,
@@ -86,7 +77,7 @@
       "progress": 1.0
     },
     {
-      "tick": 367,
+      "tick": 507,
       "x": -600,
       "y": 317,
       "z": 485,
@@ -96,7 +87,5 @@
     }
   ],
   "screenshot": "screenshots/piston-motion.png",
-  "world_and_ledger_saved": true,
-  "tested_mod_sha256": "719f137375c43afe12da1bc804ac78cbc4ac81696b804af74fdd4b64639615f8",
-  "renderer": "vanilla"
+  "world_and_ledger_saved": true
 }

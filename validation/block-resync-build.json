@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "full_offline_build": true,
+  "tested_mod_sha256": "5dfcead8358a60f4601d61215b0e528db29de906489fa62e68575306db8a56c0",
+  "client_block_resync_cases": 42,
+  "native_engineer_armor_checks": 46,
+  "baseline_regression_reproduced": true,
+  "reports": [
+    "block-resync-before.json",
+    "block-resync-fixed.json",
+    "content-edge-engineer-armor.json",
+    "piston-lodestone-interaction.json"
+  ],
+  "piston_extension_and_retraction_interactions": true,
+  "world_and_ledger_saved": true,
+  "test_processes_stopped": true
+}

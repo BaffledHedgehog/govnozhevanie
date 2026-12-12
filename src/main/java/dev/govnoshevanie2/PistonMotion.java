@@ -285,7 +285,7 @@ public final class PistonMotion {
                 // The next, nearer source may occupy this position. It stays empty until then.
                 BlockState restoredBase = sourceSet.contains(fakeBase)
                         ? Blocks.AIR.defaultBlockState() : level.getBlockState(fakeBase);
-                packets.add(blockUpdate(fakeBase, wireState(restoredBase, viewer), viewer));
+                packets.add(blockUpdate(fakeBase, restoredBase, viewer));
                 BlockEntity restoredEntity = sourceSet.contains(fakeBase) ? null : level.getBlockEntity(fakeBase);
                 if (restoredEntity != null) {
                     Packet<ClientGamePacketListener> update = restoredEntity.getUpdatePacket();
@@ -298,7 +298,7 @@ public final class PistonMotion {
             for (BlockPos pos : reconcile) {
                 if (!isLoaded(level, pos)) continue;
                 BlockState actualState = level.getBlockState(pos);
-                packets.add(blockUpdate(pos, wireState(actualState, viewer), viewer));
+                packets.add(blockUpdate(pos, actualState, viewer));
             }
             viewer.connection.send(new ClientboundBundlePacket(packets));
         }
@@ -317,7 +317,9 @@ public final class PistonMotion {
     }
 
     private static ClientboundBlockUpdatePacket blockUpdate(BlockPos pos, BlockState state, ServerPlayer player) {
-        return new ClientboundBlockUpdatePacket(pos, wireState(state, player));
+        // Packet serialization owns the block-state mapping. Embedded moving-BE
+        // NBT still uses wireState(), since it does not pass through that codec.
+        return new ClientboundBlockUpdatePacket(pos, state == null ? Blocks.AIR.defaultBlockState() : state);
     }
 
     private static BlockState wireState(BlockState state, ServerPlayer player) {

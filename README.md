@@ -27,6 +27,9 @@ It cannot break real blocks. A recipient-only, invisible level-zero light target
 provides native held-mining input; it never changes the server world or collision.
 Its selection outline is masked only for the private mining target.
 Leaving, changing dimensions, looking away or releasing attack clears the target.
+Correction packets retain server block states until Polymer serializes them.
+Pre-mapped reserved carriers must not be sent through that mapping again; doing
+so changes a custom cube's client model into an ordinary hive or note block.
 
 Sun and moon drops appear 200 blocks along the view direction. Mining a body
 hides it for every viewer until the next midnight (Sun) or noon (Moon); that state
@@ -721,6 +724,8 @@ The silicon smelter consumes one coal-family item and two sand-tag blocks for on
 The supplied ASML template is packaged with steel blocks replaced by smart mechanisms. Template format, guide behavior and asset path are documented in [microprocessor-factory.md](docs/microprocessor-factory.md). Native checks validate the actual structure in all four orientations and all four concurrent recipes.
 
 The lost engineer spawns in the supplied Nether house and is summonable with `/summon gv2:lost_engineer`. His five native datapack trade sets contain 17 offers; profession persistence and restocking work without a workstation. Saved offers refresh their definitions without resetting used stock. Written development books describe the processing recipes. His factory unlock books use native recipe-book components and do not enter the ordinary smith's pool.
+On entity load he restores the ordinary villager pickup setting, including old
+saved engineers, so native dispensers can equip every empty armor slot.
 
 Phaseleon fading at five to seven blocks no longer sets vanilla glowing. Real-client captures behind a stone wall verify normal occlusion while the lifescoper still reveals the same entity.
 

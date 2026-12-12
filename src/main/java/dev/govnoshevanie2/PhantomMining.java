@@ -2,10 +2,8 @@ package dev.govnoshevanie2;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import eu.pb4.polymer.core.api.block.PolymerBlockUtils;
 import net.fabricmc.fabric.api.event.lifecycle.v1.*;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.context.PacketContextProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.server.level.*;
@@ -203,8 +201,9 @@ public final class PhantomMining {
     public static void restore(ServerPlayer player,BlockPos pos){
         var world=player.level();if(world.isOutsideBuildHeight(pos))return;
         var chunk=world.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);if(chunk==null)return;
-        var context=((PacketContextProvider)player.connection).getPacketContext();
-        player.connection.send(new ClientboundBlockUpdatePacket(pos,PolymerBlockUtils.getPolymerBlockState(chunk.getBlockState(pos),context)));
+        // The outgoing block-state codec applies Polymer's mapping. Passing a
+        // reserved carrier here would map it again into an ordinary vanilla hive.
+        player.connection.send(new ClientboundBlockUpdatePacket(pos,chunk.getBlockState(pos)));
     }
     private static void airCracks(Session state){
         if(state.cracks==null){state.cracks=new WorldEffect(state.level,Vec3.atCenterOf(state.proxy));state.crackModel=state.cracks.model("phantom_cracks_0",new Vector3f(1));state.cracks.tick(0);}

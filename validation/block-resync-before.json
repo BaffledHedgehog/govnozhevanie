@@ -1,0 +1,27 @@
+{
+  "checks": [
+    {
+      "case": "Block{govnoshevanie2:day_sky_block}/govnoshevanie2:phantom_pickaxe/right-click",
+      "expected_state": 25165,
+      "actual_state": 25165
+    },
+    {
+      "case": "Block{govnoshevanie2:day_sky_block}/minecraft:stick/right-click",
+      "expected_state": 25165,
+      "actual_state": 25165
+    },
+    {
+      "case": "Block{govnoshevanie2:day_sky_block}/minecraft:wooden_pickaxe/right-click",
+      "expected_state": 25165,
+      "actual_state": 25165
+    },
+    {
+      "case": "Block{govnoshevanie2:day_sky_block}/minecraft:iron_sword/right-click",
+      "expected_state": 25165,
+      "actual_state": 25165
+    }
+  ],
+  "error": "java.lang.AssertionError: carrier changed after interaction: {\"label\":\"Block{govnoshevanie2:day_sky_block}/govnoshevanie2:phantom_pickaxe/restore\",\"count\":35,\"expected\":25165,\"item\":\"minecraft:light\",\"index\":4} actualId=25161 state=Block{minecraft:beehive}[facing=west,honey_level=0]",
+  "world_and_ledger_saved": true,
+  "expected_regression_failure": true
+}
