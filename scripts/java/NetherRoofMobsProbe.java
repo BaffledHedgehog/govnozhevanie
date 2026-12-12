@@ -48,6 +48,8 @@ public final class NetherRoofMobsProbe implements ModInitializer {
     private boolean done;
     private Boolean oldMobDrops;
     private Vec3 lootPosition;
+    private int previousBedrockDrops;
+    private boolean combatPrepared;
     private boolean forced;
 
     @Override public void onInitialize() {
@@ -57,7 +59,11 @@ public final class NetherRoofMobsProbe implements ModInitializer {
         });
         ServerTickEvents.END_SERVER_TICK.register(s -> {
             if (done || server == null || nether == null || nether.getGameTime() < waitUntil || nether.getGameTime()%20!=0) return;
-            try { checkActualDrop(); checkNoPlayerSpawner(); checkHoleDamage(); checkNativeSpeed(); checkDarkstShoot(); checkLiveSpawner(); finish(null); } catch (Throwable failure) { finish(failure); }
+            if(!combatPrepared) {
+                try { setupCombat(); combatPrepared=true; } catch(Throwable failure) { finish(failure); }
+                return;
+            }
+            try { checkActualDrop(); checkNoPlayerSpawner(); checkHoleDamage(); checkNativeSpeed(); checkDarkstShoot(); checkSpawnSurfaceAndLight(); checkLiveSpawner(); finish(null); } catch (Throwable failure) { finish(failure); }
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
             if (!done) finish(new AssertionError("Nether roof mobs probe stopped before completion"));
@@ -84,10 +90,17 @@ public final class NetherRoofMobsProbe implements ModInitializer {
         forced=!nether.getForceLoadedChunks().contains(net.minecraft.world.level.ChunkPos.pack(1500>>4,1500>>4));
         if(forced)nether.setChunkForced(1500>>4,1500>>4,true);
         nether.getChunk(1500>>4,1500>>4);
+        waitUntil=nether.getGameTime()+21;
+    }
+
+    private void setupCombat() {
         checkPiglinCombatAndLoot();
         checkDarkstAndGhastCollision();
         var inverman = own(EntityTypes.ENDERMAN.create(nether, EntitySpawnReason.COMMAND));
         inverman.setPos(1510.5, 130, 1510.5); Inverman.markNatural(inverman); nether.addFreshEntity(inverman);
+        // C2ME may defer tracking while the freshly loaded roof chunk completes.
+        // This synchronous combat probe needs the same native tracking preparation now.
+        Inverman.prepareTracking(inverman);
         checkInvermanCombat(inverman);
         RoofProjectileChecks.run(nether, actor, inverman, checks);
         inverman.discard();
@@ -97,19 +110,24 @@ public final class NetherRoofMobsProbe implements ModInitializer {
 
     private void checkInvermanCombat(net.minecraft.world.entity.monster.Enderman mob) {
         require(mob.getMaxHealth()==80,"Inverman initializes exactly 80 health");
-        mob.setPos(1510.5,128,1510.5);mob.setOnGround(true);
-        actor.setPos(1530.5,128,1510.5);actor.setHealth(100);actor.setInvulnerableTime(0);actor.damageCooldownTime=0;
+        // Keep this combat fixture above the newly generated low roof terrain.
+        for(int x=1496;x<=1516;x++)for(int z=1500;z<=1520;z++) {
+            BlockPos floor=new BlockPos(x,149,z);oldBlocks.putIfAbsent(floor,nether.getBlockState(floor));
+            nether.setBlock(floor,Blocks.BEDROCK.defaultBlockState(),2);
+        }
+        mob.setPos(1510.5,150,1510.5);mob.setOnGround(true);
+        actor.setPos(1530.5,150,1510.5);actor.setHealth(100);actor.setInvulnerableTime(0);actor.damageCooldownTime=0;
         mob.setTarget(actor);
         float hp=actor.getHealth();Inverman.tick(mob);
         require(actor.getHealth()<hp,"Inverman damages a visible player twenty blocks away");
         require(!mob.getNavigation().isDone(),"Inverman starts retreat navigation during the same ranged attack");
         mob.setTarget(null);
         require(mob.getTarget()==actor,"Inverman retains aggro through a native target reset");
-        actor.setPos(1512.5,128,1510.5);actor.setInvulnerableTime(0);actor.damageCooldownTime=0;hp=actor.getHealth();
+        actor.setPos(1512.5,150,1510.5);actor.setInvulnerableTime(0);actor.damageCooldownTime=0;hp=actor.getHealth();
         for(int i=0;i<30;i++)Inverman.tick(mob);
         require(actor.getHealth()==hp,"Inverman never attacks inside the five-block minimum distance");
-        actor.setPos(1530.5,128,1510.5);Vec3 previous=actor.position();
-        for(int y=128;y<=133;y++)for(int z=1508;z<=1513;z++){
+        actor.setPos(1530.5,150,1510.5);Vec3 previous=actor.position();
+        for(int y=150;y<=155;y++)for(int z=1508;z<=1513;z++){
             BlockPos wall=new BlockPos(1520,y,z);oldBlocks.putIfAbsent(wall,nether.getBlockState(wall));
             nether.setBlock(wall,Blocks.OBSIDIAN.defaultBlockState(),2);
         }
@@ -211,10 +229,11 @@ public final class NetherRoofMobsProbe implements ModInitializer {
         require(increased, "native Looting increases bedrock scale drops for at least one loot seed");
         actor.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         marked.setPos(1500.5,200,1500.5);marked.setInvulnerableTime(0);marked.damageCooldownTime=0; marked.setHealth(.0005f);
-        require(marked.hurtServer(nether, nether.damageSources().playerAttack(actor), 1000), "native killing blow is accepted");
-        var drops=nether.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,marked.getBoundingBox().inflate(2));
-        int actual=drops.stream().filter(e->e.getItem().is(Items.BEDROCK)).mapToInt(e->e.getItem().getCount()).sum();
         lootPosition=marked.position();
+        previousBedrockDrops=nether.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        lootBox()).stream()
+                .filter(e->e.getItem().is(Items.BEDROCK)).mapToInt(e->e.getItem().getCount()).sum();
+        require(marked.hurtServer(nether, nether.damageSources().playerAttack(actor), 1000), "native killing blow is accepted");
     }
 
     private LootParams lootParams(ZombifiedPiglin piglin, ItemStack tool) {
@@ -302,6 +321,44 @@ public final class NetherRoofMobsProbe implements ModInitializer {
         require(item.isAlive()&&item.getItem().getCount()==8&&item.getDeltaMovement().equals(itemVelocity),"black holes preserve dropped item counts and movement");
         require(nether.getBlockState(solid).is(Blocks.OBSIDIAN),"black-hole physics never removes terrain blocks");
     }
+    private void checkSpawnSurfaceAndLight() {
+        BlockPos feet = new BlockPos(1509,180,1509);
+        var field = ElectricLamps.state(nether);
+        var oldLight = field.visible; var oldSky = field.skyVisible; var oldDark = field.darknessVisible;
+        try {
+            for (int y=179;y<nether.getMaxY();y++) {
+                var pos = new BlockPos(feet.getX(), y, feet.getZ());
+                oldBlocks.putIfAbsent(pos, nether.getBlockState(pos));
+                nether.setBlock(pos, y==179 ? Blocks.BEDROCK.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            }
+            require(feet.equals(NetherRoofMobs.surface(nether,feet.getX(),feet.getZ())),
+                    "roof spawns follow the actual bedrock surface above the former fixed height");
+            long section = net.minecraft.core.SectionPos.asLong(feet);
+            int index = ((feet.getY()&15)<<8)|((feet.getZ()&15)<<4)|(feet.getX()&15);
+            byte[] three = new byte[4096]; three[index]=3;
+            field.publish(Map.of(section,three),Map.of(),Map.of());
+            require(NetherRoofMobs.maySpawnAt(nether,NetherRoofMobs.SpawnKind.PIGLIN,feet),
+                    "bedrock permits natural roof spawning at light three");
+            byte[] four = three.clone(); four[index]=4;
+            field.publish(Map.of(section,four),Map.of(),Map.of());
+            require(!NetherRoofMobs.maySpawnAt(nether,NetherRoofMobs.SpawnKind.PIGLIN,feet)
+                            && !NetherRoofMobs.maySpawnAt(nether,NetherRoofMobs.SpawnKind.DARKST,feet),
+                    "light four suppresses both ground and flying roof variants");
+            field.publish(Map.of(section,three),Map.of(),Map.of());
+            nether.setBlock(feet.below(),Blocks.STONE.defaultBlockState(),2);
+            require(!NetherRoofMobs.maySpawnAt(nether,NetherRoofMobs.SpawnKind.PIGLIN,feet),
+                    "ordinary solid player floors cannot spawn roof mobs");
+            nether.setBlock(feet.below(),Blocks.OBSIDIAN.defaultBlockState(),2);
+            require(!NetherRoofMobs.maySpawnAt(nether,NetherRoofMobs.SpawnKind.DARKST,feet),
+                    "flying roof variants also reject non-bedrock support");
+            nether.setBlock(feet.below(),Blocks.BEDROCK.defaultBlockState(),2);
+            var raised=feet.above(10);
+            nether.setBlock(raised.below(),Blocks.BEDROCK.defaultBlockState(),2);
+            require(raised.equals(NetherRoofMobs.surface(nether,feet.getX(),feet.getZ()))
+                            && NetherRoofMobs.maySpawnAt(nether,NetherRoofMobs.SpawnKind.PIGLIN,raised),
+                    "raised hills and spike tops supply the current spawn height");
+        } finally { field.publish(oldLight,oldSky,oldDark); }
+    }
     private void checkLiveSpawner() {
         var rules=nether.getGameRules();boolean old=rules.get(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS);
         long clock=nether.getGameTime();
@@ -318,13 +375,25 @@ public final class NetherRoofMobsProbe implements ModInitializer {
             }
             require(pigs+invermen+darksts>0,"natural roof controller spawns variants near a live eligible roof player");
             require(pigs<=8&&invermen<=3&&darksts<=2,"roof controller respects local caps ("+pigs+","+invermen+","+darksts+")");
+            for (Entity entity : nether.getEntities(null,actor.getBoundingBox().inflate(100)))
+                if (NetherRoofMobs.isRoofMob(entity)) entity.discard();
+            actor.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            for(int i=0;i<100;i++)NetherRoofMobs.tick(nether);
+            int creativeSpawns=0;
+            for(Entity entity:nether.getEntities(null,actor.getBoundingBox().inflate(100)))
+                if(entity.isAlive() && NetherRoofMobs.isRoofMob(entity)){creativeSpawns++;owned.add(entity);}
+            require(creativeSpawns>0,"creative roof viewers also activate natural spawns without becoming hostile targets");
         } finally {rules.set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS,old,server);}
     }
     private void checkActualDrop() {
-        var drops=nether.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(lootPosition,lootPosition).inflate(40));
-        int actual=drops.stream().filter(e->e.getItem().is(Items.BEDROCK)).mapToInt(e->e.getItem().getCount()).sum();
+        var drops=nether.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,lootBox());
+        int actual=drops.stream().filter(e->e.getItem().is(Items.BEDROCK)).mapToInt(e->e.getItem().getCount()).sum()-previousBedrockDrops;
         require(actual>=1&&actual<=2,"native marked-piglin death routes to bedrock loot table (actual="+actual+")");
         drops.forEach(Entity::discard);
+    }
+    private net.minecraft.world.phys.AABB lootBox() {
+        return new net.minecraft.world.phys.AABB(lootPosition.x-40,nether.getMinY(),lootPosition.z-40,
+                lootPosition.x+40,nether.getMaxY(),lootPosition.z+40);
     }
     private void checkNoPlayerSpawner() {
         boolean eligible = nether.players().stream().anyMatch(NetherRoofMobsProbe::roofPlayer);
@@ -340,7 +409,7 @@ public final class NetherRoofMobsProbe implements ModInitializer {
     }
 
     private static boolean roofPlayer(ServerPlayer player) {
-        return player.isAlive() && !player.isRemoved() && !player.isSpectator() && !player.isCreative()
+        return player.isAlive() && !player.isRemoved() && !player.isSpectator()
                 && player.getY() >= 128.0;
     }
 

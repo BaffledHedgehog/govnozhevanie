@@ -17,6 +17,7 @@ public final class GenerationRulesTest {
         MobDistanceCurveRulesTest.run();
         WorldDecayRulesTest.run();
         MeteorCraterRulesTest.run();
+        NetherRoofTerrainRulesTest.run();
         WorldDecayStructuresTest.run();
         int plans = 0;
         for (long seed = -10; seed <= 10; seed++) {

@@ -174,7 +174,7 @@
     "solid block before the Inverman prevents projectile redirection",
     "roof-level player is projectile eligible",
     "player below the roof is ineligible",
-    "native marked-piglin death routes to bedrock loot table (actual=1)",
+    "native marked-piglin death routes to bedrock loot table (actual=2)",
     "roof spawner creates no variants without an eligible roof player",
     "Darkst hole crosses ordinary solid terrain without exploding",
     "black-hole player damage remains ten per tick independent of world difficulty",
@@ -199,9 +199,16 @@
     "speed comparison hole stays in the loaded air fixture at tick 7",
     "Darkst displacement equals three native fireball displacements at tick 7 (hole=2.117529549190749, native=0.7058431830635072, nextVelocity=(0.7058431830635854, 0.0, 0.0), removed=false)",
     "native Ghast charge goal fires a Darkst black hole instead of a vanilla fireball",
+    "roof spawns follow the actual bedrock surface above the former fixed height",
+    "bedrock permits natural roof spawning at light three",
+    "light four suppresses both ground and flying roof variants",
+    "ordinary solid player floors cannot spawn roof mobs",
+    "flying roof variants also reject non-bedrock support",
+    "raised hills and spike tops supply the current spawn height",
     "natural roof controller spawns variants near a live eligible roof player",
-    "roof controller respects local caps (8,3,2)"
+    "roof controller respects local caps (8,3,2)",
+    "creative roof viewers also activate natural spawns without becoming hostile targets"
   ],
-  "tested_mod_sha256": "bbe9ef6d36011313e469a45b9ebcae8541830f2764401ac68edf8ce34932e6ef",
+  "tested_mod_sha256": "c25d66217755e35867bb65e8249aa61906a0c4a17683cff6defb7b7b6e1d367d",
   "world_and_ledger_saved": true
 }

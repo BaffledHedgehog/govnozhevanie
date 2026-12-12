@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "tested_mod_sha256": "7aa27fcf7bc9bd3dda13545882f7479066026d33fb65c3b7bcc22f2cb9500300",
+  "client_renderer": "vanilla",
+  "world_and_ledger_saved": true,
+  "server_fixture": {
+    "z": 3756,
+    "idleBelowRoofTicks": 25,
+    "x": 3108,
+    "dimension": "nether",
+    "playerY": 131.0,
+    "finalTop": 130,
+    "passed": true,
+    "ticks": 696,
+    "initialTop": 129
+  },
+  "vanilla_client": {
+    "finalClientTop": 130,
+    "playerY": 131.0,
+    "dimension": "minecraft:the_nether",
+    "initialPlayerY": 130.0,
+    "passed": true,
+    "initialClientTop": 129
+  },
+  "framebuffer_screenshots": {
+    "before": "nether-roof-wave-before.png",
+    "after": "nether-roof-wave-after.png"
+  }
+}

@@ -1,0 +1,1 @@
+{"required":true,"package":"dev.govnoshevanie2.terrainprobe.mixin","compatibilityLevel":"JAVA_25","mixins":["NetherRoofHoleTerrainProbeAccess"],"injectors":{"defaultRequire":1}}

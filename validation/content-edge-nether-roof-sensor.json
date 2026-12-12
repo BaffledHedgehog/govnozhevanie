@@ -37,6 +37,6 @@
     "non-Nether sensor stays idle without consuming circuit energy"
   ],
   "ticks": 4,
-  "tested_mod_sha256": "33a70ff9f6e491860a3e184fba53fff070918667eebf87f9208ef2f760116080",
+  "tested_mod_sha256": "6b885edc11cd3aee6dd0036926ff9cb16ea247a673b646984469a05f6a21ee05",
   "world_and_ledger_saved": true
 }

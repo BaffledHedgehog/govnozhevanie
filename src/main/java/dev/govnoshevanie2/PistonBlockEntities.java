@@ -138,7 +138,7 @@ public final class PistonBlockEntities {
         }
         return placed;
     }
-    private static boolean withRestore(ServerLevel world, BlockPos pos, BlockEntity entity, Supplier<Boolean> action) {
+    static boolean withRestore(ServerLevel world, BlockPos pos, BlockEntity entity, Supplier<Boolean> action) {
         var old=RESTORE.get();RESTORE.set(new Restore(world,pos,entity,old));
         try{return action.get();}finally{if(old==null)RESTORE.remove();else RESTORE.set(old);}
     }
@@ -156,7 +156,7 @@ public final class PistonBlockEntities {
         decode(world,pos,moving.getMovedState(),cargo).preRemoveSideEffects(pos,moving.getMovedState());
         return true;
     }
-    private static List<ScheduledTick<Block>> pendingTicks(ServerLevel world, BlockPos pos) {
+    static List<ScheduledTick<Block>> pendingTicks(ServerLevel world, BlockPos pos) {
         var ticks=world.getBlockTicks();
         var result=new ArrayList<ScheduledTick<Block>>();
         var container=world.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4).getBlockTicks();
@@ -176,7 +176,7 @@ public final class PistonBlockEntities {
         pending.sort(ScheduledTick.DRAIN_ORDER);
         for(var tick:pending)world.getBlockTicks().schedule(tick);
     }
-    private static void clearTicks(ServerLevel world,BlockPos pos){
+    static void clearTicks(ServerLevel world,BlockPos pos){
         world.getBlockTicks().clearArea(new BoundingBox(pos));
         // A loaded border chunk may not yet be registered with LevelTicks. Its
         // local queue still owns saved ticks and must not retain an old-source copy.

@@ -9,11 +9,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -26,8 +28,7 @@ public final class NetherRoofMobs {
     private static final double MIN_RADIUS = 24.0;
     private static final double MAX_RADIUS = 64.0;
     private static final double LOCAL_RADIUS = 64.0;
-    private static final int SPAWN_Y = 130;
-    private static final int POSITION_ATTEMPTS = 4;
+    private static final int POSITION_ATTEMPTS = 8;
 
     private NetherRoofMobs() {}
 
@@ -55,18 +56,34 @@ public final class NetherRoofMobs {
     }
 
     private static boolean eligible(ServerPlayer player) {
-        return Inverman.isEligiblePlayer(player);
+        // Creative players affect natural spawning too, even though mobs cannot
+        // select them as hostile targets. Spectators remain excluded.
+        return player != null && player.isAlive() && !player.isRemoved() && !player.isSpectator()
+                && player.level().dimension() == Level.NETHER
+                && Math.max(player.getY(), player.getRootVehicle().getY()) >= 128.0;
     }
 
     private static int countLoadedMonsters(ServerLevel level) {
-        var state = level.getChunkSource().getLastSpawnState();
-        return state == null ? 0 : state.getMobCategoryCounts().getInt(net.minecraft.world.entity.MobCategory.MONSTER);
+        // Underground Nether mobs must not consume every roof spawning slot.
+        var seen = new it.unimi.dsi.fastutil.ints.IntOpenHashSet();
+        for (var player : level.players()) {
+            if (!eligible(player)) continue;
+            var area = new AABB(player.getX() - 128, 128, player.getZ() - 128,
+                    player.getX() + 128, level.getMaxY(), player.getZ() + 128);
+            for (Entity entity : level.getEntities(null, area)) {
+                if (entity.isAlive() && entity.getY() >= 128 && entity instanceof Mob
+                        && entity.getType().getCategory() == net.minecraft.world.entity.MobCategory.MONSTER) seen.add(entity.getId());
+                if (seen.size() >= TOTAL_MONSTER_CAP) return TOTAL_MONSTER_CAP;
+            }
+        }
+        return seen.size();
     }
 
     private static Counts countNearbyVariants(ServerLevel level, ServerPlayer player) {
         AABB area = AABB.ofSize(player.position(), LOCAL_RADIUS * 2, LOCAL_RADIUS * 2, LOCAL_RADIUS * 2);
         int pigs = 0, invermen = 0, darksts = 0, towers = 0;
         for (Entity entity : level.getEntities(null, area)) {
+            if (!entity.isAlive()) continue;
             if (BedrockZombifiedPiglin.isBedrock(entity)) pigs++;
             else if (Inverman.isInverman(entity)) invermen++;
             else if (Darkst.isDarkst(entity)) darksts++;
@@ -101,15 +118,17 @@ public final class NetherRoofMobs {
             double radius = MIN_RADIUS + level.getRandom().nextDouble() * (MAX_RADIUS - MIN_RADIUS);
             double x = owner.getX() + Math.cos(angle) * radius;
             double z = owner.getZ() + Math.sin(angle) * radius;
-            Vec3 point = new Vec3(x, SPAWN_Y, z);
+            BlockPos feet = surface(level, (int)Math.floor(x), (int)Math.floor(z));
+            if (feet == null) continue;
+            Vec3 point = new Vec3(x, feet.getY(), z);
             if (owner.position().distanceToSqr(point) > MAX_RADIUS * MAX_RADIUS) continue;
             if (nearAnyPlayer(level, point)) continue;
             if (!maySpawnAt(level, kind, BlockPos.containing(point))) continue;
 
             Mob mob = create(level, kind);
             if (mob == null) continue;
-            mob.setPos(x, SPAWN_Y, z);
-            if (!chunksLoaded(level, mob.getBoundingBox()) || !hasRoofFloor(level, x, z)
+            mob.setPos(x, feet.getY(), z);
+            if (!chunksLoaded(level, mob.getBoundingBox())
                     || !level.noCollision(mob, mob.getBoundingBox())) continue;
 
             BlockPos pos = mob.blockPosition();
@@ -152,16 +171,21 @@ public final class NetherRoofMobs {
         return true;
     }
 
-    private static boolean hasRoofFloor(ServerLevel level, double x, double z) {
-        BlockPos roof = BlockPos.containing(x, NetherRoofHoleRules.SHAFT_MAX_Y, z);
-        var chunk = level.getChunkSource().getChunkNow(roof.getX() >> 4, roof.getZ() >> 4);
-        return chunk != null && !chunk.getBlockState(roof)
-                .getCollisionShape(level, roof).isEmpty();
+    static BlockPos surface(ServerLevel level, int x, int z) {
+        var chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+        if (chunk == null) return null;
+        int y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1;
+        return y >= 128 && y < level.getMaxY() ? new BlockPos(x, y, z) : null;
     }
 
     static boolean maySpawnAt(ServerLevel level, SpawnKind kind, BlockPos pos) {
         var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-        if (chunk == null) return false;
+        if (chunk == null || pos.getY() < 128 || pos.getY() >= level.getMaxY()
+                || !chunk.getBlockState(pos.below()).is(Blocks.BEDROCK)
+                || !chunk.getBlockState(pos).isAir()
+                || !chunk.getBlockState(pos).getFluidState().isEmpty()
+                || Math.max(level.getBrightness(LightLayer.BLOCK, pos), level.getBrightness(LightLayer.SKY, pos)) > 3)
+            return false;
         return switch (kind) {
             case INVERMAN -> level.getBiome(new BlockPos(pos.getX(), 120, pos.getZ()))
                     .is(net.minecraft.world.level.biome.Biomes.WARPED_FOREST);

@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "checks": [
+    "backfill-air-only",
+    "preserve-nonair-column",
+    "preserve-chest-17-diamonds",
+    "full-shaft-open",
+    "ownership-nbt-serialized",
+    "one-shot-backfill"
+  ],
+  "failures": [],
+  "tested_mod_sha256": "5084a3e78886e0978ab6de8b0a504d8ef750104b365430b45c6174932da8551b",
+  "world_and_ledger_saved": true
+}

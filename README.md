@@ -412,7 +412,7 @@ Players above the Nether roof are returned below it to a safe floor, preferring 
 The dimensional vulnerability sensor costs 1,488 energy per successful Nether tick
 and points to the nearest seeded roof shaft with a black core and a white bloom.
 Its recipe book is sold by the master-level lost engineer for 1-2 prepared foods.
-Existing engineers gain the offer when their trades refresh. One 1x1 shaft crosses Y123-127 per 4096x4096 cell
+Existing engineers gain the offer when their trades refresh. One 1x1 shaft clears Y123 through the build limit per 4096x4096 cell
 (64 region files). A dedicated seed salt makes the candidate independent of engineer
 houses; current and legacy house footprints are excluded. Existing chunks receive the
 shaft on their first load after this patch; the persisted marker preserves later edits.
@@ -425,6 +425,19 @@ survives save/load and repeated native Nether portal returns. Descending below t
 roof revokes it; death clears it. Other roof entries retain the normal safe rescue.
 The private beam material requires its exact sprite and parameter signature, keeps
 the core black after screen blending, and leaves existing beam profiles unchanged.
+
+The roof now gains low bedrock hills, plateaus and rare tapered spikes. Empty
+columns in old chunks receive the terrain once; occupied columns retain their
+buildings. Only generated low terrain moves, using coherent seeded noise every
+five ticks. Heights are computed on one low-priority worker, with nearby chunks
+first; block changes and safe upward displacement stay on the server thread.
+Pending motion stops as soon as no player remains above the roof, including
+in loaded or forced chunks while players are underground.
+Spikes and shaft columns remain fixed. Ownership persists with each chunk.
+Roof variants spawn on the actual bedrock surface at light 0-3, including near
+creative viewers, while spectators do not activate them. Their roof cap is
+independent of underground monsters. Biome and fortress restrictions remain.
+Implementation and validation are described in [nether-roof-terrain.md](docs/nether-roof-terrain.md).
 
 
 With `keepInventory` disabled, native player death drops (inventory, equipment, cursor, crafting contents and vanilla death XP) go into an invulnerable native mannequin corpse. Right-clicking releases that loot once with vanilla item scatter. `keepInventory` retains normal vanilla behavior. Corpses use the player's profile and a lying pose, fall normally, and reject damage, `/kill` and vanilla void destruction.

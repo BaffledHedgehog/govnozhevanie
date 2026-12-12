@@ -35,7 +35,7 @@
     "each Hell Tower ring contains two to eight rods",
     "each Hell Tower ring contains two to eight rods",
     "each Hell Tower ring contains two to eight rods",
-    "Hell Tower contains 14\u0432\u0402\u201c56 orbiting rods (42)",
+    "Hell Tower contains 14\u0432\u0402\u201c56 orbiting rods (41)",
     "Hell Tower fireball allows player damage and native knockback",
     "Hell Tower fireball excludes roof mobs from damage and knockback",
     "native fireball path clips the fixed parabolic trajectory in loaded chunks",
@@ -87,6 +87,6 @@
     "emitted rod flight survives its owner closing and death",
     "emitted rod flight completes its full 60 tick path before cleanup"
   ],
-  "tested_mod_sha256": "8ec9db426ddc1aae76be3137a2f398eb67bd35394a97bbb17116a856fdb6bf69",
+  "tested_mod_sha256": "5084a3e78886e0978ab6de8b0a504d8ef750104b365430b45c6174932da8551b",
   "world_and_ledger_saved": true
 }

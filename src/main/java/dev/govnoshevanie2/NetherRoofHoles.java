@@ -6,6 +6,9 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -18,6 +21,8 @@ import java.util.Optional;
 /** Deterministic Nether roof shafts, added on generation or the first loaded visit to an old candidate chunk. */
 public final class NetherRoofHoles {
     private static final AttachmentType<Boolean> PROCESSED = AttachmentRegistry.createPersistent(
+            Govnoshevanie2.id("nether_roof_terrain_v2"), Codec.BOOL);
+    private static final AttachmentType<Boolean> LEGACY_PROCESSED = AttachmentRegistry.createPersistent(
             Govnoshevanie2.id("nether_roof_holes_v1"), Codec.BOOL);
 
     private NetherRoofHoles() {}
@@ -25,6 +30,7 @@ public final class NetherRoofHoles {
     public static void initialize() {
         ServerChunkEvents.CHUNK_GENERATE.register(NetherRoofHoles::processChunk);
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> processChunk(level, chunk));
+        NetherRoofDynamicTerrain.initialize();
     }
 
     /** Base deterministic candidate before house-footprint exclusion. */
@@ -103,7 +109,7 @@ public final class NetherRoofHoles {
         }
     }
 
-    /** Checks stable candidate identity and the live, loaded five-block air shaft without loading chunks. */
+    /** Checks stable candidate identity and the loaded open shaft without loading chunks. */
     public static boolean isHole(ServerLevel level, int x, int z) {
         if (!level.dimension().equals(Level.NETHER)) return false;
         BlockPos expected = candidate(level, Math.floorDiv(x, NetherRoofHoleRules.CELL_BLOCKS),
@@ -111,7 +117,7 @@ public final class NetherRoofHoles {
         if (expected.getX() != x || expected.getZ() != z || !level.getWorldBorder().isWithinBounds(expected)) return false;
         LevelChunk chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
         if (chunk == null) return false;
-        for (int y = NetherRoofHoleRules.SHAFT_MIN_Y; y <= NetherRoofHoleRules.SHAFT_MAX_Y; y++)
+        for (int y = NetherRoofHoleRules.SHAFT_MIN_Y; y < level.getMaxY(); y++)
             if (!chunk.getBlockState(new BlockPos(x, y, z)).isAir()) return false;
         return true;
     }
@@ -124,17 +130,50 @@ public final class NetherRoofHoles {
     private static void processChunk(ServerLevel level, LevelChunk chunk) {
         if (PhantomTerrainSampler.isIsolated(level) || !level.dimension().equals(Level.NETHER)
                 || Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(PROCESSED))) return;
+        int maxY = level.getMaxY();
+        int minX = chunk.getPos().getMinBlockX(), minZ = chunk.getPos().getMinBlockZ();
+        var roofEntities = level.getEntities((Entity)null, new AABB(minX, 128, minZ, minX + 16, maxY, minZ + 16),
+                entity -> entity.isAlive());
+        // Heightmap gives the highest non-air block without scanning up to the build limit.
+        for (int dx = 0; dx < 16; dx++) for (int dz = 0; dz < 16; dz++) {
+            int x = minX + dx, z = minZ + dz;
+            if (LostEngineerHouse.protectsRoofColumn(level, x, z)) continue;
+            if (chunk.getHeight(Heightmap.Types.WORLD_SURFACE, dx, dz) >= 128) continue;
+            int surface = NetherRoofTerrainRules.surfaceY(level.getSeed(), x, z, maxY);
+            boolean entityInGrowth = false;
+            for (Entity entity : roofEntities) {
+                AABB box = entity.getBoundingBox();
+                if (box.maxX > x && box.minX < x + 1 && box.maxZ > z && box.minZ < z + 1
+                        && box.maxY > 128 && box.minY <= surface + 1.0
+                        && !NetherRoofDynamicTerrain.liftForInitialTerrain(level, entity, surface)) {
+                    entityInGrowth = true; break;
+                }
+            }
+            if (entityInGrowth) continue;
+            for (int y = NetherRoofHoleRules.SHAFT_MAX_Y + 1; y <= surface; y++)
+                chunk.setBlockState(new BlockPos(x, y, z), Blocks.BEDROCK.defaultBlockState(),
+                        net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+            NetherRoofDynamicTerrain.markInitial(chunk, x, z, surface,
+                    NetherRoofTerrainRules.isSpikeColumn(level.getSeed(), x, z, maxY));
+        }
         long cellX = Math.floorDiv(chunk.getPos().getMinBlockX(), NetherRoofHoleRules.CELL_BLOCKS);
         long cellZ = Math.floorDiv(chunk.getPos().getMinBlockZ(), NetherRoofHoleRules.CELL_BLOCKS);
         BlockPos candidate = candidate(level, cellX, cellZ);
-        if ((candidate.getX() >> 4) != chunk.getPos().x() || (candidate.getZ() >> 4) != chunk.getPos().z()
-                || !level.getWorldBorder().isWithinBounds(candidate)) return;
-        // Never silently erase an existing player container during old-chunk backfill.
-        for (int y=NetherRoofHoleRules.SHAFT_MIN_Y;y<=NetherRoofHoleRules.SHAFT_MAX_Y;y++)
-            if(chunk.getBlockState(new BlockPos(candidate.getX(),y,candidate.getZ())).hasBlockEntity()) return;
-        for (int y=NetherRoofHoleRules.SHAFT_MIN_Y;y<=NetherRoofHoleRules.SHAFT_MAX_Y;y++) {
-            var pos=new BlockPos(candidate.getX(),y,candidate.getZ());
-            if(!chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos,Blocks.AIR.defaultBlockState(),net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        if ((candidate.getX() >> 4) == chunk.getPos().x() && (candidate.getZ() >> 4) == chunk.getPos().z()
+                && level.getWorldBorder().isWithinBounds(candidate)) {
+            boolean previouslyProcessed = Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(LEGACY_PROCESSED));
+            boolean hasBlockEntity = false;
+            for (int y = NetherRoofHoleRules.SHAFT_MIN_Y; y < maxY; y++)
+                if (chunk.getBlockState(new BlockPos(candidate.getX(), y, candidate.getZ())).hasBlockEntity()) {
+                    hasBlockEntity = true; break;
+                }
+            if (!hasBlockEntity) for (int y = previouslyProcessed ? NetherRoofHoleRules.SHAFT_MAX_Y + 1
+                    : NetherRoofHoleRules.SHAFT_MIN_Y; y < maxY; y++) {
+                var pos = new BlockPos(candidate.getX(), y, candidate.getZ());
+                if (!chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, Blocks.AIR.defaultBlockState(),
+                        net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+            }
+            NetherRoofDynamicTerrain.clearOwnership(chunk, candidate.getX(), candidate.getZ());
         }
         ((AttachmentTarget)chunk).setAttached(PROCESSED, true);
         chunk.markUnsaved();

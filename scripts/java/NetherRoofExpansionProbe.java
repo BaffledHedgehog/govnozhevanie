@@ -28,6 +28,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -258,6 +259,9 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
 
     private void checkSpawnBiomePredicate() {
         BlockPos pos=new BlockPos(1508,130,1508);
+        for (var point : List.of(pos.below(),pos)) oldBlocks.putIfAbsent(point,nether.getBlockState(point));
+        nether.setBlock(pos.below(),Blocks.BEDROCK.defaultBlockState(),2);
+        nether.setBlock(pos,Blocks.AIR.defaultBlockState(),2);
         var chunk=nether.getChunk(pos.getX()>>4,pos.getZ()>>4);
         var section=chunk.getSection(chunk.getSectionIndex(120));var old=section.copy();
         int qx=chunk.getPos().getMinBlockX()>>2,qz=chunk.getPos().getMinBlockZ()>>2,qy=112>>2;
@@ -276,6 +280,9 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
         try{
             chunk.setStartForStructure(fortress,synthetic);
             var box=piece.getBoundingBox();var above=new BlockPos(box.minX()+1,130,box.minZ()+1);
+            for (var point : List.of(above.below(),above)) oldBlocks.putIfAbsent(point,nether.getBlockState(point));
+            nether.setBlock(above.below(),Blocks.BEDROCK.defaultBlockState(),2);
+            nether.setBlock(above,Blocks.AIR.defaultBlockState(),2);
             require((above.getX()>>4)==chunk.getPos().x()&&(above.getZ()>>4)==chunk.getPos().z(),"fortress control piece stays in the already loaded fixture chunk");
             require(NetherRoofMobs.maySpawnAt(nether,NetherRoofMobs.SpawnKind.TOWER,above),"tower spawns above the horizontal footprint of a native fortress piece");
             require(!NetherRoofMobs.overFortress(nether,above.offset(500,0,500)),"tower rejects columns outside the fortress without loading their chunk");

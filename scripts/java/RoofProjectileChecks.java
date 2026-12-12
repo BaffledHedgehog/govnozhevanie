@@ -35,7 +35,7 @@ final class RoofProjectileChecks {
             Inverman.prepareTracking(inverman);
             inverman.setNoAi(true);
             inverman.setPos(x, y, z);
-            shooter.setPos(x - 12.0, 128.0, z);
+            shooter.setPos(x - 12.0, y, z);
             shooter.setHealth(shooter.getMaxHealth());
             shooter.setInvulnerableTime(0);shooter.damageCooldownTime=0;
 
@@ -56,7 +56,7 @@ final class RoofProjectileChecks {
             level.addFreshEntity(ordinary);
             Inverman.prepareTracking(ordinary);
             double ordinaryX = ordinary.getX();
-            shooter.setPos(x + 20.0, 128.0, z);
+            shooter.setPos(x + 20.0, y, z);
             double shooterX = shooter.getX();
             Arrow ordinaryArrow = fireArrow(level, shooter, new Vec3(x + 32.0, y + 1.45, z));
             arrows.add(ordinaryArrow);
@@ -65,7 +65,7 @@ final class RoofProjectileChecks {
                     "ordinary Enderman does not redirect an incoming arrow to the shooter");
             ordinaryArrow.discard();
 
-            shooter.setPos(x - 12.0, 128.0, z);
+            shooter.setPos(x - 12.0, y, z);
             BlockPos wall = BlockPos.containing(x - 5.5, y + 1.0, z);
             setAndRemember(level, oldBlocks, wall, Blocks.OBSIDIAN.defaultBlockState());
             before = shooter.getX();
@@ -76,7 +76,7 @@ final class RoofProjectileChecks {
                     "solid block before the Inverman prevents projectile redirection");
             blocked.discard();
 
-            shooter.setPos(x - 12.0, 128.0, z);
+            shooter.setPos(x - 12.0, y, z);
             require(checks, Inverman.isEligiblePlayer(shooter), "roof-level player is projectile eligible");
             shooter.setPos(1488.5, 127.99, 1500.5);
             require(checks, !Inverman.isEligiblePlayer(shooter), "player below the roof is ineligible");

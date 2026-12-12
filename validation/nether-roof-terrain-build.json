@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "command": "powershell -NoProfile -File scripts/build.ps1 -Offline",
+  "tested_mod_sha256": "7aa27fcf7bc9bd3dda13545882f7479066026d33fb65c3b7bcc22f2cb9500300",
+  "checks": [
+    "contentRulesTest",
+    "generationRulesTest, including NetherRoofTerrainRulesTest",
+    "skinRulesTest",
+    "build"
+  ],
+  "runtime_reports": [
+    "content-edge-nether-roof-terrain.json",
+    "content-edge-nether-roof-displacement.json",
+    "content-edge-nether-roof-mobs.json",
+    "content-edge-nether-roof-expansion.json",
+    "content-edge-nether-roof-sensor.json",
+    "nether-roof-wave-client.json"
+  ]
+}
