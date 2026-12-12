@@ -21,6 +21,7 @@ import java.util.Map;
 public final class NetherRoofMobsRenderClient implements ClientModInitializer {
     private final Path work=Path.of(System.getProperty("gv2.bloomWork"));
     private final ArrayList<Map<String,Object>> captures=new ArrayList<>();
+    private final boolean tower=Boolean.getBoolean("gv2.hellTowerRender");
     private int age,authAge,stage=-1,stageAge,captured=-1;
     private boolean auth,ready,done,gui;
     public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(this::tick);}
@@ -39,26 +40,40 @@ public final class NetherRoofMobsRenderClient implements ClientModInitializer {
             if(current!=stage){if(current!=stage+1)return;stage=current;stageAge=0;}
             if(captured==stage)return;
             if(stage==7&&!gui){mc.gui.setScreen(new InventoryScreen(mc.player));gui=true;}
-            if(++stageAge<25)return;
-            int displays=0,ghasts=0,endermen=0,hidden=0;
+            if(tower&&stage==6){
+                mc.options.keyUse.setDown(true);
+                if(stageAge==0)mc.gameMode.useItem(mc.player,net.minecraft.world.InteractionHand.MAIN_HAND);
+            }
+            if(++stageAge<(tower&&stage==6?105:tower&&(stage==4||stage==5)?6:25))return;
+            if(tower&&stage==6){
+                if(!mc.player.isUsingItem()||mc.player.getUseItemRemainingTicks()<100000||mc.player.getMainHandItem().getCount()!=1||mc.player.getFoodData().getFoodLevel()<11)
+                    throw new AssertionError("continuous chocolate use failed: using="+mc.player.isUsingItem()+", remaining="+mc.player.getUseItemRemainingTicks()+", hunger="+mc.player.getFoodData().getFoodLevel());
+                mc.options.keyUse.setDown(false);mc.gameMode.releaseUsingItem(mc.player);
+            }
+            int displays=0,ghasts=0,endermen=0,hidden=0,blazes=0,fireballs=0;
             for(Entity entity:mc.level.entitiesForRendering()){
                 if(entity instanceof Display.ItemDisplay)displays++;
+                if(entity.getType()==net.minecraft.world.entity.EntityTypes.FIREBALL)fireballs++;
+                if(entity instanceof net.minecraft.world.entity.monster.Blaze)blazes++;
                 if(entity instanceof Ghast)ghasts++;
                 if(entity instanceof Enderman)endermen++;
                 if((entity instanceof Ghast||entity instanceof Enderman)&&entity.isInvisible())hidden++;
             }
-            var values=new LinkedHashMap<String,Object>();values.put("stage",stage);values.put("displays",displays);values.put("ghasts",ghasts);values.put("endermen",endermen);values.put("hidden_native_shells",hidden);
-            if(stage==0&&(displays<46||ghasts!=2||hidden!=1))throw new AssertionError("native/custom ghast display pairing "+values);
-            if(stage==1&&(displays<6||endermen!=1||hidden!=0))throw new AssertionError("native/custom Enderman pairing "+values);
+            var values=new LinkedHashMap<String,Object>();values.put("stage",stage);values.put("blazes",blazes);values.put("fireballs",fireballs);values.put("displays",displays);values.put("ghasts",ghasts);values.put("endermen",endermen);values.put("hidden_native_shells",hidden);
+            if(tower&&stage==0&&(displays<14||displays>56||blazes!=2))throw new AssertionError("tower/nativeBlaze comparison "+values);
+            if(tower&&(stage==4||stage==5)&&fireballs==0)throw new AssertionError("no airborne native fireball during warning capture "+values);
+            if(!tower&&stage==0&&(displays<46||ghasts!=2||hidden!=1))throw new AssertionError("native/custom ghast display pairing "+values);
+            if(!tower&&stage==1&&(displays<6||endermen!=1||hidden!=0))throw new AssertionError("native/custom Enderman pairing "+values);
             String[] labels={"ghast-comparison","enderman-comparison","inverman-side","bedrock-piglin","black-hole","background","ghast-charging","squirtularity-gui"};
-            String file="roof-mobs-"+labels[stage]+".png";
+            String[] towerLabels={"comparison","close","warning","ribbon","fireball","fireball-close","chocolate-use","materials"};
+            String file=(tower?"hell-tower-"+towerLabels[stage]:"roof-mobs-"+labels[stage])+".png";
             Screenshot.grab(mc.gameDirectory,file,mc.gameRenderer.mainRenderTarget(),1,ignored->{});
             values.put("frame",file);captures.add(values);captured=stage;
             if(stage==7)finish(mc,null);else Files.writeString(work.resolve("request.txt"),Integer.toString(stage+1));
         }catch(Throwable failure){finish(mc,failure.toString());}
     }
     private void finish(Minecraft mc,String error){
-        done=true;
+        done=true;mc.options.keyUse.setDown(false);
         try{var report=new LinkedHashMap<String,Object>();report.put("captures",captures);report.put("error",error);Files.writeString(work.resolve("client-result.json"),new GsonBuilder().setPrettyPrinting().create().toJson(report));}catch(Exception failure){failure.printStackTrace();}
         try{Files.writeString(work.resolve("render-client-done"),"done");}catch(Exception failure){mc.stop();}
     }

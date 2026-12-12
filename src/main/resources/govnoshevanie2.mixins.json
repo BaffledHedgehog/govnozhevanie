@@ -8,6 +8,7 @@
     "EndermanInvermanMixin",
     "RoofMobProjectileMixin",
     "DarkstGhastFireballMixin",
+    "HellTowerBlazeMixin",
     "NetherRoofTeleportMixin",
     "PhantomMiningInputMixin",
     "PhantomSkyClockPacketMixin",

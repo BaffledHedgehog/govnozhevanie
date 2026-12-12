@@ -18,6 +18,25 @@ final class CopperFlowRulesTest {
         require(bypass.available(0, 1000) == 950, "core consumes source energy");
         bypass.cancel();
         require(bypass.available(0, 1000) == 1000, "idle core reservation rolls back");
+        var remote = new CopperFlow(new int[]{1000000, 1000000}, new int[][]{{0,1}}, new int[][]{{0}}, new int[]{0}, 1);
+        remote.reset(new int[]{100});
+        require(remote.reserve(0, 20) && !remote.bridgeUsed(0), "same-side consumer does not activate laser loss");
+        remote.reset(new int[]{100});
+        require(remote.reserve(1, 20) && remote.bridgeUsed(0), "committed cross-link consumer activates laser loss");
+        remote.reset(new int[]{3});
+        require(remote.reserve(1, 2) && remote.bridgeUsed(0) && remote.available(0, 3) == 1,
+                "loss sink can reserve only remaining affordable flow");
+        long fractional = 0;
+        for (int tick = 0; tick < 7; tick++) {
+            long step = LaserLossRules.step(2, fractional);
+            require((step >>> 20) == 0, "diagonal distance remains fractional before one full energy");
+            fractional = step & LaserLossRules.FRACTION_MASK;
+        }
+        long afterReload = LaserLossRules.step(2, fractional);
+        require((afterReload >>> 20) == 1, "fractional diagonal loss survives saved remainder");
+        fractional = afterReload & LaserLossRules.FRACTION_MASK;
+        long nextTick = LaserLossRules.step(2, fractional);
+        require((nextTick >>> 20) == 0, "unaffordable whole loss is not carried as debt");
         var shared = new CopperFlow(new int[]{1000000,1,1000000,1000000},
                 new int[][]{{0,1},{1,2},{1,3}}, new int[][]{{0}});
         shared.reset(new int[]{25});

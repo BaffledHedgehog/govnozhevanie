@@ -55,6 +55,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         Inverman.initialize();
         DarkstBlackHoles.initialize();
         NetherRoofMobs.initialize();
+        HellTower.initialize();
         KatanaDash.initialize();
         SurveillanceCameras.initialize();
         LifeFactorMaskers.initialize();

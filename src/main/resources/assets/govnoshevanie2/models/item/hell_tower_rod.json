@@ -1,0 +1,82 @@
+{
+  "texture_size": [
+    16,
+    16
+  ],
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "govnoshevanie2:item/hell_tower_rod",
+    "particle": "govnoshevanie2:item/hell_tower_rod"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        4,
+        7
+      ],
+      "to": [
+        9,
+        12,
+        9
+      ],
+      "shade": false,
+      "faces": {
+        "down": {
+          "uv": [
+            0.5,
+            8,
+            1,
+            9
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            1.5,
+            8
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0,
+            9,
+            0.5,
+            13
+          ],
+          "texture": "#skin"
+        },
+        "north": {
+          "uv": [
+            0.5,
+            9,
+            1,
+            13
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            1,
+            9,
+            2,
+            13
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            2,
+            9,
+            2.5,
+            13
+          ],
+          "texture": "#skin"
+        }
+      }
+    }
+  ]
+}

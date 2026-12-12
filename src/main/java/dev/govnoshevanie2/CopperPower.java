@@ -14,6 +14,9 @@ final class CopperPower {
     final Long2IntOpenHashMap vertices = new Long2IntOpenHashMap();
     private final CopperFlow flow;
     private final long[] rods;
+    private final long[] bridgeEndpoints;
+    private final int[] bridgeLinks;
+    private final boolean[] bridgeUsage;
     private final int[] supplied, consumed, oldSupply, oldConsumption, cachedVoltage, cachedContactVoltage;
     private final long[] cachedEpoch, cachedContactEpoch;
     private long epoch = 1, contactEpoch = 1;
@@ -31,6 +34,7 @@ final class CopperPower {
                 long at = queue.dequeueLong(); var neighbors = component.links.get(at);
                 if (neighbors == null) continue;
                 for (long next : neighbors) {
+                    if (LaserExchangers.peer(network.level, at) == next) continue;
                     if (vertices.containsKey(next) || limited(network.stateAt(BlockPos.of(next)))) continue;
                     vertices.put(next, region); queue.enqueue(next);
                 }
@@ -39,16 +43,29 @@ final class CopperPower {
         for (long pos : component.nodes) if (!vertices.containsKey(pos)) {
             vertices.put(pos, capacities.size()); capacities.add(1);
         }
-        var unique = new LongOpenHashSet(); var links = new ArrayList<int[]>();
+        var unique = new LongOpenHashSet(); var bridgePairs = new LongOpenHashSet();
+        var links = new ArrayList<int[]>(); var linkBridges = new IntArrayList(); var bridgePositions = new LongArrayList();
         for (var entry : component.links.long2ObjectEntrySet()) {
-            int from = vertices.get(entry.getLongKey());
+            long packed = entry.getLongKey(); int from = vertices.get(packed);
             for (long next : entry.getValue()) {
                 int to = vertices.get(next);
                 if (from == to) continue;
+                if (LaserExchangers.peer(network.level, packed) == next) {
+                    long low = Math.min(packed, next);
+                    if (bridgePairs.add(low)) {
+                        int id = bridgePositions.size() / 2;
+                        bridgePositions.add(packed); bridgePositions.add(next);
+                        links.add(new int[]{from, to}); linkBridges.add(id);
+                    }
+                    continue;
+                }
                 long edge = ((long)Math.min(from, to) << 32) | Math.max(from, to);
-                if (unique.add(edge)) links.add(new int[]{from, to});
+                if (unique.add(edge)) { links.add(new int[]{from, to}); linkBridges.add(-1); }
             }
         }
+        bridgeEndpoints = bridgePositions.toLongArray(); bridgeLinks = new int[bridgeEndpoints.length / 2];
+        for (int i = 0; i < bridgeLinks.length; i++) bridgeLinks[i] = i;
+        bridgeUsage = new boolean[bridgeLinks.length];
         int count = capacities.size();
         var sourceTargets = new ArrayList<int[]>();
         // Every conductor region can receive a persisted piston pulse.
@@ -72,7 +89,8 @@ final class CopperPower {
         oldSupply = new int[supplied.length]; oldConsumption = new int[count];
         cachedVoltage = new int[count]; cachedEpoch = new long[count];
         cachedContactVoltage = new int[count]; cachedContactEpoch = new long[count];
-        flow = new CopperFlow(capacities.toIntArray(), links.toArray(int[][]::new), sourceTargets.toArray(int[][]::new));
+        flow = new CopperFlow(capacities.toIntArray(), links.toArray(int[][]::new), sourceTargets.toArray(int[][]::new),
+                linkBridges.toIntArray(), bridgeLinks.length);
         flow.reset(supplied);
     }
 
@@ -94,6 +112,13 @@ final class CopperPower {
 
     boolean reserve(long core) { return reserve(core, 50); }
     int available(long conductor) { return flow.available(vertices.get(conductor), CopperFlow.UNLIMITED); }
+    int bridgeCount() { return bridgeLinks.length; }
+    long bridgeFirst(int id) { return bridgeEndpoints[id * 2]; }
+    long bridgeSecond(int id) { return bridgeEndpoints[id * 2 + 1]; }
+    boolean[] snapshotBridgeUsage() {
+        for (int i = 0; i < bridgeUsage.length; i++) bridgeUsage[i] = flow.bridgeUsed(i);
+        return bridgeUsage;
+    }
     boolean reserve(long consumer, int amount) { return flow.reserve(vertices.get(consumer), amount); }
     void cancel() { flow.cancel(); }
     void consumed(long core) { consumed(core, 50); }

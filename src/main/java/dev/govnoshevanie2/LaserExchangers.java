@@ -22,15 +22,16 @@ import java.util.*;
 
 /** Durable remote graph edges. Only endpoint chunks are loaded, never the space between them. */
 public final class LaserExchangers {
-    private record Link(long first,long second){
-        static final Codec<Link> CODEC=RecordCodecBuilder.create(i->i.group(Codec.LONG.fieldOf("first").forGetter(Link::first),Codec.LONG.fieldOf("second").forGetter(Link::second)).apply(i,Link::new));
+    private record Link(long first,long second,long lossFraction){
+        static final Codec<Link> CODEC=RecordCodecBuilder.create(i->i.group(Codec.LONG.fieldOf("first").forGetter(Link::first),Codec.LONG.fieldOf("second").forGetter(Link::second),Codec.LONG.optionalFieldOf("loss_fraction",0L).forGetter(Link::lossFraction)).apply(i,Link::new));
     }
     private static final class Data extends SavedData {
         static final Codec<Data> CODEC=RecordCodecBuilder.create(i->i.group(Link.CODEC.listOf().optionalFieldOf("links",List.of()).forGetter(Data::links)).apply(i,Data::new));
         static final SavedDataType<Data> TYPE=new SavedDataType<>(Govnoshevanie2.id("laser_links"),()->new Data(List.of()),CODEC,DataFixTypes.LEVEL);
         final Long2LongOpenHashMap peers=new Long2LongOpenHashMap();
-        Data(List<Link> links){peers.defaultReturnValue(Long.MIN_VALUE);for(var link:links){peers.put(link.first,link.second);peers.put(link.second,link.first);}}
-        List<Link> links(){var result=new ArrayList<Link>();for(var e:peers.long2LongEntrySet())if(e.getLongKey()<e.getLongValue())result.add(new Link(e.getLongKey(),e.getLongValue()));return result;}
+        final Long2LongOpenHashMap lossFraction=new Long2LongOpenHashMap();
+        Data(List<Link> links){peers.defaultReturnValue(Long.MIN_VALUE);for(var link:links){peers.put(link.first,link.second);peers.put(link.second,link.first);lossFraction.put(Math.min(link.first,link.second),Math.max(0,Math.min(999_999,link.lossFraction)));}}
+        List<Link> links(){var result=new ArrayList<Link>();for(var e:peers.long2LongEntrySet())if(e.getLongKey()<e.getLongValue())result.add(new Link(e.getLongKey(),e.getLongValue(),lossFraction.get(e.getLongKey())));return result;}
     }
     private static final AttachmentType<GlobalPos> PENDING=AttachmentRegistry.create(Govnoshevanie2.id("laser_pending"),b->b.persistent(GlobalPos.CODEC).copyOnDeath());
     private static final TicketType TICKET=Registry.register(BuiltInRegistries.TICKET_TYPE,Govnoshevanie2.id("laser_endpoint"),new TicketType(TicketType.NO_TIMEOUT,TicketType.FORCED.flags()));
@@ -145,6 +146,15 @@ public final class LaserExchangers {
     }
     private static void resume(ServerPlayer player){var pending=((AttachmentTarget)player).getAttached(PENDING);if(pending!=null){PENDING_PLAYERS.add(player);var runtime=WORLDS.get(player.level());if(runtime!=null&&pending.dimension().equals(player.level().dimension()))runtime.pendingBeams.computeIfAbsent(player,p->new Source());}}
     static long peer(ServerLevel level,long packed){var runtime=WORLDS.get(level);return runtime==null?Long.MIN_VALUE:runtime.data.peers.get(packed);}
+    /** Returns whole-energy loss due and persists only the fractional remainder. */
+    static int accrueLoss(ServerLevel level,long first,long second){
+        var runtime=WORLDS.get(level); if(runtime==null||runtime.data.peers.get(first)!=second)return 0;
+        long key=Math.min(first,second); var a=BlockPos.of(first);var b=BlockPos.of(second);
+        long dx=(long)a.getX()-b.getX(),dy=(long)a.getY()-b.getY(),dz=(long)a.getZ()-b.getZ();
+        long step=LaserLossRules.step(dx*dx+dy*dy+dz*dz,runtime.data.lossFraction.get(key));
+        runtime.data.lossFraction.put(key,step&LaserLossRules.FRACTION_MASK);runtime.data.setDirty();
+        return (int)(step>>>20);
+    }
     static void placed(ServerPlayer player,BlockPos position){
         var marker=(AttachmentTarget)player;var first=marker.getAttached(PENDING);var level=player.level();var runtime=WORLDS.get(level);
         if(first==null||!first.dimension().equals(level.dimension())||peer(level,first.pos().asLong())!=Long.MIN_VALUE){
@@ -171,7 +181,7 @@ public final class LaserExchangers {
     }
     static void removed(ServerLevel level,BlockPos pos){
         var runtime=WORLDS.get(level);if(runtime==null)return;long a=pos.asLong(),b=runtime.data.peers.remove(a);if(b==Long.MIN_VALUE)return;
-        runtime.data.peers.remove(b);runtime.ticket(a,false);runtime.ticket(b,false);runtime.data.setDirty();
+        runtime.data.peers.remove(b);runtime.data.lossFraction.remove(Math.min(a,b));runtime.ticket(a,false);runtime.ticket(b,false);runtime.data.setDirty();
         var beam=runtime.beams.remove(Math.min(a,b));if(beam!=null)beam.close();
         var network=CopperNetworks.get(level);if(network!=null){network.remoteChanged(pos);network.remoteChanged(BlockPos.of(b));}
     }

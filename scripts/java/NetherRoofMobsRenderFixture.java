@@ -33,6 +33,10 @@ import java.util.Set;
 /** Real renderer comparison against native Ghast and Enderman on the same frame. */
 public final class NetherRoofMobsRenderFixture implements ModInitializer {
     private final Path work = Path.of(System.getProperty("gv2.bloomWork"));
+    private final boolean tower=Boolean.getBoolean("gv2.hellTowerRender");
+    private Boolean mobGriefing;
+    private int oldFood;private float oldSaturation;
+    private final ArrayList<WorldAttacks.Effect> attacks=new ArrayList<>();
     private final ArrayList<Entity> mobs = new ArrayList<>();
     private final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
     private ServerPlayer player;
@@ -40,7 +44,7 @@ public final class NetherRoofMobsRenderFixture implements ModInitializer {
     private Vec3 oldPosition;
     private GameType oldMode;
     private float oldYaw,oldPitch;
-    private ItemStack oldItem;
+    private ItemStack oldItem, oldSecondItem;
     private ElementHolder hole;
     private WorldBeam beam;
     private int age, stage=-1,stageAge;
@@ -60,6 +64,7 @@ public final class NetherRoofMobsRenderFixture implements ModInitializer {
                     oldFlying=player.getAbilities().flying;oldGravity=player.isNoGravity();oldYaw=player.getYRot();oldPitch=player.getXRot();oldItem=player.getInventory().getItem(0).copy();player.getInventory().setItem(0,ItemStack.EMPTY);player.inventoryMenu.broadcastChanges();
                     player.setGameMode(GameType.CREATIVE); player.getAbilities().flying=true;player.onUpdateAbilities();
                     player.teleportTo(server.overworld(), .5, 200, .5, Set.of(), 0, 0, false);
+                    if(tower){oldFood=player.getFoodData().getFoodLevel();oldSaturation=player.getFoodData().getSaturationLevel();oldSecondItem=player.getInventory().getItem(1).copy();mobGriefing=sceneLevel.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING);sceneLevel.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING,false,server);}
                     ready=true;
                     Files.writeString(work.resolve("scene-ready.txt"),"0");
                 }
@@ -67,14 +72,15 @@ public final class NetherRoofMobsRenderFixture implements ModInitializer {
                 int wanted=Integer.parseInt(Files.readString(request).trim());
                 if(wanted!=stage){ setup(wanted);stage=wanted;stageAge=0; }
                 if(beam!=null)beam.update(new Vec3(-5,201.6,12),new Vec3(5,201.6,12));
-                if(++stageAge==12)Files.writeString(work.resolve("stage-active.json"),"{\"stage\":"+stage+"}");
+                if(++stageAge==(tower&&stage==3?50:12))Files.writeString(work.resolve("stage-active.json"),"{\"stage\":"+stage+"}");
             } catch(Throwable failure){failure.printStackTrace();try{Files.writeString(work.resolve("server-result.json"),new GsonBuilder().create().toJson(Map.of("error",failure.toString())));}catch(Exception ignored){}}
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> cleanup());
     }
     private void setup(int stage) {
-        for(Entity mob:mobs)mob.discard();mobs.clear();if(hole!=null){hole.destroy();hole=null;}if(beam!=null){beam.close();beam=null;}
+        for(var attack:attacks)attack.close();attacks.clear();for(Entity mob:mobs)mob.discard();mobs.clear();if(hole!=null){hole.destroy();hole=null;}if(beam!=null){beam.close();beam=null;}
         var server=player.level().getServer();
+        if(tower){setupTower(stage);return;}
         switch(stage){
             case 0 -> {camera(.5,201,-15,0,0);summon("minecraft:ghast",-4,200,7);summon("gv2:darkst",5,200,7);}
             case 1 -> {camera(.5,200,-6,0,0);summon("minecraft:enderman",-1,200,3);summon("gv2:inverman",2,200,3);}
@@ -101,6 +107,27 @@ public final class NetherRoofMobsRenderFixture implements ModInitializer {
             default -> throw new IllegalArgumentException("stage");
         }
     }
+    private void setupTower(int stage){
+        camera(.5,204,-36,0,5);
+        if(stage==7){player.setGameMode(GameType.SURVIVAL);player.setNoGravity(true);player.getInventory().setItem(0,new ItemStack(Content.BEDROCK_CHOCOLATE));player.getInventory().setItem(1,new ItemStack(Content.ETERNAL_SOURCE));player.inventoryMenu.broadcastChanges();return;}
+        if(stage==6){player.setGameMode(GameType.SURVIVAL);player.setNoGravity(true);player.getFoodData().setFoodLevel(10);player.getFoodData().setSaturation(0);player.getInventory().setItem(0,new ItemStack(Content.BEDROCK_CHOCOLATE));player.inventoryMenu.broadcastChanges();return;}
+        summon("gv2:hell_tower",.5,200,7);
+        var owner=(net.minecraft.world.entity.monster.Blaze)mobs.getLast();
+        if(stage==0)summon("minecraft:blaze",9,200,7);
+        if(stage==1)camera(.5,202,-16,0,0);
+        if(stage>=2&&stage<=5){
+            summon("minecraft:cow",.5,199,28);
+            var target=(LivingEntity)mobs.getLast();
+            target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);target.setHealth(1000);
+            for(int x=-12;x<=12;x++)for(int z=10;z<=40;z++){
+                var pos=new BlockPos(x,198,z);blocks.putIfAbsent(pos,sceneLevel.getBlockState(pos));sceneLevel.setBlock(pos,Blocks.QUARTZ_BLOCK.defaultBlockState(),2);
+            }
+            camera(24,213,-16,25,12);
+            if(stage==2||stage==3){var ring=HellTower.state(owner).rings[0];ring.plan(target);}
+            else {HellTowerFireball.fire(owner,target);if(stage==5)camera(12,205,5,20,10);}
+            for(var effect:WorldAttacks.active(sceneLevel))if(effect instanceof HellTower.Flight||effect instanceof HellTowerFireball)attacks.add(effect);
+        }
+    }
     private void camera(double x,double y,double z,float yaw,float pitch){player.teleportTo(player.level(),x,y,z,Set.of(),yaw,pitch,false);}
     private void summon(String type,double x,double y,double z){
         var level=player.level();var before=level.getEntities(null,new AABB(x-1,y-1,z-1,x+1,y+8,z+1));
@@ -109,9 +136,12 @@ public final class NetherRoofMobsRenderFixture implements ModInitializer {
     }
     private void cleanup(){
         if(cleaned)return;cleaned=true;
+        for(var attack:attacks)attack.close();
+        if(mobGriefing!=null&&sceneLevel!=null)sceneLevel.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING,mobGriefing,sceneLevel.getServer());
         if(sceneLevel!=null)for(var entry:blocks.entrySet())sceneLevel.setBlock(entry.getKey(),entry.getValue(),2);
         for(Entity mob:mobs)mob.discard();if(hole!=null)hole.destroy();if(beam!=null)beam.close();
         if(player!=null&&!player.isRemoved()&&oldPosition!=null){
+            if(oldSecondItem!=null){player.getInventory().setItem(1,oldSecondItem);player.getFoodData().setFoodLevel(oldFood);player.getFoodData().setSaturation(oldSaturation);}
             player.getInventory().setItem(0,oldItem);player.teleportTo(oldLevel,oldPosition.x,oldPosition.y,oldPosition.z,Set.of(),oldYaw,oldPitch,false);player.setGameMode(oldMode);player.setNoGravity(oldGravity);player.getAbilities().flying=oldFlying;player.onUpdateAbilities();
         }
     }

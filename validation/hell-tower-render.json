@@ -1,0 +1,100 @@
+{
+  "status": "PASS",
+  "renderer": "Sodium",
+  "client": {
+    "captures": [
+      {
+        "stage": 0,
+        "blazes": 2,
+        "fireballs": 0,
+        "displays": 33,
+        "ghasts": 0,
+        "endermen": 0,
+        "hidden_native_shells": 0,
+        "frame": "hell-tower-comparison.png"
+      },
+      {
+        "stage": 1,
+        "blazes": 1,
+        "fireballs": 0,
+        "displays": 36,
+        "ghasts": 0,
+        "endermen": 0,
+        "hidden_native_shells": 0,
+        "frame": "hell-tower-close.png"
+      },
+      {
+        "stage": 2,
+        "blazes": 1,
+        "fireballs": 0,
+        "displays": 33,
+        "ghasts": 0,
+        "endermen": 0,
+        "hidden_native_shells": 0,
+        "frame": "hell-tower-warning.png"
+      },
+      {
+        "stage": 3,
+        "blazes": 1,
+        "fireballs": 0,
+        "displays": 37,
+        "ghasts": 0,
+        "endermen": 0,
+        "hidden_native_shells": 0,
+        "frame": "hell-tower-ribbon.png"
+      },
+      {
+        "stage": 4,
+        "blazes": 1,
+        "fireballs": 1,
+        "displays": 38,
+        "ghasts": 0,
+        "endermen": 0,
+        "hidden_native_shells": 0,
+        "frame": "hell-tower-fireball.png"
+      },
+      {
+        "stage": 5,
+        "blazes": 1,
+        "fireballs": 1,
+        "displays": 34,
+        "ghasts": 0,
+        "endermen": 0,
+        "hidden_native_shells": 0,
+        "frame": "hell-tower-fireball-close.png"
+      },
+      {
+        "stage": 6,
+        "blazes": 0,
+        "fireballs": 0,
+        "displays": 0,
+        "ghasts": 0,
+        "endermen": 0,
+        "hidden_native_shells": 0,
+        "frame": "hell-tower-chocolate-use.png"
+      },
+      {
+        "stage": 7,
+        "blazes": 0,
+        "fireballs": 0,
+        "displays": 0,
+        "ghasts": 0,
+        "endermen": 0,
+        "hidden_native_shells": 0,
+        "frame": "hell-tower-materials.png"
+      }
+    ]
+  },
+  "frames": [
+    "validation/hell-tower-comparison.png",
+    "validation/hell-tower-close.png",
+    "validation/hell-tower-warning.png",
+    "validation/hell-tower-ribbon.png",
+    "validation/hell-tower-fireball.png",
+    "validation/hell-tower-chocolate-use.png",
+    "validation/hell-tower-materials.png"
+  ],
+  "fixture_restored": true,
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "da479e2ba9748f67b43cb39bc1173b0a179e5f9fc8c1ca37b1c25c95a8e37012"
+}

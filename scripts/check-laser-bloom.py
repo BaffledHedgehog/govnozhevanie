@@ -16,7 +16,8 @@ crimson='--crimson' in sys.argv
 new_materials='--new-materials' in sys.argv
 sensor='--sensor' in sys.argv
 roof_access='--roof-access' in sys.argv
-roof_mobs='--roof-mobs' in sys.argv
+hell_tower='--hell-tower' in sys.argv
+roof_mobs='--roof-mobs' in sys.argv or hell_tower
 assert label.replace('-','').isalnum()
 cp=(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip('"')
 
@@ -72,6 +73,7 @@ if sensor:
 if new_materials:
     source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.newBeamMaterials=true','-Dgv2.bloomScenes=material-near,material-oblique,material-far',",1)
 if '--diagnostic' in sys.argv and not new_materials:source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomScenes=natural,near,seam',",1)
+if hell_tower:source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.hellTowerRender=true',",1)
 client_disabled=[]
 for path in (WORK/'game/mods').glob('*.jar'):
     with zipfile.ZipFile(path) as z: client_disabled.append(json.loads(z.read('fabric.mod.json'))['id'])
@@ -94,6 +96,7 @@ try:
     shutil.copyfile(Path(os.environ.get('GV2_BLOOM_SOURCE_JAR',str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar'))),main)
     with (WORK/'regression-server.log').open('w',encoding='utf-8') as log:
         server_properties=['-Dgv2.newBeamMaterials=true'] if new_materials else ['-Dgv2.sensorBeamMaterial=true'] if sensor else []
+        if hell_tower:server_properties.append('-Dgv2.hellTowerRender=true')
         server=subprocess.Popen([str(JAVA/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2',*server_properties,'-Dgv2.bloomWork='+str(WORK),'-Dfabric.addMods='+str(server_probe),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','nogui'],cwd=SERVER,stdin=subprocess.PIPE,stdout=log,stderr=subprocess.STDOUT,creationflags=0x00004000)
         for _ in range(120):
             if server.poll() is not None:raise RuntimeError('Test server exited')
@@ -110,7 +113,29 @@ finally:
         assert server.returncode==0 and 'Successfully drained database queue' in (WORK/'regression-server.log').read_text(encoding='utf-8',errors='replace')
     main.write_bytes(previous)
 print('World and Ledger saved; no test server remains.')
-if roof_mobs:
+if hell_tower:
+    import hashlib
+    assert len(result.get('captures',[]))==8 and (WORK/'render-cleaned').exists()
+    assert not (WORK/'server-result.json').exists(), 'tower fixture reported an error'
+    from PIL import Image
+    material=Image.open(WORK/'game/screenshots/hell-tower-materials.png').convert('RGB')
+    missing=sum(r>180 and b>180 and g<50 for x in range(398,435) for y in range(328,348) for r,g,b in (material.getpixel((x,y)),))
+    assert missing==0, 'materials show a missing texture'
+    assert result['captures'][4]['fireballs']>=1, 'fireball warning was captured after impact'
+    fire=Image.open(WORK/'game/screenshots/hell-tower-fireball.png').convert('RGB')
+    orange=sum(r>180 and r>b+40 and g>b+20 and g>r*.3 for x in range(430,560) for y in range(295,327) for r,g,b in (fire.getpixel((x,y)),))
+    assert orange>=15, 'impact warning is absent or not orange'
+    shots=WORK/'game/screenshots';saved=[]
+    suffix='-vanilla' if '--vanilla-renderer' in sys.argv else ''
+    keep={'hell-tower-comparison.png','hell-tower-fireball.png'} if suffix else {'hell-tower-comparison.png','hell-tower-close.png','hell-tower-warning.png','hell-tower-ribbon.png','hell-tower-fireball.png','hell-tower-materials.png','hell-tower-chocolate-use.png'}
+    for frame in result['captures']:
+        name=frame['frame']
+        if name in keep:
+            destination=ROOT/'validation'/(Path(name).stem+suffix+'.png');shutil.copyfile(shots/name,destination);saved.append(destination.relative_to(ROOT).as_posix())
+    report={'status':'PASS','renderer':'vanilla' if suffix else 'Sodium','client':result,'frames':saved,'fixture_restored':True,'world_and_ledger_saved':True,'tested_mod_sha256':hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()}
+    (ROOT/'validation'/('hell-tower-render'+suffix+'.json')).write_text(json.dumps(report,indent=2)+'\n')
+    print(json.dumps({'status':'PASS','renderer':report['renderer']}))
+elif roof_mobs:
     import hashlib
     from PIL import Image
     assert len(result.get('captures',[]))==8

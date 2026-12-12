@@ -1,0 +1,237 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "govnoshevanie2:item/hell_tower_charge_frame_00"
+    },
+    "entries": [
+      {
+        "threshold": 0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_00"
+        }
+      },
+      {
+        "threshold": 1,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_01"
+        }
+      },
+      {
+        "threshold": 2,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_02"
+        }
+      },
+      {
+        "threshold": 3,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_03"
+        }
+      },
+      {
+        "threshold": 4,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_04"
+        }
+      },
+      {
+        "threshold": 5,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_05"
+        }
+      },
+      {
+        "threshold": 6,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_06"
+        }
+      },
+      {
+        "threshold": 7,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_07"
+        }
+      },
+      {
+        "threshold": 8,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_08"
+        }
+      },
+      {
+        "threshold": 9,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_09"
+        }
+      },
+      {
+        "threshold": 10,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_10"
+        }
+      },
+      {
+        "threshold": 11,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_11"
+        }
+      },
+      {
+        "threshold": 12,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_12"
+        }
+      },
+      {
+        "threshold": 13,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_13"
+        }
+      },
+      {
+        "threshold": 14,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_14"
+        }
+      },
+      {
+        "threshold": 15,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_15"
+        }
+      },
+      {
+        "threshold": 16,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_16"
+        }
+      },
+      {
+        "threshold": 17,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_17"
+        }
+      },
+      {
+        "threshold": 18,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_18"
+        }
+      },
+      {
+        "threshold": 19,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_19"
+        }
+      },
+      {
+        "threshold": 20,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_20"
+        }
+      },
+      {
+        "threshold": 21,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_21"
+        }
+      },
+      {
+        "threshold": 22,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_22"
+        }
+      },
+      {
+        "threshold": 23,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_23"
+        }
+      },
+      {
+        "threshold": 24,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_24"
+        }
+      },
+      {
+        "threshold": 25,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_25"
+        }
+      },
+      {
+        "threshold": 26,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_26"
+        }
+      },
+      {
+        "threshold": 27,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_27"
+        }
+      },
+      {
+        "threshold": 28,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_28"
+        }
+      },
+      {
+        "threshold": 29,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_29"
+        }
+      },
+      {
+        "threshold": 30,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_30"
+        }
+      },
+      {
+        "threshold": 31,
+        "model": {
+          "type": "minecraft:model",
+          "model": "govnoshevanie2:item/hell_tower_charge_frame_31"
+        }
+      }
+    ]
+  }
+}

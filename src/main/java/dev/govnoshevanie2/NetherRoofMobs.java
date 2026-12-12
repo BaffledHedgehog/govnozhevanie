@@ -65,17 +65,19 @@ public final class NetherRoofMobs {
 
     private static Counts countNearbyVariants(ServerLevel level, ServerPlayer player) {
         AABB area = AABB.ofSize(player.position(), LOCAL_RADIUS * 2, LOCAL_RADIUS * 2, LOCAL_RADIUS * 2);
-        int pigs = 0, invermen = 0, darksts = 0;
+        int pigs = 0, invermen = 0, darksts = 0, towers = 0;
         for (Entity entity : level.getEntities(null, area)) {
             if (BedrockZombifiedPiglin.isBedrock(entity)) pigs++;
             else if (Inverman.isInverman(entity)) invermen++;
             else if (Darkst.isDarkst(entity)) darksts++;
+            else if (HellTower.isTower(entity)) towers++;
         }
-        return new Counts(pigs, invermen, darksts);
+        return new Counts(pigs, invermen, darksts, towers);
     }
 
     private static SpawnKind chooseKind(ServerLevel level, Counts counts) {
-        int weight = (counts.pigs < 8 ? 4 : 0) + (counts.invermen < 3 ? 2 : 0) + (counts.darksts < 2 ? 1 : 0);
+        int weight = (counts.pigs < 8 ? 4 : 0) + (counts.invermen < 3 ? 2 : 0)
+                + (counts.darksts < 2 ? 1 : 0) + (counts.towers < 1 ? 1 : 0);
         if (weight == 0) return null;
         int choice = level.getRandom().nextInt(weight);
         if (counts.pigs < 8) {
@@ -86,7 +88,11 @@ public final class NetherRoofMobs {
             if (choice < 2) return SpawnKind.INVERMAN;
             choice -= 2;
         }
-        return counts.darksts < 2 ? SpawnKind.DARKST : null;
+        if (counts.darksts < 2) {
+            if (choice < 1) return SpawnKind.DARKST;
+            choice--;
+        }
+        return counts.towers < 1 ? SpawnKind.TOWER : null;
     }
 
     private static Mob spawn(ServerLevel level, ServerPlayer owner, SpawnKind kind) {
@@ -98,6 +104,7 @@ public final class NetherRoofMobs {
             Vec3 point = new Vec3(x, SPAWN_Y, z);
             if (owner.position().distanceToSqr(point) > MAX_RADIUS * MAX_RADIUS) continue;
             if (nearAnyPlayer(level, point)) continue;
+            if (!maySpawnAt(level, kind, BlockPos.containing(point))) continue;
 
             Mob mob = create(level, kind);
             if (mob == null) continue;
@@ -111,6 +118,7 @@ public final class NetherRoofMobs {
                 case PIGLIN -> BedrockZombifiedPiglin.markNatural((ZombifiedPiglin) mob);
                 case INVERMAN -> Inverman.markNatural((Enderman) mob);
                 case DARKST -> Darkst.markNatural((Ghast) mob);
+                case TOWER -> HellTower.markNatural((net.minecraft.world.entity.monster.Blaze) mob);
             }
             return mob;
         }
@@ -122,6 +130,7 @@ public final class NetherRoofMobs {
             case PIGLIN -> EntityTypes.ZOMBIFIED_PIGLIN.create(level, EntitySpawnReason.NATURAL);
             case INVERMAN -> EntityTypes.ENDERMAN.create(level, EntitySpawnReason.NATURAL);
             case DARKST -> EntityTypes.GHAST.create(level, EntitySpawnReason.NATURAL);
+            case TOWER -> EntityTypes.BLAZE.create(level, EntitySpawnReason.NATURAL);
         };
     }
 
@@ -150,6 +159,48 @@ public final class NetherRoofMobs {
                 .getCollisionShape(level, roof).isEmpty();
     }
 
-    private enum SpawnKind { PIGLIN, INVERMAN, DARKST }
-    private record Counts(int pigs, int invermen, int darksts) {}
+    static boolean maySpawnAt(ServerLevel level, SpawnKind kind, BlockPos pos) {
+        var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null) return false;
+        return switch (kind) {
+            case INVERMAN -> level.getBiome(new BlockPos(pos.getX(), 120, pos.getZ()))
+                    .is(net.minecraft.world.level.biome.Biomes.WARPED_FOREST);
+            case TOWER -> overFortress(level, pos);
+            default -> true;
+        };
+    }
+
+    /** Structure references and starts from loaded chunks only; spawning never generates a chunk. */
+    static boolean overFortress(ServerLevel level, BlockPos pos) {
+        var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null) return false;
+        var fortress = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                .getOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructures.FORTRESS).value();
+        var local = chunk.getStartForStructure(fortress);
+        if (above(local, pos)) return true;
+        for (long reference : chunk.getReferencesForStructure(fortress)) {
+            var startChunk = level.getChunkSource().getChunkNow(net.minecraft.world.level.ChunkPos.getX(reference),
+                    net.minecraft.world.level.ChunkPos.getZ(reference));
+            if (startChunk != null && above(startChunk.getStartForStructure(fortress), pos)) return true;
+        }
+        return false;
+    }
+
+    private static boolean above(net.minecraft.world.level.levelgen.structure.StructureStart start, BlockPos pos) {
+        if (start == null || !start.isValid()) return false;
+        for (var piece : start.getPieces()) {
+            var box = piece.getBoundingBox();
+            if (pos.getX() >= box.minX() && pos.getX() <= box.maxX()
+                    && pos.getZ() >= box.minZ() && pos.getZ() <= box.maxZ()) return true;
+        }
+        return false;
+    }
+
+    public static boolean isRoofMob(Entity entity) {
+        return BedrockZombifiedPiglin.isBedrock(entity) || Darkst.isDarkst(entity)
+                || Inverman.isInverman(entity) || HellTower.isTower(entity);
+    }
+
+    enum SpawnKind { PIGLIN, INVERMAN, DARKST, TOWER }
+    private record Counts(int pigs, int invermen, int darksts, int towers) {}
 }

@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "full_offline_build": true,
+  "native_server_checks": 98,
+  "renderers": [
+    "Sodium",
+    "vanilla"
+  ],
+  "continuous_chocolate_use_client_ticks": 105,
+  "native_world_and_ledger_saved": true,
+  "render_fixtures_restored": true,
+  "mod_sha256": "da479e2ba9748f67b43cb39bc1173b0a179e5f9fc8c1ca37b1c25c95a8e37012",
+  "native_probe_note": "The final native roof probe preceded only the orange-ring tint resource change. Final renderer reports use the current artifact."
+}

@@ -453,7 +453,9 @@ public final class CopperNetworks {
                     var state = stateAt(BlockPos.of(node));
                     if (state != null && CopperContacts.capacity(state) == 1) { limited = true; break; }
                 }
-                component.power = limited ? new CopperPower(this, component) : null;
+                boolean remote = false;
+                for (long pos : component.nodes) if (LaserExchangers.peer(level, pos) != Long.MIN_VALUE) { remote = true; break; }
+                component.power = limited || remote ? new CopperPower(this, component) : null;
             }
         }
         void pulse(BlockPos lodestone) {
@@ -686,6 +688,27 @@ public final class CopperNetworks {
                     } else if (component.power != null) component.power.cancel();
                     if (!lamp && !roofSensor) data.setDirty();
                     if (component.dirty) break;
+                }
+                // Laser loss is charged only for links carrying committed ordinary
+                // consumer flow, and only from energy left after every consumer ran.
+                if (!component.dirty && component.power != null) {
+                    int bridgeCount = component.power.bridgeCount();
+                    boolean[] activeBridges = component.power.snapshotBridgeUsage();
+                    for (int i=0;i<bridgeCount;i++) {
+                        if (!activeBridges[i]) continue;
+                        long first = component.power.bridgeFirst(i), second = component.power.bridgeSecond(i);
+                        int due = LaserExchangers.accrueLoss(level, first, second);
+                        // Keep one unit of residual voltage when ordinary work left
+                        // any power, so loss alone cannot shut off the whole network.
+                        if (due <= 0 || available <= 1) continue;
+                        int firstReachable = component.power.available(first);
+                        int secondReachable = component.power.available(second);
+                        long sink = firstReachable >= secondReachable ? first : second;
+                        int payment = Math.min(due, Math.min(available - 1, Math.max(firstReachable, secondReachable)));
+                        if (payment <= 0 || !component.power.reserve(sink, payment)) continue;
+                        component.power.consumed(sink, payment);
+                        available -= payment;
+                    }
                 }
                 if (cores.length>0) component.rotation=(component.rotation+1)%cores.length;
                 component.voltage=component.dirty ? 0 : available;

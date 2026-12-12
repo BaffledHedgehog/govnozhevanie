@@ -28,6 +28,9 @@ abstract class VariantMobLootMixin {
         if (dev.govnoshevanie2.BedrockZombifiedPiglin.isBedrock(mob)) {
             mob.dropFromLootTable(level, source, playerKill, dev.govnoshevanie2.BedrockZombifiedPiglin.LOOT);
             result.cancel();
+        } else if (dev.govnoshevanie2.HellTower.isTower(mob)) {
+            mob.dropFromLootTable(level, source, playerKill, dev.govnoshevanie2.HellTower.LOOT);
+            result.cancel();
         } else if (dev.govnoshevanie2.Darkst.isDarkst(mob)) {
             mob.dropFromLootTable(level, source, playerKill, dev.govnoshevanie2.Darkst.LOOT);
             result.cancel();

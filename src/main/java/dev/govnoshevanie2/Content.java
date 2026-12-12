@@ -51,6 +51,10 @@ public final class Content {
     public static final Item SHARD = simpleItem("serenotenous_shard");
     public static final Item SQUIRTULARITY = material("squirtularity");
     public static final Item DISTORTED_EYE = material("distorted_eye");
+    public static final Item ETERNAL_SOURCE = material("eternal_source");
+    public static final Item BEDROCK_CHOCOLATE = item("bedrock_chocolate", p -> new BedrockChocolateItem(
+            withDescriptions(p.stacksTo(64), "item.govnoshevanie2.bedrock_chocolate.description",
+                    "item.govnoshevanie2.bedrock_chocolate.description.2")));
     public static final net.minecraft.core.component.DataComponentType<Boolean> SHOE_COVERS_WORN = component("shoe_covers_worn", com.mojang.serialization.Codec.BOOL);
     public static final Item SHOE_COVERS = item("shoe_covers", ShoeCoversItem::new);
     public static final Item RONIN_KATANA = item("ronin_katana", RoninKatanaItem::new);
@@ -242,7 +246,9 @@ public final class Content {
             new BlockEntityType<>(LinkedBarrelBlockEntity::new, Set.of(LINKED_BARREL)));
     public static final Item LASER_EXCHANGER_ITEM = blockItem("laser_exchanger", LASER_EXCHANGER,
             "block.govnoshevanie2.laser_exchanger.description",
-            "block.govnoshevanie2.laser_exchanger.description.2");
+            "block.govnoshevanie2.laser_exchanger.description.2",
+            "block.govnoshevanie2.laser_exchanger.description.3",
+            "block.govnoshevanie2.laser_exchanger.description.4");
     public static final java.util.Map<String, Item> VOLTMETERS = Voltmeters.registerItems();
     public static final Item MINER_CORE_ITEM = blockItem("miner_core", MINER_CORE,
             "block.govnoshevanie2.miner_core.description", "block.govnoshevanie2.miner_core.description.2",
@@ -312,6 +318,7 @@ public final class Content {
         summonMob("bedrock_zombified_piglin", EntityTypes.ZOMBIFIED_PIGLIN, BedrockZombifiedPiglin::prepareSummon);
         summonMob("darkst", EntityTypes.GHAST, Darkst::prepareSummon);
         summonMob("inverman", EntityTypes.ENDERMAN, Inverman::prepareSummon);
+        summonMob("hell_tower", EntityTypes.BLAZE, HellTower::prepareSummon);
         summonMob("ronin_clone", EntityTypes.ENDERMAN, Ronin::prepareCloneSummon);
         summonMob("player_corpse", EntityTypes.MANNEQUIN, PlayerCorpses::prepareSummon);
         summonMob("phantom_dragon", EntityTypes.ENDER_DRAGON, EndDragonMechanics::preparePhantomSummon);

@@ -1507,5 +1507,13 @@
   "item.govnoshevanie2.distorted_eye": "Искажённое око",
   "item.govnoshevanie2.distorted_eye.description": "Материал для крафта.",
   "death.attack.govnoshevanie2.darkst_black_hole": "%1$s поглощён чёрной дырой",
-  "death.attack.govnoshevanie2.darkst_black_hole.player": "%1$s поглощён чёрной дырой %2$s"
+  "death.attack.govnoshevanie2.darkst_black_hole.player": "%1$s поглощён чёрной дырой %2$s",
+  "entity.govnoshevanie2.hell_tower": "Башня ада",
+  "item.govnoshevanie2.eternal_source": "Вечный источник",
+  "item.govnoshevanie2.eternal_source.description": "Материал для крафта.",
+  "item.govnoshevanie2.bedrock_chocolate": "Бедроковый шоколад",
+  "item.govnoshevanie2.bedrock_chocolate.description": "Можно есть бесконечно, не расходуя предмет.",
+  "item.govnoshevanie2.bedrock_chocolate.description.2": "Каждые 4 секунды: +1 сытости и +1 насыщения.",
+  "block.govnoshevanie2.laser_exchanger.description.3": "При передаче теряет 0,1 энергии/тик на блок.",
+  "block.govnoshevanie2.laser_exchanger.description.4": "Потери оплачиваются после остальных механизмов."
 }

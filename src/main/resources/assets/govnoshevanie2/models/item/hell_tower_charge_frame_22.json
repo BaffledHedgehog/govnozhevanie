@@ -1,0 +1,10 @@
+{
+  "parent": "govnoshevanie2:item/hell_tower_charge",
+  "textures": {
+    "particle": "govnoshevanie2:item/hell_tower_charge_frame_22",
+    "texture": {
+      "sprite": "govnoshevanie2:item/hell_tower_charge_frame_22",
+      "force_translucent": true
+    }
+  }
+}

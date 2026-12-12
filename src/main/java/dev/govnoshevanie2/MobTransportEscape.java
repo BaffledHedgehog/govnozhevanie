@@ -19,7 +19,7 @@ public final class MobTransportEscape {
         if (!(mob.level() instanceof ServerLevel level) || !mob.isAlive()) return;
         Entity vehicle = mob.getVehicle();
         if (!(vehicle instanceof AbstractBoat) && !(vehicle instanceof AbstractMinecart)) return;
-        if (BedrockZombifiedPiglin.isBedrock(mob) || Inverman.isInverman(mob) || Darkst.isDarkst(mob)) {
+        if (NetherRoofMobs.isRoofMob(mob)) {
             jumpOut(mob, vehicle);
             return;
         }

@@ -1,0 +1,23 @@
+{
+  "checks": [
+    "fixture positions are empty",
+    "native graph compresses copper but retains its laser edge",
+    "two powered lightning rods supply the linked component",
+    "same-side lamp receives its full ordinary payment",
+    "same-side use does not pay remote distance loss",
+    "cross-link lamp receives its ordinary payment before loss",
+    "committed remote consumer flow crosses the exchanger pair",
+    "unaffordable distance fee spends only surplus and preserves voltage",
+    "laser pair remains linked after low-budget loss",
+    "unpowered source leaves the circuit at zero energy",
+    "zero energy does not remove laser pairing",
+    "recharge preserves the existing laser pair",
+    "remote consumer resumes after source recharge",
+    "distance loss remains last priority after recharge"
+  ],
+  "phase": 5,
+  "error": "",
+  "status": "PASS",
+  "tested_mod_sha256": "1712e0a50bd353976ad8175a9cdb4c2ce0c00745f050f2205b06dce55f942fa3",
+  "world_and_ledger_saved": true
+}

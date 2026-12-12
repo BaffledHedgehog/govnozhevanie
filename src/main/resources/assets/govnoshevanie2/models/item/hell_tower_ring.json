@@ -1,0 +1,31 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "govnoshevanie2:item/hell_tower_ring",
+    "texture": {
+      "sprite": "govnoshevanie2:item/hell_tower_ring",
+      "force_translucent": true
+    }
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        8,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#texture",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

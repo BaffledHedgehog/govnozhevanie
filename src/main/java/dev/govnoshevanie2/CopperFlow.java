@@ -6,11 +6,19 @@ import java.util.Arrays;
 final class CopperFlow {
     static final int UNLIMITED = Integer.MAX_VALUE / 4;
     private final int[] head, to, next, initial, residual, snapshot, querySnapshot, sourceEdges, parent, queue;
+    private final int[] bridgeFirstEdge, bridgeSecondEdge;
+    private final int bridgeCount;
     private int[] contactSupplied;
     private final int source;
     private int edgeCount;
 
     CopperFlow(int[] capacities, int[][] links, int[][] sources) {
+        this(capacities, links, sources, noBridges(links.length), 0);
+    }
+
+    private static int[] noBridges(int count) { int[] result = new int[count]; Arrays.fill(result, -1); return result; }
+
+    CopperFlow(int[] capacities, int[][] links, int[][] sources, int[] bridgeLinks, int bridgeCount) {
         int vertices = capacities.length;
         source = vertices * 2 + sources.length;
         int count = source + 1;
@@ -20,17 +28,31 @@ final class CopperFlow {
         to = new int[edges]; next = new int[edges]; initial = new int[edges];
         residual = new int[edges]; snapshot = new int[edges];
         querySnapshot = new int[edges];
+        bridgeFirstEdge = new int[bridgeCount]; bridgeSecondEdge = new int[bridgeCount];
+        Arrays.fill(bridgeFirstEdge, -1); Arrays.fill(bridgeSecondEdge, -1); this.bridgeCount = bridgeCount;
         parent = new int[count]; queue = new int[count]; sourceEdges = new int[sources.length];
         for (int i = 0; i < vertices; i++) edge(i * 2, i * 2 + 1, capacities[i]);
-        for (int[] link : links) {
-            edge(link[0] * 2 + 1, link[1] * 2, UNLIMITED);
-            edge(link[1] * 2 + 1, link[0] * 2, UNLIMITED);
+        for (int i = 0; i < links.length; i++) {
+            int first = edge(linkFrom(links[i]) * 2 + 1, linkTo(links[i]) * 2, UNLIMITED);
+            int second = edge(linkTo(links[i]) * 2 + 1, linkFrom(links[i]) * 2, UNLIMITED);
+            if (bridgeLinks[i] >= 0) {
+                bridgeFirstEdge[bridgeLinks[i]] = first; bridgeSecondEdge[bridgeLinks[i]] = second;
+            }
         }
         for (int i = 0; i < sources.length; i++) {
             int point = vertices * 2 + i;
             sourceEdges[i] = edge(source, point, 0);
             for (int vertex : sources[i]) edge(point, vertex * 2, UNLIMITED);
         }
+    }
+
+    private static int linkFrom(int[] link) { return link[0]; }
+    private static int linkTo(int[] link) { return link[1]; }
+
+    boolean bridgeUsed(int id) {
+        if (id < 0 || id >= bridgeCount) return false;
+        int first = bridgeFirstEdge[id], second = bridgeSecondEdge[id];
+        return first >= 0 && (residual[first ^ 1] > 0 || residual[second ^ 1] > 0);
     }
 
     private int edge(int from, int target, int capacity) {

@@ -1507,5 +1507,13 @@
   "item.govnoshevanie2.distorted_eye": "Distorted Eye",
   "item.govnoshevanie2.distorted_eye.description": "Crafting material.",
   "death.attack.govnoshevanie2.darkst_black_hole": "%1$s was swallowed by a black hole",
-  "death.attack.govnoshevanie2.darkst_black_hole.player": "%1$s was swallowed by %2$s’s black hole"
+  "death.attack.govnoshevanie2.darkst_black_hole.player": "%1$s was swallowed by %2$s’s black hole",
+  "entity.govnoshevanie2.hell_tower": "Hell Tower",
+  "item.govnoshevanie2.eternal_source": "Eternal Source",
+  "item.govnoshevanie2.eternal_source.description": "Crafting material.",
+  "item.govnoshevanie2.bedrock_chocolate": "Bedrock Chocolate",
+  "item.govnoshevanie2.bedrock_chocolate.description": "Can be eaten endlessly without being consumed.",
+  "item.govnoshevanie2.bedrock_chocolate.description.2": "Every 4 seconds: +1 hunger and +1 saturation.",
+  "block.govnoshevanie2.laser_exchanger.description.3": "Transmission loses 0.1 energy per block each tick.",
+  "block.govnoshevanie2.laser_exchanger.description.4": "Losses are paid after all other mechanisms."
 }
