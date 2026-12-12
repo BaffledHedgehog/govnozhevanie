@@ -20,11 +20,11 @@ final class PhantomMiner {
 
     private PhantomMiner() {}
 
-    static BlockPos targetAt(BlockPos core, int cursor) {
+    static BlockPos targetAt(ServerLevel level, BlockPos core, int cursor) {
         int withinLayer = cursor % CELLS_PER_LAYER;
         int dx = withinLayer % 7 - 3;
         int dz = withinLayer / 7 - 3;
-        return new BlockPos(core.getX() + dx, core.getY() - 1 - cursor / CELLS_PER_LAYER, core.getZ() + dz);
+        return new BlockPos(core.getX() + dx, level.getMaxY() - cursor / CELLS_PER_LAYER, core.getZ() + dz);
     }
 
     static boolean work(ServerLevel level, BlockPos core, MechanismMiner.State state,
@@ -32,7 +32,7 @@ final class PhantomMiner {
         long gameTick = level.getGameTime();
         if (state.lastGameTick() == gameTick) return false;
 
-        int layers = Math.max(0, core.getY() - level.getMinY());
+        int layers = level.getHeight();
         int totalPositions = layers * CELLS_PER_LAYER;
         if (totalPositions == 0) {
             state.resetPhantomCursor();
@@ -45,7 +45,7 @@ final class PhantomMiner {
         for (int inspected = 0; inspected < MAX_SCAN_WORK_PER_WAKE; inspected++) {
             if (MachineWorkBudget.claim(level, 1) == 0) return false;
             int cursor = state.cursor();
-            target.set(targetAt(core, cursor));
+            target.set(targetAt(level, core, cursor));
             if (level.isOutsideBuildHeight(target) || !level.getWorldBorder().isWithinBounds(target)) {
                 state.advancePhantom(totalPositions);
                 continue;

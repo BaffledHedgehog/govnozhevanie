@@ -32,6 +32,7 @@ public final class PhantomMinerProbe implements ModInitializer {
     private BlockPos samplePos;
     private BlockPos target;
     private BlockPos core;
+    private int targetCursor;
     private net.minecraft.world.level.chunk.LevelChunk sourceChunk;
     private BlockState original;
     private PhantomTerrainSampler.BlockSample sample;
@@ -142,11 +143,13 @@ public final class PhantomMinerProbe implements ModInitializer {
 
         target = findStone(samplePos, sample.level());
         sample = PhantomTerrainSampler.get(source, target);
-        core = new BlockPos(target.getX() + 3, target.getY() + 1, target.getZ() + 3);
+        core = new BlockPos(target.getX() + 3, target.getY() - 8, target.getZ() + 3);
+        targetCursor=(source.getMaxY()-target.getY())*49;
         original = sourceChunk.getBlockState(target);
         require(sourceChunk.getBlockEntity(target) == null, "probe target unexpectedly has a block entity");
         require(!original.is(Blocks.DIAMOND_BLOCK), "probe target already contains a diamond block");
-        require(PhantomMiner.targetAt(core, 0).equals(target), "first scan position is incorrect");
+        require(target.getY()>core.getY(),"native mining target is above the core");
+        require(PhantomMiner.targetAt(source,core,targetCursor).equals(target), "scan position above the core is incorrect");
         expectedLoot = nativeDrops();
         require(!expectedLoot.isEmpty(), "generated stone has no native mining drops");
         require(!expectedLoot.containsKey(Blocks.DIAMOND_BLOCK.asItem()), "native stone loot unexpectedly includes diamond blocks");
@@ -154,7 +157,7 @@ public final class PhantomMinerProbe implements ModInitializer {
         source.setBlock(target, Blocks.DIAMOND_BLOCK.defaultBlockState(), 3);
         sourceMutated = true;
         require(sourceChunk.getBlockState(target).is(Blocks.DIAMOND_BLOCK), "could not install source-world decoy block");
-        state = new MechanismMiner.State();
+        state = targetState();
         cycle = 1;
     }
 
@@ -164,11 +167,11 @@ public final class PhantomMinerProbe implements ModInitializer {
                 "phantom mining changed the real diamond-block decoy");
         require(sample.chunk().getBlockState(target) == sample.state(),
                 "phantom mining changed the generated terrain sample");
-        if (!worked || state.cursor() == 0) {
+        if (!worked || state.cursor() == targetCursor) {
             require(ticks < 3000, "phantom miner did not complete one block");
             return;
         }
-        require(state.cursor() == 1, "phantom miner advanced beyond the first target");
+        require(state.cursor() == targetCursor+1, "phantom miner advanced beyond the selected target");
         collectOwnOutputEntities();
         var loot = outputItems();
         var experience = outputExperience();
@@ -179,7 +182,7 @@ public final class PhantomMinerProbe implements ModInitializer {
             firstCycleLoot = loot;
             firstCycleExperience = experience;
             roundTripState();
-            state.resetPhantomCursor();
+            state = targetState();
             cycle = 2;
             discardOwnOutputEntities();
             return;
@@ -205,7 +208,7 @@ public final class PhantomMinerProbe implements ModInitializer {
         var ops = source.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         var tag = MechanismMiner.CODEC.encodeStart(ops, state).getOrThrow();
         var restored = MechanismMiner.CODEC.parse(ops, tag).getOrThrow();
-        require(restored.cursor() == 1, "state codec lost cursor after a mined block");
+        require(restored.cursor() == targetCursor+1, "state codec lost cursor after a mined block");
         require(restored.phantomTarget() == target.asLong() && restored.phantomDamage() >= 1,
                 "state codec lost mining progress");
         state = restored;
@@ -266,14 +269,28 @@ public final class PhantomMinerProbe implements ModInitializer {
 
     private void checkScanOrder() {
         var core = new BlockPos(50, 90, -20);
-        require(PhantomMiner.targetAt(core, 0).equals(new BlockPos(47, 89, -23)), "scan start mismatch");
-        require(PhantomMiner.targetAt(core, 6).equals(new BlockPos(53, 89, -23)), "scan row end mismatch");
-        require(PhantomMiner.targetAt(core, 7).equals(new BlockPos(47, 89, -22)), "scan row advance mismatch");
-        require(PhantomMiner.targetAt(core, 48).equals(new BlockPos(53, 89, -17)), "scan layer end mismatch");
-        require(PhantomMiner.targetAt(core, 49).equals(new BlockPos(47, 88, -23)), "scan layer advance mismatch");
+        int top=source.getMaxY();
+        require(PhantomMiner.targetAt(source,core,0).equals(new BlockPos(47,top,-23)),"scan starts at dimension ceiling");
+        require(PhantomMiner.targetAt(source,core,6).equals(new BlockPos(53,top,-23)),"scan row end mismatch");
+        require(PhantomMiner.targetAt(source,core,7).equals(new BlockPos(47,top,-22)),"scan row advance mismatch");
+        require(PhantomMiner.targetAt(source,core,48).equals(new BlockPos(53,top,-17)),"scan layer end mismatch");
+        require(PhantomMiner.targetAt(source,core,49).equals(new BlockPos(47,top-1,-23)),"scan layer advance mismatch");
+        for(var level:source.getServer().getAllLevels()){
+            int total=level.getHeight()*49;
+            require(PhantomMiner.targetAt(level,core,total-1).equals(new BlockPos(53,level.getMinY(),-17)),
+                    "scan includes bottom layer of "+level.dimension().identifier());
+            require(PhantomMiner.targetAt(level,core.atY(level.getMinY()+1),0).equals(
+                            PhantomMiner.targetAt(level,core.atY(level.getMaxY()),0)),
+                    "scan height is independent of core placement in "+level.dimension().identifier());
+        }
         var loop = new MechanismMiner.State();
-        for (int i = 0; i < 49 * 24; i++) loop.advancePhantom(49 * 24);
+        int total=source.getHeight()*49;
+        for (int i = 0; i < total; i++) loop.advancePhantom(total);
         require(loop.cursor() == 0, "phantom cursor did not loop at the bottom");
+    }
+
+    private MechanismMiner.State targetState(){
+        return new MechanismMiner.State(targetCursor,-1,0,java.util.Optional.empty(),java.util.Optional.empty(),Long.MIN_VALUE,0);
     }
 
     private void finish(MinecraftServer server, String message) {
