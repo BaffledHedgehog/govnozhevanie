@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "client": {
+    "checks": [
+      "client loaded items/railway_charger.json",
+      "client loaded models/item/railway_charger.json",
+      "client loaded models/block/railway_charger.json",
+      "client loaded textures/block/railway_charger.png",
+      "nonempty item render in GUI",
+      "nonempty item render in FIRST_PERSON_RIGHT_HAND",
+      "nonempty item render in GROUND"
+    ]
+  },
+  "frames": [
+    "railway-item-inventory.png",
+    "railway-item-held.png"
+  ],
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "da39978341c6e96b3f95af060a1db6690e976b940aa46be2ed8dc1d5f524639c"
+}

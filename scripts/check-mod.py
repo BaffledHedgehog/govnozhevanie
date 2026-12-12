@@ -967,6 +967,11 @@ def main() -> int:
                     errors.append(f"Corrupted translation in {language}: {key}")
         for source in (ROOT / "src/main/java").rglob("*.java"):
             text = source.read_text(encoding="utf-8")
+            if source.name == "Content.java":
+                for block_item in re.findall(r'\bblockItem\("([^"]+)"', text):
+                    definition = f"assets/govnoshevanie2/items/{block_item}.json"
+                    if definition not in names:
+                        errors.append(f"Registered block item lacks an inventory model definition: {block_item}")
             if re.search(r"java\.lang\.reflect|Class\.forName\s*\(|getDeclared(?:Field|Method)", text):
                 errors.append(f"Forbidden reflection: {source.relative_to(ROOT)}")
             for key in re.findall(r'Component\.translatable\("([^"]+)"', text):

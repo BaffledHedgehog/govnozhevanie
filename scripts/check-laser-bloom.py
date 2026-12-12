@@ -17,6 +17,7 @@ new_materials='--new-materials' in sys.argv
 sensor='--sensor' in sys.argv
 roof_access='--roof-access' in sys.argv
 block_resync='--block-resync' in sys.argv
+railway_item='--railway-item' in sys.argv
 hell_tower='--hell-tower' in sys.argv
 roof_mobs='--roof-mobs' in sys.argv or hell_tower
 assert label.replace('-','').isalnum()
@@ -62,15 +63,15 @@ def compile_probe(side,entry,source,classpath):
             z.writestr('assets/gv2_bloom_server/shaders/post/mask_view.fsh','#version 330\n#extension GL_ARB_separate_shader_objects : require\nlayout(location=0) in vec2 texCoord; uniform sampler2D MaskSampler;layout(location=0) out vec4 fragColor;void main(){fragColor=vec4(texture(MaskSampler,texCoord).rgb,1.0);}\n')
     return output
 
-server_fixture='BlockResyncFixture' if block_resync else 'NetherRoofMobsRenderFixture' if roof_mobs else 'NetherRoofTravelFixture' if roof_access else 'CrimsonArmorFixture' if crimson else 'EngineerTradeDisplayFixture' if trade else 'ResonatorRangeFixture' if resonator else 'MeteorCraterRenderFixture' if crater else 'LaserBloomRegressionFixture'
-client_fixture='BlockResyncClient' if block_resync else 'NetherRoofMobsRenderClient' if roof_mobs else 'NetherRoofTravelClient' if roof_access else 'CrimsonArmorClient' if crimson else 'EngineerTradeDisplayClient' if trade else 'ResonatorRangeClient' if resonator else 'MeteorCraterRenderClient' if crater else 'LaserBloomRegressionClient'
+server_fixture='RailwayItemFixture' if railway_item else 'BlockResyncFixture' if block_resync else 'NetherRoofMobsRenderFixture' if roof_mobs else 'NetherRoofTravelFixture' if roof_access else 'CrimsonArmorFixture' if crimson else 'EngineerTradeDisplayFixture' if trade else 'ResonatorRangeFixture' if resonator else 'MeteorCraterRenderFixture' if crater else 'LaserBloomRegressionFixture'
+client_fixture='RailwayItemClient' if railway_item else 'BlockResyncClient' if block_resync else 'NetherRoofMobsRenderClient' if roof_mobs else 'NetherRoofTravelClient' if roof_access else 'CrimsonArmorClient' if crimson else 'EngineerTradeDisplayClient' if trade else 'ResonatorRangeClient' if resonator else 'MeteorCraterRenderClient' if crater else 'LaserBloomRegressionClient'
 server_probe=compile_probe('server','dev.govnoshevanie2.'+server_fixture,ROOT/'scripts/java'/(server_fixture+'.java'),str(ROOT/'build/classes/java/main')+';'+cp)
 api=WORK/'regression-api';api.mkdir(exist_ok=True)
 with zipfile.ZipFile(next(Path('C:/Users/yarik_temp/AppData/Roaming/FreesmLauncher/instances/26.3/minecraft/mods').glob('fabric-api-*.jar'))) as z:
     for name in z.namelist():
         if name.startswith(('META-INF/jars/fabric-api-base-','META-INF/jars/fabric-lifecycle-events-v1-')) and name.endswith('.jar'):(api/Path(name).name).write_bytes(z.read(name))
 client_cp=(CLIENT/'classpath.txt').read_text().strip()+';'+';'.join(p.as_posix() for p in api.glob('*.jar'))
-client_entry=('dev.govnoshevanie2.' if resonator or trade or crimson or roof_mobs or block_resync else '')+client_fixture
+client_entry=('dev.govnoshevanie2.' if resonator or trade or crimson or roof_mobs or block_resync or railway_item else '')+client_fixture
 if client_fixture=='LaserBloomRegressionClient':client_entry='dev.govnoshevanie2.beamprobe.'+client_fixture
 client_probe=compile_probe('client',client_entry,ROOT/'scripts/java'/(client_fixture+'.java'),client_cp)
 source=(CLIENT/'launch.py').read_text(encoding='utf-8').replace('127.0.0.1:25565','127.0.0.1:25577').replace('GV2RenderTest','GV2BloomCheck').replace("'-Xmx2G'","'-Xmx1200M'").replace('fov:1.0','fov:0.0')
@@ -90,7 +91,7 @@ source=source.replace('subprocess.call(args, cwd=game, stdout=output, stderr=sub
 if crater:source=source.replace('renderDistance:4','renderDistance:10').replace('timeout=240','timeout=600')
 source=source.replace("'--width', '960', '--height', '540'", "'--width', '"+os.environ.get('GV2_BLOOM_WIDTH','960')+"', '--height', '"+os.environ.get('GV2_BLOOM_HEIGHT','540')+"'")
 (WORK/'regression-launch.py').write_text(source,encoding='utf-8')
-for name in ('block-resync-ready','resync-case.json','resync-action.txt','server-result.json','render-client-done','render-cleaned','roof-mobs-client-ready','scene-ready.txt','stage-active.json','roof-access-ready','roof-access-state.json','request.txt','ready.txt','client-result.json','crater-ready.txt','crater-captured.txt','crater-restored.txt','resonator-range-request.txt','resonator-range-active.txt','resonator-range-scene-ready.txt','resonator-range-client-result.json'):(WORK/name).unlink(missing_ok=True)
+for name in ('railway-item-ready','block-resync-ready','resync-case.json','resync-action.txt','server-result.json','render-client-done','render-cleaned','roof-mobs-client-ready','scene-ready.txt','stage-active.json','roof-access-ready','roof-access-state.json','request.txt','ready.txt','client-result.json','crater-ready.txt','crater-captured.txt','crater-restored.txt','resonator-range-request.txt','resonator-range-active.txt','resonator-range-scene-ready.txt','resonator-range-client-result.json'):(WORK/name).unlink(missing_ok=True)
 with socket.socket() as sock:assert sock.connect_ex(('127.0.0.1',25577))!=0,'Test port busy'
 main=SERVER/'mods/govnoshevanie2-0.1.0.jar';previous=main.read_bytes()
 disabled=['skinrestorer','lss']
@@ -121,7 +122,22 @@ finally:
         assert server.returncode==0 and 'Successfully drained database queue' in (WORK/'regression-server.log').read_text(encoding='utf-8',errors='replace')
     main.write_bytes(previous)
 print('World and Ledger saved; no test server remains.')
-if block_resync:
+if railway_item:
+    import hashlib
+    from PIL import Image
+    saved=[]
+    for frame in ('railway-item-inventory.png','railway-item-held.png'):
+        source_frame=WORK/'game/screenshots'/frame
+        picture=Image.open(source_frame).convert('RGB')
+        missing=sum(r>180 and b>180 and g<70 for r,g,b in picture.getdata())
+        assert missing==0, f'Missing texture pixels in {frame}: {missing}'
+        target=ROOT/'validation'/frame;shutil.copyfile(source_frame,target);saved.append(target.name)
+    assert len(result['checks'])==7 and (WORK/'render-cleaned').exists()
+    assert not (WORK/'server-result.json').exists()
+    report={'status':'PASS','client':result,'frames':saved,'world_and_ledger_saved':True,'tested_mod_sha256':hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()}
+    (ROOT/'validation/railway-item-client.json').write_text(json.dumps(report,indent=2)+'\n')
+    print('Railway item inventory/held render PASS')
+elif block_resync:
     import hashlib
     assert len(result.get('checks',[]))==42 and (WORK/'render-cleaned').exists()
     assert not (WORK/'server-result.json').exists()
