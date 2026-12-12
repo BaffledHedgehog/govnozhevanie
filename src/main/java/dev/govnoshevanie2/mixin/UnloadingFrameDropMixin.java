@@ -11,8 +11,27 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ItemFrame.class)
 abstract class UnloadingFrameDropMixin {
+    @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
+    private void gv2$explosionProof(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.world.damagesource.DamageSource source, float amount,
+            CallbackInfoReturnable<Boolean> cir) {
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)
+                && UnloadingFrames.isUnloading((ItemFrame)(Object)this)) cir.setReturnValue(false);
+    }
+
     @Inject(method = "getFrameItemStack", at = @At("HEAD"), cancellable = true)
     private void gv2$keepFrameVariant(CallbackInfoReturnable<ItemStack> cir) {
         if (UnloadingFrames.isUnloading((ItemFrame) (Object) this)) cir.setReturnValue(new ItemStack(Content.UNLOADING_FRAME));
+    }
+
+    /** Skip the entire explosion interaction, including knockback that can break hanging entities. */
+    @Mixin(net.minecraft.world.entity.Entity.class)
+    static abstract class Explosion {
+        @Inject(method = "ignoreExplosion", at = @At("HEAD"), cancellable = true)
+        private void gv2$ignoreBlast(net.minecraft.world.level.Explosion explosion,
+                CallbackInfoReturnable<Boolean> cir) {
+            if ((Object)this instanceof ItemFrame frame && UnloadingFrames.isUnloading(frame))
+                cir.setReturnValue(true);
+        }
     }
 }

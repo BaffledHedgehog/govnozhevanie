@@ -76,11 +76,12 @@ public abstract class ObsceneBallEntityMixin {
         ItemEntity entity = (ItemEntity)(Object)this;
         Vec3 incoming = govnoshevanie2$incomingVelocity;
         Vec3 blocked = govnoshevanie2$blockedAxes;
+        Vec3 origin = govnoshevanie2$positionBeforeMove;
         govnoshevanie2$incomingVelocity = null;
         govnoshevanie2$positionBeforeMove = null;
         govnoshevanie2$blockedAxes = null;
-        if (incoming != null && blocked != null && !entity.isRemoved()) {
-            ObsceneBallItem.handleImpact(entity, incoming, blocked);
+        if (incoming != null && blocked != null && origin != null && !entity.isRemoved()) {
+            ObsceneBallItem.handleImpact(entity, incoming, blocked, origin);
         }
     }
 

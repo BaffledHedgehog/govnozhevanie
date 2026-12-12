@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "full_offline_build": true,
+  "native_server_checks": 24,
+  "baseline_reproduced_frame_damage_and_water_edge_terrain_damage": true,
+  "tested_mod_sha256": "7e1159510e43c30c08e32038b2b5ed1155a6257d9477cb2706aa8f68a8d333cc",
+  "world_and_ledger_saved": true
+}

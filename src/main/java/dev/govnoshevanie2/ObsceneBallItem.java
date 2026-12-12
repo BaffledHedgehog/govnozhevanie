@@ -16,6 +16,15 @@ import net.minecraft.world.phys.Vec3;
 
 /** A throwable, collectible ball whose item entity explodes and bounces on impact. */
 public final class ObsceneBallItem extends SimplePolymerItem {
+    private static final net.minecraft.world.level.ExplosionDamageCalculator WATER_SHIELD =
+            new net.minecraft.world.level.ExplosionDamageCalculator() {
+                @Override public boolean shouldBlockExplode(net.minecraft.world.level.Explosion explosion,
+                        net.minecraft.world.level.BlockGetter blocks, net.minecraft.core.BlockPos pos,
+                        net.minecraft.world.level.block.state.BlockState state, float remainingPower) {
+                    return false;
+                }
+            };
+
     public ObsceneBallItem(Properties properties) {
         super(properties, Items.AMETHYST_SHARD, true);
     }
@@ -51,18 +60,25 @@ public final class ObsceneBallItem extends SimplePolymerItem {
 
     /** Invoked by the ItemEntity mixin at tick end after vanilla collision damping is complete. */
     public static void handleImpact(ItemEntity ball, Vec3 incoming, Vec3 blocked) {
+        handleImpact(ball, incoming, blocked, ball.position());
+    }
+
+    public static void handleImpact(ItemEntity ball, Vec3 incoming, Vec3 blocked, Vec3 beforeMove) {
         if (!(ball.level() instanceof ServerLevel level)) return;
         boolean hitFloor = blocked.y != 0.0 && incoming.y < -1.0E-6;
         boolean hitCeiling = blocked.y != 0.0 && incoming.y > 1.0E-6;
         boolean hitWall = blocked.x != 0.0 || blocked.z != 0.0;
         if (!hitFloor && !hitCeiling && !hitWall) return;
 
-        Vec3 center = ball.position().add(0, ball.getBbHeight() * 0.5, 0);
+        Vec3 center = explosionCenter(ball, beforeMove);
         var random = level.getRandom();
         double ox = random.nextDouble() * 0.12 - 0.06;
         double oy = random.nextDouble() * 0.12 - 0.06;
         double oz = random.nextDouble() * 0.12 - 0.06;
-        level.explode(ball, center.x + ox, center.y + oy, center.z + oz, 2.0F, Level.ExplosionInteraction.TNT);
+        // The entity can overlap water while its center is already in air, especially
+        // beside a wall or waterlogged slab. Preserve fluid shielding for that case.
+        level.explode(ball, null, wetAtImpact(level, ball) ? WATER_SHIELD : null, center,
+                2.0F, false, Level.ExplosionInteraction.TNT);
 
         double bounceX = incoming.x;
         double bounceZ = incoming.z;
@@ -91,5 +107,32 @@ public final class ObsceneBallItem extends SimplePolymerItem {
         if (blocked.z != 0.0) bounceZ = -Math.signum(incoming.z) * Math.max(Math.abs(bounceZ), Math.abs(incoming.z) * 0.8);
         if (hitWall && !hitCeiling) bounceY = Math.max(bounceY, 0.25);
         ball.setDeltaMovement(bounceX, bounceY, bounceZ);
+    }
+
+    /** Bias toward the incoming cell, never across its outgoing collision face by random jitter. */
+    static Vec3 explosionCenter(ItemEntity ball, Vec3 beforeMove) {
+        var center = ball.position().add(0, ball.getBbHeight() * .5, 0);
+        var cell = Vec3.atCenterOf(net.minecraft.core.BlockPos.containing(beforeMove));
+        return center.add(net.minecraft.util.Mth.clamp(cell.x - center.x, -.15, .15),
+                net.minecraft.util.Mth.clamp(cell.y - center.y, -.15, .15),
+                net.minecraft.util.Mth.clamp(cell.z - center.z, -.15, .15));
+    }
+
+    /** Inspect at most eight current cells, not the pre-movement cached water flag. */
+    static boolean wetAtImpact(ServerLevel level, ItemEntity ball) {
+        var box = ball.getBoundingBox().deflate(1.0E-7);
+        var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int x = (int)Math.floor(box.minX); x <= (int)Math.floor(box.maxX); x++)
+            for (int z = (int)Math.floor(box.minZ); z <= (int)Math.floor(box.maxZ); z++) {
+                var chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+                if (chunk == null) continue;
+                for (int y = (int)Math.floor(box.minY); y <= (int)Math.floor(box.maxY); y++) {
+                    pos.set(x, y, z);
+                    var fluid = chunk.getFluidState(pos);
+                    if (fluid.is(net.minecraft.tags.FluidTags.WATER)
+                            && box.minY < y + fluid.getHeight(level, pos)) return true;
+                }
+            }
+        return false;
     }
 }

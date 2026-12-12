@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "checks": [
+    "both native frames have solid valid supports",
+    "only the unloading frame opts out of all explosion interaction",
+    "direct explosion damage neither kills the unloading frame nor removes its filter",
+    "native explosion preserves unloading frame, filter and stationary position",
+    "the same native explosion still destroys an ordinary item frame",
+    "unloading frame survives delayed native attachment ticks after the blast",
+    "native NBT roundtrip retains unloading variant and explosion immunity",
+    "ordinary non-explosion hit can still remove the filter",
+    "ordinary non-explosion hit can still break the unloading frame",
+    "dry retains terrain destruction (broken=24)",
+    "dry keeps the collectible ball bounce",
+    "submerged protects every dirt block (broken=0)",
+    "submerged keeps the collectible ball bounce",
+    "water edge with center in air protects every dirt block (broken=0)",
+    "water edge with center in air keeps the collectible ball bounce",
+    "waterlogged slab edge protects every dirt block (broken=0)",
+    "waterlogged slab edge keeps the collectible ball bounce",
+    "above shallow flowing water retains terrain destruction (broken=15)",
+    "above shallow flowing water keeps the collectible ball bounce",
+    "corner collision moves the blast back into the incoming cell on both horizontal axes",
+    "blast origin displacement is capped at 0.15 block per axis",
+    "blast origin is deterministic instead of randomly crossing grid boundaries",
+    "negative-coordinate incoming cells use floor coordinates for the origin bias",
+    "vertical boundary bias uses the incoming entity cell even when its center is above that cell"
+  ],
+  "failures": [],
+  "tested_mod_sha256": "7e1159510e43c30c08e32038b2b5ed1155a6257d9477cb2706aa8f68a8d333cc",
+  "world_and_ledger_saved": true
+}
