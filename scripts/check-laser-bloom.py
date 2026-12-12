@@ -16,6 +16,7 @@ crimson='--crimson' in sys.argv
 new_materials='--new-materials' in sys.argv
 sensor='--sensor' in sys.argv
 roof_access='--roof-access' in sys.argv
+roof_mobs='--roof-mobs' in sys.argv
 assert label.replace('-','').isalnum()
 cp=(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip('"')
 
@@ -29,6 +30,11 @@ def compile_probe(side,entry,source,classpath):
         z.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'gv2_bloom_'+side,'version':'1','environment':side,'entrypoints':{'main' if side=='server' else 'client':[entry]},'depends':{'fabric-api':'*'}}))
         for path in classes.rglob('*.class'):z.write(path,path.relative_to(classes).as_posix())
         if side=='server':
+            if '--hole-debug' in sys.argv:
+                packet=(ROOT/'src/main/resources/assets/govnoshevanie2/shaders/post/darkst_packet.fsh').read_text(encoding='utf-8')
+                packet=packet.replace('int index=holePacketIndex(pixel,size);','if(pixel.x<57&&pixel.y<18){fragColor=vec4(texelFetch(HoleDataSampler,pixel,0).rgb,1.0);return;}\n    int index=holePacketIndex(pixel,size);')
+                z.writestr('assets/govnoshevanie2/shaders/post/darkst_packet.fsh',packet)
+                z.writestr('assets/govnoshevanie2/shaders/post/darkst_black_hole.fsh',"#version 330\n#extension GL_ARB_separate_shader_objects : require\nuniform sampler2D SceneSampler;uniform sampler2D SceneDepthSampler;uniform sampler2D HoleDataSampler;layout(location=0)out vec4 fragColor;void main(){ivec2 p=ivec2(gl_FragCoord.xy);fragColor=texelFetch(SceneSampler,p,0);if(p.y<90&&p.x<570){ivec2 q=ivec2((p.x%285)/5,p.y/5);fragColor=vec4(p.x<285?texelFetch(SceneSampler,q,0).rgb:texelFetch(HoleDataSampler,q,0).rgb,1.0);}}\n")
             if '--diagnostic' in sys.argv:
                 debug=(ROOT/'src/main/resources/assets/minecraft/shaders/core/item.fsh').read_text(encoding='utf-8')
                 debug=debug.replace('bool encodedBeam =', '''#ifndef OIT_ALPHA_ONLY
@@ -48,15 +54,15 @@ def compile_probe(side,entry,source,classpath):
             z.writestr('assets/gv2_bloom_server/shaders/post/mask_view.fsh','#version 330\n#extension GL_ARB_separate_shader_objects : require\nlayout(location=0) in vec2 texCoord; uniform sampler2D MaskSampler;layout(location=0) out vec4 fragColor;void main(){fragColor=vec4(texture(MaskSampler,texCoord).rgb,1.0);}\n')
     return output
 
-server_fixture='NetherRoofTravelFixture' if roof_access else 'CrimsonArmorFixture' if crimson else 'EngineerTradeDisplayFixture' if trade else 'ResonatorRangeFixture' if resonator else 'MeteorCraterRenderFixture' if crater else 'LaserBloomRegressionFixture'
-client_fixture='NetherRoofTravelClient' if roof_access else 'CrimsonArmorClient' if crimson else 'EngineerTradeDisplayClient' if trade else 'ResonatorRangeClient' if resonator else 'MeteorCraterRenderClient' if crater else 'LaserBloomRegressionClient'
+server_fixture='NetherRoofMobsRenderFixture' if roof_mobs else 'NetherRoofTravelFixture' if roof_access else 'CrimsonArmorFixture' if crimson else 'EngineerTradeDisplayFixture' if trade else 'ResonatorRangeFixture' if resonator else 'MeteorCraterRenderFixture' if crater else 'LaserBloomRegressionFixture'
+client_fixture='NetherRoofMobsRenderClient' if roof_mobs else 'NetherRoofTravelClient' if roof_access else 'CrimsonArmorClient' if crimson else 'EngineerTradeDisplayClient' if trade else 'ResonatorRangeClient' if resonator else 'MeteorCraterRenderClient' if crater else 'LaserBloomRegressionClient'
 server_probe=compile_probe('server','dev.govnoshevanie2.'+server_fixture,ROOT/'scripts/java'/(server_fixture+'.java'),str(ROOT/'build/classes/java/main')+';'+cp)
 api=WORK/'regression-api';api.mkdir(exist_ok=True)
 with zipfile.ZipFile(next(Path('C:/Users/yarik_temp/AppData/Roaming/FreesmLauncher/instances/26.3/minecraft/mods').glob('fabric-api-*.jar'))) as z:
     for name in z.namelist():
         if name.startswith(('META-INF/jars/fabric-api-base-','META-INF/jars/fabric-lifecycle-events-v1-')) and name.endswith('.jar'):(api/Path(name).name).write_bytes(z.read(name))
 client_cp=(CLIENT/'classpath.txt').read_text().strip()+';'+';'.join(p.as_posix() for p in api.glob('*.jar'))
-client_entry=('dev.govnoshevanie2.' if resonator or trade or crimson else '')+client_fixture
+client_entry=('dev.govnoshevanie2.' if resonator or trade or crimson or roof_mobs else '')+client_fixture
 client_probe=compile_probe('client',client_entry,ROOT/'scripts/java'/(client_fixture+'.java'),client_cp)
 source=(CLIENT/'launch.py').read_text(encoding='utf-8').replace('127.0.0.1:25565','127.0.0.1:25577').replace('GV2RenderTest','GV2BloomCheck').replace("'-Xmx2G'","'-Xmx1200M'").replace('fov:1.0','fov:0.0')
 source=source.replace('args = [',"mods.append(str(work/'regression-client.jar'))\nimport sys\nsys.path.insert(0,str(project/'scripts'))\nfrom client_process import run_client\nargs = [",1)
@@ -74,7 +80,7 @@ source=source.replace('subprocess.call(args, cwd=game, stdout=output, stderr=sub
 if crater:source=source.replace('renderDistance:4','renderDistance:10').replace('timeout=240','timeout=600')
 source=source.replace("'--width', '960', '--height', '540'", "'--width', '"+os.environ.get('GV2_BLOOM_WIDTH','960')+"', '--height', '"+os.environ.get('GV2_BLOOM_HEIGHT','540')+"'")
 (WORK/'regression-launch.py').write_text(source,encoding='utf-8')
-for name in ('roof-access-ready','roof-access-state.json','request.txt','ready.txt','client-result.json','crater-ready.txt','crater-captured.txt','crater-restored.txt','resonator-range-request.txt','resonator-range-active.txt','resonator-range-scene-ready.txt','resonator-range-client-result.json'):(WORK/name).unlink(missing_ok=True)
+for name in ('server-result.json','render-client-done','render-cleaned','roof-mobs-client-ready','scene-ready.txt','stage-active.json','roof-access-ready','roof-access-state.json','request.txt','ready.txt','client-result.json','crater-ready.txt','crater-captured.txt','crater-restored.txt','resonator-range-request.txt','resonator-range-active.txt','resonator-range-scene-ready.txt','resonator-range-client-result.json'):(WORK/name).unlink(missing_ok=True)
 with socket.socket() as sock:assert sock.connect_ex(('127.0.0.1',25577))!=0,'Test port busy'
 main=SERVER/'mods/govnoshevanie2-0.1.0.jar';previous=main.read_bytes()
 disabled=['skinrestorer','lss']
@@ -104,7 +110,38 @@ finally:
         assert server.returncode==0 and 'Successfully drained database queue' in (WORK/'regression-server.log').read_text(encoding='utf-8',errors='replace')
     main.write_bytes(previous)
 print('World and Ledger saved; no test server remains.')
-if new_materials:
+if roof_mobs:
+    import hashlib
+    from PIL import Image
+    assert len(result.get('captures',[]))==8
+    assert (WORK/'render-cleaned').exists(), 'render fixture not restored before disconnect'
+    assert not (WORK/'server-result.json').exists(), 'server render fixture reported an error'
+    shots=WORK/'game/screenshots'
+    hole=Image.open(shots/'roof-mobs-black-hole.png').convert('RGB')
+    core=sum(max(hole.getpixel((x,y)))<=4 for x in range(440,520) for y in range(230,310))
+    assert core>100, 'black-hole event horizon absent from real framebuffer'
+    gui=Image.open(shots/'roof-mobs-squirtularity-gui.png').convert('RGB')
+    gui_core=sum(max(gui.getpixel((x,y)))<=4 for x in range(398,417) for y in range(328,348))
+    assert gui_core>=5, 'GUI material has no black-hole core'
+    eyes=Image.open(shots/'roof-mobs-enderman-comparison.png').convert('RGB')
+    green=sum(g>r+20 and g>b+20 for x in range(395,450) for y in range(215,265) for r,g,b in (eyes.getpixel((x,y)),))
+    assert green>=2, 'Inverman eyes do not face with the native model or lack inverted emission'
+    saved=[]
+    suffix='-vanilla' if '--vanilla-renderer' in sys.argv else ''
+    keep={'roof-mobs-ghast-comparison.png','roof-mobs-enderman-comparison.png','roof-mobs-black-hole.png','roof-mobs-squirtularity-gui.png'}
+    if not suffix:keep.update({'roof-mobs-ghast-charging.png','roof-mobs-bedrock-piglin.png'})
+    for frame in result['captures']:
+        name=frame['frame']
+        if name not in keep:continue
+        destination=ROOT/'validation'/(Path(name).stem+suffix+'.png')
+        shutil.copyfile(shots/name,destination);saved.append(destination.relative_to(ROOT).as_posix())
+    report={'status':'PASS','renderer':'vanilla' if suffix else 'Sodium','client':result,'frames':saved,
+            'world_horizon_pixels':core,'gui_horizon_pixels':gui_core,'inverted_eye_pixels':green,
+            'world_and_ledger_saved':True,'fixture_restored':True,
+            'tested_mod_sha256':hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()}
+    (ROOT/'validation'/('nether-roof-mobs-render'+suffix+'.json')).write_text(json.dumps(report,indent=2)+'\n')
+    print(json.dumps({key:report[key] for key in ('status','renderer','world_horizon_pixels','gui_horizon_pixels','inverted_eye_pixels')}))
+elif new_materials:
     import hashlib
     from PIL import Image
     shots=WORK/'game/screenshots'

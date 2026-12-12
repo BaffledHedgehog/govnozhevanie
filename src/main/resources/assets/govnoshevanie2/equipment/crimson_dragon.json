@@ -8,8 +8,8 @@
         "texture": "govnoshevanie2:dragon"
       }
     ],
-    "humanoid_leggings": {
+    "humanoid_leggings": [{
       "texture": "govnoshevanie2:crimson_wither_skeleton"
-    }
+    }]
   }
 }

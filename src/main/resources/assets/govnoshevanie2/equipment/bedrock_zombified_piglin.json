@@ -1,0 +1,10 @@
+{
+  "layers": {
+    "humanoid": [
+      { "texture": "govnoshevanie2:bedrock_zombified_piglin" }
+    ],
+    "humanoid_leggings": [
+      { "texture": "govnoshevanie2:bedrock_zombified_piglin" }
+    ]
+  }
+}

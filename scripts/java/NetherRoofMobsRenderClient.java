@@ -1,0 +1,65 @@
+package dev.govnoshevanie2;
+
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParser;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.Ghast;
+import net.minecraft.world.entity.monster.Enderman;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public final class NetherRoofMobsRenderClient implements ClientModInitializer {
+    private final Path work=Path.of(System.getProperty("gv2.bloomWork"));
+    private final ArrayList<Map<String,Object>> captures=new ArrayList<>();
+    private int age,authAge,stage=-1,stageAge,captured=-1;
+    private boolean auth,ready,done,gui;
+    public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(this::tick);}
+    private void tick(Minecraft mc){
+        if(done){if(Files.exists(work.resolve("render-cleaned")))mc.stop();return;}
+        try{
+            if(++age>1800)throw new AssertionError("roof mob render timeout");
+            if(mc.getCurrentServer()!=null)mc.getCurrentServer().setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
+            if(mc.player==null||mc.level==null||mc.gui.overlay()!=null)return;
+            if(mc.gui.screen()!=null&&!gui)return;
+            if(!auth){mc.player.connection.sendCommand("register gv2-isolated-render gv2-isolated-render");mc.player.connection.sendCommand("login gv2-isolated-render");auth=true;return;}
+            if(++authAge<50)return;
+            if(!ready){Files.writeString(work.resolve("roof-mobs-client-ready"),"ready");if(!Files.exists(work.resolve("scene-ready.txt")))return;Files.writeString(work.resolve("request.txt"),"0");ready=true;}
+            if(!Files.exists(work.resolve("stage-active.json")))return;
+            int current=JsonParser.parseString(Files.readString(work.resolve("stage-active.json"))).getAsJsonObject().get("stage").getAsInt();
+            if(current!=stage){if(current!=stage+1)return;stage=current;stageAge=0;}
+            if(captured==stage)return;
+            if(stage==7&&!gui){mc.gui.setScreen(new InventoryScreen(mc.player));gui=true;}
+            if(++stageAge<25)return;
+            int displays=0,ghasts=0,endermen=0,hidden=0;
+            for(Entity entity:mc.level.entitiesForRendering()){
+                if(entity instanceof Display.ItemDisplay)displays++;
+                if(entity instanceof Ghast)ghasts++;
+                if(entity instanceof Enderman)endermen++;
+                if((entity instanceof Ghast||entity instanceof Enderman)&&entity.isInvisible())hidden++;
+            }
+            var values=new LinkedHashMap<String,Object>();values.put("stage",stage);values.put("displays",displays);values.put("ghasts",ghasts);values.put("endermen",endermen);values.put("hidden_native_shells",hidden);
+            if(stage==0&&(displays<46||ghasts!=2||hidden!=1))throw new AssertionError("native/custom ghast display pairing "+values);
+            if(stage==1&&(displays<6||endermen!=1||hidden!=0))throw new AssertionError("native/custom Enderman pairing "+values);
+            String[] labels={"ghast-comparison","enderman-comparison","inverman-side","bedrock-piglin","black-hole","background","ghast-charging","squirtularity-gui"};
+            String file="roof-mobs-"+labels[stage]+".png";
+            Screenshot.grab(mc.gameDirectory,file,mc.gameRenderer.mainRenderTarget(),1,ignored->{});
+            values.put("frame",file);captures.add(values);captured=stage;
+            if(stage==7)finish(mc,null);else Files.writeString(work.resolve("request.txt"),Integer.toString(stage+1));
+        }catch(Throwable failure){finish(mc,failure.toString());}
+    }
+    private void finish(Minecraft mc,String error){
+        done=true;
+        try{var report=new LinkedHashMap<String,Object>();report.put("captures",captures);report.put("error",error);Files.writeString(work.resolve("client-result.json"),new GsonBuilder().setPrettyPrinting().create().toJson(report));}catch(Exception failure){failure.printStackTrace();}
+        try{Files.writeString(work.resolve("render-client-done"),"done");}catch(Exception failure){mc.stop();}
+    }
+}

@@ -34,6 +34,7 @@ layout(location = 4) out vec4 overlayColor;
 layout(location = 5) out vec2 texCoord0;
 layout(location = 7) out vec2 laserPlaneCoord;
 layout(location = 8) flat out ivec3 laserParameters;
+layout(location = 9) out vec2 squirtularityCoord;
 #ifdef GLINT
 layout(location = 6) out vec2 texCoordGlint;
 #endif
@@ -51,6 +52,7 @@ void main() {
     #endif
 
     texCoord0 = UV0;
+    squirtularityCoord = fract(UV0 * vec2(textureSize(Sampler0, 0))) * 2.0 - .5;
     laserParameters = ivec3(round(Color.rgb * 255.0));
     laserPlaneCoord = vec2(0.0);
     int material = laserParameters.r;

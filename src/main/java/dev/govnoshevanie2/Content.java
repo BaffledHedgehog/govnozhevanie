@@ -49,6 +49,8 @@ public final class Content {
                     "item.govnoshevanie2.dragon_chestplate.description.2",
                     "item.govnoshevanie2.dragon_chestplate.description.3")));
     public static final Item SHARD = simpleItem("serenotenous_shard");
+    public static final Item SQUIRTULARITY = material("squirtularity");
+    public static final Item DISTORTED_EYE = material("distorted_eye");
     public static final net.minecraft.core.component.DataComponentType<Boolean> SHOE_COVERS_WORN = component("shoe_covers_worn", com.mojang.serialization.Codec.BOOL);
     public static final Item SHOE_COVERS = item("shoe_covers", ShoeCoversItem::new);
     public static final Item RONIN_KATANA = item("ronin_katana", RoninKatanaItem::new);
@@ -307,6 +309,9 @@ public final class Content {
         summonMob("resonant_creeper", EntityTypes.CREEPER, ResonantCreeper::prepareSummon);
         summonMob("crimson_wither_skeleton", EntityTypes.WITHER_SKELETON, CrimsonWitherSkeleton::prepareSummon);
         summonMob("ronin", EntityTypes.ENDERMAN, Ronin::prepareSummon);
+        summonMob("bedrock_zombified_piglin", EntityTypes.ZOMBIFIED_PIGLIN, BedrockZombifiedPiglin::prepareSummon);
+        summonMob("darkst", EntityTypes.GHAST, Darkst::prepareSummon);
+        summonMob("inverman", EntityTypes.ENDERMAN, Inverman::prepareSummon);
         summonMob("ronin_clone", EntityTypes.ENDERMAN, Ronin::prepareCloneSummon);
         summonMob("player_corpse", EntityTypes.MANNEQUIN, PlayerCorpses::prepareSummon);
         summonMob("phantom_dragon", EntityTypes.ENDER_DRAGON, EndDragonMechanics::preparePhantomSummon);

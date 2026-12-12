@@ -1,0 +1,21 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "govnoshevanie2:item/darkst_tentacle_12",
+      "tints": [
+        {
+          "type": "minecraft:constant",
+          "value": 15602093
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "govnoshevanie2:item/darkst_tentacle_12"
+    }
+  }
+}

@@ -50,6 +50,11 @@ public final class Govnoshevanie2 implements ModInitializer {
         ResonantCreeper.initialize();
         CrimsonWitherSkeleton.initialize();
         Ronin.initialize();
+        BedrockZombifiedPiglin.initialize();
+        Darkst.initialize();
+        Inverman.initialize();
+        DarkstBlackHoles.initialize();
+        NetherRoofMobs.initialize();
         KatanaDash.initialize();
         SurveillanceCameras.initialize();
         LifeFactorMaskers.initialize();

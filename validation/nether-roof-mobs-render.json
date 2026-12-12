@@ -1,0 +1,86 @@
+{
+  "status": "PASS",
+  "renderer": "Sodium",
+  "client": {
+    "captures": [
+      {
+        "stage": 0,
+        "displays": 46,
+        "ghasts": 2,
+        "endermen": 0,
+        "hidden_native_shells": 1,
+        "frame": "roof-mobs-ghast-comparison.png"
+      },
+      {
+        "stage": 1,
+        "displays": 8,
+        "ghasts": 0,
+        "endermen": 1,
+        "hidden_native_shells": 0,
+        "frame": "roof-mobs-enderman-comparison.png"
+      },
+      {
+        "stage": 2,
+        "displays": 8,
+        "ghasts": 0,
+        "endermen": 0,
+        "hidden_native_shells": 0,
+        "frame": "roof-mobs-inverman-side.png"
+      },
+      {
+        "stage": 3,
+        "displays": 0,
+        "ghasts": 0,
+        "endermen": 0,
+        "hidden_native_shells": 0,
+        "frame": "roof-mobs-bedrock-piglin.png"
+      },
+      {
+        "stage": 4,
+        "displays": 2,
+        "ghasts": 0,
+        "endermen": 0,
+        "hidden_native_shells": 0,
+        "frame": "roof-mobs-black-hole.png"
+      },
+      {
+        "stage": 5,
+        "displays": 1,
+        "ghasts": 0,
+        "endermen": 0,
+        "hidden_native_shells": 0,
+        "frame": "roof-mobs-background.png"
+      },
+      {
+        "stage": 6,
+        "displays": 46,
+        "ghasts": 2,
+        "endermen": 0,
+        "hidden_native_shells": 1,
+        "frame": "roof-mobs-ghast-charging.png"
+      },
+      {
+        "stage": 7,
+        "displays": 0,
+        "ghasts": 0,
+        "endermen": 0,
+        "hidden_native_shells": 0,
+        "frame": "roof-mobs-squirtularity-gui.png"
+      }
+    ]
+  },
+  "frames": [
+    "validation/roof-mobs-ghast-comparison.png",
+    "validation/roof-mobs-enderman-comparison.png",
+    "validation/roof-mobs-bedrock-piglin.png",
+    "validation/roof-mobs-black-hole.png",
+    "validation/roof-mobs-ghast-charging.png",
+    "validation/roof-mobs-squirtularity-gui.png"
+  ],
+  "world_horizon_pixels": 554,
+  "gui_horizon_pixels": 44,
+  "inverted_eye_pixels": 2,
+  "world_and_ledger_saved": true,
+  "fixture_restored": true,
+  "tested_mod_sha256": "bbe9ef6d36011313e469a45b9ebcae8541830f2764401ac68edf8ce34932e6ef"
+}

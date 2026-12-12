@@ -71,6 +71,7 @@ public final class Ronin {
     }
     public static void prepareTracking(Entity entity) {
         if (!(entity instanceof Enderman enderman)) return;
+        if (Inverman.isInverman(entity)) return;
         if (isClone(enderman)) VARIANT.mark(enderman);
         if (!VARIANT.select(enderman)) return;
         var previous = state(enderman);
@@ -100,7 +101,8 @@ public final class Ronin {
     }
     public static void initialize() {
         PolymerEntityUtils.registerPolymerEntityConstructor(EntityTypes.ENDERMAN,
-                entity -> isRonin(entity) ? new RoninPresentation(entity) : null);
+                entity -> Inverman.isInverman(entity) ? new InvermanPresentation(entity)
+                        : isRonin(entity) ? new RoninPresentation(entity) : null);
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim,source,amount)-> {
             if (source.is(DamageTypes.FELL_OUT_OF_WORLD) && victim instanceof Enderman owner
                     && isRonin(owner) && !isClone(owner)) {

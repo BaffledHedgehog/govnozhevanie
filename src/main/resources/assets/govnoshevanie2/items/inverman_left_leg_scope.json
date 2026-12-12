@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "govnoshevanie2:item/inverman_left_leg_scope",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 6392295
+      }
+    ]
+  }
+}

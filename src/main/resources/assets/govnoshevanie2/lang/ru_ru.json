@@ -1498,5 +1498,14 @@
   "block.govnoshevanie2.dimensional_vulnerability_sensor.description": "Потребляет 1488 энергии каждый тик.",
   "block.govnoshevanie2.dimensional_vulnerability_sensor.description.2": "Чёрный луч с белым свечением указывает на проход.",
   "block.govnoshevanie2.dimensional_vulnerability_sensor.description.3": "Находит ближайшую природную дыру в крыше ада.",
-  "block.govnoshevanie2.dimensional_vulnerability_sensor.description.4": "Работает только в аду."
+  "block.govnoshevanie2.dimensional_vulnerability_sensor.description.4": "Работает только в аду.",
+  "entity.govnoshevanie2.bedrock_zombified_piglin": "Бедроковый свинозомби",
+  "entity.govnoshevanie2.darkst": "Даркст",
+  "entity.govnoshevanie2.inverman": "Инвермен",
+  "item.govnoshevanie2.squirtularity": "Сквиртулярность",
+  "item.govnoshevanie2.squirtularity.description": "Материал для крафта.",
+  "item.govnoshevanie2.distorted_eye": "Искажённое око",
+  "item.govnoshevanie2.distorted_eye.description": "Материал для крафта.",
+  "death.attack.govnoshevanie2.darkst_black_hole": "%1$s поглощён чёрной дырой",
+  "death.attack.govnoshevanie2.darkst_black_hole.player": "%1$s поглощён чёрной дырой %2$s"
 }

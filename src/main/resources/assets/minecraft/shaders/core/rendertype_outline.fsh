@@ -9,6 +9,8 @@ uniform sampler2D Sampler0;
 layout(location = 0) in vec4 vertexColor;
 layout(location = 1) in vec2 texCoord0;
 layout(location = 2) in float phaseDistance;
+layout(location = 3) flat in int holeDataIndex;
+layout(location = 4) in float holeDataValue;
 layout(location = 0) out vec4 fragColor;
 
 const ivec2 PHASE_MARKER_PIXEL = ivec2(63, 63);
@@ -26,6 +28,17 @@ bool inScopeHeader(ivec2 pixel) {
 }
 
 void main() {
+    if (holeDataIndex >= 0) {
+        if (holeDataIndex == 56) fragColor = vec4(66.0, 72.0, 101.0, 0.0) / 255.0;
+        else {
+            uint bits = floatBitsToUint(holeDataValue);
+            uint shift = (holeDataIndex & 1) == 0 ? 0u : 16u;
+            fragColor = vec4(float((bits >> shift) & 255u), float((bits >> (shift + 8u)) & 255u),
+                             (holeDataIndex & 1) == 0 ? 201.0 : 202.0, 0.0) / 255.0;
+        }
+        return;
+    }
+    if (gl_FragCoord.x < 57.0 && gl_FragCoord.y >= 2.0 && gl_FragCoord.y < 18.0) discard;
     vec4 textureColor = texture(Sampler0, texCoord0);
     vec3 outlineTint = ColorModulator.rgb * vertexColor.rgb;
     bool castRay = all(equal(ivec4(round(textureColor * 255.0)), ivec4(255, 142, 50, 244)));

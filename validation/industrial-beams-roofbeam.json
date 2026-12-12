@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "renderer": "Sodium",
+  "client": {
+    "material-near": {
+      "position": "(0.0, 200.0, 0.0)",
+      "pitch": -4.194183,
+      "yaw": -0.0
+    },
+    "material-oblique": {
+      "position": "(-7.0, 200.0, -2.0)",
+      "pitch": -3.2178464,
+      "yaw": -26.565052
+    },
+    "material-far": {
+      "position": "(0.0, 200.0, -36.0)",
+      "pitch": -1.050305,
+      "yaw": -0.0
+    },
+    "ticks": 445
+  },
+  "green_continuous_columns": 130,
+  "green_minimum_core_brightness": 255,
+  "phantom_red_marker_pixels": 0,
+  "frames": [
+    "validation/industrial-beams-roofbeam-near.png",
+    "validation/industrial-beams-roofbeam-oblique.png",
+    "validation/industrial-beams-roofbeam-far.png"
+  ],
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "bf1df26d9b12ceb6f53ccc80e7827ab748c776c3b3e73b2894279000320f9f49"
+}

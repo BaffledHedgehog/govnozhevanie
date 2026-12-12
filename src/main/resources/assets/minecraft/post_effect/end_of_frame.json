@@ -25,9 +25,24 @@
       "width": 768,
       "height": 432
     },
-    "gv2_laser_bloom_scene": {}
+    "gv2_laser_bloom_scene": {},
+    "gv2_hole_data": {
+      "width": 57,
+      "height": 18
+    }
   },
   "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "govnoshevanie2:post/darkst_restore",
+      "inputs": [
+        {
+          "sampler_name": "Scene",
+          "target": "minecraft:main"
+        }
+      ],
+      "output": "gv2_hole_data"
+    },
     {
       "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "govnoshevanie2:post/phantom_state",
@@ -88,7 +103,12 @@
           {
             "name": "ColorModulate",
             "type": "vec4",
-            "value": [1, 1, 1, 1]
+            "value": [
+              1,
+              1,
+              1,
+              1
+            ]
           }
         ]
       }
@@ -239,6 +259,52 @@
           "sampler_name": "Bloom",
           "target": "gv2_laser_bloom_near_h",
           "bilinear": true
+        }
+      ],
+      "output": "gv2_laser_bloom_scene"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "gv2_laser_bloom_scene"
+        }
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "govnoshevanie2:post/darkst_black_hole",
+      "fragment_shader": "govnoshevanie2:post/darkst_black_hole",
+      "inputs": [
+        {
+          "sampler_name": "HoleData",
+          "target": "gv2_hole_data"
+        },
+        {
+          "sampler_name": "Scene",
+          "target": "minecraft:main",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "SceneDepth",
+          "target": "minecraft:main",
+          "use_depth_buffer": true
         }
       ],
       "output": "gv2_laser_bloom_scene"

@@ -1498,5 +1498,14 @@
   "block.govnoshevanie2.dimensional_vulnerability_sensor.description": "Consumes 1,488 energy per tick.",
   "block.govnoshevanie2.dimensional_vulnerability_sensor.description.2": "A black beam with a white glow points to the passage.",
   "block.govnoshevanie2.dimensional_vulnerability_sensor.description.3": "Finds the nearest natural passage through the Nether roof.",
-  "block.govnoshevanie2.dimensional_vulnerability_sensor.description.4": "Works only in the Nether."
+  "block.govnoshevanie2.dimensional_vulnerability_sensor.description.4": "Works only in the Nether.",
+  "entity.govnoshevanie2.bedrock_zombified_piglin": "Bedrock Zombified Piglin",
+  "entity.govnoshevanie2.darkst": "Darkst",
+  "entity.govnoshevanie2.inverman": "Inverman",
+  "item.govnoshevanie2.squirtularity": "Squirtularity",
+  "item.govnoshevanie2.squirtularity.description": "Crafting material.",
+  "item.govnoshevanie2.distorted_eye": "Distorted Eye",
+  "item.govnoshevanie2.distorted_eye.description": "Crafting material.",
+  "death.attack.govnoshevanie2.darkst_black_hole": "%1$s was swallowed by a black hole",
+  "death.attack.govnoshevanie2.darkst_black_hole.player": "%1$s was swallowed by %2$s’s black hole"
 }

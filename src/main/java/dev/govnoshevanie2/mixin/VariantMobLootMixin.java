@@ -25,7 +25,17 @@ abstract class VariantMobLootMixin {
     @Inject(method = "dropFromLootTable", at = @At("HEAD"), cancellable = true)
     private void gv2$loot(ServerLevel level, DamageSource source, boolean playerKill, CallbackInfo result) {
         var mob = (Mob)(Object)this;
-        if (ResonantCreeper.isResonant(mob)) {
+        if (dev.govnoshevanie2.BedrockZombifiedPiglin.isBedrock(mob)) {
+            mob.dropFromLootTable(level, source, playerKill, dev.govnoshevanie2.BedrockZombifiedPiglin.LOOT);
+            result.cancel();
+        } else if (dev.govnoshevanie2.Darkst.isDarkst(mob)) {
+            mob.dropFromLootTable(level, source, playerKill, dev.govnoshevanie2.Darkst.LOOT);
+            result.cancel();
+        } else if (dev.govnoshevanie2.Inverman.isInverman(mob)) {
+            mob.dropFromLootTable(level, source, playerKill, net.minecraft.resources.ResourceKey.create(
+                    net.minecraft.core.registries.Registries.LOOT_TABLE, dev.govnoshevanie2.Govnoshevanie2.id("entities/inverman")));
+            result.cancel();
+        } else if (ResonantCreeper.isResonant(mob)) {
             mob.dropFromLootTable(level, source, playerKill, ResonantCreeper.LOOT);
             result.cancel();
         } else if (dev.govnoshevanie2.CrimsonWitherSkeleton.isCrimson(mob)) {

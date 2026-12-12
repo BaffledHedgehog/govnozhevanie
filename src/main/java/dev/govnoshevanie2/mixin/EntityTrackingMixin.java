@@ -12,6 +12,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class EntityTrackingMixin {
     @Inject(method = "onTrackingStart(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"))
     private void govnoshevanie2$prepareTracking(Entity entity, CallbackInfo ci) {
+        dev.govnoshevanie2.BedrockZombifiedPiglin.prepareTracking(entity);
+        dev.govnoshevanie2.Darkst.prepareTracking(entity);
+        dev.govnoshevanie2.Inverman.prepareTracking(entity);
         PhaseleonZombie.prepareTracking(entity);
         dev.govnoshevanie2.ResonantCreeper.prepareTracking(entity);
         dev.govnoshevanie2.CrimsonWitherSkeleton.prepareTracking(entity);

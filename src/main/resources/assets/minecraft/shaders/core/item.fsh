@@ -8,6 +8,7 @@
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:oit.glsl>
 #include <govnoshevanie2:laser_material.glsl>
+#include <govnoshevanie2:squirtularity.glsl>
 
 uniform sampler2D Sampler0;
 
@@ -27,6 +28,7 @@ layout(location = 4) in vec4 overlayColor;
 layout(location = 5) in vec2 texCoord0;
 layout(location = 7) in vec2 laserPlaneCoord;
 layout(location = 8) flat in ivec3 laserParameters;
+layout(location = 9) in vec2 squirtularityCoord;
 #ifdef GLINT
 layout(location = 6) in vec2 texCoordGlint;
 #endif
@@ -58,6 +60,27 @@ vec4 calculateFinalColor(vec4 color) {
 
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
+    if (all(equal(laserParameters, ivec3(97, 137, 231)))
+            && all(equal(ivec4(round(color * 255.0)), ivec4(11, 17, 137, 241)))) discard;
+    // The tiny reference quads transport lens geometry through the outline pass only.
+    if (all(equal(laserParameters, ivec3(252, 253, 255)))
+            && all(equal(ivec4(round(color * 255.0)), ivec4(255, 0, 0, 26)))) discard;
+    bool miniatureHole = all(equal(laserParameters, ivec3(94, 16, 207)))
+        && all(equal(ivec4(round(color * 255.0)), ivec4(31, 3, 69, 251)));
+    if (miniatureHole) {
+        vec4 hole = squirtularity(squirtularityCoord);
+        if (hole.a <= .001) discard;
+        #ifdef OIT_ALPHA_ONLY
+        executeAlphaOnlyPhase(gl_FragCoord.z, hole.a);
+        #else
+        #ifdef OIT_ACCUMULATE
+        fragColor = sampleColorForAccumulation(hole);
+        #else
+        fragColor = hole;
+        #endif
+        #endif
+        return;
+    }
     bool encodedBeam = (laserParameters.r >= 248 && laserParameters.r <= 253) || (laserParameters.r >= 160 && laserParameters.r <= 179);
     float widthCodeMax = float(max(laserParameters.g, laserParameters.b));
     vec2 endpointWidths = exp2((vec2(laserParameters.gb) - widthCodeMax) / 16.0);
@@ -121,6 +144,10 @@ void main() {
         && abs(modelTint.g - 195.0 / 226.0) <= 1.5 / 255.0
         && abs(modelTint.b - 1.0) <= 1.5 / 255.0;
     vec4 materialColor = vertexColor;
+    if (all(equal(laserParameters, ivec3(238, 17, 173)))) {
+        color.rgb = mix(color.rgb, vec3(1.0, 0.0, 0.0), .3);
+        materialColor.rgb = vec3(vertexColor.r / (238.0 / 255.0));
+    }
     if (weakPoint) { color = vec4(.08, .85, 1.0, .4); materialColor = vec4(1.0); }
     if (weakPointGlow) { color = vec4(.08, .85, 1.0, 1.0); materialColor = vec4(1.0); }
     if (weakFlash) { color = vec4(vec3(modelTint.g), 1.0); materialColor = vec4(1.0); }

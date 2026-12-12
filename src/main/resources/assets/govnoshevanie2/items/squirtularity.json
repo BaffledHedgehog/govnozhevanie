@@ -1,0 +1,13 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "govnoshevanie2:item/squirtularity",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 6164687
+      }
+    ]
+  },
+  "oversized_in_gui": true
+}

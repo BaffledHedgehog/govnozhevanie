@@ -1,4 +1,7 @@
 {
   "replace": false,
-  "values": ["govnoshevanie2:crimson_blood_arrow"]
+  "values": [
+    "govnoshevanie2:crimson_blood_arrow",
+    "govnoshevanie2:darkst_black_hole"
+  ]
 }

@@ -176,7 +176,8 @@ public final class MobEquipmentScaling {
 
     private static boolean isCustomVariant(Mob mob) {
         return PhaseleonZombie.isPhase(mob) || ResonantCreeper.isResonant(mob)
-                || CrimsonWitherSkeleton.isCrimson(mob) || Ronin.isRonin(mob);
+                || CrimsonWitherSkeleton.isCrimson(mob) || Ronin.isRonin(mob)
+                || BedrockZombifiedPiglin.isBedrock(mob) || Darkst.isDarkst(mob) || Inverman.isInverman(mob);
     }
 
     /** leather, chain, gold, copper and iron fill the approach to 10k; diamond/netherite follow. */

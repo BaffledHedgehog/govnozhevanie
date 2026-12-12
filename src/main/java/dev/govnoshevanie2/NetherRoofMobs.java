@@ -1,0 +1,155 @@
+package dev.govnoshevanie2;
+
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Ghast;
+import net.minecraft.world.entity.monster.Enderman;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** Bounded, player-local natural spawns above the Nether roof. */
+public final class NetherRoofMobs {
+    private static final int ATTEMPT_INTERVAL = 20;
+    private static final int TOTAL_MONSTER_CAP = 70;
+    private static final double MIN_PLAYER_DISTANCE = 24.0;
+    private static final double MIN_RADIUS = 24.0;
+    private static final double MAX_RADIUS = 64.0;
+    private static final double LOCAL_RADIUS = 64.0;
+    private static final int SPAWN_Y = 130;
+    private static final int POSITION_ATTEMPTS = 4;
+
+    private NetherRoofMobs() {}
+
+    public static void initialize() {
+        ServerTickEvents.END_LEVEL_TICK.register(NetherRoofMobs::tick);
+    }
+
+    static void tick(ServerLevel level) {
+        if (level.dimension() != Level.NETHER || level.getGameTime() % ATTEMPT_INTERVAL != 0
+                || !level.getGameRules().get(GameRules.SPAWN_MOBS)
+                || level.getDifficulty() == Difficulty.PEACEFUL) return;
+        if (level.players().stream().noneMatch(NetherRoofMobs::eligible)) return;
+
+        int monsterCount = countLoadedMonsters(level);
+        if (monsterCount >= TOTAL_MONSTER_CAP) return;
+        for (ServerPlayer player : level.players()) {
+            if (!eligible(player)) continue;
+            Counts counts = countNearbyVariants(level, player);
+            SpawnKind kind = chooseKind(level, counts);
+            if (kind == null) continue;
+            Mob mob = spawn(level, player, kind);
+            if (mob != null && level.addFreshEntity(mob)) monsterCount++;
+            if (monsterCount >= TOTAL_MONSTER_CAP) return;
+        }
+    }
+
+    private static boolean eligible(ServerPlayer player) {
+        return Inverman.isEligiblePlayer(player);
+    }
+
+    private static int countLoadedMonsters(ServerLevel level) {
+        var state = level.getChunkSource().getLastSpawnState();
+        return state == null ? 0 : state.getMobCategoryCounts().getInt(net.minecraft.world.entity.MobCategory.MONSTER);
+    }
+
+    private static Counts countNearbyVariants(ServerLevel level, ServerPlayer player) {
+        AABB area = AABB.ofSize(player.position(), LOCAL_RADIUS * 2, LOCAL_RADIUS * 2, LOCAL_RADIUS * 2);
+        int pigs = 0, invermen = 0, darksts = 0;
+        for (Entity entity : level.getEntities(null, area)) {
+            if (BedrockZombifiedPiglin.isBedrock(entity)) pigs++;
+            else if (Inverman.isInverman(entity)) invermen++;
+            else if (Darkst.isDarkst(entity)) darksts++;
+        }
+        return new Counts(pigs, invermen, darksts);
+    }
+
+    private static SpawnKind chooseKind(ServerLevel level, Counts counts) {
+        int weight = (counts.pigs < 8 ? 4 : 0) + (counts.invermen < 3 ? 2 : 0) + (counts.darksts < 2 ? 1 : 0);
+        if (weight == 0) return null;
+        int choice = level.getRandom().nextInt(weight);
+        if (counts.pigs < 8) {
+            if (choice < 4) return SpawnKind.PIGLIN;
+            choice -= 4;
+        }
+        if (counts.invermen < 3) {
+            if (choice < 2) return SpawnKind.INVERMAN;
+            choice -= 2;
+        }
+        return counts.darksts < 2 ? SpawnKind.DARKST : null;
+    }
+
+    private static Mob spawn(ServerLevel level, ServerPlayer owner, SpawnKind kind) {
+        for (int attempt = 0; attempt < POSITION_ATTEMPTS; attempt++) {
+            double angle = level.getRandom().nextDouble() * (Math.PI * 2.0);
+            double radius = MIN_RADIUS + level.getRandom().nextDouble() * (MAX_RADIUS - MIN_RADIUS);
+            double x = owner.getX() + Math.cos(angle) * radius;
+            double z = owner.getZ() + Math.sin(angle) * radius;
+            Vec3 point = new Vec3(x, SPAWN_Y, z);
+            if (owner.position().distanceToSqr(point) > MAX_RADIUS * MAX_RADIUS) continue;
+            if (nearAnyPlayer(level, point)) continue;
+
+            Mob mob = create(level, kind);
+            if (mob == null) continue;
+            mob.setPos(x, SPAWN_Y, z);
+            if (!chunksLoaded(level, mob.getBoundingBox()) || !hasRoofFloor(level, x, z)
+                    || !level.noCollision(mob, mob.getBoundingBox())) continue;
+
+            BlockPos pos = mob.blockPosition();
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.NATURAL, null);
+            switch (kind) {
+                case PIGLIN -> BedrockZombifiedPiglin.markNatural((ZombifiedPiglin) mob);
+                case INVERMAN -> Inverman.markNatural((Enderman) mob);
+                case DARKST -> Darkst.markNatural((Ghast) mob);
+            }
+            return mob;
+        }
+        return null;
+    }
+
+    private static Mob create(ServerLevel level, SpawnKind kind) {
+        return switch (kind) {
+            case PIGLIN -> EntityTypes.ZOMBIFIED_PIGLIN.create(level, EntitySpawnReason.NATURAL);
+            case INVERMAN -> EntityTypes.ENDERMAN.create(level, EntitySpawnReason.NATURAL);
+            case DARKST -> EntityTypes.GHAST.create(level, EntitySpawnReason.NATURAL);
+        };
+    }
+
+    private static boolean nearAnyPlayer(ServerLevel level, Vec3 point) {
+        double limit = MIN_PLAYER_DISTANCE * MIN_PLAYER_DISTANCE;
+        for (ServerPlayer player : level.players())
+            if (player.position().distanceToSqr(point) < limit) return true;
+        return false;
+    }
+
+    private static boolean chunksLoaded(ServerLevel level, AABB bounds) {
+        int minX = ((int) Math.floor(bounds.minX)) >> 4;
+        int maxX = ((int) Math.floor(bounds.maxX)) >> 4;
+        int minZ = ((int) Math.floor(bounds.minZ)) >> 4;
+        int maxZ = ((int) Math.floor(bounds.maxZ)) >> 4;
+        for (int x = minX; x <= maxX; x++)
+            for (int z = minZ; z <= maxZ; z++)
+                if (level.getChunkSource().getChunkNow(x, z) == null) return false;
+        return true;
+    }
+
+    private static boolean hasRoofFloor(ServerLevel level, double x, double z) {
+        BlockPos roof = BlockPos.containing(x, NetherRoofHoleRules.SHAFT_MAX_Y, z);
+        var chunk = level.getChunkSource().getChunkNow(roof.getX() >> 4, roof.getZ() >> 4);
+        return chunk != null && !chunk.getBlockState(roof)
+                .getCollisionShape(level, roof).isEmpty();
+    }
+
+    private enum SpawnKind { PIGLIN, INVERMAN, DARKST }
+    private record Counts(int pigs, int invermen, int darksts) {}
+}

@@ -1,0 +1,47 @@
+{
+  "ambientocclusion": false,
+  "gui_light": "front",
+  "textures": {
+    "0": {
+      "sprite": "govnoshevanie2:item/squirtularity_carrier",
+      "force_translucent": true
+    },
+    "particle": "govnoshevanie2:item/squirtularity_carrier"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#0",
+          "tintindex": 0
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "scale": [
+        1.25,
+        1.25,
+        1.25
+      ]
+    }
+  },
+  "parent": "minecraft:item/generated"
+}

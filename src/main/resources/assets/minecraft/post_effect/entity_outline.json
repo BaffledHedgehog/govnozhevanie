@@ -7,9 +7,24 @@
     "phase_outline_edge": {},
     "phase_outline_blur_h": {},
     "phase_outline_blur_v": {},
-    "phase_entity_scene": {}
+    "phase_entity_scene": {},
+    "gv2_hole_raw": {
+      "width": 57,
+      "height": 18
+    }
   },
   "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "govnoshevanie2:post/darkst_capture",
+      "inputs": [
+        {
+          "sampler_name": "Outline",
+          "target": "minecraft:entity_outline"
+        }
+      ],
+      "output": "gv2_hole_raw"
+    },
     {
       "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "govnoshevanie2:post/phase_entity_glow_extract",
@@ -229,6 +244,46 @@
         }
       ],
       "output": "minecraft:entity_outline",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "govnoshevanie2:post/darkst_packet",
+      "inputs": [
+        {
+          "sampler_name": "Scene",
+          "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "HoleData",
+          "target": "gv2_hole_raw"
+        }
+      ],
+      "output": "phase_entity_scene"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "phase_entity_scene"
+        }
+      ],
+      "output": "minecraft:main",
       "uniforms": {
         "BlitConfig": [
           {

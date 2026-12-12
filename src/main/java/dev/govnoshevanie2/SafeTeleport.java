@@ -69,7 +69,7 @@ public final class SafeTeleport {
         BlockPos feet = BlockPos.containing(destination), floor = feet.below();
         if (!level.getWorldBorder().isWithinBounds(feet) || !level.getWorldBorder().isWithinBounds(floor)) return false;
         if (destination.y < level.dimensionType().minY() || destination.y + entity.getBbHeight()
-                > level.dimensionType().minY() + level.dimensionType().logicalHeight()) return false;
+                > level.getMaxY()) return false;
         BlockState floorState = loadedState(level, floor);
         if (floorState == null || !floorState.isFaceSturdy(level, floor, Direction.UP)
                 || !floorState.getFluidState().isEmpty() || isHazard(floorState)) return false;
