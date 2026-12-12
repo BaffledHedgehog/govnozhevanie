@@ -77,7 +77,7 @@ public final class ObsceneBallItem extends SimplePolymerItem {
         double oz = random.nextDouble() * 0.12 - 0.06;
         // The entity can overlap water while its center is already in air, especially
         // beside a wall or waterlogged slab. Preserve fluid shielding for that case.
-        level.explode(ball, null, wetAtImpact(level, ball) ? WATER_SHIELD : null, center,
+        level.explode(ball, null, wetAtImpact(level, ball) || waterAt(level, center) ? WATER_SHIELD : null, center,
                 2.0F, false, Level.ExplosionInteraction.TNT);
 
         double bounceX = incoming.x;
@@ -113,14 +113,44 @@ public final class ObsceneBallItem extends SimplePolymerItem {
     static Vec3 explosionCenter(ItemEntity ball, Vec3 beforeMove) {
         var center = ball.position().add(0, ball.getBbHeight() * .5, 0);
         var cell = Vec3.atCenterOf(net.minecraft.core.BlockPos.containing(beforeMove));
-        return center.add(net.minecraft.util.Mth.clamp(cell.x - center.x, -.15, .15),
+        center = center.add(net.minecraft.util.Mth.clamp(cell.x - center.x, -.15, .15),
                 net.minecraft.util.Mth.clamp(cell.y - center.y, -.15, .15),
                 net.minecraft.util.Mth.clamp(cell.z - center.z, -.15, .15));
+        if (ball.level() instanceof ServerLevel level) {
+            // A hopper's dry bowl can receive the whole item in one movement.
+            // A small nudge alone then leaves the blast inside the hopper cell.
+            var incomingBox = ball.getBoundingBox().move(beforeMove.subtract(ball.position()));
+            var water = touchedWater(level, incomingBox);
+            if (water == null) {
+                // Slow entry can spend more than one tick in the dry hopper bowl.
+                // Its open top is still directly connected to the water cell above.
+                var pocket = net.minecraft.core.BlockPos.containing(ball.position().add(0, ball.getBbHeight() * .5, 0));
+                var chunk = level.getChunkSource().getChunkNow(pocket.getX() >> 4, pocket.getZ() >> 4);
+                if (chunk != null && chunk.getBlockState(pocket).getBlock()
+                        instanceof net.minecraft.world.level.block.HopperBlock
+                        && chunk.getFluidState(pocket.above()).is(net.minecraft.tags.FluidTags.WATER))
+                    water = pocket.above();
+            }
+            if (water != null) {
+                double height = level.getChunkSource().getChunkNow(water.getX() >> 4, water.getZ() >> 4)
+                        .getFluidState(water).getHeight(level, water);
+                double inset = Math.min(.01, height * .25);
+                return new Vec3(net.minecraft.util.Mth.clamp(center.x, water.getX() + .01, water.getX() + .99),
+                        net.minecraft.util.Mth.clamp(center.y, water.getY() + inset, water.getY() + height - inset),
+                        net.minecraft.util.Mth.clamp(center.z, water.getZ() + .01, water.getZ() + .99));
+            }
+        }
+        return center;
     }
 
-    /** Inspect at most eight current cells, not the pre-movement cached water flag. */
+    /** Inspect the current hitbox, not the pre-movement cached water flag. */
     static boolean wetAtImpact(ServerLevel level, ItemEntity ball) {
-        var box = ball.getBoundingBox().deflate(1.0E-7);
+        return touchedWater(level, ball.getBoundingBox()) != null;
+    }
+
+    /** Current and incoming bounds together inspect at most sixteen loaded cells. */
+    private static net.minecraft.core.BlockPos touchedWater(ServerLevel level, net.minecraft.world.phys.AABB bounds) {
+        var box = bounds.deflate(1.0E-7);
         var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
         for (int x = (int)Math.floor(box.minX); x <= (int)Math.floor(box.maxX); x++)
             for (int z = (int)Math.floor(box.minZ); z <= (int)Math.floor(box.maxZ); z++) {
@@ -130,9 +160,17 @@ public final class ObsceneBallItem extends SimplePolymerItem {
                     pos.set(x, y, z);
                     var fluid = chunk.getFluidState(pos);
                     if (fluid.is(net.minecraft.tags.FluidTags.WATER)
-                            && box.minY < y + fluid.getHeight(level, pos)) return true;
+                            && box.minY < y + fluid.getHeight(level, pos)) return pos.immutable();
                 }
             }
-        return false;
+        return null;
+    }
+
+    private static boolean waterAt(ServerLevel level, Vec3 center) {
+        var pos = net.minecraft.core.BlockPos.containing(center);
+        var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null) return false;
+        var fluid = chunk.getFluidState(pos);
+        return fluid.is(net.minecraft.tags.FluidTags.WATER) && center.y < pos.getY() + fluid.getHeight(level, pos);
     }
 }

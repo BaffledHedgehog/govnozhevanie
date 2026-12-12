@@ -56,6 +56,7 @@ public final class OrbFrameBlastProbe implements ModInitializer {
                 checkFrames();
                 checkWater();
                 checkOriginBias();
+                checkHopperPocket();
                 finish(null);
             } catch (Throwable failure) { finish(failure); }
         });
@@ -158,6 +159,23 @@ public final class OrbFrameBlastProbe implements ModInitializer {
     }
 
     private void check(boolean pass, String label) { (pass ? checks : failures).add(label); }
+
+    private void checkHopperPocket() {
+        var pos = SITE.below();
+        for (boolean wet : new boolean[]{true, false}) {
+            level.setBlock(pos, Blocks.HOPPER.defaultBlockState(), 2);
+            level.setBlock(SITE, wet ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            var ball = new ItemEntity(level, SITE.getX()+.5, SITE.getY()-.3125, SITE.getZ()+.5, new ItemStack(Content.OBSCENE_BALL));
+            try {
+                ObsceneBallItem.handleImpact(ball, new Vec3(0,-.4,0),new Vec3(0,-1,0),ball.position());
+                check(level.getBlockState(pos).is(Blocks.HOPPER) == wet,
+                        wet ? "dry hopper pocket below water retains water shielding after slow entry"
+                                : "dry hopper without water above remains destructible by the ball");
+            } finally {
+                ball.discard();level.setBlock(pos,originals.get(pos),2);level.setBlock(SITE,originals.get(SITE),2);
+            }
+        }
+    }
 
     private void checkOriginBias() {
         var ball = new ItemEntity(level, 1532, 240, 1532, new ItemStack(Content.OBSCENE_BALL));

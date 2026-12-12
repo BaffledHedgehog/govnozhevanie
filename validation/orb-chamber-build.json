@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "full_offline_build": true,
+  "native_dispenser_launches": 288,
+  "max_native_item_ticks_per_launch": 80,
+  "hopper_losses_by_mode": [
+    0,
+    0,
+    0
+  ],
+  "escaped_balls_by_mode": [
+    0,
+    0,
+    0
+  ],
+  "native_explosions": 21661,
+  "generic_blast_regression_checks": 26,
+  "baseline_hopper_losses_by_mode": [
+    12,
+    0,
+    5
+  ],
+  "tested_mod_sha256": "9f3ff61e0ad2baeaf32ccb2a171ee2a95ae04178cc4c1951950606229dff6445",
+  "world_and_ledger_saved": true
+}

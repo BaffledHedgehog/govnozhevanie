@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "checks": [
+    "native dispenser behavior and item ticks in a one-block water chamber",
+    "obsidian sides and ceiling with native hopper below",
+    "locked, open and full hopper controls"
+  ],
+  "modes": [
+    "redstone-locked",
+    "open",
+    "full inventory"
+  ],
+  "trials_per_mode": 96,
+  "max_item_ticks_per_trial": 80,
+  "hopper_losses": [
+    0,
+    0,
+    0
+  ],
+  "collected": [
+    0,
+    11,
+    0
+  ],
+  "explosions": [
+    7507,
+    6658,
+    7496
+  ],
+  "escaped_with_intact_hopper": [
+    0,
+    0,
+    0
+  ],
+  "failure_examples": [],
+  "tested_mod_sha256": "9f3ff61e0ad2baeaf32ccb2a171ee2a95ae04178cc4c1951950606229dff6445",
+  "world_and_ledger_saved": true
+}

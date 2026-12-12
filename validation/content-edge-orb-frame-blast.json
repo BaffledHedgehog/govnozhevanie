@@ -24,9 +24,11 @@
     "blast origin displacement is capped at 0.15 block per axis",
     "blast origin is deterministic instead of randomly crossing grid boundaries",
     "negative-coordinate incoming cells use floor coordinates for the origin bias",
-    "vertical boundary bias uses the incoming entity cell even when its center is above that cell"
+    "vertical boundary bias uses the incoming entity cell even when its center is above that cell",
+    "dry hopper pocket below water retains water shielding after slow entry",
+    "dry hopper without water above remains destructible by the ball"
   ],
   "failures": [],
-  "tested_mod_sha256": "7e1159510e43c30c08e32038b2b5ed1155a6257d9477cb2706aa8f68a8d333cc",
+  "tested_mod_sha256": "9f3ff61e0ad2baeaf32ccb2a171ee2a95ae04178cc4c1951950606229dff6445",
   "world_and_ledger_saved": true
 }
