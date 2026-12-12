@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "command": "powershell -NoProfile -File scripts/build.ps1 -Offline",
+  "full_build": true,
+  "generation_rules_passed": true,
+  "tested_mod_sha256": "98978576753defac7c43a2dc2238f126058a5cd7cb823ca90eee42cf2b5c5241",
+  "server_checks": {
+    "nether_roof_expansion": 165,
+    "nether_roof_mobs": 271
+  },
+  "client_checks": [
+    "vanilla: eight framebuffer captures, 60 warning segments",
+    "Sodium: eight framebuffer captures, 60 warning segments"
+  ],
+  "world_and_ledger_saved": true,
+  "temporary_runtime_processes_remaining": 0
+}

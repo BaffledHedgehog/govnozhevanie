@@ -353,6 +353,7 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
         require(rises, "Hell Tower fireball trajectory rises above its endpoints");
 
         checkTowerVolleyCadence();
+        checkTowerRingPaths();
         checkFireballFlightDurations();
 
         int farX = 1000000 >> 4, farZ = 1000000 >> 4;
@@ -376,11 +377,16 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
             nether.setBlock(floor,Blocks.BEDROCK.defaultBlockState(),3);
         }
 
-        int oldAge = towerState.age, oldNextRibbon = towerState.nextRibbon;
+        int oldAge = towerState.age;
         int oldNextVolley = towerState.nextVolley, oldShotWait = towerState.shotWait;
         int oldVolleyShots = towerState.volleyShots;
+        int[] oldRingWaits = new int[towerState.rings.length];
+        for (int i = 0; i < oldRingWaits.length; i++) oldRingWaits[i] = towerState.rings[i].attackWait;
         boolean oldNoAi = tower.isNoAi();
         var oldTarget = tower.getTarget();
+        var existingEffects = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<WorldAttacks.Effect, Boolean>());
+        existingEffects.addAll(WorldAttacks.active(nether));
+        var ownedAttacks = new ArrayList<WorldAttacks.Effect>();
         try {
             tower.setNoAi(false);
             tower.setTarget(actor);
@@ -388,18 +394,20 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
                     +", noAI="+tower.isNoAi()+", target="+tower.getTarget()+", actorAlive="+actor.isAlive()
                     +", creative="+actor.isCreative()+", spectator="+actor.isSpectator()+", hp="+actor.getHealth());
             towerState.age = 0;
-            towerState.nextRibbon = Integer.MAX_VALUE;
-            towerState.nextVolley = 200;
+            for (int i = 0; i < towerState.rings.length; i++) towerState.rings[i].attackWait = 100 + i * 20;
+            towerState.nextVolley = 120;
             towerState.volleyShots = 0;
             towerState.shotWait = 0;
 
             var shotTicks = new ArrayList<Integer>();
+            boolean fireballDuringFirstRingFlight = false;
             for (int tick = 1; tick <= 450; tick++) {
                 int shotsBefore = towerState.volleyShots;
                 towerState.tick();
                 int activeShots = 0;
                 for (var effect : WorldAttacks.active(nether)) {
-                    if (effect instanceof HellTowerFireball fireball && !fireball.closed) {
+                    if (!existingEffects.contains(effect) && !ownedAttacks.contains(effect)) ownedAttacks.add(effect);
+                    if (!existingEffects.contains(effect) && effect instanceof HellTowerFireball fireball && !fireball.closed) {
                         activeShots++;
                         fireball.close();
                     }
@@ -408,17 +416,30 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
                     require(activeShots == 1,
                             "each Hell Tower volley transition emits exactly one fireball: age="+towerState.age+", active="+activeShots);
                     shotTicks.add(towerState.age);
+                    if (towerState.age == 120)
+                        fireballDuringFirstRingFlight = towerState.rings[0].flight != null
+                                && !towerState.rings[0].flight.closed;
                 } else if (activeShots != 0)
                     throw new AssertionError("Hell Tower emitted an extra fireball between volley transitions");
             }
-            require(shotTicks.equals(List.of(200, 221, 242, 400, 421, 442)),
+            require(shotTicks.equals(List.of(120, 141, 162, 320, 341, 362)),
                     "Hell Tower fires three shots 21 ticks apart and starts volleys 200 ticks apart ("
                             + shotTicks + ")");
+            require(fireballDuringFirstRingFlight,
+                    "Hell Tower fires its age-120 fireball while the first rod flight remains active");
+            var launchAges = new ArrayList<Integer>();
+            for (var effect : ownedAttacks) if (effect instanceof HellTower.Flight rodFlight)
+                launchAges.add(rodFlight.launch);
+            require(launchAges.size() == 7,
+                    "Hell Tower independently launches all seven ring flights at their staggered waits (" + launchAges + ")");
+            var sortedLaunchAges = launchAges.stream().sorted().toList();
+            require(sortedLaunchAges.size() == 7 && sortedLaunchAges.getFirst() == 140
+                            && sortedLaunchAges.getLast() == 260,
+                    "independent ring waits produce distinct launch instants from age 140 to 260 (" + sortedLaunchAges + ")");
         } finally {
-            for (var effect : WorldAttacks.active(nether))
-                if (effect instanceof HellTowerFireball fireball) fireball.close();
+            for (var effect : ownedAttacks) effect.close();
             towerState.age = oldAge;
-            towerState.nextRibbon = oldNextRibbon;
+            for (int i = 0; i < oldRingWaits.length; i++) towerState.rings[i].attackWait = oldRingWaits[i];
             towerState.nextVolley = oldNextVolley;
             towerState.shotWait = oldShotWait;
             towerState.volleyShots = oldVolleyShots;
@@ -428,6 +449,67 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
             for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++){
                 var floor=targetFloor.offset(dx,0,dz);nether.setBlock(floor,oldBlocks.get(floor),3);
             }
+        }
+    }
+
+    private void checkTowerRingPaths() {
+        var ring = towerState.rings[0];
+        boolean oldNoAi = tower.isNoAi();
+        int oldWait = ring.attackWait;
+        int oldAge = towerState.age;
+        int oldNextVolley = towerState.nextVolley, oldShotWait = towerState.shotWait;
+        int oldVolleyShots = towerState.volleyShots;
+        var oldTarget = tower.getTarget();
+        var existingEffects = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<WorldAttacks.Effect, Boolean>());
+        existingEffects.addAll(WorldAttacks.active(nether));
+        var created = new ArrayList<HellTower.Flight>();
+        var createdEffects = new ArrayList<WorldAttacks.Effect>();
+        try {
+            tower.setNoAi(false);
+            tower.setTarget(actor);
+            towerState.age = 300;
+            towerState.nextVolley = Integer.MAX_VALUE;
+            towerState.volleyShots = 0;
+            towerState.shotWait = 0;
+            ring.attackWait = 1;
+            towerState.tick();
+            require(ring.attackWait >= 100 && ring.attackWait <= 500,
+                    "Hell Tower ring rearms its independent attack wait within 100 to 500 ticks (" + ring.attackWait + ")");
+            for (var effect : WorldAttacks.active(nether)) if (!existingEffects.contains(effect)) {
+                createdEffects.add(effect);
+                if (effect instanceof HellTower.Flight rodFlight) created.add(rodFlight);
+            }
+            require(created.size() == 1, "a ready Hell Tower ring plans exactly one rod flight");
+            if (created.isEmpty()) return;
+            var flight = created.getFirst();
+            require(flight.paths.length >= 2 && flight.paths.length <= 8 && flight.paths[0].length == HellTowerPaths.RIBBON_TICKS + 1,
+                    "planned Hell Tower rod flight has one shared-length path per ring rod");
+            boolean finitePaths = true;
+            for (Vec3[] rodPath : flight.paths) for (Vec3 point : rodPath)
+                finitePaths &= point != null && Double.isFinite(point.x) && Double.isFinite(point.y) && Double.isFinite(point.z);
+            require(finitePaths, "all planned Hell Tower rod path points are finite");
+            require(flight.paths[0][0].distanceTo(ring.orbit(0, flight.launch)) < 1e-6
+                            && flight.paths[0][HellTowerPaths.RIBBON_TICKS].distanceTo(ring.orbit(0, flight.launch + HellTowerPaths.RIBBON_TICKS)) < 1e-6,
+                    "Hell Tower rod path begins and rejoins its orbit");
+            boolean sharedArc = true;
+            for (int i = 1; i < flight.paths.length; i++) for (int tick = 2 * i; tick <= 2 * i + flight.sharedTicks; tick++)
+                sharedArc &= flight.paths[i][tick] == flight.paths[0][tick - 2 * i];
+            require(sharedArc, "staggered rods share identical common-arc Vec3 samples");
+            require(flight.windupScale >= 1.1 && flight.windupScale <= 1.6,
+                    "Hell Tower windup expansion stays between 1.1 and 1.6 (" + flight.windupScale + ")");
+            require(flight.warnings.length == HellTowerPaths.RIBBON_TICKS
+                            && getClass().getResource("/assets/govnoshevanie2/models/item/hell_tower_warning_line.json") != null
+                            && getClass().getResource("/assets/govnoshevanie2/items/hell_tower_warning_line.json") != null,
+                    "Hell Tower warning uses the registered line model and item definition");
+        } finally {
+            for (var effect : createdEffects) effect.close();
+            ring.attackWait = oldWait;
+            towerState.age = oldAge;
+            towerState.nextVolley = oldNextVolley;
+            towerState.shotWait = oldShotWait;
+            towerState.volleyShots = oldVolleyShots;
+            tower.setTarget(oldTarget);
+            tower.setNoAi(oldNoAi);
         }
     }
 

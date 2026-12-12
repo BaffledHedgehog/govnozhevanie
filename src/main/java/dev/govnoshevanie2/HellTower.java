@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -37,7 +36,7 @@ public final class HellTower {
     private static final MobVariant VARIANT = new MobVariant("hell_tower", "hell_tower_health_initialized", EntityTypes.BLAZE);
     private static final AttachmentType<State> STATE = AttachmentRegistry.create(Govnoshevanie2.id("hell_tower_runtime"));
     public static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Govnoshevanie2.id("entities/hell_tower"));
-    private static final DustParticleOptions WARNING = new DustParticleOptions(0xFF8A18, 2.0f);
+    static final double ATTACK_RANGE=512;
     private HellTower() {}
 
     public static boolean isTower(Entity entity) { return VARIANT.matches(entity); }
@@ -47,7 +46,7 @@ public final class HellTower {
     public static void prepareTracking(Entity entity) {
         if (!(entity instanceof Blaze blaze) || !VARIANT.select(blaze, false)) return;
         blaze.getAttribute(Attributes.SCALE).setBaseValue(1.5);
-        blaze.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(64);
+        blaze.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(ATTACK_RANGE);
         NetherRoofMobs.clearGeneratedName(blaze);
         if (((AttachmentTarget)blaze).getAttached(STATE) != null) return;
         ((AttachmentTarget)blaze).setAttached(STATE, new State(blaze));
@@ -81,10 +80,12 @@ public final class HellTower {
             var target = MobVariant.attackTarget(blaze);
             if (target == null) return;
             if (NetherRoofMobs.isRoofMob(target)) { blaze.setTarget(null); return; }
-            blaze.getLookControl().setLookAt(target, 30, 30);
+            blaze.getLookControl().setLookAt(target, 90, 90);
+            float yaw=(float)(Math.atan2(target.getZ()-blaze.getZ(),target.getX()-blaze.getX())*180/Math.PI)-90;
+            blaze.setYRot(yaw);blaze.yHeadRot=yaw;blaze.yBodyRot=yaw;
             if (blaze.distanceToSqr(target) > 40 * 40)
-                blaze.getMoveControl().setWantedPosition(target.getX(), target.getY() + 4, target.getZ(), 1);
-            else blaze.getNavigation().stop();
+                blaze.getMoveControl().setWantedPosition(target.getX(), target.getY() + 4, target.getZ(), 1.6);
+            else {blaze.getNavigation().stop();blaze.getMoveControl().setWantedPosition(blaze.getX(),blaze.getY(),blaze.getZ(),0);}
         }
     }
 
@@ -94,7 +95,7 @@ public final class HellTower {
         final WorldEffect effect;
         final SmallFireball contactSource;
         final Ring[] rings = new Ring[7];
-        int age, nextRibbon = 60, nextVolley = 80, volleyShots, shotWait;
+        int age, nextVolley = 80, volleyShots, shotWait;
         boolean closed;
         State(Blaze owner) {
             this.owner = owner; level = (ServerLevel)owner.level(); effect = new WorldEffect(owner);
@@ -109,15 +110,11 @@ public final class HellTower {
             age++;
             var target = MobVariant.attackTarget(owner);
             if (target != null && NetherRoofMobs.isRoofMob(target)) target = null;
-            boolean mayAttack = target != null && owner.distanceToSqr(target) <= 64 * 64 && !WeakPoints.stunned(owner);
-            if (mayAttack && age >= nextRibbon) {
-                var available = new ArrayList<Ring>();
-                for (var ring : rings) if (ring.flight == null) available.add(ring);
-                if (!available.isEmpty()) {
-                    int count = 1 + owner.getRandom().nextInt(available.size());
-                    for (int i = 0; i < count; i++) available.remove(owner.getRandom().nextInt(available.size())).plan(target);
-                    nextRibbon = age + 80 + owner.getRandom().nextInt(41);
-                }
+            boolean mayAttack = target != null && owner.distanceToSqr(target) <= ATTACK_RANGE * ATTACK_RANGE
+                    &&RoofMobSight.canSee(owner,target)&&!WeakPoints.stunned(owner);
+            for(var ring:rings)if(mayAttack){
+                if(ring.attackWait>0)ring.attackWait--;
+                if(ring.attackWait==0&&ring.flight==null)ring.plan(target);
             }
             if (mayAttack && age >= nextVolley && volleyShots == 0) {
                 volleyShots = 3; shotWait = 0; nextVolley = age + 200;
@@ -146,10 +143,12 @@ public final class HellTower {
         final State state;
         final Rod[] rods;
         final double radius, height, phase, speed, bob;
+        int attackWait;
         Flight flight;
         Ring(State state) {
             this.state = state;
             var rng = state.owner.getRandom();
+            attackWait=100+rng.nextInt(401);
             radius = 1.5 + rng.nextDouble() * 14.5;
             height = .5 + rng.nextDouble() * 5;
             phase = rng.nextDouble() * Math.PI * 2;
@@ -165,30 +164,46 @@ public final class HellTower {
             }
         }
         Vec3 orbit(int index, int age) {
+            return orbitAt(index,age);
+        }
+        Vec3 orbitAt(double index,int age) {
             double angle = phase + speed * age + index * Math.PI * 2 / rods.length;
             return state.owner.position().add(Math.cos(angle) * radius,
                     height + Math.sin(age * .055 + phase + index * .4) * bob, Math.sin(angle) * radius);
         }
         void plan(LivingEntity target) {
+            if(flight!=null)return;
+            attackWait=100+state.owner.getRandom().nextInt(401);
             int launch = state.age + HellTowerPaths.TELEGRAPH_TICKS;
             var destination = target.getBoundingBox().getCenter();
-            double bend = Math.max(2, state.owner.distanceTo(target) * .25) * (state.owner.getRandom().nextBoolean() ? 1 : -1);
+            var random=state.owner.getRandom();
+            if(random.nextInt(4)!=0){
+                double angle=random.nextDouble()*Math.PI*2,radius=.6+random.nextDouble()*2.2;
+                destination=destination.add(Math.cos(angle)*radius,random.nextDouble()*2-.5,Math.sin(angle)*radius);
+            }
+            double bend = Math.max(2, state.owner.distanceTo(target) * .25);
+            double expansion=1.1+random.nextDouble()*.5,roll=random.nextDouble()*Math.PI*2;
+            int sharedTicks=HellTowerPaths.RIBBON_TICKS-2*(rods.length-1)-8;
+            var shared=new Vec3[sharedTicks+1];
+            for(int t=0;t<=sharedTicks;t++)shared[t]=HellTowerPaths.ribbon(orbit(0,launch),
+                    orbit(0,launch+HellTowerPaths.RIBBON_TICKS),destination,t/(double)sharedTicks,bend,expansion,roll);
             var paths = new Vec3[rods.length][HellTowerPaths.RIBBON_TICKS + 1];
             for (int i = 0; i < rods.length; i++) {
-                var start = orbit(i, launch); var end = orbit(i, launch + HellTowerPaths.RIBBON_TICKS);
+                int delay=2*i;
                 for (int tick = 0; tick <= HellTowerPaths.RIBBON_TICKS; tick++) {
-                    double t = tick / (double)HellTowerPaths.RIBBON_TICKS;
-                    // Stagger the peaks to form a moving ribbon rather than one simultaneous point hit.
-                    double warped = t + Math.sin(Math.PI * t) * (i / (double)rods.length - .5) * .16;
-                    paths[i][tick] = HellTowerPaths.ribbon(start, end, destination, warped, bend);
+                    if(tick<delay)paths[i][tick]=orbitAt(i-tick/2.0,launch);
+                    else if(tick<=delay+sharedTicks)paths[i][tick]=shared[tick-delay];
+                    else{
+                        double t=(tick-delay-sharedTicks)/(double)(HellTowerPaths.RIBBON_TICKS-delay-sharedTicks);
+                        paths[i][tick]=shared[sharedTicks].lerp(orbit(i,launch+HellTowerPaths.RIBBON_TICKS),t*t*(3-2*t));
+                    }
                 }
             }
-            flight = new Flight(this, launch, paths);
+            flight = new Flight(this, launch, paths,sharedTicks,expansion);
             WorldAttacks.add(state.level, flight);
         }
         void tick(List<Entity> targets, boolean harmful) {
             if (flight != null && state.age >= flight.launch) return;
-            if (flight != null && state.age % 5 == 0) flight.warning();
             for (int i = 0; i < rods.length; i++) {
                 var point = clearRodPath(state.level, rods[i].point, orbit(i, state.age));
                 if (point == null) continue;
@@ -224,28 +239,49 @@ public final class HellTower {
         final SmallFireball source;
         final Vec3 plannedOrigin;
         final Vec3[] previousPoints;
+        final int sharedTicks;
+        final double windupScale;
+        final WorldEffect warningEffect;
+        final Vec3 warningOrigin;
+        final ItemDisplayElement[] warnings;
+        final Vec3[] warningPoints=new Vec3[HellTowerPaths.RIBBON_TICKS+1];
         int tick;
         boolean closed;
         Flight(Ring ring, int launch, Vec3[][] paths) {
+            this(ring,launch,paths,0,1);
+        }
+        Flight(Ring ring,int launch,Vec3[][] paths,int sharedTicks,double windupScale) {
             this.ring = ring; this.launch = launch; this.paths = paths;
+            this.sharedTicks=sharedTicks;this.windupScale=windupScale;
             plannedOrigin = ring.state.owner.position(); previousPoints = new Vec3[paths.length];
             starts = ring.state.level.getGameTime() + HellTowerPaths.TELEGRAPH_TICKS;
             source = new SmallFireball(ring.state.level, ring.state.owner, Vec3.ZERO);
-            detached = new WorldEffect(ring.state.level, paths[0][0]);
+            source.setPos(paths[0][0]);
+            warningOrigin=paths[0][sharedTicks>0?sharedTicks/2:HellTowerPaths.RIBBON_TICKS/2];
+            detached = new WorldEffect(ring.state.level,warningOrigin,source::position);
             displays = new ItemDisplayElement[paths.length];
+            warningEffect=new WorldEffect(ring.state.level,warningOrigin);
+            warnings=new ItemDisplayElement[HellTowerPaths.RIBBON_TICKS];
+            for(int i=0;i<warnings.length;i++)warnings[i]=warningEffect.model("hell_tower_warning_line",new Vector3f(2,2,1),d->{
+                d.setDisplaySize(0,0);d.setInterpolationDuration(5);
+            });
+            warning();
         }
         void warning() {
-            // Samples come directly from the future collision path, including the return arc.
-            for (int step = 0; step <= HellTowerPaths.RIBBON_TICKS; step += 2) {
-                var point = point(paths.length / 2, step);
-                if (point == null) continue;
-                for (var connection : ring.state.effect.holder.getWatchingPlayers())
-                    ring.state.level.sendParticles(connection.player, WARNING, true, true,
-                            point.x, point.y, point.z, 1, 0, 0, 0, 0);
+            for(int i=0;i<warningPoints.length;i++)warningPoints[i]=point(0,i);
+            for(int i=0;i<warnings.length;i++){
+                var from=warningPoints[i];var to=warningPoints[i+1];var display=warnings[i];
+                if(from==null||to==null||from.distanceToSqr(to)<1e-8){display.setInvisible(true);continue;}
+                var delta=to.subtract(from);display.setInvisible(false);
+                display.setTranslation(from.lerp(to,.5).subtract(warningOrigin).toVector3f());
+                display.setScale(new Vector3f(2,2,(float)delta.length()));
+                display.setLeftRotation(new Quaternionf().rotationTo(new Vector3f(0,0,1),delta.normalize().toVector3f()));
+                display.startInterpolationIfDirty();
             }
+            warningEffect.tick((int)Math.max(0,ring.state.level.getGameTime()-starts+HellTowerPaths.TELEGRAPH_TICKS));
         }
         private Vec3 rawPoint(int rod, int tick) {
-            double t = tick / (double)HellTowerPaths.RIBBON_TICKS;
+            double t = sharedTicks>0?Math.clamp((tick-2.0*rod)/sharedTicks,0,1):tick/(double)HellTowerPaths.RIBBON_TICKS;
             double anchorWeight = 1 - Math.pow(Math.sin(Math.PI * t), 2);
             var delta = ring.state.owner.level() == ring.state.level
                     ? ring.state.owner.position().subtract(plannedOrigin) : Vec3.ZERO;
@@ -256,10 +292,14 @@ public final class HellTower {
         }
         @Override public boolean tick() {
             if (closed) return true;
-            if (ring.state.level.getGameTime() < starts) return false;
+            if (ring.state.level.getGameTime() < starts) {
+                if((starts-ring.state.level.getGameTime())%5==0)warning();
+                return false;
+            }
             if (tick >= HellTowerPaths.RIBBON_TICKS) return true;
             for (int i = 0; i < paths.length; i++) if (point(i, tick) == null || point(i, tick + 1) == null) return true;
             if (tick == 0) {
+                warningEffect.close();
                 for (int i = 0; i < displays.length; i++) {
                     displays[i] = detached.model("hell_tower_rod", new Vector3f(1.5f));
                     displays[i].setInterpolationDuration(1); displays[i].setDisplaySize(192, 96);
@@ -270,6 +310,7 @@ public final class HellTower {
                         SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2, 1);
             }
             tick++;
+            var anchor=point(0,tick);
             var bounds = new AABB(previousPoints[0], point(0, tick));
             for (int i = 1; i < paths.length; i++) bounds = bounds.minmax(new AABB(previousPoints[i], point(i, tick)));
             if (!HellTowerFireball.loaded(ring.state.level, bounds.inflate(1))) return true;
@@ -280,7 +321,7 @@ public final class HellTower {
                 var point = point(i, tick); var previous = previousPoints[i];
                 previousPoints[i] = point;
                 displays[i].setInterpolationDuration(point.y - previous.y > .5 ? 0 : 1);
-                displays[i].setTranslation(point.subtract(paths[0][0]).toVector3f());
+                displays[i].setTranslation(point.subtract(warningOrigin).toVector3f());
                 var delta = point.subtract(previous);
                 if (delta.lengthSqr() > 1e-8)
                     displays[i].setLeftRotation(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), delta.normalize().toVector3f()));
@@ -288,12 +329,12 @@ public final class HellTower {
                 hit(ring.state, source, previous, point, targets);
                 ring.state.level.sendParticles(ParticleTypes.FLAME, point.x, point.y, point.z, 1, 0, 0, 0, 0);
             }
-            detached.tick(tick); return false;
+            source.setPos(anchor);detached.tick(tick==1?0:tick); return false;
         }
         @Override public void close() {
             if (closed) return;
             closed = true;
-            detached.close();
+            detached.close();warningEffect.close();
             for (var rod : ring.rods) rod.display.setInvisible(false);
             ring.flight = null;
             // Rejoin a moving owner continuously rather than retaining stale pre-launch coordinates.
@@ -326,6 +367,7 @@ public final class HellTower {
         hit(state, null, from, to, targets);
     }
     private static void hit(State state, SmallFireball projectile, Vec3 from, Vec3 to, List<Entity> targets) {
+        if(projectile!=null)projectile.setPos(from);
         var source = projectile == null ? state.level.damageSources().mobProjectile(state.contactSource, state.owner)
                 : state.level.damageSources().mobProjectile(projectile, state.owner);
         for (var target : targets) {

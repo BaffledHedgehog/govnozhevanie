@@ -44,15 +44,20 @@ public final class NetherRoofMobsRenderClient implements ClientModInitializer {
                 mc.options.keyUse.setDown(true);
                 if(stageAge==0)mc.gameMode.useItem(mc.player,net.minecraft.world.InteractionHand.MAIN_HAND);
             }
-            if(++stageAge<(tower&&stage==6?105:tower&&(stage==4||stage==5)?6:25))return;
+            if(++stageAge<(tower&&stage==6?105:tower&&stage==2?12:tower&&(stage==4||stage==5)?6:25))return;
             if(tower&&stage==6){
                 if(!mc.player.isUsingItem()||mc.player.getUseItemRemainingTicks()<100000||mc.player.getMainHandItem().getCount()!=1||mc.player.getFoodData().getFoodLevel()<11)
                     throw new AssertionError("continuous chocolate use failed: using="+mc.player.isUsingItem()+", remaining="+mc.player.getUseItemRemainingTicks()+", hunger="+mc.player.getFoodData().getFoodLevel());
                 mc.options.keyUse.setDown(false);mc.gameMode.releaseUsingItem(mc.player);
             }
-            int displays=0,ghasts=0,endermen=0,hidden=0,blazes=0,fireballs=0;
+            int displays=0,ghasts=0,endermen=0,hidden=0,blazes=0,fireballs=0,redLaserSegments=0;
             for(Entity entity:mc.level.entitiesForRendering()){
-                if(entity instanceof Display.ItemDisplay)displays++;
+                if(entity instanceof Display.ItemDisplay display){
+                    displays++;
+                    var stack=display.itemRenderState()==null?net.minecraft.world.item.ItemStack.EMPTY:display.itemRenderState().itemStack();
+                    if(net.minecraft.resources.Identifier.fromNamespaceAndPath("govnoshevanie2","hell_tower_warning_line")
+                            .equals(stack.get(net.minecraft.core.component.DataComponents.ITEM_MODEL)))redLaserSegments++;
+                }
                 if(entity.getType()==net.minecraft.world.entity.EntityTypes.FIREBALL)fireballs++;
                 if(entity instanceof net.minecraft.world.entity.monster.Blaze)blazes++;
                 if(entity instanceof Ghast)ghasts++;
@@ -61,6 +66,10 @@ public final class NetherRoofMobsRenderClient implements ClientModInitializer {
             }
             var values=new LinkedHashMap<String,Object>();values.put("stage",stage);values.put("blazes",blazes);values.put("fireballs",fireballs);values.put("displays",displays);values.put("ghasts",ghasts);values.put("endermen",endermen);values.put("hidden_native_shells",hidden);
             if(tower&&stage==0&&(displays<14||displays>56||blazes!=2))throw new AssertionError("tower/nativeBlaze comparison "+values);
+            if(tower&&stage==2){
+                values.put("red_laser_segments",redLaserSegments);
+                if(redLaserSegments<1)throw new AssertionError("no segmented red ribbon warning on client "+values);
+            }
             if(tower&&(stage==4||stage==5)&&fireballs==0)throw new AssertionError("no airborne native fireball during warning capture "+values);
             if(!tower&&stage==0&&(displays<46||ghasts!=2||hidden!=1))throw new AssertionError("native/custom ghast display pairing "+values);
             if(!tower&&(stage==0||stage==6)) {

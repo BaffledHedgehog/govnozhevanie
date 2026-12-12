@@ -7,7 +7,7 @@
         "stage": 0,
         "blazes": 2,
         "fireballs": 0,
-        "displays": 34,
+        "displays": 28,
         "ghasts": 0,
         "endermen": 0,
         "hidden_native_shells": 0,
@@ -17,7 +17,7 @@
         "stage": 1,
         "blazes": 1,
         "fireballs": 0,
-        "displays": 33,
+        "displays": 28,
         "ghasts": 0,
         "endermen": 0,
         "hidden_native_shells": 0,
@@ -27,10 +27,11 @@
         "stage": 2,
         "blazes": 1,
         "fireballs": 0,
-        "displays": 39,
+        "displays": 93,
         "ghasts": 0,
         "endermen": 0,
         "hidden_native_shells": 0,
+        "red_laser_segments": 60,
         "frame": "hell-tower-warning.png"
       },
       {
@@ -47,7 +48,7 @@
         "stage": 4,
         "blazes": 1,
         "fireballs": 1,
-        "displays": 41,
+        "displays": 27,
         "ghasts": 0,
         "endermen": 0,
         "hidden_native_shells": 0,
@@ -57,7 +58,7 @@
         "stage": 5,
         "blazes": 1,
         "fireballs": 1,
-        "displays": 46,
+        "displays": 44,
         "ghasts": 0,
         "endermen": 0,
         "hidden_native_shells": 0,
@@ -87,9 +88,11 @@
   },
   "frames": [
     "validation/hell-tower-comparison-vanilla.png",
+    "validation/hell-tower-warning-vanilla.png",
+    "validation/hell-tower-ribbon-vanilla.png",
     "validation/hell-tower-fireball-vanilla.png"
   ],
   "fixture_restored": true,
   "world_and_ledger_saved": true,
-  "tested_mod_sha256": "da479e2ba9748f67b43cb39bc1173b0a179e5f9fc8c1ca37b1c25c95a8e37012"
+  "tested_mod_sha256": "98978576753defac7c43a2dc2238f126058a5cd7cb823ca90eee42cf2b5c5241"
 }

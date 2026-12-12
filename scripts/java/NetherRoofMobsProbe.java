@@ -65,7 +65,7 @@ public final class NetherRoofMobsProbe implements ModInitializer {
                 try { setupCombat(); combatPrepared=true; } catch(Throwable failure) { finish(failure); }
                 return;
             }
-            try { checkActualDrop(); checkNoPlayerSpawner(); checkHoleDamage(); checkNativeSpeed(); checkDarkstShoot(); checkSpawnSurfaceAndLight(); DarkstSpikeSpawnChecks.verify(nether,actor,checks::add); checkLiveSpawner(); finish(null); } catch (Throwable failure) { finish(failure); }
+            try { checkActualDrop(); checkNoPlayerSpawner(); checkHoleDamage(); checkNativeSpeed(); checkDarkstShoot(); checkLongRangeSight(); checkSpawnSurfaceAndLight(); DarkstSpikeSpawnChecks.verify(nether,actor,checks::add); checkLiveSpawner(); finish(null); } catch (Throwable failure) { finish(failure); }
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
             if (!done) finish(new AssertionError("Nether roof mobs probe stopped before completion"));
@@ -360,6 +360,91 @@ public final class NetherRoofMobsProbe implements ModInitializer {
                         &&(event.getType()==1015||event.getType()==1016)),
                 "Darkst charge and launch suppress native Ghast level-event sounds");
     }
+
+    private void checkLongRangeSight() {
+        int firstOwned=owned.size();
+        Vec3 oldPosition=actor.position(),oldVelocity=actor.getDeltaMovement();
+        var oldGameMode=actor.gameMode();
+        float oldHealth=actor.getHealth();int oldTickCount=actor.tickCount;
+        int oldInvulnerableTime=actor.getInvulnerableTime(),oldDamageCooldown=actor.damageCooldownTime;
+        long worldTime=nether.getGameTime();
+        try {
+            actor.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            actor.setHealth(100);actor.setInvulnerableTime(0);actor.damageCooldownTime=0;
+            for(int x=1499;x<=1582;x++)for(int y=169;y<=177;y++)for(int z=1498;z<=1502;z++) {
+                BlockPos pos=new BlockPos(x,y,z);oldBlocks.putIfAbsent(pos,nether.getBlockState(pos));
+                if(!nether.getBlockState(pos).isAir())nether.setBlock(pos,Blocks.AIR.defaultBlockState(),2);
+            }
+
+            actor.setPos(1580.5,170,1500.5);
+            Ghast darkst=own(EntityTypes.GHAST.create(nether,EntitySpawnReason.COMMAND));
+            Darkst.markNatural(darkst);darkst.setPos(1500.5,170,1500.5);Darkst.prepareTracking(darkst);
+            nether.addFreshEntity(darkst);Darkst.prepareTracking(darkst);
+            require(darkst.getAttributeValue(Attributes.FOLLOW_RANGE)==512.0,
+                    "Darkst uses native 512-block follow range");
+            require(darkst.hasLineOfSight(actor),"Darkst sees a clear player at 80 blocks");
+            var targetGoals=((dev.govnoshevanie2.mixin.MobTargetGoalsAccess)darkst).gv2$targetGoals();
+            for(int i=0;i<40&&darkst.getTarget()!=actor;i++)targetGoals.tick();
+            require(darkst.getTarget()==actor,"native Ghast target goal acquires a visible player beyond 64 blocks");
+            int holesBefore=DarkstBlackHoles.activeCount(nether);
+            for(int i=0;i<24;i++)darkst.getGoalSelector().tick();
+            require(DarkstBlackHoles.activeCount(nether)>holesBefore,
+                    "native Darkst fireball goal emits a black hole at 80 visible blocks");
+
+            for(int y=168;y<=178;y++)for(int z=1497;z<=1503;z++) {
+                BlockPos pos=new BlockPos(1540,y,z);oldBlocks.putIfAbsent(pos,nether.getBlockState(pos));
+                nether.setBlock(pos,Blocks.OBSIDIAN.defaultBlockState(),2);
+            }
+            Ghast blocked=own(EntityTypes.GHAST.create(nether,EntitySpawnReason.COMMAND));
+            Darkst.markNatural(blocked);blocked.setPos(1500.5,170,1500.5);Darkst.prepareTracking(blocked);
+            nether.addFreshEntity(blocked);Darkst.prepareTracking(blocked);blocked.setTarget(actor);
+            blocked.getSensing().tick();
+            require(!blocked.hasLineOfSight(actor),"Darkst sight rejects a solid wall after clearing its sensing cache");
+            holesBefore=DarkstBlackHoles.activeCount(nether);
+            for(int i=0;i<24;i++)blocked.getGoalSelector().tick();
+            require(DarkstBlackHoles.activeCount(nether)==holesBefore,
+                    "native Darkst fireball goal does not emit through a solid wall");
+
+            for(int y=168;y<=178;y++)for(int z=1497;z<=1503;z++)
+                nether.setBlock(new BlockPos(1540,y,z),Blocks.AIR.defaultBlockState(),2);
+            Ghast ordinary=own(EntityTypes.GHAST.create(nether,EntitySpawnReason.COMMAND));
+            ordinary.setPos(1500.5,170,1500.5);Darkst.prepareTracking(ordinary);nether.addFreshEntity(ordinary);
+            ordinary.setTarget(actor);ordinary.getSensing().tick();
+            holesBefore=DarkstBlackHoles.activeCount(nether);
+            for(int i=0;i<24;i++)ordinary.getGoalSelector().tick();
+            require(DarkstBlackHoles.activeCount(nether)==holesBefore && !ordinary.isCharging(),
+                    "ordinary Ghast retains its native 64-block firing cap");
+
+            var tower=own(EntityTypes.BLAZE.create(nether,EntitySpawnReason.COMMAND));
+            HellTower.markNatural((net.minecraft.world.entity.monster.Blaze)tower);
+            tower.setPos(1500.5,170,1500.5);
+            actor.setPos(1580.5,170,1500.5);
+            require(RoofMobSight.canSee((net.minecraft.world.entity.LivingEntity)tower,actor),
+                    "shared roof sight accepts a visible HellTower target at 80 blocks");
+            var distant=own(EntityTypes.COW.create(nether,EntitySpawnReason.COMMAND));
+            distant.setPos(2013.5,170,1500.5);
+            require(!RoofMobSight.canSee((net.minecraft.world.entity.LivingEntity)tower,distant),
+                    "shared roof sight rejects a target 513 blocks away");
+
+            var unloadedTower=own(EntityTypes.BLAZE.create(nether,EntitySpawnReason.COMMAND));
+            HellTower.markNatural((net.minecraft.world.entity.monster.Blaze)unloadedTower);
+            unloadedTower.setPos(2000.5,170,1500.5);
+            var unloadedTarget=own(EntityTypes.COW.create(nether,EntitySpawnReason.COMMAND));
+            unloadedTarget.setPos(2080.5,170,1500.5);
+            boolean corridorWasMissing=nether.getChunkSource().getChunkNow(128,1500>>4)==null;
+            require(!RoofMobSight.canSee((net.minecraft.world.entity.LivingEntity)unloadedTower,unloadedTarget),
+                    "shared roof sight treats an unloaded corridor as blocked");
+            if(corridorWasMissing)require(nether.getChunkSource().getChunkNow(128,1500>>4)==null,
+                    "sight check does not load a missing corridor chunk");
+        } finally {
+            for(int i=firstOwned;i<owned.size();i++)owned.get(i).discard();
+            actor.setPos(oldPosition);actor.setDeltaMovement(oldVelocity);actor.setGameMode(oldGameMode);
+            actor.setHealth(oldHealth);actor.tickCount=oldTickCount;
+            actor.setInvulnerableTime(oldInvulnerableTime);actor.damageCooldownTime=oldDamageCooldown;
+        }
+        require(nether.getGameTime()==worldTime,"long-range sight probe preserves world time");
+    }
+
     private void checkHoleDamage() {
         double x=1500.5,y=160,z=1500.5;
         Ghast caster=own(EntityTypes.GHAST.create(nether,EntitySpawnReason.COMMAND));Darkst.markNatural(caster);caster.setPos(x,y,z);

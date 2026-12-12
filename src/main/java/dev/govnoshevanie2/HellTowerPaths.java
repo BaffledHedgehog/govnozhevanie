@@ -17,11 +17,37 @@ final class HellTowerPaths {
     }
 
     static Vec3 ribbon(Vec3 start, Vec3 end, Vec3 target, double t, double bend) {
-        var axis = target.subtract(start).multiply(1, 0, 1).normalize();
-        var side = new Vec3(-axis.z, 0, axis.x);
-        double reach = Math.pow(Math.sin(Math.PI * t), 2);
-        return start.lerp(end, t).add(target.subtract(start.lerp(end, .5)).scale(reach))
-                .add(side.scale(Math.sin(Math.PI * 2 * t) * Math.sin(Math.PI * t) * bend))
-                .add(0, Math.sin(Math.PI * t) * Math.sin(Math.PI * 2 * t) * 3, 0);
+        return ribbon(start, end, target, t, bend, 1, 0);
+    }
+
+    static Vec3 ribbon(Vec3 start, Vec3 end, Vec3 target, double t, double bend,
+                       double windupScale, double roll) {
+        t = Math.max(0, Math.min(1, t));
+        if (t == 0) return start;
+        if (t == 1) return end;
+        if (t == .5) return target;
+
+        var midpoint = start.lerp(end, .5);
+        var towardTarget = target.subtract(midpoint);
+        double axisLengthSquared = towardTarget.lengthSqr();
+        var axis = axisLengthSquared > 1.0e-12 && Double.isFinite(axisLengthSquared)
+                ? towardTarget.scale(1 / Math.sqrt(axisLengthSquared))
+                : new Vec3(0, 1, 0);
+
+        var side = axis.cross(new Vec3(0, 1, 0));
+        double sideLengthSquared = side.lengthSqr();
+        if (!(sideLengthSquared > 1.0e-12) || !Double.isFinite(sideLengthSquared)) {
+            side = new Vec3(1, 0, 0);
+        } else {
+            side = side.scale(1 / Math.sqrt(sideLengthSquared));
+        }
+        var up = axis.cross(side);
+
+        double arc = Math.sin(Math.PI * t);
+        double reach = arc * arc;
+        double phase = Math.PI * 2 * t + roll;
+        double radius = bend * windupScale * Math.sin(Math.PI * 2 * t) * arc;
+        var radial = side.scale(Math.cos(phase)).add(up.scale(Math.sin(phase)));
+        return start.lerp(end, t).add(towardTarget.scale(reach)).add(radial.scale(radius));
     }
 }

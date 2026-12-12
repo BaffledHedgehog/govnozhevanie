@@ -129,12 +129,13 @@ if hell_tower:
     missing=sum(r>180 and b>180 and g<50 for x in range(398,435) for y in range(328,348) for r,g,b in (material.getpixel((x,y)),))
     assert missing==0, 'materials show a missing texture'
     assert result['captures'][4]['fireballs']>=1, 'fireball warning was captured after impact'
+    assert result['captures'][2].get('red_laser_segments',0)>0, 'segmented red ribbon warning is absent'
     fire=Image.open(WORK/'game/screenshots/hell-tower-fireball.png').convert('RGB')
     orange=sum(r>180 and r>b+40 and g>b+20 and g>r*.3 for x in range(430,560) for y in range(295,327) for r,g,b in (fire.getpixel((x,y)),))
     assert orange>=15, 'impact warning is absent or not orange'
     shots=WORK/'game/screenshots';saved=[]
     suffix='-vanilla' if '--vanilla-renderer' in sys.argv else ''
-    keep={'hell-tower-comparison.png','hell-tower-fireball.png'} if suffix else {'hell-tower-comparison.png','hell-tower-close.png','hell-tower-warning.png','hell-tower-ribbon.png','hell-tower-fireball.png','hell-tower-materials.png','hell-tower-chocolate-use.png'}
+    keep={'hell-tower-comparison.png','hell-tower-warning.png','hell-tower-ribbon.png','hell-tower-fireball.png'} if suffix else {'hell-tower-comparison.png','hell-tower-close.png','hell-tower-warning.png','hell-tower-ribbon.png','hell-tower-fireball.png','hell-tower-materials.png','hell-tower-chocolate-use.png'}
     for frame in result['captures']:
         name=frame['frame']
         if name in keep:

@@ -473,6 +473,14 @@ Darkst voices, charge and shooting use sixteen half-speed, ring-modulated clips;
 native Ghast charge/shoot level events are replaced as well as entity voices.
 Hell Tower volleys start 200 ticks apart, with three shots spaced 21 ticks apart.
 Fireball travel takes twice its former duration; warnings follow the same path clock.
+Each of the seven rings has an independent 5-25 second attack timer. Its rods
+follow one shared, staggered three-dimensional ribbon with a random 10-60%
+larger windup. Translucent red laser segments telegraph the path for two seconds;
+fireball volleys run independently and may overlap ribbon attacks.
+Hell Towers and Darksts acquire and attack visible targets within 512 blocks.
+Walls and unloaded chunks block sight without triggering chunk loads. Emitted
+projectiles remain independent after sight or the owner is lost. Towers approach
+faster with native flight control, continue facing the target, and do not retreat.
 
 
 With `keepInventory` disabled, native player death drops (inventory, equipment, cursor, crafting contents and vanilla death XP) go into an invulnerable native mannequin corpse. Right-clicking releases that loot once with vanilla item scatter. `keepInventory` retains normal vanilla behavior. Corpses use the player's profile and a lying pose, fall normally, and reject damage, `/kill` and vanilla void destruction.

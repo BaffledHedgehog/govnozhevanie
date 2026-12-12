@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Ghast;
 
 /** Forced-only roof ghast variant; the native Ghast retains movement, goals, and sounds. */
@@ -29,6 +30,7 @@ public final class Darkst {
     public static void prepareTracking(Entity entity) {
         if (!(entity instanceof Ghast ghast) || !VARIANT.select(ghast, false)) return;
         VARIANT.health(ghast, 800);
+        ghast.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(512);
         NetherRoofMobs.clearGeneratedName(ghast);
         if (!(PolymerEntity.get(ghast) instanceof DarkstPresentation))
             PolymerEntityUtils.setPolymerEntity(ghast, new DarkstPresentation(ghast));

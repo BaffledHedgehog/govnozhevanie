@@ -246,6 +246,18 @@
     "native Ghast charge goal fires a Darkst black hole instead of a vanilla fireball",
     "all six Darkst voices and both native fireball-goal events play processed recordings: [govnoshevanie2:entity.darkst.ambient, govnoshevanie2:entity.darkst.hurt, govnoshevanie2:entity.darkst.death, govnoshevanie2:entity.darkst.scream, govnoshevanie2:entity.darkst.shoot, govnoshevanie2:entity.darkst.warn, govnoshevanie2:entity.darkst.warn, govnoshevanie2:entity.darkst.shoot]",
     "Darkst charge and launch suppress native Ghast level-event sounds",
+    "Darkst uses native 512-block follow range",
+    "Darkst sees a clear player at 80 blocks",
+    "native Ghast target goal acquires a visible player beyond 64 blocks",
+    "native Darkst fireball goal emits a black hole at 80 visible blocks",
+    "Darkst sight rejects a solid wall after clearing its sensing cache",
+    "native Darkst fireball goal does not emit through a solid wall",
+    "ordinary Ghast retains its native 64-block firing cap",
+    "shared roof sight accepts a visible HellTower target at 80 blocks",
+    "shared roof sight rejects a target 513 blocks away",
+    "shared roof sight treats an unloaded corridor as blocked",
+    "sight check does not load a missing corridor chunk",
+    "long-range sight probe preserves world time",
     "roof spawns follow the actual bedrock surface above the former fixed height",
     "bedrock permits natural roof spawning at light three",
     "light four suppresses both ground and flying roof variants",
@@ -262,6 +274,6 @@
     "roof controller respects local caps (8,3,1)",
     "creative roof viewers also activate natural spawns without becoming hostile targets"
   ],
-  "tested_mod_sha256": "c5e3b7743940cf97e76b73e528065b9ef67a94402eaef7c0e601df0f581098fa",
+  "tested_mod_sha256": "98978576753defac7c43a2dc2238f126058a5cd7cb823ca90eee42cf2b5c5241",
   "world_and_ledger_saved": true
 }

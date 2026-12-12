@@ -20,21 +20,23 @@ import java.util.List;
 final class WorldEffect implements AutoCloseable {
     final ElementHolder holder = new ElementHolder();
     private final ServerLevel level;
-    private final ChunkPos chunk;
-    private final net.minecraft.world.entity.Entity owner;
+    private final java.util.function.Supplier<Vec3> trackingCenter;
 
     WorldEffect(ServerLevel level, Vec3 center) {
-        this(level,center,null);
+        this(level,center,null,()->center);
     }
 
     WorldEffect(net.minecraft.world.entity.Entity owner){
-        this((ServerLevel)owner.level(),owner.position(),owner);
+        this((ServerLevel)owner.level(),owner.position(),owner,owner::position);
     }
 
-    private WorldEffect(ServerLevel level,Vec3 center,net.minecraft.world.entity.Entity owner){
+    WorldEffect(ServerLevel level,Vec3 center,java.util.function.Supplier<Vec3> trackingCenter){
+        this(level,center,null,trackingCenter);
+    }
+
+    private WorldEffect(ServerLevel level,Vec3 center,net.minecraft.world.entity.Entity owner,java.util.function.Supplier<Vec3> trackingCenter){
         this.level = level;
-        this.owner=owner;
-        this.chunk = ChunkPos.containing(BlockPos.containing(center));
+        this.trackingCenter=trackingCenter;
         new ManualAttachment(holder, level, owner==null?()->center:owner::position);
     }
 
@@ -64,7 +66,7 @@ final class WorldEffect implements AutoCloseable {
     }
 
     private void viewers() {
-        var players = PlayerLookup.tracking(level, owner==null?chunk:ChunkPos.containing(owner.blockPosition()));
+        var players = PlayerLookup.tracking(level, ChunkPos.containing(BlockPos.containing(trackingCenter.get())));
         for (var connection : List.copyOf(holder.getWatchingPlayers()))
             if (!players.contains(connection.player)) holder.stopWatching(connection);
         for (var player : players) holder.startWatching(player);

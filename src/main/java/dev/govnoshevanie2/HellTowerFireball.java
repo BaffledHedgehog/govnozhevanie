@@ -50,7 +50,8 @@ final class HellTowerFireball implements WorldAttacks.Effect {
     private HellTowerFireball(Blaze owner, List<Vec3> path, Vec3 surface) {
         this.owner = owner; level = (ServerLevel)owner.level(); this.path = path;
         source = new LargeFireball(level, owner, Vec3.ZERO, (int)POWER);
-        projectileEffect = new WorldEffect(level, path.getFirst());
+        source.setPos(path.getFirst());
+        projectileEffect = new WorldEffect(level,path.getFirst(),source::position);
         projectile = new SimpleEntityElement(EntityTypes.FIREBALL);
         projectile.setNoGravity(true);
         projectileEffect.holder.addElement(projectile);
@@ -111,6 +112,7 @@ final class HellTowerFireball implements WorldAttacks.Effect {
         var collision = level.clip(new ClipContext(from, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
         boolean impact = collision.getType() != HitResult.Type.MISS || age == path.size() - 1;
         var point = collision.getType() == HitResult.Type.MISS ? next : collision.getLocation();
+        source.setPos(point);
         projectile.setOffset(point.subtract(path.getFirst()));
         charge.setItem(FRAMES[Math.min(31, age * 32 / (path.size() - 1))]);
         projectileEffect.tick(age); warningEffect.tick(age);

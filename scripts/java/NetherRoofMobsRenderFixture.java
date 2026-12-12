@@ -72,7 +72,7 @@ public final class NetherRoofMobsRenderFixture implements ModInitializer {
                 int wanted=Integer.parseInt(Files.readString(request).trim());
                 if(wanted!=stage){ setup(wanted);stage=wanted;stageAge=0; }
                 if(beam!=null)beam.update(new Vec3(-5,201.6,12),new Vec3(5,201.6,12));
-                if(++stageAge==(tower&&stage==3?50:12))Files.writeString(work.resolve("stage-active.json"),"{\"stage\":"+stage+"}");
+                if(++stageAge==(tower&&stage==3?50:tower&&stage==2?6:12))Files.writeString(work.resolve("stage-active.json"),"{\"stage\":"+stage+"}");
             } catch(Throwable failure){failure.printStackTrace();try{Files.writeString(work.resolve("server-result.json"),new GsonBuilder().create().toJson(Map.of("error",failure.toString())));}catch(Exception ignored){}}
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> cleanup());

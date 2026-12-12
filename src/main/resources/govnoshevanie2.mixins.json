@@ -12,6 +12,7 @@
     "DarkstSoundMixin",
     "RoofMobProjectileMixin",
     "DarkstGhastFireballMixin",
+    "RoofMobSightMixin",
     "HellTowerBlazeMixin",
     "NetherRoofTeleportMixin",
     "PhantomMiningInputMixin",
