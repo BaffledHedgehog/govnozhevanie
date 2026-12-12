@@ -61,6 +61,7 @@ public final class HopperPickupProbe implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPING.register(server->{if(!done)finish(new AssertionError("early stop"));});
     }
     private void setup(){
+        HopperEnhancerPendingChecks.verify(level,this::check);
         previousItems=level.getEntitiesOfClass(ItemEntity.class,AREA).stream().map(ItemEntity::getUUID).collect(Collectors.toSet());
         for(var pos:List.of(AIR,BUSY,LOCKED,ORDINARY,PARTIAL,FULL)){
             put(pos,Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING,Direction.EAST)
@@ -142,7 +143,7 @@ public final class HopperPickupProbe implements ModInitializer {
             if(level!=null&&!wasForced)level.setChunkForced(0,0,false);
             var report=new LinkedHashMap<String,Object>();report.put("status",failures.isEmpty()?"PASS":"FAIL");
             report.put("checks",checks);report.put("failures",failures);
-            Files.writeString(Path.of(System.getProperty("gv2.hopperResult")),new Gson().toJson(report));
+            Files.writeString(Path.of(System.getProperty("gv2.hopperResult",System.getProperty("gv2.edgeReport"))),new Gson().toJson(report));
         }catch(Exception e){e.printStackTrace();}
     }
 }

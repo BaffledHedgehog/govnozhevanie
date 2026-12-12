@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "crash_source": "HopperEnhancers pending visual initialization",
+  "exception": "java.util.ConcurrentModificationException",
+  "cause": "A nested block-entity load appended to ArrayList while its iterator was removing a completed entry.",
+  "fix": "Deque with fixed initial batch size; nested loads and missing-chunk retries wait for the next tick.",
+  "full_offline_build": true,
+  "native_checks": 18,
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "91b57d377aab1bee0a3f6b3ccf0e53e04e69ed28ab5cd0821f61a0fdfa1be075"
+}

@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "checks": [
+    "reentrant block-entity load cannot invalidate the batch or run newly queued work early",
+    "hopper queued during processing survives until the next batch",
+    "completed pending work is removed exactly once",
+    "retry fixture begins in an unloaded chunk",
+    "unavailable enhanced hopper is retried once per batch without spinning",
+    "retrying hopper and newly loaded hopper are both retained",
+    "visual retry never loads the absent chunk",
+    "removed hopper leaves no persistent retry work",
+    "collision collects the whole stack immediately after this tick's output transfer",
+    "repeated collision with a collected entity cannot duplicate its stack",
+    "pickup does not perform an extra output transfer",
+    "ordinary hopper retains its native cooldown",
+    "redstone-disabled enhanced hopper does not collect",
+    "removing redstone lock permits immediate whole-stack intake",
+    "partial pickup preserves the exact remainder without duplicates",
+    "incompatible item components are never merged",
+    "full hopper leaves the item entity intact",
+    "idle enhanced hopper collects a fresh 64-item entity in the first native world tick"
+  ],
+  "failures": [],
+  "tested_mod_sha256": "91b57d377aab1bee0a3f6b3ccf0e53e04e69ed28ab5cd0821f61a0fdfa1be075",
+  "world_and_ledger_saved": true
+}

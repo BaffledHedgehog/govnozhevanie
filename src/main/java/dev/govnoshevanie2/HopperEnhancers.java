@@ -17,36 +17,40 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.IdentityHashMap;
 
 /** One static Polymer display per upgrade; only load/unload/install events manage its lifetime. */
 public final class HopperEnhancers {
     static final AttachmentType<ElementHolder> VISUAL = AttachmentRegistry.create(Govnoshevanie2.id("hopper_enhancer_visual"));
-    private static final IdentityHashMap<ServerLevel, ArrayList<HopperBlockEntity>> PENDING = new IdentityHashMap<>();
+    private static final IdentityHashMap<ServerLevel, ArrayDeque<HopperBlockEntity>> PENDING = new IdentityHashMap<>();
     private HopperEnhancers() {}
     public static void initialize() {
         ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((entity, level) -> {
             if (PhantomTerrainSampler.isIsolated(level)) return;
             // Chunk integration and attachment restoration may not have completed inside this callback.
             if (entity instanceof HopperBlockEntity hopper)
-                PENDING.computeIfAbsent(level, ignored -> new ArrayList<>()).add(hopper);
+                PENDING.computeIfAbsent(level, ignored -> new ArrayDeque<>()).addLast(hopper);
         });
         ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((entity, level) -> {
             if (PhantomTerrainSampler.isIsolated(level)) return;
             if (entity instanceof HopperBlockEntity hopper) hide(hopper);
         });
-        ServerTickEvents.END_LEVEL_TICK.register(level -> {
-            var pending = PENDING.get(level);
-            if (pending == null) return;
-            var iterator = pending.iterator();
-            while (iterator.hasNext()) {
-                var hopper = iterator.next();
-                if (hopper.isRemoved() || !enhanced(hopper) || show(hopper, level)) iterator.remove();
-            }
-            if (pending.isEmpty()) PENDING.remove(level);
-        });
+        ServerTickEvents.END_LEVEL_TICK.register(HopperEnhancers::processPending);
         ServerLevelEvents.UNLOAD.register((server, level) -> PENDING.remove(level));
+    }
+    static void processPending(ServerLevel level) {
+        var pending = PENDING.get(level);
+        if (pending == null) return;
+        // Creating a Polymer attachment can integrate another chunk and enqueue
+        // more hoppers reentrantly. Consume only this tick's original batch.
+        int remaining = pending.size();
+        while (remaining-- > 0) {
+            var hopper = pending.removeFirst();
+            if (!hopper.isRemoved() && enhanced(hopper) && !show(hopper, level))
+                pending.addLast(hopper);
+        }
+        if (pending.isEmpty()) PENDING.remove(level);
     }
     public static boolean enhanced(HopperBlockEntity hopper) {
         return Boolean.TRUE.equals(((AttachmentTarget) hopper).getAttached(HopperEnhancerItem.ENHANCED));
