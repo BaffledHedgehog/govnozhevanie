@@ -1,0 +1,110 @@
+{
+  "source": "src\\main\\resources\\assets\\govnoshevanie2\\sounds\\dimlaser_all.ogg",
+  "source_sample_rate_hz": 48000,
+  "source_channels": 1,
+  "source_decoded_samples": 633116,
+  "source_duration_seconds": 13.189916666666667,
+  "phase_boundaries_seconds": {
+    "intro_end": 2.21,
+    "loop_source_start": 2.06,
+    "stable_bed_to_shutdown": 11.06
+  },
+  "analysis": "10 ms RMS and spectrogram show a high-frequency opening attack ending near 1.8 s, steady texture from 2.0 s, and rising shutdown burst from about 11.2 s followed by decay. Intro ends at 2.21 s; loop starts at 2.06 s, and their overlap reuses source samples 2.06-2.21 s. Loop end is at 11.06 s, ahead of the shutdown rise.",
+  "loop_strategy": "Loop source bed runs 2.06-11.06 s, exactly 9.0 s / 180 ticks. Complementary 150 ms cosine tail fade and sine head fade are baked in for packet resend; effective hop is 8.85 s (177 ticks). Validation sums decoded Vorbis streams for repeated loops at nominal and plus/minus 50 ms hop jitter.",
+  "intro_loop_transition_simulation": {
+    "intro_duration_ms": 2210.0,
+    "loop_start_time_seconds": 2.06,
+    "overlap_seconds": 0.15,
+    "phase_aligned_source_interval_seconds": [
+      2.06,
+      2.21
+    ],
+    "decoded_overlap_rms_dbfs": -20.57751701140415,
+    "loop_interior_rms_dbfs": -20.913937018844106,
+    "decoded_overlap_peak_dbfs": -5.1047079312752714,
+    "boundary_sample_jump": 0.01617431640625,
+    "boundary_derivative_mismatch": 0.069244384765625,
+    "intro_fade": "1 - sin(theta), complementary to loop-head sin(theta)",
+    "source_interval_rms_dbfs": -20.216680361542146,
+    "overlap_vs_source_interval_db": -0.36083664986200503
+  },
+  "assets": {
+    "dimlaser_start.ogg": {
+      "source_pcm_samples": 106080,
+      "source_duration_seconds": 2.21,
+      "decoded_vorbis_samples": 106080,
+      "decoded_vorbis_duration_seconds": 2.21,
+      "codec": "vorbis",
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "peak_abs": 0.8173828125,
+      "rms_dbfs": -16.028813843924734
+    },
+    "dimlaser_loop.ogg": {
+      "source_pcm_samples": 432000,
+      "source_duration_seconds": 9.0,
+      "decoded_vorbis_samples": 432000,
+      "decoded_vorbis_duration_seconds": 9.0,
+      "codec": "vorbis",
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "peak_abs": 0.6695556640625,
+      "rms_dbfs": -20.979711746108812,
+      "loop_duration_ticks": 180,
+      "runtime_resend_overlap_samples": 7200,
+      "runtime_resend_overlap_seconds": 0.15,
+      "effective_hop_seconds": 8.85,
+      "effective_hop_ticks": 177.0,
+      "decoded_nominal_overlap_rms_dbfs": -20.526556182810324,
+      "decoded_loop_interior_rms_dbfs": -20.913937018844106,
+      "decoded_nominal_overlap_peak_dbfs": -6.608360290520404,
+      "nominal_repeat_boundary_sample_jump": 0.0146484375,
+      "nominal_repeat_boundary_derivative_mismatch": 0.003875732421875,
+      "nominal_repeat_median_adjacent_sample_delta": 0.032928466796875,
+      "loop_fades": "150 ms cosine tail fade-out / sine head fade-in baked in; two loop packets sum during resend overlap",
+      "jitter_overlap_simulation": {
+        "early_50ms": {
+          "hop_seconds": 8.8,
+          "interior_median_rms_dbfs": -21.17855556004257,
+          "boundary_neighborhood_rms_dbfs_min": -22.069361139609356,
+          "boundary_neighborhood_rms_dbfs_max": -18.26410749127558,
+          "boundary_neighborhood_p05_dbfs": -21.890520706183302,
+          "boundary_neighborhood_p95_dbfs": -18.43048850813063,
+          "boundary_vs_interior_min_db": -0.8908055795667842,
+          "boundary_vs_interior_max_db": 2.9144480687669905
+        },
+        "nominal": {
+          "hop_seconds": 8.85,
+          "interior_median_rms_dbfs": -21.17855556004257,
+          "boundary_neighborhood_rms_dbfs_min": -22.72156620163129,
+          "boundary_neighborhood_rms_dbfs_max": -19.052271864863034,
+          "boundary_neighborhood_p05_dbfs": -22.46073744920247,
+          "boundary_neighborhood_p95_dbfs": -19.154013601002337,
+          "boundary_vs_interior_min_db": -1.5430106415887188,
+          "boundary_vs_interior_max_db": 2.126283695179538
+        },
+        "late_50ms": {
+          "hop_seconds": 8.9,
+          "interior_median_rms_dbfs": -21.17855556004257,
+          "boundary_neighborhood_rms_dbfs_min": -23.274544547177335,
+          "boundary_neighborhood_rms_dbfs_max": -19.376437698206146,
+          "boundary_neighborhood_p05_dbfs": -22.984643529012647,
+          "boundary_neighborhood_p95_dbfs": -19.609574453975995,
+          "boundary_vs_interior_min_db": -2.0959889871347634,
+          "boundary_vs_interior_max_db": 1.8021178618364253
+        }
+      }
+    },
+    "dimlaser_stop.ogg": {
+      "source_pcm_samples": 102236,
+      "source_duration_seconds": 2.1299166666666665,
+      "decoded_vorbis_samples": 102236,
+      "decoded_vorbis_duration_seconds": 2.1299166666666665,
+      "codec": "vorbis",
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "peak_abs": 0.718719482421875,
+      "rms_dbfs": -17.771574332167212
+    }
+  }
+}

@@ -272,6 +272,18 @@
       "govnoshevanie2:inverman/stare"
     ]
   },
+  "dimlaser_start": {
+    "subtitle": "subtitles.govnoshevanie2.dimlaser_start",
+    "sounds": [{"name": "govnoshevanie2:dimlaser_start", "preload": true}]
+  },
+  "dimlaser_loop": {
+    "subtitle": "subtitles.govnoshevanie2.dimlaser_loop",
+    "sounds": [{"name": "govnoshevanie2:dimlaser_loop", "preload": true}]
+  },
+  "dimlaser_stop": {
+    "subtitle": "subtitles.govnoshevanie2.dimlaser_stop",
+    "sounds": [{"name": "govnoshevanie2:dimlaser_stop", "preload": true}]
+  },
   "entity.inverman.teleport": {
     "subtitle": "subtitles.govnoshevanie2.inverman.teleport",
     "sounds": [

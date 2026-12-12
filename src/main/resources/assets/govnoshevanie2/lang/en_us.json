@@ -1521,5 +1521,8 @@
   "subtitles.govnoshevanie2.inverman.hurt": "Inverman hurts",
   "subtitles.govnoshevanie2.inverman.scream": "Inverman screams",
   "subtitles.govnoshevanie2.inverman.stare": "Inverman notices a stare",
-  "subtitles.govnoshevanie2.inverman.teleport": "Inverman teleports"
+  "subtitles.govnoshevanie2.inverman.teleport": "Inverman teleports",
+  "subtitles.govnoshevanie2.dimlaser_start": "Scanner powers on",
+  "subtitles.govnoshevanie2.dimlaser_loop": "Scanner hums",
+  "subtitles.govnoshevanie2.dimlaser_stop": "Scanner powers off"
 }

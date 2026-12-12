@@ -1521,5 +1521,8 @@
   "subtitles.govnoshevanie2.inverman.hurt": "Инвермен ранен",
   "subtitles.govnoshevanie2.inverman.scream": "Инвермен кричит",
   "subtitles.govnoshevanie2.inverman.stare": "Инвермен заметил взгляд",
-  "subtitles.govnoshevanie2.inverman.teleport": "Инвермен телепортируется"
+  "subtitles.govnoshevanie2.inverman.teleport": "Инвермен телепортируется",
+  "subtitles.govnoshevanie2.dimlaser_start": "Сканер запускается",
+  "subtitles.govnoshevanie2.dimlaser_loop": "Сканер работает",
+  "subtitles.govnoshevanie2.dimlaser_stop": "Сканер выключается"
 }

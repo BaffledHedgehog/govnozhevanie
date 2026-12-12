@@ -299,6 +299,9 @@ public final class Content {
     public static final SoundEvent INVERMAN_SCREAM = sound("entity.inverman.scream");
     public static final SoundEvent INVERMAN_STARE = sound("entity.inverman.stare");
     public static final SoundEvent INVERMAN_TELEPORT = sound("entity.inverman.teleport");
+    public static final SoundEvent DIMLASER_START = sound("dimlaser_start");
+    public static final SoundEvent DIMLASER_LOOP = sound("dimlaser_loop");
+    public static final SoundEvent DIMLASER_STOP = sound("dimlaser_stop");
     private Content() {}
     public static void initialize() {
         // The vanilla client predicts NoteBlock (wood) sounds for our allocated model state.

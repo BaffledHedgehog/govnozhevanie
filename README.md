@@ -412,6 +412,10 @@ Players above the Nether roof are returned below it to a safe floor, preferring 
 The dimensional vulnerability sensor costs 1,488 energy per successful Nether tick
 and points to the nearest seeded roof shaft with a black core and a white bloom.
 Its recipe book is sold by the master-level lost engineer for 1-2 prepared foods.
+Powered sensors play a 2.21-second startup, then a 9-second work loop with a
+150 ms overlap and baked matching fades; losing power or removing the block
+stops that voice and plays the 2.13-second shutdown. Re-entering hearing range
+resumes the running loop, and nearby sensors share one closest voice per listener.
 Existing engineers gain the offer when their trades refresh. One 1x1 shaft clears Y123 through the build limit per 4096x4096 cell
 (64 region files). A dedicated seed salt makes the candidate independent of engineer
 houses; current and legacy house footprints are excluded. Existing chunks receive the

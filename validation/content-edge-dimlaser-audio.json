@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "checks": [
+    "fixture leaves existing block entities untouched",
+    "unpowered sensors remain silent",
+    "powered sensor plays one intro before its loop",
+    "intro does not repeat while power is stable",
+    "first loop waits for the intro overlap point",
+    "repeat arrives inside the 150ms overlap before the 9s clip ends: 8850ms",
+    "power loss cancels intro and loop and plays shutdown once",
+    "inactive sensor sends no delayed loop or repeated shutdown",
+    "restart begins a new intro and cancels the previous shutdown tail",
+    "power loss during startup plays shutdown",
+    "aborted startup cannot start a late loop",
+    "two nearby sensors use one closest startup voice per listener",
+    "walking away stops playback without a false machine shutdown",
+    "returning near a running sensor resumes its loop without replaying startup",
+    "stopping the closest sensor hands audio to the other powered sensor immediately",
+    "last active sensor shuts down cleanly",
+    "block-removal fixture is in startup",
+    "removing the sensor cancels startup and leaves no running loop"
+  ],
+  "loop_repeats": 5,
+  "phase": 16,
+  "tested_mod_sha256": "c882c9ee7a8e37bf7b243bd9058e1aff5b1f724aaf93de97e0e8b4283b2fda5d",
+  "world_and_ledger_saved": true
+}
