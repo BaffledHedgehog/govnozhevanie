@@ -19,6 +19,24 @@
 Это обычные полные блоки без block entity и display-сущностей;
 их обслуживает существующий список работающих конвейеров цепи.
 
+## Railway charger
+
+`railway_charger` is a full cube emitting redstone strength 15 without electricity.
+Its immediately unlocked recipe is `232/212/222`: copper ingot (1), redstone
+block (2), powered rail (3). A charger touching powered rails permanently powers
+their connected line, following rail direction and slopes without a distance limit.
+Ordinary rails do not carry the charge across gaps. Breaking a line or removing
+its last charger clears the disconnected section's special power; native redstone
+still works normally.
+
+Rail positions, shapes and charged flags are saved per dimension. Topology changes
+enqueue bounded component walks; idle lines have no scanning work. Walks can cross
+indexed unloaded chunks without loading them, including the charger's chunk.
+Chunk-load palette checks discover existing rails and reconcile stale entries.
+An old line is fully known after its chunks have been loaded at least once with
+this feature installed. Graph work is capped at 4096 steps and loaded block updates
+at 128 per dimension per tick, with two load reconciliations per tick.
+
 ## Phantom pickaxe and sky blocks
 
 `phantom_pickaxe` uses three phantom pearls and two breeze rods. Holding attack

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "govnoshevanie2:railway_charger"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "govnoshevanie2:blocks/railway_charger"
+}

@@ -175,6 +175,9 @@ public final class Content {
             p.strength(3.5F).sound(SoundType.STONE).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE), false));
     public static final Item REDSTONE_TRANSMITTER_ITEM = blockItem("redstone_transmitter", REDSTONE_TRANSMITTER,
             "block.govnoshevanie2.redstone_transmitter.description", "block.govnoshevanie2.redstone_transmitter.description.2");
+    public static final Block RAILWAY_CHARGER = block("railway_charger", p -> new RailwayChargerBlock(p.strength(3.5F).sound(SoundType.METAL)));
+    public static final Item RAILWAY_CHARGER_ITEM = blockItem("railway_charger", RAILWAY_CHARGER,
+            "block.govnoshevanie2.railway_charger.description", "block.govnoshevanie2.railway_charger.description.2");
     public static final Block STEEL_BLOCK = block("steel_block", p -> new TexturedBlock(
             p.strength(5, 1200).sound(SoundType.METAL), "steel_block"));
     public static final Item STEEL_BLOCK_ITEM = blockItem("steel_block", STEEL_BLOCK);

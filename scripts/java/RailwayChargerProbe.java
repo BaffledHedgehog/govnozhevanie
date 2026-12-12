@@ -1,0 +1,179 @@
+package dev.govnoshevanie2;
+
+import com.google.gson.GsonBuilder;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.PoweredRailBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RailShape;
+import java.nio.file.*;
+import java.util.*;
+
+/** Native rail behavior plus a two-process saved, unloaded 5000-rail topology fixture. */
+public final class RailwayChargerProbe implements ModInitializer {
+    private static final int START=1024, END=6024, Z=1024, Y=300;
+    private static final BlockPos SOURCE=new BlockPos(START,Y,Z), FAR=new BlockPos(END,Y,Z);
+    private final String run=System.getProperty("gv2.railwayPhase","prepare");
+    private final Path report=Path.of(System.getProperty("gv2.edgeReport"));
+    private final List<String> checks=new ArrayList<>();
+    private final Map<BlockPos,BlockState> saved=new LinkedHashMap<>();
+    private final Map<Long,Boolean> forced=new LinkedHashMap<>();
+    private ServerLevel level;
+    private int stage,age,total;
+    private boolean done,keepLong;
+    private Map<String,Object> diagnostic=Map.of();
+    public void onInitialize() {
+        ServerLifecycleEvents.SERVER_STARTED.register(server->{level=server.overworld();
+            if(run.equals("prepare"))for(int x=-1;x<=4;x++)force(x,0);
+            else force(END>>4,Z>>4);
+        });
+        ServerTickEvents.END_SERVER_TICK.register(server->{if(done||level==null)return;try{
+            if(++total>500)throw new AssertionError("railway timeout stage="+stage+" age="+age);
+            if(run.equals("prepare"))prepare();else verifyRestart();
+        }catch(Throwable failure){failure.printStackTrace();finish(failure);}});
+        ServerLifecycleEvents.SERVER_STOPPING.register(server->{if(!done)finish(new AssertionError("stopped early"));});
+    }
+    private void force(int x,int z){long key=ChunkPos.pack(x,z);forced.putIfAbsent(key,level.getForceLoadedChunks().contains(key));level.setChunkForced(x,z,true);level.getChunk(x,z);}
+    private void put(BlockPos pos,BlockState state){saved.putIfAbsent(pos.immutable(),level.getBlockState(pos));level.setBlock(pos,state,2);}
+    private void rail(BlockPos pos,RailShape shape){put(pos.below(),Blocks.STONE.defaultBlockState());put(pos,Blocks.POWERED_RAIL.defaultBlockState().setValue(PoweredRailBlock.SHAPE,shape));}
+    private static BlockPos shortRail(int x){return new BlockPos(x,Y,8);}
+    private void next(){stage++;age=0;}
+    private void prepare() throws Exception {
+        if(stage==0){
+            require(level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,Govnoshevanie2.id("railway_charger"))).isPresent(),"native railway charger recipe loads");
+            for(int x=0;x<64;x++)rail(shortRail(x),RailShape.EAST_WEST);
+            rail(new BlockPos(10,Y,9),RailShape.EAST_WEST);
+            put(shortRail(-1),Content.RAILWAY_CHARGER.defaultBlockState());
+            next();return;
+        }
+        if(++age<15)return;
+        switch(stage){
+            case 1 -> {
+                for(int x=0;x<64;x++)require(power(shortRail(x))&&RailwayCharging.charged(level,shortRail(x)),"64-block native rail line powered at "+x);
+                require(!power(new BlockPos(10,Y,9))&&!RailwayCharging.charged(level,new BlockPos(10,Y,9)),"parallel adjacent rail does not acquire special charge");
+                var charger=level.getBlockState(shortRail(-1));
+                for(var direction:Direction.values())require(charger.getSignal(level,shortRail(-1),direction)==15&&charger.getDirectSignal(level,shortRail(-1),direction)==15,"charger weak/strong redstone 15 toward "+direction);
+                require(level.getBlockEntity(shortRail(-1))==null,"charger has no block entity");
+                for(int x=10;x<64;x+=3)level.neighborChanged(shortRail(x),Blocks.STONE,null);
+                require(power(shortRail(63)),"native neighbor updates preserve long-range charge");
+                put(shortRail(32),Blocks.AIR.defaultBlockState());next();
+            }
+            case 2 -> {
+                require(power(shortRail(20))&&!power(shortRail(50)),"breaking a rail depowers only the disconnected side");
+                put(shortRail(64),Content.RAILWAY_CHARGER.defaultBlockState());next();
+            }
+            case 3 -> {
+                require(power(shortRail(50)),"second charger powers disconnected section");
+                put(shortRail(32),Blocks.POWERED_RAIL.defaultBlockState().setValue(PoweredRailBlock.SHAPE,RailShape.EAST_WEST));
+                put(shortRail(-1),Blocks.AIR.defaultBlockState());next();
+            }
+            case 4 -> {
+                require(power(shortRail(10)),"removing one of two chargers retains power through remaining charger");
+                put(shortRail(64),Blocks.AIR.defaultBlockState());next();
+            }
+            case 5 -> {
+                require(!power(shortRail(10))&&!power(shortRail(50)),"removing last charger clears both ends");
+                level.setBlock(shortRail(10).below(),Blocks.REDSTONE_BLOCK.defaultBlockState(),3);
+                next();
+            }
+            case 6 -> {
+                require(power(shortRail(10))&&!RailwayCharging.charged(level,shortRail(10)),"ordinary redstone power works without special charge");
+                level.setBlock(shortRail(10).below(),Blocks.STONE.defaultBlockState(),3);
+                put(shortRail(-1),Content.RAILWAY_CHARGER.defaultBlockState());
+                put(shortRail(32),Blocks.POWERED_RAIL.defaultBlockState().setValue(PoweredRailBlock.SHAPE,RailShape.NORTH_SOUTH));
+                next();
+            }
+            case 7 -> {
+                require(!RailwayCharging.charged(level,shortRail(50)),"rotating a rail interrupts the charged topology");
+                // Ascending paths in all four horizontal directions, spaced apart.
+                int index=0;
+                for(var direction:List.of(Direction.EAST,Direction.WEST,Direction.NORTH,Direction.SOUTH)){
+                    var low=new BlockPos(index++*12,Y,32);force(low.getX()>>4,2);force(low.relative(direction,2).getX()>>4,low.relative(direction,2).getZ()>>4);
+                    var shape=switch(direction){case EAST->RailShape.ASCENDING_EAST;case WEST->RailShape.ASCENDING_WEST;case NORTH->RailShape.ASCENDING_NORTH;default->RailShape.ASCENDING_SOUTH;};
+                    rail(low,shape);rail(low.relative(direction).above(),direction.getAxis()==Direction.Axis.X?RailShape.EAST_WEST:RailShape.NORTH_SOUTH);
+                    put(low.relative(direction.getOpposite()),Content.RAILWAY_CHARGER.defaultBlockState());
+                }
+                next();
+            }
+            case 8 -> {
+                int index=0;for(var direction:List.of(Direction.EAST,Direction.WEST,Direction.NORTH,Direction.SOUTH)){
+                    var high=new BlockPos(index++*12,Y,32).relative(direction).above();
+                    require(power(high)&&RailwayCharging.charged(level,high),"charged rail follows "+direction+" slope");
+                }
+                restoreShort();buildLong();next();
+            }
+            case 9 -> {
+                if(age<50)return;
+                require(power(FAR)&&RailwayCharging.charged(level,FAR),"5000 saved rail nodes propagate charge to real far endpoint");
+                require(level.getChunkSource().getChunkNow(200,Z>>4)==null,"topology walk never loads middle chunks");
+                var data=level.getDataStorage().computeIfAbsent(RailwayCharging.Data.TYPE);
+                require(data.nodes.get(FAR.asLong()).charged(),"far rail's charged flag is saved");
+                keepLong=true;finish(null);
+            }
+        }
+    }
+    private void buildLong(){
+        // Represents a formerly visited route: only the two endpoint chunks are resident.
+        force(START>>4,Z>>4);force(END>>4,Z>>4);
+        if(level.getBlockState(SOURCE).is(Content.RAILWAY_CHARGER))cleanupLong(); // Interrupted previous fixture only.
+        var data=level.getDataStorage().computeIfAbsent(RailwayCharging.Data.TYPE);
+        for(int x=START;x<=END;x++)if(data.nodes.containsKey(BlockPos.asLong(x,Y,Z)))throw new AssertionError("occupied fixture index "+x);
+        checks.add("all 5001 saved fixture positions are initially empty");
+        for(int x=START+1;x<=END;x++)data.nodes.put(BlockPos.asLong(x,Y,Z),new RailwayCharging.Entry(BlockPos.asLong(x,Y,Z),RailShape.EAST_WEST.ordinal()+1,false));
+        data.setDirty();force(START>>4,Z>>4);force(END>>4,Z>>4);
+        // Force tickets also publish a two-chunk border. Those indexed rails
+        // must exist physically; only the genuinely unloaded middle is synthetic.
+        for(int x=START+1;x<=END;x++)if(physical(x)){
+            var pos=new BlockPos(x,Y,Z);require(level.getBlockState(pos).isAir()&&level.getBlockState(pos.below()).isAir(),"long physical fixture position empty "+x);
+            rail(pos,RailShape.EAST_WEST);
+        }
+        put(SOURCE,Content.RAILWAY_CHARGER.defaultBlockState());
+    }
+    private void verifyRestart(){
+        if(++age<40)return;
+        if(stage==0){
+            require(level.getChunkSource().getChunkNow(START>>4,Z>>4)==null,"restart leaves charger chunk unloaded");
+            require(level.getChunkSource().getChunkNow(200,Z>>4)==null,"restart leaves middle rail chunks unloaded");
+            var data=level.getDataStorage().computeIfAbsent(RailwayCharging.Data.TYPE);
+            var source=data.nodes.get(SOURCE.asLong());var far=data.nodes.get(FAR.asLong());
+            int missing=0;for(int x=START;x<=END;x++)if(!data.nodes.containsKey(BlockPos.asLong(x,Y,Z)))missing++;
+            diagnostic=Map.of("source_entry",String.valueOf(source),"far_entry",String.valueOf(far),"missing_route_entries",missing,"far_state",level.getBlockState(FAR).toString());
+            require(power(FAR)&&RailwayCharging.charged(level,FAR),"real far rail remains charged after full server restart with unloaded charger: "+diagnostic);
+            for(int i=0;i<20;i++)level.neighborChanged(FAR,Blocks.STONE,null);
+            require(power(FAR),"neighbor updates after restart cannot cancel saved charge");
+            force(START>>4,Z>>4);put(SOURCE,Blocks.AIR.defaultBlockState());next();
+        }else{
+            require(!RailwayCharging.charged(level,FAR)&&!power(FAR),"source removal depowers real endpoint across 5000 indexed rails");
+            finish(null);
+        }
+    }
+    private boolean power(BlockPos pos){return level.getBlockState(pos).getValue(PoweredRailBlock.POWERED);}
+    private void require(boolean valid,String message){if(!valid)throw new AssertionError(message);if(checks.size()<140||!message.startsWith("long fixture index"))checks.add(message);}
+    private void restoreShort(){for(var entry:saved.entrySet())level.setBlock(entry.getKey(),entry.getValue(),2);saved.clear();}
+    private void cleanupLong(){
+        if(!run.equals("prepare")){force(START>>4,Z>>4);force(END>>4,Z>>4);}
+        var data=level.getDataStorage().computeIfAbsent(RailwayCharging.Data.TYPE);
+        for(int x=START+1;x<=END;x++)if(physical(x)){
+            var pos=new BlockPos(x,Y,Z);if(level.getChunkSource().getChunkNow(x>>4,Z>>4)!=null){level.setBlock(pos,Blocks.AIR.defaultBlockState(),2);level.setBlock(pos.below(),Blocks.AIR.defaultBlockState(),2);}
+        }
+        if(level.getChunkSource().getChunkNow(START>>4,Z>>4)!=null)level.setBlock(SOURCE,Blocks.AIR.defaultBlockState(),2);
+        for(int x=START;x<=END;x++)data.nodes.remove(BlockPos.asLong(x,Y,Z));data.setDirty();
+    }
+    private static boolean physical(int x){return (x>>4)<=(START>>4)+2||(x>>4)>=(END>>4)-2;}
+    private void finish(Throwable failure){
+        if(done)return;done=true;
+        try{
+            if(!keepLong){restoreShort();cleanupLong();}
+            for(var entry:forced.entrySet())level.setChunkForced(ChunkPos.getX(entry.getKey()),ChunkPos.getZ(entry.getKey()),entry.getValue());
+            Files.writeString(report,new GsonBuilder().setPrettyPrinting().create().toJson(Map.of("status",failure==null?"PASS":"FAIL","phase",run,"checks",checks,"saved_route_length",5000,"unloaded_middle_is_saved_topology_fixture",true,"diagnostic",diagnostic,"error",failure==null?"":failure.toString())));
+        }catch(Exception error){throw new RuntimeException(error);}
+    }
+}

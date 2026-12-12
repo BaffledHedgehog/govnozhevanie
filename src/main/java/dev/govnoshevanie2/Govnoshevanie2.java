@@ -32,6 +32,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         WorldDecay.initialize();
         RottenVillagers.initialize();
         WirelessRedstone.initialize();
+        RailwayCharging.initialize();
         WorldAttacks.initialize();
         MobEquipmentScaling.initialize();
         LegacyLootEnchantments.initialize();

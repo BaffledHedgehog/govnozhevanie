@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "railway_charger_refresh": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "railway_charger_refresh"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "govnoshevanie2:railway_charger"
+    ]
+  }
+}

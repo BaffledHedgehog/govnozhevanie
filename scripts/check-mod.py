@@ -665,6 +665,12 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             or routing.get("requirements") != [["has_mechanical_conveyor"], ["refresh"]]):
         errors.append("Conveyor variants must unlock from obtaining a conveyor, with a tick refresh")
     expected -= routing_recipes
+    charger = json.loads(archive.read("data/govnoshevanie2/advancement/recipes/railway_charger.json"))
+    if (charger.get("rewards", {}).get("recipes") != ["govnoshevanie2:railway_charger"]
+            or charger.get("criteria") != {"railway_charger_refresh": {"trigger": "minecraft:tick"}}
+            or charger.get("requirements") != [["railway_charger_refresh"]]):
+        errors.append("Railway charger must unlock immediately for new and existing players")
+    expected.discard("govnoshevanie2:railway_charger")
     sensor_path = "data/govnoshevanie2/advancement/recipes/dimensional_vulnerability_sensor.json"
     sensor = json.loads(archive.read(sensor_path)) if sensor_path in names else {}
     sensor_id = "govnoshevanie2:dimensional_vulnerability_sensor"

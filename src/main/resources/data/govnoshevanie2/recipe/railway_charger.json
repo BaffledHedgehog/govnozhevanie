@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": ["232", "212", "222"],
+  "key": {
+    "1": "minecraft:copper_ingot",
+    "2": "minecraft:redstone_block",
+    "3": "minecraft:powered_rail"
+  },
+  "result": {
+    "id": "govnoshevanie2:railway_charger",
+    "count": 1
+  }
+}

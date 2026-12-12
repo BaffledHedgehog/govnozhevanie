@@ -1,0 +1,256 @@
+package dev.govnoshevanie2;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.longs.*;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.PoweredRailBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RailShape;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import java.util.*;
+import java.util.function.LongConsumer;
+
+/** Persistent rail topology; only edits/load events enqueue work. Never loads a chunk. */
+public final class RailwayCharging {
+    private static final Direction[] HORIZONTAL = {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
+    private static final RailShape[] SHAPES = RailShape.values();
+    private static final Map<ServerLevel, Network> LEVELS = new IdentityHashMap<>();
+    private static final int GRAPH_BUDGET = 4096, WORLD_BUDGET = 128;
+    private RailwayCharging() {}
+
+    record Entry(long pos, int kind, boolean charged) {
+        // kind 0 is a charger; 1..6 are the six straight/slope rail shapes.
+        static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.LONG.fieldOf("pos").forGetter(Entry::pos),
+                Codec.intRange(0, 6).fieldOf("kind").forGetter(Entry::kind),
+                Codec.BOOL.fieldOf("charged").forGetter(Entry::charged)).apply(i, Entry::new));
+    }
+    static final class Data extends SavedData {
+        static final Codec<Data> CODEC = Entry.CODEC.listOf().xmap(Data::new, d -> List.copyOf(d.nodes.values()));
+        static final SavedDataType<Data> TYPE = new SavedDataType<>(Govnoshevanie2.id("railway_charging"),
+                () -> new Data(List.of()), CODEC, DataFixTypes.LEVEL);
+        final Long2ObjectOpenHashMap<Entry> nodes = new Long2ObjectOpenHashMap<>();
+        Data(List<Entry> entries) { for (var entry : entries) nodes.put(entry.pos, entry); }
+    }
+
+    public static void initialize() {
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
+            if (PhantomTerrainSampler.isIsolated(level)) return;
+            // C2ME can publish the chunk after the callback; only retain its coordinates.
+            long key = chunk.getPos().pack();
+            level.getServer().execute(() -> network(level).chunks.add(key));
+        });
+        ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
+            long key = chunk.getPos().pack();
+            level.getServer().execute(() -> {
+                var network = LEVELS.get(level);
+                if (network != null) network.chunks.remove(key);
+            });
+        });
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            for (var level : server.getAllLevels()) {
+                var network = LEVELS.get(level);
+                if (network != null) network.tick();
+            }
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> LEVELS.keySet().removeIf(level -> level.getServer() == server));
+    }
+    private static Network network(ServerLevel level) { return LEVELS.computeIfAbsent(level, Network::new); }
+    private static int kind(BlockState state) {
+        if (state.is(Content.RAILWAY_CHARGER)) return 0;
+        return state.is(Blocks.POWERED_RAIL) ? state.getValue(PoweredRailBlock.SHAPE).ordinal() + 1 : -1;
+    }
+
+    public static void changed(LevelChunk chunk, BlockPos pos, BlockState old, BlockState state) {
+        if (old == null || !(chunk.getLevel() instanceof ServerLevel level) || !level.getServer().isSameThread()
+                || PhantomTerrainSampler.isIsolated(level)) return;
+        int before = kind(old), after = kind(state);
+        if (before == after) return; // Normal redstone/powered changes do not rebuild topology.
+        if (before < 0 && after < 0) return;
+        network(level).put(pos.asLong(), after);
+    }
+
+    /** Called by vanilla rail power evaluation; constant time, including unloaded chargers. */
+    public static boolean charged(Level level, BlockPos pos) {
+        if (!(level instanceof ServerLevel server)) return false;
+        var network = LEVELS.get(server);
+        // Native neighbor updates can precede CHUNK_LOAD during startup.
+        if (network == null && server.getServer().isSameThread() && !PhantomTerrainSampler.isIsolated(server))
+            network = network(server);
+        if (network == null) return false;
+        var entry = network.data.nodes.get(pos.asLong());
+        return entry != null && entry.kind != 0 && entry.charged;
+    }
+
+    private static final class Network {
+        final ServerLevel level;
+        final Data data;
+        final Long2ObjectOpenHashMap<LongOpenHashSet> byChunk = new Long2ObjectOpenHashMap<>();
+        final LongLinkedOpenHashSet dirty = new LongLinkedOpenHashSet(), chunks = new LongLinkedOpenHashSet();
+        final LongLinkedOpenHashSet refresh = new LongLinkedOpenHashSet();
+        Job job;
+        Network(ServerLevel level) {
+            this.level = level;
+            data = level.getDataStorage().computeIfAbsent(Data.TYPE);
+            for (var entry : data.nodes.values()) {
+                byChunk.computeIfAbsent(chunk(entry.pos), key -> new LongOpenHashSet()).add(entry.pos);
+                dirty.add(entry.pos); // Recover an interrupted edit once after a restart.
+            }
+        }
+        void put(long pos, int kind) {
+            var old = data.nodes.get(pos);
+            if (old != null && old.kind == kind || old == null && kind < 0) return;
+            neighbors(pos, neighbor -> dirty.add(neighbor));
+            if (kind < 0) {
+                data.nodes.remove(pos);
+                var positions = byChunk.get(chunk(pos));
+                if (positions != null && positions.remove(pos) && positions.isEmpty()) byChunk.remove(chunk(pos));
+            } else {
+                data.nodes.put(pos, new Entry(pos, kind, old != null && old.charged));
+                byChunk.computeIfAbsent(chunk(pos), key -> new LongOpenHashSet()).add(pos);
+                dirty.add(pos);
+            }
+            // Seed after the edit too, including a newly connected slope or charger.
+            neighbors(pos, neighbor -> dirty.add(neighbor));
+            if (job != null) job.invalidated = true;
+            data.setDirty();
+        }
+        void tick() {
+            int scans = 2;
+            while (scans-- > 0 && !chunks.isEmpty()) {
+                long key = chunks.removeFirstLong();
+                var chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(key), ChunkPos.getZ(key));
+                if (chunk != null) reconcile(chunk);
+                else chunks.add(key);
+            }
+            int budget = GRAPH_BUDGET;
+            while (budget-- > 0) {
+                if (job == null) {
+                    if (dirty.isEmpty()) break;
+                    long seed = dirty.removeFirstLong();
+                    if (!data.nodes.containsKey(seed)) continue;
+                    job = new Job(seed);
+                }
+                if (job.invalidated) {
+                    dirty.addAll(job.visited);
+                    job = null;
+                    continue;
+                }
+                if (!job.frontier.isEmpty()) {
+                    long pos = job.frontier.dequeueLong();
+                    var entry = data.nodes.get(pos);
+                    if (entry == null) continue;
+                    dirty.remove(pos);
+                    job.powered |= entry.kind == 0;
+                    neighbors(pos, job::visit);
+                } else if (job.cursor < job.visited.size()) {
+                    long pos = job.order.getLong(job.cursor++);
+                    var entry = data.nodes.get(pos);
+                    if (entry != null && entry.charged != job.powered) {
+                        data.nodes.put(pos, new Entry(pos, entry.kind, job.powered));
+                        data.setDirty();
+                        refresh.add(pos);
+                    }
+                } else job = null;
+            }
+            // All graph flags settle before publishing power changes to loaded blocks.
+            if (job != null || !dirty.isEmpty()) return;
+            int writes = WORLD_BUDGET, visits = GRAPH_BUDGET;
+            // Unloaded metadata must not consume the expensive block-write budget.
+            while (visits-- > 0 && writes > 0 && !refresh.isEmpty()) {
+                var pos = BlockPos.of(refresh.removeFirstLong());
+                var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+                if (chunk == null) continue;
+                var state = chunk.getBlockState(pos);
+                if (!state.is(Blocks.POWERED_RAIL)) continue;
+                writes--;
+                boolean forced = charged(level, pos);
+                if (state.getValue(PoweredRailBlock.POWERED) != forced)
+                    level.setBlock(pos, state.setValue(PoweredRailBlock.POWERED, forced), Block.UPDATE_CLIENTS);
+                if (!forced) level.neighborChanged(pos, Content.RAILWAY_CHARGER, null);
+            }
+        }
+        void reconcile(LevelChunk chunk) {
+            long key = chunk.getPos().pack();
+            var previous = byChunk.get(key);
+            var stale = previous == null ? new LongOpenHashSet() : new LongOpenHashSet(previous);
+            var sections = chunk.getSections();
+            for (int section = 0; section < sections.length; section++) {
+                var blocks = sections[section];
+                if (blocks == null || !blocks.maybeHas(state -> kind(state) >= 0)) continue;
+                for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+                    int kind = kind(blocks.getBlockState(x, y, z));
+                    if (kind < 0) continue;
+                    long pos = BlockPos.asLong(chunk.getPos().getMinBlockX() + x, chunk.getMinY() + section * 16 + y,
+                            chunk.getPos().getMinBlockZ() + z);
+                    stale.remove(pos);
+                    put(pos, kind);
+                    refresh.add(pos);
+                }
+            }
+            for (long pos : stale) put(pos, -1);
+        }
+        void neighbors(long packed, LongConsumer accept) {
+            var entry = data.nodes.get(packed);
+            if (entry == null) return;
+            var pos = BlockPos.of(packed);
+            if (entry.kind == 0) {
+                for (var direction : Direction.values()) {
+                    long candidate = pos.relative(direction).asLong();
+                    if (data.nodes.containsKey(candidate)) accept.accept(candidate);
+                }
+                return;
+            }
+            for (var direction : Direction.values()) {
+                long candidate = pos.relative(direction).asLong();
+                var other = data.nodes.get(candidate);
+                if (other != null && other.kind == 0) accept.accept(candidate);
+            }
+            for (var direction : HORIZONTAL) {
+                int height = endpoint(entry.kind, direction);
+                if (height < 0) continue;
+                for (int dy = -1; dy <= 1; dy++) {
+                    long candidate = pos.relative(direction).offset(0, dy, 0).asLong();
+                    var other = data.nodes.get(candidate);
+                    if (other != null && other.kind != 0 && endpoint(other.kind, direction.getOpposite()) >= 0
+                            && height == dy + endpoint(other.kind, direction.getOpposite())) accept.accept(candidate);
+                }
+            }
+        }
+    }
+    private static final class Job {
+        final LongOpenHashSet visited = new LongOpenHashSet();
+        final LongArrayList order = new LongArrayList();
+        final LongArrayFIFOQueue frontier = new LongArrayFIFOQueue();
+        int cursor;
+        boolean powered, invalidated;
+        Job(long seed) { visit(seed); }
+        void visit(long pos) { if (visited.add(pos)) { order.add(pos); frontier.enqueue(pos); } }
+    }
+    private static long chunk(long pos) { return ChunkPos.pack(BlockPos.getX(pos) >> 4, BlockPos.getZ(pos) >> 4); }
+    private static int endpoint(int kind, Direction direction) {
+        var shape = SHAPES[kind - 1];
+        return switch (shape) {
+            case NORTH_SOUTH -> direction.getAxis() == Direction.Axis.Z ? 0 : -1;
+            case EAST_WEST -> direction.getAxis() == Direction.Axis.X ? 0 : -1;
+            case ASCENDING_EAST -> direction == Direction.EAST ? 1 : direction == Direction.WEST ? 0 : -1;
+            case ASCENDING_WEST -> direction == Direction.WEST ? 1 : direction == Direction.EAST ? 0 : -1;
+            case ASCENDING_NORTH -> direction == Direction.NORTH ? 1 : direction == Direction.SOUTH ? 0 : -1;
+            case ASCENDING_SOUTH -> direction == Direction.SOUTH ? 1 : direction == Direction.NORTH ? 0 : -1;
+            default -> -1;
+        };
+    }
+}

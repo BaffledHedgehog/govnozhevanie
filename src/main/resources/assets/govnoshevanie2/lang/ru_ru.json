@@ -1530,5 +1530,8 @@
   "subtitles.govnoshevanie2.darkst.hurt": "Даркст ранен",
   "subtitles.govnoshevanie2.darkst.scream": "Даркст кричит",
   "subtitles.govnoshevanie2.darkst.shoot": "Даркст выпускает чёрную дыру",
-  "subtitles.govnoshevanie2.darkst.warn": "Даркст готовит атаку"
+  "subtitles.govnoshevanie2.darkst.warn": "Даркст готовит атаку",
+  "block.govnoshevanie2.railway_charger": "Железнодорожная зарядка",
+  "block.govnoshevanie2.railway_charger.description": "Постоянно питает связанные энергорельсы любой длины",
+  "block.govnoshevanie2.railway_charger.description.2": "Сигнал редстоуна 15; электричество не требуется"
 }

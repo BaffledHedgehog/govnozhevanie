@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "full_offline_build": true,
+  "tested_mod_sha256": "5bfd9cc387d4eb1f6efb695e98dab5581ddb4a177e6f8274a3ca09c6233d27f1",
+  "native_behavior_checks": 176,
+  "restart_checks": 5,
+  "saved_route_length": 5000,
+  "unloaded_middle_is_saved_topology_fixture": true,
+  "real_endpoint_rail_tested": true,
+  "charger_and_middle_chunks_remain_unloaded_after_restart": true,
+  "last_charger_removal_depowers_far_endpoint": true,
+  "world_and_ledger_saved": true,
+  "remaining_fixture_index_entries": 0,
+  "test_processes_stopped": true,
+  "reports": [
+    "content-edge-railway-charger-prepare.json",
+    "content-edge-railway-charger-check.json"
+  ]
+}
