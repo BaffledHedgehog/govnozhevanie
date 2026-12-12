@@ -49,7 +49,9 @@ public final class DarkstBlackHoles {
 
     public static void initialize() {
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((target, source, amount) ->
-                !source.is(DAMAGE) || !(target instanceof Ghast) && (target instanceof Mob || target instanceof Player));
+                !(source.is(DAMAGE) || source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK)
+                        && source.getEntity() instanceof Ghast ghast && Darkst.isDarkst(ghast))
+                        || !(target instanceof Ghast) && (target instanceof Mob || target instanceof Player));
         ServerTickEvents.END_LEVEL_TICK.register(DarkstBlackHoles::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             for (View[] slots : VIEWS.values()) for (View view : slots) if (view != null) view.close();
@@ -157,8 +159,7 @@ public final class DarkstBlackHoles {
                     entity -> entity instanceof LivingEntity, .3f, null);
             point = next;
             sourceEntity.setPos(point);
-            DamageSource source = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
-                    .getOrThrow(DAMAGE), sourceEntity, owner);
+            DamageSource source = level.damageSources().mobAttack(owner);
             for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
                     new AABB(previous, point).inflate(INFLUENCE), entity -> entity.isAlive() && !entity.isSpectator()
                             && (entity instanceof Mob || entity instanceof Player) && !(entity instanceof Ghast)

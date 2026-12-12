@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "date": "2026-12-12",
+  "minecraft": "26.3",
+  "tested_mod_sha256": "0816c50e1cf269a3d366ae099fdc2af5e2fa8adc31fee44684eb597431494f87",
+  "full_offline_build": "PASS",
+  "native_reported_checks": {
+    "content-edge-nether-roof-terrain.json": 8,
+    "content-edge-nether-roof-displacement.json": 48,
+    "content-edge-nether-roof-expansion.json": 103,
+    "content-edge-nether-roof-mobs.json": 242
+  },
+  "native_ghast_uv_face_projections": 54,
+  "client_reports": [
+    "nether-roof-mobs-render-vanilla.json",
+    "nether-roof-wave-client.json",
+    "dimensional-sensor-render-sensor-stability.json"
+  ],
+  "test_processes_remaining": 0
+}

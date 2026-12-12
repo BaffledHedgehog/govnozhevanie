@@ -238,6 +238,54 @@ public final class NetherRoofDisplacementProbe implements ModInitializer {
     }
 
     private void verifyHeightFailureAndFinish() {
+        BlockPos reversibleRoof = new BlockPos(2, FLOOR + 18, Z);
+        place(reversibleRoof, Blocks.BEDROCK.defaultBlockState());
+        place(reversibleRoof.above(), Blocks.STONE.defaultBlockState());
+        BlockPos sideMushroomSupport = reversibleRoof.east();
+        BlockPos sideMushroom = sideMushroomSupport.above();
+        place(sideMushroomSupport, Blocks.BEDROCK.defaultBlockState());
+        place(sideMushroom, Blocks.BROWN_MUSHROOM.defaultBlockState());
+        require(NetherRoofDisplacement.raise(level, level.getChunkSource().getChunkNow(0, 0),
+                        reversibleRoof.getX(), reversibleRoof.getZ(), reversibleRoof.getY(), reversibleRoof.getY() + 1),
+                "ordinary displaced stack rises before roof growth");
+        require(NetherRoofDisplacement.lower(level, level.getChunkSource().getChunkNow(0, 0),
+                        reversibleRoof.getX(), reversibleRoof.getZ(), reversibleRoof.getY() + 1, reversibleRoof.getY()),
+                "ordinary displaced stack returns when the roof falls");
+        require(level.getBlockState(reversibleRoof).is(Blocks.BEDROCK)
+                        && level.getBlockState(reversibleRoof.above()).is(Blocks.STONE)
+                        && level.getBlockState(reversibleRoof.above(2)).isAir()
+                        && level.getBlockState(sideMushroom).is(Blocks.BROWN_MUSHROOM),
+                "rise and fall restore the original blocks without duplicates");
+        checks.add("roof wave lowering reverses an ordinary displaced stack");
+
+        BlockPos burialRoof = new BlockPos(7, FLOOR + 10, 12);
+        place(burialRoof, Blocks.BEDROCK.defaultBlockState());
+        place(burialRoof.above(), Blocks.STONE.defaultBlockState());
+        NetherRoofDynamicTerrain.markInitial(level.getChunkSource().getChunkNow(0, 0),
+                burialRoof.getX(), burialRoof.getZ(), burialRoof.getY(), false);
+        menuPlayer.setPos(burialRoof.getX() + 0.5, burialRoof.getY() + 0.45, burialRoof.getZ() + 0.5);
+        NetherRoofDynamicTerrain.repairLoadedEntity(level, menuPlayer);
+        require(menuPlayer.getY() >= burialRoof.getY() + 2.0,
+                "live entity with feet inside an owned roof block clears an adjacent stone ceiling");
+        menuPlayer.setPos(burialRoof.getX()+.5,burialRoof.getY()+.6,burialRoof.getZ()+.5);
+        require(NetherRoofDynamicTerrain.liftForInitialTerrain(level,menuPlayer,burialRoof.getY())
+                        &&menuPlayer.getY()>=burialRoof.getY()+2.0,
+                "initial terrain also rescues feet inside the upper half of the new bedrock surface");
+        NetherRoofDynamicTerrain.clearOwnership(level.getChunkSource().getChunkNow(0, 0),
+                burialRoof.getX(), burialRoof.getZ());
+        checks.add("live roof burial recovery checks feet against the occupied block");
+
+        BlockPos firstStack = new BlockPos(X,FLOOR,Z);
+        require(NetherRoofDisplacement.lower(level,level.getChunkSource().getChunkNow(0,0),X,Z,FLOOR+1,FLOOR),
+                "falling wave returns the paired chest and furnace stack atomically");
+        require(level.getBlockEntity(firstStack.above(2)) instanceof AbstractFurnaceBlockEntity
+                        &&level.getBlockState(firstStack.above(3)).is(Blocks.CHEST)
+                        &&level.getBlockState(firstStack.east().above(3)).is(Blocks.CHEST)
+                        &&countInFixture(Items.IRON_INGOT)==7&&countInFixture(Items.DIAMOND)==5&&countInFixture(Items.EMERALD)==6,
+                "returning furnace and both chest halves preserve each inventory exactly once");
+        require(level.getBlockTicks().hasScheduledTick(firstStack.above(),Blocks.STONE)&&noNewDrops(),
+                "reverse transfer returns the scheduled tick without emitting inventory drops");
+
         BlockPos roof = new BlockPos(3, FLOOR + 30, Z);
         place(roof, Blocks.BEDROCK.defaultBlockState());
         place(roof.above(), Blocks.STONE.defaultBlockState());

@@ -1,14 +1,16 @@
 {
   "status": "PASS",
   "checks": [
+    "house-roof-preserved-at-127",
     "backfill-air-only",
-    "preserve-nonair-column",
-    "preserve-chest-17-diamonds",
+    "displace-obsidian",
+    "displace-chest-inventory",
+    "displace-mushroom",
     "full-shaft-open",
     "ownership-nbt-serialized",
     "one-shot-backfill"
   ],
   "failures": [],
-  "tested_mod_sha256": "5084a3e78886e0978ab6de8b0a504d8ef750104b365430b45c6174932da8551b",
+  "tested_mod_sha256": "0816c50e1cf269a3d366ae099fdc2af5e2fa8adc31fee44684eb597431494f87",
   "world_and_ledger_saved": true
 }

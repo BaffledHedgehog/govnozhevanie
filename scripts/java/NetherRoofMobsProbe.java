@@ -335,17 +335,35 @@ public final class NetherRoofMobsProbe implements ModInitializer {
         var item=own(new net.minecraft.world.entity.item.ItemEntity(nether,x,y,z,new ItemStack(Items.DIAMOND,8)));nether.addFreshEntity(item);Vec3 itemVelocity=item.getDeltaMovement();
         BlockPos solid=BlockPos.containing(x,y,z);oldBlocks.putIfAbsent(solid,nether.getBlockState(solid));nether.setBlock(solid,Blocks.OBSIDIAN.defaultBlockState(),2);
         actor.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);actor.setPos(x+1,y,z);actor.setHealth(100);actor.setInvulnerableTime(0);actor.damageCooldownTime=0;
+        var physical=nether.damageSources().mobAttack(caster);
+        actor.hurtServer(nether,physical,10);float playerDamage=100-actor.getHealth();
+        target.hurtServer(nether,physical,10);float armoredDamage=100-target.getHealth();
+        require(playerDamage>0&&armoredDamage>0&&armoredDamage<10,"native melee baseline is reduced by the mob's armor");
+        actor.setHealth(100);actor.setInvulnerableTime(0);actor.damageCooldownTime=0;
+        target.setHealth(100);target.setInvulnerableTime(0);target.damageCooldownTime=0;
+        var observed=new java.util.concurrent.atomic.AtomicReference<net.minecraft.world.damagesource.DamageSource>();
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim,source,amount)->{
+            if(victim==target)observed.set(source);return true;
+        });
         var hole=new DarkstBlackHoles.Hole(caster,new Vec3(x,y,z),Vec3.ZERO);
         require(hole.tick()&&hole.tick(),"Darkst hole crosses ordinary solid terrain without exploding");
-        require(actor.getHealth()==90,"black-hole repeat hits respect the player's native hurt cooldown");
-        require(target.getHealth()==90,"black-hole damage bypasses armor but respects native mob hurt cooldown");
-        require(hole.tick() && actor.getHealth()==90 && target.getHealth()==90,
+        require(actor.getHealth()==100-playerDamage,"black-hole player damage equals an ordinary mob attack and respects native hurt cooldown");
+        require(target.getHealth()==100-armoredDamage,"black-hole mob damage respects armor and native hurt cooldown");
+        var hit=observed.get();
+        require(hit!=null&&hit.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK)
+                        &&hit.getEntity()==caster&&hit.getDirectEntity()==caster
+                        &&!hit.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)
+                        &&!hit.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR),
+                "actual black-hole hits use the vanilla melee damage type with Darkst attribution");
+        require(hole.tick() && actor.getHealth()==100-playerDamage && target.getHealth()==100-armoredDamage,
                 "continued overlap cannot deal repeated damage during the same hurt window");
         actor.setInvulnerableTime(0);actor.damageCooldownTime=0;
         target.setInvulnerableTime(0);target.damageCooldownTime=0;
-        require(hole.tick() && actor.getHealth()==80 && target.getHealth()==80,
+        require(hole.tick() && actor.getHealth()==100-2*playerDamage && target.getHealth()==100-2*armoredDamage,
                 "black-hole damage resumes once the native hurt cooldown expires");
         require(immune.getHealth()==ghastHp&&immune.getDeltaMovement().lengthSqr()==0,"black holes neither hurt nor pull ordinary Ghasts");
+        require(!immune.hurtServer(nether,physical,10)&&immune.getHealth()==ghastHp,
+                "Darkst melee attribution still cannot redirect black-hole damage onto another Ghast");
         require(item.isAlive()&&item.getItem().getCount()==8&&item.getDeltaMovement().equals(itemVelocity),"black holes preserve dropped item counts and movement");
         require(nether.getBlockState(solid).is(Blocks.OBSIDIAN),"black-hole physics never removes terrain blocks");
     }

@@ -19,7 +19,7 @@ public final class LaserBloomRegressionFixture implements ModInitializer {
     private final Path work=Path.of(System.getProperty("gv2.bloomWork"));
     private final Map<BlockPos,BlockState> original=new LinkedHashMap<>();
     private final List<WorldBeam> beams=new ArrayList<>();
-    private ServerPlayer player; private String scene=""; private int ticks;
+    private ServerPlayer player; private String scene=""; private int ticks,motionAge;
     private final Vec3[] starts={new Vec3(-4,202.5,12),new Vec3(-4,203.2,12),new Vec3(-4,203.9,12),new Vec3(-4,204.6,12),new Vec3(-4,201.1,12),new Vec3(-4096,206,16)};
     private final Vec3[] ends={new Vec3(4,202.5,12),new Vec3(4,203.2,12),new Vec3(4,203.9,12),new Vec3(4,204.6,12),new Vec3(4,201.8,12),new Vec3(4096,206,16)};
     public void onInitialize(){
@@ -30,7 +30,7 @@ public final class LaserBloomRegressionFixture implements ModInitializer {
             Path request=work.resolve("request.txt");if(!Files.exists(request))return;
             String next=Files.readString(request).trim();
             if(!next.equals(scene)){
-                scene=next;beams.forEach(WorldBeam::close);beams.clear();
+                scene=next;motionAge=0;beams.forEach(WorldBeam::close);beams.clear();
                 for(var entry:original.entrySet())player.level().setBlock(entry.getKey(),entry.getValue(),3);original.clear();
                 player.setGameMode(GameType.CREATIVE);player.getAbilities().flying=true;player.onUpdateAbilities();player.getInventory().clearContent();player.inventoryMenu.broadcastFullState();
                 boolean sensorScene=Boolean.getBoolean("gv2.sensorBeamMaterial")&&scene.startsWith("sensor-");
@@ -73,6 +73,12 @@ public final class LaserBloomRegressionFixture implements ModInitializer {
                 }
                 Files.writeString(work.resolve("ready.txt"),scene);
                 if(scene.startsWith("thunder"))WorldDecay.meteorThunder(player.level(),player.position().add(scene.equals("thunder-in")?999:1001,0,0));
+            }
+            if(scene.equals("sensor-motion")&&++motionAge>35) {
+                // Cross X/Y/Z section boundaries repeatedly with a static ray.
+                int frame=motionAge-36;
+                double dx=((frame/4)%2==0?-.2:.2),dy=((frame/7)%2==0?-.2:.2),dz=((frame/11)%2==0?-.2:.2);
+                player.teleportTo(player.level(),16+dx,208+dy,dz,Set.of(),player.getYRot(),player.getXRot(),false);
             }
             for(int i=0;i<beams.size();i++){
                 if(scene.equals("vertical"))beams.get(i).update(new Vec3(0,200.5,12),new Vec3(0,207.5,12));

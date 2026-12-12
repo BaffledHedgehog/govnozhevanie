@@ -22,6 +22,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -158,7 +159,8 @@ public final class HellTower {
                 var display = state.effect.model("hell_tower_rod", new Vector3f(1.5f));
                 display.setInterpolationDuration(1);
                 display.setDisplaySize(36, 16);
-                rods[i] = new Rod(display, orbit(i, state.age));
+                var point = clearRodPath(state.level, orbit(i, state.age), orbit(i, state.age));
+                rods[i] = new Rod(display, point == null ? state.owner.position() : point);
             }
         }
         Vec3 orbit(int index, int age) {
@@ -187,7 +189,8 @@ public final class HellTower {
             if (flight != null && state.age >= flight.launch) return;
             if (flight != null && state.age % 5 == 0) flight.warning();
             for (int i = 0; i < rods.length; i++) {
-                var point = orbit(i, state.age);
+                var point = clearRodPath(state.level, rods[i].point, orbit(i, state.age));
+                if (point == null) continue;
                 rods[i].move(state, point);
                 if (harmful) hit(state, rods[i].previous, point, targets);
             }
@@ -200,6 +203,9 @@ public final class HellTower {
         Rod(ItemDisplayElement display, Vec3 point) { this.display = display; this.point = point; previous = point; }
         void move(State state, Vec3 next) {
             previous = point; point = next;
+            // A rising wave must lift the individual segment immediately, without
+            // interpolating its visible rod through the newly occupied bedrock.
+            display.setInterpolationDuration(next.y - previous.y > .5 ? 0 : 1);
             display.setTranslation(next.subtract(state.owner.position()).toVector3f());
             display.startInterpolation();
             state.level.sendParticles(ParticleTypes.FLAME, point.x, point.y, point.z, 1, 0, 0, 0, 0);
@@ -231,22 +237,27 @@ public final class HellTower {
             // Samples come directly from the future collision path, including the return arc.
             for (int step = 0; step <= HellTowerPaths.RIBBON_TICKS; step += 2) {
                 var point = point(paths.length / 2, step);
+                if (point == null) continue;
                 for (var connection : ring.state.effect.holder.getWatchingPlayers())
                     ring.state.level.sendParticles(connection.player, WARNING, true, true,
                             point.x, point.y, point.z, 1, 0, 0, 0, 0);
             }
         }
-        private Vec3 point(int rod, int tick) {
+        private Vec3 rawPoint(int rod, int tick) {
             double t = tick / (double)HellTowerPaths.RIBBON_TICKS;
             double anchorWeight = 1 - Math.pow(Math.sin(Math.PI * t), 2);
             var delta = ring.state.owner.level() == ring.state.level
                     ? ring.state.owner.position().subtract(plannedOrigin) : Vec3.ZERO;
             return paths[rod][tick].add(delta.scale(anchorWeight));
         }
+        private Vec3 point(int rod, int tick) {
+            return clearRodPath(ring.state.level, rawPoint(rod, Math.max(0, tick - 1)), rawPoint(rod, tick));
+        }
         @Override public boolean tick() {
             if (closed) return true;
             if (ring.state.level.getGameTime() < starts) return false;
             if (tick >= HellTowerPaths.RIBBON_TICKS) return true;
+            for (int i = 0; i < paths.length; i++) if (point(i, tick) == null || point(i, tick + 1) == null) return true;
             if (tick == 0) {
                 for (int i = 0; i < displays.length; i++) {
                     displays[i] = detached.model("hell_tower_rod", new Vector3f(1.5f));
@@ -267,6 +278,7 @@ public final class HellTower {
             for (int i = 0; i < displays.length; i++) {
                 var point = point(i, tick); var previous = previousPoints[i];
                 previousPoints[i] = point;
+                displays[i].setInterpolationDuration(point.y - previous.y > .5 ? 0 : 1);
                 displays[i].setTranslation(point.subtract(paths[0][0]).toVector3f());
                 var delta = point.subtract(previous);
                 if (delta.lengthSqr() > 1e-8)
@@ -284,8 +296,29 @@ public final class HellTower {
             for (var rod : ring.rods) rod.display.setInvisible(false);
             ring.flight = null;
             // Rejoin a moving owner continuously rather than retaining stale pre-launch coordinates.
-            for (int i = 0; i < ring.rods.length; i++) ring.rods[i].point = ring.orbit(i, ring.state.age);
+            for (int i = 0; i < ring.rods.length; i++) {
+                var point = clearRodPath(ring.state.level, ring.rods[i].point, ring.orbit(i, ring.state.age));
+                if (point != null) ring.rods[i].point = point;
+            }
         }
+    }
+
+    /** Loaded-column heightmaps keep each rod above terrain, including the
+     * whole swept step. Never load a chunk or lift unrelated ring segments. */
+    static Vec3 clearRodPath(ServerLevel level, Vec3 from, Vec3 to) {
+        int steps = Math.max(1, Math.min(128, (int)Math.ceil(to.subtract(from).horizontalDistance() * 4)));
+        double y = to.y;
+        for (int step = 0; step <= steps; step++) {
+            var sample = from.lerp(to, step / (double)steps);
+            for (double dx = -.4; dx < .5; dx += .8) for (double dz = -.4; dz < .5; dz += .8) {
+                int x = net.minecraft.util.Mth.floor(sample.x + dx), z = net.minecraft.util.Mth.floor(sample.z + dz);
+                var chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+                if (chunk == null) return null;
+                int top = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15);
+                if (top >= 127) y = Math.max(y, top + 1.8);
+            }
+        }
+        return new Vec3(to.x, y, to.z);
     }
 
     private static void hit(State state, Vec3 from, Vec3 to, List<Entity> targets) {

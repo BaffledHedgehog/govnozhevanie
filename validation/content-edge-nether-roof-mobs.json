@@ -207,12 +207,15 @@
     "player below the roof is ineligible",
     "native marked-piglin death routes to bedrock loot table (actual=2)",
     "roof spawner creates no variants without an eligible roof player",
+    "native melee baseline is reduced by the mob's armor",
     "Darkst hole crosses ordinary solid terrain without exploding",
-    "black-hole repeat hits respect the player's native hurt cooldown",
-    "black-hole damage bypasses armor but respects native mob hurt cooldown",
+    "black-hole player damage equals an ordinary mob attack and respects native hurt cooldown",
+    "black-hole mob damage respects armor and native hurt cooldown",
+    "actual black-hole hits use the vanilla melee damage type with Darkst attribution",
     "continued overlap cannot deal repeated damage during the same hurt window",
     "black-hole damage resumes once the native hurt cooldown expires",
     "black holes neither hurt nor pull ordinary Ghasts",
+    "Darkst melee attribution still cannot redirect black-hole damage onto another Ghast",
     "black holes preserve dropped item counts and movement",
     "black-hole physics never removes terrain blocks",
     "speed comparison hole stays in the loaded air fixture at tick 0",
@@ -242,6 +245,6 @@
     "roof controller respects local caps (8,3,2)",
     "creative roof viewers also activate natural spawns without becoming hostile targets"
   ],
-  "tested_mod_sha256": "cdfd19365a81f294c6321125f9d30e70356510255538364abbdb1f667f4dc495",
+  "tested_mod_sha256": "0816c50e1cf269a3d366ae099fdc2af5e2fa8adc31fee44684eb597431494f87",
   "world_and_ledger_saved": true
 }

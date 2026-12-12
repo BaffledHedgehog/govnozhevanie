@@ -11,6 +11,8 @@
         "ghasts": 2,
         "endermen": 0,
         "hidden_native_shells": 1,
+        "rear_tentacles_behind_face": 9,
+        "mesh_rotation_cancelled_before_offsets": true,
         "forward_facing_parts": 46,
         "darkst_nametag_absent": true,
         "frame": "roof-mobs-ghast-comparison.png"
@@ -74,6 +76,8 @@
         "ghasts": 2,
         "endermen": 0,
         "hidden_native_shells": 1,
+        "rear_tentacles_behind_face": 9,
+        "mesh_rotation_cancelled_before_offsets": true,
         "forward_facing_parts": 46,
         "darkst_nametag_absent": true,
         "frame": "roof-mobs-ghast-charging.png"
@@ -93,15 +97,15 @@
   "frames": [
     "validation/roof-mobs-ghast-comparison-vanilla.png",
     "validation/roof-mobs-enderman-comparison-vanilla.png",
-    "validation/roof-mobs-black-hole-vanilla.png",
-    "validation/roof-mobs-squirtularity-gui-vanilla.png",
     "validation/roof-mobs-bedrock-piglin-vanilla.png",
-    "validation/roof-mobs-ghast-charging-vanilla.png"
+    "validation/roof-mobs-black-hole-vanilla.png",
+    "validation/roof-mobs-ghast-charging-vanilla.png",
+    "validation/roof-mobs-squirtularity-gui-vanilla.png"
   ],
   "world_horizon_pixels": 555,
   "gui_horizon_pixels": 44,
   "inverted_eye_pixels": 2,
   "world_and_ledger_saved": true,
   "fixture_restored": true,
-  "tested_mod_sha256": "a24b5b3d851dfaf261bf03346cdaa077070eb5c582d32cf31911e1bd7035eac4"
+  "tested_mod_sha256": "0816c50e1cf269a3d366ae099fdc2af5e2fa8adc31fee44684eb597431494f87"
 }

@@ -71,11 +71,23 @@ public final class NetherRoofMobsRenderClient implements ClientModInitializer {
                 int facingParts=0;
                 for(Entity entity:mc.level.entitiesForRendering())if(entity instanceof Display.ItemDisplay
                         && entity.position().distanceToSqr(darkst.position())<.1) {
-                    if(Math.abs(net.minecraft.util.Mth.wrapDegrees(entity.getYRot()-darkst.getYRot()-180f))>2)
+                    if(Math.abs(net.minecraft.util.Mth.wrapDegrees(entity.getYRot()-darkst.getYRot()))>2)
                         throw new AssertionError("Darkst display faces away from native firing yaw");
                     facingParts++;
                 }
                 if(facingParts<46)throw new AssertionError("Darkst rig missing orientation checks: "+facingParts);
+                var rig=new ArrayList<Display.ItemDisplay>();
+                for(Entity entity:mc.level.entitiesForRendering())if(entity instanceof Display.ItemDisplay part
+                        &&entity.position().distanceToSqr(darkst.position())<.1)rig.add(part);
+                rig.sort(java.util.Comparator.comparingInt(Entity::getId));
+                var body=rig.getFirst().renderState().transformation().get(1f);
+                var front=new org.joml.Vector3f(0,0,-1).rotate(body.leftRotation());
+                if(front.z<.99f)throw new AssertionError("Darkst face mesh does not follow firing direction: "+front);
+                for(int i=37;i<46;i++) {
+                    var position=rig.get(i).renderState().transformation().get(1f).translation();
+                    if(position.z()>-1.9f)throw new AssertionError("rear tentacles migrated onto the face: "+position);
+                }
+                values.put("rear_tentacles_behind_face",9);values.put("mesh_rotation_cancelled_before_offsets",true);
                 values.put("forward_facing_parts",facingParts);values.put("darkst_nametag_absent",true);
             }
             if(!tower&&stage==3) {

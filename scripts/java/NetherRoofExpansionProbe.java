@@ -59,6 +59,8 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
     private HellTower.Flight flight;
     private long flightStarts, startedAt;
     private boolean flightStartedCheck, ownerDeathCheck;
+    private int reincarnationStage;
+    private long reincarnationCheckTick;
     private Throwable deferredFailure;
 
     @Override public void onInitialize() {
@@ -130,6 +132,7 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
         checkChocolateUse();
         checkSpawnBiomePredicate();
         checkTowerAndFireball();
+        prepareReincarnationExplosion();
         prepareFlightLifecycle();
     }
 
@@ -354,6 +357,7 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
         require(failed.isEmpty(), "fireball prediction fails closed when the path leaves loaded chunks");
         require(farWasLoaded == (nether.getChunkSource().getChunkNow(farX, farZ) != null),
                 "failed fireball prediction does not load its distant destination chunk");
+        HellTowerObstacleProbe.check(nether, towerState, checks::add);
     }
 
     private void prepareFlightLifecycle() {
@@ -379,6 +383,40 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
 
     private void advanceLifecycle() {
         long now = nether.getGameTime();
+        if (reincarnationStage == 0) {
+            runReincarnationExplosion(true);
+            return;
+        }
+        if (reincarnationStage == 1 && now >= reincarnationCheckTick) {
+            require(actor.level() != nether && actor.isAlive(),
+                    "last-charge reincarnation changes dimension after explosion returns");
+            checkReincarnationInventory();
+            var boots = actor.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET);
+            require(AdvancedArmor.charges(AdvancedArmor.settings(boots), server.overworld().getGameTime()) == 0,
+                    "last reincarnation charge is consumed exactly once");
+            actor.teleport(new net.minecraft.world.level.portal.TeleportTransition(nether,new Vec3(1506.5,200,1508.5),Vec3.ZERO,0,0,
+                    net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING));
+            restoreFixtureRoofAccess();
+            runReincarnationExplosion(false);
+            return;
+        }
+        if (reincarnationStage == 2 && now >= reincarnationCheckTick) {
+            require(actor.level() == nether && actor.isAlive(),
+                    "two-charge reincarnation does not change dimension");
+            checkReincarnationInventory();
+            require(AdvancedArmor.charges(AdvancedArmor.settings(actor.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET)), server.overworld().getGameTime()) == 1,
+                    "two-charge reincarnation consumes exactly one charge");
+            actor.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,ItemStack.EMPTY);
+            restoreFixtureRoofAccess();
+            actor.setNoGravity(true);
+            actor.hasChangedDimension();actor.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            actor.getAbilities().invulnerable=false;
+            actor.removeAllEffects();actor.setAbsorptionAmount(0);
+            actor.setInvulnerableTime(0);actor.damageCooldownTime=0;
+            actor.setPos(1508.5, 200, 1508.5);actor.setHealth(100);actor.clearFire();
+            reincarnationStage = 3;
+        }
+        if (reincarnationStage < 3) return;
         if (!flightStartedCheck && now >= flightStarts) {
             require(flight != null && flight.tick == 1,
                     "rod flight begins on the tick after its 40 tick warning");
@@ -411,6 +449,53 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
         if (now - startedAt > 180) finish(deferredFailure == null
                 ? new AssertionError("Hell Tower telegraph/flight lifecycle timed out at tick " + flight.tick)
                 : deferredFailure);
+    }
+
+    private void prepareReincarnationExplosion() {
+        var boots = new ItemStack(modItem("advanced_boots"));
+        boots.set(Content.ADVANCED_ARMOR_SETTINGS,new AdvancedArmor.Settings(16,0,0));
+        actor.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,boots);
+        actor.getInventory().setItem(30,new ItemStack(Items.DIAMOND,17));
+        actor.totalExperience=1234;actor.experienceLevel=30;actor.experienceProgress=.25f;
+        require(AdvancedArmor.equipped(actor,net.minecraft.world.entity.EquipmentSlot.FEET,AdvancedArmor.Ability.REINCARNATION),
+                "probe player can equip reincarnation boots");
+    }
+
+    private void runReincarnationExplosion(boolean lastCharge) {
+        long now = server.overworld().getGameTime();
+        var boots = new ItemStack(modItem("advanced_boots"));
+        boots.set(Content.ADVANCED_ARMOR_SETTINGS,new AdvancedArmor.Settings(16,now+(lastCharge?AdvancedArmor.RECHARGE:0),now));
+        actor.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,boots);
+        actor.setPos(1508.5,200,1508.5);actor.setHealth(1);actor.clearFire();
+        actor.setInvulnerableTime(0);actor.damageCooldownTime=0;
+        nether.explode(tower,nether.damageSources().explosion(tower,tower),HellTowerFireball.DAMAGE,
+                actor.position(),4.0F,true,Level.ExplosionInteraction.MOB);
+        require(actor.isAlive() && actor.level()==nether,
+                "reincarnation explosion returns without synchronous dimension transfer (lastCharge="+lastCharge+")");
+        if(lastCharge) {
+            actor.setInvulnerableTime(0);actor.damageCooldownTime=0;
+            actor.hurtServer(nether,nether.damageSources().mobAttack(tower),10000);
+            require(actor.isAlive()&&AdvancedArmor.charges(AdvancedArmor.settings(boots),now)==0,
+                    "another lethal hit before the pending transfer cannot kill or consume another charge");
+        }
+        reincarnationCheckTick=nether.getGameTime()+1;
+        reincarnationStage=lastCharge?1:2;
+    }
+
+    private void checkReincarnationInventory() {
+        require(actor.getInventory().getItem(30).is(Items.DIAMOND)&&actor.getInventory().getItem(30).getCount()==17
+                        &&actor.totalExperience==1234&&actor.experienceLevel==30&&actor.experienceProgress==.25f,
+                "explosion reincarnation preserves the exact inventory stack and XP state");
+    }
+
+    private void restoreFixtureRoofAccess() {
+        var saved=net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING,nether.registryAccess());
+        actor.saveWithoutId(saved);var tag=saved.buildResult();
+        var attachments=tag.getCompoundOrEmpty(net.fabricmc.fabric.api.attachment.v1.AttachmentTarget.NBT_ATTACHMENT_KEY);
+        attachments.putInt("govnoshevanie2:nether_roof_trip",1);
+        tag.put(net.fabricmc.fabric.api.attachment.v1.AttachmentTarget.NBT_ATTACHMENT_KEY,attachments);
+        actor.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,nether.registryAccess(),tag));
+        require(NetherRoofAccess.allow(actor),"fixture roof access restored after deliberate cross-dimension reincarnation");
     }
 
     private ItemStack lootingSword() {

@@ -47,6 +47,7 @@ public final class AdvancedArmor {
     private static final ScopedValue<ItemStack> GLIDER_WEAR=ScopedValue.newInstance();
     private static final Map<ServerPlayer,MobEffectInstance> NIGHT_EFFECTS=new WeakHashMap<>();
     private static final Map<ServerPlayer,Hud> HUD=new WeakHashMap<>();
+    private static final Map<ServerPlayer,TeleportTransition> PENDING_REINCARNATIONS=new HashMap<>();
     private static final class Hud { int charges=-1;long seconds=-1; }
     private AdvancedArmor(){}
     public static final class Piece extends SimplePolymerItem {
@@ -100,9 +101,20 @@ public final class AdvancedArmor {
                 CriteriaTriggers.INVENTORY_CHANGED.trigger(player,inventory,inventory.getItem(i));break;
             }
         });
-        ServerTickEvents.END_SERVER_TICK.register(server->{for(var player:server.getPlayerList().getPlayers())tick(player);});
-        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{NIGHT_EFFECTS.remove(handler.player);HUD.remove(handler.player);});
-        ServerLifecycleEvents.SERVER_STOPPED.register(server->{NIGHT_EFFECTS.clear();HUD.clear();});
+        ServerTickEvents.END_SERVER_TICK.register(server->{
+            if(!PENDING_REINCARNATIONS.isEmpty()){
+                var pending=Map.copyOf(PENDING_REINCARNATIONS);PENDING_REINCARNATIONS.clear();
+                for(var entry:pending.entrySet()){
+                    var player=entry.getKey();
+                    if(server.getPlayerList().getPlayers().contains(player)&&player.isAlive()){
+                        player.teleport(entry.getValue());player.setHealth(player.getMaxHealth());
+                    }
+                }
+            }
+            for(var player:server.getPlayerList().getPlayers())tick(player);
+        });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{NIGHT_EFFECTS.remove(handler.player);HUD.remove(handler.player);PENDING_REINCARNATIONS.remove(handler.player);});
+        ServerLifecycleEvents.SERVER_STOPPED.register(server->{NIGHT_EFFECTS.clear();HUD.clear();PENDING_REINCARNATIONS.clear();});
     }
     static void tick(ServerPlayer player){
         boolean night=player.isAlive() && equipped(player,EquipmentSlot.HEAD,Ability.NIGHT_VISION);
@@ -134,6 +146,7 @@ public final class AdvancedArmor {
     }
     static int charges(Settings settings,long now){return (settings.readyA()<=now?1:0)+(settings.readyB()<=now?1:0);}
     public static boolean reincarnate(ServerPlayer player){
+        if(PENDING_REINCARNATIONS.containsKey(player)){player.setHealth(1);return true;}
         if(!equipped(player,EquipmentSlot.FEET,Ability.REINCARNATION))return false;
         var boots=player.getItemBySlot(EquipmentSlot.FEET);var state=settings(boots);long now=player.level().getServer().overworld().getGameTime();int charges=charges(state,now);
         if(charges==0)return false;
@@ -142,7 +155,9 @@ public final class AdvancedArmor {
         boots.set(Content.ADVANCED_ARMOR_SETTINGS,state.readyA()<=now?new Settings(state.flags(),now+RECHARGE,state.readyB()):new Settings(state.flags(),state.readyA(),now+RECHARGE));
         player.setHealth(1);DeathProtection.TOTEM_OF_UNDYING.applyEffects(new ItemStack(Items.TOTEM_OF_UNDYING),player);
         player.resetFallDistance();
-        if(spawn!=null){player.teleport(spawn);player.setHealth(player.getMaxHealth());}
+        // Native explosions finish iterating their player list before moving
+        // the survivor across dimensions at the end of the server tick.
+        if(spawn!=null)PENDING_REINCARNATIONS.put(player,spawn);
         player.level().broadcastEntityEvent(player,(byte)35);
         player.containerMenu.broadcastChanges();player.inventoryMenu.broadcastChanges();
         return true;

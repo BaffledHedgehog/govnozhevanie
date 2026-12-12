@@ -30,6 +30,16 @@
     "rejected mounted lift leaves boat, passenger and roof unchanged",
     "upper world boundary rejects a stack without headroom",
     "failed top-boundary preflight leaves every block and inventory unchanged",
+    "ordinary displaced stack rises before roof growth",
+    "ordinary displaced stack returns when the roof falls",
+    "rise and fall restore the original blocks without duplicates",
+    "roof wave lowering reverses an ordinary displaced stack",
+    "live entity with feet inside an owned roof block clears an adjacent stone ceiling",
+    "initial terrain also rescues feet inside the upper half of the new bedrock surface",
+    "live roof burial recovery checks feet against the occupied block",
+    "falling wave returns the paired chest and furnace stack atomically",
+    "returning furnace and both chest halves preserve each inventory exactly once",
+    "reverse transfer returns the scheduled tick without emitting inventory drops",
     "paired chest moves even when its other half floats above an air gap",
     "floating paired half and its items arrive once at the matching height",
     "paired bed displacement accepted both halves",
@@ -41,6 +51,6 @@
     "fixture forceload state restored"
   ],
   "failures": [],
-  "tested_mod_sha256": "5084a3e78886e0978ab6de8b0a504d8ef750104b365430b45c6174932da8551b",
+  "tested_mod_sha256": "0816c50e1cf269a3d366ae099fdc2af5e2fa8adc31fee44684eb597431494f87",
   "world_and_ledger_saved": true
 }

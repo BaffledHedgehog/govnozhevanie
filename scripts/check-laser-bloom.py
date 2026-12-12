@@ -69,7 +69,7 @@ source=(CLIENT/'launch.py').read_text(encoding='utf-8').replace('127.0.0.1:25565
 source=source.replace('args = [',"mods.append(str(work/'regression-client.jar'))\nimport sys\nsys.path.insert(0,str(project/'scripts'))\nfrom client_process import run_client\nargs = [",1)
 source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomWork='+str(work),'-Dgv2.bloomLabel="+label+"',",1)
 if sensor:
-    source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.sensorBeamMaterial=true','-Dgv2.bloomScenes=sensor-near,sensor-oblique,sensor-far,sensor-glass,sensor-covered,negative',",1)
+    source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.sensorBeamMaterial=true','-Dgv2.bloomScenes=sensor-near,sensor-oblique,sensor-far,sensor-glass,sensor-covered,sensor-motion,negative',",1)
 if new_materials:
     source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.newBeamMaterials=true','-Dgv2.bloomScenes=material-near,material-oblique,material-far',",1)
 if '--diagnostic' in sys.argv and not new_materials:source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomScenes=natural,near,seam',",1)
@@ -218,6 +218,11 @@ elif sensor:
     negative=Image.open(shots/(label+'-negative.png')).convert('RGB')
     false=sum(max(negative.getpixel((x,y)))>4 for y in range(round(220*scale),round(450*scale)) for x in range(round(20*scale),round(940*scale)) if abs(x-480*scale)>10*scale or abs(y-270*scale)>10*scale)
     assert false==0, 'ordinary scene pixels entered bloom'
+    motion=result.get('sensor-motion',{})
+    assert motion.get('samples',0)>=200 and len(motion.get('anchors',[]))>=4, 'sensor motion coverage missing'
+    assert motion.get('max_world_error',1)<=.003, 'sensor beam shifted while its proxy crossed sections'
+    name=label+'-sensor-motion.png'
+    shutil.copyfile(shots/name,ROOT/'validation'/name);frames.append(name)
     report={'status':'PASS','renderer':'vanilla' if '--vanilla-renderer' in sys.argv else 'Sodium',
             'client':result,'frames':frames,'black_core_columns':len(cores),'maximum_core_brightness':max(cores),
             'minimum_white_halo_brightness':min(halos),'white_beam_pixels_through_wall':leaks,'unrelated_bloom_pixels':false,

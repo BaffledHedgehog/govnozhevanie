@@ -93,12 +93,28 @@ final class NetherRoofDynamicTerrain {
         if (owners != null) owners.tops[index(x, z)] = UNOWNED;
     }
 
+    /** Persisted current roof height, including partially completed initial fill. */
+    static int ownedTop(LevelChunk chunk, int x, int z) {
+        OwnedColumns owners = ((AttachmentTarget)chunk).getAttached(OWNERSHIP);
+        if (owners == null) return UNOWNED;
+        int value = owners.tops[index(x, z)];
+        return value < 0 ? UNOWNED : value & ~SPIKE_FLAG;
+    }
+
     private static long key(LevelChunk chunk) {
         return ChunkPos.pack(chunk.getPos().x(), chunk.getPos().z());
     }
 
     private static void tick(ServerLevel level) {
         if (!level.dimension().equals(Level.NETHER) || PhantomTerrainSampler.isIsolated(level)) return;
+        if (Math.floorMod(level.getServer().overworld().getGameTime(), 5L) == 0L) {
+            // Recover only the bounded live player list, so an entity missed
+            // during a column update cannot remain inside newly raised terrain.
+            for (ServerPlayer player : level.players())
+                if (player.isAlive() && !player.isSpectator()
+                        && Math.max(player.getY(), player.getRootVehicle().getY()) >= 128.0)
+                    repairLoadedEntity(level, player.getRootVehicle());
+        }
         if (level.players().stream().noneMatch(player -> player.isAlive() && !player.isSpectator()
                 && Math.max(player.getY(), player.getRootVehicle().getY()) >= 128)) {
             // Discard ready/in-flight phases too: nobody below the roof should
@@ -164,7 +180,7 @@ final class NetherRoofDynamicTerrain {
     }
 
     /** Entity-load repair is event bounded; no global tick entity scan is used. */
-    private static void repairLoadedEntity(ServerLevel level, Entity root) {
+    static void repairLoadedEntity(ServerLevel level, Entity root) {
         if (root == null || !root.isAlive()) return;
         AABB box = root.getBoundingBox();
         if (box.maxY <= 128) return;
@@ -177,7 +193,9 @@ final class NetherRoofDynamicTerrain {
             OwnedColumns owners = ((AttachmentTarget)chunk).getAttached(OWNERSHIP);
             if (owners == null) continue;
             int top = owners.tops[index(x, z)] & ~SPIKE_FLAG;
-            if (top >= 128 && box.minY <= top && box.maxY > 128) highest = Math.max(highest, top);
+            if (top >= 128 && box.minY < top + 1.0 - 1.0e-4 && box.maxY > top
+                    && chunk.getBlockState(new BlockPos(x, top, z)).is(Blocks.BEDROCK))
+                highest = Math.max(highest, top);
         }
         if (highest < 128) return;
         relocateAboveSurface(level, root, highest);
@@ -187,7 +205,7 @@ final class NetherRoofDynamicTerrain {
         Entity root = entity.getRootVehicle();
         if (root == null || !root.isAlive()) return false;
         AABB box = root.getBoundingBox();
-        if (box.maxY <= 128 || box.minY > surface) return true;
+        if (box.maxY <= 128 || box.minY >= surface + 1.0 - 1.0e-4) return true;
         return relocateAboveSurface(level, root, surface);
     }
 
@@ -200,7 +218,19 @@ final class NetherRoofDynamicTerrain {
             if (landing == null) return false;
             targetX = landing[0] + 0.5; targetZ = landing[1] + 0.5; targetY = landing[2] + 1.0;
         }
-        if (!safeEntityTreeDestination(level, root, targetX, targetY, targetZ)) return false;
+        // A carried chest or a neighboring crest can still occupy the first
+        // landing above bedrock. Find headroom before rejecting the rescue.
+        double firstY = targetY;
+        while (!safeEntityTreeDestination(level, root, targetX, targetY, targetZ)) {
+            if (targetY - firstY >= 32 || targetY + (box.maxY - box.minY) + 1 >= level.getMaxY()) {
+                int[] landing = nearbyLowLanding(level, root.getX(), root.getZ(), box.maxY - box.minY);
+                if (landing == null) return false;
+                targetX = landing[0] + .5; targetZ = landing[1] + .5; targetY = landing[2] + 1.0;
+                if (!safeEntityTreeDestination(level, root, targetX, targetY, targetZ)) return false;
+                break;
+            }
+            targetY++;
+        }
         if (root instanceof ServerPlayer player)
             return player.teleportTo(level, targetX, targetY, targetZ, java.util.Set.of(),
                     player.getYRot(), player.getXRot(), true);
@@ -317,8 +347,7 @@ final class NetherRoofDynamicTerrain {
                 if (target != oldTop + 1 || !NetherRoofDisplacement.raise(level, chunk, x, z, oldTop, target)) continue;
                 if (!chunk.getBlockState(new BlockPos(x, target, z)).is(Blocks.BEDROCK)) continue;
             } else {
-                if (target != oldTop - 1 || !level.setBlock(oldPos, Blocks.AIR.defaultBlockState(),
-                        Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE)) continue;
+                if (target != oldTop - 1 || !NetherRoofDisplacement.lower(level, chunk, x, z, oldTop, target)) continue;
             }
             owners.tops[i] = target;
             chunk.markUnsaved(); applied++;

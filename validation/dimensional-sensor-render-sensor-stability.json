@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "renderer": "vanilla",
+  "client": {
+    "sensor-near": {
+      "position": "(0.0, 200.0, 0.0)",
+      "pitch": -4.194183,
+      "yaw": -0.0
+    },
+    "sensor-oblique": {
+      "position": "(-7.0, 200.0, -2.0)",
+      "pitch": -3.2178464,
+      "yaw": -26.565052
+    },
+    "sensor-far": {
+      "position": "(0.0, 200.0, -36.0)",
+      "pitch": -1.050305,
+      "yaw": -0.0
+    },
+    "sensor-glass": {
+      "position": "(0.0, 200.0, 0.0)",
+      "pitch": -4.194183,
+      "yaw": -0.0
+    },
+    "sensor-covered": {
+      "position": "(0.0, 200.0, 0.0)",
+      "pitch": -4.194183,
+      "yaw": -0.0
+    },
+    "sensor-motion": {
+      "max_world_error": 3.814697322468419e-07,
+      "samples": 333,
+      "anchors": [
+        "BlockPos{x=8, y=216, z=-8}",
+        "BlockPos{x=24, y=200, z=-8}",
+        "BlockPos{x=24, y=200, z=8}",
+        "BlockPos{x=24, y=216, z=8}",
+        "BlockPos{x=8, y=200, z=8}",
+        "BlockPos{x=24, y=216, z=-8}",
+        "BlockPos{x=8, y=200, z=-8}",
+        "BlockPos{x=8, y=216, z=8}"
+      ]
+    },
+    "negative": {
+      "position": "(0.0, 200.0, 0.0)",
+      "pitch": -4.194183,
+      "yaw": -0.0
+    },
+    "ticks": 805
+  },
+  "frames": [
+    "sensor-stability-sensor-near.png",
+    "sensor-stability-sensor-motion.png"
+  ],
+  "black_core_columns": 201,
+  "maximum_core_brightness": 0,
+  "minimum_white_halo_brightness": 243,
+  "white_beam_pixels_through_wall": 0,
+  "unrelated_bloom_pixels": 0,
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "0816c50e1cf269a3d366ae099fdc2af5e2fa8adc31fee44684eb597431494f87"
+}

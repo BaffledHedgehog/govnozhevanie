@@ -89,9 +89,9 @@ public final class DarkstPresentation implements PolymerEntity {
         BlockPos probe = BlockPos.containing(ghast.getLightProbePosition(1));
         Brightness light = new Brightness(ghast.isOnFire() ? 15 : ghast.level().getBrightness(LightLayer.BLOCK, probe),
                 ghast.level().getBrightness(LightLayer.SKY, probe));
-        // ItemDisplayRenderer adds a native 180-degree Y rotation. Cancel it
-        // so the model's south/front face follows the Ghast's firing direction.
-        float yaw = ghast.yBodyRot + 180f;
+        // Cancel ItemDisplayRenderer's extra Y rotation on the mesh, rather
+        // than the entity: entity yaw also rotates the tentacle translations.
+        float yaw = ghast.yBodyRot;
         for (int i = 0; i < COUNT; i++) {
             ItemDisplayElement display = parts[i];
             display.setBrightness(light);
@@ -119,7 +119,7 @@ public final class DarkstPresentation implements PolymerEntity {
                 translation = new Vector3f(x, -7, -z).mul(4.5f / 16f).rotate(face);
                 translation.y += 1.5f - (17.6f * 4.5f + 24.016f * (1f - 4.5f)) / 16f;
             }
-            display.setLeftRotation(new Quaternionf(deathTilt).mul(rotation));
+            display.setLeftRotation(new Quaternionf(deathTilt).mul(rotation).rotateY((float)Math.PI));
             display.setTranslation(translation.rotate(deathTilt));
             display.startInterpolationIfDirty();
         }

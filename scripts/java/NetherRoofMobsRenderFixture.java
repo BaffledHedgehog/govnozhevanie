@@ -102,7 +102,7 @@ public final class NetherRoofMobsRenderFixture implements ModInitializer {
                     hole.addElement(display);new ManualAttachment(hole,player.level(),()->new Vec3(.5,201.6,6));hole.startWatching(player);hole.tick();
                 }
             }
-            case 6 -> {camera(.5,201,-15,0,0);summon("minecraft:ghast",-4,200,7);summon("gv2:darkst",5,200,7);for(Entity mob:mobs)if(mob instanceof Ghast ghast)ghast.setCharging(true);}
+            case 6 -> {camera(14,204,-10,38,5);summon("minecraft:ghast",-4,200,7);summon("gv2:darkst",5,200,7);for(Entity mob:mobs)if(mob instanceof Ghast ghast)ghast.setCharging(true);}
             case 7 -> {player.setGameMode(GameType.SURVIVAL);player.setNoGravity(true);camera(.5,200,-6,0,0);player.getInventory().setItem(0,new ItemStack(Content.SQUIRTULARITY));player.inventoryMenu.broadcastChanges();}
             default -> throw new IllegalArgumentException("stage");
         }

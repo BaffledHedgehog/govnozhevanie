@@ -5,8 +5,10 @@ noise produces hills and plateaus without chunk seams. Separately seeded, rare
 tapered spikes keep a fixed shape and can reach the last buildable block.
 
 A chunk attachment records the generated columns and their current tops. A
-one-time load/generation pass fills empty columns; existing non-air columns and
-engineer-house footprints remain protected. Player edits are not regenerated.
+one-time load/generation pass fills empty columns and safely displaces contacted
+objects above the new surface. Engineer-house blocks at Y127 and below remain
+intact, with terrain above their roofs. The v3 backfill also repairs columns
+skipped by earlier passes. Player edits below the roof are not regenerated.
 The designated shaft is cleared through the build limit and excluded from motion.
 Previously blocked lower shafts retain their existing player edits. Containers
 in a shaft prevent destructive backfill.
@@ -27,6 +29,10 @@ containers, inventories and entity destinations. Containers detach before
 replacement, open menus close, scheduled block ticks move, and native player
 position packets synchronize the lift. The height limit or unsafe destinations
 leave the column unchanged. Static spikes retain their ownership separately.
+Moved positions are persisted with their chunks. Falling waves return only
+carried blocks, using the same inventory and scheduled-tick preservation rules.
+Every five ticks the bounded live roof-player list is checked for burial; feet
+inside the upper fraction of a bedrock block also trigger a safe upward rescue.
 Machines whose persistent links or operation data are stored by world position
 (laser exchangers, saws, mining cores, scanners and wireless redstone) hold the
 column in place instead of losing that data during a generic block transfer.

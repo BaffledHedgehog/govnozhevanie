@@ -1,5 +1,9 @@
 package dev.govnoshevanie2;
 
+import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -34,6 +38,9 @@ import java.util.Set;
 public final class NetherRoofDisplacement {
     private static final int MAX_MOVED_BLOCKS = 256;
     private static final Vec3 UP = new Vec3(0, 1, 0);
+    private static final AttachmentType<DisplacedPositions> DISPLACED = AttachmentRegistry.createPersistent(
+            Govnoshevanie2.id("nether_roof_displaced_blocks"), Codec.list(Codec.LONG)
+                    .xmap(DisplacedPositions::new, DisplacedPositions::toList));
 
     private record BlockMove(BlockPos source, BlockPos destination, BlockState state,
                              net.minecraft.world.level.block.entity.BlockEntity sourceEntity,
@@ -43,13 +50,23 @@ public final class NetherRoofDisplacement {
 
     /** Moves the occupied vertical column one block up before the caller grows bedrock. */
     public static boolean raise(ServerLevel level, LevelChunk chunk, int x, int z, int oldTop, int newTop) {
+        return raise(level, chunk, x, z, oldTop, newTop, false);
+    }
+
+    static boolean raiseHouseRoof(ServerLevel level, LevelChunk chunk, int x, int z) {
+        return raise(level, chunk, x, z, 127, 128, true);
+    }
+
+    private static boolean raise(ServerLevel level, LevelChunk chunk, int x, int z, int oldTop, int newTop,
+                                 boolean allowHouseRoof) {
         if (level == null || chunk == null || newTop != oldTop + 1
                 || newTop < level.getMinY() || newTop + 1 >= level.getMaxY()) return false;
         BlockPos roofTop = new BlockPos(x, oldTop, z);
         BlockPos first = roofTop.above();
         if (!sameLoadedChunk(level, chunk, roofTop) || !loaded(level, first)
                 || !level.getWorldBorder().isWithinBounds(roofTop) || !level.getWorldBorder().isWithinBounds(first)
-                || !chunk.getBlockState(roofTop).is(Blocks.BEDROCK)) return false;
+                || !chunk.getBlockState(roofTop).is(Blocks.BEDROCK)
+                    && !(allowHouseRoof && oldTop == 127)) return false;
 
         List<BlockMove> moves = plan(level, chunk, first);
         if (moves == null) return false;
@@ -65,7 +82,7 @@ public final class NetherRoofDisplacement {
         if (entities == null || !safeEntityDestinations(level, entities, sources, futureBlocks, moves)) return false;
 
         closeMenus(level, moves);
-        moves = refreshSnapshots(level, moves);
+        moves = refreshSnapshots(level, moves, null);
         if (moves == null) return false;
 
         // Commit starts here. Unpack scheduled ticks only after every block, BE,
@@ -115,8 +132,145 @@ public final class NetherRoofDisplacement {
             level.updateNeighborsAt(move.source(), move.state().getBlock());
             level.updateNeighborsAt(move.destination(), move.state().getBlock());
         }
+        recordMoves(level, moves);
         for (var player : movedPlayers)
             player.connection.teleport(PositionMoveRotation.of(player), Set.<Relative>of());
+        return true;
+    }
+
+    /** Reverses one roof step, returning an ordinary displaced stack to its former height. */
+    public static boolean lower(ServerLevel level, LevelChunk chunk, int x, int z, int oldTop, int newTop) {
+        if (level == null || chunk == null || newTop != oldTop - 1
+                || newTop < level.getMinY() || oldTop + 1 >= level.getMaxY()) return false;
+        BlockPos roof = new BlockPos(x, oldTop, z);
+        BlockPos lowerRoof = roof.below();
+        if (!sameLoadedChunk(level, chunk, roof) || !loaded(level, lowerRoof)
+                || !level.getWorldBorder().isWithinBounds(roof)
+                || !chunk.getBlockState(roof).is(Blocks.BEDROCK)
+                || !chunk.getBlockState(lowerRoof).is(Blocks.BEDROCK)) return false;
+
+        // Most of the sea has never carried a block. Retain the original
+        // allocation-free lowering path there; removing a cap cannot crush an
+        // entity and needs no inventory transaction or entity search.
+        DisplacedPositions carried = ((AttachmentTarget)chunk).getAttached(DISPLACED);
+        if (carried == null || carried.positions.isEmpty())
+            return level.setBlock(roof, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE);
+
+        // Remove the current roof block and translate only positions previously
+        // recorded by an upward move. Chunk attachments survive unloads/restarts.
+        BlockPos first = roof.above();
+        List<BlockMove> moves = planDown(level, first, roof);
+        if (moves == null) return false;
+        if (!safeDownEntities(level, moves, roof)) return false;
+        closeMenus(level, moves);
+        moves = refreshSnapshots(level, moves, roof);
+        if (moves == null) return false;
+        if (!level.getBlockState(roof).is(Blocks.BEDROCK)) return false;
+        List<ScheduledTick<Block>> carriedTicks = new ArrayList<>();
+        List<BlockPos> sources = new ArrayList<>(moves.size());
+        for (BlockMove move : moves) {
+            for (ScheduledTick<Block> tick : pendingTicks(level, move.source()))
+                if (tick.type() == move.state().getBlock()) carriedTicks.add(new ScheduledTick<>(tick.type(),
+                        move.destination(), tick.triggerTick(), tick.priority(), tick.subTickOrder()));
+            sources.add(move.source());
+        }
+        // Preserve serialized BE contents across detach and state replacement.
+        for (BlockMove move : moves) if (move.sourceEntity() != null) level.removeBlockEntity(move.source());
+        closeInvalidMenus(level);
+        moves = reloadDetachedSnapshots(level, moves);
+        if (moves == null) throw new IllegalStateException("A preflighted roof block entity could not be restored");
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_MOVE_BY_PISTON;
+        for (BlockMove move : moves) level.setBlock(move.source(), Blocks.AIR.defaultBlockState(), flags);
+        level.setBlock(roof, Blocks.AIR.defaultBlockState(), flags);
+        for (BlockMove move : moves) {
+            if (move.blockEntity() == null) level.setBlock(move.destination(), move.state(), flags);
+            else PistonBlockEntities.withRestore(level, move.destination(), move.blockEntity(),
+                    () -> level.setBlock(move.destination(), move.state(), flags));
+        }
+        for (BlockPos source : sources) PistonBlockEntities.clearTicks(level, source);
+        scheduleTicks(level, carriedTicks);
+        for (BlockMove move : moves) {
+            level.updateNeighborsAt(move.source(), move.state().getBlock());
+            level.updateNeighborsAt(move.destination(), move.state().getBlock());
+        }
+        recordMoves(level, moves);
+        return true;
+    }
+
+    private static List<BlockMove> planDown(ServerLevel level, BlockPos first, BlockPos removedRoof) {
+        ArrayDeque<BlockPos> columns = new ArrayDeque<>();
+        Set<Long> visited = new HashSet<>();
+        Map<BlockPos, BlockMove> planned = new LinkedHashMap<>();
+        columns.add(first);
+        while (!columns.isEmpty()) {
+            BlockPos column = columns.removeFirst();
+            if (!visited.add(column.asLong())) continue;
+            LevelChunk columnChunk = level.getChunkSource().getChunkNow(column.getX() >> 4, column.getZ() >> 4);
+            if (columnChunk == null) return null;
+            int top = columnChunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,
+                    column.getX() & 15, column.getZ() & 15);
+            for (int y = column.getY(); y <= top; y++) {
+                BlockPos source = new BlockPos(column.getX(), y, column.getZ());
+                if (!loaded(level, source) || !level.getWorldBorder().isWithinBounds(source)) return null;
+                BlockState state = level.getBlockState(source);
+                if (!isDisplaced(level, source)) continue;
+                if (state.isAir()) continue;
+                if (state.is(Content.LASER_EXCHANGER) || state.is(Content.CIRCULAR_SAW)
+                        || state.is(Content.MINER_CORE) || state.is(Content.PHANTOM_MINER_CORE)
+                        || state.is(Content.CARTOGRAPHIC_SCANNER)
+                        || state.getBlock() instanceof WirelessRedstoneBlock || planned.size() >= MAX_MOVED_BLOCKS)
+                    return null;
+                BlockPos destination = source.below();
+                if (!loaded(level, destination) || !level.getWorldBorder().isWithinBounds(destination)) return null;
+                var existing = level.getBlockEntity(source);
+                net.minecraft.world.level.block.entity.BlockEntity restored = null;
+                if (state.hasBlockEntity()) {
+                    if (existing == null || !PistonBlockEntities.single(state)
+                            && !(state.getBlock() instanceof ChestBlock)
+                            && !(state.getBlock() instanceof net.minecraft.world.level.block.BedBlock)) return null;
+                    CompoundTag data = existing.saveWithFullMetadata(level.registryAccess()).copy();
+                    data.putInt("x", destination.getX()); data.putInt("y", destination.getY()); data.putInt("z", destination.getZ());
+                    restored = net.minecraft.world.level.block.entity.BlockEntity.loadStatic(
+                            destination, state, data, level.registryAccess());
+                    if (restored == null || !restored.getType().isValid(state)) return null;
+                    restored.setLevel(level);
+                }
+                planned.put(source.immutable(), new BlockMove(source.immutable(), destination.immutable(), state, existing, restored));
+                BlockPos pair = pairedBlock(level, source, state);
+                if (pair != null && !isDisplaced(level, pair)) return null;
+                if (pair != null && !visited.contains(pair.asLong())) columns.add(pair);
+            }
+        }
+        Set<BlockPos> sources = planned.keySet();
+        for (BlockMove move : planned.values()) {
+            BlockPos destination = move.destination();
+            BlockState atDestination = level.getBlockState(destination);
+            if (!destination.equals(removedRoof) && !atDestination.isAir() && !sources.contains(destination)) return null;
+            if (!move.state().canSurvive(level, move.source())) return null;
+        }
+        if (!safeNeighborsAtSources(level, sources)) return null;
+        return planned.values().stream().sorted(Comparator
+                .comparingInt((BlockMove m) -> m.source().getY()).reversed()
+                .thenComparingInt(m -> m.source().getX()).thenComparingInt(m -> m.source().getZ())).toList();
+    }
+
+    private static boolean safeDownEntities(ServerLevel level, List<BlockMove> moves, BlockPos removedRoof) {
+        List<AABB> swept = new ArrayList<>(moves.size() * 2 + 1);
+        swept.add(new AABB(removedRoof));
+        for (BlockMove move : moves) {
+            swept.add(new AABB(move.source()));
+            swept.add(new AABB(move.destination()));
+        }
+        int minX = removedRoof.getX(), maxX = removedRoof.getX(), minZ = removedRoof.getZ(), maxZ = removedRoof.getZ();
+        int minY = removedRoof.getY(), maxY = removedRoof.getY() + 1;
+        for (BlockMove move : moves) {
+            minX = Math.min(minX, move.destination().getX()); maxX = Math.max(maxX, move.destination().getX());
+            minZ = Math.min(minZ, move.destination().getZ()); maxZ = Math.max(maxZ, move.destination().getZ());
+            minY = Math.min(minY, move.destination().getY()); maxY = Math.max(maxY, move.source().getY() + 1);
+        }
+        AABB area = new AABB(minX, minY, minZ, maxX + 1.0, maxY, maxZ + 1.0);
+        for (Entity entity : level.getEntities(null, area))
+            for (AABB box : swept) if (intersects(entity.getBoundingBox(), box)) return false;
         return true;
     }
 
@@ -129,7 +283,11 @@ public final class NetherRoofDisplacement {
             BlockPos column = pendingColumns.removeFirst();
             long columnKey = column.asLong();
             if (!columns.add(columnKey)) continue;
-            for (int y = column.getY(); y < level.getMaxY(); y++) {
+            LevelChunk columnChunk = level.getChunkSource().getChunkNow(column.getX() >> 4, column.getZ() >> 4);
+            if (columnChunk == null) return null;
+            int top = columnChunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,
+                    column.getX() & 15, column.getZ() & 15);
+            for (int y = column.getY(); y <= top; y++) {
                 BlockPos source = new BlockPos(column.getX(), y, column.getZ());
                 if (planned.containsKey(source)) break;
                 if (!loaded(level, source) || !level.getWorldBorder().isWithinBounds(source)) return null;
@@ -200,7 +358,7 @@ public final class NetherRoofDisplacement {
                     && !player.containerMenu.stillValid(player)) player.closeContainer();
     }
 
-    private static List<BlockMove> refreshSnapshots(ServerLevel level, List<BlockMove> moves) {
+    private static List<BlockMove> refreshSnapshots(ServerLevel level, List<BlockMove> moves, BlockPos removedCap) {
         Set<BlockPos> sources = new HashSet<>();
         Map<BlockPos, BlockState> states = new HashMap<>();
         for (BlockMove move : moves) {
@@ -210,8 +368,9 @@ public final class NetherRoofDisplacement {
         List<BlockMove> refreshed = new ArrayList<>(moves.size());
         for (BlockMove move : moves) {
             if (!level.getBlockState(move.source()).equals(move.state())) return null;
-            BlockState expected = sources.contains(move.destination())
-                    ? states.get(move.destination()) : Blocks.AIR.defaultBlockState();
+            BlockState expected = sources.contains(move.destination()) ? states.get(move.destination())
+                    : removedCap != null && removedCap.equals(move.destination())
+                    ? Blocks.BEDROCK.defaultBlockState() : Blocks.AIR.defaultBlockState();
             if (!level.getBlockState(move.destination()).equals(expected)) return null;
             if (move.blockEntity() == null) {
                 if (level.getBlockEntity(move.source()) != null) return null;
@@ -290,7 +449,14 @@ public final class NetherRoofDisplacement {
             if (plannedSources.contains(neighborPos)) continue;
             if (!loaded(level, neighborPos)) return false;
             BlockState neighbor = level.getBlockState(neighborPos);
-            if (!neighbor.isAir() && !neighbor.isCollisionShapeFullBlock(level, neighborPos)) return false;
+            if (!neighbor.isAir() && !neighbor.isCollisionShapeFullBlock(level, neighborPos)) {
+                // Chests stand independently and do not depend on a side
+                // support. Their partial collision shape must not pin nearby
+                // terrain or objects in place.
+                if (neighbor.getBlock() instanceof ChestBlock) continue;
+                boolean mushroom = neighbor.is(Blocks.BROWN_MUSHROOM) || neighbor.is(Blocks.RED_MUSHROOM);
+                if (!mushroom || plannedSources.contains(neighborPos.below())) return false;
+            }
         }
         return true;
     }
@@ -389,5 +555,52 @@ public final class NetherRoofDisplacement {
             level.getBlockTicks().schedule(new ScheduledTick<>(tick.type(), tick.pos(),
                     Math.max(level.getGameTime() + 1, tick.triggerTick()), tick.priority(), tick.subTickOrder()));
         }
+    }
+
+    private static boolean isDisplaced(ServerLevel level, BlockPos pos) {
+        LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null) return false;
+        DisplacedPositions positions = ((AttachmentTarget)chunk).getAttached(DISPLACED);
+        return positions != null && positions.positions.contains(pos.asLong());
+    }
+
+    static void clearDisplacedColumn(ServerLevel level, int x, int z) {
+        LevelChunk chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+        if (chunk == null) return;
+        DisplacedPositions positions = ((AttachmentTarget)chunk).getAttached(DISPLACED);
+        if (positions != null && positions.positions.removeIf(encoded -> {
+            BlockPos pos = BlockPos.of(encoded);
+            return pos.getX() == x && pos.getZ() == z;
+        })) chunk.markUnsaved();
+    }
+
+    /** Persists the actual moved positions with their chunks for safe later reversal. */
+    private static void recordMoves(ServerLevel level, List<BlockMove> moves) {
+        for (BlockMove move : moves) {
+            LevelChunk sourceChunk = level.getChunkSource().getChunkNow(move.source().getX() >> 4, move.source().getZ() >> 4);
+            if (sourceChunk != null) {
+                DisplacedPositions positions = ((AttachmentTarget)sourceChunk)
+                        .getAttachedOrCreate(DISPLACED, DisplacedPositions::new);
+                if (positions.positions.remove(move.source().asLong())) sourceChunk.markUnsaved();
+            }
+        }
+        // Remove the complete source set before inserting destinations: stacked
+        // blocks have destinations that are also another move's source.
+        for (BlockMove move : moves) {
+            LevelChunk destinationChunk = level.getChunkSource().getChunkNow(
+                    move.destination().getX() >> 4, move.destination().getZ() >> 4);
+            if (destinationChunk != null) {
+                DisplacedPositions positions = ((AttachmentTarget)destinationChunk)
+                        .getAttachedOrCreate(DISPLACED, DisplacedPositions::new);
+                if (positions.positions.add(move.destination().asLong())) destinationChunk.markUnsaved();
+            }
+        }
+    }
+
+    private static final class DisplacedPositions {
+        final Set<Long> positions = new HashSet<>();
+        DisplacedPositions() {}
+        DisplacedPositions(List<Long> values) { positions.addAll(values); }
+        List<Long> toList() { return positions.stream().sorted().toList(); }
     }
 }

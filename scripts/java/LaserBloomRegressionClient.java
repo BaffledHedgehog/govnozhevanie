@@ -17,6 +17,8 @@ public final class LaserBloomRegressionClient implements ClientModInitializer {
     private final Map<String,Object> results=new LinkedHashMap<>();
     private net.minecraft.client.resources.sounds.SoundInstance thunder;private int thunderCount;private float thunderRange;
     private boolean listening;
+    private int motionSamples;private double motionError;
+    private final Set<String> motionAnchors=new HashSet<>();
     public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(mc->{try{
         if(done)return;if(++ticks>2400)throw new AssertionError("client timeout");
         if(mc.getCurrentServer()!=null)mc.getCurrentServer().setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
@@ -33,6 +35,29 @@ public final class LaserBloomRegressionClient implements ClientModInitializer {
         Vec3 look=scene.equals("seam")?new Vec3(2000,206,16):scene.equals("vertical")?new Vec3(0,203,12):new Vec3(0,202.5,12);
         Vec3 delta=look.subtract(mc.player.getEyePosition());
         mc.player.setYRot((float)Math.toDegrees(Math.atan2(-delta.x,delta.z)));mc.player.setXRot((float)-Math.toDegrees(Math.atan2(delta.y,delta.horizontalDistance())));mc.player.setOldRot();
+        if(scene.equals("sensor-motion")) {
+            if(++age<40)return;
+            for(var entity:mc.level.entitiesForRendering())if(entity instanceof net.minecraft.world.entity.Display.ItemDisplay display
+                    &&display.itemRenderState()!=null&&display.renderState()!=null) {
+                var data=display.itemRenderState().itemStack().get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+                if(data==null||data.colors().isEmpty()||(data.colors().getFirst()>>>16&255)!=248)continue;
+                motionAnchors.add(display.blockPosition().toString());
+                for(float partial:new float[]{0f,.5f,1f}) {
+                    net.minecraft.client.renderer.entity.EntityRenderer renderer=mc.getEntityRenderDispatcher().getRenderer(display);
+                    var state=(net.minecraft.client.renderer.entity.state.DisplayEntityRenderState)renderer.createRenderState(display,partial);
+                    var translation=state.renderState.transformation().get(state.interpolationProgress).translation();
+                    double error=new Vec3(state.x+translation.x(),state.y+translation.y(),state.z+translation.z())
+                            .distanceTo(new Vec3(0,203.1,12));
+                    motionError=Math.max(motionError,error);motionSamples++;
+                    if(error>.003)throw new AssertionError("sensor world center shifted during a section rebase: "+error+" partial="+partial);
+                }
+            }
+            if(age<150)return;
+            if(motionSamples<200||motionAnchors.size()<4)throw new AssertionError("insufficient moving sensor coverage: "+motionSamples+" / "+motionAnchors);
+            Screenshot.grab(mc.gameDirectory,System.getProperty("gv2.bloomLabel","current")+"-sensor-motion.png",mc.gameRenderer.mainRenderTarget(),1,c->{});
+            results.put("sensor-motion",Map.of("samples",motionSamples,"max_world_error",motionError,"anchors",motionAnchors));
+            stage=(index+1)*3;age=0;return;
+        }
         if(++age<35)return;
         if(stage%3==1){
             if(scene.equals("natural")){

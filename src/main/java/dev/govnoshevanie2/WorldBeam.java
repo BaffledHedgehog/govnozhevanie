@@ -112,7 +112,11 @@ final class WorldBeam implements AutoCloseable {
                 display.setBrightness(Brightness.FULL_BRIGHT);display.setShadowRadius(0);display.setShadowStrength(0);
                 display.setDisplaySize(0,0); // Native zero dimensions disable entity frustum culling.
                 display.setViewRange(Math.max(8,(float)radius/64+1));
-                display.setTeleportDuration(1);display.setInterpolationDuration(1);
+                // Sensor endpoints are fixed. Its per-tick camera proxy updates
+                // must not interpolate the anchor and its inverse translation
+                // on independent native clocks when crossing a section border.
+                display.setTeleportDuration(beamType==248?0:1);
+                display.setInterpolationDuration(beamType==248?0:1);
                 if (fadeColor != -1) { display.setGlowing(true);display.setGlowColorOverride(fadeColor); }
                 parts.put(i,display);
             }
@@ -128,7 +132,8 @@ final class WorldBeam implements AutoCloseable {
             Vec3 center=start.add(unit.scale((a+b)/2));
             display.setOverridePos(anchor);
             display.setTranslation(center.subtract(anchor).toVector3f());
-            display.setLeftRotation(rotation);display.setScale(new Vector3f(renderWidth,renderWidth,(float)(b-a)));display.startInterpolation();
+            display.setLeftRotation(rotation);display.setScale(new Vector3f(renderWidth,renderWidth,(float)(b-a)));
+            if(beamType!=248)display.startInterpolation();
             if(newlyCreated)holder.addElement(display);
         }
         lastStart=start;lastEnd=end;lastAnchor=anchor;lastEye=eye;

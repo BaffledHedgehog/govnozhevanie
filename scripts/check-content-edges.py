@@ -16,7 +16,7 @@ if mode=='orb-chamber':sources.append(ROOT/'scripts/java/OrbChamberTraceMixin.ja
 if mode=='orb-expiry':sources.append(ROOT/'scripts/java/OrbExpiryProbeAccess.java')
 if mode=='dragon-rebirth':sources.extend(ROOT/'scripts/java'/name for name in ('EndDragonRebirthProbeAccess.java','ProbeActors.java','ProbePackets.java'))
 if mode=='dragon-combat':sources.extend(ROOT/'scripts/java'/name for name in ('ProbeActors.java','ProbePackets.java','EndDragonProjectileAccess.java','EndDragonContactAccess.java','EndDragonStrafeAccess.java','EndDragonCombatFightAccess.java','EndDragonFightCrystalsProbeAccess.java'))
-if mode=='nether-roof-expansion':sources.extend(ROOT/'scripts/java'/name for name in ('ProbeActors.java','ProbePackets.java','VulnerableProbePlayer.java'))
+if mode=='nether-roof-expansion':sources.extend(ROOT/'scripts/java'/name for name in ('ProbeActors.java','ProbePackets.java','VulnerableProbePlayer.java','HellTowerObstacleProbe.java'))
 if mode=='nether-roof-mobs':sources.extend(ROOT/'scripts/java'/name for name in ('ProbeActors.java','ProbePackets.java','RoofProjectileChecks.java','VulnerableProbePlayer.java'))
 if mode=='nether-roof-sensor':sources.extend(ROOT/'scripts/java'/name for name in ('ProbeActors.java','ProbePackets.java','NetherRoofSensorProbeAccess.java'))
 if mode=='electric-lamp':sources.append(ROOT/'scripts/java/LampLightFieldChecks.java')

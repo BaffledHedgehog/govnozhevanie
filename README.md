@@ -429,10 +429,12 @@ survives save/load and repeated native Nether portal returns. Descending below t
 roof revokes it; death clears it. Other roof entries retain the normal safe rescue.
 The private beam material requires its exact sprite and parameter signature, keeps
 the core black after screen blending, and leaves existing beam profiles unchanged.
+The fixed sensor beam updates without native position/transform interpolation,
+so rebasing its camera proxy across a section boundary cannot shift it for a frame.
 
-The roof now gains low bedrock hills, plateaus and rare tapered spikes. Empty
-columns in old chunks receive the terrain once; occupied columns retain their
-buildings. Only generated low terrain moves, using coherent seeded noise every
+The roof now gains low bedrock hills, plateaus and rare tapered spikes. Existing
+roof objects move safely above the one-time terrain backfill, including mushrooms;
+engineer-house roofs at Y127 remain intact below it. Only generated low terrain moves, using coherent seeded noise every
 five ticks. Heights are computed on one low-priority worker, with nearby chunks
 first; block changes and safe upward displacement stay on the server thread.
 Pending motion stops as soon as no player remains above the roof, including
@@ -446,8 +448,12 @@ Implementation and validation are described in [nether-roof-terrain.md](docs/net
 Roof variants use translated type names without automatic nametags; old generated
 names are cleared on tracking/load, while player-applied names remain native.
 Bedrock piglins retain visible armor over an invisible Silent body and use five
-stone-break grunt clips at native ambient intervals. Darkst's display rig cancels
-the native item-display half-turn, and black holes respect the native hurt cooldown.
+stone-break grunt clips at native ambient intervals. Darkst cancels the native
+item-display half-turn inside each mesh, leaving rear tentacle offsets behind
+the face. Cube UVs match native Ghast vertices with upright faces. Black holes use
+ordinary mob-attack damage with armor, shields and the native hurt cooldown.
+Each Hell Tower rod clears the loaded surface independently, including swept
+ribbon steps; a rising wave immediately lifts covered segments above the ground.
 Invermen use time-reversed recordings for all six Enderman sound events (17 clips).
 Native voice timing, pitch and volume are retained; stare audio is sent by the
 server for the interaction carrier, and ability teleports use the same reversed set.
@@ -695,7 +701,7 @@ The native configurator dialog only shows worn pieces. It stores switches in a p
 
 Dragon flight reads the native input packet's sprint-key flag, rather than the player's sprinting movement state. Holding sprint and a fresh airborne jump therefore continues to boost against walls, for both dragon and enabled advanced chestplates. Releasing the key stops spending charge even if the native sprinting state lingers.
 
-Boots hold two independent reincarnation cooldowns, each 36000 overworld game ticks (30 server minutes). They recharge while the owner is offline or the item is unloaded, provided server time advances. Two available charges give a free native totem protection; spending the last available charge also uses the native respawn route to teleport the living player to bed/anchor/world spawn, preserving inventory and XP without entering the death/corpse path. Cooldowns persist in the item. HUD channels combine dragon charge and reincarnation count/nearest mm:ss timer with a separator.
+Boots hold two independent reincarnation cooldowns, each 36000 overworld game ticks (30 server minutes). They recharge while the owner is offline or the item is unloaded, provided server time advances. Two available charges give a free native totem protection; spending the last available charge also uses the native respawn route to teleport the living player to bed/anchor/world spawn, preserving inventory and XP without entering the death/corpse path. This transfer runs after the current server tick, so an explosion finishes its player-list iteration before the survivor changes dimensions. Additional lethal damage before that transfer does not consume another charge. Cooldowns persist in the item. HUD channels combine dragon charge and reincarnation count/nearest mm:ss timer with a separator.
 
 Damage-transfer switches contribute 3/8/7/2 percent by slot, up to 20 percent. A successful native hit on a nearby living recipient cancels the owner's hit, retains the original damage source/attacker and runs native melee post-attack enchantment effects on the recipient. Items, armor stands and corpse mannequins are excluded; recursive transfers are blocked. No recipient or a rejected recipient hit leaves the original damage intact.
 
