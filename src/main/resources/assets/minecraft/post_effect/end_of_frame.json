@@ -84,6 +84,13 @@
           "width": 4096,
           "height": 2048,
           "bilinear": true
+        },
+        {
+          "sampler_name": "EndSky",
+          "location": "govnoshevanie2:native_end_sky",
+          "width": 128,
+          "height": 128,
+          "bilinear": false
         }
       ],
       "output": "gv2_phantom_sky_scene"

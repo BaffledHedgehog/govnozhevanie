@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import io
+import hashlib
 import math
 import shutil
 import socket
@@ -59,8 +61,10 @@ client_probe = compile_probe(CLIENT_ID,
      ROOT / "scripts/java/PhantomSkySoundCaptureMixin.java",
      ROOT / "scripts/java/PhantomSkySoundEvents.java",
      ROOT / "scripts/java/probe/OrdinarySkyFrameCapture.java",
+     ROOT / "scripts/java/probe/SkyBlockClientState.java",
+     ROOT / "scripts/java/probe/SkyBlockEndReferenceMixin.java",
      ROOT / "scripts/java/probe/OrdinarySkyRenderCaptureMixin.java"],
-    client_classpath, "SkyBlockClientProbe", "client", "phantom-sky-client.mixins.json")
+    client_classpath, "SkyBlockClientProbe", "client", "sky-block-client.mixins.json")
 
 launch = (T / "launch.py").read_text(encoding="utf-8")
 launch = launch.replace("GV2RenderTest", "GV2SkyBlocks")
@@ -81,8 +85,7 @@ launch_path.write_text(launch, encoding="utf-8")
 SODIUM = "--sodium" in sys.argv
 if SODIUM:
     REPORT = ROOT / "validation/sky-block-client-sodium.json"
-CAPTURE_ARCHIVE = WORK / ("captures-sodium" if SODIUM else "captures-vanilla")
-CAPTURE_ARCHIVE.mkdir(parents=True, exist_ok=True)
+PRESERVED_FRAMES = {"day-pack.png", "sky-reference-end.png"}
 
 WORK.mkdir(parents=True, exist_ok=True)
 for name in ("phase.json", "phase.json.tmp", "command.txt", "command.txt.tmp", "result.json",
@@ -91,7 +94,7 @@ for name in ("phase.json", "phase.json.tmp", "command.txt", "command.txt.tmp", "
 client_game = W / "game"
 capture_names = [f"{stem}-{suffix}.png" for stem in ("day", "night")
                  for suffix in ("native", "pack", *(f"orbit-{i}" for i in range(8)))]
-capture_names += ["sky-reference-day.png", "sky-reference-night.png"]
+capture_names += ["sky-reference-day.png", "sky-reference-night.png", "sky-reference-end.png"]
 for name in capture_names:
     (client_game / "screenshots" / name).unlink(missing_ok=True)
 
@@ -99,6 +102,7 @@ with socket.socket() as check:
     if check.connect_ex(("127.0.0.1", PORT)) == 0:
         raise RuntimeError(f"port {PORT} is busy")
 
+TESTED_ARTIFACT_HASH = hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest()
 original_mod = MAIN.read_bytes()
 server_log = W / "sky-block-visual-server.log"
 started = time.time()
@@ -157,9 +161,9 @@ try:
         if not image.exists() or image.stat().st_mtime < started:
             raise RuntimeError(f"missing current framebuffer capture: {image}")
         destination = ROOT / "validation" / (("sky-block-sodium-" if SODIUM else "sky-block-") + name)
-        shutil.copyfile(image, destination)
-        images[name] = destination.name
-        shutil.copyfile(image, CAPTURE_ARCHIVE / name)
+        if name in PRESERVED_FRAMES:
+            shutil.copyfile(image, destination)
+            images[name] = destination.name
 
     def rgb(name):
         return Image.open(client_game / "screenshots" / name).convert("RGB")
@@ -205,6 +209,52 @@ try:
         if crop.size != (2*half_width, 2*half_height):
             raise AssertionError(f"projected crop falls outside {capture_name}: {bounds} / {image.size}")
         return crop
+
+    # Verify the rendered End panel against the native source image and
+    # SkyRenderer's six rotated quads, independently from the post shader.
+    with zipfile.ZipFile(Path.home() / ".gradle/caches/fabric-loom/26.3/minecraft-merged.jar") as native:
+        end_texture = Image.open(io.BytesIO(native.read("assets/minecraft/textures/environment/end_sky.png"))).convert("RGB")
+
+    def native_end_panel_delta(capture_name):
+        frame = rgb(capture_name)
+        camera = camera_metadata[capture_name]
+        yaw, pitch = math.radians(camera["yaw"]), math.radians(camera["pitch"])
+        forward = (-math.sin(yaw) * math.cos(pitch), -math.sin(pitch), math.cos(yaw) * math.cos(pitch))
+        right = (-math.cos(yaw), 0.0, -math.sin(yaw))
+        up = (-math.sin(yaw) * math.sin(pitch), math.cos(pitch), math.cos(yaw) * math.sin(pitch))
+        focal = frame.height / (2 * math.tan(math.radians(camera["fov"]) / 2))
+        center = project_world(capture_name, (12.5, 283.5, 13.0))
+        errors, expected_values, actual_values = [], [], []
+        for y in range(round(center[1])-24, round(center[1])+24):
+            for x in range(round(center[0])-24, round(center[0])+24):
+                screen_x = (x + .5 - frame.width / 2) / focal
+                screen_y = (frame.height / 2 - y - .5) / focal
+                ray = tuple(forward[i] + right[i] * screen_x + up[i] * screen_y for i in range(3))
+                a, b, c = ray
+                if abs(b) >= abs(a) and abs(b) >= abs(c):
+                    local = ray if b < 0 else (a,-b,-c)
+                elif abs(c) >= abs(a):
+                    local = (a,c,-b) if c < 0 else (a,-c,b)
+                else:
+                    local = (b,-a,c) if a > 0 else (-b,a,c)
+                u, v = ((local[0] / -local[1] + 1)*8)%1, ((local[2] / -local[1] + 1)*8)%1
+                source = end_texture.getpixel((int(u*end_texture.width),int(v*end_texture.height)))
+                expected = tuple(round(value*40/255) for value in source)
+                actual = frame.getpixel((x,y))
+                errors.extend(abs(expected[i]-actual[i]) for i in range(3))
+                expected_values.append(sum(expected)); actual_values.append(sum(actual))
+        return {"mean_rgb_delta": round(sum(errors)/len(errors),3),
+                "expected_luma_range": max(expected_values)-min(expected_values),
+                "actual_luma_range": max(actual_values)-min(actual_values)}
+
+    end_panels = {name: native_end_panel_delta(name) for name in ("day-pack.png", "night-pack.png")}
+    end_native_frame_match = {
+        name: rgb_delta(world_crop(name, (12.5, 283.5, 13.0), 24),
+                        world_crop("sky-reference-end.png", (12.5, 283.5, 13.0), 24))
+        for name in ("day-pack.png", "night-pack.png")
+    }
+    end_panels_match = all(values["mean_rgb_delta"] < 3 and values["actual_luma_range"] > 3
+                           for values in end_panels.values()) and max(end_native_frame_match.values()) < 2
 
     day_point = (6.5, 283.5, 13.0)
     night_point = (8.5, 283.5, 13.0)
@@ -254,12 +304,19 @@ try:
     star_count = star_signal_pixels(night_panel)
     native_star_count = star_signal_pixels(night_native_opposite)
     star_signal_matches = native_star_count >= 1 and star_count >= max(1, math.ceil(native_star_count * 0.4))
+    client["captured_frame_count"] = len(client["captures"])
+    client["captures"] = [name for name in client["captures"] if name in PRESERVED_FRAMES]
+    if "client" in server_result:
+        server_result["client"] = client
     result = {
         "passed": all(value < 3 for value in panel_clock_match.values())
                    and all(value < 1 for value in ordinary.values())
                    and all(value < 1 for value in orbit_stability.values())
-                   and star_signal_matches,
+                   and star_signal_matches and end_panels_match,
         "renderer": "Sodium" if SODIUM else "vanilla",
+        "tested_artifact_sha256": TESTED_ARTIFACT_HASH,
+        "end_panels_native_panorama_comparison": end_panels,
+        "end_panels_native_rendered_backdrop_mean_rgb_delta": end_native_frame_match,
         "server_fixture": server_result,
         "private_client": client,
         "panel_native_opposite_clock_mean_rgb_delta": panel_clock_match,
@@ -271,18 +328,21 @@ try:
         "night_block_star_crop": "60x64 projected front-face interior; 3x3 local-median contrast at day clock",
         "terrain_crop_world_position": {"x": terrain_point[0], "y": terrain_point[1], "z": terrain_point[2],
                                         "description": "exposed back dirt row, clear of lower sky panels"},
-        "preserved_captures_directory": str(CAPTURE_ARCHIVE.relative_to(ROOT)),
+        "preserved_captures_directory": "validation",
+        "captured_frame_count": len(capture_names),
+        "discarded_frame_count": len(capture_names) - len(images),
         "framebuffer_captures": images,
         "assertions": {
             "day_night_blocks_match_native_sky_at_clock_plus_12000": max(panel_clock_match.values()) < 3,
             "ordinary_scene_crop_unchanged_by_pack_graph": max(ordinary.values()) < 1,
             "return_direction_has_no_visible_flicker_or_tearing": max(orbit_stability.values()) < 1,
             "opposite_clock_night_stars_visible": star_signal_matches,
+            "end_sky_panels_match_native_world_ray_panorama": end_panels_match,
         },
     }
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"passed": result["passed"], "report": str(REPORT), "captures": len(images),
+    print(json.dumps({"passed": result["passed"], "report": str(REPORT), "captures": len(capture_names), "preserved_captures": len(images),
                       "renderer": result["renderer"], "panel_match": panel_clock_match, "stars": star_count}))
     if not result["passed"]:
         raise SystemExit(2)
@@ -294,6 +354,11 @@ finally:
             server.terminate()
             server.wait(timeout=20)
     MAIN.write_bytes(original_mod)
+    for name in capture_names:
+        generated_frame = (client_game / "screenshots" / name).resolve()
+        if not generated_frame.is_relative_to(ROOT.resolve()):
+            raise AssertionError(f"capture cleanup escaped workspace: {generated_frame}")
+        generated_frame.unlink(missing_ok=True)
     for path in GENERATED:
         clear_generated(path)
     for name in ("phase.json", "phase.json.tmp", "command.txt", "command.txt.tmp", "result.json",

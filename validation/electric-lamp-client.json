@@ -1,6 +1,7 @@
 {
   "passed": true,
-  "tested_mod_sha256": "98a49ee6c6628a995160d8fdff55588fdc1068cdf119db8e6321bb06ee28dd50",
+  "tested_mod_sha256": "46490ad5ccc32dc3725b952d9ce2c4ac83abbbfaf925bc332c8cd6dbd81dcefa",
+  "client_renderer": "vanilla",
   "world_and_ledger_saved": true,
   "server_fixture": {
     "passed": true,
@@ -8,11 +9,14 @@
     "source_off_extended_light": 0,
     "edited_block": "32, 252, 4",
     "far_block": "56, 252, 4",
-    "forced_chunks_restored": true,
-    "world_restored": true
+    "world_restored": true,
+    "forced_chunks_restored": true
   },
   "vanilla_client": {
     "passed": true,
+    "block_light_after_lamp_reconnect": 15,
+    "block_light_after_moon_reconnect": 0,
+    "block_light_after_moon_removal": 14,
     "reason": "completed",
     "far_position": "56, 252, 4",
     "block_light_on": 15,

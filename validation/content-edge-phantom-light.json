@@ -15,6 +15,8 @@
     "native block light stays zero under moon darkness",
     "strength 80 moon darkness subtracts both native light channels",
     "moon darkness is subtracted from both outgoing native packet channels",
+    "reindexing unchanged moon chunk preserves the in-flight source epoch",
+    "full chunk delivery restores darkness even after an earlier notice was dropped",
     "unclamped +200 lamp field overpowers moon darkness",
     "positive block light wins after moon subtraction and client clamp",
     "unclamped lamp strength is applied before moon subtraction in block packets",
@@ -31,11 +33,11 @@
     "sun_field_at_100_down": 64,
     "moon_darkness_at_100_down": 80,
     "lamp_field_at_point": 199,
-    "detached_visited": 452416,
-    "detached_solve_ms": 91.2436
+    "detached_solve_ms": 114.4775,
+    "detached_visited": 452416
   },
   "error": "",
-  "ticks": 83,
-  "tested_mod_sha256": "27084776144e76d664e78004614a0491b5345f81c1de87f36b3b4fae36c32315",
+  "ticks": 101,
+  "tested_mod_sha256": "46490ad5ccc32dc3725b952d9ce2c4ac83abbbfaf925bc332c8cd6dbd81dcefa",
   "world_and_ledger_saved": true
 }

@@ -48,12 +48,19 @@ worker, with no chunk generation. All five cubes use Polymer block states;
 target states provide a final allocation fallback after the existing compact
 beehive and note-family pools.
 
+Extended light is refreshed after each actual full-chunk delivery, including
+reconnects. Reloading an unchanged Sun/Moon source keeps its current calculation;
+terrain edits queue a follow-up calculation instead of starving the current one.
+Polymer's native light adjustments run before the extended-light composition.
+
 The resource pack applies celestial cracks/hiding through private font markers,
 an exact depth-bit prefix plus RGB signature, and a post pass before the existing laser bloom. Ordinary scene
 pixels retain their RGBA. Day/night sky materials use the camera world ray,
 native environment attributes and the original star pattern. The opposite sky
 is evaluated with a read-only clock exactly 12000 ticks ahead, without
 advancing world time. Cube faces and terrain behind them do not alter the sky.
+End-sky cubes likewise use the camera world ray and the native End panorama,
+including its original six face rotations, texture repetition and brightness.
 
 ## Фантомный бур и связные бочки
 

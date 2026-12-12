@@ -1,0 +1,28 @@
+{
+  "status": "FAIL",
+  "checks": [
+    "fixture overworld has native skylight",
+    "temporary fixture position is original air with no block entity: BlockPos{x=8, y=300, z=8}",
+    "temporary fixture position is original air with no block entity: BlockPos{x=8, y=200, z=8}",
+    "temporary fixture position is original air with no block entity: BlockPos{x=8, y=199, z=8}",
+    "native block light starts at zero at the sample point",
+    "sun field reaches the point 100 blocks below and composes into sky brightness",
+    "sun sky field is encoded in the outgoing native light packet",
+    "sunlight also provides full-strength block illumination at night",
+    "sun block-light presentation leaves native block storage unchanged",
+    "sun block-light presentation is encoded in the outgoing native packet",
+    "moon does not add block light",
+    "native block light stays zero under moon darkness",
+    "strength 80 moon darkness subtracts both native light channels",
+    "moon darkness is subtracted from both outgoing native packet channels"
+  ],
+  "metrics": {
+    "native_sky_before": 15,
+    "sun_field_at_100_down": 64,
+    "moon_darkness_at_100_down": 80
+  },
+  "error": "java.lang.AssertionError: reindexing unchanged moon chunk preserves the in-flight source epoch",
+  "ticks": 44,
+  "tested_mod_sha256": "7e1159510e43c30c08e32038b2b5ed1155a6257d9477cb2706aa8f68a8d333cc",
+  "world_and_ledger_saved": true
+}

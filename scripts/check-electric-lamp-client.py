@@ -25,6 +25,8 @@ PORT = 25577
 MAIN = S / "mods/govnoshevanie2-0.1.0.jar"
 SUN_MODE = OPTIONS.sun
 REPORT = ROOT / ("validation/sun-light-client.json" if SUN_MODE else "validation/electric-lamp-client.json")
+if OPTIONS.sodium:
+    REPORT = REPORT.with_name(REPORT.stem + "-sodium.json")
 
 helper = {"__file__": str(W / "run_scanner_map_render.py")}
 prefix = (W / "run_scanner_map_render.py").read_text(encoding="utf-8").split("server_classpath =", 1)[0]
@@ -143,7 +145,7 @@ try:
         if not image.exists() or image.stat().st_mtime < started:
             raise RuntimeError(f"missing current framebuffer capture: {image}")
         prefix = "sun-light-client" if SUN_MODE else "electric-lamp-client"
-        destination = ROOT / "validation" / f"{prefix}-{key}.png"
+        destination = ROOT / "validation" / f"{prefix}{'-sodium' if OPTIONS.sodium else ''}-{key}.png"
         shutil.copyfile(image, destination)
         images[key] = destination.name
 

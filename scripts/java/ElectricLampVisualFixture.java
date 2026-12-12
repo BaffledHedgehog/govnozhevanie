@@ -46,6 +46,7 @@ public final class ElectricLampVisualFixture implements ModInitializer {
     private static final BlockPos ROD = new BlockPos(6, 251, 1);
     private static final BlockPos EDIT = new BlockPos(32, 252, 4);
     private static final BlockPos FAR = new BlockPos(56, 252, 4);
+    private static final BlockPos MOON = new BlockPos(50, 252, 4);
     private static final BlockPos SUN_SOURCE = new BlockPos(8, 300, 8);
     private static final BlockPos SUN_SAMPLE = new BlockPos(9, 202, 8);
     private static final BlockPos SUN_DISPLAY = new BlockPos(10, 200, 7);
@@ -79,6 +80,8 @@ public final class ElectricLampVisualFixture implements ModInitializer {
     private String phase = "waiting";
     private int stage;
     private CopperData.Pulse fixturePulse;
+    private Map<String, Object> pendingReport;
+    private int cleanupWait;
 
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(started -> {
@@ -119,6 +122,14 @@ public final class ElectricLampVisualFixture implements ModInitializer {
         if (done || tickingServer != server) return;
         if (++ticks > 2400) { fail(new IllegalStateException("fixture timeout at stage " + stage)); return; }
         try {
+            if (pendingReport != null) {
+                if (++cleanupWait < 20) return;
+                boolean restored = newlyForced.stream().noneMatch(key -> level.getForceLoadedChunks().contains(key.longValue()));
+                pendingReport.put("forced_chunks_restored", restored);
+                pendingReport.put("passed", Boolean.TRUE.equals(pendingReport.get("passed")) && restored);
+                Files.writeString(WORK.resolve("server-result.json"), new GsonBuilder().setPrettyPrinting().create().toJson(pendingReport));
+                done = true; return;
+            }
             if (stage == 0) {
                 if (player == null) player = server.getPlayerList().getPlayerByName(PLAYER_NAME);
                 if (player == null || !allChunksLoaded() || ++warmTicks < 10) return;
@@ -131,6 +142,19 @@ public final class ElectricLampVisualFixture implements ModInitializer {
                 return;
             }
             if (sunMode) { tickSun(); return; }
+            var connected = server.getPlayerList().getPlayerByName(PLAYER_NAME);
+            if (connected != null) player = connected;
+            if (stage == 2 && consumeCommand("rejoin-lit")) { setPhase("rejoin-lit"); stage = 40; return; }
+            if (stage == 40 && consumeCommand("edit")) { put(EDIT, Blocks.STONE.defaultBlockState()); stage = 3; return; }
+            if (stage == 6 && consumeCommand("moon")) {
+                put(MOON, Content.MOON_BLOCK.defaultBlockState()); put(FAR.below(), Blocks.GLOWSTONE.defaultBlockState()); stage = 61; return;
+            }
+            if (stage == 61 && ElectricLamps.darkness(level.getLightEngine(), FAR) > 15 && !ElectricLamps.state(level).dirty) {
+                setPhase("moon-on"); stage = 62; return;
+            }
+            if (stage == 62 && consumeCommand("rejoin-moon")) { setPhase("rejoin-moon"); stage = 63; return; }
+            if (stage == 63 && consumeCommand("moon-off")) { put(MOON, originals.get(MOON)); stage = 64; return; }
+            if (stage == 64 && ElectricLamps.darkness(level.getLightEngine(), FAR) == 0) { setPhase("moon-off"); stage = 65; return; }
             if (stage == 1) {
                 var component = CopperNetworks.get(level).members.get(LAMP.asLong());
                 if (component == null || component.dirty || component.hearts == 0) return;
@@ -177,25 +201,21 @@ public final class ElectricLampVisualFixture implements ModInitializer {
                 System.out.println("GV2_LAMP_VISUAL phase=off");
                 return;
             }
-            if (stage == 6 && Files.exists(WORK.resolve("result.json"))) {
+            if (stage == 65 && Files.exists(WORK.resolve("result.json"))) {
                 boolean clientPassed = JsonParser.parseString(Files.readString(WORK.resolve("result.json")))
                         .getAsJsonObject().get("passed").getAsBoolean();
                 if (!clientPassed) { fail(new IllegalStateException("client visual checks failed")); return; }
                 int offLight = ElectricLamps.extended(level, FAR);
                 boolean lampOff = !level.getBlockState(LAMP).getValue(BlockStateProperties.POWERED);
-                done = true;
                 cleanup();
-                boolean chunksRestored = newlyForced.stream().noneMatch(level.getForceLoadedChunks()::contains);
                 var report = new LinkedHashMap<String, Object>();
-                report.put("passed", cleanupSucceeded && chunksRestored && lampOff && offLight == 0);
+                report.put("passed", cleanupSucceeded && lampOff && offLight == 0);
                 report.put("lamp_powered_off", lampOff);
                 report.put("source_off_extended_light", offLight);
                 report.put("edited_block", EDIT.toShortString());
                 report.put("far_block", FAR.toShortString());
-                report.put("forced_chunks_restored", chunksRestored);
                 report.put("world_restored", cleanupSucceeded);
-                Files.writeString(WORK.resolve("server-result.json"),
-                        new GsonBuilder().setPrettyPrinting().create().toJson(report));
+                pendingReport = report;
             }
         } catch (Throwable failure) {
             fail(failure);

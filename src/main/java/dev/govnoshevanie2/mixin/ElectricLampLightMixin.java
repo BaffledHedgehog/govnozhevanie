@@ -16,11 +16,19 @@ import java.util.BitSet;
 
 public final class ElectricLampLightMixin {
     private ElectricLampLightMixin() {}
-    @Mixin(ClientboundLightUpdatePacketData.class)
+    @Mixin(value = ClientboundLightUpdatePacketData.class, priority = 900)
     static abstract class Packets {
         @Inject(method = "<init>(Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/world/level/lighting/LevelLightEngine;Ljava/util/BitSet;Ljava/util/BitSet;)V", at = @At("RETURN"))
         private void gv2$lampLight(ChunkPos pos, LevelLightEngine engine, BitSet sky, BitSet block, CallbackInfo info) {
             ElectricLamps.mergePacket(engine, pos, sky, block, (ClientboundLightUpdatePacketData)(Object)this);
+        }
+    }
+    @Mixin(net.minecraft.server.network.PlayerChunkSender.class)
+    static abstract class ChunkSend {
+        @Inject(method = "sendChunk", at = @At("RETURN"))
+        private static void gv2$refreshExtendedLight(net.minecraft.server.network.ServerGamePacketListenerImpl connection,
+                net.minecraft.server.level.ServerLevel level, net.minecraft.world.level.chunk.LevelChunk chunk, CallbackInfo info) {
+            ElectricLamps.chunkSent(level, chunk.getPos());
         }
     }
     @Mixin(LevelLightEngine.class)

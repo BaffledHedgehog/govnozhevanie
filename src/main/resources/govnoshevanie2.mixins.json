@@ -19,6 +19,7 @@
     "SunBlockBehaviorMixin$FleeSun",
     "PistonBlockEventSyncMixin",
     "ElectricLampLightMixin$Packets",
+    "ElectricLampLightMixin$ChunkSend",
     "ElectricLampLightMixin$RawBrightness",
     "ElectricLampLightMixin$Brightness",
     "RoninFallMixin",

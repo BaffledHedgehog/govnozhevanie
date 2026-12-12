@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "govnoshevanie2:block/end_sky_block"
+    "all": "govnoshevanie2:block/end_sky_material",
+    "particle": "govnoshevanie2:block/end_sky_block"
   }
 }

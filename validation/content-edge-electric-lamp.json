@@ -1,5 +1,15 @@
 {
-  "status": "PASS",
+  "error": "",
+  "metrics": {
+    "first_publication_during_continuous_terrain_changes_at_tick": 89,
+    "solve_ms": 514.8137,
+    "max_snapshot_slice_ms": 0.3534,
+    "visited_cells": 7780026,
+    "open_air_sections": 3640,
+    "open_air_solve_ms": 1134.1478,
+    "open_air_cells": 10587199,
+    "benchmark_thread": "gv2-lamp-detached-checks"
+  },
   "checks": [
     "native electric-lamp crafting recipe is loaded",
     "recipe is locked until the purchased book teaches it",
@@ -31,6 +41,7 @@
     "light packet masks and nibble arrays stay aligned",
     "native chunk/light packet clamps extended block light to 15",
     "light packet masks and nibble arrays stay aligned",
+    "actual full-chunk delivery schedules a fresh extended light correction",
     "chunk unload preserves the indexed lamp for its next copper reservation",
     "lamp grace is exactly twenty game ticks and rejects future payment stamps",
     "lamp keeps its regular twenty-energy reservation and light across the unload callback",
@@ -47,16 +58,7 @@
     "full three-dimensional radius-200 propagation completes on a background thread",
     "breaking the lamp removes its field"
   ],
-  "metrics": {
-    "solve_ms": 456.3394,
-    "max_snapshot_slice_ms": 0.2534,
-    "visited_cells": 7780026,
-    "benchmark_thread": "gv2-lamp-detached-checks",
-    "open_air_cells": 10587199,
-    "open_air_solve_ms": 905.5425,
-    "open_air_sections": 3640
-  },
-  "error": "",
-  "tested_mod_sha256": "4cfec9d0182ea161a0f7da3b0f6f9c955bc9acd1a4137347c159689af43494f8",
+  "status": "PASS",
+  "tested_mod_sha256": "46490ad5ccc32dc3725b952d9ce2c4ac83abbbfaf925bc332c8cd6dbd81dcefa",
   "world_and_ledger_saved": true
 }

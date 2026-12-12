@@ -116,7 +116,14 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 stage = 4;
                 return;
             }
-            if (stage == 4 && command("finish")) {
+            if (stage == 4 && command("reference_night_done")) {
+                world.setBlock(new BlockPos(12, 283, 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                world.setBlock(new BlockPos(12, 279, 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                phase("reference_end");
+                stage = 5;
+                return;
+            }
+            if (stage == 5 && command("finish")) {
                 var client = com.google.gson.JsonParser.parseString(Files.readString(WORK.resolve("result.json"))).getAsJsonObject();
                 if (!client.get("passed").getAsBoolean()) throw new AssertionError("client result failed: " + client);
                 done = true;
@@ -153,10 +160,12 @@ public final class SkyBlockVisualFixture implements ModInitializer {
         }
         scene.put(new BlockPos(6, 283, 13), Content.DAY_SKY_BLOCK.defaultBlockState());
         scene.put(new BlockPos(8, 283, 13), Content.NIGHT_SKY_BLOCK.defaultBlockState());
+        scene.put(new BlockPos(12, 283, 13), Content.END_SKY_BLOCK.defaultBlockState());
         scene.put(new BlockPos(10, 283, 13), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
                 net.minecraft.resources.Identifier.withDefaultNamespace("red_concrete")).defaultBlockState());
         scene.put(new BlockPos(6, 279, 13), Content.DAY_SKY_BLOCK.defaultBlockState());
         scene.put(new BlockPos(8, 279, 13), Content.NIGHT_SKY_BLOCK.defaultBlockState());
+        scene.put(new BlockPos(12, 279, 13), Content.END_SKY_BLOCK.defaultBlockState());
         scene.put(new BlockPos(10, 279, 13), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
                 net.minecraft.resources.Identifier.withDefaultNamespace("blue_concrete")).defaultBlockState());
         for (var entry : scene.entrySet()) {

@@ -86,13 +86,27 @@ public final class ElectricLamps {
         boolean specialChanged = state.setSpecial(pos, current.is(Content.SUN_BLOCK), current.is(Content.MOON_BLOCK));
         if (specialChanged || ((!state.sources.isEmpty() || !state.sunPositions.isEmpty() || !state.moonPositions.isEmpty())
                 && differentLightProperties(old, current) && state.near(pos))) {
-            state.sourceEpoch++; state.dirty = true;
+            // Moving pistons/building must not continually cancel a large light solve.
+            // Publish its coherent snapshot, then solve the queued terrain changes.
+            if (specialChanged) state.sourceEpoch++;
+            state.dirty = true;
         }
         if (specialChanged && state.sources.isEmpty() && state.sunPositions.isEmpty() && state.moonPositions.isEmpty()) {
             state.dirty = false; state.publish(Map.of(), Map.of(), Map.of()); state.terrain = Map.of(); state.missing = Set.of();
         }
     }
     private static long chunkKey(long pos) { return ChunkPos.pack(BlockPos.getX(pos) >> 4, BlockPos.getZ(pos) >> 4); }
+
+    /** Follow the actual chunk send, rather than a tracking callback before its payload. */
+    public static void chunkSent(ServerLevel level, ChunkPos chunk) {
+        var state = WORLDS.get(level);
+        if (state == null) return;
+        for (int bit = 0; bit < level.getLightEngine().getLightSectionCount(); bit++) {
+            long section = SectionPos.asLong(chunk.x(), level.getLightEngine().getMinLightSection() + bit, chunk.z());
+            if (state.visible.containsKey(section) || state.skyVisible.containsKey(section)
+                    || state.darknessVisible.containsKey(section)) state.notice(section);
+        }
+    }
 
     /** Read paths use one immutable, volatile publication; native propagation never reads this field. */
     public static int light(LevelLightEngine engine, BlockPos pos) {
@@ -266,10 +280,8 @@ public final class ElectricLamps {
             boolean changed = false;
             long chunkKey = chunk.getPos().pack();
             var seenLamps = new LongOpenHashSet();
-            var suns = sunPositions.iterator();
-            while (suns.hasNext()) if (chunkKey(suns.nextLong()) == chunkKey) { suns.remove(); changed = true; }
-            var moons = moonPositions.iterator();
-            while (moons.hasNext()) if (chunkKey(moons.nextLong()) == chunkKey) { moons.remove(); changed = true; }
+            var seenSuns = new LongOpenHashSet();
+            var seenMoons = new LongOpenHashSet();
             int minSection = chunk.getMinY() >> 4;
             for (int i = 0; i < chunk.getSections().length; i++) {
                 var states = chunk.getSections()[i].getStates(); int sy = minSection + i;
@@ -285,11 +297,14 @@ public final class ElectricLamps {
                     }
                     if (!block.is(Content.SUN_BLOCK) && !block.is(Content.MOON_BLOCK)) continue;
                     long pos = new BlockPos((chunk.getPos().x() << 4) + x, (sy << 4) + y, (chunk.getPos().z() << 4) + z).asLong();
+                    if (block.is(Content.SUN_BLOCK)) seenSuns.add(pos); else seenMoons.add(pos);
                     changed |= setSpecial(pos, block.is(Content.SUN_BLOCK), block.is(Content.MOON_BLOCK));
                 }
             }
             // Reconcile stale entries without resetting payment time for lamps that remain.
             lamps.keySet().removeIf(pos -> chunkKey(pos) == chunkKey && !seenLamps.contains(pos));
+            changed |= sunPositions.removeIf(pos -> chunkKey(pos) == chunkKey && !seenSuns.contains(pos));
+            changed |= moonPositions.removeIf(pos -> chunkKey(pos) == chunkKey && !seenMoons.contains(pos));
             if (changed) {
                 sourceEpoch++;
                 dirty = !sources.isEmpty() || !sunPositions.isEmpty() || !moonPositions.isEmpty();

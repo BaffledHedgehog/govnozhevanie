@@ -1,9 +1,29 @@
 {
   "passed": true,
   "renderer": "vanilla",
+  "end_panels_native_panorama_comparison": {
+    "day-pack.png": {
+      "mean_rgb_delta": 0.288,
+      "expected_luma_range": 84,
+      "actual_luma_range": 84
+    },
+    "night-pack.png": {
+      "mean_rgb_delta": 0.104,
+      "expected_luma_range": 84,
+      "actual_luma_range": 84
+    }
+  },
+  "end_panels_native_rendered_backdrop_mean_rgb_delta": {
+    "day-pack.png": 0.238,
+    "night-pack.png": 0.0
+  },
   "server_fixture": {
+    "paired_fields": "sky/fog/sunrise RGB, sun/moon/star angles, star brightness, fog distance, moon phase",
+    "passed": true,
+    "world_and_player_restored": true,
     "client": {
       "passed": true,
+      "native_end_reference_frame": true,
       "moving_orbit_frames": 16,
       "ordinary_reference_pairs": 2,
       "ordinary_reference_is_pack_vs_native": true,
@@ -11,207 +31,196 @@
       "same_camera_direction_reference_frames": true,
       "framebuffer_capture": "Minecraft main render target after end-of-frame post effect",
       "captures": [
-        "day-native.png",
         "day-pack.png",
-        "day-orbit-0.png",
-        "day-orbit-1.png",
-        "day-orbit-2.png",
-        "day-orbit-3.png",
-        "day-orbit-4.png",
-        "day-orbit-5.png",
-        "day-orbit-6.png",
-        "day-orbit-7.png",
-        "night-native.png",
-        "night-pack.png",
-        "night-orbit-0.png",
-        "night-orbit-1.png",
-        "night-orbit-2.png",
-        "night-orbit-3.png",
-        "night-orbit-4.png",
-        "night-orbit-5.png",
-        "night-orbit-6.png",
-        "night-orbit-7.png",
-        "sky-reference-day.png",
-        "sky-reference-night.png"
+        "sky-reference-end.png"
       ],
       "camera_metadata": {
         "day-native.png": {
-          "pitch": 0.0,
           "yaw": 0.0,
-          "fov": 75.810005,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 281.61999905109406,
           "z": 8.5,
-          "y": 281.6199998855591,
-          "x": 8.5
+          "fov": 75.96747
         },
         "day-pack.png": {
-          "pitch": 0.0,
           "yaw": 0.0,
-          "fov": 76.9814,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.989746
         },
         "day-orbit-0.png": {
-          "pitch": 0.0,
           "yaw": -24.0,
-          "fov": 76.999725,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99984
         },
         "day-orbit-1.png": {
-          "pitch": 0.0,
           "yaw": -16.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "day-orbit-2.png": {
-          "pitch": 0.0,
           "yaw": -8.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "day-orbit-3.png": {
-          "pitch": 0.0,
           "yaw": 0.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "day-orbit-4.png": {
-          "pitch": 0.0,
           "yaw": 8.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "day-orbit-5.png": {
-          "pitch": 0.0,
           "yaw": 16.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "day-orbit-6.png": {
-          "pitch": 0.0,
           "yaw": 24.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "day-orbit-7.png": {
-          "pitch": 0.0,
           "yaw": 0.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "night-native.png": {
-          "pitch": 0.0,
           "yaw": 0.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "night-pack.png": {
-          "pitch": 0.0,
           "yaw": 0.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "night-orbit-0.png": {
-          "pitch": 0.0,
           "yaw": -24.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "night-orbit-1.png": {
-          "pitch": 0.0,
           "yaw": -16.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "night-orbit-2.png": {
-          "pitch": 0.0,
           "yaw": -8.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "night-orbit-3.png": {
-          "pitch": 0.0,
           "yaw": 0.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "night-orbit-4.png": {
-          "pitch": 0.0,
           "yaw": 8.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "night-orbit-5.png": {
-          "pitch": 0.0,
           "yaw": 16.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "night-orbit-6.png": {
-          "pitch": 0.0,
           "yaw": 24.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "night-orbit-7.png": {
-          "pitch": 0.0,
           "yaw": 0.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "sky-reference-day.png": {
-          "pitch": 0.0,
           "yaw": 0.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
         },
         "sky-reference-night.png": {
-          "pitch": 0.0,
           "yaw": 0.0,
-          "fov": 76.99999,
-          "z": 8.5,
+          "pitch": 0.0,
+          "x": 8.5,
           "y": 281.6199998855591,
-          "x": 8.5
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "sky-reference-end.png": {
+          "yaw": 0.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 281.6199998855591,
+          "z": 8.5,
+          "fov": 76.99999
         }
-      }
+      },
+      "captured_frame_count": 23
     },
     "forced_chunks_restored": true,
     "packet_did_not_mutate_clock": true,
@@ -331,13 +340,11 @@
       "opposite_moon_phase": 0,
       "client_server_view_distance": 3,
       "packet_clock_unchanged": true
-    },
-    "paired_fields": "sky/fog/sunrise RGB, sun/moon/star angles, star brightness, fog distance, moon phase",
-    "passed": true,
-    "world_and_player_restored": true
+    }
   },
   "private_client": {
     "passed": true,
+    "native_end_reference_frame": true,
     "moving_orbit_frames": 16,
     "ordinary_reference_pairs": 2,
     "ordinary_reference_is_pack_vs_native": true,
@@ -345,225 +352,214 @@
     "same_camera_direction_reference_frames": true,
     "framebuffer_capture": "Minecraft main render target after end-of-frame post effect",
     "captures": [
-      "day-native.png",
       "day-pack.png",
-      "day-orbit-0.png",
-      "day-orbit-1.png",
-      "day-orbit-2.png",
-      "day-orbit-3.png",
-      "day-orbit-4.png",
-      "day-orbit-5.png",
-      "day-orbit-6.png",
-      "day-orbit-7.png",
-      "night-native.png",
-      "night-pack.png",
-      "night-orbit-0.png",
-      "night-orbit-1.png",
-      "night-orbit-2.png",
-      "night-orbit-3.png",
-      "night-orbit-4.png",
-      "night-orbit-5.png",
-      "night-orbit-6.png",
-      "night-orbit-7.png",
-      "sky-reference-day.png",
-      "sky-reference-night.png"
+      "sky-reference-end.png"
     ],
     "camera_metadata": {
       "day-native.png": {
-        "pitch": 0.0,
         "yaw": 0.0,
-        "fov": 75.810005,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 281.61999905109406,
         "z": 8.5,
-        "y": 281.6199998855591,
-        "x": 8.5
+        "fov": 75.96747
       },
       "day-pack.png": {
-        "pitch": 0.0,
         "yaw": 0.0,
-        "fov": 76.9814,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.989746
       },
       "day-orbit-0.png": {
-        "pitch": 0.0,
         "yaw": -24.0,
-        "fov": 76.999725,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99984
       },
       "day-orbit-1.png": {
-        "pitch": 0.0,
         "yaw": -16.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "day-orbit-2.png": {
-        "pitch": 0.0,
         "yaw": -8.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "day-orbit-3.png": {
-        "pitch": 0.0,
         "yaw": 0.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "day-orbit-4.png": {
-        "pitch": 0.0,
         "yaw": 8.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "day-orbit-5.png": {
-        "pitch": 0.0,
         "yaw": 16.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "day-orbit-6.png": {
-        "pitch": 0.0,
         "yaw": 24.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "day-orbit-7.png": {
-        "pitch": 0.0,
         "yaw": 0.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "night-native.png": {
-        "pitch": 0.0,
         "yaw": 0.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "night-pack.png": {
-        "pitch": 0.0,
         "yaw": 0.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "night-orbit-0.png": {
-        "pitch": 0.0,
         "yaw": -24.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "night-orbit-1.png": {
-        "pitch": 0.0,
         "yaw": -16.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "night-orbit-2.png": {
-        "pitch": 0.0,
         "yaw": -8.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "night-orbit-3.png": {
-        "pitch": 0.0,
         "yaw": 0.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "night-orbit-4.png": {
-        "pitch": 0.0,
         "yaw": 8.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "night-orbit-5.png": {
-        "pitch": 0.0,
         "yaw": 16.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "night-orbit-6.png": {
-        "pitch": 0.0,
         "yaw": 24.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "night-orbit-7.png": {
-        "pitch": 0.0,
         "yaw": 0.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "sky-reference-day.png": {
-        "pitch": 0.0,
         "yaw": 0.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
       },
       "sky-reference-night.png": {
-        "pitch": 0.0,
         "yaw": 0.0,
-        "fov": 76.99999,
-        "z": 8.5,
+        "pitch": 0.0,
+        "x": 8.5,
         "y": 281.6199998855591,
-        "x": 8.5
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "sky-reference-end.png": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 281.6199998855591,
+        "z": 8.5,
+        "fov": 76.99999
       }
-    }
+    },
+    "captured_frame_count": 23
   },
   "panel_native_opposite_clock_mean_rgb_delta": {
     "day_block_at_06000_vs_native_06000": 0.0,
-    "night_block_at_06000_vs_native_18000": 0.066,
+    "night_block_at_06000_vs_native_18000": 0.067,
     "day_block_at_18000_vs_native_06000": 0.0,
     "night_block_at_18000_vs_native_18000": 0.067
   },
   "ordinary_scene_reference_vs_pack_mean_rgb_delta": {
-    "day_reference_vs_pack_red_concrete_crop": 0.01,
+    "day_reference_vs_pack_red_concrete_crop": 0.001,
     "night_reference_vs_pack_red_concrete_crop": 0.0,
-    "day_reference_vs_pack_terrain_crop": 0.421,
+    "day_reference_vs_pack_terrain_crop": 0.203,
     "night_reference_vs_pack_terrain_crop": 0.0
   },
   "same_direction_orbit_return_panel_mean_rgb_delta": {
-    "day_pack_vs_same_direction_return_crop": 0.003,
+    "day_pack_vs_same_direction_return_crop": 0.001,
     "night_pack_vs_same_direction_return_crop": 0.0
   },
-  "night_block_local_star_contrast_pixels": 9,
+  "night_block_local_star_contrast_pixels": 10,
   "native_opposite_sky_local_star_contrast_pixels": 4,
   "night_block_star_signal_matches_native": true,
   "night_block_star_crop": "60x64 projected front-face interior; 3x3 local-median contrast at day clock",
@@ -573,35 +569,19 @@
     "z": 15.0,
     "description": "exposed back dirt row, clear of lower sky panels"
   },
-  "preserved_captures_directory": ".tools\\ronin-check\\sky-block-visual\\captures-vanilla",
+  "preserved_captures_directory": "validation",
   "framebuffer_captures": {
-    "day-native.png": "sky-block-day-native.png",
     "day-pack.png": "sky-block-day-pack.png",
-    "day-orbit-0.png": "sky-block-day-orbit-0.png",
-    "day-orbit-1.png": "sky-block-day-orbit-1.png",
-    "day-orbit-2.png": "sky-block-day-orbit-2.png",
-    "day-orbit-3.png": "sky-block-day-orbit-3.png",
-    "day-orbit-4.png": "sky-block-day-orbit-4.png",
-    "day-orbit-5.png": "sky-block-day-orbit-5.png",
-    "day-orbit-6.png": "sky-block-day-orbit-6.png",
-    "day-orbit-7.png": "sky-block-day-orbit-7.png",
-    "night-native.png": "sky-block-night-native.png",
-    "night-pack.png": "sky-block-night-pack.png",
-    "night-orbit-0.png": "sky-block-night-orbit-0.png",
-    "night-orbit-1.png": "sky-block-night-orbit-1.png",
-    "night-orbit-2.png": "sky-block-night-orbit-2.png",
-    "night-orbit-3.png": "sky-block-night-orbit-3.png",
-    "night-orbit-4.png": "sky-block-night-orbit-4.png",
-    "night-orbit-5.png": "sky-block-night-orbit-5.png",
-    "night-orbit-6.png": "sky-block-night-orbit-6.png",
-    "night-orbit-7.png": "sky-block-night-orbit-7.png",
-    "sky-reference-day.png": "sky-block-sky-reference-day.png",
-    "sky-reference-night.png": "sky-block-sky-reference-night.png"
+    "sky-reference-end.png": "sky-block-sky-reference-end.png"
   },
   "assertions": {
     "day_night_blocks_match_native_sky_at_clock_plus_12000": true,
     "ordinary_scene_crop_unchanged_by_pack_graph": true,
     "return_direction_has_no_visible_flicker_or_tearing": true,
-    "opposite_clock_night_stars_visible": true
-  }
+    "opposite_clock_night_stars_visible": true,
+    "end_sky_panels_match_native_world_ray_panorama": true
+  },
+  "captured_frame_count": 23,
+  "discarded_frame_count": 21,
+  "tested_artifact_sha256": "46490ad5ccc32dc3725b952d9ce2c4ac83abbbfaf925bc332c8cd6dbd81dcefa"
 }

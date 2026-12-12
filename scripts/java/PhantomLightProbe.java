@@ -129,6 +129,14 @@ public final class PhantomLightProbe implements ModInitializer {
                             && packetValue(moonPacket, POINT, LightLayer.SKY) == 0,
                     "moon darkness is subtracted from both outgoing native packet channels");
             metrics.put("moon_darkness_at_100_down", ElectricLamps.darkness(level.getLightEngine(), POINT));
+            long epoch = state.sourceEpoch;
+            state.indexExtendedBlocks(level.getChunk(0, 0));
+            require(state.sourceEpoch == epoch,
+                    "reindexing unchanged moon chunk preserves the in-flight source epoch");
+            state.notices.clear();
+            ElectricLamps.chunkSent(level, ChunkPos.containing(POINT));
+            require(state.notices.containsKey(ChunkPos.containing(POINT).pack()),
+                    "full chunk delivery restores darkness even after an earlier notice was dropped");
             baselineJobs = state.completedJobs;
             set(LAMP, Content.ELECTRIC_LAMP.defaultBlockState());
             ElectricLamps.found(level, LAMP);

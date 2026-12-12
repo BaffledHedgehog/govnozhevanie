@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import dev.govnoshevanie2.probe.OrdinarySkyFrameCapture;
+import dev.govnoshevanie2.probe.SkyBlockClientState;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -78,7 +79,7 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                 }
                 return;
             }
-            if (phase.equals("reference_day") || phase.equals("reference_night")) {
+            if (phase.equals("reference_day") || phase.equals("reference_night") || phase.equals("reference_end")) {
                 if (!capturePending && Files.exists(WORK.resolve("server-result.json"))) {
                     JsonObject result = JsonParser.parseString(Files.readString(WORK.resolve("server-result.json"))).getAsJsonObject();
                     if (!result.get("passed").getAsBoolean()) throw new AssertionError("server fixture failed: " + result);
@@ -87,11 +88,12 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                 }
                 if (capturePending) {
                     if (OrdinarySkyFrameCapture.complete()) {
-                        captures.add(phase.equals("reference_day") ? "sky-reference-day.png" : "sky-reference-night.png");
+                        captures.add(referenceName());
                         capturePending = false;
                         net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT = savedGraph;
                         JsonObject report = new JsonObject();
-                        report.addProperty("passed", captures.size() == 22);
+                        report.addProperty("passed", captures.size() == 23);
+                        report.addProperty("native_end_reference_frame", captures.contains("sky-reference-end.png"));
                         report.addProperty("moving_orbit_frames", 16);
                         report.addProperty("ordinary_reference_pairs", 2);
                         report.addProperty("ordinary_reference_is_pack_vs_native", true);
@@ -101,16 +103,17 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                         report.add("captures", new com.google.gson.Gson().toJsonTree(captures));
                         report.add("camera_metadata", new com.google.gson.Gson().toJsonTree(cameraMetadata));
                         writeAtomically(WORK.resolve("result.json"), report.toString());
-                        writeCommand(phase.equals("reference_day") ? "reference_day_done" : "finish");
+                        writeCommand(phase.equals("reference_day") ? "reference_day_done" : phase.equals("reference_night") ? "reference_night_done" : "finish");
                     }
                 } else if (stage == 0 && age % 10 == 0) {
                     net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT = null;
+                    SkyBlockClientState.nativeEndReference = phase.equals("reference_end");
                     setStaticView(client, savedYaw, savedPitch);
                     viewApplied = true;
                     settleTicks = 0;
                     stage = 1;
                 } else if (stage == 1 && viewApplied && ++settleTicks >= 3) {
-                    begin(phase.equals("reference_day") ? "sky-reference-day.png" : "sky-reference-night.png");
+                    begin(referenceName());
                     capturePending = true;
                     stage = 2;
                 }
@@ -124,6 +127,10 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
         } catch (Throwable failure) { fail(client, failure); }
     }
 
+    private String referenceName() {
+        return phase.equals("reference_day") ? "sky-reference-day.png" : phase.equals("reference_night")
+                ? "sky-reference-night.png" : "sky-reference-end.png";
+    }
     private void setStaticView(Minecraft client, float yaw, float pitch) {
         client.player.setYRot(yaw);
         client.player.yRotO = yaw;

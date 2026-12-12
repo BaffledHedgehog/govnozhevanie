@@ -68,6 +68,7 @@ void main() {
     ivec3 materialMarker = ivec3(round(color.rgb * 255.0));
     bool daySkyMarker = all(lessThanEqual(abs(materialMarker - ivec3(231, 17, 193)), ivec3(1)));
     bool nightSkyMarker = all(lessThanEqual(abs(materialMarker - ivec3(17, 231, 193)), ivec3(1)));
+    bool endSkyMarker = all(lessThanEqual(abs(materialMarker - ivec3(193, 17, 231)), ivec3(1)));
     #ifdef USE_NV_FRAGMENT_SHADER_BARYCENTRIC
     computeOutputColour(color.rgb);
     #else
@@ -94,6 +95,7 @@ void main() {
     vec2 faceUv = fract(uv / texelSize / 16.0);
     if (daySkyMarker) fragColor = vec4(229.0 / 255.0, faceUv, 253.0 / 255.0);
     else if (nightSkyMarker) fragColor = vec4(230.0 / 255.0, faceUv, 253.0 / 255.0);
+    else if (endSkyMarker) fragColor = vec4(228.0 / 255.0, faceUv, 253.0 / 255.0);
     #endif
     #endif
 }

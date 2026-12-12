@@ -38,6 +38,7 @@ public final class ElectricLampClientProbe implements ClientModInitializer {
     private String lastSunPhase = "";
     private int sunPhaseStableTicks;
     private boolean attackStarted;
+    private int reconnectAt, rejoinedLit = -1, rejoinedMoon = -1, moonRestored = -1;
     private static final BlockPos SUN_DISPLAY = new BlockPos(10, 200, 7);
 
     @Override public void onInitializeClient() {
@@ -49,6 +50,17 @@ public final class ElectricLampClientProbe implements ClientModInitializer {
         minecraft = client;
         if (finishing) return;
         if (++ticks > MAX_TICKS) { fail("timeout stage=" + stage); return; }
+        if (reconnectAt > 0) {
+            if (ticks >= reconnectAt) {
+                reconnectAt = 0;
+                var server = new net.minecraft.client.multiplayer.ServerData("Light regression", "127.0.0.1:25577",
+                        net.minecraft.client.multiplayer.ServerData.Type.OTHER);
+                server.setResourcePackStatus(net.minecraft.client.multiplayer.ServerData.ServerPackStatus.ENABLED);
+                net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new net.minecraft.client.gui.screens.TitleScreen(),
+                        client, net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(server.ip), server, false, null);
+            }
+            return;
+        }
         if (client.level == null || !client.level.hasChunkAt(SUN_MODE ? SUN_SAMPLE : FAR)) return;
         if (SUN_MODE) { tickSun(client); return; }
         String phase = readPhase();
@@ -60,9 +72,15 @@ public final class ElectricLampClientProbe implements ClientModInitializer {
             if (light == 15) onStableTicks++; else onStableTicks = 0;
             if (onStableTicks >= 40) {
                 onBrightness = light;
-                capture("electric-lamp-on.png", () -> writeCommand("edit"));
-                stage = 2;
+                capture("electric-lamp-on.png", () -> writeCommand("rejoin-lit"));
+                stage = 20;
             }
+            return;
+        }
+        if (phase.equals("rejoin-lit") && stage == 20) { reconnect(client); stage = 21; onStableTicks = 0; return; }
+        if (phase.equals("rejoin-lit") && stage == 21) {
+            if (light == 15) onStableTicks++; else onStableTicks = 0;
+            if (onStableTicks >= 60) { rejoinedLit = light; writeCommand("edit"); stage = 2; }
             return;
         }
         if (phase.equals("edited") && stage == 2) {
@@ -91,10 +109,28 @@ public final class ElectricLampClientProbe implements ClientModInitializer {
                 nearOff = client.level.getBrightness(LightLayer.BLOCK, new BlockPos(18,252,4));
                 nearSky = client.level.getBrightness(LightLayer.SKY, new BlockPos(18,252,4));
                 if(nearOff!=0){fail("near block light did not clear: "+nearOff);return;}
-                capture("electric-lamp-off.png", this::finishPassed);
-                stage = 6;
+                capture("electric-lamp-off.png", () -> writeCommand("moon"));
+                stage = 30;
             }
         }
+        if (phase.equals("moon-on") && stage == 30) {
+            if (light == 0) offStableTicks++; else offStableTicks = 0;
+            if (offStableTicks >= 80) { writeCommand("rejoin-moon"); stage = 31; }
+        }
+        if (phase.equals("rejoin-moon") && stage == 31) { reconnect(client); stage = 32; offStableTicks = 0; return; }
+        if (phase.equals("rejoin-moon") && stage == 32) {
+            if (light == 0) offStableTicks++; else offStableTicks = 0;
+            if (offStableTicks >= 60) { rejoinedMoon = light; writeCommand("moon-off"); stage = 33; }
+        }
+        if (phase.equals("moon-off") && stage == 33) {
+            if (light == 14) offStableTicks++; else offStableTicks = 0;
+            if (offStableTicks >= 100) { moonRestored = light; finishPassed(); }
+        }
+    }
+
+    private void reconnect(Minecraft client) {
+        reconnectAt = ticks + 20;
+        client.disconnect(new net.minecraft.client.gui.screens.TitleScreen(), false);
     }
 
     private void tickSun(Minecraft client) {
@@ -293,7 +329,10 @@ public final class ElectricLampClientProbe implements ClientModInitializer {
     private void finishPassed() {
         JsonObject result = new JsonObject();
         result.addProperty("passed", onBrightness == 15 && editedMinimum == 15 && offBrightness == 0
-                && ticksAfterEdit >= 60);
+                && ticksAfterEdit >= 60 && rejoinedLit == 15 && rejoinedMoon == 0 && moonRestored == 14);
+        result.addProperty("block_light_after_lamp_reconnect", rejoinedLit);
+        result.addProperty("block_light_after_moon_reconnect", rejoinedMoon);
+        result.addProperty("block_light_after_moon_removal", moonRestored);
         result.addProperty("reason", "completed");
         result.addProperty("far_position", FAR.toShortString());
         result.addProperty("block_light_on", onBrightness);

@@ -31,6 +31,7 @@ public final class ElectricLampProbe implements ModInitializer {
     private record Detached(List<String> failures,Map<String,Object> metrics) {}
     private ExecutorService solver;private Future<Detached> detached;
     private int ticks,stage,changedAt,gapPublication;private boolean done,cleaned;
+    private boolean terrainStress = true;
     @Override public void onInitialize(){
         ServerLifecycleEvents.SERVER_STARTED.register(server->{level=server.overworld();
             for(int x=0;x<=13;x++){long key=ChunkPos.pack(x,0);if(!level.getForceLoadedChunks().contains(key)){forced.add(key);level.setChunkForced(x,0,true);}level.getChunk(x,0);}
@@ -47,7 +48,15 @@ public final class ElectricLampProbe implements ModInitializer {
             feed(1000);stage=2;return;
         }
         if(stage==2){
-            if(ElectricLamps.extended(level,FAR)!=1)return;
+            // A moving piston or a player building beside a lamp must not starve
+            // the first publication by invalidating the worker every game tick.
+            if (terrainStress) {
+                set(LAMP.north(3), ticks % 2 == 0 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState());
+                if(ElectricLamps.extended(level,FAR)!=1)return;
+                terrainStress = false;
+                metrics.put("first_publication_during_continuous_terrain_changes_at_tick", ticks);
+                set(LAMP.north(3), Blocks.AIR.defaultBlockState());
+            }
             var ready=ElectricLamps.state(level);if(ready.builder!=null||ready.future!=null||ready.dirty)return;
             require(level.getBlockState(LAMP).getValue(BlockStateProperties.POWERED),"native cube turns on after a paid tick");
             require(circuit.voltage==980,"one lamp reserves exactly twenty energy every tick");
@@ -55,6 +64,11 @@ public final class ElectricLampProbe implements ModInitializer {
             require(level.getBrightness(LightLayer.BLOCK,FAR)==1&&level.getLightEngine().getRawBrightness(FAR,15)==1,"native gameplay brightness sees clamped extended light");
             require(level.getLightEngine().getLayerListener(LightLayer.BLOCK).getLightValue(FAR)==0,"native propagation storage is not polluted by the overlay");
             packet(FAR,1);packet(LAMP.east(40),15);
+            var diagnostics = ElectricLamps.state(level);
+            diagnostics.notices.clear();
+            ElectricLamps.chunkSent(level, ChunkPos.containing(FAR));
+            require(diagnostics.notices.containsKey(ChunkPos.containing(FAR).pack()),
+                    "actual full-chunk delivery schedules a fresh extended light correction");
             var lampChunk = level.getChunkSource().getChunkNow(0, 0);
             ServerChunkEvents.CHUNK_UNLOAD.invoker().onChunkUnload(level, lampChunk);
             require(ElectricLamps.known(level, LAMP.asLong()),

@@ -6,11 +6,13 @@ uniform sampler2D DepthSampler;
 uniform sampler2D CelestialAtlasSampler;
 uniform sampler2D PhantomStateSampler;
 uniform sampler2D StarsSampler;
+uniform sampler2D EndSkySampler;
 layout(location = 0) out vec4 fragColor;
 
 const int CONTROL_RED = 231;
 const int DAY_SKY_RED = 229;
 const int NIGHT_SKY_RED = 230;
+const int END_SKY_RED = 228;
 bool bodyDepth(float depth) { return (floatBitsToUint(depth) & 0xfffe0000u) == 0x33d60000u; }
 
 int redTag(vec4 color) { return int(round(color.r * 255.0)); }
@@ -82,7 +84,7 @@ bool privateMarker(vec4 color, ivec2 pixel, ivec2 size, bool validRow) {
     if (validRow && outlineActive() && inOutlineRow(pixel, size)) return true;
     if (environmentReady() && inEnvironmentRows(pixel, size)) return true;
     if (bodyDepth(texelFetch(DepthSampler, pixel, 0).r)) return true;
-    return (tag == DAY_SKY_RED || tag == NIGHT_SKY_RED) && alphaByte(color) == 253;
+    return (tag == DAY_SKY_RED || tag == NIGHT_SKY_RED || tag == END_SKY_RED) && alphaByte(color) == 253;
 }
 
 vec3 fallbackSky(float dayPhase, float elevation) {
@@ -268,6 +270,22 @@ vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase) {
     return clamp(result,0.0,1.0);
 }
 
+// Match SkyRenderer.buildEndSky: six rotated y=-100 quads, UV 0..16,
+// and the native 0xFF282828 vertex tint. Coordinates belong to the camera
+// world ray, so turning around a cube cannot reveal a texture-face seam.
+vec3 nativeEndSkyCube(ivec2 pixel, ivec2 size) {
+    vec3 ray = environmentReady() ? cameraRay((vec2(pixel)+0.5)/vec2(size)) : vec3(0,-1,0);
+    vec3 major = abs(ray), local;
+    if (major.y >= major.x && major.y >= major.z)
+        local = ray.y < 0.0 ? ray : vec3(ray.x,-ray.y,-ray.z);
+    else if (major.z >= major.x)
+        local = ray.z < 0.0 ? vec3(ray.x,ray.z,-ray.y) : vec3(ray.x,-ray.z,ray.y);
+    else
+        local = ray.x > 0.0 ? vec3(ray.y,-ray.x,ray.z) : vec3(-ray.y,ray.x,ray.z);
+    vec2 uv = (local.xz / -local.y + 1.0) * 8.0;
+    return texture(EndSkySampler,fract(uv)).rgb * (40.0/255.0);
+}
+
 void main() {
     ivec2 size = textureSize(SceneSampler, 0);
     ivec2 pixel = clamp(ivec2(gl_FragCoord.xy), ivec2(0), size - ivec2(1));
@@ -334,6 +352,11 @@ void main() {
             && int(round(scene.g * 255.0)) < 7) {
         float depth = texelFetch(DepthSampler, pixel, 0).r;
         fragColor = vec4(nearbyWorldColor(pixel, depth, size, validRow), scene.a);
+        return;
+    }
+
+    if (tag == END_SKY_RED && alphaByte(scene) == 253) {
+        fragColor = vec4(nativeEndSkyCube(pixel,size),1.0);
         return;
     }
 
