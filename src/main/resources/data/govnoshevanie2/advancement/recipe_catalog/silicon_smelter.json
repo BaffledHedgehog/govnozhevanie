@@ -1,0 +1,38 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/shoe_covers",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:silicon_smelter"
+    },
+    "title": {
+      "translate": "block.govnoshevanie2.silicon_smelter"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.buy_engineer",
+      "with": [
+        {
+          "text": "1"
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "learned": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": [
+          "govnoshevanie2:silicon_smelter"
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "learned"
+    ]
+  ]
+}

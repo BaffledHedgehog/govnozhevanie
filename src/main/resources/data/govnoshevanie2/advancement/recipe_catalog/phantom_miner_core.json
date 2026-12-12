@@ -1,0 +1,38 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/pale_oak_voltmeter",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:phantom_miner_core"
+    },
+    "title": {
+      "translate": "block.govnoshevanie2.phantom_miner_core"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.obtain",
+      "with": [
+        {
+          "translate": "block.govnoshevanie2.miner_core"
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "learned": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": [
+          "govnoshevanie2:phantom_miner_core"
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "learned"
+    ]
+  ]
+}

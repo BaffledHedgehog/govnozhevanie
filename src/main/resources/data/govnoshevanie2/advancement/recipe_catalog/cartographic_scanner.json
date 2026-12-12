@@ -1,0 +1,33 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/brown_pencil_dyed",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:cartographic_scanner"
+    },
+    "title": {
+      "translate": "block.govnoshevanie2.cartographic_scanner"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.buy_smith"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "learned": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": [
+          "govnoshevanie2:cartographic_scanner"
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "learned"
+    ]
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/linked_barrel",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:living_drill"
+    },
+    "title": {
+      "translate": "block.govnoshevanie2.living_drill"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.obtain",
+      "with": [
+        {
+          "translate": "item.govnoshevanie2.serenotenous_orb"
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "learned": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": [
+          "govnoshevanie2:living_drill"
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "learned"
+    ]
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/redstone_receiver",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:redstone_transmitter"
+    },
+    "title": {
+      "translate": "block.govnoshevanie2.redstone_transmitter"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.obtain",
+      "with": [
+        {
+          "translate": "item.minecraft.redstone"
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "learned": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": [
+          "govnoshevanie2:redstone_transmitter"
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "learned"
+    ]
+  ]
+}

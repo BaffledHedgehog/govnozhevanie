@@ -1,0 +1,54 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/green_pencil_dyed",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:hopper_enhancer"
+    },
+    "title": {
+      "translate": "item.govnoshevanie2.hopper_enhancer"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.obtain",
+      "with": [
+        {
+          "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.or",
+          "with": [
+            {
+              "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.or",
+              "with": [
+                {
+                  "translate": "block.minecraft.hopper"
+                },
+                {
+                  "translate": "item.minecraft.gold_ingot"
+                }
+              ]
+            },
+            {
+              "translate": "block.minecraft.redstone_block"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "learned": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": [
+          "govnoshevanie2:hopper_enhancer"
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "learned"
+    ]
+  ]
+}

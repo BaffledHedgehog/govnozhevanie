@@ -1533,5 +1533,13 @@
   "subtitles.govnoshevanie2.darkst.warn": "Даркст готовит атаку",
   "block.govnoshevanie2.railway_charger": "Железнодорожная зарядка",
   "block.govnoshevanie2.railway_charger.description": "Постоянно питает связанные энергорельсы любой длины",
-  "block.govnoshevanie2.railway_charger.description.2": "Сигнал редстоуна 15; электричество не требуется"
+  "block.govnoshevanie2.railway_charger.description.2": "Сигнал редстоуна 15; электричество не требуется",
+  "advancements.govnoshevanie2.recipe_catalog.any_dye": "любой краситель",
+  "advancements.govnoshevanie2.recipe_catalog.root.description": "Изучайте особые рецепты и смотрите, как их открыть.",
+  "advancements.govnoshevanie2.recipe_catalog.root.title": "Рецепты мода",
+  "advancements.govnoshevanie2.recipe_catalog.unlock.buy_engineer": "Купите у потерявшегося инженера (уровень %s).",
+  "advancements.govnoshevanie2.recipe_catalog.unlock.buy_smith": "Купите у бронника, инструментальщика или оружейника.",
+  "advancements.govnoshevanie2.recipe_catalog.unlock.immediate": "Доступен сразу.",
+  "advancements.govnoshevanie2.recipe_catalog.unlock.obtain": "Получите: %s.",
+  "advancements.govnoshevanie2.recipe_catalog.unlock.or": "%s или %s"
 }

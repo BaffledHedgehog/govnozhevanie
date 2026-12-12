@@ -78,6 +78,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         CartographicScanner.initialize();
         WorkSoundLoop.initialize();
         StoryRecipeMigration.initialize();
+        RecipeCatalog.initialize();
         LivingDrillChunks.initialize();
         MinerLaser.initialize();
         PhantomTerrainSampler.initialize();

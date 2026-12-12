@@ -1,0 +1,38 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/circular_saw",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:conveyor_crossing"
+    },
+    "title": {
+      "translate": "block.govnoshevanie2.conveyor_crossing"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.obtain",
+      "with": [
+        {
+          "translate": "block.govnoshevanie2.mechanical_conveyor"
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "learned": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": [
+          "govnoshevanie2:conveyor_crossing"
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "learned"
+    ]
+  ]
+}

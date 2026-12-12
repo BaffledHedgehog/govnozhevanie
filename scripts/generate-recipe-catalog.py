@@ -1,0 +1,275 @@
+#!/usr/bin/env python3
+"""Generate visible catalog advancements from top-level GV2 recipe data."""
+import argparse
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "src/main/resources/data/govnoshevanie2"
+RECIPES = DATA / "recipe"
+ADV = DATA / "advancement"
+OUT = ADV / "recipe_catalog"
+NS = "govnoshevanie2"
+VANILLA_CLIENT = Path.home() / ".gradle/caches/fabric-loom/26.3/minecraft-client.jar"
+CUSTOM_LANG = ROOT / "src/main/resources/assets/govnoshevanie2/lang/en_us.json"
+
+
+def load(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def encoded(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+def block_ids():
+    result = set()
+    for path in (ROOT / "src/main/java/dev/govnoshevanie2").glob("*.java"):
+        result.update(re.findall(r'\bblock\s*\(\s*"([a-z0-9_]+)"', path.read_text(encoding="utf-8")))
+    return result
+
+
+def language_data():
+    with zipfile.ZipFile(VANILLA_CLIENT) as client:
+        language = json.loads(client.read("assets/minecraft/lang/en_us.json"))
+    custom = json.loads(CUSTOM_LANG.read_text(encoding="utf-8-sig"))
+    return language, custom
+
+
+def translation(identifier, blocks, vanilla_language, custom_language):
+    if identifier == "#minecraft:dyes":
+        return "advancements.govnoshevanie2.recipe_catalog.any_dye"
+    namespace, name = identifier.split(":", 1) if ":" in identifier else ("minecraft", identifier)
+    if namespace == "minecraft":
+        block_key = f"block.minecraft.{name}"
+        item_key = f"item.minecraft.{name}"
+        key = block_key if block_key in vanilla_language else item_key
+        if key not in vanilla_language:
+            raise KeyError(f"missing Minecraft 26.3 en_us key for {identifier}")
+        return key
+    else:
+        block_key = f"block.{namespace}.{name}"
+        item_key = f"item.{namespace}.{name}"
+        if namespace == NS and name in blocks and block_key in custom_language:
+            return block_key
+        if item_key in custom_language:
+            return item_key
+        if block_key in custom_language:
+            return block_key
+        raise KeyError(f"missing custom en_us item/block key for {identifier}")
+
+
+def result_id(recipe):
+    value = recipe.get("result")
+    if isinstance(value, str):
+        return value if ":" in value else f"minecraft:{value}"
+    if isinstance(value, dict):
+        value = value.get("id", value.get("item"))
+        if value:
+            return value if ":" in value else f"minecraft:{value}"
+    value = recipe.get("output")
+    if isinstance(value, dict):
+        value = value.get("id", value.get("item"))
+        if value:
+            return value if ":" in value else f"minecraft:{value}"
+    return None
+
+
+def items(value):
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list):
+        return [x for part in value for x in items(part)]
+    if isinstance(value, dict):
+        for key in ("items", "item", "tag"):
+            if isinstance(value.get(key), str):
+                return [value[key]]
+            if isinstance(value.get(key), list):
+                return value[key]
+    return []
+
+
+def sources_for(ids):
+    sources = {recipe: [] for recipe in ids}
+    for path in ADV.rglob("*.json"):
+        if OUT in path.parents:
+            continue
+        data = load(path)
+        rewards = {x.split(":", 1)[-1] for x in data.get("rewards", {}).get("recipes", [])}
+        criteria = data.get("criteria", {})
+        for recipe in ids & rewards:
+            sources[recipe].append((criteria, data.get("requirements", [[x] for x in criteria])))
+    trades = {recipe: [] for recipe in ids}
+    for path in (DATA / "villager_trade/lost_engineer").glob("level_*/*.json"):
+        match = re.search(r"level_(\d+)", path.parent.name)
+        if match:
+            for recipe in load(path).get("gives", {}).get("components", {}).get("minecraft:recipes", []):
+                name = recipe.split(":", 1)[-1]
+                if name in trades:
+                    trades[name].append(("engineer", match.group(1)))
+    smith_books = ["mechanism_heart", "miner_core", "cartographic_scanner", "mechanical_conveyor",
+                   "laser_exchanger", "steel_furnace", "circular_saw"]
+    woods = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry",
+             "pale_oak", "bamboo", "crimson", "warped", "poplar"]
+    smith_books.extend(f"{wood}_voltmeter" for wood in woods)
+    for recipe in smith_books:
+        if recipe in trades:
+            trades[recipe].append(("smith", ""))
+    return sources, trades
+
+
+def trans(key, *values):
+    result = {"translate": f"advancements.govnoshevanie2.recipe_catalog.unlock.{key}"}
+    if values:
+        result["with"] = list(values)
+    return result
+
+
+def fold(key, values):
+    values = list(values)
+    if not values:
+        return None
+    result = values[0]
+    for value in values[1:]:
+        result = trans(key, result, value)
+    return result
+
+
+def inventory_route(criteria, requirements, blocks, vanilla_language, custom_language):
+    groups = []
+    tick_seen = False
+    for group in requirements:
+        choices = []
+        for criterion_name in group:
+            criterion = criteria.get(criterion_name, {})
+            trigger = criterion.get("trigger")
+            if trigger == "minecraft:tick":
+                tick_seen = True
+                continue
+            if trigger != "minecraft:inventory_changed":
+                continue
+            # Predicates and criteria in one requirements row are alternatives.
+            for predicate in criterion.get("conditions", {}).get("items", []):
+                choices.extend(items(predicate))
+        choices = list(dict.fromkeys(choices))
+        if choices:
+            groups.append(fold("or", [{"translate": translation(value, blocks, vanilla_language, custom_language)} for value in choices]))
+    if not groups and tick_seen:
+        return trans("immediate")
+    if not groups:
+        return None
+    return trans("obtain", fold("and", groups))
+
+
+def fallback_ingredients(recipe, blocks, vanilla_language, custom_language):
+    values = []
+    if "key" in recipe:
+        for value in recipe["key"].values():
+            values.extend(items(value))
+    for value in recipe.get("ingredients", []):
+        values.extend(items(value))
+    for field in ("input", "reagent"):
+        if field in recipe:
+            values.extend(items(recipe[field]))
+    values = list(dict.fromkeys(values))
+    if values:
+        return trans("obtain", fold("and", [{"translate": translation(value, blocks, vanilla_language, custom_language)} for value in values]))
+    return None
+
+
+def description(recipe_id, recipe, sources, trades, blocks, vanilla_language, custom_language):
+    alternatives = []
+    for criteria, requirements in sources[recipe_id]:
+        route = inventory_route(criteria, requirements, blocks, vanilla_language, custom_language)
+        if route is not None and route not in alternatives:
+            alternatives.append(route)
+    for role, level in trades[recipe_id]:
+        if role == "engineer":
+            value = {"translate": "advancements.govnoshevanie2.recipe_catalog.unlock.buy_engineer",
+                     "with": [{"text": level}]}
+        else:
+            value = {"translate": "advancements.govnoshevanie2.recipe_catalog.unlock.buy_smith"}
+        if value not in alternatives:
+            alternatives.append(value)
+    if not alternatives:
+        if recipe.get("type") == "minecraft:brewing":
+            return trans("immediate")
+        value = fallback_ingredients(recipe, blocks, vanilla_language, custom_language)
+        return value
+    if len(alternatives) == 1:
+        return alternatives[0]
+    return fold("or", alternatives)
+
+
+def generate():
+    ids = sorted(path.stem for path in RECIPES.glob("*.json"))
+    blocks = block_ids()
+    vanilla_language, custom_language = language_data()
+    sources, trades = sources_for(set(ids))
+    result = {}
+    root = {
+        "display": {"background": "minecraft:gui/advancements/backgrounds/stone",
+                    "icon": {"id": "minecraft:crafting_table"},
+                    "title": {"translate": "advancements.govnoshevanie2.recipe_catalog.root.title"},
+                    "description": {"translate": "advancements.govnoshevanie2.recipe_catalog.root.description"},
+                    "frame": "task", "show_toast": False, "announce_to_chat": False, "hidden": False},
+        "criteria": {"tick": {"trigger": "minecraft:tick"}}, "requirements": [["tick"]]
+    }
+    result[OUT / "root.json"] = encoded(root)
+    unknown = []
+    for index, recipe_id in enumerate(ids):
+        recipe = load(RECIPES / f"{recipe_id}.json")
+        output = result_id(recipe)
+        if not output:
+            unknown.append(f"{recipe_id}: missing result item")
+            continue
+        hint = description(recipe_id, recipe, sources, trades, blocks, vanilla_language, custom_language)
+        if hint is None:
+            unknown.append(f"{recipe_id}: no inferable unlock route")
+            hint = {"translate": "advancements.govnoshevanie2.recipe_catalog.unlock.immediate"}
+        parent = "root" if index % 10 == 0 else ids[index - 1]
+        value = {
+            "parent": f"{NS}:recipe_catalog/{parent}",
+            "display": {"icon": {"id": output}, "title": {"translate": translation(output, blocks, vanilla_language, custom_language)},
+                        "description": hint, "frame": "task", "show_toast": False,
+                        "announce_to_chat": False, "hidden": False},
+            "criteria": {"learned": {"trigger": "minecraft:tick" if recipe.get("type") == "minecraft:brewing"
+                                       else "minecraft:recipe_unlocked",
+                                       **({} if recipe.get("type") == "minecraft:brewing" else
+                                          {"conditions": {"recipes": [f"{NS}:{recipe_id}"]}})}},
+            "requirements": [["learned"]]
+        }
+        result[OUT / f"{recipe_id}.json"] = encoded(value)
+    return result, unknown, len(ids)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true", help="compare output without writing")
+    args = parser.parse_args()
+    generated, unknown, count = generate()
+    if args.check and unknown:
+        print("unresolved unlock metadata:\n" + "\n".join(unknown), file=sys.stderr)
+        return 2
+    stale = []
+    for path, content in generated.items():
+        if args.check:
+            if not path.exists() or path.read_bytes() != content:
+                stale.append(str(path.relative_to(ROOT)))
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+    if stale:
+        print("stale/missing generated files:\n" + "\n".join(stale), file=sys.stderr)
+        return 1
+    print(f"{'checked' if args.check else 'generated'} {len(generated)} catalog advancements from {count} recipes")
+    if unknown:
+        print("unresolved unlock metadata:\n" + "\n".join(unknown), file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
