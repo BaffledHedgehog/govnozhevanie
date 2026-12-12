@@ -22,6 +22,10 @@ public final class NetherRoofAccess {
     // 0 = none, 1 = on the earned trip, 2 = waiting for a portal-validated Nether return.
     private static final AttachmentType<Integer> ROOF_TRIP = AttachmentRegistry.createPersistent(
             Govnoshevanie2.id("nether_roof_trip"), com.mojang.serialization.Codec.INT);
+    // Durable proof that this player physically crossed a generated shaft. A portal
+    // arrival still has to match a successful, persisted portal route to the roof.
+    private static final AttachmentType<Boolean> ROOF_EARNED = AttachmentRegistry.createPersistent(
+            Govnoshevanie2.id("nether_roof_earned"), com.mojang.serialization.Codec.BOOL);
     private static final Map<UUID, Previous> PREVIOUS = new HashMap<>();
 
     private NetherRoofAccess() {}
@@ -33,6 +37,7 @@ public final class NetherRoofAccess {
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             PREVIOUS.remove(oldPlayer.getUUID());
             data(newPlayer).removeAttached(ROOF_TRIP);
+            data(newPlayer).removeAttached(ROOF_EARNED);
         });
         ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> {
             UUID id = player.getUUID();
@@ -43,7 +48,9 @@ public final class NetherRoofAccess {
                 if (portalTransition) data(player).setAttached(ROOF_TRIP, 2);
                 else data(player).removeAttached(ROOF_TRIP);
             } else if (destination.dimension() == Level.NETHER && trip == 2) {
-                if (portalTransition && Math.max(player.getY(),player.getRootVehicle().getY())>=128) data(player).setAttached(ROOF_TRIP, 1);
+                boolean knownRoofRoute = NetherPortalLinks.knownRoofReturn(player, origin);
+                if ((portalTransition || knownRoofRoute)
+                        && Math.max(player.getY(),player.getRootVehicle().getY())>=128) data(player).setAttached(ROOF_TRIP, 1);
                 else data(player).removeAttached(ROOF_TRIP);
             }
         });
@@ -83,7 +90,7 @@ public final class NetherRoofAccess {
             int exitX=(int)Math.floor(previous.x+(x-previous.x)*exit);
             int exitZ=(int)Math.floor(previous.z+(z-previous.z)*exit);
             if(entryX==exitX && entryZ==exitZ && NetherRoofHoles.isHole(level,exitX,exitZ)){
-                trip=1;data(player).setAttached(ROOF_TRIP,trip);
+                trip=1;data(player).setAttached(ROOF_TRIP,trip);data(player).setAttached(ROOF_EARNED,true);
             }
         }
 
@@ -92,6 +99,30 @@ public final class NetherRoofAccess {
 
     /** Server teleports are discontinuities, not a physical traversal of the shaft. */
     public static void teleported(ServerPlayer player) { PREVIOUS.remove(player.getUUID()); }
+
+    /** Grants access before the next safety tick after a native portal transition. */
+    static void portalArrived(ServerPlayer player, NetherPortalLinks.Endpoint destination, boolean legacyRouteMatch) {
+        if (!destination.position().dimension().equals(Level.NETHER)
+                || destination.position().pos().getY() < 128) return;
+        int trip = data(player).getAttachedOrElse(ROOF_TRIP, 0);
+        boolean earned = data(player).getAttachedOrElse(ROOF_EARNED, false) || trip == 2
+                || (legacyRouteMatch && trip == 1);
+        if (earned) {
+            data(player).setAttached(ROOF_EARNED, true);
+            data(player).setAttached(ROOF_TRIP, 1);
+            PREVIOUS.remove(player.getUUID());
+        }
+    }
+
+    /** Captures old earned roof state before the native level-change event can clear it. */
+    static void portalDeparture(ServerPlayer player, NetherPortalLinks.Endpoint source) {
+        if (!source.position().dimension().equals(Level.NETHER)
+                || source.position().pos().getY() < 128) return;
+        if (data(player).getAttachedOrElse(ROOF_EARNED, false)
+                || data(player).getAttachedOrElse(ROOF_TRIP, 0) == 1) {
+            data(player).setAttached(ROOF_EARNED, true);
+        }
+    }
 
     private static AttachmentTarget data(ServerPlayer player) { return (AttachmentTarget) player; }
 

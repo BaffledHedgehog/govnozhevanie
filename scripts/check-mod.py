@@ -83,6 +83,32 @@ def validate_item_atlas(archive: zipfile.ZipFile, names: set[str], errors: list[
             errors.append(f"Packager model lacks its native particle sprite: {name}")
 
 
+def validate_recipe_catalog(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
+    prefix = "data/govnoshevanie2/advancement/recipe_catalog/"
+    recipes = {name.removeprefix("data/govnoshevanie2/recipe/").removesuffix(".json")
+               for name in names if re.fullmatch(r"data/govnoshevanie2/recipe/[^/]+\.json", name)}
+    catalog = {name.removeprefix(prefix).removesuffix(".json") for name in names
+               if name.startswith(prefix) and name.endswith(".json")}
+    if catalog != recipes | {"root"}:
+        errors.append("Recipe catalogue must cover every content recipe, excluding recoloring variants")
+        return
+    root = json.loads(archive.read(prefix + "root.json"))
+    if "parent" in root or not root.get("display", {}).get("background"):
+        errors.append("Recipe catalogue requires an independent displayed root")
+    for recipe in recipes:
+        data = json.loads(archive.read(prefix + recipe + ".json"))
+        criterion = {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": ["govnoshevanie2:" + recipe]}}
+        if recipe == "obscene_ball":
+            criterion = {"trigger": "minecraft:tick"}
+        display = data.get("display", {})
+        if (data.get("criteria") != {"learned": criterion} or data.get("requirements") != [["learned"]]
+                or data.get("rewards") or not data.get("parent", "").startswith("govnoshevanie2:recipe_catalog/")
+                or display.get("show_toast") is not False or display.get("announce_to_chat") is not False
+                or display.get("hidden") is not False or not display.get("title", {}).get("translate")
+                or not display.get("description", {}).get("translate")):
+            errors.append("Invalid display-only recipe catalogue entry: " + recipe)
+
+
 def validate_telescope_content(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
     """Check the lens, spyglass recipe, and generated marker textures in the packaged JAR."""
     expected_models = {
@@ -938,6 +964,7 @@ def main() -> int:
         validate_mob_hurt_assets(archive, names, errors)
         validate_creeper_drill_models(archive, names, errors)
         validate_recipe_book(archive, names, errors)
+        validate_recipe_catalog(archive, names, errors)
         for name in sorted(names):
             if name.endswith(".json"):
                 try:

@@ -67,6 +67,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         CopperNetworks.initialize();
         ElectricLamps.initialize();
         NetherRoofHoles.initialize();
+        NetherRoofStartupPrewarm.initialize();
         DimensionalVulnerabilitySensors.initialize();
         PhantomMining.initialize();
         PhantomSkyPresentation.initialize();

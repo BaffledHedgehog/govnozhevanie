@@ -43,12 +43,14 @@ public final class NetherRoofHoles {
         });
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK.register(NetherRoofHoles::retryBlockedChunks);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK.register(NetherRoofHoles::processPending);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {RETRY.clear();PENDING.clear();});
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {RETRY.clear();PENDING.clear();STARTUP_RETRY_AT.clear();STARTUP_MAINTENANCE_AT.clear();});
         NetherRoofDynamicTerrain.initialize();
     }
 
     private static final java.util.Map<ServerLevel, java.util.LinkedHashSet<Long>> RETRY = new java.util.HashMap<>();
     private static final java.util.Map<ServerLevel, java.util.LinkedHashMap<Long, Fill>> PENDING = new java.util.HashMap<>();
+    private static final java.util.Map<ServerLevel, Long> STARTUP_RETRY_AT = new java.util.IdentityHashMap<>();
+    private static final java.util.Map<ServerLevel, Long> STARTUP_MAINTENANCE_AT = new java.util.IdentityHashMap<>();
     private static final long FILL_BUDGET_NANOS=2_000_000;
     private static final class Fill {
         final LevelChunk chunk;
@@ -96,9 +98,46 @@ public final class NetherRoofHoles {
         if(queued.isEmpty())PENDING.remove(level);
     }
 
+    /** Queue a loaded existing chunk for the normal bounded roof transaction. */
+    static void prewarmExistingChunk(ServerLevel level, LevelChunk chunk) {
+        var retry = RETRY.get(level);
+        if (retry != null && retry.contains(chunk.getPos().pack())) return;
+        queueChunk(level, chunk);
+    }
+
+    static boolean roofTerrainProcessed(LevelChunk chunk) {
+        return Boolean.TRUE.equals(((AttachmentTarget) chunk).getAttached(PROCESSED_V4));
+    }
+
+    /** Drives only queued existing-chunk work while DedicatedServer is in managedBlock startup. */
+    static boolean pumpStartup(ServerLevel level, boolean drainingReleasedChunks) {
+        long now = System.nanoTime();
+        long nextRetry = STARTUP_RETRY_AT.getOrDefault(level, 0L);
+        if (now >= nextRetry) {
+            STARTUP_RETRY_AT.put(level, now + 5_000_000_000L);
+            retryBlockedChunks(level, true);
+        }
+        processPending(level);
+        long maintenanceAt = STARTUP_MAINTENANCE_AT.getOrDefault(level, 0L);
+        if (now >= maintenanceAt) {
+            STARTUP_MAINTENANCE_AT.put(level, now + 50_000_000L);
+            long deadline = now + FILL_BUDGET_NANOS;
+            // false skips ServerChunkCache.tickChunks and ChunkMap.tick() simulation;
+            // normal distance, POI, save-on-unload and unload maintenance still runs.
+            level.getChunkSource().tick(() -> System.nanoTime() < deadline, false);
+        }
+        var queued = PENDING.get(level);
+        var retry = RETRY.get(level);
+        return drainingReleasedChunks || queued != null && !queued.isEmpty() || retry != null && !retry.isEmpty();
+    }
+
     private static void retryBlockedChunks(ServerLevel level) {
+        retryBlockedChunks(level, false);
+    }
+
+    private static void retryBlockedChunks(ServerLevel level, boolean startup) {
         var pending = RETRY.get(level);
-        if (pending == null || pending.isEmpty() || level.getGameTime() % 100 != 0) return;
+        if (pending == null || pending.isEmpty() || !startup && level.getGameTime() % 100 != 0) return;
         long key = pending.iterator().next();
         pending.remove(key);
         if (pending.isEmpty()) RETRY.remove(level);

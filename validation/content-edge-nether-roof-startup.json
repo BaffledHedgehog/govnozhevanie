@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "failures": [],
+  "checks": [
+    "progress codec defaults and round-trip",
+    "region filename coordinates and occupied header slots decode exactly",
+    "malformed region filenames are rejected",
+    "native FULL status accepted",
+    "partial and missing status rejected",
+    "Nether level exists",
+    "two separated stored FULL Nether chunks exist for the bounded fixture",
+    "selected-chunk startup driver completed across both release windows",
+    "selected existing chunk reached PROCESSED_V4 at [0, 0]",
+    "selected existing chunk reached PROCESSED_V4 at [3, 0]"
+  ],
+  "tested_mod_sha256": "9e5da92b10d2667f61245ac65ed549dc59fce7384db912ea57eaff39717e3bbd",
+  "world_and_ledger_saved": true
+}

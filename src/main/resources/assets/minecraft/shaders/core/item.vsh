@@ -52,7 +52,9 @@ void main() {
     #endif
 
     texCoord0 = UV0;
-    squirtularityCoord = fract(UV0 * vec2(textureSize(Sampler0, 0))) * 2.0 - .5;
+    // The miniature hole's padded carrier is twice as wide; widen its ray
+    // domain equally so its visible size stays fixed and the disk is not cut.
+    squirtularityCoord = fract(UV0 * vec2(textureSize(Sampler0, 0))) * 4.0 - 1.5;
     laserParameters = ivec3(round(Color.rgb * 255.0));
     laserPlaneCoord = vec2(0.0);
     int material = laserParameters.r;

@@ -3,6 +3,9 @@
   "package": "dev.govnoshevanie2.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "DedicatedServerNetherRoofPrewarmMixin",
+    "MinecartSpeedRuleLimitMixin",
+    "TrackingBugEntityRemovalMixin",
     "RecipeCatalogVisibilityMixin",
     "PoweredRailChargingMixin",
     "BedrockZombifiedPiglinDamageMixin",
@@ -268,6 +271,7 @@
     "GrimGlobalPaletteMixin",
     "EnchantmentExperienceMixin",
     "MapSurfaceCacheMixin",
+    "ChunkMapStartupUnloadAccess",
     "GrimResyncWorldFenceMixin",
     "GrimPlatformWorldNameAccess",
     "MobEquipmentScalingTrackingMixin",

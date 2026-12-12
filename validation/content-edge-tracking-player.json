@@ -1,5 +1,6 @@
 {
   "status": "PASS",
+  "error": "",
   "checks": [
     "self-use without Shift passes and preserves the bug",
     "Shift air use self-attaches through UseItemCallback",
@@ -25,7 +26,6 @@
     "3x3 lodestone platform alone revokes the player's bug and invalidates cards",
     "lodestone removal drops one bug after player death preserved it"
   ],
-  "error": "",
-  "tested_mod_sha256": "5d23ee8326dd81201284fcccbe24229eed8ec4ca22a3ace6f21257f7eba4e4ff",
+  "tested_mod_sha256": "9e5da92b10d2667f61245ac65ed549dc59fce7384db912ea57eaff39717e3bbd",
   "world_and_ledger_saved": true
 }

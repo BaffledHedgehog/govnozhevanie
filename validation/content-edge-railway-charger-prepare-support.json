@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "unloaded_middle_is_saved_topology_fixture": true,
+  "diagnostic": {},
+  "checks": [
+    "native railway charger recipe loads",
+    "charger below solid rail support powers the whole 64-block native line",
+    "charge crosses an ordinary curved rail into another 64 powered rails",
+    "ordinary straight rail relays charge without activating itself",
+    "same-shape replacement by powered rail immediately retains charge",
+    "breaking ordinary curve disconnects the charged far section"
+  ],
+  "error": "",
+  "saved_route_length": 5000,
+  "phase": "prepare",
+  "tested_mod_sha256": "8f2e2329fa190229a099796badb271afabb6dba8c8c480f1686ae21f89041bd0",
+  "world_and_ledger_saved": true
+}

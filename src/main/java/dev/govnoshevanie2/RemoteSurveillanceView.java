@@ -51,7 +51,7 @@ public final class RemoteSurveillanceView {
         final ServerLevel level;
         final ServerLevel origin;
         SurveillanceObserver observer;
-        LivingEntity target;
+        Entity target;
         Lease body, remote;
         Display.ItemDisplay seat;
         Operator mirror;
@@ -93,7 +93,7 @@ public final class RemoteSurveillanceView {
             SurveillanceObserver.sendView(()->s.player.connection.send(packet));
     }
     static int leaseCount() { return LEASES.size(); }
-    public static void start(ServerPlayer player, LivingEntity target, String id) { start(player, SurveillanceCameras.describe(id,target)); }
+    public static void start(ServerPlayer player, Entity target, String id) { start(player, SurveillanceCameras.describe(id,target)); }
     static void start(ServerPlayer player, SurveillanceCameras.Link link) {
         stop(player);
         if(!player.isAlive() || player.isSpectator() || player.isPassenger()) { SurveillanceCameras.message(player,"unavailable"); return; }
@@ -152,11 +152,11 @@ public final class RemoteSurveillanceView {
             s.body=moveLease(s.body,new Lease(s.origin,p.chunkPosition(),2));
             if(s.target==null) {
                 var entity=s.level.getEntity(s.link.entity());
-                if(entity instanceof LivingEntity living && living.isAlive() && s.link.id().equals(SurveillanceCameras.bug(living))) s.target=living;
+                if(entity != null && !entity.isRemoved() && s.link.id().equals(SurveillanceCameras.bug(entity))) s.target=entity;
                 else if(s.level.getServer().getTickCount()-s.born>200) { stop(p);SurveillanceCameras.message(p,"unavailable");continue; }
             }
             if(s.target!=null) {
-                if(!s.target.isAlive()||s.target.isRemoved()||s.target.level()!=s.level||!s.link.id().equals(SurveillanceCameras.bug(s.target))) {stop(p);continue;}
+                if(s.target.isRemoved()||s.target.level()!=s.level||!s.link.id().equals(SurveillanceCameras.bug(s.target))) {stop(p);continue;}
                 s.remote=moveLease(s.remote,new Lease(s.level,s.target.chunkPosition(),0));
             }
             p.setLastClientInput(Input.EMPTY);

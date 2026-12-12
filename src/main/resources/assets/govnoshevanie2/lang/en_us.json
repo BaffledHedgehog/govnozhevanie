@@ -1466,7 +1466,7 @@
   "item.govnoshevanie2.phantom_miner_core": "Phantom Miner Core",
   "block.govnoshevanie2.phantom_miner_core": "Phantom Miner Core",
   "block.govnoshevanie2.phantom_miner_core.description": "Runs on the Mechanism Heart's copper circuit.",
-  "block.govnoshevanie2.phantom_miner_core.description.2": "Consumes 50 points per work tick.",
+  "block.govnoshevanie2.phantom_miner_core.description.2": "Consumes 500 points per work tick.",
   "block.govnoshevanie2.phantom_miner_core.description.3": "Endlessly mines a 7x7 column of untouched terrain.",
   "block.govnoshevanie2.phantom_miner_core.description.4": "Loot goes to the nearest circuit container, or below.",
   "block.govnoshevanie2.electric_lamp": "Electric Lamp",

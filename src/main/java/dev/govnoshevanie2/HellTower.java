@@ -45,6 +45,7 @@ public final class HellTower {
 
     public static void prepareTracking(Entity entity) {
         if (!(entity instanceof Blaze blaze) || !VARIANT.select(blaze, false)) return;
+        VARIANT.health(blaze, 300);
         blaze.getAttribute(Attributes.SCALE).setBaseValue(1.5);
         blaze.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(ATTACK_RANGE);
         NetherRoofMobs.clearGeneratedName(blaze);

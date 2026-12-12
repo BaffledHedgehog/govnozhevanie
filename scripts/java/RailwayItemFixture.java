@@ -27,8 +27,9 @@ public final class RailwayItemFixture implements ModInitializer {
             mode=player.gameMode.getGameModeForPlayer();flying=player.getAbilities().flying;mayfly=player.getAbilities().mayfly;gravity=player.isNoGravity();
             player.setGameMode(GameType.SURVIVAL);player.setNoGravity(true);player.getAbilities().mayfly=true;player.getAbilities().flying=true;player.onUpdateAbilities();
             player.getInventory().clearContent();
-            player.getInventory().setItem(0,new ItemStack(Content.RAILWAY_CHARGER_ITEM));
-            player.getInventory().setItem(9,new ItemStack(Content.RAILWAY_CHARGER_ITEM,16));
+            var item=Boolean.getBoolean("gv2.squirtularityItem")?Content.SQUIRTULARITY:Content.RAILWAY_CHARGER_ITEM;
+            player.getInventory().setItem(0,new ItemStack(item));
+            player.getInventory().setItem(9,new ItemStack(item,16));
             player.getInventory().setItem(10,new ItemStack(Content.STEEL_BLOCK_ITEM));
             player.inventoryMenu.broadcastFullState();
         }catch(Throwable failure){failure.printStackTrace();try{Files.writeString(work.resolve("server-result.json"),failure.toString());}catch(Exception ignored){}}});

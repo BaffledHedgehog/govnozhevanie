@@ -81,6 +81,7 @@ public final class NetherPortalLinks {
         }
         Endpoint current = endpointAt(sourceLevel, enteredPortal);
         if (current == null) return Optional.empty();
+        if (entity instanceof ServerPlayer player) NetherRoofAccess.portalDeparture(player, current);
         Endpoint destination=preferred(entity,current,requestedDestination);
         if(destination==null)return Optional.empty();
 
@@ -136,8 +137,15 @@ public final class NetherPortalLinks {
     /** Called after vanilla has completed the dimension change. */
     public static void remember(Entity arrived, Endpoint source, Endpoint destination) {
         if(arrived.level() instanceof ServerLevel level)pairs(level).add(new Route(source,destination));
-        if (arrived instanceof ServerPlayer player)
+        if (arrived instanceof ServerPlayer player) {
+            Route previous = ((AttachmentTarget) player).getAttached(ROUTE);
+            boolean legacyReturn = previous != null && previous.source.equals(destination)
+                    && previous.destination.equals(source);
             ((AttachmentTarget) player).setAttached(ROUTE, new Route(source, destination));
+            // This post-teleport callback runs after the level-change heuristic and
+            // before the next player safety tick. The route is exact and persisted.
+            NetherRoofAccess.portalArrived(player, destination, legacyReturn);
+        }
     }
 
     public static Endpoint endpoint(ServerLevel level, BlockUtil.FoundRectangle rectangle) {
@@ -167,5 +175,24 @@ public final class NetherPortalLinks {
 
     public static Endpoint sourceEndpoint(Entity entity, BlockPos position) {
         return entity.level() instanceof ServerLevel sourceLevel ? endpointAt(sourceLevel, position) : null;
+    }
+
+    /** Existing per-player route evidence for migration when the portal cooldown heuristic misses. */
+    static boolean knownRoofReturn(ServerPlayer player, ServerLevel origin) {
+        Route route = ((AttachmentTarget) player).getAttached(ROUTE);
+        if (route == null || !route.source.position().dimension().equals(net.minecraft.world.level.Level.NETHER)
+                || route.source.position().pos().getY() < 128
+                || !route.destination.position().dimension().equals(origin.dimension())) return false;
+        Endpoint entered = endpointAt((ServerLevel) player.level(), player.blockPosition());
+        return route.source.equals(entered);
+    }
+
+    /** Removes every persisted fixture route attached to this exact endpoint after a probe. */
+    static void forgetEndpoint(ServerLevel level, Endpoint endpoint) {
+        pairs(level).remove(endpoint);
+    }
+
+    static boolean hasPair(ServerLevel level, Endpoint endpoint) {
+        return pairs(level).targets.containsKey(endpoint);
     }
 }

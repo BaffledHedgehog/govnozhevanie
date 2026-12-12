@@ -20,6 +20,7 @@ public final class RailwayItemClient implements ClientModInitializer {
     private int age,authAge,stage,ticks;
     private boolean auth,ready,done;
     private volatile boolean captured;
+    private final String model=Boolean.getBoolean("gv2.squirtularityItem")?"squirtularity":"railway_charger";
     public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(this::tick);}
     private void tick(Minecraft mc){try{
         if(done){if(Files.exists(work.resolve("render-cleaned")))mc.stop();return;}
@@ -30,20 +31,22 @@ public final class RailwayItemClient implements ClientModInitializer {
         if(++authAge<50)return;
         if(!ready){Files.writeString(work.resolve("railway-item-ready"),"ready");ready=true;}
         var stack=mc.player.getInventory().getItem(9);
-        if(!"govnoshevanie2:railway_charger".equals(String.valueOf(stack.get(DataComponents.ITEM_MODEL))))return;
+        if(!("govnoshevanie2:"+model).equals(String.valueOf(stack.get(DataComponents.ITEM_MODEL))))return;
         if(stage==0){
-            for(var path:List.of("items/railway_charger.json","models/item/railway_charger.json","models/block/railway_charger.json","textures/block/railway_charger.png")){
+            var resources=model.equals("squirtularity")?List.of("items/squirtularity.json","models/item/squirtularity.json","textures/item/squirtularity_carrier.png"):List.of("items/railway_charger.json","models/item/railway_charger.json","models/block/railway_charger.json","textures/block/railway_charger.png");
+            for(var path:resources){
                 require(mc.getResourceManager().getResource(Identifier.fromNamespaceAndPath("govnoshevanie2",path)).isPresent(),"client loaded "+path);
             }
             for(var context:List.of(ItemDisplayContext.GUI,ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,ItemDisplayContext.GROUND)){
                 var render=new ItemStackRenderState();mc.getItemModelResolver().updateForLiving(render,stack,context,mc.player);
                 require(!render.isEmpty(),"nonempty item render in "+context);
+                if(model.equals("squirtularity")&&context==ItemDisplayContext.GUI)require(render.isOversizedInGui(),"native oversized_in_gui property is active on client");
             }
             mc.gui.setScreen(new InventoryScreen(mc.player));stage=1;ticks=0;return;
         }
-        if(stage==1&&++ticks==20){Screenshot.grab(mc.gameDirectory,"railway-item-inventory.png",mc.gameRenderer.mainRenderTarget(),1,c->captured=true);return;}
+        if(stage==1&&++ticks==20){Screenshot.grab(mc.gameDirectory,model+"-item-inventory.png",mc.gameRenderer.mainRenderTarget(),1,c->captured=true);return;}
         if(stage==1&&captured){mc.gui.setScreen(null);stage=2;ticks=0;return;}
-        if(stage==2&&++ticks==20){Screenshot.grab(mc.gameDirectory,"railway-item-held.png",mc.gameRenderer.mainRenderTarget(),1,c->finish(null));stage=3;}
+        if(stage==2&&++ticks==20){Screenshot.grab(mc.gameDirectory,model+"-item-held.png",mc.gameRenderer.mainRenderTarget(),1,c->finish(null));stage=3;}
     }catch(Throwable failure){finish(failure.toString());}}
     private void require(boolean valid,String message){if(!valid)throw new AssertionError(message);checks.add(message);}
     private void finish(String error){if(done)return;done=true;try{

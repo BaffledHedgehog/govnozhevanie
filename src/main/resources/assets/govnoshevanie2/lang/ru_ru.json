@@ -1466,7 +1466,7 @@
   "item.govnoshevanie2.phantom_miner_core": "Фантомный буровой модуль",
   "block.govnoshevanie2.phantom_miner_core": "Фантомный буровой модуль",
   "block.govnoshevanie2.phantom_miner_core.description": "Работает от медной цепи сердца механизмов.",
-  "block.govnoshevanie2.phantom_miner_core.description.2": "Расходует 50 энергии за рабочий тик.",
+  "block.govnoshevanie2.phantom_miner_core.description.2": "Расходует 500 энергии за рабочий тик.",
   "block.govnoshevanie2.phantom_miner_core.description.3": "Бесконечно добывает нетронутую генерацию в области 7x7.",
   "block.govnoshevanie2.phantom_miner_core.description.4": "Добыча идёт в ближайший контейнер цепи или вниз.",
   "block.govnoshevanie2.electric_lamp": "Электролампа",

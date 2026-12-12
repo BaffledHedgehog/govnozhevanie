@@ -1,9 +1,5 @@
 {
-  "saved_route_length": 5000,
-  "phase": "prepare",
-  "status": "PASS",
-  "unloaded_middle_is_saved_topology_fixture": true,
-  "diagnostic": {},
+  "error": "",
   "checks": [
     "native railway charger recipe loads",
     "64-block native rail line powered at 0",
@@ -85,10 +81,10 @@
     "removing last charger clears both ends",
     "ordinary redstone power works without special charge",
     "rotating a rail interrupts the charged topology",
-    "charged rail follows east slope",
-    "charged rail follows west slope",
-    "charged rail follows north slope",
-    "charged rail follows south slope",
+    "charged rail follows east slope; low=Block{minecraft:powered_rail}[powered=true,shape=ascending_east,waterlogged=false], high=Block{minecraft:powered_rail}[powered=true,shape=east_west,waterlogged=false]",
+    "charged rail follows west slope; low=Block{minecraft:powered_rail}[powered=true,shape=ascending_west,waterlogged=false], high=Block{minecraft:powered_rail}[powered=true,shape=east_west,waterlogged=false]",
+    "charged rail follows north slope; low=Block{minecraft:powered_rail}[powered=true,shape=ascending_north,waterlogged=false], high=Block{minecraft:powered_rail}[powered=true,shape=north_south,waterlogged=false]",
+    "charged rail follows south slope; low=Block{minecraft:powered_rail}[powered=true,shape=ascending_south,waterlogged=false], high=Block{minecraft:powered_rail}[powered=true,shape=north_south,waterlogged=false]",
     "all 5001 saved fixture positions are initially empty",
     "long physical fixture position empty 1025",
     "long physical fixture position empty 1026",
@@ -182,7 +178,11 @@
     "topology walk never loads middle chunks",
     "far rail's charged flag is saved"
   ],
-  "error": "",
-  "tested_mod_sha256": "5bfd9cc387d4eb1f6efb695e98dab5581ddb4a177e6f8274a3ca09c6233d27f1",
+  "diagnostic": {},
+  "unloaded_middle_is_saved_topology_fixture": true,
+  "status": "PASS",
+  "phase": "prepare",
+  "saved_route_length": 5000,
+  "tested_mod_sha256": "82b01999e5822fea8c44254888944bc6f4260042cf05e1275d643864605d7834",
   "world_and_ledger_saved": true
 }

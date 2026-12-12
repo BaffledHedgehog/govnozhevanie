@@ -24,8 +24,9 @@
 `railway_charger` is a full cube emitting redstone strength 15 without electricity.
 Its immediately unlocked recipe is `232/212/222`: copper ingot (1), redstone
 block (2), powered rail (3). A charger touching powered rails permanently powers
-their connected line, following rail direction and slopes without a distance limit.
-Ordinary rails do not carry the charge across gaps. Breaking a line or removing
+their connected line, following rail direction, slopes and ordinary curved rails
+without a distance limit. A solid redstone-conducting neighbor can relay the
+charger's strong power to the track. Breaking a line or removing
 its last charger clears the disconnected section's special power; native redstone
 still works normally.
 
@@ -33,9 +34,34 @@ Rail positions, shapes and charged flags are saved per dimension. Topology chang
 enqueue bounded component walks; idle lines have no scanning work. Walks can cross
 indexed unloaded chunks without loading them, including the charger's chunk.
 Chunk-load palette checks discover existing rails and reconcile stale entries.
+Edit hooks read the final stored rail shape: native placement can reshape a rail
+recursively before the original block-change call returns. Solid relay positions
+are indexed only beside chargers, with no global scan of ordinary block edits.
 An old line is fully known after its chunks have been loaded at least once with
 this feature installed. Graph work is capped at 4096 steps and loaded block updates
 at 128 per dimension per tick, with two load reconciliations per tick.
+
+Its inventory icon requires the native `items/railway_charger.json` definition as
+well as the item/block models. The build checks that every `Content.blockItem`
+registration ships that definition. A real Sodium client verifies the inventory,
+held and ground model contexts and captures the inventory/held framebuffer.
+
+## Recipe advancements
+
+The recipe catalogue has its own advancement tab. Every content recipe has a
+displayed entry named after its result, with a description of its actual discovery
+item or recipe-book merchant. It mirrors native recipe knowledge and grants no
+recipes or additional rewards. Existing knowledge is reconciled on login and
+datapack reload, with a bounded 256-entry server-wide budget and no idle scans.
+
+Only catalogue nodes bypass vanilla's two-level advancement visibility rule.
+Their real completion state is unchanged, so undiscovered entries remain visibly
+locked. Ten-node rows keep the native tree scrollable in both directions.
+
+The native `max_minecart_speed` gamerule accepts values up to 100,000,000.
+Its default and existing saved values stay unchanged. Hell Towers have 300 HP.
+Squirtularity uses the native oversized GUI flag and a padded shader carrier so
+the accretion disk can extend beyond its inventory slot without clipping.
 
 ## Phantom pickaxe and sky blocks
 
@@ -106,6 +132,10 @@ including its original six face rotations, texture repetition and brightness.
 соединяются только если их содержимое помещается вместе. Поршень переносит
 идентификатор конца, а не копию общего инвентаря. Зелёный луч вчетверо тоньше.
 
+Жучок устанавливается на любые сущности, включая предметы, снаряды и display.
+Для невыбираемых ванильным курсором сущностей используется ограниченный луч
+с проверкой препятствий. Удаление сущности возвращает жучок один раз;
+выгрузка и смена измерения сохраняют связь. Смерть игрока также сохраняет жучок.
 Магнетитная площадка 3×3 снимает жучок и отзывает его идентификатор навсегда.
 Наблюдение и открытые диалоги обновляются сразу; доступные инвентари очищаются,
 а выгруженные контейнеры и офлайн-инвентари очищаются при загрузке или обращении.
@@ -440,7 +470,7 @@ Polymer показывает его ванильному клиенту как �
 Players above the Nether roof are returned below it to a safe floor, preferring the same column. If necessary, a nearby search continues across ticks, with temporary chunk tickets released after the rescue. A landing requires two literal air blocks above a sturdy, dry, non-hazardous floor.
 
 The dimensional vulnerability sensor costs 1,488 energy per successful Nether tick
-and points to the nearest seeded roof shaft with a black core and a white bloom.
+and points to the nearest seeded roof shaft at Y125 with a black core and a white bloom.
 Its recipe book is sold by the master-level lost engineer for 1-2 prepared foods.
 Powered sensors play a 2.21-second startup, then a 9-second work loop with a
 150 ms overlap and baked matching fades; losing power or removing the block
@@ -455,8 +485,10 @@ has no block entity, display entity for its block model, or random tick.
 
 Physical traversal through a live shaft earns a player-specific roof trip, including
 fast flight. Server teleports clear movement history and cannot grant it. The trip
-survives save/load and repeated native Nether portal returns. Descending below the
-roof revokes it; death clears it. Other roof entries retain the normal safe rescue.
+survives save/load and repeated native Nether portal returns. Successful portal
+callbacks validate the saved endpoint pair before the next safety check, including
+legacy trips with no new earned-access marker. Descending below the roof ends the
+current trip; death clears earned access. Other roof entries retain the normal safe rescue.
 The private beam material requires its exact sprite and parameter signature, keeps
 the core black after screen blending, and leaves existing beam profiles unchanged.
 Sensor proxy entity IDs retain an immutable world anchor. Rebasing creates fully
@@ -476,6 +508,13 @@ Initial roof backfill runs after chunk-accessibility callbacks, in resumable
 two-millisecond batches. The nearest 3x3 roof-viewer neighborhood has priority;
 every fourth tick advances the FIFO queue. Entity rescue uses a loaded-only
 collision view and never requests a missing neighbor chunk from a load callback.
+On the next dedicated-server startup, a persisted one-time pass processes stored
+FULL Nether chunks before the native Done message and player admission. Region
+headers and chunk status reads are bounded; partial and missing slots are skipped.
+Only one window of at most nine explicitly ticketed chunks is active at a time.
+Native unload/save maintenance runs without chunk simulation, and the next window
+waits for the prior window's unload saves. Progress resumes after interruption;
+an unresolved 60-second chunk operation aborts startup with an incomplete journal.
 Roof variants spawn on the actual bedrock surface at light 0-3, including near
 creative viewers, while spectators do not activate them. Their roof cap is
 independent of underground monsters. Biome and fortress restrictions remain.

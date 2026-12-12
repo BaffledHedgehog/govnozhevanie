@@ -15,6 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PoweredRailBlock;
+import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -32,10 +33,10 @@ public final class RailwayCharging {
     private RailwayCharging() {}
 
     record Entry(long pos, int kind, boolean charged) {
-        // kind 0 is a charger; 1..6 are the six straight/slope rail shapes.
+        // 0 is a charger, 1..10 are rail shapes, 11 is a solid power relay touching a charger.
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.LONG.fieldOf("pos").forGetter(Entry::pos),
-                Codec.intRange(0, 6).fieldOf("kind").forGetter(Entry::kind),
+                Codec.intRange(0, 11).fieldOf("kind").forGetter(Entry::kind),
                 Codec.BOOL.fieldOf("charged").forGetter(Entry::charged)).apply(i, Entry::new));
     }
     static final class Data extends SavedData {
@@ -71,15 +72,30 @@ public final class RailwayCharging {
     private static Network network(ServerLevel level) { return LEVELS.computeIfAbsent(level, Network::new); }
     private static int kind(BlockState state) {
         if (state.is(Content.RAILWAY_CHARGER)) return 0;
-        return state.is(Blocks.POWERED_RAIL) ? state.getValue(PoweredRailBlock.SHAPE).ordinal() + 1 : -1;
+        return state.getBlock() instanceof BaseRailBlock rail ? state.getValue(rail.getShapeProperty()).ordinal() + 1 : -1;
     }
 
     public static void changed(LevelChunk chunk, BlockPos pos, BlockState old, BlockState state) {
         if (old == null || !(chunk.getLevel() instanceof ServerLevel level) || !level.getServer().isSameThread()
                 || PhantomTerrainSampler.isIsolated(level)) return;
         int before = kind(old), after = kind(state);
-        if (before == after) return; // Normal redstone/powered changes do not rebuild topology.
-        if (before < 0 && after < 0) return;
+        var known = LEVELS.get(level);
+        if (before < 0 && after < 0) {
+            // Only six indexed positions per charger, never a scan around ordinary edits.
+            if (known != null && known.bridgeCandidates.containsKey(pos.asLong())) known.bridge(pos.asLong(), chunk.getBlockState(pos));
+            return;
+        }
+        // onPlace can recursively reshape this very rail before the outer
+        // setBlockState returns. The requested state is then stale.
+        var current = chunk.getBlockState(pos);
+        after = kind(current);
+        if (before == after) {
+            // Same-shape replacement by an energorail, or a command forcing its
+            // powered bit off, needs a cheap state correction, not a graph walk.
+            if (current.is(Blocks.POWERED_RAIL) && !current.getValue(PoweredRailBlock.POWERED)
+                    && charged(level, pos)) network(level).refresh.add(pos.asLong());
+            return;
+        }
         network(level).put(pos.asLong(), after);
     }
 
@@ -92,7 +108,7 @@ public final class RailwayCharging {
             network = network(server);
         if (network == null) return false;
         var entry = network.data.nodes.get(pos.asLong());
-        return entry != null && entry.kind != 0 && entry.charged;
+        return entry != null && entry.kind > 0 && entry.kind < 11 && entry.charged;
     }
 
     private static final class Network {
@@ -101,6 +117,8 @@ public final class RailwayCharging {
         final Long2ObjectOpenHashMap<LongOpenHashSet> byChunk = new Long2ObjectOpenHashMap<>();
         final LongLinkedOpenHashSet dirty = new LongLinkedOpenHashSet(), chunks = new LongLinkedOpenHashSet();
         final LongLinkedOpenHashSet refresh = new LongLinkedOpenHashSet();
+        final Long2IntOpenHashMap bridgeCandidates = new Long2IntOpenHashMap();
+        final LongLinkedOpenHashSet bridges = new LongLinkedOpenHashSet();
         Job job;
         Network(ServerLevel level) {
             this.level = level;
@@ -108,12 +126,14 @@ public final class RailwayCharging {
             for (var entry : data.nodes.values()) {
                 byChunk.computeIfAbsent(chunk(entry.pos), key -> new LongOpenHashSet()).add(entry.pos);
                 dirty.add(entry.pos); // Recover an interrupted edit once after a restart.
+                if (entry.kind == 0) candidates(entry.pos, 1);
             }
         }
         void put(long pos, int kind) {
             var old = data.nodes.get(pos);
             if (old != null && old.kind == kind || old == null && kind < 0) return;
             neighbors(pos, neighbor -> dirty.add(neighbor));
+            if (old != null && old.kind == 0 && kind != 0) candidates(pos, -1);
             if (kind < 0) {
                 data.nodes.remove(pos);
                 var positions = byChunk.get(chunk(pos));
@@ -123,10 +143,28 @@ public final class RailwayCharging {
                 byChunk.computeIfAbsent(chunk(pos), key -> new LongOpenHashSet()).add(pos);
                 dirty.add(pos);
             }
+            if (kind == 0 && (old == null || old.kind != 0)) candidates(pos, 1);
             // Seed after the edit too, including a newly connected slope or charger.
             neighbors(pos, neighbor -> dirty.add(neighbor));
             if (job != null) job.invalidated = true;
             data.setDirty();
+        }
+        void candidates(long packed, int change) {
+            var pos = BlockPos.of(packed);
+            for (var direction : Direction.values()) {
+                long neighbor = pos.relative(direction).asLong();
+                int count = bridgeCandidates.get(neighbor) + change;
+                if (count <= 0) bridgeCandidates.remove(neighbor); else bridgeCandidates.put(neighbor, count);
+                bridges.add(neighbor);
+            }
+        }
+        void bridge(long packed, BlockState state) {
+            // Rails and chargers retain their own node type. Vanilla transfers a
+            // charger's strong signal through one solid neighbor to adjacent rails.
+            if (kind(state) >= 0) return;
+            var pos = BlockPos.of(packed);
+            boolean relay = bridgeCandidates.containsKey(packed) && state.isRedstoneConductor(level, pos);
+            put(packed, relay ? 11 : -1);
         }
         void tick() {
             int scans = 2;
@@ -135,6 +173,18 @@ public final class RailwayCharging {
                 var chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(key), ChunkPos.getZ(key));
                 if (chunk != null) reconcile(chunk);
                 else chunks.add(key);
+            }
+            int relayBudget = 128;
+            while (relayBudget-- > 0 && !bridges.isEmpty()) {
+                long key = bridges.removeFirstLong();
+                var existing = data.nodes.get(key);
+                if (!bridgeCandidates.containsKey(key)) {
+                    if (existing != null && existing.kind == 11) put(key, -1);
+                    continue;
+                }
+                var pos = BlockPos.of(key);
+                var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+                if (chunk != null) bridge(key, chunk.getBlockState(pos));
             }
             int budget = GRAPH_BUDGET;
             while (budget-- > 0) {
@@ -198,26 +248,32 @@ public final class RailwayCharging {
                             chunk.getPos().getMinBlockZ() + z);
                     stale.remove(pos);
                     put(pos, kind);
+                    if (kind == 0) for (var direction : Direction.values()) bridges.add(BlockPos.of(pos).relative(direction).asLong());
                     refresh.add(pos);
                 }
             }
-            for (long pos : stale) put(pos, -1);
+            for (long pos : stale) {
+                var old = data.nodes.get(pos);
+                if (old != null && old.kind == 11) bridge(pos, chunk.getBlockState(BlockPos.of(pos)));
+                else put(pos, -1);
+            }
         }
         void neighbors(long packed, LongConsumer accept) {
             var entry = data.nodes.get(packed);
             if (entry == null) return;
             var pos = BlockPos.of(packed);
-            if (entry.kind == 0) {
+            if (entry.kind == 0 || entry.kind == 11) {
                 for (var direction : Direction.values()) {
                     long candidate = pos.relative(direction).asLong();
-                    if (data.nodes.containsKey(candidate)) accept.accept(candidate);
+                    var other = data.nodes.get(candidate);
+                    if (other != null && (entry.kind == 0 || other.kind != 11)) accept.accept(candidate);
                 }
                 return;
             }
             for (var direction : Direction.values()) {
                 long candidate = pos.relative(direction).asLong();
                 var other = data.nodes.get(candidate);
-                if (other != null && other.kind == 0) accept.accept(candidate);
+                if (other != null && (other.kind == 0 || other.kind == 11)) accept.accept(candidate);
             }
             for (var direction : HORIZONTAL) {
                 int height = endpoint(entry.kind, direction);
@@ -225,7 +281,7 @@ public final class RailwayCharging {
                 for (int dy = -1; dy <= 1; dy++) {
                     long candidate = pos.relative(direction).offset(0, dy, 0).asLong();
                     var other = data.nodes.get(candidate);
-                    if (other != null && other.kind != 0 && endpoint(other.kind, direction.getOpposite()) >= 0
+                    if (other != null && other.kind > 0 && other.kind < 11 && endpoint(other.kind, direction.getOpposite()) >= 0
                             && height == dy + endpoint(other.kind, direction.getOpposite())) accept.accept(candidate);
                 }
             }
@@ -250,6 +306,10 @@ public final class RailwayCharging {
             case ASCENDING_WEST -> direction == Direction.WEST ? 1 : direction == Direction.EAST ? 0 : -1;
             case ASCENDING_NORTH -> direction == Direction.NORTH ? 1 : direction == Direction.SOUTH ? 0 : -1;
             case ASCENDING_SOUTH -> direction == Direction.SOUTH ? 1 : direction == Direction.NORTH ? 0 : -1;
+            case SOUTH_EAST -> direction == Direction.SOUTH || direction == Direction.EAST ? 0 : -1;
+            case SOUTH_WEST -> direction == Direction.SOUTH || direction == Direction.WEST ? 0 : -1;
+            case NORTH_WEST -> direction == Direction.NORTH || direction == Direction.WEST ? 0 : -1;
+            case NORTH_EAST -> direction == Direction.NORTH || direction == Direction.EAST ? 0 : -1;
             default -> -1;
         };
     }

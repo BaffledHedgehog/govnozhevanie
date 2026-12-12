@@ -652,7 +652,8 @@ public final class CopperNetworks {
                     if (saw && available < 5) continue;
                     SteelFurnaceBlockEntity factory = furnace && chunk.getBlockEntity(pos) instanceof SteelFurnaceBlockEntity machine ? machine : null;
                     int price = saw ? sawState.energy(level, pos)
-                            : roofSensor ? 1488 : lamp ? 20 : furnace ? factory == null ? 0 : factory.requestedEnergy(available) : scanner ? 10 : 50;
+                            : roofSensor ? 1488 : lamp ? 20 : furnace ? factory == null ? 0 : factory.requestedEnergy(available)
+                            : scanner ? 10 : blockState.is(Content.PHANTOM_MINER_CORE) ? 500 : 50;
                     if (price <= 0) continue;
                     if (saw && available < price) price = 5;
                     if (available < price) continue;

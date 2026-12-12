@@ -1,22 +1,22 @@
 {
-  "saved_route_length": 5000,
-  "phase": "check",
-  "status": "PASS",
   "unloaded_middle_is_saved_topology_fixture": true,
   "diagnostic": {
-    "source_entry": "Entry[pos=281474980905260, kind=0, charged=true]",
     "missing_route_entries": 0,
     "far_entry": "Entry[pos=1655864515625260, kind=2, charged=true]",
-    "far_state": "Block{minecraft:powered_rail}[powered=true,shape=east_west,waterlogged=false]"
+    "far_state": "Block{minecraft:powered_rail}[powered=true,shape=east_west,waterlogged=false]",
+    "source_entry": "Entry[pos=281474980905260, kind=0, charged=true]"
   },
   "checks": [
     "restart leaves charger chunk unloaded",
     "restart leaves middle rail chunks unloaded",
-    "real far rail remains charged after full server restart with unloaded charger: {source_entry=Entry[pos=281474980905260, kind=0, charged=true], missing_route_entries=0, far_entry=Entry[pos=1655864515625260, kind=2, charged=true], far_state=Block{minecraft:powered_rail}[powered=true,shape=east_west,waterlogged=false]}",
+    "real far rail remains charged after full server restart with unloaded charger: {missing_route_entries=0, far_entry=Entry[pos=1655864515625260, kind=2, charged=true], far_state=Block{minecraft:powered_rail}[powered=true,shape=east_west,waterlogged=false], source_entry=Entry[pos=281474980905260, kind=0, charged=true]}",
     "neighbor updates after restart cannot cancel saved charge",
     "source removal depowers real endpoint across 5000 indexed rails"
   ],
   "error": "",
-  "tested_mod_sha256": "5bfd9cc387d4eb1f6efb695e98dab5581ddb4a177e6f8274a3ca09c6233d27f1",
+  "saved_route_length": 5000,
+  "phase": "check",
+  "status": "PASS",
+  "tested_mod_sha256": "8f2e2329fa190229a099796badb271afabb6dba8c8c480f1686ae21f89041bd0",
   "world_and_ledger_saved": true
 }

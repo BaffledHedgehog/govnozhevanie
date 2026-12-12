@@ -17,6 +17,6 @@
     "death after revocation cannot produce a second tracking bug"
   ],
   "error": "",
-  "tested_mod_sha256": "5d23ee8326dd81201284fcccbe24229eed8ec4ca22a3ace6f21257f7eba4e4ff",
+  "tested_mod_sha256": "8f2e2329fa190229a099796badb271afabb6dba8c8c480f1686ae21f89041bd0",
   "world_and_ledger_saved": true
 }

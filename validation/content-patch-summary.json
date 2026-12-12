@@ -1,0 +1,77 @@
+{
+  "offline_full_build": "PASS",
+  "final_jar_sha256": "419435e5fc561077b1559fbc71f3bf79481b350b7ff66dbd48e6ca4deb8d1a0f",
+  "reports": {
+    "content-edge-nether-roof-portal.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "419435e5fc561077b1559fbc71f3bf79481b350b7ff66dbd48e6ca4deb8d1a0f",
+      "checks": 35
+    },
+    "content-edge-nether-roof-startup.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "9e5da92b10d2667f61245ac65ed549dc59fce7384db912ea57eaff39717e3bbd",
+      "checks": 10
+    },
+    "nether-roof-startup-gate.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "9e5da92b10d2667f61245ac65ed549dc59fce7384db912ea57eaff39717e3bbd",
+      "checks": 3
+    },
+    "content-edge-settings.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "9e5da92b10d2667f61245ac65ed549dc59fce7384db912ea57eaff39717e3bbd",
+      "checks": 4
+    },
+    "content-edge-tracking-any.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "9e5da92b10d2667f61245ac65ed549dc59fce7384db912ea57eaff39717e3bbd",
+      "checks": 70
+    },
+    "content-edge-tracking-player.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "9e5da92b10d2667f61245ac65ed549dc59fce7384db912ea57eaff39717e3bbd",
+      "checks": 23
+    },
+    "content-edge-tracking-revocation.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "8f2e2329fa190229a099796badb271afabb6dba8c8c480f1686ae21f89041bd0",
+      "checks": 14
+    },
+    "content-edge-railway-charger-prepare.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "82b01999e5822fea8c44254888944bc6f4260042cf05e1275d643864605d7834",
+      "checks": 176
+    },
+    "content-edge-railway-charger-check.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "8f2e2329fa190229a099796badb271afabb6dba8c8c480f1686ae21f89041bd0",
+      "checks": 5
+    },
+    "content-edge-railway-charger-prepare-geometry.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "af435e6a3d3b0e088a4a19e86903e3ea60266e9eef5b57f79d22d9f2f1522f9c",
+      "checks": 129
+    },
+    "content-edge-railway-charger-prepare-support.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "8f2e2329fa190229a099796badb271afabb6dba8c8c480f1686ae21f89041bd0",
+      "checks": 6
+    },
+    "squirtularity-item-client.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "8f2e2329fa190229a099796badb271afabb6dba8c8c480f1686ae21f89041bd0",
+      "checks": 7
+    },
+    "recipe-catalog-client.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "2663434bcda6ba3668cc1f9ead8c6d619b8d23253790b225f5585bf5c3875d5b",
+      "checks": 212
+    },
+    "railway-item-client.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "da39978341c6e96b3f95af060a1db6690e976b940aa46be2ed8dc1d5f524639c",
+      "checks": 7
+    }
+  },
+  "deployment": "local build only; no remote deployment for this patch"
+}

@@ -49,14 +49,41 @@ public final class RailwayChargerProbe implements ModInitializer {
     private void prepare() throws Exception {
         if(stage==0){
             require(level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,Govnoshevanie2.id("railway_charger"))).isPresent(),"native railway charger recipe loads");
+            if(Boolean.getBoolean("gv2.railwayGeometryTest")){
+                for(int x=2;x<=5;x++)force(x,2);
+                for(int i=0;i<64;i++)put(new BlockPos(95-i,249+i,40),Blocks.STONE.defaultBlockState());
+                // Place top-down like a player building a long downhill railway.
+                // Native onPlace recursively turns requested flat rails into slopes.
+                for(int i=63;i>=0;i--)put(new BlockPos(95-i,250+i,40),Blocks.POWERED_RAIL.defaultBlockState().setValue(PoweredRailBlock.SHAPE,RailShape.EAST_WEST));
+                put(new BlockPos(80,265,41),Content.RAILWAY_CHARGER.defaultBlockState());next();return;
+            }
             for(int x=0;x<64;x++)rail(shortRail(x),RailShape.EAST_WEST);
             rail(new BlockPos(10,Y,9),RailShape.EAST_WEST);
-            put(shortRail(-1),Content.RAILWAY_CHARGER.defaultBlockState());
+            put(Boolean.getBoolean("gv2.railwaySupportTest")?shortRail(0).below().below():shortRail(-1),Content.RAILWAY_CHARGER.defaultBlockState());
             next();return;
         }
         if(++age<15)return;
         switch(stage){
             case 1 -> {
+                if(Boolean.getBoolean("gv2.railwayGeometryTest")){
+                    var data=level.getDataStorage().computeIfAbsent(RailwayCharging.Data.TYPE);
+                    for(int i=0;i<64;i++){
+                        var pos=new BlockPos(95-i,250+i,40);var actual=level.getBlockState(pos).getValue(PoweredRailBlock.SHAPE);
+                        require(data.nodes.get(pos.asLong()).kind()==actual.ordinal()+1,"indexed shape equals actual post-onPlace shape at "+pos);
+                        require(power(pos)&&RailwayCharging.charged(level,pos),"full native slope powered at "+pos);
+                    }
+                    finish(null);return;
+                }
+                if(Boolean.getBoolean("gv2.railwaySupportTest")){
+                    require(power(shortRail(63))&&RailwayCharging.charged(level,shortRail(63)),"charger below solid rail support powers the whole 64-block native line");
+                    put(shortRail(0).below().below(),Blocks.AIR.defaultBlockState());put(shortRail(-1),Content.RAILWAY_CHARGER.defaultBlockState());
+                    for(int z=9;z<=72;z++){
+                        force(4,z>>4);rail(new BlockPos(64,Y,z),RailShape.NORTH_SOUTH);
+                    }
+                    put(shortRail(64).below(),Blocks.STONE.defaultBlockState());
+                    put(shortRail(64),Blocks.RAIL.defaultBlockState().setValue(net.minecraft.world.level.block.RailBlock.SHAPE,RailShape.SOUTH_WEST));
+                    stage=10;age=0;return;
+                }
                 for(int x=0;x<64;x++)require(power(shortRail(x))&&RailwayCharging.charged(level,shortRail(x)),"64-block native rail line powered at "+x);
                 require(!power(new BlockPos(10,Y,9))&&!RailwayCharging.charged(level,new BlockPos(10,Y,9)),"parallel adjacent rail does not acquire special charge");
                 var charger=level.getBlockState(shortRail(-1));
@@ -98,7 +125,7 @@ public final class RailwayChargerProbe implements ModInitializer {
                 for(var direction:List.of(Direction.EAST,Direction.WEST,Direction.NORTH,Direction.SOUTH)){
                     var low=new BlockPos(index++*12,Y,32);force(low.getX()>>4,2);force(low.relative(direction,2).getX()>>4,low.relative(direction,2).getZ()>>4);
                     var shape=switch(direction){case EAST->RailShape.ASCENDING_EAST;case WEST->RailShape.ASCENDING_WEST;case NORTH->RailShape.ASCENDING_NORTH;default->RailShape.ASCENDING_SOUTH;};
-                    rail(low,shape);rail(low.relative(direction).above(),direction.getAxis()==Direction.Axis.X?RailShape.EAST_WEST:RailShape.NORTH_SOUTH);
+                    rail(low.relative(direction).above(),direction.getAxis()==Direction.Axis.X?RailShape.EAST_WEST:RailShape.NORTH_SOUTH);rail(low,shape);
                     put(low.relative(direction.getOpposite()),Content.RAILWAY_CHARGER.defaultBlockState());
                 }
                 next();
@@ -106,7 +133,7 @@ public final class RailwayChargerProbe implements ModInitializer {
             case 8 -> {
                 int index=0;for(var direction:List.of(Direction.EAST,Direction.WEST,Direction.NORTH,Direction.SOUTH)){
                     var high=new BlockPos(index++*12,Y,32).relative(direction).above();
-                    require(power(high)&&RailwayCharging.charged(level,high),"charged rail follows "+direction+" slope");
+                    require(power(high)&&RailwayCharging.charged(level,high),"charged rail follows "+direction+" slope; low="+level.getBlockState(high.relative(direction.getOpposite()).below())+", high="+level.getBlockState(high));
                 }
                 restoreShort();buildLong();next();
             }
@@ -117,6 +144,23 @@ public final class RailwayChargerProbe implements ModInitializer {
                 var data=level.getDataStorage().computeIfAbsent(RailwayCharging.Data.TYPE);
                 require(data.nodes.get(FAR.asLong()).charged(),"far rail's charged flag is saved");
                 keepLong=true;finish(null);
+            }
+            case 10 -> {
+                require(power(new BlockPos(64,Y,72))&&RailwayCharging.charged(level,new BlockPos(64,Y,72)),"charge crosses an ordinary curved rail into another 64 powered rails");
+                put(new BlockPos(64,Y,40),Blocks.RAIL.defaultBlockState().setValue(net.minecraft.world.level.block.RailBlock.SHAPE,RailShape.NORTH_SOUTH));
+                stage=12;age=0;
+            }
+            case 11 -> {
+                require(!power(new BlockPos(64,Y,72))&&!RailwayCharging.charged(level,new BlockPos(64,Y,72)),"breaking ordinary curve disconnects the charged far section");finish(null);
+            }
+            case 12 -> {
+                require(power(new BlockPos(64,Y,72)),"ordinary straight rail relays charge without activating itself");
+                put(new BlockPos(64,Y,40),Blocks.POWERED_RAIL.defaultBlockState().setValue(PoweredRailBlock.SHAPE,RailShape.NORTH_SOUTH));
+                next();
+            }
+            case 13 -> {
+                require(power(new BlockPos(64,Y,40))&&power(new BlockPos(64,Y,72)),"same-shape replacement by powered rail immediately retains charge");
+                put(shortRail(64),Blocks.AIR.defaultBlockState());stage=11;age=0;
             }
         }
     }

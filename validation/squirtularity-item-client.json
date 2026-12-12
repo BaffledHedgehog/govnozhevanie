@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "client": {
+    "checks": [
+      "client loaded items/squirtularity.json",
+      "client loaded models/item/squirtularity.json",
+      "client loaded textures/item/squirtularity_carrier.png",
+      "nonempty item render in GUI",
+      "native oversized_in_gui property is active on client",
+      "nonempty item render in FIRST_PERSON_RIGHT_HAND",
+      "nonempty item render in GROUND"
+    ]
+  },
+  "frames": [
+    "squirtularity-item-inventory.png",
+    "squirtularity-item-held.png"
+  ],
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "8f2e2329fa190229a099796badb271afabb6dba8c8c480f1686ae21f89041bd0"
+}

@@ -1,0 +1,13 @@
+{
+  "unloaded_middle_is_saved_topology_fixture": true,
+  "diagnostic": {},
+  "checks": [
+    "native railway charger recipe loads"
+  ],
+  "error": "java.lang.AssertionError: indexed shape equals actual post-onPlace shape at BlockPos{x=95, y=250, z=40}",
+  "saved_route_length": 5000,
+  "phase": "prepare",
+  "status": "FAIL",
+  "tested_mod_sha256": "da39978341c6e96b3f95af060a1db6690e976b940aa46be2ed8dc1d5f524639c",
+  "world_and_ledger_saved": true
+}

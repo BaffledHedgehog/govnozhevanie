@@ -55,7 +55,9 @@ public final class SurveillanceCameras {
     static final AttachmentType<String> BUG = AttachmentRegistry.create(Govnoshevanie2.id("tracking_bug"), builder -> builder.persistent(Codec.STRING).copyOnDeath());
     private static final AttachmentType<Boolean> PERSISTENCE = AttachmentRegistry.createPersistent(Govnoshevanie2.id("tracking_bug_original_persistence"), Codec.BOOL);
     private static final AttachmentType<List<String>> OWNED = AttachmentRegistry.create(Govnoshevanie2.id("owned_tracking_bugs"), builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
-    private static final Map<UUID, LivingEntity> LOADED = new HashMap<>();
+    private static final Map<UUID, Entity> LOADED = new HashMap<>();
+    private static final Set<Entity> REMOVAL_RELEASES = Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final Map<String, UUID> TRANSFERS = new HashMap<>();
     private static final Map<ServerPlayer, Menu> MENUS = new IdentityHashMap<>();
     private static final Map<ServerLevel, LinkedHashMap<Long, net.minecraft.world.level.chunk.LevelChunk>> STORAGE_LOADS = new IdentityHashMap<>();
     private record Pruned(Data data, long revision) {}
@@ -89,18 +91,29 @@ public final class SurveillanceCameras {
     static Data data(MinecraftServer server) { return server.overworld().getDataStorage().computeIfAbsent(Data.TYPE); }
     private static AttachmentTarget attached(Entity entity) { return (AttachmentTarget) entity; }
     static String bug(Entity entity) { return attached(entity).getAttached(BUG); }
-    static Link describe(String id, LivingEntity entity) { return new Link(id, entity.getUUID(), entity.getDisplayName().copy(),
+    static Link describe(String id, Entity entity) { return new Link(id, entity.getUUID(), entity.getName().copy(),
             GlobalPos.of(entity.level().dimension(), entity.blockPosition()), System.currentTimeMillis(), entity.getYRot()); }
-    static void remember(LivingEntity entity) {
+    static void remember(Entity entity) {
         String id = bug(entity); if (id == null) return;
         var data = data(entity.level().getServer());
         var old = data.links.get(id);
         // A release/death tombstone wins over stale entity saves.
+        if (old != null && !old.entity().equals(entity.getUUID())) {
+            UUID transfer = TRANSFERS.get(id);
+            if (old.entity().equals(transfer)) {
+                TRANSFERS.remove(id);
+                var current = describe(id, entity);
+                data.links.put(id, new Link(id, entity.getUUID(), old.name(), current.position(), old.installedAt(), current.yaw()));
+                data.setDirty();
+                return;
+            }
+        }
         if (old == null || !old.entity().equals(entity.getUUID())) {
-            attached(entity).removeAttached(BUG); restorePersistence(entity);
+            attached(entity).removeAttached(BUG); if (entity instanceof LivingEntity living) restorePersistence(living);
             if (data.revoked.add(id)) data.setDirty();
             RemoteSurveillanceView.stopTarget(id); refreshMenus(id); return;
         }
+        TRANSFERS.remove(id);
         var current = describe(id, entity);
         var next = new Link(id, old.entity(), old.name(), current.position(), old.installedAt(), current.yaw());
         if (!next.equals(old)) { data.links.put(id, next); data.setDirty(); }
@@ -114,7 +127,7 @@ public final class SurveillanceCameras {
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (PhantomTerrainSampler.isIsolated(level)) return;
             if (entity instanceof ItemEntity item) pruneRevoked(item.getItem(), level.getServer());
-            if (entity instanceof LivingEntity living && bug(entity) != null) { remember(living); if (bug(living) != null) { protectFromDespawn(living); LOADED.put(entity.getUUID(), living); } }
+            if (bug(entity) != null) { remember(entity); if (bug(entity) != null) { if (entity instanceof LivingEntity living) protectFromDespawn(living); LOADED.put(entity.getUUID(), entity); } }
         });
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
             if (PhantomTerrainSampler.isIsolated(level)) return;
@@ -138,11 +151,10 @@ public final class SurveillanceCameras {
             }
         });
         ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
-            if (entity instanceof LivingEntity living && !(entity instanceof ServerPlayer) && bug(entity) != null
-                    && (entity.getRemovalReason() == Entity.RemovalReason.DISCARDED || entity.getRemovalReason() == Entity.RemovalReason.KILLED)) {
-                releaseBug(living, entity.getRemovalReason() == Entity.RemovalReason.KILLED); return;
+            if (LOADED.get(entity.getUUID()) == entity) {
+                if (bug(entity) != null) remember(entity);
+                LOADED.remove(entity.getUUID(), entity);
             }
-            if (entity instanceof LivingEntity living && LOADED.get(entity.getUUID()) == entity) { remember(living); LOADED.remove(entity.getUUID(), living); }
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (!(entity instanceof ServerPlayer) && bug(entity) != null) releaseBug(entity);
@@ -162,31 +174,35 @@ public final class SurveillanceCameras {
                 use(serverPlayer, hand);return InteractionResult.SUCCESS;
             }
             if (!player.getItemInHand(hand).is(Content.TRACKING_BUG)) return InteractionResult.PASS;
-            if (entity instanceof LivingEntity living && !(entity instanceof ArmorStand) && !(entity instanceof Mannequin)) attach(serverPlayer, hand, living);
-            else message(serverPlayer, "invalid_target");
+            attach(serverPlayer, hand, entity);
             return InteractionResult.SUCCESS;
         });
         UseItemCallback.EVENT.register((player, level, hand) -> {
             var pair = pairUse(player, hand);
             if (pair.consumesAction()) return pair;
-            if (player instanceof ServerPlayer actor && actor.isShiftKeyDown()
-                    && actor.getItemInHand(hand).is(Content.TRACKING_BUG) && aimsAtAir(actor)) {
-                attach(actor, hand, actor);
-                return InteractionResult.SUCCESS;
+            if (player instanceof ServerPlayer actor && actor.getItemInHand(hand).is(Content.TRACKING_BUG)) {
+                Entity target = aimedEntity(actor);
+                if (target != null) { attach(actor, hand, target); return InteractionResult.SUCCESS; }
+                if (actor.isShiftKeyDown() && aimsAtAir(actor)) { attach(actor, hand, actor); return InteractionResult.SUCCESS; }
             }
             return InteractionResult.PASS;
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> { MENUS.remove(handler.player); RemoteSurveillanceView.stop(handler.player); });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            for (var entity : List.copyOf(REMOVAL_RELEASES)) {
+                REMOVAL_RELEASES.remove(entity);
+                releaseBug(entity);
+            }
             for (var entity : List.copyOf(LOADED.values())) {
                 if (entity.isRemoved()) { LOADED.remove(entity.getUUID(), entity); continue; }
-                if ((!(entity instanceof ServerPlayer) && !entity.isAlive()) || lodestoneFloor(entity)) releaseBug(entity); else remember(entity);
+                if ((entity instanceof LivingEntity living && !(entity instanceof ServerPlayer) && !living.isAlive())
+                        || lodestoneFloor(entity)) releaseBug(entity); else remember(entity);
             }
             MENUS.entrySet().removeIf(e -> e.getValue().expires() < server.overworld().getGameTime());
             RemoteSurveillanceView.tick();
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> RemoteSurveillanceView.stopAll());
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { LOADED.clear(); MENUS.clear(); STORAGE_LOADS.clear(); PRUNED.clear(); });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { LOADED.clear(); REMOVAL_RELEASES.clear(); TRANSFERS.clear(); MENUS.clear(); STORAGE_LOADS.clear(); PRUNED.clear(); });
     }
     private static InteractionResult pairUse(net.minecraft.world.entity.player.Player player, InteractionHand hand) {
         if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;
@@ -207,6 +223,24 @@ public final class SurveillanceCameras {
                 player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1),
                 entity -> !entity.isSpectator() && entity.isPickable(), reach * reach) == null;
     }
+    private static Entity aimedEntity(ServerPlayer player) {
+        var eye = player.getEyePosition(); var look = player.getLookAngle();
+        double reach = Math.min(LoadedRay.loadedDistance(player.level(), eye, look, player.entityInteractionRange()), player.entityInteractionRange());
+        var end = eye.add(look.scale(reach));
+        var block = player.level().clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+        if (block.getType() != HitResult.Type.MISS) reach = eye.distanceTo(block.getLocation());
+        if (reach <= 0) return null;
+        var rayEnd = eye.add(look.scale(reach));
+        var bounds = player.getBoundingBox().expandTowards(rayEnd.subtract(eye)).inflate(1.0);
+        Entity best = null; double bestDistance = reach * reach;
+        // Pickable targets use the native entity-interaction packet. This fallback
+        // only supplies targets the vanilla crosshair cannot select at all.
+        for (var candidate : player.level().getEntities(player, bounds, e -> !e.isRemoved() && !e.isSpectator() && !e.isPickable())) {
+            var hit = candidate.getBoundingBox().inflate(0.1).clip(eye, rayEnd);
+            if (hit.isPresent()) { double distance = eye.distanceToSqr(hit.get()); if (distance < bestDistance) { bestDistance = distance; best = candidate; } }
+        }
+        return best;
+    }
     static ItemStack heldCamera(ServerPlayer player) {
         if (player.getMainHandItem().is(Content.SURVEILLANCE_CAMERA)) return player.getMainHandItem();
         return player.getOffhandItem().is(Content.SURVEILLANCE_CAMERA) ? player.getOffhandItem() : ItemStack.EMPTY;
@@ -220,8 +254,8 @@ public final class SurveillanceCameras {
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) { var stack = player.getInventory().getItem(i); if (stack.is(Content.SURVEILLANCE_CAMERA)) return stack; }
         return ItemStack.EMPTY;
     }
-    static void attach(ServerPlayer player, InteractionHand hand, LivingEntity target) {
-        if (player.isSpectator() || !player.isAlive() || !target.isAlive() || !player.getItemInHand(hand).is(Content.TRACKING_BUG)) return;
+    static void attach(ServerPlayer player, InteractionHand hand, Entity target) {
+        if (player.isSpectator() || !player.isAlive() || target.isRemoved() || (target instanceof LivingEntity living && !living.isAlive()) || !player.getItemInHand(hand).is(Content.TRACKING_BUG)) return;
         if (bug(target) != null) { message(player, "already_attached"); return; }
         String id = UUID.randomUUID().toString();
         var link = describe(id, target);
@@ -234,23 +268,24 @@ public final class SurveillanceCameras {
         var entries = new ArrayList<>(camera.getOrDefault(ENTRIES, List.of()));
         if (!entries.contains(id)) { entries.add(id); camera.set(ENTRIES, List.copyOf(entries)); }
     }
-    private static void protectFromDespawn(LivingEntity entity) {
+    private static void protectFromDespawn(Entity entity) {
         if (entity instanceof Mob mob) {
             if (attached(mob).getAttached(PERSISTENCE) == null) attached(mob).setAttached(PERSISTENCE, mob.isPersistenceRequired());
             mob.setPersistenceRequired();
         }
     }
-    private static void restorePersistence(LivingEntity entity) {
+    private static void restorePersistence(Entity entity) {
         Boolean original = attached(entity).getAttached(PERSISTENCE); attached(entity).removeAttached(PERSISTENCE);
         if (entity instanceof Mob mob && original != null && !original && !mob.hasCustomName())
             ((dev.govnoshevanie2.mixin.SurveillanceViewMixin.MobPersistence)(Object)mob).gv2$cameraPersistence(false);
     }
-    static void releaseBug(LivingEntity entity) { releaseBug(entity, true); }
-    private static void releaseBug(LivingEntity entity, boolean drop) {
+    static void releaseBug(Entity entity) { releaseBug(entity, true); }
+    private static void releaseBug(Entity entity, boolean drop) {
         String id = bug(entity); if (id == null) return;
-        attached(entity).removeAttached(BUG); restorePersistence(entity); LOADED.remove(entity.getUUID(), entity);
-        var data = data(entity.level().getServer()); var link = data.links.remove(id);
-        data.revoked.add(id); data.revision++; data.setDirty();
+        attached(entity).removeAttached(BUG); if (entity instanceof LivingEntity living) restorePersistence(living); LOADED.remove(entity.getUUID(), entity);
+        var data = data(entity.level().getServer()); data.links.remove(id);
+        TRANSFERS.remove(id);
+        boolean firstRelease = data.revoked.add(id); data.revision++; data.setDirty();
         RemoteSurveillanceView.stopTarget(id);
         for (var player : entity.level().getServer().getPlayerList().getPlayers()) {
             pruneContainer(player.getInventory(), entity.level().getServer());
@@ -259,9 +294,15 @@ public final class SurveillanceCameras {
             player.inventoryMenu.broadcastChanges(); player.containerMenu.broadcastChanges();
         }
         refreshMenus(id);
-        if (drop && link != null) entity.level().addFreshEntity(new ItemEntity(entity.level(), entity.getX(), entity.getY(), entity.getZ(), new ItemStack(Content.TRACKING_BUG)));
+        if (drop && firstRelease) {
+            double y = Math.max(entity.level().getMinY() + 2.0, entity.getY());
+            var returned = new ItemEntity(entity.level(), entity.getX(), y, entity.getZ(), new ItemStack(Content.TRACKING_BUG));
+            returned.setPermanentlyInvulnerable(true);
+            returned.setDefaultPickUpDelay();
+            entity.level().addFreshEntity(returned);
+        }
     }
-    private static boolean lodestoneFloor(LivingEntity entity) {
+    private static boolean lodestoneFloor(Entity entity) {
         if (!entity.onGround()) return false;
         var center = entity.blockPosition().below();
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
@@ -490,9 +531,16 @@ public final class SurveillanceCameras {
         }
         return List.copyOf(result.values());
     }
-    static LivingEntity loadedTarget(Link link) {
+    static Entity loadedTarget(Link link) {
         var entity = LOADED.get(link.entity());
-        return entity != null && !entity.isRemoved() && entity.isAlive() && link.id().equals(bug(entity)) ? entity : null;
+        return entity != null && !entity.isRemoved() && link.id().equals(bug(entity)) ? entity : null;
+    }
+    /** Called by Entity.setRemoved. Removal processing is deferred to the server tick. */
+    public static void onEntityRemoved(Entity entity) {
+        if (entity instanceof ServerPlayer || bug(entity) == null) return;
+        var reason = entity.getRemovalReason();
+        if (reason == Entity.RemovalReason.CHANGED_DIMENSION) TRANSFERS.put(bug(entity), entity.getUUID());
+        else if (reason != null && reason.shouldDestroy()) REMOVAL_RELEASES.add(entity);
     }
     public static boolean hasTrackingCard(ServerPlayer viewer) {
         var data = data(viewer.level().getServer());
