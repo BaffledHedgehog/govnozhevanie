@@ -1524,5 +1524,11 @@
   "subtitles.govnoshevanie2.inverman.teleport": "Инвермен телепортируется",
   "subtitles.govnoshevanie2.dimlaser_start": "Сканер запускается",
   "subtitles.govnoshevanie2.dimlaser_loop": "Сканер работает",
-  "subtitles.govnoshevanie2.dimlaser_stop": "Сканер выключается"
+  "subtitles.govnoshevanie2.dimlaser_stop": "Сканер выключается",
+  "subtitles.govnoshevanie2.darkst.ambient": "Даркст стонет",
+  "subtitles.govnoshevanie2.darkst.death": "Даркст погибает",
+  "subtitles.govnoshevanie2.darkst.hurt": "Даркст ранен",
+  "subtitles.govnoshevanie2.darkst.scream": "Даркст кричит",
+  "subtitles.govnoshevanie2.darkst.shoot": "Даркст выпускает чёрную дыру",
+  "subtitles.govnoshevanie2.darkst.warn": "Даркст готовит атаку"
 }

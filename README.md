@@ -429,8 +429,10 @@ survives save/load and repeated native Nether portal returns. Descending below t
 roof revokes it; death clears it. Other roof entries retain the normal safe rescue.
 The private beam material requires its exact sprite and parameter signature, keeps
 the core black after screen blending, and leaves existing beam profiles unchanged.
-The fixed sensor beam updates without native position/transform interpolation,
-so rebasing its camera proxy across a section boundary cannot shift it for a frame.
+Sensor proxy entity IDs retain an immutable world anchor. Rebasing creates fully
+initialized replacements and briefly keeps the identical predecessors, avoiding
+the native render-frame gap between position packets and display-matrix updates.
+The client regression checks every rendered frame, not just client tick endpoints.
 
 The roof now gains low bedrock hills, plateaus and rare tapered spikes. Existing
 roof objects move safely above the one-time terrain backfill, including mushrooms;
@@ -443,6 +445,9 @@ Spikes and shaft columns remain fixed. Ownership persists with each chunk.
 Roof variants spawn on the actual bedrock surface at light 0-3, including near
 creative viewers, while spectators do not activate them. Their roof cap is
 independent of underground monsters. Biome and fortress restrictions remain.
+Darksts instead spawn in open air within ten blocks of a large seeded bedrock
+spike; plain roof surfaces cannot spawn them. A versioned backfill repairs old
+mushroom columns above either Y126 or Y127 bedrock and retries temporarily blocked moves.
 Implementation and validation are described in [nether-roof-terrain.md](docs/nether-roof-terrain.md).
 
 Roof variants use translated type names without automatic nametags; old generated
@@ -457,9 +462,17 @@ ribbon steps; a rising wave immediately lifts covered segments above the ground.
 Invermen use time-reversed recordings for all six Enderman sound events (17 clips).
 Native voice timing, pitch and volume are retained; stare audio is sent by the
 server for the interaction carrier, and ability teleports use the same reversed set.
+Their meshes use native Enderman face geometry/UVs with inverted colors. Ranged
+attacks require facing the target and stop while retreating inside 45 blocks.
+Darkst voices, charge and shooting use sixteen half-speed, ring-modulated clips;
+native Ghast charge/shoot level events are replaced as well as entity voices.
+Hell Tower volleys start 200 ticks apart, with three shots spaced 21 ticks apart.
+Fireball travel takes twice its former duration; warnings follow the same path clock.
 
 
 With `keepInventory` disabled, native player death drops (inventory, equipment, cursor, crafting contents and vanilla death XP) go into an invulnerable native mannequin corpse. Right-clicking releases that loot once with vanilla item scatter. `keepInventory` retains normal vanilla behavior. Corpses use the player's profile and a lying pose, fall normally, and reject damage, `/kill` and vanilla void destruction.
+Roof deaths retain their Nether position and roof fallback floor. Roof rescue
+only moves living unauthorized players; it does not relocate corpses or other entities.
 
 The player's last safe grounded position is a persistent attachment copied through respawn. Each corpse also retains that fallback independently of the owner. Void deaths and corpses falling below the world return to the saved safe floor, even across dimensions; an invalidated floor uses a nearby safe surface or the world spawn. The database is `<world>/govnoshevanie2/corpses/`: one compressed NBT record per uncollected corpse, written via atomic replacement. Inventories are not stored on mannequins. Claiming removes the record before releasing loot, so repeated interactions and stale entity saves cannot pay twice. A metadata index recreates missing mannequin handles when their chunks load, without permanently loading corpse chunks.
 

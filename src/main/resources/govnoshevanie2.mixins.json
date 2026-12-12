@@ -9,6 +9,7 @@
     "BedrockZombifiedPiglinMeleeMixin",
     "EndermanInvermanMixin",
     "InvermanSoundMixin",
+    "DarkstSoundMixin",
     "RoofMobProjectileMixin",
     "DarkstGhastFireballMixin",
     "HellTowerBlazeMixin",

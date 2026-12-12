@@ -112,9 +112,12 @@ public final class InvermanPresentation implements PolymerEntity {
             ItemDisplayElement display = parts[i];
             display.setBrightness(i == 7 ? Brightness.FULL_BRIGHT : light);
             display.setYaw(yaw);
-            // Native Enderman rendering uses Ry(180-bodyYaw) * scale(-1,-1,1).
-            // In the display basis F=diag(1,-1,-1), conjugate local part rotations.
-            display.setLeftRotation(new Quaternionf(deathTilt).mul(new Quaternionf().rotationZYX(-p.zRot(), -p.yRot(), p.xRot())));
+            // Cancel ItemDisplayRenderer's fixed 180-degree model turn in the
+            // element rotation. Keep the entity yaw on the display so it does
+            // not rotate the model-part offsets around the entity.
+            display.setLeftRotation(new Quaternionf(deathTilt)
+                    .mul(new Quaternionf().rotationZYX(-p.zRot(), -p.yRot(), p.xRot()))
+                    .rotateY((float)Math.PI));
             display.setTranslation(new Vector3f(p.x() / 16f, 1.5f - p.y() / 16f, -p.z() / 16f).rotate(deathTilt));
             display.startInterpolationIfDirty();
         }

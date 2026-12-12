@@ -1,0 +1,13 @@
+{
+  "status": "EXPECTED_FAILURE",
+  "tested_mod_sha256": "0816c50e1cf269a3d366ae099fdc2af5e2fa8adc31fee44684eb597431494f87",
+  "observed": {
+    "frames": 6,
+    "anchor": "(24.0, 200.0, 8.0)",
+    "translation": "(-8,000E+0  3,100E+0  4,000E+0)",
+    "partial": 0.9200043,
+    "age": 43,
+    "error": 16.0
+  },
+  "error": "java.lang.AssertionError: sensor shifted between client ticks: 16.0 partial=0.9200043"
+}

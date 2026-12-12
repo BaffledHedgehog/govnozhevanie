@@ -63,7 +63,7 @@ public final class NetherRoofMobsProbe implements ModInitializer {
                 try { setupCombat(); combatPrepared=true; } catch(Throwable failure) { finish(failure); }
                 return;
             }
-            try { checkActualDrop(); checkNoPlayerSpawner(); checkHoleDamage(); checkNativeSpeed(); checkDarkstShoot(); checkSpawnSurfaceAndLight(); checkLiveSpawner(); finish(null); } catch (Throwable failure) { finish(failure); }
+            try { checkActualDrop(); checkNoPlayerSpawner(); checkHoleDamage(); checkNativeSpeed(); checkDarkstShoot(); checkSpawnSurfaceAndLight(); DarkstSpikeSpawnChecks.verify(nether,actor,checks::add); checkLiveSpawner(); finish(null); } catch (Throwable failure) { finish(failure); }
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
             if (!done) finish(new AssertionError("Nether roof mobs probe stopped before completion"));
@@ -117,19 +117,24 @@ public final class NetherRoofMobsProbe implements ModInitializer {
             nether.setBlock(floor,Blocks.BEDROCK.defaultBlockState(),2);
         }
         mob.setPos(1510.5,150,1510.5);mob.setOnGround(true);
-        actor.setPos(1530.5,150,1510.5);actor.setHealth(100);actor.setInvulnerableTime(0);actor.damageCooldownTime=0;
+        actor.setPos(1560.5,150,1510.5);actor.setHealth(100);actor.setInvulnerableTime(0);actor.damageCooldownTime=0;
+        mob.yHeadRot=-90;mob.yBodyRot=-90;mob.setYRot(-90);
         checkInvermanSounds(mob);
         mob.setTarget(actor);
         int soundStart=((LoadedPackets)actor.connection).sent.size();
         float hp=actor.getHealth();Inverman.tick(mob);
-        require(actor.getHealth()<hp,"Inverman damages a visible player twenty blocks away");
+        require(actor.getHealth()<hp,"Inverman damages a visible player fifty blocks away while facing it");
         var attackSounds=((LoadedPackets)actor.connection).sent.subList(soundStart,((LoadedPackets)actor.connection).sent.size());
         require(attackSounds.stream().anyMatch(p->p instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket sound
                         && sound.getSound().value().equals(Content.INVERMAN_TELEPORT))
                         && attackSounds.stream().noneMatch(p->p instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket sound
                         && sound.getSound().value().equals(net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT)),
                 "actual ranged attacks use reversed teleport effects without a vanilla teleport overlay");
-        require(!mob.getNavigation().isDone(),"Inverman starts retreat navigation during the same ranged attack");
+        actor.setPos(1530.5,150,1510.5);hp=actor.getHealth();actor.damageCooldownTime=0;
+        for(int i=0;i<30;i++)Inverman.tick(mob);
+        require(actor.getHealth()==hp&&!Inverman.canAttackTarget(mob,actor),"Inverman cannot attack during its retreat phase");
+        actor.setPos(1560.5,150,1510.5);mob.yHeadRot=90;mob.yBodyRot=90;
+        require(!Inverman.canAttackTarget(mob,actor),"Inverman cannot strike with its back towards the target");
         mob.setTarget(null);
         require(mob.getTarget()==actor,"Inverman retains aggro through a native target reset");
         actor.setPos(1512.5,150,1510.5);actor.setInvulnerableTime(0);actor.damageCooldownTime=0;hp=actor.getHealth();
@@ -322,9 +327,23 @@ public final class NetherRoofMobsProbe implements ModInitializer {
         Ghast caster=own(EntityTypes.GHAST.create(nether,EntitySpawnReason.COMMAND));
         Darkst.markNatural(caster);caster.setPos(1500.5,145,1500.5);nether.addFreshEntity(caster);
         actor.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);actor.setPos(1520.5,145,1500.5);caster.setTarget(actor);
+        var packets=((LoadedPackets)actor.connection).sent;int soundStart=packets.size();
+        for(var sound:java.util.List.of(net.minecraft.sounds.SoundEvents.GHAST_AMBIENT,net.minecraft.sounds.SoundEvents.GHAST_HURT,
+                net.minecraft.sounds.SoundEvents.GHAST_DEATH,net.minecraft.sounds.SoundEvents.GHAST_SCREAM,
+                net.minecraft.sounds.SoundEvents.GHAST_SHOOT,net.minecraft.sounds.SoundEvents.GHAST_WARN))caster.playSound(sound,2,1);
         int before=DarkstBlackHoles.activeCount(nether);
         for(int i=0;i<24;i++)caster.getGoalSelector().tick();
         require(DarkstBlackHoles.activeCount(nether)>before,"native Ghast charge goal fires a Darkst black hole instead of a vanilla fireball");
+        var sounds=packets.subList(soundStart,packets.size());
+        require(sounds.stream().filter(p->p instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket sound
+                        &&sound.getSound().value().location().getNamespace().equals("govnoshevanie2")
+                        &&sound.getSound().value().location().getPath().startsWith("entity.darkst.")).count()>=8,
+                "all six Darkst voices and both native fireball-goal events play processed recordings: "
+                        +sounds.stream().filter(p->p instanceof net.minecraft.network.protocol.game.ClientboundSoundPacket)
+                        .map(p->((net.minecraft.network.protocol.game.ClientboundSoundPacket)p).getSound().value().location().toString()).toList());
+        require(sounds.stream().noneMatch(p->p instanceof net.minecraft.network.protocol.game.ClientboundLevelEventPacket event
+                        &&(event.getType()==1015||event.getType()==1016)),
+                "Darkst charge and launch suppress native Ghast level-event sounds");
     }
     private void checkHoleDamage() {
         double x=1500.5,y=160,z=1500.5;
@@ -396,7 +415,7 @@ public final class NetherRoofMobsProbe implements ModInitializer {
                     "ordinary solid player floors cannot spawn roof mobs");
             nether.setBlock(feet.below(),Blocks.OBSIDIAN.defaultBlockState(),2);
             require(!NetherRoofMobs.maySpawnAt(nether,NetherRoofMobs.SpawnKind.DARKST,feet),
-                    "flying roof variants also reject non-bedrock support");
+                    "Darksts reject flat terrain regardless of its support block");
             nether.setBlock(feet.below(),Blocks.BEDROCK.defaultBlockState(),2);
             var raised=feet.above(10);
             nether.setBlock(raised.below(),Blocks.BEDROCK.defaultBlockState(),2);

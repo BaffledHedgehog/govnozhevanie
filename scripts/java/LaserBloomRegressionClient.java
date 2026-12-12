@@ -1,3 +1,5 @@
+package dev.govnoshevanie2.beamprobe;
+
 import com.google.gson.GsonBuilder;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -19,7 +21,11 @@ public final class LaserBloomRegressionClient implements ClientModInitializer {
     private boolean listening;
     private int motionSamples;private double motionError;
     private final Set<String> motionAnchors=new HashSet<>();
-    public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(mc->{try{
+    private static LaserBloomRegressionClient instance;
+    private boolean samplingMotion;
+    private int renderFrames,frameSamples;private double frameError;
+    private static Vec3 expectedCenter(Vec3 actual){return new Vec3(-1792+512*Math.rint((actual.x+1792)/512),203.1,12);}
+    public void onInitializeClient(){instance=this;ClientTickEvents.END_CLIENT_TICK.register(mc->{try{
         if(done)return;if(++ticks>2400)throw new AssertionError("client timeout");
         if(mc.getCurrentServer()!=null)mc.getCurrentServer().setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
         if(mc.player==null||mc.level==null||mc.gui.screen()!=null||mc.gui.overlay()!=null)return;
@@ -37,6 +43,7 @@ public final class LaserBloomRegressionClient implements ClientModInitializer {
         mc.player.setYRot((float)Math.toDegrees(Math.atan2(-delta.x,delta.z)));mc.player.setXRot((float)-Math.toDegrees(Math.atan2(delta.y,delta.horizontalDistance())));mc.player.setOldRot();
         if(scene.equals("sensor-motion")) {
             if(++age<40)return;
+            samplingMotion=true;
             for(var entity:mc.level.entitiesForRendering())if(entity instanceof net.minecraft.world.entity.Display.ItemDisplay display
                     &&display.itemRenderState()!=null&&display.renderState()!=null) {
                 var data=display.itemRenderState().itemStack().get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
@@ -46,16 +53,19 @@ public final class LaserBloomRegressionClient implements ClientModInitializer {
                     net.minecraft.client.renderer.entity.EntityRenderer renderer=mc.getEntityRenderDispatcher().getRenderer(display);
                     var state=(net.minecraft.client.renderer.entity.state.DisplayEntityRenderState)renderer.createRenderState(display,partial);
                     var translation=state.renderState.transformation().get(state.interpolationProgress).translation();
-                    double error=new Vec3(state.x+translation.x(),state.y+translation.y(),state.z+translation.z())
-                            .distanceTo(new Vec3(0,203.1,12));
+                    var actual=new Vec3(state.x+translation.x(),state.y+translation.y(),state.z+translation.z());
+                    double error=actual.distanceTo(expectedCenter(actual));
                     motionError=Math.max(motionError,error);motionSamples++;
                     if(error>.003)throw new AssertionError("sensor world center shifted during a section rebase: "+error+" partial="+partial);
                 }
             }
-            if(age<150)return;
+            if(age<640)return;
             if(motionSamples<200||motionAnchors.size()<4)throw new AssertionError("insufficient moving sensor coverage: "+motionSamples+" / "+motionAnchors);
             Screenshot.grab(mc.gameDirectory,System.getProperty("gv2.bloomLabel","current")+"-sensor-motion.png",mc.gameRenderer.mainRenderTarget(),1,c->{});
-            results.put("sensor-motion",Map.of("samples",motionSamples,"max_world_error",motionError,"anchors",motionAnchors));
+            samplingMotion=false;
+            if(renderFrames<300)throw new AssertionError("insufficient render frame coverage: "+renderFrames);
+            results.put("sensor-motion",Map.of("samples",motionSamples,"max_world_error",motionError,"anchors",motionAnchors,
+                    "render_frames",renderFrames,"frame_samples",frameSamples,"max_frame_error",frameError));
             stage=(index+1)*3;age=0;return;
         }
         if(++age<35)return;
@@ -82,5 +92,31 @@ public final class LaserBloomRegressionClient implements ClientModInitializer {
             results.put(scene,Map.of("position",mc.player.position().toString(),"yaw",mc.player.getYRot(),"pitch",mc.player.getXRot()));GameRenderer.END_OF_FRAME_POST_EFFECT=Identifier.withDefaultNamespace("end_of_frame");stage++;age=0;
         }
     }catch(Throwable failure){finish(mc,failure.toString());}});}
+    public static void sampleFrame(Minecraft mc,float partial) {
+        var probe=instance;if(probe==null||probe.done||!probe.samplingMotion||mc.level==null)return;
+        try {
+            probe.renderFrames++;int visible=0;
+            for(var entity:mc.level.entitiesForRendering())if(entity instanceof net.minecraft.world.entity.Display.ItemDisplay display
+                    &&display.itemRenderState()!=null&&display.renderState()!=null) {
+                var data=display.itemRenderState().itemStack().get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+                if(data==null||data.colors().isEmpty()||(data.colors().getFirst()>>>16&255)!=248)continue;
+                net.minecraft.client.renderer.entity.EntityRenderer renderer=mc.getEntityRenderDispatcher().getRenderer(display);
+                var state=(net.minecraft.client.renderer.entity.state.DisplayEntityRenderState)renderer.createRenderState(display,partial);
+                var translation=state.renderState.transformation().get(state.interpolationProgress).translation();
+                var actual=new Vec3(state.x+translation.x(),state.y+translation.y(),state.z+translation.z());
+                double error=actual.distanceTo(expectedCenter(actual));
+                var axis=new org.joml.Vector3f(0,0,1).mulDirection(state.renderState.transformation().get(state.interpolationProgress).getMatrix());
+                error=Math.max(error,new Vec3(Math.abs(axis.x),axis.y,axis.z).distanceTo(new Vec3(512,0,0)));
+                visible++;probe.frameSamples++;probe.frameError=Math.max(probe.frameError,error);
+                if(error>.003) {
+                    probe.results.put("motion-frame-failure",Map.of("error",error,"partial",partial,"frames",probe.renderFrames,"age",probe.age,
+                            "anchor",display.position().toString(),"translation",translation.toString()));
+                    Screenshot.grab(mc.gameDirectory,System.getProperty("gv2.bloomLabel","current")+"-frame-failure.png",mc.gameRenderer.mainRenderTarget(),1,c->{});
+                    throw new AssertionError("sensor shifted between client ticks: "+error+" partial="+partial);
+                }
+            }
+            if(visible<8)throw new AssertionError("sensor segments disappeared between frames: "+visible);
+        }catch(Throwable failure){probe.finish(mc,failure.toString());}
+    }
     private void finish(Minecraft mc,String error){done=true;results.put("error",error);results.put("ticks",ticks);try{Files.writeString(work.resolve("client-result.json"),new GsonBuilder().setPrettyPrinting().create().toJson(results));}catch(Exception e){e.printStackTrace();}mc.stop();}
 }

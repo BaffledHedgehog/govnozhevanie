@@ -8,4 +8,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface NetherRoofHoleTerrainProbeAccess {
     @Accessor("PROCESSED")
     static AttachmentType<Boolean> gv2$getProcessed() { throw new AssertionError(); }
+
+    @Accessor("PROCESSED_V4")
+    static AttachmentType<Boolean> gv2$getProcessedV4() { throw new AssertionError(); }
 }

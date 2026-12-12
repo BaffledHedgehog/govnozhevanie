@@ -21,6 +21,8 @@ final class WorldBeam implements AutoCloseable {
     private final ServerPlayer viewer;
     private final ElementHolder holder=new ElementHolder();
     private final Int2ObjectOpenHashMap<ItemDisplayElement> parts=new Int2ObjectOpenHashMap<>();
+    private final java.util.ArrayList<RetiredPart> retiring=new java.util.ArrayList<>();
+    private record RetiredPart(ItemDisplayElement display,long until) {}
     private final ItemStack model;
     private final boolean shaderTaper;
     private final boolean absorption;
@@ -63,11 +65,21 @@ final class WorldBeam implements AutoCloseable {
         }
     }
     void update(Vec3 start,Vec3 end){
+        for(var iterator=retiring.iterator();iterator.hasNext();) {
+            var old=iterator.next();
+            if(viewer.level().getGameTime()>=old.until()){holder.removeElement(old.display());iterator.remove();}
+        }
         // Polymer can detach an observer during a client-world reset. Reattach
         // existing segments once the new world is ready; this is a no-op normally.
         if(!viewer.connection.hasClientLoaded()){holder.stopWatching(viewer);return;}
         holder.startWatching(viewer);
         Vec3 anchor=viewerSectionAnchor(viewer);
+        if(beamType==248&&lastAnchor!=null) {
+            int view=viewer.getChunkTrackingView() instanceof ChunkTrackingView.Positioned p?p.viewDistance():viewer.requestedViewDistance();
+            double margin=Math.clamp((view-1)*16.0,8,64);
+            if(Math.abs(viewer.getX()-lastAnchor.x)<=margin&&Math.abs(viewer.getZ()-lastAnchor.z)<=margin
+                    &&Math.abs(viewer.getY()-lastAnchor.y)<=64)anchor=lastAnchor;
+        }
         Vec3 eye=viewer.getEyePosition();
         boolean changed=!start.equals(lastStart)||!end.equals(lastEnd)||!anchor.equals(lastAnchor)||!eye.equals(lastEye);
         double length=start.distanceTo(end);
@@ -89,6 +101,14 @@ final class WorldBeam implements AutoCloseable {
         for(int i=first;i<=last;i++){
             double a=i*segmentLength,b=Math.min(length,(i+1)*segmentLength);if(b<=a)continue;
             var display=parts.get(i);
+            if(beamType==248&&display!=null&&!anchor.equals(display.getOverridePos())) {
+                // Native display metadata is rebuilt on an entity tick, while
+                // position packets can apply between ticks. Never rebase an
+                // existing sensor display: create a fully initialized proxy
+                // and retain its identical predecessor through initial ticks.
+                retiring.add(new RetiredPart(display,viewer.level().getGameTime()+4));
+                parts.remove(i);display=null;
+            }
             // Quantize absolute endpoint widths, rather than one width per segment.
             // Both sides of every joint therefore reconstruct the same width.
             int widthA=widthCode(Math.max(width*widthFactor,eye.distanceTo(start.add(unit.scale(a)))*.035*widthFactor));
@@ -172,6 +192,6 @@ final class WorldBeam implements AutoCloseable {
         double farPlane=Math.max(2048,Math.max(view,player.requestedViewDistance())*64.0);
         return farPlane*4;
     }
-    private void clear(){for(var display:parts.values())holder.removeElement(display);parts.clear();holder.tick();}
+    private void clear(){for(var display:parts.values())holder.removeElement(display);parts.clear();for(var old:retiring)holder.removeElement(old.display());retiring.clear();holder.tick();}
     @Override public void close(){holder.destroy();}
 }

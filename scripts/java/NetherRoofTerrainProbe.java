@@ -35,9 +35,9 @@ public final class NetherRoofTerrainProbe implements ModInitializer {
     private MinecraftServer server;
     private ServerLevel nether;
     private LevelChunk chunk;
-    private BlockPos hole, empty, built, chest, mushroom, houseRoof;
-    private int emptyTop, builtTop, chestTop, mushroomTop, chestDisplacedY;
-    private boolean forced, done, processedBefore;
+    private BlockPos hole, empty, built, chest, mushroom, mushroomHigh, mushroomNeighbor, houseRoof;
+    private int emptyTop, builtTop, chestTop, mushroomTop, mushroomHighTop, mushroomNeighborTop, chestDisplacedY;
+    private boolean forced, done, processedBefore, processedV3Before;
 
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(s -> { server = s; try { setup(); } catch (Throwable t) { finish(t); } });
@@ -60,16 +60,20 @@ public final class NetherRoofTerrainProbe implements ModInitializer {
         forced = !nether.getForceLoadedChunks().contains(key);
         if (forced) nether.setChunkForced(cx, cz, true);
         chunk = nether.getChunk(cx, cz);
-        processedBefore = Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessed()));
-        require(processedBefore, "native generation stamped the terrain pass");
+        processedBefore = Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessedV4()));
+        processedV3Before = Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessed()));
+        require(processedBefore, "native generation stamped the v4 terrain pass");
         chooseColumns();
         clearColumn(empty, emptyTop); clearColumn(built, builtTop); clearColumn(chest, chestTop); clearColumn(mushroom, mushroomTop);
+        clearColumn(mushroomHigh, mushroomHighTop); clearColumn(mushroomNeighbor, mushroomNeighborTop);
         int fixtureX = Integer.MIN_VALUE, fixtureZ = Integer.MIN_VALUE;
         for (int dx = 0; dx < 16 && fixtureX == Integer.MIN_VALUE; dx++) for (int dz = 0; dz < 16; dz++) {
             int x = chunk.getPos().getMinBlockX() + dx, z = chunk.getPos().getMinBlockZ() + dz;
             if (hole.getX() == x && hole.getZ() == z || empty.getX() == x && empty.getZ() == z
                     || built.getX() == x && built.getZ() == z || chest.getX() == x && chest.getZ() == z
-                    || mushroom.getX() == x && mushroom.getZ() == z) continue;
+                    || mushroom.getX() == x && mushroom.getZ() == z
+                    || mushroomHigh.getX() == x && mushroomHigh.getZ() == z
+                    || mushroomNeighbor.getX() == x && mushroomNeighbor.getZ() == z) continue;
             fixtureX = x; fixtureZ = z; break;
         }
         houseRoof = new BlockPos(fixtureX, 127, fixtureZ);
@@ -84,23 +88,34 @@ public final class NetherRoofTerrainProbe implements ModInitializer {
                         && chunk.getBlockState(houseRoof.above(2)).is(Blocks.OAK_PLANKS),
                 "initial terrain rises above a house roof at Y127 without replacing its blocks");
         check("house-roof-preserved-at-127");
-        for (int y = 123; y <= 127; y++) put(new BlockPos(hole.getX(), y, hole.getZ()), Blocks.BEDROCK.defaultBlockState());
+        // A v3 chunk already has its lower shaft cleared; the repair must not
+        // overwrite later player edits there. Only obstruct its new upper span.
         put(new BlockPos(hole.getX(), nether.getMaxY() - 2, hole.getZ()), Blocks.BEDROCK.defaultBlockState());
         put(new BlockPos(built.getX(), 130, built.getZ()), Blocks.OBSIDIAN.defaultBlockState());
         BlockPos chestPos = new BlockPos(chest.getX(), 130, chest.getZ());
         put(chestPos, Blocks.CHEST.defaultBlockState());
         require(nether.getBlockEntity(chestPos) instanceof ChestBlockEntity, "native chest BE created");
         ((Container)nether.getBlockEntity(chestPos)).setItem(0, new ItemStack(Items.DIAMOND, 17));
-        put(new BlockPos(mushroom.getX(), 129, mushroom.getZ()), Blocks.STONE.defaultBlockState());
-        put(new BlockPos(mushroom.getX(), 130, mushroom.getZ()), Blocks.BROWN_MUSHROOM.defaultBlockState());
+        put(new BlockPos(mushroom.getX(), 126, mushroom.getZ()), Blocks.BEDROCK.defaultBlockState());
+        put(new BlockPos(mushroom.getX(), 127, mushroom.getZ()), Blocks.BROWN_MUSHROOM.defaultBlockState());
+        put(new BlockPos(mushroomNeighbor.getX(), 126, mushroomNeighbor.getZ()), Blocks.BEDROCK.defaultBlockState());
+        put(new BlockPos(mushroomNeighbor.getX(), 127, mushroomNeighbor.getZ()), Blocks.RED_MUSHROOM.defaultBlockState());
+        put(new BlockPos(mushroomHigh.getX(), 127, mushroomHigh.getZ()), Blocks.BEDROCK.defaultBlockState());
+        put(new BlockPos(mushroomHigh.getX(), 128, mushroomHigh.getZ()), Blocks.BROWN_MUSHROOM.defaultBlockState());
 
         AttachmentTarget target = (AttachmentTarget)chunk;
-        target.removeAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessed());
+        target.setAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessed(), true); // emulate an already-completed v3 chunk
+        target.removeAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessedV4());
         NetherRoofDynamicTerrain.clearOwnership(chunk, empty.getX(), empty.getZ());
         NetherRoofDynamicTerrain.clearOwnership(chunk, built.getX(), built.getZ());
         NetherRoofDynamicTerrain.clearOwnership(chunk, chest.getX(), chest.getZ());
         NetherRoofDynamicTerrain.clearOwnership(chunk, mushroom.getX(), mushroom.getZ());
+        NetherRoofDynamicTerrain.clearOwnership(chunk, mushroomHigh.getX(), mushroomHigh.getZ());
+        NetherRoofDynamicTerrain.clearOwnership(chunk, mushroomNeighbor.getX(), mushroomNeighbor.getZ());
         ServerChunkEvents.CHUNK_LOAD.invoker().onChunkLoad(nether, chunk, false);
+        require(Boolean.TRUE.equals(target.getAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessed()))
+                        && Boolean.TRUE.equals(target.getAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessedV4())),
+                "v3-marked legacy chunks run the v4 repair pass once");
 
         for (int y = 128; y <= emptyTop; y++)
             require(chunk.getBlockState(new BlockPos(empty.getX(), y, empty.getZ())).is(Blocks.BEDROCK),
@@ -123,13 +138,19 @@ public final class NetherRoofTerrainProbe implements ModInitializer {
         require(nether.getBlockEntity(restoredChest) instanceof ChestBlockEntity
                         && ((Container)nether.getBlockEntity(restoredChest)).countItem(Items.DIAMOND) == 17,
                 "downward displacement preserves chest inventory");
-        int mushroomDisplacedY = Math.max(mushroomTop, 130) + 2;
+        int mushroomDisplacedY = mushroomTop + 1;
         require(chunk.getBlockState(new BlockPos(mushroom.getX(), mushroomDisplacedY, mushroom.getZ())).is(Blocks.BROWN_MUSHROOM)
-                        && chunk.getBlockState(new BlockPos(mushroom.getX(), mushroomDisplacedY - 1, mushroom.getZ())).is(Blocks.STONE),
-                "mushroom and its support move above the filled terrain");
+                        && chunk.getBlockState(new BlockPos(mushroom.getX(), mushroomDisplacedY - 1, mushroom.getZ())).is(Blocks.BEDROCK),
+                "mushroom at Y127 over bedrock Y126 moves above the filled terrain");
+        require(chunk.getBlockState(new BlockPos(mushroomNeighbor.getX(), mushroomNeighborTop + 1, mushroomNeighbor.getZ())).is(Blocks.RED_MUSHROOM)
+                        && chunk.getBlockState(new BlockPos(mushroomHigh.getX(), mushroomHighTop + 1, mushroomHigh.getZ())).is(Blocks.BROWN_MUSHROOM),
+                "Y128 mushroom over bedrock Y127 and adjacent plant are pushed above the field");
+        require(chunk.getBlockState(new BlockPos(mushroom.getX(), 127, mushroom.getZ())).is(Blocks.BEDROCK)
+                        && chunk.getBlockState(new BlockPos(mushroomHigh.getX(), 127, mushroomHigh.getZ())).is(Blocks.BEDROCK),
+                "legacy roof gaps are filled at Y127");
         require(NetherRoofDisplacement.lower(nether,chunk,mushroom.getX(),mushroom.getZ(),mushroomTop,mushroomTop-1)
                         &&chunk.getBlockState(new BlockPos(mushroom.getX(),mushroomDisplacedY-1,mushroom.getZ())).is(Blocks.BROWN_MUSHROOM)
-                        &&chunk.getBlockState(new BlockPos(mushroom.getX(),mushroomDisplacedY-2,mushroom.getZ())).is(Blocks.STONE),
+                        &&chunk.getBlockState(new BlockPos(mushroom.getX(),mushroomDisplacedY-2,mushroom.getZ())).is(Blocks.BEDROCK),
                 "falling waves return the mushroom and its support without breaking the plant");
         require(NetherRoofHoles.isHole(nether, hole.getX(), hole.getZ()), "shaft is air from Y=123 through maxY-1");
         var chunkNbt = SerializableChunkData.copyOf(nether, chunk).write();
@@ -139,14 +160,25 @@ public final class NetherRoofTerrainProbe implements ModInitializer {
         String displacedKey = "govnoshevanie2:nether_roof_displaced_blocks";
         var displacedNbt = chunkNbt.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY).getListOrEmpty(displacedKey);
         require(!displacedNbt.isEmpty(), "native chunk NBT persists positions carried by roof waves");
-        check("backfill-air-only"); check("displace-obsidian"); check("displace-chest-inventory"); check("displace-mushroom");
+        check("backfill-air-only"); check("displace-obsidian"); check("displace-chest-inventory"); check("displace-mushroom-126-and-127");
         check("full-shaft-open"); check("ownership-nbt-serialized");
+
+        int crest=emptyTop+2;
+        put(new BlockPos(empty.getX(),crest-1,empty.getZ()),Blocks.BEDROCK.defaultBlockState());
+        put(new BlockPos(empty.getX(),crest,empty.getZ()),Blocks.BEDROCK.defaultBlockState());
+        NetherRoofDynamicTerrain.markInitial(chunk,empty.getX(),empty.getZ(),crest,false);
+        target.removeAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessedV4());
+        ServerChunkEvents.CHUNK_LOAD.invoker().onChunkLoad(nether,chunk,false);
+        require(NetherRoofDynamicTerrain.ownedTop(chunk,empty.getX(),empty.getZ())==crest
+                        &&chunk.getBlockState(new BlockPos(empty.getX(),crest,empty.getZ())).is(Blocks.BEDROCK),
+                "migration preserves an existing wave crest above the static baseline");
+        check("migration-preserves-wave-crest");
 
         BlockPos marker = new BlockPos(empty.getX(), emptyTop + 1, empty.getZ());
         put(marker, Blocks.DIAMOND_BLOCK.defaultBlockState());
         ServerChunkEvents.CHUNK_LOAD.invoker().onChunkLoad(nether, chunk, false);
-        require(chunk.getBlockState(marker).is(Blocks.DIAMOND_BLOCK), "processed chunk does not regenerate on later load");
-        check("one-shot-backfill");
+        require(chunk.getBlockState(marker).is(Blocks.DIAMOND_BLOCK), "v4 processed chunk does not regenerate on later load");
+        check("v4-one-shot-backfill");
         finish(null);
     }
 
@@ -176,16 +208,39 @@ public final class NetherRoofTerrainProbe implements ModInitializer {
             if (!clean) continue;
             choices.add(new BlockPos(x, 128, z));
         }
-        require(choices.size() >= 4, "four non-house ordinary columns available");
-        empty = choices.get(0); built = choices.get(1); chest = choices.get(2); mushroom = choices.get(3);
+        require(choices.size() >= 6, "six non-house ordinary columns available");
+        empty = choices.get(0); built = choices.get(1); chest = choices.get(2);
+        mushroom = mushroomNeighbor = mushroomHigh = null;
+        for (BlockPos low : choices) {
+            if (sameColumn(low, empty) || sameColumn(low, built) || sameColumn(low, chest)) continue;
+            for (BlockPos neighbor : choices) {
+                if (Math.abs(low.getX() - neighbor.getX()) + Math.abs(low.getZ() - neighbor.getZ()) != 1
+                        || sameColumn(neighbor, empty) || sameColumn(neighbor, built) || sameColumn(neighbor, chest)) continue;
+                for (BlockPos high : choices) {
+                    if (sameColumn(high, empty) || sameColumn(high, built) || sameColumn(high, chest)
+                            || sameColumn(high, low) || sameColumn(high, neighbor)) continue;
+                    mushroom = low; mushroomNeighbor = neighbor; mushroomHigh = high;
+                    break;
+                }
+                if (mushroomNeighbor != null) break;
+            }
+            if (mushroomNeighbor != null) break;
+        }
+        require(mushroom != null && mushroomNeighbor != null && mushroomHigh != null,
+                "three distinct ordinary columns include an adjacent plant fixture");
         emptyTop = NetherRoofTerrainRules.surfaceY(nether.getSeed(), empty.getX(), empty.getZ(), nether.getMaxY());
         builtTop = NetherRoofTerrainRules.surfaceY(nether.getSeed(), built.getX(), built.getZ(), nether.getMaxY());
         chestTop = NetherRoofTerrainRules.surfaceY(nether.getSeed(), chest.getX(), chest.getZ(), nether.getMaxY());
         mushroomTop = NetherRoofTerrainRules.surfaceY(nether.getSeed(), mushroom.getX(), mushroom.getZ(), nether.getMaxY());
+        mushroomHighTop = NetherRoofTerrainRules.surfaceY(nether.getSeed(), mushroomHigh.getX(), mushroomHigh.getZ(), nether.getMaxY());
+        mushroomNeighborTop = NetherRoofTerrainRules.surfaceY(nether.getSeed(), mushroomNeighbor.getX(), mushroomNeighbor.getZ(), nether.getMaxY());
     }
 
     private void clearColumn(BlockPos column, int top) {
         for (int y = 128; y <= Math.max(top + 4, 134); y++) put(new BlockPos(column.getX(), y, column.getZ()), Blocks.AIR.defaultBlockState());
+    }
+    private static boolean sameColumn(BlockPos first, BlockPos second) {
+        return first.getX() == second.getX() && first.getZ() == second.getZ();
     }
     private void put(BlockPos pos, BlockState state) {
         saved.putIfAbsent(pos, nether.getBlockState(pos));
@@ -207,14 +262,21 @@ public final class NetherRoofTerrainProbe implements ModInitializer {
                 if (built != null) NetherRoofDynamicTerrain.markInitial(chunk, built.getX(), built.getZ(), builtTop, false);
                 if (chest != null) NetherRoofDynamicTerrain.markInitial(chunk, chest.getX(), chest.getZ(), chestTop, false);
                 if (mushroom != null) NetherRoofDynamicTerrain.markInitial(chunk, mushroom.getX(), mushroom.getZ(), mushroomTop, false);
+                if (mushroomHigh != null) NetherRoofDynamicTerrain.markInitial(chunk, mushroomHigh.getX(), mushroomHigh.getZ(), mushroomHighTop, false);
+                if (mushroomNeighbor != null) NetherRoofDynamicTerrain.markInitial(chunk, mushroomNeighbor.getX(), mushroomNeighbor.getZ(), mushroomNeighborTop, false);
                 if (houseRoof != null) NetherRoofDynamicTerrain.clearOwnership(chunk, houseRoof.getX(), houseRoof.getZ());
                 if (empty != null) NetherRoofDisplacement.clearDisplacedColumn(nether, empty.getX(), empty.getZ());
                 if (built != null) NetherRoofDisplacement.clearDisplacedColumn(nether, built.getX(), built.getZ());
                 if (chest != null) NetherRoofDisplacement.clearDisplacedColumn(nether, chest.getX(), chest.getZ());
                 if (mushroom != null) NetherRoofDisplacement.clearDisplacedColumn(nether, mushroom.getX(), mushroom.getZ());
+                if (mushroomHigh != null) NetherRoofDisplacement.clearDisplacedColumn(nether, mushroomHigh.getX(), mushroomHigh.getZ());
+                if (mushroomNeighbor != null) NetherRoofDisplacement.clearDisplacedColumn(nether, mushroomNeighbor.getX(), mushroomNeighbor.getZ());
                 if (houseRoof != null) NetherRoofDisplacement.clearDisplacedColumn(nether, houseRoof.getX(), houseRoof.getZ());
                 if (hole != null) NetherRoofDynamicTerrain.clearOwnership(chunk, hole.getX(), hole.getZ());
-                if (processedBefore) ((AttachmentTarget)chunk).setAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessed(), true);
+                if (processedBefore) ((AttachmentTarget)chunk).setAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessedV4(), true);
+                else ((AttachmentTarget)chunk).removeAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessedV4());
+                if (processedV3Before) ((AttachmentTarget)chunk).setAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessed(), true);
+                else ((AttachmentTarget)chunk).removeAttached(NetherRoofHoleTerrainProbeAccess.gv2$getProcessed());
                 chunk.markUnsaved();
             }
             if (forced && hole != null) nether.setChunkForced(hole.getX() >> 4, hole.getZ() >> 4, false);

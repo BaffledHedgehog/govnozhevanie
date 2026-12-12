@@ -48,6 +48,9 @@ public final class NetherRoofDisplacement {
 
     private NetherRoofDisplacement() {}
 
+    /** Register persisted ownership before any chunk NBT is decoded. */
+    static void initialize() {}
+
     /** Moves the occupied vertical column one block up before the caller grows bedrock. */
     public static boolean raise(ServerLevel level, LevelChunk chunk, int x, int z, int oldTop, int newTop) {
         return raise(level, chunk, x, z, oldTop, newTop, false);
@@ -454,8 +457,12 @@ public final class NetherRoofDisplacement {
                 // support. Their partial collision shape must not pin nearby
                 // terrain or objects in place.
                 if (neighbor.getBlock() instanceof ChestBlock) continue;
-                boolean mushroom = neighbor.is(Blocks.BROWN_MUSHROOM) || neighbor.is(Blocks.RED_MUSHROOM);
-                if (!mushroom || plannedSources.contains(neighborPos.below())) return false;
+                // A neighboring plant cannot veto the whole terrain column
+                // when its support remains untouched. Hold the transaction
+                // only when it would remove that support or invalidate a
+                // block entity / already unsupported state.
+                if (neighbor.hasBlockEntity() || plannedSources.contains(neighborPos.below())
+                        || !neighbor.canSurvive(level, neighborPos)) return false;
             }
         }
         return true;

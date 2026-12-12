@@ -8,7 +8,7 @@ final class HellTowerPaths {
     private HellTowerPaths() {}
 
     static int flightTicks(Vec3 start, Vec3 end) {
-        return Math.max(18, Math.min(160, (int)Math.ceil(start.distanceTo(end) / .85)));
+        return 2 * Math.max(18, Math.min(160, (int)Math.ceil(start.distanceTo(end) / .85)));
     }
 
     static Vec3 parabola(Vec3 start, Vec3 end, double t) {

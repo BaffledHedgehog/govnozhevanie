@@ -97,15 +97,16 @@
   "frames": [
     "validation/roof-mobs-ghast-comparison-vanilla.png",
     "validation/roof-mobs-enderman-comparison-vanilla.png",
+    "validation/roof-mobs-inverman-side-vanilla.png",
     "validation/roof-mobs-bedrock-piglin-vanilla.png",
     "validation/roof-mobs-black-hole-vanilla.png",
     "validation/roof-mobs-ghast-charging-vanilla.png",
     "validation/roof-mobs-squirtularity-gui-vanilla.png"
   ],
-  "world_horizon_pixels": 555,
+  "world_horizon_pixels": 554,
   "gui_horizon_pixels": 44,
-  "inverted_eye_pixels": 2,
+  "inverted_eye_pixels": 45,
   "world_and_ledger_saved": true,
   "fixture_restored": true,
-  "tested_mod_sha256": "0816c50e1cf269a3d366ae099fdc2af5e2fa8adc31fee44684eb597431494f87"
+  "tested_mod_sha256": "47b9fa2007e9fe0205c5df51603de17d28c45fa96e717285d84c5bf6d33f5105"
 }

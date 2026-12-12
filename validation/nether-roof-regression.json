@@ -1,0 +1,68 @@
+{
+  "status": "PASS",
+  "date": "2026-12-12",
+  "latest_production_jar_sha256": "eb16246f911db459da2ee19b5ee98341bc82b52af7ce4f675d03da6bc081acaf",
+  "full_offline_build": "PASS (including contentRulesTest and generationRulesTest)",
+  "reports": {
+    "content-edge-nether-roof-terrain.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "eb16246f911db459da2ee19b5ee98341bc82b52af7ce4f675d03da6bc081acaf",
+      "checks": 9
+    },
+    "content-edge-nether-roof-displacement.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "04afce363056114ed8f90dd41004a2b76a40cea58367f61df16ba7ce6b8c314b",
+      "checks": 48
+    },
+    "content-edge-corpse-roof.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "47b9fa2007e9fe0205c5df51603de17d28c45fa96e717285d84c5bf6d33f5105",
+      "checks": 20
+    },
+    "content-edge-nether-roof-mobs.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "47b9fa2007e9fe0205c5df51603de17d28c45fa96e717285d84c5bf6d33f5105",
+      "checks": 251
+    },
+    "content-edge-nether-roof-expansion.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "47b9fa2007e9fe0205c5df51603de17d28c45fa96e717285d84c5bf6d33f5105",
+      "checks": 154
+    },
+    "dimensional-sensor-render-sensor-frames.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "43361bb19894de4672ddf21d4c7baf5740958c3a446a25f60bfa0477a00f5773"
+    },
+    "nether-roof-mobs-render-vanilla.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "47b9fa2007e9fe0205c5df51603de17d28c45fa96e717285d84c5bf6d33f5105"
+    },
+    "nether-roof-wave-client.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "eb16246f911db459da2ee19b5ee98341bc82b52af7ce4f675d03da6bc081acaf"
+    }
+  },
+  "darkst_audio": "PASS: 16 clips at twice native duration, six voice replacements, actual charge and shooting use custom events",
+  "inverman_uv": "PASS: 48 native face projections and geometry assertions",
+  "sensor_render_frames": 898,
+  "sensor_max_frame_error_blocks": 5.501634636633284e-05,
+  "wave_restart_check": "PASS: restarted normally after private fixture recovery; no recovery code in the final fixture",
+  "private_test_world_recovery": {
+    "blocks_modified": 0,
+    "private_test_world_only": true,
+    "metadata_columns_repaired": 2303
+  },
+  "normal_game_worlds_modified": false,
+  "runtime_limits": {
+    "simultaneous_runtime_checks": 1,
+    "server_heap": "2 GB",
+    "client_heap": "1200 MB",
+    "processors_per_JVM": 2,
+    "client_desktop": "separate, no OS input"
+  },
+  "cleanup": {
+    "temporary_files_removed": 101,
+    "bytes_removed": 5089222,
+    "remaining_owned_test_processes": 0
+  }
+}

@@ -77,12 +77,12 @@ public final class LaserBloomRegressionFixture implements ModInitializer {
             if(scene.equals("sensor-motion")&&++motionAge>35) {
                 // Cross X/Y/Z section boundaries repeatedly with a static ray.
                 int frame=motionAge-36;
-                double dx=((frame/4)%2==0?-.2:.2),dy=((frame/7)%2==0?-.2:.2),dz=((frame/11)%2==0?-.2:.2);
+                double dx=(frame%2==0?-20:20),dy=((frame/3)%2==0?-80:80),dz=((frame/5)%2==0?-20:20);
                 player.teleportTo(player.level(),16+dx,208+dy,dz,Set.of(),player.getYRot(),player.getXRot(),false);
             }
             for(int i=0;i<beams.size();i++){
                 if(scene.equals("vertical"))beams.get(i).update(new Vec3(0,200.5,12),new Vec3(0,207.5,12));
-                else if((Boolean.getBoolean("gv2.newBeamMaterials")&&scene.startsWith("material-"))||(Boolean.getBoolean("gv2.sensorBeamMaterial")&&scene.startsWith("sensor-"))){double y=(scene.startsWith("sensor-")?203.1:201.5)+i*.8;beams.get(i).update(new Vec3(-4,y,12),new Vec3(4,y,12));}
+                else if((Boolean.getBoolean("gv2.newBeamMaterials")&&scene.startsWith("material-"))||(Boolean.getBoolean("gv2.sensorBeamMaterial")&&scene.startsWith("sensor-"))){double y=(scene.startsWith("sensor-")?203.1:201.5)+i*.8;double half=scene.equals("sensor-motion")&&i==0?2048:4;beams.get(i).update(new Vec3(-half,y,12),new Vec3(half,y,12));}
                 else {int ray=scene.equals("seam")?5:i;beams.get(i).update(starts[ray],ends[ray]);}
             }
         }catch(Exception e){throw new RuntimeException(e);}});

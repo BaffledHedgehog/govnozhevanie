@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.Entity;
@@ -21,6 +22,8 @@ import java.util.Optional;
 public final class NetherRoofHoles {
     private static final AttachmentType<Boolean> PROCESSED = AttachmentRegistry.createPersistent(
             Govnoshevanie2.id("nether_roof_terrain_v3"), Codec.BOOL);
+    private static final AttachmentType<Boolean> PROCESSED_V4 = AttachmentRegistry.createPersistent(
+            Govnoshevanie2.id("nether_roof_terrain_v4"), Codec.BOOL);
     private static final AttachmentType<Boolean> PROCESSED_V2 = AttachmentRegistry.createPersistent(
             Govnoshevanie2.id("nether_roof_terrain_v2"), Codec.BOOL);
     private static final AttachmentType<Boolean> LEGACY_PROCESSED = AttachmentRegistry.createPersistent(
@@ -29,9 +32,29 @@ public final class NetherRoofHoles {
     private NetherRoofHoles() {}
 
     public static void initialize() {
+        NetherRoofDisplacement.initialize();
         ServerChunkEvents.CHUNK_GENERATE.register(NetherRoofHoles::processChunk);
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> processChunk(level, chunk));
+        ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
+            var pending=RETRY.get(level);
+            if(pending!=null){pending.remove(chunk.getPos().pack());if(pending.isEmpty())RETRY.remove(level);}
+        });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK.register(NetherRoofHoles::retryBlockedChunks);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> RETRY.clear());
         NetherRoofDynamicTerrain.initialize();
+    }
+
+    private static final java.util.Map<ServerLevel, java.util.LinkedHashSet<Long>> RETRY = new java.util.HashMap<>();
+
+    private static void retryBlockedChunks(ServerLevel level) {
+        var pending = RETRY.get(level);
+        if (pending == null || pending.isEmpty() || level.getGameTime() % 100 != 0) return;
+        long key = pending.iterator().next();
+        pending.remove(key);
+        if (pending.isEmpty()) RETRY.remove(level);
+        int cx = ChunkPos.getX(key), cz = ChunkPos.getZ(key);
+        LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+        if (chunk != null) processChunk(level, chunk);
     }
 
     /** Base deterministic candidate before house-footprint exclusion. */
@@ -130,12 +153,13 @@ public final class NetherRoofHoles {
 
     private static void processChunk(ServerLevel level, LevelChunk chunk) {
         if (PhantomTerrainSampler.isIsolated(level) || !level.dimension().equals(Level.NETHER)
-                || Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(PROCESSED))) return;
+                || Boolean.TRUE.equals(((AttachmentTarget)chunk).getAttached(PROCESSED_V4))) return;
         int maxY = level.getMaxY();
         int minX = chunk.getPos().getMinBlockX(), minZ = chunk.getPos().getMinBlockZ();
         var roofEntities = level.getEntities((Entity)null, new AABB(minX, 128, minZ, minX + 16, maxY, minZ + 16),
                 entity -> entity.isAlive());
         // Heightmap gives the highest non-air block without scanning up to the build limit.
+        boolean retry = false;
         for (int dx = 0; dx < 16; dx++) for (int dz = 0; dz < 16; dz++) {
             int x = minX + dx, z = minZ + dz;
             int surface = NetherRoofTerrainRules.surfaceY(level.getSeed(), x, z, maxY);
@@ -144,7 +168,6 @@ public final class NetherRoofHoles {
             // Existing objects above the bedrock roof are moved one layer at a
             // time by the same transaction used for waves. Starting at Y127
             // fills above engineer-house roofs without replacing their blocks.
-            BlockPos roof = new BlockPos(x, 127, z);
             boolean houseColumn = LostEngineerHouse.protectsRoofColumn(level, x, z);
             int currentTop = NetherRoofDynamicTerrain.ownedTop(chunk, x, z);
             boolean entityInGrowth = false;
@@ -156,10 +179,15 @@ public final class NetherRoofHoles {
                     entityInGrowth = true; break;
                 }
             }
-            if (entityInGrowth) continue;
+            if (entityInGrowth) { retry = true; continue; }
+            boolean spike = NetherRoofTerrainRules.isSpikeColumn(level.getSeed(), x, z, maxY);
+            if (currentTop >= 127 && !chunk.getBlockState(new BlockPos(x, currentTop, z)).is(Blocks.BEDROCK)) {
+                NetherRoofDynamicTerrain.clearOwnership(chunk, x, z);
+                currentTop = -1;
+            }
             if (currentTop < 127) currentTop = initializeRoofBase(chunk, x, z, houseColumn,
-                    NetherRoofTerrainRules.isSpikeColumn(level.getSeed(), x, z, maxY));
-            if (currentTop < 127) continue;
+                    spike);
+            if (currentTop < 123) continue;
             boolean houseBase = currentTop == 127 && houseColumn
                     && !chunk.getBlockState(new BlockPos(x, currentTop, z)).is(Blocks.BEDROCK);
             if (!houseBase && !chunk.getBlockState(new BlockPos(x, currentTop, z)).is(Blocks.BEDROCK)) {
@@ -171,9 +199,11 @@ public final class NetherRoofHoles {
                 for (int y = currentTop + 1; y <= targetSurface; y++)
                     chunk.setBlockState(new BlockPos(x, y, z), Blocks.BEDROCK.defaultBlockState(),
                             net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
-                currentTop = targetSurface;
+                // A saved wave crest may already exceed the static baseline.
+                // Never lower only its ownership while leaving bedrock above it.
+                currentTop = Math.max(currentTop, targetSurface);
                 NetherRoofDynamicTerrain.markInitial(chunk, x, z, currentTop,
-                        NetherRoofTerrainRules.isSpikeColumn(level.getSeed(), x, z, maxY));
+                        spike);
                 continue;
             }
             while (currentTop < targetSurface) {
@@ -184,8 +214,9 @@ public final class NetherRoofHoles {
                 currentTop++;
                 houseBase = false;
                 NetherRoofDynamicTerrain.markInitial(chunk, x, z, currentTop,
-                        NetherRoofTerrainRules.isSpikeColumn(level.getSeed(), x, z, maxY));
+                        spike);
             }
+            if (currentTop < targetSurface) retry = true;
         }
         long cellX = Math.floorDiv(chunk.getPos().getMinBlockX(), NetherRoofHoleRules.CELL_BLOCKS);
         long cellZ = Math.floorDiv(chunk.getPos().getMinBlockZ(), NetherRoofHoleRules.CELL_BLOCKS);
@@ -194,7 +225,8 @@ public final class NetherRoofHoles {
                 && level.getWorldBorder().isWithinBounds(candidate)) {
             var chunkAttachments = (AttachmentTarget)chunk;
             boolean previouslyProcessed = Boolean.TRUE.equals(chunkAttachments.getAttached(LEGACY_PROCESSED))
-                    || Boolean.TRUE.equals(chunkAttachments.getAttached(PROCESSED_V2));
+                    || Boolean.TRUE.equals(chunkAttachments.getAttached(PROCESSED_V2))
+                    || Boolean.TRUE.equals(chunkAttachments.getAttached(PROCESSED));
             boolean hasBlockEntity = false;
             for (int y = NetherRoofHoleRules.SHAFT_MIN_Y; y < maxY; y++)
                 if (chunk.getBlockState(new BlockPos(candidate.getX(), y, candidate.getZ())).hasBlockEntity()) {
@@ -208,20 +240,25 @@ public final class NetherRoofHoles {
             }
             NetherRoofDynamicTerrain.clearOwnership(chunk, candidate.getX(), candidate.getZ());
         }
-        ((AttachmentTarget)chunk).setAttached(PROCESSED, true);
+        if (retry) RETRY.computeIfAbsent(level, ignored -> new java.util.LinkedHashSet<>()).add(ChunkPos.pack(chunk.getPos().x(), chunk.getPos().z()));
+        else {
+            ((AttachmentTarget)chunk).setAttached(PROCESSED_V4, true);
+            var pending = RETRY.get(level);
+            if (pending != null) pending.remove(ChunkPos.pack(chunk.getPos().x(), chunk.getPos().z()));
+        }
         chunk.markUnsaved();
     }
 
-    /** Initializes terrain at or above Y127 without replacing an engineer-house roof. */
+    /** Finds the surviving top roof layer, including old columns with a missing Y127 layer. */
     static int initializeRoofBase(LevelChunk chunk, int x, int z, boolean houseColumn, boolean spike) {
-        BlockPos roof = new BlockPos(x, 127, z);
-        int top;
-        if (chunk.getBlockState(roof).is(Blocks.BEDROCK)) top = 127;
-        else {
-            if (!houseColumn) return -1;
-            top = 127;
-        }
-        if (top == 127 && chunk.getBlockState(roof).is(Blocks.BEDROCK))
+        // A house roof is the fixed support plane, even when native bedrock
+        // survives immediately beneath it. Never push the house itself upward.
+        if (houseColumn && !chunk.getBlockState(new BlockPos(x, 127, z)).is(Blocks.BEDROCK)) return 127;
+        int top = -1;
+        for (int y = 127; y >= 123; y--)
+            if (chunk.getBlockState(new BlockPos(x, y, z)).is(Blocks.BEDROCK)) { top = y; break; }
+        if (top < 0 && houseColumn) top = 127;
+        if (top == 127 && chunk.getBlockState(new BlockPos(x, 127, z)).is(Blocks.BEDROCK))
             NetherRoofDynamicTerrain.markInitial(chunk, x, z, top, spike);
         return top;
     }

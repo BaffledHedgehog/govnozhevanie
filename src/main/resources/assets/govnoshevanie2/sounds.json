@@ -274,15 +274,30 @@
   },
   "dimlaser_start": {
     "subtitle": "subtitles.govnoshevanie2.dimlaser_start",
-    "sounds": [{"name": "govnoshevanie2:dimlaser_start", "preload": true}]
+    "sounds": [
+      {
+        "name": "govnoshevanie2:dimlaser_start",
+        "preload": true
+      }
+    ]
   },
   "dimlaser_loop": {
     "subtitle": "subtitles.govnoshevanie2.dimlaser_loop",
-    "sounds": [{"name": "govnoshevanie2:dimlaser_loop", "preload": true}]
+    "sounds": [
+      {
+        "name": "govnoshevanie2:dimlaser_loop",
+        "preload": true
+      }
+    ]
   },
   "dimlaser_stop": {
     "subtitle": "subtitles.govnoshevanie2.dimlaser_stop",
-    "sounds": [{"name": "govnoshevanie2:dimlaser_stop", "preload": true}]
+    "sounds": [
+      {
+        "name": "govnoshevanie2:dimlaser_stop",
+        "preload": true
+      }
+    ]
   },
   "entity.inverman.teleport": {
     "subtitle": "subtitles.govnoshevanie2.inverman.teleport",
@@ -290,5 +305,51 @@
       "govnoshevanie2:inverman/portal",
       "govnoshevanie2:inverman/portal2"
     ]
+  },
+  "entity.darkst.ambient": {
+    "sounds": [
+      "govnoshevanie2:darkst/ambient1",
+      "govnoshevanie2:darkst/ambient2",
+      "govnoshevanie2:darkst/ambient3",
+      "govnoshevanie2:darkst/ambient4",
+      "govnoshevanie2:darkst/ambient5",
+      "govnoshevanie2:darkst/ambient6",
+      "govnoshevanie2:darkst/ambient7"
+    ],
+    "subtitle": "subtitles.govnoshevanie2.darkst.ambient"
+  },
+  "entity.darkst.death": {
+    "sounds": [
+      "govnoshevanie2:darkst/death"
+    ],
+    "subtitle": "subtitles.govnoshevanie2.darkst.death"
+  },
+  "entity.darkst.hurt": {
+    "sounds": [
+      "govnoshevanie2:darkst/hurt1",
+      "govnoshevanie2:darkst/hurt2",
+      "govnoshevanie2:darkst/hurt3",
+      "govnoshevanie2:darkst/hurt4",
+      "govnoshevanie2:darkst/hurt5"
+    ],
+    "subtitle": "subtitles.govnoshevanie2.darkst.hurt"
+  },
+  "entity.darkst.scream": {
+    "sounds": [
+      "govnoshevanie2:darkst/scream"
+    ],
+    "subtitle": "subtitles.govnoshevanie2.darkst.scream"
+  },
+  "entity.darkst.shoot": {
+    "sounds": [
+      "govnoshevanie2:darkst/shoot"
+    ],
+    "subtitle": "subtitles.govnoshevanie2.darkst.shoot"
+  },
+  "entity.darkst.warn": {
+    "sounds": [
+      "govnoshevanie2:darkst/warn"
+    ],
+    "subtitle": "subtitles.govnoshevanie2.darkst.warn"
   }
 }

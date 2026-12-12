@@ -24,11 +24,17 @@ cp=(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encod
 def compile_probe(side,entry,source,classpath):
     classes=WORK/('regression-'+side+'-classes');classes.mkdir(exist_ok=True)
     args=WORK/('regression-'+side+'.args')
-    args.write_text('-encoding\nUTF-8\n-cp\n"'+classpath.replace('\\','/')+'"\n-d\n"'+classes.as_posix()+'"\n"'+source.as_posix()+'"\n',encoding='utf-8')
+    frame_probe=side=='client' and entry.endswith('LaserBloomRegressionClient')
+    extra='"'+(ROOT/'scripts/java/LaserBloomFrameProbe.java').as_posix()+'"\n' if frame_probe else ''
+    args.write_text('-encoding\nUTF-8\n-cp\n"'+classpath.replace('\\','/')+'"\n-d\n"'+classes.as_posix()+'"\n"'+source.as_posix()+'"\n'+extra,encoding='utf-8')
     subprocess.run([str(JAVA/'javac.exe'),'-J-Xmx256m','@'+str(args)],check=True)
     output=WORK/('regression-'+side+'.jar')
     with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as z:
-        z.writestr('fabric.mod.json',json.dumps({'schemaVersion':1,'id':'gv2_bloom_'+side,'version':'1','environment':side,'entrypoints':{'main' if side=='server' else 'client':[entry]},'depends':{'fabric-api':'*'}}))
+        metadata={'schemaVersion':1,'id':'gv2_bloom_'+side,'version':'1','environment':side,'entrypoints':{'main' if side=='server' else 'client':[entry]},'depends':{'fabric-api':'*'}}
+        if frame_probe:
+            metadata['mixins']=['gv2-beam-frames.mixins.json']
+            z.writestr('gv2-beam-frames.mixins.json',json.dumps({'required':True,'package':'dev.govnoshevanie2.beamprobe.mixin','compatibilityLevel':'JAVA_25','client':['LaserBloomFrameProbe'],'injectors':{'defaultRequire':1}}))
+        z.writestr('fabric.mod.json',json.dumps(metadata))
         for path in classes.rglob('*.class'):z.write(path,path.relative_to(classes).as_posix())
         if side=='server':
             if '--hole-debug' in sys.argv:
@@ -64,6 +70,7 @@ with zipfile.ZipFile(next(Path('C:/Users/yarik_temp/AppData/Roaming/FreesmLaunch
         if name.startswith(('META-INF/jars/fabric-api-base-','META-INF/jars/fabric-lifecycle-events-v1-')) and name.endswith('.jar'):(api/Path(name).name).write_bytes(z.read(name))
 client_cp=(CLIENT/'classpath.txt').read_text().strip()+';'+';'.join(p.as_posix() for p in api.glob('*.jar'))
 client_entry=('dev.govnoshevanie2.' if resonator or trade or crimson or roof_mobs else '')+client_fixture
+if client_fixture=='LaserBloomRegressionClient':client_entry='dev.govnoshevanie2.beamprobe.'+client_fixture
 client_probe=compile_probe('client',client_entry,ROOT/'scripts/java'/(client_fixture+'.java'),client_cp)
 source=(CLIENT/'launch.py').read_text(encoding='utf-8').replace('127.0.0.1:25565','127.0.0.1:25577').replace('GV2RenderTest','GV2BloomCheck').replace("'-Xmx2G'","'-Xmx1200M'").replace('fov:1.0','fov:0.0')
 source=source.replace('args = [',"mods.append(str(work/'regression-client.jar'))\nimport sys\nsys.path.insert(0,str(project/'scripts'))\nfrom client_process import run_client\nargs = [",1)
@@ -154,7 +161,7 @@ elif roof_mobs:
     saved=[]
     suffix='-vanilla' if '--vanilla-renderer' in sys.argv else ''
     keep={'roof-mobs-ghast-comparison.png','roof-mobs-enderman-comparison.png','roof-mobs-black-hole.png','roof-mobs-squirtularity-gui.png',
-          'roof-mobs-ghast-charging.png','roof-mobs-bedrock-piglin.png'}
+          'roof-mobs-ghast-charging.png','roof-mobs-bedrock-piglin.png','roof-mobs-inverman-side.png'}
     for frame in result['captures']:
         name=frame['frame']
         if name not in keep:continue
@@ -221,6 +228,8 @@ elif sensor:
     motion=result.get('sensor-motion',{})
     assert motion.get('samples',0)>=200 and len(motion.get('anchors',[]))>=4, 'sensor motion coverage missing'
     assert motion.get('max_world_error',1)<=.003, 'sensor beam shifted while its proxy crossed sections'
+    assert motion.get('render_frames',0)>=300, 'sensor render-frame coverage missing'
+    assert motion.get('max_frame_error',1)<=.003, 'sensor beam shifted between entity ticks'
     name=label+'-sensor-motion.png'
     shutil.copyfile(shots/name,ROOT/'validation'/name);frames.append(name)
     report={'status':'PASS','renderer':'vanilla' if '--vanilla-renderer' in sys.argv else 'Sodium',

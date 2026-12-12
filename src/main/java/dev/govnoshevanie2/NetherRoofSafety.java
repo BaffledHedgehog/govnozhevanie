@@ -36,6 +36,10 @@ public final class NetherRoofSafety {
 
     /** Call from a server player tick hook. Searches a fixed number of columns per tick. */
     public static void check(ServerPlayer player) {
+        if (!player.isAlive()) {
+            clear(player.getUUID());
+            return;
+        }
         if (NetherRoofAccess.allow(player)) {
             clear(player.getUUID());
             return;

@@ -120,13 +120,14 @@ public final class HellTower {
                 }
             }
             if (mayAttack && age >= nextVolley && volleyShots == 0) {
-                volleyShots = 3; shotWait = 0; nextVolley = age + 100;
+                volleyShots = 3; shotWait = 0; nextVolley = age + 200;
             }
             if (volleyShots > 0) {
                 if (!mayAttack) volleyShots = 0;
-                else if (shotWait-- <= 0) {
+                else if (--shotWait <= 0) {
                     HellTowerFireball.fire(owner, target);
-                    volleyShots--; shotWait = 6;
+                    // The previous post-decrement countdown fired every 7 ticks.
+                    volleyShots--; shotWait = 21;
                 }
             }
             var targets = level.getEntities(owner, owner.getBoundingBox().inflate(20),

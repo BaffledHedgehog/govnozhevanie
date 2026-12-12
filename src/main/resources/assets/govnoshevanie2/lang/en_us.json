@@ -1524,5 +1524,11 @@
   "subtitles.govnoshevanie2.inverman.teleport": "Inverman teleports",
   "subtitles.govnoshevanie2.dimlaser_start": "Scanner powers on",
   "subtitles.govnoshevanie2.dimlaser_loop": "Scanner hums",
-  "subtitles.govnoshevanie2.dimlaser_stop": "Scanner powers off"
+  "subtitles.govnoshevanie2.dimlaser_stop": "Scanner powers off",
+  "subtitles.govnoshevanie2.darkst.ambient": "Darkst moans",
+  "subtitles.govnoshevanie2.darkst.death": "Darkst dies",
+  "subtitles.govnoshevanie2.darkst.hurt": "Darkst hurts",
+  "subtitles.govnoshevanie2.darkst.scream": "Darkst screams",
+  "subtitles.govnoshevanie2.darkst.shoot": "Darkst fires a black hole",
+  "subtitles.govnoshevanie2.darkst.warn": "Darkst prepares an attack"
 }

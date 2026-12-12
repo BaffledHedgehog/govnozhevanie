@@ -1,0 +1,28 @@
+{
+  "failures": [],
+  "checks": [
+    "safe Nether roof block is remembered as the player's last ground",
+    "native player death writes exactly one owner corpse record",
+    "roof death record remains in Nether",
+    "corpse record preserves exact roof death position",
+    "roof corpse retains the full death inventory",
+    "roof corpse retains native death XP exactly once",
+    "dead player's body is not teleported by roof rescue",
+    "corpse death does not grant the roof trip attachment",
+    "native protected corpse handle spawns on the roof",
+    "unearned live player begins without roof access",
+    "living unauthorized player is still rescued from the roof",
+    "roof rescue does not grant an unauthorized player's roof-trip attachment",
+    "fresh store reload preserves the roof corpse dimension and exact position",
+    "fresh store reload preserves inventory and XP",
+    "corpse stays on its roof pad after 30 server ticks",
+    "roof corpse inventory can be claimed once after ticks",
+    "roof corpse cannot be claimed twice",
+    "single claim releases the exact roof inventory",
+    "single claim releases saved roof XP",
+    "claimed roof corpse is removed from durable storage"
+  ],
+  "status": "PASS",
+  "tested_mod_sha256": "47b9fa2007e9fe0205c5df51603de17d28c45fa96e717285d84c5bf6d33f5105",
+  "world_and_ledger_saved": true
+}

@@ -10,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
@@ -29,6 +30,7 @@ public final class Inverman {
     private static final double MAX_ATTACK_RANGE = 64.0;
     private static final double RETREAT_BELOW = 45.0;
     private static final double PURSUE_ABOVE = 55.0;
+    private static final float ATTACK_FACING_LIMIT = 45.0F;
 
     private Inverman() {}
 
@@ -140,13 +142,28 @@ public final class Inverman {
         }
 
         if (state.attackCooldown > 0) state.attackCooldown--;
-        if (seesTarget && distance >= MIN_ATTACK_RANGE && distance <= MAX_ATTACK_RANGE && state.attackCooldown == 0
+        if (seesTarget && canAttackTarget(enderman, target) && state.attackCooldown == 0
                 && enderman.doHurtTarget(level, target)) {
             state.attackCooldown = ATTACK_COOLDOWN;
             enderman.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
             playTeleportEffect(level, enderman.position().add(0.0, enderman.getBbHeight() * 0.5, 0.0));
             playTeleportEffect(level, target.position().add(0.0, target.getBbHeight() * 0.5, 0.0));
         }
+    }
+
+    /** Attack only outside the retreat phase and while both head and body face the target. */
+    public static boolean canAttackTarget(Enderman enderman, LivingEntity target) {
+        if (target == null) return false;
+        double distanceSqr = enderman.distanceToSqr(target);
+        if (distanceSqr < RETREAT_BELOW * RETREAT_BELOW
+                || distanceSqr < MIN_ATTACK_RANGE * MIN_ATTACK_RANGE
+                || distanceSqr > MAX_ATTACK_RANGE * MAX_ATTACK_RANGE) return false;
+        double dx = target.getX() - enderman.getX();
+        double dz = target.getZ() - enderman.getZ();
+        if (dx * dx + dz * dz < 1.0E-6) return false;
+        float targetYaw = (float)(Math.atan2(-dx, dz) * Mth.RAD_TO_DEG);
+        return Math.abs(Mth.wrapDegrees(targetYaw - enderman.yHeadRot)) <= ATTACK_FACING_LIMIT
+                && Math.abs(Mth.wrapDegrees(targetYaw - enderman.yBodyRot)) <= ATTACK_FACING_LIMIT;
     }
 
     public static LivingEntity filterTarget(Enderman enderman, LivingEntity requested) {

@@ -113,6 +113,7 @@ public final class NetherRoofMobs {
     }
 
     private static Mob spawn(ServerLevel level, ServerPlayer owner, SpawnKind kind) {
+        if (kind == SpawnKind.DARKST) return spawnDarkstNearSpike(level, owner);
         for (int attempt = 0; attempt < POSITION_ATTEMPTS; attempt++) {
             double angle = level.getRandom().nextDouble() * (Math.PI * 2.0);
             double radius = MIN_RADIUS + level.getRandom().nextDouble() * (MAX_RADIUS - MIN_RADIUS);
@@ -142,6 +143,62 @@ public final class NetherRoofMobs {
             return mob;
         }
         return null;
+    }
+
+    /** Darksts use deterministic spike-adjacent air positions, not random roof floor samples. */
+    static Mob spawnDarkstNearSpike(ServerLevel level, ServerPlayer owner) {
+        int baseCellX = Math.floorDiv((int)Math.floor(owner.getX()), 256);
+        int baseCellZ = Math.floorDiv((int)Math.floor(owner.getZ()), 256);
+        var candidates = new java.util.ArrayList<BlockPos>();
+        for (int cx = baseCellX - 1; cx <= baseCellX + 1; cx++) for (int cz = baseCellZ - 1; cz <= baseCellZ + 1; cz++) {
+            var spike = NetherRoofTerrainRules.spikeAtCell(level.getSeed(), cx, cz, level.getMaxY());
+            if (spike == null) continue;
+            for (int i = 0; i < 12; i++) {
+                double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
+                double radius = spike.radius() + 3.0 + level.getRandom().nextDouble() * 5.0;
+                int x = spike.x() + (int)Math.round(Math.cos(angle) * radius);
+                int z = spike.z() + (int)Math.round(Math.sin(angle) * radius);
+                if (Math.abs(x + .5 - owner.getX()) > MAX_RADIUS || Math.abs(z + .5 - owner.getZ()) > MAX_RADIUS) continue;
+                int sideX=spike.x()+(int)Math.round(Math.cos(angle)*spike.radius()*.65);
+                int sideZ=spike.z()+(int)Math.round(Math.sin(angle)*spike.radius()*.65);
+                int top = NetherRoofTerrainRules.surfaceY(level.getSeed(), sideX, sideZ, level.getMaxY());
+                int y = Math.max(144, Math.min(level.getMaxY() - 6, top - 3 + level.getRandom().nextInt(7)));
+                candidates.add(new BlockPos(x, y, z));
+            }
+        }
+        java.util.Collections.shuffle(candidates, new java.util.Random(level.getRandom().nextLong()));
+        for (BlockPos pos : candidates) {
+            Vec3 point = Vec3.atBottomCenterOf(pos);
+            if (owner.position().distanceToSqr(point) > MAX_RADIUS * MAX_RADIUS || nearAnyPlayer(level, point)
+                    || !nearNaturalSpikeBedrock(level, pos) || !maySpawnAt(level, SpawnKind.DARKST, pos)) continue;
+            Mob mob = create(level, SpawnKind.DARKST);
+            if (mob == null) continue;
+            mob.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
+            if (!chunksLoaded(level, mob.getBoundingBox()) || !level.noCollision(mob, mob.getBoundingBox())) continue;
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.NATURAL, null);
+            Darkst.markNatural((Ghast)mob);
+            return mob;
+        }
+        return null;
+    }
+
+    /** Accept only generated spike bedrock within ten blocks; edited flat roofs fail the seed geometry check. */
+    static boolean nearNaturalSpikeBedrock(ServerLevel level, BlockPos pos) {
+        int cellX = Math.floorDiv(pos.getX(), 256), cellZ = Math.floorDiv(pos.getZ(), 256);
+        for (int cx = cellX - 1; cx <= cellX + 1; cx++) for (int cz = cellZ - 1; cz <= cellZ + 1; cz++) {
+            var spike = NetherRoofTerrainRules.spikeAtCell(level.getSeed(), cx, cz, level.getMaxY());
+            if (spike == null) continue;
+            for (int dx = -spike.radius(); dx <= spike.radius(); dx++) for (int dz = -spike.radius(); dz <= spike.radius(); dz++) {
+                int x = spike.x() + dx, z = spike.z() + dz;
+                if ((long)dx * dx + (long)dz * dz > (long)spike.radius() * spike.radius()) continue;
+                int y = NetherRoofTerrainRules.surfaceY(level.getSeed(), x, z, level.getMaxY());
+                var chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+                if (chunk == null || !chunk.getBlockState(new BlockPos(x, y, z)).is(Blocks.BEDROCK)) continue;
+                double px = x + .5 - (pos.getX() + .5), py = y + 1.0 - pos.getY(), pz = z + .5 - (pos.getZ() + .5);
+                if (px * px + py * py + pz * pz <= 100.0) return true;
+            }
+        }
+        return false;
     }
 
     private static Mob create(ServerLevel level, SpawnKind kind) {
@@ -181,7 +238,7 @@ public final class NetherRoofMobs {
     static boolean maySpawnAt(ServerLevel level, SpawnKind kind, BlockPos pos) {
         var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
         if (chunk == null || pos.getY() < 128 || pos.getY() >= level.getMaxY()
-                || !chunk.getBlockState(pos.below()).is(Blocks.BEDROCK)
+                || (kind != SpawnKind.DARKST && !chunk.getBlockState(pos.below()).is(Blocks.BEDROCK))
                 || !chunk.getBlockState(pos).isAir()
                 || !chunk.getBlockState(pos).getFluidState().isEmpty()
                 || Math.max(level.getBrightness(LightLayer.BLOCK, pos), level.getBrightness(LightLayer.SKY, pos)) > 3)
@@ -190,6 +247,7 @@ public final class NetherRoofMobs {
             case INVERMAN -> level.getBiome(new BlockPos(pos.getX(), 120, pos.getZ()))
                     .is(net.minecraft.world.level.biome.Biomes.WARPED_FOREST);
             case TOWER -> overFortress(level, pos);
+            case DARKST -> nearNaturalSpikeBedrock(level, pos);
             default -> true;
         };
     }

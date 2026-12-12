@@ -90,8 +90,7 @@ public final class PlayerCorpses {
     }
 
     public static void rememberGround(ServerPlayer player) {
-        if (!player.isAlive() || player.isSpectator() || !player.onGround()
-                || (player.level().dimension() == Level.NETHER && player.getY() >= 127)) return;
+        if (!player.isAlive() || player.isSpectator() || !player.onGround()) return;
         BlockPos feet = player.blockPosition();
         if (!SafeLanding.isSafe(player.level(), feet)) return;
         GlobalPos current = GlobalPos.of(player.level().dimension(), feet);
@@ -126,7 +125,7 @@ public final class PlayerCorpses {
         Optional<GlobalPos> safety = lastGround(player);
         ServerLevel level = player.level();
         Vec3 position = player.position();
-        if (position.y < level.getMinY() || (level.dimension() == Level.NETHER && position.y >= 127)) {
+        if (position.y < level.getMinY()) {
             Landing landing = safeFallback(level.getServer(), level, safety);
             level = landing.level; position = landing.position;
         }
@@ -348,7 +347,7 @@ public final class PlayerCorpses {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
                 int x = origin.getX() + dx, z = origin.getZ() + dz;
                 if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) continue;
-                if (level.dimension() == Level.NETHER) {
+                if (level.dimension() == Level.NETHER && origin.getY() < 128) {
                     var below = SafeLanding.findInColumnBelowRoof(level, x, z);
                     if (below.isPresent()) return below;
                 } else {

@@ -51,6 +51,6 @@
     "fixture forceload state restored"
   ],
   "failures": [],
-  "tested_mod_sha256": "0816c50e1cf269a3d366ae099fdc2af5e2fa8adc31fee44684eb597431494f87",
+  "tested_mod_sha256": "04afce363056114ed8f90dd41004a2b76a40cea58367f61df16ba7ce6b8c314b",
   "world_and_ledger_saved": true
 }

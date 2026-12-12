@@ -274,7 +274,8 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
             require(NetherRoofMobs.maySpawnAt(nether,NetherRoofMobs.SpawnKind.INVERMAN,pos),"Inverman spawns over a real warped biome palette");
             section.fillBiomesFromNoise((x,y,z)->biomes.getOrThrow(Biomes.NETHER_WASTES),qx,qy,qz);
             require(!NetherRoofMobs.maySpawnAt(nether,NetherRoofMobs.SpawnKind.INVERMAN,pos),"Inverman rejects a real Nether Wastes biome palette");
-            require(NetherRoofMobs.maySpawnAt(nether,NetherRoofMobs.SpawnKind.PIGLIN,pos)&&NetherRoofMobs.maySpawnAt(nether,NetherRoofMobs.SpawnKind.DARKST,pos),"piglin and Darkst allow non-warped roof biomes");
+            require(NetherRoofMobs.maySpawnAt(nether,NetherRoofMobs.SpawnKind.PIGLIN,pos),"piglin allows non-warped roof biomes");
+            require(!NetherRoofMobs.maySpawnAt(nether,NetherRoofMobs.SpawnKind.DARKST,pos),"Darkst rejects a flat roof without a nearby spike");
         }finally{section.fillBiomesFromNoise((x,y,z)->old.getNoiseBiome(x&3,y&3,z&3),qx,qy,qz);}
         var fortress=nether.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructures.FORTRESS).value();
         var starts=new java.util.HashMap<>(chunk.getAllStarts());
@@ -351,6 +352,9 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
         }
         require(rises, "Hell Tower fireball trajectory rises above its endpoints");
 
+        checkTowerVolleyCadence();
+        checkFireballFlightDurations();
+
         int farX = 1000000 >> 4, farZ = 1000000 >> 4;
         boolean farWasLoaded = nether.getChunkSource().getChunkNow(farX, farZ) != null;
         var failed = HellTowerFireball.predict(nether, ordinary, start, new Vec3(1000000, 200, 1000000));
@@ -358,6 +362,85 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
         require(farWasLoaded == (nether.getChunkSource().getChunkNow(farX, farZ) != null),
                 "failed fireball prediction does not load its distant destination chunk");
         HellTowerObstacleProbe.check(nether, towerState, checks::add);
+    }
+
+    private void checkTowerVolleyCadence() {
+        Vec3 oldPosition=actor.position();
+        // Keep the cadence target beyond orbit-contact range while manually
+        // advancing the tower clock without advancing native hurt timers.
+        actor.setPos(tower.getX()+30,tower.getY(),tower.getZ());
+        BlockPos targetFloor = BlockPos.containing(actor.getX(), actor.getY() - 1, actor.getZ());
+        for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++){
+            var floor=targetFloor.offset(dx,0,dz);
+            oldBlocks.putIfAbsent(floor,nether.getBlockState(floor));
+            nether.setBlock(floor,Blocks.BEDROCK.defaultBlockState(),3);
+        }
+
+        int oldAge = towerState.age, oldNextRibbon = towerState.nextRibbon;
+        int oldNextVolley = towerState.nextVolley, oldShotWait = towerState.shotWait;
+        int oldVolleyShots = towerState.volleyShots;
+        boolean oldNoAi = tower.isNoAi();
+        var oldTarget = tower.getTarget();
+        try {
+            tower.setNoAi(false);
+            tower.setTarget(actor);
+            require(MobVariant.attackTarget(tower)==actor,"cadence target accepted: ownerAlive="+tower.isAlive()
+                    +", noAI="+tower.isNoAi()+", target="+tower.getTarget()+", actorAlive="+actor.isAlive()
+                    +", creative="+actor.isCreative()+", spectator="+actor.isSpectator()+", hp="+actor.getHealth());
+            towerState.age = 0;
+            towerState.nextRibbon = Integer.MAX_VALUE;
+            towerState.nextVolley = 200;
+            towerState.volleyShots = 0;
+            towerState.shotWait = 0;
+
+            var shotTicks = new ArrayList<Integer>();
+            for (int tick = 1; tick <= 450; tick++) {
+                int shotsBefore = towerState.volleyShots;
+                towerState.tick();
+                int activeShots = 0;
+                for (var effect : WorldAttacks.active(nether)) {
+                    if (effect instanceof HellTowerFireball fireball && !fireball.closed) {
+                        activeShots++;
+                        fireball.close();
+                    }
+                }
+                if (towerState.volleyShots < shotsBefore || (shotsBefore == 0 && towerState.volleyShots == 2)) {
+                    require(activeShots == 1,
+                            "each Hell Tower volley transition emits exactly one fireball: age="+towerState.age+", active="+activeShots);
+                    shotTicks.add(towerState.age);
+                } else if (activeShots != 0)
+                    throw new AssertionError("Hell Tower emitted an extra fireball between volley transitions");
+            }
+            require(shotTicks.equals(List.of(200, 221, 242, 400, 421, 442)),
+                    "Hell Tower fires three shots 21 ticks apart and starts volleys 200 ticks apart ("
+                            + shotTicks + ")");
+        } finally {
+            for (var effect : WorldAttacks.active(nether))
+                if (effect instanceof HellTowerFireball fireball) fireball.close();
+            towerState.age = oldAge;
+            towerState.nextRibbon = oldNextRibbon;
+            towerState.nextVolley = oldNextVolley;
+            towerState.shotWait = oldShotWait;
+            towerState.volleyShots = oldVolleyShots;
+            tower.setTarget(oldTarget);
+            tower.setNoAi(oldNoAi);
+            actor.setPos(oldPosition);
+            for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++){
+                var floor=targetFloor.offset(dx,0,dz);nether.setBlock(floor,oldBlocks.get(floor),3);
+            }
+        }
+    }
+
+    private void checkFireballFlightDurations() {
+        double[] distances = {0, 1, 15.3, 136, 500};
+        for (double distance : distances) {
+            Vec3 start = Vec3.ZERO, end = new Vec3(distance, 0, 0);
+            int oldDuration = Math.max(18, Math.min(160, (int)Math.ceil(distance / .85)));
+            require(HellTowerPaths.flightTicks(start, end) == 2 * oldDuration,
+                    "Hell Tower fireball flight duration doubles the old duration at distance " + distance);
+        }
+        require(HellTowerPaths.flightTicks(Vec3.ZERO, new Vec3(10000, 0, 0)) == 320,
+                "Hell Tower fireball flight duration caps at 320 ticks");
     }
 
     private void prepareFlightLifecycle() {

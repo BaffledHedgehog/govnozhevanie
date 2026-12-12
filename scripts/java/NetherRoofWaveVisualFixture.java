@@ -75,6 +75,16 @@ public final class NetherRoofWaveVisualFixture implements ModInitializer {
                                 server.overworld().getGameTime()/5,nether.getMaxY(),
                                 NetherRoofTerrainRules.surfaceY(nether.getSeed(),sample.getX(),sample.getZ(),nether.getMaxY())));
                 int top = surface(nether, sample.getX(), sample.getZ());
+                if(top<initialTop){
+                    // A coherent wave may fall before its next rise. Capture
+                    // that actual lower surface as the baseline, without
+                    // changing the clock, terrain or player's movement.
+                    Files.deleteIfExists(work.resolve("before-top.txt"));
+                    Files.deleteIfExists(work.resolve("before-player-y.txt"));
+                    initialTop=top;stage=1;
+                    write("phase.json",Map.of("phase","ready","x",sample.getX(),"z",sample.getZ(),"initial",top));
+                    return;
+                }
                 if (top > initialTop) {
                     chosenTop = top;
                     stage = 3;
@@ -125,6 +135,10 @@ public final class NetherRoofWaveVisualFixture implements ModInitializer {
         nether.getChunk(hole.getX() >> 4, hole.getZ() >> 4);
         if (!NetherRoofHoles.isHole(nether, hole.getX(), hole.getZ()))
             throw new AssertionError("fixture candidate is not a generated Nether roof shaft");
+        // A single previously observed chunk can be resting at the crest of
+        // its coherent wave. Search one bounded 3x3 neighborhood instead.
+        for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)
+            nether.getChunk((hole.getX()>>4)+dx,(hole.getZ()>>4)+dz);
         sample = chooseColumn(nether, hole);
         initialTop = surface(nether, sample.getX(), sample.getZ());
         oldLevel = player.level(); oldPosition = player.position(); oldMode = player.gameMode.getGameModeForPlayer();
@@ -148,27 +162,29 @@ public final class NetherRoofWaveVisualFixture implements ModInitializer {
 
     private BlockPos chooseColumn(ServerLevel level, BlockPos near) {
         long seed = level.getSeed(), phase = level.getServer().overworld().getGameTime() / 5L;
-        var savedOwners=new java.util.HashMap<Long,net.minecraft.nbt.ListTag>();
-        for (int radius = 0; radius <= 12; radius++) for (int dx = -radius; dx <= radius; dx++)
+        int surfaces=0,owned=0;var details=new java.util.ArrayList<String>();
+        for (int radius = 0; radius <= 24; radius++) for (int dx = -radius; dx <= radius; dx++)
             for (int dz = -radius; dz <= radius; dz++) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
                 int x = near.getX() + dx, z = near.getZ() + dz;
                 if (!level.hasChunkAt(new BlockPos(x, 128, z)) || NetherRoofTerrainRules.isSpikeColumn(seed, x, z, level.getMaxY())) continue;
                 int top = surface(level, x, z);
                 if (top < 128) continue;
+                surfaces++;
                 var chunk=level.getChunk(x>>4,z>>4);
-                var owners=savedOwners.computeIfAbsent(chunk.getPos().pack(),ignored ->
-                        net.minecraft.world.level.chunk.storage.SerializableChunkData.copyOf(level,chunk).write()
-                        .getCompoundOrEmpty(net.fabricmc.fabric.api.attachment.v1.AttachmentTarget.NBT_ATTACHMENT_KEY)
-                        .getListOrEmpty("govnoshevanie2:nether_roof_owned_columns"));
-                if(owners.getIntOr((x&15)*16+(z&15),-1)!=top) continue;
+                int ownedTop=NetherRoofDynamicTerrain.ownedTop(chunk,x,z);
+                if(details.size()<3)details.add(x+","+z+":top="+top+",owner="+ownedTop);
+                if(ownedTop!=top) continue;
+                owned++;
+                int forecastLow=top;
                 for (int ahead = 1; ahead <= 240; ahead++) {
                     int target = NetherRoofTerrainRules.dynamicSurfaceY(seed, x, z, phase + ahead,
                             level.getMaxY(), NetherRoofTerrainRules.surfaceY(seed, x, z, level.getMaxY()));
-                    if (target > top) return new BlockPos(x, top, z);
+                    if (target > forecastLow) return new BlockPos(x, top, z);
+                    forecastLow=Math.min(forecastLow,target);
                 }
             }
-        throw new AssertionError("no nearby non-spike surface changes in the bounded phase window");
+        throw new AssertionError("no nearby non-spike surface changes in the bounded phase window: surfaces="+surfaces+", owned="+owned+", samples="+details);
     }
 
     private static int surface(ServerLevel level, int x, int z) {

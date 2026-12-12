@@ -299,6 +299,12 @@ public final class Content {
     public static final SoundEvent INVERMAN_SCREAM = sound("entity.inverman.scream");
     public static final SoundEvent INVERMAN_STARE = sound("entity.inverman.stare");
     public static final SoundEvent INVERMAN_TELEPORT = sound("entity.inverman.teleport");
+    public static final SoundEvent DARKST_AMBIENT = sound("entity.darkst.ambient");
+    public static final SoundEvent DARKST_DEATH = sound("entity.darkst.death");
+    public static final SoundEvent DARKST_HURT = sound("entity.darkst.hurt");
+    public static final SoundEvent DARKST_SCREAM = sound("entity.darkst.scream");
+    public static final SoundEvent DARKST_SHOOT = sound("entity.darkst.shoot");
+    public static final SoundEvent DARKST_WARN = sound("entity.darkst.warn");
     public static final SoundEvent DIMLASER_START = sound("dimlaser_start");
     public static final SoundEvent DIMLASER_LOOP = sound("dimlaser_loop");
     public static final SoundEvent DIMLASER_STOP = sound("dimlaser_stop");
