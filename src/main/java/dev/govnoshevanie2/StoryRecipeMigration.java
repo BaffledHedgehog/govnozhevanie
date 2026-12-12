@@ -23,7 +23,7 @@ public final class StoryRecipeMigration {
     static final AttachmentType<Boolean> MIGRATED = AttachmentRegistry.create(
             Govnoshevanie2.id("story_recipe_migration"), builder -> builder.persistent(Codec.BOOL).copyOnDeath());
     static final List<String> BOOK_RECIPES = List.of("mechanism_heart", "miner_core", "cartographic_scanner", "mechanical_conveyor", "laser_exchanger", "voltmeter", "steel_furnace", "circular_saw");
-    static final List<String> ENGINEER_RECIPES = List.of("silicon_smelter", "microprocessor_factory", "smart_mechanisms", "tracking_bug", "surveillance_camera", "life_factor_masker", "electric_lamp");
+    static final List<String> ENGINEER_RECIPES = List.of("silicon_smelter", "microprocessor_factory", "smart_mechanisms", "tracking_bug", "surveillance_camera", "life_factor_masker", "electric_lamp", "dimensional_vulnerability_sensor");
     private static final List<ResourceKey<Recipe<?>>> GATED_RECIPES = java.util.stream.Stream.concat(BOOK_RECIPES.stream(), ENGINEER_RECIPES.stream())
             .flatMap(name -> bookRecipes(name).stream()).toList();
     private static final AttachmentType<Boolean> NEW_DISCOVERY_MIGRATED = AttachmentRegistry.create(

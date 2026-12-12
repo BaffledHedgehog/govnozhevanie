@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "govnoshevanie2:lost_engineer/level_5/mutton_for_gems",
-    "govnoshevanie2:lost_engineer/level_5/gems_for_elytra"
+    "govnoshevanie2:lost_engineer/level_5/gems_for_elytra",
+    "govnoshevanie2:lost_engineer/level_5/food_for_dimensional_vulnerability_sensor_recipe"
   ]
 }

@@ -20,6 +20,15 @@
     "fast continuous flight through the shaft also earns access",
     "sensor is insulated, has no redstone output, block entity, or random tick",
     "native crafting recipe assembles one vulnerability sensor from the documented pattern",
+    "sensor crafting requires its purchased recipe book",
+    "sensor recipe is guaranteed exclusively at engineer tier five; tier=1",
+    "sensor recipe is guaranteed exclusively at engineer tier five; tier=2",
+    "sensor recipe is guaranteed exclusively at engineer tier five; tier=3",
+    "sensor recipe is guaranteed exclusively at engineer tier five; tier=4",
+    "sensor recipe is guaranteed exclusively at engineer tier five; tier=5",
+    "master sensor recipe retains prepared-food pricing and native daily stock",
+    "existing master engineers gain the recipe without resetting stock or rerolling its food price",
+    "native knowledge-book use teaches the sensor recipe",
     "Nether sensor is attached to a live native copper-heart circuit",
     "Overworld control sensor is attached to a live native copper-heart circuit",
     "1,487 energy cannot reserve a sensor tick and starts no beam",
@@ -28,6 +37,6 @@
     "non-Nether sensor stays idle without consuming circuit energy"
   ],
   "ticks": 4,
-  "tested_mod_sha256": "e05be96ed6d462b4c698a1715b9f7c1097f2834656e179844ca872adfe298cb7",
+  "tested_mod_sha256": "33a70ff9f6e491860a3e184fba53fff070918667eebf87f9208ef2f760116080",
   "world_and_ledger_saved": true
 }

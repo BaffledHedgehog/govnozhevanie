@@ -537,7 +537,7 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             if recipe.get("type", "").startswith("minecraft:crafting_"):
                 expected.add("govnoshevanie2:" + name[len(prefix):-5])
     expected -= validate_recolor_recipes(archive, names, errors)
-    book_gated = {"govnoshevanie2:" + name for name in ("mechanism_heart", "miner_core", "cartographic_scanner", "mechanical_conveyor", "laser_exchanger", "steel_furnace", "circular_saw", "silicon_smelter", "microprocessor_factory", "smart_mechanisms", "tracking_bug", "surveillance_camera", "life_factor_masker", "electric_lamp")}
+    book_gated = {"govnoshevanie2:" + name for name in ("mechanism_heart", "miner_core", "cartographic_scanner", "mechanical_conveyor", "laser_exchanger", "steel_furnace", "circular_saw", "silicon_smelter", "microprocessor_factory", "smart_mechanisms", "tracking_bug", "surveillance_camera", "life_factor_masker", "electric_lamp", "dimensional_vulnerability_sensor")}
     book_gated |= {name for name in expected if name.endswith("_voltmeter")}
     vanilla_gates = set()
     def ingredient_ids(value):
@@ -668,12 +668,11 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
     sensor_path = "data/govnoshevanie2/advancement/recipes/dimensional_vulnerability_sensor.json"
     sensor = json.loads(archive.read(sensor_path)) if sensor_path in names else {}
     sensor_id = "govnoshevanie2:dimensional_vulnerability_sensor"
-    if (sensor.get("rewards", {}).get("recipes") != [sensor_id]
-            or sensor.get("requirements") != [["has_mainframe", "refresh"]]
-            or sensor.get("criteria", {}).get("has_mainframe", {}).get("conditions", {}).get("items")
-                != [{"items": "govnoshevanie2:instant_mainframe"}]
-            or not sensor.get("criteria", {}).get("refresh", {}).get("conditions", {}).get("player")):
-        errors.append("Dimensional sensor must unlock from a mainframe, including an inventory-conditioned tick refresh")
+    if (sensor.get("rewards", {}).get("recipes")
+            or sensor.get("requirements") != [["learned_from_book"]]
+            or sensor.get("criteria") != {"learned_from_book": {
+                "trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": [sensor_id]}}}):
+        errors.append("Dimensional sensor must be learned from its purchased recipe book")
     expected.discard(sensor_id)
     awarded = set(advancement.get("rewards", {}).get("recipes", []))
     if awarded != expected:

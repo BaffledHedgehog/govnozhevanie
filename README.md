@@ -411,8 +411,8 @@ Players above the Nether roof are returned below it to a safe floor, preferring 
 
 The dimensional vulnerability sensor costs 1,488 energy per successful Nether tick
 and points to the nearest seeded roof shaft with a black core and a white bloom.
-Its recipe unlocks on obtaining an instant mainframe, including an inventory-conditioned
-tick refresh for existing players. One 1x1 shaft crosses Y123-127 per 4096x4096 cell
+Its recipe book is sold by the master-level lost engineer for 1-2 prepared foods.
+Existing engineers gain the offer when their trades refresh. One 1x1 shaft crosses Y123-127 per 4096x4096 cell
 (64 region files). A dedicated seed salt makes the candidate independent of engineer
 houses; current and legacy house footprints are excluded. Existing chunks receive the
 shaft on their first load after this patch; the persisted marker preserves later edits.

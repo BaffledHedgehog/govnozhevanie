@@ -1,0 +1,29 @@
+{
+  "error": "",
+  "dimension": "minecraft:the_nether",
+  "phase": 13,
+  "status": "PASS",
+  "checks": [
+    "fixture starts in empty sky",
+    "both regions stay loaded by circuit tickets, without test forceloads or nearby players",
+    "remote generator has no local heart",
+    "8192-block link makes one component with one heart",
+    "remote magnetic pulse supplies 25 at both ends",
+    "remote pulse expires without stored or duplicated energy",
+    "native sticky piston pushes remote lodestone",
+    "real remote piston extension generates through heartless branch",
+    "one movement generates once despite two connected copper contacts",
+    "real remote sticky retraction generates through heartless branch",
+    "sticky retraction has no duplicate pulse",
+    "removing the only heart disables both linked regions",
+    "heartless linked graph cannot generate energy",
+    "moving the sole heart to the generator end preserves bidirectional generation",
+    "fully oxidized connector disconnects the remote generator from its sole heart",
+    "oxidation breaks copper conduction without deleting the laser pair",
+    "magnetite cannot energize a branch isolated by oxidized copper",
+    "repair needs no second heart",
+    "cleaned and waxed connector restores native remote piston generation"
+  ],
+  "tested_mod_sha256": "33a70ff9f6e491860a3e184fba53fff070918667eebf87f9208ef2f760116080",
+  "world_and_ledger_saved": true
+}

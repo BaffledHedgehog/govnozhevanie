@@ -186,6 +186,37 @@ public final class NetherRoofSensorProbe implements ModInitializer {
                         && recipe.assemble(input).is(Content.DIMENSIONAL_VULNERABILITY_SENSOR_ITEM)
                         && recipe.assemble(input).getCount() == 1,
                 "native crafting recipe assembles one vulnerability sensor from the documented pattern");
+        require(StoryRecipeMigration.isBookGated(key)
+                        && !StoryRecipeMigration.mayCraft(climber, nether.recipeAccess().byKey(key).orElseThrow()),
+                "sensor crafting requires its purchased recipe book");
+        var engineer = new net.minecraft.world.entity.npc.villager.Villager(
+                net.minecraft.world.entity.EntityTypes.VILLAGER, nether);
+        var engineerData = new net.minecraft.nbt.CompoundTag();
+        LostEngineer.prepareSummon(engineerData);
+        engineer.load(TagValueInput.create(ProblemReporter.DISCARDING, nether.registryAccess(), engineerData));
+        for (int tier = 1; tier <= 5; tier++) {
+            engineer.setVillagerData(engineer.getVillagerData().withLevel(tier).withProfession(
+                    nether.registryAccess(), net.minecraft.world.entity.npc.villager.VillagerProfession.TOOLSMITH));
+            LostEngineer.reconcileOffers(engineer, nether);
+            var books = engineer.getOffers().stream().filter(offer -> offer.getResult().getOrDefault(
+                    net.minecraft.core.component.DataComponents.RECIPES, List.of()).contains(key)).toList();
+            require(books.size() == (tier == 5 ? 1 : 0), "sensor recipe is guaranteed exclusively at engineer tier five; tier=" + tier);
+        }
+        var offer = engineer.getOffers().stream().filter(trade -> trade.getResult().getOrDefault(
+                net.minecraft.core.component.DataComponents.RECIPES, List.of()).contains(key)).findFirst().orElseThrow();
+        require(offer.getItemCostA().count() >= 1 && offer.getItemCostA().count() <= 2 && offer.getMaxUses() == 12,
+                "master sensor recipe retains prepared-food pricing and native daily stock");
+        offer.increaseUses();
+        var paidFood = offer.getItemCostA();
+        LostEngineer.reconcileOffers(engineer, nether);
+        var refreshed = engineer.getOffers().stream().filter(trade -> trade.getResult().getOrDefault(
+                net.minecraft.core.component.DataComponents.RECIPES, List.of()).contains(key)).findFirst().orElseThrow();
+        require(refreshed.getUses() == 1 && refreshed.getItemCostA().equals(paidFood),
+                "existing master engineers gain the recipe without resetting stock or rerolling its food price");
+        climber.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, refreshed.getResult().copy());
+        climber.getMainHandItem().use(nether, climber, net.minecraft.world.InteractionHand.MAIN_HAND);
+        require(StoryRecipeMigration.mayCraft(climber, nether.recipeAccess().byKey(key).orElseThrow()),
+                "native knowledge-book use teaches the sensor recipe");
         stage = 1;
     }
 

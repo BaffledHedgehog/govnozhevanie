@@ -24,7 +24,7 @@ public final class LaserMagnetProbe implements ModInitializer {
     private MinecraftServer server;private ServerLevel level;private CopperNetworks.Network network;
     private boolean done;private int phase,age,total;private long pulseTick;
     @Override public void onInitialize(){
-        ServerLifecycleEvents.SERVER_STARTED.register(s->{server=s;level=s.overworld();network=CopperNetworks.get(level);
+        ServerLifecycleEvents.SERVER_STARTED.register(s->{server=s;level=Boolean.getBoolean("gv2.magnetNether")?s.getLevel(Level.NETHER):s.overworld();network=CopperNetworks.get(level);
             for(var pos:positions()){
                 var chunk=ChunkPos.containing(pos);forces.putIfAbsent(chunk.pack(),level.getForceLoadedChunks().contains(chunk.pack()));
                 level.setChunkForced(chunk.x(),chunk.z(),true);
@@ -145,7 +145,7 @@ public final class LaserMagnetProbe implements ModInitializer {
             for(var entry:originals.entrySet())level.setBlock(entry.getKey(),entry.getValue(),3);
             for(var entry:forces.entrySet()){var pos=ChunkPos.unpack(entry.getKey());level.setChunkForced(pos.x(),pos.z(),entry.getValue());}
         }
-        try{var report=Map.of("status",failure==null?"PASS":"FAIL","checks",checks,"phase",phase,"error",failure==null?"":failure.toString());
+        try{var report=Map.of("status",failure==null?"PASS":"FAIL","checks",checks,"phase",phase,"dimension",level.dimension().identifier().toString(),"error",failure==null?"":failure.toString());
             Files.writeString(Path.of(System.getProperty("gv2.edgeReport")),new GsonBuilder().setPrettyPrinting().create().toJson(report));
         }catch(Exception error){throw new RuntimeException(error);}
     }

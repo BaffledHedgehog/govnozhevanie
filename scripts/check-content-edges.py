@@ -79,7 +79,7 @@ try:
                 'checks':[check for phase_result in phases for check in phase_result.get('checks',[])],
                 'phases':{'prepare':phases[0],'startup_backfill':phases[1],'restart_idempotence':phases[2]},'world_and_ledger_saved':True}
         print(json.dumps({'mode':mode,'status':result['status'],'checks':len(result['checks'])}),flush=True)
-        name='content-edge-'+mode+('-'+sys.argv[sys.argv.index('--phase')+1] if mode=='linked-barrel-persistence' else '')+('-baseline' if '--baseline' in sys.argv else '')+'.json'
+        name='content-edge-'+mode+('-'+sys.argv[sys.argv.index('--phase')+1] if mode=='linked-barrel-persistence' else '')+('-nether' if mode=='laser-magnet' and '--nether' in sys.argv else '')+('-baseline' if '--baseline' in sys.argv else '')+'.json'
         (ROOT/'validation'/name).write_text(json.dumps(result,indent=2)+'\n')
         if result['status']!='PASS' and '--baseline' not in sys.argv:raise AssertionError(result)
     else:
@@ -89,6 +89,7 @@ try:
             if mode=='world-water':extra.append('-Dgv2.waterOnly=true')
             if mode=='experience':extra.extend(['-Dgv2.probesNoHalt=true','-Dgv2.orbMergeResult='+str(report)])
             if mode=='dragon-combat':extra.append('-Dgv2.dragonResult='+str(report))
+            if mode=='laser-magnet' and '--nether' in sys.argv:extra.append('-Dgv2.magnetNether=true')
             if mode=='linked-barrel-persistence':extra.append('-Dgv2.barrelPhase='+sys.argv[sys.argv.index('--phase')+1])
             server=subprocess.Popen([str(J/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2','-Dgv2.edgeReport='+str(report),'-Dgv2.resonatorReport='+str(report),'-Dgv2.processorReport='+str(report),'-Dgv2.beamWork='+str(W),'-Dgv2.armorReport='+str(report),'-Dgv2.copperCrafterResult='+str(report),*extra,'-Dfabric.addMods='+str(fixture),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','nogui'],cwd=S,stdin=subprocess.PIPE,stdout=output,stderr=subprocess.STDOUT,creationflags=0x4000)
             for i in range(300):
@@ -102,7 +103,7 @@ try:
             server.communicate(b'stop\n',timeout=300)
             assert server.returncode==0 and 'Successfully drained database queue' in log.read_text(encoding='utf-8',errors='replace')
             result['world_and_ledger_saved']=True
-        name='content-edge-'+mode+('-'+sys.argv[sys.argv.index('--phase')+1] if mode=='linked-barrel-persistence' else '')+('-baseline' if '--baseline' in sys.argv else '')+'.json'
+        name='content-edge-'+mode+('-'+sys.argv[sys.argv.index('--phase')+1] if mode=='linked-barrel-persistence' else '')+('-nether' if mode=='laser-magnet' and '--nether' in sys.argv else '')+('-baseline' if '--baseline' in sys.argv else '')+'.json'
         (ROOT/'validation'/name).write_text(json.dumps(result,indent=2)+'\n')
         if result['status']!='PASS' and '--baseline' not in sys.argv:raise AssertionError(result.get('failures',result.get('error')))
 finally:

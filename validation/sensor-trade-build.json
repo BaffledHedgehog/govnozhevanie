@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "command": "powershell -NoProfile -File scripts/build.ps1 -Offline",
+  "checks": [
+    "contentRulesTest",
+    "generationRulesTest",
+    "skinRulesTest",
+    "build"
+  ],
+  "tested_mod_sha256": "33a70ff9f6e491860a3e184fba53fff070918667eebf87f9208ef2f760116080"
+}
