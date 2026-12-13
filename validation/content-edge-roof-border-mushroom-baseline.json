@@ -1,0 +1,21 @@
+{
+  "status": "FAIL",
+  "checks": [
+    "Nether level exists",
+    "fixture uses reported source and east-neighbor chunk coordinates",
+    "both border chunks are fully loaded before applying the visibility mask",
+    "reported brown-mushroom column contains no pre-existing block entity",
+    "bounded source chunk has a clear red-mushroom fixture column",
+    "bounded source chunk has a clear chest fixture column",
+    "mushroom and chest fixture cells have no pre-existing block entities",
+    "native chest block entity created at hidden border",
+    "production loaded checks encountered the hidden east neighbor for both mushrooms and chest"
+  ],
+  "hidden_get_chunk_now_calls": 3,
+  "hidden_get_chunk_calls": 0,
+  "hidden_create_requests": 0,
+  "readonly_get_chunk_callers": [],
+  "error": "java.lang.AssertionError: red mushroom at the border moves up exactly one block",
+  "tested_mod_sha256": "5bfd9cc387d4eb1f6efb695e98dab5581ddb4a177e6f8274a3ca09c6233d27f1",
+  "world_and_ledger_saved": true
+}

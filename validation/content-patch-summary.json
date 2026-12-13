@@ -1,6 +1,6 @@
 {
   "offline_full_build": "PASS",
-  "final_jar_sha256": "e80f67adf563acc56e06b639c733acc199df73d8dcb1f3810c073a0a727bb54a",
+  "final_jar_sha256": "e5f8b4cc426e2d08c16a1fe9d987bce3b8d8c424458a1b8a40a9b9abe8abae14",
   "reports": {
     "content-edge-nether-roof-portal.json": {
       "status": "PASS",
@@ -74,9 +74,14 @@
     },
     "nether-roof-startup-unprocessed.json": {
       "status": "PASS",
-      "tested_mod_sha256": "e80f67adf563acc56e06b639c733acc199df73d8dcb1f3810c073a0a727bb54a",
+      "tested_mod_sha256": "e5f8b4cc426e2d08c16a1fe9d987bce3b8d8c424458a1b8a40a9b9abe8abae14",
       "checks": 4
+    },
+    "content-edge-roof-border-mushroom.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "e5f8b4cc426e2d08c16a1fe9d987bce3b8d8c424458a1b8a40a9b9abe8abae14",
+      "checks": 21
     }
   },
-  "deployment": "Remote JAR verified and deployed; complete roof prewarm is running before player admission; final readiness and pack checks pending"
+  "deployment": "Recovery deployed; complete roof preparation resumed past chunk [-20,685]; final readiness pending"
 }

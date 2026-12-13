@@ -156,6 +156,7 @@ public final class NetherRoofStartupPrewarm {
         final boolean verifyWindowEvenIfProcessed;
         boolean probeResetDone;
         long windowGeneration;
+        long nextCenterRetryNanos;
         CompletableFuture<List<String>> listing;
         CompletableFuture<Header> headerRead;
         CompletableFuture<CompoundTag> chunkRead;
@@ -234,6 +235,7 @@ public final class NetherRoofStartupPrewarm {
 
         private void startChunk(ChunkPos pos) {
             current = pos; chunkStartedNanos = System.nanoTime(); neighborIndex = 0; stage = "starting"; probeResetDone = false;
+            nextCenterRetryNanos = 0;
             serviceCurrentChunk();
         }
 
@@ -288,6 +290,11 @@ public final class NetherRoofStartupPrewarm {
                 probeResetDone = true;
             }
             stage = NetherRoofHoles.startupRoofStage(level, current);
+            long now = System.nanoTime();
+            if (now >= nextCenterRetryNanos) {
+                nextCenterRetryNanos = now + TimeUnit.MILLISECONDS.toNanos(250);
+                NetherRoofHoles.retryStartupChunk(level, loaded);
+            }
             NetherRoofHoles.prewarmExistingChunk(level, loaded);
             if (NetherRoofHoles.roofTerrainProcessed(loaded)) advance();
         }

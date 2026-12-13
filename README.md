@@ -518,6 +518,12 @@ futures; the chunk-source task queue is drained within the startup budget.
 Each window invalidates its outstanding callbacks on release, so a late unload
 result cannot modify or fail a later window. Progress and the current stage are
 written to the normal server log.
+Red and brown mushrooms at the edge of a saved FULL chunk can move without an
+adjacent FULL chunk: they provide no lateral support. Their neighbor notifications
+stay inside loaded chunks; ordinary blocks and containers retain the conservative
+boundary checks. The active startup center gets a bounded retry every 250 ms
+after its existing neighbors finish loading, without changing normal retry or
+ticket-expiration timing.
 Native unload/save maintenance runs without chunk simulation, and the next window
 waits for the prior window's unload saves. Progress resumes after interruption;
 an unresolved 60-second chunk operation aborts startup with an incomplete journal.

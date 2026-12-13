@@ -132,8 +132,8 @@ public final class NetherRoofDisplacement {
         scheduleTicks(level, carriedTicks);
 
         for (BlockMove move : moves) {
-            level.updateNeighborsAt(move.source(), move.state().getBlock());
-            level.updateNeighborsAt(move.destination(), move.state().getBlock());
+            updateMovedBlockNeighbors(level, move.source(), move.state().getBlock());
+            updateMovedBlockNeighbors(level, move.destination(), move.state().getBlock());
         }
         recordMoves(level, moves);
         for (var player : movedPlayers)
@@ -193,8 +193,8 @@ public final class NetherRoofDisplacement {
         for (BlockPos source : sources) PistonBlockEntities.clearTicks(level, source);
         scheduleTicks(level, carriedTicks);
         for (BlockMove move : moves) {
-            level.updateNeighborsAt(move.source(), move.state().getBlock());
-            level.updateNeighborsAt(move.destination(), move.state().getBlock());
+            updateMovedBlockNeighbors(level, move.source(), move.state().getBlock());
+            updateMovedBlockNeighbors(level, move.destination(), move.state().getBlock());
         }
         recordMoves(level, moves);
         return true;
@@ -447,25 +447,54 @@ public final class NetherRoofDisplacement {
     }
 
     private static boolean safeNeighborsAtSources(ServerLevel level, Set<BlockPos> plannedSources) {
-        for (BlockPos source : plannedSources) for (Direction direction : Direction.values()) {
-            BlockPos neighborPos = source.relative(direction);
-            if (plannedSources.contains(neighborPos)) continue;
-            if (!loaded(level, neighborPos)) return false;
-            BlockState neighbor = level.getBlockState(neighborPos);
-            if (!neighbor.isAir() && !neighbor.isCollisionShapeFullBlock(level, neighborPos)) {
-                // Chests stand independently and do not depend on a side
-                // support. Their partial collision shape must not pin nearby
-                // terrain or objects in place.
-                if (neighbor.getBlock() instanceof ChestBlock) continue;
-                // A neighboring plant cannot veto the whole terrain column
-                // when its support remains untouched. Hold the transaction
-                // only when it would remove that support or invalidate a
-                // block entity / already unsupported state.
-                if (neighbor.hasBlockEntity() || plannedSources.contains(neighborPos.below())
-                        || !neighbor.canSurvive(level, neighborPos)) return false;
+        for (BlockPos source : plannedSources) {
+            BlockState sourceState = level.getBlockState(source);
+            boolean mushroomSource = sourceState.is(Blocks.RED_MUSHROOM) || sourceState.is(Blocks.BROWN_MUSHROOM);
+            for (Direction direction : Direction.values()) {
+                BlockPos neighborPos = source.relative(direction);
+                if (plannedSources.contains(neighborPos)) continue;
+                if (!loaded(level, neighborPos)) {
+                    // Mushrooms have no horizontal support or attachment. An
+                    // absent neighboring chunk cannot invalidate moving one.
+                    if (mushroomSource) continue;
+                    return false;
+                }
+                BlockState neighbor = level.getBlockState(neighborPos);
+                if (!neighbor.isAir() && !neighbor.isCollisionShapeFullBlock(level, neighborPos)) {
+                    // Chests stand independently and do not depend on a side
+                    // support. Their partial collision shape must not pin nearby
+                    // terrain or objects in place.
+                    if (neighbor.getBlock() instanceof ChestBlock) continue;
+                    // A neighboring plant cannot veto the whole terrain column
+                    // when its support remains untouched. Hold the transaction
+                    // only when it would remove that support or invalidate a
+                    // block entity / already unsupported state.
+                    if (neighbor.hasBlockEntity() || plannedSources.contains(neighborPos.below())
+                            || !neighbor.canSurvive(level, neighborPos)) return false;
+                }
             }
         }
         return true;
+    }
+
+    private static void updateMovedBlockNeighbors(ServerLevel level, BlockPos pos, Block sourceBlock) {
+        if (sourceBlock != Blocks.RED_MUSHROOM && sourceBlock != Blocks.BROWN_MUSHROOM) {
+            level.updateNeighborsAt(pos, sourceBlock);
+            return;
+        }
+
+        // ServerLevel's vanilla updateNeighborsAt schedules callbacks that read
+        // every adjacent position with Level.getBlockState, which can load an
+        // absent chunk. Mushroom movement needs no generated neighbors, so
+        // notify observers and other blocks only in already loaded chunks.
+        for (Direction direction : net.minecraft.world.level.redstone.NeighborUpdater.UPDATE_ORDER) {
+            BlockPos neighborPos = pos.relative(direction);
+            LevelChunk neighborChunk = level.getChunkSource().getChunkNow(
+                    neighborPos.getX() >> 4, neighborPos.getZ() >> 4);
+            if (neighborChunk == null) continue;
+            BlockState neighbor = neighborChunk.getBlockState(neighborPos);
+            level.neighborChanged(neighbor, neighborPos, sourceBlock, null, false);
+        }
     }
 
     private static List<Entity> entitiesToLift(ServerLevel level, List<BlockMove> moves, BlockPos first) {

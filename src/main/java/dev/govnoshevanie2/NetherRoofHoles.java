@@ -105,6 +105,16 @@ public final class NetherRoofHoles {
         queueChunk(level, chunk);
     }
 
+    /** Retry only the startup window's already loaded center after neighbors arrive. */
+    static void retryStartupChunk(ServerLevel level, LevelChunk chunk) {
+        var retry = RETRY.get(level);
+        long key = chunk.getPos().pack();
+        if (retry == null || !retry.remove(key)) return;
+        if (retry.isEmpty()) RETRY.remove(level);
+        PENDING.computeIfAbsent(level, ignored -> new java.util.LinkedHashMap<>())
+                .computeIfAbsent(key, ignored -> new Fill(chunk));
+    }
+
     static boolean roofTerrainProcessed(LevelChunk chunk) {
         return Boolean.TRUE.equals(((AttachmentTarget) chunk).getAttached(PROCESSED_V4));
     }

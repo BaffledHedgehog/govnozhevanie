@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Nether level exists",
+    "fixture uses reported source and east-neighbor chunk coordinates",
+    "both border chunks are fully loaded before applying the visibility mask",
+    "reported brown-mushroom column contains no pre-existing block entity",
+    "bounded source chunk has a clear red-mushroom fixture column",
+    "bounded source chunk has a clear chest fixture column",
+    "mushroom and chest fixture cells have no pre-existing block entities",
+    "native chest block entity created at hidden border",
+    "production loaded checks encountered the hidden east neighbor for both mushrooms and chest",
+    "red mushroom at the border moves up exactly one block",
+    "brown mushroom at (-305,128,10960) moves up exactly one block",
+    "masked lower wave returns both mushrooms one block without drops",
+    "inventory chest at the same hidden border still vetoes movement and preserves contents",
+    "mushroom movement creates no item drops",
+    "masked movement leaves both already-loaded chunk objects intact",
+    "both chunks remain force-loaded throughout the bounded transaction",
+    "movement made no getChunk(..., true) chunk creation request for the masked neighbor",
+    "masked neighbor observations: getChunkNow=13, getChunk(..., false) read-only calls=23",
+    "read-only getChunk calls returned unavailable; create=true requests=0",
+    "read-only getChunk caller: net.minecraft.world.level.Level#getChunk <- net.minecraft.world.level.Level#lithium$getLoadedExistingBlockEntity <- net.caffeinemc.mods.lithium.common.hopper.HopperHelper#updateHopperOnUpdateSuppression <- net.minecraft.world.level.Level#handler$dng000$lithium$updateHopperOnUpdateSuppression <- net.minecraft.world.level.Level#setBlock <- net.minecraft.world.level.LevelWriter#setBlock <- dev.govnoshevanie2.NetherRoofDisplacement#raise <- dev.govnoshevanie2.NetherRoofDisplacement#raise",
+    "read-only getChunk caller: net.minecraft.world.level.Level#getChunk <- net.minecraft.world.level.Level#lithium$getLoadedExistingBlockEntity <- net.caffeinemc.mods.lithium.common.hopper.HopperHelper#updateHopperOnUpdateSuppression <- net.minecraft.world.level.Level#handler$dng000$lithium$updateHopperOnUpdateSuppression <- net.minecraft.world.level.Level#setBlock <- net.minecraft.world.level.LevelWriter#setBlock <- dev.govnoshevanie2.NetherRoofDisplacement#raise <- dev.govnoshevanie2.NetherRoofDisplacement#raise"
+  ],
+  "hidden_get_chunk_now_calls": 13,
+  "hidden_get_chunk_calls": 23,
+  "hidden_create_requests": 0,
+  "readonly_get_chunk_callers": [
+    "net.minecraft.world.level.Level#getChunk <- net.minecraft.world.level.Level#lithium$getLoadedExistingBlockEntity <- net.caffeinemc.mods.lithium.common.hopper.HopperHelper#updateHopperOnUpdateSuppression <- net.minecraft.world.level.Level#handler$dng000$lithium$updateHopperOnUpdateSuppression <- net.minecraft.world.level.Level#setBlock <- net.minecraft.world.level.LevelWriter#setBlock <- dev.govnoshevanie2.NetherRoofDisplacement#raise <- dev.govnoshevanie2.NetherRoofDisplacement#raise",
+    "net.minecraft.world.level.Level#getChunk <- net.minecraft.world.level.Level#lithium$getLoadedExistingBlockEntity <- net.caffeinemc.mods.lithium.common.hopper.HopperHelper#updateHopperOnUpdateSuppression <- net.minecraft.world.level.Level#handler$dng000$lithium$updateHopperOnUpdateSuppression <- net.minecraft.world.level.Level#setBlock <- net.minecraft.world.level.LevelWriter#setBlock <- dev.govnoshevanie2.NetherRoofDisplacement#raise <- dev.govnoshevanie2.NetherRoofDisplacement#raise"
+  ],
+  "diagnostics": [
+    "red before: source=Block{minecraft:red_mushroom} target=Block{minecraft:air} support=Block{minecraft:bedrock} light=0 supportLightExempt=false sourceCanSurvive=true targetCanSurvive=false",
+    "red after raise=true: source=Block{minecraft:bedrock} target=Block{minecraft:red_mushroom} targetCanSurvive=true; down=true",
+    "brown before: source=Block{minecraft:brown_mushroom} target=Block{minecraft:air} support=Block{minecraft:bedrock} light=1 supportLightExempt=false sourceCanSurvive=true targetCanSurvive=false",
+    "brown after raise=true: source=Block{minecraft:bedrock} target=Block{minecraft:brown_mushroom} targetCanSurvive=true; down=true",
+    "chest raise=false: state=Block{minecraft:chest}[facing=north,type=single,waterlogged=false] BE=net.minecraft.world.level.block.entity.ChestBlockEntity@6e1b4e6b"
+  ],
+  "tested_mod_sha256": "e5f8b4cc426e2d08c16a1fe9d987bce3b8d8c424458a1b8a40a9b9abe8abae14",
+  "world_and_ledger_saved": true
+}
