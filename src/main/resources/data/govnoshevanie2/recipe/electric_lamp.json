@@ -5,7 +5,7 @@
   "key": {
     "1": "govnoshevanie2:simple_chip",
     "2": "minecraft:glass_pane",
-    "3": "minecraft:copper_ingot"
+    "3": "minecraft:redstone_lamp"
   },
   "result": {"id": "govnoshevanie2:electric_lamp"}
 }

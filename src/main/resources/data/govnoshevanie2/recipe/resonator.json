@@ -1,6 +1,6 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "redstone",
+  "category": "equipment",
   "pattern": ["232", "212", " 1 "],
   "key": {
     "1": "minecraft:iron_ingot",
