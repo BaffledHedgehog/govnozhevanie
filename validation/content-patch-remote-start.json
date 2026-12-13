@@ -1,0 +1,20 @@
+{
+  "status": "PREPARING",
+  "jar_sha256": "e80f67adf563acc56e06b639c733acc199df73d8dcb1f3810c073a0a727bb54a",
+  "world_and_ledger_saved_before_replacement": true,
+  "previous_jar_backup_outside_mods": true,
+  "started_at_utc": "2026-12-13T00:00:33.194740+00:00",
+  "initial_startup_failure": "Prewarm waited for FULL delivery before ticking; fixed explicit chunk load, queue draining and saved-attachment skip",
+  "retry_at_utc": "2026-12-13T00:39:35.505862+00:00",
+  "startup_fixes": [
+    "explicit FULL load and chunk task pumping",
+    "processed chunk NBT fast path",
+    "ignore status/load callbacks after their window is released"
+  ],
+  "rollback_jar_sha256": "5bfd9cc387d4eb1f6efb695e98dab5581ddb4a177e6f8274a3ca09c6233d27f1",
+  "progress_log": "[03:55:19] [Server thread/INFO]: Nether roof startup prewarm: region 20/744, slot 933, chunk [-27, 93], stage roof-retry",
+  "region": 20,
+  "region_total": 744,
+  "slot": 933,
+  "checked_at_utc": "2026-12-13T00:55:13.960531+00:00"
+}
