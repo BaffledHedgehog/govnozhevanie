@@ -15,6 +15,16 @@ const int DAY_SKY_RED = 229;
 const int NIGHT_SKY_RED = 230;
 const int END_SKY_RED = 228;
 bool bodyDepth(float depth) { return (floatBitsToUint(depth) & 0xfffe0000u) == 0x33d60000u; }
+vec4 atlasTexel(int row, vec2 uv);
+vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase, bool celestialBodies);
+
+float bodyContribution(float depth) {
+    uint payload = floatBitsToUint(depth);
+    vec2 uv = vec2(float((payload >> 9) & 255u),float((payload >> 1) & 255u))/255.0;
+    int moonPhase = int(round(texelFetch(PhantomStateSampler,ivec2(1,0),0).b*255.0)) & 7;
+    vec4 body = atlasTexel((payload & 1u)==0u ? 0 : 1+moonPhase,uv);
+    return max(body.r,max(body.g,body.b))*body.a;
+}
 
 int redTag(vec4 color) { return int(round(color.r * 255.0)); }
 int alphaByte(vec4 color) { return int(round(color.a * 255.0)); }
@@ -43,14 +53,16 @@ vec2 proxyCorner(int index, ivec2 size) {
     uvec3 data = uvec3(round(texelFetch(PhantomStateSampler, ivec2(index + 2, 0), 0).rgb * 255.0));
     return vec2((data.r << 4) | (data.g >> 4), ((data.g & 15u) << 8) | data.b) / 4095.0 * vec2(size);
 }
+// Reuse the decoded projection throughout this fragment's neighbor checks.
+vec2 outlineCorners[8];
 bool proxyOutline(ivec2 pixel, ivec2 size) {
     vec2 p = vec2(pixel) + 0.5;
     for (int a = 0; a < 8; ++a) {
-        vec2 start = proxyCorner(a, size);
+        vec2 start = outlineCorners[a];
         for (int axis = 0; axis < 3; ++axis) {
             int b = a ^ (1 << axis);
             if (b < a) continue;
-            vec2 delta = proxyCorner(b, size) - start;
+            vec2 delta = outlineCorners[b] - start;
             float t = clamp(dot(p - start, delta) / max(dot(delta, delta), 0.001), 0.0, 1.0);
             if (length(p - start - t * delta) < 2.5) return true;
         }
@@ -68,7 +80,10 @@ bool privateMarker(vec4 color, ivec2 pixel, ivec2 size, bool validRow) {
             && int(round(color.g * 255.0)) < 7) return true;
     if (validRow && outlineActive() && inOutlineRow(pixel, size)) return true;
     if (environmentReady() && inEnvironmentRows(pixel, size)) return true;
-    if (bodyDepth(texelFetch(DepthSampler, pixel, 0).r)) return true;
+    float depth = texelFetch(DepthSampler,pixel,0).r;
+    // The transparent glyph's blank border retains valid native sky samples,
+    // even when zoom makes the glyph cover the entire screen row.
+    if (bodyDepth(depth) && bodyContribution(depth) > 2.0/255.0) return true;
     return (tag == DAY_SKY_RED || tag == NIGHT_SKY_RED || tag == END_SKY_RED) && alphaByte(color) == 253;
 }
 
@@ -91,7 +106,8 @@ vec3 skyBackground(ivec2 pixel, ivec2 size, bool validRow, float dayPhase) {
     for (int i = 0; i < 32; ++i) {
         int x = clamp((i * 2 + 1) * size.x / 64, 0, size.x - 1);
         ivec2 p = ivec2(x, pixel.y);
-        if (texelFetch(DepthSampler, p, 0).r > 0.0) continue;
+        float sampleDepth = texelFetch(DepthSampler,p,0).r;
+        if (sampleDepth > 0.0 && !bodyDepth(sampleDepth)) continue;
         vec4 sampleColor = texelFetch(SceneSampler, p, 0);
         if (privateMarker(sampleColor, p, size, validRow)) continue;
         float luma = dot(sampleColor.rgb, vec3(0.2126, 0.7152, 0.0722));
@@ -100,7 +116,8 @@ vec3 skyBackground(ivec2 pixel, ivec2 size, bool validRow, float dayPhase) {
         for (int side = -1; side <= 1; side += 2) {
             ivec2 neighbor = clamp(p + ivec2(side, 0), ivec2(0), size - ivec2(1));
             vec4 value = texelFetch(SceneSampler, neighbor, 0);
-            if (texelFetch(DepthSampler, neighbor, 0).r == 0.0 && !privateMarker(value, neighbor, size, validRow))
+            float neighborDepth = texelFetch(DepthSampler,neighbor,0).r;
+            if ((neighborDepth == 0.0 || bodyDepth(neighborDepth)) && !privateMarker(value, neighbor, size, validRow))
                 cleanColor = min(cleanColor, value.rgb);
         }
         float weight = 1.0 / pow(1.0 + abs(float(x - pixel.x)) / 24.0, 4.0);
@@ -115,17 +132,11 @@ vec3 skyBackground(ivec2 pixel, ivec2 size, bool validRow, float dayPhase) {
             else if (rightFar.w < 0.0 || float(x) < rightFar.w) rightFar = candidate;
         }
     }
-    if (leftFar.w >= 0.0 && rightFar.w >= 0.0) {
-        vec4 samples[4] = vec4[4](leftFar, leftNear, rightNear, rightFar);
-        vec3 curve = vec3(0.0);
-        for (int i = 0; i < 4; ++i) {
-            float coefficient = 1.0;
-            for (int j = 0; j < 4; ++j) if (j != i)
-                coefficient *= (float(pixel.x) - samples[clamp(j,0,3)].w)
-                    / (samples[clamp(i,0,3)].w - samples[clamp(j,0,3)].w);
-            curve += samples[clamp(i,0,3)].rgb * coefficient;
-        }
-        return clamp(curve, vec3(0.0), vec3(1.0));
+    if (leftNear.w >= 0.0 && rightNear.w >= 0.0) {
+        // Convex interpolation cannot overshoot into black during zoom or
+        // while the body crosses a sunrise/cloud boundary.
+        float t = clamp((float(pixel.x)-leftNear.w)/max(rightNear.w-leftNear.w,1.0),0.0,1.0);
+        return mix(leftNear.rgb,rightNear.rgb,t);
     }
     if (totalWeight > 0.0) return sum / totalWeight;
     for (int radius = 1; radius <= size.x / 2; radius *= 2) {
@@ -139,7 +150,73 @@ vec3 skyBackground(ivec2 pixel, ivec2 size, bool validRow, float dayPhase) {
     }
     // Closed rooms contain no depth-zero sky pixels; never leak the sentinel
     // marker color into the output in that case.
-    return fallbackSky(dayPhase, float(pixel.y) / float(size.y));
+    // At strong zoom the body can cover every row sample. Use the actual
+    // native environment and camera ray, rather than a generic night gradient.
+    return environmentReady() ? nativeSkyCube(dayPhase>=0.5,pixel,size,dayPhase,false)
+            : fallbackSky(dayPhase,float(pixel.y)/float(size.y));
+}
+
+vec3 localOutlineScene(ivec2 pixel, ivec2 size, bool validRow, float dayPhase, out float minimumLuma) {
+    // The target outline covers only a narrow line. Recover it from nearby
+    // unmasked scene pixels, retaining native weather and celestial glow rather
+    // than painting a distant-row sky estimate across the proxy's box edges.
+    const ivec2 directions[8] = ivec2[8](ivec2(-1,0),ivec2(1,0),ivec2(0,-1),ivec2(0,1),
+            ivec2(-1,-1),ivec2(1,-1),ivec2(-1,1),ivec2(1,1));
+    float sourceDepth = texelFetch(DepthSampler,pixel,0).r;
+    bool sky = sourceDepth == 0.0 || bodyDepth(sourceDepth);
+    minimumLuma = 1.0;
+    for (int radius = 3; radius <= 9; radius += 2) {
+        vec3 sum = vec3(0); float weight = 0.0;
+        for (int index = 0; index < 8; ++index) {
+            ivec2 p = clamp(pixel + directions[index] * radius, ivec2(0), size - 1);
+            if (proxyOutline(p,size) || inControlRow(p,size) || inOutlineRow(p,size)
+                    || inEnvironmentRows(p,size)) continue;
+            float depth = texelFetch(DepthSampler,p,0).r;
+            if (sky ? depth != 0.0 && !bodyDepth(depth)
+                    : depth == 0.0 || bodyDepth(depth) || abs(depth-sourceDepth) > max(0.00001,sourceDepth*0.2)) continue;
+            float w = index < 4 ? 1.0 : 0.70710678;
+            vec3 neighbor = texelFetch(SceneSampler,p,0).rgb;
+            minimumLuma = min(minimumLuma,dot(neighbor,vec3(0.2126,0.7152,0.0722)));
+            sum += neighbor * w; weight += w;
+        }
+        if (weight > 0.0) return sum / weight;
+    }
+    vec3 fallback = sky ? skyBackground(pixel,size,validRow,dayPhase) : texelFetch(SceneSampler,pixel,0).rgb;
+    minimumLuma = dot(fallback,vec3(0.2126,0.7152,0.0722));
+    return fallback;
+}
+
+vec3 localOutlineScene(ivec2 pixel, ivec2 size, bool validRow, float dayPhase) {
+    float minimumLuma;
+    return localOutlineScene(pixel,size,validRow,dayPhase,minimumLuma);
+}
+
+bool nativeOutlinePixel(ivec2 pixel, ivec2 size, vec3 original, vec3 restored, float minimumLuma) {
+    float expected = dot(restored,vec3(0.2126,0.7152,0.0722));
+    float actual = dot(original,vec3(0.2126,0.7152,0.0722));
+    float ratio = actual / max(expected,0.0001);
+    // A stale proxy projection alone is never permission to paint the scene.
+    // Require the native translucent black line's actual darkening as well.
+    if (minimumLuma-actual <= 0.004 || ratio >= 0.9
+            || any(greaterThanEqual(abs(original-restored*ratio),vec3(0.035)))) return false;
+    // The Moon's smooth glow is also darker than some distant samples. A real
+    // selection line is a narrow dark stripe with brighter pixels on both sides.
+    const ivec2 axes[4] = ivec2[4](ivec2(1,0),ivec2(0,1),ivec2(1,1),ivec2(1,-1));
+    for (int radius = 1; radius <= 2; ++radius) for (int axis = 0; axis < 4; ++axis) {
+        bool stripe = true;
+        ivec2 tangent = ivec2(-axes[axis].y,axes[axis].x);
+        for (int along = -1; along <= 1; ++along) {
+            ivec2 center = clamp(pixel+tangent*along,ivec2(0),size-1);
+            vec3 c = texelFetch(SceneSampler,center,0).rgb;
+            vec3 a = texelFetch(SceneSampler,clamp(center+axes[axis]*radius,ivec2(0),size-1),0).rgb;
+            vec3 b = texelFetch(SceneSampler,clamp(center-axes[axis]*radius,ivec2(0),size-1),0).rgb;
+            float side = min(dot(a,vec3(0.2126,0.7152,0.0722)),dot(b,vec3(0.2126,0.7152,0.0722)));
+            if (side-dot(c,vec3(0.2126,0.7152,0.0722)) <= 0.004) { stripe=false; break; }
+        }
+        // Isolated star edges and quantized Moon-glow steps are not lines.
+        if (stripe) return true;
+    }
+    return false;
 }
 
 vec4 atlasTexel(int row, vec2 uv) {
@@ -206,7 +283,7 @@ float sunriseCoverage(vec3 ray,float angle,float opacity) {
     }
     return 0.0;
 }
-vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase) {
+vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase, bool celestialBodies) {
     if (!environmentReady()) return fallbackSky(night?0.75:0.25,float(pixel.y)/float(size.y));
     int base = (night == (phase>=0.5)) ? 0 : 20;
     vec3 ray = cameraRay((vec2(pixel)+0.5)/vec2(size));
@@ -241,7 +318,7 @@ vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase) {
     float stars=texture(StarsSampler,starUv).a;
     float brightness=float(skyByte(base+16))/255.0*rainBrightness;
     result+=vec3(stars*brightness*brightness);
-    for(int body=0;body<2;++body) {
+    for(int body=0;celestialBodies && body<2;++body) {
         float angle=body==0?sunAngle:moonAngle;
         vec3 direction=vec3(-sin(angle),cos(angle),0),vertical=vec3(cos(angle),sin(angle),0);
         float facing=dot(ray,direction),radius=body==0?0.30:0.20;
@@ -253,6 +330,10 @@ vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase) {
         result+=sprite.rgb*sprite.a*rainBrightness;
     }
     return clamp(result,0.0,1.0);
+}
+
+vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase) {
+    return nativeSkyCube(night,pixel,size,phase,true);
 }
 
 // Match SkyRenderer.buildEndSky: six rotated y=-100 quads, UV 0..16,
@@ -276,6 +357,7 @@ void main() {
     ivec2 pixel = clamp(ivec2(gl_FragCoord.xy), ivec2(0), size - ivec2(1));
     vec4 scene = texelFetch(SceneSampler, pixel, 0);
     float recoveredBodyDepth = -1.0;
+    bool reconstructBodyScene = false;
     int tag = redTag(scene);
     vec4 state0 = texelFetch(PhantomStateSampler, ivec2(0, 0), 0);
     vec4 state1 = texelFetch(PhantomStateSampler, ivec2(1, 0), 0);
@@ -291,14 +373,21 @@ void main() {
     int moonPhase = moonData & 7;
 
     bool outline = validRow && outlineActive();
-    bool maskedOutline = outline && (inOutlineRow(pixel, size) || proxyOutline(pixel, size));
+    if (outline) for (int corner = 0; corner < 8; ++corner)
+        outlineCorners[corner] = proxyCorner(corner,size);
+    bool dataPixel = inControlRow(pixel,size) || inOutlineRow(pixel,size) || inEnvironmentRows(pixel,size);
+    bool projectedOutline = outline && !dataPixel && proxyOutline(pixel,size);
+    float outlineMinimumLuma = 0.0;
+    vec3 outlineScene = projectedOutline ? localOutlineScene(pixel,size,validRow,dayPhase,outlineMinimumLuma) : scene.rgb;
+    bool maskedOutline = outline && (inOutlineRow(pixel,size)
+            || projectedOutline && nativeOutlinePixel(pixel,size,scene.rgb,outlineScene,outlineMinimumLuma));
     if (maskedOutline && bodyDepth(texelFetch(DepthSampler, pixel, 0).r)) {
         // The native selection line does not write depth. Recover the celestial
         // payload beneath it and let the normal body/crack branch render it.
-        scene.rgb = vec3(1.0, 2.0, 3.0) / 255.0;
+        reconstructBodyScene = true;
     } else if (maskedOutline) {
         float currentDepth = texelFetch(DepthSampler, pixel, 0).r;
-        if (currentDepth == 0.0) fragColor = vec4(skyBackground(pixel, size, validRow, dayPhase), scene.a);
+        if (currentDepth == 0.0) fragColor = vec4(localOutlineScene(pixel, size, validRow, dayPhase), scene.a);
         else {
             // Only reconstruct the narrow edges of the private, collision-free
             // mining target. Never suppress outlines on real blocks.
@@ -320,7 +409,7 @@ void main() {
             if (bodyCount > 0.0) {
                 uvec2 uv = uvec2(round(bodyUvSum / bodyCount));
                 recoveredBodyDepth = uintBitsToFloat(0x33d60000u | (uv.x << 9) | (uv.y << 1) | bodyKind);
-                scene.rgb = vec3(1.0, 2.0, 3.0) / 255.0;
+                reconstructBodyScene = true;
             } else {
                 fragColor = vec4(count > 0.0 ? sum / count : scene.rgb, scene.a);
                 return;
@@ -351,8 +440,9 @@ void main() {
     }
 
     float depth = recoveredBodyDepth >= 0.0 ? recoveredBodyDepth : texelFetch(DepthSampler, pixel, 0).r;
-    bool bodyMarker = bodyDepth(depth)
-            && all(lessThan(abs(scene.rgb - vec3(1.0, 2.0, 3.0) / 255.0), vec3(0.5 / 255.0)));
+    // Rain and post effects may alter color while the exact depth payload is
+    // intact. It must not depend on a scene RGB sentinel surviving composition.
+    bool bodyMarker = bodyDepth(depth);
     if (bodyMarker) {
         if (!validRow) {
             fragColor = scene;
@@ -367,18 +457,25 @@ void main() {
             return;
         }
         vec2 uv = vec2(float((packedBody >> 9) & 255u), float((packedBody >> 1) & 255u)) / 255.0;
-        vec3 background = skyBackground(pixel, size, validRow, dayPhase);
-        if (hidden) {
-            fragColor = vec4(background, scene.a);
-            return;
-        }
+        float rainBrightness = environmentReady() ? float(skyByte(40)) / 255.0 : 1.0;
         int bodyRow = sun ? 0 : 1 + moonPhase;
         vec4 body = atlasTexel(bodyRow, uv);
-        vec3 celestialColor = clamp(background + body.rgb * body.a, 0.0, 1.0);
+        if (hidden) {
+            float contribution = max(body.r,max(body.g,body.b))*body.a*rainBrightness;
+            if (contribution <= 0.0) {
+                fragColor = vec4(reconstructBodyScene ? localOutlineScene(pixel,size,validRow,dayPhase) : scene.rgb,scene.a);
+                return;
+            }
+            vec3 background = skyBackground(pixel, size, validRow, dayPhase);
+            fragColor = vec4(mix(scene.rgb,background,smoothstep(0.0,0.01,contribution)), scene.a);
+            return;
+        }
+        vec3 celestialColor = scene.rgb;
+        if (reconstructBodyScene) celestialColor = localOutlineScene(pixel,size,validRow,dayPhase);
         if (minedKind == expectedKind && all(greaterThanEqual(uv,vec2(0.375))) && all(lessThan(uv,vec2(0.625)))) {
             vec4 crack = atlasTexel(9 + stage, (uv-vec2(0.375))*4.0);
             if (crack.a >= 0.1) {
-                float bodyOpacity = max(body.r, max(body.g, body.b)) * body.a;
+                float bodyOpacity = max(body.r, max(body.g, body.b)) * body.a * rainBrightness;
                 if (sun) {
                     celestialColor = mix(celestialColor, clamp(2.0 * crack.rgb * celestialColor, 0.0, 1.0), bodyOpacity);
                 } else {

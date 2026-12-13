@@ -1,0 +1,23 @@
+{
+  "status": "EXPECTED_FAILURE",
+  "scenario": {
+    "rain": true,
+    "night_vision": true,
+    "renderer": "Sodium"
+  },
+  "tested_mod_sha256": "e532980b1de1870daa30b59c05548a1d99ad7dfccaf45246b341612ca4a62a26",
+  "weather_hidden_body_white_pixels": {
+    "sun": {
+      "before": 0,
+      "during": 493,
+      "after": 0
+    },
+    "moon": {
+      "before": 0,
+      "during": 46,
+      "after": 0
+    }
+  },
+  "failure": "native weather-hidden celestial body is painted opaque during mining",
+  "native_client_input_and_cleanup_passed": true
+}

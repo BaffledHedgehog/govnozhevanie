@@ -58,6 +58,16 @@ vec4 calculateFinalColor(vec4 color) {
 }
 #endif
 
+float linkCoreIntegral(float coordinate) {
+    // Integral of a fixed physical core: flat center, then a linear falloff.
+    // Its pixel average retains energy when the ray becomes subpixel, without
+    // enforcing a minimum screen-space diameter or drawing parallel ribbons.
+    float x = abs(coordinate);
+    float inner = 0.12, outer = 0.32;
+    float tail = clamp(x - inner, 0.0, outer - inner);
+    return sign(coordinate) * (min(x, inner) + tail - tail * tail / (2.0 * (outer - inner)));
+}
+
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
     if (all(equal(laserParameters, ivec3(97, 137, 231)))
@@ -85,6 +95,8 @@ void main() {
     float widthCodeMax = float(max(laserParameters.g, laserParameters.b));
     vec2 endpointWidths = exp2((vec2(laserParameters.gb) - widthCodeMax) / 16.0);
     float planeWidth = encodedBeam ? mix(endpointWidths.x, endpointWidths.y, clamp(laserPlaneCoord.x, 0.0, 1.0)) : 1.0;
+    bool perspectiveLink = laserParameters.r == 251 || laserParameters.r == 249;
+    if (perspectiveLink) planeWidth = exp2(float(laserParameters.g - laserParameters.b) / 16.0);
     if (laserParameters.r == 252) planeWidth *= 0.25;
     float beamAcross = laserPlaneCoord.y / max(planeWidth, 0.00001);
     // Evaluate the analytic profile's derivative before material-dependent control flow.
@@ -166,11 +178,16 @@ void main() {
         // The narrow barrel profile needs the widened proxy's coverage for
         // derivative antialiasing; clipping it to its subpixel physical width
         // first creates dashed lines under oblique views.
-        if (!linkedBarrelLaser && abs(beamAcross) > 1.0) discard;
+        if (!linkedBarrelLaser && !perspectiveLink && abs(beamAcross) > 1.0) discard;
         // A single, shader-drawn centerline. No radial pattern lives in the texture.
         float inner = max(0.12, beamFootprint * 0.55);
         float outer = max(0.32, inner + beamFootprint * 0.35);
         laserCore = 1.0 - smoothstep(inner, outer, abs(beamAcross));
+        if (perspectiveLink) {
+            float footprint = max(beamFootprint, 0.00001);
+            laserCore = clamp((linkCoreIntegral(beamAcross + footprint * 0.5)
+                    - linkCoreIntegral(beamAcross - footprint * 0.5)) / footprint, 0.0, 1.0);
+        }
         // The colored light lives in the smooth screen-blended halo. Keeping an
         // opaque colored ribbon outside the hot core made the ray look solid.
         if (laserCore < 0.5 / 255.0) discard;

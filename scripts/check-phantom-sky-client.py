@@ -5,6 +5,7 @@ import hashlib
 import json
 import shutil
 import socket
+import statistics
 import subprocess
 import sys
 import time
@@ -24,6 +25,13 @@ SODIUM = "--sodium" in sys.argv or NVIDIUM
 RENDERER = "Nvidium" if NVIDIUM else "Sodium" if SODIUM else "vanilla"
 DIAGNOSE_SKY = "--diagnose-sky" in sys.argv
 ORDINARY_SKY_ONLY = "--ordinary-sky-only" in sys.argv or DIAGNOSE_SKY
+TEST_RAIN = "--rain" in sys.argv
+TEST_NIGHT_VISION = "--night-vision" in sys.argv
+LABEL = None
+if "--label" in sys.argv:
+    LABEL = sys.argv[sys.argv.index("--label") + 1]
+    if not LABEL or any(character not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for character in LABEL):
+        raise ValueError("--label must contain only letters, numbers, hyphens or underscores")
 REPORT = ROOT / ("validation/phantom-sky-sky-diagnostic-sodium.json" if DIAGNOSE_SKY and SODIUM else
                  "validation/phantom-sky-sky-diagnostic.json" if DIAGNOSE_SKY else
                  "validation/phantom-sky-ordinary-sky-sodium.json" if ORDINARY_SKY_ONLY and SODIUM else
@@ -32,6 +40,8 @@ REPORT = ROOT / ("validation/phantom-sky-sky-diagnostic-sodium.json" if DIAGNOSE
 FIXTURE_ID = "phantom_sky_visual_fixture"
 if NVIDIUM:
     REPORT = REPORT.with_name(REPORT.name.replace("-sodium", "-nvidium"))
+if LABEL:
+    REPORT = REPORT.with_name(REPORT.stem + "-" + LABEL + REPORT.suffix)
 CLIENT_ID = "phantom_sky_visual_client"
 
 helper = {"__file__": str(W / "run_scanner_map_render.py")}
@@ -145,6 +155,7 @@ else:
     capture_names = (
         "phantom-data-row-before.png", "phantom-data-row-after.png",
         "phantom-sky-marker-safety.png", "phantom-sun-before.png", "phantom-sun-during.png",
+        "phantom-sun-mining-before.png", "phantom-sun-mining-after.png",
         "phantom-sun-after.png", "phantom-sun-return-night.png", "phantom-moon-before.png",
         "phantom-moon-start.png", "phantom-moon-during.png", "phantom-moon-after.png", "phantom-moon-return-day.png",
     )
@@ -175,6 +186,9 @@ try:
         server = subprocess.Popen([
             str(J / "java.exe"), "-Xms256m", "-Xmx2G", "-XX:ActiveProcessorCount=2",
             "-Dgv2.phantomSkyWork=" + str(WORK),
+            *( ["-Dgv2.phantomSkyRain=true"] if TEST_RAIN else []),
+            *( ["-Dgv2.phantomSkyNightVision=true"] if TEST_NIGHT_VISION else []),
+            *( ["-Dgv2.phantomSkyLabel=" + LABEL] if LABEL else []),
             *( ["-Dgv2.phantomSkyOrdinaryOnly=true"] if ORDINARY_SKY_ONLY else []),
             *( ["-Dgv2.phantomSkyOrdinarySunOnly=true"] if DIAGNOSE_SKY else []),
             "-Dfabric.addMods=" + str(fixture),
@@ -222,7 +236,9 @@ try:
         image = client_game / "screenshots" / name
         if not image.exists() or image.stat().st_mtime < started:
             raise RuntimeError(f"missing current framebuffer capture: {image}")
-        destination = ROOT / "validation" / (("nvidium-" if NVIDIUM else "sodium-" if SODIUM else "") + name)
+        validation_dir = ROOT / "validation" / ("phantom-sky-" + LABEL if LABEL else "")
+        validation_dir.mkdir(parents=True, exist_ok=True)
+        destination = validation_dir / (("nvidium-" if NVIDIUM else "sodium-" if SODIUM else "") + name)
         shutil.copyfile(image, destination)
         images[name] = destination.name
 
@@ -303,6 +319,7 @@ try:
                if DIAGNOSE_SKY else {"ordinary_sun_preserved": visual_pass}),
             "mode": "ordinary_sky_diagnostic" if DIAGNOSE_SKY else "ordinary_sky_only",
             "renderer": RENDERER,
+            "scenario": {"label": LABEL, "rain": TEST_RAIN, "night_vision": TEST_NIGHT_VISION},
             "tested_mod_sha256": hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest(),
             "tested_pack_sha256": hashlib.sha256((S / "polymer/resource_pack.zip").read_bytes()).hexdigest(),
             "server_fixture": server_result,
@@ -344,8 +361,31 @@ try:
                      "reserved_pixels": 73, "verified_control_pixels": 7,
                      "verified_environment_pixels": 48, "visible_data_pixels_after_post": len(visible_data)}
 
+    mining_input = Image.open(client_game / "screenshots" / "phantom-sun-mining-before.png").convert("RGB")
+    mining_output = Image.open(client_game / "screenshots" / "phantom-sun-mining-after.png").convert("RGB")
+    cx, cy = mining_input.width // 2, mining_input.height // 2
+    checked_pixels = changed_pixels = 0
+    for y in range(mining_input.height):
+        for x in range(mining_input.width):
+            if abs(x - cx) < 80 and abs(y - cy) < 80:
+                continue
+            if y == mining_input.height - 1 and x < 73:
+                continue
+            checked_pixels += 1
+            changed_pixels += mining_input.getpixel((x, y)) != mining_output.getpixel((x, y))
+    if changed_pixels:
+        raise AssertionError(f"celestial post processing changed {changed_pixels} unrelated scene pixels")
+    scene_preservation = {"checked_pixels": checked_pixels, "changed_pixels": changed_pixels}
+
     visibility = {}
     for body, threshold in (("sun", 225), ("moon", 20)):
+        if body == "moon":
+            reference = Image.open(client_game / "screenshots" / "phantom-moon-before.png").convert("RGB")
+            cx, cy = reference.width // 2, reference.height // 2
+            background = [min(reference.getpixel((x, y)))
+                          for y in range(cy - 30, cy + 30) for x in range(cx - 30, cx + 30)
+                          if abs(x - cx) > 20 or abs(y - cy) > 20]
+            threshold = max(20, statistics.median(background) + 25)
         counts = []
         for moment in ("before", "after"):
             frame = Image.open(client_game / "screenshots" / f"phantom-{body}-{moment}.png").convert("RGB")
@@ -354,8 +394,8 @@ try:
                               for y in range(cy - 30, cy + 30) for x in range(cx - 30, cx + 30)
                               if (abs(x - cx) > 5 or abs(y - cy) > 5)
                               and not (cy + 6 <= y <= cy + 18)))
-        visibility[body] = {"before": counts[0], "after": counts[1]}
-        if counts[0] < 30 or counts[1] > max(20, counts[0] // 4):
+        visibility[body] = {"before": counts[0], "after": counts[1], "threshold": threshold}
+        if not TEST_RAIN and (counts[0] < 30 or counts[1] > max(20, counts[0] // 4)):
             raise AssertionError(f"{body} remains visible in framebuffer after mining: {counts}")
 
     moon_frames = {moment: Image.open(client_game / "screenshots" / f"phantom-moon-{moment}.png").convert("L")
@@ -371,21 +411,25 @@ try:
             raise AssertionError("orientation fixture needs a visible asymmetric Moon")
         return [sum(p[axis] * p[2] for p in lit) / weight for axis in (0, 1)]
 
-    moon_centroids = {name: moon_centroid(moon_crops[name]) for name in ("before", "start")}
-    moon_centroid_shift = max(abs(a - b) for a, b in zip(moon_centroids["before"], moon_centroids["start"]))
-    if moon_centroid_shift > 2.0:
-        raise AssertionError(f"Moon mirrors or moves when mining starts: {moon_centroids}")
-    moon_mask = moon_crops["before"].point(lambda value: 255 if value > 80 else 0).filter(ImageFilter.MinFilter(3))
-    dark_veins = sum(moon_mask.getpixel((x, y)) > 0 and moon_crops["during"].getpixel((x, y)) < 30
-                     for y in range(30) for x in range(30))
-    if dark_veins < 4:
-        raise AssertionError(f"Moon cracks lack contrast: only {dark_veins} deep crack pixels")
+    moon_centroids = {}
+    moon_centroid_shift = 0.0
+    dark_veins = 0
+    if not TEST_RAIN:
+        moon_centroids = {name: moon_centroid(moon_crops[name]) for name in ("before", "start")}
+        moon_centroid_shift = max(abs(a - b) for a, b in zip(moon_centroids["before"], moon_centroids["start"]))
+        if moon_centroid_shift > 2.0:
+            raise AssertionError(f"Moon mirrors or moves when mining starts: {moon_centroids}")
+        moon_mask = moon_crops["before"].point(lambda value: 255 if value > 80 else 0).filter(ImageFilter.MinFilter(3))
+        dark_veins = sum(moon_mask.getpixel((x, y)) > 0 and moon_crops["during"].getpixel((x, y)) < 30
+                         for y in range(30) for x in range(30))
+        if dark_veins < 4:
+            raise AssertionError(f"Moon cracks lack contrast: only {dark_veins} deep crack pixels")
 
     mining_frame = Image.open(client_game / "screenshots" / "phantom-sun-during.png").convert("RGB")
     cx, cy = mining_frame.width // 2, mining_frame.height // 2
     outline_pixels = sum(max(mining_frame.getpixel((x, y))) < 45
                          for x in range(cx - 45, cx - 18) for y in range(cy - 45, cy + 45))
-    if outline_pixels:
+    if outline_pixels and not TEST_RAIN:
         raise AssertionError(f"private mining-target outline remains beside the Sun: {outline_pixels} dark pixels")
 
     crack_white = []
@@ -395,13 +439,30 @@ try:
         crack_white.append(sum(min(frame.getpixel((x, y))) > 225
                                for y in range(cy - 12, cy + 12) for x in range(cx - 12, cx + 12)
                                if abs(x - cx) > 5 or abs(y - cy) > 5))
-    if crack_white[0] < 100 or crack_white[1] >= crack_white[0] * 0.9:
+    if not TEST_RAIN and (crack_white[0] < 100 or crack_white[1] >= crack_white[0] * 0.9):
         raise AssertionError(f"mining cracks do not visibly darken the sun: {crack_white}")
+
+    weather_artifacts = {}
+    if TEST_RAIN:
+        for body in ("sun", "moon"):
+            counts = {}
+            for moment in ("before", "during", "after"):
+                frame = Image.open(client_game / "screenshots" / f"phantom-{body}-{moment}.png").convert("RGB")
+                cx, cy = frame.width // 2, frame.height // 2
+                counts[moment] = sum(min(frame.getpixel((x, y))) > 225
+                                     for y in range(cy - 18, cy + 18) for x in range(cx - 18, cx + 18)
+                                     if abs(x - cx) > 5 or abs(y - cy) > 5)
+            # Full rain makes native celestial opacity zero. Mining must not
+            # repaint an opaque body or a bright rectangle; snow noise is allowed.
+            if counts["during"] > max(counts["before"], counts["after"]) + 32:
+                raise AssertionError(f"weather-hidden {body} reappears during mining: {counts}")
+            weather_artifacts[body] = counts
 
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     report = {
         "passed": True,
         "renderer": RENDERER,
+        "scenario": {"label": LABEL, "rain": TEST_RAIN, "night_vision": TEST_NIGHT_VISION},
         "tested_mod_sha256": hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest(),
         "tested_pack_sha256": hashlib.sha256((S / "polymer/resource_pack.zip").read_bytes()).hexdigest(),
         "world_and_player_restored": server_result.get("world_and_player_restored"),
@@ -409,6 +470,8 @@ try:
         "vanilla_client": client_result,
         "framebuffer_screenshots": images,
         "celestial_framebuffer_visibility": visibility,
+        "weather_hidden_body_white_pixels": weather_artifacts,
+        "unrelated_scene_preservation": scene_preservation,
         "sun_crack_white_pixels_before_during": crack_white,
         "sun_private_outline_dark_pixels": outline_pixels,
         "moon_mining_orientation_centroids": moon_centroids,

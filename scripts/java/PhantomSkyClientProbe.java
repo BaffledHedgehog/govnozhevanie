@@ -39,6 +39,7 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
     private Identifier ordinaryOriginalGraph;
     private boolean ordinaryCaptureBegun;
     private boolean dataRowCaptureBegun;
+    private boolean miningPairPending;
     private static final boolean ORDINARY_SKY_DIAGNOSTIC = Boolean.getBoolean("gv2.phantomSkyDiagnostic");
 
     @Override public void onInitializeClient() {
@@ -50,6 +51,13 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
         minecraft = client;
         if (finished) return;
         try {
+            if (miningPairPending && OrdinarySkyFrameCapture.complete()) {
+                Path screenshots = client.gameDirectory.toPath().resolve("screenshots");
+                Files.copy(screenshots.resolve("phantom-sun-mining-after.png"),
+                        screenshots.resolve("phantom-sun-during.png"), StandardCopyOption.REPLACE_EXISTING);
+                captures.add("phantom-sun-during.png");
+                miningPairPending = false; duringCaptured = true; capturing = false;
+            }
             if (++age > 4_800) throw new AssertionError("client timeout phase=" + phase + " age=" + age);
             if (client.player == null || client.level == null) {
                 if (age > 1600)
@@ -250,10 +258,13 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
                     attackTicks++;
                     proxySeen |= clientProxyIsLight(client);
                     if (receivedMiningStage(client) >= 8 && !duringCaptured && !capturing) {
-                        capture("phantom-sun-during.png", () -> duringCaptured = true);
+                        OrdinarySkyFrameCapture.begin("phantom-sun-mining");
+                        miningPairPending = true; capturing = true;
                         return;
                     }
-                    if (attackTicks > 150) throw new AssertionError("native sun attack timed out; proxy_seen=" + proxySeen);
+                    // The initial recipient-only target can arrive after the
+                    // client starts holding attack on a busy test host.
+                    if (attackTicks > 300) throw new AssertionError("native sun attack timed out; proxy_seen=" + proxySeen);
                 }
                 return;
             }
@@ -266,6 +277,7 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
                 if (!duringCaptured) throw new AssertionError("missing sun mining framebuffer capture");
                 if (!proxySeen) throw new AssertionError("vanilla client never observed the level-zero LIGHT proxy");
                 sunAttackTicks = attackTicks;
+                if (sunAttackTicks < 60) throw new AssertionError("Sun mined faster than its original 60 ticks: " + sunAttackTicks);
                 capture("phantom-sun-after.png", () -> {
                     captureStage = 2;
                     writeCommand("sun_after");
@@ -302,7 +314,7 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
                         capture("phantom-moon-during.png", () -> duringCaptured = true);
                         return;
                     }
-                    if (attackTicks > 150) throw new AssertionError("native moon attack timed out; proxy_seen=" + proxySeen);
+                    if (attackTicks > 300) throw new AssertionError("native moon attack timed out; proxy_seen=" + proxySeen);
                 }
                 return;
             }
@@ -315,6 +327,7 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
                 if (!duringCaptured) throw new AssertionError("missing moon mining framebuffer capture");
                 if (!proxySeen) throw new AssertionError("vanilla client never observed the level-zero LIGHT proxy");
                 moonAttackTicks = attackTicks;
+                if (moonAttackTicks < 60) throw new AssertionError("Moon mined faster than its original 60 ticks: " + moonAttackTicks);
                 capture("phantom-moon-after.png", () -> {
                     captureStage = 5;
                     writeCommand("moon_after");

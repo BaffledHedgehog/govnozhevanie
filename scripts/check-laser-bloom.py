@@ -22,6 +22,7 @@ railway_item='--railway-item' in sys.argv or squirtularity_item
 recipe_catalog='--recipe-catalog' in sys.argv
 hell_tower='--hell-tower' in sys.argv
 roof_mobs='--roof-mobs' in sys.argv or hell_tower
+link_perspective='--link-perspective' in sys.argv
 assert label.replace('-','').isalnum()
 cp=(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip('"')
 
@@ -84,6 +85,9 @@ if sensor:
     source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.sensorBeamMaterial=true','-Dgv2.bloomScenes=sensor-near,sensor-oblique,sensor-far,sensor-glass,sensor-covered,sensor-motion,negative',",1)
 if new_materials:
     source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.newBeamMaterials=true','-Dgv2.bloomScenes=material-near,material-oblique,material-far',",1)
+if link_perspective:
+    scenes=','.join(f'perspective-{color}-{distance}' for color in ('red','yellow') for distance in (4,16,64,128))
+    source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomScenes="+scenes+"',",1)
 if '--diagnostic' in sys.argv and not new_materials:source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomScenes=natural,near,seam',",1)
 if hell_tower:source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.hellTowerRender=true',",1)
 client_disabled=[]
@@ -95,6 +99,14 @@ if crater:source=source.replace('renderDistance:4','renderDistance:10').replace(
 source=source.replace("'--width', '960', '--height', '540'", "'--width', '"+os.environ.get('GV2_BLOOM_WIDTH','960')+"', '--height', '"+os.environ.get('GV2_BLOOM_HEIGHT','540')+"'")
 (WORK/'regression-launch.py').write_text(source,encoding='utf-8')
 for name in ('catalog-client-ready','catalog-state.json','catalog-learn','catalog-server-checks.json','railway-item-ready','block-resync-ready','resync-case.json','resync-action.txt','server-result.json','render-client-done','render-cleaned','roof-mobs-client-ready','scene-ready.txt','stage-active.json','roof-access-ready','roof-access-state.json','request.txt','ready.txt','client-result.json','crater-ready.txt','crater-captured.txt','crater-restored.txt','resonator-range-request.txt','resonator-range-active.txt','resonator-range-scene-ready.txt','resonator-range-client-result.json'):(WORK/name).unlink(missing_ok=True)
+if link_perspective:
+    screenshot_dir=WORK/'game/screenshots'
+    if screenshot_dir.exists():
+        for color in ('red','yellow'):
+            for distance in (4,16,64,128):
+                scene=f'perspective-{color}-{distance}'
+                for suffix in ('.png','-raw.png'):
+                    (screenshot_dir/(label+'-'+scene+suffix)).unlink(missing_ok=True)
 with socket.socket() as sock:assert sock.connect_ex(('127.0.0.1',25577))!=0,'Test port busy'
 main=SERVER/'mods/govnoshevanie2-0.1.0.jar';previous=main.read_bytes()
 disabled=['skinrestorer','lss']
@@ -107,7 +119,7 @@ server=None
 try:
     shutil.copyfile(Path(os.environ.get('GV2_BLOOM_SOURCE_JAR',str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar'))),main)
     with (WORK/'regression-server.log').open('w',encoding='utf-8') as log:
-        server_properties=['-Dgv2.newBeamMaterials=true'] if new_materials else ['-Dgv2.sensorBeamMaterial=true'] if sensor else []
+        server_properties=['-Dgv2.newBeamMaterials=true'] if new_materials else ['-Dgv2.sensorBeamMaterial=true'] if sensor else ['-Dgv2.linkPerspective=true'] if link_perspective else []
         if hell_tower:server_properties.append('-Dgv2.hellTowerRender=true')
         if squirtularity_item:server_properties.append('-Dgv2.squirtularityItem=true')
         server=subprocess.Popen([str(JAVA/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2',*server_properties,'-Dgv2.bloomWork='+str(WORK),'-Dfabric.addMods='+str(server_probe),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','nogui'],cwd=SERVER,stdin=subprocess.PIPE,stdout=log,stderr=subprocess.STDOUT,creationflags=0x00004000)
@@ -126,7 +138,84 @@ finally:
         assert server.returncode==0 and 'Successfully drained database queue' in (WORK/'regression-server.log').read_text(encoding='utf-8',errors='replace')
     main.write_bytes(previous)
 print('World and Ledger saved; no test server remains.')
-if recipe_catalog:
+if link_perspective:
+    from PIL import Image
+    distances=(4,16,64,128)
+    expected_scenes={f'perspective-{color}-{distance}' for color in ('red','yellow') for distance in distances}
+    if not expected_scenes.issubset(result):raise AssertionError(f'missing link perspective client scenes: {expected_scenes-set(result)}')
+    scene_widths={}
+    material_mismatches={}
+    peaks={}
+    sample_columns={}
+    halo_deltas={}
+    shots=WORK/'game/screenshots'
+    scale=None
+    for color,code in (('red',1),('yellow',3)):
+        for distance in distances:
+            scene=f'perspective-{color}-{distance}'
+            image=Image.open(shots/(label+'-'+scene+'-raw.png')).convert('RGB')
+            composite=Image.open(shots/(label+'-'+scene+'.png')).convert('RGB')
+            if composite.size!=image.size:raise AssertionError(f'raw/composite size mismatch in {scene}')
+            if scale is None:scale=image.height/540
+            width,height=image.size
+            center_x,center_y=width//2,height//2
+            y0=max(0,center_y-round(48*scale));y1=min(height,center_y+round(48*scale)+1)
+            excluded=round(12*scale)
+            samples=0;energy=0.0;peak=0;wrong=0
+            halo_pixels=0;halo_luma_delta=0
+            for x in range(width):
+                if abs(x-center_x)<=excluded:continue
+                samples+=1
+                for y in range(y0,y1):
+                    r,g,b=image.getpixel((x,y))
+                    cr,cg,cb=composite.getpixel((x,y))
+                    if r==254 and g in (1,3):
+                        if g!=code:wrong+=1
+                        else:
+                            energy+=b/255.0
+                            peak=max(peak,b)
+                        continue
+                    raw_luma=(54*r+183*g+19*b)//256
+                    composite_luma=(54*cr+183*cg+19*cb)//256
+                    delta=max(0,composite_luma-raw_luma)
+                    if delta>2:
+                        halo_pixels+=1
+                        halo_luma_delta+=delta
+            if samples<300:raise AssertionError(f'not enough profile columns in {scene}: {samples}')
+            scene_widths[scene]=energy/samples
+            material_mismatches[scene]=wrong
+            peaks[scene]=peak
+            sample_columns[scene]=samples
+            halo_deltas[scene]={'pixels':halo_pixels,'positive_luma_delta':halo_luma_delta}
+            if scene_widths[scene]<=0:raise AssertionError(f'no encoded {color} core at {distance}: {scene_widths[scene]}')
+            if wrong:raise AssertionError(f'wrong beam material signature in {scene}: {wrong} pixels')
+            if halo_pixels==0:raise AssertionError(f'no composite halo above raw core in {scene}')
+    ratios={
+        'red_4_over_16':scene_widths['perspective-red-4']/scene_widths['perspective-red-16'],
+        'red_16_over_64':scene_widths['perspective-red-16']/scene_widths['perspective-red-64'],
+        'red_64_over_128':scene_widths['perspective-red-64']/scene_widths['perspective-red-128'],
+        'yellow_4_over_16':scene_widths['perspective-yellow-4']/scene_widths['perspective-yellow-16'],
+        'yellow_16_over_64':scene_widths['perspective-yellow-16']/scene_widths['perspective-yellow-64'],
+        'yellow_64_over_128':scene_widths['perspective-yellow-64']/scene_widths['perspective-yellow-128'],
+    }
+    for color in ('red','yellow'):
+        if ratios[f'{color}_4_over_16']<=2.0:raise AssertionError(f'{color} core does not fall off perspectively from 4 to 16: {ratios}')
+        if ratios[f'{color}_16_over_64']<=2.0:raise AssertionError(f'{color} core does not fall off perspectively from 16 to 64: {ratios}')
+        if ratios[f'{color}_64_over_128']<=1.2:raise AssertionError(f'{color} core does not fall off perspectively from 64 to 128: {ratios}')
+    frames=[]
+    for scene in ('perspective-red-4','perspective-yellow-128'):
+        name=label+'-'+scene+'.png'
+        destination=ROOT/'validation'/('laser-bloom-'+label+'-'+scene+'.png')
+        shutil.copyfile(shots/name,destination);frames.append(destination.relative_to(ROOT).as_posix())
+    import hashlib
+    report={'status':'PASS','mode':'link_perspective','renderer':'vanilla' if '--vanilla-renderer' in sys.argv else 'Sodium + Nvidium' if '--nvidium' in sys.argv else 'Sodium 0.9.2',
+            'core_width_mean_energy_pixels':scene_widths,'distance_ratios':ratios,'peak_blue_intensity':peaks,
+            'sample_columns':sample_columns,'composite_halo_vs_raw':halo_deltas,
+            'material_mismatch_pixels':material_mismatches,'frames':frames,'client':result,'world_and_ledger_saved':True,
+            'tested_mod_sha256':hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()}
+    (ROOT/'validation'/('laser-bloom-'+label+'.json')).write_text(json.dumps(report,indent=2)+'\n')
+    print(json.dumps({key:report[key] for key in ('status','core_width_mean_energy_pixels','distance_ratios','material_mismatch_pixels','frames')}))
+elif recipe_catalog:
     import hashlib
     assert (WORK/'render-cleaned').exists() and not (WORK/'server-result.json').exists()
     saved=[]
@@ -292,8 +381,18 @@ elif label.startswith('final'):
     x0,y0,x1,y1=rectangle((710,150,940,200))
     core=[]
     for x in range(x0,x1):
-        core.append(max((min(g,b) for r,g,b in (image.getpixel((x,y)) for y in range(y0,y1)) if r>240),default=0))
-    assert all(value>=190 for value in core),'white core still breaks into bright points'
+        core.append(max((r-max(g,b) for r,g,b in (image.getpixel((x,y)) for y in range(y0,y1))),default=0))
+    # A distant physical core can cover less than one pixel. Its averaged
+    # intensity must shrink; requiring an opaque white pixel would reintroduce
+    # the fixed screen-space width. Still require uninterrupted red coverage.
+    assert all(value>=45 for value in core),'distant core breaks into isolated points'
+    near=Image.open(shots/(label+'-near.png')).convert('RGB')
+    nx0,ny0,nx1,ny1=rectangle((250,263,710,279))
+    near_core=[]
+    for x in range(nx0,nx1):
+        if abs(x-round(479*scale))<=12*scale:continue # Native crosshair covers the beam.
+        near_core.append(max((min(g,b) for r,g,b in (near.getpixel((x,y)) for y in range(ny0,ny1)) if r>240),default=0))
+    assert near_core and all(value>=190 for value in near_core),'resolved near core lost its white center'
     negative=Image.open(shots/(label+'-negative.png')).convert('RGB')
     x0,y0,x1,y1=rectangle((20,160,940,450)); cx,cy=round(480*scale),round(270*scale)
     false_sources=sum(max(negative.getpixel((x,y)))>4 for y in range(y0,y1) for x in range(x0,x1) if abs(x-cx)>9*scale or abs(y-cy)>9*scale)
@@ -301,7 +400,7 @@ elif label.startswith('final'):
     covered=Image.open(shots/(label+'-covered.png')).convert('RGB')
     blocked_red=sum(r>200 and r>g+70 and r>b+70 for r,g,b in covered.crop(rectangle((340,170,570,340))).get_flattened_data())
     assert blocked_red==0,'opaque wall failed to hide beam'
-    report={'status':'PASS','renderer':'vanilla' if '--vanilla-renderer' in sys.argv else 'Sodium + Nvidium' if '--nvidium' in sys.argv else 'Sodium 0.9.2','resolution':list(image.size),'core_columns':len(core),'continuous_core_columns':sum(value>=190 for value in core),'minimum_core_brightness':min(core),'unrelated_bloom_pixels':false_sources,'beam_pixels_through_opaque_wall':blocked_red,'client':result,'world_and_ledger_saved':True}
+    report={'status':'PASS','renderer':'vanilla' if '--vanilla-renderer' in sys.argv else 'Sodium + Nvidium' if '--nvidium' in sys.argv else 'Sodium 0.9.2','resolution':list(image.size),'core_columns':len(core),'continuous_core_columns':sum(value>=45 for value in core),'minimum_distant_red_contrast':min(core),'near_white_core_columns':len(near_core),'minimum_near_core_brightness':min(near_core),'unrelated_bloom_pixels':false_sources,'beam_pixels_through_opaque_wall':blocked_red,'client':result,'world_and_ledger_saved':True}
     report['tested_mod_sha256']=hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()
     (ROOT/'validation'/('laser-bloom-'+label+'.json')).write_text(json.dumps(report,indent=2)+'\n')
     for scene in ('oblique','near','glass'):

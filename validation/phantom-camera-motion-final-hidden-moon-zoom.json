@@ -1,0 +1,159 @@
+{
+  "status": "PASS",
+  "expectation": "no-black",
+  "ghost_pixels_outside_data_row": 515848,
+  "new_black_pixels_on_visible_background": 0,
+  "scenario": {
+    "time": 12500,
+    "night": false,
+    "proxy_outline_present": false,
+    "body_kind": 2,
+    "hidden": true,
+    "zoom": true,
+    "renderer": "sodium"
+  },
+  "comparisons": [
+    {
+      "view": 0,
+      "changed_scene_pixels": 3317,
+      "changed_bounds": [
+        444,
+        234,
+        515,
+        304
+      ]
+    },
+    {
+      "view": 1,
+      "changed_scene_pixels": 14005,
+      "changed_bounds": [
+        333,
+        197,
+        484,
+        344
+      ]
+    },
+    {
+      "view": 2,
+      "changed_scene_pixels": 88558,
+      "changed_bounds": [
+        457,
+        78,
+        859,
+        464
+      ]
+    },
+    {
+      "view": 3,
+      "changed_scene_pixels": 332951,
+      "changed_bounds": [
+        0,
+        0,
+        959,
+        539
+      ]
+    },
+    {
+      "view": 4,
+      "changed_scene_pixels": 73701,
+      "changed_bounds": [
+        640,
+        161,
+        959,
+        539
+      ]
+    },
+    {
+      "view": 5,
+      "changed_scene_pixels": 3316,
+      "changed_bounds": [
+        444,
+        234,
+        515,
+        304
+      ]
+    }
+  ],
+  "angles_yaw_pitch": [
+    "-90.0,4.510681",
+    "-80.0,4.510681",
+    "-100.0,4.510681",
+    "-90.0,4.510681",
+    "-110.0,-0.48931885",
+    "-90.0,4.510681"
+  ],
+  "frames": [
+    "validation/phantom-camera-motion/final-hidden-moon-zoom/phantom-camera-motion-00-before.png",
+    "validation/phantom-camera-motion/final-hidden-moon-zoom/phantom-camera-motion-00-after.png",
+    "validation/phantom-camera-motion/final-hidden-moon-zoom/phantom-camera-motion-01-before.png",
+    "validation/phantom-camera-motion/final-hidden-moon-zoom/phantom-camera-motion-01-after.png",
+    "validation/phantom-camera-motion/final-hidden-moon-zoom/phantom-camera-motion-02-before.png",
+    "validation/phantom-camera-motion/final-hidden-moon-zoom/phantom-camera-motion-02-after.png",
+    "validation/phantom-camera-motion/final-hidden-moon-zoom/phantom-camera-motion-03-before.png",
+    "validation/phantom-camera-motion/final-hidden-moon-zoom/phantom-camera-motion-03-after.png",
+    "validation/phantom-camera-motion/final-hidden-moon-zoom/phantom-camera-motion-04-before.png",
+    "validation/phantom-camera-motion/final-hidden-moon-zoom/phantom-camera-motion-04-after.png",
+    "validation/phantom-camera-motion/final-hidden-moon-zoom/phantom-camera-motion-05-before.png",
+    "validation/phantom-camera-motion/final-hidden-moon-zoom/phantom-camera-motion-05-after.png"
+  ],
+  "server_fixture": {
+    "world_and_player_restored": true,
+    "passed": true,
+    "body_hidden": true,
+    "proxy_outline_present": false,
+    "proxy_cell_verified_air": false,
+    "test_time": 12500,
+    "body_kind": 2
+  },
+  "client_fixture": {
+    "views": 6,
+    "angles_yaw_pitch": [
+      "-90.0,4.510681",
+      "-80.0,4.510681",
+      "-100.0,4.510681",
+      "-90.0,4.510681",
+      "-110.0,-0.48931885",
+      "-90.0,4.510681"
+    ],
+    "paired_frames": [
+      "phantom-camera-motion-00-before.png",
+      "phantom-camera-motion-00-after.png",
+      "phantom-camera-motion-01-before.png",
+      "phantom-camera-motion-01-after.png",
+      "phantom-camera-motion-02-before.png",
+      "phantom-camera-motion-02-after.png",
+      "phantom-camera-motion-03-before.png",
+      "phantom-camera-motion-03-after.png",
+      "phantom-camera-motion-04-before.png",
+      "phantom-camera-motion-04-after.png",
+      "phantom-camera-motion-05-before.png",
+      "phantom-camera-motion-05-after.png"
+    ],
+    "zoom": true,
+    "options_fov_values": [
+      110,
+      70,
+      30,
+      70,
+      30,
+      110
+    ],
+    "camera_fov_override_values": [
+      110,
+      70,
+      30,
+      10,
+      30,
+      110
+    ],
+    "camera_fov_override_hits": 20,
+    "body_kind": 2,
+    "body_anchor_yaw_pitch": [
+      -90.0,
+      4.510681
+    ]
+  },
+  "tested_mod_sha256": "22c0a7dbd9bee9dcc947a782a4cb008aea1cff546b316b99a523942562f219b7",
+  "world_and_ledger_saved": true,
+  "comparison_rule": "raw and post-effect framebuffer must match outside the 73 reserved bottom-left data pixels"
+}

@@ -1,0 +1,147 @@
+{
+  "passed": true,
+  "renderer": "Sodium",
+  "scenario": {
+    "label": "final-night-vision",
+    "rain": false,
+    "night_vision": true
+  },
+  "tested_mod_sha256": "1aa5f3b2459da21d9cd19093917a0a3568fbf877b32825b9ce2b0c900e021da6",
+  "tested_pack_sha256": "f469b2311bb754b8d6167d108fa4bfbc58337a71f0e9a92eed4a9ff8f4123f53",
+  "world_and_player_restored": true,
+  "server_fixture": {
+    "passed": true,
+    "native_sun_mining": true,
+    "native_moon_mining": true,
+    "sun_durability": 1,
+    "moon_durability": 2,
+    "sun_return_at_night": true,
+    "moon_return_next_day": true,
+    "forced_chunks_restored": true,
+    "world_and_player_restored": true,
+    "client": {
+      "passed": true,
+      "native_attack_ticks_sun": 27,
+      "native_attack_ticks_moon": 25,
+      "sun_durability": 1,
+      "moon_durability": 2,
+      "proxy_seen_as_level_zero_light": true,
+      "ordinary_stone_hit_sounds_during_short_hold": 4,
+      "ordinary_stone_hit_sounds_by_hold_tick_8": 2,
+      "ordinary_stone_hit_sounds_by_hold_tick_16": 4,
+      "ordinary_stone_hit_sounds_after_release_grace": 4,
+      "ordinary_stone_hit_sounds_after_release": 4,
+      "phantom_short_hold_server_mining_ticks": 8,
+      "phantom_short_hold_sound_count": 3,
+      "phantom_short_hold_native_cadence_matched": true,
+      "native_short_click_tested": true,
+      "native_short_hold_release_tested": true,
+      "sky_resources_loaded": true,
+      "framebuffer_captures": [
+        "phantom-sky-marker-safety.png",
+        "phantom-sun-before.png",
+        "phantom-sun-during.png",
+        "phantom-sun-after.png",
+        "phantom-sun-return-night.png",
+        "phantom-moon-before.png",
+        "phantom-moon-start.png",
+        "phantom-moon-during.png",
+        "phantom-moon-after.png",
+        "phantom-moon-return-day.png"
+      ]
+    },
+    "scenario": {
+      "label": "final-night-vision",
+      "night_vision": true,
+      "rain": false
+    }
+  },
+  "vanilla_client": {
+    "passed": true,
+    "native_attack_ticks_sun": 27,
+    "native_attack_ticks_moon": 25,
+    "sun_durability": 1,
+    "moon_durability": 2,
+    "proxy_seen_as_level_zero_light": true,
+    "ordinary_stone_hit_sounds_during_short_hold": 4,
+    "ordinary_stone_hit_sounds_by_hold_tick_8": 2,
+    "ordinary_stone_hit_sounds_by_hold_tick_16": 4,
+    "ordinary_stone_hit_sounds_after_release_grace": 4,
+    "ordinary_stone_hit_sounds_after_release": 4,
+    "phantom_short_hold_server_mining_ticks": 8,
+    "phantom_short_hold_sound_count": 3,
+    "phantom_short_hold_native_cadence_matched": true,
+    "native_short_click_tested": true,
+    "native_short_hold_release_tested": true,
+    "sky_resources_loaded": true,
+    "framebuffer_captures": [
+      "phantom-sky-marker-safety.png",
+      "phantom-sun-before.png",
+      "phantom-sun-during.png",
+      "phantom-sun-after.png",
+      "phantom-sun-return-night.png",
+      "phantom-moon-before.png",
+      "phantom-moon-start.png",
+      "phantom-moon-during.png",
+      "phantom-moon-after.png",
+      "phantom-moon-return-day.png"
+    ]
+  },
+  "framebuffer_screenshots": {
+    "phantom-data-row-before.png": "sodium-phantom-data-row-before.png",
+    "phantom-data-row-after.png": "sodium-phantom-data-row-after.png",
+    "phantom-sky-marker-safety.png": "sodium-phantom-sky-marker-safety.png",
+    "phantom-sun-before.png": "sodium-phantom-sun-before.png",
+    "phantom-sun-during.png": "sodium-phantom-sun-during.png",
+    "phantom-sun-mining-before.png": "sodium-phantom-sun-mining-before.png",
+    "phantom-sun-mining-after.png": "sodium-phantom-sun-mining-after.png",
+    "phantom-sun-after.png": "sodium-phantom-sun-after.png",
+    "phantom-sun-return-night.png": "sodium-phantom-sun-return-night.png",
+    "phantom-moon-before.png": "sodium-phantom-moon-before.png",
+    "phantom-moon-start.png": "sodium-phantom-moon-start.png",
+    "phantom-moon-during.png": "sodium-phantom-moon-during.png",
+    "phantom-moon-after.png": "sodium-phantom-moon-after.png",
+    "phantom-moon-return-day.png": "sodium-phantom-moon-return-day.png"
+  },
+  "celestial_framebuffer_visibility": {
+    "sun": {
+      "before": 439,
+      "after": 0,
+      "threshold": 225
+    },
+    "moon": {
+      "before": 90,
+      "after": 0,
+      "threshold": 78
+    }
+  },
+  "weather_hidden_body_white_pixels": {},
+  "sun_crack_white_pixels_before_during": [
+    455,
+    299
+  ],
+  "sun_private_outline_dark_pixels": 0,
+  "moon_mining_orientation_centroids": {
+    "before": [
+      12.606660105645826,
+      14.408363293096869
+    ],
+    "start": [
+      12.606660105645826,
+      14.408363293096869
+    ]
+  },
+  "moon_mining_orientation_shift_pixels": 0.0,
+  "moon_high_contrast_crack_pixels": 47,
+  "compact_shader_data": {
+    "framebuffer_size": [
+      960,
+      540
+    ],
+    "physical_rows": 1,
+    "reserved_pixels": 73,
+    "verified_control_pixels": 7,
+    "verified_environment_pixels": 48,
+    "visible_data_pixels_after_post": 0
+  }
+}

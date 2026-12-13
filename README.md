@@ -71,7 +71,8 @@ the accretion disk can extend beyond its inventory slot without clipping.
 ## Phantom pickaxe and sky blocks
 
 `phantom_pickaxe` uses three phantom pearls and two breeze rods. Holding attack
-mines one sky object in 15 ticks and consumes one of its 67 durability points.
+mines the Sun or Moon in 60 ticks; other sky objects take 15 ticks. Each object
+consumes one of its 67 durability points.
 It cannot break real blocks. A recipient-only, invisible level-zero light target
 provides native held-mining input; it never changes the server world or collision.
 Its selection outline is masked only for the private mining target.
@@ -108,8 +109,20 @@ terrain edits queue a follow-up calculation instead of starving the current one.
 Polymer's native light adjustments run before the extended-light composition.
 
 The resource pack applies celestial cracks/hiding through private font markers,
-an exact depth-bit prefix plus RGB signature, and a post pass before the existing laser bloom. Ordinary scene
-pixels retain their RGBA.
+an exact depth-bit prefix for body UVs, RGB signatures for control data, and a
+post pass before the existing laser bloom. Ordinary scene pixels retain their RGBA.
+
+Celestial body UVs use only the private depth payload; their glyph colors are
+transparent. Mining overlays cracks onto the native scene, preserving weather
+and Night Vision instead of reconstructing an unfaded body. The invisible mining
+target's narrow outline is repaired from nearby unmasked scene pixels, avoiding
+rectangular sky patches during rain. The isolated sky client supports `--rain`,
+`--night-vision` and labeled before/after framebuffer captures.
+Stale target projections cannot repair scene pixels without a coherent native
+dark outline. Night camera-turn captures compare the scene bit for bit outside
+the control row. Hidden-body borders preserve their original scene; background
+reconstruction uses convex interpolation and the native environment when zoom
+covers all row samples. The camera probe also tests a real 10-degree projection.
 
 The 73 font data pixels occupy consecutive framebuffer pixels from the bottom-left,
 wrapping to the next row only when the physical width is exhausted. Writers,

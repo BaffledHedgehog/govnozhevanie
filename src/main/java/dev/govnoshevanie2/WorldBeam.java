@@ -113,6 +113,12 @@ final class WorldBeam implements AutoCloseable {
             // Both sides of every joint therefore reconstruct the same width.
             int widthA=widthCode(Math.max(width*widthFactor,eye.distanceTo(start.add(unit.scale(a)))*.035*widthFactor));
             int widthB=widthCode(Math.max(width*widthFactor,eye.distanceTo(start.add(unit.scale(b)))*.035*widthFactor));
+            if (beamType == 251 || beamType == 249) {
+                // Keep a conservative raster proxy, but encode the physical
+                // diameter separately so links shrink naturally in perspective.
+                widthB = Math.max(widthA, widthB);
+                widthA = widthCode(width * widthFactor);
+            }
             float renderWidth=shaderTaper?widthFromCode(Math.max(widthA,widthB)):width;
             // Keep a rasterizable proxy for subpixel barrel links. Their actual
             // quarter-width profile is applied in the fragment shader.

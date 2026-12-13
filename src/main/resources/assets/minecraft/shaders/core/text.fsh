@@ -62,11 +62,13 @@ void main() {
             markerDepth = uintBitsToFloat(0x33d60000u | (u << 9) | (v << 1) | (marker.r == 233 ? 1u : 0u));
         }
         #ifdef OIT_ALPHA_ONLY
-        executeAlphaOnlyPhase(markerDepth, 1.0);
+        executeAlphaOnlyPhase(markerDepth, phantomBody ? 0.0 : 1.0);
         #else
         vec3 outlineColor = phantomGlyphToken == 3 ? vec3(234.0, 98.0, 173.0) / 255.0 : vertexColor.rgb;
-        vec4 markerColor = vec4(phantomBody ? vec3(1.0, 2.0, 3.0) / 255.0
-                : phantomOutline ? outlineColor : vertexColor.rgb, 1.0);
+        // Celestial payload lives entirely in depth. Transparent color retains
+        // the native body, weather and effects already drawn in the scene.
+        vec4 markerColor = phantomBody ? vec4(0.0)
+                : vec4(phantomOutline ? outlineColor : vertexColor.rgb, 1.0);
         #ifdef OIT_ACCUMULATE
         markerColor = sampleColorForAccumulation(markerColor);
         #endif

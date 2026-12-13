@@ -33,10 +33,12 @@ public final class LaserBloomRegressionFixture implements ModInitializer {
                 scene=next;motionAge=0;beams.forEach(WorldBeam::close);beams.clear();
                 for(var entry:original.entrySet())player.level().setBlock(entry.getKey(),entry.getValue(),3);original.clear();
                 player.setGameMode(GameType.CREATIVE);player.getAbilities().flying=true;player.onUpdateAbilities();player.getInventory().clearContent();player.inventoryMenu.broadcastFullState();
+                boolean perspectiveScene=Boolean.getBoolean("gv2.linkPerspective")&&scene.startsWith("perspective-");
                 boolean sensorScene=Boolean.getBoolean("gv2.sensorBeamMaterial")&&scene.startsWith("sensor-");
                 boolean materialScene=(Boolean.getBoolean("gv2.newBeamMaterials")&&scene.startsWith("material-"))||sensorScene;
+                double perspectiveDistance=perspectiveScene?Double.parseDouble(scene.substring(scene.lastIndexOf('-')+1)):0;
                 double x=scene.equals("seam")?-1500:scene.equals("oblique")||scene.equals("material-oblique")||scene.equals("sensor-oblique")?-7:0,
-                        z=scene.equals("vertical")?10:scene.equals("near")?10.5:scene.equals("far")||scene.equals("material-far")||scene.equals("sensor-far")?-36:
+                        z=perspectiveScene?12-perspectiveDistance:scene.equals("vertical")?10:scene.equals("near")?10.5:scene.equals("far")||scene.equals("material-far")||scene.equals("sensor-far")?-36:
                                 scene.equals("material-near")?0:scene.equals("oblique")||scene.equals("material-oblique")||scene.equals("sensor-oblique")?-2:0;
                 player.teleportTo(server.overworld(),x,200,z,Set.of(),0,0,false);
                 // Keep earlier bounded fixture scenes from obscuring the rays.
@@ -46,10 +48,10 @@ public final class LaserBloomRegressionFixture implements ModInitializer {
                     if(player.level().getBlockEntity(pos)==null&&!player.level().getBlockState(pos).isAir())place(pos,Blocks.AIR.defaultBlockState());
                 }
                 // Stable dark background makes halo, core gaps and foreign highlights measurable.
-                var backdrop=scene.equals("dark")||materialScene?net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("black_concrete")):Blocks.DEEPSLATE;
+                var backdrop=scene.equals("dark")||materialScene||perspectiveScene?net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("black_concrete")):Blocks.DEEPSLATE;
                 for(int bx=-9;bx<=9;bx++)for(int by=198;by<=209;by++)place(new BlockPos(bx,by,18),backdrop.defaultBlockState());
                 if(materialScene)for(int bx=-9;bx<=9;bx++)for(int by=203;by<=204;by++)place(new BlockPos(bx,by,18),net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("light_gray_concrete")).defaultBlockState());
-                if(!materialScene)for(int bx:new int[]{-5,5})for(int by=200;by<=204;by++)place(new BlockPos(bx,by,10),net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(bx<0?"red_wool":"cyan_wool")).defaultBlockState());
+                if(!materialScene&&!perspectiveScene)for(int bx:new int[]{-5,5})for(int by=200;by<=204;by++)place(new BlockPos(bx,by,10),net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(bx<0?"red_wool":"cyan_wool")).defaultBlockState());
                 if(scene.equals("glass")||scene.equals("covered")||scene.equals("sensor-glass")||scene.equals("sensor-covered"))for(int bx=-2;bx<=2;bx++)for(int by=199;by<=208;by++)place(new BlockPos(bx,by,6),((scene.equals("glass")||scene.equals("sensor-glass"))?Blocks.GLASS:Blocks.DEEPSLATE).defaultBlockState());
                 if(sensorScene){
                     String[] models={"dimensional_sensor_laser","laser_link_red","miner_laser"};
@@ -63,6 +65,10 @@ public final class LaserBloomRegressionFixture implements ModInitializer {
                     String[] models={"laser_link_red","linked_barrel_laser","phantom_miner_laser"};
                     int[] colors={0xff231e,0x26ff48,0x9848ff};
                     for(int i=0;i<models.length;i++){var beam=new WorldBeam(player,Govnoshevanie2.id(models[i]));beam.style(.34f,colors[i]);beams.add(beam);}
+                }else if(perspectiveScene){
+                    boolean yellow=scene.startsWith("perspective-yellow-");
+                    var beam=new WorldBeam(player,Govnoshevanie2.id(yellow?"laser_link_yellow":"laser_link_red"));
+                    beam.style(.34f,yellow?0xffeb24:0xff231e);beams.add(beam);
                 }else if(!scene.equals("negative")){
                     String[] models={"laser_link_red","miner_laser","laser_link_yellow","explosion_laser","laser_link_red","laser_link_red"};
                     int[] colors={0xff231e,0x0fe1ff,0xffeb24,0x1b3e68,0xff231e,0xff231e};
@@ -82,6 +88,7 @@ public final class LaserBloomRegressionFixture implements ModInitializer {
             }
             for(int i=0;i<beams.size();i++){
                 if(scene.equals("vertical"))beams.get(i).update(new Vec3(0,200.5,12),new Vec3(0,207.5,12));
+                else if(Boolean.getBoolean("gv2.linkPerspective")&&scene.startsWith("perspective-")){beams.get(i).update(new Vec3(-256,202.5,12),new Vec3(256,202.5,12));}
                 else if((Boolean.getBoolean("gv2.newBeamMaterials")&&scene.startsWith("material-"))||(Boolean.getBoolean("gv2.sensorBeamMaterial")&&scene.startsWith("sensor-"))){double y=(scene.startsWith("sensor-")?203.1:201.5)+i*.8;double half=scene.equals("sensor-motion")&&i==0?2048:4;beams.get(i).update(new Vec3(-half,y,12),new Vec3(half,y,12));}
                 else {int ray=scene.equals("seam")?5:i;beams.get(i).update(starts[ray],ends[ray]);}
             }

@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "offline_build": "PASS (content, generation, skin and full build)",
+  "current_mod_sha256": "22c0a7dbd9bee9dcc947a782a4cb008aea1cff546b316b99a523942562f219b7",
+  "night_stale_proxy": {
+    "baseline_changed_scene_pixels": 8957,
+    "fixed_changed_scene_pixels": 0,
+    "report": "phantom-camera-motion-final-night-mask.json"
+  },
+  "broken_moon_zoom": {
+    "camera_fov_degrees": [
+      110,
+      70,
+      30,
+      10,
+      30,
+      110
+    ],
+    "override_render_calls": 20,
+    "new_black_pixels": 0,
+    "report": "phantom-camera-motion-final-hidden-moon-zoom.json"
+  },
+  "native_mining": {
+    "sun_client_hold_ticks": 72,
+    "moon_client_hold_ticks": 70,
+    "sun_moon_duration_server_ticks": 60,
+    "other_sky_duration_server_ticks": 15,
+    "report": "phantom-sky-client-sodium-final-zoom-safe.json"
+  },
+  "laser": {
+    "unbroken_distant_columns": 230,
+    "near_white_columns": 435,
+    "false_bloom_pixels": 0,
+    "pixels_through_wall": 0,
+    "reports": [
+      "laser-bloom-final-perspective.json",
+      "laser-bloom-link-perspective.json"
+    ]
+  },
+  "other_component_checks": [
+    "phantom-sky-ordinary-sky-native-ordinary.json",
+    "phantom-sky-client-sodium-final-clear-1080p.json",
+    "phantom-sky-client-sodium-final-night-vision.json",
+    "phantom-sky-client-sodium-final-rain.json",
+    "phantom-sky-client-sodium-verified-rain-night-vision.json"
+  ],
+  "validation_note": "Component checks retain the hashes of the build actually run. Final zoom, native mining and night-mask checks use current_mod_sha256.",
+  "world_and_ledger_saved": true,
+  "remote_deployed": false
+}

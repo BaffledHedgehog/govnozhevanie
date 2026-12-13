@@ -22,6 +22,7 @@ import java.util.*;
 /** Native held-mining input against one recipient-only, collision-free light-zero target. */
 public final class PhantomMining {
     static final int MINE_TICKS=15;
+    static int miningTicks(Kind kind) { return kind==Kind.SUN || kind==Kind.MOON ? 60 : MINE_TICKS; }
     public enum Kind {
         NONE(0),SUN(1),MOON(2),AIR(3),END(4),DAY(5),NIGHT(6);
         final int id;Kind(int id){this.id=id;}
@@ -165,14 +166,15 @@ public final class PhantomMining {
                     var kind=target(player);
                     if(kind!=state.kind){state.kind=kind;state.started=now;state.stage=-1;if(state.cracks!=null){state.cracks.close();state.cracks=null;}}
                     if(kind!=Kind.NONE){
-                        int progress=(int)Math.clamp((now-state.started)*10/MINE_TICKS,0,9);
+                        int duration=miningTicks(kind);
+                        int progress=(int)Math.clamp((now-state.started)*10/duration,0,9);
                         if(progress!=state.stage){state.stage=progress;if(kind==Kind.AIR)airCracks(state);}
                         // The invisible LIGHT target supplies the native start hit,
                         // but omits normal terrain hit effects while held. Match
                         // stone's four-tick cadence and native volume/pitch.
                         if(now>state.started && (now-state.started)%4==0)
                             world.playSound(null,state.proxy,SoundEvents.STONE_HIT,SoundSource.BLOCKS,.25F,.5F);
-                        if(now-state.started>=MINE_TICKS){complete(player,state);state.started=now;state.stage=-1;}
+                        if(now-state.started>=duration){complete(player,state);state.started=now;state.stage=-1;}
                         if(state.cracks!=null)state.cracks.tick((int)(now-state.started));
                     }
                 }

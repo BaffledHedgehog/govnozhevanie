@@ -13,6 +13,8 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -56,6 +58,9 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
     private float oldYaw, oldPitch;
     private long oldTime, testDay;
     private boolean oldInvulnerable, oldNoGravity;
+    private int oldClearWeatherTime, oldRainTime, oldThunderTime;
+    private boolean oldRaining, oldThundering, environmentSaved;
+    private MobEffectInstance oldNightVision;
     private boolean worldChanged, playerChanged, cleaned, cleanupSucceeded, done;
     private int age, stage, stageAge;
     private String phase = "starting";
@@ -65,6 +70,9 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
     private long shortReleaseAt = -1;
     private static final boolean ORDINARY_SKY_ONLY = Boolean.getBoolean("gv2.phantomSkyOrdinaryOnly");
     private static final boolean ORDINARY_SKY_SUN_ONLY = Boolean.getBoolean("gv2.phantomSkyOrdinarySunOnly");
+    private static final boolean TEST_RAIN = Boolean.getBoolean("gv2.phantomSkyRain");
+    private static final boolean TEST_NIGHT_VISION = Boolean.getBoolean("gv2.phantomSkyNightVision");
+    private static final String SCENARIO_LABEL = System.getProperty("gv2.phantomSkyLabel", "default");
     private int ordinarySkyIndex;
     private boolean ordinarySunHidden, ordinaryMoonHidden;
 
@@ -276,6 +284,8 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                 report.put("forced_chunks_restored", chunksRestored);
                 report.put("world_and_player_restored", cleanupSucceeded);
                 report.put("client", clientResult);
+                report.put("scenario", Map.of("label", SCENARIO_LABEL, "rain", TEST_RAIN,
+                        "night_vision", TEST_NIGHT_VISION));
                 Files.writeString(WORK.resolve("server-result.json"),
                         new GsonBuilder().setPrettyPrinting().create().toJson(report));
                 System.out.println("GV2_PHANTOM_SKY passed=" + (cleanupSucceeded && chunksRestored));
@@ -287,6 +297,23 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
         oldPosition = player.position(); oldLevel = (ServerLevel) player.level();
         oldYaw = player.getYRot(); oldPitch = player.getXRot(); oldGameMode = player.gameMode.getGameModeForPlayer();
         oldInvulnerable = player.isPermanentlyInvulnerable(); oldNoGravity = player.isNoGravity();
+        var weather = world.getWeatherData();
+        oldClearWeatherTime = weather.getClearWeatherTime();
+        oldRainTime = weather.getRainTime();
+        oldThunderTime = weather.getThunderTime();
+        oldRaining = weather.isRaining();
+        oldThundering = weather.isThundering();
+        oldNightVision = player.getEffect(MobEffects.NIGHT_VISION);
+        if (oldNightVision != null) oldNightVision = new MobEffectInstance(oldNightVision);
+        environmentSaved = true;
+        weather.setClearWeatherTime(TEST_RAIN ? 0 : 1_000_000);
+        weather.setRainTime(TEST_RAIN ? 1_000_000 : 0);
+        weather.setRaining(TEST_RAIN);
+        weather.setThunderTime(0);
+        weather.setThundering(false);
+        player.removeEffect(MobEffects.NIGHT_VISION);
+        if (TEST_NIGHT_VISION)
+            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 1_000_000, 0, false, false));
         for (int i = 0; i < player.getInventory().getContainerSize(); i++)
             originalInventory.add(player.getInventory().getItem(i).copy());
         playerChanged = true;
@@ -422,6 +449,16 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
             if (worldChanged) for (var entry : originalBlocks.entrySet())
                 world.setBlock(entry.getKey(), entry.getValue(), Block.UPDATE_ALL);
             setClock(oldTime);
+            if (environmentSaved) {
+                var weather = world.getWeatherData();
+                weather.setClearWeatherTime(oldClearWeatherTime);
+                weather.setRainTime(oldRainTime);
+                weather.setRaining(oldRaining);
+                weather.setThunderTime(oldThunderTime);
+                weather.setThundering(oldThundering);
+                player.removeEffect(MobEffects.NIGHT_VISION);
+                if (oldNightVision != null) player.addEffect(new MobEffectInstance(oldNightVision));
+            }
             PhantomMining.sunHidden(world);
             PhantomMining.moonHidden(world);
         } catch (Throwable failure) {

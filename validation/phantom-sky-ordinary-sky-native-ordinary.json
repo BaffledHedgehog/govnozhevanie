@@ -1,0 +1,154 @@
+{
+  "passed": true,
+  "ordinary_sun_preserved": true,
+  "mode": "ordinary_sky_only",
+  "renderer": "vanilla",
+  "scenario": {
+    "label": "native-ordinary",
+    "rain": false,
+    "night_vision": false
+  },
+  "tested_mod_sha256": "4e47a14b8e7752a5d858a5975aae31a14420e6cc826df5cc5162bd0a3c9a9695",
+  "tested_pack_sha256": "8fbc052a7162bf51c68f1487ce98f9b6ad990e63324615d868b8fe8e848cc82d",
+  "server_fixture": {
+    "world_and_player_restored": true,
+    "phantom_mining_moon_hidden": false,
+    "phases": 9,
+    "ordinary_sky_only": true,
+    "phantom_mining_sun_hidden": false,
+    "passed": true
+  },
+  "private_client": {
+    "passed": true,
+    "ordinary_sky_only": true,
+    "paired_phases": 9,
+    "baseline": "END_OF_FRAME_POST_EFFECT=null",
+    "graph_settle_frames": 8,
+    "pack_graph_restored": true,
+    "framebuffer_captures": [
+      "ordinary-sun-baseline.png",
+      "ordinary-sun-pack.png",
+      "ordinary-moon_1-baseline.png",
+      "ordinary-moon_1-pack.png",
+      "ordinary-moon_2-baseline.png",
+      "ordinary-moon_2-pack.png",
+      "ordinary-moon_3-baseline.png",
+      "ordinary-moon_3-pack.png",
+      "ordinary-moon_4-baseline.png",
+      "ordinary-moon_4-pack.png",
+      "ordinary-moon_5-baseline.png",
+      "ordinary-moon_5-pack.png",
+      "ordinary-moon_6-baseline.png",
+      "ordinary-moon_6-pack.png",
+      "ordinary-moon_7-baseline.png",
+      "ordinary-moon_7-pack.png",
+      "ordinary-moon_8-baseline.png",
+      "ordinary-moon_8-pack.png"
+    ]
+  },
+  "paired_native_sky_frames": {
+    "ordinary-sun-baseline.png": "ordinary-sun-baseline.png",
+    "ordinary-sun-pack.png": "ordinary-sun-pack.png",
+    "ordinary-moon_1-baseline.png": "ordinary-moon_1-baseline.png",
+    "ordinary-moon_1-pack.png": "ordinary-moon_1-pack.png",
+    "ordinary-moon_2-baseline.png": "ordinary-moon_2-baseline.png",
+    "ordinary-moon_2-pack.png": "ordinary-moon_2-pack.png",
+    "ordinary-moon_3-baseline.png": "ordinary-moon_3-baseline.png",
+    "ordinary-moon_3-pack.png": "ordinary-moon_3-pack.png",
+    "ordinary-moon_4-baseline.png": "ordinary-moon_4-baseline.png",
+    "ordinary-moon_4-pack.png": "ordinary-moon_4-pack.png",
+    "ordinary-moon_5-baseline.png": "ordinary-moon_5-baseline.png",
+    "ordinary-moon_5-pack.png": "ordinary-moon_5-pack.png",
+    "ordinary-moon_6-baseline.png": "ordinary-moon_6-baseline.png",
+    "ordinary-moon_6-pack.png": "ordinary-moon_6-pack.png",
+    "ordinary-moon_7-baseline.png": "ordinary-moon_7-baseline.png",
+    "ordinary-moon_7-pack.png": "ordinary-moon_7-pack.png",
+    "ordinary-moon_8-baseline.png": "ordinary-moon_8-baseline.png",
+    "ordinary-moon_8-pack.png": "ordinary-moon_8-pack.png"
+  },
+  "paired_frame_luma_comparison": {
+    "sun": {
+      "baseline_mean_luma": 190.229,
+      "pack_mean_luma": 190.242,
+      "mean_absolute_luma_delta": 0.013,
+      "pixels_over_8_luma_delta": 64,
+      "baseline_center_white_pixels": 784,
+      "pack_center_white_pixels": 784,
+      "center_white_ratio": 1.0,
+      "sun_preserved": true
+    },
+    "moon_1": {
+      "baseline_mean_luma": 8.438,
+      "pack_mean_luma": 8.428,
+      "mean_absolute_luma_delta": 0.011,
+      "pixels_over_8_luma_delta": 64,
+      "baseline_center_white_pixels": 0,
+      "pack_center_white_pixels": 0,
+      "center_white_ratio": 0.0
+    },
+    "moon_2": {
+      "baseline_mean_luma": 8.458,
+      "pack_mean_luma": 8.448,
+      "mean_absolute_luma_delta": 0.011,
+      "pixels_over_8_luma_delta": 64,
+      "baseline_center_white_pixels": 0,
+      "pack_center_white_pixels": 0,
+      "center_white_ratio": 0.0
+    },
+    "moon_3": {
+      "baseline_mean_luma": 8.489,
+      "pack_mean_luma": 8.479,
+      "mean_absolute_luma_delta": 0.011,
+      "pixels_over_8_luma_delta": 64,
+      "baseline_center_white_pixels": 0,
+      "pack_center_white_pixels": 0,
+      "center_white_ratio": 0.0
+    },
+    "moon_4": {
+      "baseline_mean_luma": 8.459,
+      "pack_mean_luma": 8.448,
+      "mean_absolute_luma_delta": 0.011,
+      "pixels_over_8_luma_delta": 64,
+      "baseline_center_white_pixels": 0,
+      "pack_center_white_pixels": 0,
+      "center_white_ratio": 0.0
+    },
+    "moon_5": {
+      "baseline_mean_luma": 8.438,
+      "pack_mean_luma": 8.427,
+      "mean_absolute_luma_delta": 0.011,
+      "pixels_over_8_luma_delta": 64,
+      "baseline_center_white_pixels": 0,
+      "pack_center_white_pixels": 0,
+      "center_white_ratio": 0.0
+    },
+    "moon_6": {
+      "baseline_mean_luma": 8.411,
+      "pack_mean_luma": 8.401,
+      "mean_absolute_luma_delta": 0.011,
+      "pixels_over_8_luma_delta": 64,
+      "baseline_center_white_pixels": 0,
+      "pack_center_white_pixels": 0,
+      "center_white_ratio": 0.0
+    },
+    "moon_7": {
+      "baseline_mean_luma": 8.406,
+      "pack_mean_luma": 8.396,
+      "mean_absolute_luma_delta": 0.011,
+      "pixels_over_8_luma_delta": 64,
+      "baseline_center_white_pixels": 0,
+      "pack_center_white_pixels": 0,
+      "center_white_ratio": 0.0
+    },
+    "moon_8": {
+      "baseline_mean_luma": 8.411,
+      "pack_mean_luma": 8.401,
+      "mean_absolute_luma_delta": 0.011,
+      "pixels_over_8_luma_delta": 64,
+      "baseline_center_white_pixels": 0,
+      "pack_center_white_pixels": 0,
+      "center_white_ratio": 0.0
+    }
+  },
+  "pairing_note": "Every screenshot is copied at applyPostEffects RETURN after the active post graph."
+}

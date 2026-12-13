@@ -1,0 +1,7 @@
+{
+  "passed": false,
+  "error": "AssertionError('sun remains visible in framebuffer after mining: [0, 0]')",
+  "server_log": "E:\\servers_mew\\govnozhevanie\\.tools\\ronin-check\\phantom-sky-visual-server.log",
+  "client_result": "E:\\servers_mew\\govnozhevanie\\.tools\\ronin-check\\phantom-sky-visual\\result.json",
+  "server_result": "E:\\servers_mew\\govnozhevanie\\.tools\\ronin-check\\phantom-sky-visual\\server-result.json"
+}

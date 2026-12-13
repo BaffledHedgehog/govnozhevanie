@@ -1,0 +1,119 @@
+{
+  "status": "PASS",
+  "expectation": "clean",
+  "ghost_pixels_outside_data_row": 0,
+  "new_black_pixels_on_visible_background": 0,
+  "scenario": {
+    "time": 18000,
+    "night": true,
+    "proxy_outline_present": true,
+    "body_kind": 0,
+    "hidden": false,
+    "zoom": false,
+    "renderer": "sodium"
+  },
+  "comparisons": [
+    {
+      "view": 0,
+      "changed_scene_pixels": 0,
+      "changed_bounds": null
+    },
+    {
+      "view": 1,
+      "changed_scene_pixels": 0,
+      "changed_bounds": null
+    },
+    {
+      "view": 2,
+      "changed_scene_pixels": 0,
+      "changed_bounds": null
+    },
+    {
+      "view": 3,
+      "changed_scene_pixels": 0,
+      "changed_bounds": null
+    },
+    {
+      "view": 4,
+      "changed_scene_pixels": 0,
+      "changed_bounds": null
+    },
+    {
+      "view": 5,
+      "changed_scene_pixels": 0,
+      "changed_bounds": null
+    }
+  ],
+  "angles_yaw_pitch": [
+    "0.0,-90.0",
+    "25.0,-85.0",
+    "-25.0,-75.0",
+    "55.0,-65.0",
+    "-55.0,-60.0",
+    "0.0,-90.0"
+  ],
+  "frames": [
+    "validation/phantom-camera-motion/final-night-mask/phantom-camera-motion-00-before.png",
+    "validation/phantom-camera-motion/final-night-mask/phantom-camera-motion-00-after.png",
+    "validation/phantom-camera-motion/final-night-mask/phantom-camera-motion-01-before.png",
+    "validation/phantom-camera-motion/final-night-mask/phantom-camera-motion-01-after.png",
+    "validation/phantom-camera-motion/final-night-mask/phantom-camera-motion-02-before.png",
+    "validation/phantom-camera-motion/final-night-mask/phantom-camera-motion-02-after.png",
+    "validation/phantom-camera-motion/final-night-mask/phantom-camera-motion-03-before.png",
+    "validation/phantom-camera-motion/final-night-mask/phantom-camera-motion-03-after.png",
+    "validation/phantom-camera-motion/final-night-mask/phantom-camera-motion-04-before.png",
+    "validation/phantom-camera-motion/final-night-mask/phantom-camera-motion-04-after.png",
+    "validation/phantom-camera-motion/final-night-mask/phantom-camera-motion-05-before.png",
+    "validation/phantom-camera-motion/final-night-mask/phantom-camera-motion-05-after.png"
+  ],
+  "server_fixture": {
+    "world_and_player_restored": true,
+    "passed": true,
+    "body_hidden": false,
+    "proxy_outline_present": true,
+    "proxy_cell_verified_air": true,
+    "test_time": 18000,
+    "body_kind": 0
+  },
+  "client_fixture": {
+    "views": 6,
+    "angles_yaw_pitch": [
+      "0.0,-90.0",
+      "25.0,-85.0",
+      "-25.0,-75.0",
+      "55.0,-65.0",
+      "-55.0,-60.0",
+      "0.0,-90.0"
+    ],
+    "paired_frames": [
+      "phantom-camera-motion-00-before.png",
+      "phantom-camera-motion-00-after.png",
+      "phantom-camera-motion-01-before.png",
+      "phantom-camera-motion-01-after.png",
+      "phantom-camera-motion-02-before.png",
+      "phantom-camera-motion-02-after.png",
+      "phantom-camera-motion-03-before.png",
+      "phantom-camera-motion-03-after.png",
+      "phantom-camera-motion-04-before.png",
+      "phantom-camera-motion-04-after.png",
+      "phantom-camera-motion-05-before.png",
+      "phantom-camera-motion-05-after.png"
+    ],
+    "zoom": false,
+    "options_fov_values": [
+      110,
+      110,
+      110,
+      110,
+      110,
+      110
+    ],
+    "camera_fov_override_values": [],
+    "camera_fov_override_hits": 0,
+    "body_kind": 0,
+    "body_anchor_yaw_pitch": []
+  },
+  "tested_mod_sha256": "22c0a7dbd9bee9dcc947a782a4cb008aea1cff546b316b99a523942562f219b7",
+  "world_and_ledger_saved": true,
+  "comparison_rule": "raw and post-effect framebuffer must match outside the 73 reserved bottom-left data pixels"
+}
