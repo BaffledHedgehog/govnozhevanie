@@ -15,6 +15,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.nio.file.Files;
@@ -30,6 +32,7 @@ public final class PhantomCameraMotionFixture implements ModInitializer {
     private static final boolean NIGHT = Boolean.getBoolean("gv2.phantomCameraMotionNight");
     private static final boolean NO_PROXY = Boolean.getBoolean("gv2.phantomCameraMotionNoProxy");
     private static final boolean HIDDEN_BODY = Boolean.getBoolean("gv2.phantomCameraMotionHiddenBody");
+    private static final boolean SKY_BLOCK = Boolean.getBoolean("gv2.phantomCameraMotionSkyBlock");
     private static final int BODY_KIND = Integer.getInteger("gv2.phantomCameraMotionBodyKind", 0);
     private static final long TEST_TIME = Long.getLong("gv2.phantomCameraMotionTime", NIGHT ? 18_000L : 6_000L);
 
@@ -49,6 +52,9 @@ public final class PhantomCameraMotionFixture implements ModInitializer {
     private MobEffectInstance oldNightVision;
     private ItemStack oldMainHand = ItemStack.EMPTY, oldOffHand = ItemStack.EMPTY;
     private net.minecraft.core.BlockPos proxy;
+    private net.minecraft.core.BlockPos skyBlockPos;
+    private BlockState oldSkyBlockState;
+    private boolean skyBlockPlaced;
     private boolean saved, prepared, setup, cleaned, cleanupSucceeded, done;
     private int age;
 
@@ -95,6 +101,7 @@ public final class PhantomCameraMotionFixture implements ModInitializer {
                 cleanup();
                 writeServerResult(Map.of("passed", cleanupSucceeded, "world_and_player_restored", cleanupSucceeded,
                         "test_time", TEST_TIME, "body_kind", BODY_KIND, "body_hidden", HIDDEN_BODY,
+                        "sky_block_present", SKY_BLOCK, "sky_block_restored", !skyBlockPlaced,
                         "proxy_outline_present", !NO_PROXY, "proxy_cell_verified_air", !NO_PROXY));
             }
         } catch (Throwable failure) { fail(failure); }
@@ -137,19 +144,33 @@ public final class PhantomCameraMotionFixture implements ModInitializer {
         // The text proxy projects a cube four blocks above the player. There is no
         // block at this position, so the native crosshair has no selection outline.
         proxy = player.blockPosition().above(4);
-        prepared = true;
-        if (NO_PROXY) {
-            setup = true;
-            writeReady();
+        if (SKY_BLOCK) {
+            var direction = PhantomMining.celestialDirection(player, BODY_KIND == 2);
+            skyBlockPos = net.minecraft.core.BlockPos.containing(player.getEyePosition().add(direction.scale(4.0)));
         }
+        prepared = true;
     }
 
     private boolean finishSetup() throws Exception {
-        var chunk = world.getChunkSource().getChunkNow(proxy.getX() >> 4, proxy.getZ() >> 4);
-        if (chunk == null) return false; // Teleport has not delivered the destination chunk yet.
-        if (!chunk.getBlockState(proxy).isAir() || world.getBlockEntity(proxy) != null)
-            throw new IllegalStateException("camera-motion proxy must stay collision-free: " + proxy);
-        mask = NO_PROXY ? null : new PhantomOutlineMask(player, proxy);
+        var blockChunk = SKY_BLOCK
+                ? world.getChunkSource().getChunkNow(skyBlockPos.getX() >> 4, skyBlockPos.getZ() >> 4) : null;
+        if (SKY_BLOCK && blockChunk == null) return false;
+        if (!NO_PROXY) {
+            var proxyChunk = world.getChunkSource().getChunkNow(proxy.getX() >> 4, proxy.getZ() >> 4);
+            if (proxyChunk == null) return false; // Teleport has not delivered the destination chunk yet.
+            if (!proxyChunk.getBlockState(proxy).isAir() || world.getBlockEntity(proxy) != null)
+                throw new IllegalStateException("camera-motion proxy must stay collision-free: " + proxy);
+        }
+        if (!NO_PROXY) mask = new PhantomOutlineMask(player, proxy);
+        if (SKY_BLOCK && !skyBlockPlaced) {
+            if (!blockChunk.getBlockState(skyBlockPos).isAir() || world.getBlockEntity(skyBlockPos) != null)
+                throw new IllegalStateException("camera-motion sky-block position must be air: " + skyBlockPos);
+            oldSkyBlockState = blockChunk.getBlockState(skyBlockPos);
+            BlockState skyState = (BODY_KIND == 1 ? Content.DAY_SKY_BLOCK : Content.NIGHT_SKY_BLOCK).defaultBlockState();
+            if (!world.setBlock(skyBlockPos, skyState, Block.UPDATE_CLIENTS))
+                throw new IllegalStateException("failed to place camera-motion sky block at " + skyBlockPos);
+            skyBlockPlaced = true;
+        }
         setup = true;
         writeReady();
         return true;
@@ -177,6 +198,12 @@ public final class PhantomCameraMotionFixture implements ModInitializer {
         boolean restored = true;
         try {
             if (mask != null) { mask.close(); mask = null; }
+            if (skyBlockPlaced && skyBlockPos != null && oldSkyBlockState != null) {
+                if (!world.setBlock(skyBlockPos, oldSkyBlockState, Block.UPDATE_ALL)
+                        || !world.getBlockState(skyBlockPos).equals(oldSkyBlockState))
+                    throw new IllegalStateException("failed to restore camera-motion sky block at " + skyBlockPos);
+                skyBlockPlaced = false;
+            }
             if (saved && player != null && !player.isRemoved()) {
                 player.stopUsingItem();
                 player.setPermanentlyInvulnerable(oldInvulnerable);

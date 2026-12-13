@@ -318,7 +318,10 @@ vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase, bool celest
     float stars=texture(StarsSampler,starUv).a;
     float brightness=float(skyByte(base+16))/255.0*rainBrightness;
     result+=vec3(stars*brightness*brightness);
+    ivec2 hiddenBodies = celestialBodies && texelFetch(PhantomStateSampler,ivec2(1,0),0).a > 0.5
+            ? ivec2(round(texelFetch(PhantomStateSampler,ivec2(0,0),0).rg*255.0)) : ivec2(0);
     for(int body=0;celestialBodies && body<2;++body) {
+        if (hiddenBodies[body] != 0) continue;
         float angle=body==0?sunAngle:moonAngle;
         vec3 direction=vec3(-sin(angle),cos(angle),0),vertical=vec3(cos(angle),sin(angle),0);
         float facing=dot(ray,direction),radius=body==0?0.30:0.20;

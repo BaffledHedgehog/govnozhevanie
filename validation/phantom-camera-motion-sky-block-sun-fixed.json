@@ -1,0 +1,165 @@
+{
+  "status": "PASS",
+  "expectation": "no-body",
+  "ghost_pixels_outside_data_row": 34946,
+  "new_black_pixels_on_visible_background": 0,
+  "scenario": {
+    "time": 6000,
+    "night": false,
+    "proxy_outline_present": false,
+    "sky_block": true,
+    "body_kind": 1,
+    "hidden": true,
+    "zoom": false,
+    "renderer": "sodium"
+  },
+  "comparisons": [
+    {
+      "view": 0,
+      "changed_scene_pixels": 5824,
+      "changed_bounds": [
+        437,
+        227,
+        522,
+        312
+      ]
+    },
+    {
+      "view": 1,
+      "changed_scene_pixels": 5826,
+      "changed_bounds": [
+        435,
+        223,
+        524,
+        314
+      ]
+    },
+    {
+      "view": 2,
+      "changed_scene_pixels": 5826,
+      "changed_bounds": [
+        435,
+        225,
+        524,
+        316
+      ]
+    },
+    {
+      "view": 3,
+      "changed_scene_pixels": 5824,
+      "changed_bounds": [
+        437,
+        227,
+        522,
+        312
+      ]
+    },
+    {
+      "view": 4,
+      "changed_scene_pixels": 5822,
+      "changed_bounds": [
+        433,
+        224,
+        525,
+        315
+      ]
+    },
+    {
+      "view": 5,
+      "changed_scene_pixels": 5824,
+      "changed_bounds": [
+        437,
+        227,
+        522,
+        312
+      ]
+    }
+  ],
+  "center_bright_counts": [
+    {
+      "view": 0,
+      "bright_pixels_rgb_over_160": 0
+    },
+    {
+      "view": 5,
+      "bright_pixels_rgb_over_160": 0
+    }
+  ],
+  "angles_yaw_pitch": [
+    "0.0,-90.0",
+    "10.0,-90.0",
+    "-10.0,-90.0",
+    "0.0,-90.0",
+    "-20.0,-95.0",
+    "0.0,-90.0"
+  ],
+  "frames": [
+    "validation/phantom-camera-motion/sky-block-sun-fixed/phantom-camera-motion-00-before.png",
+    "validation/phantom-camera-motion/sky-block-sun-fixed/phantom-camera-motion-00-after.png",
+    "validation/phantom-camera-motion/sky-block-sun-fixed/phantom-camera-motion-01-before.png",
+    "validation/phantom-camera-motion/sky-block-sun-fixed/phantom-camera-motion-01-after.png",
+    "validation/phantom-camera-motion/sky-block-sun-fixed/phantom-camera-motion-02-before.png",
+    "validation/phantom-camera-motion/sky-block-sun-fixed/phantom-camera-motion-02-after.png",
+    "validation/phantom-camera-motion/sky-block-sun-fixed/phantom-camera-motion-03-before.png",
+    "validation/phantom-camera-motion/sky-block-sun-fixed/phantom-camera-motion-03-after.png",
+    "validation/phantom-camera-motion/sky-block-sun-fixed/phantom-camera-motion-04-before.png",
+    "validation/phantom-camera-motion/sky-block-sun-fixed/phantom-camera-motion-04-after.png",
+    "validation/phantom-camera-motion/sky-block-sun-fixed/phantom-camera-motion-05-before.png",
+    "validation/phantom-camera-motion/sky-block-sun-fixed/phantom-camera-motion-05-after.png"
+  ],
+  "server_fixture": {
+    "body_hidden": true,
+    "test_time": 6000,
+    "world_and_player_restored": true,
+    "proxy_cell_verified_air": false,
+    "sky_block_present": true,
+    "passed": true,
+    "body_kind": 1,
+    "proxy_outline_present": false,
+    "sky_block_restored": true
+  },
+  "client_fixture": {
+    "views": 6,
+    "angles_yaw_pitch": [
+      "0.0,-90.0",
+      "10.0,-90.0",
+      "-10.0,-90.0",
+      "0.0,-90.0",
+      "-20.0,-95.0",
+      "0.0,-90.0"
+    ],
+    "paired_frames": [
+      "phantom-camera-motion-00-before.png",
+      "phantom-camera-motion-00-after.png",
+      "phantom-camera-motion-01-before.png",
+      "phantom-camera-motion-01-after.png",
+      "phantom-camera-motion-02-before.png",
+      "phantom-camera-motion-02-after.png",
+      "phantom-camera-motion-03-before.png",
+      "phantom-camera-motion-03-after.png",
+      "phantom-camera-motion-04-before.png",
+      "phantom-camera-motion-04-after.png",
+      "phantom-camera-motion-05-before.png",
+      "phantom-camera-motion-05-after.png"
+    ],
+    "zoom": false,
+    "options_fov_values": [
+      110,
+      110,
+      110,
+      110,
+      110,
+      110
+    ],
+    "camera_fov_override_values": [],
+    "camera_fov_override_hits": 0,
+    "body_kind": 1,
+    "body_anchor_yaw_pitch": [
+      0.0,
+      -90.0
+    ]
+  },
+  "tested_mod_sha256": "bd657b1f1d3a93a4eaedc65fde7e81f7276573ac72a2f6f37dd152494d2ee739",
+  "world_and_ledger_saved": true,
+  "comparison_rule": "raw and post-effect framebuffer must match outside the 73 reserved bottom-left data pixels"
+}

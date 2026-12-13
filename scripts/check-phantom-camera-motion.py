@@ -27,6 +27,7 @@ no_proxy = "--no-proxy" in args
 sodium = "--sodium" in args
 zoom = "--zoom" in args
 hidden = "--hidden" in args
+sky_block = "--sky-block" in args
 body_sun = "--body-sun" in args
 body_moon = "--body-moon" in args
 body_kind = 1 if body_sun else 2 if body_moon else 0
@@ -39,6 +40,8 @@ if body_sun and body_moon:
     raise ValueError("choose only one of --body-sun or --body-moon")
 if hidden and body_kind == 0:
     raise ValueError("--hidden requires --body-sun or --body-moon")
+if sky_block and body_kind == 0:
+    raise ValueError("--sky-block requires --body-sun or --body-moon")
 if "--time" in args:
     test_time = int(args[args.index("--time") + 1])
 elif any(value.startswith("--time=") for value in args):
@@ -59,17 +62,21 @@ if hidden:
 if body_kind:
     parts.append("sun" if body_kind == 1 else "moon")
 parts.append("time" + str(test_time))
-parts.extend(("no-proxy" if no_proxy else "stale-proxy", "zoom" if zoom else "fixed-fov",
+parts.extend(("sky-block" if sky_block else "no-proxy" if no_proxy else "stale-proxy", "zoom" if zoom else "fixed-fov",
               "sodium" if sodium else "vanilla"))
 label = "-".join(parts)
-if not (night or no_proxy or sodium or zoom or hidden or body_kind or clock_flags):
+if not (night or no_proxy or sodium or zoom or hidden or sky_block or body_kind or clock_flags):
     label = "baseline"
 if "--expect" in args:
     expect = args[args.index("--expect") + 1]
 if "--label" in args:
     label = args[args.index("--label") + 1]
-if expect not in ("ghost", "clean", "capture", "no-black"):
-    raise ValueError("--expect must be ghost, clean, capture or no-black")
+if expect not in ("ghost", "clean", "capture", "no-black", "no-body", "body-present"):
+    raise ValueError("--expect must be ghost, clean, capture, no-black, no-body or body-present")
+if expect in ("no-body", "body-present") and not sky_block:
+    raise ValueError("--expect no-body/body-present requires --sky-block")
+if expect == "no-body" and not hidden:
+    raise ValueError("--expect no-body requires --hidden")
 if not label or any(character not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for character in label):
     raise ValueError("--label must contain only letters, numbers, hyphens or underscores")
 
@@ -180,6 +187,7 @@ try:
             *( ["-Dgv2.phantomCameraMotionNoProxy=true"] if no_proxy else []),
             *( ["-Dgv2.phantomCameraMotionBodyKind=" + str(body_kind)] if body_kind else []),
             *( ["-Dgv2.phantomCameraMotionHiddenBody=true"] if hidden else []),
+            *( ["-Dgv2.phantomCameraMotionSkyBlock=true"] if sky_block else []),
             "-Dfabric.addMods=" + str(server_probe),
             "-Dfabric.debug.disableModIds=" + ",".join(disabled), "-jar", "fabric-server-launch.jar", "nogui"],
             cwd=S, stdin=subprocess.PIPE, stdout=output, stderr=subprocess.STDOUT, creationflags=0x00004000)
@@ -222,6 +230,7 @@ validation_frames.mkdir(parents=True, exist_ok=True)
 comparisons = []
 ghost_pixels = 0
 new_black_pixels = 0
+center_bright_counts = []
 for index in range(6):
     before_name = f"phantom-camera-motion-{index:02d}-before.png"
     after_name = f"phantom-camera-motion-{index:02d}-after.png"
@@ -233,6 +242,12 @@ for index in range(6):
     if before.size != after.size:
         raise AssertionError(f"paired framebuffer sizes differ: {before.size} vs {after.size}")
     width, height = before.size
+    if index in (0, 5):
+        left, top = width // 2 - 15, height // 2 - 15
+        bright = sum(1 for y in range(max(0, top), min(height, top + 30))
+                     for x in range(max(0, left), min(width, left + 30))
+                     if min(after.getpixel((x, y))) > 160)
+        center_bright_counts.append({"view": index, "bright_pixels_rgb_over_160": bright})
     changed = []
     for y in range(height):
         for x in range(width):
@@ -253,15 +268,19 @@ for index in range(6):
     shutil.copyfile(after_path, validation_frames / after_name)
 
 passed = (True if expect == "capture" else new_black_pixels == 0 if expect == "no-black"
+          else all(item["bright_pixels_rgb_over_160"] <= 8 for item in center_bright_counts) if expect == "no-body"
+          else all(item["bright_pixels_rgb_over_160"] > 8 for item in center_bright_counts) if expect == "body-present"
           else ghost_pixels > 0 if expect == "ghost" else ghost_pixels == 0)
 status = "CAPTURED" if expect == "capture" else "PASS" if passed else "FAIL"
 report = {
     "status": status, "expectation": expect, "ghost_pixels_outside_data_row": ghost_pixels,
     "new_black_pixels_on_visible_background": new_black_pixels,
     "scenario": {"time": test_time, "night": night, "proxy_outline_present": not no_proxy,
+                 "sky_block": sky_block,
                  "body_kind": body_kind, "hidden": hidden, "zoom": zoom,
                  "renderer": "sodium" if sodium else "vanilla"},
-    "comparisons": comparisons, "angles_yaw_pitch": client_result["angles_yaw_pitch"],
+    "comparisons": comparisons, "center_bright_counts": center_bright_counts,
+    "angles_yaw_pitch": client_result["angles_yaw_pitch"],
     "frames": [str((validation_frames / name).relative_to(ROOT)).replace("\\", "/") for name in capture_names],
     "server_fixture": server_result, "client_fixture": client_result,
     "tested_mod_sha256": hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest(),
@@ -271,6 +290,7 @@ report = {
 report_path = ROOT / f"validation/phantom-camera-motion-{label}.json"
 report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 print(json.dumps({"status": report["status"], "expectation": expect,
-                  "ghost_pixels_outside_data_row": ghost_pixels, "report": str(report_path)}))
+                  "ghost_pixels_outside_data_row": ghost_pixels,
+                  "center_bright_counts": center_bright_counts, "report": str(report_path)}))
 if not passed:
     raise SystemExit(2)

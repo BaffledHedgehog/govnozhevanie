@@ -132,6 +132,8 @@ Day/night sky materials use the camera world ray,
 native environment attributes and the original star pattern. The opposite sky
 is evaluated with a read-only clock exactly 12000 ticks ahead, without
 advancing world time. Cube faces and terrain behind them do not alter the sky.
+Day/night cubes also respect the world's broken Sun/Moon flags, including
+when they display the opposite time of day.
 End-sky cubes likewise use the camera world ray and the native End panorama,
 including its original six face rotations, texture repetition and brightness.
 

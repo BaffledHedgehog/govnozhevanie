@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "offline_build": "PASS (full offline build and required rule checks)",
+  "tested_mod_sha256": "bd657b1f1d3a93a4eaedc65fde7e81f7276573ac72a2f6f37dd152494d2ee739",
+  "baseline_hidden_moon_bright_pixels": [
+    40,
+    40
+  ],
+  "fixed_hidden_moon_bright_pixels": [
+    0,
+    0
+  ],
+  "fixed_hidden_sun_bright_pixels": [
+    0,
+    0
+  ],
+  "reports": [
+    "phantom-camera-motion-sky-block-moon-baseline.json",
+    "phantom-camera-motion-sky-block-moon-fixed.json",
+    "phantom-camera-motion-sky-block-sun-fixed.json"
+  ],
+  "actual_placed_day_and_night_blocks": true,
+  "test_blocks_world_and_players_restored": true,
+  "base_visual_checks": "celestial-render-patch.json",
+  "remote_deployed": false
+}
