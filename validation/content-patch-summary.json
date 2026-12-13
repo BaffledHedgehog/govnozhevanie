@@ -1,6 +1,6 @@
 {
   "offline_full_build": "PASS",
-  "final_jar_sha256": "e5f8b4cc426e2d08c16a1fe9d987bce3b8d8c424458a1b8a40a9b9abe8abae14",
+  "final_jar_sha256": "80cc00ea00809642bf58d446e07551776bf0d836d23494c01b2afff05848aa23",
   "reports": {
     "content-edge-nether-roof-portal.json": {
       "status": "PASS",
@@ -9,8 +9,8 @@
     },
     "content-edge-nether-roof-startup.json": {
       "status": "PASS",
-      "tested_mod_sha256": "65da18288e4e9d87ef1229b58215b78e5c2902c16fe7f149e9a5d939cdb4623e",
-      "checks": 11
+      "tested_mod_sha256": "80cc00ea00809642bf58d446e07551776bf0d836d23494c01b2afff05848aa23",
+      "checks": 170
     },
     "nether-roof-startup-gate.json": {
       "status": "PASS",
@@ -74,7 +74,7 @@
     },
     "nether-roof-startup-unprocessed.json": {
       "status": "PASS",
-      "tested_mod_sha256": "e5f8b4cc426e2d08c16a1fe9d987bce3b8d8c424458a1b8a40a9b9abe8abae14",
+      "tested_mod_sha256": "80cc00ea00809642bf58d446e07551776bf0d836d23494c01b2afff05848aa23",
       "checks": 4
     },
     "content-edge-roof-border-mushroom.json": {
@@ -83,5 +83,9 @@
       "checks": 21
     }
   },
-  "deployment": "Recovery deployed; complete roof preparation resumed past chunk [-20,685]; final readiness pending"
+  "deployment": "PASS: all 744 Nether regions completed before Done; saved completion confirmed; stable startup, native Minecraft status and full HTTP resource-pack checksum verified",
+  "remote_validation": "content-patch-remote.json",
+  "local_test_servers_remaining": 0,
+  "forced_stop_user_authorized": true,
+  "final_pre_update_world_and_ledger_saves_completed": false
 }

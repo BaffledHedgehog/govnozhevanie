@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "jar_sha256": "80cc00ea00809642bf58d446e07551776bf0d836d23494c01b2afff05848aa23",
+  "world_and_ledger_saved_before_replacement": false,
+  "previous_jar_backup_outside_mods": true,
+  "initial_startup_failure": "Prewarm waited for FULL delivery before ticking; fixed explicit chunk load, queue draining and saved-attachment skip",
+  "retry_at_utc": "2026-12-13T11:13:52.726516+00:00",
+  "startup_fixes": [
+    "explicit FULL load and chunk task pumping",
+    "processed chunk NBT fast path",
+    "ignore status/load callbacks after their window is released"
+  ],
+  "rollback_jar_sha256": "5bfd9cc387d4eb1f6efb695e98dab5581ddb4a177e6f8274a3ca09c6233d27f1",
+  "progress_log": "[18:02:20] [Server thread/INFO]: Nether roof startup prewarm complete",
+  "region": 744,
+  "region_total": 744,
+  "slot": 0,
+  "checked_at_utc": "2026-12-13T15:03:20.224174+00:00",
+  "roof_border_stall": {
+    "chunk": [
+      -20,
+      685
+    ],
+    "block": [
+      -305,
+      128,
+      10973
+    ],
+    "cause": "brown mushroom displacement vetoed by unavailable east FULL chunk",
+    "regression": "21 native checks passed, including returning wave, preserved chest contents and zero create requests"
+  },
+  "connection_checked_at_utc": "2026-12-13T12:44:31.905846+00:00",
+  "forced_stop_user_authorized": true,
+  "final_pre_update_saves_completed": false,
+  "batch_limit": 32,
+  "monitor_connection": "CONNECTED",
+  "ready_log": "[18:02:21] [Server thread/INFO]: Done (5789.700s)! For help, type \"help\"",
+  "startup_stable_seconds": 101,
+  "roof_prewarm_completed": true,
+  "resource_pack_http_status": 200,
+  "resource_pack_sha1": "5055eb105c4f3ccfcb48d12d2cf1fb3bde9164b7",
+  "resource_pack_bytes": 4983237,
+  "remote_jar_verified": true,
+  "verified_at_utc": "2026-12-13T15:03:56.393541+00:00",
+  "saved_roof_checkpoint": {
+    "region": 744,
+    "slot": 0,
+    "total_regions": 744,
+    "complete": true
+  },
+  "rollback_verified": true,
+  "final_checked_at_utc": "2026-12-13T15:04:45.465279+00:00",
+  "initial_deployment_started_at_utc": "2026-12-13T00:00:33.194740+00:00",
+  "startup_native_reported_seconds": 5789.7,
+  "startup_world_save_completed": true,
+  "minecraft_status_verified": true,
+  "last_panel_progress_before_batching": "[15:53:40] [Server thread/INFO]: Nether roof startup prewarm: region 172/744, slot 891, chunk [-69, 443], stage unload-wait:1"
+}
