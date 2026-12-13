@@ -1,0 +1,44 @@
+{
+  "verified_at_utc": "2026-12-13T12:03:45.982491+00:00",
+  "status": "PASS",
+  "region_was_already_processed": true,
+  "checks": [
+    "empty MCA entries are skipped",
+    "only stored minecraft:full records are selected as centers or explicit companions",
+    "three previously initialize_light neighbors remained initialize_light after the region pass"
+  ],
+  "sample_chunks": [
+    {
+      "chunk": [
+        -20,
+        685
+      ],
+      "status": "minecraft:full",
+      "roof_processed": true
+    },
+    {
+      "chunk": [
+        -19,
+        685
+      ],
+      "before": "minecraft:initialize_light",
+      "after": "minecraft:initialize_light"
+    },
+    {
+      "chunk": [
+        -19,
+        684
+      ],
+      "before": "minecraft:initialize_light",
+      "after": "minecraft:initialize_light"
+    },
+    {
+      "chunk": [
+        -19,
+        686
+      ],
+      "before": "minecraft:initialize_light",
+      "after": "minecraft:initialize_light"
+    }
+  ]
+}

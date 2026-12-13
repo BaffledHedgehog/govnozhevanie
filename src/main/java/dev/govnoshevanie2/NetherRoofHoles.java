@@ -121,6 +121,7 @@ public final class NetherRoofHoles {
 
     static void clearProcessedForStartupProbe(LevelChunk chunk) {
         ((AttachmentTarget) chunk).setAttached(PROCESSED_V4, false);
+        chunk.markUnsaved();
     }
 
     static String startupRoofStage(ServerLevel level, net.minecraft.world.level.ChunkPos pos) {
@@ -344,6 +345,9 @@ public final class NetherRoofHoles {
         if (fill.retry) RETRY.computeIfAbsent(level, ignored -> new java.util.LinkedHashSet<>()).add(chunk.getPos().pack());
         else {
             ((AttachmentTarget)chunk).setAttached(PROCESSED_V4, true);
+            // A fully matching roof can finish without any block edits. Its
+            // persistent completion attachment must still reach native storage.
+            chunk.markUnsaved();
             var pending = RETRY.get(level);
             if (pending != null) pending.remove(chunk.getPos().pack());
         }

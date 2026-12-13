@@ -39,6 +39,7 @@ public final class NetherRoofStartupPrewarm {
     private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(
             "Govnoshevanie2/NetherRoofStartupPrewarm");
     private static final int VERSION = 1, HEADER_BYTES = 4096, REGION_CHUNKS = 1024;
+    private static final int MAX_BATCH_CHUNKS = 32, WINDOW_CHUNKS = 9;
     private static final long CHUNK_DEADLINE_NANOS = TimeUnit.SECONDS.toNanos(60);
     private static final Pattern REGION = Pattern.compile("r\\.(-?\\d+)\\.(-?\\d+)\\.mca");
     private static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE,
@@ -107,8 +108,19 @@ public final class NetherRoofStartupPrewarm {
 
     /** Runs the exact bounded load/apply/attachment driver against selected chunks in a probe world. */
     static boolean finishSelectedForProbe(ServerLevel level, List<ChunkPos> chunks) {
+        return finishSelectedForProbeDetailed(level, chunks).complete();
+    }
+
+    record ProbeResult(boolean complete, int peakLeasedChunks, int nativeTicketAdds,
+                       int reusedTicketPositions, int completedCenters, int flushedBatches, long elapsedMillis) {}
+
+    static ProbeResult finishSelectedForProbeDetailed(ServerLevel level, List<ChunkPos> chunks) {
         Runner selected = new Runner(level, List.copyOf(chunks));
-        return driveSelectedForProbe(selected);
+        long start = System.nanoTime();
+        boolean complete = driveSelectedForProbe(selected);
+        return new ProbeResult(complete, selected.peakLeasedChunks, selected.nativeTicketAdds,
+                selected.reusedTicketPositions, selected.completedCenters, selected.flushedBatches,
+                TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start));
     }
 
     private static boolean driveSelectedForProbe(Runner selected) {
@@ -167,18 +179,21 @@ public final class NetherRoofStartupPrewarm {
         long chunkStartedNanos;
         long nextProgressLogNanos;
         long selectedIndex;
+        int cursorRegion, cursorChunk;
+        int peakLeasedChunks, nativeTicketAdds, reusedTicketPositions, completedCenters, flushedBatches;
         int neighborIndex;
         String stage = "region-list";
         final List<ChunkPos> companionTickets = new ArrayList<>(8);
         final List<ChunkPos> ticketedChunks = new ArrayList<>(9);
         final List<CompletableFuture<?>> chunkLoads = new ArrayList<>(9);
         final java.util.Set<Long> loadedBeforeTicket = new java.util.HashSet<>();
+        final java.util.Map<Long, ChunkPos> batchTickets = new java.util.LinkedHashMap<>();
         final List<ChunkPos> awaitingUnload = new ArrayList<>(9);
         long unloadStartedNanos;
         boolean ticketed;
         boolean standalone;
         boolean cancelled;
-        boolean pendingAdvance;
+        boolean drainingBatch;
         String failure;
 
         Runner(ServerLevel level) {
@@ -188,6 +203,7 @@ public final class NetherRoofStartupPrewarm {
                 progress.version = VERSION; progress.regions.clear(); progress.region = progress.chunk = 0;
                 progress.complete = false; progress.save();
             }
+            cursorRegion = progress.region; cursorChunk = progress.chunk;
             directory = DimensionType.getStorageFolder(level.dimension(),
                     level.getServer().getWorldPath(LevelResource.ROOT)).resolve("region");
             selectedChunks = null;
@@ -205,18 +221,23 @@ public final class NetherRoofStartupPrewarm {
 
         void tick() {
             if (cancelled) return;
-            if (!awaitingUnload.isEmpty()) { waitForReleasedChunks(); return; }
-            if (pendingAdvance) { commitAdvance(); return; }
+            if (drainingBatch) { waitForReleasedChunks(); return; }
             if (progress.complete || System.nanoTime() < retryAt) return;
             if (current != null) { serviceCurrentChunk(); return; }
+            // Reserve a whole 3x3 window before admitting another center. Shared
+            // neighbors retain their one native lease and need no disk reload.
+            if (batchTickets.size() > MAX_BATCH_CHUNKS - WINDOW_CHUNKS) { drainBatch(); return; }
             if (selectedChunks != null) {
-                if (selectedIndex >= selectedChunks.size()) { progress.complete = true; return; }
+                if (selectedIndex >= selectedChunks.size()) {
+                    if (!batchTickets.isEmpty()) { drainBatch(); return; }
+                    progress.complete = true; return;
+                }
                 startChunk(selectedChunks.get((int) selectedIndex));
                 return;
             }
             if (header == null) {
                 if (progress.regions.isEmpty()) { listRegions(); return; }
-                if (progress.region >= progress.regions.size()) {
+                if (cursorRegion >= progress.regions.size()) {
                     progress.complete = true; progress.save();
                     LOGGER.info("Nether roof startup prewarm complete");
                     return;
@@ -224,11 +245,12 @@ public final class NetherRoofStartupPrewarm {
                 if (headerRead == null) readHeader();
                 return;
             }
-            while (progress.chunk < REGION_CHUNKS && header.locations[progress.chunk] == 0) progress.chunk++;
-            if (progress.chunk >= REGION_CHUNKS) {
-                progress.region++; progress.chunk = 0; header = null; progress.save(); return;
+            while (cursorChunk < REGION_CHUNKS && header.locations[cursorChunk] == 0) cursorChunk++;
+            if (cursorChunk >= REGION_CHUNKS) {
+                if (!batchTickets.isEmpty()) { drainBatch(); return; }
+                cursorRegion++; cursorChunk = 0; header = null; commitCursor(); return;
             }
-            int index = progress.chunk;
+            int index = cursorChunk;
             ChunkPos pos = new ChunkPos(header.x * 32 + index % 32, header.z * 32 + index / 32);
             startChunk(pos);
         }
@@ -329,8 +351,13 @@ public final class NetherRoofStartupPrewarm {
 
         private void ticket(ChunkPos pos) {
             for (ChunkPos existing : ticketedChunks) if (existing.equals(pos)) return;
-            if (level.getChunkSource().getChunkNow(pos.x(), pos.z()) != null) loadedBeforeTicket.add(pos.pack());
             ticketedChunks.add(pos);
+            if (batchTickets.containsKey(pos.pack())) { reusedTicketPositions++; return; }
+            if (batchTickets.size() >= MAX_BATCH_CHUNKS) throw new IllegalStateException("Roof prewarm lease bound exceeded");
+            if (level.getChunkSource().getChunkNow(pos.x(), pos.z()) != null) loadedBeforeTicket.add(pos.pack());
+            batchTickets.put(pos.pack(), pos);
+            nativeTicketAdds++;
+            peakLeasedChunks = Math.max(peakLeasedChunks, batchTickets.size());
             stage = "native-full-load:" + pos;
             CompletableFuture<?> load = level.getChunkSource().addTicketAndLoadWithRadius(TICKET, pos, 0);
             chunkLoads.add(load);
@@ -378,7 +405,7 @@ public final class NetherRoofStartupPrewarm {
         }
 
         void readHeader() {
-            String name = progress.regions.get(progress.region);
+            String name = progress.regions.get(cursorRegion);
             headerRead = CompletableFuture.supplyAsync(() -> {
                 ByteBuffer bytes = ByteBuffer.allocate(HEADER_BYTES);
                 try (FileChannel channel = FileChannel.open(directory.resolve(name), StandardOpenOption.READ)) {
@@ -394,28 +421,47 @@ public final class NetherRoofStartupPrewarm {
         }
 
         void advance() {
-            for (ChunkPos pos : ticketedChunks)
-                if (!loadedBeforeTicket.contains(pos.pack())) awaitingUnload.add(pos);
-            releaseTickets();
-            pendingAdvance = true;
-            if (!awaitingUnload.isEmpty()) unloadStartedNanos = System.nanoTime();
-            else commitAdvance();
-        }
-        private void commitAdvance() {
-            pendingAdvance = false;
+            releaseWindow();
             current = null;
-            if (selectedChunks == null) { progress.chunk++; progress.save(); }
+            completedCenters++;
+            if (selectedChunks == null) cursorChunk++;
             else selectedIndex++;
-            if (selectedChunks != null && selectedIndex >= selectedChunks.size()) progress.complete = true;
+            if (batchTickets.isEmpty()) commitCursor();
         }
         boolean needsUnloadDrain() { return !awaitingUnload.isEmpty(); }
-        boolean isComplete() { return progress.complete && awaitingUnload.isEmpty(); }
+        boolean isComplete() { return progress.complete && !drainingBatch && batchTickets.isEmpty(); }
+        private void drainBatch() {
+            for (ChunkPos pos : batchTickets.values())
+                if (!loadedBeforeTicket.contains(pos.pack())) awaitingUnload.add(pos);
+            releaseTickets();
+            drainingBatch = true;
+            unloadStartedNanos = System.nanoTime();
+            if (awaitingUnload.isEmpty()) finishBatch();
+        }
+        private void finishBatch() {
+            stage = "batch-save-flush";
+            try {
+                // Unload removal alone only queues writes. The native region IO
+                // barrier also saves modified chunks that were loaded beforehand.
+                level.getChunkSource().save(true);
+            } catch (RuntimeException saveFailure) {
+                failure = "Nether roof startup prewarm batch save failed; cursor remains at last checkpoint";
+                LOGGER.error(failure, saveFailure);
+                return;
+            }
+            flushedBatches++;
+            commitCursor();
+            drainingBatch = false;
+        }
+        private void commitCursor() {
+            progress.region = cursorRegion; progress.chunk = cursorChunk; progress.save();
+        }
         private void waitForReleasedChunks() {
             var pendingUnloads = ((ChunkMapStartupUnloadAccess) level.getChunkSource().chunkMap).gv2$pendingUnloads();
-            stage = "unload-wait:" + awaitingUnload.size();
+            stage = "batch-unload-wait:" + awaitingUnload.size();
             awaitingUnload.removeIf(pos -> level.getChunkSource().getChunkNow(pos.x(), pos.z()) == null
                     && !pendingUnloads.containsKey(pos.pack()));
-            if (awaitingUnload.isEmpty()) { commitAdvance(); return; }
+            if (awaitingUnload.isEmpty()) { finishBatch(); return; }
             if (System.nanoTime() - unloadStartedNanos >= CHUNK_DEADLINE_NANOS) {
                 failure = "Nether roof startup prewarm could not unload its bounded chunk window after 60 seconds: "
                         + awaitingUnload;
@@ -435,20 +481,24 @@ public final class NetherRoofStartupPrewarm {
             if (now < nextProgressLogNanos) return;
             nextProgressLogNanos = now + TimeUnit.SECONDS.toNanos(5);
             LOGGER.info("Nether roof startup prewarm: region {}/{}, slot {}, chunk {}, stage {}",
-                    Math.min(progress.region + 1, progress.regions.size()), progress.regions.size(), progress.chunk,
+                    Math.min(cursorRegion + 1, progress.regions.size()), progress.regions.size(), cursorChunk,
                     current, stage);
         }
         void releaseTickets() {
+            releaseWindow();
+            for (ChunkPos pos : batchTickets.values())
+                level.getChunkSource().removeTicketWithRadius(TICKET, pos, 0);
+            batchTickets.clear(); loadedBeforeTicket.clear();
+        }
+        private void releaseWindow() {
             // A released window may complete outstanding status/load futures later.
             // Their callbacks must never mutate the next window or report its
             // intentional unload as a startup failure.
             windowGeneration++;
-            for (ChunkPos pos : ticketedChunks)
-                level.getChunkSource().removeTicketWithRadius(TICKET, pos, 0);
-            ticketedChunks.clear(); loadedBeforeTicket.clear();
+            ticketedChunks.clear();
             chunkLoads.clear();
             ticketed = false;
-            companionTickets.clear(); neighborRead = null; neighborIndex = 0;
+            companionTickets.clear(); chunkRead = null; neighborRead = null; neighborIndex = 0;
         }
     }
 

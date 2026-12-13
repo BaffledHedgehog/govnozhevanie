@@ -511,7 +511,9 @@ collision view and never requests a missing neighbor chunk from a load callback.
 On the next dedicated-server startup, a persisted one-time pass processes stored
 FULL Nether chunks before the native Done message and player admission. Region
 headers and chunk status reads are bounded; partial and missing slots are skipped.
-Only one window of at most nine explicitly ticketed chunks is active at a time.
+Each center validates a window of at most nine existing chunks. Adjacent windows
+share retained native tickets in batches of at most 32 unique chunks, avoiding
+repeated neighbor loads and per-center unload waits.
 Already completed roof attachments are checked directly in stored chunk NBT,
 avoiding unnecessary loads. Remaining FULL chunks use explicit native load
 futures; the chunk-source task queue is drained within the startup budget.
@@ -524,9 +526,11 @@ stay inside loaded chunks; ordinary blocks and containers retain the conservativ
 boundary checks. The active startup center gets a bounded retry every 250 ms
 after its existing neighbors finish loading, without changing normal retry or
 ticket-expiration timing.
-Native unload/save maintenance runs without chunk simulation, and the next window
-waits for the prior window's unload saves. Progress resumes after interruption;
-an unresolved 60-second chunk operation aborts startup with an incomplete journal.
+Native unload/save maintenance runs without chunk simulation. Each batch releases
+its own tickets, waits for newly loaded chunks to unload, then waits for the native
+region-storage save barrier before advancing the persistent cursor. An interrupted
+batch safely resumes from its last checkpoint; processed attachments skip saved work.
+An unresolved 60-second chunk operation aborts startup with an incomplete journal.
 Roof variants spawn on the actual bedrock surface at light 0-3, including near
 creative viewers, while spectators do not activate them. Their roof cap is
 independent of underground monsters. Biome and fortress restrictions remain.
