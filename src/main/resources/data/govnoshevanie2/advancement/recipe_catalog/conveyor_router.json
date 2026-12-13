@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/conveyor_crossing",
+  "parent": "govnoshevanie2:recipe_catalog/mechanical_conveyor",
   "display": {
     "icon": {
       "id": "govnoshevanie2:conveyor_router"

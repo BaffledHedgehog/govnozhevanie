@@ -1535,11 +1535,14 @@
   "block.govnoshevanie2.railway_charger.description": "Keeps connected powered rails charged at any distance",
   "block.govnoshevanie2.railway_charger.description.2": "Emits redstone signal 15; needs no electricity",
   "advancements.govnoshevanie2.recipe_catalog.any_dye": "any dye",
-  "advancements.govnoshevanie2.recipe_catalog.root.description": "Learn custom recipes and see how to unlock them.",
-  "advancements.govnoshevanie2.recipe_catalog.root.title": "Mod Recipes",
-  "advancements.govnoshevanie2.recipe_catalog.unlock.buy_engineer": "Buy from the Lost Engineer (Level %s).",
-  "advancements.govnoshevanie2.recipe_catalog.unlock.buy_smith": "Buy from an armorer, toolsmith, or weaponsmith.",
+  "advancements.govnoshevanie2.recipe_catalog.root.description": "Discover materials, trophies and crafting recipes.",
+  "advancements.govnoshevanie2.recipe_catalog.root.title": "Discoveries and Recipes",
+  "advancements.govnoshevanie2.recipe_catalog.unlock.buy_engineer": "Buy the recipe from the Lost Engineer (Level %s).",
+  "advancements.govnoshevanie2.recipe_catalog.unlock.buy_smith": "Buy the recipe from an armorer, toolsmith, or weaponsmith.",
   "advancements.govnoshevanie2.recipe_catalog.unlock.immediate": "Available immediately.",
   "advancements.govnoshevanie2.recipe_catalog.unlock.obtain": "Obtain %s.",
-  "advancements.govnoshevanie2.recipe_catalog.unlock.or": "%s or %s"
+  "advancements.govnoshevanie2.recipe_catalog.unlock.or": "%s or %s",
+  "advancements.govnoshevanie2.recipe_catalog.pencil.title": "Pencil",
+  "advancements.govnoshevanie2.recipe_catalog.drop.source": "Obtain this item. Source: %s.",
+  "advancements.govnoshevanie2.recipe_catalog.drop.phantom_pearl": "Throw an Ender Pearl while dropping it with Q, then collect it."
 }

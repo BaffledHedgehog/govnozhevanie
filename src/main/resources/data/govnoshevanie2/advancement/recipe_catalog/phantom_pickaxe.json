@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/phantom_miner_core",
+  "parent": "govnoshevanie2:recipe_catalog/drop_phantom_ender_pearl",
   "display": {
     "icon": {
       "id": "govnoshevanie2:phantom_pickaxe"

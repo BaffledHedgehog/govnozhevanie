@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/red_pencil_dyed",
+  "parent": "govnoshevanie2:recipe_catalog/root",
   "display": {
     "icon": {
       "id": "govnoshevanie2:redstone_receiver"

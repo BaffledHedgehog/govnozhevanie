@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/jungle_voltmeter",
+  "parent": "govnoshevanie2:recipe_catalog/mechanism_heart",
   "display": {
     "icon": {
       "id": "govnoshevanie2:laser_exchanger"

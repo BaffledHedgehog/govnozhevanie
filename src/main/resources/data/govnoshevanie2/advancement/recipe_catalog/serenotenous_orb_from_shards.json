@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/resonator",
+  "parent": "govnoshevanie2:recipe_catalog/root",
   "display": {
     "icon": {
       "id": "govnoshevanie2:serenotenous_orb"

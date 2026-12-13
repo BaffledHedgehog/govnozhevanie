@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/laser_exchanger",
+  "parent": "govnoshevanie2:recipe_catalog/microprocessor_factory",
   "display": {
     "icon": {
       "id": "govnoshevanie2:life_factor_masker"

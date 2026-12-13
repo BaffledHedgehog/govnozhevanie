@@ -5,26 +5,48 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.ItemStack;
+import java.util.function.Predicate;
 import java.util.*;
 
 /** Display-only recipe progress; native unlock advancements remain authoritative. */
 public final class RecipeCatalog {
     private static final String PREFIX = "recipe_catalog/";
     private static final Map<MinecraftServer, State> SERVERS = new IdentityHashMap<>();
-    private record Entry(AdvancementHolder advancement, ResourceKey<Recipe<?>> recipe) {}
+    private record Entry(AdvancementHolder advancement, String criterion,
+                         List<ResourceKey<Recipe<?>>> recipes, List<Predicate<ItemStack>> items) {
+        boolean matches(ServerPlayer player) {
+            if (!recipes.isEmpty()) return recipes.stream().anyMatch(player.getRecipeBook()::contains);
+            if (items.isEmpty()) return false;
+            var inventory = player.getInventory();
+            return items.stream().allMatch(predicate -> {
+                for (int slot = 0; slot < inventory.getContainerSize(); slot++)
+                    if (predicate.test(inventory.getItem(slot))) return true;
+                return false;
+            });
+        }
+    }
     private static final class State {
         List<Entry> entries = List.of();
         final LinkedHashMap<UUID, Integer> pending = new LinkedHashMap<>();
         void reload(MinecraftServer server) {
             entries = server.getAdvancements().getAllAdvancements().stream()
                     .filter(holder -> isCatalog(holder) && !holder.id().getPath().equals(PREFIX + "root"))
-                    .map(holder -> new Entry(holder, ResourceKey.create(Registries.RECIPE,
-                            Govnoshevanie2.id(holder.id().getPath().substring(PREFIX.length())))))
+                    .flatMap(holder -> holder.value().criteria().entrySet().stream().map(criterion -> {
+                        if (criterion.getValue().triggerInstance() instanceof RecipeUnlockedTrigger.TriggerInstance recipe)
+                            return new Entry(holder, criterion.getKey(), recipe.recipes().stream()
+                                    .flatMap(value -> value.unwrapKey().stream()).toList(), List.of());
+                        if (criterion.getValue().triggerInstance() instanceof InventoryChangeTrigger.TriggerInstance inventory)
+                            return new Entry(holder, criterion.getKey(), List.of(), inventory.items().stream()
+                                    .map(predicate -> (Predicate<ItemStack>) predicate::test).toList());
+                        return null;
+                    }).filter(Objects::nonNull))
                     .sorted(Comparator.comparing(entry -> entry.advancement.id().toString())).toList();
         }
     }
@@ -57,9 +79,9 @@ public final class RecipeCatalog {
                 int index = task.getValue();
                 while (index < state.entries.size() && budget-- > 0) {
                     var entry = state.entries.get(index++);
-                    if (player.getRecipeBook().contains(entry.recipe)
+                    if (entry.matches(player)
                             && !player.getAdvancements().getOrStartProgress(entry.advancement).isDone())
-                        player.getAdvancements().award(entry.advancement, "learned");
+                        player.getAdvancements().award(entry.advancement, entry.criterion);
                 }
                 if (index == state.entries.size()) iterator.remove(); else task.setValue(index);
             }

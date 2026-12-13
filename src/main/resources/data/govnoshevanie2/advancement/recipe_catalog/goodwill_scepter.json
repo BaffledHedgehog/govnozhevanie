@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/fimoz_dyed",
+  "parent": "govnoshevanie2:recipe_catalog/drop_transforming_lens",
   "display": {
     "icon": {
       "id": "govnoshevanie2:goodwill_scepter"

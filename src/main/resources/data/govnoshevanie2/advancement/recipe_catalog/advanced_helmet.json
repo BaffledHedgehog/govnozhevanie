@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/advanced_chestplate",
+  "parent": "govnoshevanie2:recipe_catalog/steel_helmet",
   "display": {
     "icon": {
       "id": "govnoshevanie2:advanced_helmet"

@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/lime_pencil_dyed",
+  "parent": "govnoshevanie2:recipe_catalog/laser_exchanger",
   "display": {
     "icon": {
       "id": "govnoshevanie2:linked_barrel"

@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/steel_shovel",
+  "parent": "govnoshevanie2:recipe_catalog/steel_furnace",
   "display": {
     "icon": {
       "id": "govnoshevanie2:steel_spear"

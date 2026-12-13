@@ -6,6 +6,7 @@ import re
 import sys
 import zipfile
 from pathlib import Path
+from recipe_catalog_rules import DROPS, catalog_groups, parent_for
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "src/main/resources/data/govnoshevanie2"
@@ -220,7 +221,9 @@ def generate():
     }
     result[OUT / "root.json"] = encoded(root)
     unknown = []
-    for index, recipe_id in enumerate(ids):
+    groups = catalog_groups(ids)
+    for entry_id, family in groups.items():
+        recipe_id = "red_pencil" if entry_id == "pencil" else "oak_voltmeter" if entry_id == "voltmeter" else family[0]
         recipe = load(RECIPES / f"{recipe_id}.json")
         output = result_id(recipe)
         if not output:
@@ -230,19 +233,50 @@ def generate():
         if hint is None:
             unknown.append(f"{recipe_id}: no inferable unlock route")
             hint = {"translate": "advancements.govnoshevanie2.recipe_catalog.unlock.immediate"}
-        parent = "root" if index % 10 == 0 else ids[index - 1]
+        title = {"translate": translation(output, blocks, vanilla_language, custom_language)}
+        if entry_id == "pencil":
+            title = {"translate": "advancements.govnoshevanie2.recipe_catalog.pencil.title"}
+            hint = trans("obtain", trans("or", {"translate": "advancements.govnoshevanie2.recipe_catalog.any_dye"},
+                                       {"translate": "block.minecraft.calcite"}))
+        elif entry_id == "voltmeter":
+            title = {"translate": "item.govnoshevanie2.voltmeter"}
+        parent = parent_for(entry_id)
         value = {
             "parent": f"{NS}:recipe_catalog/{parent}",
-            "display": {"icon": {"id": output}, "title": {"translate": translation(output, blocks, vanilla_language, custom_language)},
+            "display": {"icon": {"id": output}, "title": title,
                         "description": hint, "frame": "task", "show_toast": False,
                         "announce_to_chat": False, "hidden": False},
             "criteria": {"learned": {"trigger": "minecraft:tick" if recipe.get("type") == "minecraft:brewing"
                                        else "minecraft:recipe_unlocked",
                                        **({} if recipe.get("type") == "minecraft:brewing" else
-                                          {"conditions": {"recipes": [f"{NS}:{recipe_id}"]}})}},
+                                          {"conditions": {"recipes": [f"{NS}:{name}" for name in family]}})}},
             "requirements": [["learned"]]
         }
-        result[OUT / f"{recipe_id}.json"] = encoded(value)
+        result[OUT / f"{entry_id}.json"] = encoded(value)
+    for item, mob in DROPS.items():
+        entry_id = "drop_" + item
+        hint = ({"translate": "advancements.govnoshevanie2.recipe_catalog.drop.phantom_pearl"} if mob is None else
+                {"translate": "advancements.govnoshevanie2.recipe_catalog.drop.source",
+                 "with": [{"translate": f"entity.{NS}.{mob}"}]})
+        result[OUT / f"{entry_id}.json"] = encoded({
+            "parent": f"{NS}:recipe_catalog/{parent_for(entry_id)}",
+            "display": {"icon": {"id": f"{NS}:{item}"},
+                        "title": {"translate": translation(f"{NS}:{item}", blocks, vanilla_language, custom_language)},
+                        "description": hint, "frame": "task", "show_toast": False,
+                        "announce_to_chat": False, "hidden": False},
+            "criteria": {"obtained": {"trigger": "minecraft:inventory_changed",
+                                      "conditions": {"items": [{"items": f"{NS}:{item}"}]}}},
+            "requirements": [["obtained"]],
+        })
+    for path, raw in result.items():
+        node = json.loads(raw)
+        seen = {path.stem}
+        while "parent" in node:
+            parent = node["parent"].rsplit("/", 1)[-1]
+            if parent in seen or OUT / f"{parent}.json" not in result:
+                raise ValueError(f"Invalid catalogue parent chain at {path.stem}: {parent}")
+            seen.add(parent)
+            node = json.loads(result[OUT / f"{parent}.json"])
     return result, unknown, len(ids)
 
 
@@ -251,6 +285,15 @@ def main():
     parser.add_argument("--check", action="store_true", help="compare output without writing")
     args = parser.parse_args()
     generated, unknown, count = generate()
+    obsolete = sorted(set(OUT.glob("*.json")) - set(generated))
+    if args.check and obsolete:
+        print("obsolete catalog entries:\n" + "\n".join(str(p.relative_to(ROOT)) for p in obsolete), file=sys.stderr)
+        return 1
+    if not args.check:
+        for path in obsolete:
+            if path.parent != OUT or path.suffix != ".json":
+                raise ValueError("Invalid generated catalogue cleanup path")
+            path.unlink()
     if args.check and unknown:
         print("unresolved unlock metadata:\n" + "\n".join(unknown), file=sys.stderr)
         return 2

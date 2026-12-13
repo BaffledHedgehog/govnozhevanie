@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/electric_lamp",
+  "parent": "govnoshevanie2:recipe_catalog/drop_fimoz",
   "display": {
     "icon": {
       "id": "govnoshevanie2:fimoz"

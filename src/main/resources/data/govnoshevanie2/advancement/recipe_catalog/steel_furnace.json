@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/steel_fishing_rod",
+  "parent": "govnoshevanie2:recipe_catalog/mechanism_heart",
   "display": {
     "icon": {
       "id": "govnoshevanie2:steel_furnace"

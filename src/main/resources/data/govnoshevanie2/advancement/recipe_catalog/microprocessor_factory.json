@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/mechanism_heart",
+  "parent": "govnoshevanie2:recipe_catalog/smart_mechanisms",
   "display": {
     "icon": {
       "id": "govnoshevanie2:microprocessor_factory"

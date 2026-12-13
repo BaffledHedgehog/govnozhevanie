@@ -1,0 +1,77 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/root",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:red_pencil"
+    },
+    "title": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.pencil.title"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.obtain",
+      "with": [
+        {
+          "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.or",
+          "with": [
+            {
+              "translate": "advancements.govnoshevanie2.recipe_catalog.any_dye"
+            },
+            {
+              "translate": "block.minecraft.calcite"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "learned": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": [
+          "govnoshevanie2:black_pencil",
+          "govnoshevanie2:black_pencil_dyed",
+          "govnoshevanie2:blue_pencil",
+          "govnoshevanie2:blue_pencil_dyed",
+          "govnoshevanie2:brown_pencil",
+          "govnoshevanie2:brown_pencil_dyed",
+          "govnoshevanie2:cyan_pencil",
+          "govnoshevanie2:cyan_pencil_dyed",
+          "govnoshevanie2:gray_pencil",
+          "govnoshevanie2:gray_pencil_dyed",
+          "govnoshevanie2:green_pencil",
+          "govnoshevanie2:green_pencil_dyed",
+          "govnoshevanie2:light_blue_pencil",
+          "govnoshevanie2:light_blue_pencil_dyed",
+          "govnoshevanie2:light_gray_pencil",
+          "govnoshevanie2:light_gray_pencil_dyed",
+          "govnoshevanie2:lime_pencil",
+          "govnoshevanie2:lime_pencil_dyed",
+          "govnoshevanie2:magenta_pencil",
+          "govnoshevanie2:magenta_pencil_dyed",
+          "govnoshevanie2:orange_pencil",
+          "govnoshevanie2:orange_pencil_dyed",
+          "govnoshevanie2:pink_pencil",
+          "govnoshevanie2:pink_pencil_dyed",
+          "govnoshevanie2:purple_pencil",
+          "govnoshevanie2:purple_pencil_dyed",
+          "govnoshevanie2:red_pencil",
+          "govnoshevanie2:red_pencil_dyed",
+          "govnoshevanie2:white_pencil",
+          "govnoshevanie2:white_pencil_dyed",
+          "govnoshevanie2:yellow_pencil",
+          "govnoshevanie2:yellow_pencil_dyed"
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "learned"
+    ]
+  ]
+}

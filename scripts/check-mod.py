@@ -12,6 +12,7 @@ import zipfile
 from io import BytesIO
 from PIL import Image
 import zlib
+from recipe_catalog_rules import DROPS, catalog_groups, parent_for
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -89,24 +90,39 @@ def validate_recipe_catalog(archive: zipfile.ZipFile, names: set[str], errors: l
                for name in names if re.fullmatch(r"data/govnoshevanie2/recipe/[^/]+\.json", name)}
     catalog = {name.removeprefix(prefix).removesuffix(".json") for name in names
                if name.startswith(prefix) and name.endswith(".json")}
-    if catalog != recipes | {"root"}:
-        errors.append("Recipe catalogue must cover every content recipe, excluding recoloring variants")
+    groups = catalog_groups(recipes)
+    if catalog != set(groups) | {"drop_" + item for item in DROPS} | {"root"}:
+        errors.append("Catalogue must cover all recipe families and custom mob drops exactly once")
         return
     root = json.loads(archive.read(prefix + "root.json"))
     if "parent" in root or not root.get("display", {}).get("background"):
         errors.append("Recipe catalogue requires an independent displayed root")
-    for recipe in recipes:
-        data = json.loads(archive.read(prefix + recipe + ".json"))
-        criterion = {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": ["govnoshevanie2:" + recipe]}}
-        if recipe == "obscene_ball":
-            criterion = {"trigger": "minecraft:tick"}
+    for entry in catalog - {"root"}:
+        data = json.loads(archive.read(prefix + entry + ".json"))
+        criterion_name = "learned"
+        if entry.startswith("drop_"):
+            criterion_name = "obtained"
+            criterion = {"trigger": "minecraft:inventory_changed",
+                         "conditions": {"items": [{"items": "govnoshevanie2:" + entry.removeprefix("drop_")}]}}
+        else:
+            criterion = {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": ["govnoshevanie2:" + recipe for recipe in groups[entry]]}}
+            if entry == "obscene_ball":
+                criterion = {"trigger": "minecraft:tick"}
         display = data.get("display", {})
-        if (data.get("criteria") != {"learned": criterion} or data.get("requirements") != [["learned"]]
-                or data.get("rewards") or not data.get("parent", "").startswith("govnoshevanie2:recipe_catalog/")
+        if (data.get("criteria") != {criterion_name: criterion} or data.get("requirements") != [[criterion_name]]
+                or data.get("rewards") or data.get("parent") != "govnoshevanie2:recipe_catalog/" + parent_for(entry)
                 or display.get("show_toast") is not False or display.get("announce_to_chat") is not False
                 or display.get("hidden") is not False or not display.get("title", {}).get("translate")
                 or not display.get("description", {}).get("translate")):
-            errors.append("Invalid display-only recipe catalogue entry: " + recipe)
+            errors.append("Invalid discovery catalogue entry: " + entry)
+        visited = {entry}
+        ancestor = parent_for(entry)
+        while ancestor != "root":
+            if ancestor not in catalog or ancestor in visited:
+                errors.append("Missing/cyclic discovery catalogue parent: " + entry)
+                break
+            visited.add(ancestor)
+            ancestor = parent_for(ancestor)
 
 
 def validate_telescope_content(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:

@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/railway_charger",
+  "parent": "govnoshevanie2:recipe_catalog/drop_transforming_lens",
   "display": {
     "icon": {
       "id": "govnoshevanie2:reacting_spyglass"

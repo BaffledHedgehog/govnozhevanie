@@ -48,15 +48,20 @@ held and ground model contexts and captures the inventory/held framebuffer.
 
 ## Recipe advancements
 
-The recipe catalogue has its own advancement tab. Every content recipe has a
-displayed entry named after its result, with a description of its actual discovery
-item or recipe-book merchant. It mirrors native recipe knowledge and grants no
-recipes or additional rewards. Existing knowledge is reconciled on login and
-datapack reload, with a bounded 256-entry server-wide budget and no idle scans.
+The discovery catalogue has its own advancement tab. Every content recipe is
+represented, with all pencil colors sharing one entry and all wood voltmeters
+sharing another. A native recipe-unlocked criterion accepts any family member.
+Descriptions identify the discovery item or the merchant selling the recipe.
+Ten item discoveries cover custom mob drops and the phantom Ender Pearl.
+Existing recipe knowledge and carried trophies reconcile on login and reload,
+with a bounded 256-entry server-wide budget and no idle scans or extra rewards.
 
 Only catalogue nodes bypass vanilla's two-level advancement visibility rule.
 Their real completion state is unchanged, so undiscovered entries remain visibly
-locked. Ten-node rows keep the native tree scrollable in both directions.
+locked. Branches follow material production, mechanisms, steel, silicon,
+processors and upgraded equipment; the native tree remains scrollable.
+
+Vanilla powered, detector and activator rail recipes each produce 16 rails.
 
 The native `max_minecart_speed` gamerule accepts values up to 100,000,000.
 Its default and existing saved values stay unchanged. Hell Towers have 300 HP.

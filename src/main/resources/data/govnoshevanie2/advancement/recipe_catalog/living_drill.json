@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/linked_barrel",
+  "parent": "govnoshevanie2:recipe_catalog/miner_core",
   "display": {
     "icon": {
       "id": "govnoshevanie2:living_drill"

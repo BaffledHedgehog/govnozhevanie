@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/serenotenous_orb_from_shards",
+  "parent": "govnoshevanie2:recipe_catalog/root",
   "display": {
     "icon": {
       "id": "govnoshevanie2:serenotenous_orb"

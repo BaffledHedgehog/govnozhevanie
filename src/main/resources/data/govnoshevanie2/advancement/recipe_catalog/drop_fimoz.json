@@ -2,16 +2,16 @@
   "parent": "govnoshevanie2:recipe_catalog/root",
   "display": {
     "icon": {
-      "id": "govnoshevanie2:pink_pencil"
+      "id": "govnoshevanie2:fimoz"
     },
     "title": {
-      "translate": "item.govnoshevanie2.pink_pencil"
+      "translate": "item.govnoshevanie2.fimoz"
     },
     "description": {
-      "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.obtain",
+      "translate": "advancements.govnoshevanie2.recipe_catalog.drop.source",
       "with": [
         {
-          "translate": "item.govnoshevanie2.pink_pencil"
+          "translate": "entity.govnoshevanie2.ronin"
         }
       ]
     },
@@ -21,18 +21,20 @@
     "hidden": false
   },
   "criteria": {
-    "learned": {
-      "trigger": "minecraft:recipe_unlocked",
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
-        "recipes": [
-          "govnoshevanie2:pink_pencil_dyed"
+        "items": [
+          {
+            "items": "govnoshevanie2:fimoz"
+          }
         ]
       }
     }
   },
   "requirements": [
     [
-      "learned"
+      "obtained"
     ]
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/advanced_boots",
+  "parent": "govnoshevanie2:recipe_catalog/steel_chestplate",
   "display": {
     "icon": {
       "id": "govnoshevanie2:advanced_chestplate"

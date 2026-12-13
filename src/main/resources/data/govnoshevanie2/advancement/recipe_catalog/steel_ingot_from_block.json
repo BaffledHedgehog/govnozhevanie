@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/steel_hoe",
+  "parent": "govnoshevanie2:recipe_catalog/steel_block_from_ingots",
   "display": {
     "icon": {
       "id": "govnoshevanie2:steel_ingot"

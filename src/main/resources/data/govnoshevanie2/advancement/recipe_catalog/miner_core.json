@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/root",
+  "parent": "govnoshevanie2:recipe_catalog/mechanism_heart",
   "display": {
     "icon": {
       "id": "govnoshevanie2:miner_core"
