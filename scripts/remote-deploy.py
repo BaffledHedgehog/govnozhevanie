@@ -1,6 +1,7 @@
 """Internal SFTP transport for deploy-mod.ps1; the hosting console stops/starts the server."""
 import argparse
 import hashlib
+import json
 import re
 import time
 from pathlib import Path
@@ -41,10 +42,22 @@ def mkdir(sftp,path):
     try:sftp.stat(path)
     except FileNotFoundError:sftp.mkdir(path)
 
-def confirm_stopped(sftp,recover_watchdog_crash=False):
+def confirm_forced_stop(proof_path, tail):
+    proof=json.loads(Path(proof_path).read_text(encoding='utf-8-sig'))
+    age=time.time()-proof.get('observed_at_epoch',0)
+    if proof.get('user_authorized') is not True or proof.get('panel_state')!='offline' or not 0<=age<=300:
+        raise RuntimeError('Forced-stop recovery requires fresh offline panel proof and explicit user authorization')
+    if proof.get('log_tail_sha256')!=hashlib.sha256(tail.encode('utf8')).hexdigest():
+        raise RuntimeError('Server log changed after offline proof; refusing forced-stop recovery')
+
+
+def confirm_stopped(sftp,recover_watchdog_crash=False,forced_stop_proof=None):
     with sftp.open('logs/latest.log','rb') as log:
         log.seek(max(0,sftp.stat('logs/latest.log').st_size-262144))
         tail=log.read().decode('utf8',errors='replace')
+    if forced_stop_proof:
+        confirm_forced_stop(forced_stop_proof,tail)
+        return
     drained=tail.rfind('Successfully drained database queue')
     stopping=tail.rfind('Stopping server')
     if recover_watchdog_crash:
@@ -135,8 +148,10 @@ def update_pause_when_empty(sftp):
         raise RuntimeError('server.properties replacement incomplete; keep server stopped; original backup retained at '+backup) from None
     return True
 
-def deploy(sftp,source,mod_id,recover_watchdog_crash=False,wait_for_clean_stop=False):
-    if not wait_for_clean_stop: confirm_stopped(sftp,recover_watchdog_crash)
+def deploy(sftp,source,mod_id,recover_watchdog_crash=False,wait_for_clean_stop=False,forced_stop_proof=None):
+    if forced_stop_proof and (recover_watchdog_crash or wait_for_clean_stop):
+        raise RuntimeError('Forced-stop recovery cannot be combined with other stop modes')
+    if not wait_for_clean_stop: confirm_stopped(sftp,recover_watchdog_crash,forced_stop_proof)
     old=[name for name in sftp.listdir('mods') if name.endswith('.jar') and
          (name.startswith(mod_id) or mod_id=='govnoshevanie2' and name.startswith('serenoteny'))]
     if len(old)>1:raise RuntimeError('Multiple content jars found; refusing ambiguous replacement')
@@ -165,7 +180,7 @@ def deploy(sftp,source,mod_id,recover_watchdog_crash=False,wait_for_clean_stop=F
                 time.sleep(.1)
     # Hosting may automatically restart a failed startup while the upload runs.
     # Revalidate the completed stop before replacing any live files.
-    try: confirm_stopped(sftp,recover_watchdog_crash)
+    try: confirm_stopped(sftp,recover_watchdog_crash,forced_stop_proof)
     except Exception:
         sftp.remove(pending)
         raise
@@ -188,6 +203,8 @@ def deploy(sftp,source,mod_id,recover_watchdog_crash=False,wait_for_clean_stop=F
         raise RuntimeError('Replacement failed; previous jar recovery attempted') from None
     print('Remote deployment complete; SHA-256:',expected)
     print('Previous jar retained outside mods; worlds preserved.')
+    if forced_stop_proof:
+        print('Explicitly authorized forced-stop recovery: final world/Ledger saves were not completed.')
     if config_updated:print('Native empty-server pausing enabled; previous server.properties retained outside mods.')
     elif mod_id=='govnoshevanie2':print('Native empty-server pausing already enabled; server.properties unchanged.')
 
@@ -199,13 +216,15 @@ if __name__=='__main__':
                         help='Recover a native watchdog crash only after verifying the process is offline in the hosting panel')
     parser.add_argument('--wait-for-clean-stop',action='store_true',
                         help='Stage a verified non-JAR upload, then replace only after a completed native stop/save')
+    parser.add_argument('--forced-stop-proof',type=Path,
+                        help='Fresh offline panel/log proof after an explicitly user-authorized forced stop')
     args=parser.parse_args()
     if not re.fullmatch('[a-z][a-z0-9_-]*',args.mod_id) or not args.jar.is_file() or args.jar.suffix!='.jar':
         parser.error('Expected an existing jar and a simple mod namespace')
     client=None
     try:
         client=connect()
-        with client.open_sftp() as sftp:deploy(sftp,args.jar.resolve(),args.mod_id,args.recover_watchdog_crash,args.wait_for_clean_stop)
+        with client.open_sftp() as sftp:deploy(sftp,args.jar.resolve(),args.mod_id,args.recover_watchdog_crash,args.wait_for_clean_stop,args.forced_stop_proof)
     except Exception as error:
         # Never expose a transport exception or URL containing runtime credentials.
         print('Remote deployment failed:',str(error) if isinstance(error,RuntimeError) else type(error).__name__)

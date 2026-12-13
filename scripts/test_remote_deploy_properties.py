@@ -1,7 +1,10 @@
 """Offline checks for the remote server.properties update helper."""
 import importlib.util
 import io
+import hashlib
+import json
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 MODULE_PATH = Path(__file__).with_name('remote-deploy.py')
@@ -150,6 +153,32 @@ class PausePropertyTests(unittest.TestCase):
             remote_deploy.update_pause_when_empty(sftp)
         self.assertEqual(sftp.files[retired], b'recovery')
         self.assertEqual(sftp.files['server.properties'], self.original)
+
+
+class ForcedStopProofTests(unittest.TestCase):
+    def setUp(self):
+        self.tail = 'stopped production log'
+        self.proof = {'user_authorized': True, 'panel_state': 'offline',
+                      'observed_at_epoch': 990,
+                      'log_tail_sha256': hashlib.sha256(self.tail.encode()).hexdigest()}
+
+    def verify(self, changes=None, tail=None):
+        value = self.proof | (changes or {})
+        with patch.object(Path, 'read_text', return_value=json.dumps(value)), patch.object(remote_deploy.time, 'time', return_value=1000):
+            remote_deploy.confirm_forced_stop('proof.json', self.tail if tail is None else tail)
+
+    def test_explicit_fresh_offline_proof_accepts_exact_log(self):
+        self.verify()
+
+    def test_missing_authorization_running_stale_and_future_proof_rejected(self):
+        for value in ({'user_authorized': False}, {'panel_state': 'running'},
+                      {'observed_at_epoch': 699}, {'observed_at_epoch': 1001}):
+            with self.subTest(value=value), self.assertRaises(RuntimeError):
+                self.verify(value)
+
+    def test_restart_or_other_log_change_invalidates_proof(self):
+        with self.assertRaises(RuntimeError):
+            self.verify(tail=self.tail + '\nStarting minecraft server version 26.3')
 
 
 if __name__ == '__main__':

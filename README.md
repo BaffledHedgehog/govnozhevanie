@@ -273,6 +273,11 @@ SavedData хранит завершённые области и защищает
 Проверки: `python scripts/check-content-edges.py idle-roof` и
 `python scripts/test_remote_deploy_properties.py`.
 
+Remote deployment normally requires completed native world and Ledger saves.
+Only an explicitly authorized forced-stop recovery can use `-ForcedStopProof`:
+its audit must confirm offline state within five minutes and match the current
+log hash both before and after upload. Any restart invalidates that proof.
+
 ## Бахилы
 
 `shoe_covers` крафтятся из двух лазуритов с промежутком в один слот;

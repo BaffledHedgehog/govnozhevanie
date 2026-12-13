@@ -5,9 +5,11 @@ param(
     [ValidateRange(1, 10)][int]$KeepBackups = 1,
     [switch]$Remote,
     [switch]$WaitForCleanStop,
+    [string]$ForcedStopProof,
     [switch]$RecoverWatchdogCrash
 )
 $ErrorActionPreference = 'Stop'
+if ($ForcedStopProof -and (!$Remote -or $WaitForCleanStop -or $RecoverWatchdogCrash)) { throw 'Forced-stop proof requires remote recovery without another stop mode.' }
 if ($RecoverWatchdogCrash -and !$Remote) { throw 'Watchdog recovery is only supported for an offline remote server.' }
 if ($WaitForCleanStop -and (!$Remote -or $RecoverWatchdogCrash)) { throw 'Clean-stop staging requires remote deployment without watchdog recovery.' }
 if ($ModId -notmatch '^[a-z][a-z0-9_-]*$') { throw 'ModId must be a simple registry namespace.' }
@@ -21,6 +23,7 @@ if ($Remote) {
         $recoveryArguments = @()
         if ($RecoverWatchdogCrash) { $recoveryArguments += '--recover-watchdog-crash' }
         if ($WaitForCleanStop) { $recoveryArguments += '--wait-for-clean-stop' }
+        if ($ForcedStopProof) { $recoveryArguments += '--forced-stop-proof'; $recoveryArguments += (Resolve-Path -LiteralPath $ForcedStopProof).Path }
         & python (Join-Path $PSScriptRoot 'remote-deploy.py') --jar $source --mod-id $ModId @recoveryArguments
         if ($LASTEXITCODE -ne 0) { throw 'Remote deployment failed; inspect the reported stage.' }
     }

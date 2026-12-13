@@ -1,0 +1,7 @@
+{
+  "user_authorized": true,
+  "panel_state": "offline",
+  "observed_at_epoch": 1797168210.366,
+  "log_tail_sha256": "3b9100cfd06ff0540570a66ce0714be50beb073e161c010bbc19902e594df4ed",
+  "reason": "Explicit user approval to force stop for batching speedup; final saves unavailable"
+}
