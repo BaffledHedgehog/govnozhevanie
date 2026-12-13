@@ -1,4 +1,7 @@
 {
   "replace": false,
-  "values": ["govnoshevanie2:steel_pickaxe"]
+  "values": [
+    "govnoshevanie2:steel_pickaxe",
+    "govnoshevanie2:phantom_pickaxe"
+  ]
 }

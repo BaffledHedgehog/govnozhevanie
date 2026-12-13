@@ -307,7 +307,17 @@
     "SurveillanceViewMixin$Sounds",
     "SurveillanceViewMixin$Effects",
     "SurveillanceViewMixin$MobPersistence",
-    "SurveillanceViewMixin$TrackingMap"
+    "SurveillanceViewMixin$TrackingMap",
+    "MachinegunCrossbowMixin",
+    "MachinegunHurtTimeMixin",
+    "MachinegunAimMixin",
+    "MachinegunReloadMixin",
+    "BrainFoodMixin",
+    "BrainlessTextMixin$SignUpdate",
+    "BrainlessTextMixin$ChunkSigns",
+    "BrainlessTextMixin$Clues",
+    "BrainlessTextMixin$Edits",
+    "BrainlessTextMixin$PreserveSignComponents"
   ],
   "injectors": {
     "defaultRequire": 1

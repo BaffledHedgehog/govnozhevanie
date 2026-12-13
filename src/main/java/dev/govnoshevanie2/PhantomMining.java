@@ -22,9 +22,9 @@ import java.util.*;
 /** Native held-mining input against one recipient-only, collision-free light-zero target. */
 public final class PhantomMining {
     static final int MINE_TICKS=15;
-    static int miningTicks(Kind kind) { return kind==Kind.SUN || kind==Kind.MOON ? 60 : MINE_TICKS; }
+    static int miningTicks(Kind kind) { return kind==Kind.SUN || kind==Kind.MOON || kind==Kind.BRAINS ? 60 : MINE_TICKS; }
     public enum Kind {
-        NONE(0),SUN(1),MOON(2),AIR(3),END(4),DAY(5),NIGHT(6);
+        NONE(0),SUN(1),MOON(2),AIR(3),END(4),DAY(5),NIGHT(6),BRAINS(7);
         final int id;Kind(int id){this.id=id;}
         Item item(){return switch(this){case SUN->Content.SUN_BLOCK_ITEM;case MOON->Content.MOON_BLOCK_ITEM;
             case AIR->Content.AIR_BLOCK_ITEM;case END->Content.END_SKY_BLOCK_ITEM;case DAY->Content.DAY_SKY_BLOCK_ITEM;
@@ -37,6 +37,7 @@ public final class PhantomMining {
         final ServerLevel level;BlockPos proxy;Kind kind=Kind.NONE;long started,lastPunch,lastRefresh,lastPulseTick=Long.MIN_VALUE;
         boolean mining,pulseStarted;int punchStreak;
         int stage=-1;WorldEffect cracks;PhantomOutlineMask outline;eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement crackModel;
+        ServerPlayer brainTarget;
         Session(ServerLevel level){this.level=level;}
     }
     private static final class SkyData extends SavedData {
@@ -82,6 +83,9 @@ public final class PhantomMining {
     }
     static Kind target(ServerPlayer player){
         var world=player.level();var eye=player.getEyePosition();var look=player.getLookAngle();
+        var aim=Brains.aim(player);
+        if(aim.player()!=null)return Kind.BRAINS;
+        if(aim.blocked())return Kind.NONE;
         double length=LoadedRay.loadedDistance(world,eye,look,200);
         if(length<=0)return Kind.NONE;
         var hit=world.clip(new ClipContext(eye,eye.add(look.scale(length)),ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,player));
@@ -103,7 +107,9 @@ public final class PhantomMining {
         long now=player.level().getGameTime();
         state.lastPunch=now;
         if(state.lastPulseTick!=now){
-            state.punchStreak=state.lastPulseTick==now-1?Math.min(3,state.punchStreak+1):1;
+            long gap=now-state.lastPulseTick;
+            boolean headPulse=Brains.aim(player).player()!=null && gap>=1 && gap<=7;
+            state.punchStreak=state.lastPulseTick==now-1 || headPulse?Math.min(3,state.punchStreak+1):1;
             state.lastPulseTick=now;
         }
         if(state.proxy==null)installProxy(player,state);
@@ -155,20 +161,28 @@ public final class PhantomMining {
         if(state!=null){
             if(state.level!=world || !player.isAlive() || player.isSpectator() || !player.getAbilities().mayBuild || !player.getMainHandItem().is(Content.PHANTOM_PICKAXE)){
                 clear(player,state.level==world);state=null;
-            }else if(state.pulseStarted&&now-state.lastPunch>3){
+            }else if(state.pulseStarted&&now-state.lastPunch>(state.kind==Kind.BRAINS?8:3)){
                 state.mining=false;state.pulseStarted=false;state.punchStreak=0;state.lastPulseTick=Long.MIN_VALUE;state.stage=-1;
                 if(state.cracks!=null){state.cracks.close();state.cracks=null;}
             }else if(now-state.lastPunch>25){clear(player,true);state=null;}
             else if(state.proxy!=null){
-                var desired=BlockPos.containing(player.getEyePosition().add(player.getLookAngle().scale(4)));
+                var desired=proxyPosition(player);
                 if(!desired.equals(state.proxy) || !realAir(world,state.proxy)){clear(player,true);state=null;}
                 else if(state.mining){
                     var kind=target(player);
-                    if(kind!=state.kind){state.kind=kind;state.started=now;state.stage=-1;if(state.cracks!=null){state.cracks.close();state.cracks=null;}}
+                    var brain=kind==Kind.BRAINS?Brains.aim(player).player():null;
+                    if(kind!=state.kind || brain!=state.brainTarget){state.kind=kind;state.brainTarget=brain;state.started=now;state.stage=-1;if(state.cracks!=null){state.cracks.close();state.cracks=null;}}
                     if(kind!=Kind.NONE){
-                        int duration=miningTicks(kind);
+                        int duration=PhantomEnchantments.duration(player,miningTicks(kind));
                         int progress=(int)Math.clamp((now-state.started)*10/duration,0,9);
-                        if(progress!=state.stage){state.stage=progress;if(kind==Kind.AIR)airCracks(state);}
+                        if(progress!=state.stage){state.stage=progress;if(kind==Kind.AIR)airCracks(state);else if(kind==Kind.BRAINS)headCracks(state);}
+                        if(kind==Kind.BRAINS && state.crackModel!=null){
+                            var head=Brains.head(state.brainTarget);
+                            state.crackModel.setTranslation(head.center().subtract(state.brainTarget.position()).toVector3f());
+                            state.crackModel.setLeftRotation(head.rotation());
+                            state.crackModel.setScale(new Vector3f((float)head.side()+.003f));
+                            state.crackModel.startInterpolationIfDirty();
+                        }
                         // The invisible LIGHT target supplies the native start hit,
                         // but omits normal terrain hit effects while held. Match
                         // stone's four-tick cadence and native volume/pitch.
@@ -183,12 +197,16 @@ public final class PhantomMining {
         }
         boolean night=solarNight(world);Boolean previousNight=SOLAR_VIEWS.put(player,night);
         if(previousNight==null||previousNight!=night)PhantomSkyClock.synchronize(player);
-        PhantomSkyPresentation.update(player,sunHidden(world),moonHidden(world)||night,state!=null&&state.mining?state.kind.id:0,state==null?-1:state.stage);
+        PhantomSkyPresentation.update(player,sunHidden(world),moonHidden(world)||night,state!=null&&state.mining&&state.kind!=Kind.BRAINS?state.kind.id:0,state==null?-1:state.stage);
     }
     private static void installProxy(ServerPlayer player,Session state){
         if(target(player)==Kind.NONE)return;
-        var pos=BlockPos.containing(player.getEyePosition().add(player.getLookAngle().scale(4)));
+        var pos=proxyPosition(player);
         if(!realAir(player.level(),pos))return;state.proxy=pos;state.outline=new PhantomOutlineMask(player,pos);sendProxy(player,state);
+    }
+    private static BlockPos proxyPosition(ServerPlayer player){
+        double distance=Brains.aim(player).player()!=null?.75:4;
+        return BlockPos.containing(player.getEyePosition().add(player.getLookAngle().scale(distance)));
     }
     private static boolean realAir(ServerLevel world,BlockPos pos){
         if(world.isOutsideBuildHeight(pos))return false;
@@ -211,12 +229,25 @@ public final class PhantomMining {
         if(state.cracks==null){state.cracks=new WorldEffect(state.level,Vec3.atCenterOf(state.proxy));state.crackModel=state.cracks.model("phantom_cracks_0",new Vector3f(1));state.cracks.tick(0);}
         var stack=new ItemStack(Content.PHASE_ECHO);stack.set(net.minecraft.core.component.DataComponents.ITEM_MODEL,Govnoshevanie2.id("phantom_cracks_"+state.stage));state.crackModel.setItem(stack);
     }
+    private static void headCracks(Session state){
+        if(state.brainTarget==null)return;
+        if(state.cracks==null){state.cracks=new WorldEffect(state.brainTarget);
+            state.crackModel=state.cracks.model("phantom_cracks_0",new Vector3f((float)Brains.head(state.brainTarget).side()+.003f),
+                    display->{display.setInterpolationDuration(3);display.setTeleportDuration(3);});}
+        var stack=new ItemStack(Content.PHASE_ECHO);stack.set(net.minecraft.core.component.DataComponents.ITEM_MODEL,
+                Govnoshevanie2.id("phantom_cracks_"+state.stage));state.crackModel.setItem(stack);
+    }
     private static void complete(ServerPlayer player,Session state){
         if(!player.getAbilities().mayBuild || player.isSpectator())return;
         var world=player.level();var kind=target(player);if(kind!=state.kind || kind==Kind.NONE)return;
-        var drop=player.getEyePosition().add(player.getLookAngle().scale(kind==Kind.AIR?4:200));
-        var entity=new ItemEntity(world,drop.x,drop.y,drop.z,new ItemStack(kind.item()));entity.setDeltaMovement(Vec3.ZERO);entity.setDefaultPickUpDelay();
-        if(!world.addFreshEntity(entity))return;
+        if(kind==Kind.BRAINS){
+            var target=Brains.aim(player).player();
+            if(target==null || target!=state.brainTarget || !target.isAlive())return;
+            if(!Brains.harvest(player,target)){if(state.cracks!=null){state.cracks.close();state.cracks=null;}return;}
+        }else{
+            var drop=player.getEyePosition().add(player.getLookAngle().scale(kind==Kind.AIR?4:200));
+            if(!PhantomEnchantments.drop(player,drop,new ItemStack(kind.item())))return;
+        }
         player.getMainHandItem().hurtAndBreak(1,player,net.minecraft.world.entity.EquipmentSlot.MAINHAND);
         if(kind==Kind.SUN || kind==Kind.MOON){var data=sky(world);if(kind==Kind.SUN)data.sunUntil=nextTime(world.getDefaultClockTime(),18000);else data.moonUntil=nextTime(world.getDefaultClockTime(),6000);data.setDirty();}
         world.playSound(null,state.proxy,SoundEvents.STONE_BREAK,SoundSource.BLOCKS,1,.8F);

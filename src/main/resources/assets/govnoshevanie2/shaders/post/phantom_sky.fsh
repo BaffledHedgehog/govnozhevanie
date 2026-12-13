@@ -49,6 +49,9 @@ bool outlineActive() { return texelFetch(PhantomStateSampler, ivec2(2, 0), 0).a 
 bool inOutlineRow(ivec2 pixel, ivec2 size) {
     return phantomDataRange(pixel, size, GV2_PHANTOM_OUTLINE, 9);
 }
+bool inOutlineDepthRow(ivec2 pixel, ivec2 size) {
+    return phantomDataRange(pixel, size, GV2_PHANTOM_OUTLINE_DEPTH, 8);
+}
 vec2 proxyCorner(int index, ivec2 size) {
     uvec3 data = uvec3(round(texelFetch(PhantomStateSampler, ivec2(index + 2, 0), 0).rgb * 255.0));
     return vec2((data.r << 4) | (data.g >> 4), ((data.g & 15u) << 8) | data.b) / 4095.0 * vec2(size);
@@ -78,7 +81,7 @@ bool privateMarker(vec4 color, ivec2 pixel, ivec2 size, bool validRow) {
     int tag = redTag(color);
     if (tag == CONTROL_RED && validRow && inControlRow(pixel, size)
             && int(round(color.g * 255.0)) < 7) return true;
-    if (validRow && outlineActive() && inOutlineRow(pixel, size)) return true;
+    if (validRow && outlineActive() && (inOutlineRow(pixel, size) || inOutlineDepthRow(pixel,size))) return true;
     if (environmentReady() && inEnvironmentRows(pixel, size)) return true;
     float depth = texelFetch(DepthSampler,pixel,0).r;
     // The transparent glyph's blank border retains valid native sky samples,
@@ -169,11 +172,15 @@ vec3 localOutlineScene(ivec2 pixel, ivec2 size, bool validRow, float dayPhase, o
         vec3 sum = vec3(0); float weight = 0.0;
         for (int index = 0; index < 8; ++index) {
             ivec2 p = clamp(pixel + directions[index] * radius, ivec2(0), size - 1);
-            if (proxyOutline(p,size) || inControlRow(p,size) || inOutlineRow(p,size)
+            if (proxyOutline(p,size) || inControlRow(p,size) || inOutlineRow(p,size) || inOutlineDepthRow(p,size)
                     || inEnvironmentRows(p,size)) continue;
             float depth = texelFetch(DepthSampler,p,0).r;
+            // The native non-OIT outline pipeline writes the near proxy's
+            // depth. Its unobscured background is farther away (smaller
+            // reversed depth), rather than at the line's own depth. Still
+            // reject nearer occluders and require a real dark stripe below.
             if (sky ? depth != 0.0 && !bodyDepth(depth)
-                    : depth == 0.0 || bodyDepth(depth) || abs(depth-sourceDepth) > max(0.00001,sourceDepth*0.2)) continue;
+                    : depth > sourceDepth + max(0.00001,sourceDepth*0.2)) continue;
             float w = index < 4 ? 1.0 : 0.70710678;
             vec3 neighbor = texelFetch(SceneSampler,p,0).rgb;
             minimumLuma = min(minimumLuma,dot(neighbor,vec3(0.2126,0.7152,0.0722)));
@@ -197,7 +204,34 @@ bool nativeOutlinePixel(ivec2 pixel, ivec2 size, vec3 original, vec3 restored, f
     float ratio = actual / max(expected,0.0001);
     // A stale proxy projection alone is never permission to paint the scene.
     // Require the native translucent black line's actual darkening as well.
-    if (minimumLuma-actual <= 0.004 || ratio >= 0.9
+    if (ratio >= 0.9) return false;
+    // A close match to this frame's projected proxy edge proves that the
+    // native depth-writing outline produced this pixel. Keep actual darkening;
+    // unmatched depths retain the stricter color and stripe-neighbor checks.
+    vec2 p = vec2(pixel) + 0.5;
+    float bestDistance = 1.0e20;
+    float expectedDepth = 0.0;
+    bool bestValid = false;
+    for (int a = 0; a < 8; ++a) for (int axis = 0; axis < 3; ++axis) {
+        int b = a ^ (1 << axis);
+        if (b < a) continue;
+        vec2 delta = outlineCorners[b] - outlineCorners[a];
+        float t = clamp(dot(p-outlineCorners[a],delta)/max(dot(delta,delta),0.001),0.0,1.0);
+        vec2 nearest = outlineCorners[a] + t*delta;
+        float distanceSquared = dot(p-nearest,p-nearest);
+        if (distanceSquared < bestDistance) {
+            vec4 da = texelFetch(PhantomStateSampler,ivec2(31+a,0),0);
+            vec4 db = texelFetch(PhantomStateSampler,ivec2(31+b,0),0);
+            uint qa = (uint(round(da.r*255.0))<<16 | uint(round(da.g*255.0))<<8 | uint(round(da.b*255.0))) >> 3;
+            uint qb = (uint(round(db.r*255.0))<<16 | uint(round(db.g*255.0))<<8 | uint(round(db.b*255.0))) >> 3;
+            bestDistance = distanceSquared;
+            expectedDepth = mix(float(qa),float(qb),t)/2097151.0;
+            bestValid = da.a > 0.5 && db.a > 0.5;
+        }
+    }
+    if (bestValid && expectedDepth > 0.0005 && bestDistance <= 6.25
+            && abs(texelFetch(DepthSampler,pixel,0).r-expectedDepth) <= 0.00025) return true;
+    if (minimumLuma-actual <= 0.004
             || any(greaterThanEqual(abs(original-restored*ratio),vec3(0.035)))) return false;
     // The Moon's smooth glow is also darker than some distant samples. A real
     // selection line is a narrow dark stripe with brighter pixels on both sides.
@@ -378,14 +412,14 @@ void main() {
     bool outline = validRow && outlineActive();
     if (outline) for (int corner = 0; corner < 8; ++corner)
         outlineCorners[corner] = proxyCorner(corner,size);
-    bool dataPixel = inControlRow(pixel,size) || inOutlineRow(pixel,size) || inEnvironmentRows(pixel,size);
+    bool dataPixel = inControlRow(pixel,size) || inOutlineRow(pixel,size) || inOutlineDepthRow(pixel,size) || inEnvironmentRows(pixel,size);
     bool projectedOutline = outline && !dataPixel && proxyOutline(pixel,size);
     float outlineMinimumLuma = 0.0;
     vec3 outlineScene = projectedOutline ? localOutlineScene(pixel,size,validRow,dayPhase,outlineMinimumLuma) : scene.rgb;
-    bool maskedOutline = outline && (inOutlineRow(pixel,size)
+    bool maskedOutline = outline && (inOutlineRow(pixel,size) || inOutlineDepthRow(pixel,size)
             || projectedOutline && nativeOutlinePixel(pixel,size,scene.rgb,outlineScene,outlineMinimumLuma));
     if (maskedOutline && bodyDepth(texelFetch(DepthSampler, pixel, 0).r)) {
-        // The native selection line does not write depth. Recover the celestial
+        // In the no-depth-write path, recover the celestial
         // payload beneath it and let the normal body/crack branch render it.
         reconstructBodyScene = true;
     } else if (maskedOutline) {

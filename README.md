@@ -70,6 +70,39 @@ the accretion disk can extend beyond its inventory slot without clipping.
 
 ## Phantom pickaxe and sky blocks
 
+The phantom pickaxe accepts the native pickaxe enchantments. Efficiency speeds up
+phantom mining, Fortune uses the native ore multiplier for every phantom drop,
+and Silk Touch keeps the same drops. Unbreaking and Mending use native durability.
+Only the End sky item's inventory texture uses a 16-by-16 crop; its placed shader
+is unchanged.
+
+A player head takes 60 base ticks to mine. Its moving crack cube uses the native
+16-by-16 destruction frames. The named brain head can be harvested once per life;
+the victim keeps the brainless state across reconnects and loses it on respawn.
+Brain heads are edible even at full hunger and provide no hunger or saturation.
+Eating a head owned by the player's UUID removes the brainless view. The separate
+per-life harvest record remains until death. A foreign head stays in its original
+stack, plays vomiting, displays a red rejection and applies Poison II for 60 ticks.
+The native head form obtained after placement and breaking keeps its owner and
+food behavior. Rejected consumption resends inventory after native completion so
+the client's predicted item shrink cannot leave a ghost empty slot.
+The HUD shares the existing ` | ` separator. Signs, hanging signs, voltmeters,
+book contents and enchanting clues are obscured only for that viewer. Packet
+projections copy text without changing saved data; unchanged sign components and
+book pages are restored when edited. Hint-only enchantment mirrors never occur
+in enchanting, mob equipment, loot or trades.
+
+`machinegun` shares Piercing's native weight, levels, discovery tags and conflict
+group. Each level adds 25% of the base crossbow charge duration and one extra
+projectile, spaced five ticks apart. Reload starts after the last shot; native
+cooldown preserves a held use input until then. Native loading consumes one ammo per volley;
+extra arrows keep native intangible pickup rules. Tagged arrows allow another
+full hit after four ticks. Queued shots are discarded on owner unload or death.
+
+Steel flint and steel is crafted natively from flint and a steel ingot. It uses
+the native igniter and dispenser behavior, with an unbreakable component. Its
+recipe unlocks with steel, including a refresh for existing recipe owners.
+
 `phantom_pickaxe` uses three phantom pearls and two breeze rods. Holding attack
 mines the Sun or Moon in 60 ticks; other sky objects take 15 ticks. Each object
 consumes one of its 67 durability points.
@@ -119,12 +152,14 @@ target's narrow outline is repaired from nearby unmasked scene pixels, avoiding
 rectangular sky patches during rain. The isolated sky client supports `--rain`,
 `--night-vision` and labeled before/after framebuffer captures.
 Stale target projections cannot repair scene pixels without a coherent native
-dark outline. Night camera-turn captures compare the scene bit for bit outside
+dark outline or a matching current-frame edge depth. The native depth-writing
+line path uses the proxy's projected depths; nearer occluders remain untouched.
+Night camera-turn captures compare the scene bit for bit outside
 the control row. Hidden-body borders preserve their original scene; background
 reconstruction uses convex interpolation and the native environment when zoom
 covers all row samples. The camera probe also tests a real 10-degree projection.
 
-The 73 font data pixels occupy consecutive framebuffer pixels from the bottom-left,
+The 81 font data pixels occupy consecutive framebuffer pixels from the bottom-left,
 wrapping to the next row only when the physical width is exhausted. Writers,
 readers and cleanup share one layout, independent of resolution and GUI scale.
 

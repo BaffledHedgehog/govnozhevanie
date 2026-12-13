@@ -35,6 +35,8 @@ import java.util.Set;
 public final class Content {
     public static final ResourceKey<net.minecraft.world.item.enchantment.Enchantment> MAGIC_PROTECTION =
             ResourceKey.create(Registries.ENCHANTMENT, Govnoshevanie2.id("magic_protection"));
+    public static final ResourceKey<net.minecraft.world.item.enchantment.Enchantment> MACHINEGUN =
+            ResourceKey.create(Registries.ENCHANTMENT, Govnoshevanie2.id("machinegun"));
     public static final Block ORE = block("serenotenous_ore",
             p -> new TexturedBlock(p.randomTicks(), "serenotenous_ore", OreMovement.HOST_BLOCKS, "serenotenous_ore_reacting"));
     public static final Item ORE_ITEM = blockItem("serenotenous_ore", ORE);
@@ -195,7 +197,9 @@ public final class Content {
     public static final Item AIR_BLOCK_ITEM = item("air_block", AirBlockItem::new);
     public static final Item PHANTOM_PICKAXE = item("phantom_pickaxe", p -> new PhantomPickaxeItem(withDescriptions(p,
             "item.govnoshevanie2.phantom_pickaxe.description", "item.govnoshevanie2.phantom_pickaxe.description.2",
-            "item.govnoshevanie2.phantom_pickaxe.description.3")));
+            "item.govnoshevanie2.phantom_pickaxe.description.3", "item.govnoshevanie2.phantom_pickaxe.description.4")));
+    public static final Item STEEL_FLINT_AND_STEEL = item("steel_flint_and_steel", SteelFlintAndSteelItem::new);
+    public static final Item BRAIN_BLOCK = item("brain_block", BrainBlockItem::new);
     public static final Item ELECTRIC_LAMP_ITEM = blockItem("electric_lamp", ELECTRIC_LAMP,
             "block.govnoshevanie2.electric_lamp.description", "block.govnoshevanie2.electric_lamp.description.2");
     public static final Item CIRCULAR_SAW_BLADE = simpleItem("circular_saw_blade");
@@ -277,6 +281,7 @@ public final class Content {
     public static final SoundEvent STEEL_SAW = sound("steel_saw");
     public static final SoundEvent DRILL_PLACE_FINE = sound("drill_place_fine");
     public static final SoundEvent DRILL_PLACE_NOT_FINE = sound("drill_place_not_fine");
+    public static final SoundEvent VOMITING = sound("vomiting");
     public static final SoundEvent DRILL_LOOT = sound("drill_loot");
     public static final SoundEvent DRILL_AMBIENT = sound("drill_ambient");
     public static final SoundEvent CREEPER_CHARGE_SPHERE = sound("creaper_charge_sphere");

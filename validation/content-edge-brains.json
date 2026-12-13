@@ -1,0 +1,26 @@
+{
+  "failures": [],
+  "status": "PASS",
+  "checks": [
+    "head is selectable from front/back and across target yaw/pitch rotations",
+    "torso ray is blocked and does not resolve as a head target",
+    "harvest stores the victim-specific local-skin head once, then refuses repeat harvest",
+    "native Polymer projection preserves the brain head's local skin profile",
+    "native head placement, loot, and Polymer projection preserve the victim skin profile",
+    "failed repeat attempt does not change held-tool damage",
+    "front/back visible and filtered sign lines scramble per viewer without mutating persistent NBT",
+    "native sign edit preserves unchanged raw/filtered component trees and applies changed lines",
+    "Polymer book output is viewer-scoped, source remains unchanged, and Unicode codepoint lengths match",
+    "direct native writable-book edit conversion restores unchanged pages and leaves intentional edits intact",
+    "native clue data ID 4 mirrors only for brainless viewers; cost data is unchanged",
+    "native respawn lifecycle event resets the per-life harvest limit; alive transfers keep it"
+  ],
+  "clientChecksRequired": [
+    "actionbar status delivery",
+    "live vanilla-client head rotation and crack overlay",
+    "actual book/sign edit preservation",
+    "death/respawn reset"
+  ],
+  "tested_mod_sha256": "8c87b4b6bc7f1347415def3c6baf22b4da24efe7c5b57cc9d740947c0a7b8d52",
+  "world_and_ledger_saved": true
+}

@@ -1,7 +1,7 @@
 {
   "targets": {
     "gv2_phantom_state": {
-      "width": 32,
+      "width": 40,
       "height": 1
     },
     "gv2_phantom_sky_scene": {},

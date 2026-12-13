@@ -1544,5 +1544,14 @@
   "advancements.govnoshevanie2.recipe_catalog.unlock.or": "%s или %s",
   "advancements.govnoshevanie2.recipe_catalog.pencil.title": "Карандаш",
   "advancements.govnoshevanie2.recipe_catalog.drop.source": "Получите предмет. Источник: %s.",
-  "advancements.govnoshevanie2.recipe_catalog.drop.phantom_pearl": "Бросьте жемчуг Эндера одновременно с выбрасыванием на Q и подберите его."
+  "advancements.govnoshevanie2.recipe_catalog.drop.phantom_pearl": "Бросьте жемчуг Эндера одновременно с выбрасыванием на Q и подберите его.",
+  "item.govnoshevanie2.steel_flint_and_steel": "Стальная зажигалка",
+  "item.govnoshevanie2.brain_block": "Блок мозгов игрока %s",
+  "block.govnoshevanie2.brain_block": "Блок мозгов игрока %s",
+  "enchantment.govnoshevanie2.machinegun": "Пулемёт",
+  "status.govnoshevanie2.no_brains": "Нет мозгов!",
+  "message.govnoshevanie2.no_brains": "у этого игрока нет мозгов!",
+  "item.govnoshevanie2.phantom_pickaxe.description.4": "Мозги игрока (цельтесь в голову).",
+  "message.govnoshevanie2.not_your_brains": "Это не ваши мозги!",
+  "subtitles.govnoshevanie2.vomiting": "Рвота"
 }

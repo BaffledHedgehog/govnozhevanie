@@ -7,7 +7,8 @@ const int GV2_PHANTOM_CONTROL = 0;
 const int GV2_PHANTOM_OUTLINE = 7;
 const int GV2_PHANTOM_CAMERA = 16;
 const int GV2_PHANTOM_ENVIRONMENT = 25;
-const int GV2_PHANTOM_PIXELS = 73;
+const int GV2_PHANTOM_OUTLINE_DEPTH = 73;
+const int GV2_PHANTOM_PIXELS = 81;
 
 ivec2 phantomDataPixel(int index, ivec2 size) {
     int width = max(size.x, 1);

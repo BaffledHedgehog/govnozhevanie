@@ -19,6 +19,7 @@ import org.joml.Vector3f;
 public final class PhantomOutlineMask {
     private static final int CORNER_RED = 234;
     private static final int HEADER_RED = 235;
+    private static final int CORNER_DEPTH_RED = 239;
 
     private final ServerPlayer viewer;
     private final ElementHolder holder = new ElementHolder();
@@ -68,6 +69,7 @@ public final class PhantomOutlineMask {
         MutableComponent text = Component.empty();
         for (int corner = 0; corner < 8; corner++) text.append(glyph(CORNER_RED, corner, 0));
         text.append(glyph(HEADER_RED, 0, 0));
+        for (int corner = 0; corner < 8; corner++) text.append(glyph(CORNER_DEPTH_RED, corner, 0));
         return text;
     }
 

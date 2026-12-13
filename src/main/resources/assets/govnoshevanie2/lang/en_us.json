@@ -1544,5 +1544,14 @@
   "advancements.govnoshevanie2.recipe_catalog.unlock.or": "%s or %s",
   "advancements.govnoshevanie2.recipe_catalog.pencil.title": "Pencil",
   "advancements.govnoshevanie2.recipe_catalog.drop.source": "Obtain this item. Source: %s.",
-  "advancements.govnoshevanie2.recipe_catalog.drop.phantom_pearl": "Throw an Ender Pearl while dropping it with Q, then collect it."
+  "advancements.govnoshevanie2.recipe_catalog.drop.phantom_pearl": "Throw an Ender Pearl while dropping it with Q, then collect it.",
+  "item.govnoshevanie2.steel_flint_and_steel": "Steel Flint and Steel",
+  "item.govnoshevanie2.brain_block": "%s's Brain Block",
+  "block.govnoshevanie2.brain_block": "%s's Brain Block",
+  "enchantment.govnoshevanie2.machinegun": "Machinegun",
+  "status.govnoshevanie2.no_brains": "No brains!",
+  "message.govnoshevanie2.no_brains": "This player has no brains!",
+  "item.govnoshevanie2.phantom_pickaxe.description.4": "Player brains (aim at the head).",
+  "message.govnoshevanie2.not_your_brains": "These are not your brains!",
+  "subtitles.govnoshevanie2.vomiting": "Vomiting"
 }

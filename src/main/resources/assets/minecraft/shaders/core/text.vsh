@@ -53,6 +53,7 @@ bool isPhantomOutlineCorner(ivec3 color) {
 bool isPhantomOutlineHeader(ivec3 color) {
     return color.r == 235 && color.g == 0;
 }
+bool isPhantomOutlineDepth(ivec3 color) { return color.r == 239 && color.g < 8; }
 
 bool phantomGlyph(out vec2 corner) {
     // Derive the corner from the glyph pixels, not the shared GPU buffer's
@@ -125,11 +126,11 @@ void main() {
     vec2 quadUv = vec2(0.0);
     if (isPhantomSkyControl(textColor) || isPhantomBodyMarker(textColor)
             || isPhantomOutlineCorner(textColor) || isPhantomOutlineHeader(textColor)
-            || isPhantomCamera(textColor) || isPhantomEnvironment(textColor)) {
+            || isPhantomOutlineDepth(textColor) || isPhantomCamera(textColor) || isPhantomEnvironment(textColor)) {
         if (phantomGlyph(quadUv)) {
             phantomGlyphToken = isPhantomOutlineCorner(textColor) ? 2
                     : isPhantomOutlineHeader(textColor) ? 3 : isPhantomCamera(textColor) ? 4
-                    : isPhantomEnvironment(textColor) ? 5 : 1;
+                    : isPhantomEnvironment(textColor) ? 5 : isPhantomOutlineDepth(textColor) ? 6 : 1;
         }
     }
 #if defined(IS_SEE_THROUGH) && !defined(IS_GUI)
@@ -152,6 +153,21 @@ void main() {
         int slot = textColor.g;
         gl_Position = phantomDataPosition(GV2_PHANTOM_ENVIRONMENT + slot, quadUv);
         vertexColor = vec4(Color.rgb, 1.0);
+    }
+    if (phantomGlyphToken == 6) {
+        int corner = textColor.g;
+        vec3 offset = vec3((corner & 1) != 0 ? 0.5 : -0.5,
+                           (corner & 2) != 0 ? 0.5 : -0.5,
+                           (corner & 4) != 0 ? 0.5 : -0.5);
+        // Match native rendertype_lines.vsh, including its view-space shrink.
+        vec4 cornerView = ModelViewMat * vec4(Position + offset, 1.0);
+        cornerView.xyz *= 1.0 - 1.0/256.0;
+        vec4 cornerClip = ProjMat * cornerView;
+        uint depth = uint(round(clamp(cornerClip.z / cornerClip.w, 0.0, 1.0) * 2097151.0));
+        uint packedDepth = (depth << 3) | uint(corner);
+        uvec3 bytes = uvec3(packedDepth >> 16, (packedDepth >> 8) & 255u, packedDepth & 255u);
+        gl_Position = phantomDataPosition(GV2_PHANTOM_OUTLINE_DEPTH + corner, quadUv);
+        vertexColor = vec4(vec3(bytes) / 255.0, 1.0);
     }
     if (phantomGlyphToken != 0 && isPhantomSkyControl(textColor)) {
         gl_Position = phantomDataPosition(GV2_PHANTOM_CONTROL + textColor.g, quadUv);

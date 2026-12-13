@@ -41,6 +41,17 @@ void main() {
         } else if (outputSlot == 30) {
             fragColor = vec4(cameraValid ? 1.0 : 0.0, environmentValid ? 1.0 : 0.0, 0.0,
                             cameraValid && environmentValid ? 1.0 : 0.0);
+        } else if (outputSlot >= 31 && outputSlot < 39) {
+            int corner = outputSlot - 31;
+            ivec2 source = phantomDataPixel(GV2_PHANTOM_OUTLINE_DEPTH + corner, size);
+            vec3 packed = texelFetch(SceneSampler, source, 0).rgb;
+            uint value = uint(round(packed.r * 255.0)) << 16
+                    | uint(round(packed.g * 255.0)) << 8
+                    | uint(round(packed.b * 255.0));
+            ivec2 outlineHeader = phantomDataPixel(GV2_PHANTOM_OUTLINE + 8, size);
+            bool outlineValid = all(equal(ivec3(round(texelFetch(SceneSampler, outlineHeader, 0).rgb * 255.0)), ivec3(234,98,173)));
+            bool depthValid = outlineValid && (value & 7u) == uint(corner);
+            fragColor = vec4(packed, depthValid ? 1.0 : 0.0);
         } else fragColor = vec4(0.0);
     } else if (gl_FragCoord.x >= 2.0) {
         int slot = int(gl_FragCoord.x) - 2;

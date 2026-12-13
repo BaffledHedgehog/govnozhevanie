@@ -13,6 +13,9 @@
     },
     "steel_shears_refresh": {
       "trigger": "minecraft:tick"
+    },
+    "steel_igniter_refresh": {
+      "trigger": "minecraft:tick"
     }
   },
   "requirements": [
@@ -21,6 +24,9 @@
     ],
     [
       "steel_shears_refresh"
+    ],
+    [
+      "steel_igniter_refresh"
     ]
   ],
   "rewards": {
@@ -40,7 +46,8 @@
       "govnoshevanie2:steel_fishing_rod",
       "govnoshevanie2:steel_shears",
       "govnoshevanie2:steel_block_from_ingots",
-      "govnoshevanie2:steel_ingot_from_block"
+      "govnoshevanie2:steel_ingot_from_block",
+      "govnoshevanie2:steel_flint_and_steel"
     ]
   }
 }

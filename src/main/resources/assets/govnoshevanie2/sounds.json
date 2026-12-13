@@ -351,5 +351,11 @@
       "govnoshevanie2:darkst/warn"
     ],
     "subtitle": "subtitles.govnoshevanie2.darkst.warn"
+  },
+  "vomiting": {
+    "sounds": [
+      "govnoshevanie2:vomiting"
+    ],
+    "subtitle": "subtitles.govnoshevanie2.vomiting"
   }
 }

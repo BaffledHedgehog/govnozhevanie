@@ -16,7 +16,8 @@ import java.util.List;
 /** LIGHT's held-item outline permits native held mining of a collision-free, packet-only target. */
 public final class PhantomPickaxeItem extends SimplePolymerItem {
     PhantomPickaxeItem(Properties properties){
-        super(properties.durability(67).component(DataComponents.TOOL,new Tool(List.of(),0,0,false)),Items.LIGHT,true);
+        super(properties.durability(67).enchantable(15)
+                .component(DataComponents.TOOL,new Tool(List.of(),2,0,false)),Items.LIGHT,true);
     }
     @Override public boolean canDestroyBlock(ItemStack stack,BlockState state,Level level,BlockPos pos,LivingEntity entity){return false;}
     @Override public InteractionResult useOn(UseOnContext context){

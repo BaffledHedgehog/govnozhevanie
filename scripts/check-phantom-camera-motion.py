@@ -251,9 +251,9 @@ for index in range(6):
     changed = []
     for y in range(height):
         for x in range(width):
-            # The 73 physical bottom-left pixels carry sky controls, camera,
+            # The 81 physical bottom-left pixels carry sky controls, camera,
             # environment and outline payload; the post graph intentionally clears them.
-            if y == height - 1 and x < 73:
+            if y == height - 1 and x < 81:
                 continue
             original, rendered = before.getpixel((x,y)), after.getpixel((x,y))
             if max(original) >= 32 and max(rendered) <= 16:
@@ -285,7 +285,7 @@ report = {
     "server_fixture": server_result, "client_fixture": client_result,
     "tested_mod_sha256": hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest(),
     "world_and_ledger_saved": True,
-    "comparison_rule": "raw and post-effect framebuffer must match outside the 73 reserved bottom-left data pixels",
+    "comparison_rule": "raw and post-effect framebuffer must match outside the 81 reserved bottom-left data pixels",
 }
 report_path = ROOT / f"validation/phantom-camera-motion-{label}.json"
 report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

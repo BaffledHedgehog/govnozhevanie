@@ -634,8 +634,9 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
     if (steel_rewards != steel_expected or steel_gate.get("criteria") != {
             "has_steel_ingot": {"trigger": "minecraft:inventory_changed", "conditions": {
                 "items": [{"items": "govnoshevanie2:steel_ingot"}]}},
-            "steel_shears_refresh": {"trigger": "minecraft:tick"}}
-            or steel_gate.get("requirements") != [["has_steel_ingot"], ["steel_shears_refresh"]]):
+            "steel_shears_refresh": {"trigger": "minecraft:tick"},
+            "steel_igniter_refresh": {"trigger": "minecraft:tick"}}
+            or steel_gate.get("requirements") != [["has_steel_ingot"], ["steel_shears_refresh"], ["steel_igniter_refresh"]]):
         errors.append("Steel recipes must unlock only on obtaining steel")
     expected -= steel_rewards
     for recipe in ("blood_wand", "goodwill_scepter", "resonator", "packager", "hopper_enhancer", "shoe_covers", "unloading_frame", "fimoz_dyed"):

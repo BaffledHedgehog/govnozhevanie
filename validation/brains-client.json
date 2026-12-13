@@ -1,0 +1,76 @@
+{
+  "client": {
+    "head_crack_capture": [
+      "brain-head-cracks-before.png",
+      "brain-head-cracks-after.png"
+    ],
+    "brain_head_inventory_capture": "brain-items.png",
+    "brainless_text_capture": "brainless-text.png",
+    "head_item_local_skin_received": true,
+    "book_projection": "\u255bd\u0446\u0438g\u21bc\u21f0y\u21a1'\u2564\u256b\u252b\u2564%\u251f\u254b\u2561\u2199\u257f\u2197T4\u21a0\u251b4\u043b\u2514\u0414\u219e\u219f\u044c\u21afg\u2509\u2571\u2549$\u0395\u21e0\u2505\u21d7\u041fO\u21f1\u21c3\u041f\u21ac\u21aa\u2551\u0416\u2508\u2539",
+    "sign_projection": "\u21bb\u2543\u2550\u250f^\u252a\u21eb\u2534\u2541\u255a\u21ad\u0439\u219c\u2553\u251a\u0397\u2521(L\u2574\u253aS\u219d\u2500E\u039b",
+    "no_brains_hud": "\u041d\u0435\u0442 \u043c\u043e\u0437\u0433\u043e\u0432!",
+    "machinegun": {
+      "server_confirmed_stage": "mg-pass",
+      "rmb_clicked_once_and_held_until_server_pass": true,
+      "rmb_released_after_server_mg_pass": true,
+      "native_mgiv_loaded_arrows": 5
+    },
+    "food": {
+      "no_brains_hud_cleared": true,
+      "own_stack_empty": true,
+      "foreign_stack_count_after": 1,
+      "foreign_poison_seen_client": true,
+      "foreign_poison_duration_client": 59,
+      "own_book_text_restored": true,
+      "foreign_poison_amplifier_client": 1
+    },
+    "checks": [
+      "native held attack reached fake player",
+      "head cracks captured",
+      "local profile head model received",
+      "book and sign projections changed for brainless viewer",
+      "no-brains actionbar received",
+      "MGIV volley completed before held-input native charge",
+      "foreign head rejected unchanged with Poison II",
+      "own head restored brains and consumed natively"
+    ]
+  },
+  "server": {
+    "passed": true,
+    "client_error": "",
+    "player_and_world_restored": true,
+    "fake_target_removed": true,
+    "temporary_forceload_removed": true,
+    "player_brains_state_reset_by_simulated_respawn_event": true,
+    "player_brains_state_restored_to_snapshot": true,
+    "machinegun_arrows": 5,
+    "machinegun_arrow_ticks": [
+      672000,
+      672005,
+      672010,
+      672015,
+      672020
+    ],
+    "machinegun_first_shot_tick": 672000,
+    "machinegun_last_shot_tick": 672020,
+    "machinegun_first_use_tick": 672025,
+    "machinegun_charge_ticks": 50,
+    "machinegun_charge_elapsed": 50,
+    "foreign_food_stack_count_after": 1,
+    "foreign_poison_amplifier": 1,
+    "foreign_poison_duration_at_rejection": 60,
+    "foreign_food_use_start_tick": 672078,
+    "own_food_use_start_tick": 672112,
+    "own_food_consumed": true,
+    "player_brains_restored": true
+  },
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "8c87b4b6bc7f1347415def3c6baf22b4da24efe7c5b57cc9d740947c0a7b8d52",
+  "native_outline_samples": {
+    "observed": 58,
+    "removed": 56
+  },
+  "native_outline_removed": true,
+  "head_crack_pixels_changed": 417
+}
