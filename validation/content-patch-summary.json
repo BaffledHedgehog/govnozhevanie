@@ -1,6 +1,6 @@
 {
   "offline_full_build": "PASS",
-  "final_jar_sha256": "419435e5fc561077b1559fbc71f3bf79481b350b7ff66dbd48e6ca4deb8d1a0f",
+  "final_jar_sha256": "e80f67adf563acc56e06b639c733acc199df73d8dcb1f3810c073a0a727bb54a",
   "reports": {
     "content-edge-nether-roof-portal.json": {
       "status": "PASS",
@@ -9,8 +9,8 @@
     },
     "content-edge-nether-roof-startup.json": {
       "status": "PASS",
-      "tested_mod_sha256": "9e5da92b10d2667f61245ac65ed549dc59fce7384db912ea57eaff39717e3bbd",
-      "checks": 10
+      "tested_mod_sha256": "65da18288e4e9d87ef1229b58215b78e5c2902c16fe7f149e9a5d939cdb4623e",
+      "checks": 11
     },
     "nether-roof-startup-gate.json": {
       "status": "PASS",
@@ -19,7 +19,7 @@
     },
     "content-edge-settings.json": {
       "status": "PASS",
-      "tested_mod_sha256": "9e5da92b10d2667f61245ac65ed549dc59fce7384db912ea57eaff39717e3bbd",
+      "tested_mod_sha256": "e80f67adf563acc56e06b639c733acc199df73d8dcb1f3810c073a0a727bb54a",
       "checks": 4
     },
     "content-edge-tracking-any.json": {
@@ -71,7 +71,12 @@
       "status": "PASS",
       "tested_mod_sha256": "da39978341c6e96b3f95af060a1db6690e976b940aa46be2ed8dc1d5f524639c",
       "checks": 7
+    },
+    "nether-roof-startup-unprocessed.json": {
+      "status": "PASS",
+      "tested_mod_sha256": "e80f67adf563acc56e06b639c733acc199df73d8dcb1f3810c073a0a727bb54a",
+      "checks": 4
     }
   },
-  "deployment": "local build only; no remote deployment for this patch"
+  "deployment": "remote deployment in progress"
 }

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "checks": [
+    "incomplete saved cursor resumes during real DedicatedServer initialization",
+    "roof pass completes before the native Done message",
+    "completion marker survives native world save",
+    "an unprocessed stored FULL chunk completes real roof filling before admission"
+  ],
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "e80f67adf563acc56e06b639c733acc199df73d8dcb1f3810c073a0a727bb54a"
+}

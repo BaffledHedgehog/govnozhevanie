@@ -512,6 +512,12 @@ On the next dedicated-server startup, a persisted one-time pass processes stored
 FULL Nether chunks before the native Done message and player admission. Region
 headers and chunk status reads are bounded; partial and missing slots are skipped.
 Only one window of at most nine explicitly ticketed chunks is active at a time.
+Already completed roof attachments are checked directly in stored chunk NBT,
+avoiding unnecessary loads. Remaining FULL chunks use explicit native load
+futures; the chunk-source task queue is drained within the startup budget.
+Each window invalidates its outstanding callbacks on release, so a late unload
+result cannot modify or fail a later window. Progress and the current stage are
+written to the normal server log.
 Native unload/save maintenance runs without chunk simulation, and the next window
 waits for the prior window's unload saves. Progress resumes after interruption;
 an unresolved 60-second chunk operation aborts startup with an incomplete journal.

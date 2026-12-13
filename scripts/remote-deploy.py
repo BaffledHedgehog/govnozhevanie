@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import re
+import time
 from pathlib import Path
 from urllib.parse import urlsplit,unquote
 import paramiko
@@ -134,8 +135,8 @@ def update_pause_when_empty(sftp):
         raise RuntimeError('server.properties replacement incomplete; keep server stopped; original backup retained at '+backup) from None
     return True
 
-def deploy(sftp,source,mod_id,recover_watchdog_crash=False):
-    confirm_stopped(sftp,recover_watchdog_crash)
+def deploy(sftp,source,mod_id,recover_watchdog_crash=False,wait_for_clean_stop=False):
+    if not wait_for_clean_stop: confirm_stopped(sftp,recover_watchdog_crash)
     old=[name for name in sftp.listdir('mods') if name.endswith('.jar') and
          (name.startswith(mod_id) or mod_id=='govnoshevanie2' and name.startswith('serenoteny'))]
     if len(old)>1:raise RuntimeError('Multiple content jars found; refusing ambiguous replacement')
@@ -149,6 +150,25 @@ def deploy(sftp,source,mod_id,recover_watchdog_crash=False):
     if actual!=expected:
         sftp.remove(pending)
         raise RuntimeError('Uploaded jar checksum mismatch')
+    if wait_for_clean_stop:
+        # Stage a non-JAR temporary file first. Some hosts restart a failed
+        # initialization immediately, leaving no time for an upload after exit.
+        # Active files are untouched until the native stop/save is confirmed.
+        print('Verified temporary upload; waiting for completed world/Ledger saves.',flush=True)
+        deadline=time.monotonic()+300
+        while True:
+            try: confirm_stopped(sftp);break
+            except RuntimeError:
+                if time.monotonic()>=deadline:
+                    sftp.remove(pending)
+                    raise RuntimeError('No completed clean stop within five minutes; active jar unchanged') from None
+                time.sleep(.1)
+    # Hosting may automatically restart a failed startup while the upload runs.
+    # Revalidate the completed stop before replacing any live files.
+    try: confirm_stopped(sftp,recover_watchdog_crash)
+    except Exception:
+        sftp.remove(pending)
+        raise
     try:config_updated=update_pause_when_empty(sftp) if mod_id=='govnoshevanie2' else False
     except Exception:
         try:sftp.remove(pending)
@@ -177,13 +197,15 @@ if __name__=='__main__':
     parser.add_argument('--mod-id',default='govnoshevanie2')
     parser.add_argument('--recover-watchdog-crash',action='store_true',
                         help='Recover a native watchdog crash only after verifying the process is offline in the hosting panel')
+    parser.add_argument('--wait-for-clean-stop',action='store_true',
+                        help='Stage a verified non-JAR upload, then replace only after a completed native stop/save')
     args=parser.parse_args()
     if not re.fullmatch('[a-z][a-z0-9_-]*',args.mod_id) or not args.jar.is_file() or args.jar.suffix!='.jar':
         parser.error('Expected an existing jar and a simple mod namespace')
     client=None
     try:
         client=connect()
-        with client.open_sftp() as sftp:deploy(sftp,args.jar.resolve(),args.mod_id,args.recover_watchdog_crash)
+        with client.open_sftp() as sftp:deploy(sftp,args.jar.resolve(),args.mod_id,args.recover_watchdog_crash,args.wait_for_clean_stop)
     except Exception as error:
         # Never expose a transport exception or URL containing runtime credentials.
         print('Remote deployment failed:',str(error) if isinstance(error,RuntimeError) else type(error).__name__)

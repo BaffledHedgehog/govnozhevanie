@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ChunkResult;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -35,6 +36,8 @@ import java.util.regex.Pattern;
 
 /** One-time, resumable static-roof upgrade of already stored Nether FULL chunks. */
 public final class NetherRoofStartupPrewarm {
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(
+            "Govnoshevanie2/NetherRoofStartupPrewarm");
     private static final int VERSION = 1, HEADER_BYTES = 4096, REGION_CHUNKS = 1024;
     private static final long CHUNK_DEADLINE_NANOS = TimeUnit.SECONDS.toNanos(60);
     private static final Pattern REGION = Pattern.compile("r\\.(-?\\d+)\\.(-?\\d+)\\.mca");
@@ -111,7 +114,8 @@ public final class NetherRoofStartupPrewarm {
     private static boolean driveSelectedForProbe(Runner selected) {
         MinecraftServer server = selected.level.getServer();
         AtomicBoolean wakeScheduled = new AtomicBoolean();
-        long deadline = System.nanoTime() + TimeUnit.MINUTES.toNanos(3);
+        // Keep this synchronous probe below the native 60s watchdog interval.
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(45);
         server.managedBlock(() -> {
             if (!server.isRunning() || Thread.currentThread().isInterrupted() || System.nanoTime() >= deadline) {
                 selected.cancel();
@@ -150,6 +154,8 @@ public final class NetherRoofStartupPrewarm {
         final Path directory;
         final List<ChunkPos> selectedChunks;
         final boolean verifyWindowEvenIfProcessed;
+        boolean probeResetDone;
+        long windowGeneration;
         CompletableFuture<List<String>> listing;
         CompletableFuture<Header> headerRead;
         CompletableFuture<CompoundTag> chunkRead;
@@ -161,8 +167,10 @@ public final class NetherRoofStartupPrewarm {
         long nextProgressLogNanos;
         long selectedIndex;
         int neighborIndex;
+        String stage = "region-list";
         final List<ChunkPos> companionTickets = new ArrayList<>(8);
         final List<ChunkPos> ticketedChunks = new ArrayList<>(9);
+        final List<CompletableFuture<?>> chunkLoads = new ArrayList<>(9);
         final java.util.Set<Long> loadedBeforeTicket = new java.util.HashSet<>();
         final List<ChunkPos> awaitingUnload = new ArrayList<>(9);
         long unloadStartedNanos;
@@ -209,8 +217,7 @@ public final class NetherRoofStartupPrewarm {
                 if (progress.regions.isEmpty()) { listRegions(); return; }
                 if (progress.region >= progress.regions.size()) {
                     progress.complete = true; progress.save();
-                    System.getLogger(Govnoshevanie2.ID).log(System.Logger.Level.INFO,
-                            "Nether roof startup prewarm complete");
+                    LOGGER.info("Nether roof startup prewarm complete");
                     return;
                 }
                 if (headerRead == null) readHeader();
@@ -226,16 +233,21 @@ public final class NetherRoofStartupPrewarm {
         }
 
         private void startChunk(ChunkPos pos) {
-            current = pos; chunkStartedNanos = System.nanoTime(); neighborIndex = 0;
+            current = pos; chunkStartedNanos = System.nanoTime(); neighborIndex = 0; stage = "starting"; probeResetDone = false;
             serviceCurrentChunk();
         }
 
         private void serviceCurrentChunk() {
             if (System.nanoTime() - chunkStartedNanos >= CHUNK_DEADLINE_NANOS) {
                 failure = "Nether roof startup prewarm timed out at " + current
-                        + " after 60 seconds; progress remains incomplete";
+                        + " after 60 seconds at stage " + stage + "; loaded="
+                        + (level.getChunkSource().getChunkNow(current.x(), current.z()) != null)
+                        + "; loadFutures=" + chunkLoads.stream().map(future -> future.isCompletedExceptionally()
+                                ? "failed" : future.isDone() ? "done" : "pending").toList()
+                        + "; neighbor=" + neighborIndex + "/8"
+                        + "; progress remains incomplete";
                 progress.save(); releaseTickets();
-                System.getLogger(Govnoshevanie2.ID).log(System.Logger.Level.ERROR, failure);
+                LOGGER.error(failure);
                 return;
             }
             var alreadyLoaded = level.getChunkSource().getChunkNow(current.x(), current.z());
@@ -245,9 +257,11 @@ public final class NetherRoofStartupPrewarm {
             }
             if (!ticketed) {
                 if (alreadyLoaded != null) {
+                    stage = "center-ticket-load";
                     ticket(current); ticketed = true;
                 } else {
                     if (chunkRead != null) return;
+                    stage = "center-status-read";
                     readChunkStatus(current, false);
                     return;
                 }
@@ -256,9 +270,11 @@ public final class NetherRoofStartupPrewarm {
             while (neighborIndex < 8) {
                 ChunkPos neighbor = neighborPosition(current, neighborIndex);
                 if (level.getChunkSource().getChunkNow(neighbor.x(), neighbor.z()) != null) {
+                    stage = "neighbor-ticket-load-" + neighborIndex;
                     ticket(neighbor); companionTickets.add(neighbor); neighborIndex++;
                     return;
                 }
+                stage = "neighbor-status-read-" + neighborIndex;
                 readChunkStatus(neighbor, true);
                 return;
             }
@@ -266,12 +282,18 @@ public final class NetherRoofStartupPrewarm {
                 if (level.getChunkSource().getChunkNow(companion.x(), companion.z()) == null) return;
             var loaded = level.getChunkSource().getChunkNow(current.x(), current.z());
             if (loaded == null) return;
-            if (NetherRoofHoles.roofTerrainProcessed(loaded)) { advance(); return; }
+            if (NetherRoofHoles.roofTerrainProcessed(loaded)) {
+                if (!verifyWindowEvenIfProcessed || probeResetDone) { advance(); return; }
+                NetherRoofHoles.clearProcessedForStartupProbe(loaded);
+                probeResetDone = true;
+            }
+            stage = NetherRoofHoles.startupRoofStage(level, current);
             NetherRoofHoles.prewarmExistingChunk(level, loaded);
             if (NetherRoofHoles.roofTerrainProcessed(loaded)) advance();
         }
 
         private void readChunkStatus(ChunkPos pos, boolean neighbor) {
+            long generation = windowGeneration;
             // Read native chunk NBT first. Only FULL records are eligible; a ticket is
             // never allowed to turn a missing or partial slot into newly generated terrain.
             CompletableFuture<CompoundTag> read = level.getChunkSource().chunkMap.read(pos).thenApply(optional ->
@@ -279,12 +301,17 @@ public final class NetherRoofStartupPrewarm {
             if (neighbor) neighborRead = read;
             else chunkRead = read;
             read.whenCompleteAsync((tag, readFailure) -> {
+                if (!active() || generation != windowGeneration) return;
                 if (neighbor) neighborRead = null; else chunkRead = null;
-                if (!active()) return;
-                if (readFailure != null) { retry(); return; }
+                if (readFailure != null) { stage = "native-status-read-retry"; retry(); return; }
                 if (!isFullChunkTag(tag)) {
                     if (neighbor) neighborIndex++;
                     else advance();
+                    return;
+                }
+                if (!neighbor && isRoofProcessedChunkTag(tag) && !verifyWindowEvenIfProcessed) {
+                    stage = "persisted-proc-v4";
+                    advance();
                     return;
                 }
                 ticket(pos);
@@ -297,7 +324,18 @@ public final class NetherRoofStartupPrewarm {
             for (ChunkPos existing : ticketedChunks) if (existing.equals(pos)) return;
             if (level.getChunkSource().getChunkNow(pos.x(), pos.z()) != null) loadedBeforeTicket.add(pos.pack());
             ticketedChunks.add(pos);
-            level.getChunkSource().addTicketWithRadius(TICKET, pos, 0);
+            stage = "native-full-load:" + pos;
+            CompletableFuture<?> load = level.getChunkSource().addTicketAndLoadWithRadius(TICKET, pos, 0);
+            chunkLoads.add(load);
+            long generation = windowGeneration;
+            load.whenCompleteAsync((result, loadFailure) -> {
+                if (!active() || generation != windowGeneration || !chunkLoads.contains(load)) return;
+                if (loadFailure == null && (!(result instanceof ChunkResult<?> chunkResult)
+                        || chunkResult.isSuccess())) return;
+                failure = "Native FULL load failed for validated chunk " + pos
+                        + (loadFailure == null ? ": unsuccessful chunk result" : ": " + loadFailure);
+                LOGGER.error(failure);
+            }, level.getServer());
         }
 
         private static ChunkPos neighborPosition(ChunkPos center, int index) {
@@ -326,7 +364,7 @@ public final class NetherRoofStartupPrewarm {
             listing.whenCompleteAsync((names, failure) -> {
                 listing = null;
                 if (!active()) return;
-                if (failure != null) { retry(); return; }
+                if (failure != null) { stage = "region-list-retry"; retry(); return; }
                 progress.regions.addAll(names); progress.save();
                 if (names.isEmpty()) { progress.complete = true; progress.save(); }
             }, level.getServer());
@@ -344,7 +382,7 @@ public final class NetherRoofStartupPrewarm {
             });
             headerRead.whenCompleteAsync((value, failure) -> {
                 headerRead = null; if (!active()) return;
-                if (failure != null) { retry(); return; } header = value;
+                if (failure != null) { stage = "region-header-retry"; retry(); return; } header = value;
             }, level.getServer());
         }
 
@@ -367,6 +405,7 @@ public final class NetherRoofStartupPrewarm {
         boolean isComplete() { return progress.complete && awaitingUnload.isEmpty(); }
         private void waitForReleasedChunks() {
             var pendingUnloads = ((ChunkMapStartupUnloadAccess) level.getChunkSource().chunkMap).gv2$pendingUnloads();
+            stage = "unload-wait:" + awaitingUnload.size();
             awaitingUnload.removeIf(pos -> level.getChunkSource().getChunkNow(pos.x(), pos.z()) == null
                     && !pendingUnloads.containsKey(pos.pack()));
             if (awaitingUnload.isEmpty()) { commitAdvance(); return; }
@@ -374,7 +413,7 @@ public final class NetherRoofStartupPrewarm {
                 failure = "Nether roof startup prewarm could not unload its bounded chunk window after 60 seconds: "
                         + awaitingUnload;
                 progress.save();
-                System.getLogger(Govnoshevanie2.ID).log(System.Logger.Level.ERROR, failure);
+                LOGGER.error(failure);
             }
         }
         void retry() {
@@ -388,14 +427,19 @@ public final class NetherRoofStartupPrewarm {
             long now = System.nanoTime();
             if (now < nextProgressLogNanos) return;
             nextProgressLogNanos = now + TimeUnit.SECONDS.toNanos(5);
-            System.getLogger(Govnoshevanie2.ID).log(System.Logger.Level.INFO,
-                    "Nether roof startup prewarm progress: region " + Math.min(progress.region + 1, progress.regions.size())
-                            + "/" + progress.regions.size() + ", chunk slot " + progress.chunk);
+            LOGGER.info("Nether roof startup prewarm: region {}/{}, slot {}, chunk {}, stage {}",
+                    Math.min(progress.region + 1, progress.regions.size()), progress.regions.size(), progress.chunk,
+                    current, stage);
         }
         void releaseTickets() {
+            // A released window may complete outstanding status/load futures later.
+            // Their callbacks must never mutate the next window or report its
+            // intentional unload as a startup failure.
+            windowGeneration++;
             for (ChunkPos pos : ticketedChunks)
                 level.getChunkSource().removeTicketWithRadius(TICKET, pos, 0);
             ticketedChunks.clear(); loadedBeforeTicket.clear();
+            chunkLoads.clear();
             ticketed = false;
             companionTickets.clear(); neighborRead = null; neighborIndex = 0;
         }
@@ -403,6 +447,11 @@ public final class NetherRoofStartupPrewarm {
 
     static boolean isFullChunkTag(CompoundTag tag) {
         return tag != null && "minecraft:full".equals(tag.getStringOr("Status", ""));
+    }
+
+    static boolean isRoofProcessedChunkTag(CompoundTag tag) {
+        return tag != null && tag.getCompoundOrEmpty("fabric:attachments")
+                .getBooleanOr("govnoshevanie2:nether_roof_terrain_v4", false);
     }
 
     static Header decodeRegionHeader(String name, byte[] rawHeader) {

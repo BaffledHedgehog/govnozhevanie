@@ -60,6 +60,13 @@ public final class NetherRoofStartupProbe implements ModInitializer {
                 && !NetherRoofStartupPrewarm.isFullChunkTag(wrongCase)
                 && !NetherRoofStartupPrewarm.isFullChunkTag(new CompoundTag())
                 && !NetherRoofStartupPrewarm.isFullChunkTag(null), "partial and missing status rejected");
+        CompoundTag processedTag = new CompoundTag();
+        CompoundTag attachments = new CompoundTag();
+        attachments.putBoolean("govnoshevanie2:nether_roof_terrain_v4", true);
+        processedTag.put("fabric:attachments", attachments);
+        require(NetherRoofStartupPrewarm.isRoofProcessedChunkTag(processedTag)
+                && !NetherRoofStartupPrewarm.isRoofProcessedChunkTag(new CompoundTag()),
+                "persistent PROCESSED_V4 attachment is read from native chunk NBT");
 
         nether = server.getLevel(Level.NETHER);
         require(nether != null, "Nether level exists");

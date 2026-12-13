@@ -4,10 +4,12 @@ param(
     [string]$ModId = 'govnoshevanie2',
     [ValidateRange(1, 10)][int]$KeepBackups = 1,
     [switch]$Remote,
+    [switch]$WaitForCleanStop,
     [switch]$RecoverWatchdogCrash
 )
 $ErrorActionPreference = 'Stop'
 if ($RecoverWatchdogCrash -and !$Remote) { throw 'Watchdog recovery is only supported for an offline remote server.' }
+if ($WaitForCleanStop -and (!$Remote -or $RecoverWatchdogCrash)) { throw 'Clean-stop staging requires remote deployment without watchdog recovery.' }
 if ($ModId -notmatch '^[a-z][a-z0-9_-]*$') { throw 'ModId must be a simple registry namespace.' }
 $root = Split-Path -Parent $PSScriptRoot
 $mods = Join-Path $root 'server\mods'
@@ -18,6 +20,7 @@ if ($Remote) {
     if ($PSCmdlet.ShouldProcess('remote mods directory', 'Deploy verified jar after world/Ledger saves')) {
         $recoveryArguments = @()
         if ($RecoverWatchdogCrash) { $recoveryArguments += '--recover-watchdog-crash' }
+        if ($WaitForCleanStop) { $recoveryArguments += '--wait-for-clean-stop' }
         & python (Join-Path $PSScriptRoot 'remote-deploy.py') --jar $source --mod-id $ModId @recoveryArguments
         if ($LASTEXITCODE -ne 0) { throw 'Remote deployment failed; inspect the reported stage.' }
     }

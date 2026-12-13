@@ -109,6 +109,19 @@ public final class NetherRoofHoles {
         return Boolean.TRUE.equals(((AttachmentTarget) chunk).getAttached(PROCESSED_V4));
     }
 
+    static void clearProcessedForStartupProbe(LevelChunk chunk) {
+        ((AttachmentTarget) chunk).setAttached(PROCESSED_V4, false);
+    }
+
+    static String startupRoofStage(ServerLevel level, net.minecraft.world.level.ChunkPos pos) {
+        long key = pos.pack();
+        var queued = PENDING.get(level);
+        Fill fill = queued == null ? null : queued.get(key);
+        if (fill != null) return "roof-fill-cursor-" + fill.cursor;
+        var retry = RETRY.get(level);
+        return retry != null && retry.contains(key) ? "roof-retry" : "roof-queue-wait";
+    }
+
     /** Drives only queued existing-chunk work while DedicatedServer is in managedBlock startup. */
     static boolean pumpStartup(ServerLevel level, boolean drainingReleasedChunks) {
         long now = System.nanoTime();
@@ -117,6 +130,12 @@ public final class NetherRoofHoles {
             STARTUP_RETRY_AT.put(level, now + 5_000_000_000L);
             retryBlockedChunks(level, true);
         }
+        // ServerChunkCache owns a separate main-thread executor for FULL chunk deliveries.
+        // DedicatedServer.managedBlock only polls the server executor, so drain this queue
+        // explicitly during pre-player startup as well as during normal chunk-source ticks.
+        long taskDeadline = System.nanoTime() + FILL_BUDGET_NANOS;
+        for (int tasks = 0; tasks < 16 && System.nanoTime() < taskDeadline
+                && level.getChunkSource().pollTask(); tasks++) { }
         processPending(level);
         long maintenanceAt = STARTUP_MAINTENANCE_AT.getOrDefault(level, 0L);
         if (now >= maintenanceAt) {
