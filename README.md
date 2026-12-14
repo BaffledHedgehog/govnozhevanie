@@ -329,6 +329,10 @@ SavedData хранит завершённые области и защищает
 `python scripts/test_remote_deploy_properties.py`.
 
 Remote deployment normally requires completed native world and Ledger saves.
+The main server console is https://mgr.hosting-minecraft.pro/server/ce4c2c09/
+(`d12.joinserver.xyz:25916`). Use the connected Firefox panel for native `stop`
+and startup; SFTP only transports the verified JAR through `scripts/deploy-mod.ps1`.
+The latest deployment evidence is in `validation/remote-deployment.json`.
 Only an explicitly authorized forced-stop recovery can use `-ForcedStopProof`:
 its audit must confirm offline state within five minutes and match the current
 log hash both before and after upload. Any restart invalidates that proof.
