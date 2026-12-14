@@ -22,12 +22,24 @@ final class PhantomEnchantments {
         return level<=0?1:Math.max(1,player.getRandom().nextInt(level+2));
     }
     static boolean drop(ServerPlayer player,net.minecraft.world.phys.Vec3 at,ItemStack template){
+        return drop(player,template,stack->{
+            var entity=new net.minecraft.world.entity.item.ItemEntity(player.level(),at.x,at.y,at.z,stack);
+            entity.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            entity.setDefaultPickUpDelay();
+            return entity;
+        });
+    }
+    static boolean dropThrownBy(ServerPlayer miner,ServerPlayer thrower,ItemStack template){
+        return drop(miner,template,stack->thrower.createItemStackToDrop(stack,false,false));
+    }
+    private static boolean drop(ServerPlayer player,ItemStack template,
+                               java.util.function.Function<ItemStack,net.minecraft.world.entity.item.ItemEntity> create){
         int remaining=dropCount(player);
         var added=new java.util.ArrayList<net.minecraft.world.entity.item.ItemEntity>();
         while(remaining>0){
             int count=Math.min(remaining,template.getMaxStackSize());
-            var entity=new net.minecraft.world.entity.item.ItemEntity(player.level(),at.x,at.y,at.z,template.copyWithCount(count));
-            entity.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);entity.setDefaultPickUpDelay();
+            var entity=create.apply(template.copyWithCount(count));
+            if(entity==null){added.forEach(net.minecraft.world.entity.Entity::discard);return false;}
             if(!player.level().addFreshEntity(entity)){added.forEach(net.minecraft.world.entity.Entity::discard);return false;}
             added.add(entity);remaining-=count;
         }

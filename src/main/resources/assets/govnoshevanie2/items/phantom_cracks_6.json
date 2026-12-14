@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "govnoshevanie2:item/phantom_cracks_6"
+    "model": "govnoshevanie2:item/phantom_cracks_6",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 0
+      }
+    ]
   }
 }

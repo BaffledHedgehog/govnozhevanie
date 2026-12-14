@@ -32,8 +32,12 @@ public final class BrainBlockItem extends PlayerHeadItem implements PolymerItem 
         var profile=original.get(DataComponents.PROFILE);
         if(profile==null || profile.skinPatch().body().isEmpty()
                 || !profile.skinPatch().body().get().texturePath().equals(Govnoshevanie2.id("textures/entity/brain_block.png")))return;
-        out.set(DataComponents.ITEM_NAME,Component.translatable("block.govnoshevanie2.brain_block",
-                profile.name().orElse("")).withStyle(style->style.withItalic(false)));
+        var name=Component.translatable("block.govnoshevanie2.brain_block",
+                profile.name().orElse("")).withStyle(style->style.withItalic(false));
+        out.set(DataComponents.ITEM_NAME,name);
+        // Native PlayerHeadItem.getName ignores ITEM_NAME when a profile has
+        // a player name. Supply the visible name without replacing an anvil rename.
+        if(!original.has(DataComponents.CUSTOM_NAME))out.set(DataComponents.CUSTOM_NAME,name);
     }
     static void present(ItemStack out,ItemStack original){
         var profile=original.get(DataComponents.PROFILE);

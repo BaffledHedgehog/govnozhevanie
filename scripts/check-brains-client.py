@@ -1,6 +1,12 @@
 """One bounded vanilla-protocol client on a private non-input desktop."""
 from pathlib import Path
+import argparse
 import hashlib,json,shutil,socket,subprocess,sys,time,zipfile
+parser=argparse.ArgumentParser(description='Run the bounded brain/head visual fixture.')
+parser.add_argument('--helmet',choices=('none','diamond','advanced'),default='diamond')
+options=parser.parse_args()
+explicit_helmet=any(value=='--helmet' or value.startswith('--helmet=') for value in sys.argv[1:])
+helmet=options.helmet
 ROOT=Path(__file__).resolve().parents[1]
 W=ROOT/'.tools/phantom-brains-check';S=ROOT/'.tools/scanner-beam-check/server'
 T=ROOT/'.tools/scope-render-client';J=ROOT/'.tools/jdk-25.0.5+8/bin'
@@ -32,9 +38,11 @@ launch=launch.replace('GV2RenderTest','GV2BrainVision').replace('127.0.0.1:25565
 launch=launch.replace('mods = []','mods = ['+repr(str(clientprobe))+']',1)
 launch=launch.replace('args = [',"import sys\nsys.path.insert(0,str(project/'scripts'))\nfrom client_process import run_client\nargs = [",1)
 launch=launch.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2', "+repr('-Dgv2.brainsVisualWork='+str(W))+',',1)
+launch=launch.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2', "+repr('-Dgv2.brainHelmet='+helmet)+',',1)
 launch=launch.replace('subprocess.call(args, cwd=game, stdout=output, stderr=subprocess.STDOUT)','run_client(args, cwd=game, stdout=output, stderr=subprocess.STDOUT, timeout=220)')
 launchpath=W/'launch.py';launchpath.write_text(launch,encoding='utf-8')
 for n in ('ready.txt','result.json','server-result.json','client-stage.txt','server-stage.txt'):(W/n).unlink(missing_ok=True)
+for p in (W/'game/screenshots').glob('brain*.png'):p.unlink()
 with socket.socket() as test:
     if test.connect_ex(('127.0.0.1',25577))==0:raise RuntimeError('test port busy')
 disabled=['easyauth','lss','skinrestorer']
@@ -48,7 +56,7 @@ source=ROOT/'build/libs/govnoshevanie2-0.1.0.jar'
 try:
     shutil.copyfile(source,main)
     with (W/'server.log').open('w',encoding='utf-8') as output:
-        server=subprocess.Popen([str(J/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2','-Dgv2.brainsVisualWork='+str(W),'-Dfabric.addMods='+str(serverprobe),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','nogui'],cwd=S,stdin=subprocess.PIPE,stdout=output,stderr=subprocess.STDOUT,creationflags=0x4000)
+        server=subprocess.Popen([str(J/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2','-Dgv2.brainsVisualWork='+str(W),'-Dgv2.brainHelmet='+helmet,'-Dfabric.addMods='+str(serverprobe),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','nogui'],cwd=S,stdin=subprocess.PIPE,stdout=output,stderr=subprocess.STDOUT,creationflags=0x4000)
         for _ in range(120):
             if server.poll() is not None:raise RuntimeError('fixture server exited')
             if 'Done (' in (W/'server.log').read_text(encoding='utf-8',errors='replace'):break
@@ -93,9 +101,12 @@ if not result['client'].get('error'):
     head_pixels=sum(max(abs(a-b) for a,b in zip(reference.getpixel((x,y)),after.getpixel((x,y))))>20
                     for y in range(height//2-21,height//2+14) for x in range(width//2-19,width//2+19))
     result['head_crack_pixels_changed']=head_pixels
-label='brains-client'
+    darkened=sum(max(reference.getpixel((x,y)))-max(after.getpixel((x,y)))>20 and max(after.getpixel((x,y)))<32
+                 for y in range(height//2-21,height//2+14) for x in range(width//2-19,width//2+19))
+    result['head_crack_darkened_pixels']=darkened
+label='brains-client-'+helmet if explicit_helmet else 'brains-client'
 dest=ROOT/'validation'/label;dest.mkdir(exist_ok=True)
 for p in (W/'game/screenshots').glob('brain*.png'):shutil.copyfile(p,dest/p.name)
 (ROOT/'validation'/(label+'.json')).write_text(json.dumps(result,indent=2)+'\n')
 print(json.dumps(result))
-assert not result['client'].get('error') and result['server'].get('passed') is True and result.get('native_outline_removed') is True and result.get('head_crack_pixels_changed',0)>=40
+assert not result['client'].get('error') and result['server'].get('passed') is True and result['server'].get('own_harvest_flag_cleared_after_eating') is True and result.get('native_outline_removed') is True and result.get('head_crack_pixels_changed',0)>=40 and result.get('head_crack_darkened_pixels',0)>=40

@@ -17,6 +17,7 @@ import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignTextSlot;
@@ -33,6 +34,7 @@ public final class BrainsVisualClient implements ClientModInitializer {
     private static final BlockPos SIGN = new BlockPos(10, 240, 8);
     private static final String BOOK_TEXT = "Brainless projection test page with unchanged length.";
     private final Path work = Path.of(System.getProperty("gv2.brainsVisualWork"));
+    private final String helmet = System.getProperty("gv2.brainHelmet", "diamond");
     private final List<String> captures = new ArrayList<>();
     private int ticks, settle, stageAge, targetId = -1;
     private boolean authenticated, clientReady, attackStarted, crackCaptureStarted, referenceStarted;
@@ -85,7 +87,15 @@ public final class BrainsVisualClient implements ClientModInitializer {
             }
 
             if (serverStage.equals("cracks-ready") && attackStarted && !crackCaptureStarted) {
-                if (mc.level.getEntity(targetId) == null) throw new AssertionError("fake target absent during head mining");
+                var target = mc.level.getEntity(targetId);
+                if (!(target instanceof Player)) throw new AssertionError("real player target absent during head mining");
+                var helmetStack = ((Player) target).getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+                require(switch (helmet) {
+                    case "none" -> helmetStack.isEmpty();
+                    case "diamond" -> helmetStack.is(Items.DIAMOND_HELMET);
+                    case "advanced" -> helmetStack.is(Items.NETHERITE_HELMET);
+                    default -> false;
+                }, "expected " + helmet + " helmet projection on the real player target, got " + helmetStack);
                 if (++stageAge < 32) return;
                 OrdinarySkyFrameCapture.begin("brain-head-cracks");
                 crackCaptureStarted = true;
@@ -246,6 +256,7 @@ public final class BrainsVisualClient implements ClientModInitializer {
                     if (mc.player.getInventory().getItem(0).isEmpty() && BOOK_TEXT.equals(page) && hudGone) {
                         Map<String,Object> output = new LinkedHashMap<>();
                         output.put("error", null);
+                        output.put("helmet_variant", helmet);
                         output.put("head_crack_capture", List.of("brain-head-cracks-before.png", "brain-head-cracks-after.png"));
                         output.put("brain_head_inventory_capture", "brain-items.png");
                         output.put("brainless_text_capture", "brainless-text.png");
@@ -262,10 +273,10 @@ public final class BrainsVisualClient implements ClientModInitializer {
                                 "foreign_poison_amplifier_client", foreignPoisonAmplifierAtPass,
                                 "foreign_poison_duration_client", foreignPoisonDurationAtPass,
                                 "own_stack_empty", true, "own_book_text_restored", true, "no_brains_hud_cleared", true));
-                        output.put("checks", List.of("native held attack reached fake player", "head cracks captured",
+                        output.put("checks", List.of("native held attack reached real player with " + helmet + " helmet variant", "head cracks captured",
                                 "local profile head model received", "book and sign projections changed for brainless viewer",
                                 "no-brains actionbar received", "MGIV volley completed before held-input native charge",
-                                "foreign head rejected unchanged with Poison II", "own head restored brains and consumed natively"));
+                                "foreign head rejected unchanged with Poison II", "own head restored brains and cleared harvested state"));
                         Files.writeString(work.resolve("result.json"),
                                 new GsonBuilder().setPrettyPrinting().create().toJson(output));
                         write("client-stage.txt", "projections-captured");

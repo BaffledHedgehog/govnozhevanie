@@ -180,7 +180,7 @@ public final class PhantomMining {
                             var head=Brains.head(state.brainTarget);
                             state.crackModel.setTranslation(head.center().subtract(state.brainTarget.position()).toVector3f());
                             state.crackModel.setLeftRotation(head.rotation());
-                            state.crackModel.setScale(new Vector3f((float)head.side()+.003f));
+                            state.crackModel.setScale(new Vector3f(headCrackSide(state.brainTarget)));
                             state.crackModel.startInterpolationIfDirty();
                         }
                         // The invisible LIGHT target supplies the native start hit,
@@ -229,10 +229,18 @@ public final class PhantomMining {
         if(state.cracks==null){state.cracks=new WorldEffect(state.level,Vec3.atCenterOf(state.proxy));state.crackModel=state.cracks.model("phantom_cracks_0",new Vector3f(1));state.cracks.tick(0);}
         var stack=new ItemStack(Content.PHASE_ECHO);stack.set(net.minecraft.core.component.DataComponents.ITEM_MODEL,Govnoshevanie2.id("phantom_cracks_"+state.stage));state.crackModel.setItem(stack);
     }
+    static float headCrackSide(ServerPlayer target){
+        double side=Brains.head(target).side();
+        if(!target.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty())
+            // Native helmet geometry inflates an 8-pixel head by one pixel
+            // on each side. The hat layer alone is only half as thick.
+            side=Math.max(side,.625*target.getScale()*.9375);
+        return (float)side+.003f;
+    }
     private static void headCracks(Session state){
         if(state.brainTarget==null)return;
         if(state.cracks==null){state.cracks=new WorldEffect(state.brainTarget);
-            state.crackModel=state.cracks.model("phantom_cracks_0",new Vector3f((float)Brains.head(state.brainTarget).side()+.003f),
+            state.crackModel=state.cracks.model("phantom_cracks_0",new Vector3f(headCrackSide(state.brainTarget)),
                     display->{display.setInterpolationDuration(3);display.setTeleportDuration(3);});}
         var stack=new ItemStack(Content.PHASE_ECHO);stack.set(net.minecraft.core.component.DataComponents.ITEM_MODEL,
                 Govnoshevanie2.id("phantom_cracks_"+state.stage));state.crackModel.setItem(stack);

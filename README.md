@@ -98,14 +98,18 @@ Only the End sky item's inventory texture uses a 16-by-16 crop; its placed shade
 is unchanged.
 
 A player head takes 60 base ticks to mine. Its moving crack cube uses the native
-16-by-16 destruction frames. The named brain head can be harvested once per life;
-the victim keeps the brainless state across reconnects and loses it on respawn.
+16-by-16 destruction frames tinted black, outside both the skin and helmet.
+The named brain head uses the victim's native forward item throw. A missing
+brain cannot be harvested again until its owner eats their brain or respawns;
+the brainless state persists across reconnects.
 Brain heads are edible even at full hunger and provide no hunger or saturation.
-Eating a head owned by the player's UUID removes the brainless view. The separate
-per-life harvest record remains until death. A foreign head stays in its original
+Eating a head owned by the player's UUID removes the brainless view and allows
+another harvest, including for previously saved lifetime harvest flags.
+A foreign head stays in its original
 stack, plays vomiting, displays a red rejection and applies Poison II for 60 ticks.
 The native head form obtained after placement and breaking keeps its owner and
-food behavior. Rejected consumption resends inventory after native completion so
+food behavior and visible translated name without replacing an anvil rename.
+Rejected consumption resends inventory after native completion so
 the client's predicted item shrink cannot leave a ghost empty slot.
 The HUD shares the existing ` | ` separator. Signs, hanging signs, voltmeters,
 book contents and enchanting clues are obscured only for that viewer. Packet

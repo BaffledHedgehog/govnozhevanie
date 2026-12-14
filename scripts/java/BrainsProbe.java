@@ -125,10 +125,18 @@ public final class BrainsProbe implements ModInitializer {
         require(profile.skinPatch().body().isPresent()
                 && profile.skinPatch().body().get().texturePath().equals(Govnoshevanie2.id("textures/entity/brain_block.png")),
                 "head profile must use the packaged local brain texture");
+        target.setYRot(90);target.setXRot(-15);
+        target.getRandom().setSeed(781);
+        var expectedThrow=target.createItemStackToDrop(before.copy(),false,false);
+        require(expectedThrow!=null,"native throw fixture exists");
+        var expectedVelocity=expectedThrow.getDeltaMovement();expectedThrow.discard();
+        target.getRandom().setSeed(781);
         require(Brains.harvest(viewer, target), "first harvest failed");
         require(Brains.missing(target), "harvest did not set per-life missing-brains state");
         List<ItemEntity> drops = brainDrops(target.blockPosition());
         require(drops.size() == 1 && drops.getFirst().getItem().getCount() == 1, "expected one brain head drop");
+        require(drops.getFirst().getDeltaMovement().distanceTo(expectedVelocity)<1e-8,
+                "brain uses the victim's native forward throw velocity");
         ItemStack dropped = drops.getFirst().getItem();
         require(dropped.get(DataComponents.PROFILE).name().orElse("").equals(target.getPlainTextName()), "drop profile name mismatch");
         require(dropped.get(DataComponents.ITEM_NAME) != null
@@ -203,6 +211,12 @@ public final class BrainsProbe implements ModInitializer {
                 "native PLAYER_HEAD Polymer projection preserves the victim profile");
         require(ItemStack.matches(beforeProjection,dropped) && shown[0].get(DataComponents.ITEM_NAME)!=null,
                 "Polymer preserves the canonical drop and supplies the brain name");
+        require(shown[0].getHoverName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents visible
+                && visible.getKey().equals("block.govnoshevanie2.brain_block"),"placed and broken brain keeps actual visible brain name");
+        require(Boolean.FALSE.equals(shown[0].getHoverName().getStyle().isItalic()),"brain name has no italics after placement");
+        var renamed=dropped.copy();renamed.set(DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("Renamed brain"));
+        PacketContext.runWithContext(context(viewer),()->shown[0]=PolymerItemUtils.getPolymerItemStack(renamed,PacketContext.get(),level.registryAccess()));
+        require(shown[0].getHoverName().getString().equals("Renamed brain"),"anvil rename survives native brain projection");
         var plain=new ItemStack(Items.PLAYER_HEAD);plain.set(DataComponents.PROFILE,ResolvableProfile.createUnresolved("NativeHead"));
         PacketContext.runWithContext(context(viewer),()->shown[0]=PolymerItemUtils.getPolymerItemStack(plain,PacketContext.get(),level.registryAccess()));
         require(Objects.equals(plain.get(DataComponents.PROFILE),shown[0].get(DataComponents.PROFILE)),"ordinary player-head profiles remain unchanged");

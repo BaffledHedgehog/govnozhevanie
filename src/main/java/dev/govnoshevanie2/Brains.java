@@ -102,7 +102,11 @@ public final class Brains {
                 Objects.requireNonNull(net.minecraft.world.level.block.DispenserBlock.DISPENSER_REGISTRY.get(Items.FLINT_AND_STEEL)));
     }
     static boolean missing(ServerPlayer player){return Boolean.TRUE.equals(((AttachmentTarget)player).getAttached(MISSING));}
-    static boolean harvested(ServerPlayer player){return missing(player) || Boolean.TRUE.equals(((AttachmentTarget)player).getAttached(HARVESTED));}
+    static boolean harvested(ServerPlayer player){
+        // Older versions kept a separate lifetime flag after the owner ate
+        // their brain. Such saved flags must not block a restored brain.
+        return missing(player);
+    }
     static void take(ServerPlayer player){
         ((AttachmentTarget)player).setAttached(MISSING,true);
         ((AttachmentTarget)player).setAttached(HARVESTED,true);
@@ -111,7 +115,7 @@ public final class Brains {
         player.closeContainer();activate(player);
     }
     static void restore(ServerPlayer player){
-        if(missing(player))((AttachmentTarget)player).setAttached(HARVESTED,true);
+        ((AttachmentTarget)player).setAttached(HARVESTED,false);
         ((AttachmentTarget)player).setAttached(MISSING,false);
         player.closeContainer();
         VIEWS.remove(player.getUUID());
@@ -177,7 +181,7 @@ public final class Brains {
                     net.minecraft.sounds.SoundSource.PLAYERS,1,1);
             miner.sendSystemMessage(Component.translatable("message.govnoshevanie2.no_brains"));return false;
         }
-        if(!PhantomEnchantments.drop(miner,head(target).center,BrainBlockItem.forPlayer(target)))return false;
+        if(!PhantomEnchantments.dropThrownBy(miner,target,BrainBlockItem.forPlayer(target)))return false;
         take(target);return true;
     }
     private static String alphabet(){

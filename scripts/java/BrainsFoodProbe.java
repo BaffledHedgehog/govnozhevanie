@@ -89,11 +89,11 @@ public final class BrainsFoodProbe implements ModInitializer {
         ItemStack returned = brain.finishUsingItem(level, owner);
         require(owner.getFoodData().getFoodLevel() == 20, "food level remains capped at 20");
         require(!Brains.missing(owner), "eating own brain restores MISSING");
-        require(Brains.harvested(owner), "eating own brain leaves HARVESTED set this life");
+        require(!Brains.harvested(owner), "eating own brain allows another harvest");
         require(returned.isEmpty(), "one brain is consumed");
         owner.stopUsingItem();
-        require(!Brains.harvest(foreign,owner),"curing the debuff does not permit another harvest this life");
-        checks.add("full-hunger native consumption clears MISSING and preserves per-life HARVESTED");
+        require(Brains.harvest(foreign,owner),"own brain can be harvested again immediately after being eaten");
+        checks.add("full-hunger native consumption clears MISSING and permits another real harvest");
     }
 
     private void foreignConsumption() {
@@ -132,7 +132,7 @@ public final class BrainsFoodProbe implements ModInitializer {
         Brains.take(owner);
         ItemStack result = brain.finishUsingItem(level, owner);
         require(result.isEmpty(), "native player head brain consumed");
-        require(!Brains.missing(owner) && Brains.harvested(owner), "native form restores MISSING without resetting HARVESTED");
+        require(!Brains.missing(owner) && !Brains.harvested(owner), "native form restores brain and permits another harvest");
         checks.add("native player-head form follows the same UUID-bound consumption behavior");
     }
 

@@ -85,6 +85,7 @@ public final class BrainsVisualFixture implements ModInitializer {
             machinegunPrepared, machinegunPassed, foreignFoodPrepared, foreignFoodPassed, ownFoodPrepared,
             ownFoodConsumed, foodsPassed, cleaned, done;
     private ItemStack expectedForeignFood = ItemStack.EMPTY, expectedOwnFood = ItemStack.EMPTY;
+    private boolean ownHarvestFlagCleared;
 
     @Override public void onInitialize() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
@@ -143,6 +144,14 @@ public final class BrainsVisualFixture implements ModInitializer {
                 entity -> entity.getItem().is(Content.BRAIN_BLOCK)).forEach(entity -> preexistingBrainDrops.add(entity.getUUID()));
         target = ProbeActors.create(world, new GameProfile(java.util.UUID.randomUUID(), "GV2BrainTarget"));
         target.setPos(8.5, 240, 8.5); target.setYRot(180); target.setYHeadRot(180);
+        String helmet = System.getProperty("gv2.brainHelmet", "diamond");
+        ItemStack helmetStack = switch (helmet) {
+            case "none" -> ItemStack.EMPTY;
+            case "diamond" -> new ItemStack(Items.DIAMOND_HELMET);
+            case "advanced" -> new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.HEAD));
+            default -> throw new IllegalArgumentException("unknown brain helmet fixture: " + helmet);
+        };
+        target.setItemSlot(EquipmentSlot.HEAD, helmetStack);
         target.setNoGravity(true); target.setPermanentlyInvulnerable(true); target.setGameMode(GameType.SURVIVAL);
         player.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(target)));
         world.addNewPlayer(target);
@@ -188,7 +197,7 @@ public final class BrainsVisualFixture implements ModInitializer {
                 writeStage("cracks-ready");
             } else if (clientStage.equals("cracks-captured")) {
                 if (Brains.missing(target)) writeStage("head-ready");
-                else if (++miningWait > 240) throw new AssertionError("real held attack did not harvest fake target");
+                else if (++miningWait > 240) throw new AssertionError("real held attack did not harvest player target");
             } else if (clientStage.equals("head-captured") && !textStage) {
                 prepareTextProjection();
             }
@@ -217,7 +226,7 @@ public final class BrainsVisualFixture implements ModInitializer {
                 Map<String,Object> output = new LinkedHashMap<>();
                 output.put("passed", error.isEmpty() && machinegunPassed && cleaned); output.put("client_error", error);
                 output.put("player_and_world_restored", cleaned);
-                output.put("fake_target_removed", target == null || target.isRemoved());
+                output.put("player_target_removed", target == null || target.isRemoved());
                 output.put("temporary_forceload_removed", !forcedChunk);
                 output.put("player_brains_state_reset_by_simulated_respawn_event", textStage && cleaned);
                 output.put("player_brains_state_restored_to_snapshot", player != null && !player.isRemoved()
@@ -236,6 +245,7 @@ public final class BrainsVisualFixture implements ModInitializer {
                 output.put("own_food_use_start_tick", ownFoodStartTick);
                 output.put("own_food_consumed", ownFoodConsumed);
                 output.put("player_brains_restored", foodsPassed && !Brains.missing(player));
+                output.put("own_harvest_flag_cleared_after_eating", ownHarvestFlagCleared);
                 Files.writeString(work.resolve("server-result.json"), new GsonBuilder().setPrettyPrinting().create().toJson(output));
             }
         } catch (Throwable failure) { fail(failure); }
@@ -386,10 +396,11 @@ public final class BrainsVisualFixture implements ModInitializer {
         if (ownFoodStartTick < 0 && player.isUsingItem() && player.getUseItem().is(Content.BRAIN_BLOCK))
             ownFoodStartTick = now;
         ItemStack current = player.getInventory().getItem(0);
-        if (current.isEmpty() && !Brains.missing(player) && Brains.harvested(player)) {
+        if (current.isEmpty() && !Brains.missing(player) && !Brains.harvested(player)) {
             if (ownFoodStartTick < 0 || now - ownFoodStartTick < 30 || now - ownFoodStartTick > 45)
                 throw new AssertionError("own brain should finish through native 32-tick consumption: start=" + ownFoodStartTick);
             ownFoodConsumed = true;
+            ownHarvestFlagCleared = true;
             foodsPassed = true;
             writeStage("own-pass");
             return;
