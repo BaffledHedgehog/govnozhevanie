@@ -1,20 +1,21 @@
 {
-  "checked_at": "2026-12-14T16:25:19.322687+03:00",
-  "source_commit": "e446713",
+  "checked_at": "2026-12-14T18:00:36.163104+03:00",
+  "source_commit": "6630e0f",
   "status": "PASS",
   "host": "d12.joinserver.xyz:25916",
   "hosting_console": "https://mgr.hosting-minecraft.pro/server/ce4c2c09/",
-  "sha256": "8c87b4b6bc7f1347415def3c6baf22b4da24efe7c5b57cc9d740947c0a7b8d52",
+  "sha256": "f44d988ac3ae72648316a609644e0fce6226e3e491773765a88468a96d38d8bc",
   "installed_sha256_verified": true,
   "clean_stop_and_world_ledger_save": true,
-  "startup_ready": "[16:24:19] [Server thread/INFO]: Done (1.183s)! For help, type \"help\"",
+  "full_offline_build": "PASS",
+  "startup_ready": "[17:59:48] [Server thread/INFO]: Done (0.929s)! For help, type \"help\"",
   "startup_errors": [],
   "resource_pack": {
-    "bytes": 5032067,
-    "sha1": "24725d8ef1896bee3e0f4de0feedbcf4a0545f45",
+    "bytes": 5033455,
+    "sha1": "141d1250f0899a6005cc2f1a929b44888fc6a71f",
     "http_status": 200,
     "download_hash_matches": true,
-    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+24725d8ef1896bee3e0f4de0feedbcf4a0545f45.zip"
+    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+141d1250f0899a6005cc2f1a929b44888fc6a71f.zip"
   },
   "minecraft_status": {
     "version": {
@@ -24,6 +25,10 @@
     "online": 0,
     "max": 20
   },
-  "client_validation": "validation/brains-client.json",
-  "scope": "Remote artifact, clean save, native startup, game status and pack download. Gameplay and visuals verified on isolated local server with real Sodium client."
+  "client_validation": [
+    "validation/laser-bloom-final-soft-core.json",
+    "validation/laser-bloom-soft-core-perspective.json",
+    "validation/laser-bloom-final-soft-core-vanilla.json"
+  ],
+  "scope": "Remote artifact, clean save, native startup, game status and pack download. Laser visuals verified on isolated local server with real Sodium and vanilla clients."
 }
