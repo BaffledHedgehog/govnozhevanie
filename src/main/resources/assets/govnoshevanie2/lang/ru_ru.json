@@ -1554,5 +1554,15 @@
   "item.govnoshevanie2.phantom_pickaxe.description.4": "Мозги игрока (цельтесь в голову).",
   "message.govnoshevanie2.not_your_brains": "Это не ваши мозги!",
   "subtitles.govnoshevanie2.vomiting": "Рвота",
-  "message.govnoshevanie2.not_tired": "Вы не устали"
+  "message.govnoshevanie2.not_tired": "Вы не устали",
+  "block.govnoshevanie2.conveyor_sorter": "Сортировщик",
+  "block.govnoshevanie2.conveyor_sorter.description": "Совпадение ID предмета - прямо, остальные - вбок.",
+  "block.govnoshevanie2.conveyor_sorter.description.2": "Предмет в верхней рамке задаёт фильтр.",
+  "block.govnoshevanie2.inverted_conveyor_sorter": "Инвертированный сортировщик",
+  "block.govnoshevanie2.inverted_conveyor_sorter.description": "Совпадение ID предмета - вбок, остальные - прямо.",
+  "block.govnoshevanie2.inverted_conveyor_sorter.description.2": "Предмет в верхней рамке задаёт фильтр.",
+  "item.govnoshevanie2.slow_unloading_frame": "Поштучная разгружающая рамка",
+  "item.govnoshevanie2.slow_unloading_frame.description": "Выгружает по одному предмету за тик.",
+  "item.govnoshevanie2.slow_unloading_frame.description.2": "Ждёт, пока выходной конвейер освободится.",
+  "item.govnoshevanie2.slow_unloading_frame.description.3": "Предмет в рамке фильтрует тип выгружаемых предметов."
 }

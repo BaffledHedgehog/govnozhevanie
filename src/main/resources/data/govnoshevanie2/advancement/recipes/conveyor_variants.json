@@ -4,16 +4,42 @@
     "has_mechanical_conveyor": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
-        "items": [{"items": "govnoshevanie2:mechanical_conveyor"}]
+        "items": [
+          {
+            "items": [
+              "govnoshevanie2:mechanical_conveyor",
+              "govnoshevanie2:conveyor_sorter",
+              "govnoshevanie2:inverted_conveyor_sorter"
+            ]
+          }
+        ]
       }
     },
-    "refresh": {"trigger": "minecraft:tick"}
+    "refresh": {
+      "trigger": "minecraft:tick"
+    },
+    "refresh_sorters": {
+      "trigger": "minecraft:tick"
+    }
   },
-  "requirements": [["has_mechanical_conveyor"], ["refresh"]],
+  "requirements": [
+    [
+      "has_mechanical_conveyor"
+    ],
+    [
+      "refresh"
+    ],
+    [
+      "refresh_sorters"
+    ]
+  ],
   "rewards": {
     "recipes": [
       "govnoshevanie2:conveyor_crossing",
-      "govnoshevanie2:conveyor_router"
+      "govnoshevanie2:conveyor_router",
+      "govnoshevanie2:conveyor_sorter",
+      "govnoshevanie2:inverted_conveyor_sorter",
+      "govnoshevanie2:conveyor_sorter_from_inverted"
     ]
   }
 }

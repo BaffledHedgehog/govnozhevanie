@@ -51,12 +51,23 @@ public final class UnloadingFrames {
         });
     }
 
-    public static void mark(ItemFrame frame) {
+    public static void mark(ItemFrame frame, boolean slow) {
         ((AttachmentTarget) frame).setAttached(UnloadingFrameItem.NEXT_WORK, frame.level().getGameTime() + INTERVAL);
+        AttachmentTarget data = (AttachmentTarget) frame;
+        if (slow) data.setAttached(UnloadingFrameItem.SLOW_MODE, true);
+        else data.removeAttached(UnloadingFrameItem.SLOW_MODE);
+    }
+
+    public static void mark(ItemFrame frame) {
+        mark(frame, false);
     }
 
     public static boolean isUnloading(ItemFrame frame) {
         return ((AttachmentTarget) frame).hasAttached(UnloadingFrameItem.NEXT_WORK);
+    }
+
+    public static boolean isSlow(ItemFrame frame) {
+        return Boolean.TRUE.equals(((AttachmentTarget) frame).getAttached(UnloadingFrameItem.SLOW_MODE));
     }
 
     public static void tick(ItemFrame frame) {
@@ -156,28 +167,37 @@ public final class UnloadingFrames {
         if (group.isEmpty()) return false;
         List<ItemFrame> searchOrder = rotate(group, state.nextFrameId);
         int slot = -1;
+        ItemFrame selectedFrame = null;
         for (ItemFrame frame : searchOrder) {
-            if (frame.isRemoved() || !isUnloading(frame) || beltColumnSaturated(level, frame)) continue;
+            if (frame.isRemoved() || !isUnloading(frame) || !canDeliver(level, frame)) continue;
             int candidateSlot = extractionSlotForFrame(source, frame);
             if (candidateSlot >= 0 && canOutputAt(level, frame, source.getItem(candidateSlot))) {
                 slot = candidateSlot;
+                selectedFrame = frame;
                 break;
             }
         }
         if (slot < 0) return false;
 
         ItemStack original = source.getItem(slot).copy();
-        int amount = Math.min(original.getCount(), original.getMaxStackSize());
+        boolean slow = isSlow(selectedFrame);
+        int amount = slow ? 1 : Math.min(original.getCount(), original.getMaxStackSize());
         if (amount <= 0) return false;
         List<ItemFrame> recipients = new ArrayList<>();
         for (ItemFrame frame : group) {
-            if (frame.isRemoved() || !isUnloading(frame) || beltColumnSaturated(level, frame)) continue;
+            if (frame.isRemoved() || !isUnloading(frame) || isSlow(frame) != slow
+                    || !canDeliver(level, frame)) continue;
             if (canExtractSelectedSlot(source, frame, slot)
                     && canOutputAt(level, frame, source.getItem(slot))) recipients.add(frame);
         }
+        if (slow) {
+            recipients.clear();
+            if (!selectedFrame.isRemoved() && isUnloading(selectedFrame) && canDeliver(level, selectedFrame)
+                    && canExtractSelectedSlot(source, selectedFrame, slot)
+                    && canOutputAt(level, selectedFrame, source.getItem(slot))) recipients.add(selectedFrame);
+        }
         if (recipients.isEmpty()) return false;
         List<ItemFrame> allocationOrder = rotate(recipients, state.nextFrameId);
-        int nextIdIndex = allocationOrder.size() == 1 ? 0 : 1;
 
         int each = amount / allocationOrder.size();
         int remainder = amount % allocationOrder.size();
@@ -195,7 +215,8 @@ public final class UnloadingFrames {
             item.setDeltaMovement(Vec3.ZERO);
             pending.add(item);
         }
-        int nextFrameId = allocationOrder.get(nextIdIndex).getId();
+        int selectedIndex = searchOrder.indexOf(selectedFrame);
+        int nextFrameId = searchOrder.get((selectedIndex + 1) % searchOrder.size()).getId();
 
         // Register every recipient before touching the source, so a refused spawn cannot lose a partial share.
         List<ItemEntity> registered = new ArrayList<>(pending.size());
@@ -284,18 +305,28 @@ public final class UnloadingFrames {
 
     /** Avoid adding another item to a backed-up belt below this frame. */
     private static boolean beltColumnSaturated(ServerLevel level, ItemFrame frame) {
+        BlockPos belt = conveyorBelow(level, frame);
+        if (belt == null) return false;
+        AABB cell = new AABB(belt.getX(), belt.getY() + 1, belt.getZ(),
+                belt.getX() + 1, belt.getY() + 2, belt.getZ() + 1);
+        return level.getEntitiesOfClass(ItemEntity.class, cell, e -> !e.isRemoved()).size() > 4;
+    }
+
+    private static boolean canDeliver(ServerLevel level, ItemFrame frame) {
+        if (!isSlow(frame)) return !beltColumnSaturated(level, frame);
+        BlockPos belt = conveyorBelow(level, frame);
+        return belt == null || !Conveyors.hasResidentItem(level, belt);
+    }
+
+    private static BlockPos conveyorBelow(ServerLevel level, ItemFrame frame) {
         BlockPos origin = frame.getPos();
         for (int y = origin.getY() - 1; y >= level.getMinY(); y--) {
             BlockPos pos = new BlockPos(origin.getX(), y, origin.getZ());
-            if (!level.hasChunkAt(pos)) return false;
+            if (!level.hasChunkAt(pos)) return null;
             BlockState state = level.getBlockState(pos);
-            if (Conveyors.isConveyor(state)) {
-                AABB cell = new AABB(pos.getX(), pos.getY() + 1, pos.getZ(),
-                        pos.getX() + 1, pos.getY() + 2, pos.getZ() + 1);
-                return level.getEntitiesOfClass(ItemEntity.class, cell, e -> !e.isRemoved()).size() > 4;
-            }
-            if (!state.getCollisionShape(level, pos).isEmpty()) return false;
+            if (Conveyors.isConveyor(state)) return pos;
+            if (!state.getCollisionShape(level, pos).isEmpty()) return null;
         }
-        return false;
+        return null;
     }
 }

@@ -14,9 +14,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /** Keeps vanilla frame placement/prediction and registers its persistent variant during item registration. */
-public final class UnloadingFrameItem extends ItemFrameItem implements PolymerItem {
+public class UnloadingFrameItem extends ItemFrameItem implements PolymerItem {
     static final AttachmentType<Long> NEXT_WORK = AttachmentRegistry.create(
             Govnoshevanie2.id("unloading_frame_next_work"), builder -> builder.persistent(Codec.LONG));
+    static final AttachmentType<Boolean> SLOW_MODE = AttachmentRegistry.create(
+            Govnoshevanie2.id("unloading_frame_slow_mode"), builder -> builder.persistent(Codec.BOOL));
 
     public UnloadingFrameItem(Properties properties) {
         super(EntityTypes.ITEM_FRAME, properties);

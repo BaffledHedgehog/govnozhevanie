@@ -99,6 +99,9 @@ public final class Content {
     public static final Item UNLOADING_FRAME = item("unloading_frame", p -> new UnloadingFrameItem(withDescriptions(p,
             "item.govnoshevanie2.unloading_frame.description", "item.govnoshevanie2.unloading_frame.description.2",
             "item.govnoshevanie2.unloading_frame.description.3")));
+    public static final Item SLOW_UNLOADING_FRAME = item("slow_unloading_frame", p -> new SlowUnloadingFrameItem(withDescriptions(p,
+            "item.govnoshevanie2.slow_unloading_frame.description", "item.govnoshevanie2.slow_unloading_frame.description.2",
+            "item.govnoshevanie2.slow_unloading_frame.description.3")));
     public static final Item HOPPER_ENHANCER = item("hopper_enhancer", p -> new HopperEnhancerItem(withDescriptions(p,
             "item.govnoshevanie2.hopper_enhancer.description")));
     public static final Item CRIMSON_HEART = item("crimson_heart", p ->
@@ -238,6 +241,12 @@ public final class Content {
     public static final Block CONVEYOR_ROUTER = block("conveyor_router", p -> new TexturedBlock(p, "conveyor_router"));
     public static final Item CONVEYOR_ROUTER_ITEM = blockItem("conveyor_router", CONVEYOR_ROUTER,
             "block.govnoshevanie2.conveyor_router.description", "block.govnoshevanie2.conveyor_router.description.2");
+    public static final Block CONVEYOR_SORTER = block("conveyor_sorter", p -> new ConveyorSorterBlock(p, "conveyor_router", false));
+    public static final Item CONVEYOR_SORTER_ITEM = blockItem("conveyor_sorter", CONVEYOR_SORTER,
+            "block.govnoshevanie2.conveyor_sorter.description", "block.govnoshevanie2.conveyor_sorter.description.2");
+    public static final Block INVERTED_CONVEYOR_SORTER = block("inverted_conveyor_sorter", p -> new ConveyorSorterBlock(p, "conveyor_router", true));
+    public static final Item INVERTED_CONVEYOR_SORTER_ITEM = blockItem("inverted_conveyor_sorter", INVERTED_CONVEYOR_SORTER,
+            "block.govnoshevanie2.inverted_conveyor_sorter.description", "block.govnoshevanie2.inverted_conveyor_sorter.description.2");
     public static final Block DIMENSIONAL_VULNERABILITY_SENSOR = block("dimensional_vulnerability_sensor", p ->
             new TexturedBlock(p.strength(5, 6).sound(SoundType.METAL), "dimensional_vulnerability_sensor"));
     public static final Item DIMENSIONAL_VULNERABILITY_SENSOR_ITEM = blockItem("dimensional_vulnerability_sensor", DIMENSIONAL_VULNERABILITY_SENSOR,

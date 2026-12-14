@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,7 +42,8 @@ public final class Conveyors {
     private record Route(net.minecraft.core.GlobalPos node,Direction input,Direction output){}
     private Conveyors(){}
     public static boolean isConveyor(BlockState state){
-        return state.is(Content.MECHANICAL_CONVEYOR)||state.is(Content.CONVEYOR_CROSSING)||state.is(Content.CONVEYOR_ROUTER);
+        return state.is(Content.MECHANICAL_CONVEYOR)||state.is(Content.CONVEYOR_CROSSING)||state.is(Content.CONVEYOR_ROUTER)
+                ||state.is(Content.CONVEYOR_SORTER)||state.is(Content.INVERTED_CONVEYOR_SORTER);
     }
     static Direction flowDirection(Entity entity){
         return ((AttachmentTarget)entity).getAttached(LAST_DIRECTION);
@@ -180,8 +182,9 @@ public final class Conveyors {
         return workJunction(level,pos,state,null);
     }
     private static boolean workJunction(ServerLevel level,BlockPos pos,BlockState state,Entity incoming){
-        boolean router=state.is(Content.CONVEYOR_ROUTER),worked=false;
-        if(!router&&!state.is(Content.CONVEYOR_CROSSING))return false;
+        boolean router=state.is(Content.CONVEYOR_ROUTER),sorter=state.is(Content.CONVEYOR_SORTER)
+                ||state.is(Content.INVERTED_CONVEYOR_SORTER),worked=false;
+        if(!router&&!sorter&&!state.is(Content.CONVEYOR_CROSSING))return false;
         // Resume an already planned crafter after power returns even if this
         // junction currently has no arriving items to trigger another insertion.
         for(Direction exit:EXITS)resumeCrafterAt(level,pos.relative(exit));
@@ -202,9 +205,10 @@ public final class Conveyors {
             if(!onTop && source!=null && source.dimension().equals(level.dimension())
                     && !source.pos().equals(pos) && incomingDirection!=null
                     && !source.pos().relative(incomingDirection).equals(pos))continue;
-            Direction direction=router?route(level,pos,entity):flowDirection(entity);
+            Direction direction=router?route(level,pos,entity):sorter?sortRoute(level,pos,entity,state.is(Content.INVERTED_CONVEYOR_SORTER))
+                    :flowDirection(entity);
             if(direction==null){
-                if(router){hold(entity);if(entity instanceof ItemEntity item)markResident(item,pos,now);data.setAttached(MOVED,now);worked=true;}
+                if(router||sorter){hold(entity);if(entity instanceof ItemEntity item)markResident(item,pos,now);data.setAttached(MOVED,now);worked=true;}
                 continue;
             }
             rememberDirection(entity,pos,direction);
@@ -260,6 +264,56 @@ public final class Conveyors {
             return exit;
         }
         return null;
+    }
+    private static Direction sortRoute(ServerLevel level,BlockPos pos,Entity entity,boolean inverted){
+        Direction incoming=flowDirection(entity);
+        if(incoming==null)return null;
+        var data=(AttachmentTarget)entity;var previous=data.getAttached(ROUTE);
+        if(previous!=null&&previous.node().dimension().equals(level.dimension())
+                &&previous.node().pos().equals(pos))return previous.output();
+        boolean matches=entity instanceof ItemEntity item && matchesFilter(level,pos,item.getItem());
+        boolean straight=inverted?!matches:matches;
+        if(straight){rememberSortRoute(level,pos,entity,incoming,incoming);return incoming;}
+
+        Direction[] sides=incoming.getAxis().isHorizontal()
+                ?new Direction[]{incoming.getClockWise(),incoming.getCounterClockWise()}
+                :new Direction[]{Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST};
+        Direction[] accepted=new Direction[sides.length];int acceptedCount=0;
+        Direction[] air=new Direction[sides.length];int airCount=0;
+        for(Direction side:sides){
+            BlockPos neighbor=pos.relative(side);
+            if(!level.hasChunkAt(neighbor))continue;
+            BlockState adjacent=level.getBlockState(neighbor);
+            if(isConveyor(adjacent)||MachineInventory.containerAt(level,neighbor)!=null)accepted[acceptedCount++]=side;
+            else if(adjacent.isAir())air[airCount++]=side;
+        }
+        Direction[] choices=acceptedCount>0?accepted:air;
+        int count=acceptedCount>0?acceptedCount:airCount;
+        if(count==0)return null;
+        var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
+        if(chunk==null)return null;
+        var chunkData=(AttachmentTarget)chunk;var cursors=chunkData.getAttached(ROUTER_NEXT);
+        int next=cursors==null?0:cursors.get(pos.asLong());
+        Direction chosen=choices[next%count];
+        if(cursors==null){cursors=new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();chunkData.setAttached(ROUTER_NEXT,cursors);}
+        cursors.put(pos.asLong(),(next+1)%count);
+        rememberSortRoute(level,pos,entity,incoming,chosen);
+        return chosen;
+    }
+    private static void rememberSortRoute(ServerLevel level,BlockPos pos,Entity entity,Direction input,Direction output){
+        ((AttachmentTarget)entity).setAttached(ROUTE,new Route(
+                net.minecraft.core.GlobalPos.of(level.dimension(),pos.immutable()),input,output));
+    }
+    private static boolean matchesFilter(ServerLevel level,BlockPos pos,ItemStack stack){
+        if(stack.isEmpty())return false;
+        BlockPos framePos=pos.above();
+        for(ItemFrame frame:level.getEntitiesOfClass(ItemFrame.class,new AABB(framePos))){
+            if(!frame.entityTags().contains(ConveyorSorterBlock.FRAME_TAG)||frame.getDirection()!=Direction.UP
+                    ||!frame.blockPosition().equals(framePos))continue;
+            ItemStack filter=frame.getItem();
+            return !filter.isEmpty()&&stack.is(filter.getItem());
+        }
+        return false;
     }
     private static boolean connectedExit(ServerLevel level,BlockPos pos,Direction exit){
         BlockPos neighbor=pos.relative(exit);
@@ -398,6 +452,13 @@ public final class Conveyors {
         return residentBelt(item) != null;
     }
 
+    /** Bounded live check used by other conveyor machines before accepting output. */
+    public static boolean hasResidentItem(ServerLevel level,BlockPos pos){
+        if(!level.hasChunkAt(pos)||!isConveyor(level.getBlockState(pos)))return false;
+        AABB bounds=new AABB(pos).inflate(.05).expandTowards(0,1.35,0);
+        return !level.getEntitiesOfClass(ItemEntity.class,bounds,e->!e.isRemoved()&&!e.getItem().isEmpty()).isEmpty();
+    }
+
     private static Long residentBelt(ItemEntity item) {
         var data = (AttachmentTarget) item;
         Long tick = data.getAttached(BELT_TICK);
@@ -426,7 +487,8 @@ public final class Conveyors {
     private static boolean isJunctionAt(ServerLevel level,BlockPos pos){
         if(!level.hasChunkAt(pos))return false;
         var state=level.getBlockState(pos);
-        return state.is(Content.CONVEYOR_CROSSING)||state.is(Content.CONVEYOR_ROUTER);
+        return state.is(Content.CONVEYOR_CROSSING)||state.is(Content.CONVEYOR_ROUTER)
+                ||state.is(Content.CONVEYOR_SORTER)||state.is(Content.INVERTED_CONVEYOR_SORTER);
     }
 
     private static void mergeForwardQueue(ItemEntity rear, Direction direction, BlockPos belt, ServerLevel level) {

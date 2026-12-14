@@ -146,7 +146,8 @@ public final class CopperNetworks {
     public static void changed(LevelChunk chunk, BlockPos pos, BlockState oldState, BlockState state) {
         if (oldState == null || oldState == state || !(chunk.getLevel() instanceof ServerLevel level)
                 || !level.getServer().isSameThread()) return;
-        if (oldState.is(Content.CONVEYOR_ROUTER) && !state.is(Content.CONVEYOR_ROUTER))
+        if ((oldState.is(Content.CONVEYOR_ROUTER) || oldState.is(Content.CONVEYOR_SORTER)
+                || oldState.is(Content.INVERTED_CONVEYOR_SORTER)) && oldState.getBlock() != state.getBlock())
             Conveyors.forgetRouter(chunk, pos);
         var network = WORLDS.get(level);
         if (network != null) network.changed(pos, oldState, state);

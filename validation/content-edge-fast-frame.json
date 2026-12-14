@@ -2,6 +2,8 @@
   "checks": [
     "native recipe assembles from enhancer and frame",
     "raw hopper is rejected by recipe and crafter assembler",
+    "slow frame native recipe uses an ordinary hopper and frame",
+    "slow frame recipe does not overlap the fast frame recipe",
     "loaded fixture chest is available",
     "native frame attaches on north",
     "one 64-item stack removed at t+1",
@@ -13,9 +15,28 @@
     "native frame attaches on south",
     "shared frames split one 64 stack 32+32 per tick",
     "odd stack remainder splits 3+2",
-    "single-item destination rotates after odd remainder"
+    "single-item destination rotates after odd remainder",
+    "native frame attaches on north",
+    "slow frame retains its native drop variant",
+    "slow frame unloads exactly one item at t+1 without duplicate same-tick extraction",
+    "slow frame unloads exactly one item at t+2 without duplicate same-tick extraction",
+    "slow frame unloads exactly one item at t+3 without duplicate same-tick extraction",
+    "native frame attaches on north",
+    "slow frame conveyor fixture is empty",
+    "live conveyor resident spawned",
+    "one live item on conveyor blocks slow frame output",
+    "slow frame immediately resumes after conveyor clears",
+    "native frame attaches on north",
+    "native frame attaches on south",
+    "fast batch never sends more than one item through slow recipient at t+1",
+    "fast batch never sends more than one item through slow recipient at t+2",
+    "fast batch never sends more than one item through slow recipient at t+3",
+    "fast batch never sends more than one item through slow recipient at t+4",
+    "both fast and slow frames receive turns on one container",
+    "mixed frame speeds conserve all source items"
   ],
   "error": "",
   "status": "PASS",
+  "tested_mod_sha256": "59f6c478e5d159b4d2eb682b1b369096d97ae9602c8f892659fd06e6f67a472e",
   "world_and_ledger_saved": true
 }

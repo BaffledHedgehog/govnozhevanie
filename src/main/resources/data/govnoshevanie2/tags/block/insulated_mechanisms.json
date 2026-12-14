@@ -14,6 +14,8 @@
     "govnoshevanie2:electric_lamp",
     "govnoshevanie2:conveyor_crossing",
     "govnoshevanie2:conveyor_router",
-    "govnoshevanie2:dimensional_vulnerability_sensor"
+    "govnoshevanie2:dimensional_vulnerability_sensor",
+    "govnoshevanie2:conveyor_sorter",
+    "govnoshevanie2:inverted_conveyor_sorter"
   ]
 }

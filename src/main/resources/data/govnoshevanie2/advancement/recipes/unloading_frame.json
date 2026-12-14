@@ -4,10 +4,32 @@
     "has_frame_material": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
-        "items": [{"items": ["minecraft:leather", "minecraft:hopper"]}]
+        "items": [
+          {
+            "items": [
+              "minecraft:leather",
+              "minecraft:hopper"
+            ]
+          }
+        ]
       }
+    },
+    "refresh_slow_frame": {
+      "trigger": "minecraft:tick"
     }
   },
-  "requirements": [["has_frame_material"]],
-  "rewards": {"recipes": ["govnoshevanie2:unloading_frame"]}
+  "requirements": [
+    [
+      "has_frame_material"
+    ],
+    [
+      "refresh_slow_frame"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "govnoshevanie2:unloading_frame",
+      "govnoshevanie2:slow_unloading_frame"
+    ]
+  }
 }

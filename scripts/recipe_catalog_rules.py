@@ -27,6 +27,8 @@ PARENTS = {
     "packager": "root",
     "conveyor_crossing": "mechanical_conveyor",
     "conveyor_router": "mechanical_conveyor",
+    "conveyor_sorter": "mechanical_conveyor",
+    "inverted_conveyor_sorter": "conveyor_sorter",
     "miner_core": "mechanism_heart",
     "living_drill": "living_serenotenous_crystal",
     "phantom_miner_core": "miner_core",
@@ -58,6 +60,7 @@ PARENTS = {
     "advanced_leggings": "processor_excellent_microcircuit",
     "advanced_boots": "processor_excellent_microcircuit",
     "unloading_frame": "hopper_enhancer",
+    "slow_unloading_frame": "root",
     "blood_wand": "drop_crimson_heart",
     "resonator": "drop_crimson_heart",
     "reacting_spyglass": "drop_transforming_lens",
@@ -78,7 +81,8 @@ def catalog_groups(recipes):
         if recipe in {"fimoz_dyed", "steel_ingot_from_block", "serenotenous_ore_blasting",
                       "serenotenous_ore_smelting", "serenotenous_orb_from_shards"}:
             continue
-        family = ("pencil" if "_pencil" in recipe else
+        family = ("conveyor_sorter" if recipe == "conveyor_sorter_from_inverted" else
+                  "pencil" if "_pencil" in recipe else
                   "voltmeter" if recipe.endswith("_voltmeter") else recipe)
         groups.setdefault(family, []).append(recipe)
     return groups

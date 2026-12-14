@@ -24,6 +24,8 @@
     "govnoshevanie2:railway_charger",
     "govnoshevanie2:sun_block",
     "govnoshevanie2:moon_block",
-    "govnoshevanie2:dimensional_vulnerability_sensor"
+    "govnoshevanie2:dimensional_vulnerability_sensor",
+    "govnoshevanie2:conveyor_sorter",
+    "govnoshevanie2:inverted_conveyor_sorter"
   ]
 }

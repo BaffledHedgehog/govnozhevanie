@@ -660,7 +660,7 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             or steel_gate.get("requirements") != [["has_steel_ingot"], ["steel_shears_refresh"], ["steel_igniter_refresh"]]):
         errors.append("Steel recipes must unlock only on obtaining steel")
     expected -= steel_rewards
-    for recipe in ("blood_wand", "goodwill_scepter", "resonator", "packager", "hopper_enhancer", "shoe_covers", "unloading_frame", "fimoz_dyed"):
+    for recipe in ("blood_wand", "goodwill_scepter", "resonator", "packager", "hopper_enhancer", "shoe_covers", "fimoz_dyed"):
         gate_path = f"data/govnoshevanie2/advancement/recipes/{recipe}.json"
         gate = json.loads(archive.read(gate_path)) if gate_path in names else {}
         criteria = gate.get("criteria", {})
@@ -668,11 +668,17 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
                 or gate.get("requirements") != [list(criteria)]
                 or gate.get("rewards", {}).get("recipes") != [f"govnoshevanie2:{recipe}"]):
             errors.append(f"Invalid native ingredient discovery gate: {recipe}")
-        if recipe == "unloading_frame" and criteria != {"has_frame_material": {
-                "trigger": "minecraft:inventory_changed", "conditions": {
-                    "items": [{"items": ["minecraft:leather", "minecraft:hopper"]}]}}}:
-            errors.append("Unloading frame must unlock on obtaining leather or a hopper")
         expected.discard(f"govnoshevanie2:{recipe}")
+    frame_gate = json.loads(archive.read("data/govnoshevanie2/advancement/recipes/unloading_frame.json"))
+    frame_recipes = {"govnoshevanie2:unloading_frame", "govnoshevanie2:slow_unloading_frame"}
+    if (frame_gate.get("criteria") != {
+            "has_frame_material": {"trigger": "minecraft:inventory_changed", "conditions": {
+                "items": [{"items": ["minecraft:leather", "minecraft:hopper"]}]}},
+            "refresh_slow_frame": {"trigger": "minecraft:tick"}}
+            or frame_gate.get("requirements") != [["has_frame_material"], ["refresh_slow_frame"]]
+            or set(frame_gate.get("rewards", {}).get("recipes", [])) != frame_recipes):
+        errors.append("Both unloading frames must unlock from leather/hopper, with a new tick refresh for existing players")
+    expected -= frame_recipes
     advanced_path = "data/govnoshevanie2/advancement/recipes/advanced_armor.json"
     advanced_gate = json.loads(archive.read(advanced_path)) if advanced_path in names else {}
     advanced_recipes = {"govnoshevanie2:" + name for name in ("advanced_helmet", "advanced_chestplate", "advanced_leggings", "advanced_boots", "armor_configurator")}
@@ -720,13 +726,16 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
     expected.discard("govnoshevanie2:phantom_pickaxe")
     routing_path = "data/govnoshevanie2/advancement/recipes/conveyor_variants.json"
     routing = json.loads(archive.read(routing_path)) if routing_path in names else {}
-    routing_recipes = {"govnoshevanie2:conveyor_crossing", "govnoshevanie2:conveyor_router"}
+    routing_recipes = {"govnoshevanie2:" + name for name in ("conveyor_crossing", "conveyor_router",
+                       "conveyor_sorter", "conveyor_sorter_from_inverted", "inverted_conveyor_sorter")}
     if (set(routing.get("rewards", {}).get("recipes", [])) != routing_recipes
             or routing.get("criteria") != {
                 "has_mechanical_conveyor": {"trigger": "minecraft:inventory_changed", "conditions": {
-                    "items": [{"items": "govnoshevanie2:mechanical_conveyor"}]}},
-                "refresh": {"trigger": "minecraft:tick"}}
-            or routing.get("requirements") != [["has_mechanical_conveyor"], ["refresh"]]):
+                    "items": [{"items": ["govnoshevanie2:mechanical_conveyor", "govnoshevanie2:conveyor_sorter",
+                                         "govnoshevanie2:inverted_conveyor_sorter"]}]}},
+                "refresh": {"trigger": "minecraft:tick"},
+                "refresh_sorters": {"trigger": "minecraft:tick"}}
+            or routing.get("requirements") != [["has_mechanical_conveyor"], ["refresh"], ["refresh_sorters"]]):
         errors.append("Conveyor variants must unlock from obtaining a conveyor, with a tick refresh")
     expected -= routing_recipes
     charger = json.loads(archive.read("data/govnoshevanie2/advancement/recipes/railway_charger.json"))

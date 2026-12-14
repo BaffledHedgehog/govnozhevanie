@@ -160,6 +160,8 @@
     "minecraft:weathered_cut_copper_slab",
     "minecraft:weathered_cut_copper_stairs",
     "govnoshevanie2:conveyor_crossing",
-    "govnoshevanie2:conveyor_router"
+    "govnoshevanie2:conveyor_router",
+    "govnoshevanie2:conveyor_sorter",
+    "govnoshevanie2:inverted_conveyor_sorter"
   ]
 }

@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": ["govnoshevanie2:inverted_conveyor_sorter"],
+  "result": {"id": "govnoshevanie2:conveyor_sorter", "count": 1}
+}

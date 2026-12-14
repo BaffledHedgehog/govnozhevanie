@@ -19,6 +19,15 @@
 Это обычные полные блоки без block entity и display-сущностей;
 их обслуживает существующий список работающих конвейеров цепи.
 
+The normal `conveyor_sorter` passes matching item IDs straight ahead and diverts
+other items sideways; `inverted_conveyor_sorter` reverses that rule. A native
+editable frame on top supplies the filter; names, damage and other components
+do not affect matching. Side outputs prefer conveyors/containers, then air,
+alternating between equally suitable exits. Vertical arrivals can use the four
+horizontal side exits. Both reuse the router textures and require the same
+voltage as other conveyors. A frame above a conveyor crafts the normal sorter;
+shapeless recipes convert either sorter into the other.
+
 ## Railway charger
 
 `railway_charger` is a full cube emitting redstone strength 15 without electricity.
@@ -791,9 +800,9 @@ The launcher copies the hosted MOTD from the local configuration into Java prope
 
 ## Разгружающая рамка
 
-`unloading_frame` крафтится без формы из обычной рамки и воронки. Рецепт открывается в книге и у новых, и у существующих игроков. Рамка использует ванильные установку на шесть сторон, вращение, снятие предмета и разрушение; после снятия выпадает тот же специальный предмет.
+`unloading_frame` crafts shapelessly from a frame and a hopper accelerator. The slower `slow_unloading_frame` uses a frame and an ordinary hopper. Both unlock for new and existing players on obtaining leather or a hopper, and keep native six-sided placement, filtering and removal. The slow variant unloads one item per tick and waits for its output conveyor to clear; fast frames retain stack output. Mixed variants share the source fairly without sending a fast batch through a slow frame.
 
-На контейнере рамка выгружает наружу один стак раз в секунду без питания. Пустая рамка принимает любые предметы, вставленный предмет фильтрует только тип, независимо от имени, чар и других компонентов и сам не расходуется. Двойные сундуки и ограничения сторон контейнеров обрабатываются общим `MachineInventory`. Заблокированный выход или отказ регистрации предмета не расходуют содержимое. Метка и время следующей операции сохраняются в Fabric attachment; выгруженная рамка не работает и не создаёт пачку предметов задним числом при возвращении. Глобального поиска рамок и загрузки соседних чанков нет.
+На контейнере рамка выгружает наружу один стак за тик без питания. Пустая рамка принимает любые предметы, вставленный предмет фильтрует только тип, независимо от имени, чар и других компонентов и сам не расходуется. Двойные сундуки и ограничения сторон контейнеров обрабатываются общим `MachineInventory`. Заблокированный выход или отказ регистрации предмета не расходуют содержимое. Метка и время следующей операции сохраняются в Fabric attachment; выгруженная рамка не работает и не создаёт пачку предметов задним числом при возвращении. Глобального поиска рамок и загрузки соседних чанков нет.
 
 ## Ускоритель воронки
 

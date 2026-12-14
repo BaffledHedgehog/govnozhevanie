@@ -20,7 +20,10 @@ abstract class UnloadingFramePlacementMixin {
             target = "Lnet/minecraft/world/entity/decoration/HangingEntity;survives()Z"))
     private void gv2$markFrame(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir,
                               @Local HangingEntity entity) {
-        if (context.getLevel() instanceof ServerLevel && context.getItemInHand().is(Content.UNLOADING_FRAME)
-                && entity instanceof ItemFrame frame) UnloadingFrames.mark(frame);
+        if (context.getLevel() instanceof ServerLevel
+                && (context.getItemInHand().is(Content.UNLOADING_FRAME)
+                || context.getItemInHand().is(Content.SLOW_UNLOADING_FRAME))
+                && entity instanceof ItemFrame frame)
+            UnloadingFrames.mark(frame, context.getItemInHand().is(Content.SLOW_UNLOADING_FRAME));
     }
 }

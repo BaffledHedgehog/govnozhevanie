@@ -21,7 +21,10 @@ abstract class UnloadingFrameDropMixin {
 
     @Inject(method = "getFrameItemStack", at = @At("HEAD"), cancellable = true)
     private void gv2$keepFrameVariant(CallbackInfoReturnable<ItemStack> cir) {
-        if (UnloadingFrames.isUnloading((ItemFrame) (Object) this)) cir.setReturnValue(new ItemStack(Content.UNLOADING_FRAME));
+        ItemFrame frame = (ItemFrame) (Object) this;
+        if (UnloadingFrames.isUnloading(frame))
+            cir.setReturnValue(new ItemStack(UnloadingFrames.isSlow(frame)
+                    ? Content.SLOW_UNLOADING_FRAME : Content.UNLOADING_FRAME));
     }
 
     /** Skip the entire explosion interaction, including knockback that can break hanging entities. */

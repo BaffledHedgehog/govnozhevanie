@@ -1554,5 +1554,15 @@
   "item.govnoshevanie2.phantom_pickaxe.description.4": "Player brains (aim at the head).",
   "message.govnoshevanie2.not_your_brains": "These are not your brains!",
   "subtitles.govnoshevanie2.vomiting": "Vomiting",
-  "message.govnoshevanie2.not_tired": "You are not tired"
+  "message.govnoshevanie2.not_tired": "You are not tired",
+  "block.govnoshevanie2.conveyor_sorter": "Conveyor Sorter",
+  "block.govnoshevanie2.conveyor_sorter.description": "Matching item IDs go straight; other items go sideways.",
+  "block.govnoshevanie2.conveyor_sorter.description.2": "The item in the top frame sets the filter.",
+  "block.govnoshevanie2.inverted_conveyor_sorter": "Inverted Conveyor Sorter",
+  "block.govnoshevanie2.inverted_conveyor_sorter.description": "Matching item IDs go sideways; other items go straight.",
+  "block.govnoshevanie2.inverted_conveyor_sorter.description.2": "The item in the top frame sets the filter.",
+  "item.govnoshevanie2.slow_unloading_frame": "Item Unloading Frame",
+  "item.govnoshevanie2.slow_unloading_frame.description": "Unloads one item per tick.",
+  "item.govnoshevanie2.slow_unloading_frame.description.2": "Waits until the output conveyor is clear.",
+  "item.govnoshevanie2.slow_unloading_frame.description.3": "An item in the frame filters the unloaded item type."
 }
