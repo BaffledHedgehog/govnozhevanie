@@ -3,6 +3,7 @@
 from pathlib import Path
 import hashlib
 import json
+import os
 import shutil
 import socket
 import statistics
@@ -18,7 +19,14 @@ S = ROOT / ".tools/scanner-beam-check/server"
 T = ROOT / ".tools/scope-render-client"
 J = ROOT / ".tools/jdk-25.0.5+8/bin"
 WORK = W / "phantom-sky-visual"
-PORT = 25577
+port_option = os.environ.get("GV2_TEST_PORT", "25577")
+if port_option == "auto":
+    with socket.socket() as reserve:
+        reserve.bind(("0.0.0.0",0))
+        PORT = reserve.getsockname()[1]
+else:
+    PORT = int(port_option)
+assert 1 <= PORT <= 65535
 MAIN = S / "mods/govnoshevanie2-0.1.0.jar"
 NVIDIUM = "--nvidium" in sys.argv
 SODIUM = "--sodium" in sys.argv or NVIDIUM
@@ -54,7 +62,7 @@ server_classpath = (ROOT / "build/libs/govnoshevanie2-0.1.0.jar").as_posix() + "
         encoding="utf-8").splitlines()[3].strip('"')
 fixture = compile_probe(FIXTURE_ID,
     [ROOT / "scripts/java/PhantomSkyVisualFixture.java", ROOT / "scripts/java/PhantomInputTrace.java",
-     ROOT / "scripts/java/PhantomInputTraceMixin.java"], server_classpath,
+     ROOT / "scripts/java/PhantomInputTraceMixin.java", ROOT / "scripts/java/SolarSleepProbeAccess.java"], server_classpath,
     "dev.govnoshevanie2.PhantomSkyVisualFixture", "server", "phantom-input-trace-test.mixins.json")
 if "--diagnostic" in sys.argv or "--development" in sys.argv:
     with zipfile.ZipFile(fixture, "a") as diagnostic:
@@ -163,8 +171,8 @@ for name in capture_names:
     (client_game / "screenshots" / name).unlink(missing_ok=True)
 
 with socket.socket() as check:
-    if check.connect_ex(("127.0.0.1", PORT)) == 0:
-        raise RuntimeError(f"port {PORT} is busy")
+    try: check.bind(("0.0.0.0",PORT))
+    except OSError as busy: raise RuntimeError(f"port {PORT} is busy") from busy
 
 original_mod = MAIN.read_bytes()
 server_log = W / "phantom-sky-visual-server.log"
@@ -193,7 +201,7 @@ try:
             *( ["-Dgv2.phantomSkyOrdinarySunOnly=true"] if DIAGNOSE_SKY else []),
             "-Dfabric.addMods=" + str(fixture),
             "-Dfabric.debug.disableModIds=" + ",".join(disabled),
-            "-jar", "fabric-server-launch.jar", "nogui"],
+            "-jar", "fabric-server-launch.jar", "--port", str(PORT), "nogui"],
             cwd=S, stdin=subprocess.PIPE, stdout=output, stderr=subprocess.STDOUT,
             creationflags=0x00004000)
         for _ in range(100):
@@ -349,17 +357,26 @@ try:
         red, green, _ = raw.getpixel((25 + slot, bottom))
         assert red == 238 and green == slot, f"environment data missing at physical pixel {25 + slot}"
 
+    def packet_offsets(width):
+        count=max(1,min(3,width//81))
+        return [0] if count==1 else [0,width-81] if count==2 else [0,min(width//2,width-162),width-81]
+
+    offsets=packet_offsets(raw.width)
+    def in_packet_row(x,y,image):
+        return y==image.height-1 and any(start<=x<start+81 for start in offsets)
+
     def private_data_pixels(image):
         return [(index % image.width, index // image.width) for index, (r, g, b) in enumerate(image.getdata())
-                if (r == 231 and g < 7) or (r == 238 and g < 48) or (r, g, b) == (237, 81, 153)]
+                if (r in (231,240,244) and g<7) or (r in (238,243,247) and g<48)
+                or (r in (237,242,246) and g==81 and b==153)]
 
     raw_data = private_data_pixels(raw)
-    assert raw_data and all(y == bottom and x < 73 for x, y in raw_data), "shader data spread outside bottom row"
+    assert raw_data and all(in_packet_row(x,y,raw) for x,y in raw_data), "shader data spread outside bottom row"
     visible_data = private_data_pixels(restored)
     assert not visible_data, f"post processing left visible data pixels: {visible_data[:8]}"
     packet_layout = {"framebuffer_size": list(raw.size), "physical_rows": 1,
-                     "reserved_pixels": 73, "verified_control_pixels": 7,
-                     "verified_environment_pixels": 48, "visible_data_pixels_after_post": len(visible_data)}
+                     "reserved_pixels": 81*len(offsets), "packet_copies": len(offsets), "copy_offsets": offsets, "verified_control_pixels": 7,
+                     "verified_environment_pixels": 48, "outline_depth_pixels": 8, "visible_data_pixels_after_post": len(visible_data)}
 
     mining_input = Image.open(client_game / "screenshots" / "phantom-sun-mining-before.png").convert("RGB")
     mining_output = Image.open(client_game / "screenshots" / "phantom-sun-mining-after.png").convert("RGB")
@@ -369,7 +386,7 @@ try:
         for x in range(mining_input.width):
             if abs(x - cx) < 80 and abs(y - cy) < 80:
                 continue
-            if y == mining_input.height - 1 and x < 73:
+            if in_packet_row(x,y,mining_input):
                 continue
             checked_pixels += 1
             changed_pixels += mining_input.getpixel((x, y)) != mining_output.getpixel((x, y))

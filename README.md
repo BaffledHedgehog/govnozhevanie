@@ -185,12 +185,15 @@ dark outline or a matching current-frame edge depth. The native depth-writing
 line path uses the proxy's projected depths; nearer occluders remain untouched.
 Night camera-turn captures compare the scene bit for bit outside
 the control row. Hidden-body borders preserve their original scene; background
-reconstruction uses convex interpolation and the native environment when zoom
-covers all row samples. The camera probe also tests a real 10-degree projection.
+reconstruction uses the camera world ray and native star pattern, including
+when zoom fills the view. The camera probe also tests a real 10-degree projection.
 
-The 81 font data pixels occupy consecutive framebuffer pixels from the bottom-left,
-wrapping to the next row only when the physical width is exhausted. Writers,
-readers and cleanup share one layout, independent of resolution and GUI scale.
+The 81 font data pixels have three independently validated copies on the bottom
+framebuffer row: left, just right of center, and right. Held shields/maps can
+occlude a copy without disabling sky materials. Narrow framebuffers use fewer
+copies, wrapping only below 81 pixels wide. Writers, readers and cleanup share
+one layout, independent of GUI scale. Real-client checks cover 24 view angles
+with a raised shield and a held map.
 
 Day/night sky materials use the camera world ray,
 native environment attributes and the original star pattern. The opposite sky

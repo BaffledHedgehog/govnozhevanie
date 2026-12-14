@@ -43,17 +43,24 @@ bool isDragonActionbarIconShadow(ivec3 color) {
 }
 
 bool isPhantomSkyControl(ivec3 color) {
-    return color.r == 231 && color.g < 7;
+    return (color.r == 231 || color.r == 240 || color.r == 244) && color.g < 7;
 }
+int phantomControlCopy(ivec3 color) { return color.r == 240 ? 1 : color.r == 244 ? 2 : 0; }
 
 bool isPhantomOutlineCorner(ivec3 color) {
-    return color.r == 234 && color.g < 8;
+    return (color.r == 234 || color.r == 248 || color.r == 251) && color.g < 8;
 }
 
 bool isPhantomOutlineHeader(ivec3 color) {
-    return color.r == 235 && color.g == 0;
+    return (color.r == 235 || color.r == 249 || color.r == 252) && color.g == 0;
 }
-bool isPhantomOutlineDepth(ivec3 color) { return color.r == 239 && color.g < 8; }
+bool isPhantomOutlineDepth(ivec3 color) {
+    return (color.r == 239 || color.r == 250 || color.r == 253) && color.g < 8;
+}
+int phantomOutlineCopy(ivec3 color) {
+    return color.r == 248 || color.r == 249 || color.r == 250 ? 1
+            : color.r == 251 || color.r == 252 || color.r == 253 ? 2 : 0;
+}
 
 bool phantomGlyph(out vec2 corner) {
     // Derive the corner from the glyph pixels, not the shared GPU buffer's
@@ -80,8 +87,16 @@ bool phantomGlyph(out vec2 corner) {
 bool isPhantomBodyMarker(ivec3 color) {
     return color.r == 232 || color.r == 233;
 }
-bool isPhantomCamera(ivec3 color) { return (color.r == 236 && color.g < 8) || (color.r == 237 && color.g == 0); }
-bool isPhantomEnvironment(ivec3 color) { return color.r == 238 && color.g < 48; }
+bool isPhantomCameraHeader(ivec3 color) { return color.r == 237 || color.r == 242 || color.r == 246; }
+int phantomCameraCopy(ivec3 color) { return color.r == 241 || color.r == 242 ? 1 : color.r == 245 || color.r == 246 ? 2 : 0; }
+bool isPhantomCamera(ivec3 color) {
+    return (color.r == 236 || color.r == 241 || color.r == 245) && color.g < 8
+            || isPhantomCameraHeader(color) && color.g == 0;
+}
+int phantomEnvironmentCopy(ivec3 color) { return color.r == 243 ? 1 : color.r == 247 ? 2 : 0; }
+bool isPhantomEnvironment(ivec3 color) {
+    return (color.r == 238 || color.r == 243 || color.r == 247) && color.g < 48;
+}
 
 vec3 phantomCelestialVertex(vec2 uv, float angle, float radius) {
     float sine = sin(angle);
@@ -103,8 +118,9 @@ mat3 phantomCameraRotation() {
                  normalize(ModelViewMat[2].xyz));
 }
 
-vec4 phantomDataPosition(int index, vec2 corner) {
-    vec2 pixel = vec2(phantomDataPixel(index, ivec2(ScreenSize)));
+vec4 phantomPacketPosition(int copy, int index, vec2 corner) {
+    if (copy >= phantomPacketCopies(ivec2(ScreenSize))) return vec4(2.0, 2.0, 1.0, 1.0);
+    vec2 pixel = vec2(phantomPacketPixel(copy, index, ivec2(ScreenSize)));
     vec2 edge = vec2(corner.x, 1.0 - corner.y);
     return vec4((pixel + edge) / ScreenSize * 2.0 - 1.0, 1.0, 1.0);
 }
@@ -135,9 +151,13 @@ void main() {
     }
 #if defined(IS_SEE_THROUGH) && !defined(IS_GUI)
     if (phantomGlyphToken == 4) {
-        int slot = textColor.r == 237 ? 8 : textColor.g;
-        gl_Position = phantomDataPosition(GV2_PHANTOM_CAMERA + slot, quadUv);
-        if (slot == 8) vertexColor = vec4(237.0, 81.0, 153.0, 255.0) / 255.0;
+        int copy = phantomCameraCopy(textColor);
+        int slot = isPhantomCameraHeader(textColor) ? 8 : textColor.g;
+        gl_Position = phantomPacketPosition(copy, GV2_PHANTOM_CAMERA + slot, quadUv);
+        if (slot == 8) {
+            int header = copy == 1 ? 242 : copy == 2 ? 246 : 237;
+            vertexColor = vec4(float(header), 81.0, 153.0, 255.0) / 255.0;
+        }
         else {
             int corner = slot / 2;
             vec2 ndc = vec2((corner & 1) == 0 ? -1.0 : 1.0, (corner & 2) == 0 ? -1.0 : 1.0);
@@ -151,10 +171,12 @@ void main() {
     }
     if (phantomGlyphToken == 5) {
         int slot = textColor.g;
-        gl_Position = phantomDataPosition(GV2_PHANTOM_ENVIRONMENT + slot, quadUv);
+        int copy = phantomEnvironmentCopy(textColor);
+        gl_Position = phantomPacketPosition(copy, GV2_PHANTOM_ENVIRONMENT + slot, quadUv);
         vertexColor = vec4(Color.rgb, 1.0);
     }
     if (phantomGlyphToken == 6) {
+        int copy = phantomOutlineCopy(textColor);
         int corner = textColor.g;
         vec3 offset = vec3((corner & 1) != 0 ? 0.5 : -0.5,
                            (corner & 2) != 0 ? 0.5 : -0.5,
@@ -166,16 +188,18 @@ void main() {
         uint depth = uint(round(clamp(cornerClip.z / cornerClip.w, 0.0, 1.0) * 2097151.0));
         uint packedDepth = (depth << 3) | uint(corner);
         uvec3 bytes = uvec3(packedDepth >> 16, (packedDepth >> 8) & 255u, packedDepth & 255u);
-        gl_Position = phantomDataPosition(GV2_PHANTOM_OUTLINE_DEPTH + corner, quadUv);
+        gl_Position = phantomPacketPosition(copy, GV2_PHANTOM_OUTLINE_DEPTH + corner, quadUv);
         vertexColor = vec4(vec3(bytes) / 255.0, 1.0);
     }
     if (phantomGlyphToken != 0 && isPhantomSkyControl(textColor)) {
-        gl_Position = phantomDataPosition(GV2_PHANTOM_CONTROL + textColor.g, quadUv);
+        gl_Position = phantomPacketPosition(phantomControlCopy(textColor),
+                GV2_PHANTOM_CONTROL + textColor.g, quadUv);
         vertexColor = vec4(Color.rgb, 1.0);
     }
     if (phantomGlyphToken == 2 || phantomGlyphToken == 3) {
+        int copy = phantomOutlineCopy(textColor);
         int slot = phantomGlyphToken == 3 ? 8 : textColor.g;
-        gl_Position = phantomDataPosition(GV2_PHANTOM_OUTLINE + slot, quadUv);
+        gl_Position = phantomPacketPosition(copy, GV2_PHANTOM_OUTLINE + slot, quadUv);
         if (phantomGlyphToken == 2) {
             int corner = textColor.g;
             vec3 offset = vec3((corner & 1) != 0 ? 0.5 : -0.5,

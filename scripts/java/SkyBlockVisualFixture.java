@@ -9,6 +9,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ChunkPos;
@@ -30,8 +34,12 @@ public final class SkyBlockVisualFixture implements ModInitializer {
     private static final String PLAYER_NAME = "GV2SkyBlocks";
     private static final Path WORK = Path.of(System.getProperty("gv2.skyBlockWork"));
     private static final BlockPos PLAYER_FLOOR = new BlockPos(8, 278, 8);
+    private static final boolean SHIELD_TEST = Boolean.getBoolean("gv2.skyBlockShield");
+    private static final boolean MAP_TEST = Boolean.getBoolean("gv2.skyBlockMap");
+    private static final boolean ANGULAR_TEST = SHIELD_TEST || MAP_TEST;
     private static final Map<BlockPos, BlockState> originals = new LinkedHashMap<>();
     private static final List<Long> newlyForced = new ArrayList<>();
+    private final List<BlockPos> angularPanels = new ArrayList<>();
     private MinecraftServer server;
     private ServerLevel world;
     private ServerPlayer player;
@@ -41,6 +49,7 @@ public final class SkyBlockVisualFixture implements ModInitializer {
     private float oldYaw, oldPitch;
     private GameType oldGameMode;
     private boolean oldInvulnerable, oldNoGravity, changed, cleaned, cleanupOk, done;
+    private ItemStack oldMainHand = ItemStack.EMPTY, oldOffHand = ItemStack.EMPTY;
     private int age, stage;
     private final Map<String, Object> skyValidation = new LinkedHashMap<>();
 
@@ -78,6 +87,10 @@ public final class SkyBlockVisualFixture implements ModInitializer {
     private void tick(MinecraftServer ticking) {
         if (done || ticking != server) return;
         try {
+            if (ANGULAR_TEST && player != null && stage >= 1 && stage <= 6) {
+                player.setNoGravity(true);
+                player.setDeltaMovement(Vec3.ZERO);
+            }
             if (++age > 4800) throw new IllegalStateException("fixture timeout stage=" + stage);
             if (stage == 0) {
                 if (player == null) player = server.getPlayerList().getPlayerByName(PLAYER_NAME);
@@ -100,6 +113,13 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 return;
             }
             if (stage == 2 && command("night_done")) {
+                if (ANGULAR_TEST) {
+                    clearSkyPanels();
+                    installAngularPanels();
+                    phase("night_angles");
+                    stage = 6;
+                    return;
+                }
                 // Stable native reference frame at the same camera pose with the opposite clock.
                 world.setBlock(new BlockPos(6, 283, 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 world.setBlock(new BlockPos(8, 283, 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -123,6 +143,14 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 stage = 5;
                 return;
             }
+            if (stage == 6 && command("night_angles_done")) {
+                for (BlockPos pos : angularPanels) world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                angularPanels.clear();
+                setTime(baseTime + 6_000);
+                phase("reference_day");
+                stage = 3;
+                return;
+            }
             if (stage == 5 && command("finish")) {
                 var client = com.google.gson.JsonParser.parseString(Files.readString(WORK.resolve("result.json"))).getAsJsonObject();
                 if (!client.get("passed").getAsBoolean()) throw new AssertionError("client result failed: " + client);
@@ -132,6 +160,8 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 Files.writeString(WORK.resolve("server-result.json"), new GsonBuilder().setPrettyPrinting().create().toJson(
                         Map.of("passed", cleanupOk && chunksRestored, "world_and_player_restored", cleanupOk,
                                 "forced_chunks_restored", chunksRestored, "native_clock_pair_packet_verified", true,
+                                "shield_angle_test", SHIELD_TEST,
+                                "map_angle_test", MAP_TEST,
                                 "paired_fields", "sky/fog/sunrise RGB, sun/moon/star angles, star brightness, fog distance, moon phase",
                                 "packet_did_not_mutate_clock", true, "native_packet_values", skyValidation,
                                 "client", client)));
@@ -144,7 +174,45 @@ public final class SkyBlockVisualFixture implements ModInitializer {
         oldYaw = player.getYRot(); oldPitch = player.getXRot(); oldGameMode = player.gameMode.getGameModeForPlayer();
         oldInvulnerable = player.isPermanentlyInvulnerable(); oldNoGravity = player.isNoGravity();
         player.setPermanentlyInvulnerable(true);
-        player.setGameMode(GameType.SPECTATOR);
+        if (ANGULAR_TEST) {
+            oldMainHand = player.getMainHandItem().copy();
+            oldOffHand = player.getOffhandItem().copy();
+            player.setItemSlot(EquipmentSlot.MAINHAND,
+                    MAP_TEST ? net.minecraft.world.item.MapItem.create(world, 8, 8, (byte) 0, false, false)
+                            : new ItemStack(Items.DIRT));
+            player.setItemSlot(EquipmentSlot.OFFHAND, SHIELD_TEST ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
+            player.setGameMode(GameType.SURVIVAL);
+            if (SHIELD_TEST) player.startUsingItem(InteractionHand.OFF_HAND);
+        } else {
+            player.setGameMode(GameType.SPECTATOR);
+        }
+    }
+
+    private void clearSkyPanels() {
+        for (BlockPos pos : List.of(new BlockPos(6,283,13), new BlockPos(8,283,13), new BlockPos(12,283,13),
+                new BlockPos(6,279,13), new BlockPos(8,279,13), new BlockPos(12,279,13)))
+            world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    private void installAngularPanels() {
+        double eyeY = player.getEyeY();
+        float[] pitches = {-60, 0, 60};
+        for (float pitch : pitches) for (int step = 0; step < 8; step++) {
+            float yaw = step * 45.0f;
+            double horizontal = 4.0 * Math.cos(Math.toRadians(pitch));
+            double x = 8.5 - Math.sin(Math.toRadians(yaw)) * horizontal;
+            double y = eyeY - Math.sin(Math.toRadians(pitch)) * 4.0;
+            double z = 8.5 + Math.cos(Math.toRadians(yaw)) * horizontal;
+            BlockPos pos = new BlockPos((int)Math.floor(x), (int)Math.floor(y - 0.5), (int)Math.floor(z));
+            if (angularPanels.contains(pos)) continue;
+            if (world.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null)
+                throw new IllegalStateException("angular fixture chunk unloaded at " + pos);
+            if (!world.getBlockState(pos).isAir() || world.getBlockEntity(pos) != null)
+                throw new IllegalStateException("angular fixture position occupied: " + pos);
+            originals.putIfAbsent(pos.immutable(), world.getBlockState(pos));
+            angularPanels.add(pos.immutable());
+            world.setBlock(pos, Content.NIGHT_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 
     private void installScene() {
@@ -246,6 +314,11 @@ public final class SkyBlockVisualFixture implements ModInitializer {
         cleaned = true;
         try {
             if (player != null && oldPosition != null) {
+                player.stopUsingItem();
+                if (ANGULAR_TEST) {
+                    player.setItemSlot(EquipmentSlot.MAINHAND, oldMainHand);
+                    player.setItemSlot(EquipmentSlot.OFFHAND, oldOffHand);
+                }
                 player.setNoGravity(oldNoGravity); player.setPermanentlyInvulnerable(oldInvulnerable);
                 if (oldGameMode != null) player.setGameMode(oldGameMode);
                 player.teleportTo(oldLevel, oldPosition.x, oldPosition.y, oldPosition.z, Set.of(), oldYaw, oldPitch, false);

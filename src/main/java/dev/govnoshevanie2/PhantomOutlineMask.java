@@ -20,6 +20,9 @@ public final class PhantomOutlineMask {
     private static final int CORNER_RED = 234;
     private static final int HEADER_RED = 235;
     private static final int CORNER_DEPTH_RED = 239;
+    private static final int[] COPY_CORNERS = {CORNER_RED, 248, 251};
+    private static final int[] COPY_HEADERS = {HEADER_RED, 249, 252};
+    private static final int[] COPY_DEPTHS = {CORNER_DEPTH_RED, 250, 253};
 
     private final ServerPlayer viewer;
     private final ElementHolder holder = new ElementHolder();
@@ -67,9 +70,11 @@ public final class PhantomOutlineMask {
 
     private static Component payload() {
         MutableComponent text = Component.empty();
-        for (int corner = 0; corner < 8; corner++) text.append(glyph(CORNER_RED, corner, 0));
-        text.append(glyph(HEADER_RED, 0, 0));
-        for (int corner = 0; corner < 8; corner++) text.append(glyph(CORNER_DEPTH_RED, corner, 0));
+        for (int copy = 0; copy < 3; copy++) {
+            for (int corner = 0; corner < 8; corner++) text.append(glyph(COPY_CORNERS[copy], corner, 0));
+            text.append(glyph(COPY_HEADERS[copy], 0, 0));
+            for (int corner = 0; corner < 8; corner++) text.append(glyph(COPY_DEPTHS[copy], corner, 0));
+        }
         return text;
     }
 

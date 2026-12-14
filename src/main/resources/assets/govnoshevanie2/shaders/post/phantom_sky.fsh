@@ -42,15 +42,20 @@ bool controlRowValid(vec4 state1) {
 
 bool environmentReady() { return texelFetch(PhantomStateSampler, ivec2(30, 0), 0).a > 0.5; }
 bool inEnvironmentRows(ivec2 pixel, ivec2 size) {
-    return phantomDataRange(pixel, size, GV2_PHANTOM_CAMERA, 9 + 48);
+    return phantomPacketRange(pixel, size, GV2_PHANTOM_CAMERA, 9 + 48);
+}
+bool isControlMarker(int tag) { return tag == CONTROL_RED || tag == 240 || tag == 244; }
+bool isCameraEnvironmentMarker(int tag) {
+    return tag == 236 || tag == 237 || tag == 238 || tag == 241 || tag == 242 || tag == 243
+            || tag == 245 || tag == 246 || tag == 247;
 }
 
 bool outlineActive() { return texelFetch(PhantomStateSampler, ivec2(2, 0), 0).a > 0.5; }
 bool inOutlineRow(ivec2 pixel, ivec2 size) {
-    return phantomDataRange(pixel, size, GV2_PHANTOM_OUTLINE, 9);
+    return phantomPacketRange(pixel, size, GV2_PHANTOM_OUTLINE, 9);
 }
 bool inOutlineDepthRow(ivec2 pixel, ivec2 size) {
-    return phantomDataRange(pixel, size, GV2_PHANTOM_OUTLINE_DEPTH, 8);
+    return phantomPacketRange(pixel, size, GV2_PHANTOM_OUTLINE_DEPTH, 8);
 }
 vec2 proxyCorner(int index, ivec2 size) {
     uvec3 data = uvec3(round(texelFetch(PhantomStateSampler, ivec2(index + 2, 0), 0).rgb * 255.0));
@@ -74,13 +79,14 @@ bool proxyOutline(ivec2 pixel, ivec2 size) {
 }
 
 bool inControlRow(ivec2 pixel, ivec2 size) {
-    return phantomDataRange(pixel, size, GV2_PHANTOM_CONTROL, 7);
+    return phantomPacketRange(pixel, size, GV2_PHANTOM_CONTROL, 7);
 }
 
 bool privateMarker(vec4 color, ivec2 pixel, ivec2 size, bool validRow) {
     int tag = redTag(color);
-    if (tag == CONTROL_RED && validRow && inControlRow(pixel, size)
+    if (isControlMarker(tag) && inControlRow(pixel, size)
             && int(round(color.g * 255.0)) < 7) return true;
+    if (isCameraEnvironmentMarker(tag) && inEnvironmentRows(pixel, size)) return true;
     if (validRow && outlineActive() && (inOutlineRow(pixel, size) || inOutlineDepthRow(pixel,size))) return true;
     if (environmentReady() && inEnvironmentRows(pixel, size)) return true;
     float depth = texelFetch(DepthSampler,pixel,0).r;
@@ -455,11 +461,12 @@ void main() {
         if (currentDepth == 0.0) return;
     }
 
-    if (environmentReady() && inEnvironmentRows(pixel,size)) {
+    if (environmentReady() && inEnvironmentRows(pixel,size)
+            || isCameraEnvironmentMarker(tag) && inEnvironmentRows(pixel,size)) {
         fragColor=vec4(nearbyWorldColor(pixel,texelFetch(DepthSampler,pixel,0).r,size,validRow),scene.a);
         return;
     }
-    if (tag == CONTROL_RED && validRow && inControlRow(pixel, size)
+    if (isControlMarker(tag) && inControlRow(pixel, size)
             && int(round(scene.g * 255.0)) < 7) {
         float depth = texelFetch(DepthSampler, pixel, 0).r;
         fragColor = vec4(nearbyWorldColor(pixel, depth, size, validRow), scene.a);
@@ -503,7 +510,10 @@ void main() {
                 fragColor = vec4(reconstructBodyScene ? localOutlineScene(pixel,size,validRow,dayPhase) : scene.rgb,scene.a);
                 return;
             }
-            vec3 background = skyBackground(pixel, size, validRow, dayPhase);
+            // A celestial payload is already a world-space sky sample. Rebuild
+            // that ray from the native sky data so stars remain continuous
+            // across the removed sprite instead of interpolating screen rows.
+            vec3 background = nativeSkyCube(dayPhase >= 0.5, pixel, size, dayPhase, false);
             fragColor = vec4(mix(scene.rgb,background,smoothstep(0.0,0.01,contribution)), scene.a);
             return;
         }

@@ -50,7 +50,8 @@ void main() {
     bool phantomOutline = phantomGlyphToken == 2 || phantomGlyphToken == 3;
     bool phantomControl = false;
     #if defined(IS_SEE_THROUGH)
-    phantomControl = phantomGlyphToken != 0 && marker.r == 231 && marker.g < 7;
+    phantomControl = phantomGlyphToken != 0
+            && (marker.r == 231 || marker.r == 240 || marker.r == 244) && marker.g < 7;
     #endif
     bool phantomBody = phantomGlyphToken == 1 && (marker.r == 232 || marker.r == 233);
     bool phantomSkyData = phantomGlyphToken == 4 || phantomGlyphToken == 5 || phantomGlyphToken == 6;

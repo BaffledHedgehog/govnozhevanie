@@ -21,7 +21,10 @@ import java.util.Arrays;
 /** Sends the current per-player celestial/mining state through world-pass glyph pixels. */
 public final class PhantomSkyPresentation {
     private static final Map<ServerPlayer, State> PLAYERS = new IdentityHashMap<>();
-    private static final int MARKER_RED = 0xE7;
+    private static final int[] CONTROL_MARKERS = {0xE7, 0xF0, 0xF4};
+    private static final int[] CAMERA_MARKERS = {0xEC, 0xF1, 0xF5};
+    private static final int[] CAMERA_HEADERS = {0xED, 0xF2, 0xF6};
+    private static final int[] ENVIRONMENT_MARKERS = {0xEE, 0xF3, 0xF7};
     private static final int[] SLOTS = {0, 1, 2, 3, 4, 5, 6};
 
     private PhantomSkyPresentation() {}
@@ -91,8 +94,10 @@ public final class PhantomSkyPresentation {
             holder.addElement(cameraGlyphs);
             holder.addElement(environmentGlyphs);
             MutableComponent camera = Component.empty();
-            for (int i = 0; i < 8; i++) camera.append(glyph((236 << 16) | (i << 8)));
-            camera.append(glyph(237 << 16));
+            for (int copy = 0; copy < 3; copy++) {
+                for (int i = 0; i < 8; i++) camera.append(glyph((CAMERA_MARKERS[copy] << 16) | (i << 8)));
+                camera.append(glyph(CAMERA_HEADERS[copy] << 16));
+            }
             cameraGlyphs.setText(camera);
             new ManualAttachment(holder, level, player::getEyePosition);
             // ManualAttachment has no automatic chunk watcher registration. Keep this
@@ -112,7 +117,9 @@ public final class PhantomSkyPresentation {
             if (!Arrays.equals(skyEnvironment, environment)) {
                 skyEnvironment = environment;
                 MutableComponent line = Component.empty();
-                for (int i = 0; i < environment.length; i++) line.append(glyph((238 << 16) | (i << 8) | environment[i]));
+                for (int copy = 0; copy < 3; copy++)
+                    for (int i = 0; i < environment.length; i++)
+                        line.append(glyph((ENVIRONMENT_MARKERS[copy] << 16) | (i << 8) | environment[i]));
                 environmentGlyphs.setText(line);
             }
             int kind = Math.max(0, Math.min(6, newMinedKind));
@@ -181,9 +188,9 @@ public final class PhantomSkyPresentation {
         int[] values = {sunHidden, moonHidden, minedKind, stage, (dayTime >>> 8) & 0xFF,
                 dayTime & 0xFF, moonPhase & 0xFF};
         MutableComponent text = Component.empty();
-        for (int i = 0; i < values.length; i++) {
-            text = text.append(controlGlyph(SLOTS[i], values[i]));
-        }
+        for (int copy = 0; copy < 3; copy++)
+            for (int i = 0; i < values.length; i++)
+                text = text.append(controlGlyph(SLOTS[i], values[i], copy));
         return text;
     }
 
@@ -194,8 +201,8 @@ public final class PhantomSkyPresentation {
         return text;
     }
 
-    private static Component controlGlyph(int slot, int value) {
-        int rgb = (MARKER_RED << 16) | (slot << 8) | (value & 0xFF);
+    private static Component controlGlyph(int slot, int value, int copy) {
+        int rgb = (CONTROL_MARKERS[copy] << 16) | (slot << 8) | (value & 0xFF);
         return glyph(rgb);
     }
 

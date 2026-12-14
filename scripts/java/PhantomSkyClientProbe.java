@@ -248,6 +248,7 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
                     capture("phantom-sun-before.png", () -> {
                         captureStage = 1;
                         attackTicks = 0; duringCaptured = false; attackActive = true;
+                        writeCommand("sun_attack");
                         client.options.keyAttack.setDown(true);
                         net.minecraft.client.KeyMapping.click(client.options.keyAttack.getDefaultKey());
                     });
@@ -297,6 +298,7 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
                     capture("phantom-moon-before.png", () -> {
                         captureStage = 4;
                         attackTicks = 0; duringCaptured = false; attackActive = true;
+                        writeCommand("moon_attack");
                         client.options.keyAttack.setDown(true);
                         net.minecraft.client.KeyMapping.click(client.options.keyAttack.getDefaultKey());
                     });
@@ -500,9 +502,17 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
     private static void writeAtomically(Path target, String contents) throws Exception {
         Path temporary = target.resolveSibling(target.getFileName() + ".tmp");
         Files.writeString(temporary, contents);
-        try { Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
-        catch (java.nio.file.AtomicMoveNotSupportedException ignored) {
-            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+        for(int attempt=0;;attempt++) {
+            try {
+                try { Files.move(temporary,target,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE); }
+                catch(java.nio.file.AtomicMoveNotSupportedException ignored) {
+                    Files.move(temporary,target,StandardCopyOption.REPLACE_EXISTING);
+                }
+                break;
+            } catch(java.nio.file.AccessDeniedException busy) {
+                if(attempt>=9)throw busy;
+                Thread.sleep(10); // Windows may briefly lock the fixture handoff file.
+            }
         }
     }
 }

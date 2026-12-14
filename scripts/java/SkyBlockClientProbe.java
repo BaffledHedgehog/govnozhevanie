@@ -17,6 +17,10 @@ import java.util.Map;
 /** Captures the same real-client scene while slowly orbiting its view direction. */
 public final class SkyBlockClientProbe implements ClientModInitializer {
     private static final Path WORK = Path.of(System.getProperty("gv2.skyBlockWork"));
+    private static final boolean SHIELD_TEST = Boolean.getBoolean("gv2.skyBlockShield");
+    private static final boolean MAP_TEST = Boolean.getBoolean("gv2.skyBlockMap");
+    private static final boolean ANGULAR_TEST = SHIELD_TEST || MAP_TEST;
+    private static final int ANGLE_COUNT = 24;
     private static final List<String> captures = new ArrayList<>();
     private static final Map<String, Object> cameraMetadata = new LinkedHashMap<>();
     private Minecraft minecraft;
@@ -25,6 +29,8 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
     private int settleTicks;
     private boolean capturePending, finished, viewApplied;
     private float savedYaw, savedPitch;
+    private float fixtureYaw, fixturePitch;
+    private boolean fixturePoseSaved;
     private Identifier savedGraph;
 
     @Override public void onInitializeClient() {
@@ -38,14 +44,59 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
         try {
             if (++age > 2400) throw new AssertionError("client timeout phase=" + phase);
             if (client.player == null || client.level == null) return;
+            // The first client ticks can precede extraction of the new camera
+            // after login/teleport. Never record old spawn coordinates or FOV=0
+            // as metadata for a later framebuffer capture.
+            var renderedCamera=client.gameRenderer.mainCamera();
+            if(renderedCamera.getFov()<20
+                    || renderedCamera.position().distanceToSqr(client.player.getEyePosition())>.0025
+                    || Math.abs(net.minecraft.util.Mth.wrapDegrees(renderedCamera.yRot()-client.player.getYRot()))>.1
+                    || Math.abs(renderedCamera.xRot()-client.player.getXRot())>.1)return;
+            if (ANGULAR_TEST) {
+                client.player.setNoGravity(true);
+                client.player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            }
             String next = readPhase();
             if (next.equals("failed")) throw new AssertionError("server fixture failed");
             if (!next.equals(phase)) {
                 phase = next; stage = 0; capturePending = false; viewApplied = false; settleTicks = 0;
                 savedYaw = client.player.getYRot(); savedPitch = client.player.getXRot();
+                if (phase.equals("day_pair") && !fixturePoseSaved) {
+                    fixtureYaw = savedYaw; fixturePitch = savedPitch; fixturePoseSaved = true;
+                }
                 savedGraph = net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT;
             }
             if (phase.equals("waiting")) return;
+            if (phase.equals("night_angles")) {
+                if (capturePending) {
+                    if (OrdinarySkyFrameCapture.complete()) {
+                        captures.add(angleCaptureName(stage) + "-before.png");
+                        captures.add(angleCaptureName(stage) + "-after.png");
+                        capturePending = false;
+                        stage++;
+                        viewApplied = false;
+                        if (stage == ANGLE_COUNT) writeCommand("night_angles_done");
+                    }
+                    return;
+                }
+                if (stage < ANGLE_COUNT) {
+                    net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT = savedGraph;
+                    int yawStep = stage % 8;
+                    float[] pitches = {-60.0f, 0.0f, 60.0f};
+                    float yaw = fixtureYaw + yawStep * 45.0f;
+                    float pitch = pitches[stage / 8];
+                    if (!viewApplied) {
+                        setStaticView(client, yaw, pitch);
+                        viewApplied = true;
+                        settleTicks = 0;
+                        return;
+                    }
+                    if (++settleTicks < 3) return;
+                    beginPair(angleCaptureName(stage));
+                    capturePending = true;
+                }
+                return;
+            }
             if (phase.equals("day_pair") || phase.equals("night_pair")) {
                 if (capturePending) {
                     if (OrdinarySkyFrameCapture.complete()) {
@@ -72,7 +123,9 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                         settleTicks = 0;
                         return;
                     }
-                    if (++settleTicks < 3) return;
+                    // Login/equipping animates a two-handed map through the view.
+                    // Let the initial pose settle before comparing native/pack frames.
+                    if (++settleTicks < (stage == 0 && phase.equals("day_pair") ? 40 : 3)) return;
                     String stem = phase.equals("day_pair") ? "day" : "night";
                     begin(captureName(stem, stage));
                     capturePending = true;
@@ -92,9 +145,13 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                         capturePending = false;
                         net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT = savedGraph;
                         JsonObject report = new JsonObject();
-                        report.addProperty("passed", captures.size() == 23);
+                        report.addProperty("passed", captures.size() == 23 + (ANGULAR_TEST ? ANGLE_COUNT * 2 : 0));
                         report.addProperty("native_end_reference_frame", captures.contains("sky-reference-end.png"));
                         report.addProperty("moving_orbit_frames", 16);
+                        report.addProperty("shield_angle_frames", SHIELD_TEST ? ANGLE_COUNT : 0);
+                        report.addProperty("map_angle_frames", MAP_TEST ? ANGLE_COUNT : 0);
+                        report.addProperty("offhand_shield_active", SHIELD_TEST);
+                        report.addProperty("filled_map_mainhand", MAP_TEST);
                         report.addProperty("ordinary_reference_pairs", 2);
                         report.addProperty("ordinary_reference_is_pack_vs_native", true);
                         report.addProperty("paired_clock_frames", true);
@@ -108,7 +165,8 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                 } else if (stage == 0 && age % 10 == 0) {
                     net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT = null;
                     SkyBlockClientState.nativeEndReference = phase.equals("reference_end");
-                    setStaticView(client, savedYaw, savedPitch);
+                    setStaticView(client, fixturePoseSaved ? fixtureYaw : savedYaw,
+                            fixturePoseSaved ? fixturePitch : savedPitch);
                     viewApplied = true;
                     settleTicks = 0;
                     stage = 1;
@@ -144,6 +202,14 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                 "yaw", camera.yRot(), "pitch", camera.xRot(), "fov", camera.getFov()));
         OrdinarySkyFrameCapture.beginAfter(name, () -> {});
     }
+    private void beginPair(String name) {
+        var camera = minecraft.gameRenderer.mainCamera();
+        var position = camera.position();
+        cameraMetadata.put(name, Map.of("x", position.x, "y", position.y, "z", position.z,
+                "yaw", camera.yRot(), "pitch", camera.xRot(), "fov", camera.getFov()));
+        OrdinarySkyFrameCapture.begin(name);
+    }
+    private static String angleCaptureName(int stage) { return String.format("night-angle-%02d", stage); }
     private static String captureName(String stem, int stage) {
         return stem + (stage == 0 ? "-native.png" : stage == 1 ? "-pack.png" : "-orbit-" + (stage - 2) + ".png");
     }

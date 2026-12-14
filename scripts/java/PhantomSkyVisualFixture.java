@@ -66,6 +66,7 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
     private String phase = "starting";
     private boolean sunCompleted, moonCompleted;
     private boolean shortHoldObserved;
+    private boolean attackAcknowledged;
     private int shortHoldMiningTicks;
     private long shortReleaseAt = -1;
     private static final boolean ORDINARY_SKY_ONLY = Boolean.getBoolean("gv2.phantomSkyOrdinaryOnly");
@@ -210,10 +211,13 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                     setPhase("sun_ready");
                     stage = 2;
                     stageAge = 0;
+                    attackAcknowledged = false;
                     return;
                 }
             }
             if (stage == 2) {
+                attackAcknowledged |= consumeCommand("sun_attack");
+                if (!attackAcknowledged) return;
                 stageAge++;
                 if (player.getMainHandItem().getDamageValue() == 1 && PhantomMining.sunHidden(world)) {
                     sunCompleted = true;
@@ -222,7 +226,10 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                     stageAge = 0;
                     return;
                 }
-                if (stageAge > 180) throw new AssertionError("held client input did not mine sun within 180 ticks; damage="
+                // Shader compilation/framebuffer readback can stall the isolated
+                // client while the server keeps ticking. Mining duration itself
+                // is asserted separately from the native client's tick count.
+                if (stageAge > 400) throw new AssertionError("held client input did not mine sun within 400 ticks; damage="
                         + player.getMainHandItem().getDamageValue() + " target=" + PhantomMining.target(player)
                         + ", inputTrace=" + PhantomInputTrace.dump());
                 return;
@@ -245,9 +252,12 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                 stageAge = 0;
                 setPhase("moon_ready");
                 stage = 5;
+                attackAcknowledged = false;
                 return;
             }
             if (stage == 5) {
+                attackAcknowledged |= consumeCommand("moon_attack");
+                if (!attackAcknowledged) return;
                 stageAge++;
                 if (player.getMainHandItem().getDamageValue() == 2 && PhantomMining.moonHidden(world)) {
                     moonCompleted = true;
@@ -255,7 +265,7 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                     stage = 6;
                     return;
                 }
-                if (stageAge > 180) throw new AssertionError("held client input did not mine moon within 180 ticks; damage="
+                if (stageAge > 400) throw new AssertionError("held client input did not mine moon within 400 ticks; damage="
                         + player.getMainHandItem().getDamageValue() + " target=" + PhantomMining.target(player));
                 return;
             }

@@ -6,6 +6,7 @@ import json
 import io
 import hashlib
 import math
+import os
 import shutil
 import socket
 import subprocess
@@ -17,12 +18,24 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageFilter, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
+SHIELD_TEST = "--shield" in sys.argv
+MAP_TEST = "--map" in sys.argv
+if SHIELD_TEST and MAP_TEST:
+    raise ValueError("choose only one of --shield or --map")
+ANGULAR_TEST = SHIELD_TEST or MAP_TEST
+ANGLE_COUNT = 24
 W = ROOT / ".tools/ronin-check"
 S = ROOT / ".tools/scanner-beam-check/server"
 T = ROOT / ".tools/scope-render-client"
 J = ROOT / ".tools/jdk-25.0.5+8/bin"
 WORK = W / "sky-block-visual"
-PORT = 25577
+port_setting = os.environ.get("GV2_TEST_PORT", "auto")
+if port_setting == "auto":
+    with socket.socket() as reservation:
+        reservation.bind(("0.0.0.0", 0))
+        PORT = reservation.getsockname()[1]
+else:
+    PORT = int(port_setting)
 MAIN = S / "mods/govnoshevanie2-0.1.0.jar"
 REPORT = ROOT / "validation/sky-block-client.json"
 FIXTURE_ID = "sky_block_visual_fixture"
@@ -72,8 +85,13 @@ launch = launch.replace("127.0.0.1:25565", f"127.0.0.1:{PORT}")
 launch = launch.replace("'-Xmx2G'", "'-Xmx1200M'")
 launch = launch.replace("fov:1.0", "fov:0.0")
 launch = launch.replace("mods = []", "mods = [" + repr(str(client_probe)) + "]", 1)
+client_properties = ["-Dgv2.skyBlockWork=" + str(WORK)]
+if SHIELD_TEST:
+    client_properties.append("-Dgv2.skyBlockShield=true")
+if MAP_TEST:
+    client_properties.append("-Dgv2.skyBlockMap=true")
 launch = launch.replace("'-XX:ActiveProcessorCount=2',",
-    "'-XX:ActiveProcessorCount=2', " + repr("-Dgv2.skyBlockWork=" + str(WORK)) + ",", 1)
+    "'-XX:ActiveProcessorCount=2', " + ", ".join(repr(value) for value in client_properties) + ",", 1)
 launch = launch.replace("args = [", "import sys\nsys.path.insert(0,str(project/'scripts'))\n"
     "from client_process import run_client\nargs = [", 1)
 launch = launch.replace("'client-console.log'", "'sky-block-visual-client.log'")
@@ -82,10 +100,21 @@ launch = launch.replace("subprocess.call(args, cwd=game, stdout=output, stderr=s
 launch_path = W / "launch_sky_block_visual.py"
 launch_path.write_text(launch, encoding="utf-8")
 
-SODIUM = "--sodium" in sys.argv
-if SODIUM:
+NVIDIUM = "--nvidium" in sys.argv
+SODIUM = "--sodium" in sys.argv or NVIDIUM
+renderer_key = "nvidium" if NVIDIUM else "sodium" if SODIUM else "vanilla"
+test_key = "shield" if SHIELD_TEST else "map" if MAP_TEST else None
+if test_key:
+    renderer_key += "-" + test_key
+    REPORT = ROOT / f"validation/sky-block-client-{renderer_key}.json"
+elif NVIDIUM:
+    REPORT = ROOT / "validation/sky-block-client-nvidium.json"
+elif SODIUM:
     REPORT = ROOT / "validation/sky-block-client-sodium.json"
 PRESERVED_FRAMES = {"day-pack.png", "sky-reference-end.png"}
+if ANGULAR_TEST:
+    PRESERVED_FRAMES.update(f"night-angle-{i:02d}-{edge}.png"
+                            for i in (0, 4, 8, 12, 16, 20) for edge in ("before", "after"))
 
 WORK.mkdir(parents=True, exist_ok=True)
 for name in ("phase.json", "phase.json.tmp", "command.txt", "command.txt.tmp", "result.json",
@@ -95,12 +124,17 @@ client_game = W / "game"
 capture_names = [f"{stem}-{suffix}.png" for stem in ("day", "night")
                  for suffix in ("native", "pack", *(f"orbit-{i}" for i in range(8)))]
 capture_names += ["sky-reference-day.png", "sky-reference-night.png", "sky-reference-end.png"]
-for name in capture_names:
+angle_capture_files = ([f"night-angle-{i:02d}-{edge}.png" for i in range(ANGLE_COUNT)
+                        for edge in ("before", "after")] if ANGULAR_TEST else [])
+all_capture_files = capture_names + angle_capture_files
+for name in all_capture_files:
     (client_game / "screenshots" / name).unlink(missing_ok=True)
 
 with socket.socket() as check:
-    if check.connect_ex(("127.0.0.1", PORT)) == 0:
-        raise RuntimeError(f"port {PORT} is busy")
+    try:
+        check.bind(("0.0.0.0", PORT))
+    except OSError as error:
+        raise RuntimeError(f"port {PORT} is busy") from error
 
 TESTED_ARTIFACT_HASH = hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest()
 original_mod = MAIN.read_bytes()
@@ -122,9 +156,12 @@ try:
     with server_log.open("w", encoding="utf-8") as output:
         server = subprocess.Popen([
             str(J / "java.exe"), "-Xms256m", "-Xmx2G", "-XX:ActiveProcessorCount=2",
-            "-Dgv2.skyBlockWork=" + str(WORK), "-Dfabric.addMods=" + str(fixture),
+            "-Dgv2.skyBlockWork=" + str(WORK),
+            *(["-Dgv2.skyBlockShield=true"] if SHIELD_TEST else []),
+            *(["-Dgv2.skyBlockMap=true"] if MAP_TEST else []),
+            "-Dfabric.addMods=" + str(fixture),
             "-Dfabric.debug.disableModIds=" + ",".join(disabled),
-            "-jar", "fabric-server-launch.jar", "nogui"],
+            "-jar", "fabric-server-launch.jar", "--port", str(PORT), "nogui"],
             cwd=S, stdin=subprocess.PIPE, stdout=output, stderr=subprocess.STDOUT,
             creationflags=0x00004000)
         for _ in range(120):
@@ -136,7 +173,7 @@ try:
         else:
             raise TimeoutError("sky block fixture server startup timed out")
 
-    renderer_args = ["--no-nvidium"] if SODIUM else ["--vanilla-renderer"]
+    renderer_args = [] if NVIDIUM else ["--no-nvidium"] if SODIUM else ["--vanilla-renderer"]
     subprocess.run([sys.executable, str(launch_path), *renderer_args], cwd=W, timeout=260, check=True)
     for _ in range(300):
         if (WORK / "server-result.json").exists():
@@ -155,12 +192,61 @@ try:
     server_result = json.loads((WORK / "server-result.json").read_text(encoding="utf-8"))
     if not client.get("passed") or not server_result.get("passed"):
         raise AssertionError({"client": client, "server": server_result})
+    def row_validity(path):
+        frame = Image.open(path).convert("RGB")
+        row_y = frame.height - 1
+        matches = lambda actual, expected: all(abs(actual[i] - expected[i]) <= 2 for i in range(3))
+        count = min(3, max(1, frame.width // 81))
+        right = max(frame.width - 81, 0)
+        starts = [0] if count == 1 else [0, right] if count == 2 else [0, min(frame.width // 2, right - 81), right]
+        markers = ((231, 237, 238), (240, 242, 243), (244, 246, 247))
+        copies = []
+        for copy in range(count):
+            row = [frame.getpixel((starts[copy] + x, row_y)) for x in range(73)]
+            control = all(matches(row[i], (markers[copy][0], i, row[i][2])) for i in range(7))
+            camera = matches(row[24], (markers[copy][1], 81, 153))
+            for corner in range(4):
+                a, b = row[16 + corner * 2], row[17 + corner * 2]
+                ray = (((a[0] << 8) | a[1]) / 65535 * 2 - 1,
+                       ((a[2] << 8) | b[0]) / 65535 * 2 - 1,
+                       ((b[1] << 8) | b[2]) / 65535 * 2 - 1)
+                camera = camera and abs(sum(value * value for value in ray) - 1) <= 0.001
+            mismatches = [i for i in range(48)
+                          if not matches(row[25 + i], (markers[copy][2], i, row[25 + i][2]))]
+            sentinel = row[72][2]
+            copies.append({"copy": copy, "start_x": starts[copy], "control_valid": control,
+                           "camera_header_valid": camera, "environment_valid": not mismatches and sentinel == 179,
+                           "environment_bad_slots": mismatches, "sentinel": sentinel})
+        selected = next((entry["copy"] for entry in copies if entry["control_valid"]
+                         and entry["camera_header_valid"] and entry["environment_valid"]), None)
+        return {"selected_copy": selected, "copies": copies,
+                "packet_valid": selected is not None}
+
+    angle_rows = []
+    if ANGULAR_TEST:
+        for index in range(ANGLE_COUNT):
+            name = f"night-angle-{index:02d}"
+            raw_path = client_game / "screenshots" / f"{name}-before.png"
+            output_path = client_game / "screenshots" / f"{name}-after.png"
+            raw = row_validity(raw_path)
+            output = Image.open(output_path).convert("RGB")
+            center = output.crop((output.width // 2 - 60, output.height // 2 - 60,
+                                  output.width // 2 + 60, output.height // 2 + 60))
+            luma = center.convert("L")
+            local = ImageChops.difference(luma, luma.filter(ImageFilter.MedianFilter(3)))
+            angle_rows.append({"index": index, "yaw_step": index % 8,
+                               "pitch": (-60, 0, 60)[index // 8], **raw,
+                               "center_mean_luma": round(ImageStat.Stat(luma).mean[0], 3),
+                               "center_local_contrast_pixels": sum(value >= 8 and delta >= 2
+                                   for value, delta in zip(luma.getdata(), local.getdata()))})
+    shield_row_valid = all(row["packet_valid"] for row in angle_rows)
     images = {}
-    for name in capture_names:
+    for name in all_capture_files:
         image = client_game / "screenshots" / name
         if not image.exists() or image.stat().st_mtime < started:
             raise RuntimeError(f"missing current framebuffer capture: {image}")
-        destination = ROOT / "validation" / (("sky-block-sodium-" if SODIUM else "sky-block-") + name)
+        renderer_prefix = f"sky-block-{renderer_key}-" if test_key else f"sky-block-{renderer_key}-"
+        destination = ROOT / "validation" / (renderer_prefix + name)
         if name in PRESERVED_FRAMES:
             shutil.copyfile(image, destination)
             images[name] = destination.name
@@ -175,7 +261,7 @@ try:
         return round(sum(ImageStat.Stat(diff).mean) / 3, 3)
 
     camera_metadata = client.get("camera_metadata")
-    if not camera_metadata or len(camera_metadata) != len(capture_names):
+    if not camera_metadata or len(camera_metadata) != len(capture_names) + (ANGLE_COUNT if ANGULAR_TEST else 0):
         raise AssertionError("client report lacks per-capture camera metadata")
 
     def project_world(capture_name, point):
@@ -277,15 +363,17 @@ try:
     }
     day_pack = rgb("day-pack.png")
     night_pack = rgb("night-pack.png")
+    # Adjacent native/pack frames have identical geometry. Later sky-only
+    # reference frames remove panels and can change terrain shading.
     ordinary = {
         "day_reference_vs_pack_red_concrete_crop": rgb_delta(
-            world_crop("sky-reference-day.png", ordinary_point, 14), world_crop("day-pack.png", ordinary_point, 14)),
+            world_crop("day-native.png", ordinary_point, 14), world_crop("day-pack.png", ordinary_point, 14)),
         "night_reference_vs_pack_red_concrete_crop": rgb_delta(
-            world_crop("sky-reference-night.png", ordinary_point, 14), world_crop("night-pack.png", ordinary_point, 14)),
+            world_crop("night-native.png", ordinary_point, 14), world_crop("night-pack.png", ordinary_point, 14)),
         "day_reference_vs_pack_terrain_crop": rgb_delta(
-            world_crop("sky-reference-day.png", terrain_point, 14), world_crop("day-pack.png", terrain_point, 14)),
+            world_crop("day-native.png", terrain_point, 14), world_crop("day-pack.png", terrain_point, 14)),
         "night_reference_vs_pack_terrain_crop": rgb_delta(
-            world_crop("sky-reference-night.png", terrain_point, 14), world_crop("night-pack.png", terrain_point, 14)),
+            world_crop("night-native.png", terrain_point, 14), world_crop("night-pack.png", terrain_point, 14)),
     }
     orbit_stability = {
         "day_pack_vs_same_direction_return_crop": rgb_delta(
@@ -304,7 +392,7 @@ try:
     star_count = star_signal_pixels(night_panel)
     native_star_count = star_signal_pixels(night_native_opposite)
     star_signal_matches = native_star_count >= 1 and star_count >= max(1, math.ceil(native_star_count * 0.4))
-    client["captured_frame_count"] = len(client["captures"])
+    client["captured_frame_count"] = len(all_capture_files)
     client["captures"] = [name for name in client["captures"] if name in PRESERVED_FRAMES]
     if "client" in server_result:
         server_result["client"] = client
@@ -312,8 +400,9 @@ try:
         "passed": all(value < 3 for value in panel_clock_match.values())
                    and all(value < 1 for value in ordinary.values())
                    and all(value < 1 for value in orbit_stability.values())
-                   and star_signal_matches and end_panels_match,
-        "renderer": "Sodium" if SODIUM else "vanilla",
+                   and star_signal_matches and end_panels_match
+                   and (not ANGULAR_TEST or shield_row_valid),
+        "renderer": "Sodium + Nvidium" if NVIDIUM else "Sodium" if SODIUM else "vanilla",
         "tested_artifact_sha256": TESTED_ARTIFACT_HASH,
         "end_panels_native_panorama_comparison": end_panels,
         "end_panels_native_rendered_backdrop_mean_rgb_delta": end_native_frame_match,
@@ -329,15 +418,19 @@ try:
         "terrain_crop_world_position": {"x": terrain_point[0], "y": terrain_point[1], "z": terrain_point[2],
                                         "description": "exposed back dirt row, clear of lower sky panels"},
         "preserved_captures_directory": "validation",
-        "captured_frame_count": len(capture_names),
-        "discarded_frame_count": len(capture_names) - len(images),
+        "captured_frame_count": len(all_capture_files),
+        "discarded_frame_count": len(all_capture_files) - len(images),
         "framebuffer_captures": images,
+        "angular_test_mode": test_key,
+        "angular_angle_raw_packet_rows": angle_rows,
+        "angular_angle_packet_rows_all_valid": shield_row_valid if ANGULAR_TEST else None,
         "assertions": {
             "day_night_blocks_match_native_sky_at_clock_plus_12000": max(panel_clock_match.values()) < 3,
             "ordinary_scene_crop_unchanged_by_pack_graph": max(ordinary.values()) < 1,
             "return_direction_has_no_visible_flicker_or_tearing": max(orbit_stability.values()) < 1,
             "opposite_clock_night_stars_visible": star_signal_matches,
             "end_sky_panels_match_native_world_ray_panorama": end_panels_match,
+            "angular_angle_packet_rows_valid": shield_row_valid if ANGULAR_TEST else None,
         },
     }
     REPORT.parent.mkdir(parents=True, exist_ok=True)
@@ -354,7 +447,7 @@ finally:
             server.terminate()
             server.wait(timeout=20)
     MAIN.write_bytes(original_mod)
-    for name in capture_names:
+    for name in all_capture_files:
         generated_frame = (client_game / "screenshots" / name).resolve()
         if not generated_frame.is_relative_to(ROOT.resolve()):
             raise AssertionError(f"capture cleanup escaped workspace: {generated_frame}")
