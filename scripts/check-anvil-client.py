@@ -1,6 +1,6 @@
 """Run bounded native and real vanilla GUI checks for expensive anvil jobs."""
 from pathlib import Path
-import json, shutil, socket, subprocess, sys, time, zipfile
+import json, os, shutil, socket, subprocess, sys, time, zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 W = ROOT / ".tools/ronin-check"
@@ -9,12 +9,19 @@ T = ROOT / ".tools/scope-render-client"
 J = ROOT / ".tools/jdk-25.0.5+8/bin"
 WORK = W / "anvil-real-client"
 MAIN = S / "mods/govnoshevanie2-0.1.0.jar"
-PORT = 25577
+port_setting = os.environ.get("GV2_TEST_PORT", "auto")
+if port_setting == "auto":
+    with socket.socket() as reservation:
+        reservation.bind(("0.0.0.0", 0))
+        PORT = reservation.getsockname()[1]
+else:
+    PORT = int(port_setting)
 REPORT = ROOT / "validation/anvil-real-client.json"
 WORK.mkdir(parents=True, exist_ok=True)
 WORK_GAME = WORK / "game"
 for path in (WORK / "anvil-recipe.json", WORK / "crimson-native.json",
-             WORK_GAME / "anvil-client.json", WORK_GAME / "anvil-paid.flag"):
+             WORK_GAME / "anvil-client.json", WORK_GAME / "anvil-paid.flag",
+             WORK_GAME / "anvil-unaffordable.flag"):
     path.unlink(missing_ok=True)
 
 helper = {"__file__": str(W / "run_scanner_map_render.py")}
@@ -99,7 +106,7 @@ try:
             "-Dgv2.contentWork=" + str(WORK), "-Dgv2.anvilOnly=true",
             "-Dgv2.anvilRecipeOutput=" + str(WORK / "anvil-recipe.json"),
             "-Dfabric.addMods=" + str(fixture), "-Dfabric.debug.disableModIds=" + ",".join(disabled),
-            "-jar", "fabric-server-launch.jar", "nogui"], cwd=S, stdin=subprocess.PIPE,
+            "-jar", "fabric-server-launch.jar", "--port", str(PORT), "nogui"], cwd=S, stdin=subprocess.PIPE,
             stdout=output, stderr=subprocess.STDOUT, creationflags=0x4000)
         for _ in range(300):
             if server.poll() is not None:

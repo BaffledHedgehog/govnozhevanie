@@ -17,7 +17,7 @@ public abstract class AnvilScreenLabelProbeMixin {
     private void gv2$watchCostLabel(Font font, Component text, int x, int y, int color, CallbackInfo callback) {
         if (text.getContents() instanceof TranslatableContents translated
                 && translated.getKey().equals("container.repair.expensive")) {
-            AnvilLabelState.markTooExpensiveRendered();
+            AnvilLabelState.markTooExpensiveRendered(text.getString());
         }
     }
 }

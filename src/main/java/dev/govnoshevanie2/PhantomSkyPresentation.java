@@ -125,8 +125,13 @@ public final class PhantomSkyPresentation {
             int kind = Math.max(0, Math.min(6, newMinedKind));
             int destroyStage = Math.max(0, Math.min(9, newStage));
             var eye = playerEye();
-            boolean solarNight=PhantomMining.solarNight(level);
-            int encodedDayTime = (int) ((solarNight?18_000L:Math.floorMod(level.getDefaultClockTime(),24_000L)) * 4_096L / 24_000L) << 4;
+            // The shader's current/opposite sky samples always come from the
+            // Overworld clock. Keep their selector aligned when a sky block is
+            // viewed in a dimension whose own clock does not advance.
+            ServerLevel skyClockLevel = level.dimension() == net.minecraft.world.level.Level.OVERWORLD
+                    ? level : level.getServer().overworld();
+            boolean solarNight=PhantomMining.solarNight(skyClockLevel);
+            int encodedDayTime = (int) ((solarNight?18_000L:Math.floorMod(skyClockLevel.getDefaultClockTime(),24_000L)) * 4_096L / 24_000L) << 4;
             int encodedMoonPhase = level.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, eye).index()
                     | (level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? 0 : 8);
             boolean showSun = newSunHidden || kind == 1;

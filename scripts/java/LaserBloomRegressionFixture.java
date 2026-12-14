@@ -67,8 +67,9 @@ public final class LaserBloomRegressionFixture implements ModInitializer {
                     for(int i=0;i<models.length;i++){var beam=new WorldBeam(player,Govnoshevanie2.id(models[i]));beam.style(.34f,colors[i]);beams.add(beam);}
                 }else if(perspectiveScene){
                     boolean yellow=scene.startsWith("perspective-yellow-");
-                    var beam=new WorldBeam(player,Govnoshevanie2.id(yellow?"laser_link_yellow":"laser_link_red"));
-                    beam.style(.34f,yellow?0xffeb24:0xff231e);beams.add(beam);
+                    boolean green=scene.startsWith("perspective-green-");
+                    var beam=new WorldBeam(player,Govnoshevanie2.id(green?"linked_barrel_laser":yellow?"laser_link_yellow":"laser_link_red"));
+                    beam.style(.34f,green?0x26ff48:yellow?0xffeb24:0xff231e);beams.add(beam);
                 }else if(!scene.equals("negative")){
                     String[] models={"laser_link_red","miner_laser","laser_link_yellow","explosion_laser","laser_link_red","laser_link_red"};
                     int[] colors={0xff231e,0x0fe1ff,0xffeb24,0x1b3e68,0xff231e,0xff231e};

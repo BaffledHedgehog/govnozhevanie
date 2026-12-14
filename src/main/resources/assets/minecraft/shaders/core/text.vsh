@@ -95,7 +95,7 @@ bool isPhantomCamera(ivec3 color) {
 }
 int phantomEnvironmentCopy(ivec3 color) { return color.r == 243 ? 1 : color.r == 247 ? 2 : 0; }
 bool isPhantomEnvironment(ivec3 color) {
-    return (color.r == 238 || color.r == 243 || color.r == 247) && color.g < 48;
+    return (color.r == 238 || color.r == 243 || color.r == 247) && color.g < 83;
 }
 
 vec3 phantomCelestialVertex(vec2 uv, float angle, float radius) {

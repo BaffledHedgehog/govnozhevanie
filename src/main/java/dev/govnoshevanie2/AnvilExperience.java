@@ -1,6 +1,7 @@
 package dev.govnoshevanie2;
 
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 /** XP prices have the value of a level reached from zero, independent of the buyer's level. */
 public final class AnvilExperience {
@@ -8,6 +9,8 @@ public final class AnvilExperience {
 
     public interface Menu {
         long experiencePrice();
+        void restoreExperienceTooltip(ItemStack stack);
+        void refreshExperienceTooltip(ItemStack stack);
     }
 
     public static long pointsAtLevel(int level) {

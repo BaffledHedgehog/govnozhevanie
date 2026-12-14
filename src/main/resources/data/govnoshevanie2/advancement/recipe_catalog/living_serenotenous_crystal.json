@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/reacting_spyglass",
+  "parent": "govnoshevanie2:recipe_catalog/material_serenotenous_shard",
   "display": {
     "icon": {
       "id": "govnoshevanie2:serenotenous_orb"

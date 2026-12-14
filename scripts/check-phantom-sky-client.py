@@ -14,6 +14,8 @@ import zipfile
 from PIL import Image, ImageChops, ImageStat, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
+SKY_PACKET_BYTES = 83
+SKY_PACKET_PIXELS = 116
 W = ROOT / ".tools/ronin-check"
 S = ROOT / ".tools/scanner-beam-check/server"
 T = ROOT / ".tools/scope-render-client"
@@ -353,21 +355,23 @@ try:
         red, green, _ = raw.getpixel((slot, bottom))
         assert red == 231 and green == slot, f"control data missing at physical pixel {slot}"
     assert raw.getpixel((24, bottom)) == (237, 81, 153), "camera header missing from compact row"
-    for slot in range(48):
+    for slot in range(SKY_PACKET_BYTES):
         red, green, _ = raw.getpixel((25 + slot, bottom))
         assert red == 238 and green == slot, f"environment data missing at physical pixel {25 + slot}"
 
+    assert raw.getpixel((25+82,bottom)) == (238,82,194), "extended environment sentinel missing"
+
     def packet_offsets(width):
-        count=max(1,min(3,width//81))
-        return [0] if count==1 else [0,width-81] if count==2 else [0,min(width//2,width-162),width-81]
+        count=max(1,min(3,width//SKY_PACKET_PIXELS))
+        return [0] if count==1 else [0,width-SKY_PACKET_PIXELS] if count==2 else [0,min(width//2,width-2*SKY_PACKET_PIXELS),width-SKY_PACKET_PIXELS]
 
     offsets=packet_offsets(raw.width)
     def in_packet_row(x,y,image):
-        return y==image.height-1 and any(start<=x<start+81 for start in offsets)
+        return y==image.height-1 and any(start<=x<start+SKY_PACKET_PIXELS for start in offsets)
 
     def private_data_pixels(image):
         return [(index % image.width, index // image.width) for index, (r, g, b) in enumerate(image.getdata())
-                if (r in (231,240,244) and g<7) or (r in (238,243,247) and g<48)
+                if (r in (231,240,244) and g<7) or (r in (238,243,247) and g<SKY_PACKET_BYTES)
                 or (r in (237,242,246) and g==81 and b==153)]
 
     raw_data = private_data_pixels(raw)
@@ -375,8 +379,8 @@ try:
     visible_data = private_data_pixels(restored)
     assert not visible_data, f"post processing left visible data pixels: {visible_data[:8]}"
     packet_layout = {"framebuffer_size": list(raw.size), "physical_rows": 1,
-                     "reserved_pixels": 81*len(offsets), "packet_copies": len(offsets), "copy_offsets": offsets, "verified_control_pixels": 7,
-                     "verified_environment_pixels": 48, "outline_depth_pixels": 8, "visible_data_pixels_after_post": len(visible_data)}
+                     "reserved_pixels": SKY_PACKET_PIXELS*len(offsets), "packet_copies": len(offsets), "copy_offsets": offsets, "verified_control_pixels": 7,
+                     "verified_environment_pixels": SKY_PACKET_BYTES, "outline_depth_pixels": 8, "visible_data_pixels_after_post": len(visible_data)}
 
     mining_input = Image.open(client_game / "screenshots" / "phantom-sun-mining-before.png").convert("RGB")
     mining_output = Image.open(client_game / "screenshots" / "phantom-sun-mining-after.png").convert("RGB")

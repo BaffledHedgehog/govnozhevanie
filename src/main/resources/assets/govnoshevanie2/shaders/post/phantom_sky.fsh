@@ -8,12 +8,14 @@ uniform sampler2D CelestialAtlasSampler;
 uniform sampler2D PhantomStateSampler;
 uniform sampler2D StarsSampler;
 uniform sampler2D EndSkySampler;
+uniform sampler2D CloudsSampler;
 layout(location = 0) out vec4 fragColor;
 
 const int CONTROL_RED = 231;
 const int DAY_SKY_RED = 229;
 const int NIGHT_SKY_RED = 230;
 const int END_SKY_RED = 228;
+const float MAX_NATIVE_CLOUD_RANGE = 2048.0; // CloudRenderer's maximum 128-chunk range.
 bool bodyDepth(float depth) { return (floatBitsToUint(depth) & 0xfffe0000u) == 0x33d60000u; }
 vec4 atlasTexel(int row, vec2 uv);
 vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase, bool celestialBodies);
@@ -42,7 +44,7 @@ bool controlRowValid(vec4 state1) {
 
 bool environmentReady() { return texelFetch(PhantomStateSampler, ivec2(30, 0), 0).a > 0.5; }
 bool inEnvironmentRows(ivec2 pixel, ivec2 size) {
-    return phantomPacketRange(pixel, size, GV2_PHANTOM_CAMERA, 9 + 48);
+    return phantomPacketRange(pixel, size, GV2_PHANTOM_CAMERA, 9 + 83);
 }
 bool isControlMarker(int tag) { return tag == CONTROL_RED || tag == 240 || tag == 244; }
 bool isCameraEnvironmentMarker(int tag) {
@@ -280,7 +282,15 @@ vec3 nearbyWorldColor(ivec2 pixel, float depth, ivec2 size, bool validRow) {
         }
         if (count > 0) return sum / float(count);
     }
-    return texelFetch(SceneSampler, pixel, 0).rgb;
+    // A rain particle can leave this one data pixel at a different depth from
+    // every nearby world sample. Prefer a clean adjacent color to leaking its
+    // private RGB payload back onto the screen.
+    for (int radius = 1; radius <= 8; ++radius) {
+        ivec2 p = clamp(pixel + ivec2(0, radius), ivec2(0), size - ivec2(1));
+        vec4 color = texelFetch(SceneSampler, p, 0);
+        if (!privateMarker(color, p, size, validRow)) return color.rgb;
+    }
+    return vec3(0.0);
 }
 
 // The sky is evaluated from the camera's world ray. It never samples terrain
@@ -291,6 +301,92 @@ int skyByte(int index) {
 }
 vec3 skyColor(int index) { return vec3(skyByte(index), skyByte(index+1), skyByte(index+2)) / 255.0; }
 float skyAngle(int index) { return float(skyByte(index)*256 + skyByte(index+1)) * (6.28318530718 / 65536.0); }
+int cloudByte(int index) {
+    vec4 fields = texelFetch(PhantomStateSampler, ivec2(index / 4, 1), 0);
+    return int(round(fields[index % 4] * 255.0));
+}
+int cloudSignedWord(int index) {
+    uint value = uint(cloudByte(index)) << 24 | uint(cloudByte(index+1)) << 16
+            | uint(cloudByte(index+2)) << 8 | uint(cloudByte(index+3));
+    return value >= 0x80000000u ? -1 - int((~value) & 0x7fffffffu) : int(value);
+}
+int cloudCell(int fixedPosition) {
+    return fixedPosition >= 0 ? fixedPosition / 192 : -((-fixedPosition + 191) / 192);
+}
+int cloudModulo(int value, int modulus) { return ((value % modulus) + modulus) % modulus; }
+int cloudTimePhase(int textureWidth) {
+    int period = textureWidth * 400, phase = 0;
+    for (int i = 0; i < 6; ++i) phase = (phase * 256 + cloudByte(28 + i)) % period;
+    return phase;
+}
+float nativeClouds(vec3 ray, int skyBase, out vec3 surfaceColor) {
+    surfaceColor = vec3(0.0);
+    int colorOffset = skyBase == 0 ? 0 : 8;
+    vec3 color = vec3(cloudByte(colorOffset), cloudByte(colorOffset+1), cloudByte(colorOffset+2)) / 255.0;
+    float opacity = float(cloudByte(colorOffset+3)) / 255.0;
+    int heightOffset = skyBase == 0 ? 4 : 12;
+    int heightRaw = cloudByte(heightOffset) * 256 + cloudByte(heightOffset+1);
+    if (heightRaw >= 32768) heightRaw -= 65536;
+    float cloudHeight = float(heightRaw) / 16.0;
+    int fogOffset = skyBase == 0 ? 6 : 14;
+    float cloudFogEnd = float(cloudByte(fogOffset) * 256 + cloudByte(fogOffset+1));
+    ivec2 cloudSize = textureSize(CloudsSampler, 0);
+    if (opacity <= 0.0 || cloudFogEnd <= 0.0 || cloudSize.x <= 0 || cloudSize.y <= 0) return 0.0;
+
+    float cameraY = float(cloudSignedWord(20)) / 16.0;
+    float slabTop = cloudHeight + 4.0;
+    float rayStart, rayEnd;
+    if (abs(ray.y) < 0.000001) {
+        if (cameraY < cloudHeight || cameraY > slabTop) return 0.0;
+        rayStart = 0.0;
+        rayEnd = min(MAX_NATIVE_CLOUD_RANGE, cloudFogEnd);
+    } else {
+        float low = (cloudHeight - cameraY) / ray.y;
+        float high = (slabTop - cameraY) / ray.y;
+        rayStart = max(min(low, high), 0.0);
+        rayEnd = min(max(low, high), min(MAX_NATIVE_CLOUD_RANGE, cloudFogEnd));
+        if (rayEnd < rayStart) return 0.0;
+    }
+
+    int cameraX = cloudSignedWord(16), cameraZ = cloudSignedWord(24);
+    int cellX = cloudCell(cameraX), cellZ = cloudCell(cameraZ);
+    float localX = float(cameraX - cellX * 192) / 16.0 + ray.x * rayStart
+            + float(cloudTimePhase(cloudSize.x)) * 0.03;
+    float localZ = float(cameraZ - cellZ * 192) / 16.0 + 3.9600000381469727 + ray.z * rayStart;
+    int jumpX = int(floor(localX / 12.0)), jumpZ = int(floor(localZ / 12.0));
+    cellX += jumpX; cellZ += jumpZ;
+    localX -= float(jumpX) * 12.0; localZ -= float(jumpZ) * 12.0;
+    int stepX = ray.x > 0.0 ? 1 : -1;
+    int stepZ = ray.z > 0.0 ? 1 : -1;
+    float deltaX = abs(ray.x) < 0.000001 ? 1.0e30 : 12.0 / abs(ray.x);
+    float deltaZ = abs(ray.z) < 0.000001 ? 1.0e30 : 12.0 / abs(ray.z);
+    float nextX = abs(ray.x) < 0.000001 ? 1.0e30
+            : rayStart + (ray.x > 0.0 ? (12.0-localX)/ray.x : -localX/ray.x);
+    float nextZ = abs(ray.z) < 0.000001 ? 1.0e30
+            : rayStart + (ray.z > 0.0 ? (12.0-localZ)/ray.z : -localZ/ray.z);
+    float distance = rayStart;
+    float faceShade = cameraY < cloudHeight ? 0.7 : cameraY > slabTop ? 1.0 : ray.y < 0.0 ? 0.7 : 1.0;
+    for (int step = 0; step < 244; ++step) {
+        if (distance > rayEnd) break;
+        ivec2 texel = ivec2(cloudModulo(cellX, cloudSize.x), cloudModulo(cellZ, cloudSize.y));
+        if (texelFetch(CloudsSampler, texel, 0).a >= 10.0 / 255.0) {
+            float fog = 1.0 - clamp(distance / cloudFogEnd, 0.0, 1.0);
+            surfaceColor = color * faceShade;
+            return opacity * fog;
+        }
+        if (nextX < nextZ) {
+            distance = nextX; nextX += deltaX;
+            cellX += stepX; faceShade = 0.9;
+        } else if (nextZ < nextX) {
+            distance = nextZ; nextZ += deltaZ;
+            cellZ += stepZ; faceShade = 0.8;
+        } else {
+            distance = nextX; nextX += deltaX; nextZ += deltaZ;
+            cellX += stepX; cellZ += stepZ; faceShade = 0.8;
+        }
+    }
+    return 0.0;
+}
 vec3 cameraCorner(int corner) {
     uvec3 a = uvec3(round(texelFetch(PhantomStateSampler, ivec2(10 + corner*2, 0), 0).rgb * 255.0));
     uvec3 b = uvec3(round(texelFetch(PhantomStateSampler, ivec2(11 + corner*2, 0), 0).rgb * 255.0));
@@ -372,6 +468,9 @@ vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase, bool celest
         vec4 sprite=atlasTexel(body==0?0:1+skyByte(base+19),uv);
         result+=sprite.rgb*sprite.a*rainBrightness;
     }
+    vec3 cloudColor;
+    float cloudOpacity = nativeClouds(ray, base, cloudColor);
+    result = mix(result, cloudColor, cloudOpacity);
     return clamp(result,0.0,1.0);
 }
 
@@ -441,9 +540,9 @@ void main() {
                 vec4 value = texelFetch(SceneSampler, p, 0);
                 float candidateDepth = texelFetch(DepthSampler, p, 0).r;
                 if (bodyDepth(candidateDepth)) {
-                    uint packed = floatBitsToUint(candidateDepth);
-                    bodyUvSum += vec2(float((packed >> 9) & 255u), float((packed >> 1) & 255u));
-                    bodyKind = packed & 1u; bodyCount += 1.0;
+                    uint packedPayload = floatBitsToUint(candidateDepth);
+                    bodyUvSum += vec2(float((packedPayload >> 9) & 255u), float((packedPayload >> 1) & 255u));
+                    bodyKind = packedPayload & 1u; bodyCount += 1.0;
                     continue;
                 }
                 if (proxyOutline(p, size) || privateMarker(value, p, size, validRow)) continue;

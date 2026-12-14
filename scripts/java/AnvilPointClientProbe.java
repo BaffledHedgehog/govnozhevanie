@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Items;
@@ -20,8 +21,9 @@ import java.util.Map;
 public final class AnvilPointClientProbe implements ClientModInitializer {
     final Map<String,Object> checks=new LinkedHashMap<>();
     final ArrayList<String> failures=new ArrayList<>();
-    int ticks,phase,phaseTick,firstMenu;
+    int ticks,phase,phaseTick,firstMenu,paidMenu;
     double before,after;
+    long expectedPrice;
     boolean done,paidLabelWatchStarted;
     int paidLabelStableTicks;
     @Override public void onInitializeClient() { ClientTickEvents.END_CLIENT_TICK.register(this::tick); }
@@ -54,7 +56,7 @@ public final class AnvilPointClientProbe implements ClientModInitializer {
                 dev.govnoshevanie2.probe.AnvilLabelState.clearTooExpensiveRendered();
                 Files.writeString(mc.gameDirectory.toPath().resolve("anvil-paid.flag"),"ready");next();
             } else if(phase==5 && menu.containerId!=firstMenu && menu.getSlot(2).hasItem() && mc.player.experienceLevel==100) {
-                if(menu.getCost()!=39){paidLabelWatchStarted=false;paidLabelStableTicks=0;return;}
+                if(menu.getCost()<=39){paidLabelWatchStarted=false;paidLabelStableTicks=0;return;}
                 if(!paidLabelWatchStarted){
                     dev.govnoshevanie2.probe.AnvilLabelState.clearTooExpensiveRendered();
                     paidLabelWatchStarted=true;
@@ -62,11 +64,14 @@ public final class AnvilPointClientProbe implements ClientModInitializer {
                     return;
                 }
                 if(++paidLabelStableTicks<5)return;
+                paidMenu=menu.containerId;
                 before=points(mc);checks.put("points_before",before);
-                check("over_40_full_operation_has_safe_client_cost",menu.getCost()==39);
-                check("too_expensive_label_threshold_not_triggered",menu.getCost()<40);
-                check("too_expensive_label_not_rendered",
-                        !dev.govnoshevanie2.probe.AnvilLabelState.tooExpensiveRendered());
+                check("true_native_cost_synchronized",menu.getCost()>39);
+                expectedPrice=previewPrice(menu);
+                checks.put("preview_price_points",expectedPrice);
+                check("exact_point_price_in_preview_tooltip",expectedPrice>0);
+                check("high_cost_label_uses_resource_translation",
+                        priceLabel(dev.govnoshevanie2.probe.AnvilLabelState.expensiveLabel()));
                 Screenshot.grab(mc.gameDirectory,"anvil-paid.png",mc.gameRenderer.mainRenderTarget(),1,c->{});
                 var screen=(dev.govnoshevanie2.clientprobe.mixin.AnvilScreenProbeAccess)mc.gui.screen();
                 var resultSlot=menu.getSlot(2);
@@ -79,11 +84,40 @@ public final class AnvilPointClientProbe implements ClientModInitializer {
             } else if(phase==6 && menu.getCarried().is(Items.IRON_SWORD) && phaseTick>=30) {
                 after=points(mc);checks.put("points_after",after);
                 check("high_cost_pickup_consumed_inputs",!menu.getSlot(0).hasItem()&&!menu.getSlot(1).hasItem());
-                check("full_actual_cost_of_3333_points_charged",Math.abs(before-after-3333)<.01);
+                check("full_actual_cost_charged",Math.abs(before-after-expectedPrice)<.01);
                 mc.gameMode.handleContainerInput(menu.containerId,3,0,ContainerInput.PICKUP,mc.player);next();
             } else if(phase==7 && phaseTick>=20) {
                 check("result_taken_once",swords(mc,menu)==1);
                 check("rename_points_unchanged_after_high_cost",Math.abs(points(mc)-after)<.01);
+                Files.writeString(mc.gameDirectory.toPath().resolve("anvil-unaffordable.flag"),"ready");next();
+            } else if(phase==8 && menu.containerId!=paidMenu && menu.getSlot(0).hasItem()
+                    && menu.getSlot(1).hasItem() && mc.player.experienceLevel==130) {
+                if(menu.getCost()<=130){paidLabelWatchStarted=false;paidLabelStableTicks=0;return;}
+                if(!paidLabelWatchStarted){
+                    dev.govnoshevanie2.probe.AnvilLabelState.clearTooExpensiveRendered();
+                    paidLabelWatchStarted=true;paidLabelStableTicks=0;return;
+                }
+                if(++paidLabelStableTicks<5)return;
+                expectedPrice=previewPrice(menu);
+                before=points(mc);
+                var helmetOutput=menu.getSlot(2).getItem();
+                check("helmet_cost_uses_true_native_levels",menu.getCost()>130);
+                checks.put("helmet_preview_has_result",!helmetOutput.isEmpty());
+                checks.put("helmet_preview_item",helmetOutput.toString());
+                checks.put("helmet_preview_price_points",expectedPrice);
+                check("helmet_preview_contains_exact_price_line",expectedPrice>0);
+                check("helmet_preview_shows_exact_absolute_points",expectedPrice>before);
+                check("helmet_expensive_label_translation_applied",
+                        priceLabel(dev.govnoshevanie2.probe.AnvilLabelState.expensiveLabel()));
+                check("client_result_slot_blocks_unaffordable_take",!menu.getSlot(2).mayPickup(mc.player));
+                Screenshot.grab(mc.gameDirectory,"anvil-unaffordable.png",mc.gameRenderer.mainRenderTarget(),1,c->{});
+                mc.gameMode.handleContainerInput(menu.containerId,2,0,ContainerInput.PICKUP,mc.player);next();
+            } else if(phase==9 && phaseTick>=30) {
+                after=points(mc);
+                check("unaffordable_helmet_click_did_not_subtract_xp",Math.abs(before-after)<.01);
+                check("unaffordable_helmet_click_kept_preview_and_inputs",menu.getCarried().isEmpty()
+                        &&menu.getSlot(2).hasItem()&&menu.getSlot(0).getItem().getCount()==1
+                        &&menu.getSlot(1).getItem().getCount()==1);
                 finish(mc);
             }
         } catch(Throwable e){failures.add(e.toString());finish(mc);}
@@ -101,6 +135,34 @@ public final class AnvilPointClientProbe implements ClientModInitializer {
         long l=mc.player.experienceLevel;
         long base=l<=15?l*l+6*l:l<=30?(5*l*l-81*l+720)/2:(9*l*l-325*l+4440)/2;
         return base+(double)mc.player.experienceProgress*mc.player.getXpNeededForNextLevel();
+    }
+    private static long previewPrice(AnvilMenu menu){
+        var lore=menu.getSlot(2).getItem().get(DataComponents.LORE);
+        if(lore==null)return -1;
+        for(var line:lore.lines()) {
+            long price=priceFromComponent(line);
+            if(price>=0)return price;
+        }
+        return -1;
+    }
+    private static long priceFromComponent(net.minecraft.network.chat.Component component){
+        if(component.getContents() instanceof TranslatableContents translated
+                &&translated.getKey().equals("text.govnoshevanie2.anvil.xp_cost")
+                &&translated.getArgs().length==1&&translated.getArgs()[0] instanceof Number value)
+            return value.longValue();
+        for(var sibling:component.getSiblings()) {
+            long price=priceFromComponent(sibling);
+            if(price>=0)return price;
+        }
+        if(component.getContents() instanceof TranslatableContents translated)for(var arg:translated.getArgs())
+            if(arg instanceof net.minecraft.network.chat.Component nested) {
+                long price=priceFromComponent(nested);
+                if(price>=0)return price;
+            }
+        return -1;
+    }
+    private static boolean priceLabel(String text){
+        return "Price in tooltip".equals(text)||"Цена - в подсказке".equals(text);
     }
     private void finish(Minecraft mc){
         done=true;checks.put("status",failures.isEmpty()?"PASS":"FAIL");checks.put("failures",failures);checks.put("ticks",ticks);

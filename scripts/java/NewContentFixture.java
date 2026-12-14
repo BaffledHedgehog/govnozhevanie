@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -64,6 +65,7 @@ public final class NewContentFixture implements ModInitializer {
     private Vec3 aiStart;
     private int aiTicks;
     private boolean paidAnvilPrepared;
+    private boolean unaffordableAnvilPrepared;
     private static final BlockPos SCANNER = new BlockPos(8,80,12), HEART = SCANNER.east(), ROD = HEART.east();
 
     @Override public void onInitialize() {
@@ -119,6 +121,26 @@ public final class NewContentFixture implements ModInitializer {
                 var sword = new ItemStack(Items.IRON_SWORD); sword.setDamageValue(100); sword.set(DataComponents.REPAIR_COST,41);
                 viewer.containerMenu.getSlot(0).set(sword);
                 viewer.containerMenu.getSlot(1).set(new ItemStack(Items.IRON_INGOT));
+            }
+            if (!unaffordableAnvilPrepared && Files.exists(WORK.resolve("game/anvil-unaffordable.flag"))) {
+                unaffordableAnvilPrepared=true;
+                clearAnvilTestInventory(); viewer.experienceLevel=130; viewer.experienceProgress=0;
+                viewer.totalExperience=(int)AnvilExperience.available(viewer);
+                viewer.giveExperiencePoints(0);
+                viewer.connection.send(new net.minecraft.network.protocol.game.ClientboundSetExperiencePacket(
+                        viewer.experienceProgress,viewer.totalExperience,viewer.experienceLevel));
+                openAnvil();
+                var protection=level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                        .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.PROTECTION);
+                var left=new ItemStack(Items.NETHERITE_HELMET); left.enchant(protection,1000);
+                var right=new ItemStack(Items.NETHERITE_HELMET); right.enchant(protection,1000);
+                MobGearEnchantments.markCrafted(left); MobGearEnchantments.markCrafted(right);
+                viewer.containerMenu.getSlot(0).set(left);
+                viewer.containerMenu.getSlot(1).set(right);
+                var result=viewer.containerMenu.getSlot(2).getItem();
+                System.out.println("GV2_ANVIL_HELMET_FIXTURE cost="+((AnvilMenu)viewer.containerMenu).getCost()
+                        +",price="+((AnvilExperience.Menu)viewer.containerMenu).experiencePrice()
+                        +",result="+result+",lore="+result.get(DataComponents.LORE));
             }
             return;
         }

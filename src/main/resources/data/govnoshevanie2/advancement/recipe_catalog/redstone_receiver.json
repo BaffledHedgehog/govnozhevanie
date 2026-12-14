@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/root",
+  "parent": "govnoshevanie2:recipe_catalog/redstone_transmitter",
   "display": {
     "icon": {
       "id": "govnoshevanie2:redstone_receiver"

@@ -9,6 +9,7 @@
     "MinecartSpeedRuleLimitMixin",
     "TrackingBugEntityRemovalMixin",
     "RecipeCatalogVisibilityMixin",
+    "AnvilResultTransferMixin",
     "PoweredRailChargingMixin",
     "BedrockZombifiedPiglinDamageMixin",
     "BedrockZombifiedPiglinSoundMixin",

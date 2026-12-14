@@ -840,6 +840,8 @@ def check_phase_history_readback(context, compiler: ShaderCompiler, resolver: In
 def check_scope_control_raster(context, compiler: ShaderCompiler, source_root: Path,
                                jar: Path, resolver: IncludeResolver) -> None:
     """Render and verify the centered 2x2 native scope controller marker."""
+    # Keep the centered controller outside the black-hole packet's reserved
+    # 57x18 corner region; an 8x8 target puts every controller pixel inside it.
     gl = context.functions
     vertex = read_minecraft_shader(source_root, jar, "shaders/core/rendertype_outline.vsh", resolver)
     vertex = vertex.replace("gl_VertexIndex", "gl_VertexID")
@@ -864,12 +866,12 @@ def check_scope_control_raster(context, compiler: ShaderCompiler, source_root: P
         gl["glBindTexture"](GL_TEXTURE_2D, texture.value)
         gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
         gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
-        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 8, 8, 0, GL_RGBA, GL_UNSIGNED_BYTE, None)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 128, 64, 0, GL_RGBA, GL_UNSIGNED_BYTE, None)
         gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
                                       GL_TEXTURE_2D, texture.value, 0)
         if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
             raise UnsupportedGL("scope controller framebuffer is incomplete")
-        gl["glViewport"](0, 0, 8, 8)
+        gl["glViewport"](0, 0, 128, 64)
         gl["glDisable"](GL_DITHER)
         gl["glActiveTexture"](GL_TEXTURE0)
         gl["glBindTexture"](GL_TEXTURE_2D, sample_texture.value)
@@ -906,7 +908,7 @@ def check_scope_control_raster(context, compiler: ShaderCompiler, source_root: P
         gl["glVertexAttrib4f"](0, 0.0, 0.0, 0.0, 1.0)
         gl["glVertexAttrib4f"](2, 0.0, 0.0, 0.0, 1.0)
         uniforms = (ctypes.c_float * 32)(*([0.0] * 32))
-        screen_size = (ctypes.c_float * 2)(8.0, 8.0)
+        screen_size = (ctypes.c_float * 2)(128.0, 64.0)
         ctypes.memmove(ctypes.byref(uniforms, screen_offset.value), screen_size, ctypes.sizeof(screen_size))
         gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(uniforms),
                             ctypes.cast(uniforms, ctypes.c_void_p), GL_STATIC_DRAW)
@@ -915,10 +917,10 @@ def check_scope_control_raster(context, compiler: ShaderCompiler, source_root: P
         gl["glClear"](GL_COLOR_BUFFER_BIT)
         gl["glDrawArrays"](GL_TRIANGLES, 0, 6)
         marker = (17, 233, 199, 250)
-        for point in ((3, 3), (4, 3), (3, 4), (4, 4)):
+        for point in ((63, 31), (64, 31), (63, 32), (64, 32)):
             if pixel(*point) != marker:
                 raise ShaderCheckError(f"native controller marker changed at {point}: {pixel(*point)}")
-        for point in ((0, 0), (2, 3), (5, 4), (4, 5)):
+        for point in ((0, 0), (62, 31), (65, 32), (64, 33)):
             if pixel(*point) != (0, 0, 0, 0):
                 raise ShaderCheckError(f"controller escaped its centered 2x2 flag square at {point}: {pixel(*point)}")
         print("PASS: centered native controller emits the same marker in all four reserved pixels")
@@ -974,6 +976,8 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
     layout(location = 0) out vec4 vertexColor;
     layout(location = 1) out vec2 texCoord0;
     layout(location = 2) out float phaseDistance;
+    layout(location = 3) flat out int holeDataIndex;
+    layout(location = 4) out float holeDataValue;
     void main() {
         vec2 p = gl_VertexID == 0 ? vec2(-1.0, -1.0) :
                  gl_VertexID == 1 ? vec2(3.0, -1.0) : vec2(-1.0, 3.0);
@@ -981,6 +985,8 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         vertexColor = TestVertexColor;
         texCoord0 = p * 0.5 + 0.5;
         phaseDistance = 0.0;
+        holeDataIndex = -1;
+        holeDataValue = 0.0;
     }
     """
     item_program = compiler.check_program(
@@ -1024,7 +1030,7 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         gl["glBindTexture"](GL_TEXTURE_2D, output_texture.value)
         gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
         gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
-        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 8, 8, 0, GL_RGBA, GL_UNSIGNED_BYTE, None)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 8, 32, 0, GL_RGBA, GL_UNSIGNED_BYTE, None)
         gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
                                       GL_TEXTURE_2D, output_texture.value, 0)
         if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
@@ -1110,6 +1116,9 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         def draw(program: int, *, item: bool, sampler_name: str = "Sampler0",
                  vertex_color: tuple[int, int, int] = (255, 85, 255), game_time: float = 0.0) -> tuple[tuple[int, int, int, int], tuple[int, int, int, int]]:
             gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
+            # Keep material samples outside the reserved black-hole packet rows.
+            sample_y = 22 if program == outline_program else 2
+            gl["glViewport"](0, sample_y - 2, 4, 4)
             gl["glClearColor"](0.0, 0.0, 0.0, 0.0)
             gl["glClear"](GL_COLOR_BUFFER_BIT)
             gl["glUseProgram"](program)
@@ -1136,7 +1145,7 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
             results = []
             for x in (2, 3):
                 pixel = (ctypes.c_ubyte * 4)()
-                gl["glReadPixels"](x, 2, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel)
+                gl["glReadPixels"](x, sample_y, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel)
                 results.append(tuple(pixel))
             return results[0], results[1]
 
@@ -1169,7 +1178,7 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
             ordinary_rgb, _ = draw(item_program, item=True, vertex_color=(255, 255, 255))
             if ordinary_rgb[3] != 255:
                 raise ShaderCheckError(f"ordinary RGB lookalike received beam marker {code}: {ordinary_rgb}")
-            expected_intensity = tint[1] if code == 40 else 255
+            expected_intensity = tint[1] if code == 40 else 112 if code in (1, 3, 44) else 255
             tagged, _ = draw(item_program, item=True, vertex_color=tint)
             if tagged != (254, code, expected_intensity, 254):
                 raise ShaderCheckError(f"private tint {tint} did not select beam material {code}: {tagged}")
@@ -1703,7 +1712,7 @@ def check_laser_bloom_marker_readback(context, compiler: ShaderCompiler,
             extracted = draw(extract, marker, 255)
             if not any(extracted[:3]):
                 raise ShaderCheckError(f"valid laser marker ID {effect_id} did not extract: {extracted}")
-        for ordinary in ((254, 1, 255, 255), (254, 250, 255, 254),
+        for ordinary in ((254, 1, 255, 255), (253, 1, 255, 255), (253, 1, 255, 254), (252, 1, 255, 254), (254, 250, 255, 254),
                          (20, 1, 255, 254), (254, 0, 255, 254),
                          (254, 4, 255, 254),
                          *((254, 1, 255, alpha) for alpha in (1, 2, 4, *range(16, 36)))):
@@ -1714,9 +1723,14 @@ def check_laser_bloom_marker_readback(context, compiler: ShaderCompiler,
             raise ShaderCheckError("sky/clear-depth pixel entered laser bloom extraction")
 
         restored_gradient = draw(composite, (254, 1, 204, 254), 255)
-        if restored_gradient[:3] != (255, 211, 210) or restored_gradient[3] != 255:
-            raise ShaderCheckError(f"laser hue-to-white gradient was not restored: {restored_gradient}")
-        for material in (1, 2, 3, 5, 24):
+        if restored_gradient != (204, 204, 204, 255):
+            raise ShaderCheckError(f"physical link coverage was not restored over its underlay: {restored_gradient}")
+        for material in (1, 3, 44):
+            edge = draw(composite, (254, material, 8, 254), 255)
+            core = draw(composite, (254, material, 255, 254), 255)
+            if edge != (8, 8, 8, 255) or core != (255, 255, 255, 255):
+                raise ShaderCheckError(f"link material {material} does not share the physical core profile: {edge}/{core}")
+        for material in (2, 5, 24):
             edge = draw(composite, (254, material, 8, 254), 255)
             core = draw(composite, (254, material, 255, 254), 255)
             far_edge = draw(composite, (254, material, 8, 254), 64)
@@ -1732,7 +1746,7 @@ def check_laser_bloom_marker_readback(context, compiler: ShaderCompiler,
             raise ShaderCheckError(f"phantom miner core was not kept faint purple: {phantom_core}")
         linked_glow = draw(extract, (254, 44, 255, 254), 255)
         phantom_glow = draw(extract, (254, 45, 255, 254), 255)
-        if not any(linked_glow[:3]) or not (0 < max(phantom_glow[:3]) < max(linked_glow[:3]) / 8):
+        if linked_glow != (98, 255, 135, 255) or phantom_glow != (39, 27, 51, 51):
             raise ShaderCheckError(f"new beam bloom strengths are not isolated: green={linked_glow}, phantom={phantom_glow}")
         restored_star = draw(composite, (254, 40, 204, 254), 255)
         if restored_star[:3] != (204, 28, 24) or restored_star[3] != 255:
@@ -1741,8 +1755,10 @@ def check_laser_bloom_marker_readback(context, compiler: ShaderCompiler,
         if draw(composite, ordinary_sky, 0) != ordinary_sky:
             raise ShaderCheckError("unmarked sky changed when the bloom texture was black")
         for hue in ((255,35,30),(255,235,36),(15,225,255)):
-            combined=draw(combine,(*hue,255),255)
-            if combined!=(*hue,255):
+            # Bloom targets carry sqrt-encoded radiance, not linear display RGB.
+            encoded_hue=tuple(round(255*math.sqrt(channel/255)) for channel in hue)
+            combined=draw(combine,(*encoded_hue,255),255)
+            if combined[3]!=255 or any(abs(combined[i]-hue[i])>1 for i in range(3)):
                 raise ShaderCheckError(f"RGBA8 bloom combine clipped its hue at high exposure: {hue} -> {combined}")
             exposed=draw(composite,(0,0,0,255),255,(*hue,221))
             expected=tuple(round(channel*221/255) for channel in hue)
@@ -1927,9 +1943,9 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
                 cases += 1
             for across in (0.12, 0.16, 0.20, 0.24, 0.28, 0.31):
                 t = (across - 0.12) / 0.20
-                core = 1.0 - (3.0 * t * t - 2.0 * t * t * t)
+                core = 1.0 - t if effect_id in (1, 3, 44) else 1.0 - (3.0 * t * t - 2.0 * t * t * t)
                 expected = math.floor(255.0 * core * (0.08 if effect_id == 45 else 1.0) + 0.5)
-                marker = draw(texel, tint, (0.0, 1.0, 0.0), across * (0.25 if effect_id == 44 else 1.0))
+                marker = draw(texel, tint, (0.0, 1.0, 0.0), across)
                 if effect_id == 45 and expected == 0:
                     if marker[3] == 254:
                         raise ShaderCheckError("phantom edge emitted a visible zero-strength material marker")
@@ -1941,7 +1957,7 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
             outside = draw(texel, tint, (0.0, 1.0, 0.0), 1.01)
             if outside[3] == 254:
                 raise ShaderCheckError(f"{name} analytic beam did not discard outside its width: {outside}")
-            boundary = draw(texel, tint, (0.0, 1.0, 0.0), 0.32 * (0.25 if effect_id == 44 else 1.0))
+            boundary = draw(texel, tint, (0.0, 1.0, 0.0), 0.32)
             if boundary[3] == 254:
                 raise ShaderCheckError(f"{name} analytic beam retained its marker at the outer boundary: {boundary}")
         absorption_texel = (14, 52, 91, 255)
@@ -1959,7 +1975,7 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
                 cases += 1
             for across in (0.12, 0.20, 0.28, 0.31):
                 t = (across - 0.12) / 0.20
-                core = 1.0 - (3.0 * t * t - 2.0 * t * t * t)
+                core = 1.0 - t if effect_id in (1, 3, 44) else 1.0 - (3.0 * t * t - 2.0 * t * t * t)
                 expected = math.floor((hue_max + (255-hue_max)*core) * core + 0.5)
                 for normal_name, normal, light_scale in normal_cases:
                     marker = draw(absorption_texel, tint, normal, across)
@@ -2020,7 +2036,7 @@ def check_laser_item_tint_readback(context, compiler: ShaderCompiler,
         for x in range(1, 31):
             if not any(tuple(raster[(y * 32 + x) * 4:(y * 32 + x) * 4 + 2]) == (254, 44) for y in range(32)):
                 raise ShaderCheckError(f"subpixel oblique linked-barrel beam has a raster gap at column {x}")
-        print("PASS: quarter-width oblique green core has no subpixel raster gaps")
+        print("PASS: physical-width oblique green core has no subpixel raster gaps")
         print(f"PASS: actual item.fsh private tints survive {len(normal_cases)} native light normals/scales; {cases} positive material reads and wrong-tint/edge negatives")
     finally:
         gl["glUseProgram"](0)

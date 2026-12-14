@@ -142,7 +142,7 @@
   "item.govnoshevanie2.crimson_heart": "Crimson Heart",
   "subtitles.govnoshevanie2.cartographer_loop": "Scanner maps terrain",
   "subtitles.govnoshevanie2.crimson_attack": "Crimson attack charges",
-  "container.repair.expensive": "",
+  "container.repair.expensive": "Price in tooltip",
   "item.govnoshevanie2.crimson_heart.description": "Material.",
   "item.govnoshevanie2.goodwill_scepter": "Scepter of Goodwill",
   "item.govnoshevanie2.goodwill_scepter.description": "Use: mark a target. Cooldown: 0.5 seconds.",
@@ -1564,5 +1564,6 @@
   "item.govnoshevanie2.slow_unloading_frame": "Item Unloading Frame",
   "item.govnoshevanie2.slow_unloading_frame.description": "Unloads one item per tick.",
   "item.govnoshevanie2.slow_unloading_frame.description.2": "Waits until the output conveyor is clear.",
-  "item.govnoshevanie2.slow_unloading_frame.description.3": "An item in the frame filters the unloaded item type."
+  "item.govnoshevanie2.slow_unloading_frame.description.3": "An item in the frame filters the unloaded item type.",
+  "text.govnoshevanie2.anvil.xp_cost": "Cost: %s XP points"
 }

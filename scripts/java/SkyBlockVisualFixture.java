@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.clock.WorldClocks;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
@@ -33,17 +34,27 @@ import java.util.Set;
 public final class SkyBlockVisualFixture implements ModInitializer {
     private static final String PLAYER_NAME = "GV2SkyBlocks";
     private static final Path WORK = Path.of(System.getProperty("gv2.skyBlockWork"));
-    private static final BlockPos PLAYER_FLOOR = new BlockPos(8, 278, 8);
+    private static final boolean CLOUDS_TEST = Boolean.getBoolean("gv2.skyBlockClouds");
+    private static final long CLOUD_TEST_GAME_TIME = 706_515L;
+    private static int sceneY(int y) { return y + (CLOUDS_TEST ? -100 : 0); }
+    private static final BlockPos PLAYER_FLOOR = new BlockPos(8, sceneY(278), 8);
     private static final boolean SHIELD_TEST = Boolean.getBoolean("gv2.skyBlockShield");
     private static final boolean MAP_TEST = Boolean.getBoolean("gv2.skyBlockMap");
     private static final boolean ANGULAR_TEST = SHIELD_TEST || MAP_TEST;
     private static final Map<BlockPos, BlockState> originals = new LinkedHashMap<>();
-    private static final List<Long> newlyForced = new ArrayList<>();
+    private final Map<BlockPos, BlockState> netherOriginals = new LinkedHashMap<>();
+    private record ForcedChunk(ServerLevel level, long key) {}
+    private static final List<ForcedChunk> newlyForced = new ArrayList<>();
     private final List<BlockPos> angularPanels = new ArrayList<>();
     private MinecraftServer server;
     private ServerLevel world;
+    private ServerLevel nether;
     private ServerPlayer player;
     private long oldTime, baseTime;
+    private long cloudOriginalGameTime = Long.MIN_VALUE;
+    private long cloudFreezeGameTime = Long.MIN_VALUE;
+    private int cloudWarmupTicks;
+    private boolean oldServerTicksFrozen;
     private Vec3 oldPosition;
     private ServerLevel oldLevel;
     private float oldYaw, oldPitch;
@@ -67,6 +78,7 @@ public final class SkyBlockVisualFixture implements ModInitializer {
     private void started(MinecraftServer started) {
         server = started;
         world = server.overworld();
+        oldServerTicksFrozen = server.tickRateManager().isFrozen();
         oldTime = world.getDefaultClockTime();
         baseTime = (Math.floorDiv(oldTime, 192_000L) + 2) * 192_000L;
         try {
@@ -76,7 +88,7 @@ public final class SkyBlockVisualFixture implements ModInitializer {
             phase("waiting");
             long key = new ChunkPos(0, 0).pack();
             if (!world.getForceLoadedChunks().contains(key)) {
-                newlyForced.add(key);
+                newlyForced.add(new ForcedChunk(world, key));
                 world.setChunkForced(0, 0, true);
             }
             world.getChunk(0, 0);
@@ -96,23 +108,84 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 if (player == null) player = server.getPlayerList().getPlayerByName(PLAYER_NAME);
                 if (player == null || !player.connection.hasClientLoaded()) return;
                 savePlayer();
+                if (CLOUDS_TEST) clearCloudBackdrop();
                 installScene();
-                player.teleportTo(world, 8.5, 280, 8.5, Set.of(), 0, 0, false);
+                player.teleportTo(world, 8.5, sceneY(280), 8.5, Set.of(), 0, 0, false);
                 player.setDeltaMovement(Vec3.ZERO);
                 player.setNoGravity(true);
                 setTime(baseTime + 6_000);
                 validateSkyPacketClockPair(baseTime + 6_000);
+                if (CLOUDS_TEST) {
+                    phase("cloud_warmup");
+                    stage = 10;
+                } else {
+                    phase("day_pair");
+                    stage = 1;
+                }
+                return;
+            }
+            if (stage == 10) {
+                player.setNoGravity(true);
+                player.setDeltaMovement(Vec3.ZERO);
+                if (++cloudWarmupTicks >= 40 && command("cloud_warmup_done")) {
+                    cloudOriginalGameTime = world.getGameTime();
+                    ((net.minecraft.world.level.storage.ServerLevelData) world.getLevelData())
+                            .setGameTime(cloudOriginalGameTime + Math.floorMod(
+                                    CLOUD_TEST_GAME_TIME - cloudOriginalGameTime, 102400L));
+                    setTime(world.getDefaultClockTime());
+                    // Polymer holders flush once per tick. Allow normal world
+                    // ticks to publish the new phase before freezing that clock.
+                    cloudWarmupTicks = 0;
+                    phase("cloud_phase_warmup");
+                    stage = 11;
+                }
+                return;
+            }
+            if (stage == 11) {
+                if (++cloudWarmupTicks >= 2 && command("cloud_phase_ready")) {
+                    server.tickRateManager().setFrozen(true);
+                    cloudFreezeGameTime = world.getGameTime();
+                    skyValidation.put("cloud_ticks_frozen", server.tickRateManager().isFrozen());
+                    skyValidation.put("cloud_game_time_frozen", cloudFreezeGameTime);
+                    skyValidation.put("cloud_game_time_phase", CLOUD_TEST_GAME_TIME);
+                    clearSkyPanels();
+                    phase("reference_day");
+                    stage = 8;
+                }
+                return;
+            }
+            if (stage == 8 && command("reference_day_done")) {
+                restoreSkyPanels();
                 phase("day_pair");
                 stage = 1;
                 return;
             }
             if (stage == 1 && command("day_done")) {
                 setTime(baseTime + 18_000);
+                if (CLOUDS_TEST) {
+                    refreshCloudPresentation();
+                    clearSkyPanels();
+                    phase("reference_night");
+                    stage = 9;
+                } else {
+                    phase("night_pair");
+                    stage = 2;
+                }
+                return;
+            }
+            if (stage == 9 && command("reference_night_done")) {
+                restoreSkyPanels();
                 phase("night_pair");
                 stage = 2;
                 return;
             }
             if (stage == 2 && command("night_done")) {
+                if (CLOUDS_TEST) {
+                    clearSkyPanels();
+                    phase("reference_end");
+                    stage = 7;
+                    return;
+                }
                 if (ANGULAR_TEST) {
                     clearSkyPanels();
                     installAngularPanels();
@@ -121,10 +194,10 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                     return;
                 }
                 // Stable native reference frame at the same camera pose with the opposite clock.
-                world.setBlock(new BlockPos(6, 283, 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                world.setBlock(new BlockPos(8, 283, 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                world.setBlock(new BlockPos(6, 279, 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                world.setBlock(new BlockPos(8, 279, 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                world.setBlock(new BlockPos(6, sceneY(283), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                world.setBlock(new BlockPos(8, sceneY(283), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                world.setBlock(new BlockPos(6, sceneY(279), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                world.setBlock(new BlockPos(8, sceneY(279), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 setTime(baseTime + 6_000);
                 phase("reference_day");
                 stage = 3;
@@ -137,10 +210,44 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 return;
             }
             if (stage == 4 && command("reference_night_done")) {
-                world.setBlock(new BlockPos(12, 283, 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                world.setBlock(new BlockPos(12, 279, 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                phase("reference_end");
+                if (CLOUDS_TEST) {
+                    world.setBlock(new BlockPos(12, sceneY(283), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    world.setBlock(new BlockPos(12, sceneY(279), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    phase("reference_end");
+                    stage = 7;
+                    return;
+                }
+                nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+                if (nether == null) throw new IllegalStateException("Nether level unavailable");
+                long key = new ChunkPos(0, 0).pack();
+                if (!nether.getForceLoadedChunks().contains(key)) {
+                    newlyForced.add(new ForcedChunk(nether, key));
+                    nether.setChunkForced(0, 0, true);
+                }
+                nether.getChunk(0, 0);
+                BlockPos panel = new BlockPos(8, 100, 13);
+                netherOriginals.put(panel, nether.getBlockState(panel));
+                nether.setBlock(panel, Content.NIGHT_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                player.teleportTo(nether, 8.5, 97, 8.5, Set.of(), 0, 0, false);
+                player.setDeltaMovement(Vec3.ZERO);
+                setTime(baseTime + 6_000);
+                phase("nether_day");
                 stage = 5;
+                return;
+            }
+            if (stage == 5 && command("nether_day_done")) {
+                setTime(baseTime + 18_000);
+                phase("nether_night");
+                stage = 6;
+                return;
+            }
+            if (stage == 6 && command("nether_night_done")) {
+                player.teleportTo(world, 8.5, sceneY(280), 8.5, Set.of(), 0, 0, false);
+                player.setDeltaMovement(Vec3.ZERO);
+                world.setBlock(new BlockPos(12, sceneY(283), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                world.setBlock(new BlockPos(12, sceneY(279), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                phase("reference_end");
+                stage = 7;
                 return;
             }
             if (stage == 6 && command("night_angles_done")) {
@@ -151,12 +258,15 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 stage = 3;
                 return;
             }
-            if (stage == 5 && command("finish")) {
+            if (stage == 7 && command("finish")) {
+                if (CLOUDS_TEST && world.getGameTime() != cloudFreezeGameTime)
+                    throw new IllegalStateException("world gameTime advanced during frozen cloud captures: start="
+                            + cloudFreezeGameTime + " now=" + world.getGameTime());
                 var client = com.google.gson.JsonParser.parseString(Files.readString(WORK.resolve("result.json"))).getAsJsonObject();
                 if (!client.get("passed").getAsBoolean()) throw new AssertionError("client result failed: " + client);
                 done = true;
                 cleanup();
-                boolean chunksRestored = newlyForced.stream().noneMatch(world.getForceLoadedChunks()::contains);
+                boolean chunksRestored = newlyForced.stream().noneMatch(forced -> forced.level().getForceLoadedChunks().contains(forced.key()));
                 Files.writeString(WORK.resolve("server-result.json"), new GsonBuilder().setPrettyPrinting().create().toJson(
                         Map.of("passed", cleanupOk && chunksRestored, "world_and_player_restored", cleanupOk,
                                 "forced_chunks_restored", chunksRestored, "native_clock_pair_packet_verified", true,
@@ -189,9 +299,18 @@ public final class SkyBlockVisualFixture implements ModInitializer {
     }
 
     private void clearSkyPanels() {
-        for (BlockPos pos : List.of(new BlockPos(6,283,13), new BlockPos(8,283,13), new BlockPos(12,283,13),
-                new BlockPos(6,279,13), new BlockPos(8,279,13), new BlockPos(12,279,13)))
+        for (BlockPos pos : List.of(new BlockPos(6,sceneY(283),13), new BlockPos(8,sceneY(283),13), new BlockPos(12,sceneY(283),13),
+                new BlockPos(6,sceneY(279),13), new BlockPos(8,sceneY(279),13), new BlockPos(12,sceneY(279),13)))
             world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    private void restoreSkyPanels() {
+        world.setBlock(new BlockPos(6,sceneY(283),13), Content.DAY_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+        world.setBlock(new BlockPos(8,sceneY(283),13), Content.NIGHT_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+        world.setBlock(new BlockPos(12,sceneY(283),13), Content.END_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+        world.setBlock(new BlockPos(6,sceneY(279),13), Content.DAY_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+        world.setBlock(new BlockPos(8,sceneY(279),13), Content.NIGHT_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+        world.setBlock(new BlockPos(12,sceneY(279),13), Content.END_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
     private void installAngularPanels() {
@@ -221,20 +340,20 @@ public final class SkyBlockVisualFixture implements ModInitializer {
         Map<BlockPos, BlockState> scene = new LinkedHashMap<>();
         scene.put(PLAYER_FLOOR, Blocks.STONE.defaultBlockState());
         for (int x = 4; x <= 12; x++) {
-            scene.put(new BlockPos(x, 277, 11), Blocks.STONE.defaultBlockState());
-            scene.put(new BlockPos(x, 278, 11), Blocks.DIRT.defaultBlockState());
-            scene.put(new BlockPos(x, 277, 15), Blocks.STONE.defaultBlockState());
-            scene.put(new BlockPos(x, 278, 15), Blocks.DIRT.defaultBlockState());
+            scene.put(new BlockPos(x, sceneY(277), 11), Blocks.STONE.defaultBlockState());
+            scene.put(new BlockPos(x, sceneY(278), 11), Blocks.DIRT.defaultBlockState());
+            scene.put(new BlockPos(x, sceneY(277), 15), Blocks.STONE.defaultBlockState());
+            scene.put(new BlockPos(x, sceneY(278), 15), Blocks.DIRT.defaultBlockState());
         }
-        scene.put(new BlockPos(6, 283, 13), Content.DAY_SKY_BLOCK.defaultBlockState());
-        scene.put(new BlockPos(8, 283, 13), Content.NIGHT_SKY_BLOCK.defaultBlockState());
-        scene.put(new BlockPos(12, 283, 13), Content.END_SKY_BLOCK.defaultBlockState());
-        scene.put(new BlockPos(10, 283, 13), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+        scene.put(new BlockPos(6, sceneY(283), 13), Content.DAY_SKY_BLOCK.defaultBlockState());
+        scene.put(new BlockPos(8, sceneY(283), 13), Content.NIGHT_SKY_BLOCK.defaultBlockState());
+        scene.put(new BlockPos(12, sceneY(283), 13), Content.END_SKY_BLOCK.defaultBlockState());
+        scene.put(new BlockPos(10, sceneY(283), 13), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
                 net.minecraft.resources.Identifier.withDefaultNamespace("red_concrete")).defaultBlockState());
-        scene.put(new BlockPos(6, 279, 13), Content.DAY_SKY_BLOCK.defaultBlockState());
-        scene.put(new BlockPos(8, 279, 13), Content.NIGHT_SKY_BLOCK.defaultBlockState());
-        scene.put(new BlockPos(12, 279, 13), Content.END_SKY_BLOCK.defaultBlockState());
-        scene.put(new BlockPos(10, 279, 13), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+        scene.put(new BlockPos(6, sceneY(279), 13), Content.DAY_SKY_BLOCK.defaultBlockState());
+        scene.put(new BlockPos(8, sceneY(279), 13), Content.NIGHT_SKY_BLOCK.defaultBlockState());
+        scene.put(new BlockPos(12, sceneY(279), 13), Content.END_SKY_BLOCK.defaultBlockState());
+        scene.put(new BlockPos(10, sceneY(279), 13), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
                 net.minecraft.resources.Identifier.withDefaultNamespace("blue_concrete")).defaultBlockState());
         for (var entry : scene.entrySet()) {
             BlockPos pos = entry.getKey();
@@ -248,15 +367,36 @@ public final class SkyBlockVisualFixture implements ModInitializer {
         scene.forEach((pos, state) -> world.setBlock(pos, state, Block.UPDATE_CLIENTS));
     }
 
+    private void clearCloudBackdrop() {
+        // Native reference rays must reach the sky, not a prior fixture's roof.
+        // Keep the loaded-chunk pass bounded and restore every changed state.
+        for (int x = -32; x <= 32; x++) for (int z = 14; z <= 96; z++) {
+            if (world.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) continue;
+            for (int y = 181; y <= 255; y++) {
+                BlockPos pos = new BlockPos(x, y, z);
+                BlockState state = world.getBlockState(pos);
+                if (state.isAir() || world.getBlockEntity(pos) != null) continue;
+                originals.putIfAbsent(pos.immutable(), state);
+                changed = true;
+                world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+    }
     private void setTime(long value) {
         world.clockManager().setTotalTicks(world.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK)
                 .getOrThrow(WorldClocks.OVERWORLD), value);
         player.connection.send(world.clockManager().createFullSyncPacket());
     }
+    private void refreshCloudPresentation() {
+        PhantomSkyPresentation.update(player, PhantomMining.sunHidden(world),
+                PhantomMining.moonHidden(world) || PhantomMining.solarNight(world), 0, -1);
+    }
     private void validateSkyPacketClockPair(long currentTime) {
         int[] current = PhantomSkyEnvironment.packet(player);
         setTime(currentTime + 12_000);
         int[] nativeShifted = PhantomSkyEnvironment.packet(player);
+        float oppositeNativeCloudHeight = world.environmentAttributes().getValue(
+                EnvironmentAttributes.CLOUD_HEIGHT, player.getEyePosition());
         for (int i = 0; i < 20; i++)
             if (current[20 + i] != nativeShifted[i])
                 throw new AssertionError("opposite clock row differs from native +12000 attributes at byte " + i
@@ -265,7 +405,26 @@ public final class SkyBlockVisualFixture implements ModInitializer {
         int[] restored = PhantomSkyEnvironment.packet(player);
         if (world.getDefaultClockTime() != currentTime)
             throw new AssertionError("packet sampling mutated default world clock");
-        for (int i = 0; i < 48; i++)
+        if (current.length != 83 || current[82] != 0xC2)
+            throw new AssertionError("sky environment packet schema mismatch: length=" + current.length
+                    + " sentinel=" + (current.length > 82 ? current[82] : -1));
+        if (CLOUDS_TEST) {
+            float currentCloudHeight = (short) (current[52] << 8 | current[53]) / 16.0f;
+            float oppositeCloudHeight = (short) (current[60] << 8 | current[61]) / 16.0f;
+            float currentNativeCloudHeight = world.environmentAttributes().getValue(
+                    EnvironmentAttributes.CLOUD_HEIGHT, player.getEyePosition());
+            if (Math.abs(currentCloudHeight - currentNativeCloudHeight) > 0.03125f
+                    || Math.abs(oppositeCloudHeight - oppositeNativeCloudHeight) > 0.03125f)
+                throw new AssertionError("native cloud height packet mismatch: packet=" + currentCloudHeight + "/"
+                        + oppositeCloudHeight + " native=" + currentNativeCloudHeight + "/" + oppositeNativeCloudHeight);
+            if (current[51] == 0 || current[59] == 0)
+                throw new AssertionError("native cloud color packet is transparent");
+            skyValidation.put("cloud_height_current_native", currentNativeCloudHeight);
+            skyValidation.put("cloud_height_current_packet", currentCloudHeight);
+            skyValidation.put("cloud_height_opposite_native", oppositeNativeCloudHeight);
+            skyValidation.put("cloud_height_opposite_packet", oppositeCloudHeight);
+        }
+        for (int i = 0; i < current.length; i++)
             if (current[i] != restored[i]) throw new AssertionError("packet changed after clock restoration at byte " + i);
         int expectedView = Math.clamp(Math.min(player.clientInformation().viewDistance(),
                 server.getPlayerList().getViewDistance()), 2, 255);
@@ -304,6 +463,7 @@ public final class SkyBlockVisualFixture implements ModInitializer {
     private void fail(String error) {
         if (done) return;
         done = true;
+        System.err.println("GV2_SKY_BLOCK failure stage=" + stage + " error=" + error);
         try { phase("failed"); Files.writeString(WORK.resolve("server-result.json"),
                 new GsonBuilder().create().toJson(Map.of("passed", false, "error", error, "stage", stage))); }
         catch (Exception ignored) {}
@@ -324,11 +484,17 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 player.teleportTo(oldLevel, oldPosition.x, oldPosition.y, oldPosition.z, Set.of(), oldYaw, oldPitch, false);
             }
             if (changed) for (var entry : originals.entrySet()) world.setBlock(entry.getKey(), entry.getValue(), Block.UPDATE_ALL);
+            if (nether != null) for (var entry : netherOriginals.entrySet())
+                nether.setBlock(entry.getKey(), entry.getValue(), Block.UPDATE_ALL);
+            if (cloudOriginalGameTime != Long.MIN_VALUE)
+                ((net.minecraft.world.level.storage.ServerLevelData) world.getLevelData()).setGameTime(cloudOriginalGameTime);
             setTime(oldTime);
+            server.tickRateManager().setFrozen(oldServerTicksFrozen);
             cleanupOk = true;
         } catch (Throwable error) { System.err.println("GV2_SKY_BLOCK cleanup_failed=" + error); }
         finally {
-            for (long key : newlyForced) world.setChunkForced(ChunkPos.getX(key), ChunkPos.getZ(key), false);
+            for (ForcedChunk forced : newlyForced) forced.level().setChunkForced(
+                    ChunkPos.getX(forced.key()), ChunkPos.getZ(forced.key()), false);
             System.out.println("GV2_SKY_BLOCK cleaned");
         }
     }

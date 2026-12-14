@@ -24,8 +24,8 @@ other items sideways; `inverted_conveyor_sorter` reverses that rule. A native
 editable frame on top supplies the filter; names, damage and other components
 do not affect matching. Side outputs prefer conveyors/containers, then air,
 alternating between equally suitable exits. Vertical arrivals can use the four
-horizontal side exits. Both reuse the router textures and require the same
-voltage as other conveyors. A frame above a conveyor crafts the normal sorter;
+horizontal side exits. Both have separate editable side/top/bottom PNGs copied from the router and
+require the same voltage as other conveyors. A frame above a conveyor crafts the normal sorter;
 shapeless recipes convert either sorter into the other.
 
 ## Railway charger
@@ -197,17 +197,17 @@ the control row. Hidden-body borders preserve their original scene; background
 reconstruction uses the camera world ray and native star pattern, including
 when zoom fills the view. The camera probe also tests a real 10-degree projection.
 
-The 81 font data pixels have three independently validated copies on the bottom
+The 116 font data pixels have three independently validated copies on the bottom
 framebuffer row: left, just right of center, and right. Held shields/maps can
-occlude a copy without disabling sky materials. Narrow framebuffers use fewer
-copies, wrapping only below 81 pixels wide. Writers, readers and cleanup share
+occlude different portions without disabling sky materials: control, camera and environment sections each choose a fully validated surviving copy. Narrow framebuffers use fewer
+copies, wrapping only below 116 pixels wide. Writers, readers and cleanup share
 one layout, independent of GUI scale. Real-client checks cover 24 view angles
 with a raised shield and a held map.
 
 Day/night sky materials use the camera world ray,
 native environment attributes and the original star pattern. The opposite sky
 is evaluated with a read-only clock exactly 12000 ticks ahead, without
-advancing world time. Cube faces and terrain behind them do not alter the sky.
+advancing world time. Cube faces and terrain behind them do not alter the sky. Outside the Overworld, the selector uses the same Overworld clock as its sampled sky attributes. Clouds use the unchanged native cloud texture, 12-by-12-by-4 block cells, native drift/color/height and bounded world-ray traversal; sky packets include both current and opposite cloud attributes.
 Day/night cubes also respect the world's broken Sun/Moon flags, including
 when they display the opposite time of day.
 End-sky cubes likewise use the camera world ray and the native End panorama,
@@ -226,7 +226,7 @@ including its original six face rotations, texture repetition and brightness.
 обращаются к одному остатку. При разрушении одного конца всё остаётся во втором;
 последний конец выбрасывает содержимое один раз. Полные одиночные бочки
 соединяются только если их содержимое помещается вместе. Поршень переносит
-идентификатор конца, а не копию общего инвентаря. Зелёный луч вчетверо тоньше.
+идентификатор конца, а не копию общего инвентаря. The green link shares the exchanger laser's physical width, core and bloom profile; only its color differs.
 
 Жучок устанавливается на любые сущности, включая предметы, снаряды и display.
 Для невыбираемых ванильным курсором сущностей используется ограниченный луч
@@ -742,7 +742,7 @@ Scanner surface profiles are read asynchronously without loading their terrain c
 
 `cartographic_scanner` is a full cube and a 10-point copper consumer. Attach a native item frame containing an unlocked, filled map of its dimension; the scanner chunk must overlap the mapped area. It samples up to 20 previously blank pixels per paid tick in radial order outward from the scanner's own pixel on the map. The origin and radial progress persist; older center-based progress restarts its traversal while retaining already painted pixels. A shared compact offset table avoids sorting or retaining an order array per machine. Missing chunks are generated asynchronously, with two requests in flight and a bounded cache of 64 recently sampled chunks. Progress is saved with the copper network. Finished maps, missing frames and unpowered scanners do no work. The smith's random recipe-book pool now includes its recipe. Placeholder textures are `textures/block/cartographic_scanner_top.png` and `cartographic_scanner_side.png`; the latter also covers the bottom. `sounds/cartographer_loop.ogg` has a 202-tick loop, with an explicit stop when work ends.
 
-Anvil renaming is free, including the rename portion of a combined operation. Other operations charge the experience points required to reach their native level price from level zero: a price of 10 costs 160 XP at any current level. The native level-40 restriction is removed. The native anvil screen retains its required level; the server checks and charges the equivalent absolute XP on pickup. Free renames have no displayed cost.
+Anvil renaming is free, including the rename portion of a combined operation. Other operations charge the experience points required to reach their native level price from level zero: a price of 10 costs 160 XP at any current level. The native level-40 restriction is removed. The native anvil screen retains its required level; the server checks and charges the equivalent absolute XP on pickup. Free renames have no displayed cost. Paid result previews show the exact absolute XP price in their tooltip; the native high-cost label points to that tooltip. The server synchronizes the real native level requirement (with an affordability-safe projection above the signed-short wire range) so an unaffordable click cannot predict a fake XP deduction. Preview price lore is removed before normal or shift-click pickup.
 
 Compatible anvil enchantments preserve the higher existing input level, including stored books: Sharpness 1000 + 200 produces 1000 in either order. Native compatibility and item applicability still apply. Normal equal-level upgrades retain their vanilla caps (doubled on advanced armor); an existing higher level is never clamped down. Legacy loot migration runs on inputs before merging; newly combined high-level results are marked current before native snapshots, without inventing a mob spawn distance. Native merge, pickup, XP, stack-consumption and item-codec checks run with `python scripts/check-content-edges.py anvil-enchants`.
 

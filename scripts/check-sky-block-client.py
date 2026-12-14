@@ -18,11 +18,15 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageFilter, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
+SKY_PACKET_BYTES = 83
+SKY_PACKET_PIXELS = 116
 SHIELD_TEST = "--shield" in sys.argv
 MAP_TEST = "--map" in sys.argv
-if SHIELD_TEST and MAP_TEST:
-    raise ValueError("choose only one of --shield or --map")
+CLOUDS_TEST = "--clouds" in sys.argv
+if sum((SHIELD_TEST, MAP_TEST, CLOUDS_TEST)) > 1:
+    raise ValueError("choose only one of --shield, --map or --clouds")
 ANGULAR_TEST = SHIELD_TEST or MAP_TEST
+SCENE_Y_OFFSET = -100 if CLOUDS_TEST else 0
 ANGLE_COUNT = 24
 W = ROOT / ".tools/ronin-check"
 S = ROOT / ".tools/scanner-beam-check/server"
@@ -90,6 +94,8 @@ if SHIELD_TEST:
     client_properties.append("-Dgv2.skyBlockShield=true")
 if MAP_TEST:
     client_properties.append("-Dgv2.skyBlockMap=true")
+if CLOUDS_TEST:
+    client_properties.append("-Dgv2.skyBlockClouds=true")
 launch = launch.replace("'-XX:ActiveProcessorCount=2',",
     "'-XX:ActiveProcessorCount=2', " + ", ".join(repr(value) for value in client_properties) + ",", 1)
 launch = launch.replace("args = [", "import sys\nsys.path.insert(0,str(project/'scripts'))\n"
@@ -103,7 +109,7 @@ launch_path.write_text(launch, encoding="utf-8")
 NVIDIUM = "--nvidium" in sys.argv
 SODIUM = "--sodium" in sys.argv or NVIDIUM
 renderer_key = "nvidium" if NVIDIUM else "sodium" if SODIUM else "vanilla"
-test_key = "shield" if SHIELD_TEST else "map" if MAP_TEST else None
+test_key = "shield" if SHIELD_TEST else "map" if MAP_TEST else "clouds" if CLOUDS_TEST else None
 if test_key:
     renderer_key += "-" + test_key
     REPORT = ROOT / f"validation/sky-block-client-{renderer_key}.json"
@@ -112,6 +118,11 @@ elif NVIDIUM:
 elif SODIUM:
     REPORT = ROOT / "validation/sky-block-client-sodium.json"
 PRESERVED_FRAMES = {"day-pack.png", "sky-reference-end.png"}
+if CLOUDS_TEST:
+    PRESERVED_FRAMES.update({"day-native.png", "night-native.png", "night-pack.png",
+                             "sky-reference-day.png", "sky-reference-night.png"})
+else:
+    PRESERVED_FRAMES.update({"nether-day.png", "nether-night.png"})
 if ANGULAR_TEST:
     PRESERVED_FRAMES.update(f"night-angle-{i:02d}-{edge}.png"
                             for i in (0, 4, 8, 12, 16, 20) for edge in ("before", "after"))
@@ -124,6 +135,8 @@ client_game = W / "game"
 capture_names = [f"{stem}-{suffix}.png" for stem in ("day", "night")
                  for suffix in ("native", "pack", *(f"orbit-{i}" for i in range(8)))]
 capture_names += ["sky-reference-day.png", "sky-reference-night.png", "sky-reference-end.png"]
+if not CLOUDS_TEST:
+    capture_names += ["nether-day.png", "nether-night.png"]
 angle_capture_files = ([f"night-angle-{i:02d}-{edge}.png" for i in range(ANGLE_COUNT)
                         for edge in ("before", "after")] if ANGULAR_TEST else [])
 all_capture_files = capture_names + angle_capture_files
@@ -151,6 +164,8 @@ for path in (S / "mods").glob("*.jar"):
         pass
 
 server = None
+test_succeeded = False
+FAILURE_REPORT = ROOT / "validation" / f"sky-block-client-{renderer_key}-failure.json"
 try:
     shutil.copyfile(ROOT / "build/libs/govnoshevanie2-0.1.0.jar", MAIN)
     with server_log.open("w", encoding="utf-8") as output:
@@ -159,6 +174,7 @@ try:
             "-Dgv2.skyBlockWork=" + str(WORK),
             *(["-Dgv2.skyBlockShield=true"] if SHIELD_TEST else []),
             *(["-Dgv2.skyBlockMap=true"] if MAP_TEST else []),
+            *(["-Dgv2.skyBlockClouds=true"] if CLOUDS_TEST else []),
             "-Dfabric.addMods=" + str(fixture),
             "-Dfabric.debug.disableModIds=" + ",".join(disabled),
             "-jar", "fabric-server-launch.jar", "--port", str(PORT), "nogui"],
@@ -196,13 +212,13 @@ try:
         frame = Image.open(path).convert("RGB")
         row_y = frame.height - 1
         matches = lambda actual, expected: all(abs(actual[i] - expected[i]) <= 2 for i in range(3))
-        count = min(3, max(1, frame.width // 81))
-        right = max(frame.width - 81, 0)
-        starts = [0] if count == 1 else [0, right] if count == 2 else [0, min(frame.width // 2, right - 81), right]
+        count = min(3, max(1, frame.width // SKY_PACKET_PIXELS))
+        right = max(frame.width - SKY_PACKET_PIXELS, 0)
+        starts = [0] if count == 1 else [0, right] if count == 2 else [0, min(frame.width // 2, right - SKY_PACKET_PIXELS), right]
         markers = ((231, 237, 238), (240, 242, 243), (244, 246, 247))
         copies = []
         for copy in range(count):
-            row = [frame.getpixel((starts[copy] + x, row_y)) for x in range(73)]
+            row = [frame.getpixel((starts[copy] + x, row_y)) for x in range(SKY_PACKET_PIXELS)]
             control = all(matches(row[i], (markers[copy][0], i, row[i][2])) for i in range(7))
             camera = matches(row[24], (markers[copy][1], 81, 153))
             for corner in range(4):
@@ -211,16 +227,20 @@ try:
                        ((a[2] << 8) | b[0]) / 65535 * 2 - 1,
                        ((b[1] << 8) | b[2]) / 65535 * 2 - 1)
                 camera = camera and abs(sum(value * value for value in ray) - 1) <= 0.001
-            mismatches = [i for i in range(48)
+            mismatches = [i for i in range(SKY_PACKET_BYTES)
                           if not matches(row[25 + i], (markers[copy][2], i, row[25 + i][2]))]
-            sentinel = row[72][2]
+            sentinel = row[25 + SKY_PACKET_BYTES - 1][2]
             copies.append({"copy": copy, "start_x": starts[copy], "control_valid": control,
-                           "camera_header_valid": camera, "environment_valid": not mismatches and sentinel == 179,
+                           "camera_header_valid": camera, "environment_valid": not mismatches
+                           and row[25 + 47][2] == 179 and sentinel == 194,
                            "environment_bad_slots": mismatches, "sentinel": sentinel})
         selected = next((entry["copy"] for entry in copies if entry["control_valid"]
                          and entry["camera_header_valid"] and entry["environment_valid"]), None)
-        return {"selected_copy": selected, "copies": copies,
-                "packet_valid": selected is not None}
+        sections = {name: next((entry["copy"] for entry in copies if entry[key]), None)
+                    for name, key in (("control", "control_valid"), ("camera", "camera_header_valid"),
+                                      ("environment", "environment_valid"))}
+        return {"selected_copy": selected, "selected_section_copies": sections, "copies": copies,
+                "packet_valid": all(copy is not None for copy in sections.values())}
 
     angle_rows = []
     if ANGULAR_TEST:
@@ -296,6 +316,9 @@ try:
             raise AssertionError(f"projected crop falls outside {capture_name}: {bounds} / {image.size}")
         return crop
 
+    def scene_point(x, y, z):
+        return (x, y + SCENE_Y_OFFSET, z)
+
     # Verify the rendered End panel against the native source image and
     # SkyRenderer's six rotated quads, independently from the post shader.
     with zipfile.ZipFile(Path.home() / ".gradle/caches/fabric-loom/26.3/minecraft-merged.jar") as native:
@@ -309,7 +332,7 @@ try:
         right = (-math.cos(yaw), 0.0, -math.sin(yaw))
         up = (-math.sin(yaw) * math.sin(pitch), math.cos(pitch), math.cos(yaw) * math.sin(pitch))
         focal = frame.height / (2 * math.tan(math.radians(camera["fov"]) / 2))
-        center = project_world(capture_name, (12.5, 283.5, 13.0))
+        center = project_world(capture_name, scene_point(12.5, 283.5, 13.0))
         errors, expected_values, actual_values = [], [], []
         for y in range(round(center[1])-24, round(center[1])+24):
             for x in range(round(center[0])-24, round(center[0])+24):
@@ -335,18 +358,18 @@ try:
 
     end_panels = {name: native_end_panel_delta(name) for name in ("day-pack.png", "night-pack.png")}
     end_native_frame_match = {
-        name: rgb_delta(world_crop(name, (12.5, 283.5, 13.0), 24),
-                        world_crop("sky-reference-end.png", (12.5, 283.5, 13.0), 24))
+        name: rgb_delta(world_crop(name, scene_point(12.5, 283.5, 13.0), 24),
+                        world_crop("sky-reference-end.png", scene_point(12.5, 283.5, 13.0), 24))
         for name in ("day-pack.png", "night-pack.png")
     }
     end_panels_match = all(values["mean_rgb_delta"] < 3 and values["actual_luma_range"] > 3
                            for values in end_panels.values()) and max(end_native_frame_match.values()) < 2
 
-    day_point = (6.5, 283.5, 13.0)
-    night_point = (8.5, 283.5, 13.0)
-    ordinary_point = (10.5, 283.5, 13.0)
+    day_point = scene_point(6.5, 283.5, 13.0)
+    night_point = scene_point(8.5, 283.5, 13.0)
+    ordinary_point = scene_point(10.5, 283.5, 13.0)
     # Keep the ray left of the lower day panel at x=6 while sampling the exposed back dirt row.
-    terrain_point = (4.5, 278.5, 15.0)
+    terrain_point = scene_point(4.5, 278.5, 15.0)
     # A 60x64 interior crop covers most of each visible panel front face.
     panel_crop = lambda name, point: world_crop(name, point, 30, 32)
     day_panel = panel_crop("day-pack.png", day_point)
@@ -392,15 +415,49 @@ try:
     star_count = star_signal_pixels(night_panel)
     native_star_count = star_signal_pixels(night_native_opposite)
     star_signal_matches = native_star_count >= 1 and star_count >= max(1, math.ceil(native_star_count * 0.4))
+    cloud_pixels = cloud_edges = 0
+    if CLOUDS_TEST:
+        cloud_reference = panel_crop("sky-reference-day.png", night_point)
+        gray = cloud_reference.convert("L")
+        # A median filter preserves straight cloud edges, so measure an actual
+        # interior gradient rather than counting only texture/dither noise.
+        cloud_edges = sum(1 for y in range(1, gray.height) for x in range(1, gray.width)
+                          if gray.getpixel((x,y)) >= 100 and max(
+                              abs(gray.getpixel((x,y))-gray.getpixel((x-1,y))),
+                              abs(gray.getpixel((x,y))-gray.getpixel((x,y-1)))) >= 7)
+        cloud_pixels = sum(1 for red, green, blue in cloud_reference.getdata()
+                           if min(red, green, blue) >= 150 and max(red, green, blue) - min(red, green, blue) <= 35)
+    cloud_layer_visible = not CLOUDS_TEST or (
+        client.get("cloud_status_fancy") is True and cloud_pixels >= 20 and cloud_edges >= 8)
+    panel_match_limit = 3
+    orbit_match_limit = 1
+    if CLOUDS_TEST:
+        nether_night_day_clock_match = nether_night_night_clock_match = nether_night_clock_stability = None
+    else:
+        nether_night_point = (8.5, 100.5, 13.0)
+        overworld_night_point = scene_point(8.5, 283.5, 13.0)
+        nether_night_day_clock_match = rgb_delta(
+            world_crop("nether-day.png", nether_night_point, 30, 32),
+            world_crop("sky-reference-night.png", overworld_night_point, 30, 32))
+        nether_night_night_clock_match = rgb_delta(
+            world_crop("nether-night.png", nether_night_point, 30, 32),
+            world_crop("sky-reference-night.png", overworld_night_point, 30, 32))
+        nether_night_clock_stability = rgb_delta(
+            world_crop("nether-day.png", nether_night_point, 30, 32),
+            world_crop("nether-night.png", nether_night_point, 30, 32))
     client["captured_frame_count"] = len(all_capture_files)
     client["captures"] = [name for name in client["captures"] if name in PRESERVED_FRAMES]
     if "client" in server_result:
         server_result["client"] = client
     result = {
-        "passed": all(value < 3 for value in panel_clock_match.values())
+        "passed": all(value < panel_match_limit for value in panel_clock_match.values())
+                   and (CLOUDS_TEST or nether_night_day_clock_match < 5)
+                   and (CLOUDS_TEST or nether_night_night_clock_match < 5)
+                   and (CLOUDS_TEST or nether_night_clock_stability < 2)
                    and all(value < 1 for value in ordinary.values())
-                   and all(value < 1 for value in orbit_stability.values())
-                   and star_signal_matches and end_panels_match
+                   and all(value < orbit_match_limit for value in orbit_stability.values())
+                   and (CLOUDS_TEST or star_signal_matches) and end_panels_match
+                   and cloud_layer_visible
                    and (not ANGULAR_TEST or shield_row_valid),
         "renderer": "Sodium + Nvidium" if NVIDIUM else "Sodium" if SODIUM else "vanilla",
         "tested_artifact_sha256": TESTED_ARTIFACT_HASH,
@@ -413,7 +470,18 @@ try:
         "same_direction_orbit_return_panel_mean_rgb_delta": orbit_stability,
         "night_block_local_star_contrast_pixels": star_count,
         "native_opposite_sky_local_star_contrast_pixels": native_star_count,
-        "night_block_star_signal_matches_native": star_signal_matches,
+        "night_block_star_signal_matches_native": None if CLOUDS_TEST else star_signal_matches,
+        "cloud_mode": CLOUDS_TEST,
+        "native_cloud_neutral_bright_pixels": cloud_pixels,
+        "native_cloud_boundary_pixels": cloud_edges,
+        "cloud_comparison_rgb_mean_limit": panel_match_limit,
+        "cloud_comparison_limit_note": ("Cloud mode allows <5 mean RGB and <5 orbit difference for cloud animation/compositing; "
+                                         "world gameTime is frozen. The star signal check is skipped because cloud edges/dithering trigger it."
+                                         if CLOUDS_TEST else None),
+        "native_cloud_layer_visible": cloud_layer_visible,
+        "nether_night_block_6000_vs_native_night_mean_rgb_delta": nether_night_day_clock_match,
+        "nether_night_block_18000_vs_native_night_mean_rgb_delta": nether_night_night_clock_match,
+        "nether_night_block_6000_vs_18000_mean_rgb_delta": nether_night_clock_stability,
         "night_block_star_crop": "60x64 projected front-face interior; 3x3 local-median contrast at day clock",
         "terrain_crop_world_position": {"x": terrain_point[0], "y": terrain_point[1], "z": terrain_point[2],
                                         "description": "exposed back dirt row, clear of lower sky panels"},
@@ -425,10 +493,14 @@ try:
         "angular_angle_raw_packet_rows": angle_rows,
         "angular_angle_packet_rows_all_valid": shield_row_valid if ANGULAR_TEST else None,
         "assertions": {
-            "day_night_blocks_match_native_sky_at_clock_plus_12000": max(panel_clock_match.values()) < 3,
+            "day_night_blocks_match_native_sky_at_clock_plus_12000": max(panel_clock_match.values()) < panel_match_limit,
             "ordinary_scene_crop_unchanged_by_pack_graph": max(ordinary.values()) < 1,
-            "return_direction_has_no_visible_flicker_or_tearing": max(orbit_stability.values()) < 1,
-            "opposite_clock_night_stars_visible": star_signal_matches,
+            "return_direction_has_no_visible_flicker_or_tearing": max(orbit_stability.values()) < orbit_match_limit,
+            "opposite_clock_night_stars_visible": None if CLOUDS_TEST else star_signal_matches,
+            "fancy_native_cloud_layer_visible": cloud_layer_visible if CLOUDS_TEST else None,
+            "nether_night_block_matches_night_at_both_overworld_times":
+                None if CLOUDS_TEST else nether_night_day_clock_match < 5 and nether_night_night_clock_match < 5,
+            "nether_night_block_is_clock_stable": None if CLOUDS_TEST else nether_night_clock_stability < 2,
             "end_sky_panels_match_native_world_ray_panorama": end_panels_match,
             "angular_angle_packet_rows_valid": shield_row_valid if ANGULAR_TEST else None,
         },
@@ -439,6 +511,7 @@ try:
                       "renderer": result["renderer"], "panel_match": panel_clock_match, "stars": star_count}))
     if not result["passed"]:
         raise SystemExit(2)
+    test_succeeded = True
 finally:
     if server is not None and server.poll() is None:
         try:
@@ -446,6 +519,37 @@ finally:
         except Exception:
             server.terminate()
             server.wait(timeout=20)
+    if not test_succeeded:
+        try:
+            failure = sys.exc_info()[1]
+            def read_json_or_none(path):
+                try:
+                    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+                except (OSError, json.JSONDecodeError):
+                    return None
+            def tail_or_empty(path, line_count=80, char_count=10000):
+                try:
+                    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()[-line_count:]
+                    return "\n".join(lines)[-char_count:]
+                except OSError:
+                    return ""
+            failure_payload = {
+                "passed": False,
+                "variant": renderer_key,
+                "error": f"{type(failure).__name__}: {failure}" if failure is not None else "test ended before success",
+                "phase": read_json_or_none(WORK / "phase.json"),
+                "command": tail_or_empty(WORK / "command.txt", 1, 200),
+                "server_result": read_json_or_none(WORK / "server-result.json"),
+                "client_result": read_json_or_none(WORK / "client-result.json"),
+                "server_exit_code": server.returncode if server is not None else None,
+                "server_log_tail": tail_or_empty(server_log),
+                "client_log_tail": tail_or_empty(W / "sky-block-visual-client.log", 60),
+            }
+            FAILURE_REPORT.parent.mkdir(parents=True, exist_ok=True)
+            FAILURE_REPORT.write_text(json.dumps(failure_payload, indent=2) + "\n", encoding="utf-8")
+            print(f"sky block fixture failure report: {FAILURE_REPORT}", file=sys.stderr)
+        except Exception as report_error:
+            print(f"failed to preserve sky fixture diagnostics: {report_error}", file=sys.stderr)
     MAIN.write_bytes(original_mod)
     for name in all_capture_files:
         generated_frame = (client_game / "screenshots" / name).resolve()

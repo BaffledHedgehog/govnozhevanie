@@ -142,7 +142,7 @@
   "item.govnoshevanie2.crimson_heart": "Багровое сердце",
   "subtitles.govnoshevanie2.cartographer_loop": "Сканер составляет карту",
   "subtitles.govnoshevanie2.crimson_attack": "Багровая атака заряжается",
-  "container.repair.expensive": "",
+  "container.repair.expensive": "Цена - в подсказке",
   "item.govnoshevanie2.crimson_heart.description": "Материал.",
   "item.govnoshevanie2.goodwill_scepter": "Скипетр доброй воли",
   "item.govnoshevanie2.goodwill_scepter.description": "ПКМ: метит цель. Перезарядка: 0,5 секунды.",
@@ -1564,5 +1564,6 @@
   "item.govnoshevanie2.slow_unloading_frame": "Поштучная разгружающая рамка",
   "item.govnoshevanie2.slow_unloading_frame.description": "Выгружает по одному предмету за тик.",
   "item.govnoshevanie2.slow_unloading_frame.description.2": "Ждёт, пока выходной конвейер освободится.",
-  "item.govnoshevanie2.slow_unloading_frame.description.3": "Предмет в рамке фильтрует тип выгружаемых предметов."
+  "item.govnoshevanie2.slow_unloading_frame.description.3": "Предмет в рамке фильтрует тип выгружаемых предметов.",
+  "text.govnoshevanie2.anvil.xp_cost": "Стоимость: %s очков опыта"
 }

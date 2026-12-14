@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "built_artifact_sha256": "42108de54784a4411a4ea8d7a708754deae4a38cb5cd9809f595a578cf4fa150",
+  "full_build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Offline",
+  "validation_reports": {
+    "anvil": "validation/anvil-real-client.json",
+    "laser_profiles": "validation/laser-bloom-link-parity.json",
+    "sky_clouds": "validation/sky-block-client-nvidium-clouds.json",
+    "sky_shield_and_nether": "validation/sky-block-client-nvidium-shield.json",
+    "sun_moon_rain_night_vision": "validation/phantom-sky-client-nvidium-packet116-rain-nv.json",
+    "gpu": "validation/shader-gpu-current.json",
+    "steel_flint_texture": "validation/steel-flint-texture.json"
+  },
+  "checks": {
+    "native_anvil_cases": 44,
+    "actual_client_anvil": "paid/free/insufficient XP and protected inputs; exact tooltip; translated high-cost label",
+    "laser_profiles": "12 native scenes: equal red/yellow/green coverage; perspective shrink; visible halos",
+    "sky": "native clouds, both Nether clock states, 24 raised-shield directions, native End panorama",
+    "sun_moon": "native mining plus rain and Night Vision; hidden data row restored",
+    "gpu_program_variants": 123
+  },
+  "remote_deployment": false
+}

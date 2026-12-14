@@ -8,6 +8,9 @@ SERVER=ROOT/'.tools/scanner-beam-check/server'
 CLIENT=ROOT/'.tools/scope-render-client'
 JAVA=ROOT/'.tools/jdk-25.0.5+8/bin'
 WORK.mkdir(exist_ok=True)
+with socket.socket() as reserve:
+    reserve.bind(('0.0.0.0',0 if os.environ.get('GV2_TEST_PORT','auto')=='auto' else int(os.environ['GV2_TEST_PORT'])))
+    PORT=reserve.getsockname()[1]
 label=sys.argv[1] if len(sys.argv)>1 else 'current'
 crater='--crater' in sys.argv
 resonator='--resonator' in sys.argv
@@ -77,7 +80,7 @@ client_cp=(CLIENT/'classpath.txt').read_text().strip()+';'+';'.join(p.as_posix()
 client_entry=('dev.govnoshevanie2.' if resonator or trade or crimson or roof_mobs or block_resync or railway_item or recipe_catalog else '')+client_fixture
 if client_fixture=='LaserBloomRegressionClient':client_entry='dev.govnoshevanie2.beamprobe.'+client_fixture
 client_probe=compile_probe('client',client_entry,ROOT/'scripts/java'/(client_fixture+'.java'),client_cp)
-source=(CLIENT/'launch.py').read_text(encoding='utf-8').replace('127.0.0.1:25565','127.0.0.1:25577').replace('GV2RenderTest','GV2BloomCheck').replace("'-Xmx2G'","'-Xmx1200M'").replace('fov:1.0','fov:0.0')
+source=(CLIENT/'launch.py').read_text(encoding='utf-8').replace('127.0.0.1:25565',f'127.0.0.1:{PORT}').replace('GV2RenderTest','GV2BloomCheck').replace("'-Xmx2G'","'-Xmx1200M'").replace('fov:1.0','fov:0.0')
 source=source.replace('args = [',"mods.append(str(work/'regression-client.jar'))\nimport sys\nsys.path.insert(0,str(project/'scripts'))\nfrom client_process import run_client\nargs = [",1)
 source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomWork='+str(work),'-Dgv2.bloomLabel="+label+"',",1)
 if squirtularity_item:source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.squirtularityItem=true',",1)
@@ -86,7 +89,7 @@ if sensor:
 if new_materials:
     source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.newBeamMaterials=true','-Dgv2.bloomScenes=material-near,material-oblique,material-far',",1)
 if link_perspective:
-    scenes=','.join(f'perspective-{color}-{distance}' for color in ('red','yellow') for distance in (4,16,64,128))
+    scenes=','.join(f'perspective-{color}-{distance}' for color in ('red','yellow','green') for distance in (4,16,64,128))
     source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomScenes="+scenes+"',",1)
 if '--diagnostic' in sys.argv and not new_materials:source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.bloomScenes=natural,near,seam',",1)
 if hell_tower:source=source.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2','-Dgv2.hellTowerRender=true',",1)
@@ -102,12 +105,12 @@ for name in ('catalog-client-ready','catalog-state.json','catalog-learn','catalo
 if link_perspective:
     screenshot_dir=WORK/'game/screenshots'
     if screenshot_dir.exists():
-        for color in ('red','yellow'):
+        for color in ('red','yellow','green'):
             for distance in (4,16,64,128):
                 scene=f'perspective-{color}-{distance}'
                 for suffix in ('.png','-raw.png'):
                     (screenshot_dir/(label+'-'+scene+suffix)).unlink(missing_ok=True)
-with socket.socket() as sock:assert sock.connect_ex(('127.0.0.1',25577))!=0,'Test port busy'
+with socket.socket() as sock:sock.bind(('0.0.0.0',PORT))
 main=SERVER/'mods/govnoshevanie2-0.1.0.jar';previous=main.read_bytes()
 disabled=['skinrestorer','lss']
 for path in (SERVER/'mods').glob('*.jar'):
@@ -122,7 +125,7 @@ try:
         server_properties=['-Dgv2.newBeamMaterials=true'] if new_materials else ['-Dgv2.sensorBeamMaterial=true'] if sensor else ['-Dgv2.linkPerspective=true'] if link_perspective else []
         if hell_tower:server_properties.append('-Dgv2.hellTowerRender=true')
         if squirtularity_item:server_properties.append('-Dgv2.squirtularityItem=true')
-        server=subprocess.Popen([str(JAVA/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2',*server_properties,'-Dgv2.bloomWork='+str(WORK),'-Dfabric.addMods='+str(server_probe),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','nogui'],cwd=SERVER,stdin=subprocess.PIPE,stdout=log,stderr=subprocess.STDOUT,creationflags=0x00004000)
+        server=subprocess.Popen([str(JAVA/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2',*server_properties,'-Dgv2.bloomWork='+str(WORK),'-Dfabric.addMods='+str(server_probe),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','--port',str(PORT),'nogui'],cwd=SERVER,stdin=subprocess.PIPE,stdout=log,stderr=subprocess.STDOUT,creationflags=0x00004000)
         for _ in range(120):
             if server.poll() is not None:raise RuntimeError('Test server exited')
             if 'Done (' in (WORK/'regression-server.log').read_text(encoding='utf-8',errors='replace'):break
@@ -141,7 +144,7 @@ print('World and Ledger saved; no test server remains.')
 if link_perspective:
     from PIL import Image
     distances=(4,16,64,128)
-    expected_scenes={f'perspective-{color}-{distance}' for color in ('red','yellow') for distance in distances}
+    expected_scenes={f'perspective-{color}-{distance}' for color in ('red','yellow','green') for distance in distances}
     if not expected_scenes.issubset(result):raise AssertionError(f'missing link perspective client scenes: {expected_scenes-set(result)}')
     scene_widths={}
     material_mismatches={}
@@ -150,7 +153,7 @@ if link_perspective:
     halo_deltas={}
     shots=WORK/'game/screenshots'
     scale=None
-    for color,code in (('red',1),('yellow',3)):
+    for color,code in (('red',1),('yellow',3),('green',44)):
         for distance in distances:
             scene=f'perspective-{color}-{distance}'
             image=Image.open(shots/(label+'-'+scene+'-raw.png')).convert('RGB')
@@ -163,13 +166,17 @@ if link_perspective:
             excluded=round(12*scale)
             samples=0;energy=0.0;peak=0;wrong=0
             halo_pixels=0;halo_luma_delta=0
-            for x in range(width):
+            # Native GUI vignette is applied after end-of-frame composition.
+            # Measure the central 360 columns (at 960px), where the raw marker
+            # bytes remain intact; peripheral screenshot colors are vignetted.
+            half_span=round(180*scale)
+            for x in range(max(0,center_x-half_span),min(width,center_x+half_span)):
                 if abs(x-center_x)<=excluded:continue
                 samples+=1
                 for y in range(y0,y1):
                     r,g,b=image.getpixel((x,y))
                     cr,cg,cb=composite.getpixel((x,y))
-                    if r==254 and g in (1,3):
+                    if r in (253,254) and g in (1,3,44):
                         if g!=code:wrong+=1
                         else:
                             energy+=b/255.0
@@ -190,26 +197,22 @@ if link_perspective:
             if scene_widths[scene]<=0:raise AssertionError(f'no encoded {color} core at {distance}: {scene_widths[scene]}')
             if wrong:raise AssertionError(f'wrong beam material signature in {scene}: {wrong} pixels')
             if halo_pixels==0:raise AssertionError(f'no composite halo above raw core in {scene}')
-    ratios={
-        'red_4_over_16':scene_widths['perspective-red-4']/scene_widths['perspective-red-16'],
-        'red_16_over_64':scene_widths['perspective-red-16']/scene_widths['perspective-red-64'],
-        'red_64_over_128':scene_widths['perspective-red-64']/scene_widths['perspective-red-128'],
-        'yellow_4_over_16':scene_widths['perspective-yellow-4']/scene_widths['perspective-yellow-16'],
-        'yellow_16_over_64':scene_widths['perspective-yellow-16']/scene_widths['perspective-yellow-64'],
-        'yellow_64_over_128':scene_widths['perspective-yellow-64']/scene_widths['perspective-yellow-128'],
-    }
-    for color in ('red','yellow'):
-        if ratios[f'{color}_4_over_16']<=2.0:raise AssertionError(f'{color} core does not fall off perspectively from 4 to 16: {ratios}')
-        if ratios[f'{color}_16_over_64']<=2.0:raise AssertionError(f'{color} core does not fall off perspectively from 16 to 64: {ratios}')
-        if ratios[f'{color}_64_over_128']<=1.2:raise AssertionError(f'{color} core does not fall off perspectively from 64 to 128: {ratios}')
+    ratios={}
+    for color in ('red','yellow','green'):
+        for near,far,minimum in ((4,16,2.0),(16,64,2.0),(64,128,1.2)):
+            key=f'{color}_{near}_over_{far}'
+            ratios[key]=scene_widths[f'perspective-{color}-{near}']/scene_widths[f'perspective-{color}-{far}']
+            if ratios[key]<=minimum:raise AssertionError(f'{color} core does not fall off perspectively: {key}={ratios[key]}')
+    parity={str(distance):abs(scene_widths[f'perspective-red-{distance}']-scene_widths[f'perspective-green-{distance}']) for distance in distances}
+    if max(parity.values())>0.005:raise AssertionError(f'barrel/exchanger physical profile mismatch: {parity}')
     frames=[]
-    for scene in ('perspective-red-4','perspective-yellow-128'):
+    for scene in ('perspective-red-4','perspective-green-4','perspective-yellow-128','perspective-green-128'):
         name=label+'-'+scene+'.png'
         destination=ROOT/'validation'/('laser-bloom-'+label+'-'+scene+'.png')
         shutil.copyfile(shots/name,destination);frames.append(destination.relative_to(ROOT).as_posix())
     import hashlib
     report={'status':'PASS','mode':'link_perspective','renderer':'vanilla' if '--vanilla-renderer' in sys.argv else 'Sodium + Nvidium' if '--nvidium' in sys.argv else 'Sodium 0.9.2',
-            'core_width_mean_energy_pixels':scene_widths,'distance_ratios':ratios,'peak_blue_intensity':peaks,
+            'core_width_mean_energy_pixels':scene_widths,'distance_ratios':ratios,'red_green_profile_absolute_error':parity,'peak_blue_intensity':peaks,
             'sample_columns':sample_columns,'composite_halo_vs_raw':halo_deltas,
             'material_mismatch_pixels':material_mismatches,'frames':frames,'client':result,'world_and_ledger_saved':True,
             'tested_mod_sha256':hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()}

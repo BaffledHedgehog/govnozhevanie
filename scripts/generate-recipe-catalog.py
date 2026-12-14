@@ -272,7 +272,7 @@ def generate():
     if orb_recipes:
         item = "serenotenous_orb"
         result[OUT / "living_serenotenous_crystal.json"] = encoded({
-            "parent": f"{NS}:recipe_catalog/reacting_spyglass",
+            "parent": f"{NS}:recipe_catalog/{parent_for('living_serenotenous_crystal')}",
             "display": {"icon": {"id": f"{NS}:{item}"},
                         "title": {"translate": translation(f"{NS}:{item}", blocks, vanilla_language, custom_language)},
                         "description": {"translate": "advancements.govnoshevanie2.recipe_catalog.unlock.obtain",

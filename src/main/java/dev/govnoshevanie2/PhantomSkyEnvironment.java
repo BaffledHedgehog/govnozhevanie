@@ -20,7 +20,7 @@ import java.util.Map;
 
 /** Read-only native sky evaluation; its second clock is exactly 12000 ticks ahead. */
 final class PhantomSkyEnvironment {
-    static final int BYTES = 48;
+    static final int BYTES = 83;
     private static final Map<ServerLevel, Views> VIEWS = new IdentityHashMap<>();
     private PhantomSkyEnvironment() {}
 
@@ -35,11 +35,19 @@ final class PhantomSkyEnvironment {
         boolean local = player.level() == level;
         sample(local ? views.current : views.constantCurrent, eye, bytes, 0);
         sample(local ? views.opposite : views.constantOpposite, eye, bytes, 20);
+        sampleClouds(local ? views.current : views.constantCurrent, eye, bytes, 48);
+        sampleClouds(local ? views.opposite : views.constantOpposite, eye, bytes, 56);
+        fixedPosition(eye.x, bytes, 64);
+        fixedPosition(eye.y, bytes, 68);
+        fixedPosition(eye.z, bytes, 72);
+        long cloudTicks = Math.floorMod(level.getGameTime(), 1L << 48);
+        for (int i = 0; i < 6; i++) bytes[76 + i] = (int) (cloudTicks >>> (40 - i * 8)) & 255;
         bytes[40] = unit(1 - level.getRainLevel(1));
         bytes[41] = Math.clamp(Math.min(player.clientInformation().viewDistance(), level.getServer().getPlayerList().getViewDistance()), 2, 255);
         bytes[42] = unit(level.getThunderLevel(1));
         bytes[43] = player.getEyeY() < level.getSeaLevel() ? 1 : 0;
         bytes[47] = 179;
+        bytes[82] = 194;
         return bytes;
     }
 
@@ -56,6 +64,29 @@ final class PhantomSkyEnvironment {
         int fog = (int) Math.clamp(Math.round(environment.getValue(EnvironmentAttributes.SKY_FOG_END_DISTANCE, eye)), 1, 65535);
         bytes[start + 17] = fog >>> 8; bytes[start + 18] = fog & 255;
         bytes[start + 19] = environment.getValue(EnvironmentAttributes.MOON_PHASE, eye).index();
+    }
+
+    private static void sampleClouds(EnvironmentAttributeSystem environment, Vec3 eye, int[] bytes, int start) {
+        Vector4fc color = environment.getValue(EnvironmentAttributes.CLOUD_COLOR, eye);
+        bytes[start] = unit(color.x()); bytes[start + 1] = unit(color.y());
+        bytes[start + 2] = unit(color.z()); bytes[start + 3] = unit(color.w());
+        shortFixed(environment.getValue(EnvironmentAttributes.CLOUD_HEIGHT, eye), bytes, start + 4);
+        int fog = (int) Math.clamp(Math.round(environment.getValue(EnvironmentAttributes.CLOUD_FOG_END_DISTANCE, eye)), 0, 65535);
+        bytes[start + 6] = fog >>> 8; bytes[start + 7] = fog & 255;
+    }
+
+    private static void shortFixed(float value, int[] bytes, int start) {
+        int encoded = (short) Math.clamp(Math.round(value * 16.0f), Short.MIN_VALUE, Short.MAX_VALUE);
+        bytes[start] = encoded >>> 8 & 255;
+        bytes[start + 1] = encoded & 255;
+    }
+
+    private static void fixedPosition(double value, int[] bytes, int start) {
+        int encoded = (int) Math.round(value * 16.0);
+        bytes[start] = encoded >>> 24 & 255;
+        bytes[start + 1] = encoded >>> 16 & 255;
+        bytes[start + 2] = encoded >>> 8 & 255;
+        bytes[start + 3] = encoded & 255;
     }
 
     private static int unit(float value) { return Math.clamp(Math.round(value * 255), 0, 255); }

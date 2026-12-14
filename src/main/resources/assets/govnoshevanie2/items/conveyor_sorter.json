@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "govnoshevanie2:block/conveyor_router"
+    "model": "govnoshevanie2:block/conveyor_sorter"
   }
 }

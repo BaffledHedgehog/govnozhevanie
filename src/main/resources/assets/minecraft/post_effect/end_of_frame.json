@@ -2,7 +2,7 @@
   "targets": {
     "gv2_phantom_state": {
       "width": 40,
-      "height": 1
+      "height": 2
     },
     "gv2_phantom_sky_scene": {},
     "gv2_laser_bloom_source": {
@@ -90,6 +90,13 @@
           "location": "govnoshevanie2:native_end_sky",
           "width": 128,
           "height": 128,
+          "bilinear": false
+        },
+        {
+          "sampler_name": "Clouds",
+          "location": "govnoshevanie2:native_clouds",
+          "width": 256,
+          "height": 256,
           "bilinear": false
         }
       ],

@@ -1,0 +1,160 @@
+{
+  "passed": true,
+  "renderer": "Nvidium",
+  "scenario": {
+    "label": "packet116-rain-nv",
+    "rain": true,
+    "night_vision": true
+  },
+  "tested_mod_sha256": "42108de54784a4411a4ea8d7a708754deae4a38cb5cd9809f595a578cf4fa150",
+  "tested_pack_sha256": "ee73650457a75e3b40801901b1ac989cdd855bb338595a62467ec8ad3977c656",
+  "world_and_player_restored": true,
+  "server_fixture": {
+    "passed": true,
+    "native_sun_mining": true,
+    "native_moon_mining": true,
+    "sun_durability": 1,
+    "moon_durability": 2,
+    "sun_return_at_night": true,
+    "moon_return_next_day": true,
+    "forced_chunks_restored": true,
+    "world_and_player_restored": true,
+    "client": {
+      "passed": true,
+      "native_attack_ticks_sun": 118,
+      "native_attack_ticks_moon": 107,
+      "sun_durability": 1,
+      "moon_durability": 2,
+      "proxy_seen_as_level_zero_light": true,
+      "ordinary_stone_hit_sounds_during_short_hold": 5,
+      "ordinary_stone_hit_sounds_by_hold_tick_8": 2,
+      "ordinary_stone_hit_sounds_by_hold_tick_16": 4,
+      "ordinary_stone_hit_sounds_after_release_grace": 5,
+      "ordinary_stone_hit_sounds_after_release": 5,
+      "phantom_short_hold_server_mining_ticks": 8,
+      "phantom_short_hold_sound_count": 3,
+      "phantom_short_hold_native_cadence_matched": true,
+      "native_short_click_tested": true,
+      "native_short_hold_release_tested": true,
+      "sky_resources_loaded": true,
+      "framebuffer_captures": [
+        "phantom-sky-marker-safety.png",
+        "phantom-sun-before.png",
+        "phantom-sun-during.png",
+        "phantom-sun-after.png",
+        "phantom-sun-return-night.png",
+        "phantom-moon-before.png",
+        "phantom-moon-start.png",
+        "phantom-moon-during.png",
+        "phantom-moon-after.png",
+        "phantom-moon-return-day.png"
+      ]
+    },
+    "scenario": {
+      "night_vision": true,
+      "rain": true,
+      "label": "packet116-rain-nv"
+    }
+  },
+  "vanilla_client": {
+    "passed": true,
+    "native_attack_ticks_sun": 118,
+    "native_attack_ticks_moon": 107,
+    "sun_durability": 1,
+    "moon_durability": 2,
+    "proxy_seen_as_level_zero_light": true,
+    "ordinary_stone_hit_sounds_during_short_hold": 5,
+    "ordinary_stone_hit_sounds_by_hold_tick_8": 2,
+    "ordinary_stone_hit_sounds_by_hold_tick_16": 4,
+    "ordinary_stone_hit_sounds_after_release_grace": 5,
+    "ordinary_stone_hit_sounds_after_release": 5,
+    "phantom_short_hold_server_mining_ticks": 8,
+    "phantom_short_hold_sound_count": 3,
+    "phantom_short_hold_native_cadence_matched": true,
+    "native_short_click_tested": true,
+    "native_short_hold_release_tested": true,
+    "sky_resources_loaded": true,
+    "framebuffer_captures": [
+      "phantom-sky-marker-safety.png",
+      "phantom-sun-before.png",
+      "phantom-sun-during.png",
+      "phantom-sun-after.png",
+      "phantom-sun-return-night.png",
+      "phantom-moon-before.png",
+      "phantom-moon-start.png",
+      "phantom-moon-during.png",
+      "phantom-moon-after.png",
+      "phantom-moon-return-day.png"
+    ]
+  },
+  "framebuffer_screenshots": {
+    "phantom-data-row-before.png": "nvidium-phantom-data-row-before.png",
+    "phantom-data-row-after.png": "nvidium-phantom-data-row-after.png",
+    "phantom-sky-marker-safety.png": "nvidium-phantom-sky-marker-safety.png",
+    "phantom-sun-before.png": "nvidium-phantom-sun-before.png",
+    "phantom-sun-during.png": "nvidium-phantom-sun-during.png",
+    "phantom-sun-mining-before.png": "nvidium-phantom-sun-mining-before.png",
+    "phantom-sun-mining-after.png": "nvidium-phantom-sun-mining-after.png",
+    "phantom-sun-after.png": "nvidium-phantom-sun-after.png",
+    "phantom-sun-return-night.png": "nvidium-phantom-sun-return-night.png",
+    "phantom-moon-before.png": "nvidium-phantom-moon-before.png",
+    "phantom-moon-start.png": "nvidium-phantom-moon-start.png",
+    "phantom-moon-during.png": "nvidium-phantom-moon-during.png",
+    "phantom-moon-after.png": "nvidium-phantom-moon-after.png",
+    "phantom-moon-return-day.png": "nvidium-phantom-moon-return-day.png"
+  },
+  "celestial_framebuffer_visibility": {
+    "sun": {
+      "before": 0,
+      "after": 0,
+      "threshold": 225
+    },
+    "moon": {
+      "before": 13,
+      "after": 7,
+      "threshold": 67
+    }
+  },
+  "weather_hidden_body_white_pixels": {
+    "sun": {
+      "before": 0,
+      "during": 0,
+      "after": 0
+    },
+    "moon": {
+      "before": 0,
+      "during": 0,
+      "after": 0
+    }
+  },
+  "unrelated_scene_preservation": {
+    "checked_pixels": 492771,
+    "changed_pixels": 0
+  },
+  "sun_crack_white_pixels_before_during": [
+    0,
+    0
+  ],
+  "sun_private_outline_dark_pixels": 0,
+  "moon_mining_orientation_centroids": {},
+  "moon_mining_orientation_shift_pixels": 0.0,
+  "moon_high_contrast_crack_pixels": 0,
+  "compact_shader_data": {
+    "framebuffer_size": [
+      960,
+      540
+    ],
+    "physical_rows": 1,
+    "reserved_pixels": 348,
+    "packet_copies": 3,
+    "copy_offsets": [
+      0,
+      480,
+      844
+    ],
+    "verified_control_pixels": 7,
+    "verified_environment_pixels": 83,
+    "outline_depth_pixels": 8,
+    "visible_data_pixels_after_post": 0
+  }
+}

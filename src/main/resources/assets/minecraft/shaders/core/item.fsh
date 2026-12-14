@@ -95,9 +95,8 @@ void main() {
     float widthCodeMax = float(max(laserParameters.g, laserParameters.b));
     vec2 endpointWidths = exp2((vec2(laserParameters.gb) - widthCodeMax) / 16.0);
     float planeWidth = encodedBeam ? mix(endpointWidths.x, endpointWidths.y, clamp(laserPlaneCoord.x, 0.0, 1.0)) : 1.0;
-    bool perspectiveLink = laserParameters.r == 251 || laserParameters.r == 249;
+    bool perspectiveLink = laserParameters.r == 251 || laserParameters.r == 249 || laserParameters.r == 252;
     if (perspectiveLink) planeWidth = exp2(float(laserParameters.g - laserParameters.b) / 16.0);
-    if (laserParameters.r == 252) planeWidth *= 0.25;
     float beamAcross = laserPlaneCoord.y / max(planeWidth, 0.00001);
     // Evaluate the analytic profile's derivative before material-dependent control flow.
     float beamFootprint = fwidth(beamAcross);
@@ -175,10 +174,9 @@ void main() {
     }
     float laserCore = 0.0;
     if (exchangerLaser || minerLaser || absorptionLaser || yellowLaser || linkedBarrelLaser || phantomMinerLaser || dimensionalSensorLaser) {
-        // The narrow barrel profile needs the widened proxy's coverage for
-        // derivative antialiasing; clipping it to its subpixel physical width
-        // first creates dashed lines under oblique views.
-        if (!linkedBarrelLaser && !perspectiveLink && abs(beamAcross) > 1.0) discard;
+        // Link materials share the same analytic physical-width profile and
+        // retain proxy coverage for subpixel antialiasing at oblique angles.
+        if (!perspectiveLink && abs(beamAcross) > 1.0) discard;
         // A single, shader-drawn centerline. No radial pattern lives in the texture.
         float inner = max(0.12, beamFootprint * 0.55);
         float outer = max(0.32, inner + beamFootprint * 0.35);
@@ -310,8 +308,7 @@ void main() {
             // Thin beams can minify between texels, so retain every nonzero
             // private core sample and carry its radial strength into bloom.
             float coreStrength = max(max(color.rgb.r, color.rgb.g), color.rgb.b) * laserCore;
-            if (linkedBarrelLaser) coreStrength = laserCore;
-            else if (phantomMinerLaser) coreStrength = laserCore * 0.08;
+            if (phantomMinerLaser) coreStrength = laserCore * 0.08;
             // A rounded zero would cease to be a valid bloom marker and expose
             // the packed red/material bytes as visible red dots at faint edges.
             if (phantomMinerLaser && coreStrength < 0.5 / 255.0) discard;

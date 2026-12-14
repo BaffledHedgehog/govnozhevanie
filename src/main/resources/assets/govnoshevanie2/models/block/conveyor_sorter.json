@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "govnoshevanie2:block/conveyor_sorter_side",
+    "top": "govnoshevanie2:block/conveyor_sorter_top",
+    "bottom": "govnoshevanie2:block/conveyor_sorter_bottom"
+  }
+}

@@ -241,10 +241,10 @@ public final class Content {
     public static final Block CONVEYOR_ROUTER = block("conveyor_router", p -> new TexturedBlock(p, "conveyor_router"));
     public static final Item CONVEYOR_ROUTER_ITEM = blockItem("conveyor_router", CONVEYOR_ROUTER,
             "block.govnoshevanie2.conveyor_router.description", "block.govnoshevanie2.conveyor_router.description.2");
-    public static final Block CONVEYOR_SORTER = block("conveyor_sorter", p -> new ConveyorSorterBlock(p, "conveyor_router", false));
+    public static final Block CONVEYOR_SORTER = block("conveyor_sorter", p -> new ConveyorSorterBlock(p, "conveyor_sorter", false));
     public static final Item CONVEYOR_SORTER_ITEM = blockItem("conveyor_sorter", CONVEYOR_SORTER,
             "block.govnoshevanie2.conveyor_sorter.description", "block.govnoshevanie2.conveyor_sorter.description.2");
-    public static final Block INVERTED_CONVEYOR_SORTER = block("inverted_conveyor_sorter", p -> new ConveyorSorterBlock(p, "conveyor_router", true));
+    public static final Block INVERTED_CONVEYOR_SORTER = block("inverted_conveyor_sorter", p -> new ConveyorSorterBlock(p, "inverted_conveyor_sorter", true));
     public static final Item INVERTED_CONVEYOR_SORTER_ITEM = blockItem("inverted_conveyor_sorter", INVERTED_CONVEYOR_SORTER,
             "block.govnoshevanie2.inverted_conveyor_sorter.description", "block.govnoshevanie2.inverted_conveyor_sorter.description.2");
     public static final Block DIMENSIONAL_VULNERABILITY_SENSOR = block("dimensional_vulnerability_sensor", p ->
@@ -373,7 +373,10 @@ public final class Content {
         });
     }
     public static Component description(String translationKey) {
-        return Component.translatable(translationKey)
+        return description(translationKey, new Object[0]);
+    }
+    public static Component description(String translationKey, Object... arguments) {
+        return Component.translatable(translationKey, arguments)
                 .withStyle(style -> style.withColor(ChatFormatting.AQUA).withItalic(false));
     }
     private static Item.Properties described(Item.Properties properties, String name) {

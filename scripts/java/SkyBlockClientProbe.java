@@ -3,6 +3,7 @@ import com.google.gson.JsonParser;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.CloudStatus;
 import net.minecraft.resources.Identifier;
 import dev.govnoshevanie2.probe.OrdinarySkyFrameCapture;
 import dev.govnoshevanie2.probe.SkyBlockClientState;
@@ -19,6 +20,7 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
     private static final Path WORK = Path.of(System.getProperty("gv2.skyBlockWork"));
     private static final boolean SHIELD_TEST = Boolean.getBoolean("gv2.skyBlockShield");
     private static final boolean MAP_TEST = Boolean.getBoolean("gv2.skyBlockMap");
+    private static final boolean CLOUDS_TEST = Boolean.getBoolean("gv2.skyBlockClouds");
     private static final boolean ANGULAR_TEST = SHIELD_TEST || MAP_TEST;
     private static final int ANGLE_COUNT = 24;
     private static final List<String> captures = new ArrayList<>();
@@ -32,6 +34,8 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
     private float fixtureYaw, fixturePitch;
     private boolean fixturePoseSaved;
     private Identifier savedGraph;
+    private CloudStatus savedCloudStatus;
+    private boolean cloudStatusSet;
 
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
@@ -42,8 +46,14 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
         minecraft = client;
         if (finished) return;
         try {
+            if (CLOUDS_TEST && !cloudStatusSet) {
+                savedCloudStatus = client.options.cloudStatus().get();
+                client.options.cloudStatus().set(CloudStatus.FANCY);
+                cloudStatusSet = true;
+            }
             if (++age > 2400) throw new AssertionError("client timeout phase=" + phase);
             if (client.player == null || client.level == null) return;
+            if (client.gui.overlay() != null) return;
             // The first client ticks can precede extraction of the new camera
             // after login/teleport. Never record old spawn coordinates or FOV=0
             // as metadata for a later framebuffer capture.
@@ -67,6 +77,11 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                 savedGraph = net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT;
             }
             if (phase.equals("waiting")) return;
+            if (phase.equals("cloud_warmup") || phase.equals("cloud_phase_warmup")) {
+                if (++settleTicks == 40) writeCommand(phase.equals("cloud_warmup")
+                        ? "cloud_warmup_done" : "cloud_phase_ready");
+                return;
+            }
             if (phase.equals("night_angles")) {
                 if (capturePending) {
                     if (OrdinarySkyFrameCapture.complete()) {
@@ -136,7 +151,7 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                 if (!capturePending && Files.exists(WORK.resolve("server-result.json"))) {
                     JsonObject result = JsonParser.parseString(Files.readString(WORK.resolve("server-result.json"))).getAsJsonObject();
                     if (!result.get("passed").getAsBoolean()) throw new AssertionError("server fixture failed: " + result);
-                    client.stop(); finished = true;
+                    restoreCloudStatus(client); client.stop(); finished = true;
                     return;
                 }
                 if (capturePending) {
@@ -145,13 +160,15 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                         capturePending = false;
                         net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT = savedGraph;
                         JsonObject report = new JsonObject();
-                        report.addProperty("passed", captures.size() == 23 + (ANGULAR_TEST ? ANGLE_COUNT * 2 : 0));
+                        report.addProperty("passed", captures.size() == (CLOUDS_TEST ? 23 : 25) + (ANGULAR_TEST ? ANGLE_COUNT * 2 : 0)
+                                && (!CLOUDS_TEST || client.options.cloudStatus().get() == CloudStatus.FANCY));
                         report.addProperty("native_end_reference_frame", captures.contains("sky-reference-end.png"));
                         report.addProperty("moving_orbit_frames", 16);
                         report.addProperty("shield_angle_frames", SHIELD_TEST ? ANGLE_COUNT : 0);
                         report.addProperty("map_angle_frames", MAP_TEST ? ANGLE_COUNT : 0);
                         report.addProperty("offhand_shield_active", SHIELD_TEST);
                         report.addProperty("filled_map_mainhand", MAP_TEST);
+                        report.addProperty("cloud_status_fancy", !CLOUDS_TEST || client.options.cloudStatus().get() == CloudStatus.FANCY);
                         report.addProperty("ordinary_reference_pairs", 2);
                         report.addProperty("ordinary_reference_is_pack_vs_native", true);
                         report.addProperty("paired_clock_frames", true);
@@ -177,10 +194,35 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                 }
                 return;
             }
+            if (phase.equals("nether_day") || phase.equals("nether_night")) {
+                String stem = phase.equals("nether_day") ? "nether-day" : "nether-night";
+                if (capturePending) {
+                    if (OrdinarySkyFrameCapture.complete()) {
+                        captures.add(stem + ".png");
+                        capturePending = false;
+                        net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT = savedGraph;
+                        writeCommand(phase + "_done");
+                    }
+                    return;
+                }
+                if (stage == 0) {
+                    net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT = savedGraph;
+                    setStaticView(client, fixturePoseSaved ? fixtureYaw : savedYaw,
+                            fixturePoseSaved ? fixturePitch : savedPitch);
+                    stage = 1;
+                    settleTicks = 0;
+                    return;
+                }
+                if (++settleTicks >= 5) {
+                    begin(stem + ".png");
+                    capturePending = true;
+                }
+                return;
+            }
             if (Files.exists(WORK.resolve("server-result.json"))) {
                 JsonObject result = JsonParser.parseString(Files.readString(WORK.resolve("server-result.json"))).getAsJsonObject();
                 if (!result.get("passed").getAsBoolean()) throw new AssertionError("server fixture failed: " + result);
-                client.stop(); finished = true;
+                restoreCloudStatus(client); client.stop(); finished = true;
             }
         } catch (Throwable failure) { fail(client, failure); }
     }
@@ -188,6 +230,12 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
     private String referenceName() {
         return phase.equals("reference_day") ? "sky-reference-day.png" : phase.equals("reference_night")
                 ? "sky-reference-night.png" : "sky-reference-end.png";
+    }
+    private void restoreCloudStatus(Minecraft client) {
+        if (cloudStatusSet) {
+            client.options.cloudStatus().set(savedCloudStatus);
+            cloudStatusSet = false;
+        }
     }
     private void setStaticView(Minecraft client, float yaw, float pitch) {
         client.player.setYRot(yaw);
@@ -224,13 +272,14 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
         Files.writeString(temp, value);
         Files.move(temp, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
     }
-    private static void fail(Minecraft client, Throwable failure) {
+    private void fail(Minecraft client, Throwable failure) {
         try {
             JsonObject result = new JsonObject(); result.addProperty("passed", false);
             result.addProperty("reason", failure.toString());
             writeAtomically(WORK.resolve("client-result.json"), result.toString());
             writeAtomically(WORK.resolve("command.txt"), "fail");
         } catch (Exception ignored) {}
+        restoreCloudStatus(client);
         System.err.println("[sky-block-client] failed: " + failure);
         client.stop();
     }

@@ -19,6 +19,7 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.GameType;
@@ -94,6 +95,9 @@ public final class AnvilRecipeProbe implements ModInitializer {
         rename.setItemName("New");
         check("rename_free_at_level_zero", rename.getSlot(2).hasItem()
                 && price(rename) == 0 && AnvilExperience.canPay(player, price(rename)), "rename output/price");
+        check("free_rename_native_cost_zero_with_exact_tooltip", rename.getCost() == 0
+                && hasPriceTooltip(rename.getSlot(2).getItem(), 0), "native=" + rename.getCost()
+                + ",tooltip=" + rename.getSlot(2).getItem().get(DataComponents.LORE));
         rename.clicked(2, 0, ContainerInput.PICKUP, player);
         check("rename_taken_without_xp", player.experienceLevel == 0 && rename.getCarried().has(DataComponents.CUSTOM_NAME)
                 && rename.getCarried().get(DataComponents.CUSTOM_NAME).getString().equals("New"), "rename pickup");
@@ -152,16 +156,25 @@ public final class AnvilRecipeProbe implements ModInitializer {
 
         AnvilMenu expensive = menu(player);
         ItemStack costly = new ItemStack(Items.IRON_SWORD);
+        ItemLore costlyOriginalLore = costly.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
         costly.setDamageValue(100);
         costly.set(DataComponents.REPAIR_COST, 100);
         expensive.getSlot(0).set(costly);
         expensive.getSlot(1).set(new ItemStack(Items.IRON_INGOT));
         long expensivePrice = price(expensive);
         check("over_40_result_and_native_cost", expensive.getSlot(2).hasItem()
-                && expensivePrice > AnvilExperience.pointsAtLevel(40) && expensive.getCost() == 39,
+                && expensive.getCost() > 39 && expensivePrice == AnvilExperience.pointsAtLevel(expensive.getCost())
+                && hasPriceTooltip(expensive.getSlot(2).getItem(), expensivePrice),
                 "price=" + expensivePrice + ", clientCost=" + expensive.getCost());
         setXp(player, 0, 0);
         check("over_40_insufficient_rejected", !expensive.getSlot(2).mayPickup(player), "zero XP allowed");
+        expensive.clicked(2, 0, ContainerInput.PICKUP, player);
+        check("over_40_rejected_take_keeps_inputs_and_xp", expensive.getCarried().isEmpty()
+                && expensive.getSlot(0).getItem().is(Items.IRON_SWORD)
+                && expensive.getSlot(1).getItem().is(Items.IRON_INGOT)
+                && AnvilExperience.available(player) == 0,
+                "cursor=" + expensive.getCarried() + ",inputs=" + expensive.getSlot(0).getItem()
+                        + "/" + expensive.getSlot(1).getItem());
         setXp(player, 1000, 0);
         double beforeExpensivePayment = AnvilExperience.available(player);
         expensive.clicked(2, 0, ContainerInput.PICKUP, player);
@@ -172,8 +185,101 @@ public final class AnvilRecipeProbe implements ModInitializer {
                         && Math.abs(beforeExpensivePayment - AnvilExperience.available(player) - expensivePrice) < .01,
                 "price=" + expensivePrice + ", remaining=" + AnvilExperience.available(player)
                         + ", left=" + expensive.getSlot(0).getItem() + ", right=" + expensive.getSlot(1).getItem());
+        check("normal_take_does_not_persist_preview_lore",
+                expensive.getCarried().getOrDefault(DataComponents.LORE, ItemLore.EMPTY).equals(costlyOriginalLore),
+                "cursor lore=" + expensive.getCarried().get(DataComponents.LORE)
+                        + ",original=" + costlyOriginalLore);
         long once = price(expensive);
         check("price_stable_without_input_change", price(expensive) == once, "price changed");
+
+        ServerPlayer shiftPlayer = fake(level, "AnvilPreviewLoreShift");
+        shiftPlayer.initInventoryMenu();
+        setXp(shiftPlayer, 100, 0);
+        AnvilMenu shift = menu(shiftPlayer);
+        ItemStack shiftInput = new ItemStack(Items.IRON_SWORD);
+        shiftInput.setDamageValue(100);
+        shiftInput.set(DataComponents.REPAIR_COST, 41);
+        shift.getSlot(0).set(shiftInput);
+        shift.getSlot(1).set(new ItemStack(Items.IRON_INGOT));
+        check("shift_preview_has_exact_price", shift.getCost() > 39
+                && hasPriceTooltip(shift.getSlot(2).getItem(), price(shift)), "cost=" + shift.getCost());
+        shift.clicked(2, 0, ContainerInput.QUICK_MOVE, shiftPlayer);
+        int shiftedSwords = 0;
+        boolean shiftedLore = false;
+        for (int i = 0; i < shiftPlayer.getInventory().getContainerSize(); i++) {
+            ItemStack stack = shiftPlayer.getInventory().getItem(i);
+            if (stack.is(Items.IRON_SWORD)) {
+                shiftedSwords += stack.getCount();
+                shiftedLore |= hasAnyPriceTooltip(stack);
+            }
+        }
+        check("shift_take_no_lore_no_loss_or_duplicate", shiftedSwords == 1 && !shiftedLore
+                && shift.getSlot(0).getItem().isEmpty() && shift.getSlot(1).getItem().isEmpty(),
+                "swords=" + shiftedSwords + ",lore=" + shiftedLore + ",inputs="
+                        + shift.getSlot(0).getItem() + "/" + shift.getSlot(1).getItem());
+
+        var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var protection = enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.PROTECTION);
+        AnvilMenu helmets = menu(player);
+        ItemStack leftHelmet = new ItemStack(Items.NETHERITE_HELMET);
+        leftHelmet.enchant(protection, 1000);
+        MobGearEnchantments.markCrafted(leftHelmet);
+        ItemStack rightHelmet = new ItemStack(Items.NETHERITE_HELMET);
+        rightHelmet.enchant(protection, 1000);
+        MobGearEnchantments.markCrafted(rightHelmet);
+        helmets.getSlot(0).set(leftHelmet);
+        helmets.getSlot(1).set(rightHelmet);
+        setXp(player, 130, 0);
+        long helmetPrice = price(helmets);
+        double helmetBalance = AnvilExperience.available(player);
+        check("two_level_1000_helmets_compute_over_130_levels", helmets.getSlot(2).hasItem()
+                && helmets.getSlot(0).getItem().getCount() == 1 && helmets.getSlot(1).getItem().getCount() == 1
+                && helmets.getCost() > 130 && helmetPrice > helmetBalance
+                && hasPriceTooltip(helmets.getSlot(2).getItem(), helmetPrice),
+                "costLevels=" + helmets.getCost() + ",price=" + helmetPrice + ",balance=" + helmetBalance);
+        helmets.clicked(2, 0, ContainerInput.PICKUP, player);
+        check("level_130_unaffordable_helmets_reject_without_consumption", helmets.getCarried().isEmpty()
+                && helmets.getSlot(0).getItem().is(Items.NETHERITE_HELMET)
+                && helmets.getSlot(0).getItem().getCount() == 1
+                && helmets.getSlot(1).getItem().is(Items.NETHERITE_HELMET)
+                && helmets.getSlot(1).getItem().getCount() == 1
+                && AnvilExperience.available(player) == helmetBalance,
+                "cursor=" + helmets.getCarried() + ",inputs=" + helmets.getSlot(0).getItem()
+                        + "/" + helmets.getSlot(1).getItem() + ",xp=" + AnvilExperience.available(player));
+
+        ServerPlayer boundaryPlayer = fake(level, "AnvilShortCostBoundary");
+        boundaryPlayer.initInventoryMenu();
+        setXp(boundaryPlayer, 130, 0);
+        AnvilMenu boundary = menu(boundaryPlayer);
+        ItemStack boundaryInput = new ItemStack(Items.IRON_SWORD);
+        boundaryInput.setDamageValue(100);
+        boundaryInput.set(DataComponents.REPAIR_COST, 32_768);
+        boundary.getSlot(0).set(boundaryInput);
+        boundary.getSlot(1).set(new ItemStack(Items.IRON_INGOT));
+        long boundaryPrice = price(boundary);
+        double boundaryBalance = AnvilExperience.available(boundaryPlayer);
+        check("wire_cost_over_short_unaffordable_projects_zero", boundary.getCost() == 0
+                && boundary.getSlot(2).hasItem() && boundaryPrice > boundaryBalance
+                && hasPriceTooltip(boundary.getSlot(2).getItem(), boundaryPrice),
+                "wire=" + boundary.getCost() + ",price=" + boundaryPrice + ",balance=" + boundaryBalance);
+        boundary.clicked(2, 0, ContainerInput.PICKUP, boundaryPlayer);
+        check("wire_cost_over_short_unaffordable_take_is_rejected", boundary.getCarried().isEmpty()
+                && boundary.getSlot(0).getItem().getCount() == 1
+                && boundary.getSlot(1).getItem().getCount() == 1,
+                "cursor=" + boundary.getCarried() + ",inputs=" + boundary.getSlot(0).getItem()
+                        + "/" + boundary.getSlot(1).getItem());
+        setXp(boundaryPlayer, 32_770, 0);
+        boundary.broadcastChanges();
+        check("wire_cost_over_short_affordable_projects_max_short",
+                boundary.getCost() == Short.MAX_VALUE && boundary.getSlot(2).mayPickup(boundaryPlayer),
+                "wire=" + boundary.getCost() + ",nativePrice=" + boundaryPrice);
+        double boundaryBefore = AnvilExperience.available(boundaryPlayer);
+        boundary.clicked(2, 0, ContainerInput.PICKUP, boundaryPlayer);
+        check("wire_cost_projection_still_charges_full_point_price",
+                boundary.getCarried().is(Items.IRON_SWORD)
+                        && Math.abs(boundaryBefore - AnvilExperience.available(boundaryPlayer) - boundaryPrice) < .01,
+                "price=" + boundaryPrice + ",remaining=" + AnvilExperience.available(boundaryPlayer)
+                        + ",cursor=" + boundary.getCarried());
     }
 
     static String stackedInputChecks(ServerLevel level) {
@@ -352,6 +458,22 @@ public final class AnvilRecipeProbe implements ModInitializer {
     }
 
     private static long price(AnvilMenu menu) { return ((AnvilExperience.Menu) menu).experiencePrice(); }
+
+    private static boolean hasPriceTooltip(ItemStack stack, long price) {
+        if (stack.get(DataComponents.LORE) == null) return false;
+        return stack.get(DataComponents.LORE).lines().stream().anyMatch(line ->
+                line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents translated
+                        && translated.getKey().equals("text.govnoshevanie2.anvil.xp_cost")
+                        && translated.getArgs().length == 1
+                        && translated.getArgs()[0] instanceof Number value && value.longValue() == price);
+    }
+
+    private static boolean hasAnyPriceTooltip(ItemStack stack) {
+        if (stack.get(DataComponents.LORE) == null) return false;
+        return stack.get(DataComponents.LORE).lines().stream().anyMatch(line ->
+                line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents translated
+                        && translated.getKey().equals("text.govnoshevanie2.anvil.xp_cost"));
+    }
 
     private static void setXp(ServerPlayer player, int level, float progress) {
         player.experienceLevel = level;

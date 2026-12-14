@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.govnoshevanie2.AnvilExperience;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -30,6 +31,9 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
     @Shadow private boolean onlyRenaming;
     @Shadow private int repairItemCountCost;
     @Unique private long gv2$price;
+    @Unique private int gv2$nativeLevelCost;
+    @Unique private ItemLore gv2$originalLore;
+    @Unique private int gv2$resultCalculationDepth;
     @Unique private boolean gv2$takingRename;
     @Unique private int gv2$takingRepairCount;
 
@@ -40,6 +44,8 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
         super(type, id, inventory, access, definition);
     }
 
+    // Let native result calculation retain operations above 39; pointPrice restores
+    // the true native requirement to the synchronized DataSlot before the menu updates.
     @ModifyExpressionValue(method = "createResult", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/inventory/DataSlot;get()I"))
     private int gv2$noLevelLimit(int value) { return Math.min(value, 39); }
@@ -52,8 +58,16 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
 
     @Inject(method="createResult",at=@At("HEAD"))
     private void gv2$repairLegacyInputs(CallbackInfo ci) {
+        gv2$resultCalculationDepth++;
+        var oldPreview = getSlot(2).getItem();
+        if (!oldPreview.isEmpty()) restoreExperienceTooltip(oldPreview);
         dev.govnoshevanie2.LegacyLootEnchantments.repair(inputSlots.getItem(0));
         dev.govnoshevanie2.LegacyLootEnchantments.repair(inputSlots.getItem(1));
+    }
+
+    @Inject(method = "createResult", at = @At("RETURN"))
+    private void gv2$finishResultCalculation(CallbackInfo ci) {
+        gv2$resultCalculationDepth = Math.max(0, gv2$resultCalculationDepth - 1);
     }
 
     @WrapOperation(method="createResult",at=@At(value="INVOKE",target="Lnet/minecraft/world/item/enchantment/EnchantmentHelper;setEnchantments(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/enchantment/ItemEnchantments;)V"))
@@ -83,6 +97,9 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
 
     @Inject(method = "onTake", at = @At("HEAD"))
     private void gv2$rememberConsumption(Player player, net.minecraft.world.item.ItemStack result, CallbackInfo ci) {
+        restoreExperienceTooltip(result);
+        var preview = getSlot(2).getItem();
+        if (!preview.isEmpty()) restoreExperienceTooltip(preview);
         gv2$takingRename = onlyRenaming;
         gv2$takingRepairCount = repairItemCountCost;
     }
@@ -112,12 +129,50 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
         if (onlyRenaming && !output.isEmpty()) output.setCount(input.getCount());
         boolean rename = !Objects.equals(input.get(DataComponents.CUSTOM_NAME), output.get(DataComponents.CUSTOM_NAME));
         int levels = output.isEmpty() || onlyRenaming ? 0 : Math.max(0, cost.get() - (rename ? 1 : 0));
+        gv2$nativeLevelCost = levels;
         gv2$price = AnvilExperience.pointsAtLevel(levels);
-        // The client uses this synchronized property as a hard GUI lock at 40,
-        // even though the server accepts the operation and charges absolute XP.
-        // Keep the advertised amount below that UI-only threshold; gv2$price
-        // retains the full point cost and mayPickup remains the authority.
-        cost.set(Math.min(levels, 39));
+        // The native client permits result pickup when its level meets this value,
+        // even though it labels costs >= 40 as "Too Expensive". Keep the actual
+        // native level requirement synchronized so an unaffordable preview cannot
+        // be predicted and then rejected by the server's absolute-point check.
+        gv2$projectWireCost();
+        if (!output.isEmpty()) {
+            gv2$originalLore = output.get(DataComponents.LORE);
+            output.set(DataComponents.LORE, (gv2$originalLore == null ? ItemLore.EMPTY : gv2$originalLore)
+                    .withLineAdded(dev.govnoshevanie2.Content.description(
+                            "text.govnoshevanie2.anvil.xp_cost", gv2$price)));
+        } else {
+            gv2$originalLore = null;
+        }
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
+                && serverPlayer.containerMenu == this) {
+            // The final cost can equal DataSlot's remote default (zero), so normal
+            // change detection may send no update for a client-side native 1.
+            // This event-driven menu resync includes the finalized data and cursor.
+            broadcastFullState();
+        }
+    }
+
+    @Override public void broadcastChanges() {
+        if (gv2$resultCalculationDepth == 0) gv2$projectWireCost();
+        super.broadcastChanges();
+    }
+
+    @Unique
+    private void gv2$projectWireCost() {
+        if (!getSlot(2).hasItem()) {
+            if (cost.get() != 0) cost.set(0);
+            return;
+        }
+        int wireCost = gv2$nativeLevelCost;
+        if (wireCost > Short.MAX_VALUE) {
+            // Container data values are signed shorts on the wire. A payable offer
+            // can safely project to the maximum because affordability implies the
+            // player's level is at least the true native requirement; an unpayable
+            // offer uses zero to prevent local client prediction.
+            wireCost = AnvilExperience.canPay(player, gv2$price) ? Short.MAX_VALUE : 0;
+        }
+        if (cost.get() != wireCost) cost.set(wireCost);
     }
 
     @Inject(method = "mayPickup", at = @At("HEAD"), cancellable = true)
@@ -141,5 +196,18 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
     }
 
     @Override public long experiencePrice() { return gv2$price; }
+
+    @Override public void restoreExperienceTooltip(net.minecraft.world.item.ItemStack stack) {
+        if (gv2$originalLore == null) stack.remove(DataComponents.LORE);
+        else stack.set(DataComponents.LORE, gv2$originalLore);
+    }
+
+    @Override public void refreshExperienceTooltip(net.minecraft.world.item.ItemStack stack) {
+        restoreExperienceTooltip(stack);
+        var lore = stack.get(DataComponents.LORE);
+        stack.set(DataComponents.LORE, (lore == null ? ItemLore.EMPTY : lore)
+                .withLineAdded(dev.govnoshevanie2.Content.description(
+                        "text.govnoshevanie2.anvil.xp_cost", gv2$price)));
+    }
 
 }

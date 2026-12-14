@@ -45,18 +45,16 @@ void main() {
         && laser_scene_valid_id(id) && strength > 0.0;
     if (taggedSurface) {
         if (id == LASER_STAR_ID) scene.rgb = vec3(1.0, 35.0 / 255.0, 30.0 / 255.0) * strength;
-        else if (id == LASER_RED_ID || id == LASER_YELLOW_ID) {
+        else if (id == LASER_RED_ID || id == LASER_YELLOW_ID || id == LASER_LINKED_BARREL_ID) {
             // Strength is the physical core's pixel coverage, not the hue of
             // an opaque ribbon. A subpixel sample must fade into its underlay;
-            // forcing red/yellow to full brightness made distant diagonals
+            // forcing link samples to full brightness made distant diagonals
             // shimmer and appear wider than their actual energy profile.
             scene.rgb = strength >= 1.0 ? vec3(1.0)
                 : mix(linkUnderlay(pixel, texelFetch(DepthSampler, pixel, 0).r), vec3(1.0), strength);
         }
         else if (id == LASER_CYAN_ID)
             scene.rgb = mix(vec3(15.0 / 255.0, 225.0 / 255.0, 1.0), vec3(1.0), strength);
-        else if (id == LASER_LINKED_BARREL_ID)
-            scene.rgb = mix(vec3(38.0 / 255.0, 1.0, 72.0 / 255.0), vec3(1.0), strength);
         else if (id == LASER_DIMENSIONAL_SENSOR_ID) scene.rgb = vec3(0.0);
         else if (id == LASER_PHANTOM_MINER_ID) {
             // The marker replaced this pixel's original scene color. Rebuild a

@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "graphics": "NVIDIA GeForce RTX 4080 SUPER",
+  "renderer_variants": [
+    "vanilla",
+    "Sodium 0.9.2+mc26.3",
+    "Nvidium"
+  ],
+  "tested_artifact_sha256": "42108de54784a4411a4ea8d7a708754deae4a38cb5cd9809f595a578cf4fa150",
+  "checks": [
+    "centered native controller emits the same marker in all four reserved pixels",
+    "uniform sprite has one shader-drawn core; the outer ribbon does not hide the scene",
+    "private model tints reject ordinary RGB lookalikes and admit each beam material",
+    "ordinary low-alpha IDs survive; ordinary alpha-254 RGB is unmarked",
+    "orange ray fractional five-tick fade, including clock rollover",
+    "academy warning sphere preserves orange RGB and 20% opacity",
+    "real private ore marker PNG is hidden in item rendering and emits the lilac outline mask",
+    "miner laser adds no team-outline marker; ordinary lime outlines and phase filtering remain intact",
+    "ordinary semitransparent alpha-251 item keeps its original pixels",
+    "controller gates lilac team-outline fill; normal outline keeps its existing bloom composite",
+    "active-only private ore mask remains lilac without relying on the controller gate",
+    "scope overlay preserves same-pixel scene color and point-samples native PNG in landscape and portrait",
+    "ordinary terrain alpha cannot activate the scope spiral while idle",
+    "phase history and clock helpers passed 1x1 GPU readback cases",
+    "laser bloom GPU marker palette, legacy alpha negatives, sky depth, and core/star restoration",
+    "physical-width oblique green core has no subpixel raster gaps",
+    "actual item.fsh private tints survive 7 native light normals/scales; 821 positive material reads and wrong-tint/edge negatives",
+    "Sodium 0.9.2+mc26.3 opaque terrain clears forged scene metadata alpha",
+    "123 GLSL program variants compiled and linked"
+  ]
+}
