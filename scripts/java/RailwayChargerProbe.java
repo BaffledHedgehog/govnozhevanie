@@ -20,6 +20,7 @@ import java.util.*;
 /** Native rail behavior plus a two-process saved, unloaded 5000-rail topology fixture. */
 public final class RailwayChargerProbe implements ModInitializer {
     private static final int START=1024, END=6024, Z=1024, Y=300;
+    private static final int GAP_START=4000, GAP_END=4015, GAP_CHUNK=GAP_START>>4;
     private static final BlockPos SOURCE=new BlockPos(START,Y,Z), FAR=new BlockPos(END,Y,Z);
     private final String run=System.getProperty("gv2.railwayPhase","prepare");
     private final Path report=Path.of(System.getProperty("gv2.edgeReport"));
@@ -139,10 +140,43 @@ public final class RailwayChargerProbe implements ModInitializer {
             }
             case 9 -> {
                 if(age<50)return;
-                require(power(FAR)&&RailwayCharging.charged(level,FAR),"5000 saved rail nodes propagate charge to real far endpoint");
+                var indexed=level.getDataStorage().computeIfAbsent(RailwayCharging.Data.TYPE);
+                var missingBefore=new ArrayList<Integer>();
+                for(int x=START;x<=END;x++)if(!indexed.nodes.containsKey(BlockPos.asLong(x,Y,Z)))missingBefore.add(x);
+                diagnostic=Map.of("missing_count",missingBefore.size(),"missing_first",missingBefore.stream().limit(24).toList(),"source",String.valueOf(indexed.nodes.get(SOURCE.asLong())),"far",String.valueOf(indexed.nodes.get(FAR.asLong())));
+                require(power(FAR)&&RailwayCharging.charged(level,FAR),"5000 saved rail nodes propagate charge to real far endpoint: "+diagnostic);
                 require(level.getChunkSource().getChunkNow(200,Z>>4)==null,"topology walk never loads middle chunks");
                 var data=level.getDataStorage().computeIfAbsent(RailwayCharging.Data.TYPE);
                 require(data.nodes.get(FAR.asLong()).charged(),"far rail's charged flag is saved");
+                // Reproduce extending a long existing route at its loaded far end.
+                // The old endpoint and charger remain separated by unloaded indexed chunks.
+                rail(FAR.east(),RailShape.EAST_WEST);
+                stage=14;age=0;
+            }
+            case 14 -> {
+                if(age<50)return;
+                var extension=FAR.east();
+                require(power(extension)&&RailwayCharging.charged(level,extension),
+                        "new powered rail appended beyond 5000 indexed nodes inherits charger power");
+                require(level.getChunkSource().getChunkNow(200,Z>>4)==null,
+                        "incremental endpoint extension never loads middle chunks");
+                put(extension,Blocks.AIR.defaultBlockState());
+                stage=15;age=0;
+            }
+            case 15 -> {
+                if(age<50)return;
+                var extension=FAR.east();
+                require(!level.getBlockState(extension).is(Blocks.POWERED_RAIL)
+                                && !RailwayCharging.charged(level,extension),
+                        "removing the appended endpoint clears only its special power");
+                var data=level.getDataStorage().computeIfAbsent(RailwayCharging.Data.TYPE);
+                for(int x=GAP_START;x<=GAP_END;x++){
+                    var gapRail=new BlockPos(x,Y,Z);
+                    require(level.getBlockState(gapRail).is(Blocks.POWERED_RAIL),"physical saved gap rail exists at "+x);
+                    require(data.nodes.remove(gapRail.asLong())!=null,"gap rail starts indexed before fixture removal at "+x);
+                }
+                data.setDirty();
+                checks.add("removed one physical saved chunk from the railway index before restart");
                 keepLong=true;finish(null);
             }
             case 10 -> {
@@ -165,8 +199,8 @@ public final class RailwayChargerProbe implements ModInitializer {
         }
     }
     private void buildLong(){
-        // Represents a formerly visited route: only the two endpoint chunks are resident.
-        force(START>>4,Z>>4);force(END>>4,Z>>4);
+        // Most route nodes are saved index entries; the middle fixture chunk is physical NBT.
+        force(START>>4,Z>>4);force(END>>4,Z>>4);force(GAP_CHUNK,Z>>4);
         if(level.getBlockState(SOURCE).is(Content.RAILWAY_CHARGER))cleanupLong(); // Interrupted previous fixture only.
         var data=level.getDataStorage().computeIfAbsent(RailwayCharging.Data.TYPE);
         for(int x=START;x<=END;x++)if(data.nodes.containsKey(BlockPos.asLong(x,Y,Z)))throw new AssertionError("occupied fixture index "+x);
@@ -190,7 +224,16 @@ public final class RailwayChargerProbe implements ModInitializer {
             var source=data.nodes.get(SOURCE.asLong());var far=data.nodes.get(FAR.asLong());
             int missing=0;for(int x=START;x<=END;x++)if(!data.nodes.containsKey(BlockPos.asLong(x,Y,Z)))missing++;
             diagnostic=Map.of("source_entry",String.valueOf(source),"far_entry",String.valueOf(far),"missing_route_entries",missing,"far_state",level.getBlockState(FAR).toString());
+            require(missing==0,"on-demand saved-chunk discovery restored the complete indexed route: "+diagnostic);
             require(power(FAR)&&RailwayCharging.charged(level,FAR),"real far rail remains charged after full server restart with unloaded charger: "+diagnostic);
+            var gap=level.getDataStorage().computeIfAbsent(RailwayCharging.Data.TYPE);
+            for(int x=GAP_START;x<=GAP_END;x++){
+                long packed=BlockPos.asLong(x,Y,Z);var entry=gap.nodes.get(packed);
+                require(entry!=null&&entry.charged()&&RailwayCharging.charged(level,new BlockPos(x,Y,Z)),
+                        "saved powered rail discovered from unloaded gap chunk at "+x);
+            }
+            require(level.getChunkSource().getChunkNow(GAP_CHUNK,Z>>4)==null,
+                    "saved gap-chunk discovery does not load the middle chunk");
             for(int i=0;i<20;i++)level.neighborChanged(FAR,Blocks.STONE,null);
             require(power(FAR),"neighbor updates after restart cannot cancel saved charge");
             force(START>>4,Z>>4);put(SOURCE,Blocks.AIR.defaultBlockState());next();
@@ -203,15 +246,15 @@ public final class RailwayChargerProbe implements ModInitializer {
     private void require(boolean valid,String message){if(!valid)throw new AssertionError(message);if(checks.size()<140||!message.startsWith("long fixture index"))checks.add(message);}
     private void restoreShort(){for(var entry:saved.entrySet())level.setBlock(entry.getKey(),entry.getValue(),2);saved.clear();}
     private void cleanupLong(){
-        if(!run.equals("prepare")){force(START>>4,Z>>4);force(END>>4,Z>>4);}
+        if(!run.equals("prepare")){force(START>>4,Z>>4);force(END>>4,Z>>4);force(GAP_CHUNK,Z>>4);}
         var data=level.getDataStorage().computeIfAbsent(RailwayCharging.Data.TYPE);
-        for(int x=START+1;x<=END;x++)if(physical(x)){
+        for(int x=START+1;x<=END+1;x++)if(physical(x)){
             var pos=new BlockPos(x,Y,Z);if(level.getChunkSource().getChunkNow(x>>4,Z>>4)!=null){level.setBlock(pos,Blocks.AIR.defaultBlockState(),2);level.setBlock(pos.below(),Blocks.AIR.defaultBlockState(),2);}
         }
         if(level.getChunkSource().getChunkNow(START>>4,Z>>4)!=null)level.setBlock(SOURCE,Blocks.AIR.defaultBlockState(),2);
-        for(int x=START;x<=END;x++)data.nodes.remove(BlockPos.asLong(x,Y,Z));data.setDirty();
+        for(int x=START;x<=END+1;x++)data.nodes.remove(BlockPos.asLong(x,Y,Z));data.setDirty();
     }
-    private static boolean physical(int x){return (x>>4)<=(START>>4)+2||(x>>4)>=(END>>4)-2;}
+    private static boolean physical(int x){return (x>>4)<=(START>>4)+2||(x>>4)>=(END>>4)-2||Math.abs((x>>4)-GAP_CHUNK)<=2;}
     private void finish(Throwable failure){
         if(done)return;done=true;
         try{

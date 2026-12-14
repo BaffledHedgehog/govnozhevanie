@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "checks": [
+    "bounded_math_thresholds_sign_finite=true",
+    "native_behavior_quadratic_damage_half_block_threshold=true",
+    "manual_fast_mount_not_damaged=true",
+    "own_player_and_mob_passengers_immune_both_push_paths=true",
+    "both_native_behaviors_damage_external_targets_without_cart_slowdown=true",
+    "occupied_cart_hits_mobs_without_hard_collision_both_behaviors=true",
+    "occupied_cart_kills_chicken_without_slowdown_both_behaviors=true",
+    "train_impulse_stationary_slow_fast_front_both_headings_and_dispatchers=true",
+    "native_move_preserves_preclipping_train_impulse=true",
+    "solid_blocks_clip_velocity_even_with_nearby_mob=true",
+    "armor_reduces_native_impact_damage=true",
+    "native_knockback_norm_and_angle=true",
+    "rider_credit_and_death_translation=true",
+    "nonliving_and_armorstand_immune=true"
+  ],
+  "tested_mod_sha256": "5bc801d8987255d0f9fd9d08ca911844169a918b06b4145f2f6d76805a36f700",
+  "world_and_ledger_saved": true
+}

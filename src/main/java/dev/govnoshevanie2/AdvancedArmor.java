@@ -170,7 +170,8 @@ public final class AdvancedArmor {
                 && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_COOLDOWN))return false;
         if(wearer.getRandom().nextInt(100)>=chance)return false;
         var targets=world.getEntitiesOfClass(LivingEntity.class,wearer.getBoundingBox().inflate(10),target->target!=wearer && target.isAlive() && !target.isSpectator()
-                && !(target instanceof ArmorStand) && !(target instanceof Mannequin) && target.distanceToSqr(wearer)<=100);
+                && (target instanceof net.minecraft.world.entity.monster.Enemy || target instanceof net.minecraft.world.entity.player.Player)
+                && target.distanceToSqr(wearer)<=100);
         if(targets.isEmpty())return false;
         var target=targets.get(wearer.getRandom().nextInt(targets.size()));
         if(!ScopedValue.where(TRANSFERRING,Boolean.TRUE).call(()->{

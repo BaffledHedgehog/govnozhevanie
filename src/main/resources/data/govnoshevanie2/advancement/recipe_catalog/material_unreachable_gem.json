@@ -1,0 +1,40 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/reacting_spyglass",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:unreachable_gem"
+    },
+    "title": {
+      "translate": "item.govnoshevanie2.unreachable_gem"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.obtain",
+      "with": [
+        {
+          "translate": "item.govnoshevanie2.unreachable_gem"
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:unreachable_gem"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ]
+}

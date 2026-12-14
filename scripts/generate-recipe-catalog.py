@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Generate visible catalog advancements from top-level GV2 recipe data."""
+"""Generate visible catalog advancements from GV2 recipe and machine data."""
 import argparse
 import json
 import re
 import sys
 import zipfile
 from pathlib import Path
-from recipe_catalog_rules import DROPS, catalog_groups, parent_for
+from recipe_catalog_rules import DROPS, MATERIAL_DISCOVERIES, catalog_groups, parent_for
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "src/main/resources/data/govnoshevanie2"
@@ -77,6 +77,17 @@ def result_id(recipe):
         if value:
             return value if ":" in value else f"minecraft:{value}"
     return None
+
+
+def factory_products():
+    products = {}
+    for path in sorted((DATA / "factory_recipe").glob("*.json")):
+        recipe = load(path)
+        output = result_id(recipe)
+        machine = recipe.get("machine")
+        if output and machine and output.startswith(f"{NS}:"):
+            products[output.split(":", 1)[1]] = machine
+    return products
 
 
 def items(value):
@@ -253,6 +264,74 @@ def generate():
             "requirements": [["learned"]]
         }
         result[OUT / f"{entry_id}.json"] = encoded(value)
+    # Keep one visible Serenotenous Orb discovery for all three native ways
+    # to obtain it. The prior recipe node IDs remain as display-less aliases
+    # so existing advancement progress is preserved across the regrouping.
+    orb_recipes = [name for name in ("serenotenous_ore_blasting", "serenotenous_ore_smelting",
+                                     "serenotenous_orb_from_shards") if name in ids]
+    if orb_recipes:
+        item = "serenotenous_orb"
+        result[OUT / "living_serenotenous_crystal.json"] = encoded({
+            "parent": f"{NS}:recipe_catalog/reacting_spyglass",
+            "display": {"icon": {"id": f"{NS}:{item}"},
+                        "title": {"translate": translation(f"{NS}:{item}", blocks, vanilla_language, custom_language)},
+                        "description": {"translate": "advancements.govnoshevanie2.recipe_catalog.unlock.obtain",
+                                        "with": [{"translate": translation(f"{NS}:{item}", blocks, vanilla_language, custom_language)}]},
+                        "frame": "task", "show_toast": False, "announce_to_chat": False, "hidden": False},
+            "criteria": {
+                "obtained": {"trigger": "minecraft:inventory_changed",
+                             "conditions": {"items": [{"items": f"{NS}:{item}"}]}},
+                "crafted": {"trigger": "minecraft:recipe_unlocked",
+                            "conditions": {"recipes": [f"{NS}:{name}" for name in orb_recipes]}},
+            },
+            "requirements": [["obtained", "crafted"]],
+        })
+        for recipe in orb_recipes:
+            result[OUT / f"{recipe}.json"] = encoded({
+                "criteria": {"learned": {"trigger": "minecraft:recipe_unlocked",
+                                           "conditions": {"recipes": [f"{NS}:{recipe}"]}}},
+                "requirements": [["learned"]],
+            })
+    # Machine-produced materials have no recipe-book unlock; discovering the
+    # actual product gives them a visible, backfillable inventory criterion.
+    for item, parent in factory_products().items():
+        item_id = f"{NS}:{item}"
+        entry_id = "steel_ingot" if item == "steel_ingot" else f"processor_{item}"
+        criteria = {"obtained": {"trigger": "minecraft:inventory_changed",
+                                  "conditions": {"items": [{"items": item_id}]}}}
+        requirements = [["obtained"]]
+        if item == "steel_ingot" and "steel_ingot_from_block" in ids:
+            criteria["crafted"] = {"trigger": "minecraft:recipe_unlocked",
+                                    "conditions": {"recipes": [f"{NS}:steel_ingot_from_block"]}}
+            requirements = [["obtained", "crafted"]]
+            result[OUT / "steel_ingot_from_block.json"] = encoded({
+                "criteria": {"learned": {"trigger": "minecraft:recipe_unlocked",
+                                           "conditions": {"recipes": [f"{NS}:steel_ingot_from_block"]}}},
+                "requirements": [["learned"]],
+            })
+        result[OUT / f"{entry_id}.json"] = encoded({
+            "parent": f"{NS}:recipe_catalog/{parent}",
+            "display": {"icon": {"id": item_id},
+                        "title": {"translate": translation(item_id, blocks, vanilla_language, custom_language)},
+                        "description": {"translate": "advancements.govnoshevanie2.recipe_catalog.unlock.obtain",
+                                        "with": [{"translate": translation(item_id, blocks, vanilla_language, custom_language)}]},
+                        "frame": "task", "show_toast": False, "announce_to_chat": False, "hidden": False},
+            "criteria": criteria,
+            "requirements": requirements,
+        })
+    for item, parent in MATERIAL_DISCOVERIES.items():
+        item_id = f"{NS}:{item}"
+        title = {"translate": translation(item_id, blocks, vanilla_language, custom_language)}
+        result[OUT / f"material_{item}.json"] = encoded({
+            "parent": f"{NS}:recipe_catalog/{parent}",
+            "display": {"icon": {"id": item_id}, "title": title,
+                        "description": {"translate": "advancements.govnoshevanie2.recipe_catalog.unlock.obtain",
+                                        "with": [title]},
+                        "frame": "task", "show_toast": False, "announce_to_chat": False, "hidden": False},
+            "criteria": {"obtained": {"trigger": "minecraft:inventory_changed",
+                                        "conditions": {"items": [{"items": item_id}]}}},
+            "requirements": [["obtained"]],
+        })
     for item, mob in DROPS.items():
         entry_id = "drop_" + item
         hint = ({"translate": "advancements.govnoshevanie2.recipe_catalog.drop.phantom_pearl"} if mob is None else
@@ -267,6 +346,19 @@ def generate():
             "criteria": {"obtained": {"trigger": "minecraft:inventory_changed",
                                       "conditions": {"items": [{"items": f"{NS}:{item}"}]}}},
             "requirements": [["obtained"]],
+        })
+    # Dyeing a Fimoz and looting one share a single visible discovery node.
+    fimoz = result.get(OUT / "drop_fimoz.json")
+    if fimoz:
+        value = json.loads(fimoz)
+        value["criteria"]["crafted"] = {"trigger": "minecraft:recipe_unlocked",
+                                          "conditions": {"recipes": [f"{NS}:fimoz_dyed"]}}
+        value["requirements"] = [["obtained", "crafted"]]
+        result[OUT / "drop_fimoz.json"] = encoded(value)
+        result[OUT / "fimoz_dyed.json"] = encoded({
+            "criteria": {"learned": {"trigger": "minecraft:recipe_unlocked",
+                                       "conditions": {"recipes": [f"{NS}:fimoz_dyed"]}}},
+            "requirements": [["learned"]],
         })
     for path, raw in result.items():
         node = json.loads(raw)

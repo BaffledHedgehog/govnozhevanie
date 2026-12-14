@@ -44,7 +44,8 @@ public final class MinecartCollision {
         return target instanceof LivingEntity living
                 && !cart.noPhysics
                 && !target.noPhysics
-                && target.isPushable()
+                // Pushability also depends on ticking/ladder state. Neither
+                // makes a living body immune to a moving cart's impact.
                 && !(living instanceof ArmorStand)
                 && !(living instanceof Mannequin)
                 && !PlayerCorpses.isCorpse(target)
@@ -54,12 +55,47 @@ public final class MinecartCollision {
                 && !target.isPassengerOfSameVehicle(cart);
     }
 
-    /** Applies damage and replaces native push only after an accepted hit. */
+    public static Vec3 impactVelocity(AbstractMinecart cart) {
+        return cart instanceof MinecartImpactAccess access ? access.gv2$impactVelocity() : cart.getDeltaMovement();
+    }
+
+    /** Occupied and storage carts also need contacts when native pickup is skipped. */
+    public static void nearbyContacts(AbstractMinecart cart) {
+        if (!(cart.level() instanceof ServerLevel level)) return;
+        Vec3 velocity = impactVelocity(cart);
+        if (damage(velocity.length()) == 0) return;
+        for (var target : level.getEntities(cart, cart.getBoundingBox().inflate(.2, 0, .2),
+                entity -> validTarget(cart, entity))) onContact(cart, target, velocity);
+    }
+
+    /** A rear cart supplies its forward velocity without losing its own. */
+    public static boolean transferMomentum(AbstractMinecart cart, AbstractMinecart other) {
+        if (!(cart.level() instanceof ServerLevel) || cart.noPhysics || other.noPhysics) return false;
+        Vec3 offset = other.position().subtract(cart.position()).multiply(1,0,1);
+        if (offset.lengthSqr() < 1.0E-8) return false;
+        Vec3 axis = offset.normalize(), a = impactVelocity(cart), b = impactVelocity(other);
+        double alongA = a.dot(axis), alongB = b.dot(axis), epsilon = 1.0E-5;
+        if (alongA > epsilon && alongB >= -epsilon && alongA >= a.horizontalDistance() * .8) {
+            if (alongA > alongB + epsilon) other.setDeltaMovement(new Vec3(a.x, b.y, a.z));
+            cart.setDeltaMovement(a);
+        } else if (alongB < -epsilon && alongA <= epsilon && -alongB >= b.horizontalDistance() * .8) {
+            if (alongB < alongA - epsilon) cart.setDeltaMovement(new Vec3(b.x, a.y, b.z));
+            other.setDeltaMovement(b);
+        } else return false;
+        cart.syncVelocity = true; other.syncVelocity = true;
+        return true;
+    }
+
+    /** Applies impact damage and keeps a living contact from braking the cart. */
     public static boolean onContact(AbstractMinecart cart, Entity target, Vec3 impactVelocity) {
         if (!(cart.level() instanceof ServerLevel level) || !validTarget(cart, target)) return false;
         float amount = damage(impactVelocity.length());
         if (amount <= 0.0F) return false;
 
+        if (cart instanceof MinecartImpactAccess access && !access.gv2$firstContact(target)) {
+            cart.setDeltaMovement(impactVelocity);
+            return true;
+        }
         Entity rider = cart.getFirstPassenger();
         DamageSource source = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
                 .getOrThrow(DAMAGE_TYPE), cart, rider) {

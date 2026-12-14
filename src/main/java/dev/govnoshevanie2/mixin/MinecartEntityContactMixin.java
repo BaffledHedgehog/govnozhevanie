@@ -15,8 +15,7 @@ abstract class MinecartEntityContactMixin {
     private void govnoshevanie2$damageFromMinecartPush(Entity other, Operation<Void> original) {
         Entity self = (Entity) (Object) this;
         AbstractMinecart cart = other instanceof AbstractMinecart minecart ? minecart : null;
-        var impactVelocity = cart == null ? null : cart.getDeltaMovement();
-        original.call(other);
-        if (cart != null && self instanceof LivingEntity) MinecartCollision.onContact(cart, self, impactVelocity);
+        if (cart == null || !(self instanceof LivingEntity)
+                || !MinecartCollision.onContact(cart, self, MinecartCollision.impactVelocity(cart))) original.call(other);
     }
 }

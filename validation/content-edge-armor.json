@@ -1,17 +1,18 @@
 {
+  "error": "",
   "checks": [
     "life vision omits masked players in every inventory slot and all lost engineers",
     "four steel-equivalent armor pieces with 2.5x durability, gold enchantability and all abilities initially disabled",
     "item-codec settings, hidden night vision, passive vision without FOV and native configurable glider component",
     "native anvil 7+7=8 and 8 cap; ordinary armor preserves overleveled book; native table selection offers Unbreaking VI versus III",
     "one inline-icon dialog toggles full and partial transfer states, ignores ordinary gear, and rejects forged or stale clicks",
+    "damage transfer selects hostile mobs and other players, never passive mobs",
     "native hurt transfers preserve attacker, cancel original hurt animation and do not proc without a living recipient",
     "actual equipment swaps and native anvil material repair retain per-item reincarnation state",
     "two native lethal hits: free totem then live spawn teleport; inventory/XP intact, no death/corpse path; persisted independent thirty-minute cooldowns",
     "one native actionbar combines dragon charge and zero reincarnation charges with a 30:00 timer"
   ],
-  "error": "",
   "status": "PASS",
-  "tested_mod_sha256": "ddff96cceb9ca1cc0c27edb0089f2845a3a6ce05ebc34c06525b9c8bcd13606f",
+  "tested_mod_sha256": "5bc801d8987255d0f9fd9d08ca911844169a918b06b4145f2f6d76805a36f700",
   "world_and_ledger_saved": true
 }

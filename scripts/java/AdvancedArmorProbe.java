@@ -36,7 +36,7 @@ import java.util.*;
 public final class AdvancedArmorProbe implements ModInitializer {
     private final List<String> checks=new ArrayList<>();
     private MinecraftServerHolder holder;
-    private ServerPlayer player;private ProbePackets packets;private int ticks;private boolean tested,done,forced;private String error="";
+    private ServerPlayer player;private ProbePackets packets;private int ticks;private boolean tested,done,forced,reincarnationPending;private long reincarnationTick,reincarnationXp;private String error="";
     private record MinecraftServerHolder(net.minecraft.server.MinecraftServer server,ServerLevel world){}
     @Override public void onInitialize(){
         ServerLifecycleEvents.SERVER_STARTED.register(server->{holder=new MinecraftServerHolder(server,server.overworld());forced=holder.world().getForceLoadedChunks().contains(0);if(!forced)holder.world().setChunkForced(0,0,true);});
@@ -44,6 +44,7 @@ public final class AdvancedArmorProbe implements ModInitializer {
             if(done || holder==null || ++ticks<60)return;
             try{
                 if(!tested){tested=true;run(holder.world());return;}
+                if(reincarnationPending){checkReincarnationAfterTick(player.level());reincarnationPending=false;return;}
                 var hud=packets.sent.stream().filter(p->p instanceof ClientboundSystemChatPacket c && c.overlay()).map(p->((ClientboundSystemChatPacket)p).content().getString()).reduce((a,b)->b).orElse("");
                 require(hud.contains(" | ") && hud.contains("30:00") && hud.contains("0"),"combined HUD: "+hud);
                 checks.add("one native actionbar combines dragon charge and zero reincarnation charges with a 30:00 timer");
@@ -54,7 +55,7 @@ public final class AdvancedArmorProbe implements ModInitializer {
     }
     private void run(ServerLevel world){
         var profile=new GameProfile(UUID.randomUUID(),"GV2ArmorProbe");ProbeActors.create(world,profile);
-        player=new VulnerableProbePlayer(world,profile);packets=new ProbePackets(player);player.initInventoryMenu();player.setGameMode(GameType.SURVIVAL);player.setPos(8.5,250,8.5);
+        player=new VulnerableProbePlayer(world,profile);packets=new ProbePackets(player);player.initInventoryMenu();player.setGameMode(GameType.SURVIVAL);player.setPos(8.5,250,8.5);world.getServer().getPlayerList().getPlayers().add(player);world.addNewPlayer(player);
         var maskerInventory=player.getInventory();
         for(int slot=0;slot<maskerInventory.getContainerSize();slot++){
             maskerInventory.setItem(slot,new ItemStack(Content.LIFE_FACTOR_MASKER));
@@ -160,7 +161,7 @@ public final class AdvancedArmorProbe implements ModInitializer {
     private void checkTransfer(ServerLevel world){
         for(var slot:List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET))AdvancedArmor.toggle(player.getItemBySlot(slot),AdvancedArmor.Ability.TRANSFER);
         require(AdvancedArmor.transferChance(player)==20,"full set chance exactly twenty percent");
-        var attacker=new Zombie(EntityTypes.ZOMBIE,world);var sword=new ItemStack(Items.IRON_SWORD);sword.enchant(world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FIRE_ASPECT),2);attacker.setItemSlot(EquipmentSlot.MAINHAND,sword);Cow target=EntityTypes.COW.create(world,EntitySpawnReason.COMMAND);target.setPos(10.5,250,8.5);target.setNoAi(true);world.addFreshEntity(target);
+        var attacker=new Zombie(EntityTypes.ZOMBIE,world);var sword=new ItemStack(Items.IRON_SWORD);sword.enchant(world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FIRE_ASPECT),2);attacker.setItemSlot(EquipmentSlot.MAINHAND,sword);Zombie target=new Zombie(EntityTypes.ZOMBIE,world);target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(0);target.setPos(10.5,250,8.5);target.setNoAi(true);world.addFreshEntity(target);
         try{
             boolean transferred=false;for(int seed=0;seed<100 && !transferred;seed++){
                 player.setHealth(player.getMaxHealth());player.setInvulnerableTime(0);player.damageCooldownTime=0;player.hurtTime=0;target.setHealth(target.getMaxHealth());target.setInvulnerableTime(0);target.damageCooldownTime=0;player.getRandom().setSeed(seed);
@@ -170,6 +171,27 @@ public final class AdvancedArmorProbe implements ModInitializer {
             }
             require(transferred,"native hurtServer transferred at least one seeded hit");
         }finally{target.discard();attacker.discard();}
+        var peaceful=EntityTypes.COW.create(world,EntitySpawnReason.COMMAND);peaceful.setPos(10.5,250,8.5);peaceful.setNoAi(true);world.addFreshEntity(peaceful);
+        try {
+            for(int seed=0;seed<100;seed++) {
+                player.getRandom().setSeed(seed);player.damageCooldownTime=0;
+                require(!AdvancedArmor.transfer(world,player,world.damageSources().generic(),1,0),"passive mob never receives transferred damage");
+            }
+            require(peaceful.getHealth()==peaceful.getMaxHealth(),"passive recipient health unchanged");
+            var profile=new GameProfile(UUID.randomUUID(),"GV2TransferTarget");ProbeActors.create(world,profile);
+            var other=new VulnerableProbePlayer(world,profile);new ProbePackets(other);other.initInventoryMenu();
+            other.setGameMode(GameType.SURVIVAL);other.setPos(11.5,250,8.5);world.addNewPlayer(other);
+            try {
+                boolean hit=false;
+                for(int seed=0;seed<100&&!hit;seed++) {
+                    player.getRandom().setSeed(seed);player.damageCooldownTime=0;other.damageCooldownTime=0;other.setInvulnerableTime(0);
+                    hit=AdvancedArmor.transfer(world,player,world.damageSources().generic(),1,0);
+                }
+                require(hit&&other.getHealth()<other.getMaxHealth(),"other players can receive transferred damage");
+                require(peaceful.getHealth()==peaceful.getMaxHealth(),"passive mob excluded when another player is available");
+            } finally { world.removePlayerImmediately(other,Entity.RemovalReason.DISCARDED); }
+        } finally { peaceful.discard(); }
+        checks.add("damage transfer selects hostile mobs and other players, never passive mobs");
         player.setHealth(player.getMaxHealth());player.setInvulnerableTime(0);player.damageCooldownTime=0;player.hurtTime=0;
         require(!AdvancedArmor.transfer(world,player,world.damageSources().generic(),1,0),"no nearby living target cannot cancel damage");
         for(var slot:List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET))AdvancedArmor.toggle(player.getItemBySlot(slot),AdvancedArmor.Ability.TRANSFER);
@@ -182,6 +204,11 @@ public final class AdvancedArmorProbe implements ModInitializer {
         long now=world.getServer().overworld().getGameTime();require(player.isAlive() && player.getHealth()==1 && AdvancedArmor.charges(AdvancedArmor.settings(boots),now)==1,"first free totem consumes one charge");
         require(AdvancedArmor.settings(boots).readyA()==now+36000,"thirty minute shared world timer");
         player.setInvulnerableTime(0);player.damageCooldownTime=0;player.hurtServer(world,world.damageSources().generic(),200);
+        require(player.isAlive() && player.getHealth()==1 && AdvancedArmor.charges(AdvancedArmor.settings(boots),now)==0,"last charge prevents death before deferred spawn teleport");
+        reincarnationTick=now;reincarnationXp=xp;reincarnationPending=true;
+    }
+    private void checkReincarnationAfterTick(ServerLevel world){
+        var boots=player.getItemBySlot(EquipmentSlot.FEET);long now=reincarnationTick,xp=reincarnationXp;
         require(player.isAlive() && player.deathTime==0 && player.getHealth()==player.getMaxHealth() && AdvancedArmor.charges(AdvancedArmor.settings(boots),now)==0,"last charge prevents death and respawns alive: alive="+player.isAlive()+" health="+player.getHealth()+" death="+player.deathTime+" charge="+AdvancedArmor.charges(AdvancedArmor.settings(boots),now)+" worn="+AdvancedArmor.settings(player.getItemBySlot(EquipmentSlot.FEET))+" pos="+player.position());
         require(player.getInventory().getItem(10).is(Items.DIAMOND) && player.getInventory().getItem(10).getCount()==13 && (long)AnvilExperience.available(player)==xp,"inventory and XP retained");
         var restored=roundtrip(player.level(),boots);var state=AdvancedArmor.settings(restored);require(AdvancedArmor.charges(state,now+35999)==0 && AdvancedArmor.charges(state,now+36000)==2,"item persists timers and recharges without player ticks");
@@ -194,13 +221,13 @@ public final class AdvancedArmorProbe implements ModInitializer {
         repair.getSlot(0).set(damaged);repair.getSlot(1).set(new ItemStack(Content.STEEL_INGOT,2));var repaired=repair.getSlot(2).getItem();
         require(!repaired.isEmpty()&&repaired.getDamageValue()<damaged.getDamageValue()&&AdvancedArmor.settings(repaired).equals(state),"native steel anvil repair preserves ability switches and both cooldown deadlines");
         checks.add("actual equipment swaps and native anvil material repair retain per-item reincarnation state");
-        AdvancedArmor.toggle(player.getItemBySlot(EquipmentSlot.CHEST),AdvancedArmor.Ability.DRAGON);DragonChestplate.tick(player);AdvancedArmor.tick(player);
+        if(!AdvancedArmor.enabled(player.getItemBySlot(EquipmentSlot.CHEST),AdvancedArmor.Ability.DRAGON))AdvancedArmor.toggle(player.getItemBySlot(EquipmentSlot.CHEST),AdvancedArmor.Ability.DRAGON);DragonChestplate.tick(player);AdvancedArmor.tick(player);
         checks.add("two native lethal hits: free totem then live spawn teleport; inventory/XP intact, no death/corpse path; persisted independent thirty-minute cooldowns");
     }
     private void finish(){
         done=true;try{
             var report=Map.of("status",error.isEmpty()?"PASS":"FAIL","checks",checks,"error",error);String json=new GsonBuilder().setPrettyPrinting().create().toJson(report);Files.writeString(Path.of(System.getProperty("gv2.armorReport")),json);System.out.println("ADVANCED_ARMOR_PROBE "+json);
-        }catch(Exception exception){throw new RuntimeException(exception);}finally{if(player!=null){TelescopeVision.stop(player,false);player.discard();}if(!forced)holder.world().setChunkForced(0,0,false);}
+        }catch(Exception exception){throw new RuntimeException(exception);}finally{if(player!=null){TelescopeVision.stop(player,false);holder.server().getPlayerList().getPlayers().remove(player);player.level().removePlayerImmediately(player,Entity.RemovalReason.DISCARDED);}if(!forced)holder.world().setChunkForced(0,0,false);}
     }
     private static void require(boolean value,String message){if(!value)throw new AssertionError(message);}
 }

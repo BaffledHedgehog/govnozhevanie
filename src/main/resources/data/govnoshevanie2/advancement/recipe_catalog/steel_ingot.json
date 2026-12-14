@@ -1,0 +1,49 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/steel_furnace",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:steel_ingot"
+    },
+    "title": {
+      "translate": "item.govnoshevanie2.steel_ingot"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.obtain",
+      "with": [
+        {
+          "translate": "item.govnoshevanie2.steel_ingot"
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:steel_ingot"
+          }
+        ]
+      }
+    },
+    "crafted": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": [
+          "govnoshevanie2:steel_ingot_from_block"
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtained",
+      "crafted"
+    ]
+  ]
+}

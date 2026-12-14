@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/root",
+  "parent": "govnoshevanie2:recipe_catalog/drop_ronin_katana",
   "display": {
     "icon": {
       "id": "govnoshevanie2:fimoz"
@@ -30,11 +30,20 @@
           }
         ]
       }
+    },
+    "crafted": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": [
+          "govnoshevanie2:fimoz_dyed"
+        ]
+      }
     }
   },
   "requirements": [
     [
-      "obtained"
+      "obtained",
+      "crafted"
     ]
   ]
 }

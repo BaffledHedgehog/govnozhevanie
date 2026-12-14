@@ -1,0 +1,13 @@
+{
+  "status": "FAIL",
+  "checks": [
+    "bounded_math_thresholds_sign_finite=true",
+    "native_behavior_quadratic_damage_half_block_threshold=true",
+    "manual_fast_mount_not_damaged=true",
+    "own_player_and_mob_passengers_immune_both_push_paths=true",
+    "both_native_behaviors_damage_external_targets_without_cart_slowdown=true"
+  ],
+  "error": "java.lang.AssertionError: new occupied cart hits a mob without a hard-collision flag; damage=0.0",
+  "tested_mod_sha256": "02b62a548346af1395141ae7ffa0c05a7f2072d088f3f5094a74e5bebca38280",
+  "world_and_ledger_saved": true
+}

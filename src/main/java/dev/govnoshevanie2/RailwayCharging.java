@@ -22,6 +22,10 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import java.util.*;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.function.LongConsumer;
 
 /** Persistent rail topology; only edits/load events enqueue work. Never loads a chunk. */
@@ -30,6 +34,14 @@ public final class RailwayCharging {
     private static final RailShape[] SHAPES = RailShape.values();
     private static final Map<ServerLevel, Network> LEVELS = new IdentityHashMap<>();
     private static final int GRAPH_BUDGET = 4096, WORLD_BUDGET = 128;
+    private static final int DISCOVERED_NODES_PER_TICK = 256;
+    private static final int MAX_KNOWN_EMPTY_CHUNKS = 8192;
+    private static ThreadPoolExecutor diskWorker;
+    private static boolean diskBusy;
+    private static boolean closing;
+    private static long activeDiskKey = Long.MIN_VALUE;
+    private static CompletableFuture<?> diskFuture;
+    private record ChunkIndex(long key, int revision, List<Entry> entries) {}
     private RailwayCharging() {}
 
     record Entry(long pos, int kind, boolean charged) {
@@ -48,17 +60,29 @@ public final class RailwayCharging {
     }
 
     public static void initialize() {
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            closing = false;
+            if (diskWorker == null || diskWorker.isShutdown()) {
+                diskWorker = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS,
+                        new ArrayBlockingQueue<>(1), task -> {
+                    var thread = new Thread(task, "gv2-railway-index");
+                    thread.setDaemon(true);
+                    thread.setPriority(Thread.MIN_PRIORITY);
+                    return thread;
+                }, new ThreadPoolExecutor.AbortPolicy());
+            }
+        });
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
             if (PhantomTerrainSampler.isIsolated(level)) return;
             // C2ME can publish the chunk after the callback; only retain its coordinates.
             long key = chunk.getPos().pack();
-            level.getServer().execute(() -> network(level).chunks.add(key));
+            level.getServer().execute(() -> network(level).queueLoadedChunk(key));
         });
         ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
             long key = chunk.getPos().pack();
             level.getServer().execute(() -> {
                 var network = LEVELS.get(level);
-                if (network != null) network.chunks.remove(key);
+                if (network != null) network.chunkUnloaded(key);
             });
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -67,7 +91,19 @@ public final class RailwayCharging {
                 if (network != null) network.tick();
             }
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> LEVELS.keySet().removeIf(level -> level.getServer() == server));
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            closing = true;
+            if (diskFuture != null) diskFuture.cancel(true);
+            if (diskWorker != null) diskWorker.shutdownNow();
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            LEVELS.keySet().removeIf(level -> level.getServer() == server);
+            if (diskWorker != null) diskWorker.shutdownNow();
+            diskWorker = null;
+            diskBusy = false;
+            activeDiskKey = Long.MIN_VALUE;
+            diskFuture = null;
+        });
     }
     private static Network network(ServerLevel level) { return LEVELS.computeIfAbsent(level, Network::new); }
     private static int kind(BlockState state) {
@@ -80,6 +116,7 @@ public final class RailwayCharging {
                 || PhantomTerrainSampler.isIsolated(level)) return;
         int before = kind(old), after = kind(state);
         var known = LEVELS.get(level);
+        if (known != null) known.observeEdit(pos);
         if (before < 0 && after < 0) {
             // Only six indexed positions per charger, never a scan around ordinary edits.
             if (known != null && known.bridgeCandidates.containsKey(pos.asLong())) known.bridge(pos.asLong(), chunk.getBlockState(pos));
@@ -116,10 +153,19 @@ public final class RailwayCharging {
         final Data data;
         final Long2ObjectOpenHashMap<LongOpenHashSet> byChunk = new Long2ObjectOpenHashMap<>();
         final LongLinkedOpenHashSet dirty = new LongLinkedOpenHashSet(), chunks = new LongLinkedOpenHashSet();
+        final LongLinkedOpenHashSet knownChunks = new LongLinkedOpenHashSet();
+        final LongOpenHashSet requestedChunks = new LongOpenHashSet();
+        final LongOpenHashSet reconciledWhileReading = new LongOpenHashSet();
+        final LongLinkedOpenHashSet discoverChunks = new LongLinkedOpenHashSet();
+        final Long2ByteOpenHashMap discoveryAttempts = new Long2ByteOpenHashMap();
+        final Long2LongOpenHashMap retryAt = new Long2LongOpenHashMap();
+        final Long2IntOpenHashMap snapshotRevision = new Long2IntOpenHashMap();
+        final ArrayDeque<ChunkIndex> discovered = new ArrayDeque<>();
         final LongLinkedOpenHashSet refresh = new LongLinkedOpenHashSet();
         final Long2IntOpenHashMap bridgeCandidates = new Long2IntOpenHashMap();
         final LongLinkedOpenHashSet bridges = new LongLinkedOpenHashSet();
         Job job;
+        int indexCursor;
         Network(ServerLevel level) {
             this.level = level;
             data = level.getDataStorage().computeIfAbsent(Data.TYPE);
@@ -128,6 +174,24 @@ public final class RailwayCharging {
                 dirty.add(entry.pos); // Recover an interrupted edit once after a restart.
                 if (entry.kind == 0) candidates(entry.pos, 1);
             }
+        }
+        void queueLoadedChunk(long key) {
+            // A live chunk palette supersedes any earlier disk snapshot, including
+            // a known-empty or bounded-failure result.
+            if (requestedChunks.contains(key) || diskBusy && activeDiskKey == key) snapshotRevision.addTo(key, 1);
+            knownChunks.remove(key);
+            requestedChunks.add(key);
+            discoverChunks.remove(key);
+            chunks.add(key);
+        }
+        void chunkUnloaded(long key) {
+            if (requestedChunks.contains(key) || diskBusy && activeDiskKey == key) snapshotRevision.addTo(key, 1);
+            chunks.remove(key);
+            if (requestedChunks.contains(key) && !knownChunks.contains(key)) discoverChunks.add(key);
+        }
+        void observeEdit(BlockPos pos) {
+            long key = chunk(pos.asLong());
+            if (requestedChunks.contains(key) || diskBusy && activeDiskKey == key) snapshotRevision.addTo(key, 1);
         }
         void put(long pos, int kind) {
             var old = data.nodes.get(pos);
@@ -174,6 +238,8 @@ public final class RailwayCharging {
                 if (chunk != null) reconcile(chunk);
                 else chunks.add(key);
             }
+            applyDiscovered();
+            scheduleDiscovery();
             int relayBudget = 128;
             while (relayBudget-- > 0 && !bridges.isEmpty()) {
                 long key = bridges.removeFirstLong();
@@ -233,8 +299,149 @@ public final class RailwayCharging {
                 if (!forced) level.neighborChanged(pos, Content.RAILWAY_CHARGER, null);
             }
         }
+        void requestChunk(long key) {
+            if (knownChunks.contains(key) || requestedChunks.contains(key)) return;
+            requestedChunks.add(key);
+            if (level.getChunkSource().getChunkNow(ChunkPos.getX(key), ChunkPos.getZ(key)) != null)
+                chunks.add(key);
+            else discoverChunks.add(key);
+        }
+        void rememberEmptyChunk(long key) {
+            if (byChunk.containsKey(key)) { knownChunks.remove(key); return; }
+            knownChunks.add(key);
+            while (knownChunks.size() > MAX_KNOWN_EMPTY_CHUNKS) knownChunks.removeFirstLong();
+        }
+        void scheduleDiscovery() {
+            if (diskBusy || discoverChunks.isEmpty() || diskWorker == null || diskWorker.isShutdown()) return;
+            long key = discoverChunks.removeFirstLong();
+            long retryTick = retryAt.get(key);
+            if (retryTick > level.getGameTime()) {
+                discoverChunks.add(key);
+                return;
+            }
+            int x = ChunkPos.getX(key), z = ChunkPos.getZ(key);
+            if (level.getChunkSource().getChunkNow(x, z) != null) {
+                chunks.add(key);
+                return;
+            }
+            diskBusy = true;
+            activeDiskKey = key;
+            reconciledWhileReading.remove(key);
+            var pos = new ChunkPos(x, z);
+            var registries = level.registryAccess();
+            int revision = snapshotRevision.get(key);
+            try {
+                CompletableFuture<ChunkIndex> read = level.getChunkSource().chunkMap.read(pos)
+                        .thenApplyAsync(optional -> {
+                            if (optional == null || optional.isEmpty()) return new ChunkIndex(key, revision, List.of());
+                            var root = optional.get();
+                            if (!"minecraft:full".equals(root.getStringOr("Status", "")))
+                                return new ChunkIndex(key, revision, List.of());
+                            var sections = ChunkBlockSnapshots.decode(root, registries);
+                            if (sections == null) throw new IllegalArgumentException("Invalid block palette in " + pos);
+                            var entries = new ArrayList<Entry>();
+                            for (var section : sections.entrySet()) {
+                                var blocks = section.getValue();
+                                if (!blocks.maybeHas(state -> kind(state) >= 0)) continue;
+                                int sectionY = section.getKey();
+                                for (int y = 0; y < 16; y++) for (int blockZ = 0; blockZ < 16; blockZ++)
+                                    for (int blockX = 0; blockX < 16; blockX++) {
+                                        var state = blocks.get(blockX, y, blockZ);
+                                        int type = kind(state);
+                                        if (type < 0) continue;
+                                        long packed = BlockPos.asLong(x * 16 + blockX, sectionY * 16 + y,
+                                                z * 16 + blockZ);
+                                        entries.add(new Entry(packed, type, false));
+                                    }
+                            }
+                            return new ChunkIndex(key, revision, List.copyOf(entries));
+                        }, diskWorker);
+                diskFuture = read;
+                read.whenCompleteAsync((index, failure) -> {
+                            if (closing || LEVELS.get(level) != this) { releaseDiskRead(key); return; }
+                            diskFuture = null;
+                            if (failure != null) {
+                                int attempts = discoveryAttempts.get(key) + 1;
+                                discoveryAttempts.put(key, (byte)attempts);
+                                if (attempts < 3) {
+                                    retryAt.put(key, level.getGameTime() + 20L * attempts);
+                                    discoverChunks.add(key);
+                                } else {
+                                    requestedChunks.remove(key);
+                                    rememberEmptyChunk(key);
+                                    System.getLogger(Govnoshevanie2.ID).log(System.Logger.Level.WARNING,
+                                            "Railway chunk index read abandoned after bounded retries at " + pos + ": " + failure);
+                                }
+                                releaseDiskRead(key);
+                                return;
+                            }
+                            if (revision != snapshotRevision.get(key)
+                                    || level.getChunkSource().getChunkNow(x, z) != null) {
+                                if (level.getChunkSource().getChunkNow(x, z) == null) {
+                                    if (!knownChunks.contains(key) && !reconciledWhileReading.contains(key)) discoverChunks.add(key);
+                                    else requestedChunks.remove(key);
+                                } else chunks.add(key);
+                                releaseDiskRead(key);
+                                return;
+                            }
+                            discovered.addLast(index);
+                        }, level.getServer());
+            } catch (Throwable failure) {
+                diskFuture = null;
+                int attempts = discoveryAttempts.get(key) + 1;
+                discoveryAttempts.put(key, (byte)attempts);
+                if (attempts < 3) {
+                    retryAt.put(key, level.getGameTime() + 20L * attempts);
+                    discoverChunks.add(key);
+                } else {
+                    requestedChunks.remove(key);
+                    rememberEmptyChunk(key);
+                }
+                releaseDiskRead(key);
+            }
+        }
+        void releaseDiskRead(long key) {
+            diskBusy = false;
+            if (activeDiskKey == key) activeDiskKey = Long.MIN_VALUE;
+            reconciledWhileReading.remove(key);
+            if (!requestedChunks.contains(key)) snapshotRevision.remove(key);
+            diskFuture = null;
+        }
+        void applyDiscovered() {
+            var index = discovered.peekFirst();
+            if (index == null) return;
+            int currentRevision = snapshotRevision.get(index.key);
+            var live = level.getChunkSource().getChunkNow(ChunkPos.getX(index.key), ChunkPos.getZ(index.key));
+            if (index.revision != currentRevision || live != null) {
+                discovered.removeFirst();
+                indexCursor = 0;
+                if (live != null) chunks.add(index.key);
+                else if (!knownChunks.contains(index.key) && !reconciledWhileReading.contains(index.key)) discoverChunks.add(index.key);
+                else requestedChunks.remove(index.key);
+                releaseDiskRead(index.key);
+                return;
+            }
+            int budget = DISCOVERED_NODES_PER_TICK;
+            while (budget-- > 0 && indexCursor < index.entries.size()) {
+                var entry = index.entries.get(indexCursor++);
+                put(entry.pos, entry.kind);
+            }
+            if (indexCursor >= index.entries.size()) {
+                discovered.removeFirst();
+                rememberEmptyChunk(index.key);
+                requestedChunks.remove(index.key);
+                discoveryAttempts.remove(index.key);
+                retryAt.remove(index.key);
+                indexCursor = 0;
+                releaseDiskRead(index.key);
+            }
+        }
         void reconcile(LevelChunk chunk) {
             long key = chunk.getPos().pack();
+            if (diskBusy && activeDiskKey == key) reconciledWhileReading.add(key);
+            requestedChunks.remove(key);
+            if (!(diskBusy && activeDiskKey == key)) snapshotRevision.remove(key);
+            discoverChunks.remove(key);
             var previous = byChunk.get(key);
             var stale = previous == null ? new LongOpenHashSet() : new LongOpenHashSet(previous);
             var sections = chunk.getSections();
@@ -257,6 +464,7 @@ public final class RailwayCharging {
                 if (old != null && old.kind == 11) bridge(pos, chunk.getBlockState(BlockPos.of(pos)));
                 else put(pos, -1);
             }
+            rememberEmptyChunk(key);
         }
         void neighbors(long packed, LongConsumer accept) {
             var entry = data.nodes.get(packed);
@@ -267,6 +475,7 @@ public final class RailwayCharging {
                     long candidate = pos.relative(direction).asLong();
                     var other = data.nodes.get(candidate);
                     if (other != null && (entry.kind == 0 || other.kind != 11)) accept.accept(candidate);
+                    else requestUnknownNeighbor(packed, candidate);
                 }
                 return;
             }
@@ -274,6 +483,8 @@ public final class RailwayCharging {
                 long candidate = pos.relative(direction).asLong();
                 var other = data.nodes.get(candidate);
                 if (other != null && (other.kind == 0 || other.kind == 11)) accept.accept(candidate);
+                // Missing track is discovered only along rail endpoints below.
+                // Side-adjacent empty chunks cannot extend this rail path.
             }
             for (var direction : HORIZONTAL) {
                 int height = endpoint(entry.kind, direction);
@@ -283,8 +494,13 @@ public final class RailwayCharging {
                     var other = data.nodes.get(candidate);
                     if (other != null && other.kind > 0 && other.kind < 11 && endpoint(other.kind, direction.getOpposite()) >= 0
                             && height == dy + endpoint(other.kind, direction.getOpposite())) accept.accept(candidate);
+                    else requestUnknownNeighbor(packed, candidate);
                 }
             }
+        }
+        void requestUnknownNeighbor(long from, long candidate) {
+            long targetChunk = chunk(candidate);
+            if (targetChunk != chunk(from) && !byChunk.containsKey(targetChunk)) requestChunk(targetChunk);
         }
     }
     private static final class Job {

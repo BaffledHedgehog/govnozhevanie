@@ -1,0 +1,67 @@
+{
+  "dimension": "minecraft:the_nether",
+  "reported_charger": [
+    63,
+    78,
+    -304
+  ],
+  "reported_end": [
+    -4698,
+    121,
+    -305
+  ],
+  "indexed_charger": [
+    [
+      64,
+      77,
+      -305,
+      0,
+      true
+    ]
+  ],
+  "route_node_count": 2392,
+  "charged_count": 396,
+  "missing_x_ranges": [
+    [
+      -3008,
+      -977
+    ],
+    [
+      -704,
+      -321
+    ]
+  ],
+  "diagnosis": "Existing unloaded sections absent from the rail graph; endpoint has no indexed path to the charger.",
+  "saved_chunk_samples": [
+    {
+      "chunk": [
+        -63,
+        -20
+      ],
+      "exists": true,
+      "rail_sections": [
+        {
+          "section_y": 7,
+          "rail_palette": [
+            "Compound({'id': String('minecraft:powered_rail'), 'properties': Compound({'waterlogged': String('false'), 'powered': String('true'), 'shape': String('east_west')})})"
+          ]
+        }
+      ]
+    },
+    {
+      "chunk": [
+        -32,
+        -20
+      ],
+      "exists": true,
+      "rail_sections": [
+        {
+          "section_y": 7,
+          "rail_palette": [
+            "Compound({'id': String('minecraft:powered_rail'), 'properties': Compound({'waterlogged': String('false'), 'powered': String('true'), 'shape': String('east_west')})})"
+          ]
+        }
+      ]
+    }
+  ]
+}

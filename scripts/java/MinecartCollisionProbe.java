@@ -40,10 +40,11 @@ import java.util.UUID;
 public final class MinecartCollisionProbe implements ModInitializer {
     private final List<String> checks = new ArrayList<>();
     private final List<Entity> fixtures = new ArrayList<>();
+    private final java.util.Map<BlockPos,net.minecraft.world.level.block.state.BlockState> originalBlocks = new java.util.LinkedHashMap<>();
     private MinecraftServer server;
     private ServerLevel level;
     private ServerPlayer rider;
-    private boolean forcedBefore, forced, finished;
+    private boolean forcedBefore, forced, finished, prepared;
     private int ticks;
 
     @Override public void onInitialize() {
@@ -52,7 +53,21 @@ public final class MinecartCollisionProbe implements ModInitializer {
             level = s.overworld();
             ServerTickEvents.END_SERVER_TICK.register(ticking -> {
                 if (finished || ticking != server || ++ticks < 80) return;
-                try { run(); finish(null); }
+                try {
+                    if (!prepared) {
+                        BlockPos spawn = level.getRespawnData().pos();
+                        int cx=spawn.getX()>>4, cz=spawn.getZ()>>4;
+                        long packed=net.minecraft.world.level.ChunkPos.pack(cx,cz);
+                        forcedBefore=level.getForceLoadedChunks().contains(packed);
+                        if(!forcedBefore)forced=level.setChunkForced(cx,cz,true);
+                        level.getChunk(cx,cz);prepared=true;return;
+                    }
+                    if (!level.isPositionEntityTicking(level.getRespawnData().pos())) {
+                        if(ticks>240)throw new AssertionError("fixture chunk never became entity ticking");
+                        return;
+                    }
+                    run(); finish(null);
+                }
                 catch (Throwable failure) { failure.printStackTrace(); finish(failure.toString()); }
             });
         });
@@ -62,11 +77,6 @@ public final class MinecartCollisionProbe implements ModInitializer {
     private void run() {
         checkMath();
         BlockPos spawn = level.getLevelData().getRespawnData().pos();
-        int cx = spawn.getX() >> 4, cz = spawn.getZ() >> 4;
-        long packed = new net.minecraft.world.level.ChunkPos(cx, cz).pack();
-        forcedBefore = level.getForceLoadedChunks().contains(packed);
-        if (!forcedBefore) forced = level.setChunkForced(cx, cz, true);
-        level.getChunk(cx, cz);
 
         var profile = new GameProfile(UUID.randomUUID(), "GV2MinecartProbe");
         ProbeActors.create(level, profile); // Initialize Ledger's identity for the native player.
@@ -92,6 +102,11 @@ public final class MinecartCollisionProbe implements ModInitializer {
         checks.add("native_behavior_quadratic_damage_half_block_threshold=true");
         checkManualFastMount(cart, spawn);
         checkPassengerImmunityAndBehaviorPaths(cart, spawn);
+        checkOccupiedNativeContact(cart, spawn);
+        checkChickenContact(cart);
+        checkTrainMomentum(spawn.east(8));
+        checkNativeMove(spawn.east(8));
+        checkSolidWall(spawn.east(8));
 
         checkArmor(cart, spawn);
         checkNativeKnockback(cart, spawn);
@@ -216,6 +231,118 @@ public final class MinecartCollisionProbe implements ModInitializer {
         armored.discard();
     }
 
+    private void checkOccupiedNativeContact(AbstractMinecart cart, BlockPos anchor) {
+        require(rider.startRiding(cart, true, false), "rider mounts contact fixture");
+        for (boolean oldBehavior : new boolean[]{true, false}) {
+            LivingEntity target = zombie(anchor, 20.0F);
+            target.setPos(cart.getX() + .3, cart.getY(), cart.getZ());
+            cart.horizontalCollision = false; cart.verticalCollision = false;
+            cart.setDeltaMovement(2, 0, 0);
+            if (oldBehavior) new OldMinecartBehavior(cart).pushAndPickupEntities();
+            else new NewMinecartBehavior(cart).pushAndPickupEntities();
+            require(close(20-target.getHealth(),16), (oldBehavior?"old":"new")
+                    + " occupied cart hits a mob without a hard-collision flag; damage="+(20-target.getHealth()));
+            require(cart.getDeltaMovement().equals(new Vec3(2,0,0)), "occupied impact preserves cart momentum");
+            require(close(rider.getHealth(),20), "occupied native contact never damages rider");
+            target.discard();
+        }
+        rider.stopRiding();
+        checks.add("occupied_cart_hits_mobs_without_hard_collision_both_behaviors=true");
+    }
+
+    private void checkChickenContact(AbstractMinecart cart) {
+        require(rider.startRiding(cart, true, false), "rider mounts chicken fixture");
+        for (boolean oldBehavior : new boolean[]{true, false}) {
+            var chicken = EntityTypes.CHICKEN.create(level, EntitySpawnReason.COMMAND);
+            require(chicken != null, "chicken fixture available");
+            chicken.setNoAi(true);
+            chicken.setPos(cart.getX()+.3,cart.getY(),cart.getZ());
+            level.addFreshEntity(chicken); fixtures.add(chicken);
+            cart.horizontalCollision=false;cart.verticalCollision=false;
+            cart.setDeltaMovement(1,0,0);
+            if(oldBehavior)new OldMinecartBehavior(cart).pushAndPickupEntities();
+            else new NewMinecartBehavior(cart).pushAndPickupEntities();
+            require(chicken.isDeadOrDying(), "occupied cart kills chicken with native impact");
+            require(close(cart.getDeltaMovement().x,1), "chicken cannot stop occupied cart");
+            chicken.discard();
+        }
+        rider.stopRiding();
+        var storage=EntityTypes.CHEST_MINECART.create(level,EntitySpawnReason.COMMAND);
+        require(storage!=null,"storage cart fixture available");
+        storage.setPos(cart.getX()+6,cart.getY(),cart.getZ());level.addFreshEntity(storage);fixtures.add(storage);
+        var victim=EntityTypes.CHICKEN.create(level,EntitySpawnReason.COMMAND);
+        require(victim!=null,"storage victim available");victim.setNoAi(true);
+        victim.setPos(storage.getX()+.3,storage.getY(),storage.getZ());level.addFreshEntity(victim);fixtures.add(victim);
+        storage.setDeltaMovement(1,0,0);new NewMinecartBehavior(storage).pushAndPickupEntities();
+        require(victim.isDeadOrDying() && close(storage.getDeltaMovement().x,1),"storage cart hits mob without slowdown");
+        victim.discard();storage.discard();
+        checks.add("occupied_cart_kills_chicken_without_slowdown_both_behaviors=true");
+    }
+
+    private void checkTrainMomentum(BlockPos anchor) {
+        for(double direction : new double[]{1,-1}) {
+            for(double frontSpeed : new double[]{0,.5,3}) {
+                var rear=cart(anchor,0); var front=cart(anchor,0);
+                front.setPos(rear.getX()+direction*.9,rear.getY(),rear.getZ());
+                rear.setDeltaMovement(2*direction,0,0);
+                front.setDeltaMovement(frontSpeed*direction,0,0);
+                rear.push(front);
+                require(close(rear.getDeltaMovement().x,2*direction), "rear retains train momentum");
+                require(close(front.getDeltaMovement().x,Math.max(2,frontSpeed)*direction),
+                        "front receives full impulse without slowing an already faster cart");
+                rear.discard();front.discard();
+            }
+            // Native collision may dispatch on the front cart instead.
+            var rear=cart(anchor,0);var front=cart(anchor,0);
+            front.setPos(rear.getX()+direction*.9,rear.getY(),rear.getZ());
+            rear.setDeltaMovement(2*direction,0,0);front.setDeltaMovement(Vec3.ZERO);
+            front.push(rear);
+            require(close(rear.getDeltaMovement().x,2*direction)
+                    && close(front.getDeltaMovement().x,2*direction), "reverse dispatcher transfers impulse");
+            rear.discard();front.discard();
+        }
+        // Head-on collisions retain the vanilla collision response.
+        var a=cart(anchor,0);var b=cart(anchor,0);
+        b.setPos(a.getX()+.9,a.getY(),a.getZ());
+        a.setDeltaMovement(2,0,0);b.setDeltaMovement(-2,0,0);
+        a.push(b);
+        require(a.getDeltaMovement().x<2 && b.getDeltaMovement().x>-2, "head-on remains a collision");
+        a.discard();b.discard();
+        checks.add("train_impulse_stationary_slow_fast_front_both_headings_and_dispatchers=true");
+    }
+
+    private void checkNativeMove(BlockPos anchor) {
+        var rear=cart(anchor,0); var front=cart(anchor,0);
+        ((dev.govnoshevanie2.probe.mixin.MinecartProbeAccess)rear).gv2$behavior(new NewMinecartBehavior(rear));
+        front.setPos(rear.getX()+1.3,rear.getY(),rear.getZ());
+        require(rider.startRiding(rear,true,false), "rider mounts movement fixture");
+        rear.setDeltaMovement(2,0,0);front.setDeltaMovement(Vec3.ZERO);
+        rear.move(net.minecraft.world.entity.MoverType.SELF,new Vec3(2,0,0));
+        require(close(rear.getDeltaMovement().x,2) && close(front.getDeltaMovement().x,2),
+                "native movement clipping retains incoming momentum and pushes front: rear="
+                +rear.getDeltaMovement()+" front="+front.getDeltaMovement());
+        rider.stopRiding();rear.discard();front.discard();
+        checks.add("native_move_preserves_preclipping_train_impulse=true");
+    }
+
+    private void checkSolidWall(BlockPos anchor) {
+        var cart=cart(anchor,0);
+        ((dev.govnoshevanie2.probe.mixin.MinecartProbeAccess)cart).gv2$behavior(new NewMinecartBehavior(cart));
+        BlockPos wall=cart.blockPosition().east(2);
+        originalBlocks.putIfAbsent(wall,level.getBlockState(wall));
+        originalBlocks.putIfAbsent(wall.above(),level.getBlockState(wall.above()));
+        level.setBlock(wall,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);
+        level.setBlock(wall.above(),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);
+        var mob=zombie(anchor,20);
+        mob.setPos(wall.getX()+.35,cart.getY(),cart.getZ());
+        cart.setDeltaMovement(3,0,0);
+        cart.move(net.minecraft.world.entity.MoverType.SELF,new Vec3(3,0,0));
+        require(cart.getBoundingBox().maxX<=wall.getX()+1e-5, "solid wall still clips native cart movement");
+        require(close(cart.getDeltaMovement().x,0), "nearby mob cannot restore velocity clipped by wall");
+        cart.discard();mob.discard();
+        checks.add("solid_blocks_clip_velocity_even_with_nearby_mob=true");
+    }
+
     private void checkNativeKnockback(AbstractMinecart cart, BlockPos anchor) {
         LivingEntity baseline = zombie(anchor, 20.0F);
         baseline.setPos(cart.getX() + .3, cart.getY(), cart.getZ());
@@ -304,6 +431,8 @@ public final class MinecartCollisionProbe implements ModInitializer {
         if (finished) return;
         finished = true;
         try {
+            for (var entry : originalBlocks.entrySet()) level.setBlock(entry.getKey(),entry.getValue(),3);
+            originalBlocks.clear();
             for (Entity entity : fixtures) if (entity != null && !entity.isRemoved()) entity.discard();
             if (rider != null) level.removePlayerImmediately(rider, Entity.RemovalReason.DISCARDED);
             int cx = level.getLevelData().getRespawnData().pos().getX() >> 4;
@@ -315,7 +444,8 @@ public final class MinecartCollisionProbe implements ModInitializer {
                 + failure.replace('\\', '/').replace('"', '\'').replace('\n', ' ') + "\"") + "}";
         System.out.println("GV2_MINECART_COLLISION_" + (failure == null ? "PASS " : "FAIL ") + result);
         try {
-            Files.writeString(Path.of(System.getProperty("gv2.beamWork"), "minecart-collision.json"),
+            var report = System.getProperty("gv2.edgeReport");
+            Files.writeString(report == null ? Path.of(System.getProperty("gv2.beamWork"), "minecart-collision.json") : Path.of(report),
                     result, StandardCharsets.UTF_8);
         } catch (Exception outputFailure) { outputFailure.printStackTrace(); }
     }

@@ -31,7 +31,7 @@ public final class RecipeCatalogClient implements ClientModInitializer {
         if(!Files.exists(work.resolve("catalog-state.json")))return;
         var state=JsonParser.parseString(Files.readString(work.resolve("catalog-state.json"))).getAsJsonObject();
         var advancements=mc.player.connection.getAdvancements();
-        var nodes=advancements.tree().nodes().stream().filter(n->n.holder().id().getNamespace().equals("govnoshevanie2")&&n.holder().id().getPath().startsWith("recipe_catalog/")).toList();
+        var nodes=advancements.tree().nodes().stream().filter(n->n.holder().id().getNamespace().equals("govnoshevanie2")&&n.holder().id().getPath().startsWith("recipe_catalog/")&&n.advancement().display().isPresent()).toList();
         if(nodes.size()!=state.get("count").getAsInt()+1)return;
         if(stage==0){
             var root=advancements.get(id("root"));require(root!=null,"client received independent catalogue root");

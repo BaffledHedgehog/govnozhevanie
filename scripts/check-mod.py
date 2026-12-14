@@ -12,7 +12,7 @@ import zipfile
 from io import BytesIO
 from PIL import Image
 import zlib
-from recipe_catalog_rules import DROPS, catalog_groups, parent_for
+from recipe_catalog_rules import DROPS, MATERIAL_DISCOVERIES, catalog_groups, parent_for
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -91,14 +91,35 @@ def validate_recipe_catalog(archive: zipfile.ZipFile, names: set[str], errors: l
     catalog = {name.removeprefix(prefix).removesuffix(".json") for name in names
                if name.startswith(prefix) and name.endswith(".json")}
     groups = catalog_groups(recipes)
-    if catalog != set(groups) | {"drop_" + item for item in DROPS} | {"root"}:
-        errors.append("Catalogue must cover all recipe families and custom mob drops exactly once")
+    products = set()
+    for name in names:
+        if not name.startswith("data/govnoshevanie2/factory_recipe/") or not name.endswith(".json"):
+            continue
+        recipe = json.loads(archive.read(name))
+        output = recipe.get("result", {})
+        item = output.get("item", output.get("id")) if isinstance(output, dict) else None
+        if item and item.startswith("govnoshevanie2:"):
+            item = item.split(":", 1)[1]
+            products.add("steel_ingot" if item == "steel_ingot" else "processor_" + item)
+    special = {"living_serenotenous_crystal", "steel_ingot"}
+    aliases = {"fimoz_dyed", "steel_ingot_from_block", "serenotenous_ore_blasting",
+               "serenotenous_ore_smelting", "serenotenous_orb_from_shards"}
+    expected = (set(groups) | {"drop_" + item for item in DROPS} | products |
+                {"material_" + item for item in MATERIAL_DISCOVERIES} | special | aliases | {"root"})
+    if catalog != expected:
+        errors.append("Catalogue must cover recipe families, machine products, materials and drops exactly once")
         return
     root = json.loads(archive.read(prefix + "root.json"))
     if "parent" in root or not root.get("display", {}).get("background"):
         errors.append("Recipe catalogue requires an independent displayed root")
     for entry in catalog - {"root"}:
         data = json.loads(archive.read(prefix + entry + ".json"))
+        if entry in aliases | products | special | {"material_" + item for item in MATERIAL_DISCOVERIES} | {"drop_fimoz"}:
+            if entry in aliases and ("display" in data or data.get("criteria") != {"learned": {
+                    "trigger": "minecraft:recipe_unlocked",
+                    "conditions": {"recipes": ["govnoshevanie2:" + entry]}}}):
+                errors.append("Invalid display-less advancement compatibility alias: " + entry)
+            continue
         criterion_name = "learned"
         if entry.startswith("drop_"):
             criterion_name = "obtained"

@@ -1,0 +1,40 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/phantom_pickaxe",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:sun_block"
+    },
+    "title": {
+      "translate": "block.govnoshevanie2.sun_block"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.obtain",
+      "with": [
+        {
+          "translate": "block.govnoshevanie2.sun_block"
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:sun_block"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ]
+}

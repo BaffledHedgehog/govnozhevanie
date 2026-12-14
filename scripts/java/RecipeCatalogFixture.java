@@ -50,7 +50,18 @@ public final class RecipeCatalogFixture implements ModInitializer {
                 originalBook=player.getRecipeBook().pack();
                 for(var holder:server.getAdvancements().getAllAdvancements())if(holder.id().getNamespace().equals(Govnoshevanie2.ID)&&holder.id().getPath().startsWith("recipe_catalog/")&&!holder.id().getPath().endsWith("/root"))
                     {var completed=new HashSet<String>();player.getAdvancements().getOrStartProgress(holder).getCompletedCriteria().forEach(completed::add);originalProgress.put(holder,completed);}
-                require(originalProgress.size()==70,"60 recipe families and ten item discoveries loaded on server");
+                require(originalProgress.size()==87,"recipe families, materials, machine products and preserved aliases loaded");
+                for(var alias:List.of("fimoz_dyed","serenotenous_ore_blasting","serenotenous_ore_smelting","serenotenous_orb_from_shards","steel_ingot_from_block"))
+                    require(advancement(alias).value().display().isEmpty(),"compatibility alias has no duplicate visible node: "+alias);
+                for(var edge:List.of(new String[]{"drop_fimoz","drop_ronin_katana"},new String[]{"living_serenotenous_crystal","reacting_spyglass"},
+                        new String[]{"packager","root"},new String[]{"steel_ingot","steel_furnace"},new String[]{"steel_sword","steel_ingot"},
+                        new String[]{"living_drill","living_serenotenous_crystal"},new String[]{"drop_phantom_ender_pearl","living_serenotenous_crystal"},
+                        new String[]{"processor_simple_chip","microprocessor_factory"},new String[]{"processor_medium_board","microprocessor_factory"},
+                        new String[]{"processor_excellent_microcircuit","microprocessor_factory"},new String[]{"processor_instant_mainframe","microprocessor_factory"},
+                        new String[]{"tracking_bug","processor_simple_chip"},new String[]{"surveillance_camera","processor_medium_board"},
+                        new String[]{"advanced_helmet","processor_excellent_microcircuit"},new String[]{"dimensional_vulnerability_sensor","processor_instant_mainframe"}))
+                    require(advancement(edge[0]).value().parent().orElseThrow().equals(advancement(edge[1]).id()),"progression parent "+edge[0]+" -> "+edge[1]);
+                require(originalProgress.keySet().stream().noneMatch(h->h.value().parent().filter(advancement("packager").id()::equals).isPresent()),"packager has no children");
                 var root=advancement("root");require(root!=null&&root.value().parent().isEmpty(),"catalogue root has no parent and creates its own tab");
                 for(var holder:originalProgress.keySet())require(holder.value().rewards().recipes().isEmpty(),"catalogue grants no recipes: "+holder.id());
                 require(family("pencil").size()==32&&family("voltmeter").size()==13,"pencil and voltmeter families cover every recipe variant");
@@ -72,7 +83,7 @@ public final class RecipeCatalogFixture implements ModInitializer {
                 require(done("drop_transforming_lens"),"existing custom loot in inventory is backfilled on login");
                 require(!done("silicon_smelter")&&!done("microprocessor_factory"),"visibility never completes unknown recipe entries");
                 require(!player.getRecipeBook().contains(key("microprocessor_factory")),"showing entries does not unlock unknown recipes");
-                Files.writeString(work.resolve("catalog-state.json"),new Gson().toJson(Map.of("phase",0,"count",originalProgress.size())));stage=2;
+                Files.writeString(work.resolve("catalog-state.json"),new Gson().toJson(Map.of("phase",0,"count",originalProgress.keySet().stream().filter(h->h.value().display().isPresent()).count())));stage=2;
             }
             if(stage==2&&Files.exists(work.resolve("catalog-learn"))){
                 resetFamily("pencil");resetFamily("voltmeter");
@@ -81,10 +92,16 @@ public final class RecipeCatalogFixture implements ModInitializer {
                 player.getInventory().setItem(PROBE_SLOT,new ItemStack(Content.PHANTOM_ENDER_PEARL));
                 player.inventoryMenu.broadcastChanges();
                 require(done("drop_phantom_ender_pearl"),"native inventory change awards the phantom pearl discovery");
+                for(var item:List.of("simple_chip","medium_board","excellent_microcircuit","instant_mainframe","silicon_ball")) {
+                    var value=net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Govnoshevanie2.id(item));
+                    player.getAdvancements().revoke(advancement("processor_"+item),"obtained");
+                    player.getInventory().setItem(PROBE_SLOT,new ItemStack(value));player.inventoryMenu.broadcastChanges();
+                    require(done("processor_"+item),"native inventory change awards machine material: "+item);
+                }
                 var recipe=player.level().recipeAccess().byKey(key("silicon_smelter")).orElseThrow();
                 player.getRecipeBook().addRecipes(List.of(recipe),player);
                 require(done("silicon_smelter"),"native future recipe unlock completes catalogue entry immediately");
-                Files.writeString(work.resolve("catalog-state.json"),new Gson().toJson(Map.of("phase",1,"count",originalProgress.size())));stage=3;
+                Files.writeString(work.resolve("catalog-state.json"),new Gson().toJson(Map.of("phase",1,"count",originalProgress.keySet().stream().filter(h->h.value().display().isPresent()).count())));stage=3;
             }
         }catch(Throwable failure){failure.printStackTrace();try{Files.writeString(work.resolve("server-result.json"),new Gson().toJson(Map.of("error",failure.toString())));}catch(Exception ignored){}}});
         ServerLifecycleEvents.SERVER_STOPPING.register(server->cleanup());

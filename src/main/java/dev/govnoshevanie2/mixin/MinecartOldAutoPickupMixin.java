@@ -10,16 +10,22 @@ import net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Makes old-behavior fast contacts damage instead of auto-mounting the collided mob. */
 @Mixin(OldMinecartBehavior.class)
 abstract class MinecartOldAutoPickupMixin extends MinecartBehavior {
     protected MinecartOldAutoPickupMixin(AbstractMinecart minecart) { super(minecart); }
+    @Inject(method = "pushAndPickupEntities", at = @At("HEAD"))
+    private void gv2$contactAllLiving(CallbackInfoReturnable<Boolean> callback) {
+        MinecartCollision.nearbyContacts(minecart);
+    }
     @WrapOperation(method = "pushAndPickupEntities", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/Entity;startRiding(Lnet/minecraft/world/entity/Entity;)Z"))
     private boolean govnoshevanie2$damageInsteadOfAutoPickup(Entity passenger, Entity vehicle,
                                                                Operation<Boolean> original) {
-        Vec3 velocity = minecart.getDeltaMovement();
+        Vec3 velocity = MinecartCollision.impactVelocity(minecart);
         if (vehicle == minecart && MinecartCollision.onContact(minecart, passenger, velocity)) return false;
         return original.call(passenger, vehicle);
     }

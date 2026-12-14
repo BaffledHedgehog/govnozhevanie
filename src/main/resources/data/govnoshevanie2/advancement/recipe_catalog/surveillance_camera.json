@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/tracking_bug",
+  "parent": "govnoshevanie2:recipe_catalog/processor_medium_board",
   "display": {
     "icon": {
       "id": "govnoshevanie2:surveillance_camera"

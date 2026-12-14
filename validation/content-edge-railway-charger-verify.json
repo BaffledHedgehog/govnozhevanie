@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "unloaded_middle_is_saved_topology_fixture": true,
+  "diagnostic": {
+    "missing_route_entries": 0,
+    "far_entry": "Entry[pos=1655864515625260, kind=2, charged=true]",
+    "far_state": "Block{minecraft:powered_rail}[powered=true,shape=east_west,waterlogged=false]",
+    "source_entry": "Entry[pos=281474980905260, kind=0, charged=true]"
+  },
+  "checks": [
+    "restart leaves charger chunk unloaded",
+    "restart leaves middle rail chunks unloaded",
+    "on-demand saved-chunk discovery restored the complete indexed route: {missing_route_entries=0, far_entry=Entry[pos=1655864515625260, kind=2, charged=true], far_state=Block{minecraft:powered_rail}[powered=true,shape=east_west,waterlogged=false], source_entry=Entry[pos=281474980905260, kind=0, charged=true]}",
+    "real far rail remains charged after full server restart with unloaded charger: {missing_route_entries=0, far_entry=Entry[pos=1655864515625260, kind=2, charged=true], far_state=Block{minecraft:powered_rail}[powered=true,shape=east_west,waterlogged=false], source_entry=Entry[pos=281474980905260, kind=0, charged=true]}",
+    "saved powered rail discovered from unloaded gap chunk at 4000",
+    "saved powered rail discovered from unloaded gap chunk at 4001",
+    "saved powered rail discovered from unloaded gap chunk at 4002",
+    "saved powered rail discovered from unloaded gap chunk at 4003",
+    "saved powered rail discovered from unloaded gap chunk at 4004",
+    "saved powered rail discovered from unloaded gap chunk at 4005",
+    "saved powered rail discovered from unloaded gap chunk at 4006",
+    "saved powered rail discovered from unloaded gap chunk at 4007",
+    "saved powered rail discovered from unloaded gap chunk at 4008",
+    "saved powered rail discovered from unloaded gap chunk at 4009",
+    "saved powered rail discovered from unloaded gap chunk at 4010",
+    "saved powered rail discovered from unloaded gap chunk at 4011",
+    "saved powered rail discovered from unloaded gap chunk at 4012",
+    "saved powered rail discovered from unloaded gap chunk at 4013",
+    "saved powered rail discovered from unloaded gap chunk at 4014",
+    "saved powered rail discovered from unloaded gap chunk at 4015",
+    "saved gap-chunk discovery does not load the middle chunk",
+    "neighbor updates after restart cannot cancel saved charge",
+    "source removal depowers real endpoint across 5000 indexed rails"
+  ],
+  "error": "",
+  "saved_route_length": 5000,
+  "phase": "verify",
+  "tested_mod_sha256": "0e6927b2c4bfac9dd34887575605c542a5a266832dba05ff8912d2ff8a09b00b",
+  "world_and_ledger_saved": true
+}

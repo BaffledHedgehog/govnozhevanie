@@ -37,9 +37,15 @@ Chunk-load palette checks discover existing rails and reconcile stale entries.
 Edit hooks read the final stored rail shape: native placement can reshape a rail
 recursively before the original block-change call returns. Solid relay positions
 are indexed only beside chargers, with no global scan of ordinary block edits.
-An old line is fully known after its chunks have been loaded at least once with
-this feature installed. Graph work is capped at 4096 steps and loaded block updates
-at 128 per dimension per tick, with two load reconciliations per tick.
+When a rail endpoint reaches a missing index segment, the network reads the
+neighboring saved chunk through native chunk storage. Palette decoding runs on
+one bounded worker; no chunks are generated or integrated into the live world.
+Live chunk loads and edits supersede pending snapshots. Read retries are capped,
+and shutdown cancels outstanding work. This also discovers old, unloaded track
+sections that predate the railway index.
+Graph work is capped at 4096 steps and loaded block updates at 128 per dimension
+per tick, with two live palette reconciliations and 256 discovered rail entries
+per tick. Empty saved-chunk results use a bounded cache.
 
 Its inventory icon requires the native `items/railway_charger.json` definition as
 well as the item/block models. The build checks that every `Content.blockItem`
@@ -60,6 +66,21 @@ Only catalogue nodes bypass vanilla's two-level advancement visibility rule.
 Their real completion state is unchanged, so undiscovered entries remain visibly
 locked. Branches follow material production, mechanisms, steel, silicon,
 processors and upgraded equipment; the native tree remains scrollable.
+
+Advanced armor transfers damage only to hostile mobs or other players within
+ten blocks; passive creatures are never selected.
+
+The catalogue includes machine-produced materials and all four processors.
+Their consumers descend from the corresponding material. Fimoz and the living
+Serenotenous crystal each have one displayed node; previous recipe advancement
+IDs remain as invisible aliases so saved progress is retained. The packager is
+an independent root branch without child recipes.
+
+Occupied and storage minecarts apply the same speed-scaled collision damage as
+empty carts. Native contacts exclude the cart's passengers and deduplicate each
+victim per game tick. Entity collisions retain incoming momentum, while solid
+blocks still clip it. A rear cart supplies its horizontal velocity to a slower
+cart ahead without losing its own; head-on collisions keep the native response.
 
 Vanilla powered, detector and activator rail recipes each produce 16 rails.
 

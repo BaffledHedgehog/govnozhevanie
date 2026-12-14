@@ -13,34 +13,50 @@ DROPS = {
     "eternal_source": "hell_tower",
 }
 
+# Obtainable custom ingredients without a native recipe-book entry of their
+# own. These are discovery goals; internal carriers and debug items stay out.
+MATERIAL_DISCOVERIES = {
+    "serenotenous_shard": "reacting_spyglass",
+    "unreachable_gem": "reacting_spyglass",
+    **{item: "phantom_pickaxe" for item in ("sun_block", "moon_block", "air_block",
+        "day_sky_block", "night_sky_block", "end_sky_block", "brain_block")},
+}
+
 PARENTS = {
     "mechanical_conveyor": "mechanism_heart",
+    "packager": "root",
     "conveyor_crossing": "mechanical_conveyor",
     "conveyor_router": "mechanical_conveyor",
     "miner_core": "mechanism_heart",
-    "living_drill": "miner_core",
+    "living_drill": "living_serenotenous_crystal",
     "phantom_miner_core": "miner_core",
     "cartographic_scanner": "mechanism_heart",
     "voltmeter": "mechanism_heart",
     "laser_exchanger": "mechanism_heart",
     "linked_barrel": "laser_exchanger",
     "steel_furnace": "mechanism_heart",
-    "steel_block_from_ingots": "steel_furnace",
+    "steel_ingot": "steel_furnace",
+    "steel_block_from_ingots": "steel_ingot",
     "steel_ingot_from_block": "steel_block_from_ingots",
-    "circular_saw": "steel_furnace",
-    "silicon_smelter": "steel_furnace",
+    "circular_saw": "steel_block_from_ingots",
+    "silicon_smelter": "steel_block_from_ingots",
     "smart_mechanisms": "silicon_smelter",
     "microprocessor_factory": "smart_mechanisms",
-    "electric_lamp": "microprocessor_factory",
-    "tracking_bug": "microprocessor_factory",
-    "surveillance_camera": "tracking_bug",
-    "life_factor_masker": "microprocessor_factory",
-    "armor_configurator": "microprocessor_factory",
-    "dimensional_vulnerability_sensor": "microprocessor_factory",
-    "advanced_helmet": "steel_helmet",
-    "advanced_chestplate": "steel_chestplate",
-    "advanced_leggings": "steel_leggings",
-    "advanced_boots": "steel_boots",
+    "processor_simple_chip": "microprocessor_factory",
+    "processor_medium_board": "microprocessor_factory",
+    "processor_excellent_microcircuit": "microprocessor_factory",
+    "processor_instant_mainframe": "microprocessor_factory",
+    "processor_silicon_ball": "silicon_smelter",
+    "electric_lamp": "processor_simple_chip",
+    "dimensional_vulnerability_sensor": "processor_instant_mainframe",
+    "tracking_bug": "processor_simple_chip",
+    "surveillance_camera": "processor_medium_board",
+    "life_factor_masker": "processor_excellent_microcircuit",
+    "armor_configurator": "processor_excellent_microcircuit",
+    "advanced_helmet": "processor_excellent_microcircuit",
+    "advanced_chestplate": "processor_excellent_microcircuit",
+    "advanced_leggings": "processor_excellent_microcircuit",
+    "advanced_boots": "processor_excellent_microcircuit",
     "unloading_frame": "hopper_enhancer",
     "blood_wand": "drop_crimson_heart",
     "resonator": "drop_crimson_heart",
@@ -48,7 +64,9 @@ PARENTS = {
     "goodwill_scepter": "drop_transforming_lens",
     "obscene_ball": "drop_drilling_suspension",
     "phantom_pickaxe": "drop_phantom_ender_pearl",
-    "fimoz_dyed": "drop_fimoz",
+    "drop_fimoz": "drop_ronin_katana",
+    "drop_phantom_ender_pearl": "living_serenotenous_crystal",
+    "living_serenotenous_crystal": "reacting_spyglass",
     **{"drop_" + item: "dimensional_vulnerability_sensor" for item in
        ("bedrock_chocolate", "distorted_eye", "squirtularity", "eternal_source")},
 }
@@ -57,6 +75,9 @@ PARENTS = {
 def catalog_groups(recipes):
     groups = {}
     for recipe in sorted(recipes):
+        if recipe in {"fimoz_dyed", "steel_ingot_from_block", "serenotenous_ore_blasting",
+                      "serenotenous_ore_smelting", "serenotenous_orb_from_shards"}:
+            continue
         family = ("pencil" if "_pencil" in recipe else
                   "voltmeter" if recipe.endswith("_voltmeter") else recipe)
         groups.setdefault(family, []).append(recipe)
@@ -67,5 +88,5 @@ def parent_for(entry):
     if entry in PARENTS:
         return PARENTS[entry]
     if entry.startswith("steel_"):
-        return "steel_furnace"
+        return "steel_ingot"
     return "root"
