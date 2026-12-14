@@ -379,13 +379,20 @@ elif label.startswith('final'):
     scale=image.width/960
     def rectangle(box):return tuple(round(value*scale) for value in box)
     x0,y0,x1,y1=rectangle((710,150,940,200))
-    core=[]
+    core=[];luma_contrast=[]
+    def luma(x,y):
+        r,g,b=image.getpixel((x,y))
+        return (54*r+183*g+19*b)/256
+    margin=round(12*scale)
     for x in range(x0,x1):
         core.append(max((r-max(g,b) for r,g,b in (image.getpixel((x,y)) for y in range(y0,y1))),default=0))
-    # A distant physical core can cover less than one pixel. Its averaged
-    # intensity must shrink; requiring an opaque white pixel would reintroduce
-    # the fixed screen-space width. Still require uninterrupted red coverage.
-    assert all(value>=45 for value in core),'distant core breaks into isolated points'
+        luma_contrast.append(max(luma(x,y)-(luma(x,y-margin)+luma(x,y+margin))/2 for y in range(y0,y1)))
+    # Measure emitted light against its local underlay, not red saturation.
+    # A saturated red ribbon passed the old hue check even when its luminance
+    # broke into hot points. A white antialiased core can have little red
+    # contrast over blue sky while still producing a bright continuous line.
+    assert min(luma_contrast)>=20,'distant core loses light between hot points'
+    assert max(luma_contrast)/min(luma_contrast)<=2.5,'distant core has isolated hot peaks'
     near=Image.open(shots/(label+'-near.png')).convert('RGB')
     nx0,ny0,nx1,ny1=rectangle((250,263,710,279))
     near_core=[]
@@ -400,7 +407,7 @@ elif label.startswith('final'):
     covered=Image.open(shots/(label+'-covered.png')).convert('RGB')
     blocked_red=sum(r>200 and r>g+70 and r>b+70 for r,g,b in covered.crop(rectangle((340,170,570,340))).get_flattened_data())
     assert blocked_red==0,'opaque wall failed to hide beam'
-    report={'status':'PASS','renderer':'vanilla' if '--vanilla-renderer' in sys.argv else 'Sodium + Nvidium' if '--nvidium' in sys.argv else 'Sodium 0.9.2','resolution':list(image.size),'core_columns':len(core),'continuous_core_columns':sum(value>=45 for value in core),'minimum_distant_red_contrast':min(core),'near_white_core_columns':len(near_core),'minimum_near_core_brightness':min(near_core),'unrelated_bloom_pixels':false_sources,'beam_pixels_through_opaque_wall':blocked_red,'client':result,'world_and_ledger_saved':True}
+    report={'status':'PASS','renderer':'vanilla' if '--vanilla-renderer' in sys.argv else 'Sodium + Nvidium' if '--nvidium' in sys.argv else 'Sodium 0.9.2','resolution':list(image.size),'core_columns':len(core),'continuous_core_columns':sum(value>=20 for value in luma_contrast),'minimum_distant_luma_contrast':min(luma_contrast),'distant_core_peak_ratio':max(luma_contrast)/min(luma_contrast),'minimum_distant_red_contrast':min(core),'near_white_core_columns':len(near_core),'minimum_near_core_brightness':min(near_core),'unrelated_bloom_pixels':false_sources,'beam_pixels_through_opaque_wall':blocked_red,'client':result,'world_and_ledger_saved':True}
     report['tested_mod_sha256']=hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()
     (ROOT/'validation'/('laser-bloom-'+label+'.json')).write_text(json.dumps(report,indent=2)+'\n')
     for scene in ('oblique','near','glass'):

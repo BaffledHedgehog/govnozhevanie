@@ -1,0 +1,136 @@
+{
+  "status": "PASS",
+  "mode": "link_perspective",
+  "renderer": "Sodium 0.9.2",
+  "core_width_mean_energy_pixels": {
+    "perspective-red-4": 0.540908185829103,
+    "perspective-red-16": 0.14063990106999322,
+    "perspective-red-64": 0.03662086961989589,
+    "perspective-red-128": 0.016901939824566864,
+    "perspective-yellow-4": 0.5557728382641012,
+    "perspective-yellow-16": 0.14105909600611838,
+    "perspective-yellow-64": 0.03667536496159216,
+    "perspective-yellow-128": 0.016927091520734374
+  },
+  "distance_ratios": {
+    "red_4_over_16": 3.846050670640799,
+    "red_16_over_64": 3.8404304029302576,
+    "red_64_over_128": 2.166666666666727,
+    "yellow_4_over_16": 3.939999999999963,
+    "yellow_16_over_64": 3.846153846153701,
+    "yellow_64_over_128": 2.166666666666727
+  },
+  "peak_blue_intensity": {
+    "perspective-red-4": 194,
+    "perspective-red-16": 50,
+    "perspective-red-64": 13,
+    "perspective-red-128": 6,
+    "perspective-yellow-4": 194,
+    "perspective-yellow-16": 50,
+    "perspective-yellow-64": 13,
+    "perspective-yellow-128": 6
+  },
+  "sample_columns": {
+    "perspective-red-4": 1871,
+    "perspective-red-16": 1871,
+    "perspective-red-64": 1871,
+    "perspective-red-128": 1871,
+    "perspective-yellow-4": 1871,
+    "perspective-yellow-16": 1871,
+    "perspective-yellow-64": 1871,
+    "perspective-yellow-128": 1871
+  },
+  "composite_halo_vs_raw": {
+    "perspective-red-4": {
+      "pixels": 107749,
+      "positive_luma_delta": 2842930
+    },
+    "perspective-red-16": {
+      "pixels": 75854,
+      "positive_luma_delta": 884973
+    },
+    "perspective-red-64": {
+      "pixels": 21561,
+      "positive_luma_delta": 275685
+    },
+    "perspective-red-128": {
+      "pixels": 4754,
+      "positive_luma_delta": 215670
+    },
+    "perspective-yellow-4": {
+      "pixels": 131612,
+      "positive_luma_delta": 7656515
+    },
+    "perspective-yellow-16": {
+      "pixels": 104636,
+      "positive_luma_delta": 2231143
+    },
+    "perspective-yellow-64": {
+      "pixels": 62676,
+      "positive_luma_delta": 586215
+    },
+    "perspective-yellow-128": {
+      "pixels": 34572,
+      "positive_luma_delta": 336669
+    }
+  },
+  "material_mismatch_pixels": {
+    "perspective-red-4": 0,
+    "perspective-red-16": 0,
+    "perspective-red-64": 0,
+    "perspective-red-128": 0,
+    "perspective-yellow-4": 0,
+    "perspective-yellow-16": 0,
+    "perspective-yellow-64": 0,
+    "perspective-yellow-128": 0
+  },
+  "frames": [
+    "validation/laser-bloom-soft-core-perspective-perspective-red-4.png",
+    "validation/laser-bloom-soft-core-perspective-perspective-yellow-128.png"
+  ],
+  "client": {
+    "perspective-red-4": {
+      "yaw": -0.0,
+      "position": "(0.0, 200.0, 8.0)",
+      "pitch": -12.407418
+    },
+    "perspective-red-16": {
+      "yaw": -0.0,
+      "position": "(0.0, 200.0, -4.0)",
+      "pitch": -3.148096
+    },
+    "perspective-red-64": {
+      "yaw": -0.0,
+      "position": "(0.0, 200.0, -52.0)",
+      "pitch": -0.7877673
+    },
+    "perspective-red-128": {
+      "yaw": -0.0,
+      "position": "(0.0, 200.0, -116.0)",
+      "pitch": -0.39390227
+    },
+    "perspective-yellow-4": {
+      "yaw": -0.0,
+      "position": "(0.0, 200.0, 8.0)",
+      "pitch": -12.407418
+    },
+    "perspective-yellow-16": {
+      "yaw": -0.0,
+      "position": "(0.0, 200.0, -4.0)",
+      "pitch": -3.148096
+    },
+    "perspective-yellow-64": {
+      "yaw": -0.0,
+      "position": "(0.0, 200.0, -52.0)",
+      "pitch": -0.7877673
+    },
+    "perspective-yellow-128": {
+      "yaw": -0.0,
+      "position": "(0.0, 200.0, -116.0)",
+      "pitch": -0.39390227
+    },
+    "ticks": 799
+  },
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "f44d988ac3ae72648316a609644e0fce6226e3e491773765a88468a96d38d8bc"
+}

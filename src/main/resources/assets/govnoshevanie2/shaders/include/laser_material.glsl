@@ -15,6 +15,16 @@ const int LASER_DIMENSIONAL_SENSOR_ID = 46;
 const int LASER_ABSORPTION_FIRST_ID = 5;
 const int LASER_ABSORPTION_LAST_ID = 24;
 
+// Native post targets are RGBA8. Keep weak, subpixel radiance representable
+// through both blur passes; decode before doing any light arithmetic.
+vec3 laser_encode_radiance(vec3 linearRadiance) {
+    return sqrt(max(linearRadiance, vec3(0.0)));
+}
+
+vec3 laser_decode_radiance(vec3 encodedRadiance) {
+    return encodedRadiance * encodedRadiance;
+}
+
 int laser_scene_id(vec3 rgb) {
     ivec3 channels = ivec3(round(rgb * 255.0));
     return channels.r == LASER_SCENE_RED_TAG ? channels.g : 0;

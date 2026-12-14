@@ -1,0 +1,109 @@
+{
+  "status": "REPRODUCED_VISUAL_DEFECT",
+  "tested_mod_sha256": "8c87b4b6bc7f1347415def3c6baf22b4da24efe7c5b57cc9d740947c0a7b8d52",
+  "renderer": "Sodium",
+  "resolution": [
+    960,
+    540
+  ],
+  "observed": "Distant diagonal link core becomes a saturated red staircase with isolated hot pixels, while broad halo vanishes. Core coverage was used as hue rather than coverage; weak blur energy was rounded out in RGBA8 targets.",
+  "client": {
+    "natural_post_effect": "minecraft:end_of_frame",
+    "display_materials": [
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459565]]",
+      "govnoshevanie2:miner_laser CustomModelData[floats=[], flags=[], strings=[], colors=[16395565]]",
+      "govnoshevanie2:laser_link_yellow CustomModelData[floats=[], flags=[], strings=[], colors=[16328494]]",
+      "govnoshevanie2:explosion_laser CustomModelData[floats=[], flags=[], strings=[], colors=[10495790]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459565]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459699]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459696]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459692]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459688]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459683]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459676]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459667]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459651]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459651]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459667]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459676]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459683]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459688]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459692]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459696]]",
+      "govnoshevanie2:laser_link_red CustomModelData[floats=[], flags=[], strings=[], colors=[16459699]]"
+    ],
+    "natural": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "mid": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "near": {
+      "yaw": -0.0,
+      "pitch": -30.398727,
+      "position": "(0.0, 200.0, 10.5)"
+    },
+    "dark": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "far": {
+      "yaw": -0.0,
+      "pitch": -1.050305,
+      "position": "(0.0, 200.0, -36.0)"
+    },
+    "oblique": {
+      "yaw": -26.565052,
+      "pitch": -3.2178464,
+      "position": "(-7.0, 200.0, -2.0)"
+    },
+    "seam": {
+      "yaw": -89.738075,
+      "pitch": -0.07170079,
+      "position": "(-1500.0, 200.0, 0.0)"
+    },
+    "vertical": {
+      "yaw": -0.0,
+      "pitch": -34.605675,
+      "position": "(0.0, 200.0, 10.0)"
+    },
+    "glass": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "covered": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "negative": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "thunder": {
+      "range": 160000.0,
+      "active": true,
+      "distance": 999.0,
+      "volume": 10000.0
+    },
+    "thunder-in": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "thunder-out": {
+      "yaw": -0.0,
+      "pitch": -4.194183,
+      "position": "(0.0, 200.0, 0.0)"
+    },
+    "ticks": 1350
+  },
+  "world_and_ledger_saved": true
+}

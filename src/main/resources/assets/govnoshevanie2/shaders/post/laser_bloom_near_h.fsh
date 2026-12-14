@@ -1,5 +1,6 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
+#include <govnoshevanie2:laser_material.glsl>
 
 uniform sampler2D DiffuseSampler;
 layout(std140) uniform BlitConfig {
@@ -18,8 +19,8 @@ void main() {
     for (int i = -15; i <= 15; ++i) {
         float weight = exp(-float(i*i) / 50.0);
         vec4 sampleColor = texture(DiffuseSampler, uv + pixel * float(i));
-        sum += sampleColor.rgb * sampleColor.a * weight;
+        sum += laser_decode_radiance(sampleColor.rgb) * sampleColor.a * weight;
         total += weight;
     }
-    fragColor = vec4(sum / total, 1.0);
+    fragColor = vec4(laser_encode_radiance(sum / total), 1.0);
 }

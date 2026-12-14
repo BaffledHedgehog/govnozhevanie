@@ -65,5 +65,5 @@ void main() {
             }
         }
     }
-    fragColor = vec4(selected, nearWeight);
+    fragColor = vec4(laser_encode_radiance(selected), nearWeight);
 }

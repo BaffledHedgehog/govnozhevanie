@@ -138,7 +138,7 @@
     },
     {
       "vertex_shader": "minecraft:core/screenquad",
-      "fragment_shader": "govnoshevanie2:post/phase_entity_blur",
+      "fragment_shader": "govnoshevanie2:post/laser_bloom_blur",
       "inputs": [
         {
           "sampler_name": "Diffuse",
@@ -162,7 +162,7 @@
     },
     {
       "vertex_shader": "minecraft:core/screenquad",
-      "fragment_shader": "govnoshevanie2:post/phase_entity_blur",
+      "fragment_shader": "govnoshevanie2:post/laser_bloom_blur",
       "inputs": [
         {
           "sampler_name": "Diffuse",

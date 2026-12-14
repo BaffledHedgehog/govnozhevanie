@@ -791,12 +791,14 @@ Native server reports are in `validation/factory-*.json`. The render fixture che
 
 ## Laser bloom validation
 
-Thin ray cross-sections use a stable filtered core and a per-observer minimum
-visible width. This prevents a straight distant/oblique ray from alternating
-between colored edges and isolated white peaks. Material matching still requires
+Link rays use a fixed physical cross-section and a wider invisible raster proxy.
+Their filtered white core blends into the local underlay according to coverage;
+weak coverage never forces an opaque red or yellow pixel. Bloom radiance is
+square-root encoded between native RGBA8 targets and decoded before filtering,
+so distant light is not rounded away by successive blur passes. Material matching still requires
 the private sprite and tint; ordinary scene colors never select bloom by brightness.
 `python scripts/check-laser-bloom.py final` runs a real client on a private desktop,
-checks continuous core coverage, glass/opaque occlusion, unrelated-source masks,
+checks continuous core luminance against its local underlay, glass/opaque occlusion, unrelated-source masks,
 and native thunder audibility at 999 blocks. `--vanilla-renderer` selects the
 vanilla pipeline; the default uses Sodium. JVMs stop and drain Ledger after each run.
 

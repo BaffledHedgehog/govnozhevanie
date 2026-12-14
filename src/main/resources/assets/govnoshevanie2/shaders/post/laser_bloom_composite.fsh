@@ -7,6 +7,33 @@ uniform sampler2D DepthSampler;
 uniform sampler2D BloomSampler;
 layout(location = 0) out vec4 fragColor;
 
+bool linkBackground(ivec2 pixel, float beamDepth, out vec3 color) {
+    vec4 sampleColor = texelFetch(SceneSampler, pixel, 0);
+    bool marker = int(round(sampleColor.a * 255.0)) == LASER_SCENE_ALPHA_TAG
+        && laser_scene_valid_id(laser_scene_id(sampleColor.rgb));
+    color = sampleColor.rgb;
+    return !marker && texelFetch(DepthSampler, pixel, 0).r <= beamDepth + 0.000001;
+}
+
+vec3 linkUnderlay(ivec2 pixel, float beamDepth) {
+    ivec2 size = textureSize(SceneSampler, 0);
+    ivec2 directions[4] = ivec2[4](ivec2(1,0), ivec2(0,1), ivec2(1,1), ivec2(1,-1));
+    vec3 fallback = vec3(0.0); float fallbackCount = 0.0;
+    for (int radius = 1; radius <= 8; ++radius) {
+        vec3 sum = vec3(0.0); float count = 0.0;
+        for (int i = 0; i < 4; ++i) {
+            vec3 a, b;
+            bool validA = linkBackground(clamp(pixel + directions[i] * radius, ivec2(0), size - 1), beamDepth, a);
+            bool validB = linkBackground(clamp(pixel - directions[i] * radius, ivec2(0), size - 1), beamDepth, b);
+            if (validA && validB) { sum += a + b; count += 2.0; }
+            if (validA) { fallback += a; fallbackCount += 1.0; }
+            if (validB) { fallback += b; fallbackCount += 1.0; }
+        }
+        if (count > 0.0) return sum / count;
+    }
+    return fallbackCount > 0.0 ? fallback / fallbackCount : vec3(0.0);
+}
+
 void main() {
     ivec2 pixel = ivec2(gl_FragCoord.xy);
     vec4 scene = texelFetch(SceneSampler, pixel, 0);
@@ -18,12 +45,16 @@ void main() {
         && laser_scene_valid_id(id) && strength > 0.0;
     if (taggedSurface) {
         if (id == LASER_STAR_ID) scene.rgb = vec3(1.0, 35.0 / 255.0, 30.0 / 255.0) * strength;
-        else if (id == LASER_RED_ID)
-            scene.rgb = mix(vec3(1.0, 35.0 / 255.0, 30.0 / 255.0), vec3(1.0), strength);
+        else if (id == LASER_RED_ID || id == LASER_YELLOW_ID) {
+            // Strength is the physical core's pixel coverage, not the hue of
+            // an opaque ribbon. A subpixel sample must fade into its underlay;
+            // forcing red/yellow to full brightness made distant diagonals
+            // shimmer and appear wider than their actual energy profile.
+            scene.rgb = strength >= 1.0 ? vec3(1.0)
+                : mix(linkUnderlay(pixel, texelFetch(DepthSampler, pixel, 0).r), vec3(1.0), strength);
+        }
         else if (id == LASER_CYAN_ID)
             scene.rgb = mix(vec3(15.0 / 255.0, 225.0 / 255.0, 1.0), vec3(1.0), strength);
-        else if (id == LASER_YELLOW_ID)
-            scene.rgb = mix(vec3(1.0, 235.0 / 255.0, 36.0 / 255.0), vec3(1.0), strength);
         else if (id == LASER_LINKED_BARREL_ID)
             scene.rgb = mix(vec3(38.0 / 255.0, 1.0, 72.0 / 255.0), vec3(1.0), strength);
         else if (id == LASER_DIMENSIONAL_SENSOR_ID) scene.rgb = vec3(0.0);
