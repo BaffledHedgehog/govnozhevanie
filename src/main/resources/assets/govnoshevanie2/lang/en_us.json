@@ -1553,5 +1553,6 @@
   "message.govnoshevanie2.no_brains": "This player has no brains!",
   "item.govnoshevanie2.phantom_pickaxe.description.4": "Player brains (aim at the head).",
   "message.govnoshevanie2.not_your_brains": "These are not your brains!",
-  "subtitles.govnoshevanie2.vomiting": "Vomiting"
+  "subtitles.govnoshevanie2.vomiting": "Vomiting",
+  "message.govnoshevanie2.not_tired": "You are not tired"
 }

@@ -1553,5 +1553,6 @@
   "message.govnoshevanie2.no_brains": "у этого игрока нет мозгов!",
   "item.govnoshevanie2.phantom_pickaxe.description.4": "Мозги игрока (цельтесь в голову).",
   "message.govnoshevanie2.not_your_brains": "Это не ваши мозги!",
-  "subtitles.govnoshevanie2.vomiting": "Рвота"
+  "subtitles.govnoshevanie2.vomiting": "Рвота",
+  "message.govnoshevanie2.not_tired": "Вы не устали"
 }

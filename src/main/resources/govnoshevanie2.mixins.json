@@ -23,6 +23,8 @@
     "PhantomMiningInputMixin",
     "PhantomSkyClockPacketMixin",
     "PhantomSkyDarkenMixin",
+    "PhantomSolarSleepMixin",
+    "PhantomSolarSleepMixin$NightSkip",
     "SunBlockBehaviorMixin$Burn",
     "SunBlockBehaviorMixin$Sensor",
     "SunBlockBehaviorMixin$RestrictSun",

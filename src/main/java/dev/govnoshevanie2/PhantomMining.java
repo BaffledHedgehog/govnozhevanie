@@ -69,7 +69,7 @@ public final class PhantomMining {
         if(data.moonUntil!=Long.MIN_VALUE && now>=data.moonUntil){data.moonUntil=Long.MIN_VALUE;changed=true;}
         if(changed)data.setDirty();return data;
     }
-    static boolean sunHidden(ServerLevel level){return level.dimension()==Level.OVERWORLD && activeSky(level).sunUntil!=Long.MIN_VALUE;}
+    public static boolean sunHidden(ServerLevel level){return level.dimension()==Level.OVERWORLD && activeSky(level).sunUntil!=Long.MIN_VALUE;}
     static boolean moonHidden(ServerLevel level){return level.dimension()==Level.OVERWORLD && activeSky(level).moonUntil!=Long.MIN_VALUE;}
     public static boolean solarNight(ServerLevel level){return level.dimension()==Level.OVERWORLD && Math.floorMod(level.getDefaultClockTime(),24000)<12000 && sunHidden(level);}
     static Vec3 celestialDirection(ServerPlayer player,boolean moon){

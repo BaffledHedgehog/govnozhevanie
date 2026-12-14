@@ -46,6 +46,12 @@ public final class PhantomMiningProbe implements ModInitializer {
             if(age>900)throw new AssertionError("timeout at "+stage);
             if(player==null){
                 world.getChunk(0,0);newPlayer(world);world.clockManager().setTotalTicks(clock,baseTime+6000);
+                // An interrupted earlier fixture can leave a body hidden until
+                // its saved deadline. Let that test-only sky state expire.
+                for(int retry=0;retry<3 && (PhantomMining.sunHidden(world)||PhantomMining.moonHidden(world));retry++){
+                    baseTime+=24000;world.clockManager().setTotalTicks(clock,baseTime+6000);
+                }
+                world.environmentAttributes().invalidateTickCache();world.updateSkyBrightness();
                 player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Content.PHANTOM_PICKAXE));
                 stone=new BlockPos(9,281,8);oldStone=world.getBlockState(stone);world.setBlock(stone,Blocks.STONE.defaultBlockState(),3);
                 for(var mode:List.of(GameType.SURVIVAL,GameType.CREATIVE)){
@@ -76,7 +82,7 @@ public final class PhantomMiningProbe implements ModInitializer {
             if(++miningTicks<MINE_DURATION()){
                 if(miningTicks==MINE_DURATION()-1){var kind=kinds[stage];var at=player.getEyePosition().add(player.getLookAngle().scale(kind==PhantomMining.Kind.AIR?4:200));
                     require(player.level().getEntitiesOfClass(ItemEntity.class,new AABB(at,at).inflate(.5),e->e.getItem().is(kind.item())).isEmpty(),
-                            kind+" produces no drop before the full 15-tick mining interval");}
+                            kind+" produces no drop before the full "+MINE_DURATION()+"-tick mining interval");}
                 return;
             }
             var kind=kinds[stage];var at=player.getEyePosition().add(player.getLookAngle().scale(kind==PhantomMining.Kind.AIR?4:200));
@@ -85,7 +91,10 @@ public final class PhantomMiningProbe implements ModInitializer {
             drops.addAll(found);for(var e:found){require(e.getItem().getCount()==1,"one item per completed phantom mining cycle");e.discard();}
             if(stage==6)require(player.getMainHandItem().isEmpty(),"the67th successful use breaks the pickaxe after awarding its final drop");
             else require(player.getMainHandItem().getDamageValue()==(stage<5?stage+1:1),"successful mining consumes exactly one durability");
-            if(kind==PhantomMining.Kind.SUN)require(PhantomMining.sunHidden(world),"sun is hidden for all viewers after successful mining");
+            if(kind==PhantomMining.Kind.SUN){
+                require(PhantomMining.sunHidden(world),"sun is hidden for all viewers after successful mining");
+                checks.addAll(PhantomSolarSleepChecks.run(world));
+            }
             if(kind==PhantomMining.Kind.MOON)require(PhantomMining.moonHidden(world),"moon is hidden for all viewers after successful mining");
             abort();
             if(++stage==kinds.length){finish(null);return;}
@@ -117,7 +126,7 @@ public final class PhantomMiningProbe implements ModInitializer {
             startCase();
         }catch(Throwable failure){finish(failure);}
     }
-    private int MINE_DURATION(){return PhantomMining.MINE_TICKS;}
+    private int MINE_DURATION(){return kinds[stage]==PhantomMining.Kind.SUN || kinds[stage]==PhantomMining.Kind.MOON ? 60 : 15;}
     private void checkCelestialBlockMining(){
         var oldHand=player.getMainHandItem().copy();var oldPos=player.position();float oldYaw=player.getYRot(),oldPitch=player.getXRot();
         BlockPos pos=new BlockPos(9,280,8);var old=world.getBlockState(pos);

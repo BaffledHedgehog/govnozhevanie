@@ -117,7 +117,11 @@ so changes a custom cube's client model into an ordinary hive or note block.
 Sun and moon drops appear 200 blocks along the view direction. Mining a body
 hides it for every viewer until the next midnight (Sun) or noon (Moon); that state
 survives a restart. A mined Sun darkens the remaining daytime without advancing
-the server clock or showing an early Moon. Other upward views yield day/night sky or End sky; horizontal/downward
+the server clock or showing an early Moon. During this artificial night, beds
+still set the native respawn point but reject sleep with "You are not tired".
+At real clock tick 12000, sleep becomes available immediately even though the
+broken Sun remains hidden until midnight. Bed safety and spawn rules still apply.
+Other upward views yield day/night sky or End sky; horizontal/downward
 empty views yield a stackable, transparent air item four blocks away. Using an air item clears the targeted fluid or removes waterlogging without
 destroying its host block; empty-space placement consumes it without collision.
 Air can also be mined while aiming at blocks beyond reach.
