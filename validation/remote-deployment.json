@@ -1,21 +1,23 @@
 {
-  "checked_at": "2026-12-14T18:00:36.163104+03:00",
-  "source_commit": "6630e0f",
+  "checked_at": "2026-12-14T19:40:10.880900+03:00",
+  "source_commit": "fa98906",
   "status": "PASS",
   "host": "d12.joinserver.xyz:25916",
   "hosting_console": "https://mgr.hosting-minecraft.pro/server/ce4c2c09/",
-  "sha256": "f44d988ac3ae72648316a609644e0fce6226e3e491773765a88468a96d38d8bc",
+  "sha256": "02b62a548346af1395141ae7ffa0c05a7f2072d088f3f5094a74e5bebca38280",
   "installed_sha256_verified": true,
   "clean_stop_and_world_ledger_save": true,
   "full_offline_build": "PASS",
-  "startup_ready": "[17:59:48] [Server thread/INFO]: Done (0.929s)! For help, type \"help\"",
+  "startup_ready": "[19:39:27] [Server thread/INFO]: Done (1.259s)! For help, type \"help\"",
   "startup_errors": [],
   "resource_pack": {
-    "bytes": 5033455,
-    "sha1": "141d1250f0899a6005cc2f1a929b44888fc6a71f",
+    "bytes": 5033488,
+    "sha1": "25066bb7df63a119acaec01891fd699ff2f7a2d0",
     "http_status": 200,
     "download_hash_matches": true,
-    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+141d1250f0899a6005cc2f1a929b44888fc6a71f.zip"
+    "not_tired_translation_present": true,
+    "shader_files_match_jar": 46,
+    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+25066bb7df63a119acaec01891fd699ff2f7a2d0.zip"
   },
   "minecraft_status": {
     "version": {
@@ -25,10 +27,6 @@
     "online": 0,
     "max": 20
   },
-  "client_validation": [
-    "validation/laser-bloom-final-soft-core.json",
-    "validation/laser-bloom-soft-core-perspective.json",
-    "validation/laser-bloom-final-soft-core-vanilla.json"
-  ],
-  "scope": "Remote artifact, clean save, native startup, game status and pack download. Laser visuals verified on isolated local server with real Sodium and vanilla clients."
+  "server_validation": "validation/content-edge-phantom-mining.json",
+  "scope": "Remote artifact, clean save, native startup, game status and pack download. Native solar-night bed use and existing deep-sleeper checks ran on the isolated local server."
 }
