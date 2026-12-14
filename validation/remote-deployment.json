@@ -1,23 +1,22 @@
 {
-  "checked_at": "2026-12-14T19:40:10.880900+03:00",
-  "source_commit": "fa98906",
+  "checked_at": "2026-12-14T23:36:20.057084+03:00",
+  "source_commit": "a9045d0",
   "status": "PASS",
   "host": "d12.joinserver.xyz:25916",
   "hosting_console": "https://mgr.hosting-minecraft.pro/server/ce4c2c09/",
-  "sha256": "02b62a548346af1395141ae7ffa0c05a7f2072d088f3f5094a74e5bebca38280",
+  "sha256": "a8ee767d15a3b2728037ceaa0a200131f7e0797c8752d7d0bd733e935b6ef31c",
   "installed_sha256_verified": true,
   "clean_stop_and_world_ledger_save": true,
   "full_offline_build": "PASS",
-  "startup_ready": "[19:39:27] [Server thread/INFO]: Done (1.259s)! For help, type \"help\"",
+  "startup_ready": "[23:34:54] [Server thread/INFO]: Done (0.897s)! For help, type \"help\"",
   "startup_errors": [],
   "resource_pack": {
-    "bytes": 5033488,
-    "sha1": "25066bb7df63a119acaec01891fd699ff2f7a2d0",
+    "bytes": 5035288,
+    "sha1": "d332dbb1dee8731e89ff5cb94936537fef0f9054",
     "http_status": 200,
     "download_hash_matches": true,
-    "not_tired_translation_present": true,
     "shader_files_match_jar": 46,
-    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+25066bb7df63a119acaec01891fd699ff2f7a2d0.zip"
+    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+d332dbb1dee8731e89ff5cb94936537fef0f9054.zip"
   },
   "minecraft_status": {
     "version": {
@@ -27,6 +26,15 @@
     "online": 0,
     "max": 20
   },
-  "server_validation": "validation/content-edge-phantom-mining.json",
-  "scope": "Remote artifact, clean save, native startup, game status and pack download. Native solar-night bed use and existing deep-sleeper checks ran on the isolated local server."
+  "server_validation": [
+    "validation/content-edge-brains.json",
+    "validation/content-edge-brains-food.json",
+    "validation/brains-client-diamond.json",
+    "validation/brains-client-advanced.json",
+    "validation/sky-block-client-nvidium-map.json",
+    "validation/sky-block-client-nvidium-shield.json",
+    "validation/phantom-sky-client-nvidium-moon-hidden-clear.json",
+    "validation/phantom-sky-client-nvidium-moon-hidden-final.json"
+  ],
+  "scope": "Remote artifact, completed clean saves, native startup, game status and pack download. Gameplay and framebuffer checks ran on isolated local server/client. No new sorter/frame content in this deployment."
 }
