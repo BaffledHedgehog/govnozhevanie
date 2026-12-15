@@ -1,0 +1,202 @@
+{
+  "status": "PASS",
+  "error": "",
+  "checks": [
+    "all nine snapshot chunks entity-ticked before and through the accelerated run",
+    "completed 125000 server ticks after 100 normal ball ticks",
+    "both Etho clock hoppers changed state and unlocked",
+    "two ball items conserved at every 500-tick sample"
+  ],
+  "failures": [],
+  "requested_sprint_ticks": 125000,
+  "observed_sprint_ticks": 125000,
+  "native_ticks_before_sprint": 100,
+  "entity_tick_warmup_ticks": 100,
+  "sprint_start_game_time": 733583,
+  "sprint_end_game_time": 858583,
+  "entity_ticking_chunks_at_finish": 9,
+  "main_clock_a_transitions": 49,
+  "main_clock_b_transitions": 49,
+  "main_clock_a_enabled_ticks": 62550,
+  "main_clock_b_enabled_ticks": 62648,
+  "maximum_ball_age": 5106,
+  "distinct_ball_entities_observed": 10434,
+  "same_entity_age_resets": 0,
+  "age_reset_events": [],
+  "server_tick_count": 125242,
+  "tested_mod_sha256": "2afe9e8f613317cb2caa8644b83cf25e9248c026e1dbe30cd79b44b658af9f05",
+  "world_and_ledger_saved": true,
+  "saved_native_chunks": 9,
+  "saved_native_block_ticks": 6,
+  "sample_summary": {
+    "count": 250,
+    "total_ball_items_min": 2,
+    "total_ball_items_max": 2,
+    "total_suspensions_max": 0,
+    "entity_ticking_chunks_min": 9
+  },
+  "samples": [
+    {
+      "ball_entity_ages": [
+        {
+          "count": 1,
+          "age": 600,
+          "position": "(-591.125, 66.36, 1417.875)",
+          "uuid": "3cfb96ff-566d-4e68-80a7-cda2952e1f74"
+        }
+      ],
+      "entity_ticking_chunks": 9,
+      "entity_max_age": 600,
+      "total_suspensions": 0,
+      "ball_container_items": 1,
+      "suspension_entities": 0,
+      "main_clock_a_transitions": 0,
+      "total_ball_items": 2,
+      "game_time": 734083,
+      "ball_entities": 1,
+      "chamber_b_transitions": 0,
+      "main_clock_a": {
+        "enabled": true,
+        "contents": [
+          {
+            "item": "minecraft:spruce_planks",
+            "slot": 3,
+            "count": 16
+          },
+          {
+            "item": "minecraft:spruce_planks",
+            "slot": 4,
+            "count": 60
+          }
+        ],
+        "position": "-600, 63, 1421"
+      },
+      "main_clock_b": {
+        "enabled": false,
+        "contents": [
+          {
+            "item": "minecraft:spruce_planks",
+            "slot": 0,
+            "count": 64
+          },
+          {
+            "item": "minecraft:spruce_planks",
+            "slot": 1,
+            "count": 64
+          },
+          {
+            "item": "minecraft:spruce_planks",
+            "slot": 2,
+            "count": 64
+          },
+          {
+            "item": "minecraft:spruce_planks",
+            "slot": 3,
+            "count": 52
+          }
+        ],
+        "position": "-600, 63, 1422"
+      },
+      "chamber_a_transitions": 0,
+      "chamber_a_enabled_ticks": 0,
+      "chamber_hopper_a": {
+        "enabled": false,
+        "contents": [],
+        "position": "-592, 64, 1417"
+      },
+      "chamber_hopper_b": {
+        "enabled": true,
+        "contents": [],
+        "position": "-592, 64, 1423"
+      },
+      "suspension_container_items": 0,
+      "main_clock_a_enabled_ticks": 600,
+      "main_clock_b_enabled_ticks": 0,
+      "sprint_tick": 500,
+      "chamber_b_enabled_ticks": 600,
+      "main_clock_b_transitions": 0
+    },
+    {
+      "ball_entity_ages": [
+        {
+          "count": 1,
+          "age": 1284,
+          "position": "(-591.875, 66.75, 1417.125)",
+          "uuid": "adc799cd-86c9-455d-b973-545218a7b0ff"
+        }
+      ],
+      "entity_ticking_chunks": 9,
+      "entity_max_age": 1284,
+      "total_suspensions": 0,
+      "ball_container_items": 1,
+      "suspension_entities": 0,
+      "main_clock_a_transitions": 49,
+      "total_ball_items": 2,
+      "game_time": 858583,
+      "ball_entities": 1,
+      "chamber_b_transitions": 0,
+      "main_clock_a": {
+        "enabled": false,
+        "contents": [
+          {
+            "item": "minecraft:spruce_planks",
+            "slot": 0,
+            "count": 64
+          },
+          {
+            "item": "minecraft:spruce_planks",
+            "slot": 1,
+            "count": 64
+          },
+          {
+            "item": "minecraft:spruce_planks",
+            "slot": 2,
+            "count": 35
+          }
+        ],
+        "position": "-600, 63, 1421"
+      },
+      "main_clock_b": {
+        "enabled": true,
+        "contents": [
+          {
+            "item": "minecraft:spruce_planks",
+            "slot": 2,
+            "count": 29
+          },
+          {
+            "item": "minecraft:spruce_planks",
+            "slot": 3,
+            "count": 64
+          },
+          {
+            "item": "minecraft:spruce_planks",
+            "slot": 4,
+            "count": 64
+          }
+        ],
+        "position": "-600, 63, 1422"
+      },
+      "chamber_a_transitions": 50,
+      "chamber_a_enabled_ticks": 485,
+      "chamber_hopper_a": {
+        "enabled": false,
+        "contents": [],
+        "position": "-592, 64, 1417"
+      },
+      "chamber_hopper_b": {
+        "enabled": true,
+        "contents": [],
+        "position": "-592, 64, 1423"
+      },
+      "suspension_container_items": 0,
+      "main_clock_a_enabled_ticks": 62550,
+      "main_clock_b_enabled_ticks": 62648,
+      "sprint_tick": 125000,
+      "chamber_b_enabled_ticks": 125100,
+      "main_clock_b_transitions": 49
+    }
+  ],
+  "source_native_chunk_count": 9,
+  "source_chunk_bytes_sha256": "ca8aa7a765a1ff8757814d5c0d577f26670c5829ec23896917eb9661750a81cf"
+}

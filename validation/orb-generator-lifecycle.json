@@ -1,0 +1,830 @@
+{
+  "tested_mod_sha256": "8fc59ab61d8c25a22b587ee3df7fa04cdba2e4c3a5c279e8150e66b54856fc72",
+  "phases": {
+    "seed": {
+      "phase": "seed",
+      "world": "orb-generator-snapshot-world",
+      "server_ticks": 12202,
+      "game_time_start": 733565,
+      "game_time_end": 745564,
+      "game_time_elapsed": 11999,
+      "server_ticks_observed_in_phase": 12000,
+      "probe_forced_chunks_released": true,
+      "error": "",
+      "error_code": "",
+      "status": "PASS",
+      "clock_status": "PASS",
+      "item_status": "DEFERRED_UNTIL_VERIFY",
+      "suspension_status": "DEFERRED_UNTIL_VERIFY",
+      "hopper_tick_metrics": {
+        "-600, 63, 1421": {
+          "enabled_ticks": 6258,
+          "chunk_ticking_ticks": 12000,
+          "entities_ticking_ticks": 12000,
+          "chunk_unloaded_ticks": 0,
+          "blocks_not_ticking_ticks": 0,
+          "sampled_ticks": 12000,
+          "missing_hopper_ticks": 0,
+          "blocks_ticking_ticks": 12000,
+          "transitions": 5
+        },
+        "-600, 63, 1422": {
+          "enabled_ticks": 5752,
+          "chunk_ticking_ticks": 12000,
+          "entities_ticking_ticks": 12000,
+          "chunk_unloaded_ticks": 0,
+          "blocks_not_ticking_ticks": 0,
+          "sampled_ticks": 12000,
+          "missing_hopper_ticks": 0,
+          "blocks_ticking_ticks": 12000,
+          "transitions": 5
+        },
+        "-592, 64, 1417": {
+          "enabled_ticks": 34,
+          "chunk_ticking_ticks": 12000,
+          "entities_ticking_ticks": 12000,
+          "chunk_unloaded_ticks": 0,
+          "blocks_not_ticking_ticks": 0,
+          "sampled_ticks": 12000,
+          "missing_hopper_ticks": 0,
+          "blocks_ticking_ticks": 12000,
+          "transitions": 6
+        },
+        "-592, 64, 1423": {
+          "enabled_ticks": 12000,
+          "chunk_ticking_ticks": 12000,
+          "entities_ticking_ticks": 12000,
+          "chunk_unloaded_ticks": 0,
+          "blocks_not_ticking_ticks": 0,
+          "sampled_ticks": 12000,
+          "missing_hopper_ticks": 0,
+          "blocks_ticking_ticks": 12000,
+          "transitions": 0
+        }
+      },
+      "copper_network_tickets": {
+        "network_available": true,
+        "desired": [
+          [
+            -38,
+            88
+          ],
+          [
+            -38,
+            89
+          ],
+          [
+            -37,
+            88
+          ],
+          [
+            -37,
+            89
+          ]
+        ],
+        "installed": [
+          [
+            -38,
+            88
+          ],
+          [
+            -38,
+            89
+          ],
+          [
+            -37,
+            88
+          ],
+          [
+            -37,
+            89
+          ]
+        ],
+        "restore_pending": [],
+        "restore_load_pending": [],
+        "persistent": [
+          [
+            -38,
+            88
+          ],
+          [
+            -38,
+            89
+          ],
+          [
+            -37,
+            88
+          ],
+          [
+            -37,
+            89
+          ]
+        ]
+      },
+      "final_loaded_entity_counts": {
+        "suspensions": 0,
+        "balls": 1
+      },
+      "seed_warmup_ticks": 100,
+      "seed_normal_ticks": 100,
+      "observed_ticks": 12000,
+      "run_ticks_requested": 12000,
+      "entity_age_reset_count_within_process": 0,
+      "maximum_observed_ball_age": 5090,
+      "maximum_observed_suspension_age": 0,
+      "last_observed_ball_entities": 1,
+      "last_observed_suspension_entities": 0,
+      "world_and_ledger_saved": true,
+      "samples_count": 120,
+      "samples": [
+        {
+          "-600, 63, 1421": {
+            "position": "-600, 63, 1421",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": true,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "-600, 63, 1422": {
+            "position": "-600, 63, 1422",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": false,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "-592, 64, 1417": {
+            "position": "-592, 64, 1417",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": false,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "-592, 64, 1423": {
+            "position": "-592, 64, 1423",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": true,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "game_time": 733664,
+          "observed_tick": 100,
+          "entity_counts": {
+            "suspensions": 0,
+            "balls": 1
+          },
+          "copper_network_tickets": {
+            "network_available": true,
+            "desired": [
+              [
+                -38,
+                88
+              ],
+              [
+                -38,
+                89
+              ],
+              [
+                -37,
+                88
+              ],
+              [
+                -37,
+                89
+              ]
+            ],
+            "installed": [
+              [
+                -38,
+                88
+              ],
+              [
+                -38,
+                89
+              ],
+              [
+                -37,
+                88
+              ],
+              [
+                -37,
+                89
+              ]
+            ],
+            "restore_pending": [],
+            "restore_load_pending": [],
+            "persistent": [
+              [
+                -38,
+                88
+              ],
+              [
+                -38,
+                89
+              ],
+              [
+                -37,
+                88
+              ],
+              [
+                -37,
+                89
+              ]
+            ]
+          }
+        },
+        {
+          "-600, 63, 1421": {
+            "position": "-600, 63, 1421",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": false,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "-600, 63, 1422": {
+            "position": "-600, 63, 1422",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": true,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "-592, 64, 1417": {
+            "position": "-592, 64, 1417",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": false,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "-592, 64, 1423": {
+            "position": "-592, 64, 1423",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": true,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "game_time": 745564,
+          "observed_tick": 12000,
+          "entity_counts": {
+            "suspensions": 0,
+            "balls": 1
+          },
+          "copper_network_tickets": {
+            "network_available": true,
+            "desired": [
+              [
+                -38,
+                88
+              ],
+              [
+                -38,
+                89
+              ],
+              [
+                -37,
+                88
+              ],
+              [
+                -37,
+                89
+              ]
+            ],
+            "installed": [
+              [
+                -38,
+                88
+              ],
+              [
+                -38,
+                89
+              ],
+              [
+                -37,
+                88
+              ],
+              [
+                -37,
+                89
+              ]
+            ],
+            "restore_pending": [],
+            "restore_load_pending": [],
+            "persistent": [
+              [
+                -38,
+                88
+              ],
+              [
+                -38,
+                89
+              ],
+              [
+                -37,
+                88
+              ],
+              [
+                -37,
+                89
+              ]
+            ]
+          }
+        }
+      ],
+      "entity_age_samples_count": 600,
+      "entity_age_samples": [
+        {
+          "ball_entities": 1,
+          "game_time": 733584,
+          "suspension_entities": 0,
+          "observed_tick": 20,
+          "entities": [
+            {
+              "uuid": "03dbd430-4d6a-496b-9c6a-af1808844d3d",
+              "position": "(-591.125, 65.87154155561463, 1417.875)",
+              "item": "orb",
+              "age": 120,
+              "count": 1
+            }
+          ]
+        },
+        {
+          "ball_entities": 1,
+          "game_time": 745564,
+          "suspension_entities": 0,
+          "observed_tick": 12000,
+          "entities": [
+            {
+              "uuid": "ca78be1f-e8d0-49f4-943b-02c0731194e4",
+              "position": "(-591.125, 66.61195230317753, 1417.125)",
+              "item": "orb",
+              "age": 618,
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    "observe": {
+      "phase": "observe",
+      "world": "orb-generator-snapshot-world",
+      "server_ticks": 12000,
+      "game_time_start": 745565,
+      "game_time_end": 757564,
+      "game_time_elapsed": 11999,
+      "server_ticks_observed_in_phase": 12000,
+      "probe_forced_chunks_released": true,
+      "error": "",
+      "error_code": "",
+      "status": "INCOMPLETE",
+      "clock_status": "INCOMPLETE_CLOCK_CHUNK_UNLOADED_OR_NOT_TICKING",
+      "item_status": "DEFERRED_UNTIL_VERIFY",
+      "suspension_status": "DEFERRED_UNTIL_VERIFY",
+      "hopper_tick_metrics": {
+        "-600, 63, 1421": {
+          "chunk_ticking_ticks": 11989,
+          "entities_ticking_ticks": 11989,
+          "chunk_unloaded_ticks": 11,
+          "blocks_not_ticking_ticks": 0,
+          "sampled_ticks": 11989,
+          "missing_hopper_ticks": 0,
+          "blocks_ticking_ticks": 12000,
+          "transitions": 4,
+          "enabled_ticks": 5112
+        },
+        "-600, 63, 1422": {
+          "chunk_ticking_ticks": 11989,
+          "entities_ticking_ticks": 11989,
+          "chunk_unloaded_ticks": 11,
+          "blocks_not_ticking_ticks": 0,
+          "sampled_ticks": 11989,
+          "missing_hopper_ticks": 0,
+          "blocks_ticking_ticks": 12000,
+          "transitions": 4,
+          "enabled_ticks": 6885
+        },
+        "-592, 64, 1417": {
+          "chunk_ticking_ticks": 11989,
+          "entities_ticking_ticks": 11989,
+          "chunk_unloaded_ticks": 11,
+          "blocks_not_ticking_ticks": 0,
+          "sampled_ticks": 11989,
+          "missing_hopper_ticks": 0,
+          "blocks_ticking_ticks": 12000,
+          "transitions": 4,
+          "enabled_ticks": 26
+        },
+        "-592, 64, 1423": {
+          "chunk_ticking_ticks": 11989,
+          "entities_ticking_ticks": 11989,
+          "chunk_unloaded_ticks": 11,
+          "blocks_not_ticking_ticks": 0,
+          "sampled_ticks": 11989,
+          "missing_hopper_ticks": 0,
+          "blocks_ticking_ticks": 12000,
+          "transitions": 0,
+          "enabled_ticks": 11989
+        }
+      },
+      "copper_network_tickets": {
+        "network_available": true,
+        "desired": [
+          [
+            -38,
+            88
+          ],
+          [
+            -38,
+            89
+          ],
+          [
+            -37,
+            88
+          ],
+          [
+            -37,
+            89
+          ]
+        ],
+        "installed": [
+          [
+            -38,
+            88
+          ],
+          [
+            -38,
+            89
+          ],
+          [
+            -37,
+            88
+          ],
+          [
+            -37,
+            89
+          ]
+        ],
+        "restore_pending": [],
+        "restore_load_pending": [],
+        "persistent": [
+          [
+            -38,
+            88
+          ],
+          [
+            -38,
+            89
+          ],
+          [
+            -37,
+            88
+          ],
+          [
+            -37,
+            89
+          ]
+        ]
+      },
+      "final_loaded_entity_counts": {
+        "balls": 2,
+        "suspensions": 0
+      },
+      "seed_warmup_ticks": 0,
+      "seed_normal_ticks": 0,
+      "observed_ticks": 12000,
+      "run_ticks_requested": 12000,
+      "entity_age_reset_count_within_process": 0,
+      "maximum_observed_ball_age": 5094,
+      "maximum_observed_suspension_age": 0,
+      "last_observed_ball_entities": 2,
+      "last_observed_suspension_entities": 0,
+      "world_and_ledger_saved": true,
+      "samples_count": 120,
+      "samples": [
+        {
+          "-600, 63, 1421": {
+            "position": "-600, 63, 1421",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": false,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "-600, 63, 1422": {
+            "position": "-600, 63, 1422",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": true,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "-592, 64, 1417": {
+            "position": "-592, 64, 1417",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": false,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "-592, 64, 1423": {
+            "position": "-592, 64, 1423",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": true,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "game_time": 745664,
+          "observed_tick": 100,
+          "entity_counts": {
+            "balls": 1,
+            "suspensions": 0
+          },
+          "copper_network_tickets": {
+            "network_available": true,
+            "desired": [
+              [
+                -38,
+                88
+              ],
+              [
+                -38,
+                89
+              ],
+              [
+                -37,
+                88
+              ],
+              [
+                -37,
+                89
+              ]
+            ],
+            "installed": [
+              [
+                -38,
+                88
+              ],
+              [
+                -38,
+                89
+              ],
+              [
+                -37,
+                88
+              ],
+              [
+                -37,
+                89
+              ]
+            ],
+            "restore_pending": [],
+            "restore_load_pending": [],
+            "persistent": [
+              [
+                -38,
+                88
+              ],
+              [
+                -38,
+                89
+              ],
+              [
+                -37,
+                88
+              ],
+              [
+                -37,
+                89
+              ]
+            ]
+          }
+        },
+        {
+          "-600, 63, 1421": {
+            "position": "-600, 63, 1421",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": false,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "-600, 63, 1422": {
+            "position": "-600, 63, 1422",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": true,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "-592, 64, 1417": {
+            "position": "-592, 64, 1417",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": false,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "-592, 64, 1423": {
+            "position": "-592, 64, 1423",
+            "chunk_loaded": true,
+            "chunk_ticking": true,
+            "blocks_ticking": true,
+            "entities_ticking": true,
+            "enabled": true,
+            "block_entity_present": true,
+            "skipped_reason": ""
+          },
+          "game_time": 757564,
+          "observed_tick": 12000,
+          "entity_counts": {
+            "balls": 2,
+            "suspensions": 0
+          },
+          "copper_network_tickets": {
+            "network_available": true,
+            "desired": [
+              [
+                -38,
+                88
+              ],
+              [
+                -38,
+                89
+              ],
+              [
+                -37,
+                88
+              ],
+              [
+                -37,
+                89
+              ]
+            ],
+            "installed": [
+              [
+                -38,
+                88
+              ],
+              [
+                -38,
+                89
+              ],
+              [
+                -37,
+                88
+              ],
+              [
+                -37,
+                89
+              ]
+            ],
+            "restore_pending": [],
+            "restore_load_pending": [],
+            "persistent": [
+              [
+                -38,
+                88
+              ],
+              [
+                -38,
+                89
+              ],
+              [
+                -37,
+                88
+              ],
+              [
+                -37,
+                89
+              ]
+            ]
+          }
+        }
+      ],
+      "entity_age_samples_count": 600,
+      "entity_age_samples": [
+        {
+          "game_time": 745584,
+          "suspension_entities": 0,
+          "observed_tick": 20,
+          "entities": [
+            {
+              "uuid": "ca78be1f-e8d0-49f4-943b-02c0731194e4",
+              "position": "(-591.875, 66.75, 1417.875)",
+              "item": "orb",
+              "age": 623,
+              "count": 1
+            }
+          ],
+          "ball_entities": 1
+        },
+        {
+          "game_time": 757564,
+          "suspension_entities": 0,
+          "observed_tick": 12000,
+          "entities": [
+            {
+              "uuid": "ad9c7bd9-6ead-40ac-85cf-8e0350e6a8ba",
+              "position": "(-591.125, 66.30234225328141, 1417.875)",
+              "item": "orb",
+              "age": 2388,
+              "count": 1
+            },
+            {
+              "uuid": "a1412be9-2b5a-46d1-98cd-3943f6c9305b",
+              "position": "(-591.5710146800185, 65.53509592678583, 1424.352891910076)",
+              "item": "orb",
+              "age": 2,
+              "count": 1
+            }
+          ],
+          "ball_entities": 2
+        }
+      ]
+    },
+    "verify": {
+      "phase": "verify",
+      "world": "orb-generator-snapshot-world",
+      "server_ticks": 102,
+      "game_time_start": 757565,
+      "game_time_end": 757666,
+      "game_time_elapsed": 101,
+      "server_ticks_observed_in_phase": 0,
+      "probe_forced_chunks_released": false,
+      "status": "PASS",
+      "error_code": "",
+      "clock_status": "NOT_OBSERVED_IN_VERIFY_PHASE",
+      "item_status": "PASS",
+      "suspension_status": "PASS",
+      "verification_forced_chunks": 9,
+      "all_verification_chunks_loaded": true,
+      "ball_entity_count": 1,
+      "ball_container_count": 1,
+      "total_ball_items": 2,
+      "suspension_entity_count": 0,
+      "suspension_container_count": 0,
+      "total_suspensions": 0,
+      "entity_age_observations": {
+        "entities": [
+          {
+            "count": 1,
+            "age": 2488,
+            "item": "orb",
+            "position": "(-591.125, 66.70415958492939, 1417.875)",
+            "uuid": "ad9c7bd9-6ead-40ac-85cf-8e0350e6a8ba"
+          }
+        ],
+        "observed_tick": 0,
+        "suspension_entities": 0,
+        "game_time": 757666,
+        "ball_entities": 1
+      },
+      "note": "Item counts are authoritative only after all nine owned fixture chunks loaded.",
+      "world_and_ledger_saved": true,
+      "samples_count": 0,
+      "entity_age_samples_count": 0
+    }
+  },
+  "result": "NOT_REPRODUCED",
+  "world_and_ledger_saved": true,
+  "production_orb_code_changed": false,
+  "source_native_chunk_count": 9,
+  "source_chunk_bytes_sha256": "ca8aa7a765a1ff8757814d5c0d577f26670c5829ec23896917eb9661750a81cf",
+  "bug_reproduced": false
+}
