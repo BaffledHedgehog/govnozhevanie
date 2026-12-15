@@ -3,6 +3,7 @@ package dev.govnoshevanie2.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.govnoshevanie2.WorldDecayStructures;
+import dev.govnoshevanie2.NexusStrongholds;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LevelReader;
@@ -32,7 +33,6 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 
 public final class WorldDecayStructuresMixin {
     private WorldDecayStructuresMixin() {}
@@ -66,6 +66,10 @@ public final class WorldDecayStructuresMixin {
         }
 
         @Override
+        @Accessor("concentricRingsSeed")
+        public abstract long gv2$concentricRingsSeed();
+
+        @Override
         @Accessor("biomeSource")
         public abstract net.minecraft.world.level.biome.BiomeSource gv2$biomeSource();
 
@@ -73,12 +77,18 @@ public final class WorldDecayStructuresMixin {
         @Accessor("randomState")
         public abstract net.minecraft.world.level.levelgen.RandomState gv2$randomState();
 
-        @ModifyReturnValue(method = "generateRingPositions", at = @At("RETURN"))
-        private CompletableFuture<List<ChunkPos>> gv2$scaleRingPositions(
-                CompletableFuture<List<ChunkPos>> original,
-                @Local(argsOnly = true) ConcentricRingsStructurePlacement placement) {
-            return original.thenApply(positions -> WorldDecayStructures.expandRingPositions(
-                    (ChunkGeneratorStructureState) (Object) this, placement, positions));
+    }
+
+    /** Lazy outer-ring membership is shared by generation and the native locate path. */
+    @Mixin(ConcentricRingsStructurePlacement.class)
+    public static abstract class ConcentricRingMembership {
+        @ModifyReturnValue(method = "isPlacementChunk", at = @At("RETURN"))
+        private boolean gv2$includeOuterRings(boolean original,
+                                               @Local(argsOnly = true) ChunkGeneratorStructureState state,
+                                               @Local(argsOnly = true, ordinal = 0) int x,
+                                               @Local(argsOnly = true, ordinal = 1) int z) {
+            return original || NexusStrongholds.containsOuterCandidate(state,
+                    (ConcentricRingsStructurePlacement) (Object) this, x, z);
         }
     }
 
@@ -95,6 +105,15 @@ public final class WorldDecayStructuresMixin {
     /** The native /locate scan calls the potential-chunk method directly and skips isStructureChunk. */
     @Mixin(ChunkGenerator.class)
     public static abstract class StructureLocator {
+        @Redirect(method = "getNearestGeneratedStructure(Ljava/util/Set;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/core/BlockPos;ZLnet/minecraft/world/level/levelgen/structure/placement/ConcentricRingsStructurePlacement;)Lcom/mojang/datafixers/util/Pair;",
+                at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/ChunkGeneratorStructureState;getRingPositionsFor(Lnet/minecraft/world/level/levelgen/structure/placement/ConcentricRingsStructurePlacement;)Ljava/util/List;"))
+        private List<ChunkPos> gv2$includeLazyOuterRings(
+                ChunkGeneratorStructureState state,
+                ConcentricRingsStructurePlacement placement,
+                @Local(argsOnly = true) BlockPos from) {
+            return NexusStrongholds.candidatesNear(state, placement, from, state.getRingPositionsFor(placement));
+        }
+
         @Redirect(method = "getNearestGeneratedStructure(Ljava/util/Set;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/world/level/StructureManager;IIIZJLnet/minecraft/world/level/levelgen/structure/placement/RandomSpreadStructurePlacement;)Lcom/mojang/datafixers/util/Pair;",
                 at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/ChunkGenerator;getStructureGeneratingAt(Ljava/util/Set;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/world/level/StructureManager;ZLnet/minecraft/world/level/levelgen/structure/placement/StructurePlacement;Lnet/minecraft/world/level/ChunkPos;)Lcom/mojang/datafixers/util/Pair;"))
         private static Pair<BlockPos, Holder<Structure>> gv2$searchExpandedCandidates(

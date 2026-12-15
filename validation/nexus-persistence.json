@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "tested_mod_sha256": "e497bb15432a0d5ad64613c2826bf20b2f77c5c473d96fce86ec0cd09dc843a4",
+  "checks": [
+    "restored govnoshevanie2:nexus/1/world seed, independent clock and compiled definitions",
+    "restored govnoshevanie2:nexus/2/world seed, independent clock and compiled definitions",
+    "portal minecraft:overworld keeps its saved target 1",
+    "portal govnoshevanie2:nexus/1/world keeps its saved target 2",
+    "datapack reload retains generated loot and live native loot tables",
+    "old incomplete cross-chunk End ring loses eyes; active old End ring is preserved"
+  ],
+  "error": "",
+  "world_and_ledger_saved": true
+}

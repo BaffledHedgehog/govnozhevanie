@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "govnoshevanie2:eternal_source",
+    "govnoshevanie2:distorted_eye"
+  ],
+  "result": {
+    "id": "govnoshevanie2:nexus_key",
+    "count": 1
+  }
+}

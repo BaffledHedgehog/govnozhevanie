@@ -993,3 +993,14 @@ Add `-WhatIf` to preview without deletion. Stop the local server, builds and che
 кастомная модель остаётся под бронёй, настоящая экипировка не меняется.
 Проверки: `--crimson` в проверке клиента и
 `python scripts/check-content-edges.py mob-equipment`.
+
+## Nexus worlds
+
+Nexus keys connect strongholds to persistent procedural dimensions. The Java
+generator uses current 26.3 registries and native codecs, with steel and the three
+sky blocks as its only custom terrain blocks. Rare sky-framed End gateways return
+players to the Overworld. Far Overworld stronghold rings continue to the world
+boundary with constant density after 30,000 blocks.
+
+See [Nexus worlds](docs/nexus-worlds.md) for storage, client synchronization and
+the isolated runtime/client validation scripts.

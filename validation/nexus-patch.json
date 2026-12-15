@@ -1,0 +1,72 @@
+{
+  "passed": true,
+  "minecraft": "26.3",
+  "artifact": "build\\libs\\govnoshevanie2-0.1.0.jar",
+  "artifact_sha256": "932888b5a273e583e8ecf153f6596233be18a4dd608f17be41c52304858ac546",
+  "offline_build": "PASS",
+  "checks": [
+    {
+      "report": "content-edge-nexus.json",
+      "passed": true,
+      "checks": 33,
+      "tested_mod_sha256": "932888b5a273e583e8ecf153f6596233be18a4dd608f17be41c52304858ac546",
+      "world_and_ledger_saved": true
+    },
+    {
+      "report": "content-edge-nexus-runtime.json",
+      "passed": true,
+      "checks": 30,
+      "tested_mod_sha256": "31220cf1cc51c8956e42c914095b5ce380eca8a65badc489ca54c4ef7d8171bb",
+      "world_and_ledger_saved": true
+    },
+    {
+      "report": "content-edge-nexus-rings.json",
+      "passed": true,
+      "checks": 45,
+      "tested_mod_sha256": "eee93bc1b3460cd3d85247c588b1b1030ea1a230d685bd7840d27a4bbebc41af",
+      "world_and_ledger_saved": true
+    },
+    {
+      "report": "nexus-client-vanilla.json",
+      "passed": true,
+      "checks": 14,
+      "tested_mod_sha256": "e497bb15432a0d5ad64613c2826bf20b2f77c5c473d96fce86ec0cd09dc843a4",
+      "world_and_ledger_saved": true
+    },
+    {
+      "report": "nexus-client-sodium.json",
+      "passed": true,
+      "checks": 14,
+      "tested_mod_sha256": "e497bb15432a0d5ad64613c2826bf20b2f77c5c473d96fce86ec0cd09dc843a4",
+      "world_and_ledger_saved": true
+    },
+    {
+      "report": "nexus-persistence.json",
+      "passed": true,
+      "checks": 6,
+      "tested_mod_sha256": "e497bb15432a0d5ad64613c2826bf20b2f77c5c473d96fce86ec0cd09dc843a4",
+      "world_and_ledger_saved": true
+    }
+  ],
+  "custom_terrain_blocks": [
+    "steel_block",
+    "day_sky_block",
+    "night_sky_block",
+    "end_sky_block"
+  ],
+  "portal_insert": {
+    "footprint": [
+      8,
+      8
+    ],
+    "height": 3,
+    "texture_preserved": true,
+    "texture_size": [
+      8,
+      8
+    ],
+    "side_texture_rows": 3
+  },
+  "latest_data_only_change": "Nexus frame immunity tags mirror vanilla End frames; checked by native generation probe",
+  "remote_deployed": false
+}

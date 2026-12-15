@@ -1,0 +1,76 @@
+import com.google.gson.*;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.*;
+import net.minecraft.core.*;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.*;
+import java.nio.file.*;
+import java.util.*;
+
+/** Native client interaction and framebuffer capture on a private Windows desktop. */
+public final class NexusClientProbe implements ClientModInitializer {
+    private static final Path WORK=Path.of(System.getProperty("gv2.nexusWork"));
+    private final List<String> captures=new ArrayList<>();private final List<String> checks=new ArrayList<>();
+    private int age,settle,lastClick=-1,aimIndex=-1,aimTicks;private String phase="";private boolean eyeSent,capturePending,finished;
+    public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(client->{
+        if(finished)return;
+        try{
+            if(++age>6600)throw new AssertionError("client timeout phase="+phase+" screen="+client.gui.screen());
+            if(Files.exists(WORK.resolve("abort.txt")))throw new AssertionError(Files.readString(WORK.resolve("abort.txt")));
+            if(client.gui.screen() instanceof net.minecraft.client.gui.screens.DisconnectedScreen)throw new AssertionError("vanilla client disconnected; inspect its log");
+            if(client.player==null||client.level==null||client.gui.overlay()!=null)return;
+            var file=WORK.resolve("phase.json");if(!Files.exists(file))return;
+            var j=JsonParser.parseString(Files.readString(file)).getAsJsonObject();String next=j.get("phase").getAsString();
+            if(!next.equals(phase)){phase=next;settle=0;capturePending=false;}
+            if(phase.equals("insert")){
+                int index=j.get("next").getAsInt();if(index<0||index==lastClick)return;
+                var c=new BlockPos(j.get("x").getAsInt(),j.get("y").getAsInt(),j.get("z").getAsInt());var at=frame(c,index);
+                var hit=Vec3.atCenterOf(at).add(0,5/16.0,0);
+                if(aimIndex!=index){aimIndex=index;aimTicks=0;}
+                var delta=hit.subtract(client.player.getEyePosition());
+                client.player.setYRot((float)(Math.toDegrees(Math.atan2(delta.z,delta.x))-90));
+                client.player.setXRot((float)-Math.toDegrees(Math.atan2(delta.y,Math.sqrt(delta.x*delta.x+delta.z*delta.z))));
+                if(++aimTicks<3)return;
+                client.gameMode.useItemOn(client.player,InteractionHand.MAIN_HAND,new BlockHitResult(hit,Direction.UP,at,false));
+                lastClick=index;return;
+            }
+            if(phase.equals("eye")){
+                if(!eyeSent){eyeSent=true;client.player.setXRot(-25);client.gameMode.useItem(client.player,InteractionHand.OFF_HAND);checks.add("ordinary Eye of Ender used through real client gameplay API");}return;
+            }
+            if(phase.endsWith("preview")||phase.equals("returned")){
+                if(capturePending)return;
+                if(++settle<30)return;
+                if(phase.equals("gateway_preview")){client.player.setYRot(-90);client.player.setXRot(10);}else{client.player.setYRot(180);client.player.setXRot(25);}
+                if(settle<40)return;
+                String name="nexus-"+System.getProperty("gv2.nexusRenderer","vanilla")+"-"+phase+".png";String completedPhase=phase;
+                capturePending=true;
+                Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->client.execute(()->{
+                    try{
+                        captures.add(name);checks.add(completedPhase+" rendered in "+client.level.dimension().identifier());
+                        if(completedPhase.equals("nexus1_preview")){
+                            boolean book=false;for(int slot=0;slot<client.player.getInventory().getContainerSize();slot++)if(client.player.getInventory().getItem(slot).is(net.minecraft.world.item.Items.ENCHANTED_BOOK))book=true;
+                            if(!book)throw new AssertionError("generated enchanted book did not arrive at the vanilla client");
+                            checks.add("inventory decoded a generated Nexus enchantment after reconfiguration");
+                        }
+                        Files.writeString(WORK.resolve("command.txt"),completedPhase+"_done");
+                        if(completedPhase.equals("returned")){
+                            if(!client.level.dimension().identifier().toString().equals("minecraft:overworld"))throw new AssertionError("client is not back in Overworld");
+                            var expected=j.getAsJsonArray("palette_expected");int n=0;
+                            for(int y=0;y<4;y++)for(int z=0;z<4;z++)for(int x=0;x<4;x++){
+                                String actual=client.level.getNoiseBiome(x,(j.get("palette_y").getAsInt()>>2)+y,z).unwrapKey().orElseThrow().identifier().toString();
+                                if(!actual.equals(expected.get(n++).getAsString()))throw new AssertionError("old global biome packet corrupted after registry growth: "+actual);
+                            }
+                            checks.add("all 64 old-section biomes decoded correctly after registry growth and two runtime worlds");
+                            finished=true;Files.writeString(WORK.resolve("client-result.json"),new Gson().toJson(Map.of("passed",true,"checks",checks,"captures",captures)));client.stop();
+                        }
+                    }catch(Throwable failure){fail(client,failure);}
+                }));
+            }
+        }catch(Throwable failure){fail(client,failure);}
+    });}
+    private static BlockPos frame(BlockPos center,int index){int i=0;for(var direction:Direction.Plane.HORIZONTAL)for(int side=-1;side<=1;side++)if(i++==index)return center.relative(direction,2).relative(direction.getClockWise(),side);throw new IllegalArgumentException();}
+    private void fail(Minecraft client,Throwable failure){
+        finished=true;failure.printStackTrace();try{Files.writeString(WORK.resolve("fail.txt"),failure.toString());Files.writeString(WORK.resolve("client-result.json"),new Gson().toJson(Map.of("passed",false,"error",failure.toString(),"phase",phase,"checks",checks,"captures",captures)));}catch(Exception ignored){}client.stop();
+    }
+}

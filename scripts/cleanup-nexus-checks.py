@@ -1,0 +1,47 @@
+"""Remove only this task's fixed temporary fixtures after successful validation.
+
+Default: print the bounded manifest. Pass --apply to clean it.
+Project sources, user assets, normal server worlds and required tools are excluded.
+"""
+from pathlib import Path
+import json,os,re,shutil,subprocess,sys
+
+ROOT=Path(__file__).resolve().parents[1]
+if not (ROOT/'src/main/java/dev/govnoshevanie2/NexusWorlds.java').is_file():
+    raise RuntimeError('not the Nexus project')
+reports=['content-edge-nexus.json','content-edge-nexus-runtime.json','content-edge-nexus-rings.json',
+         'nexus-client-vanilla.json','nexus-client-sodium.json','nexus-persistence.json']
+for name in reports:
+    result=json.loads((ROOT/'validation'/name).read_text(encoding='utf8'))
+    if not result.get('passed',result.get('status')=='PASS') or not result.get('world_and_ledger_saved'):
+        raise RuntimeError('validation/save incomplete: '+name)
+paths=[ROOT/p for p in [
+    '.tools/nexus-check',
+    '.tools/scanner-beam-check/server/nexus-visual-world',
+    '.tools/scanner-beam-check/server/world/dimensions/govnoshevanie2/nexus/4abk',
+    '.tools/scanner-beam-check/server/world/dimensions/govnoshevanie2/nexus/4abl',
+    '.tools/scanner-beam-check/server/world/dimensions/govnoshevanie2/nexus/4abm',
+    '.tools/scanner-beam-check/server/crash-reports/crash-2026-12-15_12.33.49-server.txt',
+    '.tmp/pe-review.jar',
+    '.tmp/packetevents-api-2.14.1+addb80e-SNAPSHOT.jar',
+    '.tmp/packetevents-fabric-common-2.14.1+addb80e-SNAPSHOT.jar',
+    '.tmp/packetevents-fabric-official-2.14.1+addb80e-SNAPSHOT.jar']]
+work=ROOT/'.tools/ronin-check'
+paths.extend(p for p in work.iterdir() if re.match(r'^(content.edge.nexus|nexus.visual|nexus.persistence|launch_nexus_visual)',p.name))
+paths.extend((work/'game/screenshots').glob('nexus-*.png'))
+for path in paths:
+    resolved=path.resolve()
+    if not any(resolved.is_relative_to(ROOT/name) and resolved!=ROOT/name for name in ('.tools','.tmp')):
+        raise RuntimeError('cleanup escaped temporary roots: '+str(path))
+if '--apply' not in sys.argv:
+    print('\n'.join(str(p.relative_to(ROOT)) for p in paths if p.exists()))
+else:
+    if os.name=='nt':
+        query=r"@(Get-CimInstance Win32_Process | Where-Object { $_.Name -in @('java.exe','javaw.exe','python.exe') -and $_.CommandLine -match 'check-nexus-(client|persistence)\.py|check-content-edges\.py.*nexus|nexus_visual_|content_edge_nexus|-Dgv2\.nexusWork=|nexus_persistence_fixture' }).Count"
+        count=subprocess.run(['powershell','-NoProfile','-Command',query],check=True,capture_output=True,text=True).stdout.strip()
+        if count!='0':raise RuntimeError('a Nexus check is still running; cleanup refused')
+    count=0
+    for path in paths:
+        if path.is_dir():shutil.rmtree(path);count+=1
+        elif path.exists():path.unlink();count+=1
+    print('Cleaned',count,'owned Nexus temporary paths')

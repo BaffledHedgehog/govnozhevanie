@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "ingredients": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:eternal_source"
+          },
+          {
+            "items": "govnoshevanie2:distorted_eye"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ingredients"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "govnoshevanie2:nexus_key"
+    ]
+  },
+  "parent": "minecraft:recipes/root"
+}

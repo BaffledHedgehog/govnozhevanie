@@ -1565,5 +1565,11 @@
   "item.govnoshevanie2.slow_unloading_frame.description": "Выгружает по одному предмету за тик.",
   "item.govnoshevanie2.slow_unloading_frame.description.2": "Ждёт, пока выходной конвейер освободится.",
   "item.govnoshevanie2.slow_unloading_frame.description.3": "Предмет в рамке фильтрует тип выгружаемых предметов.",
-  "text.govnoshevanie2.anvil.xp_cost": "Стоимость: %s очков опыта"
+  "text.govnoshevanie2.anvil.xp_cost": "Стоимость: %s очков опыта",
+  "enchantment.govnoshevanie2.nexus": "Нексус %s: %s",
+  "item.govnoshevanie2.nexus_key": "Ключ Нексуса",
+  "item.govnoshevanie2.nexus_key_inserted": "Ключ Нексуса",
+  "block.govnoshevanie2.nexus_portal_frame": "Рамка портала Нексуса",
+  "item.govnoshevanie2.nexus_key.description": "Вставьте 12 ключей в рамки портала Края",
+  "advancement.govnoshevanie2.nexus_key.description": "Получите вечный источник и искажённое око"
 }

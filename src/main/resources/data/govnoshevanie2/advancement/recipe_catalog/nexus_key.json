@@ -1,0 +1,32 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/drop_distorted_eye",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:nexus_key"
+    },
+    "title": {
+      "translate": "item.govnoshevanie2.nexus_key"
+    },
+    "description": {
+      "translate": "advancement.govnoshevanie2.nexus_key.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "learned": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": [
+          "govnoshevanie2:nexus_key"
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "learned"
+    ]
+  ]
+}

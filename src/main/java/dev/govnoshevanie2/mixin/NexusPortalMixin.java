@@ -1,0 +1,25 @@
+package dev.govnoshevanie2.mixin;
+import dev.govnoshevanie2.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.portal.TeleportTransition;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+public final class NexusPortalMixin {
+    @Mixin(EndPortalBlock.class) public static abstract class Forward {
+        @Inject(method="getPortalDestination",at=@At("HEAD"),cancellable=true)
+        private void nexus$destination(ServerLevel level,Entity entity,BlockPos pos,CallbackInfoReturnable<TeleportTransition> cir){
+            if(NexusWorlds.hasRoute(level,pos))cir.setReturnValue(NexusWorlds.destination(level,entity,pos));
+        }
+    }
+    @Mixin(EndGatewayBlock.class) public static abstract class Return {
+        @Inject(method="getPortalDestination",at=@At("HEAD"),cancellable=true)
+        private void nexus$return(ServerLevel level,Entity entity,BlockPos pos,CallbackInfoReturnable<TeleportTransition> cir){
+            if(NexusProfile.isNexus(level.dimension()))cir.setReturnValue(NexusWorlds.returnToOverworld(level,entity));
+        }
+    }
+}

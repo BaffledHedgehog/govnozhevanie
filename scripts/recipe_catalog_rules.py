@@ -23,6 +23,7 @@ MATERIAL_DISCOVERIES = {
 }
 
 PARENTS = {
+    "nexus_key": "drop_distorted_eye",
     "mechanical_conveyor": "mechanism_heart",
     "packager": "root",
     "conveyor_crossing": "mechanical_conveyor",

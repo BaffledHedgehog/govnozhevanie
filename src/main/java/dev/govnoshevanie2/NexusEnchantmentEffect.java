@@ -1,0 +1,78 @@
+package dev.govnoshevanie2;
+
+import com.mojang.serialization.*;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.*;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.projectile.EvokerFangs;
+import net.minecraft.world.effect.*;
+import net.minecraft.world.item.enchantment.EnchantedItemInUse;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import java.util.List;
+import java.util.Set;
+
+/** Native bounded programs replace generated mcfunctions; no command interpreter or selectors. */
+public record NexusEnchantmentEffect(List<Operation> operations,float chance) {
+    private static final Set<String> KINDS=Set.of("blink","vortex","shove","second_wind","heal","poison","slow","weakness","flash","glow","awakening","self_buff","march","totem","fire","extinguish","lightning","thunder","fangs","fang_arc","fang_wall","xp","xp_rain","harvest","webbreak","thaw","frostpath","echo","whisper","chord","choir","duet","rain","dome","aura","rings","crosses","stars","downspiral","gamma","shards","firework","cloud","flavor","recolor","oath","farewell");
+    public record Operation(String kind,float power,int duration) {
+        static final Codec<Operation> CODEC=RecordCodecBuilder.create(i->i.group(Codec.STRING.validate(k->KINDS.contains(k)?DataResult.success(k):DataResult.error(()->"Unknown Nexus operation: "+k)).fieldOf("kind").forGetter(Operation::kind),
+                Codec.floatRange(0,32).fieldOf("power").forGetter(Operation::power),Codec.intRange(1,1200).fieldOf("duration").forGetter(Operation::duration)).apply(i,Operation::new));
+    }
+    public static final MapCodec<NexusEnchantmentEffect> CODEC=RecordCodecBuilder.mapCodec(i->i.group(
+            Operation.CODEC.listOf(1,8).fieldOf("operations").forGetter(NexusEnchantmentEffect::operations),
+            Codec.floatRange(0,1).fieldOf("chance").forGetter(NexusEnchantmentEffect::chance)).apply(i,NexusEnchantmentEffect::new));
+    private static final ThreadLocal<Boolean> ACTIVE=ThreadLocal.withInitial(()->false);
+    public void apply(ServerLevel level,int enchantmentLevel,EnchantedItemInUse item,Entity target,Vec3 at){
+        if(ACTIVE.get()||target.isRemoved()||level.getRandom().nextFloat()>=chance)return;
+        ACTIVE.set(true);try{for(var op:operations)run(level,item.owner(),target,at,op,enchantmentLevel);}finally{ACTIVE.remove();}
+    }
+    private static void run(ServerLevel level,LivingEntity owner,Entity target,Vec3 at,Operation op,int enchantmentLevel){
+        float power=Math.min(32,op.power()*(1+.1f*(enchantmentLevel-1)));
+        float resistance=AdvancedEnchantmentResistance.scale(target);
+        int duration=(int)(op.duration()*resistance);
+        var random=level.getRandom();
+        switch(op.kind()){
+            case "blink" -> {if(target instanceof LivingEntity living){double x=target.getX()+random.nextDouble()*power*2-power,z=target.getZ()+random.nextDouble()*power*2-power;
+                if(resistance>0&&level.hasChunkAt(BlockPos.containing(x,target.getY(),z)))living.randomTeleport(target.getX()+(x-target.getX())*resistance,target.getY()+(random.nextInt(9)-4)*resistance,target.getZ()+(z-target.getZ())*resistance,true,state->state.canOcclude());}}
+            case "vortex","shove" -> {if(owner!=null&&resistance>0){var delta=owner.position().subtract(target.position()).normalize().scale(power*.12*resistance*(op.kind().equals("shove")?-1:1));target.push(delta.x,.15*resistance,delta.z);target.syncVelocity=true;}}
+            case "second_wind","heal" -> {if(owner!=null)owner.heal(power);}
+            case "poison" -> effect(target,MobEffects.POISON,duration,(int)power/8);
+            case "slow" -> effect(target,MobEffects.SLOWNESS,duration,(int)power/5);
+            case "weakness" -> effect(target,MobEffects.WEAKNESS,duration,(int)power/8);
+            case "flash" -> effect(target,MobEffects.BLINDNESS,(int)(Math.min(80,op.duration())*resistance),0);
+            case "glow","awakening" -> effect(target,MobEffects.GLOWING,duration,0);
+            case "self_buff","march" -> {if(owner!=null)effect(owner,MobEffects.SPEED,op.duration(),Math.min(2,(int)power/8));}
+            case "totem" -> {if(owner!=null){effect(owner,MobEffects.ABSORPTION,op.duration(),Math.min(2,(int)power/8));level.broadcastEntityEvent(owner,(byte)35);}}
+            case "fire" -> {if(resistance>0)target.igniteForSeconds(Math.min(20,op.duration()/20f)*resistance);}
+            case "extinguish" -> target.clearFire();
+            case "lightning","thunder" -> {var bolt=EntityTypes.LIGHTNING_BOLT.create(level,EntitySpawnReason.TRIGGERED);if(bolt!=null){bolt.snapTo(at);bolt.setVisualOnly(true);level.addFreshEntity(bolt);}if(resistance>0)target.hurtServer(level,level.damageSources().lightningBolt(),power*resistance);}
+            case "fangs","fang_arc","fang_wall" -> {for(int i=0;i<Math.min(8,1+(int)power/3);i++){
+                double angle=i*Math.PI/4;var p=at.add(Math.cos(angle)*2,0,Math.sin(angle)*2);if(!level.hasChunkAt(BlockPos.containing(p)))continue;
+                var fang=new EvokerFangs(level,p.x,p.y,p.z,(float)angle,i*2,owner);fang.addTag("gv2.nexus_enchantment");level.addFreshEntity(fang);}}
+            case "xp","xp_rain" -> {if(owner!=null)ExperienceOrb.award(level,owner.position(),Math.min(12,1+(int)power));}
+            case "harvest","webbreak","thaw","frostpath" -> terrain(level,BlockPos.containing(at),op.kind());
+            case "echo","whisper","chord","choir","duet" -> level.playSound(null,BlockPos.containing(at),SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.6f,.5f+random.nextFloat()*1.5f);
+            case "rain","dome","aura","rings","crosses","stars","downspiral","gamma","shards","firework","cloud","flavor","recolor","oath","farewell" -> particles(level,at,op.kind(),power);
+            default -> throw new IllegalStateException("Unknown native Nexus enchantment operation: "+op.kind());
+        }
+    }
+    private static void effect(Entity target,net.minecraft.core.Holder<MobEffect> effect,int ticks,int strength){if(ticks>0&&target instanceof LivingEntity living)living.addEffect(new MobEffectInstance(effect,ticks,strength));}
+    private static void particles(ServerLevel level,Vec3 at,String kind,float power){
+        int count=Math.min(32,8+(int)power);var type=kind.equals("firework")?ParticleTypes.FIREWORK:kind.equals("shards")?ParticleTypes.END_ROD:ParticleTypes.ENCHANT;
+        for(int i=0;i<count;i++){double angle=i*Math.PI*2/count,r=1+power*.08,y=kind.equals("downspiral")?i*.08:kind.equals("dome")?Math.sin(angle)*r:.2;
+            level.sendParticles(type,at.x+Math.cos(angle)*r,at.y+y,at.z+Math.sin(angle)*r,1,0,0,0,0);}
+    }
+    private static void terrain(ServerLevel level,BlockPos center,String kind){
+        for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++){
+            var pos=center.offset(x,-1,z);if(!level.hasChunkAt(pos))continue;var state=level.getBlockState(pos);
+            if(kind.equals("webbreak")&&state.is(Blocks.COBWEB))level.destroyBlock(pos,true);
+            if(kind.equals("thaw")&&(state.is(Blocks.ICE)||state.is(Blocks.FROSTED_ICE)))level.setBlock(pos,Blocks.WATER.defaultBlockState(),3);
+            if(kind.equals("frostpath")&&state.is(Blocks.WATER))level.setBlock(pos,Blocks.FROSTED_ICE.defaultBlockState(),3);
+            if(kind.equals("harvest")&&state.getBlock() instanceof net.minecraft.world.level.block.CropBlock crop&&crop.isMaxAge(state))level.destroyBlock(pos,true);
+        }
+    }
+}

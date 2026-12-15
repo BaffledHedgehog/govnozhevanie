@@ -1,0 +1,256 @@
+package dev.govnoshevanie2;
+
+import com.google.gson.*;
+import net.fabricmc.fabric.api.event.lifecycle.v1.*;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.*;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.*;
+import net.minecraft.world.clock.ClockState;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.dimension.*;
+import net.minecraft.world.level.levelgen.*;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.storage.*;
+import net.minecraft.world.phys.Vec3;
+import java.nio.file.*;
+import java.io.IOException;
+import java.util.*;
+import java.util.logging.Logger;
+import static dev.govnoshevanie2.NexusJson.*;
+
+/** Persistent chains and lazily opened native worlds. All mutations run on the server thread. */
+public final class NexusWorlds {
+    private static final Logger LOG=Logger.getLogger("Govnoshevanie2");
+    private static final Map<MinecraftServer,NexusWorlds> SERVERS=new IdentityHashMap<>();
+    private static final Map<UUID,Long> CLIENT_VERSIONS=new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Set<UUID> CONFIGURING=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final MinecraftServer server; private final Path file;
+    private long nextId=1;
+    private final LinkedHashMap<Long,World> worlds=new LinkedHashMap<>();
+    private final LinkedHashMap<Long,World> loaded=new LinkedHashMap<>();
+    private final Map<Endpoint,Long> routes=new LinkedHashMap<>();
+    private record RouteChunk(ResourceKey<Level> dimension,long chunk){}
+    private final Map<RouteChunk,Set<Endpoint>> routeChunks=new HashMap<>();
+    private final ArrayDeque<Endpoint> activations=new ArrayDeque<>();
+    private final Map<UUID,Pending> pending=new HashMap<>();
+    record Endpoint(ResourceKey<Level> dimension,BlockPos center) {
+        Endpoint{center=center.immutable();}
+        JsonObject json(){return object("dimension",dimension.identifier().toString(),"center",center.asLong());}
+        static Endpoint read(JsonObject j){return new Endpoint(ResourceKey.create(Registries.DIMENSION,Identifier.parse(j.get("dimension").getAsString())),BlockPos.of(j.get("center").getAsLong()));}
+    }
+    public static final class World {
+        final NexusProfile profile;final JsonArray definitions;final Endpoint home;
+        long next,clockServerTick,lastUsed;ClockState clock;NexusServerLevel level;boolean arrival;
+        World(NexusProfile p,JsonArray definitions,Endpoint home){profile=p;this.definitions=definitions;this.home=home;}
+    }
+    record Pending(long target,float yaw,float pitch){}
+    private NexusWorlds(MinecraftServer server){this.server=server;file=server.getWorldPath(LevelResource.ROOT).resolve("gv2_nexus/chains.json");}
+    public static void initialize(){
+        Registry.register(net.minecraft.core.registries.BuiltInRegistries.BIOME_SOURCE,Govnoshevanie2.id("nexus"),NexusBiomeSource.CODEC);
+        ServerLifecycleEvents.SERVER_STARTED.register(server->{var state=new NexusWorlds(server);SERVERS.put(server,state);state.read();});
+        ServerTickEvents.END_SERVER_TICK.register(server->{var s=SERVERS.get(server);if(s!=null){s.tick();NexusPortals.tick(server);}});
+        ServerLifecycleEvents.SERVER_STOPPING.register(server->{var s=SERVERS.get(server);if(s!=null)s.save();});
+        ServerLifecycleEvents.SERVER_STOPPED.register(server->{SERVERS.remove(server);CLIENT_VERSIONS.clear();CONFIGURING.clear();NexusRegistries.clear(server);NexusPrograms.clear(server);NexusPortals.clear();});
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
+            if (!success) return;
+            var state = SERVERS.get(server);
+            if (state != null) state.rebaseReloadableRegistries();
+        });
+        ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->{
+            var s=SERVERS.get(server);if(s==null)return;var player=handler.player;CONFIGURING.remove(player.getUUID());
+            if(!CLIENT_VERSIONS.containsKey(player.getUUID()))CLIENT_VERSIONS.put(player.getUUID(),NexusRegistries.version(server));
+            var p=s.pending.remove(player.getUUID());if(p!=null)server.execute(()->s.finishTeleport(player,p));
+        });
+        // Reconfiguration briefly removes the old ServerPlayer; keep its pending destination.
+        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{
+            var s=SERVERS.get(server);if(s!=null&&!s.pending.containsKey(handler.player.getUUID()))CLIENT_VERSIONS.remove(handler.player.getUUID());
+        });
+        NexusPortals.initialize();
+    }
+    public static void configuration(MinecraftServer server,UUID player){CONFIGURING.add(player);CLIENT_VERSIONS.put(player,NexusRegistries.version(server));}
+    public static void configurationDisconnected(MinecraftServer server,UUID player){CONFIGURING.remove(player);CLIENT_VERSIONS.remove(player);server.execute(()->{var state=SERVERS.get(server);if(state!=null)state.pending.remove(player);});}
+    private static void resynchronize(ServerPlayer player){CONFIGURING.add(player.getUUID());player.connection.switchToConfig();}
+    public static NexusProfile profile(ServerLevel level){return level instanceof NexusServerLevel nexus?nexus.nexusProfile():PhantomTerrainSampler.nexusProfile(level);}
+    public static ServerLevel restoreLevel(MinecraftServer server,ResourceKey<Level> key){
+        if(!NexusProfile.isNexus(key))return null;var s=SERVERS.get(server);if(s==null)return null;
+        var w=s.byDimension(key);return w==null?null:s.open(w);
+    }
+    private World byDimension(ResourceKey<Level> key){
+        if(!NexusProfile.isNexus(key))return null;String[] pieces=key.identifier().getPath().split("/");
+        try{return pieces.length==3?worlds.get(Long.parseUnsignedLong(pieces[1],36)):null;}catch(NumberFormatException e){return null;}
+    }
+    static void activate(ServerLevel level,BlockPos center){
+        var s=SERVERS.get(level.getServer());if(s==null)return;var e=new Endpoint(level.dimension(),center);
+        if(!s.activations.contains(e)&&s.activations.size()<32)s.activations.add(e);
+    }
+    private void tick(){
+        long now=server.overworld().getGameTime();
+        if(server.getTickCount()%20==0)unloadIdle(now);
+        if(server.getTickCount()%1200==0&&!loaded.isEmpty())save();
+        if(activations.isEmpty()||!CONFIGURING.isEmpty())return;var e=activations.remove();var source=server.getLevel(e.dimension);
+        if(source==null||!NexusPortals.complete(source,e.center))return;
+        try {
+            if(!routes.containsKey(e)){
+                World parent=byDimension(e.dimension);long target;
+                if(parent!=null&&parent.next!=0)target=parent.next;
+                else {
+                    long id=nextId++;long seed=net.minecraft.util.RandomSource.create().nextLong();
+                    var profile=NexusProfile.create(id,seed,parent==null?id:parent.profile.root(),parent==null?0:parent.profile.depth()+1);
+                    var compiled=NexusCompiler.compile(server,profile,null);
+                    // Newly generated enchantments can travel back in inventories. Every connected
+                    // vanilla client must know their IDs before any such item can reach it.
+                    for(var player:List.copyOf(server.getPlayerList().getPlayers()))resynchronize(player);
+                    var w=new World(profile,compiled.definitions(),parent==null?e:parent.home);worlds.put(id,w);target=id;
+                    if(parent!=null)parent.next=id;
+                }
+                routes.put(e,target);indexRoute(e);save();
+            }
+            NexusPortals.open(source,e.center);
+        } catch(RuntimeException error){LOG.severe("Nexus activation failed at "+e+": "+error);}
+    }
+    private void rebaseReloadableRegistries() {
+        var batch = NexusRegistries.beginReloadRebase(server);
+        batch.seal(Registries.ENCHANTMENT);
+        for (World world : worlds.values()) {
+            for (JsonElement element : world.definitions) {
+                JsonObject definition = element.getAsJsonObject();
+                if (!Registries.LOOT_TABLE.identifier().toString().equals(definition.get("registry").getAsString())) continue;
+                var id = Identifier.parse(definition.get("id").getAsString());
+                var key = ResourceKey.create(Registries.LOOT_TABLE, id);
+                var table = NexusJson.decode(net.minecraft.world.level.storage.loot.LootTable.DIRECT_CODEC,
+                        definition.get("value"), batch.provisionalAccess());
+                batch.edit(Registries.LOOT_TABLE).register(key, table, RegistrationInfo.BUILT_IN);
+            }
+        }
+        batch.finish();
+        if (!worlds.isEmpty()) {
+            for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) resynchronize(player);
+        }
+    }
+    private NexusServerLevel open(World w){
+        if(w.level!=null)return w.level;
+        var access=server.registryAccess();var p=w.profile;
+        for(var e:w.definitions){var definition=e.getAsJsonObject();if(definition.get("registry").getAsString().equals("govnoshevanie2:template"))
+            NexusTemplates.publish(server,Identifier.parse(definition.get("id").getAsString()),NexusTemplates.decode(definition.get("value").getAsString()));}
+        long now=server.overworld().getGameTime();
+        if(w.clock!=null&&w.clockServerTick>0&&!w.clock.paused()){
+            long elapsed=Math.max(0,now-w.clockServerTick);double advance=elapsed*(double)w.clock.rate()+w.clock.partialTick();
+            w.clock=new ClockState(w.clock.totalTicks()+(long)advance,(float)(advance-Math.floor(advance)),w.clock.rate(),false);
+        }
+        w.lastUsed=now;
+        var holders=new ArrayList<Holder<net.minecraft.world.level.biome.Biome>>();
+        for(int i=0;i<p.biomeCount();i++)holders.add(access.lookupOrThrow(Registries.BIOME).getOrThrow(ResourceKey.create(Registries.BIOME,p.key("biome/"+i))));
+        var source=new NexusBiomeSource(holders,p.seed(),p.strongholdSpacing(),p.strongholdSeparation(),p.strongholdSalt(),p.portalBiome(),p.gatewaySpacing(),p.gatewaySalt());
+        var generator=new NoiseBasedChunkGenerator(source,access.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(ResourceKey.create(Registries.NOISE_SETTINGS,p.key("terrain"))));
+        var stem=new LevelStem(access.lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE,p.key("type"))),generator);
+        var original=(PrimaryLevelData)server.getWorldData();
+        var data=new PrimaryLevelData(original.getLevelSettings(),PrimaryLevelData.SpecialWorldProperty.NONE,com.mojang.serialization.Lifecycle.stable());
+        data.setGameTime(server.overworld().getGameTime());
+        var level=new NexusServerLevel(server,((dev.govnoshevanie2.mixin.MinecraftServerRegistriesAccessor)server).nexus$getStorage(),data,p,stem,w.clock);
+        level.getChunkSource().setViewDistance(server.getPlayerList().getViewDistance());
+        level.getChunkSource().setSimulationDistance(server.getPlayerList().getSimulationDistance());
+        w.level=level;loaded.put(p.id(),w);((dev.govnoshevanie2.mixin.MinecraftServerRegistriesAccessor)server).nexus$getLevels().put(p.dimension(),level);
+        ServerLevelEvents.LOAD.invoker().onLevelLoad(server,level);
+        return level;
+    }
+    public static boolean hasRoute(ServerLevel level,BlockPos pos){var s=SERVERS.get(level.getServer());return s!=null&&s.routeAt(level.dimension(),pos)!=null;}
+    private Long routeAt(ResourceKey<Level> key,BlockPos pos){for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++){var id=routes.get(new Endpoint(key,pos.offset(x,0,z)));if(id!=null)return id;}return null;}
+    public static TeleportTransition destination(ServerLevel source,net.minecraft.world.entity.Entity entity,BlockPos pos){
+        var s=SERVERS.get(source.getServer());if(s==null)return null;Long id=s.routeAt(source.dimension(),pos);if(id==null)return null;
+        var w=s.worlds.get(id);if(w==null)return null;
+        if(entity instanceof ServerPlayer player){s.travel(player,w);return null;}
+        // Entity portals use the same persistent destination; players warm it asynchronously first.
+        var target=s.open(w);var arrival=s.prepare(w);
+        return new TeleportTransition(target,Vec3.atBottomCenterOf(arrival),Vec3.ZERO,entity.getYRot(),entity.getXRot(),TeleportTransition.PLACE_PORTAL_TICKET);
+    }
+    private void travel(ServerPlayer player,World w){
+        if(pending.containsKey(player.getUUID()))return;
+        var target=open(w);var p=w.profile.arrival();var chunk=new ChunkPos(p.getX()>>4,p.getZ()>>4);
+        target.getChunkSource().updateChunkForced(chunk,true);
+        var intent=new Pending(w.profile.id(),player.getYRot(),player.getXRot());pending.put(player.getUUID(),intent);
+        target.getChunkSource().getChunkFuture(chunk.x(),chunk.z(),ChunkStatus.FULL,true).whenComplete((result,error)->server.execute(()->{
+            target.getChunkSource().updateChunkForced(chunk,false);
+            if(error!=null){pending.remove(player.getUUID());LOG.warning("Nexus arrival failed: "+error);return;}
+            if(player.connection==null||player.isRemoved()){pending.remove(player.getUUID());return;}
+            prepare(w);
+            if(CLIENT_VERSIONS.getOrDefault(player.getUUID(),-1L)!=NexusRegistries.version(server))resynchronize(player);
+            else {pending.remove(player.getUUID());finishTeleport(player,intent);}
+        }));
+    }
+    private void finishTeleport(ServerPlayer player,Pending intent){
+        var w=worlds.get(intent.target);if(w==null)return;var level=open(w);var p=prepare(w);
+        player.teleport(new TeleportTransition(level,Vec3.atBottomCenterOf(p),Vec3.ZERO,intent.yaw,intent.pitch,TeleportTransition.PLACE_PORTAL_TICKET));
+        player.connection.send(level.clockManager().createFullSyncPacket());
+    }
+    private BlockPos prepare(World w){
+        var level=open(w);var p=w.profile.arrival();if(w.arrival)return p;
+        // A single, bounded landing room protects arrivals in every geometry, including void worlds.
+        for(int y=-1;y<=3;y++)for(int z=-2;z<=2;z++)for(int x=-2;x<=2;x++)
+            level.setBlock(p.offset(x,y,z),y==-1?Blocks.OBSIDIAN.defaultBlockState():Blocks.AIR.defaultBlockState(),3);
+        w.arrival=true;save();return p;
+    }
+    public static TeleportTransition returnToOverworld(ServerLevel source,net.minecraft.world.entity.Entity entity){
+        var s=SERVERS.get(source.getServer());if(s==null)return null;var w=s.byDimension(source.dimension());if(w==null)return null;
+        var ow=source.getServer().overworld();BlockPos pos=w.home.dimension.equals(Level.OVERWORLD)?w.home.center.offset(3,1,0):ow.getRespawnData().pos();
+        return new TeleportTransition(ow,Vec3.atBottomCenterOf(pos),Vec3.ZERO,entity.getYRot(),entity.getXRot(),TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET));
+    }
+    private void unloadIdle(long now){
+        var iterator=loaded.entrySet().iterator();
+        while(iterator.hasNext()){
+            var w=iterator.next().getValue();var level=w.level;
+            if(!level.players().isEmpty()){w.lastUsed=now;continue;}
+            if(now-w.lastUsed<1200&&loaded.size()<=3||level.getChunkSource().hasActiveTickets()
+                    ||pending.values().stream().anyMatch(p->p.target==w.profile.id()))continue;
+            w.clock=level.nexusClockState();w.clockServerTick=now;level.save(null,true,false);
+            ServerLevelEvents.UNLOAD.invoker().onLevelUnload(server,level);
+            try{level.close();}catch(IOException e){throw new IllegalStateException("Could not close idle Nexus world",e);}
+            ((dev.govnoshevanie2.mixin.MinecraftServerRegistriesAccessor)server).nexus$getLevels().remove(w.profile.dimension());
+            for(var e:w.definitions){var j=e.getAsJsonObject();if(j.get("registry").getAsString().equals("govnoshevanie2:template"))
+                server.getStructureTemplateManager().remove(Identifier.parse(j.get("id").getAsString()));}
+            w.level=null;iterator.remove();save();break;
+        }
+    }
+    private void indexRoute(Endpoint endpoint){
+        int x0=(endpoint.center.getX()-2)>>4,x1=(endpoint.center.getX()+2)>>4,z0=(endpoint.center.getZ()-2)>>4,z1=(endpoint.center.getZ()+2)>>4;
+        for(int z=z0;z<=z1;z++)for(int x=x0;x<=x1;x++)routeChunks.computeIfAbsent(new RouteChunk(endpoint.dimension,new ChunkPos(x,z).pack()),k->new HashSet<>()).add(endpoint);
+    }
+    public static void portalChunkLoaded(ServerLevel level,net.minecraft.world.level.chunk.LevelChunk chunk){
+        var state=SERVERS.get(level.getServer());if(state==null)return;
+        var endpoints=state.routeChunks.get(new RouteChunk(level.dimension(),chunk.getPos().pack()));if(endpoints==null)return;
+        // C2ME invokes CHUNK_LOAD before its FULL future is completed. Never read world
+        // blocks from that callback: doing so can synchronously wait on the same future.
+        for(var endpoint:endpoints)activate(level,endpoint.center);
+    }
+    private void save(){
+        var root=object("version",1,"next_id",nextId);var list=new JsonArray();
+        for(var w:worlds.values()){
+            if(w.level!=null){w.clock=w.level.nexusClockState();w.clockServerTick=server.overworld().getGameTime();}
+            var j=object("profile",w.profile.json(),"definitions",w.definitions,"home",w.home.json(),"next",w.next,"arrival",w.arrival,"clock_server_tick",w.clockServerTick);
+            if(w.clock!=null)j.add("clock",ClockState.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE,w.clock).getOrThrow());list.add(j);
+        }
+        root.add("worlds",list);var links=new JsonArray();routes.forEach((key,id)->links.add(object("source",key.json(),"target",id)));root.add("routes",links);
+        try{Files.createDirectories(file.getParent());var temp=file.resolveSibling("chains.json.tmp");Files.writeString(temp,new GsonBuilder().setPrettyPrinting().create().toJson(root));
+            try{Files.move(temp,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException e){Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING);}
+        }catch(IOException e){throw new IllegalStateException("Could not save Nexus chains",e);}
+    }
+    private void read(){
+        if(!Files.exists(file))return;
+        try{var root=JsonParser.parseString(Files.readString(file)).getAsJsonObject();if(root.get("version").getAsInt()!=1)throw new IllegalStateException("Unknown Nexus save version");
+            nextId=root.get("next_id").getAsLong();
+            for(var e:root.getAsJsonArray("worlds")){
+                var j=e.getAsJsonObject();var p=NexusProfile.read(j.getAsJsonObject("profile"));
+                var definitions=j.getAsJsonArray("definitions");NexusCompiler.compile(server,p,definitions);
+                var w=new World(p,definitions,Endpoint.read(j.getAsJsonObject("home")));w.next=j.get("next").getAsLong();w.arrival=j.get("arrival").getAsBoolean();w.clockServerTick=j.has("clock_server_tick")?j.get("clock_server_tick").getAsLong():0;
+                if(j.has("clock"))w.clock=ClockState.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,j.get("clock")).getOrThrow();worlds.put(p.id(),w);
+            }
+            for(var e:root.getAsJsonArray("routes")){var j=e.getAsJsonObject();var endpoint=Endpoint.read(j.getAsJsonObject("source"));routes.put(endpoint,j.get("target").getAsLong());indexRoute(endpoint);}
+            var levels=((dev.govnoshevanie2.mixin.MinecraftServerRegistriesAccessor)server).nexus$getLevels();
+            for(var endpoint:routes.keySet()){var level=levels.get(endpoint.dimension);if(level!=null&&level.hasChunkAt(endpoint.center)&&!NexusPortals.isOpen(level,endpoint.center))activate(level,endpoint.center);}
+        }catch(IOException|RuntimeException e){throw new IllegalStateException("Could not restore Nexus worlds",e);}
+    }
+}

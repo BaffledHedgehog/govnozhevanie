@@ -1,0 +1,92 @@
+{
+  "status": "PASS",
+  "checks": [
+    "overworld ring context is attached",
+    "native vanilla stronghold positions remain available",
+    "100k preferred-biome candidate list resolves deterministically",
+    "100k search remains bounded to 15 outer candidates",
+    "100k membership resolves the same preferred-biome candidate",
+    "100k candidate passes native isStructureChunk",
+    "100k native stronghold generation returns a valid start",
+    "100k native generated stronghold contains its portal room",
+    "100k native locate candidate comes from the same resolver",
+    "100k traversed native concentric locate candidates",
+    "100k synthetic native-locator hook returned the selected lazy ring candidate",
+    "100k candidate resolution and locate loaded no chunks",
+    "1M preferred-biome candidate list resolves deterministically",
+    "1M search remains bounded to 15 outer candidates",
+    "1M membership resolves the same preferred-biome candidate",
+    "1M candidate passes native isStructureChunk",
+    "1M native stronghold generation returns a valid start",
+    "1M native generated stronghold contains its portal room",
+    "1M native locate candidate comes from the same resolver",
+    "1M traversed native concentric locate candidates",
+    "1M synthetic native-locator hook returned the selected lazy ring candidate",
+    "1M candidate resolution and locate loaded no chunks",
+    "30M preferred-biome candidate list resolves deterministically",
+    "30M search remains bounded to 15 outer candidates",
+    "30M membership resolves the same preferred-biome candidate",
+    "30M candidate passes native isStructureChunk",
+    "30M native stronghold generation returns a valid start",
+    "30M native generated stronghold contains its portal room",
+    "30M native locate candidate comes from the same resolver",
+    "30M traversed native concentric locate candidates",
+    "30M synthetic native-locator hook returned the selected lazy ring candidate",
+    "30M candidate resolution and locate loaded no chunks",
+    "diagonal-world-edge preferred-biome candidate list resolves deterministically",
+    "diagonal-world-edge search remains bounded to 15 outer candidates",
+    "diagonal-world-edge membership resolves the same preferred-biome candidate",
+    "diagonal-world-edge candidate passes native isStructureChunk",
+    "diagonal-world-edge native stronghold generation returns a valid start",
+    "diagonal-world-edge native generated stronghold contains its portal room",
+    "diagonal-world-edge native locate candidate comes from the same resolver",
+    "diagonal probe candidate is near the square world corner on both axes",
+    "diagonal-world-edge traversed native concentric locate candidates",
+    "diagonal-world-edge synthetic native-locator hook returned the selected lazy ring candidate",
+    "diagonal-world-edge candidate resolution and locate loaded no chunks",
+    "ring density factor plateaus after 30,000 blocks",
+    "other structure-frequency scaling keeps its 100,000-block curve"
+  ],
+  "locations": [
+    {
+      "label": "100k",
+      "candidate": [
+        5688,
+        -168
+      ],
+      "distance": 91055,
+      "nativeCandidatesChecked": 142
+    },
+    {
+      "label": "1M",
+      "candidate": [
+        61977,
+        -112
+      ],
+      "distance": 991642,
+      "nativeCandidatesChecked": 141
+    },
+    {
+      "label": "30M",
+      "candidate": [
+        1874415,
+        -220
+      ],
+      "distance": 29990648,
+      "nativeCandidatesChecked": 137
+    },
+    {
+      "label": "diagonal-world-edge",
+      "candidate": [
+        1874703,
+        1874467
+      ],
+      "distance": 42417028,
+      "nativeCandidatesChecked": 135
+    }
+  ],
+  "locatorMode": "synthetic getStructureGeneratingAt hits; no existing structure starts are claimed",
+  "error": "",
+  "tested_mod_sha256": "eee93bc1b3460cd3d85247c588b1b1030ea1a230d685bd7840d27a4bbebc41af",
+  "world_and_ledger_saved": true
+}

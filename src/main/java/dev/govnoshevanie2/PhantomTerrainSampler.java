@@ -51,6 +51,7 @@ final class PhantomTerrainSampler {
     }
 
     static ResourceKey<Level> sourceDimension(Level level) {
+        if(level instanceof SampleLevel sample)return sample.sourceKey;
         if (level instanceof ServerLevel serverLevel) {
             synchronized (ISOLATED_LEVELS) {
                 var source = ISOLATED_LEVELS.get(serverLevel);
@@ -69,11 +70,17 @@ final class PhantomTerrainSampler {
         return level.dimension();
     }
 
+    static NexusProfile nexusProfile(ServerLevel level){return level instanceof SampleLevel sample?sample.nexusProfile:null;}
+
     static void initialize() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             PhantomTerrainSampler sampler;
             synchronized (SERVERS) { sampler = SERVERS.get(server); }
             if (sampler != null) sampler.tick();
+        });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents.UNLOAD.register((server,level)->{
+            PhantomTerrainSampler sampler; synchronized(SERVERS){sampler=SERVERS.get(server);}
+            if(sampler!=null)sampler.unloadSource(level.dimension());
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(PhantomTerrainSampler::stop);
     }
@@ -144,14 +151,37 @@ final class PhantomTerrainSampler {
         var independentStem = new LevelStem(source.dimensionTypeRegistration(), codec.parse(ops, encoded).getOrThrow());
         var hiddenDimension = ResourceKey.create(Registries.DIMENSION, Govnoshevanie2.id(
                 "phantom/" + source.dimension().identifier().getNamespace() + "/" + source.dimension().identifier().getPath()));
-        var level = new ServerLevel(server, net.minecraft.util.Util.backgroundExecutor(), storageAccess, isolatedLevelData(source), hiddenDimension,
-                independentStem, source.isDebug(), net.minecraft.world.level.biome.BiomeManager.obfuscateSeed(source.getSeed()), java.util.List.of(), false);
+        var level = new SampleLevel(source,storageAccess,isolatedLevelData(source),hiddenDimension,independentStem);
         level.noSave = true;
         synchronized (ISOLATED_LEVELS) { ISOLATED_LEVELS.put(level, source.dimension()); }
         var cache = level.getChunkSource();
         cache.setViewDistance(2);
         cache.setSimulationDistance(2);
         return new TerrainLevel(level, cache);
+    }
+
+    /** Runtime dimensions may have independent seeds and clocks; preserve both in their detached clone. */
+    private static final class SampleLevel extends ServerLevel {
+        private final long sampleSeed;
+        private final ResourceKey<Level> sourceKey;
+        private final NexusProfile nexusProfile;
+        private final net.minecraft.world.clock.ServerClockManager sampleClock;
+        SampleLevel(ServerLevel source,LevelStorageSource.LevelStorageAccess storage,ServerLevelData data,ResourceKey<Level> key,LevelStem stem){
+            this.sampleSeed=source.getSeed();this.sampleClock=source.clockManager();this.sourceKey=source.dimension();this.nexusProfile=NexusWorlds.profile(source);
+            super(source.getServer(),net.minecraft.util.Util.backgroundExecutor(),storage,data,key,stem,source.isDebug(),
+                    net.minecraft.world.level.biome.BiomeManager.obfuscateSeed(source.getSeed()),java.util.List.of(),false);
+        }
+        @Override public long getSeed(){return sampleSeed;}
+        @Override public net.minecraft.world.clock.ServerClockManager clockManager(){return sampleClock;}
+    }
+    private void unloadSource(ResourceKey<Level> source){
+        var terrain=levels.remove(source);if(terrain==null)return;
+        pending.removeIf(ref->ref.level==terrain);queued.removeIf(ref->ref.level==terrain);
+        cached.keySet().removeIf(ref->{if(ref.level!=terrain)return false;terrain.cache.updateChunkForced(ChunkPos.unpack(ref.packedPos),false);return true;});
+        if(active!=null&&active.ref.level==terrain){terrain.cache.updateChunkForced(ChunkPos.unpack(active.ref.packedPos),false);active.future.cancel(false);active=null;}
+        terrain.cache.deactivateTicketsOnClosing();
+        synchronized(ISOLATED_LEVELS){ISOLATED_LEVELS.remove(terrain.level);}
+        try{terrain.level.close();}catch(IOException e){LOGGER.warning("Could not close detached terrain level: "+e);}
     }
 
     private static ServerLevelData isolatedLevelData(ServerLevel source) {

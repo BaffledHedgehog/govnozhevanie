@@ -18,10 +18,13 @@ import java.util.List;
 
 /** Deterministic, spawn-relative structure frequency scaling. */
 public final class WorldDecayStructures {
-    private static final int MAX_EXTRA_RING_POSITIONS = 4095;
-    private static final int RING_SEARCH_RADIUS_BLOCKS = 112;
 
     private WorldDecayStructures() {}
+
+    /** Concentric outer-ring density stops changing after the 30,000-block transition. */
+    public static double ringFrequencyFactor(double distance) {
+        return WorldDecayStructureRules.frequencyFactor(Math.min(distance, 30_000.0));
+    }
 
     public record Context(boolean enabled, long seed, double originX, double originZ) {
         double distance(double x, double z) {
@@ -33,6 +36,7 @@ public final class WorldDecayStructures {
     public interface StateData {
         Context gv2$context();
         void gv2$setContext(Context context);
+        long gv2$concentricRingsSeed();
         net.minecraft.world.level.biome.BiomeSource gv2$biomeSource();
         net.minecraft.world.level.levelgen.RandomState gv2$randomState();
     }
@@ -42,7 +46,8 @@ public final class WorldDecayStructures {
         BlockPos spawn = (overworld == null ? level : overworld).getRespawnData().pos();
         double coordinateScale = level.dimensionType().coordinateScale();
         ((StateData) state).gv2$setContext(new Context(
-                true, level.getSeed(), spawn.getX() / coordinateScale, spawn.getZ() / coordinateScale));
+                !NexusProfile.isNexus(PhantomTerrainSampler.sourceDimension(level)), level.getSeed(),
+                spawn.getX() / coordinateScale, spawn.getZ() / coordinateScale));
         return state;
     }
 
@@ -52,8 +57,9 @@ public final class WorldDecayStructures {
             int x,
             int z) {
         Context context = ((StateData) state).gv2$context();
-        double distance = context == null ? 0.0 : context.distance(x * 16.0 + 8.0, z * 16.0 + 8.0);
-        double factor = WorldDecayStructureRules.frequencyFactor(distance);
+        double distance = context == null || !context.enabled()
+                ? 0.0 : context.distance(x * 16.0 + 8.0, z * 16.0 + 8.0);
+        double factor = context == null || !context.enabled() ? 1.0 : WorldDecayStructureRules.frequencyFactor(distance);
         float effective = (float) WorldDecayStructureRules.effectiveFrequency(
                 ((PlacementAccess) placement).gv2$frequency(), factor);
         return ((PlacementAccess) placement).gv2$frequencyReductionMethod()
@@ -140,52 +146,6 @@ public final class WorldDecayStructures {
         return List.copyOf(candidates);
     }
 
-    /** Called on the completion thread of the native asynchronous ring future. */
-    public static List<ChunkPos> expandRingPositions(
-            ChunkGeneratorStructureState state,
-            ConcentricRingsStructurePlacement placement,
-            List<ChunkPos> vanillaPositions) {
-        Context context = ((StateData) state).gv2$context();
-        if (context == null || !context.enabled() || vanillaPositions.isEmpty()) return vanillaPositions;
-
-        int extraBudget = Math.min(MAX_EXTRA_RING_POSITIONS,
-                Math.max(0, MAX_EXTRA_RING_POSITIONS - vanillaPositions.size()));
-        if (extraBudget == 0) return vanillaPositions;
-
-        List<ChunkPos> expanded = new ArrayList<>(vanillaPositions.size() + extraBudget);
-        expanded.addAll(vanillaPositions);
-        var preferredBiomes = placement.preferredBiomes();
-        for (int siteIndex = 0; siteIndex < vanillaPositions.size() && expanded.size() - vanillaPositions.size() < extraBudget; siteIndex++) {
-            ChunkPos site = vanillaPositions.get(siteIndex);
-            double distance = context.distance(site.getMiddleBlockX(), site.getMiddleBlockZ());
-            double ringFactor = WorldDecayStructureRules.geometryFactor(
-                    ((PlacementAccess) placement).gv2$frequency(), WorldDecayStructureRules.frequencyFactor(distance));
-            double requestedExtras = Math.min(extraBudget - (expanded.size() - vanillaPositions.size()), ringFactor - 1.0);
-            int whole = (int) requestedExtras;
-            double fractional = requestedExtras - whole;
-            long siteSeed = mix(state.getLevelSeed() ^ ((long) site.x() << 32) ^ (site.z() & 0xffffffffL)
-                    ^ placement.distance() * 0x9e3779b97f4a7c15L ^ placement.spread());
-            if (unitHash(siteSeed, 0x6a09e667, siteIndex, 0, 0, 0) < fractional) whole++;
-
-            for (int extra = 0; extra < whole && expanded.size() - vanillaPositions.size() < extraBudget; extra++) {
-                long candidateSeed = mix(siteSeed + extra * 0x9e3779b97f4a7c15L);
-                double angle = ((candidateSeed >>> 11) * 0x1.0p-53) * (Math.PI * 2.0);
-                int radius = 16 + (int) ((candidateSeed >>> 42) & 15);
-                int sampleX = site.getMiddleBlockX() + (int) Math.round(Math.cos(angle) * radius * 16.0);
-                int sampleZ = site.getMiddleBlockZ() + (int) Math.round(Math.sin(angle) * radius * 16.0);
-                RandomSource random = RandomSource.create(candidateSeed);
-                var match = ((StateData) state).gv2$biomeSource().findBiomeHorizontal(sampleX, 0, sampleZ,
-                        RING_SEARCH_RADIUS_BLOCKS, holder -> preferredBiomes.contains(holder), random,
-                        ((StateData) state).gv2$randomState());
-                if (match == null) continue;
-                BlockPos pos = match.getFirst();
-                ChunkPos candidate = new ChunkPos(pos.getX() >> 4, pos.getZ() >> 4);
-                if (!expanded.contains(candidate)) expanded.add(candidate);
-            }
-        }
-        return List.copyOf(expanded);
-    }
-
     private static int placementSalt(StructurePlacement placement) {
         return ((PlacementAccess) (AbstractSpreadingStructurePlacement) placement).gv2$salt();
     }
@@ -216,13 +176,6 @@ public final class WorldDecayStructures {
                 ^ ((long) subZ * 0xc2b2ae3d27d4eb4fL)));
         return new ChunkPos(gridX * spacing + startX + spreadType.evaluate(random, spreadX),
                 gridZ * spacing + startZ + spreadType.evaluate(random, spreadZ));
-    }
-
-    private static double unitHash(long seed, int salt, int x, int z, int subX, int subZ) {
-        long hash = mix(seed ^ (long) salt * 0x9e3779b97f4a7c15L ^ (long) x * 0x632be59bd9b4e019L
-                ^ (long) z * 0xc6bc279692b5cc83L ^ (long) subX * 0x94d049bb133111ebL
-                ^ (long) subZ * 0xbf58476d1ce4e5b9L);
-        return (hash >>> 11) * 0x1.0p-53;
     }
 
     private static long mix(long value) {

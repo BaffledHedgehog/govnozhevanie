@@ -1565,5 +1565,11 @@
   "item.govnoshevanie2.slow_unloading_frame.description": "Unloads one item per tick.",
   "item.govnoshevanie2.slow_unloading_frame.description.2": "Waits until the output conveyor is clear.",
   "item.govnoshevanie2.slow_unloading_frame.description.3": "An item in the frame filters the unloaded item type.",
-  "text.govnoshevanie2.anvil.xp_cost": "Cost: %s XP points"
+  "text.govnoshevanie2.anvil.xp_cost": "Cost: %s XP points",
+  "enchantment.govnoshevanie2.nexus": "Nexus %s: %s",
+  "item.govnoshevanie2.nexus_key": "Nexus Key",
+  "item.govnoshevanie2.nexus_key_inserted": "Nexus Key",
+  "block.govnoshevanie2.nexus_portal_frame": "Nexus Portal Frame",
+  "item.govnoshevanie2.nexus_key.description": "Insert 12 keys into End portal frames",
+  "advancement.govnoshevanie2.nexus_key.description": "Obtain an Eternal Source and a Distorted Eye"
 }
