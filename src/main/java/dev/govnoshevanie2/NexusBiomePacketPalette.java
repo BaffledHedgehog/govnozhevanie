@@ -12,8 +12,6 @@ import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.chunk.PalettedContainerFactory;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.List;
 
 /** Supplies private, current-registry biome sections while one chunk packet is encoded. */
 public final class NexusBiomePacketPalette {
@@ -56,21 +54,18 @@ public final class NexusBiomePacketPalette {
         var currentAccess = level.getServer().registryAccess();
         var currentBiomes = currentAccess.lookupOrThrow(Registries.BIOME);
         int currentBits = bitWidth(currentBiomes.asHolderIdMap().size());
-        int levelBits = bitWidth(level.registryAccess().lookupOrThrow(Registries.BIOME).asHolderIdMap().size());
-        if (levelBits >= currentBits) return null;
         PalettedContainerFactory factory = null;
-        Holder<?>[] distinct = null;
         LevelChunkSection[] packetSections = originals;
 
         for (int sectionIndex = 0; sectionIndex < originals.length; sectionIndex++) {
             LevelChunkSection section = originals[sectionIndex];
             var source = section.getBiomes();
             if (!(source instanceof PalettedContainer<?> sourceContainer)) continue;
+            // A container retains its global bit width even after edits leave <=8 distinct
+            // values. Inspect its actual storage, not a level lookup or its current contents.
+            if(sourceContainer.bitsPerEntry()<=3)continue;
             var sourceStrategy = ((NexusPalettedContainerAccess<?>) sourceContainer).nexus$strategy();
             if (bitWidth(sourceStrategy.globalMap().size()) >= currentBits) continue;
-
-            if (distinct == null) distinct = new Holder<?>[9];
-            if (!hasMoreThanEight(source, distinct)) continue;
 
             if (factory == null) factory = PalettedContainerFactory.create(currentAccess);
             PalettedContainer<Holder<Biome>> packed = factory.createForBiomes();
@@ -93,30 +88,6 @@ public final class NexusBiomePacketPalette {
         }
 
         return packetSections == originals ? null : new Snapshot(chunk, packetSections);
-    }
-
-    private static boolean hasMoreThanEight(net.minecraft.world.level.chunk.PalettedContainerRO<Holder<Biome>> container,
-                                            Holder<?>[] distinct) {
-        int count = 0;
-        for (int y = 0; y < 4; y++) {
-            for (int z = 0; z < 4; z++) {
-                for (int x = 0; x < 4; x++) {
-                    Holder<Biome> holder = container.get(x, y, z);
-                    boolean found = false;
-                    for (int i = 0; i < count; i++) {
-                        if (distinct[i].equals(holder)) {
-                            found = true;
-                            break;
-                        }
-                    }
-                    if (!found) {
-                        if (count == 8) return true;
-                        distinct[count++] = holder;
-                    }
-                }
-            }
-        }
-        return false;
     }
 
     private static int bitWidth(int size) {

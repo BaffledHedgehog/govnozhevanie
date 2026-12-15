@@ -1,7 +1,9 @@
 {
   "passed": true,
-  "tested_mod_sha256": "f9761f58c6dee55905c0afbb7c471cb979565152aa56bcfe28c838f5899968bc",
+  "tested_mod_sha256": "2afe9e8f613317cb2caa8644b83cf25e9248c026e1dbe30cd79b44b658af9f05",
+  "error": "",
   "checks": [
+    "real client inventory on disk retains its first-world generated enchanted book after returning to Overworld",
     "restored exact procedural terrain spec and saved surface landing",
     "restored govnoshevanie2:nexus/1/world seed, independent clock and compiled definitions",
     "restored exact procedural terrain spec and saved surface landing",
@@ -11,8 +13,8 @@
     "portal govnoshevanie2:nexus/1/world keeps its saved target 2",
     "chunk loading restores the portal material display after restart",
     "datapack reload retains generated loot and live native loot tables",
+    "generated enchanted book retains its level through NBT in all world contexts after real datapack reload",
     "old incomplete cross-chunk End ring loses eyes; active old End ring is preserved"
   ],
-  "error": "",
   "world_and_ledger_saved": true
 }

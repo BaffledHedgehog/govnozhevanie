@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "tested_mod_sha256": "b92c5e40dca36ba9d19ca5eae553edbb1bca428c1996e42bd5e4060430245ea5",
+  "seed": -7748415742527346850,
+  "eye_tag": [
+    "minecraft:stronghold",
+    "govnoshevanie2:nexus/1/stronghold"
+  ],
+  "sets": [
+    "govnoshevanie2:nexus/1/set/0",
+    "govnoshevanie2:nexus/1/set/1",
+    "govnoshevanie2:nexus/1/set/2",
+    "govnoshevanie2:nexus/1/set/3",
+    "govnoshevanie2:nexus/1/set/4",
+    "govnoshevanie2:nexus/1/set/5",
+    "govnoshevanie2:nexus/1/set/6",
+    "govnoshevanie2:nexus/1/set/7",
+    "govnoshevanie2:nexus/1/set/8",
+    "govnoshevanie2:nexus/1/set/9",
+    "govnoshevanie2:nexus/1/set/10",
+    "govnoshevanie2:nexus/1/set/11",
+    "govnoshevanie2:nexus/1/set/stronghold",
+    "govnoshevanie2:nexus/1/set/jigsaw"
+  ],
+  "candidate": "[46, 5]",
+  "candidate_biome": "govnoshevanie2:nexus/1/biome/11",
+  "locate_result": "736, 0, 80",
+  "starts": [
+    "net.minecraft.world.level.levelgen.structure.structures.StrongholdStructure@22c06568:true"
+  ],
+  "error": "",
+  "world_and_ledger_saved": true
+}

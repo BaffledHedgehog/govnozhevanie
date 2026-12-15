@@ -1,14 +1,16 @@
 """Restart/reload regression in the dedicated world left by check-nexus-client.py."""
 from pathlib import Path
-import hashlib,json,shutil,socket,subprocess,time,zipfile
+import hashlib,json,shutil,socket,subprocess,time,zipfile,sys
 ROOT=Path(__file__).resolve().parents[1];W=ROOT/'.tools/ronin-check';S=ROOT/'.tools/scanner-beam-check/server';J=ROOT/'.tools/jdk-25.0.5+8/bin'
-WORK=ROOT/'.tools/nexus-check/visual';report=WORK/'persistence.json';report.unlink(missing_ok=True)
+locate='--locate' in sys.argv
+WORK=ROOT/'.tools/nexus-check/visual';report=WORK/('locate.json' if locate else 'persistence.json');report.unlink(missing_ok=True)
 if not (S/'nexus-visual-world/gv2_nexus/chains.json').exists():raise RuntimeError('run successful visual check first')
 ns={'__file__':str(W/'run_scanner_map_render.py')}
 exec((W/'run_scanner_map_render.py').read_text(encoding='utf8').split('server_classpath =',1)[0],ns)
 source=ROOT/'build/libs/govnoshevanie2-0.1.0.jar'
 cp=str(source)+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf8').splitlines()[3].strip(chr(34))
-fixture=ns['compile_probe']('nexus_persistence_fixture',[ROOT/'scripts/java/NexusPersistenceProbe.java'],cp,'dev.govnoshevanie2.NexusPersistenceProbe','server')
+entry='NexusLocateProbe' if locate else 'NexusPersistenceProbe'
+fixture=ns['compile_probe']('nexus_persistence_fixture',[ROOT/'scripts/java'/(entry+'.java')],cp,'dev.govnoshevanie2.'+entry,'server')
 disabled=['easyauth','lss','skinrestorer']
 for p in (S/'mods').glob('*.jar'):
  try:
@@ -32,5 +34,5 @@ finally:
  if server is not None and server.poll() is None:server.communicate(b'stop\n',timeout=180)
  if server is not None and server.poll() is not None:
   main.write_bytes(old);result['world_and_ledger_saved']=server.returncode==0 and 'Successfully drained database queue' in log.read_text(encoding='utf8',errors='replace')
- (ROOT/'validation/nexus-persistence.json').write_text(json.dumps(result,indent=2)+'\n')
+ (ROOT/'validation'/('nexus-locate.json' if locate else 'nexus-persistence.json')).write_text(json.dumps(result,indent=2)+'\n')
 print(json.dumps(result),flush=True)

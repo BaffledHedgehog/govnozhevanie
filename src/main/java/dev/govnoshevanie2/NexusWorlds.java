@@ -54,6 +54,9 @@ public final class NexusWorlds {
     private NexusWorlds(MinecraftServer server){this.server=server;file=server.getWorldPath(LevelResource.ROOT).resolve("gv2_nexus/chains.json");}
     public static void initialize(){
         Registry.register(net.minecraft.core.registries.BuiltInRegistries.DENSITY_FUNCTION_TYPE,Govnoshevanie2.id("nexus_terrain"),NexusTerrainDensity.CODEC);
+        Registry.register(net.minecraft.core.registries.BuiltInRegistries.DENSITY_FUNCTION_TYPE,Govnoshevanie2.id("nexus_atlas"),NexusAtlasDensity.CODEC);
+        Registry.register(net.minecraft.core.registries.BuiltInRegistries.MATERIAL_RULE_TYPE,Govnoshevanie2.id("nexus_strata"),NexusStrataRule.CODEC);
+        Registry.register(net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE,Govnoshevanie2.id("nexus_cluster"),NexusClusterStructure.TYPE);
         Registry.register(net.minecraft.core.registries.BuiltInRegistries.BIOME_SOURCE,Govnoshevanie2.id("nexus"),NexusBiomeSource.CODEC);
         NexusArrival.initialize();
         ServerLifecycleEvents.SERVER_STARTED.register(server->{var state=new NexusWorlds(server);SERVERS.put(server,state);state.read();});
@@ -157,7 +160,7 @@ public final class NexusWorlds {
         w.lastUsed=now;
         var holders=new ArrayList<Holder<net.minecraft.world.level.biome.Biome>>();
         for(int i=0;i<p.biomeCount();i++)holders.add(access.lookupOrThrow(Registries.BIOME).getOrThrow(ResourceKey.create(Registries.BIOME,p.key("biome/"+i))));
-        var source=new NexusBiomeSource(holders,p.seed(),p.strongholdSpacing(),p.strongholdSeparation(),p.strongholdSalt(),p.portalBiome(),p.gatewaySpacing(),p.gatewaySalt(),NexusCompiler.savedTerrain(w.definitions));
+        var source=new NexusBiomeSource(holders,p.seed(),p.strongholdSpacing(),p.strongholdSeparation(),p.strongholdSalt(),p.portalBiome(),p.gatewaySpacing(),p.gatewaySalt(),NexusCompiler.savedTerrain(w.definitions),NexusCompiler.savedAtlas(w.definitions));
         var generator=new NoiseBasedChunkGenerator(source,access.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(ResourceKey.create(Registries.NOISE_SETTINGS,p.key("terrain"))));
         var stem=new LevelStem(access.lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE,p.key("type"))),generator);
         var original=(PrimaryLevelData)server.getWorldData();

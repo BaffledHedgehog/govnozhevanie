@@ -1,5 +1,4 @@
 {
-  "error": "",
   "checks": [
     "Nexus frames retain native protection against dragons, withers and feature replacement",
     "all 256 density geometries round-trip through the native 26.3 density-function codec",
@@ -36,7 +35,8 @@
     "100000 allocation-free biome/portal candidates exactly match native random-spread placement",
     "native registry palette includes only the four permitted custom terrain blocks"
   ],
+  "error": "",
   "status": "PASS",
-  "tested_mod_sha256": "14c791400c7597abbd3ca3ce0edc85501d7f9b5d7065a662e2a85079f7e44c1f",
+  "tested_mod_sha256": "2afe9e8f613317cb2caa8644b83cf25e9248c026e1dbe30cd79b44b658af9f05",
   "world_and_ledger_saved": true
 }

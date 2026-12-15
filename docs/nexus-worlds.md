@@ -22,13 +22,45 @@ registries, replacing the reference generator's hardcoded 26.2 lists. Terrain's
 custom-block whitelist is steel and the three sky blocks. Machines and other
 custom blocks do not enter the terrain palette.
 
-New worlds select one of 256 terrain combinations: 64 geometric families and
+Legacy worlds select one of 256 terrain combinations: 64 geometric families and
 four connectivity operators (solid mass, shell, complement and carved mass).
 Families include spirals, double helices, toruses, planetoids, gyroid and Schwarz
 surfaces, bounded fractals, grids, layered terraces, exaggerated mountains,
 stretched/Far-Lands-like terrain and deliberately independent chunk columns.
 Only the latter chunk-based families deliberately introduce chunk seams. Other
 fields use absolute coordinates and remain independent of chunk/worker order.
+
+New version-2 profiles use a saved biome atlas. Exactly 80% of the seed space
+selects recognizable Overworld forks: native Overworld biome ecology, colors and
+vegetation are retained, while landforms, cave floors and structure placement
+vary. The other 20% use wild palettes and geometry. Biome count is uniform from
+2 through 100. Every biome has its own saved landform parameters; wild biomes
+receive distinct surface-material pairs. All biomes also have distinct
+three-rock geological palettes. Forks preserve recognizable native
+surfaces (grass, sand, snow, podzol, etc.) rather than recoloring those biomes.
+Biome scale varies logarithmically from 128 to 3072 blocks. Continuous warped
+regions blend four nearby landforms; biome count does not multiply density work.
+
+Each atlas has 2 through 30 cave floors with independent seeds, clearances,
+biome offsets and eight hall/tunnel patterns. Dimension height grows to fit them.
+Only the nearest cave floor and its two neighbors are sampled. Curved vertical
+shafts connect floors; individual water tables prevent the surface ocean from
+flooding every floor. Chunk-local decoration adds moss, luminous crystals, small
+water/lava basins and ruins. Tilted, gently warped geological bands run through
+the native material pass. Rare smooth-edged anomalous regions fold the local
+landscape inside otherwise familiar worlds.
+
+Structure types independently select placements from dense small-ruin settings
+through rare large complexes (8 to 320 chunks between candidate placements).
+Jigsaw depth and extent vary independently between types. Procedural complexes
+have 3 to 16 different room templates. Native fixed buildings retain their doors,
+loot and original geometry but can form complexes of 1 to 4 buildings; the
+complex uses native pieces and stays inside the native reference-search range.
+Piece count, room dimensions and reference extent remain bounded.
+
+Profile version 1 and all nonempty saved compiled definitions retain their old
+generation. The new atlas is stored explicitly with the density and biome source;
+existing worlds never silently change their terrain after an update.
 
 Bad Apple worlds use continuous signed-distance silhouettes combined with 3-D
 seeded noise in the native `final_density` function. Their islands, coastlines
@@ -69,6 +101,15 @@ PacketEvents uses its per-user registry rebuild path so Grim receives the curren
 dimension heights, enchantment IDs and biome mappings after reconfiguration.
 New levels inherit the server's view and simulation distances.
 
+Server levels expose the current published registry access for item/container
+serialization. Existing enchantment entries match fresh references by their full
+registry key, including mutable upgrades, so a publication neither hides a
+vanilla level nor duplicates the same enchantment. The native player inventory
+file is checked after the client returns to the Overworld. Chunk packet repacking
+uses the container's actual global storage width, including a global container
+whose contents were reduced to one biome; local palettes require no copying.
+Derived biomes inherit their native prototype tags, including after restart.
+
 Generated frame visuals are reconciled from the existing deferred chunk-load
 queue after FULL integration; they are never found by a recurring world scan.
 Inserted keys have full display brightness even in dark dimension palettes.
@@ -82,6 +123,9 @@ Validation scripts run one isolated server at a time:
 
 - `check-content-edges.py nexus`: native codecs, old numeric IDs, terrain whitelist
   and deterministic placement parity.
+- `check-content-edges.py nexus-atlas`: 10,000 profile distributions; native
+  codecs and real FULL chunks for fork/wild, 2/100 biomes and 2/30 cave floors;
+  distinct geology, native fixed-building complexes and exposed safe arrival.
 - `check-content-edges.py nexus-runtime`: real decorated chunks and portal rooms
   in all three geometries, native Eye lookup, clocks, loot and phantom sampling.
 - `check-content-edges.py nexus-terrain`: real FULL chunks for eight geometric
@@ -96,6 +140,8 @@ Validation scripts run one isolated server at a time:
   verify saved links/clocks, reload data, and migrate old End rings.
 - `check-nexus-client.py --terrain-gallery --sodium`: real overhead and side
   framebuffer captures of a density-generated Bad Apple island world.
+- `check-nexus-client.py --atlas-gallery --sodium`: native adjacent-biome and
+  cave-floor framebuffer captures with a bounded 49-chunk ticket area.
 
 These are internal fixtures, not gameplay commands. Compact results belong in
 `validation/`; temporary worlds and probes never go into the mod or Git.

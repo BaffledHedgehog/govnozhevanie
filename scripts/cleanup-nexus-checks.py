@@ -36,6 +36,17 @@ paths.extend(ROOT/'.tools/scanner-beam-check/server/world/dimensions/govnoshevan
 work=ROOT/'.tools/ronin-check'
 paths.extend(p for p in work.iterdir() if re.match(r'^(content.edge.nexus|nexus.visual|nexus.persistence|launch_nexus_visual)',p.name))
 paths.extend((work/'game/screenshots').glob('nexus-*.png'))
+atlas_report=ROOT/'validation/nexus-atlas-patch.json'
+if atlas_report.exists():
+    result=json.loads(atlas_report.read_text(encoding='utf8'))
+    if result.get('status')!='PASS' or not result.get('world_and_ledger_saved'):
+        raise RuntimeError('atlas validation/save incomplete')
+    for name in ('content-edge-nexus-atlas.json','nexus-atlas-client-sodium.json'):
+        result=json.loads((ROOT/'validation'/name).read_text(encoding='utf8'))
+        if not result.get('passed',result.get('status')=='PASS') or not result.get('world_and_ledger_saved'):
+            raise RuntimeError('atlas fixture validation/save incomplete: '+name)
+    paths.append(ROOT/'.tools/scanner-beam-check/server/nexus-atlas-visual-world')
+    paths.append(work/'game/crash-reports/crash-2026-12-15_18.33.08-client.txt')
 portal_report=ROOT/'validation/nexus-portal-patch.json'
 if portal_report.exists():
     result=json.loads(portal_report.read_text(encoding='utf8'))

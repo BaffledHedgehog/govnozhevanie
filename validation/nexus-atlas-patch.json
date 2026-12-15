@@ -1,0 +1,87 @@
+{
+  "status": "PASS",
+  "final_mod_sha256": "2afe9e8f613317cb2caa8644b83cf25e9248c026e1dbe30cd79b44b658af9f05",
+  "full_offline_build": "PASS (including generationRulesTest, contentRulesTest and skinRulesTest)",
+  "new_profile_version": 2,
+  "atlas_version": 1,
+  "profile_sample": {
+    "count": 10000,
+    "overworld_forks": 7974,
+    "biome_counts": [
+      2,
+      100
+    ]
+  },
+  "features": {
+    "overworld_fork_probability": 0.8,
+    "biome_count_range": [
+      2,
+      100
+    ],
+    "biome_scale_blocks": [
+      128,
+      3072
+    ],
+    "geometric_combinations_per_wild_biome": 256,
+    "cave_layer_range": [
+      2,
+      30
+    ],
+    "per_biome_landforms_and_geology": true,
+    "smooth_biome_blending": true,
+    "tilted_geological_bands": true,
+    "local_anomalies": true,
+    "cave_water_tables_and_connections": true,
+    "cave_ecology_and_ruins": true,
+    "native_structure_spacing_chunks": [
+      8,
+      320
+    ],
+    "fixed_native_buildings_per_complex": [
+      1,
+      4
+    ],
+    "legacy_compiled_worlds_unchanged": true
+  },
+  "checks": {
+    "content-edge-nexus.json": {
+      "passed": true,
+      "tested_mod_sha256": "2afe9e8f613317cb2caa8644b83cf25e9248c026e1dbe30cd79b44b658af9f05",
+      "world_and_ledger_saved": true
+    },
+    "content-edge-nexus-atlas.json": {
+      "passed": true,
+      "tested_mod_sha256": "2afe9e8f613317cb2caa8644b83cf25e9248c026e1dbe30cd79b44b658af9f05",
+      "world_and_ledger_saved": true
+    },
+    "nexus-client-sodium.json": {
+      "passed": true,
+      "tested_mod_sha256": "2afe9e8f613317cb2caa8644b83cf25e9248c026e1dbe30cd79b44b658af9f05",
+      "world_and_ledger_saved": true
+    },
+    "nexus-persistence.json": {
+      "passed": true,
+      "tested_mod_sha256": "2afe9e8f613317cb2caa8644b83cf25e9248c026e1dbe30cd79b44b658af9f05",
+      "world_and_ledger_saved": true
+    },
+    "nexus-atlas-client-sodium.json": {
+      "passed": true,
+      "tested_mod_sha256": "2afe9e8f613317cb2caa8644b83cf25e9248c026e1dbe30cd79b44b658af9f05",
+      "world_and_ledger_saved": true
+    }
+  },
+  "storage_and_network_regressions": [
+    "generated books survive disk save after returning to Overworld",
+    "vanilla enchantment levels match after registry publications without duplicate mutation entries",
+    "generated books survive native NBT through server/Overworld/Nexus contexts and real datapack reload",
+    "old global biome palettes retain all 64 entries after registry growth",
+    "old global biome storage reduced to one biome also repacks correctly"
+  ],
+  "screenshots": [
+    "nexus-atlas-sodium-boundary.png",
+    "nexus-atlas-sodium-cave.png"
+  ],
+  "world_and_ledger_saved": true,
+  "remote_deployed": false,
+  "temporary_fixtures_cleaned": true
+}

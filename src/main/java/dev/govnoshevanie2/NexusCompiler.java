@@ -44,9 +44,22 @@ final class NexusCompiler {
     }
     RegistryAccess access(){return batch.provisionalAccess();}
     static Optional<NexusTerrainRules.Spec> savedTerrain(JsonArray definitions){
+        var atlas=savedAtlas(definitions);if(atlas.isPresent())return Optional.of(atlas.get().anchor());
         for(var e:definitions){var j=e.getAsJsonObject();if(j.get("registry").getAsString().equals(Registries.NOISE_SETTINGS.identifier().toString())){
             var found=findTerrain(j.get("value"));if(found!=null)return Optional.of(NexusTerrainDensity.SPEC.codec().parse(com.mojang.serialization.JsonOps.INSTANCE,found).getOrThrow());
         }}return Optional.empty();
+    }
+    static Optional<NexusAtlasRules.Spec> savedAtlas(JsonArray definitions){
+        for(var e:definitions){var j=e.getAsJsonObject();if(j.get("registry").getAsString().equals(Registries.NOISE_SETTINGS.identifier().toString())){
+            var found=findAtlas(j.get("value"));if(found!=null)return Optional.of(NexusAtlasDensity.SPEC.codec().parse(com.mojang.serialization.JsonOps.INSTANCE,found).getOrThrow());
+        }}return Optional.empty();
+    }
+    private static JsonObject findAtlas(JsonElement element){
+        if(element.isJsonObject()){
+            var j=element.getAsJsonObject();if(j.has("type")&&j.get("type").isJsonPrimitive()&&j.get("type").getAsString().equals(Govnoshevanie2.id("nexus_atlas").toString()))return j;
+            for(var entry:j.entrySet()){var found=findAtlas(entry.getValue());if(found!=null)return found;}
+        }else if(element.isJsonArray())for(var value:element.getAsJsonArray()){var found=findAtlas(value);if(found!=null)return found;}
+        return null;
     }
     private static JsonObject findTerrain(JsonElement element){
         if(element.isJsonObject()){
@@ -76,8 +89,15 @@ final class NexusCompiler {
         batch.original(Registries.ENCHANTMENT).getTags().filter(tag->tag.contains(original)).forEach(tag->batch.addTag(Registries.ENCHANTMENT,tag.key(),List.of(generated)));
     }
     void program(Identifier id,JsonObject json){NexusPrograms.decode(json);definitions.add(object("registry","govnoshevanie2:enchantment_program","id",id.toString(),"value",json));}
+    private void biome(Identifier id,JsonObject json,Identifier source){
+        var original=batch.original(Registries.BIOME).get(source).orElseThrow();
+        var generated=add(Registries.BIOME,Biome.DIRECT_CODEC,id,json);
+        definitions.get(definitions.size()-1).getAsJsonObject().addProperty("inherit_tags_from",source.toString());
+        batch.original(Registries.BIOME).getTags().filter(tag->tag.contains(original)).forEach(tag->batch.addTag(Registries.BIOME,tag.key(),List.of(generated)));
+    }
     private void generate() {
-        base=randomBlock();
+        boolean modern=p.generatorVersion()>=2,fork=modern&&NexusAtlasRules.overworldFork(p.seed());
+        base=fork?Blocks.STONE:randomBlock();
         add(Registries.WORLD_CLOCK,WorldClock.DIRECT_CODEC,p.key("clock"),object());
         // Clone every native overworld timeline; retain 26.3's full environmental tracks.
         var timelines=new JsonArray();
@@ -95,7 +115,11 @@ final class NexusCompiler {
         }
         var domains=new NexusDomains(this,p);
         domains.compile();
-        var templates=vanilla(Registries.BIOME);
+        var templates=modern?NexusBiomeStyles.templates(vanilla(Registries.BIOME),fork):vanilla(Registries.BIOME);
+        if(templates.isEmpty())throw new IllegalStateException("No native Nexus biome prototypes");
+        var shuffled=new ArrayList<>(templates);
+        if(modern)for(int i=shuffled.size()-1;i>0;i--){int n=r.nextInt(i+1);var h=shuffled.get(i);shuffled.set(i,shuffled.get(n));shuffled.set(n,h);}
+        var biomeTemplates=new ArrayList<Identifier>();
         // Native features are sampled from current registries, so additions in 26.3 participate.
         var placed=vanilla(Registries.PLACED_FEATURE);
         var featureStages=new HashMap<Identifier,Integer>();
@@ -105,7 +129,10 @@ final class NexusCompiler {
             }
         }
         for(int i=0;i<p.biomeCount();i++) {
-            var j=encode(Biome.DIRECT_CODEC,templates.get(r.nextInt(templates.size())).value(),access()).getAsJsonObject();
+            var prototype=modern?shuffled.get(i%shuffled.size()):templates.get(r.nextInt(templates.size()));
+            biomeTemplates.add(prototype.key().identifier());
+            var j=encode(Biome.DIRECT_CODEC,prototype.value(),access()).getAsJsonObject();
+            if(!fork){
             j.addProperty("temperature",r.nextDouble(-1,2));j.addProperty("downfall",r.nextDouble());
             j.addProperty("has_precipitation",r.nextDouble()<.7);
             var attrs=j.has("attributes")?j.getAsJsonObject("attributes"):object();
@@ -116,9 +143,11 @@ final class NexusCompiler {
             effects.addProperty("grass_color",color(r));j.add("effects",effects);
             domains.ecology(attrs,i);
             j.add("attributes",attrs);
+            }
             j.add("carvers",domains.carvers(i));
+            if(!fork){
             var features=new JsonArray();for(int step=0;step<11;step++)features.add(new JsonArray());
-            int n=heavy(r,5,8,300);
+            int n=modern?Math.min(heavy(r,5,8,300),Math.max(6,600/p.biomeCount())):heavy(r,5,8,300);
             for(int f=0;f<n;f++) {
                 var proto=placed.get(r.nextInt(placed.size()));
                 var v=encode(PlacedFeature.DIRECT_CODEC,proto.value(),access()).getAsJsonObject();
@@ -140,13 +169,15 @@ final class NexusCompiler {
                 features.get(step).getAsJsonArray().add(id.toString());
             }
             j.add("features",features);
-            var id=p.key("biome/"+i);add(Registries.BIOME,Biome.DIRECT_CODEC,id,j);biomes.add(id);
+            }
+            var id=p.key("biome/"+i);if(modern)biome(id,j,prototype.key().identifier());else add(Registries.BIOME,Biome.DIRECT_CODEC,id,j);biomes.add(id);
         }
+        var atlas=modern?NexusAtlasRules.create(p.seed(),p.minY(),p.height(),biomeTemplates.stream().map(Identifier::getPath).toList()):null;
         var settings=encode(NoiseGeneratorSettings.DIRECT_CODEC,
                 batch.original(Registries.NOISE_SETTINGS).getValueOrThrow(NoiseGeneratorSettings.OVERWORLD),access()).getAsJsonObject();
         settings.add("noise",object("min_y",p.minY(),"height",p.height()));
         settings.addProperty("default_block",block(base));
-        settings.addProperty("default_fluid",r.nextDouble()<.15?"minecraft:lava":"minecraft:water");
+        settings.addProperty("default_fluid",!fork&&r.nextDouble()<.15?"minecraft:lava":"minecraft:water");
         settings.addProperty("sea_level",p.geometry()==NexusProfile.Geometry.ISLANDS?p.minY():p.seaLevel());
         settings.remove("aquifers");settings.add("spawn_target",array());settings.add("debug_functions",array());
         var router=object("temperature",noise(1,.7,.4),"vegetation",noise(2,.8,.5),"continents",noise(3,.8,.1),
@@ -174,7 +205,11 @@ final class NexusCompiler {
         shape=object("type","minecraft:lerp","alpha",gradient(p.minY()+p.height()-24,p.minY()+p.height(),0,1),"first",shape,"second",-3);
         shape=object("type","minecraft:lerp","alpha",gradient(p.minY(),p.minY()+16,0,1),"first",p.geometry()==NexusProfile.Geometry.ISLANDS?-3:3,"second",shape);
         int xz=4,dy=8;
-        if(p.terrain()==NexusProfile.Terrain.PROCEDURAL){
+        if(modern){
+            var custom=NexusAtlasDensity.SPEC.codec().encodeStart(com.mojang.serialization.JsonOps.INSTANCE,atlas).getOrThrow().getAsJsonObject();
+            custom.addProperty("type",Govnoshevanie2.id("nexus_atlas").toString());shape=custom;xz=4;dy=4;
+            settings.addProperty("sea_level",fork?p.seaLevel():p.minY());
+        }else if(p.terrain()==NexusProfile.Terrain.PROCEDURAL){
             var terrain=NexusTerrainRules.create(p.seed(),p.minY(),p.height());
             var custom=NexusTerrainDensity.SPEC.codec().encodeStart(com.mojang.serialization.JsonOps.INSTANCE,terrain).getOrThrow().getAsJsonObject();
             custom.addProperty("type",Govnoshevanie2.id("nexus_terrain").toString());shape=custom;
@@ -185,7 +220,19 @@ final class NexusCompiler {
         settings.add("noise_router",router);
         // Independent biome surfaces plus a per-world substrate. All custom blocks obey the whitelist.
         var rules=new JsonArray();
-        for(var biome:biomes)rules.add(object("type","minecraft:condition","if_true",object("type","minecraft:biome","biome_is",array(biome.toString())),
+        if(modern){
+            for(int i=0;i<biomes.size();i++){
+                var rocks=new JsonArray();for(var rock:NexusBiomeStyles.geology(p.seed(),i,fork))rocks.add(block(rock.getBlock()));
+                var strata=object("type",Govnoshevanie2.id("nexus_strata").toString(),"seed",atlas.landforms().get(i).seed(),
+                    "tilt_x",atlas.tiltX(),"tilt_z",atlas.tiltZ(),"width",6+i%23,"palette",rocks);
+                rules.add(object("type","minecraft:condition","if_true",object("type","minecraft:biome","biome_is",array(biomes.get(i).toString())),
+                    "then_run",object("type","minecraft:sequence","sequence",array(NexusBiomeStyles.surfaceRule(biomeTemplates.get(i),p.seed(),i,fork),strata))));
+            }
+            var palette=new JsonArray();
+            var rock=fork?List.of(Blocks.STONE,Blocks.ANDESITE,Blocks.GRANITE,Blocks.DIORITE,Blocks.TUFF,Blocks.DEEPSLATE,Blocks.CALCITE):solids;
+            for(int i=0;i<Math.min(12,rock.size());i++)palette.add(block(rock.get(Math.floorMod(i+(int)p.seed(),rock.size()))));
+            rules.add(object("type",Govnoshevanie2.id("nexus_strata").toString(),"seed",p.seed(),"tilt_x",atlas.tiltX(),"tilt_z",atlas.tiltZ(),"width",r.nextInt(6,33),"palette",palette));
+        }else for(var biome:biomes)rules.add(object("type","minecraft:condition","if_true",object("type","minecraft:biome","biome_is",array(biome.toString())),
                 "then_run",object("type","minecraft:condition","if_true",object("type","minecraft:stone_depth","offset",0,"add_surface_depth",false,"secondary_depth_range",0,"surface_type","floor"),
                 "then_run",object("type","minecraft:block","result_state",block(randomBlock())))));
         rules.add(object("type","minecraft:block","result_state",block(base)));
@@ -194,14 +241,15 @@ final class NexusCompiler {
         structures();
         NexusTemplates.generate(this,p);
         var types=vanilla(Registries.DIMENSION_TYPE);
-        var type=encode(DimensionType.DIRECT_CODEC,types.get(r.nextInt(types.size())).value(),access()).getAsJsonObject();
+        var prototypeType=fork?types.stream().filter(h->h.key().identifier().getPath().equals("overworld")).findFirst().orElseThrow():types.get(r.nextInt(types.size()));
+        var type=encode(DimensionType.DIRECT_CODEC,prototypeType.value(),access()).getAsJsonObject();
         type.addProperty("min_y",p.minY());type.addProperty("height",p.height());type.addProperty("logical_height",p.height());
         type.addProperty("coordinate_scale",log(r,.125,8));type.addProperty("has_ceiling",p.geometry()==NexusProfile.Geometry.CAVERN);
-        type.addProperty("has_skylight",r.nextDouble()<.93);type.addProperty("ambient_light",r.nextDouble()<.7?0:r.nextDouble());
+        type.addProperty("has_skylight",fork||r.nextDouble()<.93);type.addProperty("ambient_light",fork?0:r.nextDouble()<.7?0:r.nextDouble());
         type.addProperty("default_clock",p.key("clock").toString());type.add("timelines",timelines);
         type.addProperty("has_ender_dragon_fight",false);
-        var attrs=type.has("attributes")?type.getAsJsonObject("attributes"):object();attrs.addProperty("minecraft:visual/sky_color",color(r));
-        attrs.addProperty("minecraft:visual/fog_color",color(r));attrs.addProperty("minecraft:visual/cloud_height",p.minY()+p.height()*.8);
+        var attrs=type.has("attributes")?type.getAsJsonObject("attributes"):object();if(!fork){attrs.addProperty("minecraft:visual/sky_color",color(r));
+        attrs.addProperty("minecraft:visual/fog_color",color(r));}attrs.addProperty("minecraft:visual/cloud_height",p.minY()+p.height()*(modern?.94:.8));
         type.add("attributes",attrs);
         add(Registries.DIMENSION_TYPE,DimensionType.DIRECT_CODEC,p.key("type"),type);
     }
@@ -212,9 +260,16 @@ final class NexusCompiler {
         for(int i=0;i<n;i++) {
             var h=all.get(r.nextInt(all.size()));
             var j=encode(Structure.DIRECT_CODEC,h.value(),access()).getAsJsonObject();j.add("biomes",ids.deepCopy());
+            var variation=NexusStructureVariation.forStructure(p.seed(),h.key().identifier());
+            if(p.generatorVersion()>=2)variation.applyNativeSize(j);
+            if(p.generatorVersion()>=2&&!j.get("type").getAsString().equals("minecraft:jigsaw")
+                    &&!j.get("type").getAsString().equals("minecraft:stronghold")){
+                var source=j.deepCopy();j.addProperty("type",Govnoshevanie2.id("nexus_cluster").toString());
+                j.add("source",source);j.addProperty("buildings",1+(int)Math.floorMod(NexusTerrainRules.mix(p.seed()^h.key().identifier().hashCode()),4));
+            }
             var id=p.key("structure/"+i);add(Registries.STRUCTURE,Structure.DIRECT_CODEC,id,j);
             var set=object("structures",array(object("structure",id.toString(),"weight",1)),"placement",object("type","minecraft:random_spread",
-                    "spacing",r.nextInt(24,65),"separation",8,"salt",r.nextInt(Integer.MAX_VALUE)));
+                    "spacing",p.generatorVersion()>=2?variation.spacing():r.nextInt(24,65),"separation",p.generatorVersion()>=2?variation.separation():8,"salt",r.nextInt(Integer.MAX_VALUE)));
             add(Registries.STRUCTURE_SET,StructureSet.DIRECT_CODEC,p.key("set/"+i),set);
         }
         var j=object("type","minecraft:stronghold","biomes",array(biomes.get(p.portalBiome()).toString()),"spawn_overrides",object(),"step","surface_structures","terrain_adaptation","bury");
@@ -297,6 +352,9 @@ final class NexusCompiler {
             if(registry.equals(Registries.LOOT_TABLE.identifier()))sealEnchantments();
             if(registry.equals(Registries.ENCHANTMENT.identifier())&&j.has("inherit_tags_from")){
                 enchantment(Identifier.parse(j.get("id").getAsString()),j.getAsJsonObject("value"),Identifier.parse(j.get("inherit_tags_from").getAsString()));continue;
+            }
+            if(registry.equals(Registries.BIOME.identifier())&&j.has("inherit_tags_from")){
+                biome(Identifier.parse(j.get("id").getAsString()),j.getAsJsonObject("value"),Identifier.parse(j.get("inherit_tags_from").getAsString()));continue;
             }
             if(codec==null)throw new IllegalStateException("Unsupported Nexus registry: "+registry);
             add((ResourceKey)ResourceKey.createRegistryKey(registry),(Codec)codec,Identifier.parse(j.get("id").getAsString()),j.get("value"));}

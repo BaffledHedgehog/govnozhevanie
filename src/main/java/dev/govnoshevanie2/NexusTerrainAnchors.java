@@ -10,7 +10,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 public final class NexusTerrainAnchors {
     private NexusTerrainAnchors(){}
     public static void decorate(WorldGenLevel world,ChunkAccess chunk,NexusBiomeSource source){
-        if(source.terrain.isEmpty())return;var s=source.terrain.get();var c=chunk.getPos();
+        if(source.atlas.isPresent()||source.terrain.isEmpty())return;var s=source.terrain.get();var c=chunk.getPos();
         int ax=s.anchorX(),az=s.anchorZ(),floor=s.anchorTop();
         if(!s.badApple()){
             ax+=Math.round((c.getMiddleBlockX()-ax)/192f)*192;

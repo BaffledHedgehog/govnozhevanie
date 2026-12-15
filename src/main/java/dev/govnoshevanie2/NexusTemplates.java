@@ -19,9 +19,11 @@ final class NexusTemplates {
         var r=new SplittableRandom(p.seed()^0x4a49475341574cL);var palette=NexusPalette.solids();
         var elements=new com.google.gson.JsonArray();
         var rules=new com.google.gson.JsonArray();
-        int roomCount=r.nextInt(4,13);
+        var scale=NexusStructureVariation.rooms(p.seed());
+        boolean modern=p.generatorVersion()>=2;
+        int roomCount=modern?scale.roomCount():r.nextInt(4,13);
         for(int room=0;room<roomCount;room++){
-            int width=7+r.nextInt(6)*2,depth=7+r.nextInt(6)*2,height=r.nextInt(5,12);
+            int width=modern?scale.roomSide(r):7+r.nextInt(6)*2,depth=modern?scale.roomSide(r):7+r.nextInt(6)*2,height=modern?scale.roomHeight(r):r.nextInt(5,12);
             Block wall=palette.get(r.nextInt(palette.size())).getBlock(),floor=palette.get(r.nextInt(palette.size())).getBlock();
             rules.add(object("input_predicate",object("predicate_type","minecraft:random_block_match","block",BuiltInRegistries.BLOCK.getKey(wall).toString(),"probability",r.nextDouble(.05,.35)),
                     "location_predicate",object("predicate_type","minecraft:always_true"),"output_state",BuiltInRegistries.BLOCK.getKey(floor).toString()));
@@ -57,12 +59,12 @@ final class NexusTemplates {
         c.add(Registries.PROCESSOR_LIST,StructureProcessorType.DIRECT_CODEC,p.key("processors"),object("processors",array(object("processor_type","minecraft:rule","rules",rules))));
         c.add(Registries.TEMPLATE_POOL,StructureTemplatePool.DIRECT_CODEC,p.key("pool"),object("fallback","minecraft:empty","elements",elements));
         var biomes=new com.google.gson.JsonArray();for(int i=0;i<p.biomeCount();i++)biomes.add(p.key("biome/"+i).toString());
-        var j=object("type","minecraft:jigsaw","biomes",biomes,"start_pool",p.key("pool").toString(),"size",r.nextInt(3,10),
-                "start_height",object("absolute",0),"project_start_to_heightmap","WORLD_SURFACE_WG","max_distance_from_center",96,
+        var j=object("type","minecraft:jigsaw","biomes",biomes,"start_pool",p.key("pool").toString(),"size",modern?scale.jigsawDepth(r):r.nextInt(3,10),
+                "start_height",object("absolute",0),"project_start_to_heightmap","WORLD_SURFACE_WG","max_distance_from_center",modern?scale.maxDistance():96,
                 "use_expansion_hack",false,"spawn_overrides",object(),"step","surface_structures","terrain_adaptation","beard_thin");
         c.add(Registries.STRUCTURE,net.minecraft.world.level.levelgen.structure.Structure.DIRECT_CODEC,p.key("jigsaw"),j);
         c.add(Registries.STRUCTURE_SET,net.minecraft.world.level.levelgen.structure.StructureSet.DIRECT_CODEC,p.key("set/jigsaw"),
-                object("structures",array(object("structure",p.key("jigsaw").toString(),"weight",1)),"placement",object("type","minecraft:random_spread","spacing",r.nextInt(28,65),"separation",10,"salt",r.nextInt(Integer.MAX_VALUE))));
+                object("structures",array(object("structure",p.key("jigsaw").toString(),"weight",1)),"placement",object("type","minecraft:random_spread","spacing",modern?scale.spacing():r.nextInt(28,65),"separation",modern?scale.separation():10,"salt",r.nextInt(Integer.MAX_VALUE))));
     }
     private static ListTag ints(int... values){var list=new ListTag();for(int v:values)list.add(IntTag.valueOf(v));return list;}
     private static void replace(ListTag blocks,ListTag states,Map<String,Integer> ids,int x,int y,int z,String name,Map<String,String> properties,CompoundTag nbt){

@@ -19,6 +19,9 @@ public final class NexusClientProbe implements ClientModInitializer {
             if(++age>6600)throw new AssertionError("client timeout phase="+phase+" screen="+client.gui.screen());
             if(Files.exists(WORK.resolve("abort.txt")))throw new AssertionError(Files.readString(WORK.resolve("abort.txt")));
             if(client.gui.screen() instanceof net.minecraft.client.gui.screens.DisconnectedScreen)throw new AssertionError("vanilla client disconnected; inspect its log");
+            // A new dimension can still be behind the native terrain-loading screen after
+            // player/level objects exist. Real mouse input cannot use the Eye during that screen.
+            if(client.gui.screen()!=null)return;
             if(client.player==null||client.level==null||client.gui.overlay()!=null)return;
             var file=WORK.resolve("phase.json");if(!Files.exists(file))return;
             JsonObject j;
@@ -52,6 +55,9 @@ public final class NexusClientProbe implements ClientModInitializer {
             }
             if(phase.equals("eye")){
                 var room=new Vec3(j.get("x").getAsDouble()+.5,j.get("y").getAsDouble(),j.get("z").getAsDouble()+.5);
+                if(age%20==0)Files.writeString(WORK.resolve("eye-client-state.json"),new Gson().toJson(Map.of(
+                    "position",client.player.position().toString(),"expected",room.toString(),"distance",client.player.position().distanceTo(room),
+                    "eye_sent",eyeSent,"offhand",client.player.getOffhandItem().toString(),"dimension",client.level.dimension().identifier().toString())));
                 if(client.player.position().distanceTo(room)>1.5||++settle<10)return;
                 if(!eyeSent){eyeSent=true;client.player.setXRot(-25);client.gameMode.useItem(client.player,InteractionHand.OFF_HAND);checks.add("ordinary Eye of Ender used through real client gameplay API");}return;
             }
@@ -86,6 +92,11 @@ public final class NexusClientProbe implements ClientModInitializer {
                                 if(!actual.equals(expected.get(n++).getAsString()))throw new AssertionError("old global biome packet corrupted after registry growth: "+actual);
                             }
                             checks.add("all 64 old-section biomes decoded correctly after registry growth and two runtime worlds");
+                            for(int y=0;y<4;y++)for(int z=0;z<4;z++)for(int x=0;x<4;x++){
+                                String actual=client.level.getNoiseBiome(x,((j.get("palette_y").getAsInt()+16)>>2)+y,z).unwrapKey().orElseThrow().identifier().toString();
+                                if(!actual.equals(expected.get(0).getAsString()))throw new AssertionError("old global palette compacted to one biome was not repacked");
+                            }
+                            checks.add("an old global palette reduced to a single biome also survives registry-width growth");
                             finished=true;Files.writeString(WORK.resolve("client-result.json"),new Gson().toJson(Map.of("passed",true,"checks",checks,"captures",captures)));client.stop();
                         }
                     }catch(Throwable failure){fail(client,failure);}

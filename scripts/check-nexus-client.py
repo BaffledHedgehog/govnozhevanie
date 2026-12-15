@@ -3,8 +3,10 @@ from pathlib import Path
 import hashlib,json,os,shutil,socket,subprocess,sys,time,zipfile
 ROOT=Path(__file__).resolve().parents[1];W=ROOT/'.tools/ronin-check';S=ROOT/'.tools/scanner-beam-check/server';T=ROOT/'.tools/scope-render-client';J=ROOT/'.tools/jdk-25.0.5+8/bin'
 gallery='--terrain-gallery' in sys.argv
-WORLD='nexus-terrain-visual-world' if gallery else 'nexus-visual-world'
-WORK=ROOT/('.tools/nexus-check/terrain-visual' if gallery else '.tools/nexus-check/visual');WORK.mkdir(parents=True,exist_ok=True)
+atlas_gallery='--atlas-gallery' in sys.argv
+visual_gallery=gallery or atlas_gallery
+WORLD='nexus-atlas-visual-world' if atlas_gallery else 'nexus-terrain-visual-world' if gallery else 'nexus-visual-world'
+WORK=ROOT/('.tools/nexus-check/atlas-visual' if atlas_gallery else '.tools/nexus-check/terrain-visual' if gallery else '.tools/nexus-check/visual');WORK.mkdir(parents=True,exist_ok=True)
 for name in ('phase.json','phase.tmp','command.txt','fail.txt','abort.txt','server-result.json','client-result.json'):(WORK/name).unlink(missing_ok=True)
 # This dedicated fixture world is never a normal gameplay world.
 fixture_world=(S/WORLD).resolve()
@@ -13,15 +15,17 @@ if fixture_world.exists():shutil.rmtree(fixture_world)
 ns={'__file__':str(W/'run_scanner_map_render.py')}
 exec((W/'run_scanner_map_render.py').read_text(encoding='utf8').split('server_classpath =',1)[0],ns)
 cp=str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar')+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf8').splitlines()[3].strip(chr(34))
-fixture=ns['compile_probe']('nexus_visual_fixture',[ROOT/'scripts/java'/('NexusTerrainVisualFixture.java' if gallery else 'NexusVisualFixture.java')]+([ROOT/'scripts/java/NexusRuntimeProbeAccess.java'] if gallery else []),cp,'dev.govnoshevanie2.'+('NexusTerrainVisualFixture' if gallery else 'NexusVisualFixture'),'server','nexus-runtime-probe.mixins.json' if gallery else None)
+fixture_class='NexusAtlasVisualFixture' if atlas_gallery else 'NexusTerrainVisualFixture' if gallery else 'NexusVisualFixture'
+client_class='NexusAtlasClientProbe' if atlas_gallery else 'NexusTerrainClientProbe' if gallery else 'NexusClientProbe'
+fixture=ns['compile_probe']('nexus_visual_fixture',[ROOT/'scripts/java'/(fixture_class+'.java')]+([ROOT/'scripts/java/NexusRuntimeProbeAccess.java'] if visual_gallery else []),cp,'dev.govnoshevanie2.'+fixture_class,'server','nexus-runtime-probe.mixins.json' if visual_gallery else None)
 clientcp=(T/'classpath.txt').read_text(encoding='utf8').strip()+';'+';'.join(str(p) for p in (W/'scanner-map-client-api').glob('*.jar'))
-probe=ns['compile_probe']('nexus_visual_client',[ROOT/'scripts/java'/('NexusTerrainClientProbe.java' if gallery else 'NexusClientProbe.java')],clientcp,'NexusTerrainClientProbe' if gallery else 'NexusClientProbe','client')
+probe=ns['compile_probe']('nexus_visual_client',[ROOT/'scripts/java'/(client_class+'.java')],clientcp,client_class,'client')
 if '--compile-only' in sys.argv:
  print('Nexus client/server fixtures compiled',flush=True)
  raise SystemExit(0)
 with socket.socket() as test:test.bind(('0.0.0.0',0));port=test.getsockname()[1]
 launch=(T/'launch.py').read_text(encoding='utf8').replace('GV2RenderTest','GV2NexusClient').replace('127.0.0.1:25565','127.0.0.1:'+str(port)).replace("'-Xmx2G'","'-Xmx1200M'")
-if gallery:launch=launch.replace('renderDistance:4','renderDistance:14')
+if gallery and not atlas_gallery:launch=launch.replace('renderDistance:4','renderDistance:14')
 launch=launch.replace('mods = []','mods = ['+repr(str(probe))+']',1)
 launch=launch.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2', "+repr('-Dgv2.nexusWork='+str(WORK))+',',1)
 launch=launch.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2', "+repr('-Dgv2.nexusRenderer='+('sodium' if '--sodium' in sys.argv else 'vanilla'))+',',1)
@@ -64,7 +68,7 @@ try:
  for name in client.get('captures',[]):
   source=W/'game/screenshots'/name
   if source.exists():shutil.copyfile(source,ROOT/'validation'/name)
- if gallery:
+ if visual_gallery:
   from PIL import Image,ImageStat
   for name in client.get('captures',[]):
    with Image.open(ROOT/'validation'/name) as picture:
@@ -77,5 +81,9 @@ finally:
  if server is not None and server.poll() is not None:
   main.write_bytes(old)
   result['world_and_ledger_saved']=server.returncode==0 and 'Successfully drained database queue' in log.read_text(encoding='utf8',errors='replace')
- (ROOT/'validation'/(('nexus-terrain-client-' if gallery else 'nexus-client-')+result['renderer']+'.json')).write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
+  if 'Serialization errors:' in log.read_text(encoding='utf8',errors='replace'):
+   result['passed']=False;result['storage_error']='native player/entity serialization reported an error'
+ report='nexus-atlas-client-' if atlas_gallery else 'nexus-terrain-client-' if gallery else 'nexus-client-'
+ (ROOT/'validation'/(report+result['renderer']+'.json')).write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
+if not result['passed']:raise AssertionError(result)
 print(json.dumps({'passed':result['passed'],'checks':len(result.get('server',{}).get('checks',[])),'renderer':result['renderer']}),flush=True)

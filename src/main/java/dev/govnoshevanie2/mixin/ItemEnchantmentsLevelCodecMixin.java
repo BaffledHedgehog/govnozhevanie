@@ -16,6 +16,9 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
 @Mixin(ItemEnchantments.class)
 public abstract class ItemEnchantmentsLevelCodecMixin {
+    @Shadow @Final private it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap<Holder<Enchantment>> enchantments;
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(method="getLevel",at=@At("HEAD"),argsOnly=true)
+    private Holder<Enchantment> nexus$reference(Holder<Enchantment> requested){return dev.govnoshevanie2.NexusEnchantments.canonical(enchantments,requested);}
     @Shadow @Final @Mutable private static StreamCodec<RegistryFriendlyByteBuf, ItemEnchantments> STREAM_CODEC;
 
     @ModifyConstant(method = "<clinit>", constant = @org.spongepowered.asm.mixin.injection.Constant(intValue = 255))

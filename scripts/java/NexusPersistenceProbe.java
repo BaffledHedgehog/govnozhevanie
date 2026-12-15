@@ -28,6 +28,12 @@ public final class NexusPersistenceProbe implements ModInitializer {
             if(++age>4800)throw new AssertionError("persistence/reload timeout stage="+stage);
             if(stage==0){
                 saved=JsonParser.parseString(Files.readString(server.getWorldPath(LevelResource.ROOT).resolve("gv2_nexus/chains.json"))).getAsJsonObject();
+                try(var files=Files.list(server.getWorldPath(LevelResource.PLAYER_DATA_DIR))){
+                    var playerFile=files.filter(path->path.getFileName().toString().endsWith(".dat")).findFirst().orElseThrow();
+                    var playerData=net.minecraft.nbt.NbtIo.readCompressed(playerFile,net.minecraft.nbt.NbtAccounter.create(4*1024*1024));
+                    if(!playerData.getListOrEmpty("Inventory").toString().contains("govnoshevanie2:nexus/1/enchantment/"))throw new AssertionError("Generated enchanted book missing from saved player inventory");
+                    checks.add("real client inventory on disk retains its first-world generated enchanted book after returning to Overworld");
+                }
                 if(saved.getAsJsonArray("worlds").size()!=2||saved.getAsJsonArray("routes").size()!=2)throw new AssertionError("visual chain missing");
                 var loads=new ArrayList<CompletableFuture<?>>();
                 for(var entry:saved.getAsJsonArray("worlds")){
@@ -35,6 +41,7 @@ public final class NexusPersistenceProbe implements ModInitializer {
                     var level=(NexusServerLevel)NexusWorlds.restoreLevel(server,profile.dimension());
                     if(level==null||level.getSeed()!=profile.seed())throw new AssertionError("dimension not restored with original seed");
                     var source=(NexusBiomeSource)level.getChunkSource().getGenerator().getBiomeSource();
+                    if(!source.atlas.equals(NexusCompiler.savedAtlas(j.getAsJsonArray("definitions"))))throw new AssertionError("saved biome atlas changed on restart");
                     if(profile.terrain()==NexusProfile.Terrain.PROCEDURAL){
                         if(!source.terrain.orElseThrow().equals(NexusCompiler.savedTerrain(j.getAsJsonArray("definitions")).orElseThrow()))throw new AssertionError("saved procedural terrain changed on restart");
                         if(!j.has("arrival_pos"))throw new AssertionError("actual surface landing not saved");
@@ -62,10 +69,11 @@ public final class NexusPersistenceProbe implements ModInitializer {
                     checks.add("portal "+endpoint.dimension().identifier()+" keeps its saved target "+j.get("target"));
                     checks.add("chunk loading restores the portal material display after restart");
                 }
-                assertLoot(server);future=server.reloadResources(server.getPackRepository().getSelectedIds());stage=2;return;
+                assertLoot(server);prepareBook(server);assertBook(server);future=server.reloadResources(server.getPackRepository().getSelectedIds());stage=2;return;
             }
             if(stage==2){
                 assertLoot(server);checks.add("datapack reload retains generated loot and live native loot tables");
+                assertBook(server);checks.add("generated enchanted book retains its level through NBT in all world contexts after real datapack reload");
                 for(var e:saved.getAsJsonArray("routes")){
                     var endpoint=NexusWorlds.Endpoint.read(e.getAsJsonObject().getAsJsonObject("source"));var level=server.getLevel(endpoint.dimension());
                     for(int z=(endpoint.center().getZ()-2)>>4;z<=(endpoint.center().getZ()+2)>>4;z++)for(int x=(endpoint.center().getX()-2)>>4;x<=(endpoint.center().getX()+2)>>4;x++)level.getChunkSource().updateChunkForced(new ChunkPos(x,z),false);
@@ -98,6 +106,24 @@ public final class NexusPersistenceProbe implements ModInitializer {
             for(int i=0;i<8;i++)for(var prefix:List.of("loot/","loot/entity/"))if(server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE,profile.key(prefix+i)))==LootTable.EMPTY)throw new AssertionError("generated loot lost: "+profile.key(prefix+i));
         }
         if(server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE,Identifier.withDefaultNamespace("chests/simple_dungeon")))==LootTable.EMPTY)throw new AssertionError("native loot missing");
+    }
+    private net.minecraft.world.item.ItemStack savedBook;
+    private ResourceKey<net.minecraft.world.item.enchantment.Enchantment> savedEnchantment;
+    private void prepareBook(MinecraftServer server){
+        savedEnchantment=ResourceKey.create(Registries.ENCHANTMENT,Govnoshevanie2.id("nexus/1/enchantment/0"));
+        savedBook=new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENCHANTED_BOOK);
+        var enchantments=new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        enchantments.set(server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(savedEnchantment),7);
+        savedBook.set(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS,enchantments.toImmutable());
+    }
+    private void assertBook(MinecraftServer server){
+        for(var level:server.getAllLevels()){
+            var access=level.registryAccess();var ops=access.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+            var encoded=net.minecraft.world.item.ItemStack.CODEC.encodeStart(ops,savedBook).getOrThrow();
+            var restored=net.minecraft.world.item.ItemStack.CODEC.parse(ops,encoded).getOrThrow();
+            if(restored.get(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS).getLevel(access.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(savedEnchantment))!=7)
+                throw new AssertionError("Generated book changed after registry reload in "+level.dimension().identifier());
+        }
     }
     private void ring(net.minecraft.server.level.ServerLevel level,BlockPos center,boolean open){
         for(var direction:Direction.Plane.HORIZONTAL)for(int side=-1;side<=1;side++)level.setBlock(center.relative(direction,2).relative(direction.getClockWise(),side),Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(EndPortalFrameBlock.HAS_EYE,true).setValue(EndPortalFrameBlock.FACING,direction.getOpposite()),3);

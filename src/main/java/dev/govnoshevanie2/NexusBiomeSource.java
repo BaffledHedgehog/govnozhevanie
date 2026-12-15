@@ -19,19 +19,27 @@ public final class NexusBiomeSource extends BiomeSource {
             Codec.INT.fieldOf("portal_biome").forGetter(s->s.portalBiome),
             Codec.INT.optionalFieldOf("gateway_spacing",64).forGetter(s->s.gatewaySpacing),
             Codec.INT.optionalFieldOf("gateway_salt",0x4e585547).forGetter(s->s.gatewaySalt),
-            NexusTerrainDensity.SPEC.codec().optionalFieldOf("terrain").forGetter(s->s.terrain)
+            NexusTerrainDensity.SPEC.codec().optionalFieldOf("terrain").forGetter(s->s.terrain),
+            NexusAtlasDensity.SPEC.codec().optionalFieldOf("atlas").forGetter(s->s.atlas)
     ).apply(i,NexusBiomeSource::new));
     final List<Holder<Biome>> biomes; final long seed; final int spacing,separation,salt,portalBiome,gatewaySpacing,gatewaySalt;
     final Optional<NexusTerrainRules.Spec> terrain;
+    final Optional<NexusAtlasRules.Spec> atlas;
     public NexusBiomeSource(List<Holder<Biome>> biomes,long seed,int spacing,int separation,int salt,int portalBiome,int gatewaySpacing,int gatewaySalt) {
         this(biomes,seed,spacing,separation,salt,portalBiome,gatewaySpacing,gatewaySalt,Optional.empty());
     }
     public NexusBiomeSource(List<Holder<Biome>> biomes,long seed,int spacing,int separation,int salt,int portalBiome,int gatewaySpacing,int gatewaySalt,Optional<NexusTerrainRules.Spec> terrain) {
+        this(biomes,seed,spacing,separation,salt,portalBiome,gatewaySpacing,gatewaySalt,terrain,Optional.empty());
+    }
+    public NexusBiomeSource(List<Holder<Biome>> biomes,long seed,int spacing,int separation,int salt,int portalBiome,int gatewaySpacing,int gatewaySalt,Optional<NexusTerrainRules.Spec> terrain,Optional<NexusAtlasRules.Spec> atlas) {
         this.biomes=List.copyOf(biomes);this.seed=seed;this.spacing=spacing;this.separation=separation;this.salt=salt;this.portalBiome=portalBiome;this.gatewaySpacing=gatewaySpacing;this.gatewaySalt=gatewaySalt;
         this.terrain=terrain;
+        this.atlas=atlas;
+        if(atlas.isPresent()&&atlas.get().biomeCount()!=biomes.size())throw new IllegalArgumentException("Atlas biome count mismatch");
         if(biomes.isEmpty()||portalBiome<0||portalBiome>=biomes.size()||spacing<4||spacing>256||separation<0||separation>=spacing||gatewaySpacing<32||gatewaySpacing>256)throw new IllegalArgumentException("Invalid Nexus biome palette or placement");
     }
     @Override protected MapCodec<? extends BiomeSource> codec(){return CODEC;}
+    public Optional<NexusAtlasRules.Spec> atlasSpec(){return atlas;}
     @Override protected Stream<Holder<Biome>> collectPossibleBiomes(){return biomes.stream();}
     @Override public BiomeResolver createResolver(Climate.Sampler sampler){return this::biome;}
     private Holder<Biome> biome(int qx,int qy,int qz) {
@@ -40,6 +48,7 @@ public final class NexusBiomeSource extends BiomeSource {
             long p=candidate(seed,spacing,separation,salt,x,z);
             if(Math.abs(cx-(int)p)<=2&&Math.abs(cz-(int)(p>>>32))<=2)return biomes.get(portalBiome);
         }
+        if(atlas.isPresent())return biomes.get(atlas.get().biome(qx*4,qy*4,qz*4));
         // Smooth value-noise climate, not independent random cells or seams.
         double t=valueNoise(seed,qx/96.,qz/96.)*.65+valueNoise(seed+7,qx/31.,qz/31.)*.25+valueNoise(seed+19,qy/48.,qx/180.)*.1;
         return biomes.get(Math.min(biomes.size()-1,(int)(Math.max(0,Math.min(.999999,(t+1)/2))*biomes.size())));

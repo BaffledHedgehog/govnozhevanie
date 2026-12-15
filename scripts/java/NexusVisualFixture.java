@@ -67,6 +67,8 @@ public final class NexusVisualFixture implements ModInitializer {
                     }else enterAfterActivation(level);
                 }
                 case 4 -> {
+                    if(age%40==0)Files.writeString(WORK.resolve("eye-server-state.json"),new Gson().toJson(Map.of(
+                        "position",player.position().toString(),"offhand",player.getOffhandItem().toString(),"dimension",level.dimension().identifier().toString())));
                     for(var entity:level.getAllEntities())if(entity instanceof EyeOfEnder){
                         checks.add("ordinary Eye of Ender located a Nexus stronghold and spawned through the native async item path");entity.discard();
                         level.getChunkSource().updateChunkForced(roomChunk,true);roomTickets.add(roomChunk);
@@ -167,6 +169,10 @@ public final class NexusVisualFixture implements ModInitializer {
         var container=(net.minecraft.world.level.chunk.PalettedContainer<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>>)(Object)section.getBiomes();
         var expected=new ArrayList<String>();int n=0;
         for(int y=0;y<4;y++)for(int z=0;z<4;z++)for(int x=0;x<4;x++){var holder=holders.get(n++%holders.size());container.set(x,y,z,holder);expected.add(holder.key().identifier().toString());}
+        var reduced=(net.minecraft.world.level.chunk.PalettedContainer<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>>)(Object)chunk.getSections()[level.getSectionIndex(96)].getBiomes();
+        n=0;for(int y=0;y<4;y++)for(int z=0;z<4;z++)for(int x=0;x<4;x++)reduced.set(x,y,z,holders.get(n++%holders.size()));
+        for(int y=0;y<4;y++)for(int z=0;z<4;z++)for(int x=0;x<4;x++)reduced.set(x,y,z,holders.getFirst());
+        if(reduced.bitsPerEntry()<=3)throw new AssertionError("fixture needs retained global biome storage");
         paletteExpected=List.copyOf(expected);chunk.markUnsaved();
         var batch=NexusRegistries.begin(server);int target=Integer.highestOneBit(registry.size())*2;
         var json=NexusJson.encode(net.minecraft.world.level.biome.Biome.DIRECT_CODEC,holders.get(0).value(),server.registryAccess());
