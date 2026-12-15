@@ -68,7 +68,7 @@ public final class PhantomMiningProbe implements ModInitializer {
                 require(Content.AIR_BLOCK_ITEM.getDefaultInstance().getMaxStackSize()==64,"air loot stacks to64");
                 require(player.getMainHandItem().getMaxDamage()==67,"phantom pickaxe has exactly 67 durability");
                 require(Content.SUN_BLOCK.defaultBlockState().getBlock() instanceof TexturedBlock && !Content.SUN_BLOCK.defaultBlockState().hasBlockEntity(),"sun and moon use ordinary full cubes without block entities");
-                require(Content.END_SKY_BLOCK.defaultBlockState().getDestroySpeed(world,stone)==0 && Content.DAY_SKY_BLOCK.defaultBlockState().getDestroySpeed(world,stone)==0 && Content.NIGHT_SKY_BLOCK.defaultBlockState().getDestroySpeed(world,stone)==0,"decorative sky blocks have zero hardness");
+                require(Content.END_SKY_BLOCK.defaultBlockState().getDestroySpeed(world,stone)==0 && Content.DAY_SKY_BLOCK.defaultBlockState().getDestroySpeed(world,stone)==0 && Content.NIGHT_SKY_BLOCK.defaultBlockState().getDestroySpeed(world,stone)==0 && Content.SKY_BLOCK.defaultBlockState().getDestroySpeed(world,stone)==0,"decorative sky blocks have zero hardness");
                 require(world.recipeAccess().byKey(net.minecraft.resources.ResourceKey.create(Registries.RECIPE,Govnoshevanie2.id("phantom_pickaxe"))).isPresent(),"native phantom pickaxe crafting recipe loads");
                 checkAirReach();
                 checkClickHoldRelease();

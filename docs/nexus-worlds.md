@@ -38,7 +38,7 @@ from the full pool, including grids, fractals and floating shapes. The other
 receive distinct surface-material pairs. All biomes also have distinct
 three-rock geological palettes. Forks preserve recognizable native
 surfaces (grass, sand, snow, podzol, etc.) rather than recoloring those biomes.
-Biome scale varies logarithmically from 128 to 3072 blocks. Atlas version 2
+Biome scale varies logarithmically from 128 to 3072 blocks. Atlas version 3
 blends landforms only in narrow bands around warped biome boundaries. Outside
 those bands it evaluates one landform; biome count does not multiply the work.
 It adds 100 fractal formula families and 200 source-inspired native recipes to
@@ -50,14 +50,17 @@ See the [formula catalogue](nexus-fractal-catalog.md) and
 Each atlas has 2 through 30 cave floors with independent seeds, clearances,
 biome offsets and eight hall/tunnel patterns. Ninety percent of newly created
 dimensions have a total height of 384 blocks; the remainder use varied heights.
-Version 2 uses narrower, vertically warped cave fields and a lower support body
-so cave carving does not erase the selected upper-world geometry.
+Atlas versions 2 and 3 use narrower, vertically warped cave fields and a lower
+support body so cave carving does not erase the selected upper-world geometry.
+Version 3 changes the caves to volumetric fields and removes height-domain water
+sheets; local decoration still places bounded water and lava basins.
 Only the nearest cave floor and its two neighbors are sampled. Curved vertical
-shafts connect floors; individual water tables prevent the surface ocean from
-flooding every floor. Chunk-local decoration adds moss, luminous crystals, small
-water/lava basins and ruins. Tilted, gently warped geological bands run through
-the native material pass. Rare smooth-edged anomalous regions fold the local
-landscape inside otherwise familiar worlds.
+shafts connect floors. Atlas versions 1 and 2 use individual water tables; version
+3 instead decorates shallow floor-local beds and small water/lava basins without
+height-domain water sheets. Chunk-local decoration also adds moss, luminous
+crystals and ruins. Tilted, gently warped geological bands run through the native
+material pass. Rare smooth-edged anomalous regions fold the local landscape
+inside otherwise familiar worlds.
 
 Structure types independently select placements from dense small-ruin settings
 through rare large complexes (8 to 320 chunks between candidate placements).
@@ -67,9 +70,10 @@ loot and original geometry but can form complexes of 1 to 4 buildings; the
 complex uses native pieces and stays inside the native reference-search range.
 Piece count, room dimensions and reference extent remain bounded.
 
-Profile version 1, atlas version 1 and all saved compiled definitions retain their
-old generation. The atlas is stored explicitly with the density and biome source;
-existing worlds never silently change their terrain after an update.
+Profile version 1, atlas versions 1 and 2, and all saved compiled definitions
+retain their old generation. The atlas version is stored explicitly with the
+density and biome source; existing worlds never silently change their terrain
+after an update.
 
 Bad Apple worlds use continuous signed-distance silhouettes combined with 3-D
 seeded noise in the native `final_density` function. Their islands, coastlines
@@ -77,6 +81,17 @@ and voids form the frames; no image is painted with blocks after generation.
 The immutable 48-frame source and its reproduction instructions are documented
 in [terrain media](nexus-terrain-media.md). Density settings are saved with the
 compiled world definitions. Existing worlds retain their original definitions.
+
+Custom sky blocks use the mod's post-process material pipeline. The current
+shader source passed the real Sodium client capture suite on build
+`c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b`; the
+report covers day/night matching, Nether panels, ordinary terrain, celestial
+panels, orbit stability and star visibility. Earlier vanilla and Sodium runs
+cover other renderer paths. Voxy 0.2.20-beta was present in the inspected client
+installation, but its built-in LOD shaders load from the mod classpath, not
+Minecraft's resource manager, so a normal resource pack cannot override them.
+No Voxy sky adapter is included. An Iris shader-pack adapter would need an
+installed compatible pack and separate validation.
 
 Arrivals load at most 12 candidate chunks asynchronously, one at a time, and
 inspect exposed terrain for a dry solid floor and two clear blocks above it.
@@ -135,6 +150,9 @@ Validation scripts run one isolated server at a time:
 - `check-content-edges.py nexus-atlas`: 10,000 profile distributions; native
   codecs and real FULL chunks for fork/wild, 2/100 biomes and 2/30 cave floors;
   distinct geology, native fixed-building complexes and exposed safe arrival.
+- `validation/nexus-arrival-regression.json`: saved profile 12 and its 161 compiled
+  definitions replayed in an isolated fixture; after the snow-overlay scan fix,
+  arrival was found at (47, 258, 74) in one server tick. The fixture saved cleanly.
 - `check-content-edges.py nexus-runtime`: real decorated chunks and portal rooms
   in all three geometries, native Eye lookup, clocks, loot and phantom sampling.
 - `check-content-edges.py nexus-terrain`: real FULL chunks for eight geometric
@@ -147,6 +165,15 @@ Validation scripts run one isolated server at a time:
   old global biome palettes and framebuffer captures. Portal captures cover four
   yaws at FOV 35/70/110, distant, oblique and grazing views in both the Overworld
   and Nexus; rendered inserted-key models are counted on the client.
+- The portal matrix also captures a 15-degree yaw sweep at fixed FOV, for its
+  strong camera-turn zoom/rotation and monochrome palette.
+- `check-content-edges.py nexus-rewards`: real vanilla/special mob loot rolls,
+  stored-enchantment artifact books, native action loot/callbacks/cooldowns,
+  saved reward migration and all registered Mob summon aliases.
+- `check-nexus-grim-registry-context.py`: Grim stays enabled while a real client
+  moves generated enchanted items and ordinary loot through a chest, before and
+  after a second world's registry publication and after reconnect. The server
+  checks the connection registry context and item conservation.
 - `check-nexus-persistence.py`: restart the dedicated visual fixture world,
   verify saved links/clocks, reload data, and migrate old End rings.
 - `check-nexus-client.py --terrain-gallery --sodium`: real overhead and side
@@ -156,3 +183,6 @@ Validation scripts run one isolated server at a time:
 
 These are internal fixtures, not gameplay commands. Compact results belong in
 `validation/`; temporary worlds and probes never go into the mod or Git.
+
+See the [26.3 entity and summon list](nexus-entity-types-26.3.md) for registered
+entity types, dimensions, and Nexus special summon aliases.

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "govnoshevanie2:day_sky_block",
+    "govnoshevanie2:night_sky_block"
+  ],
+  "result": {
+    "id": "govnoshevanie2:sky_block",
+    "count": 2
+  }
+}

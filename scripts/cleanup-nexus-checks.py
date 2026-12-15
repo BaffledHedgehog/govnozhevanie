@@ -12,12 +12,21 @@ if not (ROOT/'src/main/java/dev/govnoshevanie2/NexusWorlds.java').is_file():
 reports=['content-edge-nexus.json','content-edge-nexus-runtime.json','content-edge-nexus-rings.json',
          'nexus-client-vanilla.json','nexus-client-sodium.json','nexus-persistence.json',
          'content-edge-nexus-terrain.json','nexus-terrain-client-sodium.json']
+update_report=ROOT/'validation/nexus-update-checks.json'
+if update_report.exists():
+    update=json.loads(update_report.read_text(encoding='utf8'))
+    if update.get('overall')!='IMPLEMENTED_CHANGES_VERIFIED':
+        raise RuntimeError('current Nexus update validation is incomplete')
+    reports.extend(('nexus-grim-registry-context.json','nexus-arrival-regression.json',
+                    'content-edge-nexus-rewards.json','content-edge-sky-harvest.json',
+                    'sky-block-client-sodium.json'))
 for name in reports:
     result=json.loads((ROOT/'validation'/name).read_text(encoding='utf8'))
     if not result.get('passed',result.get('status')=='PASS') or not result.get('world_and_ledger_saved'):
         raise RuntimeError('validation/save incomplete: '+name)
 paths=[ROOT/p for p in [
     '.tools/nexus-check',
+    '.tools/nexus-rewards-build.log',
     '.tools/scanner-beam-check/server/nexus-visual-world',
     '.tools/scanner-beam-check/server/nexus-terrain-visual-world',
     '.tools/scanner-beam-check/server/world/dimensions/govnoshevanie2/nexus/4abk',

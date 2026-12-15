@@ -1,0 +1,33 @@
+{
+  "status": "FIX_VERIFIED_NATIVE_ARRIVAL",
+  "source_dimension": "govnoshevanie2:nexus/b/world",
+  "source_center": [
+    364,
+    362,
+    -861
+  ],
+  "saved_target_id": 12,
+  "target_dimension": "govnoshevanie2:nexus/c/world",
+  "source_eyes_complete": true,
+  "source_interior_end_portal_blocks": 9,
+  "source_route_present": true,
+  "source_arrival_saved": true,
+  "target_definitions_present": true,
+  "target_arrival_saved": false,
+  "target_seed": 22965963841633458,
+  "target_height": 384,
+  "target_biomes": 69,
+  "normal_world_modified": false,
+  "generic_sodium_two_world_chain": "PASS on7b9f8e76691fc25720bd3b8f9e5c893880fb4da7f6d02c2e571959f305e94880",
+  "note": "Exact saved target pending isolated arrival regression; generic chain does not prove this target works.",
+  "cause": "Non-colliding snow above valid natural rock was treated as an invalid floor; the scan stopped before the rock.",
+  "fixed_arrival": [
+    47,
+    258,
+    74
+  ],
+  "fixed_arrival_ticks": 1,
+  "fix_report": "nexus-arrival-regression.json",
+  "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b",
+  "world_and_ledger_saved": true
+}

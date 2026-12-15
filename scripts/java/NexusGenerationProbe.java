@@ -45,10 +45,10 @@ public final class NexusGenerationProbe implements ModInitializer {
             checks.add("100000 allocation-free biome/portal candidates exactly match native random-spread placement");
             for(var state:NexusPalette.solids()){
                 var id=BuiltInRegistries.BLOCK.getKey(state.getBlock());
-                if(id.getNamespace().equals(Govnoshevanie2.ID)&&!Set.of("steel_block","day_sky_block","night_sky_block","end_sky_block").contains(id.getPath()))throw new AssertionError("Forbidden custom palette block "+id);
+                if(id.getNamespace().equals(Govnoshevanie2.ID)&&!Set.of("steel_block","day_sky_block","night_sky_block","end_sky_block","sky_block","serenotenous_ore","unreachable_shale").contains(id.getPath()))throw new AssertionError("Forbidden custom palette block "+id);
                 if(state.hasBlockEntity())throw new AssertionError("Terrain palette has a block entity");
             }
-            checks.add("native registry palette includes only the four permitted custom terrain blocks");
+            checks.add("native registry palette includes only the seven permitted custom terrain blocks");
         }catch(Throwable failure){error=failure.toString();failure.printStackTrace();}
         try{Files.writeString(Path.of(System.getProperty("gv2.edgeReport")),new Gson().toJson(Map.of("status",error.isEmpty()?"PASS":"FAIL","checks",checks,"error",error)));}catch(Exception failure){throw new RuntimeException(failure);}
     });}

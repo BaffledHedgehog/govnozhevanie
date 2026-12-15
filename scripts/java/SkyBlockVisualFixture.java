@@ -196,8 +196,10 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 // Stable native reference frame at the same camera pose with the opposite clock.
                 world.setBlock(new BlockPos(6, sceneY(283), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 world.setBlock(new BlockPos(8, sceneY(283), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                world.setBlock(new BlockPos(10, sceneY(283), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 world.setBlock(new BlockPos(6, sceneY(279), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 world.setBlock(new BlockPos(8, sceneY(279), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                world.setBlock(new BlockPos(10, sceneY(279), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 setTime(baseTime + 6_000);
                 phase("reference_day");
                 stage = 3;
@@ -226,8 +228,11 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 }
                 nether.getChunk(0, 0);
                 BlockPos panel = new BlockPos(8, 100, 13);
+                BlockPos currentPanel = new BlockPos(10, 100, 13);
                 netherOriginals.put(panel, nether.getBlockState(panel));
+                netherOriginals.put(currentPanel, nether.getBlockState(currentPanel));
                 nether.setBlock(panel, Content.NIGHT_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                nether.setBlock(currentPanel, Content.SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
                 player.teleportTo(nether, 8.5, 97, 8.5, Set.of(), 0, 0, false);
                 player.setDeltaMovement(Vec3.ZERO);
                 setTime(baseTime + 6_000);
@@ -300,16 +305,19 @@ public final class SkyBlockVisualFixture implements ModInitializer {
 
     private void clearSkyPanels() {
         for (BlockPos pos : List.of(new BlockPos(6,sceneY(283),13), new BlockPos(8,sceneY(283),13), new BlockPos(12,sceneY(283),13),
-                new BlockPos(6,sceneY(279),13), new BlockPos(8,sceneY(279),13), new BlockPos(12,sceneY(279),13)))
+                new BlockPos(10,sceneY(283),13), new BlockPos(6,sceneY(279),13), new BlockPos(8,sceneY(279),13),
+                new BlockPos(10,sceneY(279),13), new BlockPos(12,sceneY(279),13)))
             world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
     private void restoreSkyPanels() {
         world.setBlock(new BlockPos(6,sceneY(283),13), Content.DAY_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
         world.setBlock(new BlockPos(8,sceneY(283),13), Content.NIGHT_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+        world.setBlock(new BlockPos(10,sceneY(283),13), Content.SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
         world.setBlock(new BlockPos(12,sceneY(283),13), Content.END_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
         world.setBlock(new BlockPos(6,sceneY(279),13), Content.DAY_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
         world.setBlock(new BlockPos(8,sceneY(279),13), Content.NIGHT_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+        world.setBlock(new BlockPos(10,sceneY(279),13), Content.SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
         world.setBlock(new BlockPos(12,sceneY(279),13), Content.END_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
@@ -347,14 +355,12 @@ public final class SkyBlockVisualFixture implements ModInitializer {
         }
         scene.put(new BlockPos(6, sceneY(283), 13), Content.DAY_SKY_BLOCK.defaultBlockState());
         scene.put(new BlockPos(8, sceneY(283), 13), Content.NIGHT_SKY_BLOCK.defaultBlockState());
+        scene.put(new BlockPos(10, sceneY(283), 13), Content.SKY_BLOCK.defaultBlockState());
         scene.put(new BlockPos(12, sceneY(283), 13), Content.END_SKY_BLOCK.defaultBlockState());
-        scene.put(new BlockPos(10, sceneY(283), 13), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
-                net.minecraft.resources.Identifier.withDefaultNamespace("red_concrete")).defaultBlockState());
         scene.put(new BlockPos(6, sceneY(279), 13), Content.DAY_SKY_BLOCK.defaultBlockState());
         scene.put(new BlockPos(8, sceneY(279), 13), Content.NIGHT_SKY_BLOCK.defaultBlockState());
+        scene.put(new BlockPos(10, sceneY(279), 13), Content.SKY_BLOCK.defaultBlockState());
         scene.put(new BlockPos(12, sceneY(279), 13), Content.END_SKY_BLOCK.defaultBlockState());
-        scene.put(new BlockPos(10, sceneY(279), 13), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
-                net.minecraft.resources.Identifier.withDefaultNamespace("blue_concrete")).defaultBlockState());
         for (var entry : scene.entrySet()) {
             BlockPos pos = entry.getKey();
             if (world.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null)

@@ -15,6 +15,13 @@ if (!(Test-Path -LiteralPath $java -PathType Leaf) -or !(Test-Path -LiteralPath 
 }
 if (!$Tasks -or $Tasks.Count -eq 0) { throw 'Provide at least one Gradle task.' }
 
+Push-Location $root
+try {
+    & python (Join-Path $root 'scripts\prepare-packetevents-compile-api.py')
+    if ($LASTEXITCODE -ne 0) { throw "PacketEvents compile API preparation failed with exit code $LASTEXITCODE." }
+}
+finally { Pop-Location }
+
 $oldJavaHome = $env:JAVA_HOME
 $oldPath = $env:PATH
 $env:JAVA_HOME = $jdk

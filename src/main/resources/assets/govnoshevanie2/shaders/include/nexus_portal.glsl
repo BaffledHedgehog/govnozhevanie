@@ -15,14 +15,18 @@ vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float c
     const float MAX_ZOOM = 4096.0;
     const int MAX_ITERATIONS = 384;
 #endif
-    float zoomExponent = clamp(0.06 + 0.42 * angleControl + 0.28 * distanceControl, 0.0, 0.76);
+    // Two smooth logarithmic zoom sweeps per camera turn. Screen-space roll
+    // stays well defined even when looking vertically down at the carrier.
+    float turnZoom = 0.5 + 0.5 * sin(cameraRoll * 2.0 + 0.35);
+    float zoomExponent = clamp(0.06 + 0.18 * angleControl + 0.14 * distanceControl
+        + 0.56 * turnZoom, 0.0, 0.94);
     float viewZoom = MIN_ZOOM * pow(MAX_ZOOM / MIN_ZOOM, zoomExponent);
     float zoom = clamp(viewZoom * pow(clamp(focalScale, 0.18, 8.0), 1.8), MIN_ZOOM * 0.25, MAX_ZOOM);
     float zoomProgress = clamp(log(zoom / MIN_ZOOM) / log(MAX_ZOOM / MIN_ZOOM), 0.0, 1.0);
     int iterationLimit = int(mix(96.0, float(MAX_ITERATIONS), sqrt(zoomProgress)));
 
     float yaw = planeForward > 0.00001 ? atan(forwardOnPlane.x, forwardOnPlane.y) : 0.0;
-    float rotation = cameraRoll + yaw
+    float rotation = cameraRoll * 5.0 + yaw
         + (2.5 * distanceControl + 1.8 * angleControl) * sin(yaw)
         + 1.2 * cameraOrientation.y + 0.35 * cameraOrientation.x;
     vec2 screen = (uv - 0.5) * vec2(1.6, 1.2) / zoom;
@@ -72,11 +76,11 @@ vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float c
     vec3 rgb;
     if (!escaped) {
         float interiorGlow = 0.5 + 0.5 * cos(6.2831853 * (uv.x * 0.08 + uv.y * 0.05));
-        rgb = vec3(0.008, 0.012, 0.035) + vec3(0.006, 0.009, 0.018) * interiorGlow;
+        rgb = vec3(0.008 + 0.009 * interiorGlow);
     } else {
         float smoothIteration = iteration + 1.0 - log2(max(1.0, log2(max(magnitude2, 1.0001))));
         float band = smoothIteration * 0.009;
-        rgb = 0.5 + 0.5 * cos(6.2831853 * (band + vec3(0.02, 0.36, 0.68)));
+        rgb = vec3(0.5 + 0.5 * cos(6.2831853 * band));
         rgb *= 0.2 + 0.8 * smoothstep(0.0, 8.0, iteration);
     }
     return vec4(rgb, 1.0);

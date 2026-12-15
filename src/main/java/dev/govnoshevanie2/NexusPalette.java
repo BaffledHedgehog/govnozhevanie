@@ -25,9 +25,12 @@ final class NexusPalette {
             if(state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE,BlockPos.ZERO))states.add(state);
         }
         states.add(Content.STEEL_BLOCK.defaultBlockState());
+        states.add(Content.ORE.defaultBlockState());
+        states.add(Content.UNREACHABLE_SHALE.defaultBlockState());
         states.add(Content.DAY_SKY_BLOCK.defaultBlockState());
         states.add(Content.NIGHT_SKY_BLOCK.defaultBlockState());
         states.add(Content.END_SKY_BLOCK.defaultBlockState());
+        states.add(Content.SKY_BLOCK.defaultBlockState());
         return List.copyOf(states);
     }
     static BlockState choose(List<BlockState> palette,SplittableRandom r) { return palette.get(r.nextInt(palette.size())); }

@@ -69,6 +69,7 @@ public final class PhantomSkyHarvestProbe implements ModInitializer {
         for (var test : List.of(
                 new HarvestBlock("day sky", Content.DAY_SKY_BLOCK, Content.DAY_SKY_BLOCK_ITEM, false),
                 new HarvestBlock("night sky", Content.NIGHT_SKY_BLOCK, Content.NIGHT_SKY_BLOCK_ITEM, false),
+                new HarvestBlock("current sky", Content.SKY_BLOCK, Content.SKY_BLOCK_ITEM, false),
                 new HarvestBlock("End sky", Content.END_SKY_BLOCK, Content.END_SKY_BLOCK_ITEM, false))) {
             for (Item tool : new Item[]{Items.AIR, Items.STICK, Items.WOODEN_PICKAXE})
                 cases.add(new HarvestCase(test, tool));

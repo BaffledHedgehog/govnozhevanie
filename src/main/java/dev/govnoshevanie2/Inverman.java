@@ -37,9 +37,11 @@ public final class Inverman {
     public static void markNatural(Enderman enderman) { VARIANT.mark(enderman); }
 
     public static boolean isEligiblePlayer(ServerPlayer player) {
-        return player != null && player.isAlive() && !player.isRemoved() && !player.isSpectator() && !player.isCreative()
-                && player.level().dimension() == Level.NETHER
-                && Math.max(player.getY(), player.getRootVehicle().getY()) >= 128.0;
+        if (player == null || !player.isAlive() || player.isRemoved() || player.isSpectator() || player.isCreative())
+            return false;
+        if (player.level().dimension() == Level.NETHER)
+            return Math.max(player.getY(), player.getRootVehicle().getY()) >= 128.0;
+        return player.level() instanceof ServerLevel level && NexusWorlds.profile(level) != null;
     }
 
     public static void prepareSummon(CompoundTag data) { VARIANT.prepareSummon(data); }
@@ -94,7 +96,8 @@ public final class Inverman {
             state = new State();
             data.setAttached(STATE, state);
         }
-        if (!enderman.isAlive() || enderman.isNoAi() || level.dimension() != Level.NETHER) {
+        if (!enderman.isAlive() || enderman.isNoAi()
+                || (level.dimension() != Level.NETHER && NexusWorlds.profile(level) == null)) {
             clear(enderman, state);
             return;
         }

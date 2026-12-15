@@ -28,6 +28,13 @@ public abstract class NexusAtlasFluidMixin {
                 (cave.style()==6&&i%3==0?Blocks.LAVA:Blocks.WATER).defaultBlockState()):dry;
         }
         Aquifer.FluidPicker picker=(x,y,z)->{
+            if(s.version()>=3){
+                // A fixed shallow basin bed must be actual solid terrain.
+                // Domain boundaries never switch a column from water to air.
+                int sea=settings.value().seaLevel();
+                if(y<sea-7||y>=sea)return dry;
+                return s.supportedSurfaceWater(x,z,sea)?ocean:dry;
+            }
             if(y<s.minY()+7)return bottom;
             if(y>s.caveRoof()+12){
                 // Forks preserve palettes, not a global ocean over every shape.

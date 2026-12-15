@@ -19,6 +19,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -29,10 +30,13 @@ import java.util.concurrent.CompletableFuture;
 
 /** Serial native atlas codecs, FULL chunks, cave layers and safe-arrival fixture. */
 public final class NexusAtlasProbe implements ModInitializer {
-    private record Case(boolean fork, int biomes, int layers) {}
+    private record Case(boolean fork, int biomes, int layers, boolean floodedWater) {}
+    private record WaterSite(ChunkPos chunk, int x, int supportY, int z) {}
+    private record WaterFixture(long seed, int seaLevel, WaterSite site) {}
     private static final List<Case> CASES = List.of(
-            new Case(true, 2, 2), new Case(true, 100, 30),
-            new Case(false, 2, 30), new Case(false, 100, 2));
+            new Case(true, 2, 2, false), new Case(true, 100, 30, false),
+            new Case(false, 2, 30, false), new Case(false, 100, 2, false),
+            new Case(true, 100, 10, true));
 
     private final List<String> checks = new ArrayList<>();
     private int index, ticks, stage;
@@ -40,6 +44,8 @@ public final class NexusAtlasProbe implements ModInitializer {
     private NexusRuntimeProbeAccess manager;
     private NexusWorlds.World world;
     private NexusAtlasRules.Spec atlas;
+    private Case activeCase;
+    private WaterFixture activeWaterFixture;
     private CompletableFuture<?> future;
     private ChunkPos forced;
     private net.minecraft.world.item.enchantment.ItemEnchantments oldMending;
@@ -96,11 +102,13 @@ public final class NexusAtlasProbe implements ModInitializer {
             if(standardHeights<8800||standardHeights>9200)throw new AssertionError("384-block height distribution changed: "+standardHeights);
             checks.add("10000 new profiles cover every biome count 2..100; "+forks+" Overworld forks; "+standardHeights+" worlds have height 384");
         }
-        long seed = seedFor(test.fork(), test.layers());
+        activeCase = test;
+        activeWaterFixture = test.floodedWater() ? findFloodedWaterFixture(test) : null;
+        long seed = activeWaterFixture != null ? activeWaterFixture.seed() : seedFor(test.fork(), test.layers());
         var generated = NexusProfile.create(600000L + index, seed, 600000L, 0);
         if (generated.height() < 128) throw new AssertionError("profile height below atlas minimum");
         var profile = new NexusProfile(generated.id(), generated.seed(), generated.root(), generated.depth(), generated.minY(),
-                generated.height(), generated.seaLevel(), generated.geometry(), generated.terrain(), test.biomes(),
+                generated.height(), activeWaterFixture == null ? generated.seaLevel() : activeWaterFixture.seaLevel(), generated.geometry(), generated.terrain(), test.biomes(),
                 generated.strongholdSpacing(), generated.strongholdSeparation(), generated.strongholdSalt(), 0,
                 generated.gatewaySpacing(), generated.gatewaySalt(), generated.initialTime(), generated.timeRate(),
                 generated.pausedTime(), 2);
@@ -144,7 +152,10 @@ public final class NexusAtlasProbe implements ModInitializer {
                 || !decoded.atlas.get().equals(atlas) || decoded.biomes.size() != test.biomes())
             throw new AssertionError("Native biome-source codec lost atlas or biome palette");
 
-        var probeChunk = caveProbeChunk(atlas);
+        var probeChunk = activeWaterFixture != null
+                ? activeWaterFixture.site().chunk()
+                : caveProbeChunk(atlas);
+        if (probeChunk == null) throw new AssertionError("Flooded-water case lost its supported basin column");
         level.getChunkSource().updateChunkForced(probeChunk, true);
         forced = probeChunk;
         future = level.getChunkSource().getChunkFuture(probeChunk.x(), probeChunk.z(), ChunkStatus.FULL, true);
@@ -191,17 +202,47 @@ public final class NexusAtlasProbe implements ModInitializer {
         int observed = 0;
         for (int open : openLayers) if (open > 0) observed++;
         if (observed == 0) throw new AssertionError("No generated cave air or fluid matched any atlas cave layer");
+        int supportedWaterRuns = 0;
+        for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++)
+            for (int y = world.level.getMinY(); y < world.level.getMaxY(); y++) {
+                var state = chunk.getBlockState(new BlockPos(chunk.getPos().getMinBlockX() + x, y,
+                        chunk.getPos().getMinBlockZ() + z));
+                if (!state.is(net.minecraft.world.level.block.Blocks.WATER)) continue;
+                var belowPos = new BlockPos(chunk.getPos().getMinBlockX() + x, y - 1,
+                        chunk.getPos().getMinBlockZ() + z);
+                var below = chunk.getBlockState(belowPos);
+                if (below.is(net.minecraft.world.level.block.Blocks.WATER)) continue;
+                if (!below.getFluidState().isEmpty() || below.isAir()
+                        || !below.isCollisionShapeFullBlock(chunk, belowPos))
+                    throw new AssertionError("Native water run lacks a solid basin bed at " + belowPos + ", below=" + below);
+                supportedWaterRuns++;
+            }
+        if (activeCase.floodedWater() && (waterVoxels == 0 || supportedWaterRuns == 0))
+            throw new AssertionError("Flooded-water case produced no naturally generated, solid-supported water runs: water="
+                    + waterVoxels + ", supported runs=" + supportedWaterRuns);
+        if (activeWaterFixture != null) {
+            var site = activeWaterFixture.site();
+            var bedPos = new BlockPos(site.x(), site.supportY(), site.z());
+            var waterPos = bedPos.above();
+            var bed = chunk.getBlockState(bedPos);
+            if (!chunk.getBlockState(waterPos).is(net.minecraft.world.level.block.Blocks.WATER)
+                    || !bed.getFluidState().isEmpty() || bed.isAir() || !bed.isCollisionShapeFullBlock(chunk, bedPos))
+                throw new AssertionError("Selected flooded basin did not generate water over its native solid bed: site="
+                        + site + ", bed=" + bed + ", water=" + chunk.getBlockState(waterPos));
+        }
         checks.add("case " + index + ": FULL chunk has " + solid + " real blocks, " + surfaceMaterials.size()
                 + " exposed material(s), and cave air in "
                 + observed + "/" + openLayers.length + " cave layers (air=" + airVoxels
-                + ", water=" + waterVoxels + ", lava=" + lavaVoxels + ")");
+                + ", water=" + waterVoxels + ", supported water runs=" + supportedWaterRuns + ", lava=" + lavaVoxels + ")");
     }
 
     private void checkArrival(BlockPos landing) {
         var level = world.level;
         var floor = level.getBlockState(landing.below());
         if (!floor.getFluidState().isEmpty() || !floor.isCollisionShapeFullBlock(level, landing.below())
-                || !level.getBlockState(landing).isAir() || !level.getBlockState(landing.above()).isAir()
+                || !level.getBlockState(landing).getCollisionShape(level,landing).isEmpty()
+                || !level.getBlockState(landing.above()).getCollisionShape(level,landing.above()).isEmpty()
+                || !level.getFluidState(landing).isEmpty() || !level.getFluidState(landing.above()).isEmpty()
                 || level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, landing.getX(), landing.getZ()) > landing.getY())
             throw new AssertionError("Nexus atlas arrival is not a safe exposed surface: " + landing);
         checks.add("case " + index + ": NexusArrival found safe exposed landing at " + landing.toShortString());
@@ -221,6 +262,38 @@ public final class NexusAtlasProbe implements ModInitializer {
             if (score > bestScore) { bestScore = score; best = new ChunkPos(cx, cz); }
         }
         return best;
+    }
+
+    /** Finds a flooded palette column and a one-block solid-to-air basin edge. */
+    private static WaterSite floodedWaterSite(NexusAtlasRules.Spec spec) {
+        if (spec.landforms().stream().noneMatch(NexusTerrainRules.Spec::flooded)) return null;
+        var seen = new HashSet<Long>();
+        for (int gz = -8; gz <= 8; gz++) for (int gx = -8; gx <= 8; gx++) {
+            int x = (int) Math.floor((gx + .5) * spec.biomeScale());
+            int z = (int) Math.floor((gz + .5) * spec.biomeScale());
+            var chunk = new ChunkPos(x >> 4, z >> 4);
+            if (!seen.add(chunk.pack())) continue;
+            for (int dz = 2; dz < 16; dz += 4) for (int dx = 2; dx < 16; dx += 4) {
+                int wx = chunk.getMinBlockX() + dx, wz = chunk.getMinBlockZ() + dz;
+                if (!spec.landforms().get(spec.surfaceBiome(wx, wz)).flooded()) continue;
+                for (int y = spec.minY() + 8; y < spec.minY() + spec.height() - 17; y++)
+                    if (spec.density(wx, y, wz) > 0 && spec.density(wx, y + 1, wz) <= 0)
+                        return new WaterSite(chunk, wx, y, wz);
+            }
+        }
+        return null;
+    }
+
+    private static WaterFixture findFloodedWaterFixture(Case test) {
+        for (long seed = 0; seed < 100_000; seed++) {
+            if (!NexusAtlasRules.overworldFork(seed) || NexusAtlasRules.layerCount(seed) != test.layers()) continue;
+            var profile = NexusProfile.create(600004L, seed, 600004L, 0);
+            var spec = NexusAtlasRules.create(seed, profile.minY(), profile.height(),
+                    java.util.Collections.nCopies(test.biomes(), "probe"));
+            var site = floodedWaterSite(spec);
+            if (site != null) return new WaterFixture(seed, site.supportY() + 8, site);
+        }
+        throw new AssertionError("No bounded seed has a flooded fork with a solid-to-air column");
     }
 
     private static long seedFor(boolean fork, int layers) {
@@ -275,11 +348,11 @@ public final class NexusAtlasProbe implements ModInitializer {
             checks.add("case "+index+": temple complex preserves the native terrain/height placement rejection");return;
         }
         var pieces=stub.get().getPiecesBuilder().build();
-        if(pieces.pieces().size()!=4)throw new AssertionError("Expected four native temple pieces in cluster, got "+pieces.pieces().size());
+        if(pieces.pieces().isEmpty()||pieces.pieces().size()>4)throw new AssertionError("Native placement must retain one to four valid temples, got "+pieces.pieces().size());
         var box=pieces.calculateBoundingBox();
         if(box.minX()<at.getMinBlockX()-112||box.maxX()>at.getMinBlockX()+127||box.minZ()<at.getMinBlockZ()-112||box.maxZ()>at.getMinBlockZ()+127)
             throw new AssertionError("Cluster escaped native reference range");
-        checks.add("case "+index+": four-building temple complex assembles native pieces inside the reference range");
+        checks.add("case "+index+": up-to-four-building temple complex retains "+pieces.pieces().size()+" native-valid pieces inside the reference range");
     }
 
     private void checkSavedItems(MinecraftServer server,net.minecraft.server.level.ServerLevel level){

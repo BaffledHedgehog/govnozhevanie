@@ -332,6 +332,7 @@
     "NexusRegistryAccessMixin",
     "NexusPortalMixin$Forward",
     "NexusPortalMixin$Return",
+    "NexusArtifactMenuMixin",
     "NexusConfigurationMixin",
     "NexusGameConnectionAccess",
     "NexusStaleGamePacketsMixin",
@@ -357,7 +358,11 @@
     "NexusTimeCommandMixin",
     "NexusPalettedContainerAccess",
     "NexusLevelSectionAccess",
-    "NexusPacketEventsRegistryCacheMixin"
+    "NexusPacketEventsRegistryCacheMixin",
+    "NexusPacketContextRegistryMixin",
+    "NexusGrimFabricItemConversionMixin",
+    "NexusPacketWrapperVarIntAccess",
+    "NexusPacketEventsEnchantmentDecodeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

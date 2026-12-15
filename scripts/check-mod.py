@@ -84,6 +84,54 @@ def validate_item_atlas(archive: zipfile.ZipFile, names: set[str], errors: list[
             errors.append(f"Packager model lacks its native particle sprite: {name}")
 
 
+def validate_current_sky_block(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
+    recipe_path = "data/govnoshevanie2/recipe/sky_block.json"
+    unlock_path = "data/govnoshevanie2/advancement/recipes/sky_block.json"
+    required = (
+        "assets/govnoshevanie2/blockstates/sky_block.json",
+        "assets/govnoshevanie2/models/block/sky_block.json",
+        "assets/govnoshevanie2/items/sky_block.json",
+        "assets/govnoshevanie2/models/item/sky_block.json",
+        "assets/govnoshevanie2/textures/block/sky_block.png",
+        "assets/govnoshevanie2/textures/item/sky_block.png",
+        "data/govnoshevanie2/loot_table/blocks/sky_block.json",
+    )
+    for path in required + (recipe_path, unlock_path):
+        if path not in names:
+            errors.append(f"Missing current-sky block resource: {path}")
+    if recipe_path in names:
+        recipe = json.loads(archive.read(recipe_path))
+        if (recipe.get("type") != "minecraft:crafting_shapeless"
+                or recipe.get("ingredients") != ["govnoshevanie2:day_sky_block", "govnoshevanie2:night_sky_block"]
+                or recipe.get("result") != {"id": "govnoshevanie2:sky_block", "count": 2}):
+            errors.append("Current-sky recipe must shapelessly combine day/night blocks into two blocks")
+    if unlock_path in names:
+        unlock = json.loads(archive.read(unlock_path))
+        if (unlock.get("criteria") != {"tick": {"trigger": "minecraft:tick"}}
+                or unlock.get("rewards", {}).get("recipes") != ["govnoshevanie2:sky_block"]):
+            errors.append("Current-sky recipe needs a tick reward so existing and new players unlock it")
+    marker_path = "assets/govnoshevanie2/textures/block/sky_block.png"
+    if marker_path in names:
+        with Image.open(BytesIO(archive.read(marker_path))) as marker:
+            colors = set(marker.convert("RGBA").getdata())
+            if marker.size != (16, 16) or colors != {(227, 17, 193, 255)}:
+                errors.append("Current-sky block texture must be a dedicated 16x16 terrain sentinel")
+    for path in ("assets/minecraft/shaders/core/terrain.fsh",
+                 "assets/sodium/shaders/blocks/block_layer_opaque.fsh",
+                 "assets/nvidium/shaders/terrain/frag.frag"):
+        if path not in names:
+            errors.append(f"Missing current-sky terrain selector: {path}")
+        elif "ivec3(227, 17, 193)" not in archive.read(path).decode("utf-8") or "227.0 / 255.0" not in archive.read(path).decode("utf-8"):
+            errors.append(f"Terrain renderer does not route the current-sky sentinel: {path}")
+    post = "assets/govnoshevanie2/shaders/post/phantom_sky.fsh"
+    if post not in names:
+        errors.append("Missing phantom-sky current-time selector")
+    else:
+        shader = archive.read(post).decode("utf-8")
+        if "CURRENT_SKY_RED = 227" not in shader or "tag == CURRENT_SKY_RED" not in shader:
+            errors.append("Phantom sky renderer does not select the current-time sky marker")
+
+
 def validate_recipe_catalog(archive: zipfile.ZipFile, names: set[str], errors: list[str]) -> None:
     prefix = "data/govnoshevanie2/advancement/recipe_catalog/"
     recipes = {name.removeprefix("data/govnoshevanie2/recipe/").removesuffix(".json")
@@ -104,8 +152,9 @@ def validate_recipe_catalog(archive: zipfile.ZipFile, names: set[str], errors: l
     special = {"living_serenotenous_crystal", "steel_ingot"}
     aliases = {"fimoz_dyed", "steel_ingot_from_block", "serenotenous_ore_blasting",
                "serenotenous_ore_smelting", "serenotenous_orb_from_shards"}
+    milestones = {"nexus_first_entry": ("nexus_key", "entered_nexus")}
     expected = (set(groups) | {"drop_" + item for item in DROPS} | products |
-                {"material_" + item for item in MATERIAL_DISCOVERIES} | special | aliases | {"root"})
+                {"material_" + item for item in MATERIAL_DISCOVERIES} | special | aliases | set(milestones) | {"root"})
     if catalog != expected:
         errors.append("Catalogue must cover recipe families, machine products, materials and drops exactly once")
         return
@@ -114,6 +163,17 @@ def validate_recipe_catalog(archive: zipfile.ZipFile, names: set[str], errors: l
         errors.append("Recipe catalogue requires an independent displayed root")
     for entry in catalog - {"root"}:
         data = json.loads(archive.read(prefix + entry + ".json"))
+        if entry in milestones:
+            parent, criterion_name = milestones[entry]
+            display = data.get("display", {})
+            if (data.get("parent") != "govnoshevanie2:recipe_catalog/" + parent
+                    or data.get("criteria") != {criterion_name: {"trigger": "minecraft:impossible"}}
+                    or data.get("requirements") != [[criterion_name]] or data.get("rewards")
+                    or display.get("show_toast") is not False or display.get("announce_to_chat") is not False
+                    or display.get("hidden") is not False or not display.get("title", {}).get("translate")
+                    or not display.get("description", {}).get("translate")):
+                errors.append("Invalid Nexus entry milestone: " + entry)
+            continue
         if entry in aliases | products | special | {"material_" + item for item in MATERIAL_DISCOVERIES} | {"drop_fimoz"}:
             if entry in aliases and ("display" in data or data.get("criteria") != {"learned": {
                     "trigger": "minecraft:recipe_unlocked",
@@ -744,6 +804,8 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
             or charger.get("requirements") != [["railway_charger_refresh"]]):
         errors.append("Railway charger must unlock immediately for new and existing players")
     expected.discard("govnoshevanie2:railway_charger")
+    # Its independent tick unlock is checked by validate_current_sky_block.
+    expected.discard("govnoshevanie2:sky_block")
     sensor_path = "data/govnoshevanie2/advancement/recipes/dimensional_vulnerability_sensor.json"
     sensor = json.loads(archive.read(sensor_path)) if sensor_path in names else {}
     sensor_id = "govnoshevanie2:dimensional_vulnerability_sensor"
@@ -1006,6 +1068,7 @@ def main() -> int:
             errors.extend(assets[key])
         names = set(archive.namelist())
         validate_item_atlas(archive, names, errors)
+        validate_current_sky_block(archive, names, errors)
         validate_telescope_content(archive, names, errors)
         validate_echo_models(archive, names, errors)
         validate_mob_hurt_assets(archive, names, errors)

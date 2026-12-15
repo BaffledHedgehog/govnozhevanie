@@ -25,7 +25,7 @@ final class NexusDomains {
                 if(j.has(key))j.add(key,object("type","minecraft:uniform","min_inclusive",.3,"max_exclusive",r.nextDouble(1.5,4)));
             var id=p.key("carver/"+i);c.add(Registries.CARVER,WorldCarver.DIRECT_CODEC,id,j);carvers.add(id.toString());
         }
-        enchants();c.sealEnchantments();loot();
+        enchants();c.sealEnchantments();NexusRewardDefinitions.generate(c,p);loot();
     }
     void enchants(){
         var r=random(0x454e4348414e54L);var source=c.vanilla(Registries.ENCHANTMENT);
@@ -55,7 +55,6 @@ final class NexusDomains {
         var items=BuiltInRegistries.ITEM.stream().filter(item->!item.getDefaultInstance().isEmpty()&&BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("minecraft")).toList();
         var vanilla=c.vanilla(Registries.LOOT_TABLE);
         var chests=vanilla.stream().filter(h->h.key().identifier().getPath().startsWith("chests/")).toList();
-        var entities=vanilla.stream().filter(h->h.key().identifier().getPath().startsWith("entities/")).toList();
         for(int i=0;i<8;i++){
             var entries=new JsonArray();int n=r.nextInt(8,25);
             for(int e=0;e<n;e++){
@@ -70,10 +69,12 @@ final class NexusDomains {
             var j=encode(LootTable.DIRECT_CODEC,chests.get(r.nextInt(chests.size())).value(),c.access()).getAsJsonObject();
             if(!j.has("pools"))j.add("pools",new JsonArray());j.getAsJsonArray("pools").add(pool);
             j.remove("random_sequence");
+            NexusRewardDefinitions.decorateChest(p,j,c.definitionView());
             c.add(Registries.LOOT_TABLE,LootTable.DIRECT_CODEC,p.key("loot/"+i),j);
-            var mob=encode(LootTable.DIRECT_CODEC,entities.get(r.nextInt(entities.size())).value(),c.access()).getAsJsonObject();
-            if(!mob.has("pools"))mob.add("pools",new JsonArray());mob.getAsJsonArray("pools").add(pool.deepCopy());mob.remove("random_sequence");
-            c.add(Registries.LOOT_TABLE,LootTable.DIRECT_CODEC,p.key("loot/entity/"+i),mob);
+            // Replace broad legacy entity pools with a shared safe table; saved old worlds can
+            // use the same generator to repair these definitions without touching other data.
+            c.add(Registries.LOOT_TABLE,LootTable.DIRECT_CODEC,p.key("loot/entity/"+i),
+                    NexusSpecialMobs.lootTable(p,i,enchantments,c.definitionView()));
         }
     }
     JsonArray carvers(int biome){

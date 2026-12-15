@@ -997,8 +997,8 @@ Add `-WhatIf` to preview without deletion. Stop the local server, builds and che
 ## Nexus worlds
 
 Nexus keys connect strongholds to persistent procedural dimensions. The Java
-generator uses current 26.3 registries and native codecs, with steel and the three
-sky blocks as its only custom terrain blocks. Rare sky-framed End gateways return
+generator uses current 26.3 registries and native codecs. Its custom terrain palette
+includes steel, four sky blocks, Serenotenous ore and unreachable shale. Rare sky-framed End gateways return
 players to the Overworld. Far Overworld stronghold rings continue to the world
 boundary with constant density after 30,000 blocks.
 
@@ -1015,6 +1015,37 @@ Biome transitions blend within a narrow boundary band. Cave tests compare the
 raw terrain and carved density before features, so decorations cannot conceal
 flat horizontal cuts. See the [fractal catalogue](docs/nexus-fractal-catalog.md)
 and [generator sources](docs/nexus-generator-sources.md) for formulas and origins.
+
+New Atlas v3 caves use three-dimensional tunnels, chambers and warped domain
+envelopes. Eight geological styles keep rock palettes from becoming universal
+horizontal stripes. Cave-domain water tables are removed; surface water is
+limited to shallow basins with a solid generated floor. Existing saved terrain
+definitions retain their previous version.
+
+Ordinary mobs retain their original loot. Each world selects one or two special
+species with bounded attribute bonuses and a small shared resource pool. The
+registered custom Mob variants can also enter its seed-stable ecology pool,
+without their usual biome, dimension or light restrictions. Supplementary spawns
+use loaded collision checks and bounded player-local caps; non-mob entity spawn
+rules await the user's selection from the [26.3 catalogue](docs/nexus-entity-types-26.3.md).
+
+Generated bonus items carry an Artifact lore marker and a quality score based on
+bonus count, levels and utility. New artifact loot has count and stack size one.
+Saved native programs also drive per-world right-click and attack artifacts, with
+native cooldowns; normal block interactions retain priority. Unopened loot tables
+migrate without rewriting terrain, and old generated enchanted items refresh
+when their inventory/menu is used. First portal travel awards a Nexus milestone.
+
+The portal's monochrome Mandelbrot spirals zoom and rotate strongly with camera
+turning and also respond to distance and FOV. Dynamic registry reconfiguration
+refreshes Fabric's connection registry context before Grim inventory conversion.
+Grim's native ItemStack conversion also decodes enchantment IDs against the same
+immutable native registry snapshot used by its encoder; ordinary and generated
+enchantment keys/levels are retained. The sky block recipe combines day and night
+sky blocks into two blocks that track the current clock.
+
+Arrival uses physical empty space rather than requiring air block IDs. Thin
+non-colliding snow or plants over solid terrain no longer reject every column.
 
 See [Nexus worlds](docs/nexus-worlds.md) for storage, client synchronization and
 the isolated runtime/client validation scripts.

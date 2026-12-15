@@ -5,6 +5,13 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.resources.Identifier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import dev.govnoshevanie2.probe.OrdinarySkyFrameCapture;
 import dev.govnoshevanie2.probe.SkyBlockClientState;
 
@@ -29,6 +36,8 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
     private String phase = "";
     private int age, stage;
     private int settleTicks;
+    private int netherReadyWait;
+    private final Map<String, Object> netherFixtureChecks = new LinkedHashMap<>();
     private boolean capturePending, finished, viewApplied;
     private float savedYaw, savedPitch;
     private float fixtureYaw, fixturePitch;
@@ -70,6 +79,7 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
             if (next.equals("failed")) throw new AssertionError("server fixture failed");
             if (!next.equals(phase)) {
                 phase = next; stage = 0; capturePending = false; viewApplied = false; settleTicks = 0;
+                netherReadyWait = 0;
                 savedYaw = client.player.getYRot(); savedPitch = client.player.getXRot();
                 if (phase.equals("day_pair") && !fixturePoseSaved) {
                     fixtureYaw = savedYaw; fixturePitch = savedPitch; fixturePoseSaved = true;
@@ -176,6 +186,7 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                         report.addProperty("framebuffer_capture", "Minecraft main render target after end-of-frame post effect");
                         report.add("captures", new com.google.gson.Gson().toJsonTree(captures));
                         report.add("camera_metadata", new com.google.gson.Gson().toJsonTree(cameraMetadata));
+                        report.add("nether_fixture_checks", new com.google.gson.Gson().toJsonTree(netherFixtureChecks));
                         writeAtomically(WORK.resolve("result.json"), report.toString());
                         writeCommand(phase.equals("reference_day") ? "reference_day_done" : phase.equals("reference_night") ? "reference_night_done" : "finish");
                     }
@@ -206,6 +217,12 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                     return;
                 }
                 if (stage == 0) {
+                    String issue = netherSceneReadinessIssue(client);
+                    if (issue != null) {
+                        if (++netherReadyWait > 200)
+                            throw new AssertionError("Nether fixture never became visible: " + issue);
+                        return;
+                    }
                     net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT = savedGraph;
                     setStaticView(client, fixturePoseSaved ? fixtureYaw : savedYaw,
                             fixturePoseSaved ? fixturePitch : savedPitch);
@@ -213,7 +230,20 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                     settleTicks = 0;
                     return;
                 }
-                if (++settleTicks >= 5) {
+                String issue = netherSceneReadinessIssue(client);
+                if (issue != null) {
+                    if (++netherReadyWait > 200)
+                        throw new AssertionError("Nether fixture became unavailable before capture: " + issue);
+                    settleTicks = 0;
+                    return;
+                }
+                if (++settleTicks >= 80) {
+                    assertNetherPanelRay(client, new BlockPos(8, 100, 13));
+                    assertNetherPanelRay(client, new BlockPos(10, 100, 13));
+                    netherFixtureChecks.put(phase, Map.of("ready_wait_ticks", netherReadyWait,
+                            "stable_mesh_wait_ticks", settleTicks, "dimension", "minecraft:the_nether",
+                            "loaded_chunk", "0,0", "panels", List.of("night_sky_block", "sky_block"),
+                            "camera_clear_to_both_panels", true));
                     begin(stem + ".png");
                     capturePending = true;
                 }
@@ -256,6 +286,34 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
         cameraMetadata.put(name, Map.of("x", position.x, "y", position.y, "z", position.z,
                 "yaw", camera.yRot(), "pitch", camera.xRot(), "fov", camera.getFov()));
         OrdinarySkyFrameCapture.begin(name);
+    }
+    private String netherSceneReadinessIssue(Minecraft client) {
+        if (!"minecraft:the_nether".equals(client.level.dimension().identifier().toString()))
+            return "player is in " + client.level.dimension().identifier();
+        Vec3 playerPosition = client.player.position();
+        if (playerPosition.distanceToSqr(8.5, 97.0, 8.5) > 0.25)
+            return "player position is " + playerPosition;
+        if (client.level.getChunkSource().getChunk(0, 0, ChunkStatus.FULL, false) == null)
+            return "Nether chunk 0,0 is not FULL on the client";
+        var nightState = client.level.getBlockState(new BlockPos(8, 100, 13));
+        if (nightState.isAir()) return "night panel has not arrived in the client chunk yet";
+        var currentState = client.level.getBlockState(new BlockPos(10, 100, 13));
+        if (currentState.isAir()) return "current-sky panel has not arrived in the client chunk yet";
+        if (nightState.equals(currentState))
+            return "both sky panels project to the same carrier state: " + nightState;
+        netherFixtureChecks.put(phase + "_projected_panel_states", Map.of(
+                "night", BuiltInRegistries.BLOCK.getKey(nightState.getBlock()) + " " + nightState,
+                "current", BuiltInRegistries.BLOCK.getKey(currentState.getBlock()) + " " + currentState));
+        return null;
+    }
+    private void assertNetherPanelRay(Minecraft client, BlockPos panel) {
+        Vec3 camera = client.gameRenderer.mainCamera().position();
+        Vec3 target = Vec3.atCenterOf(panel);
+        BlockHitResult hit = client.level.clip(new ClipContext(camera, target,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, client.player));
+        if (hit.getType() != HitResult.Type.BLOCK || !hit.getBlockPos().equals(panel))
+            throw new AssertionError("Nether camera ray to panel " + panel + " hit "
+                    + hit.getType() + " at " + hit.getBlockPos());
     }
     private static String angleCaptureName(int stage) { return String.format("night-angle-%02d", stage); }
     private static String captureName(String stem, int stage) {

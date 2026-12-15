@@ -55,6 +55,7 @@ public final class NexusAtlasRulesTest {
         require(forkFamilies.size()==NexusTerrainRules.Family.values().length,"fork biome palettes must retain every random terrain family");
         require(forkTopologies.size()==NexusTerrainRules.Topology.values().length,"fork biome palettes must retain all terrain topologies");
         checkPreDecorationSolidFractions();
+        checkVolumetricCaves();
         System.out.println("NexusAtlasRulesTest PASS: 80/20 worlds, 100 reachable biomes, 2..30 distinct cave floors, parallel/far-coordinate stability");
     }
     /** Samples the density leaf itself across chunk edges, before any features or decorations run. */
@@ -64,7 +65,7 @@ public final class NexusAtlasRulesTest {
         double minimumFinalSolid=1;
         for(int p=0;p<profiles;p++){
             long seed=p*7919L-200000;var spec=NexusAtlasRules.create(seed,-64,384,templates);
-            require(spec.version()==2,"new Atlas densities must version the cave geometry");
+            require(spec.version()==3,"new Atlas densities must version the cave biome selection");
             int run=0,profileMaxRun=0;boolean hadRawLand=false,hadFlatRun=false;
             for(int y0=-32;y0<spec.caveRoof()-16;y0+=4){
                 int raw=0,solid=0,total=0;
@@ -92,4 +93,33 @@ public final class NexusAtlasRulesTest {
             profiles,totalBands,minimumFinalSolid,nearAirBands,flatRuns,maximumFlatRun);
     }
     private static void require(boolean value,String message){if(!value)throw new AssertionError(message);}
+    private static void checkVolumetricCaves(){
+        int samples=0,open=0;double maxPlane=0;
+        for(int seed=0;seed<24;seed++){
+            var s=NexusAtlasRules.create(seed,-64,384,Collections.nCopies(8,"plains"));
+            for(int y=-48;y<s.caveRoof();y+=7)for(int z=-90;z<=90;z+=30)for(int x=-90;x<=90;x+=30){
+                int nearest=s.nearestLayer(y);double full=0,local=0;
+                for(int l=0;l<s.caves().size();l++){
+                    double field=s.caveVoid(l,x,y,z);full=Math.max(full,field);
+                    if(Math.abs(l-nearest)<=1)local=Math.max(local,field);
+                }
+                require(local==full,"bounded cave selection creates a cut at a domain boundary");
+            }
+            for(int y=-48;y<s.caveRoof();y+=8){
+                int plane=0,total=0;
+                for(int z=-128;z<128;z+=8)for(int x=-128;x<128;x+=8){
+                    int at=s.nearestLayer(y);double field=s.caveVoid(at,x,y,z);
+                    if(at>0)field=Math.max(field,s.caveVoid(at-1,x,y,z));
+                    if(at+1<s.caves().size())field=Math.max(field,s.caveVoid(at+1,x,y,z));
+                    if(field>0){plane++;open++;}total++;samples++;
+                    int sea=64;
+                    require(!s.supportedSurfaceWater(x,z,sea)||s.density(x,sea-8,z)>0,"unsupported water basin");
+                }
+                maxPlane=Math.max(maxPlane,plane/(double)total);
+            }
+        }
+        require(open>samples*.04&&open<samples*.7,"cave networks lost open/solid balance: "+open+"/"+samples);
+        require(maxPlane<.9,"cave network still cuts a horizontal air sheet: "+maxPlane);
+        System.out.printf(Locale.ROOT,"Volumetric caves: %d samples, %.3f open, largest horizontal cut %.3f.%n",samples,open/(double)samples,maxPlane);
+    }
 }

@@ -5,6 +5,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.phys.Vec3;
 import java.util.*;
@@ -19,5 +20,11 @@ public final class NexusPrograms {
         if(!id.getNamespace().equals(Govnoshevanie2.ID)||!id.getPath().startsWith("nexus/")||!id.getPath().contains("/program/"))return false;
         var programs=SERVERS.get(level.getServer());var program=programs==null?null:programs.get(id);
         if(program!=null)program.apply(level,enchantmentLevel,item,target,at);return true;
+    }
+    public static boolean applyAction(Identifier id,ServerLevel level,LivingEntity owner,Entity target,Vec3 at){
+        if(!id.getNamespace().equals(Govnoshevanie2.ID)||!id.getPath().startsWith("nexus/")||!id.getPath().contains("/program/"))return false;
+        var programs=SERVERS.get(level.getServer());var program=programs==null?null:programs.get(id);
+        if(program==null)return false;
+        program.applyAction(level,owner,target,at);return true;
     }
 }

@@ -30,6 +30,11 @@ public record NexusEnchantmentEffect(List<Operation> operations,float chance) {
         if(ACTIVE.get()||target.isRemoved()||level.getRandom().nextFloat()>=chance)return;
         ACTIVE.set(true);try{for(var op:operations)run(level,item.owner(),target,at,op,enchantmentLevel);}finally{ACTIVE.remove();}
     }
+    /** Applies a saved item action through the same bounded native operations as enchantments. */
+    public void applyAction(ServerLevel level,LivingEntity owner,Entity target,Vec3 at){
+        if(ACTIVE.get()||target.isRemoved()||level.getRandom().nextFloat()>=chance)return;
+        ACTIVE.set(true);try{for(var op:operations)run(level,owner,target,at,op,1);}finally{ACTIVE.remove();}
+    }
     private static void run(ServerLevel level,LivingEntity owner,Entity target,Vec3 at,Operation op,int enchantmentLevel){
         float power=Math.min(32,op.power()*(1+.1f*(enchantmentLevel-1)));
         float resistance=AdvancedEnchantmentResistance.scale(target);

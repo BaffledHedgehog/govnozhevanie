@@ -353,6 +353,15 @@ def generate():
                                       "conditions": {"items": [{"items": f"{NS}:{item}"}]}}},
             "requirements": [["obtained"]],
         })
+    result[OUT / "nexus_first_entry.json"] = encoded({
+        "parent": f"{NS}:recipe_catalog/nexus_key",
+        "display": {"icon": {"id": f"{NS}:nexus_key"},
+                    "title": {"translate": "advancements.govnoshevanie2.recipe_catalog.nexus_first_entry.title"},
+                    "description": {"translate": "advancements.govnoshevanie2.recipe_catalog.nexus_first_entry.description"},
+                    "frame": "goal", "show_toast": False, "announce_to_chat": False, "hidden": False},
+        "criteria": {"entered_nexus": {"trigger": "minecraft:impossible"}},
+        "requirements": [["entered_nexus"]],
+    })
     # Dyeing a Fimoz and looting one share a single visible discovery node.
     fimoz = result.get(OUT / "drop_fimoz.json")
     if fimoz:

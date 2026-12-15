@@ -1,0 +1,351 @@
+{
+  "passed": true,
+  "scope": "Actual Sodium framebuffer central160x160 portal pixels in both worlds; excludes HUD and portal border",
+  "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b",
+  "captures": [
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-0-fov-110.png",
+      "world": "nexus",
+      "yaw": 0,
+      "fov": 110,
+      "central_rgb_spread_mean": 0.2123,
+      "central_luminance_std": 87.538
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-0-fov-35.png",
+      "world": "nexus",
+      "yaw": 0,
+      "fov": 35,
+      "central_rgb_spread_mean": 0.0148,
+      "central_luminance_std": 93.406
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-0-fov-70.png",
+      "world": "nexus",
+      "yaw": 0,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.0168,
+      "central_luminance_std": 92.101
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-15-fov-70.png",
+      "world": "nexus",
+      "yaw": 15,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.0147,
+      "central_luminance_std": 94.423
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-180-fov-110.png",
+      "world": "nexus",
+      "yaw": 180,
+      "fov": 110,
+      "central_rgb_spread_mean": 0.198,
+      "central_luminance_std": 89.598
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-180-fov-35.png",
+      "world": "nexus",
+      "yaw": 180,
+      "fov": 35,
+      "central_rgb_spread_mean": 0.006,
+      "central_luminance_std": 78.872
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-180-fov-70.png",
+      "world": "nexus",
+      "yaw": 180,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.016,
+      "central_luminance_std": 91.76
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-270-fov-110.png",
+      "world": "nexus",
+      "yaw": 270,
+      "fov": 110,
+      "central_rgb_spread_mean": 0.1909,
+      "central_luminance_std": 71.661
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-270-fov-35.png",
+      "world": "nexus",
+      "yaw": 270,
+      "fov": 35,
+      "central_rgb_spread_mean": 0.0166,
+      "central_luminance_std": 86.74
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-270-fov-70.png",
+      "world": "nexus",
+      "yaw": 270,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.0173,
+      "central_luminance_std": 83.835
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-30-fov-70.png",
+      "world": "nexus",
+      "yaw": 30,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.0135,
+      "central_luminance_std": 92.726
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-45-fov-70.png",
+      "world": "nexus",
+      "yaw": 45,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.0163,
+      "central_luminance_std": 93.288
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-60-fov-70.png",
+      "world": "nexus",
+      "yaw": 60,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.017,
+      "central_luminance_std": 91.954
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-75-fov-70.png",
+      "world": "nexus",
+      "yaw": 75,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.0164,
+      "central_luminance_std": 87.49
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-90-fov-110.png",
+      "world": "nexus",
+      "yaw": 90,
+      "fov": 110,
+      "central_rgb_spread_mean": 0.2049,
+      "central_luminance_std": 75.246
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-90-fov-35.png",
+      "world": "nexus",
+      "yaw": 90,
+      "fov": 35,
+      "central_rgb_spread_mean": 0.0159,
+      "central_luminance_std": 90.888
+    },
+    {
+      "capture": "nexus-sodium-portal-nexus-yaw-90-fov-70.png",
+      "world": "nexus",
+      "yaw": 90,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.0169,
+      "central_luminance_std": 72.685
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-0-fov-110.png",
+      "world": "source",
+      "yaw": 0,
+      "fov": 110,
+      "central_rgb_spread_mean": 0.3871,
+      "central_luminance_std": 88.945
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-0-fov-35.png",
+      "world": "source",
+      "yaw": 0,
+      "fov": 35,
+      "central_rgb_spread_mean": 0.153,
+      "central_luminance_std": 93.317
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-0-fov-70.png",
+      "world": "source",
+      "yaw": 0,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.1695,
+      "central_luminance_std": 94.169
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-15-fov-70.png",
+      "world": "source",
+      "yaw": 15,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.1732,
+      "central_luminance_std": 94.394
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-180-fov-110.png",
+      "world": "source",
+      "yaw": 180,
+      "fov": 110,
+      "central_rgb_spread_mean": 0.3203,
+      "central_luminance_std": 89.745
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-180-fov-35.png",
+      "world": "source",
+      "yaw": 180,
+      "fov": 35,
+      "central_rgb_spread_mean": 0.062,
+      "central_luminance_std": 78.682
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-180-fov-70.png",
+      "world": "source",
+      "yaw": 180,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.1771,
+      "central_luminance_std": 91.757
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-270-fov-110.png",
+      "world": "source",
+      "yaw": 270,
+      "fov": 110,
+      "central_rgb_spread_mean": 0.3177,
+      "central_luminance_std": 73.914
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-270-fov-35.png",
+      "world": "source",
+      "yaw": 270,
+      "fov": 35,
+      "central_rgb_spread_mean": 0.1788,
+      "central_luminance_std": 86.715
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-270-fov-70.png",
+      "world": "source",
+      "yaw": 270,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.1508,
+      "central_luminance_std": 87.178
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-30-fov-70.png",
+      "world": "source",
+      "yaw": 30,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.1669,
+      "central_luminance_std": 93.676
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-45-fov-70.png",
+      "world": "source",
+      "yaw": 45,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.1624,
+      "central_luminance_std": 91.796
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-60-fov-70.png",
+      "world": "source",
+      "yaw": 60,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.1716,
+      "central_luminance_std": 91.935
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-75-fov-70.png",
+      "world": "source",
+      "yaw": 75,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.1733,
+      "central_luminance_std": 87.483
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-90-fov-110.png",
+      "world": "source",
+      "yaw": 90,
+      "fov": 110,
+      "central_rgb_spread_mean": 0.3757,
+      "central_luminance_std": 75.781
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-90-fov-35.png",
+      "world": "source",
+      "yaw": 90,
+      "fov": 35,
+      "central_rgb_spread_mean": 0.1779,
+      "central_luminance_std": 90.866
+    },
+    {
+      "capture": "nexus-sodium-portal-source-yaw-90-fov-70.png",
+      "world": "source",
+      "yaw": 90,
+      "fov": 70,
+      "central_rgb_spread_mean": 0.1759,
+      "central_luminance_std": 72.679
+    }
+  ],
+  "fixed_fov_yaw_changes": [
+    {
+      "world": "source",
+      "from_yaw": 0,
+      "to_yaw": 15,
+      "fov": 70,
+      "central_mean_absolute_rgb_change": 116.914
+    },
+    {
+      "world": "source",
+      "from_yaw": 15,
+      "to_yaw": 30,
+      "fov": 70,
+      "central_mean_absolute_rgb_change": 104.87
+    },
+    {
+      "world": "source",
+      "from_yaw": 30,
+      "to_yaw": 45,
+      "fov": 70,
+      "central_mean_absolute_rgb_change": 93.53
+    },
+    {
+      "world": "source",
+      "from_yaw": 45,
+      "to_yaw": 60,
+      "fov": 70,
+      "central_mean_absolute_rgb_change": 103.076
+    },
+    {
+      "world": "source",
+      "from_yaw": 60,
+      "to_yaw": 75,
+      "fov": 70,
+      "central_mean_absolute_rgb_change": 97.237
+    },
+    {
+      "world": "nexus",
+      "from_yaw": 0,
+      "to_yaw": 15,
+      "fov": 70,
+      "central_mean_absolute_rgb_change": 112.849
+    },
+    {
+      "world": "nexus",
+      "from_yaw": 15,
+      "to_yaw": 30,
+      "fov": 70,
+      "central_mean_absolute_rgb_change": 104.192
+    },
+    {
+      "world": "nexus",
+      "from_yaw": 30,
+      "to_yaw": 45,
+      "fov": 70,
+      "central_mean_absolute_rgb_change": 93.447
+    },
+    {
+      "world": "nexus",
+      "from_yaw": 45,
+      "to_yaw": 60,
+      "fov": 70,
+      "central_mean_absolute_rgb_change": 102.95
+    },
+    {
+      "world": "nexus",
+      "from_yaw": 60,
+      "to_yaw": 75,
+      "fov": 70,
+      "central_mean_absolute_rgb_change": 97.239
+    }
+  ]
+}

@@ -11,6 +11,8 @@ dependencies {
     minecraft 'com.mojang:minecraft:26.3'
     // Exact verified upstream jars, prepared by bootstrap.py from mods.lock.json.
     // These are server-provided APIs and are never shaded into the content mod.
+    // The optional Grim bridge's PacketEvents/Adventure compile APIs are extracted offline
+    // from the installed Grim jar by scripts/prepare-packetevents-compile-api.py.
     compileOnly fileTree(dir: '.tools/compile-libs', include: ['*.jar'])
 }
 java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }

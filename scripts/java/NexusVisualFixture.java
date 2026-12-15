@@ -12,6 +12,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.entity.projectile.EyeOfEnder;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.placement.*;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import java.nio.file.*;
@@ -56,6 +57,9 @@ public final class NexusVisualFixture implements ModInitializer {
                     if(NexusProfile.isNexus(level.dimension())){
                         if(!entering||activationAge<63)throw new AssertionError("entered Nexus before leaving and re-entering the activated aperture");
                         firstDimension=level.dimension().identifier().toString();checks.add("first runtime dimension entered after vanilla registry reconfiguration");
+                        var milestone=server.getAdvancements().get(Govnoshevanie2.id("recipe_catalog/nexus_first_entry"));
+                        if(milestone==null||!player.getAdvancements().getOrStartProgress(milestone).isDone())throw new AssertionError("first Nexus entry milestone not awarded");
+                        checks.add("first Nexus entry advancement awarded after actual portal travel");
                         if(player.getMainHandItem().getCount()!=52)throw new AssertionError("keys not consumed exactly once");
                         assertSurface(level);var p=NexusWorlds.profile(level);
                         ringLevel=level;
@@ -194,9 +198,23 @@ public final class NexusVisualFixture implements ModInitializer {
     }
     private void assertSurface(ServerLevel level){
         var feet=player.blockPosition();
-        if(!level.getBlockState(feet.below()).isCollisionShapeFullBlock(level,feet.below())||!level.getBlockState(feet).isAir()||!level.getBlockState(feet.above()).isAir())throw new AssertionError("arrival is not standing on a safe surface: "+feet);
+        var floor=level.getBlockState(feet.below());var body=level.getBlockState(feet);var head=level.getBlockState(feet.above());
+        boolean safeFloor=floor.getFluidState().isEmpty()&&floor.isCollisionShapeFullBlock(level,feet.below())
+                &&!net.minecraft.world.entity.EntityTypes.PLAYER.isBlockDangerous(floor);
+        boolean clearBody=clearPlayerSpace(level,feet,body)&&clearPlayerSpace(level,feet.above(),head);
+        if(!safeFloor||!clearBody)throw new AssertionError("arrival is not standing in a safe clear space at "+feet
+                +" floor="+surfaceState(level,feet.below(),floor)+" feet="+surfaceState(level,feet,body)
+                +" head="+surfaceState(level,feet.above(),head));
         if(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,feet.getX(),feet.getZ())>feet.getY())throw new AssertionError("arrival is underground");
         checks.add("player arrived on an exposed native terrain surface at "+feet.toShortString());
+    }
+    private boolean clearPlayerSpace(ServerLevel level,BlockPos pos,BlockState state){
+        return state.getFluidState().isEmpty()&&state.getCollisionShape(level,pos).isEmpty()
+                &&!net.minecraft.world.entity.EntityTypes.PLAYER.isBlockDangerous(state);
+    }
+    private String surfaceState(ServerLevel level,BlockPos pos,BlockState state){
+        return state+"{fluid="+state.getFluidState()+",collisionEmpty="+state.getCollisionShape(level,pos).isEmpty()
+                +",playerDangerous="+net.minecraft.world.entity.EntityTypes.PLAYER.isBlockDangerous(state)+"}";
     }
     private void ring(ServerLevel level,BlockPos c,boolean partial){
         for(int y=-1;y<=4;y++)for(int z=-3;z<=3;z++)for(int x=-3;x<=3;x++)level.setBlock(c.offset(x,y,z),y==-1?Blocks.SEA_LANTERN.defaultBlockState():Blocks.AIR.defaultBlockState(),3);

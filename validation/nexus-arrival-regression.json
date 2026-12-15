@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "profile_id": 12,
+  "seed": 22965963841633458,
+  "definition_count": 161,
+  "ticks": 1,
+  "future_done": true,
+  "error": "",
+  "atlas_version": 2,
+  "atlas_anchor_x": 47,
+  "atlas_anchor_z": 74,
+  "atlas_anchor_y": 112,
+  "atlas_hill_density_at_anchor": 0.04915832098765449,
+  "vanilla_stone_full_collision": true,
+  "vanilla_sandstone_full_collision": true,
+  "vanilla_stone_collision_bounds": "AABB[0.0, 0.0, 0.0] -> [1.0, 1.0, 1.0]",
+  "landing_x": 47,
+  "landing_y": 258,
+  "landing_z": 74,
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b"
+}

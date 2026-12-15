@@ -1,0 +1,28 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/nexus_key",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:nexus_key"
+    },
+    "title": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.nexus_first_entry.title"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.nexus_first_entry.description"
+    },
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "entered_nexus": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "entered_nexus"
+    ]
+  ]
+}

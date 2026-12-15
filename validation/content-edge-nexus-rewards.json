@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "error": "",
+  "checks": [
+    "old compiled definitions repair only loot/entity/0..7, retain keys and native codec validity",
+    "128 vanilla zombie controls and 5000 special-table rolls preserve original drops and unstackable artifact books across copy, split, template and save codec",
+    "native summon path creates every Mob catalog variant except mannequin corpse; all 13 regular variants are reachable",
+    "native loot codec and roll preserve the base item and create localized count-one action artifacts",
+    "use and attack callbacks run restored programs, preserve PASS priority, and enforce cooldowns",
+    "legacy artifact refresh and native save roundtrip preserve names, enchantments, custom data, lore and stack count"
+  ],
+  "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b",
+  "world_and_ledger_saved": true
+}

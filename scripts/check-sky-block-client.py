@@ -117,7 +117,8 @@ elif NVIDIUM:
     REPORT = ROOT / "validation/sky-block-client-nvidium.json"
 elif SODIUM:
     REPORT = ROOT / "validation/sky-block-client-sodium.json"
-PRESERVED_FRAMES = {"day-pack.png", "sky-reference-end.png"}
+PRESERVED_FRAMES = {"day-native.png", "day-pack.png", "night-native.png",
+                    "sky-reference-day.png", "sky-reference-night.png", "sky-reference-end.png"}
 if CLOUDS_TEST:
     PRESERVED_FRAMES.update({"day-native.png", "night-native.png", "night-pack.png",
                              "sky-reference-day.png", "sky-reference-night.png"})
@@ -367,7 +368,10 @@ try:
 
     day_point = scene_point(6.5, 283.5, 13.0)
     night_point = scene_point(8.5, 283.5, 13.0)
-    ordinary_point = scene_point(10.5, 283.5, 13.0)
+    current_sky_point = scene_point(10.5, 283.5, 13.0)
+    # This point projects between the day/night lower panels without grazing
+    # either panel edge; the dirt backing row is present at x=7,z=15.
+    ordinary_point = scene_point(7.25, 278.5, 15.0)
     # Keep the ray left of the lower day panel at x=6 while sampling the exposed back dirt row.
     terrain_point = scene_point(4.5, 278.5, 15.0)
     # A 60x64 interior crop covers most of each visible panel front face.
@@ -383,6 +387,12 @@ try:
             panel_crop("night-pack.png", day_point), panel_crop("sky-reference-day.png", day_point)),
         "night_block_at_18000_vs_native_18000": rgb_delta(
             panel_crop("night-pack.png", night_point), panel_crop("sky-reference-night.png", night_point)),
+    }
+    current_sky_clock_match = {
+        "current_block_at_06000_vs_native_06000": rgb_delta(
+            panel_crop("day-pack.png", current_sky_point), panel_crop("sky-reference-day.png", current_sky_point)),
+        "current_block_at_18000_vs_native_18000": rgb_delta(
+            panel_crop("night-pack.png", current_sky_point), panel_crop("sky-reference-night.png", current_sky_point)),
     }
     day_pack = rgb("day-pack.png")
     night_pack = rgb("night-pack.png")
@@ -445,15 +455,29 @@ try:
         nether_night_clock_stability = rgb_delta(
             world_crop("nether-day.png", nether_night_point, 30, 32),
             world_crop("nether-night.png", nether_night_point, 30, 32))
+    if not CLOUDS_TEST:
+        nether_current_point = (10.5, 100.5, 13.0)
+        nether_current_clock_match = {
+            "current_block_in_nether_at_overworld_06000": rgb_delta(
+                world_crop("nether-day.png", nether_current_point, 30, 32),
+                world_crop("sky-reference-day.png", current_sky_point, 30, 32)),
+            "current_block_in_nether_at_overworld_18000": rgb_delta(
+                world_crop("nether-night.png", nether_current_point, 30, 32),
+                world_crop("sky-reference-night.png", current_sky_point, 30, 32)),
+        }
+    else:
+        nether_current_clock_match = None
     client["captured_frame_count"] = len(all_capture_files)
     client["captures"] = [name for name in client["captures"] if name in PRESERVED_FRAMES]
     if "client" in server_result:
         server_result["client"] = client
     result = {
         "passed": all(value < panel_match_limit for value in panel_clock_match.values())
+                   and all(value < panel_match_limit for value in current_sky_clock_match.values())
                    and (CLOUDS_TEST or nether_night_day_clock_match < 5)
                    and (CLOUDS_TEST or nether_night_night_clock_match < 5)
                    and (CLOUDS_TEST or nether_night_clock_stability < 2)
+                   and (CLOUDS_TEST or all(value < 5 for value in nether_current_clock_match.values()))
                    and all(value < 1 for value in ordinary.values())
                    and all(value < orbit_match_limit for value in orbit_stability.values())
                    and (CLOUDS_TEST or star_signal_matches) and end_panels_match
@@ -466,6 +490,7 @@ try:
         "server_fixture": server_result,
         "private_client": client,
         "panel_native_opposite_clock_mean_rgb_delta": panel_clock_match,
+        "current_sky_native_clock_mean_rgb_delta": current_sky_clock_match,
         "ordinary_scene_reference_vs_pack_mean_rgb_delta": ordinary,
         "same_direction_orbit_return_panel_mean_rgb_delta": orbit_stability,
         "night_block_local_star_contrast_pixels": star_count,
@@ -482,6 +507,7 @@ try:
         "nether_night_block_6000_vs_native_night_mean_rgb_delta": nether_night_day_clock_match,
         "nether_night_block_18000_vs_native_night_mean_rgb_delta": nether_night_night_clock_match,
         "nether_night_block_6000_vs_18000_mean_rgb_delta": nether_night_clock_stability,
+        "current_sky_in_nether_tracks_overworld_clock_mean_rgb_delta": nether_current_clock_match,
         "night_block_star_crop": "60x64 projected front-face interior; 3x3 local-median contrast at day clock",
         "terrain_crop_world_position": {"x": terrain_point[0], "y": terrain_point[1], "z": terrain_point[2],
                                         "description": "exposed back dirt row, clear of lower sky panels"},
@@ -550,6 +576,8 @@ finally:
             print(f"sky block fixture failure report: {FAILURE_REPORT}", file=sys.stderr)
         except Exception as report_error:
             print(f"failed to preserve sky fixture diagnostics: {report_error}", file=sys.stderr)
+    else:
+        FAILURE_REPORT.unlink(missing_ok=True)
     MAIN.write_bytes(original_mod)
     for name in all_capture_files:
         generated_frame = (client_game / "screenshots" / name).resolve()

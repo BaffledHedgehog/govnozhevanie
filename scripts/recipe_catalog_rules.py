@@ -33,6 +33,7 @@ PARENTS = {
     "miner_core": "mechanism_heart",
     "living_drill": "living_serenotenous_crystal",
     "phantom_miner_core": "miner_core",
+    "sky_block": "material_day_sky_block",
     "cartographic_scanner": "mechanism_heart",
     "voltmeter": "mechanism_heart",
     "laser_exchanger": "mechanism_heart",

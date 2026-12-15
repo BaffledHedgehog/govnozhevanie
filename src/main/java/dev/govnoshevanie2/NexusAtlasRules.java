@@ -15,7 +15,7 @@ public final class NexusAtlasRules {
             List<NexusTerrainRules.Spec> landforms,List<Cave> caves){
         public Spec{
             landforms=List.copyOf(landforms);caves=List.copyOf(caves);
-            if((version!=1&&version!=2)||height<128||height>4064||landforms.size()<2||landforms.size()>100||caves.size()<2||caves.size()>30
+            if((version<1||version>3)||height<128||height>4064||landforms.size()<2||landforms.size()>100||caves.size()<2||caves.size()>30
                     ||!Double.isFinite(biomeScale)||biomeScale<96||biomeScale>4096
                     ||!Double.isFinite(tiltX)||!Double.isFinite(tiltZ)||Math.abs(tiltX)>.5||Math.abs(tiltZ)>.5
                     ||!Double.isFinite(anomalyScale)||anomalyScale<256||anomalyScale>8192
@@ -31,7 +31,15 @@ public final class NexusAtlasRules {
         private int index(int x,int z){return (int)Math.floorMod(NexusTerrainRules.mix(seed+x*0x632be59bd9b4e019L+z*0x9e3779b97f4a7c15L),biomeCount());}
         public int surfaceBiome(int x,int z){return index((int)Math.floor(gridX(x,z)+.5),(int)Math.floor(gridZ(x,z)+.5));}
         public int biome(int x,int y,int z){int at=surfaceBiome(x,z),layer=nearestLayer(y);
-            if(y<caveRoof()&&y>minY+8)at=(at+caves.get(layer).biomeOffset())%biomeCount();return at;}
+            if(y>=caveRoof()||y<=minY+8)return at;
+            if(version<=2)return (at+caves.get(layer).biomeOffset())%biomeCount();
+            // Cave palettes belong around real warped caverns, not every solid
+            // block between two globally horizontal height thresholds.
+            int selected=layer;double strongest=caveVoid(layer,x,y,z);
+            for(int i=Math.max(0,layer-1);i<=Math.min(caves.size()-1,layer+1);i++){
+                double value=caveVoid(i,x,y,z);if(value>strongest){strongest=value;selected=i;}
+            }
+            return strongest>-.30?(at+caves.get(selected).biomeOffset())%biomeCount():at;}
         public double caveRoof(){return minY+height*(version==1&&!fork?.43:.66);}
         public int nearestLayer(double y){int lo=0,hi=caves.size()-1;
             while(lo<hi){int m=(lo+hi)/2;if(caves.get(m).center()<y)lo=m+1;else hi=m;}
@@ -120,6 +128,7 @@ public final class NexusAtlasRules {
         public double caveVoid(int layer,int x,int y,int z){
             var c=caves.get(layer);double scale=40+unit(c.seed())*90;
             double u=x/scale,v=z/scale,p=phase(c.seed());
+            if(version>=3)return volumetricCave(layer,x,y,z);
             double vertical=(c.radius()-Math.abs(y-caveCenterY(layer,x,z)))/12.;
             if(vertical<-.7)return vertical;
             double pattern=switch(c.style()){
@@ -136,17 +145,50 @@ public final class NexusAtlasRules {
             double pillars=Math.hypot(periodic(x+Math.sin(y/17.)*3,scale),periodic(z+Math.cos(y/19.)*3,scale));
             return Math.min(vertical,Math.min(pattern,(pillars-4)/12.));
         }
+        /** A height domain selects a 3-D cave network, never an extruded air sheet. */
+        private double volumetricCave(int layer,int x,int y,int z){
+            var c=caves.get(layer);
+            double scale=22+unit(c.seed())*46;
+            double u=x/scale,v=y/scale,w=z/scale,p=phase(c.seed());
+            double n=NexusTerrainRules.noise(c.seed()+41,u*.7,v*.7,w*.7);
+            double a=u+Math.sin(v*.71+p)*.7+n*.6;
+            double b=v+Math.sin(w*.83-p)*.6+n*.5;
+            double d=w+Math.sin(u*.77+p)*.7-n*.5;
+            double gyroid=Math.sin(a)*Math.cos(b)+Math.sin(b)*Math.cos(d)+Math.sin(d)*Math.cos(a);
+            double field=switch(c.style()){
+                case 0->.31-Math.abs(gyroid); // branching, twisting galleries
+                case 1->.42-Math.hypot(Math.sin(a),Math.sin(b));
+                case 2->n-.43; // irregular connected chambers
+                case 3->.20-Math.abs(Math.cos(a)+Math.sin(b)*Math.cos(d));
+                case 4->.48-Math.hypot(Math.sin(a+b*.47),Math.sin(d-b*.61));
+                case 5->.38-Math.abs(Math.cos(a)+Math.cos(b)+Math.cos(d));
+                case 6->.44-Math.hypot(Math.sin(b+d*.41),Math.sin(a-d*.37));
+                default->.28-Math.abs(gyroid+n*.9);
+            };
+            // Broad, warped envelopes taper the network; their floors do not
+            // themselves carve air. Even 30 domains retain solid separators.
+            double spacing=(caveRoof()-minY-24)/caves.size();
+            double reach=Math.min(52,spacing*.72);
+            double envelope=(reach-Math.abs(y-caveCenterY(layer,x,z)))/reach;
+            return Math.min(field,envelope*.8-.08);
+        }
         double caveCenterY(int layer,int x,int z){
             var c=caves.get(layer);double scale=40+unit(c.seed())*90;
             double u=x/scale,v=z/scale,p=phase(c.seed());
             // Version 2 offsets the cave center by up to two radii to avoid horizontal pancakes.
-            double warp=version==1
+            double warp=version>=3
+                ?Math.min(52,(caveRoof()-minY-24)/caves.size()*.55)
+                    *(Math.sin(u*.7+p)*Math.cos(v*.8-p)*.65+NexusTerrainRules.noise(c.seed()+1,u*.6,0,v*.6)*.6)
+                :version==1
                 ?Math.sin(u*.7+p)*Math.cos(v*.8-p)*c.radius()*.35
                 :c.radius()*(Math.sin(u*.7+p)*Math.cos(v*.8-p)*1.25
                     +NexusTerrainRules.noise(c.seed()+1,u*.35,0,v*.35)*.75);
             return c.center()+warp;
         }
         public double strataCoordinate(int x,int y,int z){return y+x*tiltX+z*tiltZ+7*Math.sin(x/173.+phase(seed))*Math.cos(z/211.);}
+        public boolean supportedSurfaceWater(int x,int z,int sea){
+            return sea>minY+8&&landforms.get(surfaceBiome(x,z)).flooded()&&density(x,sea-8,z)>0;
+        }
     }
     public static Spec create(long seed,int minY,int height,List<String> templates){
         boolean fork=overworldFork(seed);var r=new SplittableRandom(seed^0x4e585f41544c4153L);
@@ -159,7 +201,7 @@ public final class NexusAtlasRules {
         var caves=new ArrayList<Cave>();
         for(int i=0;i<layers;i++)caves.add(new Cave(minY+14+step*(i+.5),Math.max(2,step*r.nextDouble(.12,.26)),
             Math.floorMod(i+(int)seed,8),r.nextLong(),1+r.nextInt(templates.size()-1)));
-        return new Spec(2,seed,minY,height,fork,Math.exp(r.nextDouble(Math.log(128),Math.log(3072))),
+        return new Spec(3,seed,minY,height,fork,Math.exp(r.nextDouble(Math.log(128),Math.log(3072))),
             r.nextDouble(-.18,.18),r.nextDouble(-.18,.18),Math.exp(r.nextDouble(Math.log(512),Math.log(4096))),r.nextDouble(.06,.22),forms,caves);
     }
     private static double phase(long seed){return unit(seed)*Math.PI*2;}

@@ -7,15 +7,12 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.level.ServerLevelAccessor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-/** Keep native collision/fluid placement and light checks; allow the generated solid surface palette. */
+/** Nexus selects its ecology; native position/collision checks still run separately. */
 @Mixin(SpawnPlacements.class)
 public abstract class NexusSpawnMixin {
     @ModifyReturnValue(method="checkSpawnRules",at=@At("RETURN"))
     private static <T extends Entity> boolean nexus$surface(boolean original,EntityType<T> type,ServerLevelAccessor level,EntitySpawnReason reason,BlockPos pos,RandomSource random){
-        if(original||reason!=EntitySpawnReason.NATURAL||!NexusProfile.isNexus(level.getLevel().dimension()))return original;
-        if(!SpawnPlacements.isSpawnPositionOk(type,level,pos))return false;
-        if(type.getCategory()==MobCategory.MONSTER)return level.getRawBrightness(pos,0)<=random.nextInt(8);
-        if(type.getCategory()==MobCategory.CREATURE)return level.getRawBrightness(pos,0)>=4;
-        return false;
+        if(reason==EntitySpawnReason.NATURAL&&NexusProfile.isNexus(level.getLevel().dimension()))return true;
+        return original;
     }
 }

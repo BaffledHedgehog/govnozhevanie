@@ -196,11 +196,13 @@ public final class Content {
     public static final Block END_SKY_BLOCK = block("end_sky_block", Blocks.DIRT, p -> new TexturedBlock(p.strength(0).sound(SoundType.STONE), "end_sky_block"));
     public static final Block DAY_SKY_BLOCK = block("day_sky_block", Blocks.DIRT, p -> new TexturedBlock(p.strength(0).sound(SoundType.STONE), "day_sky_block"));
     public static final Block NIGHT_SKY_BLOCK = block("night_sky_block", Blocks.DIRT, p -> new TexturedBlock(p.strength(0).sound(SoundType.STONE), "night_sky_block"));
+    public static final Block SKY_BLOCK = block("sky_block", Blocks.DIRT, p -> new TexturedBlock(p.strength(0).sound(SoundType.STONE), "sky_block"));
     public static final Item SUN_BLOCK_ITEM = blockItem("sun_block", SUN_BLOCK);
     public static final Item MOON_BLOCK_ITEM = blockItem("moon_block", MOON_BLOCK);
     public static final Item END_SKY_BLOCK_ITEM = blockItem("end_sky_block", END_SKY_BLOCK);
     public static final Item DAY_SKY_BLOCK_ITEM = blockItem("day_sky_block", DAY_SKY_BLOCK);
     public static final Item NIGHT_SKY_BLOCK_ITEM = blockItem("night_sky_block", NIGHT_SKY_BLOCK);
+    public static final Item SKY_BLOCK_ITEM = blockItem("sky_block", SKY_BLOCK);
     public static final Item AIR_BLOCK_ITEM = item("air_block", AirBlockItem::new);
     public static final Item PHANTOM_PICKAXE = item("phantom_pickaxe", p -> new PhantomPickaxeItem(withDescriptions(p,
             "item.govnoshevanie2.phantom_pickaxe.description", "item.govnoshevanie2.phantom_pickaxe.description.2",
@@ -360,7 +362,12 @@ public final class Content {
         summonMob("player_corpse", EntityTypes.MANNEQUIN, PlayerCorpses::prepareSummon);
         summonMob("phantom_dragon", EntityTypes.ENDER_DRAGON, EndDragonMechanics::preparePhantomSummon);
         summonMob("dragon_endermite", EntityTypes.ENDERMITE, EndDragonMechanics::prepareMiteSummon);
+        summonMob("nexus_special_1", level -> NexusSpecialMobs.type(level, 1),
+                (level, data) -> NexusSpecialMobs.prepare(data, 1));
+        summonMob("nexus_special_2", level -> NexusSpecialMobs.type(level, 2),
+                (level, data) -> NexusSpecialMobs.prepare(data, 2));
         MobSummons.initialize();
+        NexusEcology.initialize();
         TelescopeVision.initialize();
         PhantomPearls.initialize();
         VanillaItemHints.register(Items.CRAFTER, "item.minecraft.crafter.description", "item.minecraft.crafter.description.2");
@@ -396,6 +403,10 @@ public final class Content {
         return properties.component(DataComponents.LORE, new ItemLore(lore));
     }
     public static void summonMob(String name, EntityType<?> type, Consumer<CompoundTag> prepare) {
+        MobSummons.register(name, type, prepare);
+    }
+    public static void summonMob(String name, Function<net.minecraft.server.level.ServerLevel, EntityType<?>> type,
+                                 java.util.function.BiConsumer<net.minecraft.server.level.ServerLevel, CompoundTag> prepare) {
         MobSummons.register(name, type, prepare);
     }
     public static SoundEvent sound(String path) {

@@ -40,9 +40,11 @@ final class NexusCompiler {
         var access=c.batch.finish();
         for(var e:c.definitions){var j=e.getAsJsonObject();if(j.get("registry").getAsString().equals("govnoshevanie2:enchantment_program"))
             NexusPrograms.install(server,Identifier.parse(j.get("id").getAsString()),NexusPrograms.decode(j.get("value")));}
+        NexusItemActions.restore(server,c.definitions);
         return new Result(access,c.definitions);
     }
     RegistryAccess access(){return batch.provisionalAccess();}
+    JsonArray definitionView(){return definitions;}
     static Optional<NexusTerrainRules.Spec> savedTerrain(JsonArray definitions){
         var atlas=savedAtlas(definitions);if(atlas.isPresent())return Optional.of(atlas.get().anchor());
         for(var e:definitions){var j=e.getAsJsonObject();if(j.get("registry").getAsString().equals(Registries.NOISE_SETTINGS.identifier().toString())){
@@ -89,6 +91,7 @@ final class NexusCompiler {
         batch.original(Registries.ENCHANTMENT).getTags().filter(tag->tag.contains(original)).forEach(tag->batch.addTag(Registries.ENCHANTMENT,tag.key(),List.of(generated)));
     }
     void program(Identifier id,JsonObject json){NexusPrograms.decode(json);definitions.add(object("registry","govnoshevanie2:enchantment_program","id",id.toString(),"value",json));}
+    void actionDefinition(JsonObject definition){definitions.add(definition.deepCopy());}
     private void biome(Identifier id,JsonObject json,Identifier source){
         var original=batch.original(Registries.BIOME).get(source).orElseThrow();
         var generated=add(Registries.BIOME,Biome.DIRECT_CODEC,id,json);
@@ -223,7 +226,7 @@ final class NexusCompiler {
         if(modern){
             for(int i=0;i<biomes.size();i++){
                 var rocks=new JsonArray();for(var rock:NexusBiomeStyles.geology(p.seed(),i,fork))rocks.add(block(rock.getBlock()));
-                var strata=object("type",Govnoshevanie2.id("nexus_strata").toString(),"seed",atlas.landforms().get(i).seed(),
+                var strata=object("type",Govnoshevanie2.id("nexus_strata").toString(),"version",2,"seed",atlas.landforms().get(i).seed(),
                     "tilt_x",atlas.tiltX(),"tilt_z",atlas.tiltZ(),"width",6+i%23,"palette",rocks);
                 rules.add(object("type","minecraft:condition","if_true",object("type","minecraft:biome","biome_is",array(biomes.get(i).toString())),
                     "then_run",object("type","minecraft:sequence","sequence",array(NexusBiomeStyles.surfaceRule(biomeTemplates.get(i),p.seed(),i,fork),strata))));
@@ -231,7 +234,7 @@ final class NexusCompiler {
             var palette=new JsonArray();
             var rock=fork?List.of(Blocks.STONE,Blocks.ANDESITE,Blocks.GRANITE,Blocks.DIORITE,Blocks.TUFF,Blocks.DEEPSLATE,Blocks.CALCITE):solids;
             for(int i=0;i<Math.min(12,rock.size());i++)palette.add(block(rock.get(Math.floorMod(i+(int)p.seed(),rock.size()))));
-            rules.add(object("type",Govnoshevanie2.id("nexus_strata").toString(),"seed",p.seed(),"tilt_x",atlas.tiltX(),"tilt_z",atlas.tiltZ(),"width",r.nextInt(6,33),"palette",palette));
+            rules.add(object("type",Govnoshevanie2.id("nexus_strata").toString(),"version",2,"seed",p.seed(),"tilt_x",atlas.tiltX(),"tilt_z",atlas.tiltZ(),"width",r.nextInt(6,33),"palette",palette));
         }else for(var biome:biomes)rules.add(object("type","minecraft:condition","if_true",object("type","minecraft:biome","biome_is",array(biome.toString())),
                 "then_run",object("type","minecraft:condition","if_true",object("type","minecraft:stone_depth","offset",0,"add_surface_depth",false,"secondary_depth_range",0,"surface_type","floor"),
                 "then_run",object("type","minecraft:block","result_state",block(randomBlock())))));
@@ -347,6 +350,7 @@ final class NexusCompiler {
                 Map.entry("worldgen/feature",Feature.DIRECT_CODEC),Map.entry("worldgen/placed_feature",PlacedFeature.DIRECT_CODEC),Map.entry("worldgen/biome",Biome.DIRECT_CODEC),
                 Map.entry("worldgen/noise_settings",NoiseGeneratorSettings.DIRECT_CODEC),Map.entry("worldgen/structure",Structure.DIRECT_CODEC),Map.entry("worldgen/structure_set",StructureSet.DIRECT_CODEC),Map.entry("dimension_type",DimensionType.DIRECT_CODEC));
         for(var e:saved){var j=e.getAsJsonObject();var registry=Identifier.parse(j.get("registry").getAsString());var codec=codecs.get(registry.getPath());
+            if(registry.equals(Govnoshevanie2.id("nexus_item_action"))){actionDefinition(j);continue;}
             if(registry.equals(Govnoshevanie2.id("enchantment_program"))){program(Identifier.parse(j.get("id").getAsString()),j.getAsJsonObject("value"));continue;}
             if(registry.equals(Govnoshevanie2.id("template"))){template(Identifier.parse(j.get("id").getAsString()),NexusTemplates.decode(j.get("value").getAsString()));continue;}
             if(registry.equals(Registries.LOOT_TABLE.identifier()))sealEnchantments();

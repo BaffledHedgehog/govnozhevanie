@@ -1,6 +1,7 @@
 package dev.govnoshevanie2.mixin;
 
 import dev.govnoshevanie2.StackAndStairs;
+import dev.govnoshevanie2.NexusArtifacts;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.PatchedDataComponentMap;
@@ -34,6 +35,7 @@ abstract class StackSizeComponentWireMixin {
             at = @At("HEAD"), argsOnly = true)
     private DataComponentPatch govnoshevanie2$preserveStackLimit(DataComponentPatch patch) {
         var stack = (ItemStack) (Object) this;
+        if(StackAndStairs.overridesStackSize64(stack.typeHolder())&&NexusArtifacts.isArtifact(stack))return patch;
         return StackAndStairs.explicitStackSize64Patch(stack.typeHolder(), patch);
     }
 

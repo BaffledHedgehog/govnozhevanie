@@ -40,6 +40,7 @@ void main() {
     bool daySkyMarker = all(lessThanEqual(abs(materialMarker - ivec3(231, 17, 193)), ivec3(1)));
     bool nightSkyMarker = all(lessThanEqual(abs(materialMarker - ivec3(17, 231, 193)), ivec3(1)));
     bool endSkyMarker = all(lessThanEqual(abs(materialMarker - ivec3(193, 17, 231)), ivec3(1)));
+    bool currentSkyMarker = all(lessThanEqual(abs(materialMarker - ivec3(227, 17, 193)), ivec3(1)));
     vec4 color = texel * vertexColor;
     #ifndef OIT_ALPHA_ONLY
     color = mix(FogColor * vec4(1, 1, 1, color.a), color, chunkVisibility);
@@ -59,5 +60,6 @@ void main() {
     if (daySkyMarker) fragColor = vec4(229.0 / 255.0, faceUv, 253.0 / 255.0);
     else if (nightSkyMarker) fragColor = vec4(230.0 / 255.0, faceUv, 253.0 / 255.0);
     else if (endSkyMarker) fragColor = vec4(228.0 / 255.0, faceUv, 253.0 / 255.0);
+    else if (currentSkyMarker) fragColor = vec4(227.0 / 255.0, faceUv, 253.0 / 255.0);
     #endif
 }

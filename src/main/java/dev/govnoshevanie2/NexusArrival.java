@@ -24,7 +24,7 @@ final class NexusArrival {
     }
     static CompletableFuture<BlockPos> find(ServerLevel level,NexusProfile profile,Optional<NexusTerrainRules.Spec> terrain,BlockPos saved,boolean legacyPad){
         if(saved!=null){var chunk=level.getChunkSource().getChunkNow(saved.getX()>>4,saved.getZ()>>4);
-            if(chunk!=null&&safeFloor(chunk.getBlockState(saved.below()))&&chunk.getBlockState(saved).isAir()&&chunk.getBlockState(saved.above()).isAir()
+            if(chunk!=null&&safeFloor(chunk.getBlockState(saved.below()))&&clearSpace(chunk,saved)&&clearSpace(chunk,saved.above())
                     &&chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,saved.getX()&15,saved.getZ()&15)<=saved.getY())return CompletableFuture.completedFuture(saved);}
         var search=new Search(level,profile,terrain,saved,legacyPad);ACTIVE.add(search);search.next();return search.result;
     }
@@ -71,9 +71,11 @@ final class NexusArrival {
                 int top=Math.min(level.getMaxY()-3,chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z)+2);
                 for(int y=top;y>level.getMinY();y--){
                     pos.set(wx,y,wz);var floor=chunk.getBlockState(pos);
-                    if(floor.isAir()||floor.is(net.minecraft.tags.BlockTags.LEAVES))continue;
+                    // Thin snow, grass and flowers do not obstruct a player's body.
+                    // Looking at the first non-air block rejected every snowy column.
+                    if(floor.isAir()||floor.is(net.minecraft.tags.BlockTags.LEAVES)||clearSpace(chunk,pos))continue;
                     if(ignorePad&&Math.abs(wx-oldPad.getX())<=2&&Math.abs(wz-oldPad.getZ())<=2&&y==oldPad.getY()-1&&floor.is(Blocks.OBSIDIAN))continue;
-                    if(!safeFloor(floor)||!chunk.getBlockState(pos.above()).isAir()||!chunk.getBlockState(pos.above(2)).isAir())break;
+                    if(!safeFloor(floor)||!clearSpace(chunk,pos.above())||!clearSpace(chunk,pos.above(2)))break;
                     double distance=(wx-centerX)*(double)(wx-centerX)+(wz-centerZ)*(double)(wz-centerZ);
                     if(distance<score){score=distance;best=pos.above().immutable();}break;
                 }
@@ -112,5 +114,10 @@ final class NexusArrival {
         return state.getFluidState().isEmpty()&&state.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE,BlockPos.ZERO)
                 &&!EntityTypes.PLAYER.isBlockDangerous(state)&&!state.is(Blocks.MAGMA_BLOCK)&&!state.is(Blocks.POWDER_SNOW)
                 &&!state.is(Blocks.END_PORTAL)&&!state.is(Blocks.END_GATEWAY)&&!state.is(Blocks.END_PORTAL_FRAME)&&!state.is(Content.NEXUS_PORTAL_FRAME);
+    }
+    private static boolean clearSpace(net.minecraft.world.level.BlockGetter blocks,BlockPos pos){
+        var state=blocks.getBlockState(pos);
+        return state.getFluidState().isEmpty()&&!EntityTypes.PLAYER.isBlockDangerous(state)
+            &&state.getCollisionShape(blocks,pos).isEmpty();
     }
 }

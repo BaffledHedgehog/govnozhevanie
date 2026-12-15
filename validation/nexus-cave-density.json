@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "scope": "pure density and geology rules before native chunk generation or features",
+  "atlas_version": 3,
+  "density_profiles": 64,
+  "height_bands": 3328,
+  "cave_cut_air_slab_profiles": 0,
+  "maximum_cave_cut_air_band_run": 0,
+  "volumetric_samples": 737280,
+  "open_fraction_rounded": 0.165,
+  "largest_horizontal_cave_cut_fraction_rounded": 0.516,
+  "bounded_nearest_layer_selection_matches_all_domains": true,
+  "geology_styles": 8,
+  "source_sha256": {
+    "NexusAtlasRules.java": "a087f6a6dc5e9c2509c4ad9591d44394dadb09ebbcf85bcbf65508e43c01535d",
+    "NexusGeologyRules.java": "757b4f959a7329fa1dde3acc09a8367576218f1cb61d21edc487766a88a02d8d"
+  },
+  "cross_section": "nexus-cave-density-comparison.png"
+}

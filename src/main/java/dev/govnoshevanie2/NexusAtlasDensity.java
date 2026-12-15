@@ -15,7 +15,7 @@ public record NexusAtlasDensity(NexusAtlasRules.Spec spec) implements DensityFun
         Codec.intRange(1,99).fieldOf("biome_offset").forGetter(NexusAtlasRules.Cave::biomeOffset)
     ).apply(i,NexusAtlasRules.Cave::new));
     public static final MapCodec<NexusAtlasRules.Spec> SPEC=RecordCodecBuilder.mapCodec(i->i.group(
-        Codec.intRange(1,2).fieldOf("version").forGetter(NexusAtlasRules.Spec::version),
+        Codec.intRange(1,3).fieldOf("version").forGetter(NexusAtlasRules.Spec::version),
         Codec.LONG.fieldOf("seed").forGetter(NexusAtlasRules.Spec::seed),
         Codec.INT.fieldOf("min_y").forGetter(NexusAtlasRules.Spec::minY),
         Codec.intRange(128,4064).fieldOf("height").forGetter(NexusAtlasRules.Spec::height),

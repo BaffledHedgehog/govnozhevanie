@@ -22,6 +22,9 @@ public final class GenerationRulesTest {
         NexusTerrainRulesTest.run();
         NexusProjectGeometryRulesTest.run();
         NexusAtlasRulesTest.run();
+        NexusGeologyRulesTest.run();
+        NexusSpecialMobsRulesTest.run();
+        NexusEcologyRulesTest.run();
         int plans = 0;
         for (long seed = -10; seed <= 10; seed++) {
             for (int cx = -48; cx <= 48; cx++) for (int cz = -48; cz <= 48; cz++) {

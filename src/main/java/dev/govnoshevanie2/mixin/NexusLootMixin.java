@@ -21,8 +21,8 @@ public final class NexusLootMixin {
         @ModifyReturnValue(method="getLootTable",at=@At("RETURN"))
         private java.util.Optional<ResourceKey<LootTable>> nexus$loot(java.util.Optional<ResourceKey<LootTable>> original){
             var self=(LivingEntity)(Object)this;
-            if(original.isEmpty()||!original.get().identifier().getNamespace().equals("minecraft")||!(self.level() instanceof ServerLevel level)||NexusWorlds.profile(level)==null)return original;
-            return java.util.Optional.ofNullable(NexusLoot.table(level,self.blockPosition(),true)).or(()->original);
+            if(!(self.level() instanceof ServerLevel level))return original;
+            return NexusLoot.entityTable(NexusWorlds.profile(level),self.blockPosition(),self,original);
         }
     }
 }

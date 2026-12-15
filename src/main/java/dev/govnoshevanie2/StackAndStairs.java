@@ -63,8 +63,10 @@ public final class StackAndStairs {
 
     /** Makes custom stack limits explicit in wire templates, whose vanilla client item defaults may differ. */
     public static DataComponentPatch explicitStackSize64Patch(Holder<Item> item, DataComponentPatch patch) {
-        if (!overridesStackSize64(item)
-                || Integer.valueOf(STACK_SIZE).equals(patch.get(DataComponentMap.EMPTY, DataComponents.MAX_STACK_SIZE))) {
+        if(!overridesStackSize64(item))return patch;
+        var data=patch.get(DataComponentMap.EMPTY,DataComponents.CUSTOM_DATA);
+        if(data!=null&&data.copyTag().contains("gv2_nexus_artifact"))return patch;
+        if (Integer.valueOf(STACK_SIZE).equals(patch.get(DataComponentMap.EMPTY, DataComponents.MAX_STACK_SIZE))) {
             return patch;
         }
 

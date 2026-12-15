@@ -1,0 +1,89 @@
+{
+  "overall": "IMPLEMENTED_CHANGES_VERIFIED",
+  "artifact": {
+    "path": "build/libs/govnoshevanie2-0.1.0.jar",
+    "sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b",
+    "offline_build": "PASS"
+  },
+  "completed": [
+    {
+      "check": "gpu_shader_regression",
+      "status": "PASS",
+      "evidence": "Parent-run scripts/check-shaders.py: 66 variants and 821 laser reads; no separate report file was produced.",
+      "shader_sources_sha256": "b45e60d6299e8e6a506b5eae3847f9d7451a1a63f3298f31c3c7e72d9ff658a8"
+    },
+    {
+      "check": "saved_profile_arrival_regression",
+      "status": "PASS",
+      "report": "validation/nexus-arrival-regression.json",
+      "summary": "Saved profile 12, Atlas v2, 161 definitions; found landing (47,258,74) in 1 tick; world and ledger saved."
+    },
+    {
+      "check": "grim_registry_context",
+      "status": "PASS",
+      "report": "validation/nexus-grim-registry-context.json",
+      "summary": "239 server checks, 5 client checks, 8 reconfiguration-client checks; 0 ItemStack errors; Grim loaded."
+    },
+    {
+      "check": "nexus_atlas",
+      "status": "PASS",
+      "report": "validation/content-edge-nexus-atlas.json",
+      "checks": 26,
+      "summary": "Five native profiles; flooded branch uses test-only sea at selected support surface+8; 72 water blocks in16 runs all have solid support."
+    },
+    {
+      "check": "nexus_rewards",
+      "status": "PASS",
+      "report": "validation/content-edge-nexus-rewards.json",
+      "checks": 6,
+      "summary": "Native loot, actions, ordinary controls, summons and legacy artifact count/components survive save-codec roundtrip."
+    },
+    {
+      "check": "sky_harvest",
+      "status": "PASS",
+      "report": "validation/content-edge-sky-harvest.json",
+      "checks": 132,
+      "failures": 0
+    },
+    {
+      "check": "orb_generator_lifecycle",
+      "status": "NOT_REPRODUCED",
+      "report": "validation/orb-generator-lifecycle.json"
+    },
+    {
+      "check": "sodium_sky",
+      "status": "PASS",
+      "report": "validation/sky-block-client-sodium.json",
+      "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b"
+    },
+    {
+      "check": "sodium_atlas_gallery",
+      "status": "PASS",
+      "report": "validation/nexus-atlas-client-sodium.json",
+      "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b"
+    },
+    {
+      "check": "sodium_portal_chain",
+      "status": "PASS",
+      "report": "validation/nexus-client-sodium.json",
+      "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b"
+    },
+    {
+      "check": "nexus_persistence",
+      "status": "PASS",
+      "report": "validation/nexus-persistence.json",
+      "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b"
+    },
+    {
+      "check": "portal_monochrome",
+      "status": "PASS",
+      "report": "validation/nexus-portal-monochrome.json",
+      "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b"
+    }
+  ],
+  "pending": [
+    "Optional Voxy compatibility client module and actual LOD verification: authorized by user, in development",
+    "Non-mob entity spawn rules await user selection; complete 26.3 entity list exported in docs/nexus-entity-types-26.3.md"
+  ],
+  "scope": "Verified Nexus generation, rewards, registry synchronization, portal travel and current sky block; optional Voxy compatibility is a separate follow-up under development."
+}

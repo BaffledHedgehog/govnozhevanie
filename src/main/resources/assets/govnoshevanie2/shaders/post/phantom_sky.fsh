@@ -15,6 +15,7 @@ const int CONTROL_RED = 231;
 const int DAY_SKY_RED = 229;
 const int NIGHT_SKY_RED = 230;
 const int END_SKY_RED = 228;
+const int CURRENT_SKY_RED = 227;
 const float MAX_NATIVE_CLOUD_RANGE = 2048.0; // CloudRenderer's maximum 128-chunk range.
 bool bodyDepth(float depth) { return (floatBitsToUint(depth) & 0xfffe0000u) == 0x33d60000u; }
 vec4 atlasTexel(int row, vec2 uv);
@@ -95,7 +96,8 @@ bool privateMarker(vec4 color, ivec2 pixel, ivec2 size, bool validRow) {
     // The transparent glyph's blank border retains valid native sky samples,
     // even when zoom makes the glyph cover the entire screen row.
     if (bodyDepth(depth) && bodyContribution(depth) > 2.0/255.0) return true;
-    return (tag == DAY_SKY_RED || tag == NIGHT_SKY_RED || tag == END_SKY_RED) && alphaByte(color) == 253;
+    return (tag == DAY_SKY_RED || tag == NIGHT_SKY_RED || tag == END_SKY_RED || tag == CURRENT_SKY_RED)
+            && alphaByte(color) == 253;
 }
 
 vec3 fallbackSky(float dayPhase, float elevation) {
@@ -574,6 +576,11 @@ void main() {
 
     if (tag == END_SKY_RED && alphaByte(scene) == 253) {
         fragColor = vec4(nativeEndSkyCube(pixel,size),1.0);
+        return;
+    }
+
+    if (tag == CURRENT_SKY_RED && alphaByte(scene) == 253) {
+        fragColor = vec4(nativeSkyCube(dayPhase >= 0.5,pixel,size,dayPhase),1.0);
         return;
     }
 
