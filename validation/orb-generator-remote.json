@@ -13,14 +13,14 @@
         {
           "position": [
             -591.125,
-            66.75,
-            1417.875
+            66.38081298559416,
+            1417.125
           ],
           "item": {
             "id": "govnoshevanie2:obscene_ball",
             "count": 1
           },
-          "Age": 1173,
+          "Age": 3182,
           "PickupDelay": 0,
           "Health": 5,
           "Fire": 0,
@@ -38,7 +38,7 @@
           "items": [
             {
               "id": "minecraft:spruce_planks",
-              "count": 44
+              "count": 46
             },
             {
               "id": "minecraft:spruce_planks",
@@ -46,7 +46,11 @@
             },
             {
               "id": "minecraft:spruce_planks",
-              "count": 60
+              "count": 64
+            },
+            {
+              "id": "minecraft:spruce_planks",
+              "count": 64
             }
           ],
           "nearby_blocks": {
@@ -102,11 +106,7 @@
             },
             {
               "id": "minecraft:spruce_planks",
-              "count": 64
-            },
-            {
-              "id": "minecraft:spruce_planks",
-              "count": 24
+              "count": 18
             }
           ],
           "nearby_blocks": {
@@ -715,5 +715,6 @@
       ]
     }
   },
-  "observed_at_epoch": 1797359098.8382108
+  "pause_when_empty_seconds": 1,
+  "observed_at_epoch": 1797362767.4306116
 }

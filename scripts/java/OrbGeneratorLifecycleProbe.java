@@ -75,6 +75,10 @@ public final class OrbGeneratorLifecycleProbe implements ModInitializer {
     private String setupError = "";
 
     @Override public void onInitialize() {
+        if (phase.equals("idle") || phase.equals("idle-restart")) {
+            new OrbGeneratorIdleProbe().onInitialize();
+            return;
+        }
         for (BlockPos pos : HOPPERS) {
             hoppers.put(pos, new HopperStats());
             latestHoppers.put(pos, observation(pos, false, false, false, false,

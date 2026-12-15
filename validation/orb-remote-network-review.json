@@ -1,0 +1,54 @@
+{
+  "read_only": true,
+  "current_jar": "build/libs/govnoshevanie2-0.1.0.jar",
+  "current_jar_bytes": 8366982,
+  "remote_jar": "mods/govnoshevanie2-0.1.0.jar",
+  "remote_jar_bytes": 8028580,
+  "remote_access": "SFTP read-only; only two CopperNetworks class entries extracted",
+  "class_entries": {
+    "dev/govnoshevanie2/CopperNetworks.class": {
+      "current_sha256": "b618f29d8c3649c06634c46b5a37631ce51c899f683a86518739560b0430085d",
+      "remote_sha256": "253f358e50c93896bd296e51f66b48aaacd59eda9b4771ed8744fa9c716d2ce3",
+      "raw_bytes_equal": false
+    },
+    "dev/govnoshevanie2/CopperNetworks$Network.class": {
+      "current_sha256": "bba89a58d921b9f88903545041da6a473c5919f18724186608cd15f687bad79b",
+      "remote_sha256": "8f1ef8d94e107b6c642152f2797e14c2186ec4fe494d2214b4ac1fc3fb6e2208",
+      "raw_bytes_equal": false
+    }
+  },
+  "methods": [
+    {
+      "signature": "dev.govnoshevanie2.CopperNetworks$Network(net.minecraft.server.level.ServerLevel);",
+      "same_disassembled_body": true,
+      "current_body_sha256": "0897f640c485d085e97b7bb51e7b18f81dc5ae8cf4ed68fe9d4e71179683ebee",
+      "remote_body_sha256": "0897f640c485d085e97b7bb51e7b18f81dc5ae8cf4ed68fe9d4e71179683ebee"
+    },
+    {
+      "signature": "private void refreshTickets();",
+      "same_disassembled_body": true,
+      "current_body_sha256": "5fd7cdd2a1ded0ce39136d50b064fcc44f7b5f6539b3e5fb95ce4fb605a1f5a2",
+      "remote_body_sha256": "5fd7cdd2a1ded0ce39136d50b064fcc44f7b5f6539b3e5fb95ce4fb605a1f5a2"
+    },
+    {
+      "signature": "private void processTickets();",
+      "same_disassembled_body": true,
+      "current_body_sha256": "2b16e346229588193ea48e0509ca73a07922305ad8793bbc2ca545c813e2837c",
+      "remote_body_sha256": "2b16e346229588193ea48e0509ca73a07922305ad8793bbc2ca545c813e2837c"
+    },
+    {
+      "signature": "void tick();",
+      "same_disassembled_body": true,
+      "current_body_sha256": "2355d6a0e2b08031ac11b2be329ee06675e44c45b3989abb25dbb05892021ba4",
+      "remote_body_sha256": "2355d6a0e2b08031ac11b2be329ee06675e44c45b3989abb25dbb05892021ba4"
+    },
+    {
+      "signature": "CopperNetworks.initialize()",
+      "same_disassembled_body": true,
+      "current_body_sha256": "adb4db414489a1e7c9e568ae8eb335da5fbc43c25599a1ef75a9ae981ecfe1c1",
+      "remote_body_sha256": "adb4db414489a1e7c9e568ae8eb335da5fbc43c25599a1ef75a9ae981ecfe1c1"
+    }
+  ],
+  "conclusion": "No semantic bytecode difference found in the Network startup constructor, refreshTickets, processTickets, tick, or the outer initialize event registration. The END_LEVEL_TICK registration is the same. Raw class hashes differ, so this conclusion is limited to these disassembled method bodies and does not claim whole-JAR equivalence.",
+  "server_runtime_or_remote_write_performed": false
+}

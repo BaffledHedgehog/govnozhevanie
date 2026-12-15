@@ -46,14 +46,14 @@ def compile_probe(old_jar: Path) -> Path:
     classpath = old_jar.as_posix() + ";" + args[3].strip('"')
     return namespace["compile_probe"](
         "orb_generator_lifecycle_probe",
-        [ROOT / "scripts/java/OrbGeneratorLifecycleProbe.java"],
+        [ROOT / "scripts/java" / name for name in ("OrbGeneratorLifecycleProbe.java", "OrbGeneratorIdleProbe.java", "ProbeActors.java")],
         classpath,
         "dev.govnoshevanie2.OrbGeneratorLifecycleProbe",
         "server",
     )
 
 
-def prepare(old_jar: Path, ticks: int) -> dict:
+def prepare(old_jar: Path, ticks: int, empty_server: bool = False) -> dict:
     if ticks < 1_000 or ticks > 50_000:
         fail("--ticks must be between 1000 and 50000")
     if not SERVER.is_dir() or not (SERVER / "fabric-server-launch.jar").is_file():
@@ -94,7 +94,7 @@ def prepare(old_jar: Path, ticks: int) -> dict:
     probe_jar = compile_probe(old_jar.resolve(strict=True))
     WORK.mkdir(parents=True, exist_ok=True)
     reports = {phase: str((WORK / f"{phase}.json").resolve())
-               for phase in ("seed", "observe", "verify")}
+               for phase in (("seed", "idle", "idle-restart", "verify") if empty_server else ("seed", "observe", "verify"))}
     phases = {}
     for phase in reports:
         phases[phase] = {
@@ -123,6 +123,7 @@ def prepare(old_jar: Path, ticks: int) -> dict:
         "server_mods_untouched": True,
         "server_started": False,
         "phases": phases,
+        "empty_server": empty_server,
         "operator_sequence": [
             "seed: start server with seed properties; allow 100 native warmup ticks, two native dropper dispenses, 100 normal ticks, then 12000 unforced observation ticks",
             "save and stop cleanly; allow Ledger and level saves to drain",
@@ -157,7 +158,7 @@ def run_phases(manifest: dict) -> None:
               "world_and_ledger_saved": True, "production_orb_code_changed": False,
               "source_native_chunk_count": len(chunks),
               "source_chunk_bytes_sha256": hashlib.sha256(b"".join(p.read_bytes() for p in chunks)).hexdigest()}
-    output = ROOT / "validation/orb-generator-lifecycle.json"
+    output = ROOT / ("validation/orb-generator-idle.json" if manifest.get("empty_server") else "validation/orb-generator-lifecycle.json")
     server = None
     try:
         if source.resolve() != main.resolve():
@@ -238,9 +239,10 @@ def main() -> None:
                         help="mod artifact used for both compilation and runtime; defaults to the current build")
     parser.add_argument("--ticks", type=int, default=12_000,
                         help="unforced observation ticks per seed/observe phase (1000..50000)")
+    parser.add_argument("--empty-server", action="store_true", help="include native one-second empty-server pause and resume phases")
     args = parser.parse_args()
     if args.prepare or args.run:
-        manifest = prepare(args.mod_jar.resolve(), args.ticks)
+        manifest = prepare(args.mod_jar.resolve(), args.ticks, args.empty_server)
         if args.run:
             run_phases(manifest)
         else:

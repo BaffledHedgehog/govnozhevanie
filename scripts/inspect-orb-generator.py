@@ -78,6 +78,7 @@ client=transport.connect()
 try:
     sftp=client.open_sftp()
     with sftp.open('server.properties','rb') as f:props=f.read().decode('utf8','replace')
+    report['pause_when_empty_seconds']=int(next((line.split('=',1)[1] for line in props.splitlines() if line.startswith('pause-when-empty-seconds=')),'60'))
     world=next((x.split('=',1)[1] for x in props.splitlines() if x.startswith('level-name=')),'world')
     for dimension in ('overworld',):
         base=f'{world}/dimensions/minecraft/{dimension}'

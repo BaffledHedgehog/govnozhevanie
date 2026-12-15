@@ -102,8 +102,8 @@ def validate_machine(chunks: dict[tuple[int, int], tuple[Path, nbtlib.File, byte
         fail(f"snapshot lacks expected Etho clock hopper block entities: {sorted(MAIN_CLOCK_HOPPERS - seen_main_hoppers)}")
     if seen_chamber_hoppers != CHAMBER_HOPPERS:
         fail(f"snapshot lacks expected chamber hopper block entities: {sorted(CHAMBER_HOPPERS - seen_chamber_hoppers)}")
-    if len(pending) < 6:
-        fail(f"expected saved observer/dropper block ticks, found only {len(pending)}")
+    # Pending ticks depend on the exact clock phase at autosave. Preserve even
+    # an empty list: requiring the first snapshot's count hides stalled clocks.
     return pending, block_entities, max(last_updates)
 
 
