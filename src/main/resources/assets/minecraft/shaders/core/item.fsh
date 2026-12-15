@@ -1,5 +1,6 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
+#extension GL_ARB_gpu_shader_fp64 : enable
 
 #ifdef GLINT
 #include <minecraft:globals.glsl>
@@ -9,6 +10,7 @@
 #include <minecraft:oit.glsl>
 #include <govnoshevanie2:laser_material.glsl>
 #include <govnoshevanie2:squirtularity.glsl>
+#include <govnoshevanie2:nexus_portal.glsl>
 
 uniform sampler2D Sampler0;
 
@@ -29,6 +31,10 @@ layout(location = 5) in vec2 texCoord0;
 layout(location = 7) in vec2 laserPlaneCoord;
 layout(location = 8) flat in ivec3 laserParameters;
 layout(location = 9) in vec2 squirtularityCoord;
+layout(location = 10) flat in vec3 nexusCameraOrientation;
+layout(location = 11) flat in float nexusPortalDistance;
+layout(location = 12) in vec2 nexusPortalUv;
+layout(location = 14) flat in float nexusCameraRoll;
 #ifdef GLINT
 layout(location = 6) in vec2 texCoordGlint;
 #endif
@@ -75,6 +81,24 @@ void main() {
     // The tiny reference quads transport lens geometry through the outline pass only.
     if (all(equal(laserParameters, ivec3(252, 253, 255)))
             && all(equal(ivec4(round(color * 255.0)), ivec4(255, 0, 0, 26)))) discard;
+    bool nexusPortalSurface = all(equal(laserParameters, ivec3(31, 149, 211)))
+        && all(equal(ivec4(round(color * 255.0)), ivec4(41, 197, 83, 239)));
+    if (nexusPortalSurface) {
+        #ifdef OIT_ALPHA_ONLY
+        executeAlphaOnlyPhase(gl_FragCoord.z, 1.0);
+        #else
+        vec4 portalColor = nexus_portal(nexusPortalUv, nexusCameraOrientation,
+            nexusPortalDistance, nexusCameraRoll);
+        portalColor = apply_fog(portalColor, sphericalVertexDistance, cylindricalVertexDistance,
+            FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
+        #ifdef OIT_ACCUMULATE
+        fragColor = sampleColorForAccumulation(portalColor);
+        #else
+        fragColor = portalColor;
+        #endif
+        #endif
+        return;
+    }
     bool miniatureHole = all(equal(laserParameters, ivec3(94, 16, 207)))
         && all(equal(ivec4(round(color * 255.0)), ivec4(31, 3, 69, 251)));
     if (miniatureHole) {

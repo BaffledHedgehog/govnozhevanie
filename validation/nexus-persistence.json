@@ -1,13 +1,15 @@
 {
   "passed": true,
-  "tested_mod_sha256": "14c791400c7597abbd3ca3ce0edc85501d7f9b5d7065a662e2a85079f7e44c1f",
+  "tested_mod_sha256": "f9761f58c6dee55905c0afbb7c471cb979565152aa56bcfe28c838f5899968bc",
   "checks": [
     "restored exact procedural terrain spec and saved surface landing",
     "restored govnoshevanie2:nexus/1/world seed, independent clock and compiled definitions",
     "restored exact procedural terrain spec and saved surface landing",
     "restored govnoshevanie2:nexus/2/world seed, independent clock and compiled definitions",
     "portal minecraft:overworld keeps its saved target 1",
+    "chunk loading restores the portal material display after restart",
     "portal govnoshevanie2:nexus/1/world keeps its saved target 2",
+    "chunk loading restores the portal material display after restart",
     "datapack reload retains generated loot and live native loot tables",
     "old incomplete cross-chunk End ring loses eyes; active old End ring is preserved"
   ],

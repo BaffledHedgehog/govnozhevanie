@@ -56,6 +56,7 @@ public final class Content {
     public static final Item ETERNAL_SOURCE = material("eternal_source");
     public static final Item NEXUS_KEY = item("nexus_key", NexusKeyItem::new);
     public static final Item NEXUS_KEY_INSERTED = simpleItem("nexus_key_inserted");
+    public static final Item NEXUS_PORTAL_SURFACE = simpleItem("nexus_portal_surface");
     public static final Block NEXUS_PORTAL_FRAME = block("nexus_portal_frame", Blocks.END_PORTAL_FRAME, NexusPortalFrameBlock::new);
     public static final Item BEDROCK_CHOCOLATE = item("bedrock_chocolate", p -> new BedrockChocolateItem(
             withDescriptions(p.stacksTo(64), "item.govnoshevanie2.bedrock_chocolate.description",

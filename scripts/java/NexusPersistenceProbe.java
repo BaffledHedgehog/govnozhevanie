@@ -20,7 +20,7 @@ import java.util.concurrent.CompletableFuture;
 public final class NexusPersistenceProbe implements ModInitializer {
     private final List<String> checks=new ArrayList<>();
     private int stage,age;private boolean finished;private CompletableFuture<?> future;
-    private JsonObject saved;private int migrationAge;
+    private JsonObject saved;private int migrationAge,surfaceWait;
     private final BlockPos partial=new BlockPos(16,120,16),active=new BlockPos(16,160,16);
     public void onInitialize(){ServerTickEvents.END_SERVER_TICK.register(server->{
         if(finished)return;
@@ -54,10 +54,13 @@ public final class NexusPersistenceProbe implements ModInitializer {
             }
             if(future!=null){if(!future.isDone())return;future.join();future=null;}
             if(stage==1){
+                if(++surfaceWait<5)return;
                 for(var entry:saved.getAsJsonArray("routes")){
                     var j=entry.getAsJsonObject();var endpoint=NexusWorlds.Endpoint.read(j.getAsJsonObject("source"));var level=server.getLevel(endpoint.dimension());
                     if(!NexusWorlds.hasRoute(level,endpoint.center())||!NexusPortals.isOpen(level,endpoint.center()))throw new AssertionError("portal route/aperture lost after restart");
+                    if(eu.pb4.polymer.virtualentity.api.attachment.BlockBoundAttachment.get(level,endpoint.center())==null)throw new AssertionError("portal shader surface not restored");
                     checks.add("portal "+endpoint.dimension().identifier()+" keeps its saved target "+j.get("target"));
+                    checks.add("chunk loading restores the portal material display after restart");
                 }
                 assertLoot(server);future=server.reloadResources(server.getPackRepository().getSelectedIds());stage=2;return;
             }

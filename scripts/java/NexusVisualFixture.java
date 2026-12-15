@@ -25,6 +25,8 @@ public final class NexusVisualFixture implements ModInitializer {
     private ServerPlayer player;private MinecraftServer server;private BlockPos center;private ServerLevel ringLevel;
     private int stage,age,settle;private boolean finished,gatewayRequested;private int joins,syncJoin;private List<String> paletteExpected=List.of();private String firstDimension,secondDimension;
     private CompletableFuture<?> gatewayFuture;private ChunkPos gatewayChunk;private BlockPos gateway;
+    private CompletableFuture<?> roomFuture;private ChunkPos roomChunk;private final List<ChunkPos> roomTickets=new ArrayList<>();
+    private int activationAge,activationJoins,roomSettle,previewStage;private boolean entering;
     public void onInitialize(){
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler,sender,s)->{if(handler.player.getGameProfile().name().equals("GV2NexusClient"))joins++;});
         ServerTickEvents.END_SERVER_TICK.register(s->{
@@ -39,6 +41,8 @@ public final class NexusVisualFixture implements ModInitializer {
             var level=(ServerLevel)player.level();
             switch(stage){
                 case 0 -> {player.setGameMode(GameType.SURVIVAL);player.getAbilities().invulnerable=true;player.onUpdateAbilities();
+                    var noCollision=server.getScoreboard().addPlayerTeam("gv2_nexus_test");noCollision.setCollisionRule(net.minecraft.world.scores.Team.CollisionRule.NEVER);
+                    server.getScoreboard().addPlayerToTeam(player.getScoreboardName(),noCollision);
                     player.getInventory().clearContent();player.getInventory().setItem(0,new ItemStack(Content.NEXUS_KEY,64));player.getInventory().setSelectedSlot(0);
                     center=new BlockPos(8,80,8);ringLevel=level;ring(level,center,false);
                     player.teleportTo(8.5,80,8.5);preparePaletteGrowth(level);syncJoin=joins;stage=1;phase("initial_sync",-1,false);
@@ -47,33 +51,65 @@ public final class NexusVisualFixture implements ModInitializer {
                     if(joins<=syncJoin)return;
                     int count=count();if(count==11){checks.add("11 keys inserted through the real vanilla client use-on-block packets");stage=2;phase("source_preview",-1,false);}else phase("insert",next(),false);
                 }
-                case 2 -> {if(command("source_preview_done")){stage=3;phase("insert",next(),false);}}
+                case 2 -> {if(command("source_preview_done")){stage=3;activationAge=0;previewStage=0;entering=false;activationJoins=joins;phase("insert",next(),false);}}
                 case 3 -> {
                     if(NexusProfile.isNexus(level.dimension())){
+                        if(!entering||activationAge<63)throw new AssertionError("entered Nexus before leaving and re-entering the activated aperture");
                         firstDimension=level.dimension().identifier().toString();checks.add("first runtime dimension entered after vanilla registry reconfiguration");
                         if(player.getMainHandItem().getCount()!=52)throw new AssertionError("keys not consumed exactly once");
                         assertSurface(level);var p=NexusWorlds.profile(level);
-                        center=new BlockPos((player.blockPosition().getX()&~15)+8,player.blockPosition().getY(),(player.blockPosition().getZ()&~15)+8);
-                        ringLevel=level;ring(level,center,true);
-                        player.teleportTo(center.getX()+.5,center.getY(),center.getZ()+.5);
+                        ringLevel=level;
                         player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,new ItemStack(Items.ENDER_EYE,4));
                         var enchantment=level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElements().filter(h->h.key().identifier().getPath().startsWith(p.key("enchantment/").getPath())).findFirst().orElseThrow();
                         var book=new ItemStack(Items.ENCHANTED_BOOK);var enchants=new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);enchants.set(enchantment,1);book.set(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS,enchants.toImmutable());player.getInventory().add(book);
-                        stage=4;phase("eye",-1,true);
-                    }
+                        roomChunk=new RandomSpreadStructurePlacement(p.strongholdSpacing(),p.strongholdSeparation(),RandomSpreadType.LINEAR,p.strongholdSalt()).getPotentialStructureChunk(p.seed(),0,0);
+                        center=player.blockPosition();stage=4;phase("eye",-1,true);
+                    }else enterAfterActivation(level);
                 }
                 case 4 -> {
-                    for(var entity:level.getAllEntities())if(entity instanceof EyeOfEnder){checks.add("ordinary Eye of Ender located a Nexus stronghold and spawned through the native async item path");entity.discard();stage=5;settle=0;phase("nexus1_preview",-1,true);break;}
+                    for(var entity:level.getAllEntities())if(entity instanceof EyeOfEnder){
+                        checks.add("ordinary Eye of Ender located a Nexus stronghold and spawned through the native async item path");entity.discard();
+                        level.getChunkSource().updateChunkForced(roomChunk,true);roomTickets.add(roomChunk);
+                        roomFuture=level.getChunkSource().getChunkFuture(roomChunk.x(),roomChunk.z(),ChunkStatus.STRUCTURE_STARTS,true);stage=11;phase("wait",-1,true);break;
+                    }
                 }
-                case 5 -> {if(command("nexus1_preview_done")){stage=6;phase("insert",next(),true);}}
+                case 5 -> {if(command("nexus1_preview_done")){stage=6;activationAge=0;previewStage=0;entering=false;activationJoins=joins;phase("insert",next(),true);}}
                 case 6 -> {
                     if(!level.dimension().identifier().toString().equals(firstDimension)){
+                        if(!entering||activationAge<63)throw new AssertionError("entered successor before leaving and re-entering");
                         if(!NexusProfile.isNexus(level.dimension()))throw new AssertionError("forward portal left Nexus chain");
                         secondDimension=level.dimension().identifier().toString();checks.add("second forward portal entered a different persistent Nexus dimension");
                         assertSurface(level);
                         var p=NexusWorlds.profile(level);gatewayChunk=new RandomSpreadStructurePlacement(p.gatewaySpacing(),p.gatewaySpacing()/3,RandomSpreadType.LINEAR,p.gatewaySalt()).getPotentialStructureChunk(p.seed(),0,0);
                         level.getChunkSource().updateChunkForced(gatewayChunk,true);gatewayFuture=level.getChunkSource().getChunkFuture(gatewayChunk.x(),gatewayChunk.z(),ChunkStatus.FULL,true);stage=7;
-                    }else phase("insert",next(),true);
+                    }else{if(count()<12)phase("insert",next(),true);enterAfterActivation(level);}
+                }
+                case 11->{
+                    if(!roomFuture.isDone())return;roomFuture.join();var p=NexusWorlds.profile(level);
+                    var chunk=level.getChunkSource().getChunk(roomChunk.x(),roomChunk.z(),ChunkStatus.STRUCTURE_STARTS,false);
+                    var structure=level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE,p.key("stronghold"))).value();
+                    var start=chunk.getStartForStructure(structure);var room=start.getPieces().stream().filter(piece->piece instanceof net.minecraft.world.level.levelgen.structure.structures.StrongholdPieces.PortalRoom).findFirst().orElseThrow();
+                    center=((dev.govnoshevanie2.mixin.NexusPieceAccess)(Object)room).nexus$pos(5,3,10).immutable();
+                    var loads=new ArrayList<CompletableFuture<?>>();
+                    for(int z=(center.getZ()-2)>>4;z<=(center.getZ()+2)>>4;z++)for(int x=(center.getX()-2)>>4;x<=(center.getX()+2)>>4;x++){
+                        var c=new ChunkPos(x,z);roomTickets.add(c);level.getChunkSource().updateChunkForced(c,true);loads.add(level.getChunkSource().getChunkFuture(x,z,ChunkStatus.FULL,true));
+                    }
+                    roomFuture=CompletableFuture.allOf(loads.toArray(CompletableFuture[]::new));stage=12;
+                }
+                case 12->{
+                    if(!roomFuture.isDone())return;roomFuture.join();if(++roomSettle<8)return;int displayed=0;
+                    for(int i=0;i<12;i++){
+                        var at=frame(i);var state=level.getBlockState(at);if(!state.is(Content.NEXUS_PORTAL_FRAME))throw new AssertionError("natural frame missing");
+                        var bound=eu.pb4.polymer.virtualentity.api.attachment.BlockBoundAttachment.get(level,at);
+                        if(bound==null)throw new AssertionError("natural Nexus frame has no Polymer holder at "+at);
+                        if(state.getValue(EndPortalFrameBlock.HAS_EYE)){
+                            boolean item=bound.holder().getElements().stream().anyMatch(e->e instanceof eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement d&&d.getItem().is(Content.NEXUS_KEY_INSERTED));
+                            if(!item)throw new AssertionError("inserted natural key lacks its item display at "+at);displayed++;
+                        }
+                    }
+                    if(displayed<1)throw new AssertionError("natural room has no inserted key");
+                    checks.add("natural Nexus stronghold has "+displayed+" inserted keys with live Polymer item displays");
+                    player.teleportTo(center.getX()+.5,center.getY(),center.getZ()+.5);stage=5;settle=0;phase("nexus1_preview",-1,true);
                 }
                 case 7 -> {
                     if(!gatewayFuture.isDone())return;gatewayFuture.join();
@@ -103,6 +139,28 @@ public final class NexusVisualFixture implements ModInitializer {
             }
         }catch(Throwable failure){failure.printStackTrace();finish(failure.toString());}
     });}
+    private void enterAfterActivation(ServerLevel level)throws Exception{
+        if(!NexusWorlds.hasRoute(level,center)||!NexusPortals.isOpen(level,center))return;
+        if(++activationAge<=40){
+            if(joins!=activationJoins)throw new AssertionError("activation unexpectedly reconfigured its player");
+            if(player.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(center))>3)throw new AssertionError("activation moved player outside the aperture");
+            return;
+        }
+        if(activationAge==41){
+            if(eu.pb4.polymer.virtualentity.api.attachment.BlockBoundAttachment.get(level,center)==null)throw new AssertionError("portal shader surface missing");
+            checks.add("activation opens its shader surface without teleport/reconfiguration while player remains in the aperture");
+            player.setGameMode(GameType.SPECTATOR);
+            phase("portal_preview",-1,NexusProfile.isNexus(level.dimension()));return;
+        }
+        if(!entering){
+            if(previewStage==0){if(!command("portal_preview_done"))return;previewStage=1;
+                player.teleportTo(center.getX()+.5,center.getY()+6,center.getZ()+.5);phase("portal_distance_preview",-1,NexusProfile.isNexus(level.dimension()));return;}
+            if(!command("portal_distance_preview_done"))return;
+            player.setGameMode(GameType.SURVIVAL);player.getAbilities().invulnerable=true;player.onUpdateAbilities();
+            entering=true;activationAge=60;player.teleportTo(center.getX()+3.5,center.getY(),center.getZ()+.5);return;
+        }
+        if(activationAge==63){player.setPortalCooldown(0);player.teleportTo(center.getX()+.5,center.getY(),center.getZ()+.5);}
+    }
     @SuppressWarnings("unchecked") private void preparePaletteGrowth(ServerLevel level){
         var registry=level.registryAccess().lookupOrThrow(Registries.BIOME);var holders=registry.listElements().limit(64).toList();
         var chunk=level.getChunk(0,0);var section=chunk.getSections()[level.getSectionIndex(80)];
@@ -140,6 +198,8 @@ public final class NexusVisualFixture implements ModInitializer {
     private boolean command(String expected)throws Exception{var path=WORK.resolve("command.txt");if(!Files.exists(path))return false;if(!Files.readString(path).equals(expected))return false;Files.delete(path);return true;}
     private void finish(String error){
         finished=true;
+        var noCollision=server.getScoreboard().getPlayerTeam("gv2_nexus_test");if(noCollision!=null)server.getScoreboard().removePlayerTeam(noCollision);
+        if(ringLevel!=null)for(var ticket:roomTickets)ringLevel.getChunkSource().updateChunkForced(ticket,false);
         try{Files.writeString(WORK.resolve("server-result.json"),new Gson().toJson(Map.of("passed",error.isEmpty(),"checks",checks,"error",error,"first_dimension",firstDimension==null?"":firstDimension,"second_dimension",secondDimension==null?"":secondDimension)));}
         catch(Exception e){throw new RuntimeException(e);}
     }

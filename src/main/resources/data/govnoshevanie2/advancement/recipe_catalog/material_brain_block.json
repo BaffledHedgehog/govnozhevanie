@@ -5,13 +5,13 @@
       "id": "govnoshevanie2:brain_block"
     },
     "title": {
-      "translate": "item.govnoshevanie2.brain_block"
+      "translate": "advancements.govnoshevanie2.recipe_catalog.brain_block.title"
     },
     "description": {
       "translate": "advancements.govnoshevanie2.recipe_catalog.unlock.obtain",
       "with": [
         {
-          "translate": "item.govnoshevanie2.brain_block"
+          "translate": "advancements.govnoshevanie2.recipe_catalog.brain_block.title"
         }
       ]
     },

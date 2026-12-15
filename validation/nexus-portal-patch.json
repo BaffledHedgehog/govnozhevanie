@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "final_mod_sha256": "dade81c332ea2ae99446f33a5085f866796a69c8251fa7d3a527f83d7f3b8d24",
+  "full_offline_build": "PASS (including generationRulesTest)",
+  "recipe_catalog": "PASS: 92 advancements from 109 recipes",
+  "checks": {
+    "nexus-client-vanilla.json": {
+      "passed": true,
+      "tested_mod_sha256": "f325400604c35f9ec5a41b5810d5ae8b2334b138cfdbfef52c3d69db496c3783"
+    },
+    "nexus-client-sodium.json": {
+      "passed": true,
+      "tested_mod_sha256": "f9761f58c6dee55905c0afbb7c471cb979565152aa56bcfe28c838f5899968bc"
+    },
+    "nexus-persistence.json": {
+      "passed": true,
+      "tested_mod_sha256": "f9761f58c6dee55905c0afbb7c471cb979565152aa56bcfe28c838f5899968bc"
+    },
+    "content-edge-nexus-runtime.json": {
+      "passed": true,
+      "tested_mod_sha256": "dade81c332ea2ae99446f33a5085f866796a69c8251fa7d3a527f83d7f3b8d24"
+    },
+    "laser-bloom-nexus-portal-final.json": {
+      "passed": true,
+      "tested_mod_sha256": "dade81c332ea2ae99446f33a5085f866796a69c8251fa7d3a527f83d7f3b8d24"
+    }
+  },
+  "client_artifact_note": "Client and persistence captures preceded the final stale/detached Polymer holder repair; that repair passed the final 33-check native runtime suite. Vanilla capture also precedes the increased float-only fallback iteration budget; the tested GPU uses FP64.",
+  "visual": {
+    "overview_disabled": true,
+    "minimum_zoom": 300,
+    "camera_controls": [
+      "angle-dependent deep zoom",
+      "distance-dependent deep zoom",
+      "rotation"
+    ],
+    "tested_gpu": "NVIDIA RTX 4080 SUPER / FP64, vanilla and Sodium",
+    "fallback": "Float-only bounded zoom up to 10000; not separately GPU-verified",
+    "evidence": [
+      "nexus-sodium-portal-source-0.png",
+      "nexus-sodium-portal-source-1.png",
+      "nexus-sodium-portal_distance_preview-source.png",
+      "nexus-sodium-nexus1_preview.png"
+    ]
+  },
+  "world_and_ledger_saved": true,
+  "remote_deployed": false
+}

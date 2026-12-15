@@ -41,6 +41,8 @@ def language_data():
 
 
 def translation(identifier, blocks, vanilla_language, custom_language):
+    if identifier == f"{NS}:brain_block":
+        return "advancements.govnoshevanie2.recipe_catalog.brain_block.title"
     if identifier == "#minecraft:dyes":
         return "advancements.govnoshevanie2.recipe_catalog.any_dye"
     namespace, name = identifier.split(":", 1) if ":" in identifier else ("minecraft", identifier)
@@ -251,6 +253,8 @@ def generate():
                                        {"translate": "block.minecraft.calcite"}))
         elif entry_id == "voltmeter":
             title = {"translate": "item.govnoshevanie2.voltmeter"}
+        elif entry_id == "nexus_key":
+            hint = {"translate": "advancement.govnoshevanie2.nexus_key.description"}
         parent = parent_for(entry_id)
         value = {
             "parent": f"{NS}:recipe_catalog/{parent}",
@@ -263,6 +267,8 @@ def generate():
                                           {"conditions": {"recipes": [f"{NS}:{name}" for name in family]}})}},
             "requirements": [["learned"]]
         }
+        if entry_id == "nexus_key":
+            value["display"].pop("frame")
         result[OUT / f"{entry_id}.json"] = encoded(value)
     # Keep one visible Serenotenous Orb discovery for all three native ways
     # to obtain it. The prior recipe node IDs remain as display-less aliases

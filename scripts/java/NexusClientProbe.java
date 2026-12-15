@@ -12,7 +12,7 @@ import java.util.*;
 public final class NexusClientProbe implements ClientModInitializer {
     private static final Path WORK=Path.of(System.getProperty("gv2.nexusWork"));
     private final List<String> captures=new ArrayList<>();private final List<String> checks=new ArrayList<>();
-    private int age,settle,lastClick=-1,aimIndex=-1,aimTicks;private String phase="";private boolean eyeSent,capturePending,finished;
+    private int age,settle,lastClick=-1,aimIndex=-1,aimTicks,portalShot;private String phase="";private boolean eyeSent,capturePending,finished;
     public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(client->{
         if(finished)return;
         try{
@@ -21,8 +21,23 @@ public final class NexusClientProbe implements ClientModInitializer {
             if(client.gui.screen() instanceof net.minecraft.client.gui.screens.DisconnectedScreen)throw new AssertionError("vanilla client disconnected; inspect its log");
             if(client.player==null||client.level==null||client.gui.overlay()!=null)return;
             var file=WORK.resolve("phase.json");if(!Files.exists(file))return;
-            var j=JsonParser.parseString(Files.readString(file)).getAsJsonObject();String next=j.get("phase").getAsString();
-            if(!next.equals(phase)){phase=next;settle=0;capturePending=false;}
+            JsonObject j;
+            try{j=JsonParser.parseString(Files.readString(file)).getAsJsonObject();}
+            catch(NoSuchFileException replacedBetweenTicks){return;}
+            String next=j.get("phase").getAsString();
+            if(!next.equals(phase)){phase=next;settle=0;capturePending=false;portalShot=0;}
+            if(phase.equals("portal_preview")){
+                if(capturePending)return;
+                client.player.setYRot(portalShot==0?0:68);client.player.setXRot(portalShot==0?83:54);
+                if(++settle<35)return;capturePending=true;
+                String name="nexus-"+System.getProperty("gv2.nexusRenderer","vanilla")+"-portal-"+(j.get("nexus").getAsBoolean()?"nexus":"source")+"-"+portalShot+".png";
+                Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->client.execute(()->{
+                    try{captures.add(name);settle=0;portalShot++;
+                        if(portalShot==2){checks.add("active Mandelbrot portal captured at two camera rotations without changing player position");Files.writeString(WORK.resolve("command.txt"),"portal_preview_done");}
+                        else capturePending=false;
+                    }catch(Throwable failure){fail(client,failure);}
+                }));return;
+            }
             if(phase.equals("insert")){
                 int index=j.get("next").getAsInt();if(index<0||index==lastClick)return;
                 var c=new BlockPos(j.get("x").getAsInt(),j.get("y").getAsInt(),j.get("z").getAsInt());var at=frame(c,index);
@@ -36,14 +51,23 @@ public final class NexusClientProbe implements ClientModInitializer {
                 lastClick=index;return;
             }
             if(phase.equals("eye")){
+                var room=new Vec3(j.get("x").getAsDouble()+.5,j.get("y").getAsDouble(),j.get("z").getAsDouble()+.5);
+                if(client.player.position().distanceTo(room)>1.5||++settle<10)return;
                 if(!eyeSent){eyeSent=true;client.player.setXRot(-25);client.gameMode.useItem(client.player,InteractionHand.OFF_HAND);checks.add("ordinary Eye of Ender used through real client gameplay API");}return;
             }
             if(phase.endsWith("preview")||phase.equals("returned")){
                 if(capturePending)return;
                 if(++settle<30)return;
-                if(phase.equals("gateway_preview")){client.player.setYRot(-90);client.player.setXRot(10);}else{client.player.setYRot(180);client.player.setXRot(25);}
+                if(phase.equals("source_preview")&&settle==30){
+                    var title=net.minecraft.network.chat.Component.translatable("advancements.govnoshevanie2.recipe_catalog.brain_block.title");
+                    var description=net.minecraft.network.chat.Component.translatable("advancements.govnoshevanie2.recipe_catalog.unlock.obtain",title);
+                    if(!title.getString().equals("Блок мозгов игрока")||description.getString().contains("%s"))throw new AssertionError("brain advancement translation retains a placeholder");
+                    checks.add("brain advancement title and description resolve without a player-name placeholder");
+                }
+                if(phase.equals("portal_distance_preview")){client.player.setYRot(0);client.player.setXRot(90);}
+                else if(phase.equals("gateway_preview")){client.player.setYRot(-90);client.player.setXRot(10);}else{client.player.setYRot(180);client.player.setXRot(25);}
                 if(settle<40)return;
-                String name="nexus-"+System.getProperty("gv2.nexusRenderer","vanilla")+"-"+phase+".png";String completedPhase=phase;
+                String name="nexus-"+System.getProperty("gv2.nexusRenderer","vanilla")+"-"+phase+(phase.equals("portal_distance_preview")?(j.get("nexus").getAsBoolean()?"-nexus":"-source"):"")+".png";String completedPhase=phase;
                 capturePending=true;
                 Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->client.execute(()->{
                     try{

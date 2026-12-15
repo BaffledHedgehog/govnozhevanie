@@ -107,6 +107,13 @@ public final class NexusRuntimeProbe implements ModInitializer {
         }
         if(frames!=12||keys<1||keys>11)throw new AssertionError("expected exactly 12 frames with some but not all keys: "+frames+"/"+keys);
         checks.add(current.profile.geometry()+": decorated portal room preserves all 12 inward-facing frames and "+keys+" initial keys");
+        var missing=portalCenter.relative(Direction.NORTH,2);
+        var old=eu.pb4.polymer.virtualentity.api.attachment.BlockBoundAttachment.get(level,missing);if(old!=null)old.destroy();
+        var loaded=level.getChunkSource().getChunkNow(missing.getX()>>4,missing.getZ()>>4);
+        NexusPortalFrameBlock.reconcile(level,loaded);
+        var restored=eu.pb4.polymer.virtualentity.api.attachment.BlockBoundAttachment.get(level,missing);
+        if(restored==null||restored==old)throw new AssertionError("missing frame visual not reconciled");
+        checks.add(current.profile.geometry()+": loaded natural frames recreate a missing Polymer key holder without loading chunks");
         var holder=level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE,current.profile.key("stronghold")));
         var located=level.getChunkSource().getGenerator().findNearestMapStructure(level,HolderSet.direct(holder),new BlockPos(site.getMiddleBlockX(),portalCenter.getY(),site.getMiddleBlockZ()),0,false);
         if(located==null||!located.getSecond().is(holder))throw new AssertionError("native Eye-of-Ender structure locator missed generated stronghold");

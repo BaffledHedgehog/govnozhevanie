@@ -6,6 +6,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.chunk.LevelChunk;
 import java.util.*;
@@ -15,23 +17,36 @@ public final class NexusPortals {
     private record ChunkRef(ServerLevel level,long pos){}
     private static final ArrayDeque<ChunkRef> MIGRATION=new ArrayDeque<>();
     private static final Set<ChunkRef> QUEUED=new HashSet<>();
+    private record ExitGate(ServerLevel level,AABB bounds){
+        ExitGate(ServerLevel level,BlockPos center){this(level,
+                new AABB(center.getX()-1,center.getY()-.1,center.getZ()-1,center.getX()+2,center.getY()+2,center.getZ()+2));}
+        boolean contains(Entity entity){return entity.level()==level&&entity.getBoundingBox().intersects(bounds);}
+    }
+    private static final Map<UUID,ExitGate> WAITING_FOR_EXIT=new HashMap<>();
     private NexusPortals(){}
     static void initialize(){ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->{
         NexusWorlds.portalChunkLoaded(level,chunk);
         var at=chunk.getPos();
         for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++){
             var neighbor=x==0&&z==0?chunk:level.getChunkSource().getChunkNow(at.x()+x,at.z()+z);if(neighbor==null)continue;
-            boolean eyes=false;for(var section:neighbor.getSections())if(section.maybeHas(state->state.is(Blocks.END_PORTAL_FRAME)&&state.getValue(EndPortalFrameBlock.HAS_EYE))){eyes=true;break;}
+            boolean eyes=false;for(var section:neighbor.getSections())if(section.maybeHas(state->state.is(Content.NEXUS_PORTAL_FRAME)
+                    ||state.is(Blocks.END_PORTAL_FRAME)&&state.getValue(EndPortalFrameBlock.HAS_EYE))){eyes=true;break;}
             if(eyes){var ref=new ChunkRef(level,neighbor.getPos().pack());if(QUEUED.add(ref))MIGRATION.add(ref);}
         }
     });}
-    static void clear(){MIGRATION.clear();QUEUED.clear();}
+    static void clear(){MIGRATION.clear();QUEUED.clear();WAITING_FOR_EXIT.clear();}
     static void tick(MinecraftServer server){
+        WAITING_FOR_EXIT.entrySet().removeIf(entry->{
+            if(entry.getValue().level.getServer()!=server)return false;
+            var entity=entry.getValue().level.getEntity(entry.getKey());
+            return entity==null?!NexusWorlds.configuring(entry.getKey()):!entry.getValue().contains(entity);
+        });
         if(MIGRATION.isEmpty())return;var ref=MIGRATION.remove();QUEUED.remove(ref);
         var c=net.minecraft.world.level.ChunkPos.unpack(ref.pos);var chunk=ref.level.getChunkSource().getChunkNow(c.x(),c.z());
         if(chunk!=null)migrate(ref.level,chunk);
     }
     private static void migrate(ServerLevel level,LevelChunk chunk){
+        NexusPortalFrameBlock.reconcile(level,chunk);
         var sections=chunk.getSections();var base=chunk.getPos();var pos=new BlockPos.MutableBlockPos();
         for(int s=0;s<sections.length;s++){
             var section=sections[s];if(!section.maybeHas(state->state.is(Blocks.END_PORTAL_FRAME)&&state.getValue(EndPortalFrameBlock.HAS_EYE)))continue;
@@ -79,8 +94,17 @@ public final class NexusPortals {
         return chunk==null?null:chunk.getBlockState(pos);
     }
     static void open(ServerLevel level,BlockPos center){
-        if(isOpen(level,center))return;
+        if(isOpen(level,center)){NexusPortalSurface.show(level,center);return;}
+        var gate=new ExitGate(level,center.immutable());
+        for(var entity:level.getEntities((Entity)null,gate.bounds,Entity::isAlive))WAITING_FOR_EXIT.put(entity.getUUID(),gate);
         for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)level.setBlock(center.offset(x,0,z),Blocks.END_PORTAL.defaultBlockState(),3);
+        NexusPortalSurface.show(level,center);
         level.playSound(null,center,SoundEvents.END_PORTAL_SPAWN,SoundSource.BLOCKS,1,1);
+    }
+    public static boolean waitingForExit(Entity entity){
+        var gate=WAITING_FOR_EXIT.get(entity.getUUID());
+        if(gate==null)return false;
+        if(gate.contains(entity))return true;
+        WAITING_FOR_EXIT.remove(entity.getUUID());return false;
     }
 }

@@ -80,6 +80,7 @@ public final class NexusWorlds {
         NexusPortals.initialize();
     }
     public static void configuration(MinecraftServer server,UUID player){CONFIGURING.add(player);CLIENT_VERSIONS.put(player,NexusRegistries.version(server));}
+    static boolean configuring(UUID player){return CONFIGURING.contains(player);}
     public static void configurationDisconnected(MinecraftServer server,UUID player){CONFIGURING.remove(player);CLIENT_VERSIONS.remove(player);server.execute(()->{var state=SERVERS.get(server);if(state!=null)state.pending.remove(player);});}
     private static void resynchronize(ServerPlayer player){CONFIGURING.add(player.getUUID());player.connection.switchToConfig();}
     public static NexusProfile profile(ServerLevel level){return level instanceof NexusServerLevel nexus?nexus.nexusProfile():PhantomTerrainSampler.nexusProfile(level);}
@@ -108,11 +109,9 @@ public final class NexusWorlds {
                 else {
                     long id=nextId++;long seed=net.minecraft.util.RandomSource.create().nextLong();
                     var profile=NexusProfile.create(id,seed,parent==null?id:parent.profile.root(),parent==null?0:parent.profile.depth()+1);
-                    var compiled=NexusCompiler.compile(server,profile,null);
-                    // Newly generated enchantments can travel back in inventories. Every connected
-                    // vanilla client must know their IDs before any such item can reach it.
-                    for(var player:List.copyOf(server.getPlayerList().getPlayers()))resynchronize(player);
-                    var w=new World(profile,compiled.definitions(),parent==null?e:parent.home);worlds.put(id,w);target=id;
+                    // Activation only reserves a persistent destination. Publish its registries
+                    // on actual entry so inserting the last key cannot reset clients' worlds.
+                    var w=new World(profile,new JsonArray(),parent==null?e:parent.home);worlds.put(id,w);target=id;
                     if(parent!=null)parent.next=id;
                 }
                 routes.put(e,target);indexRoute(e);save();
@@ -141,6 +140,12 @@ public final class NexusWorlds {
     }
     private NexusServerLevel open(World w){
         if(w.level!=null)return w.level;
+        if(w.definitions.isEmpty()){
+            var compiled=NexusCompiler.compile(server,w.profile,null);w.definitions.addAll(compiled.definitions());save();
+            // Generated enchantments may leave this world later. Synchronize all recipients
+            // before any player/entity can enter and acquire those registry references.
+            for(var player:List.copyOf(server.getPlayerList().getPlayers()))resynchronize(player);
+        }
         var access=server.registryAccess();var p=w.profile;
         for(var e:w.definitions){var definition=e.getAsJsonObject();if(definition.get("registry").getAsString().equals("govnoshevanie2:template"))
             NexusTemplates.publish(server,Identifier.parse(definition.get("id").getAsString()),NexusTemplates.decode(definition.get("value").getAsString()));}
@@ -169,6 +174,7 @@ public final class NexusWorlds {
     private Long routeAt(ResourceKey<Level> key,BlockPos pos){for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++){var id=routes.get(new Endpoint(key,pos.offset(x,0,z)));if(id!=null)return id;}return null;}
     public static TeleportTransition destination(ServerLevel source,net.minecraft.world.entity.Entity entity,BlockPos pos){
         var s=SERVERS.get(source.getServer());if(s==null)return null;Long id=s.routeAt(source.dimension(),pos);if(id==null)return null;
+        if(NexusPortals.waitingForExit(entity))return null;
         var w=s.worlds.get(id);if(w==null)return null;
         if(entity instanceof ServerPlayer player){s.travel(player,w);return null;}
         // All arrivals, including item carts/mobs, warm and inspect the surface asynchronously.
@@ -208,7 +214,10 @@ public final class NexusWorlds {
     }
     private java.util.concurrent.CompletableFuture<BlockPos> prepare(World w){
         if(w.preparing!=null)return w.preparing;
-        var result=NexusArrival.find(open(w),w.profile,NexusCompiler.savedTerrain(w.definitions),w.landing,w.arrival);w.preparing=result;
+        java.util.concurrent.CompletableFuture<BlockPos> result;
+        try{result=NexusArrival.find(open(w),w.profile,NexusCompiler.savedTerrain(w.definitions),w.landing,w.arrival);}
+        catch(RuntimeException failure){result=java.util.concurrent.CompletableFuture.failedFuture(failure);}
+        w.preparing=result;
         result.whenComplete((position,error)->{
             w.preparing=null;
             if(error==null&&(!w.arrival||!position.equals(w.landing))){w.landing=position;w.arrival=true;save();}
@@ -265,14 +274,15 @@ public final class NexusWorlds {
             nextId=root.get("next_id").getAsLong();
             for(var e:root.getAsJsonArray("worlds")){
                 var j=e.getAsJsonObject();var p=NexusProfile.read(j.getAsJsonObject("profile"));
-                var definitions=j.getAsJsonArray("definitions");NexusCompiler.compile(server,p,definitions);
+                var definitions=j.getAsJsonArray("definitions");if(!definitions.isEmpty())NexusCompiler.compile(server,p,definitions);
                 var w=new World(p,definitions,Endpoint.read(j.getAsJsonObject("home")));w.next=j.get("next").getAsLong();w.arrival=j.get("arrival").getAsBoolean();w.clockServerTick=j.has("clock_server_tick")?j.get("clock_server_tick").getAsLong():0;
                 if(j.has("arrival_pos"))w.landing=BlockPos.of(j.get("arrival_pos").getAsLong());
                 if(j.has("clock"))w.clock=ClockState.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,j.get("clock")).getOrThrow();worlds.put(p.id(),w);
             }
             for(var e:root.getAsJsonArray("routes")){var j=e.getAsJsonObject();var endpoint=Endpoint.read(j.getAsJsonObject("source"));routes.put(endpoint,j.get("target").getAsLong());indexRoute(endpoint);}
             var levels=((dev.govnoshevanie2.mixin.MinecraftServerRegistriesAccessor)server).nexus$getLevels();
-            for(var endpoint:routes.keySet()){var level=levels.get(endpoint.dimension);if(level!=null&&level.hasChunkAt(endpoint.center)&&!NexusPortals.isOpen(level,endpoint.center))activate(level,endpoint.center);}
+            for(var endpoint:routes.keySet()){var level=levels.get(endpoint.dimension);
+                if(level!=null&&level.getChunkSource().getChunkNow(endpoint.center.getX()>>4,endpoint.center.getZ()>>4)!=null)activate(level,endpoint.center);}
         }catch(IOException|RuntimeException e){throw new IllegalStateException("Could not restore Nexus worlds",e);}
     }
 }

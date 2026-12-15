@@ -1,0 +1,199 @@
+{
+  "status": "PASS",
+  "mode": "link_perspective",
+  "renderer": "Sodium 0.9.2",
+  "core_width_mean_energy_pixels": {
+    "perspective-red-4": 0.7686274509803861,
+    "perspective-red-16": 0.19607843137255165,
+    "perspective-red-64": 0.04705882352941161,
+    "perspective-red-128": 0.023529411764705806,
+    "perspective-yellow-4": 0.7686274509803861,
+    "perspective-yellow-16": 0.19607843137255165,
+    "perspective-yellow-64": 0.04705882352941161,
+    "perspective-yellow-128": 0.023529411764705806,
+    "perspective-green-4": 0.7686274509803861,
+    "perspective-green-16": 0.19607843137255165,
+    "perspective-green-64": 0.04705882352941161,
+    "perspective-green-128": 0.023529411764705806
+  },
+  "distance_ratios": {
+    "red_4_over_16": 3.9199999999999164,
+    "red_16_over_64": 4.166666666666736,
+    "red_64_over_128": 2.0,
+    "yellow_4_over_16": 3.9199999999999164,
+    "yellow_16_over_64": 4.166666666666736,
+    "yellow_64_over_128": 2.0,
+    "green_4_over_16": 3.9199999999999164,
+    "green_16_over_64": 4.166666666666736,
+    "green_64_over_128": 2.0
+  },
+  "red_green_profile_absolute_error": {
+    "4": 0.0,
+    "16": 0.0,
+    "64": 0.0,
+    "128": 0.0
+  },
+  "peak_blue_intensity": {
+    "perspective-red-4": 98,
+    "perspective-red-16": 25,
+    "perspective-red-64": 6,
+    "perspective-red-128": 3,
+    "perspective-yellow-4": 98,
+    "perspective-yellow-16": 25,
+    "perspective-yellow-64": 6,
+    "perspective-yellow-128": 3,
+    "perspective-green-4": 98,
+    "perspective-green-16": 25,
+    "perspective-green-64": 6,
+    "perspective-green-128": 3
+  },
+  "sample_columns": {
+    "perspective-red-4": 335,
+    "perspective-red-16": 335,
+    "perspective-red-64": 335,
+    "perspective-red-128": 335,
+    "perspective-yellow-4": 335,
+    "perspective-yellow-16": 335,
+    "perspective-yellow-64": 335,
+    "perspective-yellow-128": 335,
+    "perspective-green-4": 335,
+    "perspective-green-16": 335,
+    "perspective-green-64": 335,
+    "perspective-green-128": 335
+  },
+  "composite_halo_vs_raw": {
+    "perspective-red-4": {
+      "pixels": 8722,
+      "positive_luma_delta": 166975
+    },
+    "perspective-red-16": {
+      "pixels": 5889,
+      "positive_luma_delta": 41044
+    },
+    "perspective-red-64": {
+      "pixels": 125,
+      "positive_luma_delta": 1375
+    },
+    "perspective-red-128": {
+      "pixels": 114,
+      "positive_luma_delta": 1286
+    },
+    "perspective-yellow-4": {
+      "pixels": 10720,
+      "positive_luma_delta": 474517
+    },
+    "perspective-yellow-16": {
+      "pixels": 8374,
+      "positive_luma_delta": 123945
+    },
+    "perspective-yellow-64": {
+      "pixels": 2725,
+      "positive_luma_delta": 11185
+    },
+    "perspective-yellow-128": {
+      "pixels": 252,
+      "positive_luma_delta": 2069
+    },
+    "perspective-green-4": {
+      "pixels": 10335,
+      "positive_luma_delta": 410456
+    },
+    "perspective-green-16": {
+      "pixels": 7904,
+      "positive_luma_delta": 106329
+    },
+    "perspective-green-64": {
+      "pixels": 2230,
+      "positive_luma_delta": 8628
+    },
+    "perspective-green-128": {
+      "pixels": 260,
+      "positive_luma_delta": 2462
+    }
+  },
+  "material_mismatch_pixels": {
+    "perspective-red-4": 0,
+    "perspective-red-16": 0,
+    "perspective-red-64": 0,
+    "perspective-red-128": 0,
+    "perspective-yellow-4": 0,
+    "perspective-yellow-16": 0,
+    "perspective-yellow-64": 0,
+    "perspective-yellow-128": 0,
+    "perspective-green-4": 0,
+    "perspective-green-16": 0,
+    "perspective-green-64": 0,
+    "perspective-green-128": 0
+  },
+  "frames": [
+    "validation/laser-bloom-nexus-portal-final-perspective-red-4.png",
+    "validation/laser-bloom-nexus-portal-final-perspective-green-4.png",
+    "validation/laser-bloom-nexus-portal-final-perspective-yellow-128.png",
+    "validation/laser-bloom-nexus-portal-final-perspective-green-128.png"
+  ],
+  "client": {
+    "perspective-red-4": {
+      "position": "(0.0, 200.0, 8.0)",
+      "pitch": -12.407418,
+      "yaw": -0.0
+    },
+    "perspective-red-16": {
+      "position": "(0.0, 200.0, -4.0)",
+      "pitch": -3.148096,
+      "yaw": -0.0
+    },
+    "perspective-red-64": {
+      "position": "(0.0, 200.0, -52.0)",
+      "pitch": -0.7877673,
+      "yaw": -0.0
+    },
+    "perspective-red-128": {
+      "position": "(0.0, 200.0, -116.0)",
+      "pitch": -0.39390227,
+      "yaw": -0.0
+    },
+    "perspective-yellow-4": {
+      "position": "(0.0, 200.0, 8.0)",
+      "pitch": -12.407418,
+      "yaw": -0.0
+    },
+    "perspective-yellow-16": {
+      "position": "(0.0, 200.0, -4.0)",
+      "pitch": -3.148096,
+      "yaw": -0.0
+    },
+    "perspective-yellow-64": {
+      "position": "(0.0, 200.0, -52.0)",
+      "pitch": -0.7877673,
+      "yaw": -0.0
+    },
+    "perspective-yellow-128": {
+      "position": "(0.0, 200.0, -116.0)",
+      "pitch": -0.39390227,
+      "yaw": -0.0
+    },
+    "perspective-green-4": {
+      "position": "(0.0, 200.0, 8.0)",
+      "pitch": -12.407418,
+      "yaw": -0.0
+    },
+    "perspective-green-16": {
+      "position": "(0.0, 200.0, -4.0)",
+      "pitch": -3.148096,
+      "yaw": -0.0
+    },
+    "perspective-green-64": {
+      "position": "(0.0, 200.0, -52.0)",
+      "pitch": -0.7877673,
+      "yaw": -0.0
+    },
+    "perspective-green-128": {
+      "position": "(0.0, 200.0, -116.0)",
+      "pitch": -0.39390227,
+      "yaw": -0.0
+    },
+    "ticks": 1290
+  },
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "dade81c332ea2ae99446f33a5085f866796a69c8251fa7d3a527f83d7f3b8d24"
+}

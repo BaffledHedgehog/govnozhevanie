@@ -36,6 +36,19 @@ paths.extend(ROOT/'.tools/scanner-beam-check/server/world/dimensions/govnoshevan
 work=ROOT/'.tools/ronin-check'
 paths.extend(p for p in work.iterdir() if re.match(r'^(content.edge.nexus|nexus.visual|nexus.persistence|launch_nexus_visual)',p.name))
 paths.extend((work/'game/screenshots').glob('nexus-*.png'))
+portal_report=ROOT/'validation/nexus-portal-patch.json'
+if portal_report.exists():
+    result=json.loads(portal_report.read_text(encoding='utf8'))
+    if result.get('status')!='PASS' or not result.get('world_and_ledger_saved'):
+        raise RuntimeError('portal validation/save incomplete')
+    paths.append(work/'game/downloads/20453fa5-9056-43b3-bd03-b5dbe7df0487')
+    laser=ROOT/'.tools/laser-bloom-regression'
+    paths.extend(laser/name for name in (
+        'regression-client-classes','regression-server-classes',
+        'regression-client.jar','regression-server.jar',
+        'regression-client.args','regression-server.args','regression-launch.py',
+        'regression-server.log','client-console.log','ready.txt','request.txt','client-result.json'))
+    paths.extend((laser/'game/screenshots').glob('nexus-portal-final-*.png'))
 for path in paths:
     resolved=path.resolve()
     if not any(resolved.is_relative_to(ROOT/name) and resolved!=ROOT/name for name in ('.tools','.tmp')):
@@ -44,7 +57,7 @@ if '--apply' not in sys.argv:
     print('\n'.join(str(p.relative_to(ROOT)) for p in paths if p.exists()))
 else:
     if os.name=='nt':
-        query=r"@(Get-CimInstance Win32_Process | Where-Object { $_.Name -in @('java.exe','javaw.exe','python.exe') -and $_.CommandLine -match 'check-nexus-(client|persistence)\.py|check-content-edges\.py.*nexus|nexus_visual_|content_edge_nexus|-Dgv2\.nexusWork=|nexus_persistence_fixture' }).Count"
+        query=r"@(Get-CimInstance Win32_Process | Where-Object { $_.Name -in @('java.exe','javaw.exe','python.exe') -and $_.CommandLine -match 'check-nexus-(client|persistence)\.py|check-content-edges\.py.*nexus|nexus_visual_|content_edge_nexus|-Dgv2\.nexusWork=|nexus_persistence_fixture|check-laser-bloom\.py|-Dgv2\.bloomWork=|regression-launch\.py' }).Count"
         count=subprocess.run(['powershell','-NoProfile','-Command',query],check=True,capture_output=True,text=True).stdout.strip()
         if count!='0':raise RuntimeError('a Nexus check is still running; cleanup refused')
     count=0

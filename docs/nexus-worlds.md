@@ -51,14 +51,27 @@ storage. Definitions are restored before player login. Worlds open on demand,
 save and close when idle, and reopen with their own clock. Native chunk tasks
 perform generation; decoration only writes within its owning chunk.
 
-Creating a world briefly runs the native configuration handshake for connected
-clients so vanilla clients learn the new biomes, dimension types and enchantments.
+Activating a ring only saves its destination profile and opens a static 3x3
+Mandelbrot material display. It does not publish registries or reset clients.
+Players already standing in the aperture must step out before using it.
+The shader shows only boundary zooms; camera angle and distance strongly control
+zoom, rotation and pan. GPUs with `ARB_gpu_shader_fp64` retain detail up to
+1e10 zoom using native double arithmetic; the float-only fallback caps zoom at
+1e4 to avoid quantization. Iterations are bounded and escape early. The alpha-only
+transparency pass handles coverage without evaluating the fractal again.
+The first actual entry compiles that saved profile and briefly runs the native
+configuration handshake for connected clients so vanilla clients learn the new
+biomes, dimension types and enchantments before any generated item can leave.
 Old chunk biome palettes are copied and repacked for the receiving registry width
 without changing live chunk data. Obsolete player inventory packets are suppressed
 during this handshake; the replacement player receives the full state on return.
 PacketEvents uses its per-user registry rebuild path so Grim receives the current
 dimension heights, enchantment IDs and biome mappings after reconfiguration.
 New levels inherit the server's view and simulation distances.
+
+Generated frame visuals are reconciled from the existing deferred chunk-load
+queue after FULL integration; they are never found by a recurring world scan.
+Inserted keys have full display brightness even in dark dimension palettes.
 
 Overworld strongholds retain their original placements and add lazy concentric
 rings out to the square world boundary. Ring density stops decreasing beyond

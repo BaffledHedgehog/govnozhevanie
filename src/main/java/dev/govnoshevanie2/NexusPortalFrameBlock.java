@@ -24,10 +24,27 @@ public final class NexusPortalFrameBlock extends EndPortalFrameBlock implements 
     @Override public ElementHolder createElementHolder(ServerLevel level,BlockPos pos,BlockState state){
         return new KeyHolder(state);
     }
+    /** Reconcile late worldgen writes after FULL integration; never load another chunk. */
+    static void reconcile(ServerLevel level,net.minecraft.world.level.chunk.LevelChunk chunk){
+        var sections=chunk.getSections();var base=chunk.getPos();var pos=new BlockPos.MutableBlockPos();
+        for(int s=0;s<sections.length;s++){
+            var section=sections[s];if(!section.maybeHas(state->state.is(Content.NEXUS_PORTAL_FRAME)))continue;
+            for(int y=0;y<16;y++)for(int z=0;z<16;z++)for(int x=0;x<16;x++){
+                var state=section.getBlockState(x,y,z);if(!state.is(Content.NEXUS_PORTAL_FRAME))continue;
+                pos.set(base.getMinBlockX()+x,chunk.getMinY()+s*16+y,base.getMinBlockZ()+z);
+                var bound=eu.pb4.polymer.virtualentity.api.attachment.BlockBoundAttachment.get(chunk,pos);
+                if(bound==null||bound.isRemoved()||bound.holder().getAttachment()!=bound)
+                    eu.pb4.polymer.virtualentity.api.attachment.BlockBoundAttachment.of(new KeyHolder(state),level,chunk,pos.immutable(),state);
+                else if(bound.getBlockState()!=state)bound.setBlockState(state);
+            }
+        }
+    }
     private static final class KeyHolder extends ElementHolder {
         final ItemDisplayElement display=new ItemDisplayElement();
         KeyHolder(BlockState state){
             display.setItemDisplayContext(ItemDisplayContext.NONE);
+            display.setBrightness(net.minecraft.util.Brightness.FULL_BRIGHT);
+            display.setShadowRadius(0);display.setShadowStrength(0);
             display.setTranslation(new org.joml.Vector3f(0,13/16f,0));
             update(state);addElement(display);
         }

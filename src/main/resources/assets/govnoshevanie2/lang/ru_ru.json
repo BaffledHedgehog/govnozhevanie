@@ -1543,6 +1543,8 @@
   "advancements.govnoshevanie2.recipe_catalog.unlock.obtain": "Получите: %s.",
   "advancements.govnoshevanie2.recipe_catalog.unlock.or": "%s или %s",
   "advancements.govnoshevanie2.recipe_catalog.pencil.title": "Карандаш",
+  "advancements.govnoshevanie2.recipe_catalog.brain_block.title": "Блок мозгов игрока",
+  "item.govnoshevanie2.nexus_portal_surface": "Поверхность портала Нексуса",
   "advancements.govnoshevanie2.recipe_catalog.drop.source": "Получите предмет. Источник: %s.",
   "advancements.govnoshevanie2.recipe_catalog.drop.phantom_pearl": "Бросьте жемчуг Эндера одновременно с выбрасыванием на Q и подберите его.",
   "item.govnoshevanie2.steel_flint_and_steel": "Стальная зажигалка",

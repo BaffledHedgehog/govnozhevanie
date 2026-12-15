@@ -1,34 +1,48 @@
 {
   "passed": true,
-  "tested_mod_sha256": "14c791400c7597abbd3ca3ce0edc85501d7f9b5d7065a662e2a85079f7e44c1f",
+  "tested_mod_sha256": "f325400604c35f9ec5a41b5810d5ae8b2334b138cfdbfef52c3d69db496c3783",
   "renderer": "vanilla",
   "client": {
-    "passed": true,
-    "captures": [
-      "nexus-vanilla-source_preview.png",
-      "nexus-vanilla-nexus1_preview.png",
-      "nexus-vanilla-gateway_preview.png",
-      "nexus-vanilla-returned.png"
-    ],
     "checks": [
+      "brain advancement title and description resolve without a player-name placeholder",
       "source_preview rendered in minecraft:overworld",
+      "active Mandelbrot portal captured at two camera rotations without changing player position",
+      "portal_distance_preview rendered in minecraft:overworld",
       "ordinary Eye of Ender used through real client gameplay API",
       "nexus1_preview rendered in govnoshevanie2:nexus/1/world",
       "inventory decoded a generated Nexus enchantment after reconfiguration",
+      "active Mandelbrot portal captured at two camera rotations without changing player position",
+      "portal_distance_preview rendered in govnoshevanie2:nexus/1/world",
       "gateway_preview rendered in govnoshevanie2:nexus/2/world",
       "returned rendered in minecraft:overworld",
       "all 64 old-section biomes decoded correctly after registry growth and two runtime worlds"
-    ]
+    ],
+    "captures": [
+      "nexus-vanilla-source_preview.png",
+      "nexus-vanilla-portal-source-0.png",
+      "nexus-vanilla-portal-source-1.png",
+      "nexus-vanilla-portal_distance_preview-source.png",
+      "nexus-vanilla-nexus1_preview.png",
+      "nexus-vanilla-portal-nexus-0.png",
+      "nexus-vanilla-portal-nexus-1.png",
+      "nexus-vanilla-portal_distance_preview-nexus.png",
+      "nexus-vanilla-gateway_preview.png",
+      "nexus-vanilla-returned.png"
+    ],
+    "passed": true
   },
   "server": {
     "checks": [
       "forced 64 distinct biomes into an old section, then crossed the next global registry bit-width boundary",
       "11 keys inserted through the real vanilla client use-on-block packets",
+      "activation opens its shader surface without teleport/reconfiguration while player remains in the aperture",
       "first runtime dimension entered after vanilla registry reconfiguration",
-      "player arrived on an exposed native terrain surface at 66, -1906, 46",
+      "player arrived on an exposed native terrain surface at -77, 5, 86",
       "ordinary Eye of Ender located a Nexus stronghold and spawned through the native async item path",
+      "natural Nexus stronghold has 5 inserted keys with live Polymer item displays",
+      "activation opens its shader surface without teleport/reconfiguration while player remains in the aperture",
       "second forward portal entered a different persistent Nexus dimension",
-      "player arrived on an exposed native terrain surface at 38, -1331, -37",
+      "player arrived on an exposed native terrain surface at -90, -1115, 81",
       "natural rare End Gateway generated with all 12 daytime-sky frame blocks",
       "native End Gateway returned the same player and inventory to the original Overworld"
     ],
