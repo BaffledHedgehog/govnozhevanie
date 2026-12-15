@@ -15,7 +15,7 @@ public final class NexusAtlasRules {
             List<NexusTerrainRules.Spec> landforms,List<Cave> caves){
         public Spec{
             landforms=List.copyOf(landforms);caves=List.copyOf(caves);
-            if(version!=1||height<128||height>4064||landforms.size()<2||landforms.size()>100||caves.size()<2||caves.size()>30
+            if((version!=1&&version!=2)||height<128||height>4064||landforms.size()<2||landforms.size()>100||caves.size()<2||caves.size()>30
                     ||!Double.isFinite(biomeScale)||biomeScale<96||biomeScale>4096
                     ||!Double.isFinite(tiltX)||!Double.isFinite(tiltZ)||Math.abs(tiltX)>.5||Math.abs(tiltZ)>.5
                     ||!Double.isFinite(anomalyScale)||anomalyScale<256||anomalyScale>8192
@@ -32,23 +32,12 @@ public final class NexusAtlasRules {
         public int surfaceBiome(int x,int z){return index((int)Math.floor(gridX(x,z)+.5),(int)Math.floor(gridZ(x,z)+.5));}
         public int biome(int x,int y,int z){int at=surfaceBiome(x,z),layer=nearestLayer(y);
             if(y<caveRoof()&&y>minY+8)at=(at+caves.get(layer).biomeOffset())%biomeCount();return at;}
-        public double caveRoof(){return minY+height*(fork?.66:.43);}
+        public double caveRoof(){return minY+height*(version==1&&!fork?.43:.66);}
         public int nearestLayer(double y){int lo=0,hi=caves.size()-1;
             while(lo<hi){int m=(lo+hi)/2;if(caves.get(m).center()<y)lo=m+1;else hi=m;}
             return lo>0&&Math.abs(caves.get(lo-1).center()-y)<Math.abs(caves.get(lo).center()-y)?lo-1:lo;}
         public double density(int x,int y,int z){
-            double gx=gridX(x,z),gz=gridZ(x,z);int ix=(int)Math.floor(gx),iz=(int)Math.floor(gz);
-            double tx=smooth(gx-ix),tz=smooth(gz-iz);
-            double a=landDensity(index(ix,iz),x,y,z),b=landDensity(index(ix+1,iz),x,y,z);
-            double c=landDensity(index(ix,iz+1),x,y,z),d=landDensity(index(ix+1,iz+1),x,y,z);
-            double shape=mix(mix(a,b,tx),mix(c,d,tx),tz);
-            // A genuine underground body gives even floating worlds room for independent cave floors.
-            double rockRoof=caveRoof()+12+(.5+.5*NexusTerrainRules.noise(seed+71,x/(biomeScale*.7),0,z/(biomeScale*.7)))*Math.min(48,height*.05);
-            shape=Math.max(shape,(rockRoof-y)/32.);
-            double anomaly=anomaly(x,z);
-            if(anomaly>0){double p=phase(seed+33),r=Math.hypot(x,z);
-                double folded=Math.sin(x/33.+p)*Math.cos(z/39.-p)+Math.sin(y/23.+r/57.);
-                shape=mix(shape,Math.min(shape+.9,folded*.75+(minY+height*.8-y)/80.),anomaly);}
+            double shape=densityBeforeCaves(x,y,z);
             int l=nearestLayer(y);shape=Math.min(shape,-caveVoid(l,x,y,z));
             if(l>0)shape=Math.min(shape,-caveVoid(l-1,x,y,z));
             if(l+1<caves.size())shape=Math.min(shape,-caveVoid(l+1,x,y,z));
@@ -65,8 +54,44 @@ public final class NexusAtlasRules {
             shape=Math.min(shape,(y-minY-4)/8.);shape=Math.min(shape,(minY+height-10-y)/8.);
             return Math.max(-12,Math.min(12,shape));
         }
+        /** Raw landform density before Atlas cave carving, for bounded density regression tests. */
+        double densityBeforeCaves(int x,int y,int z){
+            double gx=gridX(x,z),gz=gridZ(x,z);int ix=(int)Math.floor(gx),iz=(int)Math.floor(gz);
+            // Blend only near the same half-cell boundaries used by surfaceBiome.
+            // Averaging four unrelated shapes over an entire biome erased thin
+            // fractals, grids and islands long before the decoration pass.
+            double blendWidth=Math.min(.25,16/biomeScale);
+            double tx=version==1?smooth(gx-ix):smooth((gx-ix-.5)/blendWidth+.5);
+            double tz=version==1?smooth(gz-iz):smooth((gz-iz-.5)/blendWidth+.5);
+            double shape;
+            if(version==1){
+                double a=landDensity(index(ix,iz),x,y,z),b=landDensity(index(ix+1,iz),x,y,z);
+                double c=landDensity(index(ix,iz+1),x,y,z),d=landDensity(index(ix+1,iz+1),x,y,z);
+                shape=mix(mix(a,b,tx),mix(c,d,tx),tz);
+            }else{
+                // Most voxels belong to one biome. Expensive fractals in the
+                // three zero-weight neighbors need no sampling at all.
+                shape=tz<=0?rowDensity(ix,iz,tx,x,y,z):tz>=1?rowDensity(ix,iz+1,tx,x,y,z)
+                    :mix(rowDensity(ix,iz,tx,x,y,z),rowDensity(ix,iz+1,tx,x,y,z),tz);
+            }
+            // A genuine underground body gives even floating worlds room for independent cave floors.
+            double rockRoof=version==1
+                ?caveRoof()+12+(.5+.5*NexusTerrainRules.noise(seed+71,x/(biomeScale*.7),0,z/(biomeScale*.7)))*Math.min(48,height*.05)
+                :minY+height*.20+(.5+.5*NexusTerrainRules.noise(seed+71,x/(biomeScale*.7),0,z/(biomeScale*.7)))*Math.min(48,height*.05);
+            shape=Math.max(shape,(rockRoof-y)/32.);
+            double anomaly=anomaly(x,z);
+            if(anomaly>0){double p=phase(seed+33),r=Math.hypot(x,z);
+                double folded=Math.sin(x/33.+p)*Math.cos(z/39.-p)+Math.sin(y/23.+r/57.);
+                shape=mix(shape,Math.min(shape+.9,folded*.75+(minY+height*.8-y)/80.),anomaly);}
+            return shape;
+        }
+        private double rowDensity(int ix,int iz,double weight,int x,int y,int z){
+            return weight<=0?landDensity(index(ix,iz),x,y,z):weight>=1?landDensity(index(ix+1,iz),x,y,z)
+                :mix(landDensity(index(ix,iz),x,y,z),landDensity(index(ix+1,iz),x,y,z),weight);
+        }
         private double landDensity(int index,int x,int y,int z){
             var s=landforms.get(index);
+            if(version>=2)return s.densityWithoutAnchor(x,y,z);
             if(!fork)return s.density(x,y,z);
             double u=x/s.scale()/s.stretch(),v=z/s.scale();
             double n=NexusTerrainRules.noise(s.seed(),u*.24,0,v*.24);
@@ -95,8 +120,7 @@ public final class NexusAtlasRules {
         public double caveVoid(int layer,int x,int y,int z){
             var c=caves.get(layer);double scale=40+unit(c.seed())*90;
             double u=x/scale,v=z/scale,p=phase(c.seed());
-            double warp=Math.sin(u*.7+p)*Math.cos(v*.8-p)*c.radius()*.35;
-            double vertical=(c.radius()-Math.abs(y-c.center()-warp))/12.;
+            double vertical=(c.radius()-Math.abs(y-caveCenterY(layer,x,z)))/12.;
             if(vertical<-.7)return vertical;
             double pattern=switch(c.style()){
                 case 0->.8; // open halls with scattered rock pillars
@@ -112,27 +136,30 @@ public final class NexusAtlasRules {
             double pillars=Math.hypot(periodic(x+Math.sin(y/17.)*3,scale),periodic(z+Math.cos(y/19.)*3,scale));
             return Math.min(vertical,Math.min(pattern,(pillars-4)/12.));
         }
+        double caveCenterY(int layer,int x,int z){
+            var c=caves.get(layer);double scale=40+unit(c.seed())*90;
+            double u=x/scale,v=z/scale,p=phase(c.seed());
+            // Version 2 offsets the cave center by up to two radii to avoid horizontal pancakes.
+            double warp=version==1
+                ?Math.sin(u*.7+p)*Math.cos(v*.8-p)*c.radius()*.35
+                :c.radius()*(Math.sin(u*.7+p)*Math.cos(v*.8-p)*1.25
+                    +NexusTerrainRules.noise(c.seed()+1,u*.35,0,v*.35)*.75);
+            return c.center()+warp;
+        }
         public double strataCoordinate(int x,int y,int z){return y+x*tiltX+z*tiltZ+7*Math.sin(x/173.+phase(seed))*Math.cos(z/211.);}
     }
     public static Spec create(long seed,int minY,int height,List<String> templates){
         boolean fork=overworldFork(seed);var r=new SplittableRandom(seed^0x4e585f41544c4153L);
         var forms=new ArrayList<NexusTerrainRules.Spec>();
         for(int i=0;i<templates.size();i++){
-            var s=NexusTerrainRules.create(r.nextLong(),minY,height);var family=s.family();
-            if(fork){String name=templates.get(i);
-                family=name.contains("ocean")?NexusTerrainRules.Family.OCEAN_SWELLS:
-                    name.contains("peak")||name.contains("mountain")||name.contains("slope")?NexusTerrainRules.Family.ALPINE_RIDGES:
-                    name.contains("badlands")?NexusTerrainRules.Family.TERRACE_CAKE:
-                    name.contains("desert")?NexusTerrainRules.Family.BUTTES:NexusTerrainRules.Family.ROLLING_WAVES;
-            }
-            forms.add(new NexusTerrainRules.Spec(family,fork?NexusTerrainRules.Topology.MASS:s.topology(),s.seed(),minY,height,
-                s.scale(),s.stretch(),s.amplitude(),s.phase()));
+            var s=NexusTerrainRules.createExpanded(r.nextLong(),minY,height);
+            forms.add(s);
         }
-        int layers=layerCount(seed);double roof=minY+height*(fork?.66:.43),step=(roof-minY-24)/layers;
+        int layers=layerCount(seed);double roof=minY+height*.66,step=(roof-minY-24)/layers;
         var caves=new ArrayList<Cave>();
-        for(int i=0;i<layers;i++)caves.add(new Cave(minY+14+step*(i+.5),Math.max(3,step*r.nextDouble(.24,.37)),
+        for(int i=0;i<layers;i++)caves.add(new Cave(minY+14+step*(i+.5),Math.max(2,step*r.nextDouble(.12,.26)),
             Math.floorMod(i+(int)seed,8),r.nextLong(),1+r.nextInt(templates.size()-1)));
-        return new Spec(1,seed,minY,height,fork,Math.exp(r.nextDouble(Math.log(128),Math.log(3072))),
+        return new Spec(2,seed,minY,height,fork,Math.exp(r.nextDouble(Math.log(128),Math.log(3072))),
             r.nextDouble(-.18,.18),r.nextDouble(-.18,.18),Math.exp(r.nextDouble(Math.log(512),Math.log(4096))),r.nextDouble(.06,.22),forms,caves);
     }
     private static double phase(long seed){return unit(seed)*Math.PI*2;}

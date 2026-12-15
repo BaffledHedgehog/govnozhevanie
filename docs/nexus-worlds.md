@@ -30,19 +30,28 @@ stretched/Far-Lands-like terrain and deliberately independent chunk columns.
 Only the latter chunk-based families deliberately introduce chunk seams. Other
 fields use absolute coordinates and remain independent of chunk/worker order.
 
-New version-2 profiles use a saved biome atlas. Exactly 80% of the seed space
-selects recognizable Overworld forks: native Overworld biome ecology, colors and
-vegetation are retained, while landforms, cave floors and structure placement
-vary. The other 20% use wild palettes and geometry. Biome count is uniform from
+New version-2 profiles use a saved biome atlas. The 80% Overworld-fork branch
+retains native biome ecology, colors and vegetation while selecting geometry
+from the full pool, including grids, fractals and floating shapes. The other
+20% use wild palettes with the same geometry pool. Biome count is uniform from
 2 through 100. Every biome has its own saved landform parameters; wild biomes
 receive distinct surface-material pairs. All biomes also have distinct
 three-rock geological palettes. Forks preserve recognizable native
 surfaces (grass, sand, snow, podzol, etc.) rather than recoloring those biomes.
-Biome scale varies logarithmically from 128 to 3072 blocks. Continuous warped
-regions blend four nearby landforms; biome count does not multiply density work.
+Biome scale varies logarithmically from 128 to 3072 blocks. Atlas version 2
+blends landforms only in narrow bands around warped biome boundaries. Outside
+those bands it evaluates one landform; biome count does not multiply the work.
+It adds 100 fractal formula families and 200 source-inspired native recipes to
+the original fields, plus eight new geometric families. Source recipes adapt
+geometry ideas with bounded fields and CSG rather than bundling external mods.
+See the [formula catalogue](nexus-fractal-catalog.md) and
+[source catalogue](nexus-generator-sources.md).
 
 Each atlas has 2 through 30 cave floors with independent seeds, clearances,
-biome offsets and eight hall/tunnel patterns. Dimension height grows to fit them.
+biome offsets and eight hall/tunnel patterns. Ninety percent of newly created
+dimensions have a total height of 384 blocks; the remainder use varied heights.
+Version 2 uses narrower, vertically warped cave fields and a lower support body
+so cave carving does not erase the selected upper-world geometry.
 Only the nearest cave floor and its two neighbors are sampled. Curved vertical
 shafts connect floors; individual water tables prevent the surface ocean from
 flooding every floor. Chunk-local decoration adds moss, luminous crystals, small
@@ -58,8 +67,8 @@ loot and original geometry but can form complexes of 1 to 4 buildings; the
 complex uses native pieces and stays inside the native reference-search range.
 Piece count, room dimensions and reference extent remain bounded.
 
-Profile version 1 and all nonempty saved compiled definitions retain their old
-generation. The new atlas is stored explicitly with the density and biome source;
+Profile version 1, atlas version 1 and all saved compiled definitions retain their
+old generation. The atlas is stored explicitly with the density and biome source;
 existing worlds never silently change their terrain after an update.
 
 Bad Apple worlds use continuous signed-distance silhouettes combined with 3-D
@@ -135,7 +144,9 @@ Validation scripts run one isolated server at a time:
   and native stronghold assembly, including the square world corner.
 - `check-nexus-client.py [--sodium]`: a real client on a private non-input desktop,
   key insertion, runtime registry changes, chained portals, rare gateway return,
-  old global biome palettes and framebuffer captures.
+  old global biome palettes and framebuffer captures. Portal captures cover four
+  yaws at FOV 35/70/110, distant, oblique and grazing views in both the Overworld
+  and Nexus; rendered inserted-key models are counted on the client.
 - `check-nexus-persistence.py`: restart the dedicated visual fixture world,
   verify saved links/clocks, reload data, and migrate old End rings.
 - `check-nexus-client.py --terrain-gallery --sodium`: real overhead and side

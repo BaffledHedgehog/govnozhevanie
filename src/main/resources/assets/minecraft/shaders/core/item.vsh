@@ -35,30 +35,23 @@ layout(location = 5) out vec2 texCoord0;
 layout(location = 7) out vec2 laserPlaneCoord;
 layout(location = 8) flat out ivec3 laserParameters;
 layout(location = 9) out vec2 squirtularityCoord;
-layout(location = 10) flat out vec3 nexusCameraOrientation;
-layout(location = 11) flat out float nexusPortalDistance;
+layout(location = 10) out vec3 nexusViewPosition;
 layout(location = 12) out vec2 nexusPortalUv;
-layout(location = 14) flat out float nexusCameraRoll;
+layout(location = 13) flat out float nexusFocalScale;
 #ifdef GLINT
 layout(location = 6) out vec2 texCoordGlint;
 #endif
 void main() {
-    gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
-    mat3 viewAxes = mat3(ModelViewMat);
-    nexusCameraOrientation = vec3(
-        -normalize(viewAxes[0]).z,
-        -normalize(viewAxes[1]).z,
-        -normalize(viewAxes[2]).z
-    );
-    nexusPortalDistance = length((ModelViewMat * vec4(0.5, 0.5, 0.5, 1.0)).xyz);
-    vec2 screenAxis = viewAxes[0].xy;
-    if (dot(screenAxis, screenAxis) < 0.00000001) {
-        screenAxis = vec2(viewAxes[2].y, -viewAxes[2].x);
-    }
-    nexusCameraRoll = atan(screenAxis.y, screenAxis.x);
-    // FaceBakery stores model positions as block coordinates divided by 16.
-    // Using local X/Z also keeps both sides aligned regardless of face UV order.
-    nexusPortalUv = clamp(Position.xz, vec2(0.0), vec2(1.0));
+    vec4 viewPosition = ModelViewMat * vec4(Position, 1.0);
+    gl_Position = ProjMat * viewPosition;
+    nexusViewPosition = viewPosition.xyz;
+    // ProjMat's vertical focal coefficient changes with vanilla and mod zoom.
+    // Normalize to the usual 70 degree view so the portal uses that zoom too.
+    nexusFocalScale = max(ProjMat[1][1], 0.0001) / 1.428148;
+    // Batched item vertices already carry pose transforms: Position.xz is not
+    // the model's unit square and collapses a portal axis at oblique views.
+    // The carrier's quarter-texel inset identifies its four corners in the atlas.
+    nexusPortalUv = step(vec2(0.5), fract(UV0 * vec2(textureSize(Sampler0, 0))));
 
     #ifndef OIT_ALPHA_ONLY
     sphericalVertexDistance = fog_spherical_distance(Position);

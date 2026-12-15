@@ -103,6 +103,11 @@ processResources {
         exit = new ProcessBuilder('python', file('scripts/generate-hurt-overlays.py').absolutePath,
                 destinationDir.absolutePath).inheritIO().start().waitFor()
         if (exit != 0) throw new GradleException('Mob hurt overlay generation failed')
+
+        exit = new ProcessBuilder('python', file('scripts/build-nexus-projects.py').absolutePath,
+                '--output', new File(destinationDir, 'govnoshevanie2/nexus_project_geometry_v1.tsv').absolutePath)
+                .inheritIO().start().waitFor()
+        if (exit != 0) throw new GradleException('Nexus source geometry compilation failed')
     }
 }
 sourceSets {

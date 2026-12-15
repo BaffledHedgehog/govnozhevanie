@@ -1002,9 +1002,19 @@ sky blocks as its only custom terrain blocks. Rare sky-framed End gateways retur
 players to the Overworld. Far Overworld stronghold rings continue to the world
 boundary with constant density after 30,000 blocks.
 
-New dimensions choose among 256 geometric terrain combinations, including
-Bad Apple silhouettes formed by terrain density. Arrivals find an exposed
-surface asynchronously; saved terrain definitions remain stable across restarts.
+New dimensions combine the original geometric fields with 100 fractal formula
+families and 200 source-inspired volume recipes. These recipes adapt geometric
+ideas using native density fields; they do not bundle the external generators.
+Bad Apple silhouettes and logarithmic spirals change terrain density itself.
+The 80% Overworld-style selection preserves biome palettes without restricting
+geometry. Ninety percent of new worlds have a total height of 384 blocks.
+Arrivals find an exposed surface asynchronously; saved terrain definitions
+remain stable across restarts. Legacy density versions keep their old formulas.
+
+Biome transitions blend within a narrow boundary band. Cave tests compare the
+raw terrain and carved density before features, so decorations cannot conceal
+flat horizontal cuts. See the [fractal catalogue](docs/nexus-fractal-catalog.md)
+and [generator sources](docs/nexus-generator-sources.md) for formulas and origins.
 
 See [Nexus worlds](docs/nexus-worlds.md) for storage, client synchronization and
 the isolated runtime/client validation scripts.

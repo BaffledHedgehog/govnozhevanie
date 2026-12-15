@@ -3,6 +3,10 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.*;
 import net.minecraft.core.*;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.*;
 import java.nio.file.*;
@@ -11,8 +15,9 @@ import java.util.*;
 /** Native client interaction and framebuffer capture on a private Windows desktop. */
 public final class NexusClientProbe implements ClientModInitializer {
     private static final Path WORK=Path.of(System.getProperty("gv2.nexusWork"));
+    private static final Identifier INSERTED_KEY_MODEL=Identifier.fromNamespaceAndPath("govnoshevanie2","nexus_key_inserted");
     private final List<String> captures=new ArrayList<>();private final List<String> checks=new ArrayList<>();
-    private int age,settle,lastClick=-1,aimIndex=-1,aimTicks,portalShot;private String phase="";private boolean eyeSent,capturePending,finished;
+    private int age,settle,lastClick=-1,aimIndex=-1,aimTicks,portalShot,originalFov=-1;private String phase="";private boolean eyeSent,capturePending,finished;
     public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(client->{
         if(finished)return;
         try{
@@ -26,17 +31,23 @@ public final class NexusClientProbe implements ClientModInitializer {
             var file=WORK.resolve("phase.json");if(!Files.exists(file))return;
             JsonObject j;
             try{j=JsonParser.parseString(Files.readString(file)).getAsJsonObject();}
-            catch(NoSuchFileException replacedBetweenTicks){return;}
+            catch(NoSuchFileException|AccessDeniedException replacedBetweenTicks){return;}
             String next=j.get("phase").getAsString();
             if(!next.equals(phase)){phase=next;settle=0;capturePending=false;portalShot=0;}
             if(phase.equals("portal_preview")){
                 if(capturePending)return;
-                client.player.setYRot(portalShot==0?0:68);client.player.setXRot(portalShot==0?83:54);
+                int[] fovs={35,70,110};
+                int angle=portalShot%4;
+                int fov=fovs[portalShot/4];
+                if(originalFov<0)originalFov=client.options.fov().get();
+                client.options.fov().set(fov);
+                client.player.setYRot(angle*90.0f);client.player.setXRot(83);
                 if(++settle<35)return;capturePending=true;
-                String name="nexus-"+System.getProperty("gv2.nexusRenderer","vanilla")+"-portal-"+(j.get("nexus").getAsBoolean()?"nexus":"source")+"-"+portalShot+".png";
+                requireInsertedKeys(client,j,12,"active Nexus portal");
+                String name="nexus-"+System.getProperty("gv2.nexusRenderer","vanilla")+"-portal-"+(j.get("nexus").getAsBoolean()?"nexus":"source")+"-yaw-"+(angle*90)+"-fov-"+fov+".png";
                 Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->client.execute(()->{
                     try{captures.add(name);settle=0;portalShot++;
-                        if(portalShot==2){checks.add("active Mandelbrot portal captured at two camera rotations without changing player position");Files.writeString(WORK.resolve("command.txt"),"portal_preview_done");}
+                        if(portalShot==12){client.options.fov().set(originalFov);checks.add("active Mandelbrot portal captured at four camera yaws and three FOV values without changing player position");Files.writeString(WORK.resolve("command.txt"),"portal_preview_done");}
                         else capturePending=false;
                     }catch(Throwable failure){fail(client,failure);}
                 }));return;
@@ -70,14 +81,18 @@ public final class NexusClientProbe implements ClientModInitializer {
                     if(!title.getString().equals("Блок мозгов игрока")||description.getString().contains("%s"))throw new AssertionError("brain advancement translation retains a placeholder");
                     checks.add("brain advancement title and description resolve without a player-name placeholder");
                 }
-                if(phase.equals("portal_distance_preview")){client.player.setYRot(0);client.player.setXRot(90);}
+                if(phase.equals("portal_oblique_preview")){client.options.fov().set(35);client.player.setYRot(90);client.player.setXRot(50.4f);}
+                else if(phase.equals("portal_grazing_preview")){client.options.fov().set(35);client.player.setYRot(90);client.player.setXRot(22.1f);}
+                else if(phase.equals("portal_distance_preview")){client.player.setYRot(0);client.player.setXRot(90);}
                 else if(phase.equals("gateway_preview")){client.player.setYRot(-90);client.player.setXRot(10);}else{client.player.setYRot(180);client.player.setXRot(25);}
                 if(settle<40)return;
-                String name="nexus-"+System.getProperty("gv2.nexusRenderer","vanilla")+"-"+phase+(phase.equals("portal_distance_preview")?(j.get("nexus").getAsBoolean()?"-nexus":"-source"):"")+".png";String completedPhase=phase;
+                if(phase.equals("nexus1_preview"))requireInsertedKeys(client,j,j.get("inserted_keys").getAsInt(),"natural Nexus stronghold portal");
+                String name="nexus-"+System.getProperty("gv2.nexusRenderer","vanilla")+"-"+phase+(phase.startsWith("portal_")?(j.get("nexus").getAsBoolean()?"-nexus":"-source"):"")+".png";String completedPhase=phase;
                 capturePending=true;
                 Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->client.execute(()->{
                     try{
                         captures.add(name);checks.add(completedPhase+" rendered in "+client.level.dimension().identifier());
+                        if(completedPhase.equals("portal_grazing_preview"))client.options.fov().set(originalFov);
                         if(completedPhase.equals("nexus1_preview")){
                             boolean book=false;for(int slot=0;slot<client.player.getInventory().getContainerSize();slot++)if(client.player.getInventory().getItem(slot).is(net.minecraft.world.item.Items.ENCHANTED_BOOK))book=true;
                             if(!book)throw new AssertionError("generated enchanted book did not arrive at the vanilla client");
@@ -105,6 +120,17 @@ public final class NexusClientProbe implements ClientModInitializer {
         }catch(Throwable failure){fail(client,failure);}
     });}
     private static BlockPos frame(BlockPos center,int index){int i=0;for(var direction:Direction.Plane.HORIZONTAL)for(int side=-1;side<=1;side++)if(i++==index)return center.relative(direction,2).relative(direction.getClockWise(),side);throw new IllegalArgumentException();}
+    private void requireInsertedKeys(Minecraft client,JsonObject phaseData,int expected,String description){
+        double x=phaseData.get("x").getAsDouble(),y=phaseData.get("y").getAsDouble(),z=phaseData.get("z").getAsDouble();
+        int visible=0;
+        for(var entity:client.level.entitiesForRendering())if(entity instanceof Display.ItemDisplay display&&display.itemRenderState()!=null){
+            ItemStack stack=display.itemRenderState().itemStack();
+            if(INSERTED_KEY_MODEL.equals(stack.get(DataComponents.ITEM_MODEL))
+                    &&Math.abs(display.getX()-x)<=3.8&&Math.abs(display.getY()-y)<=1.5&&Math.abs(display.getZ()-z)<=3.8)visible++;
+        }
+        if(visible!=expected)throw new AssertionError(description+" has "+visible+" client-rendered inserted-key displays; expected "+expected);
+        checks.add(description+" client-rendered inserted-key displays="+visible);
+    }
     private void fail(Minecraft client,Throwable failure){
         finished=true;failure.printStackTrace();try{Files.writeString(WORK.resolve("fail.txt"),failure.toString());Files.writeString(WORK.resolve("client-result.json"),new Gson().toJson(Map.of("passed",false,"error",failure.toString(),"phase",phase,"checks",checks,"captures",captures)));}catch(Exception ignored){}client.stop();
     }

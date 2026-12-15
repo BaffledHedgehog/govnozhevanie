@@ -57,6 +57,11 @@ try:
   if time.monotonic()>deadline:raise TimeoutError('visual client deadline')
   current_log=log.read_text(encoding='utf8',errors='replace')
   if 'SEVERE: Nexus activation failed' in current_log:(WORK/'abort.txt').write_text('server rejected dimension compilation; inspect server log')
+  if (WORK/'server-result.json').exists():
+   try:
+    failure=json.loads((WORK/'server-result.json').read_text(encoding='utf8'))
+    if not failure.get('passed'):(WORK/'abort.txt').write_text('server fixture failed: '+failure.get('error','unknown error'))
+   except (json.JSONDecodeError,FileNotFoundError):pass
   time.sleep(.5)
  if client_runner.returncode:raise subprocess.CalledProcessError(client_runner.returncode,[str(launchpath)])
  for i in range(100):

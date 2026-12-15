@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "8fc59ab61d8c25a22b587ee3df7fa04cdba2e4c3a5c279e8150e66b54856fc72",
+  "offline_build_exit": 0,
+  "build_task": "build, including generationRulesTest",
+  "fractal_formula_count": 100,
+  "source_geometry_recipes": 200,
+  "source_catalogue": "docs/nexus-generator-sources.md",
+  "raw_masks": "100 fractal fields and 200 source recipes tested with fixed seeds; distinct mixed-sign geometry",
+  "pre_decoration_density": {
+    "profiles": 64,
+    "four_block_bands": 3328,
+    "introduced_flat_cave_slab_profiles": 0,
+    "max_consecutive_cut_bands": 3,
+    "method": "compare raw landforms with carved density; naturally sparse raw fields are excluded"
+  },
+  "native_profiles": {
+    "samples": 10000,
+    "overworld_palette_forks": 7974,
+    "height_384": 8998,
+    "biome_count_range": [
+      2,
+      100
+    ],
+    "cave_layer_range": [
+      2,
+      30
+    ]
+  },
+  "native_generation_cases": [
+    "fork/2 biomes/2 layers",
+    "fork/100 biomes/30 layers",
+    "wild/2 biomes/30 layers",
+    "wild/100 biomes/2 layers"
+  ],
+  "client": {
+    "renderer": "Sodium",
+    "framebuffer_captures": 34,
+    "views": "four yaws x FOV35/70/110, distance, oblique and grazing in Overworld and Nexus",
+    "inserted_key_models": 12,
+    "gateway_return": true
+  },
+  "shader_regression": {
+    "linked_variants": 66,
+    "portal_uv_poses": 2,
+    "positive_laser_material_reads": 821
+  },
+  "persistence": "saved terrain, clocks, forward routes, portal displays and generated books survive restart; datapack reload passed",
+  "world_and_ledger_saved": true,
+  "remote_deployed": false,
+  "reports": [
+    "nexus-client-sodium.json",
+    "nexus-atlas-client-sodium.json",
+    "content-edge-nexus-atlas.json",
+    "nexus-persistence.json"
+  ]
+}

@@ -20,10 +20,42 @@ public final class NexusTerrainRules {
         TWISTED_TOWERS, MOBIUS_RIBBONS, KLEIN_FOLDS, DODECA_STARS,
         DIAMOND_NETWORK, PLANE_FANS, RADIAL_BEAMS, GEOMETRIC_FOLDS,
         RECURSIVE_ZIGGURATS, SHATTERED_CHUNKS, CHUNK_WORLDS, BAD_APPLE_ISLANDS,
-        BAD_APPLE_RIDGES, INVERTED_CEILING, CAULIFLOWER_ISLANDS, PEAKS_AND_CHASMS
+        BAD_APPLE_RIDGES, INVERTED_CEILING, CAULIFLOWER_ISLANDS, PEAKS_AND_CHASMS,
+        GLOBAL_LOG_SPIRAL, POLAR_CANYONS, STACKED_PLANETS, VORONOI_ISLANDS,
+        QUASICRYSTAL_DUNES, TETRAHEDRAL_RIDGEWAYS, CANTOR_PILLARS, HYPERBOLIC_RIBBONS,
+        FRACTAL_MANDELBROT_QUADRATIC, FRACTAL_JULIA_QUADRATIC, FRACTAL_BURNING_SHIP, FRACTAL_CELTIC_MANDELBROT,
+        FRACTAL_BUFFALO_MANDELBROT, FRACTAL_PERPENDICULAR_MANDELBROT, FRACTAL_TRICORN, FRACTAL_SPIDER,
+        FRACTAL_PHOENIX, FRACTAL_MULTIBROT_CUBIC, FRACTAL_MULTIBROT_QUARTIC, FRACTAL_MULTIBROT_QUINTIC,
+        FRACTAL_MULTIBROT_SEXTIC, FRACTAL_MULTIBROT_OCTIC, FRACTAL_JULIA_CUBIC, FRACTAL_JULIA_QUARTIC,
+        FRACTAL_JULIA_BURNING_SHIP, FRACTAL_JULIA_CELTIC, FRACTAL_JULIA_BUFFALO, FRACTAL_JULIA_PERPENDICULAR,
+        FRACTAL_JULIA_TRICORN, FRACTAL_JULIA_SPIDER, FRACTAL_NOVA_QUADRATIC, FRACTAL_MAGNET_TYPE_I,
+        FRACTAL_NEWTON_CUBIC, FRACTAL_NEWTON_QUARTIC, FRACTAL_NEWTON_QUINTIC, FRACTAL_NEWTON_SEXTIC,
+        FRACTAL_NEWTON_OCTIC, FRACTAL_NEWTON_SINE, FRACTAL_NEWTON_COSINE, FRACTAL_NEWTON_EXPONENTIAL,
+        FRACTAL_NEWTON_COSINE_SHIFT, FRACTAL_NEWTON_RATIONAL, FRACTAL_HALLEY_CUBIC, FRACTAL_HALLEY_QUARTIC,
+        FRACTAL_NOVA_NEWTON, FRACTAL_NEWTON_CUBIC_COS, FRACTAL_MANDELBULB_POWER3, FRACTAL_MANDELBULB_POWER5,
+        FRACTAL_MANDELBULB_POWER8, FRACTAL_MANDELBULB_POWER11, FRACTAL_MANDELBULB_TRICORN, FRACTAL_MANDELBULB_BURNING_SHIP,
+        FRACTAL_MANDELBOX_CLASSIC, FRACTAL_MANDELBOX_SPHERE_FOLD, FRACTAL_MANDELBOX_TETRA_FOLD, FRACTAL_MANDELBOX_OCTAHEDRAL,
+        FRACTAL_MANDELBOX_CROSS_FOLD, FRACTAL_MANDELBOX_ROTATED, FRACTAL_QUATERNION_JULIA, FRACTAL_QUATERNION_MANDELBROT,
+        FRACTAL_QUATERNION_BURNING, FRACTAL_BURNING_SHIP_3D, FRACTAL_MENGER_ESCAPE, FRACTAL_SIERPINSKI_ESCAPE,
+        FRACTAL_KLEINIAN_INVERSION, FRACTAL_APOLLONIAN_INVERSION, FRACTAL_OCTAHEDRAL_BULB, FRACTAL_TETRAHEDRAL_BULB,
+        FRACTAL_MENGER_CUBE_SIEVE, FRACTAL_MENGER_TETRA_SIEVE, FRACTAL_MENGER_DIAGONAL_SIEVE, FRACTAL_SIERPINSKI_TETRAHEDRON,
+        FRACTAL_SIERPINSKI_OCTAHEDRON, FRACTAL_SIERPINSKI_CARPET, FRACTAL_VICSEK_CROSS, FRACTAL_VICSEK_DIAGONAL,
+        FRACTAL_CANTOR_DUST, FRACTAL_CANTOR_CROSS, FRACTAL_CANTOR_LADDER, FRACTAL_KOCH_SNOWFLAKE,
+        FRACTAL_MOORE_CURVE, FRACTAL_KOCH_ISLAND, FRACTAL_SIERPINSKI_ARROWHEAD, FRACTAL_DRAGON_CURVE,
+        FRACTAL_TWIN_DRAGON_CURVE, FRACTAL_GOSPER_ISLAND, FRACTAL_PEANO_CURVE, FRACTAL_HILBERT_CURVE,
+        FRACTAL_MINKOWSKI_SAUSAGE, FRACTAL_TETRIX_PYRAMID, FRACTAL_TETRAHEDRAL_FOAM, FRACTAL_RHOMBIC_DODECA_SIEVE,
+        FRACTAL_BARNSLEY_FERN, FRACTAL_CLIFFORD_ATTRACTOR, FRACTAL_DE_JONG_ATTRACTOR, FRACTAL_IKEDA_ATTRACTOR,
+        FRACTAL_GINGERBREADMAN_MAP, FRACTAL_HENON_ATTRACTOR, FRACTAL_LOZI_ATTRACTOR, FRACTAL_STANDARD_MAP,
+        FRACTAL_ARNOLD_CAT_MAP, FRACTAL_SINE_MAP, FRACTAL_TENT_MAP, FRACTAL_DUFFING_MAP,
+        FRACTAL_CHUA_ATTRACTOR, FRACTAL_LORENZ_ATTRACTOR, FRACTAL_ROSSLER_ATTRACTOR, FRACTAL_BEDHEAD_ATTRACTOR,
+        PROJECT_GEOMETRY
     }
     public enum Topology { MASS, SHELL, COMPLEMENT, CARVED }
-    public static final int TYPE_COUNT=64*4;
+    public static final int LEGACY_FAMILY_COUNT=64;
+    public static final int PROJECT_RECIPE_COUNT=200;
+    public static final int PROJECT_FAMILY_INDEX=Family.PROJECT_GEOMETRY.ordinal();
+    public static final int FRACTAL_FAMILY_INDEX=Family.FRACTAL_MANDELBROT_QUADRATIC.ordinal();
+    public static final int TYPE_COUNT=(PROJECT_FAMILY_INDEX+PROJECT_RECIPE_COUNT)*Topology.values().length;
     private static final double TAU=Math.PI*2;
     private NexusTerrainRules(){}
     public record Spec(Family family,Topology topology,long seed,int minY,int height,double scale,double stretch,double amplitude,double phase){
@@ -32,7 +64,8 @@ public final class NexusTerrainRules {
                     ||!Double.isFinite(stretch)||stretch<.2||stretch>8||!Double.isFinite(amplitude)||amplitude<.2||amplitude>3
                     ||!Double.isFinite(phase))throw new IllegalArgumentException("Invalid Nexus terrain specification");
         }
-        public String id(){return family.name().toLowerCase(java.util.Locale.ROOT)+"/"+topology.name().toLowerCase(java.util.Locale.ROOT);}
+        public String id(){return family==Family.PROJECT_GEOMETRY?"project/"+NexusProjectGeometry.id(seed)+"/"+topology.name().toLowerCase(java.util.Locale.ROOT)
+                :family.name().toLowerCase(java.util.Locale.ROOT)+"/"+topology.name().toLowerCase(java.util.Locale.ROOT);}
         public boolean badApple(){return family==Family.BAD_APPLE_ISLANDS||family==Family.BAD_APPLE_RIDGES;}
         public boolean exactVoxels(){return family==Family.CHUNK_WORLDS||family==Family.SHATTERED_CHUNKS||family==Family.SKYGRID||family==Family.CUBE_CHECKER;}
         public int horizontalStep(){return family==Family.CHUNK_WORLDS||family==Family.SHATTERED_CHUNKS?1:exactVoxels()?2:4;}
@@ -51,40 +84,63 @@ public final class NexusTerrainRules {
             return offset>96?offset-192:offset;
         }
         public double density(int wx,int wy,int wz){
-            double x=(wx+phase*13)/scale/stretch,z=(wz-phase*7)/scale;
-            double y=(wy-(minY+height*.46))/scale,n=(wy-minY)/(double)height;
-            double d=field(this,x,y,z,n,wx,wz);
-            // These operators change connectivity rather than merely renaming seeds.
-            d=switch(topology){
-                case MASS->d;
-                case SHELL->shellWidth(family)-Math.abs(d);
-                case COMPLEMENT->Math.min(-d,.72-Math.abs(Math.sin(x*.73)+Math.sin(z*.61)+y*.28));
-                case CARVED->Math.min(d,Math.abs(gyroid(x*.9,y*.8,z*.9))-.24);
-            };
-            if(badApple()){
-                // Every topology retains the silhouette as an organic coastline constraint.
-                d=Math.min(d,apple(this,wx,wz)+.12*noise(seed+19,x*3,y,z*3));
-            }else{
-                double dx=periodic(wx-anchorX(),192)/23.,dz=periodic(wz-anchorZ(),192)/23.;
-                double dy=(wy-anchorY())/(double)Math.min(24,Math.max(8,height/12));
-                d=Math.max(d,.8*(1-dx*dx-dz*dz-dy*dy));
-            }
-            // Reserve real air above all terrain and avoid slabs at the world limits.
-            d=Math.min(d,(wy-minY-5)/8.);d=Math.min(d,(minY+height-10-wy)/8.);
+            double d=baseDensity(this,wx,wy,wz,true);
+            return Math.max(-12,Math.min(12,d));
+        }
+        /** Raw topology and Bad Apple field with bounds, leaving safe-arrival hills to the atlas layer. */
+        public double densityWithoutAnchor(int wx,int wy,int wz){
+            double d=baseDensity(this,wx,wy,wz,false);
             return Math.max(-12,Math.min(12,d));
         }
     }
+    private static double baseDensity(Spec spec,int wx,int wy,int wz,boolean withAnchor){
+            double x=(wx+spec.phase*13)/spec.scale/spec.stretch,z=(wz-spec.phase*7)/spec.scale;
+            double y=(wy-(spec.minY+spec.height*.46))/spec.scale,n=(wy-spec.minY)/(double)spec.height;
+            double d=field(spec,x,y,z,n,wx,wz);
+            d=switch(spec.topology){
+                case MASS->d;
+                case SHELL->shellWidth(spec.family)-Math.abs(d);
+                case COMPLEMENT->Math.min(-d,.72-Math.abs(Math.sin(x*.73)+Math.sin(z*.61)+y*.28));
+                case CARVED->Math.min(d,Math.abs(gyroid(x*.9,y*.8,z*.9))-.24);
+            };
+            if(spec.badApple())d=Math.min(d,apple(spec,wx,wz)+.12*noise(spec.seed+19,x*3,y,z*3));
+            else if(withAnchor){
+                double dx=periodic(wx-spec.anchorX(),192)/23.,dz=periodic(wz-spec.anchorZ(),192)/23.;
+                double dy=(wy-spec.anchorY())/(double)Math.min(24,Math.max(8,spec.height/12));
+                d=Math.max(d,.8*(1-dx*dx-dz*dz-dy*dy));
+            }
+            d=Math.min(d,(wy-spec.minY-5)/8.);d=Math.min(d,(spec.minY+spec.height-10-wy)/8.);
+            return d;
+    }
     public static Spec create(long seed,int minY,int height){
+        return create(seed,minY,height,LEGACY_FAMILY_COUNT);
+    }
+    public static Spec createExpanded(long seed,int minY,int height){
         var r=new SplittableRandom(seed^0x4e58544552524149L);
-        return new Spec(Family.values()[r.nextInt(64)],Topology.values()[r.nextInt(4)],seed,minY,height,
+        int choice=r.nextInt(PROJECT_FAMILY_INDEX+PROJECT_RECIPE_COUNT);
+        Family family=choice>=PROJECT_FAMILY_INDEX?Family.PROJECT_GEOMETRY:Family.values()[choice];
+        return create(seed,minY,height,r,family);
+    }
+    private static Spec create(long seed,int minY,int height,int familyBound){
+        var r=new SplittableRandom(seed^0x4e58544552524149L);
+        return create(seed,minY,height,r,Family.values()[r.nextInt(familyBound)]);
+    }
+    private static Spec create(long seed,int minY,int height,SplittableRandom r,Family family){
+        return new Spec(family,Topology.values()[r.nextInt(4)],seed,minY,height,
                 Math.exp(r.nextDouble(Math.log(40),Math.log(112))),r.nextDouble(.65,3),r.nextDouble(.6,1.8),r.nextDouble(-4,4));
     }
     private static double field(Spec s,double x,double y,double z,double n,int wx,int wz){
+        return fieldFor(s.family,s,x,y,z,n,wx,wz);
+    }
+    static double fieldFor(Family family,Spec s,double x,double y,double z,double n,int wx,int wz){
+        if(family==Family.PROJECT_GEOMETRY)return NexusProjectGeometry.sample(s,x,y,z,n,wx,wz);
+        if(family.ordinal()>=FRACTAL_FAMILY_INDEX)
+            return NexusFractalRules.sample(family.ordinal()-FRACTAL_FAMILY_INDEX,s.seed,x,y,z,.43-n,s.amplitude);
         double a=periodic(x,4),b=periodic(y,4),c=periodic(z,4);
-        boolean polar=switch(s.family){case GIANT_ARCHES,SPIRAL_STAIRS,CONCENTRIC_RINGS,RADIATING_SPOKES,STARBURST_SPIKES,TORUS_WORLDS,MOBIUS_RIBBONS,KLEIN_FOLDS,PLANE_FANS->true;default->false;};
+        boolean polar=switch(family){case GIANT_ARCHES,SPIRAL_STAIRS,CONCENTRIC_RINGS,RADIATING_SPOKES,STARBURST_SPIKES,TORUS_WORLDS,MOBIUS_RIBBONS,KLEIN_FOLDS,PLANE_FANS->true;default->false;};
         double r=polar?Math.hypot(a,c):0,angle=polar?Math.atan2(c,a):0;
         double h=.43-n,amp=s.amplitude;
-        return switch(s.family){
+        return switch(family){
             case ROLLING_WAVES->h*3+amp*(noise(s.seed,x*.7,0,z*.7)*.5+Math.sin(x+z*.5)*.18);
             case ALPINE_RIDGES->h*4+amp*(1-Math.abs(fbm(s.seed,x,0,z)))*.85-.35;
             case NEEDLE_MOUNTAINS->h*3+amp*Math.pow(Math.max(0,Math.sin(x)*Math.cos(z)),8)*2;
@@ -149,7 +205,79 @@ public final class NexusTerrainRules {
             case INVERTED_CEILING->Math.min(n-.35,Math.abs(gyroid(x*.6,y*.6,z*.6))-.22);
             case CAULIFLOWER_ISLANDS->1.15-Math.sqrt(a*a+b*b+c*c)+fbm(s.seed,x*3,y*3,z*3)*.5;
             case PEAKS_AND_CHASMS->h*3+Math.tanh(Math.sin(x)*Math.cos(z)*4)*amp+noise(s.seed,x*3,y,z*3)*.15;
+            case GLOBAL_LOG_SPIRAL->globalLogSpiral(s,y,wx,wz,n,h);
+            case POLAR_CANYONS->polarCanyons(s,wx,wz,y,n,h);
+            case STACKED_PLANETS->stackedPlanets(a,b,c,y);
+            case VORONOI_ISLANDS->voronoiIslands(s,x,z,n,h);
+            case QUASICRYSTAL_DUNES->quasicrystalDunes(s,wx,wz,n,h);
+            case TETRAHEDRAL_RIDGEWAYS->tetrahedralRidgeways(a,b,c);
+            case CANTOR_PILLARS->cantorPillars(x,z,n,h);
+            case HYPERBOLIC_RIBBONS->hyperbolicRibbons(a,b,c);
+            default->throw new IllegalArgumentException("Family requires its dedicated field helper: "+family);
         };
+    }
+    /** Log-polar rotation turns ordinary continuous noise into globally winding terrain. */
+    private static double globalLogSpiral(Spec s,double y,int wx,int wz,double n,double h){
+        double gx=(wx+s.phase*13)/(s.scale*s.stretch),gz=(wz-s.phase*7)/s.scale;
+        double radius=Math.hypot(gx,gz),angle=Math.atan2(gz,gx)-2.7*Math.log1p(radius);
+        double warpedX=radius*Math.cos(angle),warpedZ=radius*Math.sin(angle);
+        double arms=Math.cos(angle*7.0+.12*Math.sin(radius*.17))*Math.min(1,radius*2.0);
+        double warpedNoise=fbm(s.seed+0x51ed2705L,warpedX*.55,y*.32,warpedZ*.55);
+        double detail=fbm(s.seed-0x2c1b3c6dL,warpedX*1.17,y*.61,warpedZ*1.17);
+        return h*2.4+s.amplitude*(warpedNoise*.72+detail*.18+arms*.32);
+    }
+    private static double polarCanyons(Spec s,int wx,int wz,double y,double n,double h){
+        double gx=(wx+s.phase*13)/(s.scale*s.stretch),gz=(wz-s.phase*7)/s.scale;
+        double radius=Math.hypot(gx,gz),angle=Math.atan2(gz,gx);
+        double spokes=Math.abs(Math.sin(angle*9.0+.45*Math.log1p(radius)));
+        double basins=Math.cos(radius*.19+Math.sin(angle*3.0)*.7);
+        double floor=h*3.5+.32+basins*.12;
+        double canyon=.18-spokes*.21;
+        return Math.min(floor,canyon);
+    }
+    private static double stackedPlanets(double x,double y,double z,double rawY){
+        double upper=Math.sqrt(x*x+(y-.92)*(y-.92)+z*z);
+        double lower=Math.sqrt(x*x+(y+.92)*(y+.92)+z*z);
+        double shells=Math.max(.16-Math.abs(upper-.78),.16-Math.abs(lower-.78));
+        double bridge=.12-Math.abs(Math.hypot(x,z)-.48-Math.abs(Math.sin(rawY*1.3))*.22);
+        return Math.max(shells,bridge);
+    }
+    private static double voronoiIslands(Spec s,double x,double z,double n,double h){
+        int cx=(int)Math.floor(x),cz=(int)Math.floor(z);double nearest=Double.POSITIVE_INFINITY,radius=.4;
+        for(int dz=-1;dz<=1;dz++)for(int dx=-1;dx<=1;dx++){
+            int ix=cx+dx,iz=cz+dz;long cell=mix(s.seed+ix*0x632be59bd9b4e019L+iz*0x9e3779b97f4a7c15L);
+            double sx=ix+.2+.6*unit(cell),sz=iz+.2+.6*unit(mix(cell));
+            double distance=Math.hypot(x-sx,z-sz);
+            if(distance<nearest){nearest=distance;radius=.28+.2*unit(mix(cell+0x51ed2705L));}
+        }
+        return Math.min((radius-nearest)*2.1,h*3.1+.36);
+    }
+    private static double quasicrystalDunes(Spec s,int wx,int wz,double n,double h){
+        double x=(wx+s.phase*13)/(s.scale*s.stretch),z=(wz-s.phase*7)/s.scale;
+        double wave=0;
+        for(int i=0;i<5;i++){
+            double angle=TAU*i/5.0+.17320508075688773;
+            wave+=Math.cos((x*Math.cos(angle)+z*Math.sin(angle))*.73+i*1.618033988749895);
+        }
+        return h*2.2+s.amplitude*(wave*.13+Math.sin(wave*1.4)*.08);
+    }
+    private static double tetrahedralRidgeways(double x,double y,double z){
+        double p=x+y+z,q=x+y-z,r=x-y+z,t=-x+y+z;
+        return Math.max(Math.max(.16-Math.abs(p),.16-Math.abs(q)),Math.max(.16-Math.abs(r),.16-Math.abs(t)));
+    }
+    private static double cantorPillars(double x,double z,double n,double h){
+        double px=periodic(x,2),pz=periodic(z,2),pillar=.8-Math.max(Math.abs(px),Math.abs(pz)),scale=1;
+        for(int i=0;i<4;i++){
+            double a=Math.abs(periodic(x*scale,2)),b=Math.abs(periodic(z*scale,2));
+            if(a>.34&&b>.34)pillar=Math.min(pillar,(.78-Math.max(a,b))/scale);
+            scale*=3;
+        }
+        return Math.min(pillar,h*3.2+.4);
+    }
+    private static double hyperbolicRibbons(double x,double y,double z){
+        double saddle=(x*x-z*z)*.31;
+        double upper=.17-Math.abs(y-saddle),lower=.17-Math.abs(y+saddle);
+        return Math.max(upper,lower);
     }
     private static double shellWidth(Family family){
         return switch(family){case MENGER_SPONGE,SIERPINSKI->.012;case MANDELBULB,APOLLONIAN_SPHERES->.018;default->.19;};

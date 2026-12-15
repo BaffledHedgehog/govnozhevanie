@@ -32,7 +32,9 @@ GL_FRAMEBUFFER_COMPLETE = 0x8CD5
 GL_TEXTURE_2D = 0x0DE1
 GL_TEXTURE0 = 0x84C0
 GL_UNIFORM_BUFFER = 0x8A11
+GL_ARRAY_BUFFER = 0x8892
 GL_STATIC_DRAW = 0x88E4
+GL_FLOAT = 0x1406
 GL_TEXTURE_MIN_FILTER = 0x2801
 GL_TEXTURE_MAG_FILTER = 0x2800
 GL_NEAREST = 0x2600
@@ -354,6 +356,9 @@ def create_gl_context():
                 "glDeleteBuffers": (None, [ctypes.c_int, ctypes.POINTER(ctypes.c_uint)]),
                 "glVertexAttrib4f": (None, [ctypes.c_uint, ctypes.c_float, ctypes.c_float,
                                              ctypes.c_float, ctypes.c_float]),
+                "glEnableVertexAttribArray": (None, [ctypes.c_uint]),
+                "glVertexAttribPointer": (None, [ctypes.c_uint, ctypes.c_int, ctypes.c_uint,
+                                                   ctypes.c_ubyte, ctypes.c_int, ctypes.c_void_p]),
                 "glDrawArrays": (None, [ctypes.c_uint, ctypes.c_int, ctypes.c_int]),
                 "glReadPixels": (None, [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
                                          ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p]),
@@ -1262,6 +1267,141 @@ def check_outline_only_ore_readback(context, compiler: ShaderCompiler, source_ro
         gl["glDeleteTextures"](1, ctypes.byref(input_texture))
         gl["glDeleteBuffers"](1, ctypes.byref(transform_buffer))
         gl["glDeleteBuffers"](1, ctypes.byref(fog_buffer))
+
+
+def check_nexus_portal_uv_readback(context, compiler: ShaderCompiler, source_root: Path,
+                                   jar: Path, resolver: IncludeResolver) -> None:
+    """Read the actual item.vsh portal UV output for several batched item poses."""
+    gl = context.functions
+    vertex_source = read_minecraft_shader(source_root, jar, "shaders/core/item.vsh", resolver)
+    fragment_source = """#version 330
+    #extension GL_ARB_separate_shader_objects : require
+    layout(location = 12) in vec2 nexusPortalUv;
+    layout(location = 0) out vec4 fragColor;
+    void main() { fragColor = vec4(nexusPortalUv, 0.0, 1.0); }
+    """
+    program = compiler.check_program("Nexus portal item UV readback", vertex_source, fragment_source, keep=True)
+    vao, vbo, dynamic_buffer, projection_buffer, framebuffer, output_texture, atlas = (
+        ctypes.c_uint() for _ in range(7))
+    for name, value in (("glGenVertexArrays", vao), ("glGenBuffers", vbo),
+                        ("glGenBuffers", dynamic_buffer), ("glGenBuffers", projection_buffer),
+                        ("glGenFramebuffers", framebuffer), ("glGenTextures", output_texture),
+                        ("glGenTextures", atlas)):
+        gl[name](1, ctypes.byref(value))
+    if not all(value.value for value in (vao, vbo, dynamic_buffer, projection_buffer,
+                                         framebuffer, output_texture, atlas)):
+        raise UnsupportedGL("OpenGL could not allocate Nexus portal UV readback objects")
+
+    identity = (ctypes.c_float * 16)(
+        1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+    dynamic_data = (ctypes.c_float * 40)(
+        *identity, *identity, 1, 1, 1, 1, 0, 0, 0, 0)
+    projection_data = (ctypes.c_float * 16)(*identity)
+    uv_low, uv_high = 0.25 / 16.0, 15.75 / 16.0
+    corners = ((0.0, 0.0, uv_low, uv_low), (1.0, 0.0, uv_high, uv_low),
+               (1.0, 1.0, uv_high, uv_high), (0.0, 0.0, uv_low, uv_low),
+               (1.0, 1.0, uv_high, uv_high), (0.0, 1.0, uv_low, uv_high))
+    theta, tilt = 0.71, 0.94
+    poses = (
+        ("vertical", (1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
+        ("rotated-oblique", (math.cos(theta), math.sin(theta), 0.0),
+         (-math.sin(theta) * math.cos(tilt), math.cos(theta) * math.cos(tilt), math.sin(tilt))),
+    )
+    try:
+        gl["glBindVertexArray"](vao.value)
+        gl["glBindFramebuffer"](GL_FRAMEBUFFER, framebuffer.value)
+        gl["glBindTexture"](GL_TEXTURE_2D, output_texture.value)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 32, 32, 0, GL_RGBA, GL_UNSIGNED_BYTE, None)
+        gl["glFramebufferTexture2D"](GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                      GL_TEXTURE_2D, output_texture.value, 0)
+        if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
+            raise UnsupportedGL("Nexus portal UV framebuffer is incomplete")
+        atlas_pixels = (ctypes.c_ubyte * (16 * 16 * 4))(*([255] * (16 * 16 * 4)))
+        gl["glActiveTexture"](GL_TEXTURE0)
+        gl["glBindTexture"](GL_TEXTURE_2D, atlas.value)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
+        gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 16, 16, 0, GL_RGBA,
+                            GL_UNSIGNED_BYTE, atlas_pixels)
+        gl["glUseProgram"](program)
+        sampler = gl["glGetUniformLocation"](program, b"Sampler0")
+        if sampler >= 0:
+            gl["glUniform1i"](sampler, 0)
+        for block_name, binding in ((b"DynamicTransforms", 0), (b"Projection", 1)):
+            block = gl["glGetUniformBlockIndex"](program, block_name)
+            if block == 0xFFFFFFFF:
+                raise ShaderCheckError(f"Nexus portal item readback has no active {block_name.decode()} block")
+            gl["glUniformBlockBinding"](program, block, binding)
+        gl["glBindBuffer"](GL_UNIFORM_BUFFER, dynamic_buffer.value)
+        gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(dynamic_data), dynamic_data,
+                            GL_STATIC_DRAW)
+        gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 0, dynamic_buffer.value)
+        gl["glBindBuffer"](GL_UNIFORM_BUFFER, projection_buffer.value)
+        gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(projection_data), projection_data,
+                            GL_STATIC_DRAW)
+        gl["glBindBufferBase"](GL_UNIFORM_BUFFER, 1, projection_buffer.value)
+        gl["glBindBuffer"](GL_ARRAY_BUFFER, vbo.value)
+        gl["glEnableVertexAttribArray"](0)
+        gl["glVertexAttribPointer"](0, 3, GL_FLOAT, 0, 5 * ctypes.sizeof(ctypes.c_float), None)
+        gl["glEnableVertexAttribArray"](2)
+        gl["glVertexAttribPointer"](2, 2, GL_FLOAT, 0, 5 * ctypes.sizeof(ctypes.c_float),
+                                     ctypes.c_void_p(3 * ctypes.sizeof(ctypes.c_float)))
+        gl["glViewport"](0, 0, 32, 32)
+        gl["glDisable"](GL_DITHER)
+        for name, axis_u, axis_v in poses:
+            normal = (axis_u[1] * axis_v[2] - axis_u[2] * axis_v[1],
+                      axis_u[2] * axis_v[0] - axis_u[0] * axis_v[2],
+                      axis_u[0] * axis_v[1] - axis_u[1] * axis_v[0])
+            matrix_rows = ((*axis_u, 0.0), (*axis_v, 0.0), (*normal, 0.0), (0.0, 0.0, 0.0, 1.0))
+            matrix = (ctypes.c_float * 16)(*(matrix_rows[row][column]
+                for column in range(4) for row in range(4)))
+            values = []
+            for u, v, tex_u, tex_v in corners:
+                values.extend(((u - 0.5) * 1.8 * axis_u[0] + (v - 0.5) * 1.8 * axis_v[0],
+                               (u - 0.5) * 1.8 * axis_u[1] + (v - 0.5) * 1.8 * axis_v[1],
+                               (u - 0.5) * 1.8 * axis_u[2] + (v - 0.5) * 1.8 * axis_v[2],
+                               tex_u, tex_v))
+            vertex_data = (ctypes.c_float * len(values))(*values)
+            gl["glBindBuffer"](GL_UNIFORM_BUFFER, dynamic_buffer.value)
+            dynamic_values = (ctypes.c_float * 40)(
+                *matrix, *identity, 1, 1, 1, 1, 0, 0, 0, 0)
+            gl["glBufferData"](GL_UNIFORM_BUFFER, ctypes.sizeof(dynamic_values), dynamic_values,
+                                GL_STATIC_DRAW)
+            gl["glBindBuffer"](GL_ARRAY_BUFFER, vbo.value)
+            gl["glBufferData"](GL_ARRAY_BUFFER, ctypes.sizeof(vertex_data), vertex_data, GL_STATIC_DRAW)
+            gl["glClearColor"](0.0, 0.0, 0.0, 0.0)
+            gl["glClear"](GL_COLOR_BUFFER_BIT)
+            gl["glDrawArrays"](GL_TRIANGLES, 0, 6)
+            pixels = (ctypes.c_ubyte * (32 * 32 * 4))()
+            gl["glReadPixels"](0, 0, 32, 32, GL_RGBA, GL_UNSIGNED_BYTE, pixels)
+
+            def pixel(x: int, y: int) -> tuple[int, int]:
+                offset = (y * 32 + x) * 4
+                return pixels[offset], pixels[offset + 1]
+
+            left, right = pixel(5, 16), pixel(26, 16)
+            bottom, top = pixel(16, 5), pixel(16, 26)
+            center = pixel(16, 16)
+            if left[0] > 45 or right[0] < 210 or right[0] - left[0] < 165:
+                raise ShaderCheckError(f"Nexus portal UV U axis collapsed for {name}: {left} -> {right}")
+            if bottom[1] > 45 or top[1] < 210 or top[1] - bottom[1] < 165:
+                raise ShaderCheckError(f"Nexus portal UV V axis collapsed for {name}: {bottom} -> {top}")
+            if any(abs(value - 128) > 24 for value in center):
+                raise ShaderCheckError(f"Nexus portal UV center is not (0.5,0.5) for {name}: {center}")
+        print("PASS: actual item.vsh preserves both Nexus portal UV axes across 2 batched item poses")
+    finally:
+        gl["glUseProgram"](0)
+        gl["glBindVertexArray"](0)
+        gl["glBindFramebuffer"](GL_FRAMEBUFFER, 0)
+        gl["glDeleteVertexArrays"](1, ctypes.byref(vao))
+        gl["glDeleteBuffers"](1, ctypes.byref(vbo))
+        gl["glDeleteBuffers"](1, ctypes.byref(dynamic_buffer))
+        gl["glDeleteBuffers"](1, ctypes.byref(projection_buffer))
+        gl["glDeleteFramebuffers"](1, ctypes.byref(framebuffer))
+        gl["glDeleteTextures"](1, ctypes.byref(output_texture))
+        gl["glDeleteTextures"](1, ctypes.byref(atlas))
 
 
 def read_scope_png(path: Path) -> tuple[int, int, bytes]:
@@ -2203,6 +2343,7 @@ def main() -> int:
                     nvidium_oit_failures.append((label, str(exc)))
                     continue
                 raise
+        check_nexus_portal_uv_readback(context, compiler, source_root, jar, resolver)
         check_scope_control_raster(context, compiler, source_root, jar, resolver)
         check_outline_only_ore_readback(context, compiler, source_root, jar, resolver)
         check_scope_composite_readback(context, compiler, source_root, resolver)

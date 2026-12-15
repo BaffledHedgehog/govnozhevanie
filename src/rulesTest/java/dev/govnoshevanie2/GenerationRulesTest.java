@@ -20,6 +20,7 @@ public final class GenerationRulesTest {
         NetherRoofTerrainRulesTest.run();
         WorldDecayStructuresTest.run();
         NexusTerrainRulesTest.run();
+        NexusProjectGeometryRulesTest.run();
         NexusAtlasRulesTest.run();
         int plans = 0;
         for (long seed = -10; seed <= 10; seed++) {

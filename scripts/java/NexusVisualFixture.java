@@ -75,7 +75,7 @@ public final class NexusVisualFixture implements ModInitializer {
                         roomFuture=level.getChunkSource().getChunkFuture(roomChunk.x(),roomChunk.z(),ChunkStatus.STRUCTURE_STARTS,true);stage=11;phase("wait",-1,true);break;
                     }
                 }
-                case 5 -> {if(command("nexus1_preview_done")){stage=6;activationAge=0;previewStage=0;entering=false;activationJoins=joins;phase("insert",next(),true);}}
+                case 5 -> {isolateAperture(level);if(command("nexus1_preview_done")){stage=6;activationAge=0;previewStage=0;entering=false;activationJoins=joins;phase("insert",next(),true);}}
                 case 6 -> {
                     if(!level.dimension().identifier().toString().equals(firstDimension)){
                         if(!entering||activationAge<63)throw new AssertionError("entered successor before leaving and re-entering");
@@ -142,6 +142,7 @@ public final class NexusVisualFixture implements ModInitializer {
         }catch(Throwable failure){failure.printStackTrace();finish(failure.toString());}
     });}
     private void enterAfterActivation(ServerLevel level)throws Exception{
+        isolateAperture(level);
         if(!NexusWorlds.hasRoute(level,center)||!NexusPortals.isOpen(level,center))return;
         if(++activationAge<=40){
             if(joins!=activationJoins)throw new AssertionError("activation unexpectedly reconfigured its player");
@@ -157,11 +158,22 @@ public final class NexusVisualFixture implements ModInitializer {
         if(!entering){
             if(previewStage==0){if(!command("portal_preview_done"))return;previewStage=1;
                 player.teleportTo(center.getX()+.5,center.getY()+6,center.getZ()+.5);phase("portal_distance_preview",-1,NexusProfile.isNexus(level.dimension()));return;}
-            if(!command("portal_distance_preview_done"))return;
+            if(previewStage==1){if(!command("portal_distance_preview_done"))return;previewStage=2;
+                player.teleportTo(center.getX()+3.5,center.getY()+2,center.getZ()+.5);phase("portal_oblique_preview",-1,NexusProfile.isNexus(level.dimension()));return;}
+            if(previewStage==2){if(!command("portal_oblique_preview_done"))return;previewStage=3;
+                player.teleportTo(center.getX()+4.5,center.getY(),center.getZ()+.5);phase("portal_grazing_preview",-1,NexusProfile.isNexus(level.dimension()));return;}
+            if(!command("portal_grazing_preview_done"))return;
             player.setGameMode(GameType.SURVIVAL);player.getAbilities().invulnerable=true;player.onUpdateAbilities();
             entering=true;activationAge=60;player.teleportTo(center.getX()+3.5,center.getY(),center.getZ()+.5);return;
         }
         if(activationAge==63){player.setPortalCooldown(0);player.teleportTo(center.getX()+.5,center.getY(),center.getZ()+.5);}
+    }
+    private void isolateAperture(ServerLevel level){
+        // A foreign mob/item entering the new world legitimately publishes its
+        // registries and reconfigures clients. Keep this player-activation test
+        // independent of the natural portal-room silverfish spawner.
+        for(var entity:level.getEntities(player,new net.minecraft.world.phys.AABB(center).inflate(8),
+                entity->!(entity instanceof ServerPlayer)))entity.discard();
     }
     @SuppressWarnings("unchecked") private void preparePaletteGrowth(ServerLevel level){
         var registry=level.registryAccess().lookupOrThrow(Registries.BIOME);var holders=registry.listElements().limit(64).toList();
@@ -197,7 +209,7 @@ public final class NexusVisualFixture implements ModInitializer {
     private int count(){int n=0;for(int i=0;i<12;i++){var s=ringLevel.getBlockState(frame(i));if(s.hasProperty(EndPortalFrameBlock.HAS_EYE)&&s.getValue(EndPortalFrameBlock.HAS_EYE))n++;}return n;}
     private int next(){for(int i=0;i<12;i++){var s=ringLevel.getBlockState(frame(i));if(!s.getValue(EndPortalFrameBlock.HAS_EYE))return i;}return -1;}
     private void phase(String name,int next,boolean nexus)throws Exception{
-        var j=new LinkedHashMap<String,Object>();j.put("phase",name);j.put("next",next);j.put("x",center.getX());j.put("y",center.getY());j.put("z",center.getZ());j.put("nexus",nexus);j.put("palette_expected",paletteExpected);j.put("palette_y",80);
+        var j=new LinkedHashMap<String,Object>();j.put("phase",name);j.put("next",next);j.put("x",center.getX());j.put("y",center.getY());j.put("z",center.getZ());j.put("nexus",nexus);j.put("inserted_keys",count());j.put("palette_expected",paletteExpected);j.put("palette_y",80);
         if(gateway!=null){j.put("gx",gateway.getX());j.put("gy",gateway.getY());j.put("gz",gateway.getZ());}
         var temp=WORK.resolve("phase.tmp");Files.writeString(temp,new Gson().toJson(j));Files.move(temp,WORK.resolve("phase.json"),StandardCopyOption.REPLACE_EXISTING);
     }

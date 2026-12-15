@@ -86,13 +86,15 @@ public final class NexusAtlasProbe implements ModInitializer {
 
     private void start(MinecraftServer server, Case test) {
         if(index==0){
-            int forks=0;var counts=new java.util.HashSet<Integer>();
+            int forks=0,standardHeights=0;var counts=new java.util.HashSet<Integer>();
             for(int i=0;i<10000;i++){var p=NexusProfile.create(i,i,i,0);counts.add(p.biomeCount());
                 if(NexusAtlasRules.overworldFork(p.seed())){forks++;if(p.geometry()!=NexusProfile.Geometry.OPEN)throw new AssertionError("Fork lost open geometry");}
-                if(p.height()<NexusAtlasRules.layerCount(p.seed())*36+192)throw new AssertionError("Profile cannot fit its cave floors");
+                if(p.height()==384)standardHeights++;
+                if(p.height()<128||p.height()>4064||p.height()%16!=0)throw new AssertionError("Profile height outside native section bounds");
             }
             if(forks<7800||forks>8200||counts.size()!=99)throw new AssertionError("Profile distribution changed: "+forks+" forks, "+counts.size()+" biome counts");
-            checks.add("10000 new profiles cover every biome count 2..100; "+forks+" Overworld forks; heights fit every cave floor");
+            if(standardHeights<8800||standardHeights>9200)throw new AssertionError("384-block height distribution changed: "+standardHeights);
+            checks.add("10000 new profiles cover every biome count 2..100; "+forks+" Overworld forks; "+standardHeights+" worlds have height 384");
         }
         long seed = seedFor(test.fork(), test.layers());
         var generated = NexusProfile.create(600000L + index, seed, 600000L, 0);

@@ -1,30 +1,30 @@
 {
   "passed": true,
-  "tested_mod_sha256": "2afe9e8f613317cb2caa8644b83cf25e9248c026e1dbe30cd79b44b658af9f05",
+  "tested_mod_sha256": "8fc59ab61d8c25a22b587ee3df7fa04cdba2e4c3a5c279e8150e66b54856fc72",
   "renderer": "sodium",
   "client": {
-    "passed": true,
     "captures": [
       "nexus-atlas-sodium-boundary.png",
       "nexus-atlas-sodium-cave.png"
     ],
     "checks": [
-      "two adjacent atlas biomes decoded in the real client: govnoshevanie2:nexus/58mbr/biome/1 / govnoshevanie2:nexus/58mbr/biome/6",
+      "two adjacent atlas biomes decoded in the real client: govnoshevanie2:nexus/58mbr/biome/4 / govnoshevanie2:nexus/58mbr/biome/1",
       "atlas_boundary_preview captured from the native client framebuffer",
       "atlas_cave_preview captured from the native client framebuffer"
-    ]
+    ],
+    "passed": true
   },
   "server": {
-    "loaded_chunks": 49,
-    "layers": 3,
-    "error": "",
-    "passed": true,
+    "world": "nexus-atlas-visual-world",
     "checks": [
       "compiled generator version 2 with an 80/20-selected native biome atlas; seed=181, layers=3, height=384",
       "native FULL chunks generated from the saved Nexus atlas density; chunks=49",
       "found an actual open cave floor in generated terrain; clearance=16"
     ],
-    "world": "nexus-atlas-visual-world",
+    "passed": true,
+    "error": "",
+    "layers": 3,
+    "loaded_chunks": 49,
     "fork": true
   },
   "world_and_ledger_saved": true

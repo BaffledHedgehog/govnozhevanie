@@ -51,7 +51,12 @@ public final class NexusPortalFrameBlock extends EndPortalFrameBlock implements 
         private void update(BlockState state){display.setItem(state.getValue(HAS_EYE)?new ItemStack(Content.NEXUS_KEY_INSERTED):ItemStack.EMPTY);}
         @Override public void notifyUpdate(eu.pb4.polymer.virtualentity.api.attachment.HolderAttachment.UpdateType type){
             super.notifyUpdate(type);
-            if(type==eu.pb4.polymer.virtualentity.api.attachment.BlockBoundAttachment.BLOCK_STATE_UPDATE&&getAttachment() instanceof eu.pb4.polymer.virtualentity.api.attachment.BlockBoundAttachment a)update(a.getBlockState());
+            if(type==eu.pb4.polymer.virtualentity.api.attachment.BlockBoundAttachment.BLOCK_STATE_UPDATE&&getAttachment() instanceof eu.pb4.polymer.virtualentity.api.attachment.BlockBoundAttachment a){
+                update(a.getBlockState());
+                // Existing empty Nexus frames already have a non-ticking holder.
+                // Flush its changed item now, rather than waiting for a future chunk reload.
+                display.tick();
+            }
         }
     }
     @Override public boolean tickElementHolder(ServerLevel level,BlockPos pos,BlockState state){return false;}

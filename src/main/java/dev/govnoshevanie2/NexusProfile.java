@@ -31,8 +31,12 @@ public record NexusProfile(long id, long seed, long root, int depth, int minY, i
         double style = r.nextDouble();
         boolean fork=NexusAtlasRules.overworldFork(seed);
         Geometry geometry = fork?Geometry.OPEN:style < .5 ? Geometry.CAVERN : Geometry.ISLANDS;
-        int sections = Math.min(127, 8 + (int)(-Math.log(Math.max(1e-12,r.nextDouble())) * 15));
-        int height = Math.max(sections * 16,((NexusAtlasRules.layerCount(seed)*36+192+15)/16)*16);
+        int height;
+        if(r.nextDouble()<.9)height=384;
+        else{
+            int sections = Math.min(127, 8 + (int)(-Math.log(Math.max(1e-12,r.nextDouble())) * 15));
+            height = Math.max(sections * 16,((NexusAtlasRules.layerCount(seed)*36+192+15)/16)*16);
+        }
         int minY = -16 * r.nextInt(0, Math.min(127, (4064-height)/16)+1);
         if(fork)minY=-64; // Native Overworld vegetation/ore anchors must remain inside the world.
         int biomes = r.nextInt(2,101);

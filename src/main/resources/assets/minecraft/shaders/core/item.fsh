@@ -1,6 +1,5 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
-#extension GL_ARB_gpu_shader_fp64 : enable
 
 #ifdef GLINT
 #include <minecraft:globals.glsl>
@@ -8,6 +7,7 @@
 #include <minecraft:fog.glsl>
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:oit.glsl>
+#extension GL_ARB_gpu_shader_fp64 : enable
 #include <govnoshevanie2:laser_material.glsl>
 #include <govnoshevanie2:squirtularity.glsl>
 #include <govnoshevanie2:nexus_portal.glsl>
@@ -31,10 +31,9 @@ layout(location = 5) in vec2 texCoord0;
 layout(location = 7) in vec2 laserPlaneCoord;
 layout(location = 8) flat in ivec3 laserParameters;
 layout(location = 9) in vec2 squirtularityCoord;
-layout(location = 10) flat in vec3 nexusCameraOrientation;
-layout(location = 11) flat in float nexusPortalDistance;
+layout(location = 10) in vec3 nexusViewPosition;
 layout(location = 12) in vec2 nexusPortalUv;
-layout(location = 14) flat in float nexusCameraRoll;
+layout(location = 13) flat in float nexusFocalScale;
 #ifdef GLINT
 layout(location = 6) in vec2 texCoordGlint;
 #endif
@@ -87,8 +86,24 @@ void main() {
         #ifdef OIT_ALPHA_ONLY
         executeAlphaOnlyPhase(gl_FragCoord.z, 1.0);
         #else
-        vec4 portalColor = nexus_portal(nexusPortalUv, nexusCameraOrientation,
-            nexusPortalDistance, nexusCameraRoll);
+        // Recover the carrier plane in view space from its UV Jacobian. This
+        // works whether the renderer batches item poses on the CPU or GPU.
+        vec2 uvDx = dFdx(nexusPortalUv), uvDy = dFdy(nexusPortalUv);
+        float determinant = uvDx.x * uvDy.y - uvDx.y * uvDy.x;
+        if (abs(determinant) < 1e-14) discard;
+        vec3 positionDx = dFdx(nexusViewPosition), positionDy = dFdy(nexusViewPosition);
+        vec3 edgeU = (positionDx * uvDy.y - positionDy * uvDx.y) / determinant;
+        vec3 edgeV = (positionDy * uvDx.x - positionDx * uvDy.x) / determinant;
+        vec3 center = nexusViewPosition + edgeU * (0.5 - nexusPortalUv.x)
+            + edgeV * (0.5 - nexusPortalUv.y);
+        vec3 axisU = normalize(edgeU), axisV = normalize(edgeV);
+        vec3 normal = normalize(cross(axisU, axisV));
+        vec3 cameraOrientation = -vec3(axisU.z, normal.z, axisV.z);
+        vec2 screenAxis = edgeU.xy;
+        if (dot(screenAxis, screenAxis) < 1e-8) screenAxis = vec2(edgeV.y, -edgeV.x);
+        float cameraRoll = atan(screenAxis.y, screenAxis.x);
+        vec4 portalColor = nexus_portal(nexusPortalUv, cameraOrientation,
+            length(center), cameraRoll, nexusFocalScale);
         portalColor = apply_fog(portalColor, sphericalVertexDistance, cylindricalVertexDistance,
             FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
         #ifdef OIT_ACCUMULATE

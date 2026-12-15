@@ -1,0 +1,29 @@
+{
+  "owned_runtime_processes_remaining": 0,
+  "temporary_paths_removed": [
+    ".tools\\nexus-research",
+    ".tools\\orb-recycle-fixture",
+    ".tools\\orb-generator-snapshot",
+    ".tools\\orb-generator-lifecycle",
+    ".tools\\ronin-check\\orb_generator_lifecycle_probe-classes",
+    ".tools\\ronin-check\\orb_generator_lifecycle_probe.args",
+    ".tools\\ronin-check\\orb_generator_lifecycle_probe.jar",
+    ".tools\\ronin-check\\orb_generator_snapshot_probe-classes",
+    ".tools\\ronin-check\\orb_generator_snapshot_probe.args",
+    ".tools\\ronin-check\\orb_generator_snapshot_probe.jar",
+    "scripts\\__pycache__\\build-nexus-projects.cpython-313.pyc",
+    "scripts\\__pycache__\\check-content-edges.cpython-313.pyc",
+    "scripts\\__pycache__\\check-nexus-client.cpython-313.pyc",
+    "scripts\\__pycache__\\check-orb-generator-snapshot.cpython-313.pyc",
+    "scripts\\__pycache__\\inspect-orb-generator.cpython-313.pyc",
+    "scripts\\__pycache__\\research-nexus-generators.cpython-313.pyc"
+  ],
+  "normal_server_and_user_worlds_preserved": true,
+  "temporary_paths_removed_after_current_orb_check": [
+    ".tools\\orb-recycle-fixture",
+    ".tools\\orb-generator-lifecycle",
+    ".tools\\ronin-check\\orb_generator_lifecycle_probe-classes",
+    ".tools\\ronin-check\\orb_generator_lifecycle_probe.args",
+    ".tools\\ronin-check\\orb_generator_lifecycle_probe.jar"
+  ]
+}

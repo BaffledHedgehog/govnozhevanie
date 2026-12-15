@@ -29,7 +29,9 @@ public final class NexusAtlasClientProbe implements ClientModInitializer {
                     throw new AssertionError("atlas client disconnected");
                 if (client.player == null || client.level == null || client.gui.overlay() != null
                         || !Files.exists(WORK.resolve("phase.json"))) return;
-                var json = JsonParser.parseString(Files.readString(WORK.resolve("phase.json"))).getAsJsonObject();
+                JsonObject json;
+                try { json = JsonParser.parseString(Files.readString(WORK.resolve("phase.json"))).getAsJsonObject(); }
+                catch (java.nio.file.NoSuchFileException | java.nio.file.AccessDeniedException replacedBetweenTicks) { return; }
                 String next = json.get("phase").getAsString();
                 if (!next.equals(phase)) { phase = next; settle = 0; pending = false; }
                 if (!phase.endsWith("preview") || pending) return;

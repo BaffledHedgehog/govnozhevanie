@@ -27,7 +27,15 @@ public abstract class NexusAtlasFluidMixin {
             floors[i]=wet?new Aquifer.FluidStatus((int)(cave.center()-cave.radius()*.35),
                 (cave.style()==6&&i%3==0?Blocks.LAVA:Blocks.WATER).defaultBlockState()):dry;
         }
-        Aquifer.FluidPicker picker=(x,y,z)->y<s.minY()+7?bottom:y>s.caveRoof()+12?(s.fork()?ocean:dry):floors[s.nearestLayer(y)];
+        Aquifer.FluidPicker picker=(x,y,z)->{
+            if(y<s.minY()+7)return bottom;
+            if(y>s.caveRoof()+12){
+                // Forks preserve palettes, not a global ocean over every shape.
+                boolean flooded=s.version()==1?s.fork():s.landforms().get(s.surfaceBiome(x,z)).flooded();
+                return flooded?ocean:dry;
+            }
+            return floors[s.nearestLayer(y)];
+        };
         globalFluidPicker=()->picker;
     }
 }
