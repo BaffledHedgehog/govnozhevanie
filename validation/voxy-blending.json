@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "scope": "Actual RGBA8 GPU blend readback; ordinary pixels match stock and sky sentinels survive exactly",
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER/PCIe/SSE2",
+  "ordinary_cases": 30,
+  "marker_cases": 24,
+  "stock_marker_corruptions": 24,
+  "sky_adapter_sha256": "ebefe417997f5ddc48b407d55602addd48a85e6786c478917172357729379c48"
+}

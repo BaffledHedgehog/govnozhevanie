@@ -1,0 +1,8 @@
+pluginManagement {
+    repositories {
+        maven { url = uri('../.tools/maven') }
+        maven { url = 'https://maven.fabricmc.net/' }
+        gradlePluginPortal()
+    }
+}
+rootProject.name = 'govnoshevanie2-voxy-compat'

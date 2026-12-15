@@ -87,11 +87,16 @@ shader source passed the real Sodium client capture suite on build
 `c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b`; the
 report covers day/night matching, Nether panels, ordinary terrain, celestial
 panels, orbit stability and star visibility. Earlier vanilla and Sodium runs
-cover other renderer paths. Voxy 0.2.20-beta was present in the inspected client
-installation, but its built-in LOD shaders load from the mod classpath, not
-Minecraft's resource manager, so a normal resource pack cannot override them.
-No Voxy sky adapter is included. An Iris shader-pack adapter would need an
-installed compatible pack and separate validation.
+cover other renderer paths. Voxy 0.2.20-beta loads built-in LOD shaders from the
+mod classpath, not Minecraft's resource manager, so a normal resource pack
+cannot override them. The optional `voxy-compat` client module redirects those
+reads through the active resource manager and preserves sky sentinels through
+Voxy's fog/fade composite. It targets Voxy 0.2.20-beta; the server resource pack
+provides its shader include. The real Voxy client check passed at 15.8–16.4
+chunks with a four-chunk native view: all four sky materials matched native
+same-ray references exactly, both day and night, including after pack reload.
+The target chunks were absent from the native client chunk cache during LOD
+captures. See [Voxy compatibility](voxy-compat.md) for the optional client JAR.
 
 Arrivals load at most 12 candidate chunks asynchronously, one at a time, and
 inspect exposed terrain for a dry solid floor and two clear blocks above it.

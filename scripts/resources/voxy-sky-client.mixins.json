@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.govnoshevanie2.probe.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["OrdinarySkyRenderCaptureMixin"],
+  "injectors": {"defaultRequire": 1}
+}

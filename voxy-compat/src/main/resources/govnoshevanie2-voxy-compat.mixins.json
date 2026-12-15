@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.govnoshevanie2.voxycompat.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "VoxyShaderResourceMixin",
+    "VoxyLevelRendererAccess",
+    "VoxyBlendStateMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

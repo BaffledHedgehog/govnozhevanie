@@ -2,15 +2,19 @@
   "overall": "IMPLEMENTED_CHANGES_VERIFIED",
   "artifact": {
     "path": "build/libs/govnoshevanie2-0.1.0.jar",
-    "sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b",
-    "offline_build": "PASS"
+    "sha256": "0afb8d1db0fb92cc05b14c8c36202d8ae93ed90ae9adb8cb9228a3623aa1696a",
+    "offline_build": "PASS",
+    "unchanged_core_regressions_tested_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b",
+    "followup_server_changes": [
+      "assets/govnoshevanie2/shaders/voxy/sky_lod.glsl"
+    ]
   },
   "completed": [
     {
       "check": "gpu_shader_regression",
       "status": "PASS",
-      "evidence": "Parent-run scripts/check-shaders.py: 66 variants and 821 laser reads; no separate report file was produced.",
-      "shader_sources_sha256": "b45e60d6299e8e6a506b5eae3847f9d7451a1a63f3298f31c3c7e72d9ff658a8"
+      "evidence": "Final scripts/check-shaders.py run after Voxy changes:66 GLSL variants,821 laser material reads and native marker/outline/sky negatives all passed.",
+      "shader_sources_sha256": "dd0c4934cd5a34c9af48c4e3a50b568c43c5867ba338b9d129201af4c9138bb8"
     },
     {
       "check": "saved_profile_arrival_regression",
@@ -79,11 +83,31 @@
       "status": "PASS",
       "report": "validation/nexus-portal-monochrome.json",
       "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b"
+    },
+    {
+      "check": "voxy_gpu_blending",
+      "status": "PASS",
+      "report": "validation/voxy-blending.json",
+      "ordinary_cases": 30,
+      "marker_cases": 24
+    },
+    {
+      "check": "actual_voxy_lod_client",
+      "status": "PASS",
+      "report": "validation/voxy-sky-client.json",
+      "tested_mod_sha256": "0afb8d1db0fb92cc05b14c8c36202d8ae93ed90ae9adb8cb9228a3623aa1696a",
+      "tested_compat_sha256": "d698209878d4c3b71bc58cee70d21b86ab2c82b98ba9e039ab512cb84cbc4f17",
+      "summary": "All four materials match native same-ray references exactly, both times; target vanilla chunks unloaded; reload unchanged; all controller fields exact except measured cloud clock delay1tick."
     }
   ],
   "pending": [
-    "Optional Voxy compatibility client module and actual LOD verification: authorized by user, in development",
     "Non-mob entity spawn rules await user selection; complete 26.3 entity list exported in docs/nexus-entity-types-26.3.md"
   ],
-  "scope": "Verified Nexus generation, rewards, registry synchronization, portal travel and current sky block; optional Voxy compatibility is a separate follow-up under development."
+  "scope": "Verified Nexus generation/rewards/registry/portals and current sky block, plus separately authorized optional Voxy client compatibility.",
+  "optional_voxy_artifact": {
+    "path": "voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.0.jar",
+    "sha256": "d698209878d4c3b71bc58cee70d21b86ab2c82b98ba9e039ab512cb84cbc4f17",
+    "offline_build": "PASS",
+    "requires_client_installation_only_for_voxy": true
+  }
 }

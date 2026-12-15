@@ -158,7 +158,7 @@ def with_defines(source: str, defines: tuple[str, ...]) -> str:
     return "".join(lines)
 
 
-def create_gl_context():
+def create_gl_context(major=3, minor=3):
     if os.name != "nt":
         raise UnsupportedGL("native WGL shader checks require Windows")
 
@@ -291,20 +291,20 @@ def create_gl_context():
             if self._valid_proc(create_address):
                 CreateContextAttribs = ctypes.WINFUNCTYPE(HGLRC, HDC, HGLRC, ctypes.POINTER(ctypes.c_int))
                 create_context = CreateContextAttribs(create_address)
-                attrs = (ctypes.c_int * 7)(0x2091, 3, 0x2092, 3, 0x9126, 0x00000001, 0)
+                attrs = (ctypes.c_int * 7)(0x2091, major, 0x2092, minor, 0x9126, 0x00000001, 0)
                 modern = create_context(self.hdc, None, attrs)
                 if modern:
                     opengl32.wglMakeCurrent(None, None)
                     self.context = modern
                     if not opengl32.wglMakeCurrent(self.hdc, modern):
                         self.close()
-                        raise UnsupportedGL("WGL could not activate an OpenGL 3.3 context")
+                        raise UnsupportedGL(f"WGL could not activate an OpenGL {major}.{minor} context")
 
             version = self.string(GL_VERSION)
             match = re.match(r"(\d+)\.(\d+)", version)
-            if not match or tuple(map(int, match.groups())) < (3, 3):
+            if not match or tuple(map(int, match.groups())) < (major, minor):
                 self.close()
-                raise UnsupportedGL(f"OpenGL 3.3 unavailable (driver reports {version or 'no version'})")
+                raise UnsupportedGL(f"OpenGL {major}.{minor} unavailable (driver reports {version or 'no version'})")
             self.version = version
             self.vendor = self.string(GL_VENDOR)
             self.renderer = self.string(GL_RENDERER)
