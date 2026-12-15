@@ -17,6 +17,14 @@ public final class NexusGenerationProbe implements ModInitializer {
             for(var tag:List.of(net.minecraft.tags.BlockTags.DRAGON_IMMUNE,net.minecraft.tags.BlockTags.WITHER_IMMUNE,net.minecraft.tags.BlockTags.FEATURES_CANNOT_REPLACE))if(!frame.is(tag))throw new AssertionError("Nexus frame lost native immunity tag: "+tag);
             checks.add("Nexus frames retain native protection against dragons, withers and feature replacement");
             var ids=new ArrayList<Object>();old.forEach(ids::add);
+            for(var family:NexusTerrainRules.Family.values())for(var topology:NexusTerrainRules.Topology.values()){
+                var spec=new NexusTerrainRules.Spec(family,topology,42,-64,384,48,1.3,1.2,.7);
+                var original=new NexusTerrainDensity(spec);
+                var json=NexusJson.encode(net.minecraft.world.level.levelgen.densityfunction.DensityFunction.CODEC,original,before);
+                var decoded=NexusJson.decode(net.minecraft.world.level.levelgen.densityfunction.DensityFunction.CODEC,json,before);
+                if(!(decoded instanceof NexusTerrainDensity terrain)||!terrain.spec().equals(spec))throw new AssertionError("terrain codec lost "+spec.id());
+            }
+            checks.add("all 256 density geometries round-trip through the native 26.3 density-function codec");
             for(int i=0;i<15;i++) {
                 var generated=NexusProfile.create(100000+i,12345+i,100000,0);
                 var p=new NexusProfile(generated.id(),generated.seed(),generated.root(),0,i<3?-64:generated.minY(),i<3?128:generated.height(),i<3?0:generated.seaLevel(),NexusProfile.Geometry.values()[i%3],NexusProfile.Terrain.values()[i%5],5,48,12,generated.strongholdSalt(),2,64,5,6000,1,false);

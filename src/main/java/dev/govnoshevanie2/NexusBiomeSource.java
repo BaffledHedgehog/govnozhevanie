@@ -7,6 +7,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.*;
 import net.minecraft.world.level.levelgen.structure.placement.*;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /** Continuous seeded biome regions with a guaranteed portal biome at every candidate stronghold. */
@@ -17,11 +18,17 @@ public final class NexusBiomeSource extends BiomeSource {
             Codec.INT.fieldOf("separation").forGetter(s->s.separation),Codec.INT.fieldOf("salt").forGetter(s->s.salt),
             Codec.INT.fieldOf("portal_biome").forGetter(s->s.portalBiome),
             Codec.INT.optionalFieldOf("gateway_spacing",64).forGetter(s->s.gatewaySpacing),
-            Codec.INT.optionalFieldOf("gateway_salt",0x4e585547).forGetter(s->s.gatewaySalt)
+            Codec.INT.optionalFieldOf("gateway_salt",0x4e585547).forGetter(s->s.gatewaySalt),
+            NexusTerrainDensity.SPEC.codec().optionalFieldOf("terrain").forGetter(s->s.terrain)
     ).apply(i,NexusBiomeSource::new));
     final List<Holder<Biome>> biomes; final long seed; final int spacing,separation,salt,portalBiome,gatewaySpacing,gatewaySalt;
+    final Optional<NexusTerrainRules.Spec> terrain;
     public NexusBiomeSource(List<Holder<Biome>> biomes,long seed,int spacing,int separation,int salt,int portalBiome,int gatewaySpacing,int gatewaySalt) {
+        this(biomes,seed,spacing,separation,salt,portalBiome,gatewaySpacing,gatewaySalt,Optional.empty());
+    }
+    public NexusBiomeSource(List<Holder<Biome>> biomes,long seed,int spacing,int separation,int salt,int portalBiome,int gatewaySpacing,int gatewaySalt,Optional<NexusTerrainRules.Spec> terrain) {
         this.biomes=List.copyOf(biomes);this.seed=seed;this.spacing=spacing;this.separation=separation;this.salt=salt;this.portalBiome=portalBiome;this.gatewaySpacing=gatewaySpacing;this.gatewaySalt=gatewaySalt;
+        this.terrain=terrain;
         if(biomes.isEmpty()||portalBiome<0||portalBiome>=biomes.size()||spacing<4||spacing>256||separation<0||separation>=spacing||gatewaySpacing<32||gatewaySpacing>256)throw new IllegalArgumentException("Invalid Nexus biome palette or placement");
     }
     @Override protected MapCodec<? extends BiomeSource> codec(){return CODEC;}

@@ -98,7 +98,8 @@ public final class UnloadingFrames {
         if (chunk == null) return;
         var face = frame.getDirection();
         ItemStack stack = new ItemStack(Content.UNLOADING_FRAME_ARROW);
-        stack.set(DataComponents.ITEM_MODEL, Govnoshevanie2.id("unloading_frame_arrow"));
+        stack.set(DataComponents.ITEM_MODEL, Govnoshevanie2.id(isSlow(frame)
+                ? "slow_unloading_frame_arrow" : "unloading_frame_arrow"));
         var display = new ItemDisplayElement(stack);
         display.setItemDisplayContext(ItemDisplayContext.NONE);
         display.setShadowRadius(0);

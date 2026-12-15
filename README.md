@@ -1002,5 +1002,9 @@ sky blocks as its only custom terrain blocks. Rare sky-framed End gateways retur
 players to the Overworld. Far Overworld stronghold rings continue to the world
 boundary with constant density after 30,000 blocks.
 
+New dimensions choose among 256 geometric terrain combinations, including
+Bad Apple silhouettes formed by terrain density. Arrivals find an exposed
+surface asynchronously; saved terrain definitions remain stable across restarts.
+
 See [Nexus worlds](docs/nexus-worlds.md) for storage, client synchronization and
 the isolated runtime/client validation scripts.

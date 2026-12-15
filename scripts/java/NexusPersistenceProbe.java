@@ -34,6 +34,12 @@ public final class NexusPersistenceProbe implements ModInitializer {
                     var j=entry.getAsJsonObject();var profile=NexusProfile.read(j.getAsJsonObject("profile"));
                     var level=(NexusServerLevel)NexusWorlds.restoreLevel(server,profile.dimension());
                     if(level==null||level.getSeed()!=profile.seed())throw new AssertionError("dimension not restored with original seed");
+                    var source=(NexusBiomeSource)level.getChunkSource().getGenerator().getBiomeSource();
+                    if(profile.terrain()==NexusProfile.Terrain.PROCEDURAL){
+                        if(!source.terrain.orElseThrow().equals(NexusCompiler.savedTerrain(j.getAsJsonArray("definitions")).orElseThrow()))throw new AssertionError("saved procedural terrain changed on restart");
+                        if(!j.has("arrival_pos"))throw new AssertionError("actual surface landing not saved");
+                        checks.add("restored exact procedural terrain spec and saved surface landing");
+                    }
                     var before=net.minecraft.world.clock.ClockState.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,j.get("clock")).getOrThrow();
                     if(level.nexusClockState().totalTicks()<before.totalTicks())throw new AssertionError("clock went backwards");
                     checks.add("restored "+profile.dimension().identifier()+" seed, independent clock and compiled definitions");

@@ -14,7 +14,7 @@ public record NexusProfile(long id, long seed, long root, int depth, int minY, i
         int strongholdSeparation, int strongholdSalt, int portalBiome, int gatewaySpacing,
         int gatewaySalt, long initialTime, float timeRate, boolean pausedTime) {
     public enum Geometry { OPEN, CAVERN, ISLANDS }
-    public enum Terrain { ROLLING, MOUNTAINS, CHAOS, TERRACES, SPIRES }
+    public enum Terrain { ROLLING, MOUNTAINS, CHAOS, TERRACES, SPIRES, PROCEDURAL }
     public Identifier key(String suffix) { return Govnoshevanie2.id("nexus/" + Long.toUnsignedString(id,36) + "/" + suffix); }
     public ResourceKey<Level> dimension() { return ResourceKey.create(Registries.DIMENSION, key("world")); }
     public static boolean isNexus(ResourceKey<Level> key) {
@@ -30,7 +30,7 @@ public record NexusProfile(long id, long seed, long root, int depth, int minY, i
         int biomes = Math.min(50, Math.max(5, 5 + (int)(-Math.log(Math.max(1e-12,r.nextDouble()))*5)));
         int spacing = r.nextInt(40,113);
         return new NexusProfile(id,seed,root,depth,minY,height,minY+Math.max(32,height/3),geometry,
-                Terrain.values()[r.nextInt(Terrain.values().length)],biomes,spacing,spacing/4,
+                Terrain.PROCEDURAL,biomes,spacing,spacing/4,
                 r.nextInt(Integer.MAX_VALUE),r.nextInt(biomes),r.nextInt(56,97),r.nextInt(Integer.MAX_VALUE),
                 r.nextLong(192000), (float)Math.exp(r.nextDouble(Math.log(.15),Math.log(5))),r.nextDouble()<.12);
     }

@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "tested_mod_sha256": "14c791400c7597abbd3ca3ce0edc85501d7f9b5d7065a662e2a85079f7e44c1f",
+  "renderer": "sodium",
+  "client": {
+    "checks": [
+      "native terrain rendered after runtime registry handshake",
+      "actual overhead and side framebuffer captures"
+    ],
+    "captures": [
+      "nexus-badapple-sodium-terrain_top_preview.png",
+      "nexus-badapple-sodium-terrain_side_preview.png"
+    ],
+    "passed": true
+  },
+  "server": {
+    "passed": true,
+    "error": "",
+    "checks": [
+      "native FULL chunks generated the Bad Apple silhouette from final_density; seed=81219, frame=10, tile=348x261, chunks=500",
+      "real client captured both overhead coastline and exposed volumetric terrain sides"
+    ]
+  },
+  "world_and_ledger_saved": true
+}

@@ -1,9 +1,15 @@
 {
   "passed": true,
-  "tested_mod_sha256": "e497bb15432a0d5ad64613c2826bf20b2f77c5c473d96fce86ec0cd09dc843a4",
+  "tested_mod_sha256": "14c791400c7597abbd3ca3ce0edc85501d7f9b5d7065a662e2a85079f7e44c1f",
   "renderer": "vanilla",
   "client": {
     "passed": true,
+    "captures": [
+      "nexus-vanilla-source_preview.png",
+      "nexus-vanilla-nexus1_preview.png",
+      "nexus-vanilla-gateway_preview.png",
+      "nexus-vanilla-returned.png"
+    ],
     "checks": [
       "source_preview rendered in minecraft:overworld",
       "ordinary Eye of Ender used through real client gameplay API",
@@ -12,28 +18,24 @@
       "gateway_preview rendered in govnoshevanie2:nexus/2/world",
       "returned rendered in minecraft:overworld",
       "all 64 old-section biomes decoded correctly after registry growth and two runtime worlds"
-    ],
-    "captures": [
-      "nexus-vanilla-source_preview.png",
-      "nexus-vanilla-nexus1_preview.png",
-      "nexus-vanilla-gateway_preview.png",
-      "nexus-vanilla-returned.png"
     ]
   },
   "server": {
-    "passed": true,
-    "error": "",
-    "second_dimension": "govnoshevanie2:nexus/2/world",
-    "first_dimension": "govnoshevanie2:nexus/1/world",
     "checks": [
       "forced 64 distinct biomes into an old section, then crossed the next global registry bit-width boundary",
       "11 keys inserted through the real vanilla client use-on-block packets",
       "first runtime dimension entered after vanilla registry reconfiguration",
+      "player arrived on an exposed native terrain surface at 66, -1906, 46",
       "ordinary Eye of Ender located a Nexus stronghold and spawned through the native async item path",
       "second forward portal entered a different persistent Nexus dimension",
+      "player arrived on an exposed native terrain surface at 38, -1331, -37",
       "natural rare End Gateway generated with all 12 daytime-sky frame blocks",
       "native End Gateway returned the same player and inventory to the original Overworld"
-    ]
+    ],
+    "passed": true,
+    "error": "",
+    "second_dimension": "govnoshevanie2:nexus/2/world",
+    "first_dimension": "govnoshevanie2:nexus/1/world"
   },
   "world_and_ledger_saved": true
 }

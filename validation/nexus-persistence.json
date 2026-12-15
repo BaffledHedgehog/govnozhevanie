@@ -1,8 +1,10 @@
 {
   "passed": true,
-  "tested_mod_sha256": "e497bb15432a0d5ad64613c2826bf20b2f77c5c473d96fce86ec0cd09dc843a4",
+  "tested_mod_sha256": "14c791400c7597abbd3ca3ce0edc85501d7f9b5d7065a662e2a85079f7e44c1f",
   "checks": [
+    "restored exact procedural terrain spec and saved surface landing",
     "restored govnoshevanie2:nexus/1/world seed, independent clock and compiled definitions",
+    "restored exact procedural terrain spec and saved surface landing",
     "restored govnoshevanie2:nexus/2/world seed, independent clock and compiled definitions",
     "portal minecraft:overworld keeps its saved target 1",
     "portal govnoshevanie2:nexus/1/world keeps its saved target 2",

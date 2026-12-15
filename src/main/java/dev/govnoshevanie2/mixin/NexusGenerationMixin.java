@@ -21,6 +21,6 @@ public abstract class NexusGenerationMixin {
     }
     @Inject(method="applyBiomeDecoration",at=@At("RETURN"))
     private void nexus$gateways(WorldGenLevel world,ChunkAccess chunk,StructureManager structures,CallbackInfo ci){
-        if(((ChunkGenerator)(Object)this).getBiomeSource() instanceof NexusBiomeSource source){NexusGateways.decorate(world,chunk,source);NexusPortalRooms.decorate(world,chunk,structures,source);}
+        if(((ChunkGenerator)(Object)this).getBiomeSource() instanceof NexusBiomeSource source){NexusTerrainAnchors.decorate(world,chunk,source);NexusGateways.decorate(world,chunk,source);NexusPortalRooms.decorate(world,chunk,structures,source);}
     }
 }

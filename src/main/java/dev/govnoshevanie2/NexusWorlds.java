@@ -38,6 +38,7 @@ public final class NexusWorlds {
     private final Map<RouteChunk,Set<Endpoint>> routeChunks=new HashMap<>();
     private final ArrayDeque<Endpoint> activations=new ArrayDeque<>();
     private final Map<UUID,Pending> pending=new HashMap<>();
+    private final Set<UUID> pendingEntities=new HashSet<>();
     record Endpoint(ResourceKey<Level> dimension,BlockPos center) {
         Endpoint{center=center.immutable();}
         JsonObject json(){return object("dimension",dimension.identifier().toString(),"center",center.asLong());}
@@ -46,12 +47,15 @@ public final class NexusWorlds {
     public static final class World {
         final NexusProfile profile;final JsonArray definitions;final Endpoint home;
         long next,clockServerTick,lastUsed;ClockState clock;NexusServerLevel level;boolean arrival;
+        BlockPos landing;java.util.concurrent.CompletableFuture<BlockPos> preparing;
         World(NexusProfile p,JsonArray definitions,Endpoint home){profile=p;this.definitions=definitions;this.home=home;}
     }
     record Pending(long target,float yaw,float pitch){}
     private NexusWorlds(MinecraftServer server){this.server=server;file=server.getWorldPath(LevelResource.ROOT).resolve("gv2_nexus/chains.json");}
     public static void initialize(){
+        Registry.register(net.minecraft.core.registries.BuiltInRegistries.DENSITY_FUNCTION_TYPE,Govnoshevanie2.id("nexus_terrain"),NexusTerrainDensity.CODEC);
         Registry.register(net.minecraft.core.registries.BuiltInRegistries.BIOME_SOURCE,Govnoshevanie2.id("nexus"),NexusBiomeSource.CODEC);
+        NexusArrival.initialize();
         ServerLifecycleEvents.SERVER_STARTED.register(server->{var state=new NexusWorlds(server);SERVERS.put(server,state);state.read();});
         ServerTickEvents.END_SERVER_TICK.register(server->{var s=SERVERS.get(server);if(s!=null){s.tick();NexusPortals.tick(server);}});
         ServerLifecycleEvents.SERVER_STOPPING.register(server->{var s=SERVERS.get(server);if(s!=null)s.save();});
@@ -64,11 +68,14 @@ public final class NexusWorlds {
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->{
             var s=SERVERS.get(server);if(s==null)return;var player=handler.player;CONFIGURING.remove(player.getUUID());
             if(!CLIENT_VERSIONS.containsKey(player.getUUID()))CLIENT_VERSIONS.put(player.getUUID(),NexusRegistries.version(server));
-            var p=s.pending.remove(player.getUUID());if(p!=null)server.execute(()->s.finishTeleport(player,p));
+            var p=s.pending.get(player.getUUID());if(p!=null)server.execute(()->s.finishTeleport(player,p));
         });
         // Reconfiguration briefly removes the old ServerPlayer; keep its pending destination.
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{
-            var s=SERVERS.get(server);if(s!=null&&!s.pending.containsKey(handler.player.getUUID()))CLIENT_VERSIONS.remove(handler.player.getUUID());
+            var id=handler.player.getUUID();
+            if(!CONFIGURING.contains(id)){
+                CLIENT_VERSIONS.remove(id);var s=SERVERS.get(server);if(s!=null)s.pending.remove(id);
+            }
         });
         NexusPortals.initialize();
     }
@@ -145,7 +152,7 @@ public final class NexusWorlds {
         w.lastUsed=now;
         var holders=new ArrayList<Holder<net.minecraft.world.level.biome.Biome>>();
         for(int i=0;i<p.biomeCount();i++)holders.add(access.lookupOrThrow(Registries.BIOME).getOrThrow(ResourceKey.create(Registries.BIOME,p.key("biome/"+i))));
-        var source=new NexusBiomeSource(holders,p.seed(),p.strongholdSpacing(),p.strongholdSeparation(),p.strongholdSalt(),p.portalBiome(),p.gatewaySpacing(),p.gatewaySalt());
+        var source=new NexusBiomeSource(holders,p.seed(),p.strongholdSpacing(),p.strongholdSeparation(),p.strongholdSalt(),p.portalBiome(),p.gatewaySpacing(),p.gatewaySalt(),NexusCompiler.savedTerrain(w.definitions));
         var generator=new NoiseBasedChunkGenerator(source,access.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(ResourceKey.create(Registries.NOISE_SETTINGS,p.key("terrain"))));
         var stem=new LevelStem(access.lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE,p.key("type"))),generator);
         var original=(PrimaryLevelData)server.getWorldData();
@@ -164,35 +171,48 @@ public final class NexusWorlds {
         var s=SERVERS.get(source.getServer());if(s==null)return null;Long id=s.routeAt(source.dimension(),pos);if(id==null)return null;
         var w=s.worlds.get(id);if(w==null)return null;
         if(entity instanceof ServerPlayer player){s.travel(player,w);return null;}
-        // Entity portals use the same persistent destination; players warm it asynchronously first.
-        var target=s.open(w);var arrival=s.prepare(w);
-        return new TeleportTransition(target,Vec3.atBottomCenterOf(arrival),Vec3.ZERO,entity.getYRot(),entity.getXRot(),TeleportTransition.PLACE_PORTAL_TICKET);
+        // All arrivals, including item carts/mobs, warm and inspect the surface asynchronously.
+        if(s.pendingEntities.add(entity.getUUID()))s.prepare(w).whenComplete((arrival,error)->source.getServer().execute(()->{
+            s.pendingEntities.remove(entity.getUUID());if(error!=null||entity.isRemoved())return;
+            entity.teleport(new TeleportTransition(s.open(w),Vec3.atBottomCenterOf(arrival),Vec3.ZERO,entity.getYRot(),entity.getXRot(),TeleportTransition.PLACE_PORTAL_TICKET));
+        }));return null;
     }
     private void travel(ServerPlayer player,World w){
         if(pending.containsKey(player.getUUID()))return;
-        var target=open(w);var p=w.profile.arrival();var chunk=new ChunkPos(p.getX()>>4,p.getZ()>>4);
-        target.getChunkSource().updateChunkForced(chunk,true);
         var intent=new Pending(w.profile.id(),player.getYRot(),player.getXRot());pending.put(player.getUUID(),intent);
-        target.getChunkSource().getChunkFuture(chunk.x(),chunk.z(),ChunkStatus.FULL,true).whenComplete((result,error)->server.execute(()->{
-            target.getChunkSource().updateChunkForced(chunk,false);
+        prepare(w).whenComplete((position,error)->server.execute(()->{
             if(error!=null){pending.remove(player.getUUID());LOG.warning("Nexus arrival failed: "+error);return;}
-            if(player.connection==null||player.isRemoved()){pending.remove(player.getUUID());return;}
-            prepare(w);
+            if(!available(player))return;
             if(CLIENT_VERSIONS.getOrDefault(player.getUUID(),-1L)!=NexusRegistries.version(server))resynchronize(player);
-            else {pending.remove(player.getUUID());finishTeleport(player,intent);}
+            else teleportAt(player,intent,position);
         }));
     }
     private void finishTeleport(ServerPlayer player,Pending intent){
-        var w=worlds.get(intent.target);if(w==null)return;var level=open(w);var p=prepare(w);
-        player.teleport(new TeleportTransition(level,Vec3.atBottomCenterOf(p),Vec3.ZERO,intent.yaw,intent.pitch,TeleportTransition.PLACE_PORTAL_TICKET));
+        var w=worlds.get(intent.target);if(w==null)return;
+        prepare(w).whenComplete((position,error)->server.execute(()->{
+            if(error!=null){pending.remove(player.getUUID());LOG.warning("Nexus arrival failed: "+error);return;}
+            if(!available(player))return;
+            if(CLIENT_VERSIONS.getOrDefault(player.getUUID(),-1L)!=NexusRegistries.version(server))resynchronize(player);
+            else teleportAt(player,intent,position);
+        }));
+    }
+    private boolean available(ServerPlayer player){
+        if(player.connection!=null&&!player.isRemoved()&&player.isAlive())return true;
+        if(!CONFIGURING.contains(player.getUUID()))pending.remove(player.getUUID());
+        return false;
+    }
+    private void teleportAt(ServerPlayer player,Pending intent,BlockPos position){
+        var level=open(worlds.get(intent.target));pending.remove(player.getUUID());
+        player.teleport(new TeleportTransition(level,Vec3.atBottomCenterOf(position),Vec3.ZERO,intent.yaw,intent.pitch,TeleportTransition.PLACE_PORTAL_TICKET));
         player.connection.send(level.clockManager().createFullSyncPacket());
     }
-    private BlockPos prepare(World w){
-        var level=open(w);var p=w.profile.arrival();if(w.arrival)return p;
-        // A single, bounded landing room protects arrivals in every geometry, including void worlds.
-        for(int y=-1;y<=3;y++)for(int z=-2;z<=2;z++)for(int x=-2;x<=2;x++)
-            level.setBlock(p.offset(x,y,z),y==-1?Blocks.OBSIDIAN.defaultBlockState():Blocks.AIR.defaultBlockState(),3);
-        w.arrival=true;save();return p;
+    private java.util.concurrent.CompletableFuture<BlockPos> prepare(World w){
+        if(w.preparing!=null)return w.preparing;
+        var result=NexusArrival.find(open(w),w.profile,NexusCompiler.savedTerrain(w.definitions),w.landing,w.arrival);w.preparing=result;
+        result.whenComplete((position,error)->{
+            w.preparing=null;
+            if(error==null&&(!w.arrival||!position.equals(w.landing))){w.landing=position;w.arrival=true;save();}
+        });return result;
     }
     public static TeleportTransition returnToOverworld(ServerLevel source,net.minecraft.world.entity.Entity entity){
         var s=SERVERS.get(source.getServer());if(s==null)return null;var w=s.byDimension(source.dimension());if(w==null)return null;
@@ -231,6 +251,7 @@ public final class NexusWorlds {
         for(var w:worlds.values()){
             if(w.level!=null){w.clock=w.level.nexusClockState();w.clockServerTick=server.overworld().getGameTime();}
             var j=object("profile",w.profile.json(),"definitions",w.definitions,"home",w.home.json(),"next",w.next,"arrival",w.arrival,"clock_server_tick",w.clockServerTick);
+            if(w.landing!=null)j.addProperty("arrival_pos",w.landing.asLong());
             if(w.clock!=null)j.add("clock",ClockState.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE,w.clock).getOrThrow());list.add(j);
         }
         root.add("worlds",list);var links=new JsonArray();routes.forEach((key,id)->links.add(object("source",key.json(),"target",id)));root.add("routes",links);
@@ -246,6 +267,7 @@ public final class NexusWorlds {
                 var j=e.getAsJsonObject();var p=NexusProfile.read(j.getAsJsonObject("profile"));
                 var definitions=j.getAsJsonArray("definitions");NexusCompiler.compile(server,p,definitions);
                 var w=new World(p,definitions,Endpoint.read(j.getAsJsonObject("home")));w.next=j.get("next").getAsLong();w.arrival=j.get("arrival").getAsBoolean();w.clockServerTick=j.has("clock_server_tick")?j.get("clock_server_tick").getAsLong():0;
+                if(j.has("arrival_pos"))w.landing=BlockPos.of(j.get("arrival_pos").getAsLong());
                 if(j.has("clock"))w.clock=ClockState.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,j.get("clock")).getOrThrow();worlds.put(p.id(),w);
             }
             for(var e:root.getAsJsonArray("routes")){var j=e.getAsJsonObject();var endpoint=Endpoint.read(j.getAsJsonObject("source"));routes.put(endpoint,j.get("target").getAsLong());indexRoute(endpoint);}

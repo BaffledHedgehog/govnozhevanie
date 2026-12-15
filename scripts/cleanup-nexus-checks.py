@@ -10,7 +10,8 @@ ROOT=Path(__file__).resolve().parents[1]
 if not (ROOT/'src/main/java/dev/govnoshevanie2/NexusWorlds.java').is_file():
     raise RuntimeError('not the Nexus project')
 reports=['content-edge-nexus.json','content-edge-nexus-runtime.json','content-edge-nexus-rings.json',
-         'nexus-client-vanilla.json','nexus-client-sodium.json','nexus-persistence.json']
+         'nexus-client-vanilla.json','nexus-client-sodium.json','nexus-persistence.json',
+         'content-edge-nexus-terrain.json','nexus-terrain-client-sodium.json']
 for name in reports:
     result=json.loads((ROOT/'validation'/name).read_text(encoding='utf8'))
     if not result.get('passed',result.get('status')=='PASS') or not result.get('world_and_ledger_saved'):
@@ -18,6 +19,7 @@ for name in reports:
 paths=[ROOT/p for p in [
     '.tools/nexus-check',
     '.tools/scanner-beam-check/server/nexus-visual-world',
+    '.tools/scanner-beam-check/server/nexus-terrain-visual-world',
     '.tools/scanner-beam-check/server/world/dimensions/govnoshevanie2/nexus/4abk',
     '.tools/scanner-beam-check/server/world/dimensions/govnoshevanie2/nexus/4abl',
     '.tools/scanner-beam-check/server/world/dimensions/govnoshevanie2/nexus/4abm',
@@ -26,6 +28,11 @@ paths=[ROOT/p for p in [
     '.tmp/packetevents-api-2.14.1+addb80e-SNAPSHOT.jar',
     '.tmp/packetevents-fabric-common-2.14.1+addb80e-SNAPSHOT.jar',
     '.tmp/packetevents-fabric-official-2.14.1+addb80e-SNAPSHOT.jar']]
+def base36(value):
+    result=''
+    while value:result='0123456789abcdefghijklmnopqrstuvwxyz'[value%36]+result;value//=36
+    return result or '0'
+paths.extend(ROOT/'.tools/scanner-beam-check/server/world/dimensions/govnoshevanie2/nexus'/base36(value) for value in range(300000,300008))
 work=ROOT/'.tools/ronin-check'
 paths.extend(p for p in work.iterdir() if re.match(r'^(content.edge.nexus|nexus.visual|nexus.persistence|launch_nexus_visual)',p.name))
 paths.extend((work/'game/screenshots').glob('nexus-*.png'))

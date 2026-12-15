@@ -52,7 +52,9 @@ public final class NexusVisualFixture implements ModInitializer {
                     if(NexusProfile.isNexus(level.dimension())){
                         firstDimension=level.dimension().identifier().toString();checks.add("first runtime dimension entered after vanilla registry reconfiguration");
                         if(player.getMainHandItem().getCount()!=52)throw new AssertionError("keys not consumed exactly once");
-                        var p=NexusWorlds.profile(level);center=p.arrival();ringLevel=level;ring(level,center,true);
+                        assertSurface(level);var p=NexusWorlds.profile(level);
+                        center=new BlockPos((player.blockPosition().getX()&~15)+8,player.blockPosition().getY(),(player.blockPosition().getZ()&~15)+8);
+                        ringLevel=level;ring(level,center,true);
                         player.teleportTo(center.getX()+.5,center.getY(),center.getZ()+.5);
                         player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,new ItemStack(Items.ENDER_EYE,4));
                         var enchantment=level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElements().filter(h->h.key().identifier().getPath().startsWith(p.key("enchantment/").getPath())).findFirst().orElseThrow();
@@ -68,6 +70,7 @@ public final class NexusVisualFixture implements ModInitializer {
                     if(!level.dimension().identifier().toString().equals(firstDimension)){
                         if(!NexusProfile.isNexus(level.dimension()))throw new AssertionError("forward portal left Nexus chain");
                         secondDimension=level.dimension().identifier().toString();checks.add("second forward portal entered a different persistent Nexus dimension");
+                        assertSurface(level);
                         var p=NexusWorlds.profile(level);gatewayChunk=new RandomSpreadStructurePlacement(p.gatewaySpacing(),p.gatewaySpacing()/3,RandomSpreadType.LINEAR,p.gatewaySalt()).getPotentialStructureChunk(p.seed(),0,0);
                         level.getChunkSource().updateChunkForced(gatewayChunk,true);gatewayFuture=level.getChunkSource().getChunkFuture(gatewayChunk.x(),gatewayChunk.z(),ChunkStatus.FULL,true);stage=7;
                     }else phase("insert",next(),true);
@@ -112,6 +115,12 @@ public final class NexusVisualFixture implements ModInitializer {
         for(int i=registry.size();i<=target;i++)batch.edit(Registries.BIOME).register(net.minecraft.resources.ResourceKey.create(Registries.BIOME,Govnoshevanie2.id("nexus_probe/biome/"+i)),
                 net.minecraft.world.level.biome.Biome.DIRECT_CODEC.parse(batch.ops(),json).getOrThrow(),net.minecraft.core.RegistrationInfo.BUILT_IN);
         batch.finish();checks.add("forced 64 distinct biomes into an old section, then crossed the next global registry bit-width boundary");
+    }
+    private void assertSurface(ServerLevel level){
+        var feet=player.blockPosition();
+        if(!level.getBlockState(feet.below()).isCollisionShapeFullBlock(level,feet.below())||!level.getBlockState(feet).isAir()||!level.getBlockState(feet.above()).isAir())throw new AssertionError("arrival is not standing on a safe surface: "+feet);
+        if(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,feet.getX(),feet.getZ())>feet.getY())throw new AssertionError("arrival is underground");
+        checks.add("player arrived on an exposed native terrain surface at "+feet.toShortString());
     }
     private void ring(ServerLevel level,BlockPos c,boolean partial){
         for(int y=-1;y<=4;y++)for(int z=-3;z<=3;z++)for(int x=-3;x<=3;x++)level.setBlock(c.offset(x,y,z),y==-1?Blocks.SEA_LANTERN.defaultBlockState():Blocks.AIR.defaultBlockState(),3);

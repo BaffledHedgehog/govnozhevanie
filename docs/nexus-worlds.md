@@ -22,6 +22,29 @@ registries, replacing the reference generator's hardcoded 26.2 lists. Terrain's
 custom-block whitelist is steel and the three sky blocks. Machines and other
 custom blocks do not enter the terrain palette.
 
+New worlds select one of 256 terrain combinations: 64 geometric families and
+four connectivity operators (solid mass, shell, complement and carved mass).
+Families include spirals, double helices, toruses, planetoids, gyroid and Schwarz
+surfaces, bounded fractals, grids, layered terraces, exaggerated mountains,
+stretched/Far-Lands-like terrain and deliberately independent chunk columns.
+Only the latter chunk-based families deliberately introduce chunk seams. Other
+fields use absolute coordinates and remain independent of chunk/worker order.
+
+Bad Apple worlds use continuous signed-distance silhouettes combined with 3-D
+seeded noise in the native `final_density` function. Their islands, coastlines
+and voids form the frames; no image is painted with blocks after generation.
+The immutable 48-frame source and its reproduction instructions are documented
+in [terrain media](nexus-terrain-media.md). Density settings are saved with the
+compiled world definitions. Existing worlds retain their original definitions.
+
+Arrivals load at most 12 candidate chunks asynchronously, one at a time, and
+inspect exposed terrain for a dry solid floor and two clear blocks above it.
+Sparse worlds contain small natural landing landforms; their generation-only
+walkable cores stay within the owning chunk. No new world relies on a floating
+obsidian arrival pad. Saved landings are rechecked if obstructed. Only legacy
+worlds without the new density may receive a bounded rounded outcrop if their
+old terrain offers no safe surface; existing waterlogged/solid blocks survive.
+
 Compiled definitions and portal routes are saved atomically in
 `<world>/gv2_nexus/chains.json`; native dimension chunks use normal dimension
 storage. Definitions are restored before player login. Worlds open on demand,
@@ -48,6 +71,9 @@ Validation scripts run one isolated server at a time:
   and deterministic placement parity.
 - `check-content-edges.py nexus-runtime`: real decorated chunks and portal rooms
   in all three geometries, native Eye lookup, clocks, loot and phantom sampling.
+- `check-content-edges.py nexus-terrain`: real FULL chunks for eight geometric
+  families, surface arrival, obstructed saved landings and preservation of
+  pre-existing forced chunks.
 - `check-content-edges.py nexus-rings`: far ring membership, native locator path
   and native stronghold assembly, including the square world corner.
 - `check-nexus-client.py [--sodium]`: a real client on a private non-input desktop,
@@ -55,6 +81,8 @@ Validation scripts run one isolated server at a time:
   old global biome palettes and framebuffer captures.
 - `check-nexus-persistence.py`: restart the dedicated visual fixture world,
   verify saved links/clocks, reload data, and migrate old End rings.
+- `check-nexus-client.py --terrain-gallery --sodium`: real overhead and side
+  framebuffer captures of a density-generated Bad Apple island world.
 
 These are internal fixtures, not gameplay commands. Compact results belong in
 `validation/`; temporary worlds and probes never go into the mod or Git.

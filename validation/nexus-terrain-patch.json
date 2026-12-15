@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "tested_mod_sha256": "14c791400c7597abbd3ca3ce0edc85501d7f9b5d7065a662e2a85079f7e44c1f",
+  "full_offline_build": "PASS (contentRulesTest, generationRulesTest including 256 distinct solid masks / 3538944 samples, skinRulesTest)",
+  "native_checks": {
+    "content-edge-nexus.json": 34,
+    "content-edge-nexus-terrain.json": 16,
+    "content-edge-nexus-runtime.json": 30,
+    "nexus-persistence.json": 8
+  },
+  "client_checks": {
+    "nexus-client-vanilla.json": 16,
+    "nexus-terrain-client-sodium.json": 4
+  },
+  "badapple": {
+    "generation": "continuous signed-distance field plus seeded 3D noise in native final_density; no picture-block painting",
+    "source_frames": 48,
+    "native_client_captures": [
+      "nexus-badapple-sodium-terrain_top_preview.png",
+      "nexus-badapple-sodium-terrain_side_preview.png"
+    ]
+  },
+  "surface_arrival": "8 native FULL terrain families, safe exposed surface, obstruction revalidation and retained pre-existing forceloads; real vanilla player arrived on terrain in both chained dimensions",
+  "persistence": "exact compiled density spec, landing coordinates, clocks, portal links and native reload verified",
+  "slow_frame_arrow": {
+    "separate_model_and_texture": true,
+    "initial_texture_matches_fast_arrow": true
+  },
+  "world_and_ledger_saved": true,
+  "remote_deployed": false,
+  "reports": [
+    "content-edge-nexus.json",
+    "content-edge-nexus-terrain.json",
+    "content-edge-nexus-runtime.json",
+    "nexus-client-vanilla.json",
+    "nexus-terrain-client-sodium.json",
+    "nexus-persistence.json"
+  ]
+}

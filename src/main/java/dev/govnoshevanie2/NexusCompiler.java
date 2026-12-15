@@ -43,6 +43,18 @@ final class NexusCompiler {
         return new Result(access,c.definitions);
     }
     RegistryAccess access(){return batch.provisionalAccess();}
+    static Optional<NexusTerrainRules.Spec> savedTerrain(JsonArray definitions){
+        for(var e:definitions){var j=e.getAsJsonObject();if(j.get("registry").getAsString().equals(Registries.NOISE_SETTINGS.identifier().toString())){
+            var found=findTerrain(j.get("value"));if(found!=null)return Optional.of(NexusTerrainDensity.SPEC.codec().parse(com.mojang.serialization.JsonOps.INSTANCE,found).getOrThrow());
+        }}return Optional.empty();
+    }
+    private static JsonObject findTerrain(JsonElement element){
+        if(element.isJsonObject()){
+            var j=element.getAsJsonObject();if(j.has("type")&&j.get("type").isJsonPrimitive()&&j.get("type").getAsString().equals(Govnoshevanie2.id("nexus_terrain").toString()))return j;
+            for(var entry:j.entrySet()){var found=findTerrain(entry.getValue());if(found!=null)return found;}
+        }else if(element.isJsonArray())for(var value:element.getAsJsonArray()){var found=findTerrain(value);if(found!=null)return found;}
+        return null;
+    }
     void sealEnchantments(){batch.seal(Registries.ENCHANTMENT);}
     <T> Holder.Reference<T> add(ResourceKey<? extends Registry<T>> registry,Codec<T> codec,Identifier id,JsonElement json) {
         T value=decode(codec,json,access());
@@ -161,7 +173,15 @@ final class NexusCompiler {
         // Smooth top/bottom fades cover the full chosen height, including negative Y.
         shape=object("type","minecraft:lerp","alpha",gradient(p.minY()+p.height()-24,p.minY()+p.height(),0,1),"first",shape,"second",-3);
         shape=object("type","minecraft:lerp","alpha",gradient(p.minY(),p.minY()+16,0,1),"first",p.geometry()==NexusProfile.Geometry.ISLANDS?-3:3,"second",shape);
-        router.add("final_density",op("add",object("type","minecraft:interpolated","cell_size_xz",4,"cell_size_y",8,"input",shape),object("type","minecraft:beardifier")));
+        int xz=4,dy=8;
+        if(p.terrain()==NexusProfile.Terrain.PROCEDURAL){
+            var terrain=NexusTerrainRules.create(p.seed(),p.minY(),p.height());
+            var custom=NexusTerrainDensity.SPEC.codec().encodeStart(com.mojang.serialization.JsonOps.INSTANCE,terrain).getOrThrow().getAsJsonObject();
+            custom.addProperty("type",Govnoshevanie2.id("nexus_terrain").toString());shape=custom;
+            xz=terrain.horizontalStep();dy=terrain.verticalStep();
+            settings.addProperty("sea_level",terrain.flooded()?p.seaLevel():p.minY());
+        }
+        router.add("final_density",op("add",object("type","minecraft:interpolated","cell_size_xz",xz,"cell_size_y",dy,"input",shape),object("type","minecraft:beardifier")));
         settings.add("noise_router",router);
         // Independent biome surfaces plus a per-world substrate. All custom blocks obey the whitelist.
         var rules=new JsonArray();

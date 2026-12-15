@@ -1,0 +1,116 @@
+package dev.govnoshevanie2;
+
+import net.fabricmc.fabric.api.event.lifecycle.v1.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.Heightmap;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+
+/** Serial, asynchronous surface search. No synchronous chunk generation or floating landing pad. */
+final class NexusArrival {
+    static final int MAX_CHUNKS=12;
+    private static final Set<Search> ACTIVE=Collections.newSetFromMap(new IdentityHashMap<>());
+    private NexusArrival(){}
+    static void initialize(){
+        ServerTickEvents.END_SERVER_TICK.register(server->{for(var search:List.copyOf(ACTIVE))if(search.level.getServer()==server)search.tickRepair();});
+        ServerLifecycleEvents.SERVER_STOPPING.register(server->{for(var search:List.copyOf(ACTIVE))if(search.level.getServer()==server)search.finish(null,new IllegalStateException("Server stopping"));});
+    }
+    static CompletableFuture<BlockPos> find(ServerLevel level,NexusProfile profile,Optional<NexusTerrainRules.Spec> terrain,BlockPos saved,boolean legacyPad){
+        if(saved!=null){var chunk=level.getChunkSource().getChunkNow(saved.getX()>>4,saved.getZ()>>4);
+            if(chunk!=null&&safeFloor(chunk.getBlockState(saved.below()))&&chunk.getBlockState(saved).isAir()&&chunk.getBlockState(saved.above()).isAir()
+                    &&chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,saved.getX()&15,saved.getZ()&15)<=saved.getY())return CompletableFuture.completedFuture(saved);}
+        var search=new Search(level,profile,terrain,saved,legacyPad);ACTIVE.add(search);search.next();return search.result;
+    }
+    private static final class Search {
+        final ServerLevel level;final NexusProfile profile;final BlockPos oldPad;final boolean ignorePad,legacyTerrain;
+        final CompletableFuture<BlockPos> result=new CompletableFuture<>();
+        final List<ChunkPos> candidates=new ArrayList<>();final Set<Long> owned=new HashSet<>();
+        final int centerX,centerZ;int index;boolean repairing;int repairIndex,repairFloor;ChunkPos repairChunk;
+        Search(ServerLevel level,NexusProfile profile,Optional<NexusTerrainRules.Spec> terrain,BlockPos saved,boolean legacyPad){
+            this.level=level;this.profile=profile;oldPad=profile.arrival();ignorePad=legacyPad&&saved==null;
+            legacyTerrain=terrain.isEmpty();
+            centerX=saved!=null?saved.getX():terrain.map(NexusTerrainRules.Spec::anchorX).orElse(8);
+            centerZ=saved!=null?saved.getZ():terrain.map(NexusTerrainRules.Spec::anchorZ).orElse(8);
+            var origin=new ChunkPos(centerX>>4,centerZ>>4);candidates.add(origin);
+            for(int radius=1;candidates.size()<MAX_CHUNKS;radius++)for(int z=-radius;z<=radius;z++)for(int x=-radius;x<=radius;x++)
+                if(Math.max(Math.abs(x),Math.abs(z))==radius&&candidates.size()<MAX_CHUNKS)candidates.add(new ChunkPos(origin.x()+x,origin.z()+z));
+        }
+        void next(){
+            if(result.isDone())return;
+            if(index>=candidates.size()){
+                if(!legacyTerrain){finish(null,new IllegalStateException("No safe generated Nexus surface in bounded search"));return;}
+                repairChunk=candidates.get(0);load(repairChunk,true);return;
+            }
+            load(candidates.get(index++),false);
+        }
+        void load(ChunkPos pos,boolean repair){
+            long key=pos.pack();
+            if(!level.getForceLoadedChunks().contains(key)){level.getChunkSource().updateChunkForced(pos,true);owned.add(key);}
+            level.getChunkSource().getChunkFuture(pos.x(),pos.z(),ChunkStatus.FULL,true).whenComplete((loaded,error)->level.getServer().execute(()->{
+                if(result.isDone())return;
+                if(error!=null){release(pos);finish(null,error);return;}
+                var chunk=level.getChunkSource().getChunkNow(pos.x(),pos.z());
+                if(chunk==null){release(pos);finish(null,new IllegalStateException("Nexus arrival FULL chunk unavailable"));return;}
+                if(repair){beginRepair(chunk);return;}
+                var landing=surface(chunk);release(pos);
+                if(landing!=null)finish(landing,null);else next();
+            }));
+        }
+        BlockPos surface(LevelChunk chunk){
+            var c=chunk.getPos();BlockPos best=null;double score=Double.POSITIVE_INFINITY;
+            var pos=new BlockPos.MutableBlockPos();
+            for(int z=0;z<16;z++)for(int x=0;x<16;x++){
+                int wx=c.getMinBlockX()+x,wz=c.getMinBlockZ()+z;
+                int top=Math.min(level.getMaxY()-3,chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z)+2);
+                for(int y=top;y>level.getMinY();y--){
+                    pos.set(wx,y,wz);var floor=chunk.getBlockState(pos);
+                    if(floor.isAir()||floor.is(net.minecraft.tags.BlockTags.LEAVES))continue;
+                    if(ignorePad&&Math.abs(wx-oldPad.getX())<=2&&Math.abs(wz-oldPad.getZ())<=2&&y==oldPad.getY()-1&&floor.is(Blocks.OBSIDIAN))continue;
+                    if(!safeFloor(floor)||!chunk.getBlockState(pos.above()).isAir()||!chunk.getBlockState(pos.above(2)).isAir())break;
+                    double distance=(wx-centerX)*(double)(wx-centerX)+(wz-centerZ)*(double)(wz-centerZ);
+                    if(distance<score){score=distance;best=pos.above().immutable();}break;
+                }
+            }
+            return best;
+        }
+        void beginRepair(LevelChunk chunk){
+            // Legacy void/water worlds get a rounded terrain outcrop, never the old mid-air pad.
+            // Fill only empty/fluid cells; player blocks remain untouched. Entire footprint is local.
+            int top=chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,8,8);
+            repairFloor=Math.max(level.getMinY()+20,Math.min(level.getMaxY()-6,top+8));
+            repairing=true;repairIndex=0;
+        }
+        void tickRepair(){
+            if(!repairing||result.isDone())return;
+            var chunk=level.getChunkSource().getChunkNow(repairChunk.x(),repairChunk.z());
+            if(chunk==null){finish(null,new IllegalStateException("Nexus terrain repair chunk unloaded"));return;}
+            int end=Math.min(15*15*13,repairIndex+768);var pos=new BlockPos.MutableBlockPos();
+            for(;repairIndex<end;repairIndex++){
+                int dx=repairIndex%15-7,dz=(repairIndex/15)%15-7,dy=repairIndex/(15*15)-6;
+                if(dx*dx+dz*dz+dy*dy*1.35>49)continue;
+                pos.set(repairChunk.getMiddleBlockX()+dx,repairFloor-6+dy,repairChunk.getMiddleBlockZ()+dz);
+                var old=chunk.getBlockState(pos);
+                if(old.isAir()||old.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)level.setBlock(pos,Blocks.STONE.defaultBlockState(),2);
+            }
+            if(repairIndex==15*15*13){repairing=false;var landing=surface(chunk);finish(landing,landing==null?new IllegalStateException("No safe Nexus surface in bounded search"):null);}
+        }
+        void release(ChunkPos pos){if(owned.remove(pos.pack()))level.getChunkSource().updateChunkForced(pos,false);}
+        void finish(BlockPos landing,Throwable error){
+            if(result.isDone())return;
+            for(long packed:List.copyOf(owned))release(ChunkPos.unpack(packed));ACTIVE.remove(this);
+            if(error==null)result.complete(landing);else result.completeExceptionally(error);
+        }
+    }
+    private static boolean safeFloor(BlockState state){
+        return state.getFluidState().isEmpty()&&state.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE,BlockPos.ZERO)
+                &&!EntityTypes.PLAYER.isBlockDangerous(state)&&!state.is(Blocks.MAGMA_BLOCK)&&!state.is(Blocks.POWDER_SNOW)
+                &&!state.is(Blocks.END_PORTAL)&&!state.is(Blocks.END_GATEWAY)&&!state.is(Blocks.END_PORTAL_FRAME)&&!state.is(Content.NEXUS_PORTAL_FRAME);
+    }
+}

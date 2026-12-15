@@ -1,0 +1,66 @@
+{
+  "checks": [
+    "bad_apple_islands/mass: native decorated FULL terrain and exposed safe surface; biome-source codec preserves the density spec",
+    "bad_apple_islands/mass: saved landing revalidates after obstruction and preserves pre-existing forced tickets",
+    "bad_apple_ridges/shell: native decorated FULL terrain and exposed safe surface; biome-source codec preserves the density spec",
+    "bad_apple_ridges/shell: saved landing revalidates after obstruction and preserves pre-existing forced tickets",
+    "spiral_stairs/mass: native decorated FULL terrain and exposed safe surface; biome-source codec preserves the density spec",
+    "spiral_stairs/mass: saved landing revalidates after obstruction and preserves pre-existing forced tickets",
+    "planetoids/shell: native decorated FULL terrain and exposed safe surface; biome-source codec preserves the density spec",
+    "planetoids/shell: saved landing revalidates after obstruction and preserves pre-existing forced tickets",
+    "mandelbulb/mass: native decorated FULL terrain and exposed safe surface; biome-source codec preserves the density spec",
+    "mandelbulb/mass: saved landing revalidates after obstruction and preserves pre-existing forced tickets",
+    "skygrid/shell: native decorated FULL terrain and exposed safe surface; biome-source codec preserves the density spec",
+    "skygrid/shell: saved landing revalidates after obstruction and preserves pre-existing forced tickets",
+    "chunk_worlds/mass: native decorated FULL terrain and exposed safe surface; biome-source codec preserves the density spec",
+    "chunk_worlds/mass: saved landing revalidates after obstruction and preserves pre-existing forced tickets",
+    "menger_sponge/shell: native decorated FULL terrain and exposed safe surface; biome-source codec preserves the density spec",
+    "menger_sponge/shell: saved landing revalidates after obstruction and preserves pre-existing forced tickets"
+  ],
+  "status": "PASS",
+  "timings": [
+    {
+      "terrain": "bad_apple_islands/mass",
+      "millis": 969,
+      "surface": "292, 54, 439"
+    },
+    {
+      "terrain": "bad_apple_ridges/shell",
+      "millis": 418,
+      "surface": "4, 4, 405"
+    },
+    {
+      "terrain": "spiral_stairs/mass",
+      "millis": 337,
+      "surface": "77, 12, -94"
+    },
+    {
+      "terrain": "planetoids/shell",
+      "millis": 249,
+      "surface": "-57, 4, 67"
+    },
+    {
+      "terrain": "mandelbulb/mass",
+      "millis": 341,
+      "surface": "-85, 4, 80"
+    },
+    {
+      "terrain": "skygrid/shell",
+      "millis": 193,
+      "surface": "45, 54, 41"
+    },
+    {
+      "terrain": "chunk_worlds/mass",
+      "millis": 254,
+      "surface": "-49, 4, 54"
+    },
+    {
+      "terrain": "menger_sponge/shell",
+      "millis": 408,
+      "surface": "54, 53, 32"
+    }
+  ],
+  "error": "",
+  "tested_mod_sha256": "14c791400c7597abbd3ca3ce0edc85501d7f9b5d7065a662e2a85079f7e44c1f",
+  "world_and_ledger_saved": true
+}
