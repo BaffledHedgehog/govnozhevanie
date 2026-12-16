@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "29eb0e5519306b9b19fe4ef54f1645bcddb6f47400b66a945130fdee01ddba95",
+  "phases": {
+    "prepare": {
+      "status": "PASS",
+      "error": "",
+      "checks": [
+        "two complete OW rings activate through the real queue; repeated enqueue retains two distinct destinations",
+        "seven nodes: unique seeds/IDs, first levels1/1, siblings2/2/2, grandchildren3/3; root homes and parallel quality distributions remain independent of ID",
+        "opened native Nexus getSeed agrees with persisted random profile seed"
+      ],
+      "world_and_ledger_saved": true
+    },
+    "restart": {
+      "status": "PASS",
+      "checks": [
+        "two complete OW rings activate through the real queue; repeated enqueue retains two distinct destinations",
+        "seven nodes: unique seeds/IDs, first levels1/1, siblings2/2/2, grandchildren3/3; root homes and parallel quality distributions remain independent of ID",
+        "restart preserves all seven routes/seeds/homes/depths and new same-coordinate portals in different parents create fresh depth-two destinations",
+        "opened native Nexus getSeed agrees with persisted random profile seed"
+      ],
+      "error": "",
+      "world_and_ledger_saved": true
+    },
+    "fresh": {
+      "status": "PASS",
+      "error": "",
+      "checks": [
+        "two complete OW rings activate through the real queue; repeated enqueue retains two distinct destinations",
+        "seven nodes: unique seeds/IDs, first levels1/1, siblings2/2/2, grandchildren3/3; root homes and parallel quality distributions remain independent of ID",
+        "fresh full save has a different first Nexus seed; root ID may still be one",
+        "opened native Nexus getSeed agrees with persisted random profile seed"
+      ],
+      "world_and_ledger_saved": true
+    },
+    "reset": {
+      "error": "",
+      "checks": [
+        "two complete OW rings activate through the real queue; repeated enqueue retains two distinct destinations",
+        "offline reset archives nine old worlds, retains generated enchantment IDs, replaces root placeholders with two fresh high-ID first-level worlds, and cannot restore archived dimensions"
+      ],
+      "status": "PASS",
+      "world_and_ledger_saved": true
+    }
+  },
+  "world_and_ledger_saved": true
+}

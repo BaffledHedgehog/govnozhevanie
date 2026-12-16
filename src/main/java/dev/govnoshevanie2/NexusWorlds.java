@@ -23,7 +23,7 @@ import java.util.*;
 import java.util.logging.Logger;
 import static dev.govnoshevanie2.NexusJson.*;
 
-/** Persistent chains and lazily opened native worlds. All mutations run on the server thread. */
+/** Persistent portal branches and lazily opened native worlds. Mutations run on the server thread. */
 public final class NexusWorlds {
     private static final Logger LOG=Logger.getLogger("Govnoshevanie2");
     private static final Map<MinecraftServer,NexusWorlds> SERVERS=new IdentityHashMap<>();
@@ -31,7 +31,11 @@ public final class NexusWorlds {
     private static final Set<UUID> CONFIGURING=java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final MinecraftServer server; private final Path file;
     private long nextId=1;
+    private final Set<Long> usedSeeds=new HashSet<>();
+    private final net.minecraft.util.RandomSource seeds=net.minecraft.util.RandomSource.create();
     private final LinkedHashMap<Long,World> worlds=new LinkedHashMap<>();
+    // Retired local-reset catalogues keep carried items decodable without reopening old worlds.
+    private final JsonArray registryOnly=new JsonArray();
     private final LinkedHashMap<Long,World> loaded=new LinkedHashMap<>();
     private final Map<Endpoint,Long> routes=new LinkedHashMap<>();
     private record RouteChunk(ResourceKey<Level> dimension,long chunk){}
@@ -46,7 +50,7 @@ public final class NexusWorlds {
     }
     public static final class World {
         final NexusProfile profile;final JsonArray definitions;final Endpoint home;
-        long next,clockServerTick,lastUsed;ClockState clock;NexusServerLevel level;boolean arrival;
+        long clockServerTick,lastUsed;ClockState clock;NexusServerLevel level;boolean arrival;
         BlockPos landing;java.util.concurrent.CompletableFuture<BlockPos> preparing;
         World(NexusProfile p,JsonArray definitions,Endpoint home){profile=p;this.definitions=definitions;this.home=home;}
     }
@@ -110,21 +114,30 @@ public final class NexusWorlds {
         if(activations.isEmpty()||!CONFIGURING.isEmpty())return;var e=activations.remove();var source=server.getLevel(e.dimension);
         if(source==null||!NexusPortals.complete(source,e.center))return;
         try {
-            if(!routes.containsKey(e)){
-                World parent=byDimension(e.dimension);long target;
-                if(parent!=null&&parent.next!=0)target=parent.next;
-                else {
-                    long id=nextId++;long seed=net.minecraft.util.RandomSource.create().nextLong();
-                    var profile=NexusProfile.create(id,seed,parent==null?id:parent.profile.root(),parent==null?0:parent.profile.depth()+1);
-                    // Activation only reserves a persistent destination. Publish its registries
-                    // on actual entry so inserting the last key cannot reset clients' worlds.
-                    var w=new World(profile,new JsonArray(),parent==null?e:parent.home);worlds.put(id,w);target=id;
-                    if(parent!=null)parent.next=id;
-                }
-                routes.put(e,target);indexRoute(e);save();
-            }
+            reserve(e.dimension,e.center);
             NexusPortals.open(source,e.center);
         } catch(RuntimeException error){LOG.severe("Nexus activation failed at "+e+": "+error);}
+    }
+    private World reserve(ResourceKey<Level> dimension,BlockPos center){
+        var endpoint=new Endpoint(dimension,center);
+        Long known=routes.get(endpoint);if(known!=null&&known!=0)return worlds.get(known);
+        World parent=byDimension(dimension);
+        if(NexusProfile.isNexus(dimension)&&parent==null)throw new IllegalStateException("Unknown Nexus parent "+dimension.identifier());
+        int depth=parent==null?0:Math.incrementExact(parent.profile.depth());
+        long id=nextId;long after=Math.incrementExact(id);
+        if(id<=0||worlds.containsKey(id))throw new IllegalStateException("Invalid Nexus world ID "+id);
+        long seed;do{seed=seeds.nextLong();}while(usedSeeds.contains(seed));
+        var profile=NexusProfile.create(id,seed,parent==null?id:parent.profile.root(),depth);
+        // The endpoint is the complete identity; another portal in the same parent
+        // reserves another child. Reopening this endpoint always keeps its child.
+        var world=new World(profile,new JsonArray(),parent==null?endpoint:parent.home);
+        nextId=after;usedSeeds.add(seed);worlds.put(id,world);routes.put(endpoint,id);
+        // Publishing registries is deferred until actual entry, never last-key insertion.
+        try{save();}catch(RuntimeException failure){
+            if(known==null)routes.remove(endpoint);else routes.put(endpoint,known);
+            worlds.remove(id);usedSeeds.remove(seed);nextId=id;throw failure;
+        }
+        indexRoute(endpoint);return world;
     }
     private void rebaseReloadableRegistries() {
         var batch = NexusRegistries.beginReloadRebase(server);
@@ -178,6 +191,7 @@ public final class NexusWorlds {
         return level;
     }
     public static boolean hasRoute(ServerLevel level,BlockPos pos){var s=SERVERS.get(level.getServer());return s!=null&&s.routeAt(level.dimension(),pos)!=null;}
+    public static boolean pendingRoute(ServerLevel level,BlockPos pos){var s=SERVERS.get(level.getServer());Long id=s==null?null:s.routeAt(level.dimension(),pos);return id!=null&&id==0;}
     private Long routeAt(ResourceKey<Level> key,BlockPos pos){for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++){var id=routes.get(new Endpoint(key,pos.offset(x,0,z)));if(id!=null)return id;}return null;}
     public static TeleportTransition destination(ServerLevel source,net.minecraft.world.entity.Entity entity,BlockPos pos){
         var s=SERVERS.get(source.getServer());if(s==null)return null;Long id=s.routeAt(source.dimension(),pos);if(id==null)return null;
@@ -265,9 +279,10 @@ public final class NexusWorlds {
     }
     private void save(){
         var root=object("version",1,"next_id",nextId);var list=new JsonArray();
+        for(var archived:registryOnly)list.add(archived);
         for(var w:worlds.values()){
             if(w.level!=null){w.clock=w.level.nexusClockState();w.clockServerTick=server.overworld().getGameTime();}
-            var j=object("profile",w.profile.json(),"definitions",w.definitions,"home",w.home.json(),"next",w.next,"arrival",w.arrival,"clock_server_tick",w.clockServerTick);
+            var j=object("profile",w.profile.json(),"definitions",w.definitions,"home",w.home.json(),"arrival",w.arrival,"clock_server_tick",w.clockServerTick);
             if(w.landing!=null)j.addProperty("arrival_pos",w.landing.asLong());
             if(w.clock!=null)j.add("clock",ClockState.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE,w.clock).getOrThrow());list.add(j);
         }
@@ -290,7 +305,11 @@ public final class NexusWorlds {
                     migrated|=!definitions.equals(compiled.definitions());
                     definitions=compiled.definitions();
                 }
-                var w=new World(p,definitions,Endpoint.read(j.getAsJsonObject("home")));w.next=j.get("next").getAsLong();w.arrival=j.get("arrival").getAsBoolean();w.clockServerTick=j.has("clock_server_tick")?j.get("clock_server_tick").getAsLong():0;
+                usedSeeds.add(p.seed());
+                if(j.has("registry_only")&&j.get("registry_only").getAsBoolean()){
+                    var archived=j.deepCopy();archived.add("definitions",definitions);registryOnly.add(archived);continue;
+                }
+                var w=new World(p,definitions,Endpoint.read(j.getAsJsonObject("home")));w.arrival=j.get("arrival").getAsBoolean();w.clockServerTick=j.has("clock_server_tick")?j.get("clock_server_tick").getAsLong():0;
                 if(j.has("arrival_pos"))w.landing=BlockPos.of(j.get("arrival_pos").getAsLong());
                 if(j.has("clock"))w.clock=ClockState.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,j.get("clock")).getOrThrow();worlds.put(p.id(),w);
             }

@@ -15,7 +15,7 @@ public record NexusArtifactLootFunction(double baseUtility) implements LootItemF
     @Override public MapCodec<NexusArtifactLootFunction> codec(){return CODEC;}
     @Override public ItemStack apply(ItemStack stack,LootContext context){
         var profile=NexusWorlds.profile(context.getLevel());
-        int depth=profile==null?1:profile.depth()==Integer.MAX_VALUE?Integer.MAX_VALUE:profile.depth()+1;
+        int depth=profile==null?1:profile.qualityDepth();
         double quality=NexusArtifactQuality.sample(context.getRandom()::nextDouble,depth);
         return NexusArtifacts.rollLoot(stack,context.getLevel().getServer(),depth,context.getRandom().nextDouble(),baseUtility,quality);
     }

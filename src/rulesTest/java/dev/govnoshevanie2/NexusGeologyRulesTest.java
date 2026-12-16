@@ -5,6 +5,28 @@ import java.util.*;
 public final class NexusGeologyRulesTest {
     public static void run(){
         var seen=EnumSet.noneOf(NexusGeologyRules.Style.class);
+        int stratified=0;long[][] transitions=new long[NexusGeologyRules.Style.values().length][3];int accidentalBands=0;
+        for(int seed=0;seed<4096;seed++){var style=NexusGeologyRules.style(seed);seen.add(style);if(style==NexusGeologyRules.Style.STRATA)stratified++;}
+        require(stratified>=8&&stratified<=64,"deliberate horizontal geology must remain rare: "+stratified+"/4096");
+        for(int seed=0;seed<256;seed++){
+            int side=32;var field=new int[side*side*side];int width=6+seed%23;
+            var style=NexusGeologyRules.style(seed);long[] changes=new long[3];
+            for(int y=0;y<side;y++)for(int z=0;z<side;z++)for(int x=0;x<side;x++)field[(y*side+z)*side+x]=NexusGeologyRules.index(seed,width,3,x*4-64,y*4-64,z*4-64);
+            for(int y=0;y<side-1;y++)for(int z=0;z<side-1;z++)for(int x=0;x<side-1;x++){
+                int i=(y*side+z)*side+x,v=field[i];
+                if(v!=field[i+1])changes[0]++;if(v!=field[i+side*side])changes[1]++;if(v!=field[i+side])changes[2]++;
+            }
+            for(int axis=0;axis<3;axis++)transitions[style.ordinal()][axis]+=changes[axis];
+            if(style!=NexusGeologyRules.Style.STRATA&&changes[1]>32&&changes[1]>3*(changes[0]+changes[2]))accidentalBands++;
+        }
+        require(accidentalBands<=2,"common material domains collapsed into horizontal cakes: "+accidentalBands+"/256");
+        double worst=0;
+        for(var style:NexusGeologyRules.Style.values())if(style!=NexusGeologyRules.Style.STRATA){
+            long[] change=transitions[style.ordinal()];
+            double ratio=change[1]/(double)Math.max(1,change[0]+change[2]);worst=Math.max(worst,ratio);
+            require(change[0]>0&&change[1]>0&&change[2]>0,"unvarying material axis: "+style);
+            require(ratio<1.4,"common style dominates horizontal slicing: "+style+" ratio="+ratio);
+        }
         for(int seed=0;seed<200;seed++){
             seen.add(NexusGeologyRules.style(seed));
             int differentXZ=0,differentY=0;
@@ -25,7 +47,7 @@ public final class NexusGeologyRulesTest {
             }
         }
         require(seen.size()==8,"unreachable geological style");
-        System.out.println("NexusGeologyRulesTest PASS: eight 3-D material styles, bounded deterministic palettes");
+        System.out.println("NexusGeologyRulesTest PASS: eight 3-D material styles; rare strata "+stratified+"/4096; 256 raw32-cube masks, accidental cakes "+accidentalBands+", max common Y/(X+Z) transition ratio "+worst+"; deterministic bounded palettes");
     }
     private static void require(boolean condition,String message){if(!condition)throw new AssertionError(message);}
 }

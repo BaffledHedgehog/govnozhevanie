@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "scope": "pure geology rules; not server/client validation",
+  "style_seeds": 4096,
+  "deliberate_strata": 23,
+  "raw_material_cubes": 256,
+  "cube_side": 32,
+  "accidental_horizontal_cakes": 0,
+  "max_common_y_over_xz_transition_ratio": 0.5289998613394609,
+  "heap_mb": 128,
+  "processors": 2
+}

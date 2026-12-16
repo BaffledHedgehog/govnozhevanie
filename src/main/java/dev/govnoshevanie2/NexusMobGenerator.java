@@ -45,7 +45,7 @@ public final class NexusMobGenerator {
 
     private static void generateSingle(Mob mob, NexusProfile profile) {
         var random = mob.getRandom();
-        int depth = profile.depth() == Integer.MAX_VALUE ? Integer.MAX_VALUE : profile.depth() + 1;
+        int depth = profile.qualityDepth();
         double quality = NexusArtifactQuality.sample(random::nextDouble, depth);
         var abilities = new ArrayList<NexusAbility>();
         // Geometric tail: mean 1.43 programs. Each program owns a separate effect budget.

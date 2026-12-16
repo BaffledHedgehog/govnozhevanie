@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "29eb0e5519306b9b19fe4ef54f1645bcddb6f47400b66a945130fdee01ddba95",
+  "full_offline_build": "PASS (includes generationRulesTest)",
+  "reports": [
+    "nexus-branching.json",
+    "nexus-geology-cakes.json",
+    "nexus-atlas-client-sodium.json",
+    "local-nexus-pre-reset-save.json",
+    "local-nexus-reset.json",
+    "local-nexus-reset-load.json"
+  ],
+  "world_and_ledger_saved": true,
+  "visual_renderer": "Sodium; native framebuffer captures inspected",
+  "local_deployment": true,
+  "remote_deployment": false,
+  "post_reset": {
+    "active_nexuses": 0,
+    "retired_registry_catalogues": 20,
+    "root_entrances": 2,
+    "terrain_subtree_exists": false,
+    "next_quality_depth": 1,
+    "inventories_unchanged": true
+  },
+  "limitations": "Rare deliberate strata remain; old generated definitions are retained for carried items. Technical IDs continue while branch depth restarts."
+}

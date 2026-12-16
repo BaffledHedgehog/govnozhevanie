@@ -18,7 +18,8 @@ public final class NexusPortalMixin {
                 net.minecraft.world.entity.InsideBlockEffectApplier effects,boolean moving,CallbackInfo ci){
             // Declining the destination is too late: vanilla has already armed
             // its cooldown, which touching the portal continuously refreshes.
-            if(level instanceof ServerLevel source&&NexusPortals.waitingForExit(entity)&&NexusWorlds.hasRoute(source,pos))ci.cancel();
+            if(level instanceof ServerLevel source&&NexusWorlds.hasRoute(source,pos)
+                    &&(NexusWorlds.pendingRoute(source,pos)||NexusPortals.waitingForExit(entity)))ci.cancel();
         }
         @Inject(method="getPortalDestination",at=@At("HEAD"),cancellable=true)
         private void nexus$destination(ServerLevel level,Entity entity,BlockPos pos,CallbackInfoReturnable<TeleportTransition> cir){

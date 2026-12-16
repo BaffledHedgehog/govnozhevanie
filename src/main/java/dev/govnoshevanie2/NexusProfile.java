@@ -23,6 +23,8 @@ public record NexusProfile(long id, long seed, long root, int depth, int minY, i
     public enum Terrain { ROLLING, MOUNTAINS, CHAOS, TERRACES, SPIRES, PROCEDURAL }
     public Identifier key(String suffix) { return Govnoshevanie2.id("nexus/" + Long.toUnsignedString(id,36) + "/" + suffix); }
     public ResourceKey<Level> dimension() { return ResourceKey.create(Registries.DIMENSION, key("world")); }
+    /** Player-facing progression: first Nexus is one, independent of world ID or branch. */
+    public int qualityDepth(){return depth==Integer.MAX_VALUE?Integer.MAX_VALUE:depth+1;}
     public static boolean isNexus(ResourceKey<Level> key) {
         return key.identifier().getNamespace().equals(Govnoshevanie2.ID) && key.identifier().getPath().startsWith("nexus/");
     }

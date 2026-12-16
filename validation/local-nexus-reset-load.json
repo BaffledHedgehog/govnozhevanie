@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "29eb0e5519306b9b19fe4ef54f1645bcddb6f47400b66a945130fdee01ddba95",
+  "world_and_ledger_saved": true,
+  "resolved_generated_enchantments": 4,
+  "decoded_stacks": 34,
+  "players": 3,
+  "error": ""
+}

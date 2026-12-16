@@ -110,6 +110,22 @@ if portal_report.exists():
         'regression-client.args','regression-server.args','regression-launch.py',
         'regression-server.log','client-console.log','ready.txt','request.txt','client-result.json'))
     paths.extend((laser/'game/screenshots').glob('nexus-portal-final-*.png'))
+branches=ROOT/'validation/nexus-branches-geology.json'
+if branches.exists():
+    result=json.loads(branches.read_text(encoding='utf8'))
+    if result.get('status')!='PASS' or not result.get('world_and_ledger_saved'):
+        raise RuntimeError('branch/reset verification incomplete')
+    for name in ('nexus-branching.json','local-nexus-reset-load.json','nexus-atlas-client-sodium.json'):
+        check=json.loads((ROOT/'validation'/name).read_text(encoding='utf8'))
+        if not check.get('passed',check.get('status')=='PASS') or not check.get('world_and_ledger_saved'):
+            raise RuntimeError('branch/reset fixture incomplete: '+name)
+    paths.extend(ROOT/name for name in (
+        '.tools/nexus-branching-check','.tools/local-reset-check','.tools/geology-check',
+        '.tools/nexus-branches-build.log','.tools/local-nexus-save-check.log',
+        '.tools/scanner-beam-check/server/nexus-branching-world',
+        '.tools/scanner-beam-check/server/nexus-branching-fresh-world'))
+    for stem in ('nexus_branching_fixture','local_nexus_reset_fixture'):
+        paths.extend(work/(stem+suffix) for suffix in ('-classes','.jar','.args'))
 for path in paths:
     resolved=path.resolve()
     if not any(resolved.is_relative_to(ROOT/name) and resolved!=ROOT/name for name in ('.tools','.tmp')):

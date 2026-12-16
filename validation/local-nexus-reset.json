@@ -1,0 +1,12 @@
+{
+  "active_nexuses": 20,
+  "remaining_terrain_directories": 2,
+  "root_portals": 2,
+  "players_to_spawn": 1,
+  "first_new_quality_depth": 1,
+  "next_dimension_id": 21,
+  "registry_definitions_preserved": true,
+  "ordinary_dimensions_preserved": true,
+  "status": "PASS",
+  "inventories_verified": true
+}

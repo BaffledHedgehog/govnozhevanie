@@ -1,15 +1,24 @@
 package dev.govnoshevanie2;
 
-/** Immutable volumetric rock domains; horizontal strata are one of eight styles. */
+/** Immutable volumetric rock domains; deliberate strata occupy only one in128 style rolls. */
 public final class NexusGeologyRules {
     public enum Style { MASSIVE,PATCHES,VEINS,BRECCIA,INCLUSIONS,GEODES,FAULTS,STRATA }
     private static final Style[] STYLES=Style.values();
     private NexusGeologyRules(){}
-    public static Style style(long seed){return STYLES[(int)Math.floorMod(NexusTerrainRules.mix(seed^0x47454f4c4f4759L),STYLES.length)];}
+    public static Style style(long seed){
+        int roll=(int)(NexusTerrainRules.mix(seed^0x47454f4c4f4759L)&127);
+        return roll==127?Style.STRATA:STYLES[roll%7];
+    }
     public static int index(long seed,int width,int size,int x,int y,int z){
         if(size<1||width<3)throw new IllegalArgumentException("Invalid geological palette");
         if(size==1)return 0;
-        double scale=Math.max(18,width*2.7),u=x/scale,v=y/scale,w=z/scale;
+        // Rotate the complete domain before classification, not just its visible surface.
+        // All three axes therefore move every common boundary. This also avoids axis-aligned
+        // breccia cells and repeated horizontal gyroid/geode slices without extra noise calls.
+        double scale=Math.max(18,width*2.7);
+        double u=(x*.80+y*.36+z*.48)/scale;
+        double v=(-x*.60+y*.48+z*.64)/scale;
+        double w=(-y*.80+z*.60)/scale;
         double n=NexusTerrainRules.noise(seed+11,u,v,w);
         int rock=switch(style(seed)){
             case MASSIVE -> n>.48?1:n<-.58?2:0;
@@ -31,7 +40,8 @@ public final class NexusGeologyRules {
                 double r=Math.sqrt(dx*dx+dy*dy+dz*dz);
                 yield r<.65?2:r<1.05?1:0;
             }
-            case FAULTS -> (int)Math.floor(u*.73+v*.19+w*.61+n*3.1);
+            // Folded, faulted bodies rather than an indefinitely repeated planar sequence.
+            case FAULTS -> (int)Math.floor(n*2.7+Math.sin(u+n*.8)*.8+Math.cos(w-v*.7)*.7);
             case STRATA -> (int)Math.floor((y+x*.13+z*.08+n*width*.7)/width);
         };
         return Math.floorMod(rock,size);

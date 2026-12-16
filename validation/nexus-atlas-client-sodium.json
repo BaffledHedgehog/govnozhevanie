@@ -1,18 +1,19 @@
 {
   "passed": true,
-  "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b",
+  "tested_mod_sha256": "29eb0e5519306b9b19fe4ef54f1645bcddb6f47400b66a945130fdee01ddba95",
   "renderer": "sodium",
+  "portal_diagnostic": false,
   "client": {
-    "passed": true,
-    "captures": [
-      "nexus-atlas-sodium-boundary.png",
-      "nexus-atlas-sodium-cave.png"
-    ],
     "checks": [
       "two adjacent atlas biomes decoded in the real client: govnoshevanie2:nexus/58mbr/biome/4 / govnoshevanie2:nexus/58mbr/biome/1",
       "atlas_boundary_preview captured from the native client framebuffer",
       "atlas_cave_preview captured from the native client framebuffer"
-    ]
+    ],
+    "captures": [
+      "nexus-atlas-sodium-boundary.png",
+      "nexus-atlas-sodium-cave.png"
+    ],
+    "passed": true
   },
   "server": {
     "loaded_chunks": 49,
