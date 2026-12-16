@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "c0ce5b8d2c64a41d623e5515a73e52ccee3350aecd451f67ec81fd3dd72c46e7",
+  "offline_build": {
+    "command": "powershell -NoProfile -File scripts/build.ps1 -Offline",
+    "exit_code": 0,
+    "full_build_and_generation_rules": true
+  },
+  "runtime": {
+    "report": "validation/content-edge-nexus-rewards.json",
+    "grouped_checks": 26,
+    "positive_generated_programs": 4096,
+    "observed_action_kinds": 74,
+    "additional_compatibility_codec_programs": 4096,
+    "paired_item_rolls": 192,
+    "item_profiles": 6,
+    "mean_quality_nexus1": 0.9341294918144705,
+    "mean_quality_nexus20": 1.1097477342533162
+  },
+  "world_and_ledger_saved": true,
+  "scope": [
+    "native enchantment reference metrics, ordered composition and throughput synergy",
+    "typed recipient polarity, renewal uptime, costs and cancellation",
+    "temporary attribute composition, native hurt delay and representation limits",
+    "component baseline, slots, food/potion caps and cadence",
+    "native saturation, status removal and extinguish execution"
+  ],
+  "limits": [
+    "reference utility rather than universal measured DPS",
+    "cross-item builds, aiming, terrain availability and entity economic values remain approximate",
+    "no new client rendering or movement claims",
+    "no remote deployment"
+  ]
+}

@@ -10,7 +10,7 @@ cp=str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar')+';'+(ROOT/'.tools/scanner-bea
 if mode in ('world-decay','world-water'):cp+=';'+str(ROOT/'server/mods/ledger-1.3.25.jar')
 sources=[ROOT/'scripts/java'/(entry+'.java')]
 if mode=='nexus-entities':sources.extend(ROOT/'scripts/java'/name for name in ('NexusEcologyChecks.java','NexusObjectChecks.java','NexusProjectileProbeChecks.java','NexusAbilityChecks.java','NexusCaveFeatureChecks.java','NexusMobTraitsChecks.java','NexusAbilityExecutionChecks.java','NativeAmplifierChecks.java','NexusPotionProjectionChecks.java'))
-if mode=='nexus-rewards':sources.extend(ROOT/'scripts/java'/name for name in ('NexusActionChecks.java','NexusArtifactChecks.java','NexusRewardsLootChecks.java','NexusGeneratedEnchantmentChecks.java','NexusEnchantmentDiscoveryChecks.java','NexusEnchantmentMenuProbeAccess.java','ProbeActors.java'))
+if mode=='nexus-rewards':sources.extend(ROOT/'scripts/java'/name for name in ('NexusActionChecks.java','NexusArtifactChecks.java','NexusRewardsLootChecks.java','NexusGeneratedEnchantmentChecks.java','NexusEnchantmentDiscoveryChecks.java','NexusEnchantmentMenuProbeAccess.java','NexusEnchantmentMetricChecks.java','NexusComponentMetricChecks.java','NexusAbilityMetricChecks.java','NexusAbilityChecks.java','ProbeActors.java'))
 if mode in ('brains','machinegun','phantom-enchants','brains-food','nexus-entities'):
     sources.append(ROOT/'scripts/java/ProbeActors.java')
     api=ROOT/'.tools/phantom-brains-check/api';api.mkdir(parents=True,exist_ok=True)

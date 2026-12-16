@@ -68,6 +68,10 @@ public final class NexusRewardsProbe implements ModInitializer {
                 NexusArtifactChecks.run(server, checks);
                 NexusGeneratedEnchantmentChecks.run(server.overworld(), checks);
                 NexusEnchantmentDiscoveryChecks.run(server, checks);
+                NexusEnchantmentMetricChecks.run(checks);
+                NexusComponentMetricChecks.run(checks);
+                NexusAbilityMetricChecks.run(server.overworld(),checks);
+                NexusAbilityChecks.run(checks);
             } catch (Throwable failure) {
                 error = failure.toString();
                 failure.printStackTrace();

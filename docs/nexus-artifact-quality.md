@@ -43,7 +43,9 @@ The typed ability format and its limits are described in
 Native effect requirements and periodic program cadence reduce estimated utility.
 Typed item abilities and supported native component changes contribute through
 their own utility estimators. This is a nominal gameplay rating, not a measured
-DPS result or an absolute ranking across every situation.
+DPS result or an absolute ranking across every situation. Concrete reference
+values, recipient polarity, native caps, conditions and combination handling are
+documented in [Utility metrics](nexus-utility-metrics.md).
 The numeric rating is `log(1 + usable_utility) / log(5)`; rounding native levels
 and the minimum reachable bonus can make it differ from the requested budget.
 The inventory shows three decimal places, while persistent metadata keeps the

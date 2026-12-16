@@ -5,6 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.*;
@@ -58,15 +59,55 @@ public final class NexusItemComponentGenerator {
         return switch(equipment.slot()){case HEAD->EquipmentSlotGroup.HEAD;case CHEST->EquipmentSlotGroup.CHEST;case LEGS->EquipmentSlotGroup.LEGS;case FEET->EquipmentSlotGroup.FEET;case OFFHAND->EquipmentSlotGroup.OFFHAND;case BODY->EquipmentSlotGroup.BODY;default->EquipmentSlotGroup.MAINHAND;};
     }
     public static double utility(ItemStack stack){
+        return Math.max(0,signedUtility(stack));
+    }
+    static double signedUtility(ItemStack stack){
         if(stack.isEmpty())return 0;var base=stack.getItem().getDefaultInstance();double total=0;
         if(stack.isDamageableItem()&&base.isDamageableItem())total+=Math.max(0,(double)stack.getMaxDamage()/Math.max(1,base.getMaxDamage())-1);
-        var attrs=stack.get(DataComponents.ATTRIBUTE_MODIFIERS);if(attrs!=null)for(var entry:attrs.modifiers())if(entry.modifier().id().getNamespace().equals(Govnoshevanie2.ID)&&entry.modifier().id().getPath().startsWith("artifact/"))total+=NexusItemAbilityGenerator.attributeUtility(entry.attribute().unwrapKey().map(key->key.identifier()).orElse(Govnoshevanie2.id("unknown")),entry.modifier().amount());
+        var attrs=stack.get(DataComponents.ATTRIBUTE_MODIFIERS);if(attrs!=null)for(var entry:attrs.modifiers())if(entry.modifier().id().getNamespace().equals(Govnoshevanie2.ID)&&entry.modifier().id().getPath().startsWith("artifact/")&&usableSlot(stack,entry.slot()))total+=NexusAbilityMetrics.attribute(entry.attribute().unwrapKey().map(key->key.identifier()).orElse(Govnoshevanie2.id("unknown")),entry.modifier().amount(),entry.modifier().operation());
         var tool=stack.get(DataComponents.TOOL);var original=base.get(DataComponents.TOOL);if(tool!=null&&original!=null)total+=Math.max(0,tool.defaultMiningSpeed()-original.defaultMiningSpeed())/4;
-        var food=stack.get(DataComponents.FOOD);var originalFood=base.get(DataComponents.FOOD);if(food!=null&&originalFood!=null)total+=Math.max(0,food.nutrition()-originalFood.nutrition())/4.0+Math.max(0,food.saturation()-originalFood.saturation())/8;
-        var potion=stack.get(DataComponents.POTION_CONTENTS);if(potion!=null)for(var effect:potion.customEffects())if(effect.getEffect().value().isBeneficial())total+=(1.0+effect.getAmplifier())*effect.getDuration()/200.0;
-        var consumable=stack.get(DataComponents.CONSUMABLE);var originalConsumable=base.get(DataComponents.CONSUMABLE);if(consumable!=null&&originalConsumable!=null)total+=Math.max(0,originalConsumable.consumeSeconds()/Math.max(Float.MIN_VALUE,consumable.consumeSeconds())-1);
+        var food=stack.get(DataComponents.FOOD);var originalFood=base.get(DataComponents.FOOD);
+        if(food!=null&&stack.has(DataComponents.CONSUMABLE)){
+            double old=originalFood==null?0:foodValue(originalFood),cycle=consumeCycle(stack),oldCycle=consumeCycle(base);
+            total+=foodValue(food)*oldCycle/cycle-old;
+        }
+        // The selected native potion is an item variant, not an artifact bonus.
+        var potionBase=base;var potion=stack.get(DataComponents.POTION_CONTENTS);
+        if(potion!=null){
+            potionBase=base.copy();var originalPotion=base.getOrDefault(DataComponents.POTION_CONTENTS,PotionContents.EMPTY);
+            potionBase.set(DataComponents.POTION_CONTENTS,new PotionContents(potion.potion(),potion.customColor(),originalPotion.customEffects(),potion.customName()));
+        }
+        total+=potionUtility(stack)-potionUtility(potionBase);
         var equip=stack.get(DataComponents.EQUIPPABLE);var originalEquip=base.get(DataComponents.EQUIPPABLE);if(equip!=null&&originalEquip!=null&&originalEquip.damageOnHurt()&&!equip.damageOnHurt())total+=1;
-        return Double.isFinite(total)?total:Double.MAX_VALUE;
+        return Double.isNaN(total)?0:Math.clamp(total,-Double.MAX_VALUE,Double.MAX_VALUE);
+    }
+
+    private static boolean usableSlot(ItemStack stack,EquipmentSlotGroup group){
+        if(group.test(EquipmentSlot.MAINHAND)||group.test(EquipmentSlot.OFFHAND))return true;
+        var equip=stack.get(DataComponents.EQUIPPABLE);
+        return equip!=null&&switch(equip.slot()){case HEAD,CHEST,LEGS,FEET->group.test(equip.slot());default->false;};
+    }
+    private static double foodValue(FoodProperties food){return Math.min(20,food.nutrition())/4.0+Math.min(20,food.saturation())/8.0;}
+    private static double consumeCycle(ItemStack stack){
+        var consumable=stack.get(DataComponents.CONSUMABLE);var cooldown=stack.get(DataComponents.USE_COOLDOWN);
+        return Math.max(.05,(consumable==null?0:consumable.consumeSeconds())+(cooldown==null?0:cooldown.seconds()));
+    }
+    private static double potionUtility(ItemStack stack){
+        var contents=stack.get(DataComponents.POTION_CONTENTS);if(contents==null)return 0;
+        boolean thrown=stack.getItem() instanceof SplashPotionItem||stack.getItem() instanceof LingeringPotionItem;
+        if(!thrown&&!stack.has(DataComponents.CONSUMABLE))return 0;
+        // Native status instances overlap; their values cannot simply be summed.
+        var strongest=new HashMap<net.minecraft.resources.Identifier,Double>();
+        for(var effect:contents.getAllEffects()){
+            var id=BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect().value());
+            double value=NexusAbilityMetrics.potion(id,effect.getAmplifier());
+            boolean instant=Set.of("instant_health","instant_damage","saturation").contains(id.getPath());
+            double uptime=instant||effect.getDuration()<0?1:Math.min(1,effect.getDuration()/200.0);
+            value*=uptime*(thrown?-1:1);
+            strongest.merge(id,value,(first,second)->Math.abs(first)>=Math.abs(second)?first:second);
+        }
+        double sum=0;for(double value:strongest.values())sum+=value;
+        return sum*Math.min(1,10/consumeCycle(stack));
     }
 
 }

@@ -114,6 +114,7 @@ public final class NexusArtifacts {
         double total=0;var cache=DEFINITIONS.computeIfAbsent(server,s->new HashMap<>());
         for(var type:List.of(DataComponents.ENCHANTMENTS,DataComponents.STORED_ENCHANTMENTS)){
             var enchants=stack.get(type);if(enchants==null)continue;
+            var nativeEffects=new ArrayList<NexusEnchantmentUtility.Leveled>();
             boolean stored=type==DataComponents.STORED_ENCHANTMENTS;
             for(var entry:enchants.entrySet()){
                 var holder=entry.getKey();var id=holder.unwrapKey().map(k->k.identifier()).orElse(null);
@@ -125,8 +126,11 @@ public final class NexusArtifacts {
                     var value=NexusJson.encode(Enchantment.DIRECT_CODEC,holder.value(),server.registryAccess()).getAsJsonObject();
                     definition=new Definition(value,null,0);cache.put(id,definition);
                 }
-                total+=definition.utility(overrideLevel>0?overrideLevel:entry.getIntValue());
+                int level=overrideLevel>0?overrideLevel:entry.getIntValue();
+                nativeEffects.add(new NexusEnchantmentUtility.Leveled(definition.value(),level));
+                if(definition.program()!=null){var program=definition.program();total+=NexusEnchantmentUtility.programScore(definition.value(),level,ignored->forProgram(program,level).usefulness());}
             }
+            total+=NexusEnchantmentUtility.score(nativeEffects);
         }
         var action=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(ACTION);
         if(!action.isEmpty()){
@@ -135,8 +139,8 @@ public final class NexusArtifacts {
             double base=found==null?stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("base_utility",0):forProgram(found,1).usefulness();
             total+=found==null?base*actionScale(stack):forProgram(found,1,actionScale(stack)).usefulness();
         }
-        total+=NexusItemAbilityGenerator.utility(stack.get(Content.NEXUS_ABILITY),stack);
-        total+=NexusItemComponentGenerator.utility(stack);
+        total+=NexusAbilityMetrics.signedUtility(stack.get(Content.NEXUS_ABILITY),stack);
+        total+=NexusItemComponentGenerator.signedUtility(stack);
         return finite(total);
     }
     private static net.minecraft.core.Holder<Enchantment> compatibleReplacement(ItemStack stack,MinecraftServer server,Identifier source,net.minecraft.util.RandomSource random){

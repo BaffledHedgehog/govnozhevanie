@@ -60,7 +60,8 @@ public final class NexusAbilityEffects {
             case EXTINGUISH->victim.clearFire();
             case FREEZE->victim.setTicksFrozen(ticks);
             case AIR->victim.setAirSupply((int)Math.min(victim.getMaxAirSupply(),victim.getAirSupply()+p.power()));
-            case FOOD,SATURATION->{if(living instanceof Player player)player.getFoodData().eat(new net.minecraft.world.food.FoodProperties(action.kind()==Kind.FOOD?integer(p.power()):0,power,true));}
+            case FOOD->{if(living instanceof Player player)player.getFoodData().eat(new net.minecraft.world.food.FoodProperties(integer(p.power()),power,true));}
+            case SATURATION->{if(living instanceof Player player)player.getFoodData().setSaturation(Math.min(player.getFoodData().getFoodLevel(),player.getFoodData().getSaturationLevel()+power));}
             case EXHAUSTION->{if(living instanceof Player player)player.getFoodData().addExhaustion(power);}
             case XP->{if(living instanceof Player player)player.giveExperiencePoints((int)Math.min(Integer.MAX_VALUE,p.power()));}
             case REPAIR->{if(item.isDamageableItem())item.setDamageValue((int)Math.max(0,item.getDamageValue()-p.power()));}

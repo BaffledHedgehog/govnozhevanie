@@ -81,7 +81,7 @@ public final class NexusItemAbilityGenerator {
         }
         Flag flag=r.nextInt(5)==0?Flag.values()[r.nextInt(Flag.values().length)]:Flag.ANY;if(mob&&flag==Flag.SNEAKING)flag=Flag.ANY;
         var conditions=new Conditions(1/(1+NexusRarity.sample(r::nextDouble,.3,3)),r.nextInt(8)==0?r.nextDouble()*.25:0,r.nextInt(5)==0?.25+r.nextDouble()*.75:1,0,flag);
-        return new NexusAbility(event,conditions,effects,positiveInt(1+NexusRarity.sample(r::nextDouble,event.startsWith("tick")?80:30,3)));
+        return NexusAbilityMetrics.prepare(new NexusAbility(event,conditions,effects,positiveInt(1+NexusRarity.sample(r::nextDouble,event.startsWith("tick")?80:30,3))),stack,mob);
     }
     private static int positiveInt(double value){return (int)Math.max(1,Math.min(Integer.MAX_VALUE,value));}
     private static double offset(RandomSource random){return random.nextBoolean()?0:(random.nextBoolean()?1:-1)*NexusRarity.sample(random::nextDouble,1,4);}
@@ -142,31 +142,9 @@ public final class NexusItemAbilityGenerator {
     private static net.minecraft.network.chat.Component label(String part,String name){return net.minecraft.network.chat.Component.translatable("item.govnoshevanie2.nexus_ability."+part+"."+name);}
     private static String number(double value){return String.format(Locale.ROOT,"%.3g",value);}
     public static double attributeUtility(Identifier id,double amount){
-        if(Set.of("gravity","fall_damage_multiplier","burning_time","scale","camera_distance","waypoint_transmit_range","waypoint_receive_range").contains(id.getPath()))return 0;
-        return Math.max(0,amount);
+        return Math.max(0,NexusAbilityMetrics.attribute(id,amount,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
     }
     public static double utility(NexusAbility ability,ItemStack stack){
-        if(ability==null||!stack.isEmpty()&&!NexusAbilityTriggers.compatible(ability.trigger(),stack))return 0;
-        double total=0;
-        for(var effect:ability.effects()){
-            var action=effect.action();var p=action.parameters();
-            double value=switch(action.kind()){
-                case SOUND,PARTICLES,LOOK,DAMAGE_ITEM,EXHAUSTION->0;
-                case HEAL,DAMAGE,MAGIC_DAMAGE,SET_HEALTH,ABSORPTION->p.power()/4;
-                case ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL->attributeUtility(action.registryId(),p.power())*p.duration()/20.0;
-                case MOB_EFFECT,SLOW_FALL,SHIELD,TOTEM,GLOW,BLIND,WEAKEN,SPEED->(1+p.power())*p.duration()/200.0;
-                case FIRE,FREEZE->p.duration()/100.0;
-                case PUSH,PULL,LAUNCH,DASH,VORTEX,VELOCITY_LOOK->p.power()/2;
-                case EXPLOSION->p.radius();
-                case FOOD,SATURATION->p.power()/8;
-                case XP,REPAIR,AIR->Math.min(Integer.MAX_VALUE,p.power())/20;
-                case TELEPORT,BLINK,SWAP->effect.position().range()/8;
-                case PROJECTILE->Math.max(1,p.power())*p.count();
-                default->.25*p.count();
-            };
-            total+=value*(effect.target().mode()==Target.ALL||effect.target().mode()==Target.PASSENGERS?1+effect.position().range():1);
-        }
-        double result=total*ability.conditions().chance()*20.0/Math.max(ability.cooldownTicks(),ability.trigger().startsWith("tick")?20:1);
-        return Double.isFinite(result)?Math.max(0,result):Double.MAX_VALUE;
+        return NexusAbilityMetrics.utility(ability,stack);
     }
 }
