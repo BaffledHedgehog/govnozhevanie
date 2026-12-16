@@ -125,7 +125,7 @@ opt-in metadata when restored.
 
 Pool settings are fixed by world seed and entity type. Projectile families
 include the native arrows, trident, thrown items/potions, fireballs, charges,
-spit, pearl, shulker bullet and rockets. General launch speeds are 1?5; the large
+spit, pearl, shulker bullet and rockets. General launch speeds are 1-5; the large
 fireball has its separately bounded rare speed/power behavior. Natural factory
 trajectories choose random or aimed modes; typed projectile abilities use actor
 look direction. Pearls require an available Mob owner, and shulker bullets need
@@ -158,13 +158,29 @@ untracked arrow/potion/cloud population. No chunk loads or global block/entity
 scan are needed for managed accounting.
 
 Ability dispatch permits at most two programs per actor/tick, with bounded
-cooldown state. Entity selection asks the native spatial index for at most 64
-candidates before sorting/filtering and affects at most eight targets. Explicit entity/projectile spawn actions create at most two native entities;
+cooldown state. Entity selection walks loaded native spatial sections within at most 32 blocks,
+retaining only the nearest eight matching targets. It has no 64-candidate
+collection cutoff; dense crowds can increase the local query work. Explicit entity/projectile spawn actions create at most two native entities;
 the separate fangs helper has a fixed upper bound of eight. Structural counts
 do not increase with strength. Temporary attribute cleanup has a 1,024-entry queue and processes
 at most 32 expirations per server tick. Block operations and collision reads
 stay in loaded chunks. Explosions, searches and generated passenger graphs have
 explicit work bounds rather than radii proportional to an unbounded rating.
+
+## Current generation and presentation gaps
+
+The schema is broader than the choices currently drawn by the generators.
+`generateForMob` chooses only hit, hurt, equipped timer, death, jump and kill
+triggers. Item effects currently draw living/hostile/player filters; Mob/any
+filters exist in the execution schema but are not drawn by this generator.
+Generated numeric durations are 20-300 ticks and generated search ranges are
+2-12 blocks. Numeric duration and radius do not grow with quality. Native action
+caps include impulse 4, projectile speed 5, explosion radius 4 and potion effect
+amplifier 255. No quality-tier ceiling removes these per-action caps.
+
+Item lore currently displays only the first three generated effect names,
+although a program can execute ten. It does not expose complete position,
+target, parameter and condition data. This is a presentation gap.
 
 ## Validation boundaries
 

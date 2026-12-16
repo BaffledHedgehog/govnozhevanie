@@ -47,7 +47,7 @@ ported. The source schema and execution bounds are documented in
 
 ## Persistence and quality
 
-Quality is a nonnegative fractional utility estimate, not a 0?100 percentage or
+Quality is a nonnegative fractional utility estimate, not a 0-100 percentage or
 an absolute power ranking. Every actual artifact loot roll samples a nominal
 budget using the depth-dependent distribution; integer steps, available effects
 and native action bounds can change the final displayed value. Names, colors,
