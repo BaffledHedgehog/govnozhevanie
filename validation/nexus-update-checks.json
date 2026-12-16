@@ -2,19 +2,20 @@
   "overall": "IMPLEMENTED_CHANGES_VERIFIED",
   "artifact": {
     "path": "build/libs/govnoshevanie2-0.1.0.jar",
-    "sha256": "0afb8d1db0fb92cc05b14c8c36202d8ae93ed90ae9adb8cb9228a3623aa1696a",
+    "sha256": "a5a642bb4af3b91c9644b2c82cf0630541150978ab833ff2f62e101cd9731ccb",
     "offline_build": "PASS",
     "unchanged_core_regressions_tested_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b",
     "followup_server_changes": [
-      "assets/govnoshevanie2/shaders/voxy/sky_lod.glsl"
+      "assets/govnoshevanie2/shaders/voxy/sky_lod.glsl",
+      "assets/govnoshevanie2/shaders/include/nexus_portal.glsl"
     ]
   },
   "completed": [
     {
       "check": "gpu_shader_regression",
       "status": "PASS",
-      "evidence": "Final scripts/check-shaders.py run after Voxy changes:66 GLSL variants,821 laser material reads and native marker/outline/sky negatives all passed.",
-      "shader_sources_sha256": "dd0c4934cd5a34c9af48c4e3a50b568c43c5867ba338b9d129201af4c9138bb8"
+      "evidence": "Final portal camera patch:66 GLSL variants,821 laser material reads and native marker/outline/sky negatives all passed.",
+      "portal_shader_sha256": "15bda2a72526ba51e32fb5fb750e9743c53f92f5a7df42c8007aa94c9666f907"
     },
     {
       "check": "saved_profile_arrival_regression",
@@ -70,7 +71,8 @@
       "check": "sodium_portal_chain",
       "status": "PASS",
       "report": "validation/nexus-client-sodium.json",
-      "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b"
+      "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b",
+      "summary": "54 real-client framebuffer captures,13 server checks,44 portal camera/FOV poses including1.5-degree yaw steps; clean stop and Ledger."
     },
     {
       "check": "nexus_persistence",
@@ -82,7 +84,8 @@
       "check": "portal_monochrome",
       "status": "PASS",
       "report": "validation/nexus-portal-monochrome.json",
-      "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b"
+      "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b",
+      "summary": "44 camera/FOV poses retain monochrome detail; minimum central luminance stddev50.25. Compact contact sheet and four full frames retained."
     },
     {
       "check": "voxy_gpu_blending",
@@ -98,6 +101,24 @@
       "tested_mod_sha256": "0afb8d1db0fb92cc05b14c8c36202d8ae93ed90ae9adb8cb9228a3623aa1696a",
       "tested_compat_sha256": "d698209878d4c3b71bc58cee70d21b86ab2c82b98ba9e039ab512cb84cbc4f17",
       "summary": "All four materials match native same-ray references exactly, both times; target vanilla chunks unloaded; reload unchanged; all controller fields exact except measured cloud clock delay1tick."
+    },
+    {
+      "check": "portal_camera_zoom",
+      "status": "PASS",
+      "report": "validation/nexus-portal-camera.json",
+      "summary": "Camera-turn zoom frequency2->20; rotation/3; distance exponent weight0.14->0.28. Real Sodium client +66 GLSL variants verified."
+    },
+    {
+      "check": "voxy_sparse_biome_crash",
+      "status": "PASS",
+      "report": "validation/voxy-client-crash.json",
+      "summary": "Actual Voxy model bakery passed two injected null slots with Sodium and two more with enabled Nvidium; each run reproduces two NPEs in isolated unsafe-helper controls. Reload/far-sky regressions passed. Installed exact verified client artifact."
+    },
+    {
+      "check": "voxy_nvidium_sky",
+      "status": "PASS",
+      "report": "validation/voxy-sky-client-nvidium.json",
+      "summary": "Nvidium0.4.4-beta7-26.3 enabled; default Voxy pipeline retains near/LOD sky parity, day/night and reload, with clean stop/Ledger."
     }
   ],
   "pending": [
@@ -106,8 +127,9 @@
   "scope": "Verified Nexus generation/rewards/registry/portals and current sky block, plus separately authorized optional Voxy client compatibility.",
   "optional_voxy_artifact": {
     "path": "voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.0.jar",
-    "sha256": "d698209878d4c3b71bc58cee70d21b86ab2c82b98ba9e039ab512cb84cbc4f17",
+    "sha256": "fc2472f68cad82b3ae38332e65aedbfaee7c31b2789c8491fa21dd1ddbd74cc4",
     "offline_build": "PASS",
-    "requires_client_installation_only_for_voxy": true
+    "requires_client_installation_only_for_voxy": true,
+    "additional_fix": "Null indexed biome slots use factory fallback during model tint capture; actual sparse-bake and unsafe-helper negative-control checks passed."
   }
 }

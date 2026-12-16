@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.govnoshevanie2.probe.OrdinarySkyFrameCapture;
+import dev.govnoshevanie2.probe.VoxySparseBiomeEvidence;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -77,6 +78,12 @@ public final class VoxySkyClientProbe implements ClientModInitializer {
     private void finish(Minecraft client) throws Exception {
         JsonObject server = JsonParser.parseString(Files.readString(WORK.resolve("server-result.json"))).getAsJsonObject();
         if (!server.get("passed").getAsBoolean()) throw new AssertionError("server cleanup failed: " + server);
+        int sparseSeeded = VoxySparseBiomeEvidence.seeded.get();
+        int sparseCompleted = VoxySparseBiomeEvidence.completed.get();
+        int sparseNegativeNpes = VoxySparseBiomeEvidence.negativeControlNpes.get();
+        if (sparseSeeded == 0 || sparseCompleted != sparseSeeded || sparseNegativeNpes != sparseSeeded)
+            throw new AssertionError("sparse biome bake regression missing: seeded=" + sparseSeeded
+                    + " completed=" + sparseCompleted + " negativeNpes=" + sparseNegativeNpes);
         JsonObject result = new JsonObject();
         result.addProperty("passed", visits.size() == 4 && cameras.size() == 10
                 && lodEvidence.size() == 3 && completedReload);
@@ -86,6 +93,9 @@ public final class VoxySkyClientProbe implements ClientModInitializer {
         result.addProperty("compat_loaded", true);
         result.addProperty("native_target_chunks_unloaded_for_lod_captures", true);
         result.addProperty("resource_pack_reloaded", completedReload);
+        result.addProperty("sparse_biome_holes_seeded", sparseSeeded);
+        result.addProperty("sparse_biome_bakes_completed", sparseCompleted);
+        result.addProperty("unsafe_null_biome_control_npes", sparseNegativeNpes);
         result.add("visits", new Gson().toJsonTree(visits));
         result.add("lod_chunk_evidence", new Gson().toJsonTree(lodEvidence));
         result.add("camera_metadata", new Gson().toJsonTree(cameras));

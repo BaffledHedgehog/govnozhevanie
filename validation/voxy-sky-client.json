@@ -1,7 +1,7 @@
 {
   "status": "PASS",
-  "tested_mod_sha256": "0afb8d1db0fb92cc05b14c8c36202d8ae93ed90ae9adb8cb9228a3623aa1696a",
-  "compat_jar_sha256": "d698209878d4c3b71bc58cee70d21b86ab2c82b98ba9e039ab512cb84cbc4f17",
+  "tested_mod_sha256": "a5a642bb4af3b91c9644b2c82cf0630541150978ab833ff2f62e101cd9731ccb",
+  "compat_jar_sha256": "fc2472f68cad82b3ae38332e65aedbfaee7c31b2789c8491fa21dd1ddbd74cc4",
   "voxy_version": "0.2.20-beta",
   "compat_version": "0.1.0",
   "voxy_lod_section_distance": 64.0,
@@ -20,44 +20,47 @@
     "compat_loaded": true,
     "native_target_chunks_unloaded_for_lod_captures": true,
     "resource_pack_reloaded": true,
+    "sparse_biome_holes_seeded": 2,
+    "sparse_biome_bakes_completed": 2,
+    "unsafe_null_biome_control_npes": 2,
     "visits": [
       {
-        "panel": "day_sky_block",
-        "chunk_full": true,
-        "index": 0,
+        "chunk_z": 15,
         "chunk_x": -5,
-        "chunk_z": 15,
+        "index": 0,
+        "chunk_full": true,
+        "panel": "day_sky_block",
         "panel_state": "minecraft:bee_nest"
       },
       {
-        "panel": "night_sky_block",
-        "chunk_full": true,
-        "index": 1,
+        "chunk_z": 15,
         "chunk_x": -2,
-        "chunk_z": 15,
+        "index": 1,
+        "chunk_full": true,
+        "panel": "night_sky_block",
         "panel_state": "minecraft:bee_nest"
       },
       {
-        "panel": "sky_block",
-        "chunk_full": true,
-        "index": 2,
+        "chunk_z": 15,
         "chunk_x": 1,
-        "chunk_z": 15,
+        "index": 2,
+        "chunk_full": true,
+        "panel": "sky_block",
         "panel_state": "minecraft:bee_nest"
       },
       {
-        "panel": "end_sky_block",
-        "chunk_full": true,
-        "index": 3,
-        "chunk_x": 4,
         "chunk_z": 15,
+        "chunk_x": 4,
+        "index": 3,
+        "chunk_full": true,
+        "panel": "end_sky_block",
         "panel_state": "minecraft:beehive"
       }
     ],
     "lod_chunk_evidence": [
       {
+        "all_panel_center_chunks_not_full": true,
         "phase": "lod_day",
-        "all_panel_center_chunks_not_full": true,
         "unloaded_chunks": [
           "0:-5,15",
           "1:-2,15",
@@ -66,8 +69,8 @@
         ]
       },
       {
+        "all_panel_center_chunks_not_full": true,
         "phase": "lod_day_after_reload",
-        "all_panel_center_chunks_not_full": true,
         "unloaded_chunks": [
           "0:-5,15",
           "1:-2,15",
@@ -76,8 +79,8 @@
         ]
       },
       {
-        "phase": "lod_night",
         "all_panel_center_chunks_not_full": true,
+        "phase": "lod_night",
         "unloaded_chunks": [
           "0:-5,15",
           "1:-2,15",
@@ -88,122 +91,93 @@
     ],
     "camera_metadata": {
       "voxy-native-day-before.png": {
-        "x": 0.5,
-        "y": 281.6199998855591,
-        "z": 0.5,
-        "fov": 76.99999,
+        "pitch": 0.0,
         "yaw": 0.0,
-        "pitch": 0.0
+        "fov": 76.99999,
+        "z": 0.5,
+        "y": 281.6199998855591,
+        "x": 0.5
       },
       "voxy-native-day-after.png": {
-        "x": 0.5,
-        "y": 281.6199998855591,
-        "z": 0.5,
-        "fov": 76.99999,
+        "pitch": 0.0,
         "yaw": 0.0,
-        "pitch": 0.0
+        "fov": 76.99999,
+        "z": 0.5,
+        "y": 281.6199998855591,
+        "x": 0.5
       },
       "voxy-native-night-before.png": {
-        "x": 0.5,
-        "y": 281.6199998855591,
-        "z": 0.5,
-        "fov": 76.99999,
+        "pitch": 0.0,
         "yaw": 0.0,
-        "pitch": 0.0
+        "fov": 76.99999,
+        "z": 0.5,
+        "y": 281.6199998855591,
+        "x": 0.5
       },
       "voxy-native-night-after.png": {
-        "x": 0.5,
-        "y": 281.6199998855591,
-        "z": 0.5,
-        "fov": 76.99999,
+        "pitch": 0.0,
         "yaw": 0.0,
-        "pitch": 0.0
+        "fov": 76.99999,
+        "z": 0.5,
+        "y": 281.6199998855591,
+        "x": 0.5
       },
       "voxy-lod-day-before.png": {
-        "x": 0.5,
-        "y": 281.6199998855591,
-        "z": 0.5,
-        "fov": 76.99999,
+        "pitch": 0.0,
         "yaw": 0.0,
-        "pitch": 0.0
+        "fov": 76.99999,
+        "z": 0.5,
+        "y": 281.6199998855591,
+        "x": 0.5
       },
       "voxy-lod-day-after.png": {
-        "x": 0.5,
-        "y": 281.6199998855591,
-        "z": 0.5,
-        "fov": 76.99999,
+        "pitch": 0.0,
         "yaw": 0.0,
-        "pitch": 0.0
+        "fov": 76.99999,
+        "z": 0.5,
+        "y": 281.6199998855591,
+        "x": 0.5
       },
       "voxy-lod-day-after-reload-before.png": {
-        "x": 0.5,
-        "y": 281.6199998855591,
-        "z": 0.5,
-        "fov": 76.99999,
+        "pitch": 0.0,
         "yaw": 0.0,
-        "pitch": 0.0
+        "fov": 76.99999,
+        "z": 0.5,
+        "y": 281.6199998855591,
+        "x": 0.5
       },
       "voxy-lod-day-after-reload-after.png": {
-        "x": 0.5,
-        "y": 281.6199998855591,
-        "z": 0.5,
-        "fov": 76.99999,
+        "pitch": 0.0,
         "yaw": 0.0,
-        "pitch": 0.0
+        "fov": 76.99999,
+        "z": 0.5,
+        "y": 281.6199998855591,
+        "x": 0.5
       },
       "voxy-lod-night-before.png": {
-        "x": 0.5,
-        "y": 281.6199998855591,
-        "z": 0.5,
-        "fov": 76.99999,
+        "pitch": 0.0,
         "yaw": 0.0,
-        "pitch": 0.0
+        "fov": 76.99999,
+        "z": 0.5,
+        "y": 281.6199998855591,
+        "x": 0.5
       },
       "voxy-lod-night-after.png": {
-        "x": 0.5,
-        "y": 281.6199998855591,
-        "z": 0.5,
-        "fov": 76.99999,
+        "pitch": 0.0,
         "yaw": 0.0,
-        "pitch": 0.0
+        "fov": 76.99999,
+        "z": 0.5,
+        "y": 281.6199998855591,
+        "x": 0.5
       }
     },
     "server_fixture": {
-      "visited_chunks": [
-        {
-          "chunk_x": -5,
-          "dimension": "minecraft:overworld",
-          "chunk_z": 15,
-          "index": 0
-        },
-        {
-          "chunk_x": -2,
-          "dimension": "minecraft:overworld",
-          "chunk_z": 15,
-          "index": 1
-        },
-        {
-          "chunk_x": 1,
-          "dimension": "minecraft:overworld",
-          "chunk_z": 15,
-          "index": 2
-        },
-        {
-          "chunk_x": 4,
-          "dimension": "minecraft:overworld",
-          "chunk_z": 15,
-          "index": 3
-        }
-      ],
-      "panels": 4,
-      "server_tickrate_restored": true,
-      "panel_z": 252,
-      "target_render_distance_chunks": 4,
       "world_game_time_restored": true,
       "passed": true,
       "world_and_player_restored": true,
       "native_sky_environment_at_freeze": {
         "native_day": {
+          "clock_time": 1326000,
           "packet_83_bytes": [
             123,
             164,
@@ -289,10 +263,10 @@
             231,
             194
           ],
-          "game_time": 706535,
-          "clock_time": 1326000
+          "game_time": 706535
         },
         "native_night": {
+          "clock_time": 1338000,
           "packet_83_bytes": [
             0,
             0,
@@ -378,10 +352,10 @@
             251,
             194
           ],
-          "game_time": 706555,
-          "clock_time": 1338000
+          "game_time": 706555
         },
         "references_cleared": {
+          "clock_time": 1326000,
           "packet_83_bytes": [
             123,
             164,
@@ -467,10 +441,10 @@
             15,
             194
           ],
-          "game_time": 706575,
-          "clock_time": 1326000
+          "game_time": 706575
         },
         "lod_day": {
+          "clock_time": 1326000,
           "packet_83_bytes": [
             123,
             164,
@@ -556,10 +530,10 @@
             35,
             194
           ],
-          "game_time": 706595,
-          "clock_time": 1326000
+          "game_time": 706595
         },
         "lod_night": {
+          "clock_time": 1338000,
           "packet_83_bytes": [
             0,
             0,
@@ -645,52 +619,52 @@
             55,
             194
           ],
-          "game_time": 706615,
-          "clock_time": 1338000
+          "game_time": 706615
         }
       },
       "world_ticks_frozen_between_reference_and_lod": true,
       "panel_vertical_size": "32x32x8",
       "voxy_section_render_distance": 64,
-      "forced_chunks_restored": true
+      "forced_chunks_restored": true,
+      "visited_chunks": [
+        {
+          "dimension": "minecraft:overworld",
+          "chunk_z": 15,
+          "index": 0,
+          "chunk_x": -5
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "chunk_z": 15,
+          "index": 1,
+          "chunk_x": -2
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "chunk_z": 15,
+          "index": 2,
+          "chunk_x": 1
+        },
+        {
+          "dimension": "minecraft:overworld",
+          "chunk_z": 15,
+          "index": 3,
+          "chunk_x": 4
+        }
+      ],
+      "panels": 4,
+      "server_tickrate_restored": true,
+      "panel_z": 252,
+      "target_render_distance_chunks": 4
     }
   },
   "server": {
-    "visited_chunks": [
-      {
-        "chunk_x": -5,
-        "dimension": "minecraft:overworld",
-        "chunk_z": 15,
-        "index": 0
-      },
-      {
-        "chunk_x": -2,
-        "dimension": "minecraft:overworld",
-        "chunk_z": 15,
-        "index": 1
-      },
-      {
-        "chunk_x": 1,
-        "dimension": "minecraft:overworld",
-        "chunk_z": 15,
-        "index": 2
-      },
-      {
-        "chunk_x": 4,
-        "dimension": "minecraft:overworld",
-        "chunk_z": 15,
-        "index": 3
-      }
-    ],
-    "panels": 4,
-    "server_tickrate_restored": true,
-    "panel_z": 252,
-    "target_render_distance_chunks": 4,
     "world_game_time_restored": true,
     "passed": true,
     "world_and_player_restored": true,
     "native_sky_environment_at_freeze": {
       "native_day": {
+        "clock_time": 1326000,
         "packet_83_bytes": [
           123,
           164,
@@ -776,10 +750,10 @@
           231,
           194
         ],
-        "game_time": 706535,
-        "clock_time": 1326000
+        "game_time": 706535
       },
       "native_night": {
+        "clock_time": 1338000,
         "packet_83_bytes": [
           0,
           0,
@@ -865,10 +839,10 @@
           251,
           194
         ],
-        "game_time": 706555,
-        "clock_time": 1338000
+        "game_time": 706555
       },
       "references_cleared": {
+        "clock_time": 1326000,
         "packet_83_bytes": [
           123,
           164,
@@ -954,10 +928,10 @@
           15,
           194
         ],
-        "game_time": 706575,
-        "clock_time": 1326000
+        "game_time": 706575
       },
       "lod_day": {
+        "clock_time": 1326000,
         "packet_83_bytes": [
           123,
           164,
@@ -1043,10 +1017,10 @@
           35,
           194
         ],
-        "game_time": 706595,
-        "clock_time": 1326000
+        "game_time": 706595
       },
       "lod_night": {
+        "clock_time": 1338000,
         "packet_83_bytes": [
           0,
           0,
@@ -1132,14 +1106,43 @@
           55,
           194
         ],
-        "game_time": 706615,
-        "clock_time": 1338000
+        "game_time": 706615
       }
     },
     "world_ticks_frozen_between_reference_and_lod": true,
     "panel_vertical_size": "32x32x8",
     "voxy_section_render_distance": 64,
-    "forced_chunks_restored": true
+    "forced_chunks_restored": true,
+    "visited_chunks": [
+      {
+        "dimension": "minecraft:overworld",
+        "chunk_z": 15,
+        "index": 0,
+        "chunk_x": -5
+      },
+      {
+        "dimension": "minecraft:overworld",
+        "chunk_z": 15,
+        "index": 1,
+        "chunk_x": -2
+      },
+      {
+        "dimension": "minecraft:overworld",
+        "chunk_z": 15,
+        "index": 2,
+        "chunk_x": 1
+      },
+      {
+        "dimension": "minecraft:overworld",
+        "chunk_z": 15,
+        "index": 3,
+        "chunk_x": 4
+      }
+    ],
+    "panels": 4,
+    "server_tickrate_restored": true,
+    "panel_z": 252,
+    "target_render_distance_chunks": 4
   },
   "lod_native_reference_rgb": {
     "day": {
@@ -1631,10 +1634,10 @@
             230,
             194
           ],
-          "environment_matches_server_packet": true,
-          "control_time_and_moon_match_server": true,
           "environment_fields_match_server_snapshot": true,
-          "cloud_tick_delay_ticks": 1
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
         },
         {
           "offset": 480,
@@ -1734,10 +1737,10 @@
             230,
             194
           ],
-          "environment_matches_server_packet": true,
-          "control_time_and_moon_match_server": true,
           "environment_fields_match_server_snapshot": true,
-          "cloud_tick_delay_ticks": 1
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
         },
         {
           "offset": 844,
@@ -1837,10 +1840,10 @@
             230,
             194
           ],
-          "environment_matches_server_packet": true,
-          "control_time_and_moon_match_server": true,
           "environment_fields_match_server_snapshot": true,
-          "cloud_tick_delay_ticks": 1
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
         }
       ]
     },
@@ -1951,10 +1954,10 @@
             250,
             194
           ],
-          "environment_matches_server_packet": true,
-          "control_time_and_moon_match_server": true,
           "environment_fields_match_server_snapshot": true,
-          "cloud_tick_delay_ticks": 1
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
         },
         {
           "offset": 480,
@@ -2054,10 +2057,10 @@
             250,
             194
           ],
-          "environment_matches_server_packet": true,
-          "control_time_and_moon_match_server": true,
           "environment_fields_match_server_snapshot": true,
-          "cloud_tick_delay_ticks": 1
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
         },
         {
           "offset": 844,
@@ -2157,10 +2160,10 @@
             250,
             194
           ],
-          "environment_matches_server_packet": true,
-          "control_time_and_moon_match_server": true,
           "environment_fields_match_server_snapshot": true,
-          "cloud_tick_delay_ticks": 1
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
         }
       ]
     },
@@ -2271,10 +2274,10 @@
             34,
             194
           ],
-          "environment_matches_server_packet": true,
-          "control_time_and_moon_match_server": true,
           "environment_fields_match_server_snapshot": true,
-          "cloud_tick_delay_ticks": 1
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
         },
         {
           "offset": 480,
@@ -2374,10 +2377,10 @@
             34,
             194
           ],
-          "environment_matches_server_packet": true,
-          "control_time_and_moon_match_server": true,
           "environment_fields_match_server_snapshot": true,
-          "cloud_tick_delay_ticks": 1
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
         },
         {
           "offset": 844,
@@ -2477,10 +2480,10 @@
             34,
             194
           ],
-          "environment_matches_server_packet": true,
-          "control_time_and_moon_match_server": true,
           "environment_fields_match_server_snapshot": true,
-          "cloud_tick_delay_ticks": 1
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
         }
       ]
     },
@@ -2591,10 +2594,10 @@
             34,
             194
           ],
-          "environment_matches_server_packet": true,
-          "control_time_and_moon_match_server": true,
           "environment_fields_match_server_snapshot": true,
-          "cloud_tick_delay_ticks": 1
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
         },
         {
           "offset": 480,
@@ -2694,10 +2697,10 @@
             34,
             194
           ],
-          "environment_matches_server_packet": true,
-          "control_time_and_moon_match_server": true,
           "environment_fields_match_server_snapshot": true,
-          "cloud_tick_delay_ticks": 1
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
         },
         {
           "offset": 844,
@@ -2797,10 +2800,10 @@
             34,
             194
           ],
-          "environment_matches_server_packet": true,
-          "control_time_and_moon_match_server": true,
           "environment_fields_match_server_snapshot": true,
-          "cloud_tick_delay_ticks": 1
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
         }
       ]
     },
@@ -2911,10 +2914,10 @@
             54,
             194
           ],
-          "environment_matches_server_packet": true,
-          "control_time_and_moon_match_server": true,
           "environment_fields_match_server_snapshot": true,
-          "cloud_tick_delay_ticks": 1
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
         },
         {
           "offset": 480,
@@ -3014,10 +3017,10 @@
             54,
             194
           ],
-          "environment_matches_server_packet": true,
-          "control_time_and_moon_match_server": true,
           "environment_fields_match_server_snapshot": true,
-          "cloud_tick_delay_ticks": 1
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
         },
         {
           "offset": 844,
@@ -3117,10 +3120,10 @@
             54,
             194
           ],
-          "environment_matches_server_packet": true,
-          "control_time_and_moon_match_server": true,
           "environment_fields_match_server_snapshot": true,
-          "cloud_tick_delay_ticks": 1
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
         }
       ]
     }
@@ -3167,5 +3170,7 @@
     "voxy-lod-night-before.png": "voxy-sky-voxy-lod-night-before.png",
     "voxy-lod-night-after.png": "voxy-sky-voxy-lod-night-after.png"
   },
-  "server_stopped_and_ledger_drained": true
+  "server_stopped_and_ledger_drained": true,
+  "nvidium_requested": false,
+  "nvidium_enabled": false
 }

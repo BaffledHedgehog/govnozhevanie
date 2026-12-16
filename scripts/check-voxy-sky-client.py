@@ -27,7 +27,9 @@ CLIENT_GAME = W / "voxy-sky-client-game"
 VOXY_JAR = INSTANCE_MODS / "voxy-0.2.20-beta.jar"
 COMPAT_JAR = ROOT / "voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.0.jar"
 MAIN = S / "mods/govnoshevanie2-0.1.0.jar"
-REPORT = ROOT / "validation/voxy-sky-client.json"
+USE_NVIDIUM = "--nvidium" in sys.argv
+CAPTURE_PREFIX = "voxy-sky-nvidium-" if USE_NVIDIUM else "voxy-sky-"
+REPORT = ROOT / ("validation/voxy-sky-client-nvidium.json" if USE_NVIDIUM else "validation/voxy-sky-client.json")
 CAPTURE_NAMES = tuple(f"{base}-{when}.png" for base in (
     "voxy-native-day", "voxy-native-night", "voxy-lod-day",
     "voxy-lod-day-after-reload", "voxy-lod-night") for when in ("before", "after"))
@@ -82,7 +84,9 @@ client_classpath = (T / "classpath.txt").read_text(encoding="utf-8").strip() + "
 client_probe = compile_probe("voxy_sky_client_probe",
     [ROOT / "scripts/java/VoxySkyClientProbe.java",
      ROOT / "scripts/java/probe/OrdinarySkyFrameCapture.java",
-     ROOT / "scripts/java/probe/OrdinarySkyRenderCaptureMixin.java"],
+     ROOT / "scripts/java/probe/OrdinarySkyRenderCaptureMixin.java",
+     ROOT / "scripts/java/probe/VoxySparseBiomeEvidence.java",
+     ROOT / "scripts/java/probe/VoxySparseBiomeProbeMixin.java"],
     client_classpath, "dev.govnoshevanie2.VoxySkyClientProbe", "client", "voxy-sky-client.mixins.json")
 
 for path in (WORK / "phase.json", WORK / "phase.json.tmp", WORK / "command.txt", WORK / "command.txt.tmp",
@@ -154,7 +158,8 @@ try:
         else:
             raise TimeoutError("Voxy sky fixture server did not start")
 
-    subprocess.run([sys.executable, str(launch_path), "--no-nvidium"], cwd=W, timeout=620, check=True)
+    renderer_args = [] if USE_NVIDIUM else ["--no-nvidium"]
+    subprocess.run([sys.executable, str(launch_path), *renderer_args], cwd=W, timeout=620, check=True)
     for _ in range(300):
         if (WORK / "server-result.json").exists():
             break
@@ -170,6 +175,9 @@ try:
 
     client = json.loads((WORK / "client-result.json").read_text(encoding="utf-8"))
     server_result = json.loads((WORK / "server-result.json").read_text(encoding="utf-8"))
+    nvidium_enabled = "Enabling Nvidium" in client_log.read_text(encoding="utf-8", errors="replace")
+    if USE_NVIDIUM and not nvidium_enabled:
+        raise AssertionError("requested Nvidium renderer did not activate")
     if not client.get("passed") or not server_result.get("passed"):
         raise AssertionError({"client": client, "server": server_result})
     images = {}
@@ -177,7 +185,7 @@ try:
         path = CLIENT_GAME / "screenshots" / name
         if not path.is_file():
             raise RuntimeError("missing real framebuffer capture: " + str(path))
-        dest = ROOT / "validation" / ("voxy-sky-" + name)
+        dest = ROOT / "validation" / (CAPTURE_PREFIX + name)
         shutil.copyfile(path, dest)
         images[name] = dest.name
 
@@ -348,6 +356,8 @@ try:
         "tested_mod_sha256": tested_hash,
         "compat_jar_sha256": hashlib.sha256(COMPAT_JAR.read_bytes()).hexdigest(),
         "voxy_version": mod_metadata(VOXY_JAR).get("version"),
+        "nvidium_requested": USE_NVIDIUM,
+        "nvidium_enabled": nvidium_enabled,
         "compat_version": mod_metadata(COMPAT_JAR).get("version"),
         "voxy_lod_section_distance": voxy_config["section_render_distance"],
         "vanilla_client_render_distance": 4,
@@ -382,7 +392,8 @@ finally:
     if server is None or server.poll() is not None:
         MAIN.write_bytes(original_mod)
     if client_log.is_file():
-        shutil.copyfile(client_log, ROOT / "validation/voxy-sky-client-console.log")
+        shutil.copyfile(client_log, ROOT / ("validation/voxy-sky-client-nvidium-console.log"
+                                          if USE_NVIDIUM else "validation/voxy-sky-client-console.log"))
     for name in ("voxy_sky_visual_fixture-classes", "voxy_sky_visual_fixture.args",
                  "voxy_sky_visual_fixture.jar", "voxy_sky_client_probe-classes",
                  "voxy_sky_client_probe.args", "voxy_sky_client_probe.jar", "launch_voxy_sky_client.py"):

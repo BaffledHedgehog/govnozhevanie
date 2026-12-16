@@ -1,0 +1,21 @@
+{
+  "status": "FIX_VERIFIED_AND_INSTALLED",
+  "crash_report": "crash-2026-12-16_12.04.46-client.txt",
+  "crash_sha256": "84dbebdecedf2022b81db532312f7aa5f1a4fd7a2035d13fd7598f94434f1b99",
+  "voxy_version": "0.2.20-beta",
+  "path": "ModelFactory.processTextureBakeResult:666 -> captureColourConstant:858 -> ModelFactory$1.getBlockTint:826",
+  "cause": "Null entry in Voxy indexed biome list passed to grass color resolver during asynchronous model bake. The other Voxy processBiomeUpdate path checks these slots for null; processTextureBakeResult does not.",
+  "source_evidence": "javap -p -c -l against the installed Voxy JAR: biome list loop at bytecode1534..1592 passes every slot to captureColourConstant at1574.",
+  "installed_compat_at_crash": false,
+  "fix": "Client compatibility mixin uses factory DEFAULT_BIOME for null arguments at both captureColourConstant callsites inside processTextureBakeResult; non-null values and biome ID positions preserved.",
+  "compat_jar_sha256": "fc2472f68cad82b3ae38332e65aedbfaee7c31b2789c8491fa21dd1ddbd74cc4",
+  "runtime_report": "validation/voxy-sky-client.json",
+  "sparse_biome_holes_seeded": 2,
+  "actual_bakes_completed": 2,
+  "unsafe_helper_npe_controls": 2,
+  "world_and_ledger_saved": true,
+  "nvidium_report": "validation/voxy-sky-client-nvidium.json",
+  "nvidium_enabled": true,
+  "installed_client_jar": "C:\\Users\\yarik_temp\\AppData\\Roaming\\FreesmLauncher\\instances\\26.3\\minecraft\\mods\\govnoshevanie2-voxy-compat-0.1.0.jar",
+  "client_restart_needed": true
+}

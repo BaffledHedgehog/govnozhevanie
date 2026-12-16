@@ -6,7 +6,8 @@
   "client": [
     "VoxyShaderResourceMixin",
     "VoxyLevelRendererAccess",
-    "VoxyBlendStateMixin"
+    "VoxyBlendStateMixin",
+    "VoxyBiomeTintMixin"
   ],
   "injectors": {
     "defaultRequire": 1

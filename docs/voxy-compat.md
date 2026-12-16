@@ -12,7 +12,8 @@ server mod JAR installed.
 - Voxy 0.2.20-beta exactly. Its shader loader and patch anchors are private to
   that version; other Voxy versions are not claimed compatible.
 - Fabric API for Minecraft 26.3 (tested with `0.161.0+26.3`).
-- The default Voxy renderer with Sodium; Iris shader-pack rendering is outside
+- The default Voxy renderer with Sodium, also checked with enabled
+  Nvidium `0.4.4-beta7-26.3`; Iris shader-pack rendering is outside
   this adapter's verified scope.
 
 The optional artifact is built separately with
@@ -35,6 +36,13 @@ and fog/fade stages, while ordinary pixels retain the native blend behavior.
 The SSAO path treats a full sentinel as non-occluding and preserves its color
 and alpha. These changes do not replace the ordinary near-rendering path.
 
+The adapter also handles unused biome ID slots in Voxy's model bakery. After
+dynamic dimension registry changes, its indexed biome list can contain null
+entries. Voxy 0.2.20-beta already skips these slots in one update path, but its
+texture-baking path dereferences them while computing grass/foliage tints. The
+adapter supplies Voxy's own fallback biome for those slots, preserving all IDs
+and every non-null biome. This client crash cannot be fixed by a server shader.
+
 ## Verification
 
 Both the server mod and optional module passed their full offline builds. The
@@ -51,8 +59,18 @@ controller data matches the frozen server snapshot; only the cloud clock has
 the measured one-tick holder publication delay. The fixture restored its
 blocks, player, clocks and force tickets, and stopped with Ledger drained.
 
+Both the Sodium and enabled-Nvidium clients passed the sparse-biome crash
+regression: each injected two null biome slots across a resource-pack reload,
+and both real grass-model bakes completed. Two direct calls to the original
+unsafe helper reproduced the NPE in each client, confirming the fixture reaches
+the failing case. The tests preserve the biome list's indexed positions.
+
 Reports: [client captures](../validation/voxy-sky-client.json),
 [blend readback](../validation/voxy-blending.json). The tested artifact is
 `voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.0.jar`; install it only in
 the client `mods` folder of players using this Voxy version. The server must
 also use the updated resource pack containing the adapter include.
+
+Crash diagnosis and installed artifact: [crash report](../validation/voxy-client-crash.json).
+The second renderer check is recorded in
+[Nvidium client captures](../validation/voxy-sky-client-nvidium.json).
