@@ -12,8 +12,16 @@ ns={'__file__':str(W/'run_scanner_map_render.py')}
 exec((W/'run_scanner_map_render.py').read_text(encoding='utf8').split('server_classpath =',1)[0],ns)
 source=ROOT/'build/libs/govnoshevanie2-0.1.0.jar'
 cp=str(source)+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf8').splitlines()[3].strip(chr(34))
-fixture=ns['compile_probe']('passive_artifact_fixture',[ROOT/'scripts/java'/name for name in ('PassiveArtifactProbe.java','ProbeActors.java','ProbePackets.java')],cp,'dev.govnoshevanie2.PassiveArtifactProbe','server')
+fixture=ns['compile_probe']('passive_artifact_fixture',[ROOT/'scripts/java'/name for name in ('PassiveArtifactProbe.java','ProbeActors.java','ProbePackets.java','ArtifactMobilityChecks.java','ArtifactEnchantingChecks.java','ArtifactUtilityChecks.java','ArtifactCombatChecks.java','ArtifactExpandedChecks.java','ArtifactSurvivalChecks.java','ArtifactLevelAccess.java','ArtifactVisibilityAccess.java','ArtifactProjectileAccess.java')],cp,'dev.govnoshevanie2.PassiveArtifactProbe','server')
 disabled=['easyauth','lss','skinrestorer']
+with zipfile.ZipFile(fixture) as archive: fixture_files={name:archive.read(name) for name in archive.namelist()}
+metadata=json.loads(fixture_files['fabric.mod.json']);metadata['mixins']=['passive_artifact_fixture.mixins.json']
+fixture_files['fabric.mod.json']=json.dumps(metadata).encode('utf8')
+fixture_files['passive_artifact_fixture.mixins.json']=json.dumps({'required':True,'package':'dev.govnoshevanie2.fixture','compatibilityLevel':'JAVA_25','mixins':['ArtifactLevelAccess','ArtifactVisibilityAccess','ArtifactProjectileAccess']}).encode('utf8')
+fixture_files['data/gv2_test/loot_table/artifact_chest.json']=json.dumps({'type':'minecraft:chest','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':'minecraft:dirt'}]}]}).encode('utf8')
+with zipfile.ZipFile(fixture,'w',zipfile.ZIP_DEFLATED) as archive:
+    for name,value in fixture_files.items():archive.writestr(name,value)
+del fixture_files
 for path in (S/'mods').glob('*.jar'):
     try:
         with zipfile.ZipFile(path) as archive:mid=json.loads(archive.read('fabric.mod.json'))['id']
@@ -44,7 +52,7 @@ try:
             server.communicate(b'stop\n',timeout=180)
             saved=server.returncode==0 and 'Successfully drained database queue' in log.read_text(encoding='utf8',errors='replace')
             data['world_and_ledger_saved']=saved
-            if data['status']!='PASS' or not saved:raise AssertionError(phase+': '+str(data))
+            if data['status']!='PASS' or not saved:raise AssertionError(phase+': '+data.get('error','')+'; saved='+str(saved))
     result['status']='PASS';result['world_and_ledger_saved']=True
 finally:
     if server is not None and server.poll() is None:server.communicate(b'stop\n',timeout=180)

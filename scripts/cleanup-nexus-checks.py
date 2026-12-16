@@ -140,7 +140,13 @@ if passive_report.exists():
         '.tools/passive-artifact-build.log','.tools/passive-artifact-build-result.json',
         '.tools/scanner-beam-check/server/passive-artifact-check-world',
         '.tools/scanner-beam-check/server/passive-artifact-visual-world',
-        '.tmp/artifact-texts.json','.tmp/artifact-stat-texts.json'))
+        '.tmp/artifact-texts.json','.tmp/artifact-stat-texts.json',
+        '.tmp/run-artifact-patch.py',
+        '.tmp/EnchantmentHelper.api.txt','.tmp/EnchantmentHelper.bytecode.txt',
+        '.tmp/Enchantment.api.txt','.tmp/ItemEnchantments.api.txt','.tmp/ItemCooldowns.api.txt',
+        '.tmp/artifact-enchanting-texts.json','.tmp/artifact-mobility-texts.json',
+        '.tmp/artifact-survival-texts.json','.tmp/artifact-utility-texts.json',
+        '.tmp/artifact-root-texts.json'))
     paths.extend(work/('passive_artifact_fixture'+suffix) for suffix in ('-classes','.jar','.args'))
     paths.extend((ROOT/'.tools/scanner-beam-check/server/.fabric/processedMods').glob('passive_artifact_*.jar'))
 for path in paths:

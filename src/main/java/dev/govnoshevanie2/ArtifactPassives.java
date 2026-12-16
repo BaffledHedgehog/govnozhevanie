@@ -47,6 +47,10 @@ public final class ArtifactPassives {
             default -> id;
         };
     }
+    public static boolean relativeUsefulAlone(String id) {
+        return BuiltInRegistries.ATTRIBUTE.get(Identifier.withDefaultNamespace(nativeId(id)))
+                .map(holder->holder.value().getDefaultValue()>0).orElse(false);
+    }
     private static final Map<ServerPlayer, State> ACTIVE = new IdentityHashMap<>();
     private static final class State {
         Map<String,Double> values = Map.of();
@@ -75,8 +79,16 @@ public final class ArtifactPassives {
     }
     private ArtifactPassives() {}
     public static void initialize() {
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ACTIVE.remove(handler.player));
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> ACTIVE.clear());
+        ServerLifecycleEvents.SERVER_STARTING.register(ArtifactEnchanting::starting);
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((victim,source)->{
+            ArtifactAbilityPassives.killed(victim,source);
+            if(victim instanceof ServerPlayer player)refresh(player,List.of(),false);
+        });
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer,newPlayer,alive)->{
+            ACTIVE.remove(oldPlayer);ArtifactEnchanting.forget(oldPlayer);ArtifactAbilityPassives.forget(oldPlayer);
+        });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> { ACTIVE.remove(handler.player);ArtifactEnchanting.forget(handler.player);ArtifactAbilityPassives.forget(handler.player); });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { for(var player:ACTIVE.keySet())ArtifactAbilityPassives.forget(player);ArtifactEnchanting.clear();ACTIVE.clear(); });
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, entity) -> {
             if (player instanceof ServerPlayer serverPlayer) vein(serverPlayer, pos, state);
         });
@@ -86,9 +98,11 @@ public final class ArtifactPassives {
         if (state == null) return 0;
         var attribute = CUSTOM.get(id);
         if (attribute != null && entity.getAttribute(attribute) != null) return finite(entity.getAttributeValue(attribute));
-        return state.values.getOrDefault(id, 0d);
+        return state.values.getOrDefault(id, 0d)+state.values.getOrDefault(id+"%",0d);
     }
     public static void refresh(ServerPlayer player, List<ItemStack> artifacts, boolean bagPresent) {
+        ArtifactEnchanting.refresh(player);
+        ArtifactAbilityPassives.track(player);
         Map<String,Double> sum = new HashMap<>();
         if (bagPresent) for (ItemStack stack : artifacts) for (var entry : ArtifactItems.bonuses(stack).entrySet()) {
             if (ArtifactStats.find(entry.getKey()) != null && Double.isFinite(entry.getValue()) && entry.getValue() > 0)
@@ -111,12 +125,18 @@ public final class ArtifactPassives {
             instance.removeModifier(modifierId);
             double amount = sum.getOrDefault(stat.id(),0d);
             boolean reduction = !CUSTOM.containsKey(stat.id()) && stat.id().endsWith("_reduction");
-            if (reduction) amount = -probability(amount);
+            if (reduction) amount = -amount;
             if (amount > 0 || reduction && amount < 0) instance.addTransientModifier(new AttributeModifier(modifierId, amount,
-                stat.percent() && !CUSTOM.containsKey(stat.id()) ? AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL : AttributeModifier.Operation.ADD_VALUE));
+                AttributeModifier.Operation.ADD_VALUE));
+            var relativeId=Govnoshevanie2.id("artifact/passive/"+stat.id()+"/percent");
+            instance.removeModifier(relativeId);
+            double relative=sum.getOrDefault(stat.id()+"%",0d);
+            if(relative>0)instance.addTransientModifier(new AttributeModifier(relativeId,reduction?-Math.min(1,relative):relative,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
-        if (sum.isEmpty()) ACTIVE.remove(player);
+        if (sum.isEmpty()) {ACTIVE.remove(player);ArtifactAbilityPassives.forget(player);}
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+        ArtifactEnchanting.refresh(player);
     }
     public static double finite(double n) { return Double.isFinite(n) ? Math.max(0,n) : Double.MAX_VALUE; }
     /** Odds become probabilities with diminishing returns, with no value cap. */
@@ -128,6 +148,7 @@ public final class ArtifactPassives {
         return whole + (player.getRandom().nextDouble() < levels-whole ? 1 : 0);
     }
     public static void tick(ServerPlayer player) {
+        ArtifactEnchanting.refresh(player);
         State state = ACTIVE.get(player);
         if (state == null || !player.isAlive() || player.isSpectator()) return;
         mineQueued(player,state);
@@ -155,7 +176,7 @@ public final class ArtifactPassives {
             var food = player.getFoodData();
             food.setSaturation(Math.min(food.getFoodLevel(),food.getSaturationLevel()+number(value(player,"saturation_regeneration"))));
         }
-        if (player.tickCount % 5 == 0 && value(player,"frost_walker") > 0 && player.onGround()) freeze(player,state);
+        ArtifactAbilityPassives.tick(player);
     }
     public static float damage(LivingEntity victim, DamageSource source, float damage) {
         if (damage <= 0) return damage;
@@ -170,9 +191,16 @@ public final class ArtifactPassives {
             if(victim.typeHolder().is(net.minecraft.tags.EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS))result*=1+value(attacker,"arthropod_damage");
             if(victim.typeHolder().is(net.minecraft.tags.EntityTypeTags.SENSITIVE_TO_IMPALING))result*=1+value(attacker,"aquatic_damage");
             if(held.is(net.minecraft.world.item.Items.MACE))result+=Math.max(0,attacker.fallDistance-1.5)*value(attacker,"mace_density");
-            if (attacker.getRandom().nextDouble() < probability(value(attacker,"critical_chance")))
-                result *= 1.5 + value(attacker,"critical_bonus");
         }
+        result=ArtifactAbilityPassives.outgoing(victim,source,result);
+        if(source.getEntity() instanceof ServerPlayer attacker && (melee || source.is(DamageTypeTags.IS_PROJECTILE))
+                && attacker.getRandom().nextDouble()<probability(value(attacker,"critical_chance")))
+            result*=1.5+value(attacker,"critical_bonus");
+        return ArtifactCombat.applies(victim,source)?number(result):protect(victim,source,number(result));
+    }
+    public static float protect(LivingEntity victim,DamageSource source,float result) {
+        boolean melee = source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK)
+                || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO) || source.is(DamageTypes.SPEAR);
         double protection = value(victim,"protection");
         if (melee) protection += value(victim,"melee_protection");
         if (source.is(DamageTypeTags.IS_PROJECTILE)) protection += value(victim,"projectile_protection");
@@ -185,6 +213,7 @@ public final class ArtifactPassives {
     }
     public static void dealt(LivingEntity victim, DamageSource source, float healthBefore) {
         if(victim.getHealth()>=healthBefore)return;
+        ArtifactAbilityPassives.dealt(victim,source);
         if (source.getEntity() instanceof ServerPlayer player && player != victim) {
             player.heal(number((healthBefore-victim.getHealth()) * probability(value(player,"lifesteal"))));
             if(source.getDirectEntity()==player && value(player,"melee_fire")>0)victim.igniteForSeconds(number(value(player,"melee_fire")));

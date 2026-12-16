@@ -185,6 +185,8 @@ public final class WeakPoints {
     }
     public static boolean stunned(LivingEntity entity) { return STUNS.containsKey(entity); }
     static void stun(LivingEntity entity, int ticks) {
+        ticks=ArtifactSurvival.stunDuration(entity,ticks);
+        if(ticks<=0)return;
         if (entity instanceof Player) entity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, ticks, 0, false, false, false));
         var old = STUNS.get(entity);
         if (old != null) {

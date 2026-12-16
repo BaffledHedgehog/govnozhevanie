@@ -74,7 +74,7 @@ public final class ArtifactPassiveMixins {
     @Mixin(Player.class)
     public static abstract class Food {
         @ModifyConstant(method="attack",constant=@Constant(floatValue=1.5f))
-        private float gv2$nativeCritical(float value) { return ArtifactPassives.number(value+ArtifactPassives.value((Player)(Object)this,"critical_bonus")); }
+        private float gv2$nativeCritical(float value) { return ArtifactPassives.number(value+ArtifactPassives.value((Player)(Object)this,"jump_critical_bonus")); }
         @ModifyVariable(method="causeFoodExhaustion",at=@At("HEAD"),argsOnly=true)
         private float gv2$efficientFood(float amount) { return amount/(float)(1+ArtifactPassives.value((Player)(Object)this,"hunger_reduction")); }
         @ModifyVariable(method="giveExperiencePoints",at=@At("HEAD"),argsOnly=true)

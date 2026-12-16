@@ -1,17 +1,17 @@
 {
   "status": "PASS",
-  "tested_mod_sha256": "a25493e16d3c330ee9752471906e4bb769d3e51462c5f0e7bbc3e45b17e1b460",
+  "tested_mod_sha256": "2dfefdff3677821e298e226bd2f25ad60b885004af4c0f1f83cf069c67116fd3",
   "full_offline_build": {
     "status": "PASS",
     "exit_code": 0,
-    "tested_mod_sha256": "a25493e16d3c330ee9752471906e4bb769d3e51462c5f0e7bbc3e45b17e1b460"
+    "tested_mod_sha256": "2dfefdff3677821e298e226bd2f25ad60b885004af4c0f1f83cf069c67116fd3"
   },
   "world_and_ledger_saved": true,
   "native_report": "validation/passive-artifacts.json",
   "client_report": "validation/passive-artifact-client-sodium.json",
   "native_checks": {
-    "write": 768,
-    "verify": 769
+    "write": 1101,
+    "verify": 1102
   },
   "native_groups": {
     "write": {
@@ -24,6 +24,14 @@
       "native_effects": "PASS",
       "post_hit_immunity": "PASS",
       "catalogue": "PASS",
+      "mobility": "PASS",
+      "enchantment_strength": "PASS",
+      "utility_arithmetic": "PASS",
+      "typed_damage": "PASS",
+      "expanded_paths": "PASS",
+      "potions": "PASS",
+      "native_chest_loot": "PASS",
+      "native_shields": "PASS",
       "persistence_write": "PASS",
       "vein_mining": "PASS",
       "native_drop_tracking": "PASS",
@@ -40,6 +48,14 @@
       "native_effects": "PASS",
       "post_hit_immunity": "PASS",
       "catalogue": "PASS",
+      "mobility": "PASS",
+      "enchantment_strength": "PASS",
+      "utility_arithmetic": "PASS",
+      "typed_damage": "PASS",
+      "expanded_paths": "PASS",
+      "potions": "PASS",
+      "native_chest_loot": "PASS",
+      "native_shields": "PASS",
       "persistence_write": "PASS",
       "vein_mining": "PASS",
       "native_drop_tracking": "PASS",
@@ -52,9 +68,9 @@
     "passive-artifact-sodium-anvil-preview.png"
   ],
   "stats": {
-    "catalogue": 78,
-    "native_attributes": 27,
-    "new_server_only_attributes": 51,
+    "catalogue": 134,
+    "native_attributes": 26,
+    "new_server_only_attributes": 108,
     "main_multiplier": 1.8,
     "sub_multiplier": [
       0.45,
@@ -84,60 +100,68 @@
       0.1
     ],
     "fill_substats_before_improving": true,
-    "sealed_future_substats": true
+    "sealed_future_substats": true,
+    "flat_relative_formula": "(base + sum(flat bonuses)) * (1 + sum(relative bonuses))",
+    "flat_coefficients": "Per-stat units; attack speed x4, movement speed x0.1, gravity reduction x0.08 relative to former ratio coefficients",
+    "relative_coefficient": 0.004,
+    "zero_base_main_stat_forced_flat": true
   },
   "valuation_scope": "Deterministic heterogeneous six-carrier fixture, alternating generated enchantments; not actual server loot-type or chest/mob weights. Native recipe assembles groups of nine actual relics with deterministic plus or minus fifty percent value.",
   "valuation": {
     "write": {
       "depth_1": {
+        "sampled_quality_mean": 0.6200009392360951,
         "relic_rolls": 2304,
         "complete_artifacts": 256,
-        "average_initial_value": 6.012908167815698,
-        "average_summed_displayed_quality": 6.13032421875,
-        "summed_quality_median": 6.017,
-        "summed_quality_p90": 8.172,
-        "summed_quality_p99": 9.471,
-        "median": 5.649994616382364,
-        "p90": 9.413222696130564,
-        "p99": 11.730724716082058
+        "average_initial_value": 6.037451262132125,
+        "average_summed_displayed_quality": 6.18803125,
+        "summed_quality_median": 6.157,
+        "summed_quality_p90": 8.232999999999999,
+        "summed_quality_p99": 11.009,
+        "median": 5.559068811494547,
+        "p90": 9.025031387749832,
+        "p99": 12.451725731557461
       },
       "depth_10": {
+        "sampled_quality_mean": 1.2400018784721902,
         "relic_rolls": 2304,
         "complete_artifacts": 256,
-        "average_initial_value": 6.686833715324489,
-        "average_summed_displayed_quality": 6.48018359375,
-        "summed_quality_median": 6.41,
-        "summed_quality_p90": 8.523,
-        "summed_quality_p99": 9.882000000000001,
-        "median": 6.508262938789007,
-        "p90": 10.401899995425254,
-        "p99": 13.440951189359957
+        "average_initial_value": 8.12210427917618,
+        "average_summed_displayed_quality": 8.097703125,
+        "summed_quality_median": 7.5200000000000005,
+        "summed_quality_p90": 11.135000000000002,
+        "summed_quality_p99": 15.81,
+        "median": 7.555047617503371,
+        "p90": 12.113396081857763,
+        "p99": 18.294772613916376
       }
     },
     "verify": {
       "depth_1": {
+        "sampled_quality_mean": 0.6200009392360951,
         "relic_rolls": 2304,
         "complete_artifacts": 256,
-        "average_initial_value": 6.032983728856669,
-        "average_summed_displayed_quality": 6.13032421875,
-        "summed_quality_median": 6.017,
-        "summed_quality_p90": 8.172,
-        "summed_quality_p99": 9.471,
-        "median": 5.660532109198983,
-        "p90": 9.386408914044452,
-        "p99": 11.853202387180968
+        "average_initial_value": 6.0510398669852,
+        "average_summed_displayed_quality": 6.18803125,
+        "summed_quality_median": 6.157,
+        "summed_quality_p90": 8.232999999999999,
+        "summed_quality_p99": 11.009,
+        "median": 5.559068811494547,
+        "p90": 9.025031387749832,
+        "p99": 12.451725731557461
       },
       "depth_10": {
+        "sampled_quality_mean": 1.2400018784721902,
         "relic_rolls": 2304,
         "complete_artifacts": 256,
-        "average_initial_value": 6.642910604903837,
-        "average_summed_displayed_quality": 6.48018359375,
-        "summed_quality_median": 6.41,
-        "summed_quality_p90": 8.523,
-        "summed_quality_p99": 9.882000000000001,
-        "median": 6.4760504726391614,
-        "p90": 10.211272406648956,
-        "p99": 13.440951189359957
+        "average_initial_value": 8.126634389399744,
+        "average_summed_displayed_quality": 8.097703125,
+        "summed_quality_median": 7.5200000000000005,
+        "summed_quality_p90": 11.135000000000002,
+        "summed_quality_p99": 15.81,
+        "median": 7.572333677226186,
+        "p90": 12.113396081857763,
+        "p99": 18.22190423141181
       }
     }
   },
@@ -145,6 +169,58 @@
   "limits": [
     "Vanilla chest protocol uses twelve usable cells and six inert separators.",
     "Vein mining stays within eight blocks, 256 probes and 32 block breaks per player per tick.",
-    "Riptide strength boosts existing Riptide; Channeling obeys native thunder/sky rules."
-  ]
+    "Riptide strength boosts existing Riptide; Channeling obeys native thunder/sky rules.",
+    "Native server checks cover the reported specific paths, not every item, mob AI or ability combination.",
+    "Real Sodium client verified native artifact bag/anvil/menu clicks, tooltips and model contexts; anticheat movement, mounts, elytra and riptide were not exercised in this patch check.",
+    "Extended pickup and vein mining use bounded cooperative work over loaded chunks; very large radii/counts can take multiple ticks.",
+    "Native attribute and Java numeric representation bounds still apply."
+  ],
+  "expansion": {
+    "new_stat_choices": 59,
+    "retired_stat_choices": [
+      "max_absorption",
+      "silk_touch",
+      "frost_walker"
+    ],
+    "legacy_translation_keys_retained": true,
+    "evasion_curve": "sqrt(rating) / (19 + sqrt(rating)); numerical maximum strictly below 1",
+    "evasion_checkpoints": {
+      "1": 0.05,
+      "10": 0.14268739470996927,
+      "20": 0.19052956934015253
+    },
+    "typed_damage": {
+      "elements": [
+        "magic",
+        "void",
+        "fire",
+        "fall",
+        "piercing",
+        "explosion"
+      ],
+      "channels": [
+        "melee",
+        "ranged"
+      ],
+      "single_native_incoming_hit": true,
+      "native_armor_and_magic_defenses_per_component": true,
+      "native_fire_immunity_preserved": true,
+      "bedrock_piglin_cap_preserved": true
+    },
+    "separate_chance_and_jump_critical_damage": true,
+    "fractional_enchantment_strength_preserves_item_components": true,
+    "potion_strength_covers_drinking_and_thrown_potions": true,
+    "shield_reflection_before_impact": [
+      "arrow",
+      "small_fireball",
+      "ender_pearl"
+    ],
+    "shield_bypass_damage_types_verified": [
+      "arrow",
+      "fireball"
+    ],
+    "plant_growth_scope": "Existing native random ticks of crops, stems, cocoa, nether wart, berries, saplings, bamboo, mushrooms, growing plant heads, cactus and sugar cane; highest eligible player rating within 16 blocks",
+    "chest_loot": "Whole extra rolls plus fractional chance per native loot pool, once per generated container",
+    "real_client_native_ui_checks": 28
+  }
 }

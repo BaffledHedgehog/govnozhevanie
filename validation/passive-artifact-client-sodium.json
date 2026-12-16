@@ -1,11 +1,14 @@
 {
   "passed": true,
   "renderer": "sodium",
-  "tested_mod_sha256": "a25493e16d3c330ee9752471906e4bb769d3e51462c5f0e7bbc3e45b17e1b460",
+  "tested_mod_sha256": "2dfefdff3677821e298e226bd2f25ad60b885004af4c0f1f83cf069c67116fd3",
   "world_and_ledger_saved": true,
   "client": {
-    "passed": true,
-    "error": "",
+    "captures": [
+      "passive-artifact-sodium-bag-upgrade.png",
+      "passive-artifact-sodium-anvil-preview.png"
+    ],
+    "phase": "done",
     "checks": [
       "native GENERIC_9x2 menu decoded",
       "twelve native quick moves reached the client",
@@ -47,15 +50,11 @@
       "repeated native output click cannot duplicate artifact",
       "repeated output click charges no additional XP"
     ],
-    "phase": "done",
-    "captures": [
-      "passive-artifact-sodium-bag-upgrade.png",
-      "passive-artifact-sodium-anvil-preview.png"
-    ]
+    "error": "",
+    "passed": true
   },
   "server": {
-    "passed": true,
-    "error": "",
+    "upgraded_level": 8,
     "checks": [
       "fixture contains an upgraded artifact with deterministic bonuses",
       "bag opened through native item use",
@@ -86,6 +85,7 @@
       "pickup preserves exact expected native artifact components and removes preview-only XP lore",
       "native anvil pickup charges intended XP points once"
     ],
-    "upgraded_level": 8
+    "error": "",
+    "passed": true
   }
 }

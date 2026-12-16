@@ -52,6 +52,7 @@ public final class KatanaDash {
     private static final class Dash {
         final ServerLevel level;
         final long started;
+        final long inertiaTicks;
         final boolean previousFriction;
         final ItemStack weapon;
         final EquipmentSlot slot;
@@ -65,7 +66,8 @@ public final class KatanaDash {
             // Contact damage has no additional durability cost; ordinary sword strikes stay native.
             weapon.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
             slot = hand.asEquipmentSlot();
-            velocity = player.getKnownSpeed().add(player.getLookAngle().scale(2));
+            velocity = player.getKnownSpeed().add(player.getLookAngle().scale(2*(1+ArtifactPassives.value(player,"dash_distance"))));
+            inertiaTicks=Math.min(Integer.MAX_VALUE,(long)INERTIA_TICKS+ArtifactPassives.fractional(player,INERTIA_TICKS*ArtifactPassives.value(player,"dash_momentum")));
             previousFeet = player.position(); lastSent = started;
         }
     }
@@ -103,7 +105,7 @@ public final class KatanaDash {
         var dash = new Dash(player, hand);
         ACTIVE.put(player, dash);
         player.setDiscardFriction(true);
-        player.applyPostImpulseGraceTime(INERTIA_TICKS + 20);
+        player.applyPostImpulseGraceTime((int)Math.min(Integer.MAX_VALUE,dash.inertiaTicks+20));
         player.getCooldowns().addCooldown(stack, COOLDOWN_TICKS);
         sendMotion(player, dash);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
@@ -121,7 +123,7 @@ public final class KatanaDash {
         var dash = ACTIVE.get(player);
         if (dash == null) return;
         long age = now(player) - dash.started;
-        if (!player.isAlive() || player.isRemoved() || player.level() != dash.level || age < 0 || age >= INERTIA_TICKS) {
+        if (!player.isAlive() || player.isRemoved() || player.level() != dash.level || age < 0 || age >= dash.inertiaTicks) {
             clear(player); return;
         }
         if (age < IMMUNE_TICKS) contacts(player, dash, player.position(), player.position());

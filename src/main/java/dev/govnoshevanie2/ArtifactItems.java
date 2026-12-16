@@ -46,16 +46,27 @@ public final class ArtifactItems {
         var random = new Random(saved.getLongOr("seed", 0) ^ 0x4D4F524553544154L);
         var candidates = new ArrayList<>(ArtifactStats.catalog());
         Collections.shuffle(candidates, random);
+        for(int i=0;i<=initial;i++) {
+            String id=saved.getStringOr("stat_"+i,"");
+            if(ArtifactStats.active(id))continue;
+            seen.remove(id);
+            var replacement=candidates.stream().filter(candidate->!seen.contains(candidate.id())).findFirst().orElseThrow();
+            seen.add(replacement.id());
+            boolean relative=random.nextBoolean()&&(i>0||ArtifactPassives.relativeUsefulAlone(replacement.id()));
+            planned.putString("stat_"+i,replacement.id());planned.putBoolean("relative_"+i,relative);
+            planned.putDouble("base_"+i,replacement.rolledBase(saved.getDoubleOr("original",0),relative)*(i==0?1.8:.45+random.nextDouble()*.30));
+        }
         for (int i = initial + 1; i <= 4; i++) {
             String id = saved.getStringOr("stat_" + i, "");
             double base = saved.getDoubleOr("base_" + i, -1);
-            if (ArtifactStats.find(id) != null && !seen.contains(id) && Double.isFinite(base) && base >= 0) {
+            if (ArtifactStats.active(id) && !seen.contains(id) && Double.isFinite(base) && base >= 0) {
                 seen.add(id); continue;
             }
             var stat = candidates.stream().filter(candidate -> !seen.contains(candidate.id())).findFirst().orElseThrow();
             seen.add(stat.id());
             planned.putString("stat_" + i, stat.id());
-            planned.putDouble("base_" + i, stat.baseAtValue(saved.getDoubleOr("original", 0)) * (.45 + random.nextDouble() * .30));
+            boolean relative=random.nextBoolean();planned.putBoolean("relative_"+i,relative);
+            planned.putDouble("base_" + i, stat.rolledBase(saved.getDoubleOr("original", 0),relative) * (.45 + random.nextDouble() * .30));
         }
         if (!planned.equals(saved)) CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> root.put(MARKER, planned));
         return planned;
@@ -70,7 +81,7 @@ public final class ArtifactItems {
         for (int i = 0; i <= count; i++) {
             String id = tag.getStringOr("stat_" + i, "");
             var stat = ArtifactStats.find(id);
-            if (stat != null) result.put(id, Math.min(Double.MAX_VALUE, tag.getDoubleOr("base_" + i, stat.base()) * factors[i]));
+            if (stat != null) result.put(relative(tag,i)?id+"%":id, Math.min(Double.MAX_VALUE, tag.getDoubleOr("base_" + i, stat.base()) * factors[i]));
         }
         return Collections.unmodifiableMap(result);
     }
@@ -90,7 +101,8 @@ public final class ArtifactItems {
         for (int i = 0; i <= 4; i++) {
             var stat = stats.get(i);
             tag.putString("stat_" + i, stat.id());
-            tag.putDouble("base_" + i, stat.baseAtValue(value) * (i == 0 ? 1.8 : .45 + random.nextDouble() * .30));
+            boolean relative=random.nextBoolean() && (i>0||ArtifactPassives.relativeUsefulAlone(stat.id()));tag.putBoolean("relative_"+i,relative);
+            tag.putDouble("base_" + i, stat.rolledBase(value,relative) * (i == 0 ? 1.8 : .45 + random.nextDouble() * .30));
         }
         CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> root.put(MARKER, tag));
         refresh(stack);
@@ -120,13 +132,18 @@ public final class ArtifactItems {
             String id = tag.getStringOr("stat_" + i, "");
             var stat = ArtifactStats.find(id);
             if (stat != null) lines.add(Content.description(i == 0 ? "artifact.main" : "artifact.sub",
-                    Component.translatable("artifact.stat." + id), number(bonuses.getOrDefault(id, 0d) * (stat.percent() ? 100 : 1)) + (stat.percent() ? "%" : "")));
+                    Component.translatable("artifact.stat." + id), number(bonuses.getOrDefault(relative(tag,i)?id+"%":id, 0d) * (relative(tag,i) ? 100 : 1)) + (relative(tag,i) ? "%" : "")));
         }
         if (value(stack) < ArtifactProgression.maximum(original(stack)) && level(stack) < 20) lines.add(Content.description("artifact.progress", number(ArtifactProgression.threshold(original(stack), level(stack) + 1) - value(stack))));
         stack.set(DataComponents.LORE, new ItemLore(lines));
         stack.set(DataComponents.MAX_STACK_SIZE, 1);
         stack.set(DataComponents.MAX_DAMAGE, 1001);
         stack.set(DataComponents.DAMAGE, 1000 - (int)Math.round(999 * ArtifactProgression.progress(original(stack), value(stack))));
+    }
+    private static boolean relative(CompoundTag tag,int index) {
+        String id=tag.getStringOr("stat_"+index,"");
+        boolean legacy=switch(id){case "attack_speed","movement_speed","block_break_speed","fall_damage_reduction","burning_time_reduction","gravity_reduction" -> true;default -> false;};
+        return tag.getBooleanOr("relative_"+index,legacy);
     }
     private static String number(double value) {
         value = Math.min(Double.MAX_VALUE, value);

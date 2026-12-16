@@ -55,13 +55,27 @@ public final class NexusAbilityRuntime {
         if(health<c.minHealth()||health>c.maxHealth()||amount<c.minAmount())return;
         boolean flag=switch(c.flag()){case ANY->true;case SNEAKING->actor.isShiftKeyDown();case WET->actor.isInWater();case BURNING->actor.isOnFire();case AIRBORNE->!actor.onGround();};
         if(!flag||actor.getRandom().nextDouble()>=c.chance())return;
-        budget.cooldowns.put(ability,now+ability.cooldownTicks());
+        int duration=actor instanceof ServerPlayer player?ArtifactAbilityPassives.spend(player,ability,ability.cooldownTicks()):ability.cooldownTicks();
+        budget.cooldowns.put(ability,now+duration);
         var iterator=ability.effects().iterator();
         if(ability.effects().size()<=8)while(iterator.hasNext())execute(iterator.next(),actor,direct,point,stack);
         else NexusAbilityJobs.submit((ServerLevel)actor.level(),()->{if(!iterator.hasNext())return true;execute(iterator.next(),actor,direct,point,stack);return !iterator.hasNext();});
     }
     static void guarded(Runnable action){boolean old=ACTIVE.get();ACTIVE.set(true);try{action.run();}finally{if(old)ACTIVE.set(true);else ACTIVE.remove();}}
     private static void execute(Effect effect,LivingEntity actor,Entity direct,Vec3 point,ItemStack stack){
+        double scale=1+ArtifactPassives.value(actor,"ability_radius");
+        if(scale>1) {
+            var p=effect.position();
+            effect=new Effect(new PositionSpec(p.mode(),p.x(),p.y(),p.z(),ArtifactPassives.finite(p.range()*scale)),effect.target(),effect.action());
+        }
+        executeScaled(effect,actor,direct,point,stack);
+    }
+    public static void refund(LivingEntity actor,long ticks) {
+        var budget=BUDGETS.get(actor);if(budget==null||ticks<=0)return;
+        long now=actor.level().getGameTime();
+        budget.cooldowns.replaceAll((key,until)->Math.max(now,until-ticks));
+    }
+    private static void executeScaled(Effect effect,LivingEntity actor,Entity direct,Vec3 point,ItemStack stack){
         if(effect.position().mode()==Position.AIM&&effect.position().range()>32){NexusAbilityJobs.aim(actor,effect.position().range(),at->deliver(effect,actor,direct,offset(effect.position(),actor,at),stack));return;}
         if(effect.position().mode()==Position.NEAREST&&effect.position().range()>32){NexusAbilityJobs.targets(actor,new TargetSpec(Target.NEAREST,Filter.LIVING),direct,actor.position(),effect.position().range(),entity->deliver(effect,actor,direct,offset(effect.position(),actor,entity.position()),stack),()->deliver(effect,actor,direct,offset(effect.position(),actor,actor.position()),stack));return;}
         Vec3 at=position(effect.position(),actor,direct,point);

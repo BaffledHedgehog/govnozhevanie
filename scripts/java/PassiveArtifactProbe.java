@@ -75,6 +75,14 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 runGroup("native_effects", this::nativeEffects);
                 runGroup("post_hit_immunity", this::immunity);
                 runGroup("catalogue", this::catalogue);
+                runGroup("mobility", () -> ArtifactMobilityChecks.check(player, this::require));
+                runGroup("enchantment_strength", () -> ArtifactEnchantingChecks.check(player, this::require));
+                runGroup("utility_arithmetic", () -> ArtifactUtilityChecks.main(new String[0]));
+                runGroup("typed_damage", () -> ArtifactCombatChecks.check(player,other,this::require));
+                runGroup("expanded_paths", () -> ArtifactExpandedChecks.check(player,other,this::require));
+                runGroup("potions", () -> ArtifactSurvivalChecks.check(player,other,this::require));
+                runGroup("native_chest_loot", () -> ArtifactExpandedChecks.chests(player,this::require));
+                runGroup("native_shields", () -> ArtifactExpandedChecks.shields(player,other,this::require));
                 runGroup("persistence_write", () -> {
                     ArtifactBags.storage(player).inventory.setItem(11, ArtifactItems.create(17, 888));
                     require(ArtifactBags.storage(player).isDirty(), "persistent storage dirty after edit");
@@ -375,7 +383,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
         var stack = ArtifactItems.create(4, 1);
         CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> {
             var tag = root.getCompoundOrEmpty("gv2_passive_artifact").copy(); tag.putInt("substats", 2);
-            for (int i = 0; i < 3; i++) { tag.putString("stat_" + i, ids[i]); tag.putDouble("base_" + i, values[i]); }
+            for (int i = 0; i < 3; i++) { tag.putString("stat_" + i, ids[i]); tag.putDouble("base_" + i, values[i]); tag.putBoolean("relative_"+i,false); }
             root.put("gv2_passive_artifact", tag);
         }); ArtifactItems.refresh(stack); return stack;
     }

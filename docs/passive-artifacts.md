@@ -70,8 +70,10 @@ Runtime and native-client results, valuation samples and their limitations are
 recorded in `validation/passive-artifacts.json` and
 `validation/passive-artifact-client-sodium.json`.
 
-The full 78-stat catalogue, attribute IDs and initial coefficients are listed in
-[`artifact-attributes.md`](artifact-attributes.md). Twenty-seven stats modify
-native player attributes; fifty-one are additional server-only attributes.
+The full 134-stat catalogue, attribute IDs and initial coefficients are listed in
+[`artifact-attributes.md`](artifact-attributes.md). Twenty-six stats modify
+native player attributes; 108 are additional server-only attributes.
 Post-hit immunity extends the actual server damage cooldown rather than the
 red hurt animation, and stacks onto Machinegun's shorter base window.
+
+Artifact stat rolls now store their flat/relative mode separately. See artifact-attributes.md for units, coefficients and zero-base percentage behavior.
