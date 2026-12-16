@@ -15,6 +15,7 @@ public final class NexusArtifactProjectiles {
     static void initialize(){ServerEntityEvents.ENTITY_UNLOAD.register((entity,level)->OWNERS.remove(entity));ServerLifecycleEvents.SERVER_STOPPED.register(server->OWNERS.clear());}
     public static void mark(Entity projectile,LivingEntity owner,NexusAbility.ActionSpec action){((AttachmentTarget)projectile).setAttached(ACTION,action);if(owner!=null)OWNERS.put(projectile,owner);}
     public static boolean hasPayload(Entity projectile){return ((AttachmentTarget)projectile).getAttached(ACTION)!=null;}
+    static void reflected(Entity projectile,LivingEntity owner){if(hasPayload(projectile))OWNERS.put(projectile,owner);}
     public static boolean impact(Entity projectile,Vec3 point){
         var action=((AttachmentTarget)projectile).getAttached(ACTION);if(action==null||!(projectile.level() instanceof ServerLevel level))return false;
         LivingEntity owner=OWNERS.get(projectile);

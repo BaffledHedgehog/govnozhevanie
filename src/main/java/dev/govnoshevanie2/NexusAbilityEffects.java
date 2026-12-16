@@ -54,6 +54,7 @@ public final class NexusAbilityEffects {
         if(action.kind().block()&&!loadedArea(level,at,2))return;
         var pos=BlockPos.containing(at);var view=new LoadedCollisionView(level);var block=view.getBlockState(pos);
         switch(action.kind()){
+            case ACTIVE_ACTION->NexusActiveActions.cast(action,actor,at,item);
             case HEAL->{if(living!=null)living.heal(power);}
             case DAMAGE,MAGIC_DAMAGE->{if(living!=null)living.hurtServer(level,action.kind()==Kind.MAGIC_DAMAGE?level.damageSources().indirectMagic(actor,actor):level.damageSources().mobAttack(actor),power);}
             case FIRE->victim.igniteForSeconds(ticks/20f);

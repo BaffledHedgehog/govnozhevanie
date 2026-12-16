@@ -27,7 +27,9 @@ public final class NexusItemAbilityGenerator {
         var effects=new ArrayList<Effect>();
         double budget=NexusArtifactQuality.utilityFromQuality(Math.max(0,quality));
         for(int i=0;i<count;i++){
-            Kind kind=Kind.values()[r.nextInt(Kind.values().length)];
+            int primitives=Kind.values().length-1;
+            int choice=r.nextInt(primitives+(NexusActiveActions.isActiveTrigger(event)?NexusActiveActionCatalog.all().size():0));
+            Kind kind=choice<primitives?Kind.values()[choice]:Kind.ACTIVE_ACTION;
             if(i==0&&kind.cosmetic())kind=Kind.HEAL;
             if(event.equals("death")&&kind==Kind.HEAL)kind=Kind.EXPLOSION;
             if(mob&&(kind==Kind.REPAIR||kind==Kind.DAMAGE_ITEM||kind==Kind.FOOD||kind==Kind.SATURATION||kind==Kind.EXHAUSTION||kind==Kind.XP||kind==Kind.FEED_FULL))kind=Kind.ATTRIBUTE;
@@ -77,7 +79,11 @@ public final class NexusItemAbilityGenerator {
             int nativeCount=positiveInt(1+NexusRarity.sample(r::nextDouble,1,3));
             var params=new Parameters(Math.min(Double.MAX_VALUE,power),duration,radius,nativeCount);
             double range=1+NexusRarity.sample(r::nextDouble,8,3);
-            effects.add(new Effect(new PositionSpec(position,offset(r),offset(r),offset(r),range),new TargetSpec(target,filter),new ActionSpec(kind,id,params)));
+            if(kind==Kind.ACTIVE_ACTION){
+                var definition=NexusActiveActionCatalog.find(id);
+                position=definition.delivery()==NexusActiveActionCatalog.Delivery.NOVA?Position.SELF_FEET:Position.AIM;
+                effects.add(new Effect(new PositionSpec(position,0,0,0,range),new TargetSpec(Target.POINT,Filter.ANY),new ActionSpec(kind,id,params)));
+            }else effects.add(new Effect(new PositionSpec(position,offset(r),offset(r),offset(r),range),new TargetSpec(target,filter),new ActionSpec(kind,id,params)));
         }
         Flag flag=r.nextInt(5)==0?Flag.values()[r.nextInt(Flag.values().length)]:Flag.ANY;if(mob&&flag==Flag.SNEAKING)flag=Flag.ANY;
         var conditions=new Conditions(1/(1+NexusRarity.sample(r::nextDouble,.3,3)),r.nextInt(8)==0?r.nextDouble()*.25:0,r.nextInt(5)==0?.25+r.nextDouble()*.75:1,0,flag);
@@ -88,6 +94,7 @@ public final class NexusItemAbilityGenerator {
     private static Identifier registry(Kind kind,RandomSource r,Mob owner){
         var fallback=Identifier.withDefaultNamespace("stone");
         return switch(kind){
+            case ACTIVE_ACTION->NexusActiveActionCatalog.all().get(r.nextInt(NexusActiveActionCatalog.all().size())).id();
             case MOB_EFFECT,CLEAR_EFFECT->{var list=BuiltInRegistries.MOB_EFFECT.keySet().stream().toList();yield list.get(r.nextInt(list.size()));}
             case ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL->{var list=BuiltInRegistries.ATTRIBUTE.listElements().filter(holder->owner!=null?owner.getAttribute(holder)!=null:net.minecraft.world.entity.ai.attributes.DefaultAttributes.getSupplier(net.minecraft.world.entity.EntityTypes.PLAYER).hasAttribute(holder)).map(holder->holder.key().identifier()).toList();yield list.get(r.nextInt(list.size()));}
             case PROJECTILE->{var list=BuiltInRegistries.ENTITY_TYPE.keySet().stream().filter(NexusProjectileSpawns::supports).toList();yield list.isEmpty()?Identifier.withDefaultNamespace("arrow"):list.get(r.nextInt(list.size()));}
@@ -118,6 +125,11 @@ public final class NexusItemAbilityGenerator {
         for(var effect:ability.effects()){
             if(shown>=3||lines.size()+1>capacity-(shown+1<ability.effects().size()?1:0))break;
             var action=effect.action();var params=action.parameters();
+            if(action.kind()==Kind.ACTIVE_ACTION){
+                lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_value",shortName(action),number(params.power())));
+                if(lines.size()<capacity)lines.add(Content.description(NexusActiveActionCatalog.find(action.registryId()).descriptionKey()));
+                shown++;continue;
+            }
             boolean timed=switch(action.kind()){case MOB_EFFECT,ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL,FIRE,FREEZE,SLOW_FALL,SHIELD,TOTEM,GLOW,BLIND,WEAKEN,SPEED,ABSORPTION,LOVE,RAIN,THUNDER->true;default->false;};
             boolean plain=switch(action.kind()){case CLEAR_EFFECT,CLEAR_ALL_EFFECTS,EXTINGUISH,REMOVE_FIRE_RESISTANCE,STOP_MOTION,INVERT_MOTION,DISMOUNT,MOUNT,LEASH,UNLEASH,SHEAR,CROP_REPLANT,FERTILIZE,TRANSMUTE_BLOCK,BREAK_BLOCK,PLACE_BLOCK,GROW,HARVEST,DRAIN_LIQUID,FILL_LIQUID,WEBBREAK,THAW,FROSTPATH->true;default->false;};
             boolean count=action.kind()==Kind.ENTITY||action.kind()==Kind.ITEM||action.kind()==Kind.FANGS||action.kind()==Kind.PARTICLES;
@@ -132,6 +144,7 @@ public final class NexusItemAbilityGenerator {
     }
     private static net.minecraft.network.chat.Component shortName(ActionSpec action){
         var id=action.registryId();return switch(action.kind()){
+            case ACTIVE_ACTION->net.minecraft.network.chat.Component.translatable(NexusActiveActionCatalog.find(id).nameKey());
             case MOB_EFFECT->BuiltInRegistries.MOB_EFFECT.get(id).map(h->h.value().getDisplayName()).orElseGet(()->label("effect","mob_effect"));
             case CLEAR_EFFECT->net.minecraft.network.chat.Component.translatable("item.govnoshevanie2.nexus_ability.short_clear",BuiltInRegistries.MOB_EFFECT.get(id).map(h->h.value().getDisplayName()).orElseGet(()->label("effect","clear_effect")));
             case ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL->BuiltInRegistries.ATTRIBUTE.get(id).<net.minecraft.network.chat.Component>map(h->net.minecraft.network.chat.Component.translatable(h.value().getDescriptionId())).orElseGet(()->label("effect","attribute"));

@@ -18,7 +18,7 @@ public final class NexusAbilityRuntime {
         final Map<NexusAbility,Long> cooldowns=new HashMap<>();
     }
     private NexusAbilityRuntime() {}
-    public static void initialize(){ServerLifecycleEvents.SERVER_STOPPED.register(s->BUDGETS.clear());NexusAbilityEffects.initialize();NexusAbilityJobs.initialize();NexusArtifactProjectiles.initialize();}
+    public static void initialize(){ServerLifecycleEvents.SERVER_STOPPED.register(s->BUDGETS.clear());NexusAbilityEffects.initialize();NexusAbilityJobs.initialize();NexusArtifactProjectiles.initialize();NexusActiveActions.initialize();}
     public static boolean hasAbilities(LivingEntity actor){
         if(!NexusMobAbilities.abilities(actor).isEmpty())return true;
         for(var slot:EquipmentSlot.values())if(actor.getItemBySlot(slot).has(Content.NEXUS_ABILITY))return true;

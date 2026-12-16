@@ -19,9 +19,9 @@ public record NexusAbility(String trigger,Conditions conditions,List<Effect> eff
         PROJECTILE,ENTITY,ITEM,LIGHTNING,EXPLOSION,BREAK_BLOCK,PLACE_BLOCK,FALLING_BLOCK,GROW,HARVEST,
         DRAIN_LIQUID,FILL_LIQUID,RAIN,THUNDER,TIME,SOUND,PARTICLES,SLOW_FALL,SHIELD,TOTEM,WEBBREAK,THAW,FROSTPATH,
         FANGS,BLINK,VORTEX,GLOW,BLIND,WEAKEN,SPEED,
-        SET_HEALTH,ABSORPTION,FEED_FULL,REMOVE_FIRE_RESISTANCE,ATTR_ADD,ATTR_MULTIPLY_TOTAL,INVERT_MOTION,STOP_MOTION,VELOCITY_LOOK,DISMOUNT,MOUNT,LEASH,UNLEASH,ANGER,AGE,LOVE,SHEAR,CROP_REPLANT,FERTILIZE,TRANSMUTE_BLOCK;
+        SET_HEALTH,ABSORPTION,FEED_FULL,REMOVE_FIRE_RESISTANCE,ATTR_ADD,ATTR_MULTIPLY_TOTAL,INVERT_MOTION,STOP_MOTION,VELOCITY_LOOK,DISMOUNT,MOUNT,LEASH,UNLEASH,ANGER,AGE,LOVE,SHEAR,CROP_REPLANT,FERTILIZE,TRANSMUTE_BLOCK,ACTIVE_ACTION;
         public boolean block(){return switch(this){case BREAK_BLOCK,PLACE_BLOCK,FALLING_BLOCK,GROW,HARVEST,DRAIN_LIQUID,FILL_LIQUID,WEBBREAK,THAW,FROSTPATH,CROP_REPLANT,FERTILIZE,TRANSMUTE_BLOCK->true;default->false;};}
-        public boolean point(){return switch(this){case PROJECTILE,ENTITY,ITEM,LIGHTNING,EXPLOSION,RAIN,THUNDER,TIME,SOUND,PARTICLES,FANGS->true;default->false;};}
+        public boolean point(){return switch(this){case PROJECTILE,ENTITY,ITEM,LIGHTNING,EXPLOSION,RAIN,THUNDER,TIME,SOUND,PARTICLES,FANGS,ACTIVE_ACTION->true;default->false;};}
         public boolean living(){return switch(this){case HEAL,DAMAGE,MAGIC_DAMAGE,FOOD,SATURATION,EXHAUSTION,XP,TELEPORT,BLINK,SWAP,MOB_EFFECT,CLEAR_EFFECT,CLEAR_ALL_EFFECTS,ATTRIBUTE,SLOW_FALL,SHIELD,TOTEM,GLOW,BLIND,WEAKEN,SPEED,SET_HEALTH,ABSORPTION,FEED_FULL,REMOVE_FIRE_RESISTANCE,ATTR_ADD,ATTR_MULTIPLY_TOTAL,ANGER,AGE,LOVE,SHEAR,LEASH,UNLEASH->true;default->false;};}
         public boolean cosmetic(){return this==SOUND||this==PARTICLES||this==LOOK;}
     }
@@ -48,7 +48,7 @@ public record NexusAbility(String trigger,Conditions conditions,List<Effect> eff
     }
     public record Effect(PositionSpec position,TargetSpec target,ActionSpec action) {
         public static final Codec<Effect> CODEC=RecordCodecBuilder.create(i->i.group(PositionSpec.CODEC.fieldOf("position").forGetter(Effect::position),TargetSpec.CODEC.fieldOf("target").forGetter(Effect::target),ActionSpec.CODEC.fieldOf("action").forGetter(Effect::action)).apply(i,Effect::new));
-        public boolean compatible(){return action.kind().block()?target.mode()==Target.BLOCK:action.kind().point()||target.mode()!=Target.BLOCK&&target.mode()!=Target.POINT;}
+        public boolean compatible(){return action.kind()==Kind.ACTIVE_ACTION?target.mode()==Target.POINT&&NexusActiveActionCatalog.find(action.registryId())!=null:action.kind().block()?target.mode()==Target.BLOCK:action.kind().point()||target.mode()!=Target.BLOCK&&target.mode()!=Target.POINT;}
     }
     public static final Codec<NexusAbility> CODEC=RecordCodecBuilder.<NexusAbility>create(i->i.group(Codec.STRING.fieldOf("trigger").forGetter(NexusAbility::trigger),Conditions.CODEC.optionalFieldOf("conditions",Conditions.ALWAYS).forGetter(NexusAbility::conditions),Effect.CODEC.listOf().validate(list->list.isEmpty()?DataResult.error(()->"Nexus ability needs an effect"):DataResult.success(list)).fieldOf("effects").forGetter(NexusAbility::effects),Codec.intRange(1,Integer.MAX_VALUE).fieldOf("cooldown").forGetter(NexusAbility::cooldownTicks)).apply(i,NexusAbility::new)).validate(a->a.effects.stream().allMatch(Effect::compatible)?DataResult.success(a):DataResult.error(()->"Incompatible Nexus action target"));
 }

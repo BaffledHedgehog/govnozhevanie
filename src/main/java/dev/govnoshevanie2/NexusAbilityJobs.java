@@ -16,7 +16,8 @@ public final class NexusAbilityJobs {
     private NexusAbilityJobs(){}
     public static void initialize(){
         ServerEntityEvents.ENTITY_LOAD.register((entity,level)->state(level).entities.put(entity.getId(),entity.getUUID()));
-        ServerEntityEvents.ENTITY_UNLOAD.register((entity,level)->state(level).entities.remove(entity.getId()));
+        ServerEntityEvents.ENTITY_UNLOAD.register((entity,level)->{var existing=STATES.get(level);if(existing!=null)existing.entities.remove(entity.getId());});
+        ServerLevelEvents.UNLOAD.register((server,level)->STATES.remove(level));
         ServerTickEvents.END_LEVEL_TICK.register(NexusAbilityJobs::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server->STATES.keySet().removeIf(level->level.getServer()==server));
     }
@@ -37,9 +38,10 @@ public final class NexusAbilityJobs {
                 return false;
             }});
     }
-    private static void scan(ServerLevel level,Predicate<Entity> filter,Consumer<Entity> action){
+    private static void scan(ServerLevel level,Predicate<Entity> filter,Consumer<Entity> action){scan(level,filter,action,()->{});}
+    static void scan(ServerLevel level,Predicate<Entity> filter,Consumer<Entity> action,Runnable completed){
         var s=state(level);int last=s.entities.isEmpty()?0:s.entities.lastKey();
-        submit(level,new BooleanSupplier(){int cursor=Integer.MIN_VALUE;public boolean getAsBoolean(){var next=s.entities.higherEntry(cursor);if(next==null||next.getKey()>last)return true;cursor=next.getKey();var entity=level.getEntity(next.getValue());if(entity!=null&&!entity.isRemoved()&&filter.test(entity))action.accept(entity);return false;}});
+        submit(level,new BooleanSupplier(){int cursor=Integer.MIN_VALUE;public boolean getAsBoolean(){var next=s.entities.higherEntry(cursor);if(next==null||next.getKey()>last){completed.run();return true;}cursor=next.getKey();var entity=level.getEntity(next.getValue());if(entity!=null&&!entity.isRemoved()&&filter.test(entity))action.accept(entity);return false;}});
     }
     static void aim(LivingEntity actor,double range,Consumer<Vec3> completed){
         var level=(ServerLevel)actor.level();Vec3 start=actor.getEyePosition(),direction=actor.getLookAngle();

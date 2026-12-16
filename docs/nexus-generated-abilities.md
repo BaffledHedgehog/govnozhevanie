@@ -11,7 +11,7 @@ riders use persistent Fabric attachments. Existing `NexusItemActions` and
 No command interpreter, generated mcfunction, reflection or external datapack is
 needed to execute a typed program.
 
-The current schema contains **149 event names, 74 action kinds, 16 position
+The current schema contains **149 event names, 75 serialized kinds, 16 position
 modes, 11 target modes and 15 entity filters**. Event names include contextual
 variants and timer scopes; they do not represent 149 independent native hooks.
 For example, `hurt_fire` refines successful damage handling, and `tick_water`
@@ -43,7 +43,8 @@ Items receive only trigger names compatible with their native capabilities.
 
 ## Action families
 
-The 74 serialized kinds are grouped below. Convenience kinds such as slow fall
+The 74 primitive kinds are grouped below. An additional serialized dispatcher
+selects [200 composed active actions](nexus-active-actions.md). Convenience kinds such as slow fall
 and shield apply native effects; they are not extra custom status-effect types.
 
 | Family | Kinds |

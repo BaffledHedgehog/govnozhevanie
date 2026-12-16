@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "6d30fb12394538049f5875802cb94dde2fc8c406c791ddebe99f653b7058133d",
+  "offline_build": {
+    "command": "powershell -NoProfile -File scripts/build.ps1 -Offline",
+    "exit_code": 0,
+    "full_build_and_generation_rules": true
+  },
+  "runtime": {
+    "report": "validation/content-edge-nexus-rewards.json",
+    "grouped_checks": 31,
+    "unique_composed_actions": 200,
+    "native_payloads": 40,
+    "delivery_modes": 5,
+    "support_actions": 80,
+    "offensive_actions": 120,
+    "seeded_carrier_programs": 32768,
+    "generated_composed_actions_retained": 11691,
+    "all_200_reached": true,
+    "native_payload_state_checks": true,
+    "real_delivery_casts_and_wall_counterexamples": true,
+    "queues_drained": true,
+    "fixture_inside_one_forced_chunk": true
+  },
+  "languages": {
+    "en_us": {
+      "names": 200,
+      "descriptions": 200,
+      "legacy_values_preserved": true
+    },
+    "ru_ru": {
+      "names": 200,
+      "descriptions": 200,
+      "legacy_values_preserved": true
+    }
+  },
+  "world_and_ledger_saved": true,
+  "scope": [
+    "40 compound gameplay payloads combined with five delivery mechanics, not200 unrelated native primitives",
+    "active trigger integration, persistent registry IDs, translated short lore, quality metrics",
+    "loaded-only cooperative queries and delayed execution",
+    "native damage, actual-damage lifesteal, item identity conservation and projectile ownership"
+  ],
+  "limits": [
+    "utility remains a reference estimate",
+    "delayed work does not persist across restart",
+    "no new shader or client movement/anticheat verification claims",
+    "no remote deployment"
+  ]
+}

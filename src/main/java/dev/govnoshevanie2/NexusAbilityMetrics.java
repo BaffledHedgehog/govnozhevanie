@@ -174,6 +174,7 @@ final class NexusAbilityMetrics {
             default->p.power();
         };
         return switch(a.kind()) {
+            case ACTIVE_ACTION->NexusActiveActions.utility(a);
             case SOUND,PARTICLES,LOOK->0;
             case HEAL->trigger.equals("tick_full_health")&&e.target().mode()==Target.SELF?0:Math.min(20,power)/4;
             case DAMAGE,MAGIC_DAMAGE->power/4;
@@ -263,6 +264,7 @@ final class NexusAbilityMetrics {
     }
     static boolean possible(Effect e,String trigger,ItemStack stack){
         var k=e.action().kind();var f=e.target().filter();
+        if(k==Kind.ACTIVE_ACTION)return NexusActiveActions.isActiveTrigger(trigger)&&NexusActiveActionCatalog.find(e.action().registryId())!=null;
         if(k.living()&&(f==Filter.PROJECTILE||f==Filter.ITEM||f==Filter.VEHICLE))return false;
         if((k==Kind.REPAIR||k==Kind.DAMAGE_ITEM)&&!stack.isDamageableItem())return false;
         if(e.target().mode()==Target.SELF&&(k==Kind.PUSH||k==Kind.PULL||k==Kind.VORTEX))return false;
@@ -275,6 +277,7 @@ final class NexusAbilityMetrics {
         default->false;
     };}
     private static String channel(ActionSpec a){return switch(a.kind()){
+        case ACTIVE_ACTION->"active/"+a.registryId();
         case MOB_EFFECT->"potion/"+a.registryId();
         case SLOW_FALL->"potion/minecraft:slow_falling";case SHIELD->"potion/minecraft:resistance";
         case TOTEM->"potion/minecraft:absorption";case GLOW->"potion/minecraft:glowing";

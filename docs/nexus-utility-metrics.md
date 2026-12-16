@@ -26,7 +26,8 @@ use a ten-second reference encounter, with these explicit weights:
 | Mount/leash/farm interactions | Small contextual utility; anger and making an entity younger are not assumed universal benefits. |
 | Sounds, particles, looking | Zero gameplay utility. |
 
-The action switch is exhaustive over all 74 current kinds. Unknown future kinds
+The action switch covers 74 primitive actions plus the dispatcher for
+[200 composed active actions](nexus-active-actions.md). Unknown future kinds
 require a deliberate metric. This is a comparison model, not a simulator of every
 fight, economy, terrain or player's intent.
 
