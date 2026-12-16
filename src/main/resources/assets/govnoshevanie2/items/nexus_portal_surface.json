@@ -3,7 +3,11 @@
     "type": "minecraft:model",
     "model": "govnoshevanie2:item/nexus_portal_surface",
     "tints": [
-      {"type": "minecraft:constant", "value": 2069971}
+      {
+        "type": "minecraft:custom_model_data",
+        "index": 0,
+        "default": 3145728
+      }
     ]
   }
 }

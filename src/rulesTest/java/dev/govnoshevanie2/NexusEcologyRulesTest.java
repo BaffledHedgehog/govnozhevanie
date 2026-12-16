@@ -20,7 +20,7 @@ public final class NexusEcologyRulesTest {
             List<String> first = NexusEcologyRules.selectIds(seed * 7919L + 1, candidates);
             require(first.equals(NexusEcologyRules.selectIds(seed * 7919L + 1, candidates)),
                     "world variant subset changed on repeat");
-            require(first.size() >= 3 && first.size() <= 6, "world subset outside 3..6 variants");
+            require(first.size() >= 1 && first.size() <= 13, "world subset outside 1..N variants");
             require(first.stream().noneMatch(id -> id.equals("gv2:player_corpse") || id.startsWith("gv2:nexus_special_")),
                     "corpse/special slot included in base subset");
             reachable.addAll(first);
@@ -40,7 +40,15 @@ public final class NexusEcologyRulesTest {
         require(NexusEcologyRules.TICK_INTERVAL == 200 && NexusEcologyRules.MAX_SPAWNS_PER_INTERVAL == 2
                         && NexusEcologyRules.POSITION_ATTEMPTS == 8,
                 "spawn attempts are not bounded");
-        System.out.println("NexusEcologyRulesTest PASS: deterministic 3..6 subsets, all variants reachable, spawn caps enforced");
+        require(NexusEcologyRules.MAX_WORLD_MOBS==128&&NexusEcologyRules.MAX_LOCAL_MOBS==32,"loaded entity caps");
+        for(String forbidden:List.of("minecraft:player","gv2:player_corpse","minecraft:command_block_minecart","minecraft:mannequin","minecraft:item_display","minecraft:ominous_item_spawner"))
+            require(!NexusEntitySpawnRules.allowed(forbidden),"technical entity allowed: "+forbidden);
+        require(NexusEntitySpawnRules.cap("minecraft:spawner_minecart",false)==1,"spawner cart cap");
+        require(NexusEntitySpawnRules.lifetime("minecraft:arrow",false)>0&&NexusEntitySpawnRules.lifetime("minecraft:oak_boat",false)==0,"transient/persistent lifetimes");
+        require(NexusEntitySpawnRules.chance("minecraft:spawner_minecart",false)<NexusEntitySpawnRules.chance("minecraft:minecart",false),"spawner cart rarity");
+        require(NexusEntitySpawnRules.chance("minecraft:item_frame",false)<NexusEntitySpawnRules.chance("minecraft:oak_boat",false),"frames must be very rare");
+        require(NexusEntitySpawnRules.chance("minecraft:oak_chest_boat",false)<NexusEntitySpawnRules.chance("minecraft:oak_boat",false),"chest boats must be rarer");
+        System.out.println("NexusEcologyRulesTest PASS: deterministic 1..N subsets, all variants reachable, spawn caps enforced");
     }
 
     private static void require(boolean value, String message) {

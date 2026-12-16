@@ -1,9 +1,7 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
 
-#ifdef GLINT
 #include <minecraft:globals.glsl>
-#endif
 #include <minecraft:fog.glsl>
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:oit.glsl>
@@ -80,7 +78,8 @@ void main() {
     // The tiny reference quads transport lens geometry through the outline pass only.
     if (all(equal(laserParameters, ivec3(252, 253, 255)))
             && all(equal(ivec4(round(color * 255.0)), ivec4(255, 0, 0, 26)))) discard;
-    bool nexusPortalSurface = all(equal(laserParameters, ivec3(31, 149, 211)))
+    bool nexusPortalSurface = (all(equal(laserParameters, ivec3(31, 149, 211)))
+            || (laserParameters.r >= 32 && laserParameters.r <= 63))
         && all(equal(ivec4(round(color * 255.0)), ivec4(41, 197, 83, 239)));
     if (nexusPortalSurface) {
         #ifdef OIT_ALPHA_ONLY
@@ -102,8 +101,10 @@ void main() {
         vec2 screenAxis = edgeU.xy;
         if (dot(screenAxis, screenAxis) < 1e-8) screenAxis = vec2(edgeV.y, -edgeV.x);
         float cameraRoll = atan(screenAxis.y, screenAxis.x);
+        int anchorQuarter = laserParameters.r >= 32 && laserParameters.r <= 63
+            ? (((laserParameters.r-32)<<16) | (laserParameters.g<<8) | laserParameters.b) - 1048576 : 0;
         vec4 portalColor = nexus_portal(nexusPortalUv, cameraOrientation,
-            length(center), cameraRoll, nexusFocalScale);
+            length(center), cameraRoll, nexusFocalScale, anchorQuarter, GameTime*1200.0);
         portalColor = apply_fog(portalColor, sphericalVertexDistance, cylindricalVertexDistance,
             FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
         #ifdef OIT_ACCUMULATE

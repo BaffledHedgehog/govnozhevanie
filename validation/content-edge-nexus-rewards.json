@@ -1,14 +1,19 @@
 {
-  "status": "PASS",
-  "error": "",
   "checks": [
     "old compiled definitions repair only loot/entity/0..7, retain keys and native codec validity",
     "128 vanilla zombie controls and 5000 special-table rolls preserve original drops and unstackable artifact books across copy, split, template and save codec",
     "native summon path creates every Mob catalog variant except mannequin corpse; all 13 regular variants are reachable",
     "native loot codec and roll preserve the base item and create localized count-one action artifacts",
     "use and attack callbacks run restored programs, preserve PASS priority, and enforce cooldowns",
-    "legacy artifact refresh and native save roundtrip preserve names, enchantments, custom data, lore and stack count"
+    "legacy artifact refresh and native save roundtrip preserve names, enchantments, custom data, lore and stack count",
+    "96 unpublished native-codec catalogues cover all31 components, six value effects and seven level-value forms: 980 generated enchantments",
+    "fresh native enchantments have independent names/effect compositions and all three provider codecs: 13 enchants, 17 component families",
+    "per-item tail changes native enchantment levels; depth20 exceeds depth1; refresh preserves actual fractional quality",
+    "unusable log enchantments score zero, quality exceeds100 without a denominator, and native squared values survive level100000",
+    "old enchantment IDs/effects retained; v2 catalogue appended before registry sealing and saved native loot remains decodable"
   ],
-  "tested_mod_sha256": "c7239392a8db96f66f93c6cf20c4cbb2ca78cd4309357e446017b40d4dc2e19b",
+  "error": "",
+  "status": "PASS",
+  "tested_mod_sha256": "9b5e4a5e0d5e6d36269bde6291eac2b27d25e51c4d39f010c4f82d124bb0f01b",
   "world_and_ledger_saved": true
 }

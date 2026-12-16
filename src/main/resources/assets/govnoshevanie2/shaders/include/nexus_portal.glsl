@@ -1,4 +1,4 @@
-vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float cameraRoll, float focalScale) {
+vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float cameraRoll, float focalScale, int anchorQuarter, float seconds) {
     vec2 forwardOnPlane = cameraOrientation.xz;
     float planeForward = length(forwardOnPlane);
     float yawBias = 0.5 + 0.5 * (cameraOrientation.x * cameraOrientation.x
@@ -8,37 +8,47 @@ vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float c
 
     const float MIN_ZOOM = 240.0;
 #ifdef GL_ARB_gpu_shader_fp64
-    const float MAX_ZOOM = 100000.0;
-    const int MAX_ITERATIONS = 768;
+    const float MAX_ZOOM = 1000000000000.0;
+    const int MAX_ITERATIONS = 4096;
 #else
     // Keep pixel offsets above float precision while still showing fine spirals.
     const float MAX_ZOOM = 4096.0;
     const int MAX_ITERATIONS = 384;
 #endif
-    // Twenty smooth logarithmic zoom sweeps per camera turn. Screen-space roll
-    // stays well defined even when looking vertically down at the carrier.
-    float turnZoom = 0.5 + 0.5 * sin(cameraRoll * 20.0 + 0.35);
-    // Reserve distance's own logarithmic range, without clipping turn sweeps.
-    float zoomExponent = clamp(0.04 + 0.06 * angleControl + 0.28 * distanceControl
-        + 0.56 * turnZoom, 0.0, 0.94);
-    float viewZoom = MIN_ZOOM * pow(MAX_ZOOM / MIN_ZOOM, zoomExponent);
-    float zoom = clamp(viewZoom * pow(clamp(focalScale, 0.18, 8.0), 1.8), MIN_ZOOM * 0.25, MAX_ZOOM);
-    float zoomProgress = clamp(log(zoom / MIN_ZOOM) / log(MAX_ZOOM / MIN_ZOOM), 0.0, 1.0);
-    int iterationLimit = int(mix(96.0, float(MAX_ITERATIONS), sqrt(zoomProgress)));
+    // The server anchor supplies only whole quarter turns. Recover the live
+    // sub-turn from this frame, so networking cannot introduce zoom stair steps.
+    float liveYaw = abs(cameraOrientation.y) > 0.1
+        ? atan(-sin(cameraRoll) / cameraOrientation.y, -cos(cameraRoll))
+        : atan(-cameraOrientation.x, cameraOrientation.z);
+    float localAnchor = float(anchorQuarter & 3) * 1.57079632679;
+    float relativeYaw = atan(sin(liveYaw-localAnchor), cos(liveYaw-localAnchor));
+    float continuousYaw = float(anchorQuarter) * 1.57079632679 + relativeYaw;
+    // Compress into this GPU precision's actual range before exponentiation.
+    // Independent turns keep their direction without a clamp plateau or wrap.
+    // At far distance/FOV 1, yaw zero starts at 20% of the logarithmic range.
+    float zoomControl = 0.25 * continuousYaw - 1.37638192047
+        + 0.35 * distanceControl + 0.02 * angleControl
+        + 0.35 * log(clamp(focalScale,0.18,8.0));
+    float zoomFraction = 0.5 + atan(zoomControl) / 3.14159265359;
+    float logarithmicZoom = mix(log(MIN_ZOOM), log(MAX_ZOOM), zoomFraction);
+    float zoom = exp(logarithmicZoom);
+    int iterationLimit = int(clamp(128.0 + 96.0*log2(zoom/MIN_ZOOM),128.0,float(MAX_ITERATIONS)));
 
-    float yaw = planeForward > 0.00001 ? atan(forwardOnPlane.x, forwardOnPlane.y) : 0.0;
-    float rotation = (cameraRoll * 5.0 + yaw
-        + (2.5 * distanceControl + 1.8 * angleControl) * sin(yaw)
-        + 1.2 * cameraOrientation.y + 0.35 * cameraOrientation.x) / 3.0;
+    float rotation = continuousYaw * 2.0
+        + ((2.5 * distanceControl + 1.8 * angleControl) * sin(liveYaw)
+        + 1.2 * cameraOrientation.y + 0.35 * cameraOrientation.x) / 3.0
+        + seconds * 0.0104719755;
     vec2 screen = (uv - 0.5) * vec2(1.6, 1.2) / zoom;
     float cs = cos(rotation), sn = sin(rotation);
     vec2 rotated = vec2(cs * screen.x - sn * screen.y, sn * screen.x + cs * screen.y);
     float panScale = 0.02 + 0.025 * distanceControl + 0.015 * angleControl;
-    vec2 pan = forwardOnPlane * panScale * vec2(1.6, 1.2) / zoom;
+    vec2 pan = (forwardOnPlane * panScale * vec2(1.6, 1.2)
+        + 0.025*vec2(sin(seconds*0.0523598776),cos(seconds*0.0418879020))) / zoom;
 
     float iteration = 0.0;
     bool escaped = false;
     float magnitude2 = 1.0001;
+    float orbitTrap = 1000.0;
 #ifdef GL_ARB_gpu_shader_fp64
     // Keep the vetted Seahorse Valley target in double precision. Only the
     // small view offsets vary with orientation, distance and FOV.
@@ -55,6 +65,7 @@ vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float c
         }
         if (i >= iterationLimit) break;
         z = dvec2(z.x * z.x - z.y * z.y, 2.0lf * z.x * z.y) + c;
+        if (i > 8) orbitTrap = min(orbitTrap, float(abs(z.x + 0.13lf) + 0.5lf*abs(z.x*z.y)));
         iteration = float(i + 1);
     }
 #else
@@ -70,17 +81,20 @@ vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float c
         }
         if (i >= iterationLimit) break;
         z = vec2(z.x * z.x - z.y * z.y, 2.0 * z.x * z.y) + c;
+        if (i > 8) orbitTrap = min(orbitTrap, abs(z.x + 0.13) + 0.5*abs(z.x*z.y));
         iteration = float(i + 1);
     }
 #endif
 
     vec3 rgb;
     if (!escaped) {
-        float interiorGlow = 0.5 + 0.5 * cos(6.2831853 * (uv.x * 0.08 + uv.y * 0.05));
-        rgb = vec3(0.008 + 0.009 * interiorGlow);
+        // Orbit-trap shading also resolves the interior's actual iterated
+        // geometry, instead of leaving most of a deep zoom a flat black patch.
+        float orbitBand = log2(max(orbitTrap, 0.0000001));
+        rgb = vec3(0.14 + 0.62 * (0.5 + 0.5*cos(3.0*orbitBand + seconds*0.0523598776)));
     } else {
         float smoothIteration = iteration + 1.0 - log2(max(1.0, log2(max(magnitude2, 1.0001))));
-        float band = smoothIteration * 0.009;
+        float band = smoothIteration * 0.009 + seconds/120.0;
         rgb = vec3(0.5 + 0.5 * cos(6.2831853 * band));
         rgb *= 0.2 + 0.8 * smoothstep(0.0, 8.0, iteration);
     }

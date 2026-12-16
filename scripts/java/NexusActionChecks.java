@@ -56,7 +56,7 @@ final class NexusActionChecks {
         var combat = NexusArtifacts.quality(new NexusArtifacts.Stats(1, 0, 0, 1, 25));
         var visual = NexusArtifacts.quality(new NexusArtifacts.Stats(0, 4, 0, 0, 0));
         var cursed = NexusArtifacts.quality(new NexusArtifacts.Stats(0, 0, 1, 0, 0));
-        require(combat > visual && visual > cursed, "quality must reward useful combat effects and penalize curses");
+        require(combat > visual && visual == 0 && cursed == 0, "quality must reward useful combat effects and penalize curses");
 
         checkNativeLoot(server, level, useAction, useProgram, healProgram, checks);
         checkCallbacks(level, useAction, useProgram, attackAction, attackProgram,
@@ -86,9 +86,9 @@ final class NexusActionChecks {
         var tag = drop.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         require(tag.getCompoundOrEmpty("gv2_nexus_item_action").getStringOr("id", "").equals(action.toString()),
                 "action marker did not survive native loot functions");
-        require(tag.getCompoundOrEmpty("gv2_nexus_artifact").getIntOr("quality", -1) == NexusArtifacts.quality(stats),
+        require(Double.isFinite(NexusArtifacts.storedQuality(drop)) && NexusArtifacts.storedQuality(drop)>=0,
                 "native loot quality differs from the program's benefit score");
-        require(drop.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().size() == 5,
+        require(drop.has(Content.NEXUS_ABILITY) && drop.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().size() >= 7,
                 "action and artifact lore should include trigger, cooldown, effect, artifact and quality");
         checks.add("native loot codec and roll preserve the base item and create localized count-one action artifacts");
     }

@@ -1,56 +1,81 @@
 # Legacy random-dimension generator audit
 
-## Scope
+## Scope and evidence
 
-Read-only comparison of the authorized 26.2 datapack's generator README and
-the relevant generator modules against the current Nexus compiler, domains,
-and enchantment program code. No generated world or full datapack output was
-inspected. The legacy README describes generator intent; module references
-below identify the corresponding emitters. This is a feature gap inventory,
-not a claim that the current Nexus generator is a full port.
+This compares the authorized 26.2 datapack generator with the current Java Nexus
+implementation. The earlier bounded audit read the generator README and relevant
+ranges of `gen_enchantments.py`, `gen_item_modifiers.py`, `gen_advancements.py`
+and their dimension-writer call sites. It did not inspect full generated worlds
+or ingest the whole datapack. The legacy root was:
 
-Legacy source: `C:/Users/yarik_temp/AppData/Roaming/FreesmLauncher/instances/26.2/minecraft/saves/datapuk/datapacks/random_dim/`.
+`C:/Users/yarik_temp/AppData/Roaming/FreesmLauncher/instances/26.2/minecraft/saves/datapuk/datapacks/random_dim/`
 
-| Area | Status | Evidence and concrete difference |
+The table is updated for fresh native enchantments, typed abilities, expanded
+entity factories and generated special-mob passenger graphs. A comparable
+feature does not imply a source-level port or full behavior parity.
+
+| Area | Current status | Concrete coverage and remaining difference |
 |---|---|---|
-| Dimension geometry and density | Partial | Legacy README lines 12, 16–20 describes open/cavern/void geometry, broad minY/height variation, recursive random density trees, and biome-cluster terrain. Current `NexusCompiler.generate()` builds bounded noise/gradient shapes, while saved native terrain and atlas codecs are selected at `NexusCompiler.java:46–68, 175–220`; profiles retain a small geometry/terrain family set (`NexusProfile.java:22–45`). This gives distinct worlds but not the old arbitrary density-tree generator. |
-| Per-biome surfaces, features, and carvers | Partial | Legacy README lines 18–22 promises individual biome surface profiles and disjoint feature/carver pools. Current `NexusCompiler.java:124–174, 221–240` clones native biome and placed-feature prototypes and varies supported fields; `NexusDomains.java:18–28, 79–80` creates a small random carver pool and selects from it per biome. No equivalent old 50-feature authoring pool or full per-biome exclusive allocation is present in these sources. |
-| Structures and jigsaw rooms | Partial | Legacy README lines 23, 30 includes a broad structure pool and multi-piece jigsaw rooms. Current `NexusCompiler.structures()` clones native structure prototypes (`NexusCompiler.java:256–280`), and `NexusTemplates.generate()` creates procedural rooms and jigsaw data (`NexusTemplates.java:18–54`). The custom rooms are present; the legacy pack's broad authored template/pool library is not represented by these current generators. |
-| Loot contents and item components | Partial | Legacy README line 24 describes per-container/entity tables, many loot functions, conditions, and extensive component mutation. Current Nexus loot retains ordinary vanilla mob drops, gives only the one or two seed-selected special species a bounded resource pool, and adds count-one artifact books with stored enchantments, marker, localized lore and utility-based quality. Native action loot and saved reward migration are also covered by `nexus-rewards` checks. The old broad predicate-linked modifier system and component-randomization framework are not reproduced. |
-| Enchantment definitions | Partial | Legacy README line 28 describes randomly authored enchantments across all native effect component types and providers. `gen_enchantments.py:4241–4371` builds those enchantments; `NexusDomains.enchants()` instead clones a vanilla enchantment, adjusts a few fields, and adds a custom program to `post_attack` for some variants (`NexusDomains.java:30–51`). Cloned vanilla effects remain available, but this is a narrower generation model. |
-| Custom enchantment and item actions | Partial | Legacy `gen_enchantments.py:1153, 4032–4108, 4371` emits `run_function` effects and matching command functions, with predicate/item-modifier helpers; `generate_dimension.py:6122–6125` writes those functions. Current `NexusPrograms` dispatches saved IDs to Java through bounded operations. Enchantment effects remain a subset of the legacy function/context/predicate system. Separate saved item-action programs now support right-click and attack, native block-interaction priority, and saved cooldown groups; these use the Java action dispatcher rather than generated functions. The bounded legacy sources do not show a separate generic item-use action system. |
-| Predicates and item modifiers | Absent from current Nexus generation | Legacy README line 29 and `gen_item_modifiers.py:195–630, 762` generate predicates and composed loot item modifiers. The current Nexus generation path has no corresponding registry definitions in `NexusCompiler` or `NexusDomains`; basic native loot functions in `NexusDomains.loot()` do not replace that framework. |
-| Advancement-driven goals and teleport rewards | Partial | Legacy README line 31 describes three generated advancements per dimension, hidden multi-condition goals, and function rewards that teleport and grant effects/rewards; `gen_advancements.py:4978` is the generator entry point and `generate_dimension.py:6095–6125` writes advancement/reward functions. Current Nexus routes and portal travel are implemented in `NexusWorlds`, but do not generate that per-world goal/reward tree. This patch adds one global first-entry discovery under the Nexus Key catalog branch; it is not a recreation of those per-dimension goals. |
-| Dimension time/environment | Partial | Legacy README lines 13–14, 32 describes broad randomization of dimension attributes and custom timelines. Current `NexusCompiler.generate()` clones overworld timelines and modifies a selected dimension-type prototype (`NexusCompiler.java:102–116, 243–254`). It retains native time tracks but does not reproduce the legacy all-attribute generator. |
-| Trial spawners and vault configs | Absent from current Nexus generation | Legacy README line 27 describes generated normal/ominous trial-spawner and vault configurations. There are no trial-spawner or vault registry emitters in the bounded current Nexus sources (`NexusCompiler`, `NexusDomains`, `NexusTemplates`). |
-| Spawn ecology | Partial | Legacy README line 35 specifies strict spawn-placement whitelists, caps/costs, per-biome species assignment, and spawnable-block tag merging. Current `NexusDomains.ecology()` defines native spawn data, while `NexusEcology` also admits registered custom Mob variants through bounded spawning in already-loaded areas. Every Nexus world selects one or two special vanilla species from a limited pool; ordinary mob drops remain vanilla and only those species use the special resource pool. This is not the legacy per-biome cost and tag-merge system. |
+| Dimension geometry and density | Partial, independently implemented | `NexusProfile`, `NexusCompiler`, terrain density and atlas helpers produce persistent varied geometry, volumetric fields and layers. This is not a reproduction of every legacy recursive density-tree choice or distribution. |
+| Biome surfaces, features and carvers | Partial | Native biome/placed-feature prototypes, procedural surfaces, bounded carver pools and per-biome choices are present. Cave column frequencies and material palettes vary. The legacy authored feature library and every exclusive per-biome allocation rule are not all recreated. |
+| Structures and jigsaw rooms | Partial | Native structure prototypes and procedural room/jigsaw definitions are generated. The complete legacy authored template and pool collection is not imported. |
+| Loot and item components | Expanded native implementation | Actual loot rolls generate count-one artifacts, compatible enchantment levels, typed abilities and capability-checked native component changes. Container objects can retain unopened native chest tables. This is not the old generic predicate-linked loot modifier authoring framework. |
+| Enchantments | Fresh native generator implemented | `NexusEnchantmentGenerator` composes all 31 native effect component families, six value effects, seven level-based value forms and three provider types. Equipment profiles, native conditions, names and effect compositions are fresh. Vanilla entries supply compatible discovery tags. Existing saved enchantments retain their original definitions. |
+| Custom item/mob actions | New typed Java implementation, not a full command port | `NexusAbility` has 149 event names, 54 action kinds, ten positions, six target modes, filters, conditions and parameters. Contextual event variants share native hooks; they are not 149 independent hooks. Older bounded `NexusPrograms` and right-click/attack `NexusItemActions` remain functional. Arbitrary legacy commands/functions, selectors and every legacy function combination are not interpreted. |
+| Predicates and item modifiers | Partial replacement of useful behavior | Typed activation conditions, native enchantment requirements and item component mutation now cover practical portions of these features. There is still no general legacy predicate/item-modifier registry generator or arbitrary composed command-function framework. |
+| Advancement goals and teleport rewards | Partial | Persistent routes/portals and the global `recipe_catalog/nexus_first_entry` milestone exist. The legacy per-dimension hidden multi-condition goal tree and its generated function rewards are not reproduced. |
+| Time and environment | Partial | Native world clocks, copied timeline definitions, environment/dimension variation and typed clock/weather actions are present. This does not claim generation of every legacy environment attribute/timeline combination. |
+| Spawners | Normal block/cart opt-in implemented; trial/vault framework absent | Generated randomized World Decay block spawners and spawner minecarts use the shared all-entity factory, saved settings, broad light rules and loaded population caps. Ordinary unedited spawners remain native. No equivalent generic normal/ominous trial-spawner and vault configuration generator is emitted. |
+| Ecology | Expanded implementation with different rules | A stable per-world subset can include native mobs, supported objects/projectiles and registered variants, with explicit technical exclusions. Native Mob classification includes villagers/golems. User-selected distance, cap, lifetime and loaded-only rules are implemented. The old strict per-biome spawn-cost/whitelist/tag-merging system is not reproduced wholesale. |
+| Special mobs and riders | Generated implementation | One or two distinct seed-selected special species retain the limited resource-loot policy. Special roots and generated riders receive persistent typed programs, compatible gear and attribute/property variation. Nested native rider graphs share an eight-entity/six-generated-level bound and population/collision checks. This does not generate arbitrary AI or every possible NBT field. |
 
-## Changes after this audit
+## What the typed pipeline changes
 
-`NexusRewardDefinitions` now saves three to five native item-action programs per
-world. `NexusItemActions` binds them to right-click or attack, keeps native block
-interaction priority, and uses saved cooldown groups. These are a new Java
-implementation of the requested item actions, using the existing bounded
-`NexusPrograms` operations rather than a command/function interpreter.
+The early implementation copied and retitled vanilla enchantments and had only a
+small bounded action vocabulary. Fresh enchantment definitions now compose
+native effect trees. New per-item/per-mob typed programs add independently drawn
+actions, positions, targets, conditions and native registry choices. Item
+components are changed only where the original item supports the capability.
+They do not require a separate global registry entry for every generated item.
 
-Generated enchanted rewards and action items receive Artifact lore, utility-based
-quality and count-one loot functions. Ordinary mob drops are retained; only one
-or two seed-selected special species use the world's limited resource pool.
-`NexusEcology` admits registered custom Mob variants with bounded loaded-only
-spawning. Atlas v3 replaces extruded cave sheets with volumetric fields and
-removes height-domain water sheets while retaining bounded local fluid basins.
-Custom sky materials have verified vanilla and Sodium paths; Voxy's built-in
-LOD shader loader reads classpath assets, so a normal resource pack cannot
-override those shaders. The broader legacy gaps listed above remain explicit;
-this patch does not claim complete parity with that generator.
+The compositional space is much larger than a list of hard-coded powers, but no
+claim is made that every combination has been individually exercised, that
+149 event names mean 149 engine hooks, or that all old Python emitters have been
+ported. The source schema and execution bounds are documented in
+[Generated abilities](nexus-generated-abilities.md) and
+[Trigger catalogue](nexus-ability-triggers.md).
 
-## First-entry advancement hook
+## Persistence and quality
 
-The new catalog advancement is `recipe_catalog/nexus_first_entry`, parented to
-`recipe_catalog/nexus_key`. It uses an impossible criterion because the
-dynamic Nexus dimension IDs cannot be expressed as a static JSON changed-
-dimension condition. `NexusAdvancements.awardFirstEntry(player)` checks that
-the player's level is already a Nexus and awards only while the advancement is
-incomplete. Call it immediately after a successful teleport in
-`NexusWorlds.teleportAt`; that is the actual-entry boundary. English and Russian
-titles/descriptions are in the mod language files, without placeholders.
+Quality is a nonnegative fractional utility estimate, not a 0?100 percentage or
+an absolute power ranking. Every actual artifact loot roll samples a nominal
+budget using the depth-dependent distribution; integer steps, available effects
+and native action bounds can change the final displayed value. Names, colors,
+sounds and particles do not increase that value. See
+[Artifact quality](nexus-artifact-quality.md).
+
+Old found items keep their original native enchantment IDs/effects and unrelated
+fields. Legacy worlds receive an appended `v2/` enchantment catalogue once;
+unopened loot redirects to it, and the resulting definitions are persisted.
+Previously opened inventories and terrain are not rewritten. Existing legacy
+item-action programs are retained alongside the new data component pipeline.
+
+Ordinary native drops are retained. The selected special species alone use the
+world's limited resource pool; expanded ecology does not turn every native
+species into a special resource mob. Persistent mob programs are saved in native
+entity attachments and restored with the entity, including riders.
+
+## Remaining limits and verification
+
+Unimplemented legacy areas remain the general predicate/modifier command
+framework, per-dimension generated goal trees, trial/vault config generation,
+the complete authored structure/feature library, arbitrary AI and all native NBT
+fields. Their absence is a feature gap, not an instruction to run old datapack
+commands inside the mod.
+
+Work is bounded by loaded populations, candidate/target caps, structural action
+counts, paced passives, transient expiry and passenger graph limits. Numeric
+quality has no configured tier ceiling, while native number representations and
+individual mechanics retain their own limits. Runtime/client success must be
+reported from the actual current validation run; documentation of a probe or a
+passing compilation is not itself a claim that gameplay verification passed.

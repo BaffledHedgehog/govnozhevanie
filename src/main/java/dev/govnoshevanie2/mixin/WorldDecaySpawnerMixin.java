@@ -23,6 +23,7 @@ public final class WorldDecaySpawnerMixin {
         @Unique private boolean gv2$checked,gv2$unrestricted;
         @Shadow private WeightedList<SpawnData> spawnPotentials;
         @Shadow private Entity displayEntity;
+        @Shadow private SpawnData nextSpawnData;
         @Shadow protected abstract void setNextSpawnData(Level level,BlockPos pos,SpawnData data);
 
         @Inject(method="serverTick",at=@At("HEAD"))
@@ -32,19 +33,22 @@ public final class WorldDecaySpawnerMixin {
             double chance=WorldDecayRules.spawnerProbability(WorldDecay.distance(level,pos.getX(),pos.getZ()));
             long hash=WorldDecayRules.mix(level.getSeed() ^ pos.asLong());
             if((hash>>>11)*0x1.0p-53>=chance)return;
-            var types=WorldDecaySpawners.mobTypes(level);
-            var selected=types.get((int)Long.remainderUnsigned(WorldDecayRules.mix(hash),types.size()));
-            var entity=new CompoundTag();entity.putString("id",BuiltInRegistries.ENTITY_TYPE.getKey(selected).toString());
-            var light=new InclusiveRange<Integer>(0,15);
-            var data=new SpawnData(entity,Optional.of(new SpawnData.CustomSpawnRules(light,light)),Optional.empty());
-            spawnPotentials=WeightedList.of(data);setNextSpawnData(level,pos,data);displayEntity=null;gv2$unrestricted=true;
+            NexusEntitySpawning.configureSpawner(level,(BaseSpawner)(Object)this,
+                    NexusEntitySpawning.profile(level,hash),net.minecraft.world.phys.Vec3.atCenterOf(pos));
+            gv2$unrestricted=true;
             var block=level.getBlockEntity(pos);if(block!=null)block.setChanged();
             var state=level.getBlockState(pos);level.sendBlockUpdated(pos,state,state,2);
         }
         @WrapOperation(method="serverTick",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/Mob;checkSpawnObstruction(Lnet/minecraft/world/level/LevelReader;)Z"))
         private boolean gv2$environment(Mob mob,LevelReader level,Operation<Boolean> original){return gv2$unrestricted || original.call(mob,level);}
         @Inject(method="load",at=@At("TAIL"))
-        private void gv2$load(Level level,BlockPos pos,ValueInput input,CallbackInfo ci){gv2$checked=input.getBooleanOr("gv2_decay_checked",false);gv2$unrestricted=input.getBooleanOr("gv2_decay_unrestricted",false);}
+        private void gv2$load(Level level,BlockPos pos,ValueInput input,CallbackInfo ci){
+            gv2$checked=input.getBooleanOr("gv2_decay_checked",false);gv2$unrestricted=input.getBooleanOr("gv2_decay_unrestricted",false);
+            if(gv2$unrestricted&&level instanceof ServerLevel server&&nextSpawnData!=null&&!nextSpawnData.getEntityToSpawn().contains(NexusEntitySpawning.SPAWNER_TYPE)){
+                long seed=WorldDecayRules.mix(server.getSeed()^pos.asLong());
+                NexusEntitySpawning.configureSpawner(server,(BaseSpawner)(Object)this,NexusEntitySpawning.profile(server,seed),net.minecraft.world.phys.Vec3.atCenterOf(pos));
+            }
+        }
         @Inject(method="save",at=@At("TAIL"))
         private void gv2$save(ValueOutput output,CallbackInfo ci){output.putBoolean("gv2_decay_checked",gv2$checked);output.putBoolean("gv2_decay_unrestricted",gv2$unrestricted);}
     }

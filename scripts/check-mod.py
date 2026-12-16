@@ -1111,7 +1111,10 @@ def main() -> int:
                         errors.append(f"Registered block item lacks an inventory model definition: {block_item}")
             if re.search(r"java\.lang\.reflect|Class\.forName\s*\(|getDeclared(?:Field|Method)", text):
                 errors.append(f"Forbidden reflection: {source.relative_to(ROOT)}")
-            for key in re.findall(r'Component\.translatable\("([^"]+)"', text):
+            for match in re.finditer(r'Component\.translatable\("([^"]+)"(\s*\+)?', text):
+                key = match.group(1)
+                if match.group(2) and key.endswith('.') and any(name.startswith(key) for name in languages['en_us']):
+                    continue
                 if key.startswith(("govnoshevanie2.", "entity.govnoshevanie2.", "item.govnoshevanie2.", "block.govnoshevanie2.")) and key not in languages["en_us"]:
                     errors.append(f"Missing translation: {key}")
         hosts_path = "data/govnoshevanie2/tags/block/serenotenous_ore_hosts.json"

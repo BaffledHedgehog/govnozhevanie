@@ -33,6 +33,10 @@ import java.util.Set;
 
 /** Register new daily content here; all visual/network conversion stays in reusable types. */
 public final class Content {
+    public static final net.minecraft.core.component.DataComponentType<NexusAbility> NEXUS_ABILITY =
+            component("nexus_ability", NexusAbility.CODEC);
+    public static final com.mojang.serialization.MapCodec<NexusArtifactLootFunction> NEXUS_ARTIFACT_FUNCTION =
+            lootFunction("nexus_artifact", NexusArtifactLootFunction.CODEC);
     public static final ResourceKey<net.minecraft.world.item.enchantment.Enchantment> MAGIC_PROTECTION =
             ResourceKey.create(Registries.ENCHANTMENT, Govnoshevanie2.id("magic_protection"));
     public static final ResourceKey<net.minecraft.world.item.enchantment.Enchantment> MACHINEGUN =
@@ -56,7 +60,7 @@ public final class Content {
     public static final Item ETERNAL_SOURCE = material("eternal_source");
     public static final Item NEXUS_KEY = item("nexus_key", NexusKeyItem::new);
     public static final Item NEXUS_KEY_INSERTED = simpleItem("nexus_key_inserted");
-    public static final Item NEXUS_PORTAL_SURFACE = simpleItem("nexus_portal_surface");
+    public static final Item NEXUS_PORTAL_SURFACE = item("nexus_portal_surface",NexusPortalMaterialItem::new);
     public static final Block NEXUS_PORTAL_FRAME = block("nexus_portal_frame", Blocks.END_PORTAL_FRAME, NexusPortalFrameBlock::new);
     public static final Item BEDROCK_CHOCOLATE = item("bedrock_chocolate", p -> new BedrockChocolateItem(
             withDescriptions(p.stacksTo(64), "item.govnoshevanie2.bedrock_chocolate.description",
@@ -435,6 +439,11 @@ public final class Content {
     public static Item item(String name, Function<Item.Properties, Item> factory) {
         var id = Govnoshevanie2.id(name);
         return Registry.register(BuiltInRegistries.ITEM, id, factory.apply(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
+    }
+    public static <T extends net.minecraft.world.level.storage.loot.functions.LootItemFunction>
+            com.mojang.serialization.MapCodec<T> lootFunction(String name,com.mojang.serialization.MapCodec<T> codec) {
+        Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,Govnoshevanie2.id(name),codec);
+        return codec;
     }
     public static Block block(String name, Function<BlockBehaviour.Properties, Block> factory) {
         return block(name, Blocks.IRON_ORE, factory);

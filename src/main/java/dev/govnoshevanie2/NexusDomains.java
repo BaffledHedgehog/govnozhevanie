@@ -4,7 +4,6 @@ import com.google.gson.*;
 import net.minecraft.core.registries.*;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.entity.*;
 import java.util.*;
 import static dev.govnoshevanie2.NexusJson.*;
@@ -25,31 +24,9 @@ final class NexusDomains {
                 if(j.has(key))j.add(key,object("type","minecraft:uniform","min_inclusive",.3,"max_exclusive",r.nextDouble(1.5,4)));
             var id=p.key("carver/"+i);c.add(Registries.CARVER,WorldCarver.DIRECT_CODEC,id,j);carvers.add(id.toString());
         }
-        enchants();c.sealEnchantments();NexusRewardDefinitions.generate(c,p);loot();
+        enchants();c.sealEnchantments();NexusEnchantmentGenerator.providers(c,p,enchantments);NexusRewardDefinitions.generate(c,p);loot();
     }
-    void enchants(){
-        var r=random(0x454e4348414e54L);var source=c.vanilla(Registries.ENCHANTMENT);
-        int count=heavy(r,5,5,35);
-        for(int i=0;i<count;i++){
-            var original=source.get(r.nextInt(source.size()));
-            var j=encode(Enchantment.DIRECT_CODEC,original.value(),c.access()).getAsJsonObject();
-            var title=j.get("description").deepCopy();
-            j.add("description",object("translate","enchantment.govnoshevanie2.nexus","with",array(i+1,title)));
-            j.addProperty("max_level",r.nextInt(1,11));j.addProperty("weight",r.nextInt(1,11));
-            // Generated variants can coexist with the original while retaining native equipment slots/effects.
-            j.remove("exclusive_set");
-            if(r.nextBoolean()){
-                var operations=new JsonArray();String[] programs={"blink","vortex","shove","heal","poison","slow","weakness","flash","glow","self_buff","totem","fire","extinguish","lightning","fangs","xp","harvest","webbreak","thaw","frostpath","echo","rain","dome","aura","rings","crosses","stars","downspiral","shards","firework","cloud"};
-                for(int op=0;op<r.nextInt(1,4);op++)operations.add(object("kind",programs[r.nextInt(programs.length)],"power",r.nextDouble(1,12),"duration",r.nextInt(20,201)));
-                var effects=j.has("effects")?j.getAsJsonObject("effects"):object();var attacks=effects.has("minecraft:post_attack")?effects.getAsJsonArray("minecraft:post_attack"):new JsonArray();
-                var program=p.key("program/"+i);c.program(program,object("chance",.25,"operations",operations));
-                attacks.add(object("enchanted","attacker","affected","victim","effect",object("type","minecraft:run_function","function",program.toString())));
-                effects.add("minecraft:post_attack",attacks);
-                j.add("effects",effects);
-            }
-            var id=p.key("enchantment/"+i);c.enchantment(id,j,original.key().identifier());enchantments.add(id.toString());
-        }
-    }
+    void enchants(){NexusEnchantmentGenerator.generate(c,p,enchantments);}
     void loot(){
         var r=random(0x4c4f4f545441424cL);
         var items=BuiltInRegistries.ITEM.stream().filter(item->!item.getDefaultInstance().isEmpty()&&BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("minecraft")).toList();
@@ -60,7 +37,14 @@ final class NexusDomains {
             for(int e=0;e<n;e++){
                 var item=items.get(r.nextInt(items.size()));var entry=object("type","minecraft:item","name",BuiltInRegistries.ITEM.getKey(item).toString(),"weight",r.nextInt(1,21));
                 var modifiers=new JsonArray();modifiers.add(object("type","minecraft:set_count","count",object("type","minecraft:uniform","min",1,"max",Math.min(item.getDefaultInstance().getMaxStackSize(),r.nextInt(1,17)))));
-                if(r.nextDouble()<.35){var values=object();values.addProperty(enchantments.get(r.nextInt(enchantments.size())),r.nextInt(1,11));modifiers.add(object("type","minecraft:set_enchantments","enchantments",values));}
+                if(r.nextDouble()<.35){
+                    var values=object();String enchantment=enchantments.get(r.nextInt(enchantments.size()));
+                    var nativeEnchantment=c.access().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT,net.minecraft.resources.Identifier.parse(enchantment))).value();
+                    var supported=nativeEnchantment.getSupportedItems().stream().filter(h->!h.value().getDefaultInstance().isEmpty()).toList();
+                    if(r.nextDouble()<.25||supported.isEmpty())entry.addProperty("name","minecraft:enchanted_book");
+                    else entry.addProperty("name",BuiltInRegistries.ITEM.getKey(supported.get(r.nextInt(supported.size())).value()).toString());
+                    values.addProperty(enchantment,1);modifiers.add(object("type","minecraft:set_enchantments","enchantments",values));
+                }
                 entry.add("modifier",object("type","minecraft:sequence","functions",modifiers));entries.add(entry);
             }
             // Preserve full native loot functions/components as well as procedural items.

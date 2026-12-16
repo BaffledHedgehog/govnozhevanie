@@ -65,6 +65,7 @@ public final class NexusRewardsProbe implements ModInitializer {
                 checkLoot(server, checks);
                 checkSummons(server.overworld(), checks);
                 NexusActionChecks.run(server, checks);
+                NexusArtifactChecks.run(server, checks);
             } catch (Throwable failure) {
                 error = failure.toString();
                 failure.printStackTrace();
@@ -175,17 +176,16 @@ public final class NexusRewardsProbe implements ModInitializer {
                             "set_enchantments did not put enchantment on stored_enchantments");
                     var marker = drop.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, CustomData.EMPTY)
                             .copyTag().getCompoundOrEmpty("gv2_nexus_artifact");
-                    int quality = marker.getIntOr("quality", -1);
+                    double quality = marker.getDoubleOr("quality", -1);
                     var stored = drop.getOrDefault(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS,
                             net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
                     var enchantment = stored.keySet().iterator().next();
                     int levelForQuality = stored.getLevel(enchantment);
                     String enchantmentId = enchantment.unwrapKey().orElseThrow().identifier().toString();
-                    int expectedQuality = NexusArtifacts.quality(
-                            NexusArtifacts.forEnchantment(compiled.definitions(), enchantmentId, levelForQuality));
-                    require(quality == expectedQuality, "artifact quality does not reflect generated enchantment benefits");
+                    double expectedQuality = NexusArtifactQuality.qualityFromUtility(NexusArtifacts.utility(drop,server,0));
+                    require(Math.abs(quality - expectedQuality)<1e-8, "artifact quality does not reflect generated enchantment benefits");
                     var lore = drop.getOrDefault(net.minecraft.core.component.DataComponents.LORE, ItemLore.EMPTY).lines();
-                    require(lore.size() == 2, "artifact should append only Artifact and quality lore lines");
+                    require(lore.size() >= 4 && drop.has(Content.NEXUS_ABILITY), "artifact must include its trigger/effect, Artifact and quality lore");
                 } else {
                     resources++;
                     require(allowed.contains(drop.getItem()), "special table dropped outside resource whitelist: " + drop);
@@ -241,7 +241,7 @@ public final class NexusRewardsProbe implements ModInitializer {
         Set<String> seen = new HashSet<>();
         for (long seed = 0; seed < 2048; seed++) {
             var selected = NexusEcologyRules.selectIds(seed, baseIds);
-            require(selected.size() >= 3 && selected.size() <= 6, "native catalog subset outside 3..6");
+            require(!selected.isEmpty() && selected.size() <= baseIds.size(), "native catalog subset outside 1..N");
             seen.addAll(selected);
             boolean slotTwo = NexusEcologyRules.slotAvailable(seed, 2);
             require(NexusSpecialMobRules.summonSpeciesIndex(seed, 2) >= 0,

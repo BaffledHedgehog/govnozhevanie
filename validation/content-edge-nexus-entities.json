@@ -1,0 +1,26 @@
+{
+  "forced_chunks": 9,
+  "error": "",
+  "checks": [
+    "fixture: nine spawn-area chunks explicitly loaded; bounded high air patch and support platform captured for restoration",
+    "ecology: native Mob classification, all-entity catalog, exclusions, unadded factory, opt-in spawner NBT",
+    "Feature materials: 1096 default states, including liquids, gravity, stairs, rail, torch and TNT; no block entities",
+    "Physical objects: 38 native factories, all 22 boats, unopened loot, fixed TNT/orbs, model states, anchored artifact frames and load-free native stronghold eye targets",
+    "projectiles: {\"unreachable_ballistic_fallbacks\":25,\"unreachable_bottle_closest_miss\":1.5661376481729756,\"native_projectile_motion_checks\":15,\"angled_rocket_velocity\":true,\"moving_ballistic_interceptions\":24,\"projectile_child_context_isolation\":true}",
+    "abilities: 4096 compatible typed programs, weighted 1..10 effects, 48+ native families, codec round trips",
+    "abilities crowd: nearest of 81 native mobs is selected after filtering with bounded retained targets",
+    "abilities runtime: healing, cooldown, credited magic damage, projectile direction/owner, native mob attachment round trip",
+    "cave forms: all 100 native placements have distinct masks, retain local andesite/tuff, exact bounds and unchanged neighboring border; 14532 mask cells and 616 enclosed water/lava cells",
+    "cave preflight: cramped space, missing support, block entities, unsafe materials, chunk/height edges and all ten pool substrate holes reject atomically",
+    "factory placement: ground villagers land, projectiles remain in air, special abilities attach before addition with bounded passenger graph",
+    "passengers: native three-node NBT roundtrip/addition and per-child marks; actual cow cap and pending same-type graph cap enforce full-tree cleanup",
+    "local cap: 32 actual loaded managed fixture entities reject additional spawn; fixture imports distinct saved IDs to isolate local from variant caps",
+    "global cap: actual loaded managed population saturates world budget; remote cap-only query isolates local limits without requesting chunks; removal releases one slot",
+    "ecology TTL: actual marked item with persisted expiry removed after native world ticks",
+    "crystals: explosion damage queues removed crystal; native world ticks propagate three-crystal chain without synchronous recursion"
+  ],
+  "status": "PASS",
+  "restored_blocks": 289,
+  "tested_mod_sha256": "9b5e4a5e0d5e6d36269bde6291eac2b27d25e51c4d39f010c4f82d124bb0f01b",
+  "world_and_ledger_saved": true
+}

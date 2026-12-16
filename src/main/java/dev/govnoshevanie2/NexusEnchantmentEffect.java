@@ -28,17 +28,19 @@ public record NexusEnchantmentEffect(List<Operation> operations,float chance) {
     private static final ThreadLocal<Boolean> ACTIVE=ThreadLocal.withInitial(()->false);
     public void apply(ServerLevel level,int enchantmentLevel,EnchantedItemInUse item,Entity target,Vec3 at){
         if(ACTIVE.get()||target.isRemoved()||level.getRandom().nextFloat()>=chance)return;
-        ACTIVE.set(true);try{for(var op:operations)run(level,item.owner(),target,at,op,enchantmentLevel);}finally{ACTIVE.remove();}
+        ACTIVE.set(true);try{for(var op:operations)run(level,item.owner(),target,at,op,enchantmentLevel,1);}finally{ACTIVE.remove();}
     }
     /** Applies a saved item action through the same bounded native operations as enchantments. */
-    public void applyAction(ServerLevel level,LivingEntity owner,Entity target,Vec3 at){
+    public void applyAction(ServerLevel level,LivingEntity owner,Entity target,Vec3 at){applyAction(level,owner,target,at,1);}
+    public void applyAction(ServerLevel level,LivingEntity owner,Entity target,Vec3 at,double strength){
         if(ACTIVE.get()||target.isRemoved()||level.getRandom().nextFloat()>=chance)return;
-        ACTIVE.set(true);try{for(var op:operations)run(level,owner,target,at,op,1);}finally{ACTIVE.remove();}
+        ACTIVE.set(true);try{for(var op:operations)run(level,owner,target,at,op,1,strength);}finally{ACTIVE.remove();}
     }
-    private static void run(ServerLevel level,LivingEntity owner,Entity target,Vec3 at,Operation op,int enchantmentLevel){
-        float power=Math.min(32,op.power()*(1+.1f*(enchantmentLevel-1)));
+    private static void run(ServerLevel level,LivingEntity owner,Entity target,Vec3 at,Operation op,int enchantmentLevel,double strength){
+        float power=(float)Math.min(Float.MAX_VALUE,Math.max(0,op.power()*(1+.1*(enchantmentLevel-1))*strength));
+        int ticks=(int)Math.min(Integer.MAX_VALUE,Math.max(0,op.duration()*strength));
         float resistance=AdvancedEnchantmentResistance.scale(target);
-        int duration=(int)(op.duration()*resistance);
+        int duration=(int)(ticks*resistance);
         var random=level.getRandom();
         switch(op.kind()){
             case "blink" -> {if(target instanceof LivingEntity living){double x=target.getX()+random.nextDouble()*power*2-power,z=target.getZ()+random.nextDouble()*power*2-power;
@@ -48,17 +50,17 @@ public record NexusEnchantmentEffect(List<Operation> operations,float chance) {
             case "poison" -> effect(target,MobEffects.POISON,duration,(int)power/8);
             case "slow" -> effect(target,MobEffects.SLOWNESS,duration,(int)power/5);
             case "weakness" -> effect(target,MobEffects.WEAKNESS,duration,(int)power/8);
-            case "flash" -> effect(target,MobEffects.BLINDNESS,(int)(Math.min(80,op.duration())*resistance),0);
+            case "flash" -> effect(target,MobEffects.BLINDNESS,(int)(ticks*resistance),0);
             case "glow","awakening" -> effect(target,MobEffects.GLOWING,duration,0);
-            case "self_buff","march" -> {if(owner!=null)effect(owner,MobEffects.SPEED,op.duration(),Math.min(2,(int)power/8));}
-            case "totem" -> {if(owner!=null){effect(owner,MobEffects.ABSORPTION,op.duration(),Math.min(2,(int)power/8));level.broadcastEntityEvent(owner,(byte)35);}}
-            case "fire" -> {if(resistance>0)target.igniteForSeconds(Math.min(20,op.duration()/20f)*resistance);}
+            case "self_buff","march" -> {if(owner!=null)effect(owner,MobEffects.SPEED,ticks,Math.max(0,(int)Math.min(255,power/8)));}
+            case "totem" -> {if(owner!=null){effect(owner,MobEffects.ABSORPTION,ticks,Math.max(0,(int)Math.min(255,power/8)));level.broadcastEntityEvent(owner,(byte)35);}}
+            case "fire" -> {if(resistance>0)target.igniteForSeconds((ticks/20f)*resistance);}
             case "extinguish" -> target.clearFire();
             case "lightning","thunder" -> {var bolt=EntityTypes.LIGHTNING_BOLT.create(level,EntitySpawnReason.TRIGGERED);if(bolt!=null){bolt.snapTo(at);bolt.setVisualOnly(true);level.addFreshEntity(bolt);}if(resistance>0)target.hurtServer(level,level.damageSources().lightningBolt(),power*resistance);}
             case "fangs","fang_arc","fang_wall" -> {for(int i=0;i<Math.min(8,1+(int)power/3);i++){
                 double angle=i*Math.PI/4;var p=at.add(Math.cos(angle)*2,0,Math.sin(angle)*2);if(!level.hasChunkAt(BlockPos.containing(p)))continue;
                 var fang=new EvokerFangs(level,p.x,p.y,p.z,(float)angle,i*2,owner);fang.addTag("gv2.nexus_enchantment");level.addFreshEntity(fang);}}
-            case "xp","xp_rain" -> {if(owner!=null)ExperienceOrb.award(level,owner.position(),Math.min(12,1+(int)power));}
+            case "xp","xp_rain" -> {if(owner!=null){var orb=new ExperienceOrb(level,owner.getX(),owner.getY(),owner.getZ(),(int)Math.min(Integer.MAX_VALUE,1d+power));level.addFreshEntity(orb);}}
             case "harvest","webbreak","thaw","frostpath" -> terrain(level,BlockPos.containing(at),op.kind());
             case "echo","whisper","chord","choir","duet" -> level.playSound(null,BlockPos.containing(at),SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.6f,.5f+random.nextFloat()*1.5f);
             case "rain","dome","aura","rings","crosses","stars","downspiral","gamma","shards","firework","cloud","flavor","recolor","oath","farewell" -> particles(level,at,op.kind(),power);
@@ -68,7 +70,7 @@ public record NexusEnchantmentEffect(List<Operation> operations,float chance) {
     private static void effect(Entity target,net.minecraft.core.Holder<MobEffect> effect,int ticks,int strength){if(ticks>0&&target instanceof LivingEntity living)living.addEffect(new MobEffectInstance(effect,ticks,strength));}
     private static void particles(ServerLevel level,Vec3 at,String kind,float power){
         int count=Math.min(32,8+(int)power);var type=kind.equals("firework")?ParticleTypes.FIREWORK:kind.equals("shards")?ParticleTypes.END_ROD:ParticleTypes.ENCHANT;
-        for(int i=0;i<count;i++){double angle=i*Math.PI*2/count,r=1+power*.08,y=kind.equals("downspiral")?i*.08:kind.equals("dome")?Math.sin(angle)*r:.2;
+        for(int i=0;i<count;i++){double angle=i*Math.PI*2/count,r=1+Math.min(16,power)*.08,y=kind.equals("downspiral")?i*.08:kind.equals("dome")?Math.sin(angle)*r:.2;
             level.sendParticles(type,at.x+Math.cos(angle)*r,at.y+y,at.z+Math.sin(angle)*r,1,0,0,0,0);}
     }
     private static void terrain(ServerLevel level,BlockPos center,String kind){

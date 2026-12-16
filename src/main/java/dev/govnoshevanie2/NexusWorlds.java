@@ -286,7 +286,9 @@ public final class NexusWorlds {
                 if(!definitions.isEmpty()){
                     migrated|=NexusSpecialMobs.rewriteEntityLootDefinitions(p,definitions)>0;
                     migrated|=NexusRewardDefinitions.migrate(p,definitions);
-                    NexusCompiler.compile(server,p,definitions);
+                    var compiled=NexusCompiler.compile(server,p,definitions);
+                    migrated|=!definitions.equals(compiled.definitions());
+                    definitions=compiled.definitions();
                 }
                 var w=new World(p,definitions,Endpoint.read(j.getAsJsonObject("home")));w.next=j.get("next").getAsLong();w.arrival=j.get("arrival").getAsBoolean();w.clockServerTick=j.has("clock_server_tick")?j.get("clock_server_tick").getAsLong():0;
                 if(j.has("arrival_pos"))w.landing=BlockPos.of(j.get("arrival_pos").getAsLong());

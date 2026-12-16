@@ -37,6 +37,20 @@ paths=[ROOT/p for p in [
     '.tmp/packetevents-api-2.14.1+addb80e-SNAPSHOT.jar',
     '.tmp/packetevents-fabric-common-2.14.1+addb80e-SNAPSHOT.jar',
     '.tmp/packetevents-fabric-official-2.14.1+addb80e-SNAPSHOT.jar']]
+expansion=ROOT/'validation/nexus-expansion.json'
+if expansion.exists():
+    result=json.loads(expansion.read_text(encoding='utf8'))
+    if result.get('status')!='PASS' or not result.get('world_and_ledger_saved'):
+        raise RuntimeError('expanded Nexus validation/save incomplete')
+    for check in result.get('checks',[]):
+        report=json.loads((ROOT/check['report']).read_text(encoding='utf8'))
+        if not report.get('passed',report.get('status')=='PASS') or not report.get('world_and_ledger_saved'):
+            raise RuntimeError('expanded fixture validation/save incomplete: '+check['report'])
+    paths.extend(ROOT/name for name in (
+        '.tools/nexus-grim-registry-context',
+        '.tools/nexus-artifact-build.log','.tools/nexus-expanded-build.log',
+        '.tools/nexus-final-shaders.log','.tools/nexus-final-client-registry.log',
+        '.tools/validation/nexus-portal-camera-review.json'))
 def base36(value):
     result=''
     while value:result='0123456789abcdefghijklmnopqrstuvwxyz'[value%36]+result;value//=36

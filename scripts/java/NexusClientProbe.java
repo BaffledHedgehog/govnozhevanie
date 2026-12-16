@@ -16,6 +16,7 @@ import java.util.*;
 public final class NexusClientProbe implements ClientModInitializer {
     private static final Path WORK=Path.of(System.getProperty("gv2.nexusWork"));
     private static final Identifier INSERTED_KEY_MODEL=Identifier.fromNamespaceAndPath("govnoshevanie2","nexus_key_inserted");
+    private final java.util.Set<Integer> portalAnchors=new java.util.HashSet<>();
     private final List<String> captures=new ArrayList<>();private final List<String> checks=new ArrayList<>();
     private int age,settle,lastClick=-1,aimIndex=-1,aimTicks,portalShot,originalFov=-1;private String phase="";private boolean eyeSent,capturePending,finished;
     public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(client->{
@@ -37,18 +38,19 @@ public final class NexusClientProbe implements ClientModInitializer {
             if(phase.equals("portal_preview")){
                 if(capturePending)return;
                 int[] fovs={35,70,110};
-                float angle=portalShot<12?(portalShot%4)*90:portalShot<17?(portalShot-11)*15:(portalShot-16)*1.5f;
+                float angle=portalShot<12?(portalShot%4)*90:portalShot<17?(portalShot-11)*15:portalShot<22?(portalShot-16)*1.5f:(portalShot-22)*90;
                 int fov=portalShot<12?fovs[portalShot/4]:70;
                 if(originalFov<0)originalFov=client.options.fov().get();
                 client.options.fov().set(fov);
                 client.player.setYRot(angle);client.player.setXRot(83);
                 if(++settle<35)return;capturePending=true;
                 requireInsertedKeys(client,j,12,"active Nexus portal");
+                requirePortalAnchor(client);
                 String angleName=angle==(int)angle?Integer.toString((int)angle):Float.toString(angle);
                 String name="nexus-"+System.getProperty("gv2.nexusRenderer","vanilla")+"-portal-"+(j.get("nexus").getAsBoolean()?"nexus":"source")+"-yaw-"+angleName+"-fov-"+fov+".png";
                 Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->client.execute(()->{
                     try{captures.add(name);settle=0;portalShot++;
-                        if(portalShot==22){client.options.fov().set(originalFov);checks.add("active Mandelbrot portal captured at four cardinal yaws, three FOV values, 15-degree and 1.5-degree yaw sweeps without changing player position");Files.writeString(WORK.resolve("command.txt"),"portal_preview_done");}
+                        if(portalShot==31){require(portalAnchors.size()>=8,"viewer winding anchor did not track repeated camera turns");client.options.fov().set(originalFov);checks.add("active Mandelbrot portal captured at four cardinal yaws, three FOV values, fine yaw sweeps and continuous 0..720-degree turns with per-viewer winding anchors");Files.writeString(WORK.resolve("command.txt"),"portal_preview_done");}
                         else capturePending=false;
                     }catch(Throwable failure){fail(client,failure);}
                 }));return;
@@ -131,6 +133,17 @@ public final class NexusClientProbe implements ClientModInitializer {
         }
         if(visible!=expected)throw new AssertionError(description+" has "+visible+" client-rendered inserted-key displays; expected "+expected);
         checks.add(description+" client-rendered inserted-key displays="+visible);
+    }
+    private static void require(boolean valid,String message){if(!valid)throw new AssertionError(message);}
+    private void requirePortalAnchor(Minecraft client){
+        for(var entity:client.level.entitiesForRendering())if(entity instanceof Display.ItemDisplay display&&display.itemRenderState()!=null){
+            var stack=display.itemRenderState().itemStack();
+            if(!Identifier.fromNamespaceAndPath("govnoshevanie2","nexus_portal_surface").equals(stack.get(DataComponents.ITEM_MODEL)))continue;
+            var data=stack.get(DataComponents.CUSTOM_MODEL_DATA);
+            require(data!=null&&!data.colors().isEmpty(),"portal plane lacks viewer winding tint");
+            int color=data.colors().getFirst();require((color>>16)>=32&&(color>>16)<64,"invalid portal winding tint");portalAnchors.add(color);return;
+        }
+        throw new AssertionError("portal material display missing on actual client");
     }
     private void fail(Minecraft client,Throwable failure){
         finished=true;failure.printStackTrace();try{Files.writeString(WORK.resolve("fail.txt"),failure.toString());Files.writeString(WORK.resolve("client-result.json"),new Gson().toJson(Map.of("passed",false,"error",failure.toString(),"phase",phase,"checks",checks,"captures",captures)));}catch(Exception ignored){}client.stop();

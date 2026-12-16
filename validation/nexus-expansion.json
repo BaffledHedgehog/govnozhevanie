@@ -1,0 +1,85 @@
+{
+  "status": "PASS",
+  "date": "2026-12-16",
+  "artifact": {
+    "path": "build/libs/govnoshevanie2-0.1.0.jar",
+    "sha256": "9b5e4a5e0d5e6d36269bde6291eac2b27d25e51c4d39f010c4f82d124bb0f01b",
+    "full_offline_build": "PASS"
+  },
+  "checks": [
+    {
+      "report": "validation/content-edge-nexus-entities.json",
+      "status": "PASS",
+      "server_checks": 16,
+      "client_checks": 0,
+      "captures": 0,
+      "tested_mod_sha256": "9b5e4a5e0d5e6d36269bde6291eac2b27d25e51c4d39f010c4f82d124bb0f01b",
+      "world_and_ledger_saved": true
+    },
+    {
+      "report": "validation/content-edge-nexus-rewards.json",
+      "status": "PASS",
+      "server_checks": 11,
+      "client_checks": 0,
+      "captures": 0,
+      "tested_mod_sha256": "9b5e4a5e0d5e6d36269bde6291eac2b27d25e51c4d39f010c4f82d124bb0f01b",
+      "world_and_ledger_saved": true
+    },
+    {
+      "report": "validation/content-edge-nexus-atlas.json",
+      "status": "PASS",
+      "server_checks": 26,
+      "client_checks": 0,
+      "captures": 0,
+      "tested_mod_sha256": "9b5e4a5e0d5e6d36269bde6291eac2b27d25e51c4d39f010c4f82d124bb0f01b",
+      "world_and_ledger_saved": true
+    },
+    {
+      "report": "validation/nexus-grim-registry-context.json",
+      "status": "PASS",
+      "server_checks": 248,
+      "client_checks": 5,
+      "captures": 0,
+      "tested_mod_sha256": "9b5e4a5e0d5e6d36269bde6291eac2b27d25e51c4d39f010c4f82d124bb0f01b",
+      "world_and_ledger_saved": true
+    },
+    {
+      "report": "validation/nexus-client-sodium.json",
+      "status": "PASS",
+      "server_checks": 13,
+      "client_checks": 80,
+      "captures": 72,
+      "tested_mod_sha256": "8eb639744859459fc050a0caeec0cb10fefc30db2a65ea3cbe7ab3c67c7d97cf",
+      "world_and_ledger_saved": true
+    }
+  ],
+  "gpu": {
+    "status": "PASS",
+    "linked_program_variants": 66,
+    "positive_laser_material_reads": 821,
+    "camera_report": "validation/nexus-portal-camera.json",
+    "portal_shader_sha256": "6ad753ffca0ae4e0be8221e6dcd0126f48b6d61257d201354929b4878daa5c50",
+    "item_shader_sha256": "4a9fd3ad5bfce59359d5e5a8ac6c8f45de226c45e641e5d5c7edd1e67b966dfc"
+  },
+  "verified_cases": {
+    "cave_forms_native": 100,
+    "cave_forms_rejected_atomically": true,
+    "ability_generated_programs": 4096,
+    "native_projectile_motion_checks": 15,
+    "reachable_moving_interceptions": 24,
+    "unreachable_projectile_cases": 25,
+    "dense_crowd_nearest_target": 81,
+    "unpublished_enchantment_catalogues": 96,
+    "native_enchantment_component_families": 31,
+    "special_loot_rolls": 5000,
+    "grim_itemstack_errors": 0
+  },
+  "limits": [
+    "Programs are compositional; not every possible parameter combination was individually exercised.",
+    "Quality measures nominal usable bonuses rather than a universal combat ranking. Native numeric representation limits remain.",
+    "Sodium portal captures use the earlier listed artifact; subsequent changes affect server generation and abilities, with no change to the tested portal shaders."
+  ],
+  "owned_runtime_processes_remaining": [],
+  "world_and_ledger_saved": true,
+  "remote_deployed": false
+}

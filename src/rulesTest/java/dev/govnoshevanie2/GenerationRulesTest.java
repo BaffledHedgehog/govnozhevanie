@@ -22,6 +22,8 @@ public final class GenerationRulesTest {
         NexusTerrainRulesTest.run();
         NexusProjectGeometryRulesTest.run();
         NexusAtlasRulesTest.run();
+        NexusCaveDecorationRulesTest.run();
+        NexusCaveShapeRulesTest.run();
         NexusGeologyRulesTest.run();
         NexusSpecialMobsRulesTest.run();
         NexusEcologyRulesTest.run();

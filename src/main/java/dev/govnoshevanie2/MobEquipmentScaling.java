@@ -204,6 +204,29 @@ public final class MobEquipmentScaling {
         equipArmorPiece(mob, EquipmentSlot.FEET, boots(tier));
     }
 
+    /** Reuses the native gear tiers, while allowing every wearable mod item in stand slots. */
+    static void equipNexusArmorStand(net.minecraft.world.entity.decoration.ArmorStand stand, RandomSource random) {
+        int tier = random.nextInt(7);
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST,
+                EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            if (random.nextInt(5) == 0) continue;
+            var candidates = new java.util.ArrayList<Item>();
+            for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+                var equippable = item.components().get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+                if (equippable != null && equippable.slot() == slot
+                        && equippable.canBeEquippedBy(stand.getType().builtInRegistryHolder())) candidates.add(item);
+            }
+            Item base = switch (slot) {
+                case HEAD -> helmet(tier); case CHEST -> chestplate(tier);
+                case LEGS -> leggings(tier); default -> boots(tier);
+            };
+            stand.setItemSlot(slot, new ItemStack(!candidates.isEmpty() && random.nextBoolean()
+                    ? candidates.get(random.nextInt(candidates.size())) : base));
+        }
+        if (random.nextBoolean()) stand.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(meleeTool(tier, random)));
+        if (random.nextInt(4) == 0) stand.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+    }
+
     private static void equipArmorPiece(Mob mob, EquipmentSlot slot, net.minecraft.world.item.Item item) {
         ItemStack existing = mob.getItemBySlot(slot);
         int oldTier = armorItemTier(existing.getItem());

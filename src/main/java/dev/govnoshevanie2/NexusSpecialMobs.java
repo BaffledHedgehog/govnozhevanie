@@ -99,9 +99,12 @@ public final class NexusSpecialMobs {
     /** Replaces only existing per-world special entity loot values, preserving registry IDs. */
     public static int rewriteEntityLootDefinitions(NexusProfile profile, JsonArray definitions) {
         var enchantments = new java.util.ArrayList<String>();
+        boolean modern=false;
+        for(var element:definitions){var d=element.getAsJsonObject();if(d.has("artifact_generator")&&d.get("artifact_generator").getAsInt()>=2)modern=true;}
         for (var element : definitions) {
             var definition = element.getAsJsonObject();
             if ("minecraft:enchantment".equals(definition.get("registry").getAsString())) {
+                if(modern&&(!definition.has("artifact_generator")||definition.get("artifact_generator").getAsInt()<2))continue;
                 String id = definition.get("id").getAsString();
                 if (id.startsWith(profile.key("enchantment/").toString())) enchantments.add(id);
             }

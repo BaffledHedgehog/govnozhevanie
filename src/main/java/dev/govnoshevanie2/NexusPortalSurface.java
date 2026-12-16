@@ -13,10 +13,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
-/** One non-ticking, chunk-bound material plane for an entire active 3x3 aperture. */
+/** One chunk-bound material plane with viewer winding updates for an entire active 3x3 aperture. */
 final class NexusPortalSurface extends ElementHolder {
+    private final ItemDisplayElement display;
+    private final java.util.Map<java.util.UUID,Integer> colors=new java.util.HashMap<>();
+    private int revision;
     private NexusPortalSurface(){
-        var display=new ItemDisplayElement(new ItemStack(Content.NEXUS_PORTAL_SURFACE));
+        display=new ItemDisplayElement(new ItemStack(Content.NEXUS_PORTAL_SURFACE));
         display.setItemDisplayContext(ItemDisplayContext.NONE);display.setScale(new Vector3f(3,.01f,3));
         display.setBrightness(Brightness.FULL_BRIGHT);display.setShadowRadius(0);display.setShadowStrength(0);
         display.setDisplaySize(4,4);display.setViewRange(4);addElement(display);
@@ -26,7 +29,24 @@ final class NexusPortalSurface extends ElementHolder {
         var existing=BlockBoundAttachment.get(chunk,center);
         if(existing!=null&&!existing.isRemoved()&&existing.holder().getAttachment()==existing)return;
         new BlockBoundAttachment(new NexusPortalSurface(),chunk,chunk.getBlockState(center),center.immutable(),
-                new Vec3(center.getX()+.5,center.getY()+.751,center.getZ()+.5),false);
+                new Vec3(center.getX()+.5,center.getY()+.751,center.getZ()+.5),true);
+    }
+    @Override protected void onTick(){
+        if(getWatchingPlayers().isEmpty()){colors.clear();return;}
+        boolean changed=false;
+        var online=new java.util.HashSet<java.util.UUID>();
+        for(var connection:getWatchingPlayers()){
+            var id=connection.player.getUUID();online.add(id);
+            int color=NexusPortalView.color(id);
+            if(!java.util.Objects.equals(colors.put(id,color),color))changed=true;
+        }
+        colors.keySet().retainAll(online);
+        if(changed){
+            var item=display.getItem().copy();
+            item.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
+                    new net.minecraft.world.item.component.CustomModelData(java.util.List.of((float)(++revision&1023)),java.util.List.of(),java.util.List.of(),java.util.List.of()));
+            display.setItem(item);
+        }
     }
     @Override public void notifyUpdate(HolderAttachment.UpdateType type){
         super.notifyUpdate(type);

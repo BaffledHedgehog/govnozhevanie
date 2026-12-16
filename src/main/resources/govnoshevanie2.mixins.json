@@ -3,6 +3,16 @@
   "package": "dev.govnoshevanie2.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "NexusAbilityLivingMixin",
+    "NexusAbilityItemStackMixin",
+    "NexusAbilityProjectileMixin",
+    "NexusAbilityBlockItemMixin",
+    "NexusAbilityServerPlayerMixin",
+    "NexusAbilityMenuMixins$Furnace",
+    "NexusAbilityMenuMixins$Anvil",
+    "NexusAbilityMenuMixins$Smithing",
+    "NexusAbilityMenuMixins$Enchanting",
+    "NexusSquaredEnchantmentValueMixin",
     "NexusLevelRegistryMixin",
     "NexusAtlasFluidMixin",
     "ConveyorSorterFrameMixin",
@@ -362,7 +372,12 @@
     "NexusPacketContextRegistryMixin",
     "NexusGrimFabricItemConversionMixin",
     "NexusPacketWrapperVarIntAccess",
-    "NexusPacketEventsEnchantmentDecodeMixin"
+    "NexusPacketEventsEnchantmentDecodeMixin",
+    "NexusSpawnerMixin",
+    "NexusArrowLifetimeMixin",
+    "NexusPortalYawMixin",
+    "EndCrystalChainMixin",
+    "NexusProjectileChildrenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

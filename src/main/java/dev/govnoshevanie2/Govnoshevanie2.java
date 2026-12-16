@@ -23,6 +23,9 @@ public final class Govnoshevanie2 implements ModInitializer {
         PistonMovementGrace.initialize();
         PistonMotion.initialize();
         Content.initialize();
+        NexusMobAbilities.initialize();
+        NexusAbilityRuntime.initialize();
+        NexusAbilityTriggers.initialize();
         NexusWorlds.initialize();
         AdvancedArmor.initialize();
         ArmorConfigurator.initialize();
@@ -35,6 +38,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         WirelessRedstone.initialize();
         RailwayCharging.initialize();
         WorldAttacks.initialize();
+        EndCrystalChain.initialize();
         MobEquipmentScaling.initialize();
         LegacyLootEnchantments.initialize();
         MachineInventory.initialize();

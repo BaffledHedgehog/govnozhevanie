@@ -1,443 +1,280 @@
 {
-  "status": "PASS",
-  "tested_mod_sha256": "a5a642bb4af3b91c9644b2c82cf0630541150978ab833ff2f62e101cd9731ccb",
-  "world_and_ledger_saved": true,
-  "shader": "assets/govnoshevanie2/shaders/include/nexus_portal.glsl",
-  "camera_turn_zoom_cycles_before": 2,
-  "camera_turn_zoom_cycles_after": 20,
-  "camera_rotation_multiplier_before": 1,
-  "camera_rotation_multiplier_after": 0.3333333333333333,
-  "distance_zoom_exponent_weight_before": 0.14,
-  "distance_zoom_exponent_weight_after": 0.28,
-  "distance_direction": "Moving closer increases logarithmic zoom, moving away decreases it. Distance uses recovered portal center in view space, not fragment depth.",
-  "client_report": "validation/nexus-client-sodium.json",
-  "client_captures": 54,
-  "server_checks": 13,
-  "gpu_glsl_variants": 66,
-  "frames": [
-    {
-      "world": "source",
-      "yaw": 0.0,
-      "fov": 35,
-      "luminance_stddev": 50.2520200917775,
-      "mean_rgb_spread": 0.023046875,
-      "capture_name": "nexus-sodium-portal-source-yaw-0-fov-35.png"
-    },
-    {
-      "world": "source",
-      "yaw": 90.0,
-      "fov": 35,
-      "luminance_stddev": 86.98599852394813,
-      "mean_rgb_spread": 0.0937109375,
-      "capture_name": "nexus-sodium-portal-source-yaw-90-fov-35.png"
-    },
-    {
-      "world": "source",
-      "yaw": 180.0,
-      "fov": 35,
-      "luminance_stddev": 64.70900628592663,
-      "mean_rgb_spread": 0.03640625,
-      "capture_name": "nexus-sodium-portal-source-yaw-180-fov-35.png"
-    },
-    {
-      "world": "source",
-      "yaw": 270.0,
-      "fov": 35,
-      "luminance_stddev": 56.92865160389362,
-      "mean_rgb_spread": 0.0298046875,
-      "capture_name": "nexus-sodium-portal-source-yaw-270-fov-35.png"
-    },
-    {
-      "world": "source",
-      "yaw": 0.0,
-      "fov": 70,
-      "luminance_stddev": 93.39067932534658,
-      "mean_rgb_spread": 0.17328125,
-      "capture_name": "nexus-sodium-portal-source-yaw-0-fov-70.png"
-    },
-    {
-      "world": "source",
-      "yaw": 90.0,
-      "fov": 70,
-      "luminance_stddev": 92.97248052155862,
-      "mean_rgb_spread": 0.1750390625,
-      "capture_name": "nexus-sodium-portal-source-yaw-90-fov-70.png"
-    },
-    {
-      "world": "source",
-      "yaw": 180.0,
-      "fov": 70,
-      "luminance_stddev": 92.89252469666437,
-      "mean_rgb_spread": 0.17296875,
-      "capture_name": "nexus-sodium-portal-source-yaw-180-fov-70.png"
-    },
-    {
-      "world": "source",
-      "yaw": 270.0,
-      "fov": 70,
-      "luminance_stddev": 93.83353033165588,
-      "mean_rgb_spread": 0.1744921875,
-      "capture_name": "nexus-sodium-portal-source-yaw-270-fov-70.png"
-    },
-    {
-      "world": "source",
-      "yaw": 0.0,
-      "fov": 110,
-      "luminance_stddev": 84.00116749512146,
-      "mean_rgb_spread": 0.3633984375,
-      "capture_name": "nexus-sodium-portal-source-yaw-0-fov-110.png"
-    },
-    {
-      "world": "source",
-      "yaw": 90.0,
-      "fov": 110,
-      "luminance_stddev": 82.86254381105856,
-      "mean_rgb_spread": 0.320703125,
-      "capture_name": "nexus-sodium-portal-source-yaw-90-fov-110.png"
-    },
-    {
-      "world": "source",
-      "yaw": 180.0,
-      "fov": 110,
-      "luminance_stddev": 80.75374685781897,
-      "mean_rgb_spread": 0.3727734375,
-      "capture_name": "nexus-sodium-portal-source-yaw-180-fov-110.png"
-    },
-    {
-      "world": "source",
-      "yaw": 270.0,
-      "fov": 110,
-      "luminance_stddev": 79.02387695775911,
-      "mean_rgb_spread": 0.333359375,
-      "capture_name": "nexus-sodium-portal-source-yaw-270-fov-110.png"
-    },
-    {
-      "world": "source",
-      "yaw": 15.0,
-      "fov": 70,
-      "luminance_stddev": 80.32252045502784,
-      "mean_rgb_spread": 0.1761328125,
-      "capture_name": "nexus-sodium-portal-source-yaw-15-fov-70.png"
-    },
-    {
-      "world": "source",
-      "yaw": 30.0,
-      "fov": 70,
-      "luminance_stddev": 82.18633483434277,
-      "mean_rgb_spread": 0.16984375,
-      "capture_name": "nexus-sodium-portal-source-yaw-30-fov-70.png"
-    },
-    {
-      "world": "source",
-      "yaw": 45.0,
-      "fov": 70,
-      "luminance_stddev": 88.04019038486227,
-      "mean_rgb_spread": 0.173515625,
-      "capture_name": "nexus-sodium-portal-source-yaw-45-fov-70.png"
-    },
-    {
-      "world": "source",
-      "yaw": 60.0,
-      "fov": 70,
-      "luminance_stddev": 86.58468580238272,
-      "mean_rgb_spread": 0.163046875,
-      "capture_name": "nexus-sodium-portal-source-yaw-60-fov-70.png"
-    },
-    {
-      "world": "source",
-      "yaw": 75.0,
-      "fov": 70,
-      "luminance_stddev": 83.31563842040345,
-      "mean_rgb_spread": 0.1001953125,
-      "capture_name": "nexus-sodium-portal-source-yaw-75-fov-70.png"
-    },
-    {
-      "world": "source",
-      "yaw": 1.5,
-      "fov": 70,
-      "luminance_stddev": 88.31503824790637,
-      "mean_rgb_spread": 0.1545703125,
-      "capture_name": "nexus-sodium-portal-source-yaw-1.5-fov-70.png"
-    },
-    {
-      "world": "source",
-      "yaw": 3.0,
-      "fov": 70,
-      "luminance_stddev": 92.30545131768653,
-      "mean_rgb_spread": 0.1120703125,
-      "capture_name": "nexus-sodium-portal-source-yaw-3-fov-70.png",
-      "retained_frame": "portal-camera-source-yaw-3.png"
-    },
-    {
-      "world": "source",
-      "yaw": 4.5,
-      "fov": 70,
-      "luminance_stddev": 92.17826622460173,
-      "mean_rgb_spread": 0.1279296875,
-      "capture_name": "nexus-sodium-portal-source-yaw-4.5-fov-70.png"
-    },
-    {
-      "world": "source",
-      "yaw": 6.0,
-      "fov": 70,
-      "luminance_stddev": 92.07176691586831,
-      "mean_rgb_spread": 0.1705078125,
-      "capture_name": "nexus-sodium-portal-source-yaw-6-fov-70.png"
-    },
-    {
-      "world": "source",
-      "yaw": 7.5,
-      "fov": 70,
-      "luminance_stddev": 90.69644673766467,
-      "mean_rgb_spread": 0.158984375,
-      "capture_name": "nexus-sodium-portal-source-yaw-7.5-fov-70.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 0.0,
-      "fov": 35,
-      "luminance_stddev": 50.25451726961091,
-      "mean_rgb_spread": 0.024140625,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-0-fov-35.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 90.0,
-      "fov": 35,
-      "luminance_stddev": 86.98888693734376,
-      "mean_rgb_spread": 0.0978515625,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-90-fov-35.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 180.0,
-      "fov": 35,
-      "luminance_stddev": 64.71208720372037,
-      "mean_rgb_spread": 0.03765625,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-180-fov-35.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 270.0,
-      "fov": 35,
-      "luminance_stddev": 56.931389675485214,
-      "mean_rgb_spread": 0.030859375,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-270-fov-35.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 0.0,
-      "fov": 70,
-      "luminance_stddev": 93.3148445916081,
-      "mean_rgb_spread": 0.17890625,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-0-fov-70.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 90.0,
-      "fov": 70,
-      "luminance_stddev": 92.9721288206874,
-      "mean_rgb_spread": 0.18125,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-90-fov-70.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 180.0,
-      "fov": 70,
-      "luminance_stddev": 102.3226092454226,
-      "mean_rgb_spread": 0.1333984375,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-180-fov-70.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 270.0,
-      "fov": 70,
-      "luminance_stddev": 94.66963109391466,
-      "mean_rgb_spread": 0.178515625,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-270-fov-70.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 0.0,
-      "fov": 110,
-      "luminance_stddev": 83.73686342577294,
-      "mean_rgb_spread": 0.3867578125,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-0-fov-110.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 90.0,
-      "fov": 110,
-      "luminance_stddev": 82.22044088579648,
-      "mean_rgb_spread": 0.3795703125,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-90-fov-110.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 180.0,
-      "fov": 110,
-      "luminance_stddev": 81.30327884615996,
-      "mean_rgb_spread": 0.3633203125,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-180-fov-110.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 270.0,
-      "fov": 110,
-      "luminance_stddev": 77.72576782923886,
-      "mean_rgb_spread": 0.353828125,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-270-fov-110.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 15.0,
-      "fov": 70,
-      "luminance_stddev": 80.32227086246606,
-      "mean_rgb_spread": 0.18265625,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-15-fov-70.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 30.0,
-      "fov": 70,
-      "luminance_stddev": 82.18567951800259,
-      "mean_rgb_spread": 0.175546875,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-30-fov-70.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 45.0,
-      "fov": 70,
-      "luminance_stddev": 88.0390719707945,
-      "mean_rgb_spread": 0.1806640625,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-45-fov-70.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 60.0,
-      "fov": 70,
-      "luminance_stddev": 86.61773737603626,
-      "mean_rgb_spread": 0.1644921875,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-60-fov-70.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 75.0,
-      "fov": 70,
-      "luminance_stddev": 91.79249827294424,
-      "mean_rgb_spread": 0.153515625,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-75-fov-70.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 1.5,
-      "fov": 70,
-      "luminance_stddev": 90.13081340315958,
-      "mean_rgb_spread": 0.16828125,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-1.5-fov-70.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 3.0,
-      "fov": 70,
-      "luminance_stddev": 95.27892137169694,
-      "mean_rgb_spread": 0.135390625,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-3-fov-70.png",
-      "retained_frame": "portal-camera-nexus-yaw-3.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 4.5,
-      "fov": 70,
-      "luminance_stddev": 94.0321394103183,
-      "mean_rgb_spread": 0.14046875,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-4.5-fov-70.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 6.0,
-      "fov": 70,
-      "luminance_stddev": 92.07140005158591,
-      "mean_rgb_spread": 0.177265625,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-6-fov-70.png"
-    },
-    {
-      "world": "nexus",
-      "yaw": 7.5,
-      "fov": 70,
-      "luminance_stddev": 91.74370966627303,
-      "mean_rgb_spread": 0.179765625,
-      "capture_name": "nexus-sodium-portal-nexus-yaw-7.5-fov-70.png"
-    }
+  "scope": "actual include GPU camera formula; excludes client model reconstruction",
+  "channels": [
+    "log_zoom",
+    "continuous_yaw",
+    "rotation",
+    "unclamped_log_zoom"
   ],
-  "fine_yaw_changes": [
-    {
-      "world": "source",
-      "yaw_from": 0.0,
-      "yaw_to": 1.5,
-      "mean_absolute_rgb_difference": 112.212265625
+  "renderer": "NVIDIA GeForce RTX 4080 SUPER/PCIe/SSE2",
+  "precision": {
+    "native": {
+      "positive_steps": 144,
+      "plateau_steps": 0,
+      "backward_steps": 0,
+      "max_anchor_boundary_delta": 6.103515625e-05,
+      "samples": {
+        "-720": [
+          7.094931602478027,
+          -12.566370964050293,
+          -24.849899291992188,
+          7.094931602478027
+        ],
+        "-360": [
+          7.964422225952148,
+          -6.2831854820251465,
+          -12.283528327941895,
+          7.964422225952148
+        ],
+        "-90": [
+          9.54201889038086,
+          -1.5707961320877075,
+          -3.6779868602752686,
+          9.54201889038086
+        ],
+        "0": [
+          10.528688430786133,
+          0.0,
+          0.2828427255153656,
+          10.528688430786133
+        ],
+        "90": [
+          11.999615669250488,
+          1.5707963705062866,
+          4.243672847747803,
+          11.999615669250488
+        ],
+        "360": [
+          19.36724281311035,
+          6.2831854820251465,
+          12.849213600158691,
+          19.36724281311035
+        ],
+        "720": [
+          24.350826263427734,
+          12.566370964050293,
+          25.415584564208984,
+          24.350826263427734
+        ]
+      },
+      "distance_log_zoom": [
+        10.82745361328125,
+        10.528688430786133,
+        10.065367698669434
+      ],
+      "fov_log_zoom": [
+        9.872746467590332,
+        10.528688430786133,
+        11.362262725830078
+      ],
+      "time_log_zoom_rotation": [
+        [
+          10.528688430786133,
+          0.2828427255153656
+        ],
+        [
+          10.528688430786133,
+          0.9111612439155579
+        ],
+        [
+          10.528688430786133,
+          1.5394797325134277
+        ]
+      ],
+      "pitch_branch_log_zoom": [
+        11.209599494934082,
+        11.209593772888184,
+        11.209587097167969
+      ],
+      "status": "PASS",
+      "visible_64x64": {
+        "0": {
+          "black_fraction": 0.067626953125,
+          "mean": 0.6270486162102316,
+          "range": [
+            1.7881393432617188e-07,
+            0.9999998807907104
+          ],
+          "escaped_fraction": 0.993896484375,
+          "iteration_limit": 827.0
+        },
+        "90": {
+          "black_fraction": 0.110107421875,
+          "mean": 0.41736965413292637,
+          "range": [
+            2.682209014892578e-07,
+            0.9999990463256836
+          ],
+          "escaped_fraction": 0.8876953125,
+          "iteration_limit": 1030.0
+        },
+        "180": {
+          "black_fraction": 0.017578125,
+          "mean": 0.4446184125263244,
+          "range": [
+            5.960464477539063e-08,
+            0.9999976754188538
+          ],
+          "escaped_fraction": 0.174072265625,
+          "iteration_limit": 1320.0
+        },
+        "360": {
+          "black_fraction": 0.078369140625,
+          "mean": 0.5658380837048753,
+          "range": [
+            5.960464477539063e-08,
+            0.9999999403953552
+          ],
+          "escaped_fraction": 1.0,
+          "iteration_limit": 2051.0
+        },
+        "720": {
+          "black_fraction": 0.07958984375,
+          "mean": 0.48475866612716345,
+          "range": [
+            2.9802322387695312e-08,
+            0.9999998211860657
+          ],
+          "escaped_fraction": 0.87646484375,
+          "iteration_limit": 2741.0
+        }
+      },
+      "doubled_budget_180": {
+        "escaped_fraction": 0.19970703125,
+        "iteration_limit": 2513.0
+      }
     },
-    {
-      "world": "source",
-      "yaw_from": 1.5,
-      "yaw_to": 3.0,
-      "mean_absolute_rgb_difference": 95.77092447916667
-    },
-    {
-      "world": "source",
-      "yaw_from": 3.0,
-      "yaw_to": 4.5,
-      "mean_absolute_rgb_difference": 78.21825520833333
-    },
-    {
-      "world": "source",
-      "yaw_from": 4.5,
-      "yaw_to": 6.0,
-      "mean_absolute_rgb_difference": 102.91287760416667
-    },
-    {
-      "world": "source",
-      "yaw_from": 6.0,
-      "yaw_to": 7.5,
-      "mean_absolute_rgb_difference": 116.1557421875
-    },
-    {
-      "world": "nexus",
-      "yaw_from": 0.0,
-      "yaw_to": 1.5,
-      "mean_absolute_rgb_difference": 113.07368489583334
-    },
-    {
-      "world": "nexus",
-      "yaw_from": 1.5,
-      "yaw_to": 3.0,
-      "mean_absolute_rgb_difference": 100.7155078125
-    },
-    {
-      "world": "nexus",
-      "yaw_from": 3.0,
-      "yaw_to": 4.5,
-      "mean_absolute_rgb_difference": 75.55635416666667
-    },
-    {
-      "world": "nexus",
-      "yaw_from": 4.5,
-      "yaw_to": 6.0,
-      "mean_absolute_rgb_difference": 105.13993489583333
-    },
-    {
-      "world": "nexus",
-      "yaw_from": 6.0,
-      "yaw_to": 7.5,
-      "mean_absolute_rgb_difference": 118.70763020833333
+    "fp32": {
+      "positive_steps": 144,
+      "plateau_steps": 0,
+      "backward_steps": 0,
+      "max_anchor_boundary_delta": 3.528594970703125e-05,
+      "samples": {
+        "-720": [
+          5.687404632568359,
+          -12.566370964050293,
+          -24.849899291992188,
+          5.687405109405518
+        ],
+        "-360": [
+          5.798773765563965,
+          -6.2831854820251465,
+          -12.283528327941895,
+          5.798773765563965
+        ],
+        "-90": [
+          6.000840187072754,
+          -1.5707961320877075,
+          -3.6779868602752686,
+          6.000840187072754
+        ],
+        "0": [
+          6.127216815948486,
+          0.0,
+          0.2828427255153656,
+          6.1272172927856445
+        ],
+        "90": [
+          6.3156208992004395,
+          1.5707963705062866,
+          4.243672847747803,
+          6.3156208992004395
+        ],
+        "360": [
+          7.259301662445068,
+          6.2831854820251465,
+          12.849213600158691,
+          7.259301662445068
+        ],
+        "720": [
+          7.897623062133789,
+          12.566370964050293,
+          25.415584564208984,
+          7.897623062133789
+        ]
+      },
+      "distance_log_zoom": [
+        6.16548490524292,
+        6.127216815948486,
+        6.067873001098633
+      ],
+      "fov_log_zoom": [
+        6.043200969696045,
+        6.127216815948486,
+        6.233985424041748
+      ],
+      "time_log_zoom_rotation": [
+        [
+          6.127216815948486,
+          0.2828427255153656
+        ],
+        [
+          6.127216815948486,
+          0.9111612439155579
+        ],
+        [
+          6.127216815948486,
+          1.5394797325134277
+        ]
+      ],
+      "pitch_branch_log_zoom": [
+        6.214430809020996,
+        6.214430809020996,
+        6.214430332183838
+      ],
+      "status": "PASS",
+      "visible_64x64": {
+        "0": {
+          "black_fraction": 0.12109375,
+          "mean": 0.26015522667512414,
+          "range": [
+            8.940696716308594e-08,
+            0.9999998211860657
+          ],
+          "escaped_fraction": 0.943359375,
+          "iteration_limit": 217.0
+        },
+        "90": {
+          "black_fraction": 0.197998046875,
+          "mean": 0.26194741170547786,
+          "range": [
+            2.9802322387695312e-08,
+            0.9999988079071045
+          ],
+          "escaped_fraction": 0.956298828125,
+          "iteration_limit": 243.0
+        },
+        "180": {
+          "black_fraction": 0.1494140625,
+          "mean": 0.27605626121294335,
+          "range": [
+            2.9802322387695312e-08,
+            0.9999922513961792
+          ],
+          "escaped_fraction": 0.964599609375,
+          "iteration_limit": 280.0
+        },
+        "360": {
+          "black_fraction": 0.127197265625,
+          "mean": 0.30514110603326117,
+          "range": [
+            3.8743019104003906e-07,
+            0.9999955892562866
+          ],
+          "escaped_fraction": 0.978271484375,
+          "iteration_limit": 374.0
+        },
+        "720": {
+          "black_fraction": 0.0625,
+          "mean": 0.40677747935114894,
+          "range": [
+            4.470348358154297e-07,
+            1.0
+          ],
+          "escaped_fraction": 0.963134765625,
+          "iteration_limit": 384.0
+        }
+      }
     }
-  ],
-  "min_luminance_stddev": 50.2520200917775,
-  "contact_sheet": "validation/portal-camera-contact-sheet.png",
-  "retained_full_frames": [
-    "validation/portal-camera-source-yaw-3.png",
-    "validation/portal-camera-nexus-yaw-3.png",
-    "validation/portal-camera-source-distance.png",
-    "validation/portal-camera-nexus-distance.png"
-  ]
+  }
 }

@@ -1,0 +1,78 @@
+package dev.govnoshevanie2.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.*;
+import com.llamalad7.mixinextras.sugar.Local;
+import dev.govnoshevanie2.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.InclusiveRange;
+import net.minecraft.util.random.WeightedList;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import java.util.Optional;
+
+@Mixin(BaseSpawner.class)
+public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
+    @Unique private Entity gv2$pendingGraph;
+    @Shadow private SpawnData nextSpawnData;
+    @Shadow private WeightedList<SpawnData> spawnPotentials;
+    @Shadow private Entity displayEntity;
+    @Shadow private int spawnCount;
+    @Shadow protected abstract void setNextSpawnData(Level level,BlockPos pos,SpawnData data);
+    @Override public void gv2$configure(ServerLevel level,BlockPos pos,Identifier type,long seed){
+        var nativeType=NexusEntitySpawning.type(level,type);if(nativeType==null)return;
+        var entity=new CompoundTag();entity.putString("id",BuiltInRegistries.ENTITY_TYPE.getKey(nativeType).toString());
+        entity.putString(NexusEntitySpawning.SPAWNER_TYPE,type.toString());entity.putLong(NexusEntitySpawning.SPAWNER_SEED,seed);
+        var light=new InclusiveRange<Integer>(0,15);
+        var data=new SpawnData(entity,Optional.of(new SpawnData.CustomSpawnRules(light,light)),Optional.empty());
+        spawnPotentials=WeightedList.of(data);setNextSpawnData(level,pos,data);displayEntity=null;spawnCount=2;
+    }
+    @Unique private boolean gv2$configured(){return nextSpawnData!=null&&nextSpawnData.getEntityToSpawn().contains(NexusEntitySpawning.SPAWNER_TYPE);}
+    @Inject(method="serverTick",at=@At("HEAD"))
+    private void gv2$nexusPool(ServerLevel level,BlockPos pos,CallbackInfo ci){
+        var profile=NexusWorlds.profile(level);
+        if(profile!=null&&!gv2$configured()){
+            NexusEntitySpawning.configureSpawner(level,(BaseSpawner)(Object)this,profile,Vec3.atCenterOf(pos));
+            var block=level.getBlockEntity(pos);if(block!=null)block.setChanged();
+        }
+    }
+    @WrapOperation(method="serverTick",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/EntityType;loadEntityRecursive(Lnet/minecraft/world/level/storage/ValueInput;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/world/entity/EntityProcessor;)Lnet/minecraft/world/entity/Entity;"))
+    private Entity gv2$create(ValueInput input,Level level,EntitySpawnReason reason,EntityProcessor processor,Operation<Entity> original,@Local Vec3 at){
+        if(!gv2$configured()||!(level instanceof ServerLevel server))return original.call(input,level,reason,processor);
+        gv2$discardPending(server);
+        var data=nextSpawnData.getEntityToSpawn();var id=Identifier.tryParse(data.getStringOr(NexusEntitySpawning.SPAWNER_TYPE,""));
+        if(id==null||!NexusEcology.canSpawn(server,id,at))return null;
+        var entity=NexusEntitySpawning.create(server,id,at,NexusEntitySpawning.profile(server,data.getLongOr(NexusEntitySpawning.SPAWNER_SEED,server.getSeed())));
+        if(entity==null)return null;
+        if(!NexusEntitySpawning.prepareManaged(server,entity,id))return null;
+        gv2$pendingGraph=entity;return entity;
+    }
+    @Unique private void gv2$discardPending(ServerLevel level){
+        if(gv2$pendingGraph!=null&&level.getEntity(gv2$pendingGraph.getUUID())!=gv2$pendingGraph)NexusEntitySpawning.discardGraph(gv2$pendingGraph);
+        gv2$pendingGraph=null;
+    }
+    @Inject(method="serverTick",at=@At("RETURN"))
+    private void gv2$discardSkippedGraphs(ServerLevel level,BlockPos pos,CallbackInfo ci){gv2$discardPending(level);}
+    @WrapOperation(method="serverTick",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/Mob;checkSpawnObstruction(Lnet/minecraft/world/level/LevelReader;)Z"))
+    private boolean gv2$environment(Mob mob,LevelReader level,Operation<Boolean> original){return gv2$configured()||original.call(mob,level);}
+    @WrapOperation(method="serverTick",at=@At(value="INVOKE",target="Lnet/minecraft/server/level/ServerLevel;tryAddFreshEntityWithPassengers(Lnet/minecraft/world/entity/Entity;)Z"))
+    private boolean gv2$addGraph(ServerLevel level,Entity entity,Operation<Boolean> original){
+        if(!gv2$configured())return original.call(level,entity);
+        gv2$pendingGraph=null;
+        var data=nextSpawnData.getEntityToSpawn();var id=Identifier.tryParse(data.getStringOr(NexusEntitySpawning.SPAWNER_TYPE,""));
+        if(id==null){NexusEntitySpawning.discardGraph(entity);return false;}
+        // Recheck the whole pending graph at the actual native add point.
+        if(!NexusEntitySpawning.prepareManaged(level,entity,id))return false;
+        if(original.call(level,entity))return true;
+        NexusEntitySpawning.discardGraph(entity);return false;
+    }
+}

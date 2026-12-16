@@ -124,6 +124,12 @@ tasks.register('generationRulesTest', JavaExec) {
     classpath = sourceSets.rulesTest.runtimeClasspath
     mainClass = 'dev.govnoshevanie2.GenerationRulesTest'
 }
+tasks.register('artifactQualityRulesTest', JavaExec) {
+    dependsOn rulesTestClasses
+    classpath = sourceSets.rulesTest.runtimeClasspath
+    mainClass = 'dev.govnoshevanie2.NexusArtifactQualityRulesTest'
+}
+check.dependsOn artifactQualityRulesTest
 check.dependsOn generationRulesTest
 tasks.register('contentRulesTest', Exec) {
     dependsOn jar

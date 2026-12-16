@@ -252,6 +252,7 @@ public final class NexusGrimRegistryContextProbe implements ModInitializer {
     private ItemStack enchantedBook(Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment, int level) {
         ItemStack stack = new ItemStack(Items.ENCHANTED_BOOK);
         stack.set(DataComponents.STORED_ENCHANTMENTS, enchantments(enchantment, level));
+        generatedComponents(stack,level);
         return stack;
     }
 
@@ -269,7 +270,21 @@ public final class NexusGrimRegistryContextProbe implements ModInitializer {
                                     Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment, int level) {
         ItemStack stack = new ItemStack(item, 1);
         stack.set(DataComponents.ENCHANTMENTS, enchantments(enchantment, level));
+        generatedComponents(stack,level);
         return stack;
+    }
+
+    private void generatedComponents(ItemStack stack,int level) {
+        var random=net.minecraft.util.RandomSource.create(81721L+level);
+        NexusItemComponentGenerator.apply(stack,random,1,.5);
+        var ability=NexusItemAbilityGenerator.apply(stack,random,1,.5);
+        var conditions=ability.conditions();
+        // This fixture tests storage and client projection. Keep its actual
+        // generated program inert during inventory transfers and mob tracking.
+        stack.set(Content.NEXUS_ABILITY,new NexusAbility(ability.trigger(),
+                new NexusAbility.Conditions(0,conditions.minHealth(),conditions.maxHealth(),conditions.minAmount(),conditions.flag()),
+                ability.effects(),ability.cooldownTicks()));
+        require(stack.has(Content.NEXUS_ABILITY),"generated typed program component present before native transfer");
     }
 
     private ItemEnchantments enchantments(Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment, int level) {

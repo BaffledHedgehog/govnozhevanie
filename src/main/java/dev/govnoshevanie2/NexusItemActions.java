@@ -78,7 +78,7 @@ public final class NexusItemActions {
         var bindings = SERVERS.get(level.getServer());
         var binding = bindings == null ? null : bindings.get(actionId);
         if (binding == null || binding.trigger() != requested || player.getCooldowns().isOnCooldown(stack)) return;
-        if (NexusPrograms.applyAction(binding.program(), level, player, target, at))
+        if (NexusPrograms.applyAction(binding.program(), level, player, target, at,NexusArtifacts.actionScale(stack)))
             player.getCooldowns().addCooldown(stack, binding.cooldownTicks());
     }
 

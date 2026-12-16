@@ -191,3 +191,43 @@ These are internal fixtures, not gameplay commands. Compact results belong in
 
 See the [26.3 entity and summon list](nexus-entity-types-26.3.md) for registered
 entity types, dimensions, and Nexus special summon aliases.
+
+## Local cave forms
+
+New chunk decoration has 100 terrain forms: 20 geometric families with five
+different size/height presets each. These use the actual solid material at their
+floor or ceiling anchor. Existing columns, patches and small ruins retain their
+independent broad feature-material choices.
+
+| Variant IDs | Geometry |
+| --- | --- |
+| 0–4 | Rounded half-ellipsoid boulders |
+| 5–9 | Asymmetric angular boulders |
+| 10–14 | Conical floor spikes |
+| 15–19 | Three-spike stalagmite clusters |
+| 20–24 | Diamond-section stalactites |
+| 25–29 | Three-spike ceiling clusters |
+| 30–34 | Solid rectangular cubes and towers |
+| 35–39 | Stepped rock pyramids |
+| 40–44 | Lintel arches |
+| 45–49 | Four separate corner pillars |
+| 50–54 | Eroded pedestals with broad caps |
+| 55–59 | Annular rock towers |
+| 60–64 | Cross-shaped buttresses |
+| 65–69 | Sloping narrow ridges |
+| 70–74 | Joined fans of three needles |
+| 75–79 | Hollow domes |
+| 80–84 | Leaning crystal-shaped rock clusters |
+| 85–89 | Stacked plates on a central spine |
+| 90–94 | Round enclosed shallow/deep pools |
+| 95–99 | Cross-shaped enclosed shallow/deep pools |
+
+World, biome and cave seeds choose a coherent four-form local catalogue. Some
+biome/layer combinations omit these forms; other combinations attempt one in
+five chunks. A form is skipped if its natural floor/ceiling supports or available
+height do not fit. Masks extend at most six blocks horizontally and twelve
+vertically, with every write inside the owning chunk. Pools require natural
+solid ground below their entire footprint and receive complete rock bottoms and
+rims before native water/lava ticks can run. No block entities, extra tick scans,
+neighbor chunk loads or cross-chunk writes are introduced. Existing generated
+blocks remain in place.

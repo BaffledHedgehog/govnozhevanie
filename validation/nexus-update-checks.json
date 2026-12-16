@@ -131,5 +131,6 @@
     "offline_build": "PASS",
     "requires_client_installation_only_for_voxy": true,
     "additional_fix": "Null indexed biome slots use factory fallback during model tint capture; actual sparse-bake and unsafe-helper negative-control checks passed."
-  }
+  },
+  "followup_expansion_report": "validation/nexus-expansion.json"
 }

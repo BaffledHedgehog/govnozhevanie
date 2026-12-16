@@ -31,7 +31,7 @@ final class NexusCompiler {
     private final List<Block> solids=NexusPalette.solids().stream().map(net.minecraft.world.level.block.state.BlockState::getBlock).distinct().toList();
     private final List<Identifier> biomes=new ArrayList<>();
     private Block base;
-    private NexusCompiler(MinecraftServer server,NexusProfile profile) {
+    NexusCompiler(MinecraftServer server,NexusProfile profile) {
         this.server=server;p=profile;r=new SplittableRandom(p.seed());batch=NexusRegistries.begin(server);
     }
     static Result compile(MinecraftServer server,NexusProfile p,JsonArray saved) {
@@ -148,7 +148,6 @@ final class NexusCompiler {
             j.add("attributes",attrs);
             }
             j.add("carvers",domains.carvers(i));
-            if(!fork){
             var features=new JsonArray();for(int step=0;step<11;step++)features.add(new JsonArray());
             int n=modern?Math.min(heavy(r,5,8,300),Math.max(6,600/p.biomeCount())):heavy(r,5,8,300);
             for(int f=0;f<n;f++) {
@@ -159,6 +158,7 @@ final class NexusCompiler {
                     var original=batch.original(Registries.FEATURE).get(Identifier.parse(v.get("feature").getAsString())).orElseThrow();
                     var fj=encode(Feature.DIRECT_CODEC,original.value(),access()).deepCopy();
                     vary(fj);
+                    varyFeatureMaterials(fj);
                     var fid=p.key("feature/"+i+"/"+f);
                     try {add(Registries.FEATURE,Feature.DIRECT_CODEC,fid,fj);v.addProperty("feature",fid.toString());}
                     catch(IllegalStateException|IllegalArgumentException ignored) { /* Valid native prototype remains available. */ }
@@ -172,7 +172,6 @@ final class NexusCompiler {
                 features.get(step).getAsJsonArray().add(id.toString());
             }
             j.add("features",features);
-            }
             var id=p.key("biome/"+i);if(modern)biome(id,j,prototype.key().identifier());else add(Registries.BIOME,Biome.DIRECT_CODEC,id,j);biomes.add(id);
         }
         var atlas=modern?NexusAtlasRules.create(p.seed(),p.minY(),p.height(),biomeTemplates.stream().map(Identifier::getPath).toList()):null;
@@ -284,6 +283,31 @@ final class NexusCompiler {
     private JsonObject noise(int i,double xz,double y){return object("type","minecraft:noise","noise",p.key("noise/"+i).toString(),"xz_scale",xz,"y_scale",y);}
     private static JsonObject gradient(int lo,int hi,double a,double b){return object("type","minecraft:gradient","axis","y","from_coordinate",lo,"to_coordinate",hi,"from_value",a,"to_value",b);}
     private static JsonObject op(String type,Object a,Object b){return object("type","minecraft:"+type,"left",a,"right",b);}
+    /** Independent output states; selectors and replacement predicates retain their meaning. */
+    private void varyFeatureMaterials(JsonElement element) {
+        if(element.isJsonArray()){for(var child:element.getAsJsonArray())varyFeatureMaterials(child);return;}
+        if(!element.isJsonObject())return;
+        var object=element.getAsJsonObject();
+        if(object.has("id")&&object.get("id").isJsonPrimitive()
+                &&object.keySet().stream().allMatch(key->key.equals("id")||key.equals("properties"))) {
+            var id=Identifier.tryParse(object.get("id").getAsString());
+            if(id!=null&&BuiltInRegistries.BLOCK.getOptional(id).isPresent()) {
+                var pool=NexusPalette.featureMaterials();
+                var state=encode(net.minecraft.world.level.block.state.BlockState.CODEC,pool.get(r.nextInt(pool.size())),access());
+                object.entrySet().clear();
+                // Native BlockState codec may collapse default properties to a string;
+                // provider constants accept the full {id,properties} representation too.
+                if(state.isJsonObject())for(var entry:state.getAsJsonObject().entrySet())object.add(entry.getKey(),entry.getValue());
+                else object.add("id",state);
+                return;
+            }
+        }
+        for(var entry:new ArrayList<>(object.entrySet())) {
+            String key=entry.getKey();
+            if(key.equals("predicate")||key.equals("target")||key.startsWith("can_")||key.equals("valid_base_block"))continue;
+            varyFeatureMaterials(entry.getValue());
+        }
+    }
     /** Mutate only named native schemas; unrelated nested size/count fields remain intact. */
     private void vary(JsonElement e) {
         if(e==null)return;
@@ -346,23 +370,61 @@ final class NexusCompiler {
         for(var v:new ArrayList<>(j.entrySet()))vary(v.getValue());
     }
     @SuppressWarnings({"rawtypes","unchecked"}) private void restore(JsonArray saved) {
-        Map<String,Codec<?>> codecs=Map.ofEntries(Map.entry("world_clock",WorldClock.DIRECT_CODEC),Map.entry("worldgen/processor_list",net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType.DIRECT_CODEC),Map.entry("worldgen/template_pool",net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool.DIRECT_CODEC),Map.entry("worldgen/carver",net.minecraft.world.level.levelgen.carver.WorldCarver.DIRECT_CODEC),Map.entry("enchantment",net.minecraft.world.item.enchantment.Enchantment.DIRECT_CODEC),Map.entry("loot_table",net.minecraft.world.level.storage.loot.LootTable.DIRECT_CODEC),Map.entry("timeline",Timeline.DIRECT_CODEC),Map.entry("worldgen/noise",NormalNoise.DIRECT_CODEC),
+        // Keep shipped enchantment IDs/effects intact for existing items. Fresh
+        // catalogue IDs are appended once and only unopened loot is redirected.
+        boolean upgrade=true;
+        for(var e:saved){var j=e.getAsJsonObject();if(j.has("artifact_generator")&&j.get("artifact_generator").getAsInt()>=2){upgrade=false;break;}}
+        var freshEnchantments=new ArrayList<String>();
+        var lootEnchantmentAliases=new LinkedHashMap<String,String>();
+        if(upgrade) {
+            NexusEnchantmentGenerator.generate(this,p,freshEnchantments,"v2/");
+            int oldIndex=0;
+            for(var e:saved){var j=e.getAsJsonObject();
+                if(j.get("registry").getAsString().equals(Registries.ENCHANTMENT.identifier().toString())&&
+                        j.get("id").getAsString().startsWith(p.key("enchantment/").toString()))
+                    lootEnchantmentAliases.put(j.get("id").getAsString(),freshEnchantments.get(oldIndex++%freshEnchantments.size()));
+            }
+        }
+        boolean freshProvidersPending=upgrade;
+        Map<String,Codec<?>> codecs=Map.ofEntries(Map.entry("world_clock",WorldClock.DIRECT_CODEC),Map.entry("worldgen/processor_list",net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType.DIRECT_CODEC),Map.entry("worldgen/template_pool",net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool.DIRECT_CODEC),Map.entry("worldgen/carver",net.minecraft.world.level.levelgen.carver.WorldCarver.DIRECT_CODEC),Map.entry("enchantment",net.minecraft.world.item.enchantment.Enchantment.DIRECT_CODEC),Map.entry("enchantment_provider",net.minecraft.world.item.enchantment.providers.EnchantmentProvider.DIRECT_CODEC),Map.entry("loot_table",net.minecraft.world.level.storage.loot.LootTable.DIRECT_CODEC),Map.entry("timeline",Timeline.DIRECT_CODEC),Map.entry("worldgen/noise",NormalNoise.DIRECT_CODEC),
                 Map.entry("worldgen/feature",Feature.DIRECT_CODEC),Map.entry("worldgen/placed_feature",PlacedFeature.DIRECT_CODEC),Map.entry("worldgen/biome",Biome.DIRECT_CODEC),
                 Map.entry("worldgen/noise_settings",NoiseGeneratorSettings.DIRECT_CODEC),Map.entry("worldgen/structure",Structure.DIRECT_CODEC),Map.entry("worldgen/structure_set",StructureSet.DIRECT_CODEC),Map.entry("dimension_type",DimensionType.DIRECT_CODEC));
         for(var e:saved){var j=e.getAsJsonObject();var registry=Identifier.parse(j.get("registry").getAsString());var codec=codecs.get(registry.getPath());
             if(registry.equals(Govnoshevanie2.id("nexus_item_action"))){actionDefinition(j);continue;}
             if(registry.equals(Govnoshevanie2.id("enchantment_program"))){program(Identifier.parse(j.get("id").getAsString()),j.getAsJsonObject("value"));continue;}
             if(registry.equals(Govnoshevanie2.id("template"))){template(Identifier.parse(j.get("id").getAsString()),NexusTemplates.decode(j.get("value").getAsString()));continue;}
-            if(registry.equals(Registries.LOOT_TABLE.identifier()))sealEnchantments();
+            if(registry.equals(Registries.LOOT_TABLE.identifier())||registry.equals(Registries.ENCHANTMENT_PROVIDER.identifier())){
+                sealEnchantments();
+                if(freshProvidersPending){NexusEnchantmentGenerator.providers(this,p,freshEnchantments,"v2/");freshProvidersPending=false;}
+            }
             if(registry.equals(Registries.ENCHANTMENT.identifier())&&j.has("inherit_tags_from")){
-                enchantment(Identifier.parse(j.get("id").getAsString()),j.getAsJsonObject("value"),Identifier.parse(j.get("inherit_tags_from").getAsString()));continue;
+                enchantment(Identifier.parse(j.get("id").getAsString()),j.getAsJsonObject("value"),Identifier.parse(j.get("inherit_tags_from").getAsString()));
+                var restored=definitions.get(definitions.size()-1).getAsJsonObject();
+                for(String metadata:List.of("artifact_quality","artifact_utility","artifact_category","artifact_generator"))if(j.has(metadata))restored.add(metadata,j.get(metadata).deepCopy());
+                continue;
             }
             if(registry.equals(Registries.BIOME.identifier())&&j.has("inherit_tags_from")){
                 biome(Identifier.parse(j.get("id").getAsString()),j.getAsJsonObject("value"),Identifier.parse(j.get("inherit_tags_from").getAsString()));continue;
             }
             if(codec==null)throw new IllegalStateException("Unsupported Nexus registry: "+registry);
-            add((ResourceKey)ResourceKey.createRegistryKey(registry),(Codec)codec,Identifier.parse(j.get("id").getAsString()),j.get("value"));}
+            JsonElement value=j.get("value");
+            if(upgrade&&registry.equals(Registries.LOOT_TABLE.identifier()))value=redirectLootEnchantments(value,lootEnchantmentAliases);
+            add((ResourceKey)ResourceKey.createRegistryKey(registry),(Codec)codec,Identifier.parse(j.get("id").getAsString()),value);}
+        if(freshProvidersPending){sealEnchantments();NexusEnchantmentGenerator.providers(this,p,freshEnchantments,"v2/");}
         var h=batch.edit(Registries.STRUCTURE).get(p.key("stronghold")).orElseThrow();
         batch.addTag(Registries.STRUCTURE,net.minecraft.tags.StructureTags.EYE_OF_ENDER_LOCATED,List.of(h));
+    }
+
+    private static JsonElement redirectLootEnchantments(JsonElement value,Map<String,String> aliases) {
+        if(value.isJsonObject()) {
+            var result=new JsonObject();
+            for(var e:value.getAsJsonObject().entrySet())result.add(aliases.getOrDefault(e.getKey(),e.getKey()),redirectLootEnchantments(e.getValue(),aliases));
+            return result;
+        }
+        if(value.isJsonArray()) {
+            var result=new JsonArray();for(var e:value.getAsJsonArray())result.add(redirectLootEnchantments(e,aliases));return result;
+        }
+        if(value.isJsonPrimitive()&&value.getAsJsonPrimitive().isString())return NexusJson.value(aliases.getOrDefault(value.getAsString(),value.getAsString()));
+        return value.deepCopy();
     }
 }
