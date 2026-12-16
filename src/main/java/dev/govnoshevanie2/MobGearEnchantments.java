@@ -16,6 +16,12 @@ final class MobGearEnchantments {
 
     private MobGearEnchantments() {}
 
+    static boolean isNexusGenerated(Holder<Enchantment> enchant) {
+        var id = enchant.unwrapKey().map(key -> key.identifier()).orElse(null);
+        return id != null && id.getNamespace().equals(Govnoshevanie2.ID)
+                && id.getPath().startsWith("nexus/") && id.getPath().contains("/enchantment/");
+    }
+
     static int level(Holder<Enchantment> enchant, double distance, int roll) {
         int level = MobDistanceCurve.enchantLevel(distance, enchant.value().getMaxLevel(), roll);
         if (enchant.is(net.minecraft.world.item.enchantment.Enchantments.QUICK_CHARGE)) level = Math.min(4, level);
@@ -100,6 +106,7 @@ final class MobGearEnchantments {
         boolean changed = false;
         for (var entry : current.entrySet()) {
             Holder<Enchantment> enchant = entry.getKey();
+            if (isNexusGenerated(enchant)) continue;
             int oldLevel = legacyLevel(distance, enchant.value().getMaxLevel(), roll);
             if (entry.getIntValue() != oldLevel) continue;
             updated.set(enchant, level(enchant, distance, roll));

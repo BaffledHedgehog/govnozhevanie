@@ -20,7 +20,7 @@ feature does not imply a source-level port or full behavior parity.
 | Biome surfaces, features and carvers | Partial | Native biome/placed-feature prototypes, procedural surfaces, bounded carver pools and per-biome choices are present. Cave column frequencies and material palettes vary. The legacy authored feature library and every exclusive per-biome allocation rule are not all recreated. |
 | Structures and jigsaw rooms | Partial | Native structure prototypes and procedural room/jigsaw definitions are generated. The complete legacy authored template and pool collection is not imported. |
 | Loot and item components | Expanded native implementation | Actual loot rolls generate count-one artifacts, compatible enchantment levels, typed abilities and capability-checked native component changes. Container objects can retain unopened native chest tables. This is not the old generic predicate-linked loot modifier authoring framework. |
-| Enchantments | Fresh native generator implemented | `NexusEnchantmentGenerator` composes all 31 native effect component families, six value effects, seven level-based value forms and three provider types. Equipment profiles, native conditions, names and effect compositions are fresh. Vanilla entries supply compatible discovery tags. Existing saved enchantments retain their original definitions. |
+| Enchantments | Fresh native generator implemented | `NexusEnchantmentGenerator` composes 27 useful native effect families, six value effects, level-scaling curves and three provider types. Equipment profiles, native conditions, names and effect compositions are fresh. Vanilla entries supply compatible discovery tags. Existing saved enchantments retain their original definitions. |
 | Custom item/mob actions | New typed Java implementation, not a full command port | `NexusAbility` has 149 event names, 74 action kinds, 16 positions, 11 target modes, 15 filters, conditions and rare-tailed parameters. Contextual event variants share native hooks; they are not 149 independent hooks. Older `NexusPrograms` and right-click/attack `NexusItemActions` remain functional. Arbitrary legacy commands/functions, selectors and every legacy function combination are not interpreted. |
 | Predicates and item modifiers | Partial replacement of useful behavior | Typed activation conditions, native enchantment requirements and item component mutation now cover practical portions of these features. There is still no general legacy predicate/item-modifier registry generator or arbitrary composed command-function framework. |
 | Advancement goals and teleport rewards | Partial | Persistent routes/portals and the global `recipe_catalog/nexus_first_entry` milestone exist. The legacy per-dimension hidden multi-condition goal tree and its generated function rewards are not reproduced. |
@@ -55,7 +55,7 @@ sounds and particles do not increase that value. See
 [Artifact quality](nexus-artifact-quality.md).
 
 Old found items keep their original native enchantment IDs/effects and unrelated
-fields. Legacy worlds receive an appended `v2/` enchantment catalogue once;
+fields. Legacy worlds receive an appended `v3/` enchantment catalogue once;
 unopened loot redirects to it, and the resulting definitions are persisted.
 Previously opened inventories and terrain are not rewritten. Existing legacy
 item-action programs are retained alongside the new data component pipeline.

@@ -97,14 +97,17 @@ void main() {
             + edgeV * (0.5 - nexusPortalUv.y);
         vec3 axisU = normalize(edgeU), axisV = normalize(edgeV);
         vec3 normal = normalize(cross(axisU, axisV));
-        vec3 cameraOrientation = -vec3(axisU.z, normal.z, axisV.z);
-        vec2 screenAxis = edgeU.xy;
-        if (dot(screenAxis, screenAxis) < 1e-8) screenAxis = vec2(edgeV.y, -edgeV.x);
-        float cameraRoll = atan(screenAxis.y, screenAxis.x);
+        // Native item displays apply a 180-degree Y rotation even in NONE
+        // context. Undo it before matching the server's camera winding.
+        vec3 cameraOrientation = vec3(axisU.z, -normal.z, axisV.z);
+        // The view-space X components of the two horizontal portal axes encode
+        // yaw independently of pitch. No division by sin(pitch), no grazing
+        // branch and no switch between incompatible angle reconstructions.
+        float cameraYaw = atan(axisV.x, axisU.x);
         int anchorQuarter = laserParameters.r >= 32 && laserParameters.r <= 63
             ? (((laserParameters.r-32)<<16) | (laserParameters.g<<8) | laserParameters.b) - 1048576 : 0;
         vec4 portalColor = nexus_portal(nexusPortalUv, cameraOrientation,
-            length(center), cameraRoll, nexusFocalScale, anchorQuarter, GameTime*1200.0);
+            length(center), cameraYaw, nexusFocalScale, anchorQuarter, GameTime*1200.0);
         portalColor = apply_fog(portalColor, sphericalVertexDistance, cylindricalVertexDistance,
             FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
         #ifdef OIT_ACCUMULATE

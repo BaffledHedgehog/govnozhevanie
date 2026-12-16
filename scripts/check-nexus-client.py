@@ -4,10 +4,53 @@ import hashlib,json,os,shutil,socket,subprocess,sys,time,zipfile
 ROOT=Path(__file__).resolve().parents[1];W=ROOT/'.tools/ronin-check';S=ROOT/'.tools/scanner-beam-check/server';T=ROOT/'.tools/scope-render-client';J=ROOT/'.tools/jdk-25.0.5+8/bin'
 gallery='--terrain-gallery' in sys.argv
 atlas_gallery='--atlas-gallery' in sys.argv
+portal_diagnostic='--portal-diagnostic' in sys.argv
+if portal_diagnostic and (gallery or atlas_gallery):raise ValueError('portal diagnostic is independent of galleries')
 visual_gallery=gallery or atlas_gallery
-WORLD='nexus-atlas-visual-world' if atlas_gallery else 'nexus-terrain-visual-world' if gallery else 'nexus-visual-world'
-WORK=ROOT/('.tools/nexus-check/atlas-visual' if atlas_gallery else '.tools/nexus-check/terrain-visual' if gallery else '.tools/nexus-check/visual');WORK.mkdir(parents=True,exist_ok=True)
+WORLD='nexus-portal-diagnostic-world' if portal_diagnostic else 'nexus-atlas-visual-world' if atlas_gallery else 'nexus-terrain-visual-world' if gallery else 'nexus-visual-world'
+WORK=ROOT/('.tools/nexus-check/portal-diagnostic' if portal_diagnostic else '.tools/nexus-check/atlas-visual' if atlas_gallery else '.tools/nexus-check/terrain-visual' if gallery else '.tools/nexus-check/visual');WORK.mkdir(parents=True,exist_ok=True)
 for name in ('phase.json','phase.tmp','command.txt','fail.txt','abort.txt','server-result.json','client-result.json'):(WORK/name).unlink(missing_ok=True)
+if portal_diagnostic:
+ # Override only this fixture's generated pack. Start from the tested JAR, not
+ # potentially newer source assets, so the diagnostic identifies its real path.
+ with zipfile.ZipFile(ROOT/'build/libs/govnoshevanie2-0.1.0.jar') as jar:
+  shader=jar.read('assets/minecraft/shaders/core/item.fsh').decode('utf8')
+  include=jar.read('assets/govnoshevanie2/shaders/include/nexus_portal.glsl')
+ diagnostic='''
+        // PRIVATE FIXTURE OVERRIDE. Screen quadrants use the same actual UV.
+        vec2 diagnosticScreen=gl_FragCoord.xy/ScreenSize;
+        bool diagnosticRight=diagnosticScreen.x>=.5;
+        bool diagnosticTop=diagnosticScreen.y>=.5;
+        if(anchorQuarter>=4){
+            if(diagnosticTop&&!diagnosticRight)portalColor=vec4(vec3(clamp(.5+cameraYaw*1000.,0.,1.)),1.);
+            else if(diagnosticTop)portalColor=vec4(vec3(fract(length(center)*128.)),1.);
+            else if(!diagnosticRight)portalColor=vec4(cameraOrientation*.5+.5,1.);
+            else portalColor=vec4(nexusPortalUv,clamp(abs(determinant)*10000.,0.,1.),1.);
+        }else{
+            // TL actual inputs/live time; TR fixed camera/live time;
+            // BL fixed camera/time100; BR fixed camera/time100/screen UV.
+            if(diagnosticTop&&diagnosticRight)
+                portalColor=nexus_portal(nexusPortalUv,vec3(0.,.707106781187,.707106781187),4.031128875,0.,1.,0,GameTime*1200.);
+            else if(!diagnosticTop&&!diagnosticRight)
+                portalColor=nexus_portal(nexusPortalUv,vec3(0.,.707106781187,.707106781187),4.031128875,0.,1.,0,100.);
+            else if(!diagnosticTop)
+                portalColor=nexus_portal(fract(diagnosticScreen*2.),vec3(0.,.707106781187,.707106781187),4.031128875,0.,1.,0,100.);
+        }
+        if(abs(diagnosticScreen.x-.5)<.002||abs(diagnosticScreen.y-.5)<.003)portalColor=vec4(1,0,0,1);
+        // Bottom stripe: green=fp64 compiled branch, magenta=fp32 fallback.
+        if(diagnosticScreen.y<.025){
+        #ifdef GL_ARB_gpu_shader_fp64
+            portalColor=vec4(0,1,0,1);
+        #else
+            portalColor=vec4(1,0,1,1);
+        #endif
+        }
+'''
+ marker='        portalColor = apply_fog(portalColor,'
+ if shader.count(marker)!=1:raise RuntimeError('Diagnostic shader insertion marker changed')
+ (WORK/'portal-diagnostic-item.fsh').write_text(shader.replace(marker,diagnostic+marker),encoding='utf8')
+ (WORK/'portal-diagnostic-include.glsl').write_bytes(include)
+ (WORK/'portal-diagnostic-source.json').write_text(json.dumps({'item_shader_sha256':hashlib.sha256(shader.encode()).hexdigest(),'include_sha256':hashlib.sha256(include).hexdigest(),'quadrants':{'top_left':'actual camera / actual UV / live time','top_right':'fixed camera / actual UV / live time','bottom_left':'fixed camera / actual UV / time100','bottom_right':'fixed camera / screen quadrant UV / time100'},'raw_after_anchor4':{'top_left':'clamp(.5+yaw*1000)','top_right':'fract(distance*128)','bottom_left':'orientation*.5+.5','bottom_right':'UV.xy / abs(determinant)*10000'},'precision_stripe':'green fp64; magenta fp32'},indent=2)+'\n',encoding='utf8')
 # This dedicated fixture world is never a normal gameplay world.
 fixture_world=(S/WORLD).resolve()
 if not fixture_world.is_relative_to(S.resolve()) or fixture_world.name!=WORLD:raise RuntimeError('invalid fixture path')
@@ -17,7 +60,7 @@ exec((W/'run_scanner_map_render.py').read_text(encoding='utf8').split('server_cl
 cp=str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar')+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf8').splitlines()[3].strip(chr(34))
 fixture_class='NexusAtlasVisualFixture' if atlas_gallery else 'NexusTerrainVisualFixture' if gallery else 'NexusVisualFixture'
 client_class='NexusAtlasClientProbe' if atlas_gallery else 'NexusTerrainClientProbe' if gallery else 'NexusClientProbe'
-fixture=ns['compile_probe']('nexus_visual_fixture',[ROOT/'scripts/java'/(fixture_class+'.java')]+([ROOT/'scripts/java/NexusRuntimeProbeAccess.java'] if visual_gallery else []),cp,'dev.govnoshevanie2.'+fixture_class,'server','nexus-runtime-probe.mixins.json' if visual_gallery else None)
+fixture=ns['compile_probe']('nexus_visual_fixture',[ROOT/'scripts/java'/(fixture_class+'.java')]+([ROOT/'scripts/java/NexusRuntimeProbeAccess.java'] if visual_gallery else [ROOT/'scripts/java/NexusGatewayChecks.java',ROOT/'scripts/java/NexusRewardsLootChecks.java',ROOT/'scripts/java/NexusEnchantmentDiscoveryChecks.java',ROOT/'scripts/java/NexusEnchantmentMenuProbeAccess.java']),cp,'dev.govnoshevanie2.'+fixture_class,'server','nexus-runtime-probe.mixins.json' if visual_gallery else 'nexus-discovery-probe.mixins.json')
 clientcp=(T/'classpath.txt').read_text(encoding='utf8').strip()+';'+';'.join(str(p) for p in (W/'scanner-map-client-api').glob('*.jar'))
 probe=ns['compile_probe']('nexus_visual_client',[ROOT/'scripts/java'/(client_class+'.java')],clientcp,client_class,'client')
 if '--compile-only' in sys.argv:
@@ -28,9 +71,11 @@ launch=(T/'launch.py').read_text(encoding='utf8').replace('GV2RenderTest','GV2Ne
 if gallery and not atlas_gallery:launch=launch.replace('renderDistance:4','renderDistance:14')
 launch=launch.replace('mods = []','mods = ['+repr(str(probe))+']',1)
 launch=launch.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2', "+repr('-Dgv2.nexusWork='+str(WORK))+',',1)
+if portal_diagnostic:launch=launch.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2', '-Dgv2.portalDiagnostic=true',",1)
 launch=launch.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2', "+repr('-Dgv2.nexusRenderer='+('sodium' if '--sodium' in sys.argv else 'vanilla'))+',',1)
 launch=launch.replace('args = [',"import sys\nsys.path.insert(0,str(project/'scripts'))\nfrom client_process import run_client\nargs = [",1)
 launch=launch.replace("'client-console.log'","'nexus-visual-client.log'").replace('subprocess.call(args, cwd=game, stdout=output, stderr=subprocess.STDOUT)','run_client(args, cwd=game, stdout=output, stderr=subprocess.STDOUT, timeout=360)')
+if portal_diagnostic:launch=launch.replace('timeout=360','timeout=90')
 launchpath=W/'launch_nexus_visual.py';launchpath.write_text(launch,encoding='utf8')
 main=S/'mods/govnoshevanie2-0.1.0.jar';old=main.read_bytes();server=None;log=W/'nexus-visual-server.log';tested=hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()
 disabled=['easyauth','lss','skinrestorer']
@@ -39,11 +84,11 @@ for p in (S/'mods').glob('*.jar'):
   with zipfile.ZipFile(p) as z:mid=json.loads(z.read('fabric.mod.json'))['id']
   if 'fixture' in mid or 'probe' in mid:disabled.append(mid)
  except (KeyError,zipfile.BadZipFile):pass
-result={'passed':False,'tested_mod_sha256':tested,'renderer':'sodium' if '--sodium' in sys.argv else 'vanilla'}
+result={'passed':False,'tested_mod_sha256':tested,'renderer':'sodium' if '--sodium' in sys.argv else 'vanilla','portal_diagnostic':portal_diagnostic}
 try:
  shutil.copyfile(ROOT/'build/libs/govnoshevanie2-0.1.0.jar',main)
  with log.open('w',encoding='utf8') as output:
-  server=subprocess.Popen([str(J/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2','-Dgv2.nexusWork='+str(WORK),'-Dfabric.addMods='+str(fixture),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','--world',WORLD,'--port',str(port),'nogui'],cwd=S,stdin=subprocess.PIPE,stdout=output,stderr=subprocess.STDOUT,creationflags=0x4000)
+  server=subprocess.Popen([str(J/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2','-Dgv2.nexusWork='+str(WORK)]+(['-Dgv2.portalDiagnostic=true'] if portal_diagnostic else [])+['-Dfabric.addMods='+str(fixture),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','--world',WORLD,'--port',str(port),'nogui'],cwd=S,stdin=subprocess.PIPE,stdout=output,stderr=subprocess.STDOUT,creationflags=0x4000)
   for i in range(150):
    if server.poll() is not None:raise RuntimeError('visual server exited')
    text=log.read_text(encoding='utf8',errors='replace')
@@ -70,6 +115,7 @@ try:
   time.sleep(.1)
  client=json.loads((WORK/'client-result.json').read_text(encoding='utf8'));native=json.loads((WORK/'server-result.json').read_text(encoding='utf8'))
  result.update({'client':client,'server':native,'passed':client.get('passed') and native.get('passed')})
+ if portal_diagnostic:result['diagnostic']=json.loads((WORK/'portal-diagnostic-source.json').read_text(encoding='utf8'))
  for name in client.get('captures',[]):
   source=W/'game/screenshots'/name
   if source.exists():shutil.copyfile(source,ROOT/'validation'/name)
@@ -88,7 +134,7 @@ finally:
   result['world_and_ledger_saved']=server.returncode==0 and 'Successfully drained database queue' in log.read_text(encoding='utf8',errors='replace')
   if 'Serialization errors:' in log.read_text(encoding='utf8',errors='replace'):
    result['passed']=False;result['storage_error']='native player/entity serialization reported an error'
- report='nexus-atlas-client-' if atlas_gallery else 'nexus-terrain-client-' if gallery else 'nexus-client-'
+ report='nexus-portal-diagnostic-' if portal_diagnostic else 'nexus-atlas-client-' if atlas_gallery else 'nexus-terrain-client-' if gallery else 'nexus-client-'
  (ROOT/'validation'/(report+result['renderer']+'.json')).write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
 if not result['passed']:raise AssertionError(result)
 print(json.dumps({'passed':result['passed'],'checks':len(result.get('server',{}).get('checks',[])),'renderer':result['renderer']}),flush=True)

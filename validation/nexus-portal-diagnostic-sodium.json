@@ -1,0 +1,143 @@
+{
+  "passed": true,
+  "tested_mod_sha256": "383e60384db72f19cbbffff8e0f4a817d96118dc9a125fcb47d5ae171e15b93f",
+  "renderer": "sodium",
+  "portal_diagnostic": true,
+  "client": {
+    "captures": [
+      "nexus-sodium-portal-diagnostic-0-fov-70.png",
+      "nexus-sodium-portal-diagnostic-1-fov-35.png",
+      "nexus-sodium-portal-diagnostic-2-fov-70.png",
+      "nexus-sodium-portal-diagnostic-3-fov-70.png"
+    ],
+    "portal_samples": [
+      {
+        "client_tick": 188,
+        "yaw": 0.0,
+        "monotonic_ns": 797760807200,
+        "pitch": 83.0,
+        "game_time": 460,
+        "color": 3145728,
+        "capture": 0,
+        "fov": 70,
+        "anchor_quarter": 0
+      },
+      {
+        "client_tick": 217,
+        "yaw": 0.0,
+        "monotonic_ns": 799204188300,
+        "pitch": 83.0,
+        "game_time": 488,
+        "color": 3145728,
+        "capture": 0,
+        "fov": 70,
+        "anchor_quarter": 0
+      },
+      {
+        "client_tick": 230,
+        "yaw": 0.0,
+        "monotonic_ns": 799838305400,
+        "pitch": 83.0,
+        "game_time": 501,
+        "color": 3145728,
+        "capture": 1,
+        "fov": 35,
+        "anchor_quarter": 0
+      },
+      {
+        "client_tick": 244,
+        "yaw": 0.0,
+        "monotonic_ns": 800538848800,
+        "pitch": 83.0,
+        "game_time": 515,
+        "color": 3145728,
+        "capture": 1,
+        "fov": 35,
+        "anchor_quarter": 0
+      },
+      {
+        "client_tick": 256,
+        "yaw": 0.0,
+        "monotonic_ns": 801139166900,
+        "pitch": 83.0,
+        "game_time": 527,
+        "color": 3145728,
+        "capture": 2,
+        "fov": 70,
+        "anchor_quarter": 0
+      },
+      {
+        "client_tick": 305,
+        "yaw": 0.0,
+        "monotonic_ns": 803608255300,
+        "pitch": 83.0,
+        "game_time": 576,
+        "color": 3145728,
+        "capture": 2,
+        "fov": 70,
+        "anchor_quarter": 0
+      },
+      {
+        "client_tick": 317,
+        "yaw": 90.0,
+        "monotonic_ns": 804208950500,
+        "pitch": 83.0,
+        "game_time": 588,
+        "color": 3145729,
+        "capture": 3,
+        "fov": 70,
+        "anchor_quarter": 1
+      },
+      {
+        "client_tick": 354,
+        "yaw": 360.0,
+        "monotonic_ns": 806044933600,
+        "pitch": 83.0,
+        "game_time": 625,
+        "color": 3145732,
+        "capture": 3,
+        "fov": 70,
+        "anchor_quarter": 4
+      }
+    ],
+    "passed": true,
+    "checks": [
+      "test-only shader quadrants and raw camera/UV inputs captured from actual framebuffer"
+    ],
+    "portal_sample_count": 133
+  },
+  "server": {
+    "checks": [
+      "real NexusPortalSurface and viewer material created in source dimension without gallery/world generation",
+      "actual client diagnostic framebuffer captures completed"
+    ],
+    "first_dimension": "",
+    "second_dimension": "",
+    "error": "",
+    "passed": true
+  },
+  "diagnostic": {
+    "item_shader_sha256": "fc316a053d76dc4902ea4af7cd0eb58892039ee8325e9709d86d1b00db6b12c3",
+    "include_sha256": "87eee8857e633c423a03eccbda6ad3ab12153d964e6f2645a5dbc7840e9f486f",
+    "quadrants": {
+      "top_left": "actual camera / actual UV / live time",
+      "top_right": "fixed camera / actual UV / live time",
+      "bottom_left": "fixed camera / actual UV / time100",
+      "bottom_right": "fixed camera / screen quadrant UV / time100"
+    },
+    "raw_after_anchor4": {
+      "top_left": "clamp(.5+yaw*1000)",
+      "top_right": "fract(distance*128)",
+      "bottom_left": "orientation*.5+.5",
+      "bottom_right": "UV.xy / abs(determinant)*10000"
+    },
+    "precision_stripe": "green fp64; magenta fp32"
+  },
+  "world_and_ledger_saved": true,
+  "actual_heading_readback": {
+    "median_byte": 121.0,
+    "stable_gray_fraction": 0.9011111111111111,
+    "status": "PASS",
+    "meaning": "Actual display yaw matches viewer winding at full turn; previous 180-degree branch inversion would saturate black/white."
+  }
+}

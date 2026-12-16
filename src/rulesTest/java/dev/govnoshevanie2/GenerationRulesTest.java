@@ -5,6 +5,8 @@ import java.util.Objects;
 public final class GenerationRulesTest {
     public static void main(String[] args) {
         NexusRarityRulesTest.run();
+        NexusLootEnchantmentLevelsTest.run();
+        NexusEnchantmentRulesTest.run();
         MapScanOrderRulesTest.run();
         MovementRulesTest.run();
         PhaseSoundRulesTest.run();

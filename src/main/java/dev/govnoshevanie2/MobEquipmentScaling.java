@@ -292,8 +292,9 @@ public final class MobEquipmentScaling {
             // native armor options across all costs without weakening those levels.
             int selectionCost = distance > MobDistanceCurve.IRON_ANCHOR && armorItemTier(stack.getItem()) >= 0
                     ? 1 + mob.getRandom().nextInt(cost) : cost;
-            ItemStack enchanted = EnchantmentHelper.enchantItem(mob.getRandom(), stack, selectionCost,
-                    mob.registryAccess(), Optional.empty());
+            ItemStack enchanted = NexusEnchantmentDiscovery.in(mob.level(), () ->
+                    EnchantmentHelper.enchantItem(mob.getRandom(), stack, selectionCost,
+                            mob.registryAccess(), Optional.empty()));
             if (distance > MobDistanceCurve.IRON_ANCHOR) raiseSelectedEnchantmentLevels(enchanted, distance, levelRoll);
             if (!enchanted.isEmpty() && enchanted.has(DataComponents.ENCHANTMENTS))
                 MobGearEnchantments.mark(enchanted, distance);
@@ -327,6 +328,7 @@ public final class MobEquipmentScaling {
         if (current == null || current.isEmpty()) return;
         ItemEnchantments.Mutable elevated = new ItemEnchantments.Mutable(current);
         for (var entry : current.entrySet()) {
+            if (MobGearEnchantments.isNexusGenerated(entry.getKey())) continue;
             elevated.set(entry.getKey(), MobGearEnchantments.level(entry.getKey(), distance, levelRoll));
         }
         stack.set(DataComponents.ENCHANTMENTS, elevated.toImmutable());

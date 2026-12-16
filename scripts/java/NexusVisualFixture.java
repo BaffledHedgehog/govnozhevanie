@@ -22,6 +22,7 @@ import java.util.concurrent.CompletableFuture;
 /** Private-desktop client fixture in its own temporary world. No player-facing test command. */
 public final class NexusVisualFixture implements ModInitializer {
     private static final Path WORK=Path.of(System.getProperty("gv2.nexusWork"));
+    private static final boolean PORTAL_DIAGNOSTIC=Boolean.getBoolean("gv2.portalDiagnostic");
     private final List<String> checks=new ArrayList<>();
     private ServerPlayer player;private MinecraftServer server;private BlockPos center;private ServerLevel ringLevel;
     private int stage,age,settle;private boolean finished,gatewayRequested;private int joins,syncJoin;private List<String> paletteExpected=List.of();private String firstDimension,secondDimension;
@@ -29,6 +30,13 @@ public final class NexusVisualFixture implements ModInitializer {
     private CompletableFuture<?> roomFuture;private ChunkPos roomChunk;private final List<ChunkPos> roomTickets=new ArrayList<>();
     private int activationAge,activationJoins,roomSettle,previewStage;private boolean entering;
     public void onInitialize(){
+        if(PORTAL_DIAGNOSTIC)eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils.RESOURCE_PACK_AFTER_INITIAL_CREATION_EVENT.register(builder->{
+            try{
+                builder.addData("assets/minecraft/shaders/core/item.fsh",Files.readAllBytes(WORK.resolve("portal-diagnostic-item.fsh")));
+                builder.addData("assets/govnoshevanie2/shaders/include/nexus_portal.glsl",Files.readAllBytes(WORK.resolve("portal-diagnostic-include.glsl")));
+                System.out.println("Nexus portal diagnostic pack override installed (test fixture only)");
+            }catch(java.io.IOException failure){throw new java.io.UncheckedIOException(failure);}
+        });
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler,sender,s)->{if(handler.player.getGameProfile().name().equals("GV2NexusClient"))joins++;});
         ServerTickEvents.END_SERVER_TICK.register(s->{
         if(finished)return;server=s;
@@ -40,12 +48,26 @@ public final class NexusVisualFixture implements ModInitializer {
             if(player==null)return;
             if(Files.exists(WORK.resolve("fail.txt")))throw new AssertionError(Files.readString(WORK.resolve("fail.txt")));
             var level=(ServerLevel)player.level();
+            if(PORTAL_DIAGNOSTIC){
+                if(stage==0){
+                    player.setGameMode(GameType.SPECTATOR);center=new BlockPos(8,80,8);ringLevel=level;
+                    ring(level,center,false);
+                    for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)level.setBlock(center.offset(x,0,z),Blocks.END_PORTAL.defaultBlockState(),3);
+                    NexusPortalSurface.show(level,center);
+                    player.teleportTo(8.5,80,8.5);stage=20;phase("portal_diagnostic",-1,false);
+                    checks.add("real NexusPortalSurface and viewer material created in source dimension without gallery/world generation");
+                }else if(stage==20&&command("portal_diagnostic_done")){
+                    checks.add("actual client diagnostic framebuffer captures completed");finish("");
+                }
+                return;
+            }
             switch(stage){
                 case 0 -> {player.setGameMode(GameType.SURVIVAL);player.getAbilities().invulnerable=true;player.onUpdateAbilities();
                     var noCollision=server.getScoreboard().addPlayerTeam("gv2_nexus_test");noCollision.setCollisionRule(net.minecraft.world.scores.Team.CollisionRule.NEVER);
                     server.getScoreboard().addPlayerToTeam(player.getScoreboardName(),noCollision);
                     player.getInventory().clearContent();player.getInventory().setItem(0,new ItemStack(Content.NEXUS_KEY,64));player.getInventory().setSelectedSlot(0);
                     center=new BlockPos(8,80,8);ringLevel=level;ring(level,center,false);
+                    NexusGatewayChecks.run(level,new net.minecraft.world.phys.Vec3(8,160,8),checks);
                     player.teleportTo(8.5,80,8.5);preparePaletteGrowth(level);syncJoin=joins;stage=1;phase("initial_sync",-1,false);
                     NexusWorlds.configuration(server,player.getUUID());player.connection.switchToConfig();}
                 case 1 -> {
@@ -124,6 +146,9 @@ public final class NexusVisualFixture implements ModInitializer {
                     int sky=0;for(int y=-2;y<=2;y++)for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)if(level.getBlockState(gateway.offset(x,y,z)).is(Content.DAY_SKY_BLOCK))sky++;
                     if(sky!=12)throw new AssertionError("gateway frame differs from vanilla 12-block geometry: "+sky);
                     checks.add("natural rare End Gateway generated with all 12 daytime-sky frame blocks");
+                    NexusRewardsLootChecks.runLevel(level,checks);
+                    NexusEnchantmentDiscoveryChecks.runLevel(level,checks);
+                    NexusGatewayChecks.run(level,new net.minecraft.world.phys.Vec3(gateway.getX(),level.getMaxY()-48,gateway.getZ()),checks);
                     // Stage outside the native one-block aperture for a clean view.
                     for(int z=-2;z<=2;z++)for(int x=-5;x<=-2;x++)level.setBlock(gateway.offset(x,-1,z),Blocks.SMOOTH_STONE.defaultBlockState(),3);
                     player.teleportTo(gateway.getX()-3.5,gateway.getY(),gateway.getZ()+.5);stage=8;phase("gateway_preview",-1,true);

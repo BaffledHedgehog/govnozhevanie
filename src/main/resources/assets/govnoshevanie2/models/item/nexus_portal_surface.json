@@ -16,7 +16,7 @@
           "tintindex": 0
         },
         "down": {
-          "uv": [0.25, 0.25, 15.75, 15.75],
+          "uv": [0.25, 15.75, 15.75, 0.25],
           "texture": "#surface",
           "tintindex": 0
         }

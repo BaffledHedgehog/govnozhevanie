@@ -28,10 +28,10 @@ def main():
     '''
     wrapper='''
     uniform vec3 Orientation;
-    uniform float Roll, Distance, Focal, Seconds;
+    uniform float Yaw, Distance, Focal, Seconds;
     uniform int Anchor;
     out vec4 Result;
-    void main(){Result=nexus_portal(vec2(.5),Orientation,Distance,Roll,Focal,Anchor,Seconds);}
+    void main(){Result=nexus_portal(vec2(.5),Orientation,Distance,Yaw,Focal,Anchor,Seconds);}
     '''
     context=checks.create_gl_context();compiler=checks.ShaderCompiler(context);gl=context.functions
     vao,framebuffer,texture=(C.c_uint() for _ in range(3))
@@ -53,15 +53,15 @@ def main():
                 '#version 330\n#extension GL_ARB_gpu_shader_fp64 : enable\n'+include+wrapper,keep=True)
             gl['glUseProgram'](program)
             locations={name:gl['glGetUniformLocation'](program,name.encode()) for name in
-                       ('Orientation','Roll','Distance','Focal','Seconds','Anchor')}
+                       ('Orientation','Yaw','Distance','Focal','Seconds','Anchor')}
             def sample(yaw,pitch=45,distance=4,focal=1,seconds=0,anchor_shift=0):
                 y,p=math.radians(yaw),math.radians(pitch)
-                # Inputs obey the helper's inverse roll/yaw relation. The complete item
-                # derivative reconstruction still requires a real-client model check.
+                # The actual item pass now extracts yaw from both horizontal
+                # axes, without dividing by pitch or switching angle formulas.
                 orientation=(-math.sin(y)*math.cos(p),math.sin(p),math.cos(y)*math.cos(p))
-                roll=math.atan2(-math.sin(p)*math.sin(y),-math.cos(y))
+                live_yaw=math.atan2(math.sin(y),math.cos(y))
                 gl['glUniform3f'](locations['Orientation'],*orientation)
-                for key,value in [('Roll',roll),('Distance',distance),('Focal',focal),('Seconds',seconds)]:
+                for key,value in [('Yaw',live_yaw),('Distance',distance),('Focal',focal),('Seconds',seconds)]:
                     gl['glUniform1f'](locations[key],value)
                 gl['glUniform1i'](locations['Anchor'],round(yaw/90)+anchor_shift)
                 gl['glDrawArrays'](checks.GL_TRIANGLES,0,3)
@@ -77,6 +77,16 @@ def main():
             for boundary in range(-675,676,90):
                 left,right=sample(boundary-.001),sample(boundary+.001)
                 continuity.append(max(abs(left[i]-right[i]) for i in (0,1)))
+            small_steps=[]
+            anchor_equivalence=[]
+            for pitch in (-89,-45,-5.75,-.001,0,.001,5.75,45,89):
+                for yaw in range(-720,721,15):
+                    a,b=sample(yaw,pitch=pitch),sample(yaw+.001,pitch=pitch)
+                    small_steps.append(max(abs(a[i]-b[i]) for i in (0,1,2)))
+                    for shift in (-1,1):
+                        stale=sample(yaw,pitch=pitch,anchor_shift=shift)
+                        anchor_equivalence.append(max(abs(a[i]-stale[i]) for i in (0,1,2)))
+            time_zoom=[sample(0,seconds=t)[0] for t in (0,1,5,15,30)]
             reports[precision]={
                 'positive_steps':len(positive)-1,'plateau_steps':plateau,'backward_steps':backwards,
                 'max_anchor_boundary_delta':max(continuity),
@@ -85,7 +95,12 @@ def main():
                 'fov_log_zoom':[sample(0,focal=f)[0] for f in (.5,1,2)],
                 'time_log_zoom_rotation':[sample(0,seconds=t)[::2] for t in (0,60,120)],
                 'pitch_branch_log_zoom':[sample(45,pitch=p)[0] for p in (5.7,5.75,5.8)],
-                'status':'PASS' if plateau==0 and backwards==0 and max(continuity)<.01 else 'FAIL',
+                'max_small_camera_delta':max(small_steps),
+                'max_delayed_anchor_delta':max(anchor_equivalence),
+                'time_log_zoom_first30_seconds':time_zoom,
+                'status':'PASS' if plateau==0 and backwards==0 and max(continuity)<.01
+                    and max(small_steps)<.002 and max(anchor_equivalence)<.002
+                    and max(time_zoom)-min(time_zoom)>.25 else 'FAIL',
             }
             # A small real fractal raster catches deep-target/iteration blackouts.
             visible_source=source if precision=='native' else source.replace('#ifdef GL_ARB_gpu_shader_fp64','#if 0')

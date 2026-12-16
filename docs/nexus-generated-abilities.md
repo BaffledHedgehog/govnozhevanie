@@ -194,9 +194,11 @@ components therefore use a reversible Polymer projection: safe client preview,
 full original server contents and visible numeric lore. See [High amplifiers](nexus-high-amplifiers.md).
 This does not establish client prediction or anticheat compatibility at huge speeds.
 
-Lore includes generated effects, numeric parameters, targets, positions,
-conditions and cooldowns. Minecraft's 256-line lore format leaves a finite
-presentation budget; overflow is summarized while the full server program remains.
+Lore shows activation, cooldown, chance and relevant conditions, followed by up
+to three short effect lines. Instant effects omit irrelevant durations. Additional
+effects are counted; the complete saved program still executes. Existing artifact
+lore is refreshed during normal inventory/menu handling. Minecraft's 256-line
+format also limits available presentation space.
 The system does not generate arbitrary native brains, every NBT field, or
 interpret legacy command functions.
 

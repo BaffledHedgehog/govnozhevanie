@@ -15,11 +15,15 @@ import java.util.*;
 /** Native client interaction and framebuffer capture on a private Windows desktop. */
 public final class NexusClientProbe implements ClientModInitializer {
     private static final Path WORK=Path.of(System.getProperty("gv2.nexusWork"));
+    private static final boolean PORTAL_DIAGNOSTIC=Boolean.getBoolean("gv2.portalDiagnostic");
     private static final Identifier INSERTED_KEY_MODEL=Identifier.fromNamespaceAndPath("govnoshevanie2","nexus_key_inserted");
     private final java.util.Set<Integer> portalAnchors=new java.util.HashSet<>();
     private final List<String> captures=new ArrayList<>();private final List<String> checks=new ArrayList<>();
+    private final List<Map<String,Object>> portalSamples=new ArrayList<>();
+    private boolean diagnosticDone;
     private int age,settle,lastClick=-1,aimIndex=-1,aimTicks,portalShot,originalFov=-1;private String phase="";private boolean eyeSent,capturePending,finished;
     public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(client->{
+        if(diagnosticDone){if(Files.exists(WORK.resolve("server-result.json"))){finished=true;client.stop();}return;}
         if(finished)return;
         try{
             if(++age>6600)throw new AssertionError("client timeout phase="+phase+" screen="+client.gui.screen());
@@ -35,22 +39,47 @@ public final class NexusClientProbe implements ClientModInitializer {
             catch(NoSuchFileException|AccessDeniedException replacedBetweenTicks){return;}
             String next=j.get("phase").getAsString();
             if(!next.equals(phase)){phase=next;settle=0;capturePending=false;portalShot=0;}
+            if(PORTAL_DIAGNOSTIC&&phase.equals("portal_diagnostic")){
+                if(capturePending)return;
+                if(originalFov<0)originalFov=client.options.fov().get();
+                int fov=portalShot==1?35:70;client.options.fov().set(fov);
+                float diagnosticYaw=portalShot==3?Math.min(4,settle/8)*90:0;
+                client.player.setYRot(diagnosticYaw);client.player.setXRot(83);
+                ++settle;
+                if(settle>10)requirePortalAnchor(client);
+                if(settle<(portalShot==0?40:portalShot==2?60:portalShot==3?48:25))return;
+                capturePending=true;
+                String name="nexus-"+System.getProperty("gv2.nexusRenderer","vanilla")+"-portal-diagnostic-"+portalShot+"-fov-"+fov+".png";
+                Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->client.execute(()->{
+                    try{
+                        captures.add(name);settle=0;portalShot++;capturePending=false;
+                        if(portalShot==4){
+                            client.options.fov().set(originalFov);checks.add("test-only shader quadrants and raw camera/UV inputs captured from actual framebuffer");
+                            Files.writeString(WORK.resolve("command.txt"),"portal_diagnostic_done");
+                            diagnosticDone=true;Files.writeString(WORK.resolve("client-result.json"),new Gson().toJson(Map.of("passed",true,"checks",checks,"captures",captures,"portal_samples",portalSamples)));
+                        }
+                    }catch(Throwable failure){fail(client,failure);}
+                }));return;
+            }
             if(phase.equals("portal_preview")){
                 if(capturePending)return;
                 int[] fovs={35,70,110};
                 float angle=portalShot<12?(portalShot%4)*90:portalShot<17?(portalShot-11)*15:portalShot<22?(portalShot-16)*1.5f:(portalShot-22)*90;
+                if(portalShot==31||portalShot==32)angle=0;
+                else if(portalShot==33)angle=44.999f;
+                else if(portalShot==34)angle=45.001f;
                 int fov=portalShot<12?fovs[portalShot/4]:70;
                 if(originalFov<0)originalFov=client.options.fov().get();
                 client.options.fov().set(fov);
                 client.player.setYRot(angle);client.player.setXRot(83);
-                if(++settle<35)return;capturePending=true;
+                if(++settle<(portalShot==31||portalShot==32?100:35))return;capturePending=true;
                 requireInsertedKeys(client,j,12,"active Nexus portal");
                 requirePortalAnchor(client);
                 String angleName=angle==(int)angle?Integer.toString((int)angle):Float.toString(angle);
-                String name="nexus-"+System.getProperty("gv2.nexusRenderer","vanilla")+"-portal-"+(j.get("nexus").getAsBoolean()?"nexus":"source")+"-yaw-"+angleName+"-fov-"+fov+".png";
+                String name="nexus-"+System.getProperty("gv2.nexusRenderer","vanilla")+"-portal-"+(j.get("nexus").getAsBoolean()?"nexus":"source")+"-yaw-"+angleName+"-fov-"+fov+(portalShot==31||portalShot==32?"-time-"+(portalShot-31):"")+".png";
                 Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->client.execute(()->{
                     try{captures.add(name);settle=0;portalShot++;
-                        if(portalShot==31){require(portalAnchors.size()>=8,"viewer winding anchor did not track repeated camera turns");client.options.fov().set(originalFov);checks.add("active Mandelbrot portal captured at four cardinal yaws, three FOV values, fine yaw sweeps and continuous 0..720-degree turns with per-viewer winding anchors");Files.writeString(WORK.resolve("command.txt"),"portal_preview_done");}
+                        if(portalShot==35){require(portalAnchors.size()>=8,"viewer winding anchor did not track repeated camera turns");client.options.fov().set(originalFov);checks.add("active Mandelbrot portal captured at cardinal yaws, three FOVs, continuous turns, 44.999/45.001-degree anchor crossing and two fixed-camera timed frames");Files.writeString(WORK.resolve("command.txt"),"portal_preview_done");}
                         else capturePending=false;
                     }catch(Throwable failure){fail(client,failure);}
                 }));return;
@@ -141,7 +170,13 @@ public final class NexusClientProbe implements ClientModInitializer {
             if(!Identifier.fromNamespaceAndPath("govnoshevanie2","nexus_portal_surface").equals(stack.get(DataComponents.ITEM_MODEL)))continue;
             var data=stack.get(DataComponents.CUSTOM_MODEL_DATA);
             require(data!=null&&!data.colors().isEmpty(),"portal plane lacks viewer winding tint");
-            int color=data.colors().getFirst();require((color>>16)>=32&&(color>>16)<64,"invalid portal winding tint");portalAnchors.add(color);return;
+            int color=data.colors().getFirst();require((color>>16)>=32&&(color>>16)<64,"invalid portal winding tint");portalAnchors.add(color);
+            if(PORTAL_DIAGNOSTIC){
+                int anchor=(((color>>16)-32)<<16|(color>>8&255)<<8|(color&255))-1048576;
+                portalSamples.add(Map.of("client_tick",age,"game_time",client.level.getGameTime(),"monotonic_ns",System.nanoTime(),
+                    "yaw",client.player.getYRot(),"pitch",client.player.getXRot(),"fov",client.options.fov().get(),"color",color,"anchor_quarter",anchor,"capture",portalShot));
+            }
+            return;
         }
         throw new AssertionError("portal material display missing on actual client");
     }

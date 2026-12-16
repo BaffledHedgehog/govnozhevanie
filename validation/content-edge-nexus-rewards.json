@@ -2,18 +2,27 @@
   "status": "PASS",
   "checks": [
     "old compiled definitions repair only loot/entity/0..7, retain keys and native codec validity",
-    "128 vanilla zombie controls and 5000 special-table rolls preserve original drops and unstackable artifact books across copy, split, template and save codec",
+    "actual Overworld: 128 native zombie controls and 5000 foreign Nexus special-table rolls retain resources but cannot acquire origin enchantments",
     "native summon path creates every Mob catalog variant except mannequin corpse; all 13 regular variants are reachable",
     "native loot codec and roll preserve the base item and create localized count-one action artifacts",
     "use and attack callbacks run restored programs, preserve PASS priority, and enforce cooldowns",
     "legacy artifact refresh and native save roundtrip preserve names, enchantments, custom data, lore and stack count",
-    "96 unpublished native-codec catalogues cover all31 components, six value effects and seven level-value forms: 980 generated enchantments",
-    "fresh native enchantments have independent names/effect compositions and all three provider codecs: 13 enchants, 17 component families",
-    "per-item tail changes native enchantment levels; depth20 exceeds depth1; refresh preserves actual fractional quality",
+    "96 unpublished native-codec catalogues cover useful native component families and scaling formulas: 980 generated enchantments",
+    "fresh native enchantments have independent names/effect compositions and all three provider codecs: 13 enchants, 13 component families",
+    "ordinary loot respects each enchantment maximum; component/ability quality retains depth/tail growth; refresh preserves actual levels",
     "unusable log enchantments score zero, quality exceeds100 without a denominator, and native squared values survive level100000",
-    "old enchantment IDs/effects retained; v2 catalogue appended before registry sealing and saved native loot remains decodable"
+    "mob gear provenance migration preserves generated Nexus levels while retaining vanilla distance scaling",
+    "v2 item IDs/effects retained; v3 catalogue appended once; unopened loot/providers redirected and restart migration idempotent",
+    "native generated bow: level1=6.406386375427246, level4=13.978058815002441",
+    "native generated fishing: level1=3.1675686836242676, level5=46.34405517578125",
+    "native generated armor: level1=1.3765474557876587, level3=3.337510585784912",
+    "native generated weapon: level1=5.219637870788574, level6=50.646728515625",
+    "native generated tool: level1=1.5933001041412354, level4=3.360421657562256",
+    "native candidate pools: own Nexus only; Overworld/Nether/End/other Nexus excluded; nested scopes unwind",
+    "three native providers plus random/fixed loot reject foreign acquisition; saved native item enchantments remain readable",
+    "restored origin discovers v3 only while old saved holders/items remain usable"
   ],
   "error": "",
-  "tested_mod_sha256": "ee4bf0eab27a4398e89d724c54f5501b663c869f7b9e9139a41f5a01bc14432b",
+  "tested_mod_sha256": "383e60384db72f19cbbffff8e0f4a817d96118dc9a125fcb47d5ae171e15b93f",
   "world_and_ledger_saved": true
 }

@@ -21,7 +21,9 @@ import java.util.*;
 public final class NexusArtifacts {
     private static final String MARKER="gv2_nexus_artifact", ACTION="gv2_nexus_item_action";
     private static final Map<MinecraftServer,Map<Identifier,Definition>> DEFINITIONS=new IdentityHashMap<>();
-    private record Definition(JsonObject value,NexusEnchantmentEffect program) {
+    private record Replacement(String prefix,net.minecraft.world.item.Item item) {}
+    private static final Map<MinecraftServer,Map<Replacement,List<net.minecraft.core.Holder<Enchantment>>>> REPLACEMENTS=new IdentityHashMap<>();
+    private record Definition(JsonObject value,NexusEnchantmentEffect program,int generation) {
         double utility(int level) {
             double result=NexusEnchantmentUtility.score(value,level);
             if(program!=null)result+=NexusEnchantmentUtility.programScore(value,level,id->forProgram(program,level).usefulness());
@@ -63,6 +65,7 @@ public final class NexusArtifacts {
     }
     public static void registerDefinitions(MinecraftServer server,JsonArray definitions){
         DEFINITIONS.computeIfAbsent(server,s->new HashMap<>()).putAll(definitions(definitions));
+        REPLACEMENTS.remove(server);
     }
     private static Map<Identifier,Definition> definitions(JsonArray saved){
         var programs=new HashMap<String,NexusEnchantmentEffect>();
@@ -70,7 +73,7 @@ public final class NexusArtifacts {
         var result=new HashMap<Identifier,Definition>();
         for(var e:saved){var d=e.getAsJsonObject();if(!"minecraft:enchantment".equals(d.get("registry").getAsString()))continue;
             var value=d.getAsJsonObject("value");var program=findProgramId(value);
-            result.put(Identifier.parse(d.get("id").getAsString()),new Definition(value.deepCopy(),program==null?null:programs.get(program)));
+            result.put(Identifier.parse(d.get("id").getAsString()),new Definition(value.deepCopy(),program==null?null:programs.get(program),d.has("artifact_generator")?d.get("artifact_generator").getAsInt():0));
         }
         return result;
     }
@@ -88,7 +91,7 @@ public final class NexusArtifacts {
         }else if(e.isJsonArray())for(var value:e.getAsJsonArray()){var found=findProgramId(value);if(found!=null)return found;}
         return null;
     }
-    public static void clear(MinecraftServer server){DEFINITIONS.remove(server);}
+    public static void clear(MinecraftServer server){DEFINITIONS.remove(server);REPLACEMENTS.remove(server);}
     public static boolean isArtifact(ItemStack stack){return !stack.isEmpty()&&stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().contains(MARKER);}
     public static double storedQuality(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("quality",0);}
     public static double actionScale(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("action_scale",1);}
@@ -120,7 +123,7 @@ public final class NexusArtifacts {
                 var definition=cache.get(id);
                 if(definition==null){
                     var value=NexusJson.encode(Enchantment.DIRECT_CODEC,holder.value(),server.registryAccess()).getAsJsonObject();
-                    definition=new Definition(value,null);cache.put(id,definition);
+                    definition=new Definition(value,null,0);cache.put(id,definition);
                 }
                 total+=definition.utility(overrideLevel>0?overrideLevel:entry.getIntValue());
             }
@@ -136,13 +139,40 @@ public final class NexusArtifacts {
         total+=NexusItemComponentGenerator.utility(stack);
         return finite(total);
     }
-    private static void setLevels(ItemStack stack,int level){
+    private static net.minecraft.core.Holder<Enchantment> compatibleReplacement(ItemStack stack,MinecraftServer server,Identifier source,net.minecraft.util.RandomSource random){
+        String text=source.toString();int separator=text.indexOf("/enchantment/");
+        if(separator<0)return null;
+        var key=new Replacement(text.substring(0,separator+"/enchantment/".length()),stack.getItem());
+        var candidates=REPLACEMENTS.computeIfAbsent(server,ignored->new HashMap<>()).computeIfAbsent(key,ignored->{
+            var definitions=DEFINITIONS.getOrDefault(server,Map.of());int newest=0;
+            for(var entry:definitions.entrySet())if(entry.getKey().toString().startsWith(key.prefix()))newest=Math.max(newest,entry.getValue().generation());
+            var result=new ArrayList<net.minecraft.core.Holder<Enchantment>>();
+            var registry=server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+            for(var entry:definitions.entrySet())if(entry.getKey().toString().startsWith(key.prefix())&&entry.getValue().generation()==newest)
+                registry.get(entry.getKey()).ifPresent(holder->{if(holder.value().isSupportedItem(stack))result.add(holder);});
+            result.sort(Comparator.comparing(holder->holder.unwrapKey().orElseThrow().identifier().toString()));
+            return List.copyOf(result);
+        });
+        return candidates.isEmpty()?null:candidates.get(random.nextInt(candidates.size()));
+    }
+    private static boolean rollEnchantmentLevels(ItemStack stack,MinecraftServer server,net.minecraft.util.RandomSource random){
+        boolean any=false;
         for(var type:List.of(DataComponents.ENCHANTMENTS,DataComponents.STORED_ENCHANTMENTS)){
             var enchants=stack.get(type);if(enchants==null)continue;
             var changed=new ItemEnchantments.Mutable(enchants);
-            for(var holder:enchants.keySet())if(generated(holder.unwrapKey().map(k->k.identifier()).orElse(null)))changed.set(holder,level);
+            for(var holder:enchants.keySet())if(generated(holder.unwrapKey().map(k->k.identifier()).orElse(null))){
+                boolean stored=type==DataComponents.STORED_ENCHANTMENTS&&stack.is(Items.ENCHANTED_BOOK);
+                if(!stored&&!holder.value().isSupportedItem(stack)){
+                    changed.set(holder,0);
+                    var replacement=compatibleReplacement(stack,server,holder.unwrapKey().orElseThrow().identifier(),random);
+                    if(replacement!=null){changed.set(replacement,NexusLootEnchantmentLevels.sample(random::nextDouble,replacement.value().getMaxLevel()));any=true;}
+                    continue;
+                }
+                changed.set(holder,NexusLootEnchantmentLevels.sample(random::nextDouble,holder.value().getMaxLevel()));any=true;
+            }
             stack.set(type,changed.toImmutable());
         }
+        return any;
     }
     /** Runs after native loot enchantment/action functions, once per actual item creation. */
     static ItemStack rollLoot(ItemStack stack,MinecraftServer server,int depth,double unit,double fallbackUtility){
@@ -160,17 +190,8 @@ public final class NexusArtifacts {
         double part=NexusArtifactQuality.qualityFromUtility(target/3);
         NexusItemComponentGenerator.apply(stack,random,depth,part);
         if(!stack.has(Content.NEXUS_ABILITY))NexusItemAbilityGenerator.apply(stack,random,depth,part);
-        boolean enchants=false;
-        for(var type:List.of(DataComponents.ENCHANTMENTS,DataComponents.STORED_ENCHANTMENTS)){
-            var values=stack.get(type);if(values!=null)for(var h:values.keySet())if(generated(h.unwrapKey().map(k->k.identifier()).orElse(null)))enchants=true;
-        }
-        if(enchants){
-            int low=1,high=1;
-            while(high<Integer.MAX_VALUE&&utility(stack,server,high)<target){low=high;high=high>Integer.MAX_VALUE/2?Integer.MAX_VALUE:high*2;}
-            while((long)high-low>1){int mid=(int)(((long)low+high)/2);if(utility(stack,server,mid)<target)low=mid;else high=mid;}
-            double lo=utility(stack,server,low),hi=utility(stack,server,high);
-            setLevels(stack,Math.abs(lo-target)<=Math.abs(hi-target)?low:high);
-        }else{
+        boolean enchants=rollEnchantmentLevels(stack,server,random);
+        if(!enchants){
             var action=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(ACTION);
             if(!action.isEmpty()){
                 double base=utility(stack,server,0);if(base<=0)base=fallbackUtility;
@@ -183,6 +204,7 @@ public final class NexusArtifacts {
     }
     public static ItemStack applyArtifact(ItemStack stack,Stats stats){if(!stack.isEmpty())writeQuality(stack,quality(stats));return stack;}
     private static void writeQuality(ItemStack stack,double quality){
+        NexusItemAbilityGenerator.refreshLore(stack);
         quality=finite(quality);final double value=quality;
         CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{var m=t.getCompoundOrEmpty(MARKER).copy();m.putInt("version",2);m.putDouble("quality",value);t.put(MARKER,m);});
         stack.set(DataComponents.MAX_STACK_SIZE,1);

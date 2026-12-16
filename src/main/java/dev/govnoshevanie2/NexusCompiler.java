@@ -90,6 +90,27 @@ final class NexusCompiler {
         definitions.get(definitions.size()-1).getAsJsonObject().addProperty("inherit_tags_from",source.toString());
         batch.original(Registries.ENCHANTMENT).getTags().filter(tag->tag.contains(original)).forEach(tag->batch.addTag(Registries.ENCHANTMENT,tag.key(),List.of(generated)));
     }
+    /** Resolve compatibility from the bound original registry, never provisional named tags.
+     * Later entries exclude earlier incompatible prototypes, so registration order is immaterial. */
+    JsonArray enchantmentConflicts(Identifier source){
+        var registry=batch.original(Registries.ENCHANTMENT);
+        var prototype=registry.get(source).orElseThrow();
+        var conflicts=new LinkedHashSet<String>();
+        for(var candidate:registry.listElements().toList())if(enchantmentConflict(prototype,candidate))conflicts.add(candidate.key().identifier().toString());
+        for(var element:definitions){
+            var definition=element.getAsJsonObject();
+            if(!definition.get("registry").getAsString().equals(Registries.ENCHANTMENT.identifier().toString())||!definition.has("inherit_tags_from"))continue;
+            var previous=registry.get(Identifier.parse(definition.get("inherit_tags_from").getAsString())).orElseThrow();
+            if(enchantmentConflict(prototype,previous))conflicts.add(definition.get("id").getAsString());
+        }
+        var result=new JsonArray();conflicts.forEach(result::add);return result;
+    }
+    private static boolean enchantmentConflict(Holder.Reference<net.minecraft.world.item.enchantment.Enchantment> first,Holder.Reference<net.minecraft.world.item.enchantment.Enchantment> second){
+        // Published snapshots can contain equivalent keys with different reference identities.
+        return first.key().equals(second.key())
+                ||first.value().exclusiveSet().stream().anyMatch(holder->holder.is(second.key()))
+                ||second.value().exclusiveSet().stream().anyMatch(holder->holder.is(first.key()));
+    }
     void program(Identifier id,JsonObject json){NexusPrograms.decode(json);definitions.add(object("registry","govnoshevanie2:enchantment_program","id",id.toString(),"value",json));}
     void actionDefinition(JsonObject definition){definitions.add(definition.deepCopy());}
     private void biome(Identifier id,JsonObject json,Identifier source){
@@ -373,11 +394,11 @@ final class NexusCompiler {
         // Keep shipped enchantment IDs/effects intact for existing items. Fresh
         // catalogue IDs are appended once and only unopened loot is redirected.
         boolean upgrade=true;
-        for(var e:saved){var j=e.getAsJsonObject();if(j.has("artifact_generator")&&j.get("artifact_generator").getAsInt()>=2){upgrade=false;break;}}
+        for(var e:saved){var j=e.getAsJsonObject();if(j.has("artifact_generator")&&j.get("artifact_generator").getAsInt()>=3){upgrade=false;break;}}
         var freshEnchantments=new ArrayList<String>();
         var lootEnchantmentAliases=new LinkedHashMap<String,String>();
         if(upgrade) {
-            NexusEnchantmentGenerator.generate(this,p,freshEnchantments,"v2/");
+            NexusEnchantmentGenerator.generate(this,p,freshEnchantments,"v3/");
             int oldIndex=0;
             for(var e:saved){var j=e.getAsJsonObject();
                 if(j.get("registry").getAsString().equals(Registries.ENCHANTMENT.identifier().toString())&&
@@ -395,12 +416,12 @@ final class NexusCompiler {
             if(registry.equals(Govnoshevanie2.id("template"))){template(Identifier.parse(j.get("id").getAsString()),NexusTemplates.decode(j.get("value").getAsString()));continue;}
             if(registry.equals(Registries.LOOT_TABLE.identifier())||registry.equals(Registries.ENCHANTMENT_PROVIDER.identifier())){
                 sealEnchantments();
-                if(freshProvidersPending){NexusEnchantmentGenerator.providers(this,p,freshEnchantments,"v2/");freshProvidersPending=false;}
+                if(freshProvidersPending){NexusEnchantmentGenerator.providers(this,p,freshEnchantments,"v3/");freshProvidersPending=false;}
             }
             if(registry.equals(Registries.ENCHANTMENT.identifier())&&j.has("inherit_tags_from")){
                 enchantment(Identifier.parse(j.get("id").getAsString()),j.getAsJsonObject("value"),Identifier.parse(j.get("inherit_tags_from").getAsString()));
                 var restored=definitions.get(definitions.size()-1).getAsJsonObject();
-                for(String metadata:List.of("artifact_quality","artifact_utility","artifact_category","artifact_generator"))if(j.has(metadata))restored.add(metadata,j.get(metadata).deepCopy());
+                for(String metadata:List.of("artifact_quality","artifact_utility","artifact_category","artifact_profile","artifact_generator"))if(j.has(metadata))restored.add(metadata,j.get(metadata).deepCopy());
                 continue;
             }
             if(registry.equals(Registries.BIOME.identifier())&&j.has("inherit_tags_from")){
@@ -408,9 +429,9 @@ final class NexusCompiler {
             }
             if(codec==null)throw new IllegalStateException("Unsupported Nexus registry: "+registry);
             JsonElement value=j.get("value");
-            if(upgrade&&registry.equals(Registries.LOOT_TABLE.identifier()))value=redirectLootEnchantments(value,lootEnchantmentAliases);
+            if(upgrade&&(registry.equals(Registries.LOOT_TABLE.identifier())||registry.equals(Registries.ENCHANTMENT_PROVIDER.identifier())))value=redirectLootEnchantments(value,lootEnchantmentAliases);
             add((ResourceKey)ResourceKey.createRegistryKey(registry),(Codec)codec,Identifier.parse(j.get("id").getAsString()),value);}
-        if(freshProvidersPending){sealEnchantments();NexusEnchantmentGenerator.providers(this,p,freshEnchantments,"v2/");}
+        if(freshProvidersPending){sealEnchantments();NexusEnchantmentGenerator.providers(this,p,freshEnchantments,"v3/");}
         var h=batch.edit(Registries.STRUCTURE).get(p.key("stronghold")).orElseThrow();
         batch.addTag(Registries.STRUCTURE,net.minecraft.tags.StructureTags.EYE_OF_ENDER_LOCATED,List.of(h));
     }

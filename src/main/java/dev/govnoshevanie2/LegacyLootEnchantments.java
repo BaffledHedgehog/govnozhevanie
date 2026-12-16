@@ -96,7 +96,7 @@ public final class LegacyLootEnchantments {
     }
 
     private static boolean high(ItemEnchantments enchantments) {
-        if (enchantments != null) for (var entry : enchantments.entrySet()) if (entry.getIntValue() > 10) return true;
+        if (enchantments != null) for (var entry : enchantments.entrySet()) if (!MobGearEnchantments.isNexusGenerated(entry.getKey()) && entry.getIntValue() > 10) return true;
         return false;
     }
 
@@ -106,6 +106,7 @@ public final class LegacyLootEnchantments {
         var updated = new ItemEnchantments.Mutable(current);
         double furthest = 0;
         for (var entry : current.entrySet()) {
+            if (MobGearEnchantments.isNexusGenerated(entry.getKey())) continue;
             double distance = Double.isFinite(origin) ? origin
                     : MobGearEnchantments.inferLegacyDistance(entry.getIntValue(), entry.getKey().value().getMaxLevel());
             furthest = Math.max(furthest, distance);

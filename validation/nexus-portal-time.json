@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "cases": {
+    "source": {
+      "fixed_camera_mean_frame_difference": 0.38324874929395625,
+      "captures": [
+        "validation/nexus-sodium-portal-source-yaw-0-fov-70-time-0.png",
+        "validation/nexus-sodium-portal-source-yaw-0-fov-70-time-1.png"
+      ]
+    },
+    "nexus": {
+      "fixed_camera_mean_frame_difference": 0.38741319192285967,
+      "captures": [
+        "validation/nexus-sodium-portal-nexus-yaw-0-fov-70-time-0.png",
+        "validation/nexus-sodium-portal-nexus-yaw-0-fov-70-time-1.png"
+      ]
+    }
+  }
+}

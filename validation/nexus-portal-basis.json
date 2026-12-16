@@ -1,0 +1,193 @@
+{
+  "status": "PASS",
+  "scope": "actual item.fsh derivative block; perspective-projected native UP/DOWN horizontal UV bases",
+  "renderer": "NVIDIA GeForce RTX 4080 SUPER/PCIe/SSE2",
+  "formula": "        vec2 uvDx = dFdx(nexusPortalUv), uvDy = dFdy(nexusPortalUv);\n        float determinant = uvDx.x * uvDy.y - uvDx.y * uvDy.x;\n        if (abs(determinant) < 1e-14) discard;\n        vec3 positionDx = dFdx(nexusViewPosition), positionDy = dFdy(nexusViewPosition);\n        vec3 edgeU = (positionDx * uvDy.y - positionDy * uvDx.y) / determinant;\n        vec3 edgeV = (positionDy * uvDx.x - positionDx * uvDy.x) / determinant;\n        vec3 center = nexusViewPosition + edgeU * (0.5 - nexusPortalUv.x)\n            + edgeV * (0.5 - nexusPortalUv.y);\n        vec3 axisU = normalize(edgeU), axisV = normalize(edgeV);\n        vec3 normal = normalize(cross(axisU, axisV));\n        // Native item displays apply a 180-degree Y rotation even in NONE\n        // context. Undo it before matching the server's camera winding.\n        vec3 cameraOrientation = vec3(axisU.z, -normal.z, axisV.z);\n        // The view-space X components of the two horizontal portal axes encode\n        // yaw independently of pitch. No division by sin(pitch), no grazing\n        // branch and no switch between incompatible angle reconstructions.\n        float cameraYaw = atan(axisV.x, axisU.x);\n",
+  "summary": {
+    "up_uv": {
+      "samples": 187,
+      "valid": 187,
+      "max_yaw_error": 6.399552685998344e-06,
+      "max_mirrored_yaw_error": 3.1415926098784035,
+      "max_center_error": 2.86102294921875e-06
+    },
+    "down_uv": {
+      "samples": 187,
+      "valid": 187,
+      "max_yaw_error": 6.399552685998344e-06,
+      "max_mirrored_yaw_error": 3.1415926098784035,
+      "max_center_error": 2.86102294921875e-06
+    }
+  },
+  "sample_count": 374,
+  "worst_cases": [
+    {
+      "face": "up_uv",
+      "pitch": 5.749,
+      "yaw": -45,
+      "value": [
+        -0.7854045629501343,
+        0.7035544514656067,
+        0.10017067939043045,
+        0.703545331954956
+      ],
+      "center": [
+        2.621001726765826e-08,
+        -0.4999999701976776,
+        -8.000000953674316,
+        1.0
+      ],
+      "valid": true,
+      "yaw_error": 6.399552685998344e-06,
+      "mirrored_yaw_error": 1.5708027263475826,
+      "center_error": 9.5367431640625e-07
+    },
+    {
+      "face": "down_uv",
+      "pitch": 5.749,
+      "yaw": -45,
+      "value": [
+        -0.7854045629501343,
+        0.7035544514656067,
+        0.10017067939043045,
+        0.703545331954956
+      ],
+      "center": [
+        2.621001726765826e-08,
+        -0.4999999701976776,
+        -8.000000953674316,
+        1.0
+      ],
+      "valid": true,
+      "yaw_error": 6.399552685998344e-06,
+      "mirrored_yaw_error": 1.5708027263475826,
+      "center_error": 9.5367431640625e-07
+    },
+    {
+      "face": "up_uv",
+      "pitch": -5.751,
+      "yaw": -45,
+      "value": [
+        -0.7853935360908508,
+        0.703544020652771,
+        -0.10020536184310913,
+        0.7035505175590515
+      ],
+      "center": [
+        -1.1125116827770398e-07,
+        -0.49999991059303284,
+        -8.0,
+        1.0
+      ],
+      "valid": true,
+      "yaw_error": 4.627306597448921e-06,
+      "mirrored_yaw_error": 1.570791699488299,
+      "center_error": 1.1125116827770398e-07
+    },
+    {
+      "face": "down_uv",
+      "pitch": -5.751,
+      "yaw": -45,
+      "value": [
+        -0.7853935360908508,
+        0.703544020652771,
+        -0.10020536184310913,
+        0.7035505175590515
+      ],
+      "center": [
+        -1.1125116827770398e-07,
+        -0.49999991059303284,
+        -8.0,
+        1.0
+      ],
+      "valid": true,
+      "yaw_error": 4.627306597448921e-06,
+      "mirrored_yaw_error": 1.570791699488299,
+      "center_error": 1.1125116827770398e-07
+    },
+    {
+      "face": "up_uv",
+      "pitch": -5.75,
+      "yaw": -45,
+      "value": [
+        -0.7853944301605225,
+        0.7035460472106934,
+        -0.10018786787986755,
+        0.7035514712333679
+      ],
+      "center": [
+        -1.5784526397055743e-07,
+        -0.5000000596046448,
+        -8.000000953674316,
+        1.0
+      ],
+      "valid": true,
+      "yaw_error": 3.733236925818062e-06,
+      "mirrored_yaw_error": 1.5707925935579707,
+      "center_error": 9.5367431640625e-07
+    },
+    {
+      "face": "down_uv",
+      "pitch": -5.75,
+      "yaw": -45,
+      "value": [
+        -0.7853944301605225,
+        0.7035460472106934,
+        -0.10018786787986755,
+        0.7035514712333679
+      ],
+      "center": [
+        -1.5784526397055743e-07,
+        -0.5000000596046448,
+        -8.000000953674316,
+        1.0
+      ],
+      "valid": true,
+      "yaw_error": 3.733236925818062e-06,
+      "mirrored_yaw_error": 1.5707925935579707,
+      "center_error": 9.5367431640625e-07
+    },
+    {
+      "face": "up_uv",
+      "pitch": 5.749,
+      "yaw": 135,
+      "value": [
+        2.3561911582946777,
+        -0.7035529613494873,
+        0.10017069429159164,
+        -0.7035481929779053
+      ],
+      "center": [
+        2.2479042627310264e-07,
+        -0.4999999701976776,
+        -8.000000953674316,
+        1.0
+      ],
+      "valid": true,
+      "yaw_error": 3.3318976671026235e-06,
+      "mirrored_yaw_error": 1.5707996586925639,
+      "center_error": 9.5367431640625e-07
+    },
+    {
+      "face": "down_uv",
+      "pitch": 5.749,
+      "yaw": 135,
+      "value": [
+        2.3561911582946777,
+        -0.7035529613494873,
+        0.10017069429159164,
+        -0.7035481929779053
+      ],
+      "center": [
+        2.2479042627310264e-07,
+        -0.4999999701976776,
+        -8.000000953674316,
+        1.0
+      ],
+      "valid": true,
+      "yaw_error": 3.3318976671026235e-06,
+      "mirrored_yaw_error": 1.5707996586925639,
+      "center_error": 9.5367431640625e-07
+    }
+  ]
+}

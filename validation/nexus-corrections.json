@@ -1,0 +1,64 @@
+{
+  "status": "PASS",
+  "date": "2026-12-16",
+  "artifact": {
+    "sha256": "383e60384db72f19cbbffff8e0f4a817d96118dc9a125fcb47d5ae171e15b93f",
+    "full_offline_build": "PASS"
+  },
+  "checks": [
+    {
+      "report": "validation/content-edge-nexus-rewards.json",
+      "status": "PASS",
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "383e60384db72f19cbbffff8e0f4a817d96118dc9a125fcb47d5ae171e15b93f"
+    },
+    {
+      "report": "validation/nexus-client-sodium.json",
+      "status": "PASS",
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "383e60384db72f19cbbffff8e0f4a817d96118dc9a125fcb47d5ae171e15b93f"
+    },
+    {
+      "report": "validation/nexus-portal-diagnostic-sodium.json",
+      "status": "PASS",
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "383e60384db72f19cbbffff8e0f4a817d96118dc9a125fcb47d5ae171e15b93f"
+    },
+    {
+      "report": "validation/nexus-persistence.json",
+      "status": "PASS",
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "383e60384db72f19cbbffff8e0f4a817d96118dc9a125fcb47d5ae171e15b93f"
+    },
+    {
+      "report": "validation/nexus-grim-registry-context.json",
+      "status": "PASS",
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "383e60384db72f19cbbffff8e0f4a817d96118dc9a125fcb47d5ae171e15b93f"
+    }
+  ],
+  "gpu": {
+    "linked_variants": 66,
+    "positive_laser_reads": 821,
+    "camera": "validation/nexus-portal-camera.json",
+    "both_faces": "validation/nexus-portal-basis.json",
+    "time": "validation/nexus-portal-time.json",
+    "actual_heading_median": 121.0,
+    "actual_heading_stable_gray_fraction": 0.9011111111111111
+  },
+  "changes": [
+    "Russian artifact quality denominator removed; stored quality remains unbounded",
+    "Native and dedicated Nexus gateway features use sky frames; loaded legacy frame repair preserves non-bedrock edits",
+    "Camera basis accounts for native item-display 180-degree Y rotation and both face UV mappings; game time also changes zoom",
+    "New enchantment maxima have median4; artifact levels normally stay within own maximum, with1/10000 exceptional declining tail",
+    "Revision3 excludes cosmetic/incompatible effects and keeps level scaling; native helpers tested for weapon/armor/bow/tool/fishing",
+    "Native acquisition restricted to origin dimension; actual Nexus and Overworld menus, random/fixed loot, providers tested",
+    "Compact artifact lore; legacy enchantment IDs/effects and found levels preserved; unopened loot/providers migrate to v3"
+  ],
+  "limits": [
+    "Legacy found items retain their original effects/levels; new generation uses corrected revision3",
+    "Bedrock frame repair runs when gateway block entities load; other player blocks are preserved",
+    "GPU camera tests cover small deltas, branch boundaries and normal delayed anchors; instantaneous rotations exceeding half a turn between received packets remain limited by available winding data"
+  ],
+  "world_and_ledger_saved": true
+}

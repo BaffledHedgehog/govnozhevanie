@@ -1,4 +1,4 @@
-vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float cameraRoll, float focalScale, int anchorQuarter, float seconds) {
+vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float cameraYaw, float focalScale, int anchorQuarter, float seconds) {
     vec2 forwardOnPlane = cameraOrientation.xz;
     float planeForward = length(forwardOnPlane);
     float yawBias = 0.5 + 0.5 * (cameraOrientation.x * cameraOrientation.x
@@ -17,9 +17,7 @@ vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float c
 #endif
     // The server anchor supplies only whole quarter turns. Recover the live
     // sub-turn from this frame, so networking cannot introduce zoom stair steps.
-    float liveYaw = abs(cameraOrientation.y) > 0.1
-        ? atan(-sin(cameraRoll) / cameraOrientation.y, -cos(cameraRoll))
-        : atan(-cameraOrientation.x, cameraOrientation.z);
+    float liveYaw = cameraYaw;
     float localAnchor = float(anchorQuarter & 3) * 1.57079632679;
     float relativeYaw = atan(sin(liveYaw-localAnchor), cos(liveYaw-localAnchor));
     float continuousYaw = float(anchorQuarter) * 1.57079632679 + relativeYaw;
@@ -28,7 +26,9 @@ vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float c
     // At far distance/FOV 1, yaw zero starts at 20% of the logarithmic range.
     float zoomControl = 0.25 * continuousYaw - 1.37638192047
         + 0.35 * distanceControl + 0.02 * angleControl
-        + 0.35 * log(clamp(focalScale,0.18,8.0));
+        + 0.35 * log(clamp(focalScale,0.18,8.0))
+        + 0.60 * sin(seconds * 0.0523598776)
+        + 0.15 * sin(seconds * 0.1570796327);
     float zoomFraction = 0.5 + atan(zoomControl) / 3.14159265359;
     float logarithmicZoom = mix(log(MIN_ZOOM), log(MAX_ZOOM), zoomFraction);
     float zoom = exp(logarithmicZoom);
@@ -37,13 +37,13 @@ vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float c
     float rotation = continuousYaw * 2.0
         + ((2.5 * distanceControl + 1.8 * angleControl) * sin(liveYaw)
         + 1.2 * cameraOrientation.y + 0.35 * cameraOrientation.x) / 3.0
-        + seconds * 0.0104719755;
+        + seconds * 0.0523598776;
     vec2 screen = (uv - 0.5) * vec2(1.6, 1.2) / zoom;
     float cs = cos(rotation), sn = sin(rotation);
     vec2 rotated = vec2(cs * screen.x - sn * screen.y, sn * screen.x + cs * screen.y);
     float panScale = 0.02 + 0.025 * distanceControl + 0.015 * angleControl;
     vec2 pan = (forwardOnPlane * panScale * vec2(1.6, 1.2)
-        + 0.025*vec2(sin(seconds*0.0523598776),cos(seconds*0.0418879020))) / zoom;
+        + 0.075*vec2(sin(seconds*0.1047197551),cos(seconds*0.1256637061))) / zoom;
 
     float iteration = 0.0;
     bool escaped = false;
@@ -91,10 +91,10 @@ vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float c
         // Orbit-trap shading also resolves the interior's actual iterated
         // geometry, instead of leaving most of a deep zoom a flat black patch.
         float orbitBand = log2(max(orbitTrap, 0.0000001));
-        rgb = vec3(0.14 + 0.62 * (0.5 + 0.5*cos(3.0*orbitBand + seconds*0.0523598776)));
+        rgb = vec3(0.14 + 0.62 * (0.5 + 0.5*cos(3.0*orbitBand + seconds*0.3141592654)));
     } else {
         float smoothIteration = iteration + 1.0 - log2(max(1.0, log2(max(magnitude2, 1.0001))));
-        float band = smoothIteration * 0.009 + seconds/120.0;
+        float band = smoothIteration * 0.009 + seconds/20.0;
         rgb = vec3(0.5 + 0.5 * cos(6.2831853 * band));
         rgb *= 0.2 + 0.8 * smoothstep(0.0, 8.0, iteration);
     }

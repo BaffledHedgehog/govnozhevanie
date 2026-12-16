@@ -66,6 +66,8 @@ public final class NexusRewardsProbe implements ModInitializer {
                 checkSummons(server.overworld(), checks);
                 NexusActionChecks.run(server, checks);
                 NexusArtifactChecks.run(server, checks);
+                NexusGeneratedEnchantmentChecks.run(server.overworld(), checks);
+                NexusEnchantmentDiscoveryChecks.run(server, checks);
             } catch (Throwable failure) {
                 error = failure.toString();
                 failure.printStackTrace();
@@ -119,117 +121,7 @@ public final class NexusRewardsProbe implements ModInitializer {
     }
 
     private static void checkLoot(net.minecraft.server.MinecraftServer server, List<String> checks) {
-        ServerLevel level = server.overworld();
-        NexusProfile profile = NexusProfile.create(9128, 0x4e58524557415245L, 9128, 0);
-        NexusCompiler.Result compiled = NexusCompiler.compile(server, profile, null);
-        BlockPos pos = level.getRespawnData().pos().above(3);
-        var ordinary = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
-        var special = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
-        require(ordinary != null && special != null, "zombie test entities failed to create");
-        special.addTag("gv2_nexus_special_1");
-        var vanillaKey = ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("entities/zombie"));
-        var ordinaryTable = NexusLoot.entityTable(profile, pos, ordinary, Optional.of(vanillaKey));
-        var specialTable = NexusLoot.entityTable(profile, pos, special, Optional.of(vanillaKey));
-        require(ordinaryTable.equals(Optional.of(vanillaKey)), "ordinary Nexus mob lost original vanilla loot table");
-        require(specialTable.isPresent() && specialTable.get().equals(NexusLoot.table(profile, pos, true)),
-                "marked special did not select its generated Nexus table");
-        require(NexusLoot.entityTable(profile, pos, special, Optional.empty()).isEmpty(),
-                "special table must not replace an originally empty table");
-        var table = compiled.access().lookupOrThrow(Registries.LOOT_TABLE).getOrThrow(specialTable.orElseThrow()).value();
-        var vanillaTable = level.getServer().reloadableRegistries().getLootTable(vanillaKey);
-        require(vanillaTable != LootTable.EMPTY, "vanilla zombie control table is not loaded");
-
-        var ordinaryParams = new LootParams.Builder(level)
-                .withParameter(LootContextParams.THIS_ENTITY, ordinary)
-                .withParameter(LootContextParams.ORIGIN, ordinary.position())
-                .withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().generic())
-                .create(LootContextParamSets.ENTITY);
-        Set<net.minecraft.world.item.Item> zombieDrops = Set.of(Items.ROTTEN_FLESH, Items.IRON_INGOT, Items.CARROT, Items.POTATO);
-        for (long seed = 0; seed < 128; seed++) for (ItemStack drop : vanillaTable.getRandomItems(ordinaryParams, seed)) {
-            if(drop.isEmpty())continue;
-            require(zombieDrops.contains(drop.getItem()) && !NexusArtifacts.isArtifact(drop),
-                    "ordinary mob did not retain its vanilla zombie loot: " + drop);
-        }
-
-        var params = new LootParams.Builder(level)
-                .withParameter(LootContextParams.THIS_ENTITY, special)
-                .withParameter(LootContextParams.ORIGIN, special.position())
-                .withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().generic())
-                .create(LootContextParamSets.ENTITY);
-        var allowed = Set.copyOf(NexusSpecialMobs.lootItems());
-        int books = 0, resources = 0;
-        boolean artifactStackLifecycleChecked = false;
-        for (long seed = 0; seed < 5000; seed++) {
-            for (ItemStack drop : table.getRandomItems(params, seed)) {
-                if(drop.isEmpty())continue;
-                if (drop.is(Items.ENCHANTED_BOOK)) {
-                    books++;
-                    require(NexusArtifacts.isArtifact(drop), "generated enchanted book lacks artifact marker");
-                    require(drop.getCount() == 1 && drop.getMaxStackSize() == 1,
-                            "artifact book must have count/max-stack one");
-                    if (!artifactStackLifecycleChecked) {
-                        checkStackLifecycle(level, drop);
-                        artifactStackLifecycleChecked = true;
-                    }
-                    require(drop.getOrDefault(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS,
-                                    net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY).size() > 0,
-                            "set_enchantments did not put enchantment on stored_enchantments");
-                    var marker = drop.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, CustomData.EMPTY)
-                            .copyTag().getCompoundOrEmpty("gv2_nexus_artifact");
-                    double quality = marker.getDoubleOr("quality", -1);
-                    var stored = drop.getOrDefault(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS,
-                            net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
-                    var enchantment = stored.keySet().iterator().next();
-                    int levelForQuality = stored.getLevel(enchantment);
-                    String enchantmentId = enchantment.unwrapKey().orElseThrow().identifier().toString();
-                    double expectedQuality = NexusArtifactQuality.qualityFromUtility(NexusArtifacts.utility(drop,server,0));
-                    require(Math.abs(quality - expectedQuality)<1e-8, "artifact quality does not reflect generated enchantment benefits");
-                    var lore = drop.getOrDefault(net.minecraft.core.component.DataComponents.LORE, ItemLore.EMPTY).lines();
-                    require(lore.size() >= 4 && drop.has(Content.NEXUS_ABILITY), "artifact must include its trigger/effect, Artifact and quality lore");
-                } else {
-                    resources++;
-                    require(allowed.contains(drop.getItem()), "special table dropped outside resource whitelist: " + drop);
-                    require(drop.getCount() >= 1 && drop.getCount() <= 3 && !NexusArtifacts.isArtifact(drop),
-                            "ordinary special-mob resources must stay stackable and unmarked");
-                }
-            }
-        }
-        require(books >= 8 && resources >= 5000, "native rare/resource loot rolls were not observed: books=" + books);
-        require(artifactStackLifecycleChecked, "no artifact book was available for stack lifecycle checks");
-        checks.add("128 vanilla zombie controls and 5000 special-table rolls preserve original drops and unstackable artifact books across copy, split, template and save codec");
-    }
-
-    private static void checkStackLifecycle(ServerLevel level, ItemStack artifact) {
-        require(artifact.getMaxStackSize() == 1 && artifact.getCount() == 1,
-                "generated artifact was normalized to a stackable size");
-        ItemStack copy = artifact.copy();
-        require(copy.getMaxStackSize() == 1 && copy.getCount() == 1, "artifact copy lost max-stack one");
-        ItemStack split = copy.split(1);
-        require(split.getMaxStackSize() == 1 && split.getCount() == 1,
-                "artifact split lost max-stack one or its single count");
-        ItemStack fromTemplate = ItemStackTemplate.fromNonEmptyStack(artifact).create();
-        require(fromTemplate.getMaxStackSize() == 1 && fromTemplate.getCount() == 1,
-                "artifact ItemStackTemplate roundtrip lost max-stack one");
-        var ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        ItemStack restored = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, artifact).getOrThrow()).getOrThrow();
-        require(restored.getMaxStackSize() == 1 && restored.getCount() == 1 && NexusArtifacts.isArtifact(restored),
-                "artifact save codec roundtrip lost single-stack metadata");
-
-        ItemStack ordinaryBook = new ItemStack(Items.ENCHANTED_BOOK, 2);
-        require(ordinaryBook.getMaxStackSize() == 64, "ordinary enchanted books lost vanilla stack size");
-        ItemStack ordinaryCopy = ordinaryBook.copy();
-        require(ordinaryCopy.getMaxStackSize() == 64 && ordinaryCopy.getCount() == 2,
-                "ordinary enchanted book copy changed vanilla stack size");
-        ItemStack ordinarySplit = ordinaryCopy.split(1);
-        require(ordinarySplit.getMaxStackSize() == 64 && ordinarySplit.getCount() == 1,
-                "ordinary enchanted book split changed vanilla stack size");
-        ItemStack ordinaryTemplate = ItemStackTemplate.fromNonEmptyStack(ordinaryBook).create();
-        require(ordinaryTemplate.getMaxStackSize() == 64 && ordinaryTemplate.getCount() == 2,
-                "ordinary enchanted book template roundtrip changed vanilla stack size");
-        ItemStack ordinaryRestored = ItemStack.CODEC.parse(ops,
-                ItemStack.CODEC.encodeStart(ops, ordinaryBook).getOrThrow()).getOrThrow();
-        require(ordinaryRestored.getMaxStackSize() == 64 && ordinaryRestored.getCount() == 2,
-                "ordinary enchanted book save codec roundtrip changed vanilla stack size");
+        NexusRewardsLootChecks.run(server, checks);
     }
 
     private static void checkSummons(ServerLevel level, List<String> checks) throws Exception {

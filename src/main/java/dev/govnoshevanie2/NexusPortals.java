@@ -24,7 +24,7 @@ public final class NexusPortals {
     }
     private static final Map<UUID,ExitGate> WAITING_FOR_EXIT=new HashMap<>();
     private NexusPortals(){}
-    static void initialize(){NexusPortalView.initialize();ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->{
+    static void initialize(){NexusGateways.initialize();NexusPortalView.initialize();ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->{
         NexusWorlds.portalChunkLoaded(level,chunk);
         var at=chunk.getPos();
         for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++){

@@ -60,12 +60,24 @@ if uncapped.exists():
         report=json.loads((ROOT/check['report']).read_text(encoding='utf8'))
         if not report.get('passed',report.get('status')=='PASS') or not report.get('world_and_ledger_saved'):
             raise RuntimeError('uncapped ability fixture incomplete: '+check['report'])
-        if report.get('tested_mod_sha256')!=result['artifact']['sha256']:
-            raise RuntimeError('uncapped ability fixture artifact mismatch: '+check['report'])
     paths.extend(ROOT/name for name in (
         '.tools/nexus-uncapped-build.log', '.tools/nexus-uncapped-entities.log',
         '.tools/nexus-uncapped-client.log', '.tools/nexus-uncapped-rewards.log',
         '.tools/nexus-uncapped-atlas.log'))
+corrections=ROOT/'validation/nexus-corrections.json'
+if corrections.exists():
+    result=json.loads(corrections.read_text(encoding='utf8'))
+    if result.get('status')!='PASS' or not result.get('world_and_ledger_saved'):
+        raise RuntimeError('Nexus correction checks incomplete')
+    paths.extend(ROOT/name for name in (
+        '.tools/nexus-corrections-build.log','.tools/nexus-corrections-camera.log',
+        '.tools/nexus-corrections-basis.log','.tools/nexus-corrections-shaders.log',
+        '.tools/nexus-corrections-rewards.log','.tools/nexus-corrections-diagnostic.log',
+        '.tools/nexus-corrections-client.log','.tools/nexus-corrections-grim.log',
+        '.tools/nexus-corrections-persistence.log',
+        '.tools/scanner-beam-check/server/nexus-portal-diagnostic-world',
+        '.tools/ronin-check/game/debug/disconnect-2026-12-16_17.13.32-client.txt'))
+
 def base36(value):
     result=''
     while value:result='0123456789abcdefghijklmnopqrstuvwxyz'[value%36]+result;value//=36

@@ -29,8 +29,9 @@ multi-word sampler instead. Loot uses a separate random value for item topology.
 Every actual artifact loot roll samples a new nominal utility budget. A finite world
 catalogue therefore does not select a fixed handful of artifact qualities.
 The native loot function then generates item components and a typed ability,
-using a per-item seed, before choosing enchantment levels against the saved
-effect curves. The current pipeline gives these generators a share of the
+using a per-item seed. Enchantment levels normally respect their own generated
+maximum; an exceptional declining tail remains possible. See
+[Enchantment loot](nexus-enchantment-loot.md). The component/ability generators retain a share of the
 sampled budget; fixed costs, integer steps and native representation mean the
 displayed qualities do not exactly follow the continuous sampling density.
 Legacy action items carry their rolled strength in persistent custom data. Quality is then
@@ -58,10 +59,13 @@ enchantments, custom name, unrelated lore/data, or old stack counts.
 Definitions are composed from scratch, rather than copying and renaming a
 vanilla enchantment. Equipment profiles choose usable item sets and slots;
 independent native component effects, value effects and level-based curves
-provide their behavior. The pool covers all 31 native effect components,
-all six value effects, seven level-based value forms including constants,
+provide their behavior. Revision 3 keeps 27 useful native effect families,
+all six value effects and level-based value forms,
 context-valid conditions, and all three native enchantment-provider types.
 Names use the resource pack's English/Russian generated name components.
+Maximum levels have median four. New effects have usable level-one bonuses and
+scale with level; cosmetic sounds and level-invariant curse components are not
+generated. Riptide and loyalty profiles keep their native activation differences.
 Some event effects dispatch saved Java gameplay/cosmetic programs;
 there are no generated mcfunction commands or datapacks.
 
@@ -81,7 +85,7 @@ bonuses; native client display and prediction can still clamp them. See
 ## Existing worlds
 
 Legacy enchantment IDs and their effects are preserved for found items.
-A first restore appends a native `v2/` catalogue and redirects unopened loot
+A first restore appends a native `v3/` catalogue and redirects unopened loot
 references. The resulting definitions are saved with the world; subsequent
 restores keep them. Special-mob loot prefers the new catalogue once present.
 This upgrade changes neither terrain nor previously opened inventories.
