@@ -15,10 +15,11 @@ vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float c
     const float MAX_ZOOM = 4096.0;
     const int MAX_ITERATIONS = 384;
 #endif
-    // Two smooth logarithmic zoom sweeps per camera turn. Screen-space roll
+    // Twenty smooth logarithmic zoom sweeps per camera turn. Screen-space roll
     // stays well defined even when looking vertically down at the carrier.
-    float turnZoom = 0.5 + 0.5 * sin(cameraRoll * 2.0 + 0.35);
-    float zoomExponent = clamp(0.06 + 0.18 * angleControl + 0.14 * distanceControl
+    float turnZoom = 0.5 + 0.5 * sin(cameraRoll * 20.0 + 0.35);
+    // Reserve distance's own logarithmic range, without clipping turn sweeps.
+    float zoomExponent = clamp(0.04 + 0.06 * angleControl + 0.28 * distanceControl
         + 0.56 * turnZoom, 0.0, 0.94);
     float viewZoom = MIN_ZOOM * pow(MAX_ZOOM / MIN_ZOOM, zoomExponent);
     float zoom = clamp(viewZoom * pow(clamp(focalScale, 0.18, 8.0), 1.8), MIN_ZOOM * 0.25, MAX_ZOOM);
@@ -26,9 +27,9 @@ vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float c
     int iterationLimit = int(mix(96.0, float(MAX_ITERATIONS), sqrt(zoomProgress)));
 
     float yaw = planeForward > 0.00001 ? atan(forwardOnPlane.x, forwardOnPlane.y) : 0.0;
-    float rotation = cameraRoll * 5.0 + yaw
+    float rotation = (cameraRoll * 5.0 + yaw
         + (2.5 * distanceControl + 1.8 * angleControl) * sin(yaw)
-        + 1.2 * cameraOrientation.y + 0.35 * cameraOrientation.x;
+        + 1.2 * cameraOrientation.y + 0.35 * cameraOrientation.x) / 3.0;
     vec2 screen = (uv - 0.5) * vec2(1.6, 1.2) / zoom;
     float cs = cos(rotation), sn = sin(rotation);
     vec2 rotated = vec2(cs * screen.x - sn * screen.y, sn * screen.x + cs * screen.y);

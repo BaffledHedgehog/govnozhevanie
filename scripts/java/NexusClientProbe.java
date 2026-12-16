@@ -37,17 +37,18 @@ public final class NexusClientProbe implements ClientModInitializer {
             if(phase.equals("portal_preview")){
                 if(capturePending)return;
                 int[] fovs={35,70,110};
-                int angle=portalShot<12?(portalShot%4)*90:(portalShot-11)*15;
+                float angle=portalShot<12?(portalShot%4)*90:portalShot<17?(portalShot-11)*15:(portalShot-16)*1.5f;
                 int fov=portalShot<12?fovs[portalShot/4]:70;
                 if(originalFov<0)originalFov=client.options.fov().get();
                 client.options.fov().set(fov);
                 client.player.setYRot(angle);client.player.setXRot(83);
                 if(++settle<35)return;capturePending=true;
                 requireInsertedKeys(client,j,12,"active Nexus portal");
-                String name="nexus-"+System.getProperty("gv2.nexusRenderer","vanilla")+"-portal-"+(j.get("nexus").getAsBoolean()?"nexus":"source")+"-yaw-"+angle+"-fov-"+fov+".png";
+                String angleName=angle==(int)angle?Integer.toString((int)angle):Float.toString(angle);
+                String name="nexus-"+System.getProperty("gv2.nexusRenderer","vanilla")+"-portal-"+(j.get("nexus").getAsBoolean()?"nexus":"source")+"-yaw-"+angleName+"-fov-"+fov+".png";
                 Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->client.execute(()->{
                     try{captures.add(name);settle=0;portalShot++;
-                        if(portalShot==17){client.options.fov().set(originalFov);checks.add("active Mandelbrot portal captured at four cardinal yaws, three FOV values and a 15-degree yaw sweep without changing player position");Files.writeString(WORK.resolve("command.txt"),"portal_preview_done");}
+                        if(portalShot==22){client.options.fov().set(originalFov);checks.add("active Mandelbrot portal captured at four cardinal yaws, three FOV values, 15-degree and 1.5-degree yaw sweeps without changing player position");Files.writeString(WORK.resolve("command.txt"),"portal_preview_done");}
                         else capturePending=false;
                     }catch(Throwable failure){fail(client,failure);}
                 }));return;
