@@ -1,14 +1,11 @@
 {
   "passed": true,
   "renderer": "sodium",
-  "tested_mod_sha256": "7c99e24e6d9b3627584896a5d0d47786bdd9d4c37cd210f966589399925128bf",
+  "tested_mod_sha256": "a25493e16d3c330ee9752471906e4bb769d3e51462c5f0e7bbc3e45b17e1b460",
   "world_and_ledger_saved": true,
   "client": {
-    "captures": [
-      "passive-artifact-sodium-bag-upgrade.png",
-      "passive-artifact-sodium-anvil-preview.png"
-    ],
-    "phase": "done",
+    "passed": true,
+    "error": "",
     "checks": [
       "native GENERIC_9x2 menu decoded",
       "twelve native quick moves reached the client",
@@ -22,6 +19,7 @@
       "native durability components carry partial upgrade progress",
       "native client displays a partial progress bar",
       "translated artifact value, level and bonuses received",
+      "level-eight artifact displays all four substats in the native bag tooltip",
       "downloaded item definition nexus_artifact",
       "downloaded item definition artifact_bag",
       "artifact resolved render state in GUI",
@@ -31,6 +29,7 @@
       "native anvil preview transmits updated progress components",
       "native anvil preview value lore is fifteen",
       "native anvil preview level matches server progression",
+      "native anvil preview shows four substats plus progression and XP",
       "native anvil cost permits result pickup",
       "native anvil result reconciles to one artifact on cursor",
       "native predicted pickup preserves preview progress",
@@ -42,14 +41,21 @@
       "native cursor retains preview value, level and bonus lore 3",
       "native cursor retains preview value, level and bonus lore 4",
       "native cursor retains preview value, level and bonus lore 5",
+      "native cursor retains preview value, level and bonus lore 6",
+      "native cursor retains preview value, level and bonus lore 7",
       "native client XP packet charges intended point price",
       "repeated native output click cannot duplicate artifact",
       "repeated output click charges no additional XP"
     ],
-    "error": "",
-    "passed": true
+    "phase": "done",
+    "captures": [
+      "passive-artifact-sodium-bag-upgrade.png",
+      "passive-artifact-sodium-anvil-preview.png"
+    ]
   },
   "server": {
+    "passed": true,
+    "error": "",
     "checks": [
       "fixture contains an upgraded artifact with deterministic bonuses",
       "bag opened through native item use",
@@ -70,16 +76,16 @@
       "second physical bag selected through client packet",
       "second-bag reopen preserves contents without duplication",
       "upgraded bonuses, level and progress survive reopen",
+      "anvil recipient starts with two substats",
+      "native anvil upgrade reveals two new substats across milestones",
       "artifact merge uses the existing native one-level point price",
-      "actual anvil preview adds target ten and donor five",
+      "actual anvil preview adds target one and donor fourteen",
       "native anvil preview remained open during framebuffer capture",
       "native anvil pickup consumes both inputs and its result exactly once",
       "native authoritative cursor carries one value-fifteen artifact",
       "pickup preserves exact expected native artifact components and removes preview-only XP lore",
       "native anvil pickup charges intended XP points once"
     ],
-    "upgraded_level": 8,
-    "passed": true,
-    "error": ""
+    "upgraded_level": 8
   }
 }

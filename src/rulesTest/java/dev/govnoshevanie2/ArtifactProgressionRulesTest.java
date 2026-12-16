@@ -42,15 +42,30 @@ public final class ArtifactProgressionRulesTest {
                 var next = ArtifactProgression.multipliers(seed, level, subs);
                 require(Arrays.equals(next, ArtifactProgression.multipliers(seed, level, subs)));
                 double mainIncrease = next[0] / previous[0] - 1;
-                require(mainIncrease >= .04 - 1e-10 && mainIncrease <= .08 + 1e-10);
+                require(mainIncrease >= .03 - 1e-10 && mainIncrease <= .07 + 1e-10);
+                int beforeCount = ArtifactProgression.substatCount(subs, level - 1);
+                int nextCount = ArtifactProgression.substatCount(subs, level);
                 int changed = 0;
-                for (int i = 1; i <= subs; i++) if (next[i] != previous[i]) {
+                for (int i = 1; i <= 4; i++) if (next[i] != previous[i]) {
                     changed++;
                     double increase = next[i] / previous[i] - 1;
                     require(increase >= .02 - 1e-10 && increase <= .10 + 1e-10);
                 }
-                require(changed == 1);
+                if (level % 4 != 0) {
+                    require(changed == 0 && beforeCount == nextCount);
+                } else if (beforeCount < 4) {
+                    require(changed == 0 && nextCount == beforeCount + 1);
+                    close(next[nextCount], 1); // Adding a stat never upgrades it in the same milestone.
+                } else {
+                    require(changed == 1 && nextCount == 4);
+                }
             }
+            require(ArtifactProgression.substatCount(subs, 0) == subs);
+            require(ArtifactProgression.substatCount(subs, 8) == 4);
+        }
+        for (long rollSeed = 0; rollSeed < 1000; rollSeed++) for (int level = 1; level <= 20; level++) {
+            close(ArtifactProgression.multipliers(rollSeed, level, 2)[0],
+                    ArtifactProgression.multipliers(rollSeed, level, 4)[0]);
         }
     }
     private static void close(double a, double b) { require(Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(b))); }

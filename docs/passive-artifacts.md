@@ -17,7 +17,11 @@ one-level-equivalent absolute XP price, plus any applicable rename adjustment.
 
 There are twenty equally spaced upgrades between the original value and the
 ceiling (fresh artifacts are level 0). Each upgrade multiplies the main bonus by
-1.04-1.08 and one randomly selected substat by 1.02-1.10. Rolls are reproducible
+1.03-1.07. Substats change only at levels 4, 8, 12, 16 and 20: a new distinct
+substat is added if fewer than four are visible; otherwise one randomly selected
+substat is multiplied by 1.02-1.10. Adding a stat uses that milestone instead of
+also upgrading another substat. Future names and base values are sealed in item
+data and persist across saves. Rolls are reproducible
 from the artifact seed, so splitting upgrades across several donors gives the
 same stats. The durability bar shows progress through this upgrade interval.
 It is a progress display, not repairable tool wear. A zero-quality recipe still

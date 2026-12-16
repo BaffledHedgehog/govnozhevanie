@@ -69,6 +69,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 runGroup("quality", this::qualityMetrics);
                 runGroup("crafting", this::crafting);
                 runGroup("upgrading", this::upgrading);
+                runGroup("upgrade_milestones", this::upgradeMilestones);
                 runGroup("bags", this::bags);
                 runGroup("passives", this::passives);
                 runGroup("native_effects", this::nativeEffects);
@@ -272,6 +273,58 @@ public final class PassiveArtifactProbe implements ModInitializer {
         var ops = world.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         var restored = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, taken).getOrThrow()).getOrThrow();
         require(ItemStack.isSameItemSameComponents(restored, taken), "native item codec preserves artifact state");
+    }
+    void upgradeMilestones() {
+        for (int initial = 2; initial <= 4; initial++) {
+            ItemStack base = ItemStack.EMPTY;
+            for (long seed = 0; seed < 1000; seed++) {
+                var candidate = ArtifactItems.create(10, seed);
+                if (ArtifactItems.substatCount(candidate) == initial) { base = candidate; break; }
+            }
+            require(!base.isEmpty(), "fixture includes initial substat count " + initial);
+            String main = base.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()
+                    .getCompoundOrEmpty("gv2_passive_artifact").getStringOr("stat_0", "");
+            var sequential = base.copy();
+            for (int level = 1; level <= 20; level++) {
+                var before = ArtifactItems.bonuses(sequential);
+                var next = ArtifactItems.merge(sequential, ArtifactItems.create(9.5, 8000 + level));
+                var after = ArtifactItems.bonuses(next);
+                int expected = ArtifactProgression.substatCount(initial, level);
+                require(ArtifactItems.level(next) == level && after.size() == expected + 1,
+                        "native artifact exposes correct count at level " + level + " from " + initial);
+                double mainGrowth = after.get(main) / before.get(main) - 1;
+                require(mainGrowth >= .03 - 1e-10 && mainGrowth <= .07 + 1e-10, "native main stat grows three to seven percent each level");
+                int changed = 0;
+                for (String id : before.keySet()) if (!id.equals(main) && !Objects.equals(before.get(id), after.get(id))) changed++;
+                if (level % 4 != 0) require(changed == 0 && before.keySet().equals(after.keySet()), "substats unchanged between four-level milestones");
+                else if (before.size() < 5) {
+                    require(changed == 0 && after.size() == before.size() + 1 && after.keySet().containsAll(before.keySet()),
+                            "milestone adds one distinct substat instead of improving an existing one");
+                } else require(changed == 1 && after.size() == 5, "full artifact improves exactly one substat on milestone");
+                var direct = ArtifactItems.merge(base, ArtifactItems.create(ArtifactProgression.threshold(10, level) - 10, 9900));
+                close(ArtifactItems.value(next), ArtifactItems.value(direct), "direct and sequential feeds have the same value within floating-point precision");
+                require(ArtifactItems.bonuses(next).equals(ArtifactItems.bonuses(direct)), "jumping several levels produces exactly the same named bonuses as sequential upgrades");
+                sequential = next;
+            }
+            var ops = world.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            var restored = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, sequential).getOrThrow()).getOrThrow();
+            require(ItemStack.isSameItemSameComponents(sequential, restored) && ArtifactItems.bonuses(sequential).equals(ArtifactItems.bonuses(restored)),
+                    "new substat names and bonuses survive native item serialization");
+            if (initial == 2) {
+                var legacy = base.copy();
+                CustomData.update(DataComponents.CUSTOM_DATA, legacy, root -> {
+                    var tag = root.getCompoundOrEmpty("gv2_passive_artifact").copy();
+                    for (int i = 3; i <= 4; i++) { tag.remove("stat_" + i); tag.remove("base_" + i); }
+                    root.put("gv2_passive_artifact", tag);
+                });
+                require(ArtifactItems.isArtifact(legacy), "old artifacts without sealed future stats remain valid");
+                var upgraded = ArtifactItems.merge(legacy, ArtifactItems.create(190, 9999));
+                require(ArtifactItems.substatCount(upgraded) == 4 && ArtifactItems.bonuses(upgraded).size() == 5,
+                        "legacy artifact acquires four unique substats on upgrade");
+                var duplicatePreview = ArtifactItems.merge(legacy, ArtifactItems.create(190, 9999));
+                require(ItemStack.isSameItemSameComponents(upgraded, duplicatePreview), "legacy missing substats cannot be rerolled by preview");
+            }
+        }
     }
     int total(ArtifactBagMenu menu, ArtifactBags.Storage storage) {
         int total = ArtifactItems.isArtifact(menu.getCarried()) ? menu.getCarried().getCount() : 0;

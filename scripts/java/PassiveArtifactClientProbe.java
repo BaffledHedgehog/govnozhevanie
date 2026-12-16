@@ -53,6 +53,7 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
             require(stack.getDamageValue()==data.get("expected_damage").getAsInt(),"native anvil preview transmits updated progress components");
             require(loreNumberMatches(stack,0,"artifact.value",15),"native anvil preview value lore is fifteen");
             require(loreNumberMatches(stack,1,"artifact.level",data.get("expected_level").getAsLong()),"native anvil preview level matches server progression");
+            require(stack.get(DataComponents.LORE).lines().size()==9,"native anvil preview shows four substats plus progression and XP");
             require(menu.getCost()==1&&client.player.experienceLevel>=1,"native anvil cost permits result pickup");
             if(step==0){anvilPreview=stack.copy();client.gui.setScreen(new HoverAnvilScreen(menu,client.player.getInventory()));step++;ticks=0;return;}
             pending=true;String name="passive-artifact-sodium-anvil-preview.png";
@@ -104,6 +105,7 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
                 require(stack.getDamageValue()>0&&stack.getDamageValue()<stack.getMaxDamage(),"native durability components carry partial upgrade progress");
                 require(stack.isBarVisible()&&stack.getBarWidth()>0&&stack.getBarWidth()<13,"native client displays a partial progress bar");
                 require(stack.get(DataComponents.LORE)!=null&&stack.get(DataComponents.LORE).lines().size()>=5,"translated artifact value, level and bonuses received");
+                require(stack.get(DataComponents.LORE).lines().size()==8,"level-eight artifact displays all four substats in the native bag tooltip");
                 for(String model:List.of("nexus_artifact","artifact_bag"))require(client.getResourceManager().getResource(Identifier.fromNamespaceAndPath("govnoshevanie2","items/"+model+".json")).isPresent(),"downloaded item definition "+model);
                 for(var context:List.of(ItemDisplayContext.GUI,ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,ItemDisplayContext.GROUND)){
                     var render=new ItemStackRenderState();client.getItemModelResolver().updateForLiving(render,stack,context,client.player);require(!render.isEmpty(),"artifact resolved render state in "+context);

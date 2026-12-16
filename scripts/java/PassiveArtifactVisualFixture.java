@@ -88,12 +88,16 @@ public final class PassiveArtifactVisualFixture implements ModInitializer {
                     player.closeContainer();player.giveExperiencePoints(1000);
                     player.openMenu(new SimpleMenuProvider((id,inventory,p)->new AnvilMenu(id,inventory,ContainerLevelAccess.NULL),Component.translatable("container.repair")));
                     var menu=(AnvilMenu)player.containerMenu;
-                    var target=ArtifactItems.create(10,73000);var donor=ArtifactItems.create(5,74000);
+                    var target=ArtifactItems.create(1,73000);
+                    for(long seed=73001;ArtifactItems.substatCount(target)!=2&&seed<74000;seed++)target=ArtifactItems.create(1,seed);
+                    require(ArtifactItems.substatCount(target)==2,"anvil recipient starts with two substats");
+                    var donor=ArtifactItems.create(14,74000);
                     anvilExpected=ArtifactItems.merge(target,donor);
+                    require(ArtifactItems.substatCount(anvilExpected)==4,"native anvil upgrade reveals two new substats across milestones");
                     menu.getSlot(0).set(target);menu.getSlot(1).set(donor);menu.broadcastChanges();
                     experienceBefore=AnvilExperience.available(player);anvilPrice=((AnvilExperience.Menu)menu).experiencePrice();
                     require(anvilPrice==AnvilExperience.pointsAtLevel(1),"artifact merge uses the existing native one-level point price");
-                    require(ArtifactItems.value(menu.getSlot(2).getItem())==15,"actual anvil preview adds target ten and donor five");
+                    require(ArtifactItems.value(menu.getSlot(2).getItem())==15,"actual anvil preview adds target one and donor fourteen");
                     phase("anvil_preview");stage=9;
                 }}
                 case 9 -> {if(command("anvil_preview_done")){

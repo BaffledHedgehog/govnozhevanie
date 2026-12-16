@@ -1,23 +1,24 @@
 {
   "status": "PASS",
-  "tested_mod_sha256": "7c99e24e6d9b3627584896a5d0d47786bdd9d4c37cd210f966589399925128bf",
+  "tested_mod_sha256": "a25493e16d3c330ee9752471906e4bb769d3e51462c5f0e7bbc3e45b17e1b460",
   "full_offline_build": {
     "status": "PASS",
     "exit_code": 0,
-    "tested_mod_sha256": "7c99e24e6d9b3627584896a5d0d47786bdd9d4c37cd210f966589399925128bf"
+    "tested_mod_sha256": "a25493e16d3c330ee9752471906e4bb769d3e51462c5f0e7bbc3e45b17e1b460"
   },
   "world_and_ledger_saved": true,
   "native_report": "validation/passive-artifacts.json",
   "client_report": "validation/passive-artifact-client-sodium.json",
   "native_checks": {
-    "write": 459,
-    "verify": 460
+    "write": 768,
+    "verify": 769
   },
   "native_groups": {
     "write": {
       "quality": "PASS",
       "crafting": "PASS",
       "upgrading": "PASS",
+      "upgrade_milestones": "PASS",
       "bags": "PASS",
       "passives": "PASS",
       "native_effects": "PASS",
@@ -33,6 +34,7 @@
       "quality": "PASS",
       "crafting": "PASS",
       "upgrading": "PASS",
+      "upgrade_milestones": "PASS",
       "bags": "PASS",
       "passives": "PASS",
       "native_effects": "PASS",
@@ -65,7 +67,24 @@
     "base_scaling": "coefficient * sqrt(initial value)",
     "upgrade_value_cap_multiplier": 20,
     "upgrade_steps": 20,
-    "user_kept_current_coefficients": true
+    "user_kept_current_coefficients": true,
+    "main_growth_per_level": [
+      0.03,
+      0.07
+    ],
+    "substat_levels": [
+      4,
+      8,
+      12,
+      16,
+      20
+    ],
+    "substat_growth_per_milestone": [
+      0.02,
+      0.1
+    ],
+    "fill_substats_before_improving": true,
+    "sealed_future_substats": true
   },
   "valuation_scope": "Deterministic heterogeneous six-carrier fixture, alternating generated enchantments; not actual server loot-type or chest/mob weights. Native recipe assembles groups of nine actual relics with deterministic plus or minus fifty percent value.",
   "valuation": {
@@ -73,25 +92,25 @@
       "depth_1": {
         "relic_rolls": 2304,
         "complete_artifacts": 256,
-        "average_initial_value": 6.040736491020136,
+        "average_initial_value": 6.012908167815698,
         "average_summed_displayed_quality": 6.13032421875,
         "summed_quality_median": 6.017,
         "summed_quality_p90": 8.172,
         "summed_quality_p99": 9.471,
-        "median": 5.660532109198983,
+        "median": 5.649994616382364,
         "p90": 9.413222696130564,
-        "p99": 11.853202387180968
+        "p99": 11.730724716082058
       },
       "depth_10": {
         "relic_rolls": 2304,
         "complete_artifacts": 256,
-        "average_initial_value": 6.6676227859336406,
+        "average_initial_value": 6.686833715324489,
         "average_summed_displayed_quality": 6.48018359375,
         "summed_quality_median": 6.41,
         "summed_quality_p90": 8.523,
         "summed_quality_p99": 9.882000000000001,
-        "median": 6.529303415935458,
-        "p90": 10.211272406648956,
+        "median": 6.508262938789007,
+        "p90": 10.401899995425254,
         "p99": 13.440951189359957
       }
     },
@@ -99,25 +118,25 @@
       "depth_1": {
         "relic_rolls": 2304,
         "complete_artifacts": 256,
-        "average_initial_value": 6.027793807517453,
+        "average_initial_value": 6.032983728856669,
         "average_summed_displayed_quality": 6.13032421875,
         "summed_quality_median": 6.017,
         "summed_quality_p90": 8.172,
         "summed_quality_p99": 9.471,
         "median": 5.660532109198983,
-        "p90": 9.413222696130564,
+        "p90": 9.386408914044452,
         "p99": 11.853202387180968
       },
       "depth_10": {
         "relic_rolls": 2304,
         "complete_artifacts": 256,
-        "average_initial_value": 6.679584015739226,
+        "average_initial_value": 6.642910604903837,
         "average_summed_displayed_quality": 6.48018359375,
         "summed_quality_median": 6.41,
         "summed_quality_p90": 8.523,
         "summed_quality_p99": 9.882000000000001,
-        "median": 6.508262938789007,
-        "p90": 10.36909065822381,
+        "median": 6.4760504726391614,
+        "p90": 10.211272406648956,
         "p99": 13.440951189359957
       }
     }

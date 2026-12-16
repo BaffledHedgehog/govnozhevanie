@@ -33,11 +33,39 @@ public final class ArtifactItems {
     public static double value(ItemStack stack) { return isArtifact(stack) ? data(stack).getDoubleOr("value", 0) : 0; }
     public static double original(ItemStack stack) { return data(stack).getDoubleOr("original", 0); }
     public static int level(ItemStack stack) { return ArtifactProgression.level(original(stack), value(stack)); }
+    public static int substatCount(ItemStack stack) {
+        return ArtifactProgression.substatCount(data(stack).getIntOr("substats", 2), level(stack));
+    }
+    /** Seal future substats once; their names and bases then survive catalogue changes. */
+    private static CompoundTag plannedData(ItemStack stack) {
+        var saved = data(stack);
+        var planned = saved.copy();
+        var seen = new HashSet<String>();
+        int initial = saved.getIntOr("substats", 2);
+        for (int i = 0; i <= initial; i++) seen.add(saved.getStringOr("stat_" + i, ""));
+        var random = new Random(saved.getLongOr("seed", 0) ^ 0x4D4F524553544154L);
+        var candidates = new ArrayList<>(ArtifactStats.catalog());
+        Collections.shuffle(candidates, random);
+        for (int i = initial + 1; i <= 4; i++) {
+            String id = saved.getStringOr("stat_" + i, "");
+            double base = saved.getDoubleOr("base_" + i, -1);
+            if (ArtifactStats.find(id) != null && !seen.contains(id) && Double.isFinite(base) && base >= 0) {
+                seen.add(id); continue;
+            }
+            var stat = candidates.stream().filter(candidate -> !seen.contains(candidate.id())).findFirst().orElseThrow();
+            seen.add(stat.id());
+            planned.putString("stat_" + i, stat.id());
+            planned.putDouble("base_" + i, stat.baseAtValue(saved.getDoubleOr("original", 0)) * (.45 + random.nextDouble() * .30));
+        }
+        if (!planned.equals(saved)) CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> root.put(MARKER, planned));
+        return planned;
+    }
     public static Map<String,Double> bonuses(ItemStack stack) {
         if (!isArtifact(stack)) return Map.of();
-        var tag = data(stack);
-        int count = Math.clamp(tag.getIntOr("substats", 2), 2, 4);
-        double[] factors = ArtifactProgression.multipliers(tag.getLongOr("seed", 0), level(stack), count);
+        var tag = plannedData(stack);
+        int initial = Math.clamp(tag.getIntOr("substats", 2), 2, 4);
+        int count = ArtifactProgression.substatCount(initial, level(stack));
+        double[] factors = ArtifactProgression.multipliers(tag.getLongOr("seed", 0), level(stack), initial);
         Map<String,Double> result = new LinkedHashMap<>();
         for (int i = 0; i <= count; i++) {
             String id = tag.getStringOr("stat_" + i, "");
@@ -58,8 +86,8 @@ public final class ArtifactItems {
         tag.putLong("seed", seed);
         tag.putDouble("original", value);
         tag.putDouble("value", value);
-        tag.putInt("substats", count);
-        for (int i = 0; i <= count; i++) {
+        tag.putInt("substats", count); // Initial count; milestones reveal the sealed remaining stats.
+        for (int i = 0; i <= 4; i++) {
             var stat = stats.get(i);
             tag.putString("stat_" + i, stat.id());
             tag.putDouble("base_" + i, stat.baseAtValue(value) * (i == 0 ? 1.8 : .45 + random.nextDouble() * .30));
@@ -86,7 +114,8 @@ public final class ArtifactItems {
         lines.add(Content.description("artifact.value", number(value(stack)), number(ArtifactProgression.maximum(original(stack)))));
         lines.add(Content.description("artifact.level", level(stack)));
         var bonuses = bonuses(stack);
-        int count = Math.clamp(tag.getIntOr("substats", 2), 2, 4);
+        int count = substatCount(stack);
+        tag = data(stack);
         for (int i = 0; i <= count; i++) {
             String id = tag.getStringOr("stat_" + i, "");
             var stat = ArtifactStats.find(id);

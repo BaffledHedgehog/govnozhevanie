@@ -30,14 +30,21 @@ public final class ArtifactProgression {
     }
     public static double threshold(double original, int level) { return original + (maximum(original) - original) * (Math.clamp(level, 0, 20) / 20d); }
     public static double progress(double original, double value) { double span = maximum(original) - original; return span > 0 ? Math.clamp((value - original) / span, 0, 1) : 0; }
+    public static int substatCount(int initialSubstats, int level) {
+        return Math.min(4, Math.clamp(initialSubstats, 2, 4) + Math.clamp(level, 0, 20) / 4);
+    }
     public static double[] multipliers(long seed, int level, int substats) {
-        double[] result = new double[substats + 1];
+        double[] result = new double[5];
         java.util.Arrays.fill(result, 1);
         Random random = new Random(seed ^ 0x59C318AF72D460E1L);
+        int count = Math.clamp(substats, 2, 4);
         for (int i = 0; i < Math.clamp(level, 0, 20); i++) {
-            result[0] *= 1 + (4 + random.nextInt(5)) / 100d;
-            int sub = 1 + random.nextInt(substats);
-            result[sub] *= 1 + (2 + random.nextInt(9)) / 100d;
+            result[0] *= 1 + (3 + random.nextInt(5)) / 100d;
+            if ((i + 1) % 4 != 0) continue;
+            int sub = 1 + random.nextInt(4);
+            double increase = 1 + (2 + random.nextInt(9)) / 100d;
+            if (count < 4) count++;
+            else result[sub] *= increase;
         }
         return result;
     }
