@@ -51,6 +51,21 @@ if expansion.exists():
         '.tools/nexus-artifact-build.log','.tools/nexus-expanded-build.log',
         '.tools/nexus-final-shaders.log','.tools/nexus-final-client-registry.log',
         '.tools/validation/nexus-portal-camera-review.json'))
+uncapped=ROOT/'validation/nexus-uncapped-abilities.json'
+if uncapped.exists():
+    result=json.loads(uncapped.read_text(encoding='utf8'))
+    if result.get('status')!='PASS' or not result.get('world_and_ledger_saved'):
+        raise RuntimeError('uncapped ability validation/save incomplete')
+    for check in result.get('checks',[]):
+        report=json.loads((ROOT/check['report']).read_text(encoding='utf8'))
+        if not report.get('passed',report.get('status')=='PASS') or not report.get('world_and_ledger_saved'):
+            raise RuntimeError('uncapped ability fixture incomplete: '+check['report'])
+        if report.get('tested_mod_sha256')!=result['artifact']['sha256']:
+            raise RuntimeError('uncapped ability fixture artifact mismatch: '+check['report'])
+    paths.extend(ROOT/name for name in (
+        '.tools/nexus-uncapped-build.log', '.tools/nexus-uncapped-entities.log',
+        '.tools/nexus-uncapped-client.log', '.tools/nexus-uncapped-rewards.log',
+        '.tools/nexus-uncapped-atlas.log'))
 def base36(value):
     result=''
     while value:result='0123456789abcdefghijklmnopqrstuvwxyz'[value%36]+result;value//=36

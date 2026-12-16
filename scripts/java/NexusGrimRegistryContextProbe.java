@@ -107,6 +107,9 @@ public final class NexusGrimRegistryContextProbe implements ModInitializer {
                 chest.setItem(0, enchantedBook(firstEnchantment, 3));
                 chest.setItem(1, enchantedItem(Items.PACKED_ICE, firstEnchantment, 4));
                 chest.setItem(4, vanillaControlSword());
+                chest.setItem(5, highPotion(1000));
+                chest.setItem(6, highPotion(Integer.MAX_VALUE));
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.HASTE,12000,1000));
                 player.getInventory().setItem(0, enchantedItem(Items.SHULKER_SPAWN_EGG, firstEnchantment, 2));
                 player.getInventory().setSelectedSlot(8);
                 player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket(8));
@@ -124,7 +127,7 @@ public final class NexusGrimRegistryContextProbe implements ModInitializer {
                 require(server.overworld().addFreshEntity(probeMob), "native zombie equipment control spawned");
                 refreshArtifactComponents();
                 captureBaseline();
-                writePhase("before_second_world", List.of(0, 1, 4, 8));
+                writePhase("before_second_world", List.of(0, 1, 4, 5, 6, 8));
                 checks.add("first generated Nexus enchantment is in a chest, book, inventory, mob equipment, and vanilla-loot control chest");
                 stage = 2;
             }
@@ -172,7 +175,7 @@ public final class NexusGrimRegistryContextProbe implements ModInitializer {
                 require(((PacketContextProvider) player).getPacketContext().get(PacketContext.REGISTRY_ACCESS) == server.registryAccess(),
                         "post-reconfiguration play listener exposes the current registry access");
                 require(server.registryAccess() == secondRegistryAccess, "reconfigured client and server retain the second registry publication");
-                writePhase("after_reconfiguration", List.of(0, 1, 2, 3, 4, 8));
+                writePhase("after_reconfiguration", List.of(0, 1, 2, 3, 4, 5, 6, 8));
                 checks.add("player completed native CONFIGURATION re-entry with the refreshed registry context");
                 stage = 4;
             }
@@ -194,7 +197,7 @@ public final class NexusGrimRegistryContextProbe implements ModInitializer {
                 require(rejoined.get(PacketContext.REGISTRY_ACCESS) == server.registryAccess(),
                         "new login context starts on the latest registry-access identity");
                 require(server.registryAccess() == secondRegistryAccess, "relogin retains the second world's generated registry data");
-                writePhase("after_relogin", List.of(0, 1, 2, 3, 4, 8));
+                writePhase("after_relogin", List.of(0, 1, 2, 3, 4, 5, 6, 8));
                 checks.add("relogin creates a current per-connection registry view while preserving both world enchantments");
                 stage = 6;
             }
@@ -253,6 +256,13 @@ public final class NexusGrimRegistryContextProbe implements ModInitializer {
         ItemStack stack = new ItemStack(Items.ENCHANTED_BOOK);
         stack.set(DataComponents.STORED_ENCHANTMENTS, enchantments(enchantment, level));
         generatedComponents(stack,level);
+        return stack;
+    }
+
+    private ItemStack highPotion(int amplifier) {
+        ItemStack stack=Items.POTION.getDefaultInstance();
+        stack.set(DataComponents.POTION_CONTENTS,new net.minecraft.world.item.alchemy.PotionContents(
+                java.util.Optional.empty(),java.util.Optional.empty(),java.util.List.of(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.HASTE,1200,amplifier)),java.util.Optional.empty()));
         return stack;
     }
 

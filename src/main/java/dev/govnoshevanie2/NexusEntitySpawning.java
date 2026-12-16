@@ -96,6 +96,17 @@ public final class NexusEntitySpawning {
         if(level.tryAddFreshEntityWithPassengers(root))return true;
         discardGraph(root);return false;
     }
+    /** Explicit artifact requests are scheduled by their caller, outside natural-population caps. */
+    public static boolean addExplicit(ServerLevel level,Entity root,Identifier id) {
+        if(!clear(level,root)){discardGraph(root);return false;}
+        for(var member:graph(root)) {
+            for(String tag:List.copyOf(member.entityTags()))
+                if(tag.startsWith("gv2_nexus_entity_")||tag.startsWith("gv2_nexus_expiry_"))member.removeTag(tag);
+            member.addTag("gv2_nexus_artifact_spawn");
+        }
+        if(level.tryAddFreshEntityWithPassengers(root))return true;
+        discardGraph(root);return false;
+    }
     private static boolean flies(Mob mob,Identifier id) {
         String nativeId=BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath();
         return mob.getMoveControl() instanceof net.minecraft.world.entity.ai.control.FlyingMoveControl||

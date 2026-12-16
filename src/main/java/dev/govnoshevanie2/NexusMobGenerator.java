@@ -49,12 +49,12 @@ public final class NexusMobGenerator {
         double quality = NexusArtifactQuality.sample(random::nextDouble, depth);
         var abilities = new ArrayList<NexusAbility>();
         // Geometric tail: mean 1.43 programs. Each program owns a separate effect budget.
-        int count = 1;
-        while (count < 10 && random.nextDouble() < .30) count++;
+        int count = NexusRarity.count(random::nextDouble, .30);
         for (int i = 0; i < count; i++)
             abilities.add(NexusItemAbilityGenerator.generateForMob(mob, random, depth, quality));
         // Mark before generating riders, so nested factories cannot enhance this mob twice.
         NexusMobAbilities.attach(mob, abilities, quality);
+        NexusMobTraits.generate(mob);
         attributes(mob, random, quality);
         equipment(mob, random);
         properties(mob, random);

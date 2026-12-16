@@ -168,6 +168,14 @@ public final class NexusGrimRegistryContextClientProbe implements ClientModIniti
             requireEnchantment(client.player.getInventory().getItem(1), DataComponents.ENCHANTMENTS, second, 7,
                     "second-world inventory packed ice");
         }
+        for(int potionSlot:new int[]{5,6}) {
+            var potion=menu.getSlot(potionSlot).getItem().get(DataComponents.POTION_CONTENTS);
+            if(potion==null||potion.customEffects().getFirst().getAmplifier()!=255)
+                throw new AssertionError("high potion compatible projection absent at slot "+potionSlot);
+        }
+        var haste=client.player.getEffect(net.minecraft.world.effect.MobEffects.HASTE);
+        if(haste==null||haste.getAmplifier()!=255)throw new AssertionError("vanilla client high status-effect projection mismatch");
+        checks.add("high-level potions projected to vanilla effect range while native chest transfers preserve server values");
         if (menu.getSlot(8).getItem().isEmpty()) throw new AssertionError("vanilla generated loot control vanished from chest");
         checks.add("native chest exposes both generated enchantment components and vanilla loot control");
     }

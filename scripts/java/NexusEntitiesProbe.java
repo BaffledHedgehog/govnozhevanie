@@ -59,6 +59,10 @@ public final class NexusEntitiesProbe implements ModInitializer {
                 NexusObjectChecks.run(level,profile,origin.add(0,8,0),checks);
                 checks.add("projectiles: "+NexusProjectileProbeChecks.run(level,origin.add(0,12,0),profile));
                 NexusAbilityChecks.run(level,origin.add(0,8,0),checks);
+                NexusAbilityExecutionChecks.run(level,origin.add(0,10,0),checks);
+                NexusMobTraitsChecks.run(level,origin.add(0,8,0),checks);
+                NativeAmplifierChecks.run(level,origin.add(0,8,0),checks);
+                NexusPotionProjectionChecks.run(level,checks);
                 NexusCaveFeatureChecks.run(level,checks);
                 groundAndAir();passengerAndCaps();localCap();globalCap();
                 expiring=new ItemEntity(level,origin.x,origin.y+5,origin.z,new ItemStack(Items.COBBLESTONE));

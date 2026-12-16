@@ -11,8 +11,8 @@ riders use persistent Fabric attachments. Existing `NexusItemActions` and
 No command interpreter, generated mcfunction, reflection or external datapack is
 needed to execute a typed program.
 
-The current schema contains **149 event names, 54 action kinds, ten position
-modes, six target modes and five entity filters**. Event names include contextual
+The current schema contains **149 event names, 74 action kinds, 16 position
+modes, 11 target modes and 15 entity filters**. Event names include contextual
 variants and timer scopes; they do not represent 149 independent native hooks.
 For example, `hurt_fire` refines successful damage handling, and `tick_water`
 checks the owner's state during paced passive dispatch. The exact event sources,
@@ -20,7 +20,8 @@ carrier rules and capability checks are in [Trigger catalogue](nexus-ability-tri
 A player interaction hook does not imply that a mob can perform that interaction.
 
 Generation draws one effect 80% of the time, two effects 15% of the time, and
-three through ten effects in the remaining 5%. The position, target, action,
+three or more effects in the remaining 5%, with a geometric tail and no configured
+effect-count ceiling. The position, target, action,
 registry choice, strength, duration, count and activation conditions provide a
 large compositional space. This is not a catalogue of 100,000 pre-authored or
 individually tested abilities. Many different programs share the same native
@@ -28,11 +29,11 @@ primitive; their targets and parameters determine the resulting behavior.
 
 | Part | Implemented choices |
 |---|---|
-| Position | Self feet/eye, aimed block, supplied hit point, direct target position, nearby living target, random ring, local forward/side/up offset, above, below. |
-| Target | Self, direct entity with nearby fallback, nearest filtered entity, a bounded nearby group, block, point. |
-| Entity filter | Living entity, Mob, hostile, player, any entity. Native Mob classification includes villagers and golems. |
+| Position | Self feet/eye, aimed block, supplied hit point, direct target position, nearby living target, random ring, local offset, above/below, owner, behind/left/right, velocity and vector to target. |
+| Target | Self, direct with nearby fallback, nearest/all/farthest/random filtered entities, block, point, owner, vehicle and passengers. |
+| Entity filter | Living, Mob, hostile, player, any, ageable, shearable, neutral, leashable, animal, tamed, undead, projectile, item and vehicle. |
 | Conditions | Chance, owner health fraction range, minimum event amount, and an optional sneaking/wet/burning/airborne flag. |
-| Parameters | Numeric strength, duration, bounded radius and count. Search/spawn work does not grow with numeric quality. |
+| Parameters | Strength, duration, range, radius, count and offsets use rare upper tails. Large searches and repetitions are paced across ticks. |
 
 Block actions require a block target. Entity actions do not accept a block or
 point target. Moving a block uses its native falling-block representation rather
@@ -42,17 +43,17 @@ Items receive only trigger names compatible with their native capabilities.
 
 ## Action families
 
-The 54 serialized kinds are grouped below. Convenience kinds such as slow fall
+The 74 serialized kinds are grouped below. Convenience kinds such as slow fall
 and shield apply native effects; they are not extra custom status-effect types.
 
 | Family | Kinds |
 |---|---|
-| Health and survival | Heal, normal/credited magic damage, ignite, extinguish, freeze, air, food, saturation, exhaustion, XP, repair, item damage. |
-| Motion | Push, pull, launch, dash, teleport, swap, look, blink, vortex. |
-| Creature state | Registry-selected native mob effect/removal, remove all effects, temporary native attribute modifier, slow fall, resistance shield, absorption, glow, blindness, weakness, speed. |
+| Health and survival | Heal, set health, normal/credited magic damage, ignite, extinguish, freeze, air, food/full feeding, saturation, exhaustion, XP, repair, item damage. |
+| Motion | Push, pull, launch, dash, teleport, swap, look, blink, vortex, invert/stop motion and look-directed velocity. |
+| Creature state | Native effect/removal, remove all effects, additive/multiplicative temporary attributes, slow fall, shield, absorption, glow, blindness, weakness, speed, fire-resistance removal, anger, age, love, shearing, mounting/dismounting and leash/unleash. |
 | Native entities | Supported projectile, allowed entity/custom variant, item, lightning, evoker fangs. Projectile abilities set the actor as owner and launch along its look direction. |
-| Blocks and fluids | Break, place from the block palette, falling-block conversion, crop growth/harvest, drain/fill liquid, cobweb breaking, thaw, frost path. |
-| Environment and presentation | Rain, thunder, clock advance, native sound, particles, bounded explosion. |
+| Blocks and fluids | Break, place, transmute, falling-block conversion, crop growth/harvest/replant, fertilize, drain/fill liquid, cobweb breaking, thaw, frost path. |
+| Environment and presentation | Rain, thunder, clock advance, native sound, particles and queued damage/knockback explosion. |
 
 The mob-effect registry and applicable native attribute registry provide further
 choices. Temporary attribute actions check the actual creature's attributes.
@@ -75,23 +76,26 @@ one.
 Each loot roll samples a fresh nominal strength budget. Item parameters, ability
 parameters and native enchantment levels contribute to the displayed utility
 estimate; cosmetic presentation does not. This is neither a percentage nor an
-absolute score out of 100. Conditions, integer/native minimums and action limits
+absolute score out of 100. Conditions and integer/native minimums
 can make actual displayed quality differ from the sampled value. See
 [Artifact quality](nexus-artifact-quality.md) for the distribution and migration.
 
 ## Special species and passengers
 
 Every world has one selected special species, with a second present in roughly
-half of worlds. The two species are distinct selections from the existing
-zombie/skeleton/spider/husk/stray/drowned/piglin/blaze/witch pool. These slots
+half of worlds. Two distinct IDs are selected from all serializable registered
+native Mob classes and registered custom summon variants. The level saves this
+selection; it includes passive animals, villagers, aquatic mobs, flyers and bosses.
+Corpses and the special aliases themselves are excluded. These slots
 retain their seed-selected scale/stat and resource-loot policy. Ordinary native
 mob drops are preserved; admitting a native mob to ecology does not turn every
 member of that species into a special resource mob.
 
-Special roots receive one through ten typed programs, with a geometric tail
+Special roots receive one or more typed programs, with an uncapped geometric tail
 favoring one. They can receive compatible native equipment in unused slots,
 attribute variation and selected native properties. Existing variant equipment
-and its mechanic markers are retained. The generator can build nested native
+and its mechanic markers are retained. Native family traits and three saved
+tactical roles are described in [Mob traits](nexus-mob-traits.md). The generator can build nested native
 passenger graphs, including unusual combinations, with at most eight entities
 and six generated rider levels. Native jockeys and generated riders share the
 same graph budget, collision checks and loaded-entity limits. Each generated
@@ -157,30 +161,44 @@ TTL. Caused transient children inherit management so impacts do not leak an
 untracked arrow/potion/cloud population. No chunk loads or global block/entity
 scan are needed for managed accounting.
 
-Ability dispatch permits at most two programs per actor/tick, with bounded
-cooldown state. Entity selection walks loaded native spatial sections within at most 32 blocks,
-retaining only the nearest eight matching targets. It has no 64-candidate
-collection cutoff; dense crowds can increase the local query work. Explicit entity/projectile spawn actions create at most two native entities;
-the separate fangs helper has a fixed upper bound of eight. Structural counts
-do not increase with strength. Temporary attribute cleanup has a 1,024-entry queue and processes
-at most 32 expirations per server tick. Block operations and collision reads
-stay in loaded chunks. Explosions, searches and generated passenger graphs have
-explicit work bounds rather than radii proportional to an unbounded rating.
+Ability dispatch has no two-program-per-tick limit. Large effect lists, repeated
+spawns, target groups and long searches enter a fair resumable queue, with 256
+work units per level tick. That quota delays completion rather than truncating
+effect counts, targets or radius. Loaded entity IDs are indexed through load/unload
+events; queued queries retain a cursor rather than materializing an unlimited list.
+Explicit artifact spawns bypass natural ecology caps and transient expiry.
+Temporary attribute cleanup processes 32 expirations per tick without a queue-size
+ceiling. Reentrant trigger dispatch is guarded against immediate recursive chains.
 
-## Current generation and presentation gaps
+Collision reads and operations stay in loaded chunks; abilities never force
+generation. The custom explosion damages and pushes exposed living targets,
+testing obstruction incrementally; it does not destroy terrain. Artifact fireballs
+save their impact parameters, and fangs retain generated damage. Long fire
+durations use supplementary integer persistence instead of vanilla's short tag.
+Pending jobs are runtime state and do not resume after server shutdown. Native
+passenger graph budgets remain separate from artifact numeric magnitude.
 
-The schema is broader than the choices currently drawn by the generators.
-`generateForMob` chooses only hit, hurt, equipped timer, death, jump and kill
-triggers. Item effects currently draw living/hostile/player filters; Mob/any
-filters exist in the execution schema but are not drawn by this generator.
-Generated numeric durations are 20-300 ticks and generated search ranges are
-2-12 blocks. Numeric duration and radius do not grow with quality. Native action
-caps include impulse 4, projectile speed 5, explosion radius 4 and potion effect
-amplifier 255. No quality-tier ceiling removes these per-action caps.
+## Rare values and native representation
 
-Item lore currently displays only the first three generated effect names,
-although a program can execute ten. It does not expose complete position,
-target, parameter and condition data. This is a presentation gap.
+`NexusRarity` uses a Lomax tail, `P(X>x)=(1+x/scale)^(-tail)`, for positive
+numeric parameters and a geometric tail for counts. Repeated zero random words
+extend the tail instead of introducing a fixed maximum from one uniform double.
+High values become rapidly less likely; there is no configured quality, impulse,
+speed, radius, duration, amplifier or generated-program tier ceiling. Native
+integer/float/double representations and valid world coordinates remain finite.
+Natural food/hunger, collision rules and other native mechanics still apply.
+
+Server status amplifiers retain full nonnegative integers. Native clients clamp
+their effect instances to 255 and apply their own attribute ranges. Item potion
+components therefore use a reversible Polymer projection: safe client preview,
+full original server contents and visible numeric lore. See [High amplifiers](nexus-high-amplifiers.md).
+This does not establish client prediction or anticheat compatibility at huge speeds.
+
+Lore includes generated effects, numeric parameters, targets, positions,
+conditions and cooldowns. Minecraft's 256-line lore format leaves a finite
+presentation budget; overflow is summarized while the full server program remains.
+The system does not generate arbitrary native brains, every NBT field, or
+interpret legacy command functions.
 
 ## Validation boundaries
 

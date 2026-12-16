@@ -34,6 +34,17 @@ public final class NexusSpecialMobsRulesTest {
         require(oneSlot > 850 && oneSlot < 1150, "one-slot worlds are not balanced: " + oneSlot);
         require(twoSlots > 850 && twoSlots < 1150, "two-slot worlds are not balanced: " + twoSlots);
         require(seen.size() == NexusSpecialMobRules.SPECIES.size(), "some special species are unreachable: " + seen);
+        for (int size : new int[]{2, 9, 100, 250}) {
+            Set<Integer> catalogSeen = new HashSet<>();
+            for (long seed = 0; seed < 10000; seed++) {
+                int first = NexusSpecialMobRules.summonSpeciesIndex(seed, 1, size);
+                int second = NexusSpecialMobRules.summonSpeciesIndex(seed, 2, size);
+                require(first >= 0 && first < size && second >= 0 && second < size && first != second,
+                        "runtime catalog selection outside range or duplicate");
+                catalogSeen.add(first); catalogSeen.add(second);
+            }
+            require(catalogSeen.size() == size, "expanded catalog has unreachable species");
+        }
         System.out.println("NexusSpecialMobsRulesTest PASS: deterministic one/two-slot assignment, distinct species, all choices reachable");
     }
 

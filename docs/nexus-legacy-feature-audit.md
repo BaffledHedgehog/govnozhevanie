@@ -21,7 +21,7 @@ feature does not imply a source-level port or full behavior parity.
 | Structures and jigsaw rooms | Partial | Native structure prototypes and procedural room/jigsaw definitions are generated. The complete legacy authored template and pool collection is not imported. |
 | Loot and item components | Expanded native implementation | Actual loot rolls generate count-one artifacts, compatible enchantment levels, typed abilities and capability-checked native component changes. Container objects can retain unopened native chest tables. This is not the old generic predicate-linked loot modifier authoring framework. |
 | Enchantments | Fresh native generator implemented | `NexusEnchantmentGenerator` composes all 31 native effect component families, six value effects, seven level-based value forms and three provider types. Equipment profiles, native conditions, names and effect compositions are fresh. Vanilla entries supply compatible discovery tags. Existing saved enchantments retain their original definitions. |
-| Custom item/mob actions | New typed Java implementation, not a full command port | `NexusAbility` has 149 event names, 54 action kinds, ten positions, six target modes, filters, conditions and parameters. Contextual event variants share native hooks; they are not 149 independent hooks. Older bounded `NexusPrograms` and right-click/attack `NexusItemActions` remain functional. Arbitrary legacy commands/functions, selectors and every legacy function combination are not interpreted. |
+| Custom item/mob actions | New typed Java implementation, not a full command port | `NexusAbility` has 149 event names, 74 action kinds, 16 positions, 11 target modes, 15 filters, conditions and rare-tailed parameters. Contextual event variants share native hooks; they are not 149 independent hooks. Older `NexusPrograms` and right-click/attack `NexusItemActions` remain functional. Arbitrary legacy commands/functions, selectors and every legacy function combination are not interpreted. |
 | Predicates and item modifiers | Partial replacement of useful behavior | Typed activation conditions, native enchantment requirements and item component mutation now cover practical portions of these features. There is still no general legacy predicate/item-modifier registry generator or arbitrary composed command-function framework. |
 | Advancement goals and teleport rewards | Partial | Persistent routes/portals and the global `recipe_catalog/nexus_first_entry` milestone exist. The legacy per-dimension hidden multi-condition goal tree and its generated function rewards are not reproduced. |
 | Time and environment | Partial | Native world clocks, copied timeline definitions, environment/dimension variation and typed clock/weather actions are present. This does not claim generation of every legacy environment attribute/timeline combination. |
@@ -73,9 +73,11 @@ the complete authored structure/feature library, arbitrary AI and all native NBT
 fields. Their absence is a feature gap, not an instruction to run old datapack
 commands inside the mod.
 
-Work is bounded by loaded populations, candidate/target caps, structural action
-counts, paced passives, transient expiry and passenger graph limits. Numeric
-quality has no configured tier ceiling, while native number representations and
+Natural ecology retains loaded population caps and transient expiry. Artifact
+actions bypass those spawn caps and pace large target searches, counts and effect
+lists through resumable work; jobs are not persisted across shutdown. Passenger
+graphs retain structural limits. Numeric quality and generated parameter tails
+have no configured tier ceiling, while native number representations and
 individual mechanics retain their own limits. Runtime/client success must be
 reported from the actual current validation run; documentation of a probe or a
 passing compilation is not itself a claim that gameplay verification passed.

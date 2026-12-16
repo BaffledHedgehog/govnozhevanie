@@ -1,5 +1,4 @@
 {
-  "status": "PASS",
   "checks": [
     "10000 new profiles cover every biome count 2..100; 7974 Overworld forks; 8998 worlds have height 384",
     "case 0: old vanilla levels and generated books survive registry growth and NBT round trips in Overworld/Nexus/server contexts",
@@ -29,6 +28,7 @@
     "case 4: NexusArrival found safe exposed landing at -39, 427, -37"
   ],
   "error": "",
-  "tested_mod_sha256": "9b5e4a5e0d5e6d36269bde6291eac2b27d25e51c4d39f010c4f82d124bb0f01b",
+  "status": "PASS",
+  "tested_mod_sha256": "ee4bf0eab27a4398e89d724c54f5501b663c869f7b9e9139a41f5a01bc14432b",
   "world_and_ledger_saved": true
 }

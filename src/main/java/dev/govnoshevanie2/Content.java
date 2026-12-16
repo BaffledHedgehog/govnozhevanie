@@ -367,9 +367,9 @@ public final class Content {
         summonMob("phantom_dragon", EntityTypes.ENDER_DRAGON, EndDragonMechanics::preparePhantomSummon);
         summonMob("dragon_endermite", EntityTypes.ENDERMITE, EndDragonMechanics::prepareMiteSummon);
         summonMob("nexus_special_1", level -> NexusSpecialMobs.type(level, 1),
-                (level, data) -> NexusSpecialMobs.prepare(data, 1));
+                (level, data) -> NexusSpecialMobs.prepare(level, data, 1));
         summonMob("nexus_special_2", level -> NexusSpecialMobs.type(level, 2),
-                (level, data) -> NexusSpecialMobs.prepare(data, 2));
+                (level, data) -> NexusSpecialMobs.prepare(level, data, 2));
         MobSummons.initialize();
         NexusEcology.initialize();
         TelescopeVision.initialize();

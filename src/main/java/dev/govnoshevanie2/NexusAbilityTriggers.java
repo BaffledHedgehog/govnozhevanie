@@ -80,6 +80,21 @@ public final class NexusAbilityTriggers {
         return List.copyOf(result);
     }
 
+    /** Only events the native creature can produce; no player recipe/use callbacks. */
+    public static List<String> mobCandidates(Mob mob){
+        var names=new ArrayList<String>();
+        for(String event:NAMES){
+            boolean owner=event.equals("hit_entity")||event.startsWith("hit_entity_")||event.equals("hurt")||event.startsWith("hurt_")||event.equals("kill_entity")||event.equals("death")||event.equals("heal")||event.equals("land")||event.equals("jump")||event.equals("tick")||event.equals("tick_equipped")||event.equals("tick_held")||event.startsWith("tick_")||event.startsWith("mount_")||event.startsWith("swim_")||event.startsWith("submerged_")||event.startsWith("burning_")||event.startsWith("climb_");
+            if(!owner||event.equals("tick_inventory")||event.contains("hunger")||event.contains("sneak")||event.contains("sprint")||event.contains("sleep")||event.contains("riptide"))continue;
+            if(event.equals("tick_overworld")&&mob.level().dimension()!=Level.OVERWORLD||event.equals("tick_nether")&&mob.level().dimension()!=Level.NETHER||event.equals("tick_end")&&mob.level().dimension()!=Level.END)continue;
+            if((event.equals("tick_elytra")||event.startsWith("elytra_"))&&!mob.getItemBySlot(EquipmentSlot.CHEST).has(DataComponents.GLIDER))continue;
+            if(event.equals("shield_block")&&!mob.getMainHandItem().has(DataComponents.BLOCKS_ATTACKS)&&!mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS))continue;
+            names.add(event);
+        }
+        if(mob instanceof net.minecraft.world.entity.monster.RangedAttackMob){names.add("projectile_launch");names.add("projectile_hit");names.add("projectile_hit_entity");names.add("projectile_hit_block");}
+        return List.copyOf(names);
+    }
+
     public static void initialize() {
         UseItemCallback.EVENT.register((p, level, hand) -> {
             contextual("use_air", p, null, p.getEyePosition().add(p.getLookAngle().scale(5)), p.getItemInHand(hand));

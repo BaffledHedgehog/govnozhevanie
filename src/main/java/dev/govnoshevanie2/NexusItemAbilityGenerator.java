@@ -18,56 +18,83 @@ public final class NexusItemAbilityGenerator {
         return generate(names.isEmpty()?"use_air":names.get(random.nextInt(names.size())),stack,random,quality,null);
     }
     public static NexusAbility generateForMob(Mob mob,RandomSource random,int depth,double quality){
-        String[] events={"hit_entity","hurt","tick_equipped","death","jump","kill_entity"};
-        return generate(events[random.nextInt(events.length)],ItemStack.EMPTY,random,quality,mob);
+        var events=NexusAbilityTriggers.mobCandidates(mob);
+        return generate(events.get(random.nextInt(events.size())),ItemStack.EMPTY,random,quality,mob);
     }
     private static NexusAbility generate(String event,ItemStack stack,RandomSource r,double quality,Mob owner){
         boolean mob=owner!=null;
-        double roll=r.nextDouble();int count=roll<.8?1:roll<.95?2:3+r.nextInt(8);
+        double roll=r.nextDouble();int count=roll<.8?1:roll<.95?2:(int)Math.min(Integer.MAX_VALUE,2L+NexusRarity.count(r::nextDouble,.35));
         var effects=new ArrayList<Effect>();
         double budget=NexusArtifactQuality.utilityFromQuality(Math.max(0,quality));
         for(int i=0;i<count;i++){
             Kind kind=Kind.values()[r.nextInt(Kind.values().length)];
             if(i==0&&kind.cosmetic())kind=Kind.HEAL;
             if(event.equals("death")&&kind==Kind.HEAL)kind=Kind.EXPLOSION;
-            if(mob&&(kind==Kind.REPAIR||kind==Kind.DAMAGE_ITEM||kind==Kind.FOOD||kind==Kind.SATURATION||kind==Kind.EXHAUSTION||kind==Kind.XP))kind=Kind.ATTRIBUTE;
+            if(mob&&(kind==Kind.REPAIR||kind==Kind.DAMAGE_ITEM||kind==Kind.FOOD||kind==Kind.SATURATION||kind==Kind.EXHAUSTION||kind==Kind.XP||kind==Kind.FEED_FULL))kind=Kind.ATTRIBUTE;
             if((kind==Kind.REPAIR||kind==Kind.DAMAGE_ITEM)&&!stack.isDamageableItem())kind=Kind.HEAL;
+            if(event.equals("death")&&kind==Kind.HEAL)kind=Kind.EXPLOSION;
+            if(event.equals("death")&&(kind==Kind.ATTRIBUTE||kind==Kind.ATTR_ADD||kind==Kind.ATTR_MULTIPLY_TOTAL))kind=Kind.ENTITY;
             Identifier id=registry(kind,r,owner);
-            boolean hostile=switch(kind){case DAMAGE,MAGIC_DAMAGE,FIRE,FREEZE,PUSH,PULL,LAUNCH,BLIND,WEAKEN,VORTEX,SWAP->true;default->false;};
+            boolean hostile=switch(kind){case DAMAGE,MAGIC_DAMAGE,FIRE,FREEZE,PUSH,PULL,LAUNCH,BLIND,WEAKEN,VORTEX,SWAP,SET_HEALTH,INVERT_MOTION,STOP_MOTION,ANGER,AGE,REMOVE_FIRE_RESISTANCE->true;default->false;};
             if(kind==Kind.MOB_EFFECT)hostile=!BuiltInRegistries.MOB_EFFECT.getValue(id).isBeneficial();
             if(kind==Kind.CLEAR_EFFECT)hostile=BuiltInRegistries.MOB_EFFECT.getValue(id).isBeneficial();
             Position position=Position.values()[r.nextInt(Position.values().length)];
-            Target target=kind.block()?Target.BLOCK:kind.point()?Target.POINT:hostile?(r.nextBoolean()?Target.DIRECT:Target.NEAREST):r.nextInt(4)==0?Target.ALL:Target.SELF;
             boolean directEvent=event.startsWith("attack_entity")||event.startsWith("hit_entity")||event.startsWith("kill_entity")||event.startsWith("hurt")||event.startsWith("use_entity")||event.equals("shield_block")||event.equals("projectile_hit_entity");
-            if(target==Target.DIRECT&&!directEvent)target=Target.NEAREST;
-            Filter filter=target==Target.DIRECT?Filter.LIVING:hostile?(mob?Filter.PLAYER:Filter.HOSTILE):Filter.LIVING;
+            Target[] searches={Target.NEAREST,Target.ALL,Target.FARTHEST,Target.RANDOM};
+            Target target=kind.block()?Target.BLOCK:kind.point()?Target.POINT:hostile?(directEvent&&r.nextBoolean()?Target.DIRECT:searches[r.nextInt(searches.length)]):r.nextBoolean()?Target.SELF:searches[r.nextInt(searches.length)];
+            if(!kind.block()&&!kind.point()&&r.nextInt(12)==0){
+                if(owner instanceof net.minecraft.world.entity.OwnableEntity ownable&&ownable.getOwner()!=null)target=Target.OWNER;
+                else if(owner!=null&&owner.isVehicle()&&(!kind.living()||owner.getPassengers().stream().allMatch(e->e instanceof net.minecraft.world.entity.LivingEntity)))target=Target.PASSENGERS;
+                else if((owner!=null&&owner.isPassenger()||event.equals("tick_mounted")||event.equals("mount_start"))&&(!kind.living()||owner!=null&&owner.getVehicle() instanceof net.minecraft.world.entity.LivingEntity))target=Target.VEHICLE;
+            }
+            Filter filter;
+            if(kind==Kind.FOOD||kind==Kind.SATURATION||kind==Kind.EXHAUSTION||kind==Kind.XP||kind==Kind.FEED_FULL)filter=Filter.PLAYER;
+            else if(kind==Kind.AGE)filter=Filter.AGEABLE;
+            else if(kind==Kind.SHEAR)filter=Filter.SHEARABLE;
+            else if(kind==Kind.ANGER)filter=Filter.NEUTRAL;
+            else if(kind==Kind.LEASH||kind==Kind.UNLEASH)filter=Filter.LEASHABLE;
+            else if(kind==Kind.LOVE)filter=Filter.ANIMAL;
+            else if(kind.living()) {Filter[] living={Filter.LIVING,Filter.MOB,Filter.HOSTILE,Filter.PLAYER,Filter.ANIMAL,Filter.TAMED,Filter.UNDEAD};filter=target==Target.DIRECT?Filter.LIVING:hostile?(mob?Filter.PLAYER:Filter.HOSTILE):living[r.nextInt(living.length)];}
+            else filter=Filter.values()[r.nextInt(Filter.values().length)];
+            if(kind==Kind.AGE||kind==Kind.SHEAR||kind==Kind.ANGER||kind==Kind.LEASH||kind==Kind.UNLEASH||kind==Kind.LOVE)target=directEvent&&r.nextBoolean()?Target.DIRECT:searches[r.nextInt(searches.length)];
+            if(kind==Kind.ATTRIBUTE||kind==Kind.ATTR_ADD||kind==Kind.ATTR_MULTIPLY_TOTAL){target=Target.SELF;position=Position.SELF_FEET;}
+            if(event.equals("death")&&target==Target.SELF&&kind.living())target=Target.NEAREST;
+            if(kind==Kind.REPAIR||kind==Kind.DAMAGE_ITEM){target=Target.SELF;position=Position.SELF_FEET;}
+            if(target==Target.SELF)filter=mob?Filter.MOB:Filter.PLAYER;
+            if(target==Target.OWNER)filter=Filter.LIVING;
+            if(kind.block()||kind.point())filter=Filter.ANY;
             if(target==Target.DIRECT)position=Position.TARGET;
-            if(target==Target.NEAREST||target==Target.ALL)position=Position.SELF_FEET;
             if(kind==Kind.PROJECTILE)position=Position.SELF_EYE;
-            if(kind.block())position=r.nextBoolean()?Position.AIM:Position.BELOW;
+            if(kind.block())position=r.nextInt(3)==0?Position.HIT_POINT:r.nextBoolean()?Position.AIM:Position.BELOW;
             if(kind==Kind.TELEPORT||kind==Kind.BLINK)position=r.nextBoolean()?Position.RANDOM_RING:Position.AIM;
-            double power=(.05+budget/count)*(r.nextDouble()*.8+.6);
+            double power=(.05+budget/count)*(.5+NexusRarity.sample(r::nextDouble,1,4));
             if(!Double.isFinite(power))power=Double.MAX_VALUE;
-            if(kind==Kind.ATTRIBUTE)power*=.05;
+            if(kind==Kind.ATTRIBUTE||kind==Kind.ATTR_ADD||kind==Kind.ATTR_MULTIPLY_TOTAL)power*=.05;
             if(kind==Kind.XP||kind==Kind.FOOD||kind==Kind.AIR||kind==Kind.REPAIR||kind==Kind.DAMAGE_ITEM)power=Math.max(1,power);
-            if(kind==Kind.MOB_EFFECT||kind==Kind.CLEAR_EFFECT)power=Math.min(255,Math.log1p(power));
-            var params=new Parameters(power,20+r.nextInt(281),.5+r.nextDouble()*3.5,1+r.nextInt(3));
-            effects.add(new Effect(new PositionSpec(position,r.nextBoolean()?0:r.nextDouble()*2-1,r.nextBoolean()?0:r.nextDouble()*2,r.nextBoolean()?0:r.nextDouble()*2-1,2+r.nextDouble()*10),new TargetSpec(target,filter),new ActionSpec(kind,id,params)));
+            if(kind==Kind.MOB_EFFECT||kind==Kind.CLEAR_EFFECT)power=Math.log1p(power)*(1+NexusRarity.sample(r::nextDouble,1,3));
+            int duration=positiveInt(1+NexusRarity.sample(r::nextDouble,100*(1+Math.log1p(budget)/10),3));
+            double radius=1+NexusRarity.sample(r::nextDouble,3,3);
+            int nativeCount=positiveInt(1+NexusRarity.sample(r::nextDouble,1,3));
+            var params=new Parameters(Math.min(Double.MAX_VALUE,power),duration,radius,nativeCount);
+            double range=1+NexusRarity.sample(r::nextDouble,8,3);
+            effects.add(new Effect(new PositionSpec(position,offset(r),offset(r),offset(r),range),new TargetSpec(target,filter),new ActionSpec(kind,id,params)));
         }
         Flag flag=r.nextInt(5)==0?Flag.values()[r.nextInt(Flag.values().length)]:Flag.ANY;if(mob&&flag==Flag.SNEAKING)flag=Flag.ANY;
-        var conditions=new Conditions(.4+r.nextDouble()*.6,0,r.nextInt(5)==0?.25+r.nextDouble()*.75:1,0,flag);
-        return new NexusAbility(event,conditions,effects,event.startsWith("tick")?40+r.nextInt(161):10+r.nextInt(91));
+        var conditions=new Conditions(1/(1+NexusRarity.sample(r::nextDouble,.3,3)),r.nextInt(8)==0?r.nextDouble()*.25:0,r.nextInt(5)==0?.25+r.nextDouble()*.75:1,0,flag);
+        return new NexusAbility(event,conditions,effects,positiveInt(1+NexusRarity.sample(r::nextDouble,event.startsWith("tick")?80:30,3)));
     }
+    private static int positiveInt(double value){return (int)Math.max(1,Math.min(Integer.MAX_VALUE,value));}
+    private static double offset(RandomSource random){return random.nextBoolean()?0:(random.nextBoolean()?1:-1)*NexusRarity.sample(random::nextDouble,1,4);}
     private static Identifier registry(Kind kind,RandomSource r,Mob owner){
         var fallback=Identifier.withDefaultNamespace("stone");
         return switch(kind){
             case MOB_EFFECT,CLEAR_EFFECT->{var list=BuiltInRegistries.MOB_EFFECT.keySet().stream().toList();yield list.get(r.nextInt(list.size()));}
-            case ATTRIBUTE->{var list=BuiltInRegistries.ATTRIBUTE.listElements().filter(holder->owner!=null?owner.getAttribute(holder)!=null:net.minecraft.world.entity.ai.attributes.DefaultAttributes.getSupplier(net.minecraft.world.entity.EntityTypes.PLAYER).hasAttribute(holder)).map(holder->holder.key().identifier()).toList();yield list.get(r.nextInt(list.size()));}
+            case ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL->{var list=BuiltInRegistries.ATTRIBUTE.listElements().filter(holder->owner!=null?owner.getAttribute(holder)!=null:net.minecraft.world.entity.ai.attributes.DefaultAttributes.getSupplier(net.minecraft.world.entity.EntityTypes.PLAYER).hasAttribute(holder)).map(holder->holder.key().identifier()).toList();yield list.get(r.nextInt(list.size()));}
             case PROJECTILE->{var list=BuiltInRegistries.ENTITY_TYPE.keySet().stream().filter(NexusProjectileSpawns::supports).toList();yield list.isEmpty()?Identifier.withDefaultNamespace("arrow"):list.get(r.nextInt(list.size()));}
             case ENTITY->{var list=new ArrayList<>(BuiltInRegistries.ENTITY_TYPE.keySet().stream().filter(id->id.getNamespace().equals("minecraft")&&NexusEntitySpawnRules.allowed(id.toString())&&BuiltInRegistries.ENTITY_TYPE.getValue(id).canSerialize()).toList());MobSummons.catalog().stream().map(MobSummons.Definition::id).filter(id->NexusEntitySpawnRules.allowed(id.toString())).forEach(list::add);yield list.isEmpty()?Identifier.withDefaultNamespace("item"):list.get(r.nextInt(list.size()));}
             case ITEM->{var list=BuiltInRegistries.ITEM.keySet().stream().filter(id->id.getNamespace().equals("minecraft")&&!id.getPath().equals("air")).toList();yield list.get(r.nextInt(list.size()));}
             case SOUND->{var list=BuiltInRegistries.SOUND_EVENT.keySet().stream().toList();yield list.get(r.nextInt(list.size()));}
-            case PLACE_BLOCK->{var list=NexusPalette.solids();yield BuiltInRegistries.BLOCK.getKey(list.get(r.nextInt(list.size())).getBlock());}
+            case PLACE_BLOCK,TRANSMUTE_BLOCK->{var list=NexusPalette.solids();yield BuiltInRegistries.BLOCK.getKey(list.get(r.nextInt(list.size())).getBlock());}
             case FILL_LIQUID->Identifier.withDefaultNamespace(r.nextInt(4)==0?"lava":"water");
             default->fallback;
         };
@@ -75,10 +102,34 @@ public final class NexusItemAbilityGenerator {
     public static NexusAbility apply(ItemStack stack,RandomSource random,int depth,double quality){
         var ability=generate(stack,random,depth,quality);stack.set(Content.NEXUS_ABILITY,ability);
         var lore=new ArrayList<>(stack.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines());
-        lore.removeIf(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&(tr.getKey().equals("item.govnoshevanie2.nexus_ability.trigger")||tr.getKey().startsWith("item.govnoshevanie2.nexus_ability.effect.")));
-        lore.add(Content.description("item.govnoshevanie2.nexus_ability.trigger",net.minecraft.network.chat.Component.translatable("item.govnoshevanie2.nexus_ability.event."+ability.trigger())));
-        for(int i=0;i<Math.min(3,ability.effects().size());i++)lore.add(Content.description("item.govnoshevanie2.nexus_ability.effect."+ability.effects().get(i).action().kind().name().toLowerCase(Locale.ROOT)));
+        lore.removeIf(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().startsWith("item.govnoshevanie2.nexus_ability."));
+        int capacity=Math.max(0,254-lore.size());
+        var lines=new ArrayList<net.minecraft.network.chat.Component>();
+        lines.add(Content.description("item.govnoshevanie2.nexus_ability.trigger",label("event",ability.trigger())));
+        var conditions=ability.conditions();
+        lines.add(Content.description("item.govnoshevanie2.nexus_ability.cooldown",number(ability.cooldownTicks()/20.0)));
+        lines.add(Content.description("item.govnoshevanie2.nexus_ability.conditions",number(conditions.chance()*100),number(conditions.minHealth()*100),number(conditions.maxHealth()*100)));
+        lines.add(Content.description("item.govnoshevanie2.nexus_ability.gate",label("flag",conditions.flag().name().toLowerCase(Locale.ROOT)),number(conditions.minAmount())));
+        int shown=0;
+        for(var effect:ability.effects()){
+            boolean registry=switch(effect.action().kind()){case MOB_EFFECT,CLEAR_EFFECT,ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL,PROJECTILE,ENTITY,ITEM,SOUND,PLACE_BLOCK,TRANSMUTE_BLOCK,FILL_LIQUID->true;default->false;};
+            if(lines.size()+(registry?4:3)>capacity-(shown+1<ability.effects().size()?1:0))break;
+            var action=effect.action();var params=action.parameters();var position=effect.position();
+            lines.add(Content.description("item.govnoshevanie2.nexus_ability.effect_params",label("effect",action.kind().name().toLowerCase(Locale.ROOT)),number(params.power()),number(params.duration()/20.0),params.count()));
+            lines.add(Content.description("item.govnoshevanie2.nexus_ability.target_params",label("target",effect.target().mode().name().toLowerCase(Locale.ROOT)),label("filter",effect.target().filter().name().toLowerCase(Locale.ROOT)),number(params.radius())));
+            lines.add(Content.description("item.govnoshevanie2.nexus_ability.position_params",label("position",position.mode().name().toLowerCase(Locale.ROOT)),number(position.range()),number(position.x()),number(position.y()),number(position.z())));
+            if(registry)lines.add(Content.description("item.govnoshevanie2.nexus_ability.registry",action.registryId().toString()));
+            shown++;
+        }
+        if(shown<ability.effects().size())lines.add(Content.description("item.govnoshevanie2.nexus_ability.more",ability.effects().size()-shown));
+        for(int i=0;i<Math.min(capacity,lines.size());i++)lore.add(lines.get(i));
         stack.set(DataComponents.LORE,new ItemLore(lore));return ability;
+    }
+    private static net.minecraft.network.chat.Component label(String part,String name){return net.minecraft.network.chat.Component.translatable("item.govnoshevanie2.nexus_ability."+part+"."+name);}
+    private static String number(double value){return String.format(Locale.ROOT,"%.3g",value);}
+    public static double attributeUtility(Identifier id,double amount){
+        if(Set.of("gravity","fall_damage_multiplier","burning_time","scale","camera_distance","waypoint_transmit_range","waypoint_receive_range").contains(id.getPath()))return 0;
+        return Math.max(0,amount);
     }
     public static double utility(NexusAbility ability,ItemStack stack){
         if(ability==null||!stack.isEmpty()&&!NexusAbilityTriggers.compatible(ability.trigger(),stack))return 0;
@@ -87,21 +138,21 @@ public final class NexusItemAbilityGenerator {
             var action=effect.action();var p=action.parameters();
             double value=switch(action.kind()){
                 case SOUND,PARTICLES,LOOK,DAMAGE_ITEM,EXHAUSTION->0;
-                case HEAL,DAMAGE,MAGIC_DAMAGE->p.power()/4;
-                case ATTRIBUTE->p.power()*Math.min(20,p.duration()/20.0);
+                case HEAL,DAMAGE,MAGIC_DAMAGE,SET_HEALTH,ABSORPTION->p.power()/4;
+                case ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL->attributeUtility(action.registryId(),p.power())*p.duration()/20.0;
                 case MOB_EFFECT,SLOW_FALL,SHIELD,TOTEM,GLOW,BLIND,WEAKEN,SPEED->(1+p.power())*p.duration()/200.0;
                 case FIRE,FREEZE->p.duration()/100.0;
-                case PUSH,PULL,LAUNCH,DASH,VORTEX->Math.min(4,p.power())/2;
-                case EXPLOSION->Math.min(4,p.radius());
-                case FOOD,SATURATION->Math.min(20,p.power())/8;
+                case PUSH,PULL,LAUNCH,DASH,VORTEX,VELOCITY_LOOK->p.power()/2;
+                case EXPLOSION->p.radius();
+                case FOOD,SATURATION->p.power()/8;
                 case XP,REPAIR,AIR->Math.min(Integer.MAX_VALUE,p.power())/20;
                 case TELEPORT,BLINK,SWAP->effect.position().range()/8;
-                case PROJECTILE->Math.min(5,Math.max(1,p.power()))*Math.min(2,p.count());
-                default->.25*Math.min(2,p.count());
+                case PROJECTILE->Math.max(1,p.power())*p.count();
+                default->.25*p.count();
             };
-            total+=value*(effect.target().mode()==Target.ALL?2:1);
+            total+=value*(effect.target().mode()==Target.ALL||effect.target().mode()==Target.PASSENGERS?1+effect.position().range():1);
         }
-        double result=total*ability.conditions().chance()*Math.min(1,20.0/ability.cooldownTicks());
+        double result=total*ability.conditions().chance()*20.0/Math.max(ability.cooldownTicks(),ability.trigger().startsWith("tick")?20:1);
         return Double.isFinite(result)?Math.max(0,result):Double.MAX_VALUE;
     }
 }

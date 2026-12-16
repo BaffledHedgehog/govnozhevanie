@@ -2,7 +2,7 @@
 
 149 usable event names are implemented. The groups below explicitly distinguish native event sources from contextual predicates and timer scopes. Names are stable serialized IDs; the visible name uses the corresponding translation key.
 
-The callbacks preserve native actions and resource consumption. A carrier event uses that exact stack; owner events inspect the runtime equipment/inventory scopes. Crafting, furnace, anvil, smithing and enchanting operations notify equipped abilities and also component-bearing output stacks; shared cooldowns prevent repeating the same ability. Passive dispatch is bounded per owner, uses typed item components, and never scans blocks, loads chunks, or loops over all entities. Mobs receive owner events as well as native item events they actually perform. Player interaction callbacks are player-only.
+The callbacks preserve native actions and resource consumption. A carrier event uses that exact stack; owner events inspect the runtime equipment/inventory scopes. Crafting, furnace, anvil, smithing and enchanting operations notify equipped abilities and also component-bearing output stacks; shared cooldowns prevent repeating the same ability. Passive dispatch uses native owner ticks and typed item components, without a global block/entity tick scan or chunk loading. Large actions and target searches use the shared resumable work queue. Mobs receive owner events as well as native item events they actually perform. Player interaction callbacks are player-only.
 
 ## Native player interactions
 
@@ -110,7 +110,7 @@ The same six native callbacks additionally emit these names when the actor is sn
 
 ## Damage source context variants
 
-Predicates over the actual positive-damage callback. fire/projectile/explosion/fall/drowning/freezing/lightning/mace/armor_bypass use native damage-type tags. magic follows witch-resistant damage sources. melee means a direct living source without explosion; player/mob classify the credited attacker. Several predicates can be true for one hit; normal cooldown and dispatch budgets still apply. Some combinations, such as a fall credited to an attacker, are rare but reflect real native damage sources.
+Predicates over the actual positive-damage callback. fire/projectile/explosion/fall/drowning/freezing/lightning/mace/armor_bypass use native damage-type tags. magic follows witch-resistant damage sources. melee means a direct living source without explosion; player/mob classify the credited attacker. Several predicates can be true for one hit; normal per-program cooldowns and queued work pacing still apply. Some combinations, such as a fall credited to an attacker, are rare but reflect real native damage sources.
 
 - `hurt_fire`
 - `hurt_projectile`

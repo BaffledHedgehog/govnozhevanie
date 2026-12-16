@@ -9,9 +9,9 @@ exec((W/'run_scanner_map_render.py').read_text(encoding='utf-8').split('server_c
 cp=str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar')+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip(chr(34))
 if mode in ('world-decay','world-water'):cp+=';'+str(ROOT/'server/mods/ledger-1.3.25.jar')
 sources=[ROOT/'scripts/java'/(entry+'.java')]
-if mode=='nexus-entities':sources.extend(ROOT/'scripts/java'/name for name in ('NexusEcologyChecks.java','NexusObjectChecks.java','NexusProjectileProbeChecks.java','NexusAbilityChecks.java','NexusCaveFeatureChecks.java'))
+if mode=='nexus-entities':sources.extend(ROOT/'scripts/java'/name for name in ('NexusEcologyChecks.java','NexusObjectChecks.java','NexusProjectileProbeChecks.java','NexusAbilityChecks.java','NexusCaveFeatureChecks.java','NexusMobTraitsChecks.java','NexusAbilityExecutionChecks.java','NativeAmplifierChecks.java','NexusPotionProjectionChecks.java'))
 if mode=='nexus-rewards':sources.extend(ROOT/'scripts/java'/name for name in ('NexusActionChecks.java','NexusArtifactChecks.java','ProbeActors.java'))
-if mode in ('brains','machinegun','phantom-enchants','brains-food'):
+if mode in ('brains','machinegun','phantom-enchants','brains-food','nexus-entities'):
     sources.append(ROOT/'scripts/java/ProbeActors.java')
     api=ROOT/'.tools/phantom-brains-check/api';api.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(next((S/'mods').glob('polymer-bundled-*.jar'))) as bundle:

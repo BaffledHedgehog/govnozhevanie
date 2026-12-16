@@ -1,0 +1,72 @@
+{
+  "status": "PASS",
+  "date": "2026-12-16",
+  "artifact": {
+    "path": "build/libs/govnoshevanie2-0.1.0.jar",
+    "sha256": "ee4bf0eab27a4398e89d724c54f5501b663c869f7b9e9139a41f5a01bc14432b",
+    "full_offline_build": "PASS",
+    "generation_rules_test": "PASS",
+    "content_rules_test": "PASS"
+  },
+  "schema": {
+    "event_names": 149,
+    "action_kinds": 74,
+    "positions": 16,
+    "target_modes": 11,
+    "entity_filters": 15
+  },
+  "checks": [
+    {
+      "report": "validation/content-edge-nexus-entities.json",
+      "status": "PASS",
+      "server_check_entries": 34,
+      "client_check_entries": 0,
+      "tested_mod_sha256": "ee4bf0eab27a4398e89d724c54f5501b663c869f7b9e9139a41f5a01bc14432b",
+      "world_and_ledger_saved": true
+    },
+    {
+      "report": "validation/content-edge-nexus-rewards.json",
+      "status": "PASS",
+      "server_check_entries": 11,
+      "client_check_entries": 0,
+      "tested_mod_sha256": "ee4bf0eab27a4398e89d724c54f5501b663c869f7b9e9139a41f5a01bc14432b",
+      "world_and_ledger_saved": true
+    },
+    {
+      "report": "validation/content-edge-nexus-atlas.json",
+      "status": "PASS",
+      "server_check_entries": 26,
+      "client_check_entries": 0,
+      "tested_mod_sha256": "ee4bf0eab27a4398e89d724c54f5501b663c869f7b9e9139a41f5a01bc14432b",
+      "world_and_ledger_saved": true
+    },
+    {
+      "report": "validation/nexus-grim-registry-context.json",
+      "status": "PASS",
+      "server_check_entries": 248,
+      "client_check_entries": 19,
+      "tested_mod_sha256": "ee4bf0eab27a4398e89d724c54f5501b663c869f7b9e9139a41f5a01bc14432b",
+      "world_and_ledger_saved": true
+    }
+  ],
+  "verified_cases": [
+    "200000 analytic Lomax draws, geometric count and multiple-zero-word tail extensions; no configured magnitude tiers",
+    "4096 compatible generated programs and codec round trips; long saved effect lists",
+    "five activations in one tick; twenty ALL targets and twenty explicit projectiles; speed12 and amplifier300",
+    "saved fireball radius80/power64 native impact and generated fang damage64",
+    "100000-tick fire/freeze persistence; intMAX amplifiers, food, XP and cooldown overflow",
+    "procedural server health/attack above5000, float geometry safeguards and ordinary attribute controls",
+    "all native/custom Mob catalog membership; thirteen native family/boss NBT round trips; actual passive defensive damage",
+    "new health/absorption/attribute/motion/age/love/anger/mount actions; refreshed modifier expiry; long dead-target and empty-position fallbacks",
+    "1000/intMAX potion wire previews and reversible flat/nested Fimoz server payloads",
+    "actual client chest transfers, dynamic registry reconfiguration and relogin conserve full original stacks; zero Grim itemstack errors"
+  ],
+  "limits": [
+    "Only native int/float/double and world-coordinate representation bounds remain for generated numeric parameters; ordinary native rules still apply.",
+    "Large requests are paced at256 work units per level tick, not count-truncated. Searches/actions use loaded chunks; pending jobs are runtime-only and do not resume after server shutdown.",
+    "Native clients still clamp status amplifier state to255 and native attribute ranges; extreme cooldown overlays can expire early. Server full values persist; no high-speed movement or anticheat compatibility claim.",
+    "Passenger graphs retain8 entities/6 generated rider levels; native brains and bosses remain installed, not every native NBT or AI memory is randomized.",
+    "Full programs persist despite finite native256-line lore/client-preview format; utility quality is a nominal estimate, not measured DPS."
+  ],
+  "world_and_ledger_saved": true
+}

@@ -26,10 +26,16 @@ public final class NexusSpecialMobRules {
 
     /** Manual summon aliases remain valid even when natural ecology omits slot 2. */
     public static int summonSpeciesIndex(long seed, int slot) {
+        return summonSpeciesIndex(seed, slot, SPECIES.size());
+    }
+
+    /** Sorted runtime catalog indices; the old nine-entry overload remains a legacy API. */
+    public static int summonSpeciesIndex(long seed, int slot, int size) {
         if (slot != 1 && slot != 2) throw new IllegalArgumentException("Special mob slot must be 1 or 2");
-        int first = Math.floorMod(mix(seed ^ 0x4e45585553535031L), SPECIES.size());
+        if (size < 2) throw new IllegalArgumentException("Special mob catalog requires two species");
+        int first = Math.floorMod(mix(seed ^ 0x4e45585553535031L), size);
         return slot == 1 ? first
-                : (first + 1 + Math.floorMod(mix(seed ^ 0x4e45585553535032L), SPECIES.size() - 1)) % SPECIES.size();
+                : (first + 1 + Math.floorMod(mix(seed ^ 0x4e45585553535032L), size - 1)) % size;
     }
 
     public static Multipliers multipliers(long seed, int slot) {

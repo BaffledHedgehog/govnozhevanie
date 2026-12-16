@@ -31,7 +31,7 @@ catalogue therefore does not select a fixed handful of artifact qualities.
 The native loot function then generates item components and a typed ability,
 using a per-item seed, before choosing enchantment levels against the saved
 effect curves. The current pipeline gives these generators a share of the
-sampled budget; fixed costs, integer steps and action-specific limits mean the
+sampled budget; fixed costs, integer steps and native representation mean the
 displayed qualities do not exactly follow the continuous sampling density.
 Legacy action items carry their rolled strength in persistent custom data. Quality is then
 recomputed from the bonuses that can work on that particular item. Stored books
@@ -62,14 +62,21 @@ provide their behavior. The pool covers all 31 native effect components,
 all six value effects, seven level-based value forms including constants,
 context-valid conditions, and all three native enchantment-provider types.
 Names use the resource pack's English/Russian generated name components.
-Some event effects dispatch saved, bounded Java gameplay/cosmetic programs;
+Some event effects dispatch saved Java gameplay/cosmetic programs;
 there are no generated mcfunction commands or datapacks.
 
-The counts of effect nodes, spawned helpers and terrain operations remain
-bounded independently of numeric strength. XP programs create one orb holding
+Generated typed effect counts and repeated helpers use uncapped rare tails;
+large executions are paced, not truncated. Enchantment definition topology and
+native passenger graphs retain separate structural budgets. XP programs create one orb holding
 the award rather than splitting a large award into unbounded work. Squared
 level values multiply in floating point above level46340, avoiding native
 integer overflow while retaining vanilla results for ordinary levels.
+
+Individual component and ability parameters use `NexusRarity` Lomax tails rather
+than fixed gameplay ceilings. Their native integer/float/double representations
+remain finite. Attribute upper ranges are bypassed server-side for procedural
+bonuses; native client display and prediction can still clamp them. See
+[High amplifiers](nexus-high-amplifiers.md) for precise client limits.
 
 ## Existing worlds
 

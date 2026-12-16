@@ -48,11 +48,11 @@ public final class NexusArtifacts {
                 case "heal","second_wind","lightning","thunder" -> power/4;
                 case "poison","slow","weakness" -> seconds*(1+power/8)/8;
                 case "fire" -> seconds/5;
-                case "flash" -> Math.min(seconds,4)/2;
+                case "flash" -> seconds/2;
                 case "self_buff","march","totem" -> seconds*(1+power/8)/10;
                 case "shove","vortex","blink" -> power/8;
                 case "xp","xp_rain" -> power/10;
-                case "fangs","fang_arc","fang_wall" -> Math.min(8,1+power/3)*.25;
+                case "fangs","fang_arc","fang_wall" -> Math.min(Integer.MAX_VALUE,1d+power/3d)*.25;
                 case "harvest","webbreak","thaw","frostpath","extinguish" -> .5;
                 case "glow","awakening" -> seconds/40;
                 default -> 0;

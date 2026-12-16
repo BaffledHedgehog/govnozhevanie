@@ -24,6 +24,8 @@ public final class Govnoshevanie2 implements ModInitializer {
         PistonMotion.initialize();
         Content.initialize();
         NexusMobAbilities.initialize();
+        NexusMobTraits.initialize();
+        NexusPotionProjection.initialize();
         NexusAbilityRuntime.initialize();
         NexusAbilityTriggers.initialize();
         NexusWorlds.initialize();

@@ -14,14 +14,17 @@ public final class NexusAbilityChecks {
             var ability=NexusItemAbilityGenerator.generate(stack,RandomSource.create(i*7919L+17),i%50,1);
             require(NexusAbilityTriggers.compatible(ability.trigger(),stack),"invalid trigger capability");
             if(ability.effects().size()==1)singles++;if(ability.effects().size()==2)doubles++;
-            require(ability.effects().size()<=10&&ability.effects().stream().allMatch(NexusAbility.Effect::compatible),"invalid typed targets");
+            require(ability.effects().size()>=1&&ability.effects().stream().allMatch(NexusAbility.Effect::compatible),"invalid typed targets");
             for(var effect:ability.effects())kinds.add(effect.action().kind());
             if(i<64){var json=NexusAbility.CODEC.encodeStart(JsonOps.INSTANCE,ability).getOrThrow();require(NexusAbility.CODEC.parse(JsonOps.INSTANCE,json).getOrThrow().equals(ability),"ability codec round trip");}
             require(Double.isFinite(NexusItemAbilityGenerator.utility(ability,stack)),"nonfinite utility");
         }
         require(singles>3000&&singles<3500&&doubles>450&&doubles<800,"effect count weights");
+        var seedAbility=NexusItemAbilityGenerator.generate(Items.APPLE.getDefaultInstance(),RandomSource.create(7),1,1);
+        var longProgram=new NexusAbility(seedAbility.trigger(),seedAbility.conditions(),Collections.nCopies(64,seedAbility.effects().getFirst()),Integer.MAX_VALUE);
+        require(NexusAbility.CODEC.parse(JsonOps.INSTANCE,NexusAbility.CODEC.encodeStart(JsonOps.INSTANCE,longProgram).getOrThrow()).getOrThrow().effects().size()==64,"no fixed ten-effect codec ceiling");
         require(kinds.size()>=48,"action family reachability "+kinds.size());
-        checks.add("abilities: 4096 compatible typed programs, weighted 1..10 effects, 48+ native families, codec round trips");
+        checks.add("abilities: 4096 compatible typed programs, weighted unbounded effect count, 48+ native families, codec round trips");
     }
     public static void run(net.minecraft.server.level.ServerLevel level,net.minecraft.world.phys.Vec3 at,List<String> checks){
         run(checks);

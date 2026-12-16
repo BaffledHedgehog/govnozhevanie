@@ -12,7 +12,7 @@ import java.util.List;
 /** Immutable, native-NBT-persistent ability programs owned by an individual mob. */
 public final class NexusMobAbilities {
     private static final AttachmentType<List<NexusAbility>> ABILITIES = AttachmentRegistry.createPersistent(
-            Govnoshevanie2.id("nexus_mob_abilities"), NexusAbility.CODEC.listOf(1, 10));
+            Govnoshevanie2.id("nexus_mob_abilities"), NexusAbility.CODEC.listOf(1, Integer.MAX_VALUE));
     private static final AttachmentType<Double> QUALITY = AttachmentRegistry.createPersistent(
             Govnoshevanie2.id("nexus_mob_quality"), Codec.DOUBLE);
 

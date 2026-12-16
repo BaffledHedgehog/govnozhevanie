@@ -12,7 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -23,14 +22,58 @@ import java.util.SplittableRandom;
 /** Stable, per-world selections for the two Nexus special summon slots. */
 public final class NexusSpecialMobs {
     private static final String TAG_PREFIX = "gv2_nexus_special_";
-    private static final List<EntityType<?>> SPECIES_TYPES = List.of(EntityTypes.ZOMBIE,EntityTypes.SKELETON,
-            EntityTypes.SPIDER,EntityTypes.HUSK,EntityTypes.STRAY,EntityTypes.DROWNED,EntityTypes.PIGLIN,
-            EntityTypes.BLAZE,EntityTypes.WITCH);
+    private static List<Identifier> species;
+    private static final java.util.Map<Identifier, EntityType<?>> SPECIES_TYPES = new java.util.HashMap<>();
+    private static final class Selection extends net.minecraft.world.level.saveddata.SavedData {
+        static final com.mojang.serialization.Codec<Selection> CODEC = Identifier.CODEC.listOf(0, 2)
+                .fieldOf("species").xmap(Selection::new, value -> value.ids).codec();
+        List<Identifier> ids;
+        Selection(List<Identifier> ids) { this.ids = List.copyOf(ids); }
+    }
+    private static final net.minecraft.world.level.saveddata.SavedDataType<Selection> SELECTION =
+            new net.minecraft.world.level.saveddata.SavedDataType<>(Govnoshevanie2.id("nexus_special_species"),
+                    () -> new Selection(List.of()), Selection.CODEC, net.minecraft.util.datafix.DataFixTypes.LEVEL);
     private static final List<Item> LOOT_ITEMS = List.of(Items.IRON_NUGGET,Items.COAL,Items.AMETHYST_SHARD,Items.STRING,
             Items.BONE,Items.GUNPOWDER,Items.ROTTEN_FLESH,Items.LEATHER,Items.ENDER_PEARL,Items.ARROW,
             Items.SLIME_BALL,Items.FLINT);
 
     private NexusSpecialMobs() {}
+
+    /** Probe each registered native type once; custom summon variants reuse those native Mob classes. */
+    public static List<Identifier> speciesCatalog(ServerLevel level) {
+        if (species != null) return species;
+        var candidates = new java.util.TreeSet<Identifier>(java.util.Comparator.comparing(Identifier::toString));
+        for (var type : BuiltInRegistries.ENTITY_TYPE) {
+            if (!type.canSerialize()) continue;
+            var probe = type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            if (probe instanceof Mob) {
+                var id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+                candidates.add(id); SPECIES_TYPES.put(id, type);
+            }
+            // Probes are never added to a level; release the reference without running removal hooks.
+        }
+        for (var definition : MobSummons.catalog()) {
+            if (definition.id().getPath().startsWith("nexus_special_") || definition.id().getPath().equals("corpse")) continue;
+            var type = definition.type(level);
+            if (SPECIES_TYPES.containsValue(type)) { candidates.add(definition.id()); SPECIES_TYPES.put(definition.id(), type); }
+        }
+        species = List.copyOf(candidates);
+        return species;
+    }
+
+    public static Identifier selectedId(ServerLevel level, int slot) {
+        if (slot != 1 && slot != 2) throw new IllegalArgumentException("Special mob slot must be 1 or 2");
+        var catalog = speciesCatalog(level);
+        var selection = level.getDataStorage().computeIfAbsent(SELECTION);
+        if (selection.ids.size() != 2) {
+            var profile = NexusWorlds.profile(level);
+            long seed = profile == null ? level.getSeed() : profile.seed();
+            selection.ids = List.of(catalog.get(NexusSpecialMobRules.summonSpeciesIndex(seed, 1, catalog.size())),
+                    catalog.get(NexusSpecialMobRules.summonSpeciesIndex(seed, 2, catalog.size())));
+            selection.setDirty();
+        }
+        return selection.ids.get(slot - 1);
+    }
 
     public static boolean slotAvailable(NexusProfile profile, int slot) {
         return NexusSpecialMobRules.slotAvailable(profile.seed(), slot);
@@ -131,13 +174,14 @@ public final class NexusSpecialMobs {
     public static String selectedSpecies(NexusProfile profile, int slot) {
         if (slot < 1 || slot > 2 || !slotAvailable(profile, slot))
             throw new IllegalArgumentException("Unavailable Nexus special mob slot " + slot);
-        return NexusSpecialMobRules.SPECIES.get(NexusSpecialMobRules.speciesIndex(profile.seed(), slot));
+        if (species == null) throw new IllegalStateException("Initialize special mob catalog with a server level first");
+        return species.get(NexusSpecialMobRules.summonSpeciesIndex(profile.seed(), slot, species.size())).toString();
     }
 
     public static EntityType<?> selectedType(NexusProfile profile, int slot) {
         if (slot < 1 || slot > 2 || !slotAvailable(profile, slot))
             throw new IllegalArgumentException("Unavailable Nexus special mob slot " + slot);
-        return SPECIES_TYPES.get(NexusSpecialMobRules.speciesIndex(profile.seed(), slot));
+        return SPECIES_TYPES.get(Identifier.parse(selectedSpecies(profile, slot)));
     }
 
     public static boolean isSpecial(Entity entity) {
@@ -145,11 +189,15 @@ public final class NexusSpecialMobs {
     }
 
     static EntityType<?> type(ServerLevel level, int slot) {
-        NexusProfile profile = NexusWorlds.profile(level);
-        if (profile == null) return slot == 1 ? EntityTypes.ZOMBIE : EntityTypes.SKELETON;
-        // The explicit /summon aliases remain usable in every world; the natural spawner
-        // consults slotAvailable and does not generate slot 2 in a one-slot world.
-        return SPECIES_TYPES.get(NexusSpecialMobRules.summonSpeciesIndex(profile.seed(), slot));
+        var id = selectedId(level, slot);
+        var definition = MobSummons.definition(id);
+        return definition == null ? BuiltInRegistries.ENTITY_TYPE.getValue(id) : definition.type(level);
+    }
+
+    static void prepare(ServerLevel level, CompoundTag data, int slot) {
+        var definition = MobSummons.definition(selectedId(level, slot));
+        if (definition != null) definition.prepare(level, data);
+        prepare(data, slot);
     }
 
     static void prepare(CompoundTag data, int slot) {

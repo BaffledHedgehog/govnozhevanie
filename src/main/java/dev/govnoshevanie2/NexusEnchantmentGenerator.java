@@ -216,7 +216,7 @@ final class NexusEnchantmentGenerator {
         return switch(r.nextInt(7)) {
             case 0 -> NexusJson.value(value);
             case 1 -> linear;
-            case 2 -> object("type","minecraft:clamped","value",linear,"min",0,"max",Math.max(.000001,value*(1+growth*12)));
+            case 2 -> object("type","minecraft:clamped","value",linear,"min",0,"max",Float.MAX_VALUE);
             case 3 -> object("type","minecraft:fraction","numerator",object("type","minecraft:linear","base",value*2,"per_level_above_first",value*growth*2),"denominator",2);
             case 4 -> object("type","minecraft:fraction","numerator",object("type","minecraft:levels_squared","added",0),"denominator",1/Math.max(1e-30,value));
             case 5 -> {

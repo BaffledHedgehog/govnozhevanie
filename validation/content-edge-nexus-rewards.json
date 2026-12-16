@@ -1,4 +1,5 @@
 {
+  "status": "PASS",
   "checks": [
     "old compiled definitions repair only loot/entity/0..7, retain keys and native codec validity",
     "128 vanilla zombie controls and 5000 special-table rolls preserve original drops and unstackable artifact books across copy, split, template and save codec",
@@ -13,7 +14,6 @@
     "old enchantment IDs/effects retained; v2 catalogue appended before registry sealing and saved native loot remains decodable"
   ],
   "error": "",
-  "status": "PASS",
-  "tested_mod_sha256": "9b5e4a5e0d5e6d36269bde6291eac2b27d25e51c4d39f010c4f82d124bb0f01b",
+  "tested_mod_sha256": "ee4bf0eab27a4398e89d724c54f5501b663c869f7b9e9139a41f5a01bc14432b",
   "world_and_ledger_saved": true
 }
