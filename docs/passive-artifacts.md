@@ -8,6 +8,13 @@ factor between 0.5 and 1.5. That roll is fixed by the input set. Ordinary items 
 names or item types do not qualify. Native recipe-book placement also filters
 for the relic marker. Input order and repeated previews cannot reroll the result.
 
+Relic quality grows linearly with Nexus depth: its distribution is scaled by
+`1 + (depth - 1) / 9`, with the first Nexus numbered one. The average and every
+quality percentile are doubled at Nexus ten and tripled at Nexus nineteen.
+The first-Nexus density keeps weights 50, 10, 2, 0.4 at qualities 0, 1, 2, 3.
+Rare high qualities remain unbounded. Actual displayed quality also reflects
+the generated item's usable bonuses, so crafted artifact values vary.
+
 An artifact has one main stat and two to four distinct substats. Its original
 value and stat seed never change. The upgrade ceiling is twenty times its
 original value. An anvil feeds the second artifact's current value into the

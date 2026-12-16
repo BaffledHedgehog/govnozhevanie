@@ -1,0 +1,121 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "e318317cc281639624990a9ed90fea5d357bc498e914fac0ac804df9c9a935d2",
+  "full_offline_build": {
+    "status": "PASS",
+    "exit_code": 0,
+    "tested_mod_sha256": "e318317cc281639624990a9ed90fea5d357bc498e914fac0ac804df9c9a935d2"
+  },
+  "world_and_ledger_saved": true,
+  "growth": {
+    "depth_is_one_based": true,
+    "formula": "1 + max(0, depth - 1) / 9",
+    "depth_1": 1,
+    "depth_10": 2,
+    "depth_19": 3,
+    "uncapped_exponential_tail": true
+  },
+  "phases": {
+    "write": {
+      "status": "PASS",
+      "check_count": 769,
+      "groups": {
+        "quality": "PASS",
+        "crafting": "PASS",
+        "upgrading": "PASS",
+        "upgrade_milestones": "PASS",
+        "bags": "PASS",
+        "passives": "PASS",
+        "native_effects": "PASS",
+        "post_hit_immunity": "PASS",
+        "catalogue": "PASS",
+        "persistence_write": "PASS",
+        "vein_mining": "PASS",
+        "native_drop_tracking": "PASS",
+        "native_vein_drops": "PASS"
+      },
+      "world_and_ledger_saved": true,
+      "sampling_scope": "Deterministic heterogeneous six-carrier fixture, alternating generated enchantments; not actual server loot-type or chest/mob weights. Native recipe assembles groups of nine actual relics with deterministic plus or minus fifty percent value.",
+      "depth_1": {
+        "sampled_quality_mean": 0.6200009392360951,
+        "relic_rolls": 2304,
+        "complete_artifacts": 256,
+        "average_initial_value": 6.063213704646063,
+        "average_summed_displayed_quality": 6.18803125,
+        "summed_quality_median": 6.157,
+        "summed_quality_p90": 8.232999999999999,
+        "summed_quality_p99": 11.009,
+        "median": 5.4868935234391945,
+        "p90": 9.076848764797305,
+        "p99": 12.451725731557461
+      },
+      "depth_10": {
+        "sampled_quality_mean": 1.2400018784721902,
+        "relic_rolls": 2304,
+        "complete_artifacts": 256,
+        "average_initial_value": 8.14605762504387,
+        "average_summed_displayed_quality": 8.097703125,
+        "summed_quality_median": 7.5200000000000005,
+        "summed_quality_p90": 11.135000000000002,
+        "summed_quality_p99": 15.81,
+        "median": 7.555047617503371,
+        "p90": 12.132154192381936,
+        "p99": 18.294772613916376
+      }
+    },
+    "verify": {
+      "status": "PASS",
+      "check_count": 770,
+      "groups": {
+        "persistence_read": "PASS",
+        "quality": "PASS",
+        "crafting": "PASS",
+        "upgrading": "PASS",
+        "upgrade_milestones": "PASS",
+        "bags": "PASS",
+        "passives": "PASS",
+        "native_effects": "PASS",
+        "post_hit_immunity": "PASS",
+        "catalogue": "PASS",
+        "persistence_write": "PASS",
+        "vein_mining": "PASS",
+        "native_drop_tracking": "PASS",
+        "native_vein_drops": "PASS"
+      },
+      "world_and_ledger_saved": true,
+      "sampling_scope": "Deterministic heterogeneous six-carrier fixture, alternating generated enchantments; not actual server loot-type or chest/mob weights. Native recipe assembles groups of nine actual relics with deterministic plus or minus fifty percent value.",
+      "depth_1": {
+        "sampled_quality_mean": 0.6200009392360951,
+        "relic_rolls": 2304,
+        "complete_artifacts": 256,
+        "average_initial_value": 6.039461202241124,
+        "average_summed_displayed_quality": 6.18803125,
+        "summed_quality_median": 6.157,
+        "summed_quality_p90": 8.232999999999999,
+        "summed_quality_p99": 11.009,
+        "median": 5.559068811494547,
+        "p90": 9.025031387749832,
+        "p99": 12.451725731557461
+      },
+      "depth_10": {
+        "sampled_quality_mean": 1.2400018784721902,
+        "relic_rolls": 2304,
+        "complete_artifacts": 256,
+        "average_initial_value": 8.15587164121887,
+        "average_summed_displayed_quality": 8.097703125,
+        "summed_quality_median": 7.5200000000000005,
+        "summed_quality_p90": 11.135000000000002,
+        "summed_quality_p99": 15.81,
+        "median": 7.575332272731142,
+        "p90": 12.132154192381936,
+        "p99": 18.294772613916376
+      }
+    }
+  },
+  "client_check": "Not repeated: generation arithmetic only; no client assets, protocol or UI changed. Prior Sodium checks are retained in passive-artifact-client-sodium.json.",
+  "limits": [
+    "Multiplier applies to sampled generation quality. Stored quality reflects usable generated effects and need not double.",
+    "Valuation fixture is not weighted like actual chest/mob loot."
+  ],
+  "deployment": "not deployed"
+}

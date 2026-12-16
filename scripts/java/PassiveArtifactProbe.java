@@ -553,18 +553,18 @@ public final class PassiveArtifactProbe implements ModInitializer {
         for (int depth : new int[]{1, 10}) {
             var random = new SplittableRandom(0xB145EEDL); var values = new ArrayList<Double>();
             var summedQualities = new ArrayList<Double>(); var group = new ArrayList<ItemStack>(); var recipe = new ArtifactRecipe();
-            int rolls = 2304; double pending = 0;
+            int rolls = 2304; double pending = 0, sampledTotal = 0;
             for (int i = 0; i < rolls; i++) {
                 var stack = new ItemStack(carriers[i % carriers.length]);
                 if (!generated.isEmpty() && i % 2 == 0) {
                     var enchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
                     enchantments.set(generated.get(i % generated.size()), 1); EnchantmentHelper.setEnchantments(stack, enchantments.toImmutable());
                 }
-                // Splitting isolates rejection draws: corresponding carriers and topology
-                // seeds stay paired even when the two depths take different sampler legs.
+                // Paired RNG keeps carriers, topology and quality percentiles comparable across depths.
                 var rollRandom = random.split();
                 double topology = rollRandom.nextDouble();
                 double desired = NexusArtifactQuality.sample(rollRandom, depth);
+                sampledTotal += desired;
                 var rolled = NexusArtifacts.rollLoot(stack, server, depth, topology, 1, desired);
                 var modifiers=rolled.get(DataComponents.ATTRIBUTE_MODIFIERS);
                 if(modifiers!=null)for(var entry:modifiers.modifiers())
@@ -586,6 +586,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 }
             }
             Collections.sort(values); Collections.sort(summedQualities); var summary = new LinkedHashMap<String,Object>();
+            summary.put("sampled_quality_mean", sampledTotal / rolls);
             summary.put("relic_rolls", rolls); summary.put("complete_artifacts", values.size());
             summary.put("average_initial_value", values.stream().mapToDouble(Double::doubleValue).average().orElseThrow());
             summary.put("average_summed_displayed_quality", summedQualities.stream().mapToDouble(Double::doubleValue).average().orElseThrow());
@@ -594,6 +595,9 @@ public final class PassiveArtifactProbe implements ModInitializer {
             summary.put("median", percentile(values, .5)); summary.put("p90", percentile(values, .9)); summary.put("p99", percentile(values, .99));
             metrics.put("depth_" + depth, summary);
         }
+        double first=((Number)((Map<?,?>)metrics.get("depth_1")).get("sampled_quality_mean")).doubleValue();
+        double tenth=((Number)((Map<?,?>)metrics.get("depth_10")).get("sampled_quality_mean")).doubleValue();
+        close(tenth, 2 * first, "tenth-Nexus sampled quality is twice first-Nexus quality with paired draws");
         require(true, "2304 actual production relic quality rolls at each depth exported as 256 artifact-value samples");
     }
     static double percentile(List<Double> values, double fraction) { return values.get(Math.min(values.size() - 1, (int)Math.ceil(values.size() * fraction) - 1)); }

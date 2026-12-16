@@ -3,7 +3,7 @@ package dev.govnoshevanie2;
 import java.util.SplittableRandom;
 import java.util.function.DoubleSupplier;
 
-/** Unbounded quality distribution for Nexus artifacts. */
+/** Unbounded quality distribution for Nexus relics. */
 public final class NexusArtifactQuality {
     private static final double LN5 = Math.log(5.0);
     private static final double RANDOM_BLOCK_LOG = 53.0 * Math.log(2.0);
@@ -13,29 +13,20 @@ public final class NexusArtifactQuality {
     /** Relative density at a quality and depth; the common factor is 50. */
     public static double weight(double quality, int depth) {
         requireQuality(quality);
-        double delta = quality - mean(depth);
-        return 50.0 * Math.exp(-LN5 * Math.abs(delta));
+        double delta = quality / depthMultiplier(depth);
+        return 50.0 * Math.exp(-LN5 * delta);
     }
 
-    /** Draws from the continuous density proportional to 5^-|q-mu|, q >= 0. */
+    /** Draws from density proportional to 5^(-q / depthMultiplier), q >= 0. */
     public static double sample(SplittableRandom random, int depth) {
         if (random == null) throw new NullPointerException("random");
         return sample(random::nextDouble, depth);
     }
 
-    /** Samples both exponential legs without imposing a single random word's tail limit. */
+    /** Linear mean quality growth, retaining an unbounded exponentially rare tail. */
     public static double sample(DoubleSupplier random, int depth) {
         if(random==null)throw new NullPointerException("random");
-        double mu=mean(depth);
-        double leftMass=-Math.expm1(-LN5*mu);
-        if(nextUnit(random)<leftMass/(1.0+leftMass)) {
-            // This leg is an exponential conditioned on distance <= mu. The
-            // overall expected number of exponential draws is less than two.
-            double distance;
-            do {distance=exponential(random)/LN5;}while(distance>mu);
-            return Math.max(0,mu-distance);
-        }
-        return Math.min(Double.MAX_VALUE,mu+exponential(random)/LN5);
+        return Math.min(Double.MAX_VALUE,exponential(random)/LN5*depthMultiplier(depth));
     }
 
     /** A zero 53-bit word identifies a smaller interval, rather than a capped tail. */
@@ -59,11 +50,7 @@ public final class NexusArtifactQuality {
     public static double sampleFromUnit(double unit, int depth) {
         if (!(unit >= 0.0 && unit < 1.0)) throw new IllegalArgumentException("unit must be in [0, 1)");
         if(unit==0)return 0;
-        double mu = mean(depth);
-        double a = Math.exp(-LN5 * mu);
-        double z = a + unit * (2.0 - a);
-        if (z <= 1.0) return z == 0.0 ? 0.0 : mu + Math.log(z) / LN5;
-        return mu - Math.log((1.0-unit)*(2.0-a)) / LN5;
+        return -Math.log1p(-unit) / LN5 * depthMultiplier(depth);
     }
 
     public static double qualityFromUtility(double utility) {
@@ -78,8 +65,8 @@ public final class NexusArtifactQuality {
         return Math.min(Double.MAX_VALUE,Math.expm1(exponent));
     }
 
-    private static double mean(int depth) {
-        return Math.max(0L, (long) depth - 1L) / 19.0;
+    public static double depthMultiplier(int depth) {
+        return 1.0 + Math.max(0L, (long) depth - 1L) / 9.0;
     }
 
     private static void requireQuality(double quality) {
