@@ -28,7 +28,7 @@ public final class NexusItemComponentGenerator {
         }
         if(random.nextBoolean()){
             var attributes=stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY);
-            var applicable=BuiltInRegistries.ATTRIBUTE.listElements().filter(holder->DefaultAttributes.getSupplier(net.minecraft.world.entity.EntityTypes.PLAYER).hasAttribute(holder)).toList();
+            var applicable=BuiltInRegistries.ATTRIBUTE.listElements().filter(holder->!ArtifactPassives.isBagAttribute(holder)).filter(holder->DefaultAttributes.getSupplier(net.minecraft.world.entity.EntityTypes.PLAYER).hasAttribute(holder)).toList();
             var attribute=applicable.get(random.nextInt(applicable.size()));
             double amount=rarity(random,.03*(1+strength),4);
             attributes=attributes.withModifierAdded(attribute,new AttributeModifier(Govnoshevanie2.id("artifact/"+Long.toUnsignedString(random.nextLong(),36)),amount,AttributeModifier.Operation.ADD_VALUE),group(stack));

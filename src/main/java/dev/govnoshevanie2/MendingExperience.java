@@ -13,7 +13,8 @@ public final class MendingExperience {
     private MendingExperience(){}
     public static int repair(ServerPlayer player,int xp){
         for(int attempts=0;xp>0&&attempts<64;attempts++){
-            var selected=EnchantmentHelper.getRandomItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP,player,ItemStack::isDamaged);
+            var selected=EnchantmentHelper.getRandomItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP,player,
+                    stack -> stack.isDamaged() && !ArtifactItems.isArtifact(stack));
             if(selected.isEmpty())return xp;
             var stack=selected.get().itemStack();
             int rate=EnchantmentHelper.modifyDurabilityToRepairFromXp(player.level(),stack,2);

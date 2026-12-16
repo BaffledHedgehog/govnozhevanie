@@ -66,6 +66,8 @@ def translation(identifier, blocks, vanilla_language, custom_language):
 
 
 def result_id(recipe):
+    if recipe.get("type") == "govnoshevanie2:nexus_artifact":
+        return "govnoshevanie2:nexus_artifact"
     value = recipe.get("result")
     if isinstance(value, str):
         return value if ":" in value else f"minecraft:{value}"
@@ -195,6 +197,8 @@ def fallback_ingredients(recipe, blocks, vanilla_language, custom_language):
 
 
 def description(recipe_id, recipe, sources, trades, blocks, vanilla_language, custom_language):
+    if recipe_id in ("nexus_artifact", "artifact_bag"):
+        return {"translate": f"advancement.govnoshevanie2.{recipe_id}.description"}
     alternatives = []
     for criteria, requirements in sources[recipe_id]:
         route = inventory_route(criteria, requirements, blocks, vanilla_language, custom_language)

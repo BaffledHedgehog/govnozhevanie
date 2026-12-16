@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {"available": {"trigger": "minecraft:tick"}},
+  "requirements": [["available"]],
+  "rewards": {"recipes": ["govnoshevanie2:nexus_artifact"]}
+}

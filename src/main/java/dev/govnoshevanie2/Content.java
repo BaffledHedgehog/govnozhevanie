@@ -59,6 +59,11 @@ public final class Content {
     public static final Item DISTORTED_EYE = material("distorted_eye");
     public static final Item ETERNAL_SOURCE = material("eternal_source");
     public static final Item NEXUS_KEY = item("nexus_key", NexusKeyItem::new);
+    public static final net.minecraft.world.item.crafting.RecipeSerializer<ArtifactRecipe> ARTIFACT_RECIPE =
+            recipeSerializer("nexus_artifact", ArtifactRecipe.SERIALIZER);
+    public static final Item NEXUS_ARTIFACT = item("nexus_artifact", NexusArtifactItem::new);
+    public static final Item ARTIFACT_BAG = item("artifact_bag", p -> new ArtifactBagItem(withDescriptions(p,
+            "item.govnoshevanie2.artifact_bag.description", "item.govnoshevanie2.artifact_bag.description.2")));
     public static final Item NEXUS_KEY_INSERTED = simpleItem("nexus_key_inserted");
     public static final Item NEXUS_PORTAL_SURFACE = item("nexus_portal_surface",NexusPortalMaterialItem::new);
     public static final Block NEXUS_PORTAL_FRAME = block("nexus_portal_frame", Blocks.END_PORTAL_FRAME, NexusPortalFrameBlock::new);
@@ -337,6 +342,9 @@ public final class Content {
     public static final SoundEvent DIMLASER_STOP = sound("dimlaser_stop");
     private Content() {}
     public static void initialize() {
+        ArtifactPassives.registerAttributes();
+        net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(
+                EntityTypes.PLAYER, net.minecraft.world.entity.player.Player.createAttributes());
         // The vanilla client predicts NoteBlock (wood) sounds for our allocated model state.
         // Move wood events to server-only aliases so local predictions are silent while real
         // vanilla wood sounds remain available through the aliases and custom blocks can
@@ -439,6 +447,16 @@ public final class Content {
     public static Item item(String name, Function<Item.Properties, Item> factory) {
         var id = Govnoshevanie2.id(name);
         return Registry.register(BuiltInRegistries.ITEM, id, factory.apply(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
+    }
+    public static <T extends net.minecraft.world.item.crafting.Recipe<?>> net.minecraft.world.item.crafting.RecipeSerializer<T>
+            recipeSerializer(String name, net.minecraft.world.item.crafting.RecipeSerializer<T> serializer) {
+        return Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Govnoshevanie2.id(name), serializer);
+    }
+    public static net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute(
+            String name, net.minecraft.world.entity.ai.attributes.Attribute attribute) {
+        var holder = Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, Govnoshevanie2.id(name), attribute);
+        eu.pb4.polymer.core.api.entity.PolymerEntityUtils.registerAttribute(holder);
+        return holder;
     }
     public static <T extends net.minecraft.world.level.storage.loot.functions.LootItemFunction>
             com.mojang.serialization.MapCodec<T> lootFunction(String name,com.mojang.serialization.MapCodec<T> codec) {

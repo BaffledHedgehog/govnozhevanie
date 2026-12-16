@@ -806,6 +806,13 @@ def validate_recipe_book(archive: zipfile.ZipFile, names: set[str], errors: list
     expected.discard("govnoshevanie2:railway_charger")
     # Its independent tick unlock is checked by validate_current_sky_block.
     expected.discard("govnoshevanie2:sky_block")
+    for artifact_recipe in ("nexus_artifact", "artifact_bag"):
+        gate_path = f"data/govnoshevanie2/advancement/recipes/{artifact_recipe}.json"
+        gate = json.loads(archive.read(gate_path)) if gate_path in names else {}
+        if (gate.get("rewards", {}).get("recipes") != [f"govnoshevanie2:{artifact_recipe}"]
+                or not any(c.get("trigger") == "minecraft:tick" for c in gate.get("criteria", {}).values())):
+            errors.append("Artifact recipes need a native unlock and existing-player tick criterion: " + artifact_recipe)
+        expected.discard("govnoshevanie2:" + artifact_recipe)
     sensor_path = "data/govnoshevanie2/advancement/recipes/dimensional_vulnerability_sensor.json"
     sensor = json.loads(archive.read(sensor_path)) if sensor_path in names else {}
     sensor_id = "govnoshevanie2:dimensional_vulnerability_sensor"

@@ -1,0 +1,131 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "7c99e24e6d9b3627584896a5d0d47786bdd9d4c37cd210f966589399925128bf",
+  "full_offline_build": {
+    "status": "PASS",
+    "exit_code": 0,
+    "tested_mod_sha256": "7c99e24e6d9b3627584896a5d0d47786bdd9d4c37cd210f966589399925128bf"
+  },
+  "world_and_ledger_saved": true,
+  "native_report": "validation/passive-artifacts.json",
+  "client_report": "validation/passive-artifact-client-sodium.json",
+  "native_checks": {
+    "write": 459,
+    "verify": 460
+  },
+  "native_groups": {
+    "write": {
+      "quality": "PASS",
+      "crafting": "PASS",
+      "upgrading": "PASS",
+      "bags": "PASS",
+      "passives": "PASS",
+      "native_effects": "PASS",
+      "post_hit_immunity": "PASS",
+      "catalogue": "PASS",
+      "persistence_write": "PASS",
+      "vein_mining": "PASS",
+      "native_drop_tracking": "PASS",
+      "native_vein_drops": "PASS"
+    },
+    "verify": {
+      "persistence_read": "PASS",
+      "quality": "PASS",
+      "crafting": "PASS",
+      "upgrading": "PASS",
+      "bags": "PASS",
+      "passives": "PASS",
+      "native_effects": "PASS",
+      "post_hit_immunity": "PASS",
+      "catalogue": "PASS",
+      "persistence_write": "PASS",
+      "vein_mining": "PASS",
+      "native_drop_tracking": "PASS",
+      "native_vein_drops": "PASS"
+    }
+  },
+  "real_client_renderer": "Sodium",
+  "captures_inspected": [
+    "passive-artifact-sodium-bag-upgrade.png",
+    "passive-artifact-sodium-anvil-preview.png"
+  ],
+  "stats": {
+    "catalogue": 78,
+    "native_attributes": 27,
+    "new_server_only_attributes": 51,
+    "main_multiplier": 1.8,
+    "sub_multiplier": [
+      0.45,
+      0.75
+    ],
+    "initial_value_random_multiplier": [
+      0.5,
+      1.5
+    ],
+    "base_scaling": "coefficient * sqrt(initial value)",
+    "upgrade_value_cap_multiplier": 20,
+    "upgrade_steps": 20,
+    "user_kept_current_coefficients": true
+  },
+  "valuation_scope": "Deterministic heterogeneous six-carrier fixture, alternating generated enchantments; not actual server loot-type or chest/mob weights. Native recipe assembles groups of nine actual relics with deterministic plus or minus fifty percent value.",
+  "valuation": {
+    "write": {
+      "depth_1": {
+        "relic_rolls": 2304,
+        "complete_artifacts": 256,
+        "average_initial_value": 6.040736491020136,
+        "average_summed_displayed_quality": 6.13032421875,
+        "summed_quality_median": 6.017,
+        "summed_quality_p90": 8.172,
+        "summed_quality_p99": 9.471,
+        "median": 5.660532109198983,
+        "p90": 9.413222696130564,
+        "p99": 11.853202387180968
+      },
+      "depth_10": {
+        "relic_rolls": 2304,
+        "complete_artifacts": 256,
+        "average_initial_value": 6.6676227859336406,
+        "average_summed_displayed_quality": 6.48018359375,
+        "summed_quality_median": 6.41,
+        "summed_quality_p90": 8.523,
+        "summed_quality_p99": 9.882000000000001,
+        "median": 6.529303415935458,
+        "p90": 10.211272406648956,
+        "p99": 13.440951189359957
+      }
+    },
+    "verify": {
+      "depth_1": {
+        "relic_rolls": 2304,
+        "complete_artifacts": 256,
+        "average_initial_value": 6.027793807517453,
+        "average_summed_displayed_quality": 6.13032421875,
+        "summed_quality_median": 6.017,
+        "summed_quality_p90": 8.172,
+        "summed_quality_p99": 9.471,
+        "median": 5.660532109198983,
+        "p90": 9.413222696130564,
+        "p99": 11.853202387180968
+      },
+      "depth_10": {
+        "relic_rolls": 2304,
+        "complete_artifacts": 256,
+        "average_initial_value": 6.679584015739226,
+        "average_summed_displayed_quality": 6.48018359375,
+        "summed_quality_median": 6.41,
+        "summed_quality_p90": 8.523,
+        "summed_quality_p99": 9.882000000000001,
+        "median": 6.508262938789007,
+        "p90": 10.36909065822381,
+        "p99": 13.440951189359957
+      }
+    }
+  },
+  "deployment": "not deployed; workspace build and isolated checks only",
+  "limits": [
+    "Vanilla chest protocol uses twelve usable cells and six inert separators.",
+    "Vein mining stays within eight blocks, 256 probes and 32 block breaks per player per tick.",
+    "Riptide strength boosts existing Riptide; Channeling obeys native thunder/sky rules."
+  ]
+}

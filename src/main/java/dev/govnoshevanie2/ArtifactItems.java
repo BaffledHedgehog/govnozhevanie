@@ -1,0 +1,107 @@
+package dev.govnoshevanie2;
+
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
+import java.util.*;
+
+/** Crafted passive artifacts have their own marker, separate from historical relics. */
+public final class ArtifactItems {
+    private static final String MARKER = "gv2_passive_artifact";
+    private ArtifactItems() {}
+    private static CompoundTag data(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER); }
+    public static boolean isArtifact(ItemStack stack) {
+        if (stack.isEmpty() || !stack.is(Content.NEXUS_ARTIFACT)) return false;
+        var tag = data(stack);
+        double original = tag.getDoubleOr("original", -1), value = tag.getDoubleOr("value", -1);
+        if (tag.getIntOr("version", 0) != 1 || !Double.isFinite(original) || original < 0
+                || !Double.isFinite(value)
+                || value < original || value > ArtifactProgression.maximum(original)) return false;
+        int count = tag.getIntOr("substats", 0);
+        if (count < 2 || count > 4) return false;
+        Set<String> seen = new HashSet<>();
+        for (int i = 0; i <= count; i++) {
+            String id = tag.getStringOr("stat_" + i, "");
+            double base = tag.getDoubleOr("base_" + i, -1);
+            if (ArtifactStats.find(id) == null || !seen.add(id) || !Double.isFinite(base) || base < 0) return false;
+        }
+        return true;
+    }
+    public static double value(ItemStack stack) { return isArtifact(stack) ? data(stack).getDoubleOr("value", 0) : 0; }
+    public static double original(ItemStack stack) { return data(stack).getDoubleOr("original", 0); }
+    public static int level(ItemStack stack) { return ArtifactProgression.level(original(stack), value(stack)); }
+    public static Map<String,Double> bonuses(ItemStack stack) {
+        if (!isArtifact(stack)) return Map.of();
+        var tag = data(stack);
+        int count = Math.clamp(tag.getIntOr("substats", 2), 2, 4);
+        double[] factors = ArtifactProgression.multipliers(tag.getLongOr("seed", 0), level(stack), count);
+        Map<String,Double> result = new LinkedHashMap<>();
+        for (int i = 0; i <= count; i++) {
+            String id = tag.getStringOr("stat_" + i, "");
+            var stat = ArtifactStats.find(id);
+            if (stat != null) result.put(id, Math.min(Double.MAX_VALUE, tag.getDoubleOr("base_" + i, stat.base()) * factors[i]));
+        }
+        return Collections.unmodifiableMap(result);
+    }
+    public static ItemStack create(double value, long seed) {
+        if (value < 0 || !Double.isFinite(value)) return ItemStack.EMPTY;
+        ItemStack stack = new ItemStack(Content.NEXUS_ARTIFACT);
+        Random random = new Random(seed);
+        var stats = new ArrayList<>(ArtifactStats.catalog());
+        Collections.shuffle(stats, random);
+        int count = 2 + random.nextInt(3);
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("version", 1);
+        tag.putLong("seed", seed);
+        tag.putDouble("original", value);
+        tag.putDouble("value", value);
+        tag.putInt("substats", count);
+        for (int i = 0; i <= count; i++) {
+            var stat = stats.get(i);
+            tag.putString("stat_" + i, stat.id());
+            tag.putDouble("base_" + i, stat.baseAtValue(value) * (i == 0 ? 1.8 : .45 + random.nextDouble() * .30));
+        }
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> root.put(MARKER, tag));
+        refresh(stack);
+        return stack;
+    }
+    public static ItemStack merge(ItemStack target, ItemStack donor) {
+        if (!isArtifact(target) || !isArtifact(donor)) return ItemStack.EMPTY;
+        double maximum = ArtifactProgression.maximum(original(target));
+        if (value(target) >= maximum) return ItemStack.EMPTY;
+        ItemStack result = target.copyWithCount(1);
+        CompoundTag tag = data(target).copy();
+        tag.putDouble("value", Math.min(maximum, value(target) + value(donor)));
+        CustomData.update(DataComponents.CUSTOM_DATA, result, root -> root.put(MARKER, tag));
+        refresh(result);
+        return result;
+    }
+    public static void refresh(ItemStack stack) {
+        if (!isArtifact(stack)) return;
+        var tag = data(stack);
+        var lines = new ArrayList<Component>();
+        lines.add(Content.description("artifact.value", number(value(stack)), number(ArtifactProgression.maximum(original(stack)))));
+        lines.add(Content.description("artifact.level", level(stack)));
+        var bonuses = bonuses(stack);
+        int count = Math.clamp(tag.getIntOr("substats", 2), 2, 4);
+        for (int i = 0; i <= count; i++) {
+            String id = tag.getStringOr("stat_" + i, "");
+            var stat = ArtifactStats.find(id);
+            if (stat != null) lines.add(Content.description(i == 0 ? "artifact.main" : "artifact.sub",
+                    Component.translatable("artifact.stat." + id), number(bonuses.getOrDefault(id, 0d) * (stat.percent() ? 100 : 1)) + (stat.percent() ? "%" : "")));
+        }
+        if (value(stack) < ArtifactProgression.maximum(original(stack)) && level(stack) < 20) lines.add(Content.description("artifact.progress", number(ArtifactProgression.threshold(original(stack), level(stack) + 1) - value(stack))));
+        stack.set(DataComponents.LORE, new ItemLore(lines));
+        stack.set(DataComponents.MAX_STACK_SIZE, 1);
+        stack.set(DataComponents.MAX_DAMAGE, 1001);
+        stack.set(DataComponents.DAMAGE, 1000 - (int)Math.round(999 * ArtifactProgression.progress(original(stack), value(stack))));
+    }
+    private static String number(double value) {
+        value = Math.min(Double.MAX_VALUE, value);
+        if (value >= 1_000_000 || value > 0 && value < .001) return String.format(Locale.ROOT, "%.3g", value);
+        return java.math.BigDecimal.valueOf(value).setScale(3, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+    }
+}

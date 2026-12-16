@@ -126,6 +126,23 @@ if branches.exists():
         '.tools/scanner-beam-check/server/nexus-branching-fresh-world'))
     for stem in ('nexus_branching_fixture','local_nexus_reset_fixture'):
         paths.extend(work/(stem+suffix) for suffix in ('-classes','.jar','.args'))
+passive_report=ROOT/'validation/passive-artifact-patch.json'
+if passive_report.exists():
+    result=json.loads(passive_report.read_text(encoding='utf8'))
+    if result.get('status')!='PASS' or not result.get('world_and_ledger_saved'):
+        raise RuntimeError('passive artifact verification incomplete')
+    for name in ('passive-artifacts.json','passive-artifact-client-sodium.json'):
+        check=json.loads((ROOT/'validation'/name).read_text(encoding='utf8'))
+        if not check.get('passed',check.get('status')=='PASS') or not check.get('world_and_ledger_saved'):
+            raise RuntimeError('passive artifact fixture incomplete: '+name)
+    paths.extend(ROOT/name for name in (
+        '.tools/passive-artifact-check','.tools/passive-artifact-client',
+        '.tools/passive-artifact-build.log','.tools/passive-artifact-build-result.json',
+        '.tools/scanner-beam-check/server/passive-artifact-check-world',
+        '.tools/scanner-beam-check/server/passive-artifact-visual-world',
+        '.tmp/artifact-texts.json','.tmp/artifact-stat-texts.json'))
+    paths.extend(work/('passive_artifact_fixture'+suffix) for suffix in ('-classes','.jar','.args'))
+    paths.extend((ROOT/'.tools/scanner-beam-check/server/.fabric/processedMods').glob('passive_artifact_*.jar'))
 for path in paths:
     resolved=path.resolve()
     if not any(resolved.is_relative_to(ROOT/name) and resolved!=ROOT/name for name in ('.tools','.tmp')):
@@ -134,7 +151,7 @@ if '--apply' not in sys.argv:
     print('\n'.join(str(p.relative_to(ROOT)) for p in paths if p.exists()))
 else:
     if os.name=='nt':
-        query=r"@(Get-CimInstance Win32_Process | Where-Object { $_.Name -in @('java.exe','javaw.exe','python.exe') -and $_.CommandLine -match 'check-nexus-(client|persistence)\.py|check-content-edges\.py.*nexus|nexus_visual_|content_edge_nexus|-Dgv2\.nexusWork=|nexus_persistence_fixture|check-laser-bloom\.py|-Dgv2\.bloomWork=|regression-launch\.py' }).Count"
+        query=r"@(Get-CimInstance Win32_Process | Where-Object { $_.Name -in @('java.exe','javaw.exe','python.exe') -and $_.CommandLine -match 'check-nexus-(client|persistence)\.py|check-content-edges\.py.*nexus|nexus_visual_|content_edge_nexus|-Dgv2\.nexusWork=|nexus_persistence_fixture|check-laser-bloom\.py|-Dgv2\.bloomWork=|regression-launch\.py|check-passive-artifacts?(-client)?\.py|passive-artifact-client|passive_artifact_fixture|-Dgv2\.passiveArtifactPhase=' }).Count"
         count=subprocess.run(['powershell','-NoProfile','-Command',query],check=True,capture_output=True,text=True).stdout.strip()
         if count!='0':raise RuntimeError('a Nexus check is still running; cleanup refused')
     count=0

@@ -1,0 +1,257 @@
+package dev.govnoshevanie2;
+
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.damagesource.*;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.*;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import java.util.*;
+
+/** Only carried bag contents enter this cache. All work is bounded per player/action. */
+public final class ArtifactPassives {
+    private static final Map<String,Holder<Attribute>> CUSTOM = new LinkedHashMap<>();
+    public static void registerAttributes() {
+        if (!CUSTOM.isEmpty()) return;
+        for (var stat : ArtifactStats.catalog()) {
+            if (BuiltInRegistries.ATTRIBUTE.get(Identifier.withDefaultNamespace(nativeId(stat.id()))).isPresent()) continue;
+            CUSTOM.put(stat.id(), Content.attribute("artifact_"+stat.id(),
+                    new RangedAttribute(stat.key(),0,0,Double.MAX_VALUE)));
+        }
+    }
+    public static Collection<Holder<Attribute>> customAttributes() {
+        return CUSTOM.values();
+    }
+    /** These ratings require bag state; don't emit them as independent Nexus relic bonuses. */
+    public static boolean isBagAttribute(Holder<Attribute> attribute) {
+        var key=attribute.unwrapKey();if(key.isEmpty())return false;
+        var id=key.get().identifier();
+        return id.getNamespace().equals(Govnoshevanie2.ID)&&id.getPath().startsWith("artifact_");
+    }
+    private static String nativeId(String id) {
+        return switch(id) {
+            case "fall_damage_reduction" -> "fall_damage_multiplier";
+            case "burning_time_reduction" -> "burning_time";
+            case "gravity_reduction" -> "gravity";
+            default -> id;
+        };
+    }
+    private static final Map<ServerPlayer, State> ACTIVE = new IdentityHashMap<>();
+    private static final class State {
+        Map<String,Double> values = Map.of();
+        double foodCredit, mendCredit;
+        boolean mining;
+        int cursor;
+        VeinTask vein;
+    }
+    private static final List<BlockPos> VEIN_OFFSETS = veinOffsets();
+    private static List<BlockPos> veinOffsets() {
+        List<BlockPos> result=new ArrayList<>();
+        for(int x=-8;x<=8;x++)for(int y=-8;y<=8;y++)for(int z=-8;z<=8;z++)
+            if(x*x+y*y+z*z>0 && x*x+y*y+z*z<=64)result.add(new BlockPos(x,y,z));
+        result.sort(Comparator.comparingLong(p -> (long)p.getX()*p.getX()+(long)p.getY()*p.getY()+(long)p.getZ()*p.getZ()));
+        return List.copyOf(result);
+    }
+    private static final class VeinTask {
+        final BlockPos center;
+        final BlockState original;
+        final net.minecraft.server.level.ServerLevel level;
+        final ItemStack tool;
+        int remaining,index;
+        VeinTask(ServerPlayer player,BlockPos center,BlockState original,int count) {
+            this.center=center.immutable();this.original=original;this.level=player.level();this.tool=player.getMainHandItem();this.remaining=count;
+        }
+    }
+    private ArtifactPassives() {}
+    public static void initialize() {
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ACTIVE.remove(handler.player));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> ACTIVE.clear());
+        PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, entity) -> {
+            if (player instanceof ServerPlayer serverPlayer) vein(serverPlayer, pos, state);
+        });
+    }
+    public static double value(LivingEntity entity, String id) {
+        State state = entity instanceof ServerPlayer player ? ACTIVE.get(player) : null;
+        if (state == null) return 0;
+        var attribute = CUSTOM.get(id);
+        if (attribute != null && entity.getAttribute(attribute) != null) return finite(entity.getAttributeValue(attribute));
+        return state.values.getOrDefault(id, 0d);
+    }
+    public static void refresh(ServerPlayer player, List<ItemStack> artifacts, boolean bagPresent) {
+        Map<String,Double> sum = new HashMap<>();
+        if (bagPresent) for (ItemStack stack : artifacts) for (var entry : ArtifactItems.bonuses(stack).entrySet()) {
+            if (ArtifactStats.find(entry.getKey()) != null && Double.isFinite(entry.getValue()) && entry.getValue() > 0)
+                sum.merge(entry.getKey(), entry.getValue(), (a,b) -> finite(a+b));
+        }
+        State state = ACTIVE.get(player);
+        if (state != null && state.values.equals(sum)) return;
+        if (state == null && sum.isEmpty()) return;
+        if (state == null) { state = new State(); ACTIVE.put(player,state); }
+        var speed=player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if(speed!=null)speed.removeModifier(Govnoshevanie2.id("artifact/passive/soul_speed_active"));
+        state.values = Map.copyOf(sum);
+        for (var stat : ArtifactStats.catalog()) {
+            var holder = Optional.ofNullable(CUSTOM.get(stat.id())).or(() ->
+                    BuiltInRegistries.ATTRIBUTE.get(Identifier.withDefaultNamespace(nativeId(stat.id()))).map(h -> (Holder<Attribute>)h));
+            if (holder.isEmpty()) continue;
+            var instance = player.getAttribute(holder.get());
+            if (instance == null) continue;
+            var modifierId = Govnoshevanie2.id("artifact/passive/" + stat.id());
+            instance.removeModifier(modifierId);
+            double amount = sum.getOrDefault(stat.id(),0d);
+            boolean reduction = !CUSTOM.containsKey(stat.id()) && stat.id().endsWith("_reduction");
+            if (reduction) amount = -probability(amount);
+            if (amount > 0 || reduction && amount < 0) instance.addTransientModifier(new AttributeModifier(modifierId, amount,
+                stat.percent() && !CUSTOM.containsKey(stat.id()) ? AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL : AttributeModifier.Operation.ADD_VALUE));
+        }
+        if (sum.isEmpty()) ACTIVE.remove(player);
+        if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+    }
+    public static double finite(double n) { return Double.isFinite(n) ? Math.max(0,n) : Double.MAX_VALUE; }
+    /** Odds become probabilities with diminishing returns, with no value cap. */
+    public static double probability(double odds) { return odds > 0 ? 1 - 1 / (1 + odds) : 0; }
+    public static float number(double n) { return (float)Math.min(Float.MAX_VALUE, finite(n)); }
+    public static int fractional(ServerPlayer player, double levels) {
+        if (levels >= Integer.MAX_VALUE - 1) return Integer.MAX_VALUE - 1;
+        int whole = (int)levels;
+        return whole + (player.getRandom().nextDouble() < levels-whole ? 1 : 0);
+    }
+    public static void tick(ServerPlayer player) {
+        State state = ACTIVE.get(player);
+        if (state == null || !player.isAlive() || player.isSpectator()) return;
+        mineQueued(player,state);
+        if(player.tickCount%5==0) {
+            double soul=value(player,"soul_speed");
+            var speed=player.getAttribute(Attributes.MOVEMENT_SPEED);
+            var id=Govnoshevanie2.id("artifact/passive/soul_speed_active");
+            boolean ground=soul>0 && player.level().hasChunkAt(player.blockPosition().below())
+                    && player.level().getBlockState(player.blockPosition().below()).is(net.minecraft.tags.BlockTags.SOUL_SPEED_BLOCKS);
+            double amount=ground?soul:0;
+            var old=speed==null?null:speed.getModifier(id);
+            if(speed!=null && (old==null?amount>0:old.amount()!=amount)) {
+                speed.removeModifier(id);
+                if(amount>0)speed.addTransientModifier(new AttributeModifier(id,amount,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            }
+        }
+        if (player.tickCount % 20 == 0) {
+            player.heal(number(value(player,"regeneration")));
+            state.foodCredit += value(player,"food_regeneration");
+            if (state.foodCredit >= 1) {
+                int food = (int)Math.min(20,state.foodCredit);
+                player.getFoodData().setFoodLevel(Math.min(20,player.getFoodData().getFoodLevel()+food));
+                state.foodCredit -= Math.floor(state.foodCredit);
+            }
+            var food = player.getFoodData();
+            food.setSaturation(Math.min(food.getFoodLevel(),food.getSaturationLevel()+number(value(player,"saturation_regeneration"))));
+        }
+        if (player.tickCount % 5 == 0 && value(player,"frost_walker") > 0 && player.onGround()) freeze(player,state);
+    }
+    public static float damage(LivingEntity victim, DamageSource source, float damage) {
+        if (damage <= 0) return damage;
+        double result = damage;
+        boolean melee = source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK)
+                || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO) || source.is(DamageTypes.SPEAR);
+        if (melee && source.getEntity() instanceof ServerPlayer attacker) {
+            ItemStack held = attacker.getMainHandItem();
+            String type = held.isEmpty() ? "barehand_damage" : held.is(ItemTags.AXES) ? "axe_damage" : held.is(ItemTags.SWORDS) ? "sword_damage" : "";
+            result *= 1 + value(attacker,type);
+            if(victim.typeHolder().is(net.minecraft.tags.EntityTypeTags.SENSITIVE_TO_SMITE))result*=1+value(attacker,"undead_damage");
+            if(victim.typeHolder().is(net.minecraft.tags.EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS))result*=1+value(attacker,"arthropod_damage");
+            if(victim.typeHolder().is(net.minecraft.tags.EntityTypeTags.SENSITIVE_TO_IMPALING))result*=1+value(attacker,"aquatic_damage");
+            if(held.is(net.minecraft.world.item.Items.MACE))result+=Math.max(0,attacker.fallDistance-1.5)*value(attacker,"mace_density");
+            if (attacker.getRandom().nextDouble() < probability(value(attacker,"critical_chance")))
+                result *= 1.5 + value(attacker,"critical_bonus");
+        }
+        double protection = value(victim,"protection");
+        if (melee) protection += value(victim,"melee_protection");
+        if (source.is(DamageTypeTags.IS_PROJECTILE)) protection += value(victim,"projectile_protection");
+        if (source.is(DamageTypeTags.IS_FIRE)) protection += value(victim,"fire_protection");
+        if (source.is(DamageTypeTags.IS_EXPLOSION)) protection += value(victim,"explosion_protection");
+        if (source.is(DamageTypes.FELL_OUT_OF_WORLD)) protection += value(victim,"void_protection");
+        if (source.is(DamageTypes.LIGHTNING_BOLT) || source.typeHolder().unwrapKey().map(k -> k.identifier().getPath().contains("electric")).orElse(false)) protection += value(victim,"electric_protection");
+        if (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC) || source.is(DamageTypes.WITHER)) protection += value(victim,"magic_protection");
+        return number(result / (1 + protection));
+    }
+    public static void dealt(LivingEntity victim, DamageSource source, float healthBefore) {
+        if(victim.getHealth()>=healthBefore)return;
+        if (source.getEntity() instanceof ServerPlayer player && player != victim) {
+            player.heal(number((healthBefore-victim.getHealth()) * probability(value(player,"lifesteal"))));
+            if(source.getDirectEntity()==player && value(player,"melee_fire")>0)victim.igniteForSeconds(number(value(player,"melee_fire")));
+        }
+        if(victim instanceof ServerPlayer player && !source.is(DamageTypes.THORNS) && source.getEntity() instanceof LivingEntity attacker && attacker!=victim && value(player,"thorns")>0)
+            attacker.hurtServer(player.level(),player.damageSources().thorns(player),number(value(player,"thorns")));
+    }
+    public static void launch(Projectile projectile) {
+        if (!(projectile.getOwner() instanceof ServerPlayer player)) return;
+        double speed = value(player,"thrown_speed");
+        if (speed > 0) projectile.setDeltaMovement(projectile.getDeltaMovement().scale(Math.min(1+speed,Float.MAX_VALUE)));
+    }
+    /** Queue a count of matching neighbors, visited in increasing spherical distance. */
+    private static void vein(ServerPlayer player, BlockPos center, BlockState original) {
+        State state = ACTIVE.get(player);
+        if (state == null || state.mining || player.isCreative() || value(player,"vein_blocks") <= 0) return;
+        int count=fractional(player,value(player,"vein_blocks"));
+        if(count>0)state.vein=new VeinTask(player,center,original,count);
+    }
+    private static void mineQueued(ServerPlayer player,State state) {
+        VeinTask task=state.vein;
+        if(task==null)return;
+        if(player.level()!=task.level || player.getMainHandItem()!=task.tool || task.tool.isEmpty() || player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(task.center))>256) {state.vein=null;return;}
+        int broken=0;
+        state.mining = true;
+        try {
+            for (int i=0;i<256 && broken<32 && task.remaining>0 && task.index<VEIN_OFFSETS.size() && !task.tool.isEmpty();i++) {
+                BlockPos pos=task.center.offset(VEIN_OFFSETS.get(task.index++));
+                if (!player.level().hasChunkAt(pos)) continue;
+                var target=player.level().getBlockState(pos);
+                if (target.is(task.original.getBlock()) && player.hasCorrectToolForDrops(target) && player.gameMode.destroyBlock(pos)) {broken++;task.remaining--;}
+            }
+        } finally { state.mining=false; }
+        if(task.remaining<=0 || task.index>=VEIN_OFFSETS.size() || task.tool.isEmpty())state.vein=null;
+    }
+    private static void freeze(ServerPlayer player,State state) {
+        double strength=value(player,"frost_walker");
+        int radius=(int)Math.min(8,2+Math.sqrt(strength));
+        BlockPos center=player.blockPosition().below();
+        int side=2*radius+1,volume=side*side;
+        for(int i=0;i<Math.min(32,volume);i++) {
+            int index=Math.floorMod(state.cursor++,volume),dx=index%side-radius,dz=index/side-radius;
+            if(dx*dx+dz*dz>radius*radius || player.getRandom().nextDouble()>=probability(strength))continue;
+            BlockPos pos=center.offset(dx,0,dz);
+            if(!player.level().hasChunkAt(pos) || !player.level().hasChunkAt(pos.above()) || !player.mayUseItemAt(pos,net.minecraft.core.Direction.UP,player.getMainHandItem()))continue;
+            var water=player.level().getBlockState(pos);
+            if(water.is(Blocks.WATER) && water.getFluidState().isSource() && player.level().getBlockState(pos.above()).isAir()) {
+                player.level().setBlockAndUpdate(pos,Blocks.FROSTED_ICE.defaultBlockState());
+                player.level().scheduleTick(pos,Blocks.FROSTED_ICE,60+player.getRandom().nextInt(61));
+            }
+        }
+    }
+    /** Repairs otherwise unenchanted carried tools from XP left after native Mending. */
+    public static int mend(ServerPlayer player,int xp) {
+        State state=ACTIVE.get(player);
+        double rate=value(player,"mending");
+        if(state==null || rate<=0 || xp<=0)return xp;
+        for(int i=0;i<player.getInventory().getContainerSize() && xp>0;i++) {
+            var stack=player.getInventory().getItem(i);
+            if(!stack.isDamaged() || ArtifactItems.isArtifact(stack))continue;
+            int spent=(int)Math.min(xp,Math.ceil(Math.max(0,stack.getDamageValue()-state.mendCredit)/rate));
+            state.mendCredit=finite(state.mendCredit+spent*rate);
+            int repair=(int)Math.min(stack.getDamageValue(),Math.floor(state.mendCredit));
+            stack.setDamageValue(stack.getDamageValue()-repair);
+            state.mendCredit-=repair;
+            xp-=spent;
+        }
+        return xp;
+    }
+}

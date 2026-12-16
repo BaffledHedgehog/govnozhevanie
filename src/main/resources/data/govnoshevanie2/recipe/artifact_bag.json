@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" S ", "EBA", " S "],
+  "key": {
+    "S": "minecraft:shulker_shell",
+    "E": "minecraft:ender_eye",
+    "B": "#minecraft:bundles",
+    "A": "govnoshevanie2:nexus_artifact"
+  },
+  "result": {"id": "govnoshevanie2:artifact_bag", "count": 1}
+}

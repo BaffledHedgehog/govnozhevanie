@@ -1,0 +1,58 @@
+package dev.govnoshevanie2;
+
+import java.util.*;
+
+/** Progress cannot depend on preview retries, slot order or donor grouping. */
+public final class ArtifactProgressionRulesTest {
+    public static void main(String[] args) {
+        close(ArtifactProgression.displayedQuality(.1235), .124);
+        close(ArtifactProgression.displayedQuality(.0001), 0);
+        close(ArtifactProgression.initialValue(0, 0), 0);
+        for (long seed = 0; seed < 1000; seed++) {
+            double value = ArtifactProgression.initialValue(19, seed);
+            require(value >= 9.5 && value <= 28.5);
+            close(value, ArtifactProgression.initialValue(19, seed));
+        }
+        require(Double.isFinite(ArtifactProgression.initialValue(Double.MAX_VALUE, 0)));
+        close(ArtifactProgression.maximum(7), 140);
+        require(ArtifactProgression.level(0, 0) == 0);
+        close(ArtifactProgression.progress(0, 0), 0);
+        require(Double.isFinite(ArtifactProgression.maximum(Double.MAX_VALUE / 2)));
+        require(ArtifactProgression.level(Double.MAX_VALUE / 2, Double.MAX_VALUE) == 20);
+        require(Double.isFinite(ArtifactProgression.threshold(Double.MAX_VALUE / 2, 10)));
+        require(Double.isFinite(ArtifactProgression.progress(Double.MIN_NORMAL, Double.MIN_NORMAL * 10)));
+        for (double original : new double[]{.001, 1, 7.31, 123456}) {
+            for (int level = 0; level <= 20; level++) {
+                double threshold = ArtifactProgression.threshold(original, level);
+                require(ArtifactProgression.level(original, threshold) == level);
+                if (level > 0) require(ArtifactProgression.level(original, threshold - original * .001) == level - 1);
+                close(ArtifactProgression.progress(original, threshold), level / 20d);
+            }
+            require(ArtifactProgression.level(original, original * 25) == 20);
+        }
+        var signatures = new ArrayList<>(List.of("a", "b", "b", "c", "d", "e", "f", "g", "h"));
+        long seed = ArtifactProgression.craftingSeed(signatures);
+        Collections.reverse(signatures);
+        require(ArtifactProgression.craftingSeed(signatures) == seed);
+        signatures.set(0, "changed");
+        require(ArtifactProgression.craftingSeed(signatures) != seed);
+        for (int subs = 2; subs <= 4; subs++) {
+            for (int level = 1; level <= 20; level++) {
+                var previous = ArtifactProgression.multipliers(seed, level - 1, subs);
+                var next = ArtifactProgression.multipliers(seed, level, subs);
+                require(Arrays.equals(next, ArtifactProgression.multipliers(seed, level, subs)));
+                double mainIncrease = next[0] / previous[0] - 1;
+                require(mainIncrease >= .04 - 1e-10 && mainIncrease <= .08 + 1e-10);
+                int changed = 0;
+                for (int i = 1; i <= subs; i++) if (next[i] != previous[i]) {
+                    changed++;
+                    double increase = next[i] / previous[i] - 1;
+                    require(increase >= .02 - 1e-10 && increase <= .10 + 1e-10);
+                }
+                require(changed == 1);
+            }
+        }
+    }
+    private static void close(double a, double b) { require(Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(b))); }
+    private static void require(boolean value) { if (!value) throw new AssertionError(); }
+}

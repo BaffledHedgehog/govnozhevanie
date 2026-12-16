@@ -30,6 +30,7 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
     @Shadow @Final private DataSlot cost;
     @Shadow private boolean onlyRenaming;
     @Shadow private int repairItemCountCost;
+    @Shadow private String itemName;
     @Unique private long gv2$price;
     @Unique private int gv2$nativeLevelCost;
     @Unique private ItemLore gv2$originalLore;
@@ -56,13 +57,36 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
         return input.getCount() > 1 && !inputSlots.getItem(1).isEmpty() ? input.copyWithCount(1) : input;
     }
 
-    @Inject(method="createResult",at=@At("HEAD"))
+    @Inject(method="createResult",at=@At("HEAD"),cancellable=true)
     private void gv2$repairLegacyInputs(CallbackInfo ci) {
         gv2$resultCalculationDepth++;
         var oldPreview = getSlot(2).getItem();
         if (!oldPreview.isEmpty()) restoreExperienceTooltip(oldPreview);
         dev.govnoshevanie2.LegacyLootEnchantments.repair(inputSlots.getItem(0));
         dev.govnoshevanie2.LegacyLootEnchantments.repair(inputSlots.getItem(1));
+        var target = inputSlots.getItem(0);
+        var donor = inputSlots.getItem(1);
+        if (!donor.isEmpty() && (dev.govnoshevanie2.ArtifactItems.isArtifact(target)
+                || dev.govnoshevanie2.ArtifactItems.isArtifact(donor))) {
+            var result = dev.govnoshevanie2.ArtifactItems.merge(target, donor);
+            if (!result.isEmpty()) {
+                if (itemName == null || net.minecraft.util.StringUtil.isBlank(itemName)) {
+                    if (target.has(DataComponents.CUSTOM_NAME)) result.remove(DataComponents.CUSTOM_NAME);
+                } else if (!itemName.equals(target.getHoverName().getString())) {
+                    result.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal(itemName)
+                            .withStyle(style -> style.withItalic(false)));
+                }
+            }
+            onlyRenaming = false;
+            repairItemCountCost = 1;
+            cost.set(result.isEmpty() ? 0 : 1 + (!Objects.equals(target.get(DataComponents.CUSTOM_NAME), result.get(DataComponents.CUSTOM_NAME)) ? 1 : 0));
+            resultSlots.setItem(0, result);
+            // A cancelled HEAD bypasses the native returns and their injections.
+            // Use the same price/lore path and the native onTake consumption.
+            gv2$finishResultCalculation(ci);
+            gv2$pointPrice(ci);
+            ci.cancel();
+        }
     }
 
     @Inject(method = "createResult", at = @At("RETURN"))

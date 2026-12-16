@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "artifact": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "govnoshevanie2:nexus_artifact"}]}
+    },
+    "existing_players": {
+      "trigger": "minecraft:tick",
+      "conditions": {"player": {
+        "type": "minecraft:entity_properties", "entity": "this",
+        "predicate": {"minecraft:slots": {"container.*": {"items": "govnoshevanie2:nexus_artifact"}}}
+      }}
+    }
+  },
+  "requirements": [["artifact", "existing_players"]],
+  "rewards": {"recipes": ["govnoshevanie2:artifact_bag"]}
+}
