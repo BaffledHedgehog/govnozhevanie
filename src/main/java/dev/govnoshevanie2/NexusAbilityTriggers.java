@@ -20,6 +20,10 @@ import net.minecraft.world.phys.Vec3;
 public final class NexusAbilityTriggers {
     private static final Set<String> NAMES = new LinkedHashSet<>();
     private static final Set<String> CARRIERS = new HashSet<>();
+    private static final List<String> PERIODIC = List.of(("tick tick_inventory tick_held tick_equipped tick_day tick_night tick_rain tick_thunder tick_clear "
+            +"tick_overworld tick_nether tick_end tick_water tick_underwater tick_lava tick_fire tick_ground tick_airborne tick_sprinting tick_sneaking "
+            +"tick_swimming tick_elytra tick_riptide tick_mounted tick_sleeping tick_climbing tick_powder_snow tick_full_health tick_low_health "
+            +"tick_moving tick_still tick_full_hunger tick_low_hunger").split(" "));
     static {
         add("use_air use_block use_entity attack_entity mine_start block_break hit_entity kill_entity hurt shield_block death respawn login dimension_change jump land heal totem_save tick tick_inventory tick_held tick_equipped");
         carriers("use_air use_block use_entity attack_entity mine_start block_break");
@@ -163,31 +167,25 @@ public final class NexusAbilityTriggers {
 
     /** Called every 20 ticks by each living owner's native tick, only when abilities exist. */
     public static void timers(LivingEntity actor) {
-        fire("tick", actor, null, actor.position(), null);
-        fire("tick_inventory", actor, null, actor.position(), null);
-        fire("tick_held", actor, null, actor.position(), null);
-        fire("tick_equipped", actor, null, actor.position(), null);
-        Level level = actor.level();
-        condition(actor, level.isBrightOutside(), "day"); condition(actor, level.isDarkOutside(), "night");
-        condition(actor, level.isRainingAt(actor.blockPosition()), "rain"); condition(actor, level.isThundering(), "thunder");
-        condition(actor, !level.isRaining(), "clear");
-        condition(actor, level.dimension() == Level.OVERWORLD, "overworld");
-        condition(actor, level.dimension() == Level.NETHER, "nether"); condition(actor, level.dimension() == Level.END, "end");
-        condition(actor, actor.isInWater(), "water"); condition(actor, actor.isUnderWater(), "underwater");
-        condition(actor, actor.isInLava(), "lava"); condition(actor, actor.isOnFire(), "fire");
-        condition(actor, actor.onGround(), "ground"); condition(actor, !actor.onGround(), "airborne");
-        condition(actor, actor.isSprinting(), "sprinting"); condition(actor, actor.isShiftKeyDown(), "sneaking");
-        condition(actor, actor.isSwimming(), "swimming"); condition(actor, actor.isFallFlying(), "elytra");
-        condition(actor, actor.isAutoSpinAttack(), "riptide"); condition(actor, actor.isPassenger(), "mounted");
-        condition(actor, actor.isSleeping(), "sleeping"); condition(actor, actor.onClimbable(), "climbing");
-        condition(actor, actor.isInPowderSnow, "powder_snow");
-        condition(actor, actor.getHealth() >= actor.getMaxHealth(), "full_health");
-        condition(actor, actor.getHealth() <= actor.getMaxHealth() * .25F, "low_health");
-        boolean moving = actor.getDeltaMovement().horizontalDistanceSqr() > .0025;
-        condition(actor, moving, "moving"); condition(actor, !moving, "still");
-        if (actor instanceof Player p) { condition(actor, p.getFoodData().getFoodLevel() == 20, "full_hunger"); condition(actor, p.getFoodData().getFoodLevel() <= 6, "low_hunger"); }
+        for(var event:PERIODIC)if(periodicActive(actor,event))fire(event,actor,null,actor.position(),null);
     }
-    private static void condition(LivingEntity actor, boolean yes, String name) { if (yes) fire("tick_" + name, actor, null, actor.position(), null); }
+    /** Shared by timer dispatch and incoming-effect interception; conditions never drift. */
+    public static boolean periodicActive(LivingEntity actor,String event){
+        var level=actor.level();return switch(event){
+            case "tick","tick_inventory","tick_held","tick_equipped"->true;
+            case "tick_day"->level.isBrightOutside();case "tick_night"->level.isDarkOutside();
+            case "tick_rain"->level.isRainingAt(actor.blockPosition());case "tick_thunder"->level.isThundering();case "tick_clear"->!level.isRaining();
+            case "tick_overworld"->level.dimension()==Level.OVERWORLD;case "tick_nether"->level.dimension()==Level.NETHER;case "tick_end"->level.dimension()==Level.END;
+            case "tick_water"->actor.isInWater();case "tick_underwater"->actor.isUnderWater();case "tick_lava"->actor.isInLava();case "tick_fire"->actor.isOnFire();
+            case "tick_ground"->actor.onGround();case "tick_airborne"->!actor.onGround();case "tick_sprinting"->actor.isSprinting();case "tick_sneaking"->actor.isShiftKeyDown();
+            case "tick_swimming"->actor.isSwimming();case "tick_elytra"->actor.isFallFlying();case "tick_riptide"->actor.isAutoSpinAttack();case "tick_mounted"->actor.isPassenger();
+            case "tick_sleeping"->actor.isSleeping();case "tick_climbing"->actor.onClimbable();case "tick_powder_snow"->actor.isInPowderSnow;
+            case "tick_full_health"->actor.getHealth()>=actor.getMaxHealth();case "tick_low_health"->actor.getHealth()<=actor.getMaxHealth()*.25F;
+            case "tick_moving"->actor.getDeltaMovement().horizontalDistanceSqr()>.0025;case "tick_still"->actor.getDeltaMovement().horizontalDistanceSqr()<=.0025;
+            case "tick_full_hunger"->actor instanceof Player p&&p.getFoodData().getFoodLevel()==20;case "tick_low_hunger"->actor instanceof Player p&&p.getFoodData().getFoodLevel()<=6;
+            default->false;
+        };
+    }
     public static int state(LivingEntity a) {
         boolean[] flags = {a.isSprinting(), a.isShiftKeyDown(), a.isSwimming(), a.isFallFlying(), a.isAutoSpinAttack(), a.isPassenger(), a.isUnderWater(), a.isOnFire(), a.isSleeping(), a.onClimbable()};
         int bits = 0; for (int i = 0; i < flags.length; i++) if (flags[i]) bits |= 1 << i; return bits;

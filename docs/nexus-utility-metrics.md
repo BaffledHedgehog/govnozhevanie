@@ -17,6 +17,27 @@ native enchantments and component floors can exceed a small sampled budget;
 mass reports record these residuals instead of claiming identical sampled and
 practical quality histograms.
 
+Native weapon enchantments also have a practical offense floor, separate from
+the historical logarithmic budget conversion. It compares damage throughput
+with the same unenchanted weapon: arrow base coefficient 2 for bows/crossbows,
+reference melee damage 8 otherwise, integer projectile counts and crossbow
+charge rate. The floor is extra baseline throughput, without a tier cap. The
+pinned `(D + 11.8387876100) * 1.15` crossbow III therefore rates 6.9573 rather
+than 1.593. Existing saved relics recalculate on normal legacy refresh without
+changing their enchantments or abilities. Stored books evaluate supported
+transfer carriers separately, so a sword bonus cannot multiply an unrelated
+crossbow charge bonus; unsupported applied enchantments contribute nothing.
+
+Passive self-cleansing programs intercept native effect insertion/refresh,
+forced refresh and instantaneous potion entrypoints before attributes or damage
+apply. Their original periodic trigger is a state requirement: a mounted cleanse
+still requires a vehicle. Chance, health/flag conditions and the shared ability
+cooldown are retained. Empty pure cleansing timers do not spend a proc. Manual
+cleanses remain manual, ordinary inventory items do not become active equipment,
+and only explicit inventory triggers operate from storage slots. Reentrancy is
+guarded per recipient so one actor's Nexus cast can still be stopped by another
+actor's protection. Existing effects retain periodic cleanup as well.
+
 Generation no longer selects death triggers. Armor cannot acquire shearing or
 held-use programs, and ranged weapons/swords/spears cannot acquire mining or
 smelting programs. A furnace program exclusively grants extra output, bonus XP

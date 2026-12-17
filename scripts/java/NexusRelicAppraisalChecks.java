@@ -11,6 +11,7 @@ import static dev.govnoshevanie2.NexusAbility.*;
 /** Pinned real sample programs from the pre-appraisal report, not rerolled substitutes. */
 final class NexusRelicAppraisalChecks {
     static void run(ServerPlayer actor,List<String> checks) {
+        savedCrossbow(actor,checks);
         temporaryBowPower(actor,checks);
         var rune=Items.TRIDENT.getDefaultInstance();
         var action=new ActionSpec(Kind.ACTIVE_ACTION,Govnoshevanie2.id("active/life_siphon_rune"),new Parameters(19.387483496906576,88,3.190080589158611,2));
@@ -59,6 +60,68 @@ final class NexusRelicAppraisalChecks {
         require(Math.abs(NexusArtifactQuality.weight(0,1)-50)<1e-10&&Math.abs(NexusArtifactQuality.weight(1,1)-10)<1e-10
                 &&Math.abs(NexusArtifactQuality.weight(2,1)-2)<1e-10,"appraisal changed rarity weights50/10/2");
         checks.add("practical appraisal: saved rune="+runeQuality+", native Speed339="+speedQuality+"; low-budget calibration preserves chance/conditions and removes extreme power; owner-lightning risk and unbounded-strength counterexamples; original50/10/2 rarity weights retained");
+    }
+    private static void savedCrossbow(ServerPlayer actor,List<String> checks) {
+        final com.google.gson.JsonObject fixture;
+        try(var stream=NexusRelicAppraisalChecks.class.getResourceAsStream("/nexus-crossbow-appraisal.json")) {
+            require(stream!=null,"missing pinned crossbow fixture");
+            fixture=com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(stream,java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch(java.io.IOException failure) {throw new RuntimeException(failure);}
+        var server=actor.level().getServer();var access=server.registryAccess();
+        var definitions=fixture.getAsJsonArray("generated_definitions");
+        var definition=definitions.get(0).getAsJsonObject();
+        var id=Identifier.parse(definition.get("id").getAsString());
+        var enchantment=NexusJson.decode(net.minecraft.world.item.enchantment.Enchantment.DIRECT_CODEC,definition.get("value"),access);
+        var registry=new net.minecraft.core.MappedRegistry<net.minecraft.world.item.enchantment.Enchantment>(net.minecraft.core.registries.Registries.ENCHANTMENT,com.mojang.serialization.Lifecycle.stable());
+        var holder=registry.register(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT,id),enchantment,net.minecraft.core.RegistrationInfo.BUILT_IN);
+        var meleeDefinition=definition.deepCopy();meleeDefinition.addProperty("id","govnoshevanie2:nexus/appraisal/enchantment/melee");
+        var meleeValue=meleeDefinition.getAsJsonObject("value");meleeValue.add("supported_items",NexusJson.array("minecraft:diamond_sword"));
+        meleeValue.add("effects",NexusJson.object("minecraft:damage",NexusJson.array(NexusJson.object("effect",NexusJson.object("type","minecraft:add","value",8)))));
+        var meleeHolder=registry.register(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT,Identifier.parse(meleeDefinition.get("id").getAsString())),
+                NexusJson.decode(net.minecraft.world.item.enchantment.Enchantment.DIRECT_CODEC,meleeValue,access),net.minecraft.core.RegistrationInfo.BUILT_IN);
+        var chargeDefinition=definition.deepCopy();chargeDefinition.addProperty("id","govnoshevanie2:nexus/appraisal/enchantment/charge");
+        var chargeValue=chargeDefinition.getAsJsonObject("value");
+        chargeValue.add("effects",NexusJson.object("minecraft:crossbow_charge_time",NexusJson.object("type","minecraft:multiply","factor",.5)));
+        var chargeHolder=registry.register(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT,Identifier.parse(chargeDefinition.get("id").getAsString())),
+                NexusJson.decode(net.minecraft.world.item.enchantment.Enchantment.DIRECT_CODEC,chargeValue,access),net.minecraft.core.RegistrationInfo.BUILT_IN);
+        registry.bindAllTagsToEmpty();registry.freeze();
+        var fixtureAccess=new net.minecraft.core.RegistryAccess.Frozen() {
+            @Override @SuppressWarnings("unchecked")
+            public <E> Optional<net.minecraft.core.Registry<E>> lookup(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends E>> key) {
+                return key.equals(net.minecraft.core.registries.Registries.ENCHANTMENT)?Optional.of((net.minecraft.core.Registry<E>)(Object)registry):access.lookup(key);
+            }
+            @Override public java.util.stream.Stream<net.minecraft.core.RegistryAccess.RegistryEntry<?>> registries() {
+                return java.util.stream.Stream.concat(access.registries().filter(entry->!entry.key().equals(net.minecraft.core.registries.Registries.ENCHANTMENT)),
+                        java.util.stream.Stream.of(new net.minecraft.core.RegistryAccess.RegistryEntry<>(net.minecraft.core.registries.Registries.ENCHANTMENT,registry)));
+            }
+        };
+        var original=ItemStack.CODEC.parse(fixtureAccess.createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE),fixture.get("item_stack")).getOrThrow();
+        NexusArtifacts.registerDefinitions(server,definitions);
+        NexusArtifacts.registerDefinitions(server,NexusJson.array(meleeDefinition,chargeDefinition));
+        var oldAbility=original.get(Content.NEXUS_ABILITY);var oldEnchantments=original.get(DataComponents.ENCHANTMENTS);
+        int oldDamage=original.getDamageValue(),oldMaxDamage=original.getMaxDamage();
+        double historical=NexusArtifacts.nonAbilityUtility(original,server);
+        NexusArtifacts.refreshLegacy(original,server);
+        double quality=NexusArtifacts.storedQuality(original);
+        require(quality>=6&&quality<=7,"pinned III crossbow must appraise6..7: "+quality);
+        require(original.get(Content.NEXUS_ABILITY).equals(oldAbility)&&original.get(DataComponents.ENCHANTMENTS).equals(oldEnchantments)
+                &&original.getDamageValue()==oldDamage&&original.getMaxDamage()==oldMaxDamage,"quality refresh changed saved relic mechanics");
+        require(Math.abs(historical-NexusArtifacts.nonAbilityUtility(original,server))<1e-10,"practical appraisal changed historical budget utility");
+        var weak=original.copy();var weaker=new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(oldEnchantments);weaker.set(holder,1);weak.set(DataComponents.ENCHANTMENTS,weaker.toImmutable());
+        var strong=original.copy();var stronger=new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(oldEnchantments);stronger.set(holder,20);strong.set(DataComponents.ENCHANTMENTS,stronger.toImmutable());
+        require(NexusArtifacts.appraisedQuality(weak,server)<quality&&NexusArtifacts.appraisedQuality(strong,server)>quality*10,"native offense appraisal has a tier cap or ignores level strength");
+        var log=Items.OAK_LOG.getDefaultInstance();log.set(DataComponents.ENCHANTMENTS,oldEnchantments);
+        require(NexusArtifacts.appraisedQuality(log,server)==0,"unsupported enchantment carrier received free offense quality");
+        var book=Items.ENCHANTED_BOOK.getDefaultInstance();book.set(DataComponents.STORED_ENCHANTMENTS,oldEnchantments);
+        require(NexusArtifacts.appraisedQuality(book,server)>=6,"stored book lost transferable projectile offense");
+        var meleeBook=Items.ENCHANTED_BOOK.getDefaultInstance();
+        var transferable=new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);transferable.set(meleeHolder,1);
+        meleeBook.set(DataComponents.STORED_ENCHANTMENTS,transferable.toImmutable());
+        require(Math.abs(NexusArtifacts.appraisedQuality(meleeBook,server)-1)<1e-10,"melee-only book was appraised at projectile base2");
+        transferable.set(chargeHolder,1);meleeBook.set(DataComponents.STORED_ENCHANTMENTS,transferable.toImmutable());
+        require(Math.abs(NexusArtifacts.appraisedQuality(meleeBook,server)-1)<1e-10,"mixed book multiplied sword damage by unrelated crossbow charge rate");
+        require(Math.abs(quality-NexusArtifacts.appraisedQuality(original,server))<1e-10,"saved quality is stale after refreshLegacy");
+        checks.add("pinned saved depth8 crossbow: oldquality="+fixture.get("original_quality")+", practical="+quality+"; exact III native definition and ability retained; weaker/stronger monotonic, uncapped, unsupported log zero, stored book meaningful; melee books use8 and cannot multiply unrelated crossbow charge");
     }
     private static void temporaryBowPower(ServerPlayer actor,List<String> checks) {
         ArtifactPassives.refresh(actor,List.of(),false);

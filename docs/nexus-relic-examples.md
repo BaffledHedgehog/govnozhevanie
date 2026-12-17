@@ -13,7 +13,7 @@ Source: [native report](../validation/nexus-relic-examples.json).
 | 5 | minecraft:enchanted_book | 0.476 | hurt |
 | 6 | minecraft:enchanted_book | 1.766 | kill_entity |
 | 7 | minecraft:enchanted_book | 2.275 | sneak_start |
-| 8 | minecraft:crossbow | 1.593 | tick_rain |
+| 8 | minecraft:crossbow | 6.957 | tick_rain |
 | 9 | minecraft:amethyst_shard | 1.745 | tick_mounted |
 | 10 | govnoshevanie2:shoe_covers | 0.355 | tick_mounted |
 

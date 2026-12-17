@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "full_offline_build": "PASS including generationRulesTest",
+  "final_mod_sha256": "486b65f2bcb62c9274ac295e3fd835000a71edeb2a8e73db4597fd14e1e65af8",
+  "saved_depth8_quality_before": 1.593188426194495,
+  "saved_depth8_quality_after": 6.95730287575433,
+  "incoming_effect_checks": "Native instant low/high harm, regular/forced refresh, attribute restoration, original mount/chance/shared cooldown, unloaded saved position, nested casts, innate mobs, explicit inventory scope",
+  "reports": [
+    {
+      "path": "content-edge-nexus-rewards.json",
+      "status": "PASS",
+      "tested_mod_sha256": "486b65f2bcb62c9274ac295e3fd835000a71edeb2a8e73db4597fd14e1e65af8",
+      "world_and_ledger_saved": true
+    },
+    {
+      "path": "nexus-relic-validation.json",
+      "status": "PASS",
+      "tested_mod_sha256": "99824b764482a16369f0a6f2ace04d4af2ce9905b9e8b2a62da112ff72158030",
+      "world_and_ledger_saved": true
+    },
+    {
+      "path": "nexus-relic-examples.json",
+      "status": "PASS",
+      "tested_mod_sha256": "486b65f2bcb62c9274ac295e3fd835000a71edeb2a8e73db4597fd14e1e65af8",
+      "world_and_ledger_saved": true
+    },
+    {
+      "path": "passive-artifacts.json",
+      "status": "PASS",
+      "tested_mod_sha256": "99824b764482a16369f0a6f2ace04d4af2ce9905b9e8b2a62da112ff72158030",
+      "world_and_ledger_saved": true
+    }
+  ],
+  "coverage_limit": "Mass relic and artifact restart reports precede only the final self-cleanse positional guard. The final guard passed the native rewards suite; no client or remote checks were run.",
+  "removed_owned_temporary_paths": [
+    ".tools\\ronin-check\\content_edge_nexus-rewards_probe.jar",
+    ".tools\\ronin-check\\content_edge_nexus-rewards_probe.args",
+    ".tools\\ronin-check\\content_edge_nexus-rewards_probe-classes",
+    ".tools\\ronin-check\\content-edge-nexus-rewards.json",
+    ".tools\\ronin-check\\content-edge-nexus-rewards-server.log",
+    ".tools\\ronin-check\\content_edge_relic-validation_probe.jar",
+    ".tools\\ronin-check\\content_edge_relic-validation_probe.args",
+    ".tools\\ronin-check\\content_edge_relic-validation_probe-classes",
+    ".tools\\ronin-check\\content-edge-relic-validation.json",
+    ".tools\\ronin-check\\content-edge-relic-validation-server.log",
+    ".tools\\ronin-check\\content_edge_relic-examples_probe.jar",
+    ".tools\\ronin-check\\content_edge_relic-examples_probe.args",
+    ".tools\\ronin-check\\content_edge_relic-examples_probe-classes",
+    ".tools\\ronin-check\\content-edge-relic-examples.json",
+    ".tools\\ronin-check\\content-edge-relic-examples-server.log",
+    ".tools\\ronin-check\\passive_artifact_fixture.jar",
+    ".tools\\ronin-check\\passive_artifact_fixture.args",
+    ".tools\\ronin-check\\passive_artifact_fixture-classes",
+    ".tools\\passive-artifact-check",
+    ".tools\\scanner-beam-check\\server\\passive-artifact-check-world"
+  ],
+  "remote_deployed": false
+}

@@ -1,0 +1,186 @@
+{
+  "source_report": "validation/nexus-relic-examples.json",
+  "random_seed_hex": "20261217b",
+  "depth": 8,
+  "original_quality": 1.593188426194495,
+  "item_stack": {
+    "id": "minecraft:crossbow",
+    "count": 1,
+    "components": {
+      "minecraft:enchantments": {
+        "govnoshevanie2:nexus/ksgo/enchantment/2": 3
+      },
+      "minecraft:attribute_modifiers": [
+        {
+          "type": "minecraft:safe_fall_distance",
+          "id": "govnoshevanie2:artifact/2e4pew68i07ss",
+          "amount": 0.10000000000000009,
+          "operation": "add_value",
+          "slot": "mainhand"
+        }
+      ],
+      "minecraft:use_cooldown": {
+        "seconds": 0.09777496
+      },
+      "govnoshevanie2:nexus_ability": {
+        "trigger": "tick_rain",
+        "conditions": {
+          "chance": 0.6816317472079547
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "above",
+              "x": 0.23017768466729344,
+              "z": -0.16635456859414177,
+              "range": 12.0
+            },
+            "target": {
+              "mode": "farthest",
+              "filter": "leashable"
+            },
+            "action": {
+              "kind": "stop_motion",
+              "parameters": {
+                "power": 2.514690615425187,
+                "duration": 18,
+                "radius": 1.7471149275431588
+              }
+            }
+          }
+        ],
+        "cooldown": 3
+      },
+      "minecraft:lore": [
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.event.tick_rain"
+            },
+            "0.150",
+            "68.2"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_label",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.effect.stop_motion"
+            }
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_artifact.mark",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_artifact.quality",
+          "with": [
+            "1.593"
+          ],
+          "color": "aqua",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "gv2_nexus_artifact": {
+          "quality": 1.593188426194495,
+          "version": 2,
+          "ability_power_scale": 1.0,
+          "sampled_budget": 1.6231153364565043,
+          "appraisal_floor": 0.0
+        }
+      }
+    }
+  },
+  "generated_definitions": [
+    {
+      "registry": "minecraft:enchantment",
+      "id": "govnoshevanie2:nexus/ksgo/enchantment/2",
+      "value": {
+        "description": {
+          "translate": "enchantment.govnoshevanie2.nexus_generated.name",
+          "with": [
+            {
+              "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.14"
+            },
+            {
+              "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.5"
+            }
+          ]
+        },
+        "supported_items": "#minecraft:enchantable/crossbow",
+        "slots": [
+          "hand"
+        ],
+        "weight": 3,
+        "max_level": 3,
+        "min_cost": {
+          "base": 25,
+          "per_level_above_first": 9
+        },
+        "max_cost": {
+          "base": 52,
+          "per_level_above_first": 9
+        },
+        "anvil_cost": 3,
+        "effects": {
+          "minecraft:damage": [
+            {
+              "effect": {
+                "type": "minecraft:add",
+                "value": {
+                  "type": "minecraft:fraction",
+                  "numerator": {
+                    "type": "minecraft:linear",
+                    "base": 1.8232066252001857,
+                    "per_level_above_first": 1.7160621910313152
+                  },
+                  "denominator": 2
+                }
+              }
+            },
+            {
+              "effect": {
+                "type": "minecraft:all_of",
+                "effects": [
+                  {
+                    "type": "minecraft:add",
+                    "value": {
+                      "type": "minecraft:fraction",
+                      "numerator": {
+                        "type": "minecraft:levels_squared",
+                        "added": 0
+                      },
+                      "denominator": 0.9770796539294622
+                    }
+                  },
+                  {
+                    "type": "minecraft:multiply",
+                    "factor": {
+                      "type": "minecraft:linear",
+                      "base": 1.05,
+                      "per_level_above_first": 0.05
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "inherit_tags_from": "minecraft:piercing",
+      "artifact_quality": 0.2951106777679624,
+      "artifact_utility": 0.6079535976601615,
+      "artifact_category": "crossbow",
+      "artifact_profile": "piercing",
+      "artifact_generator": 3
+    }
+  ]
+}

@@ -128,7 +128,7 @@ public final class NexusArtifacts {
             var enchants=stack.get(type);if(enchants!=null)for(var holder:enchants.keySet())if(generated(holder.unwrapKey().map(k->k.identifier()).orElse(null)))generated=true;
         }
         if(generated||isArtifact(stack)){
-            if(server!=null)writeQuality(stack,NexusRelicAppraisal.quality(stack,nonAbilityUtility(stack,server)));
+            if(server!=null)writeQuality(stack,appraisedQuality(stack,server));
             else if(isArtifact(stack))refreshMarked(stack);
         }
     }
@@ -137,12 +137,36 @@ public final class NexusArtifacts {
         return utility(stack,server,overrideLevel,true);
     }
     static double nonAbilityUtility(ItemStack stack,MinecraftServer server){return utility(stack,server,0,false);}
+    private record AppraisalInput(double utility,double nativeOffense) {}
+    private record TransferableEffect(net.minecraft.core.Holder<Enchantment> holder,NexusEnchantmentUtility.Leveled effect) {}
+    private static double transferableOffense(List<TransferableEffect> effects){
+        double result=0;
+        // A book offers a choice of compatible carriers, not simultaneous sword,
+        // bow and crossbow bonuses. These bounded native scenarios share item tags
+        // with ordinary melee weapons while retaining distinct projectile mechanics.
+        for(var item:List.of(Items.BOW,Items.CROSSBOW,Items.DIAMOND_SWORD,Items.DIAMOND_AXE,Items.TRIDENT,Items.MACE)){
+            var carrier=item.getDefaultInstance();var applicable=new ArrayList<NexusEnchantmentUtility.Leveled>();
+            for(var effect:effects)if(effect.holder().value().isSupportedItem(carrier))applicable.add(effect.effect());
+            if(applicable.isEmpty())continue;
+            boolean projectile=item instanceof net.minecraft.world.item.ProjectileWeaponItem;
+            result=Math.max(result,NexusEnchantmentUtility.offense(applicable,projectile?2:8,projectile,item instanceof net.minecraft.world.item.CrossbowItem));
+        }
+        return result;
+    }
+    static double appraisedQuality(ItemStack stack,MinecraftServer server){
+        var input=appraisalInput(stack,server,0,false,true);
+        return NexusRelicAppraisal.quality(stack,input.utility(),input.nativeOffense());
+    }
     private static double utility(ItemStack stack,MinecraftServer server,int overrideLevel,boolean includeAbility){
-        double total=0;var cache=DEFINITIONS.computeIfAbsent(server,s->new HashMap<>());
+        return appraisalInput(stack,server,overrideLevel,includeAbility,false).utility();
+    }
+    private static AppraisalInput appraisalInput(ItemStack stack,MinecraftServer server,int overrideLevel,boolean includeAbility,boolean practical){
+        double total=0,nativeOffense=0;var cache=DEFINITIONS.computeIfAbsent(server,s->new HashMap<>());
         for(var type:List.of(DataComponents.ENCHANTMENTS,DataComponents.STORED_ENCHANTMENTS)){
             var enchants=stack.get(type);if(enchants==null)continue;
             var nativeEffects=new ArrayList<NexusEnchantmentUtility.Leveled>();
-            boolean stored=type==DataComponents.STORED_ENCHANTMENTS;
+            boolean stored=type==DataComponents.STORED_ENCHANTMENTS&&stack.is(Items.ENCHANTED_BOOK);
+            var transferable=practical&&stored?new ArrayList<TransferableEffect>():null;
             for(var entry:enchants.entrySet()){
                 var holder=entry.getKey();var id=holder.unwrapKey().map(k->k.identifier()).orElse(null);
                 if(!generated(id))continue;
@@ -154,10 +178,21 @@ public final class NexusArtifacts {
                     definition=new Definition(value,null,0);cache.put(id,definition);
                 }
                 int level=overrideLevel>0?overrideLevel:entry.getIntValue();
-                nativeEffects.add(new NexusEnchantmentUtility.Leveled(definition.value(),level));
+                var effect=new NexusEnchantmentUtility.Leveled(definition.value(),level);nativeEffects.add(effect);
+                if(transferable!=null)transferable.add(new TransferableEffect(holder,effect));
                 if(definition.program()!=null){var program=definition.program();total+=NexusEnchantmentUtility.programScore(definition.value(),level,ignored->forProgram(program,level).usefulness());}
             }
             total+=NexusEnchantmentUtility.score(nativeEffects);
+            // Stored books retain transferable offensive potential. Unsupported applied
+            // enchantments were excluded above and cannot manufacture a quality floor.
+            if(practical&&!nativeEffects.isEmpty()){
+                if(stored)nativeOffense=Math.max(nativeOffense,transferableOffense(transferable));
+                else {
+                    boolean projectile=stack.getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem;
+                    boolean crossbow=stack.getItem() instanceof net.minecraft.world.item.CrossbowItem;
+                    nativeOffense=Math.max(nativeOffense,NexusEnchantmentUtility.offense(nativeEffects,projectile?2:8,projectile,crossbow));
+                }
+            }
         }
         var action=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(ACTION);
         if(!action.isEmpty()){
@@ -168,7 +203,7 @@ public final class NexusArtifacts {
         }
         if(includeAbility)total+=NexusAbilityMetrics.signedUtility(stack.get(Content.NEXUS_ABILITY),stack);
         total+=NexusItemComponentGenerator.signedUtility(stack);
-        return finite(total);
+        return new AppraisalInput(finite(total),finite(nativeOffense));
     }
     private static net.minecraft.core.Holder<Enchantment> compatibleReplacement(ItemStack stack,MinecraftServer server,Identifier source,net.minecraft.util.RandomSource random){
         String text=source.toString();int separator=text.indexOf("/enchantment/");
@@ -235,7 +270,7 @@ public final class NexusArtifacts {
         CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{var m=t.getCompoundOrEmpty(MARKER).copy();
             m.putDouble("sampled_budget",desired);m.putDouble("ability_power_scale",calibration.scale());
             m.putDouble("appraisal_floor",calibration.floorQuality());t.put(MARKER,m);});
-        writeQuality(stack,NexusRelicAppraisal.quality(stack,other));
+        writeQuality(stack,appraisedQuality(stack,server));
         return stack;
     }
     public static ItemStack applyArtifact(ItemStack stack,Stats stats){if(!stack.isEmpty())writeQuality(stack,quality(stats));return stack;}

@@ -1,5 +1,7 @@
 package dev.govnoshevanie2.mixin;
 
+import dev.govnoshevanie2.NexusAbilityRuntime;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,6 +20,8 @@ abstract class NexusHighAmplifierInstantMixin {
 
     @Inject(method = "applyEffectTick", at = @At("HEAD"), cancellable = true)
     private void gv2$directPower(ServerLevel level, LivingEntity entity, int amplifier, CallbackInfoReturnable<Boolean> cir) {
+        var effect=isHarm?MobEffects.INSTANT_DAMAGE:MobEffects.INSTANT_HEALTH;
+        if(!entity.hasEffect(effect)&&NexusAbilityRuntime.cancelIncomingEffect(entity,effect)){cir.setReturnValue(true);return;}
         if (amplifier < 29) return;
         gv2$apply(level, null, null, entity, amplifier, 1);
         cir.setReturnValue(true);
@@ -26,6 +30,7 @@ abstract class NexusHighAmplifierInstantMixin {
     @Inject(method = "applyInstantaneousEffect", at = @At("HEAD"), cancellable = true)
     private void gv2$splashPower(ServerLevel level, Entity source, Entity owner, LivingEntity entity,
             int amplifier, double proximity, CallbackInfo ci) {
+        if(proximity>0&&NexusAbilityRuntime.cancelIncomingEffect(entity,isHarm?MobEffects.INSTANT_DAMAGE:MobEffects.INSTANT_HEALTH)){ci.cancel();return;}
         if (amplifier < 29) return;
         gv2$apply(level, source, owner, entity, amplifier, proximity);
         ci.cancel();

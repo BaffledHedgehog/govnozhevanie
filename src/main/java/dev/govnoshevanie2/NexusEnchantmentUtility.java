@@ -16,6 +16,30 @@ final class NexusEnchantmentUtility {
 
     /** Evaluate a carrier's effects together: SET and native caps must not be added twice. */
     static double score(List<Leveled> definitions) {
+        var components=components(definitions);
+        double result=0;
+        for(var entry:components.entrySet())result+=scoreComponent(entry.getKey(),entry.getValue(),1,0);
+        // Damage, extra arrows and shorter charge time increase one another's throughput.
+        double damage=components.containsKey("damage")?Math.max(0,evaluateEffectEntries(components.get("damage"),8,1,0)/8-1):0;
+        double arrows=components.containsKey("projectile_count")?Math.max(0,Math.floor(evaluateEffectEntries(components.get("projectile_count"),1,1,0))-1):0;
+        double rate=components.containsKey("crossbow_charge_time")?Math.max(0,1.25/Math.max(.05,evaluateEffectEntries(components.get("crossbow_charge_time"),1.25,1,0))-1):0;
+        result+=damage*arrows+damage*rate+arrows*rate+damage*arrows*rate;
+        return finitePositive(result);
+    }
+
+    /** Practical offense floor in extra baseline attacks, independent of the rarity budget.
+     * Arrow enchantments modify the native base-damage coefficient (2), before velocity,
+     * rather than an eight-HP melee hit. Velocity cancels in this relative comparison.
+     */
+    static double offense(List<Leveled> definitions,double baseDamage,boolean projectile,boolean crossbow) {
+        var components=components(definitions);
+        double damage=components.containsKey("damage")?evaluateEffectEntries(components.get("damage"),baseDamage,1,0)/baseDamage:1;
+        double arrows=projectile&&components.containsKey("projectile_count")?Math.max(1,Math.floor(evaluateEffectEntries(components.get("projectile_count"),1,1,0))):1;
+        double rate=crossbow&&components.containsKey("crossbow_charge_time")?1.25/Math.max(.05,evaluateEffectEntries(components.get("crossbow_charge_time"),1.25,1,0)):1;
+        return finitePositive(damage*arrows*rate-1);
+    }
+
+    private static Map<String,JsonArray> components(List<Leveled> definitions) {
         var components=new LinkedHashMap<String,JsonArray>();
         for(var definition:definitions){
             if(definition.level()<1||!definition.definition().has("effects"))continue;
@@ -28,14 +52,7 @@ final class NexusEnchantmentUtility {
                 else values.add(NexusJson.object("effect",value));
             }
         }
-        double result=0;
-        for(var entry:components.entrySet())result+=scoreComponent(entry.getKey(),entry.getValue(),1,0);
-        // Damage, extra arrows and shorter charge time increase one another's throughput.
-        double damage=components.containsKey("damage")?Math.max(0,evaluateEffectEntries(components.get("damage"),8,1,0)/8-1):0;
-        double arrows=components.containsKey("projectile_count")?Math.max(0,Math.floor(evaluateEffectEntries(components.get("projectile_count"),1,1,0))-1):0;
-        double rate=components.containsKey("crossbow_charge_time")?Math.max(0,1.25/Math.max(.05,evaluateEffectEntries(components.get("crossbow_charge_time"),1.25,1,0))-1):0;
-        result+=damage*arrows+damage*rate+arrows*rate+damage*arrows*rate;
-        return finitePositive(result);
+        return components;
     }
 
     private static JsonElement atLevel(JsonElement e,int level,int depth){

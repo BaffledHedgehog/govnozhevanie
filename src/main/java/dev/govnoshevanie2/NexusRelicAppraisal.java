@@ -8,11 +8,14 @@ import static dev.govnoshevanie2.NexusAbility.*;
 public final class NexusRelicAppraisal {
     private NexusRelicAppraisal() {}
     public static double quality(ItemStack stack,double otherUtility) {
+        return quality(stack,otherUtility,0);
+    }
+    static double quality(ItemStack stack,double otherUtility,double nativeOffense) {
         double base=NexusArtifactQuality.qualityFromUtility(finite(otherUtility));
         var ability=stack.get(Content.NEXUS_ABILITY);
-        if(ability==null||!NexusAbilityTriggers.compatible(ability.trigger(),stack))return base;
+        if(ability==null||!NexusAbilityTriggers.compatible(ability.trigger(),stack))return Math.max(base,finite(nativeOffense));
         double chance=ability.conditions().chance()*NexusAbilityMetrics.availability(ability);
-        if(chance<=0)return base;
+        if(chance<=0)return Math.max(base,finite(nativeOffense));
         double opportunity=opportunity(ability.trigger());
         double period=opportunity*(Math.max(0,Math.ceil(ability.cooldownTicks()/opportunity)-1)+1/chance);
         var safe=new ArrayList<Effect>();var peaks=new HashMap<String,Double>();double risk=0;
@@ -47,7 +50,7 @@ public final class NexusRelicAppraisal {
         double ordinary=Math.max(0,signed);
         double peak=0;for(double value:peaks.values())peak=finite(peak+value);
         double negativePenalty=signed<0?Math.sqrt(-signed):0;
-        double result=finite(base+Math.max(NexusArtifactQuality.qualityFromUtility(finite(ordinary)),peak))/(1+risk+negativePenalty);
+        double result=Math.max(finite(nativeOffense),finite(base+Math.max(NexusArtifactQuality.qualityFromUtility(finite(ordinary)),peak)))/(1+risk+negativePenalty);
         return risk>0?Math.max(.1,result):result;
     }
     public record Calibration(double scale,double floorQuality) {}

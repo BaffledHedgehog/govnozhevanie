@@ -12,6 +12,7 @@ import static dev.govnoshevanie2.NexusAbility.*;
 /** Dispatch with per-program cooldowns and cooperative large requests; native interactions retain ownership. */
 public final class NexusAbilityRuntime {
     private static final ThreadLocal<Boolean> ACTIVE=ThreadLocal.withInitial(()->false);
+    private static final ThreadLocal<Set<LivingEntity>> EFFECT_GUARD=ThreadLocal.withInitial(()->Collections.newSetFromMap(new IdentityHashMap<>()));
     private static final Map<LivingEntity,Budget> BUDGETS=new WeakHashMap<>();
     private static final class Budget {
 
@@ -49,17 +50,79 @@ public final class NexusAbilityRuntime {
         }finally{ACTIVE.remove();}
     }
     private static void dispatch(String event,LivingEntity actor,Entity direct,Vec3 point,ItemStack stack,NexusAbility ability,double amount,Budget budget,long now){
-        if(ability==null||!ability.trigger().equals(event)||budget.cooldowns.getOrDefault(ability,0L)>now)return;
-        if(!stack.isEmpty()&&!NexusAbilityTriggers.compatible(event,stack))return;
+        activate(event,actor,direct,point,stack,ability,amount,budget,now,false);
+    }
+    private static boolean activate(String event,LivingEntity actor,Entity direct,Vec3 point,ItemStack stack,NexusAbility ability,double amount,Budget budget,long now,boolean incoming){
+        if(ability==null||!ability.trigger().equals(event)||budget.cooldowns.getOrDefault(ability,0L)>now)return false;
+        if(!stack.isEmpty()&&!NexusAbilityTriggers.compatible(event,stack))return false;
+        // An empty cleansing timer must not consume the next real protection proc.
+        if(!incoming&&event.startsWith("tick")&&idleSelfCures(ability,actor))return false;
         var c=ability.conditions();double health=actor.getHealth()/Math.max(.001,actor.getMaxHealth());
-        if(health<c.minHealth()||health>c.maxHealth()||amount<c.minAmount())return;
+        if(health<c.minHealth()||health>c.maxHealth()||amount<c.minAmount())return false;
         boolean flag=switch(c.flag()){case ANY->true;case SNEAKING->actor.isShiftKeyDown();case WET->actor.isInWater();case BURNING->actor.isOnFire();case AIRBORNE->!actor.onGround();};
-        if(!flag||actor.getRandom().nextDouble()>=c.chance())return;
+        if(!flag||actor.getRandom().nextDouble()>=c.chance())return false;
         int duration=actor instanceof ServerPlayer player?ArtifactAbilityPassives.spend(player,ability,ability.cooldownTicks()):ability.cooldownTicks();
         budget.cooldowns.put(ability,now+duration);
         var iterator=ability.effects().iterator();
         if(ability.effects().size()<=8)while(iterator.hasNext())execute(iterator.next(),actor,direct,point,stack);
         else NexusAbilityJobs.submit((ServerLevel)actor.level(),()->{if(!iterator.hasNext())return true;execute(iterator.next(),actor,direct,point,stack);return !iterator.hasNext();});
+        return true;
+    }
+    private static boolean selfCure(Effect effect){return effect.target().mode()==Target.SELF
+            &&(effect.action().kind()==Kind.CLEAR_EFFECT||effect.action().kind()==Kind.CLEAR_ALL_EFFECTS);}
+    private static boolean idleSelfCures(NexusAbility ability,LivingEntity actor){
+        if(ability.effects().isEmpty())return false;
+        for(var effect:ability.effects()){
+            if(!selfCure(effect))return false;
+            if(effect.action().kind()==Kind.CLEAR_ALL_EFFECTS){if(!actor.getActiveEffects().isEmpty())return false;}
+            else if(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(effect.action().registryId()).map(actor::hasEffect).orElse(false))return false;
+        }
+        return true;
+    }
+    /** Passive self-cleanses run on effect insertion/update, including instantaneous effects.
+     * The original trigger state, roll and shared cooldown still govern the proc. */
+    public static boolean cancelIncomingEffect(LivingEntity actor,net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> incoming){
+        if(actor.isRemoved()||!(actor.level() instanceof ServerLevel level)||!hasPassiveCure(actor))return false;
+        var guard=EFFECT_GUARD.get();if(!guard.add(actor))return false;
+        boolean previous=ACTIVE.get();ACTIVE.set(true);
+        try{
+            long now=level.getGameTime();
+            var seen=Collections.newSetFromMap(new IdentityHashMap<ItemStack,Boolean>());
+            for(var slot:EquipmentSlot.values()){
+                var stack=actor.getItemBySlot(slot);var ability=stack.get(Content.NEXUS_ABILITY);
+                if(ability!=null&&ability.trigger().equals("tick_held")&&slot!=EquipmentSlot.MAINHAND&&slot!=EquipmentSlot.OFFHAND)continue;
+                if(seen.add(stack)&&incomingProgram(actor,stack,ability,incoming,now))return true;
+            }
+            if(actor instanceof ServerPlayer player)for(int i=0;i<player.getInventory().getContainerSize();i++){
+                var stack=player.getInventory().getItem(i);var ability=stack.get(Content.NEXUS_ABILITY);
+                if(ability!=null&&ability.trigger().equals("tick_inventory")&&seen.add(stack)&&incomingProgram(actor,stack,ability,incoming,now))return true;
+            }
+            for(var ability:NexusMobAbilities.abilities(actor))if(incomingProgram(actor,ItemStack.EMPTY,ability,incoming,now))return true;
+            return false;
+        }finally{if(previous)ACTIVE.set(true);else ACTIVE.remove();guard.remove(actor);if(guard.isEmpty())EFFECT_GUARD.remove();}
+    }
+    private static boolean passiveCure(NexusAbility ability){
+        if(ability==null||!ability.trigger().startsWith("tick"))return false;
+        for(var effect:ability.effects())if(selfCure(effect))return true;
+        return false;
+    }
+    private static boolean hasPassiveCure(LivingEntity actor){
+        for(var slot:EquipmentSlot.values())if(passiveCure(actor.getItemBySlot(slot).get(Content.NEXUS_ABILITY)))return true;
+        if(actor instanceof ServerPlayer player)for(int i=0;i<player.getInventory().getContainerSize();i++){
+            var ability=player.getInventory().getItem(i).get(Content.NEXUS_ABILITY);
+            if(ability!=null&&ability.trigger().equals("tick_inventory")&&passiveCure(ability))return true;
+        }
+        for(var ability:NexusMobAbilities.abilities(actor))if(passiveCure(ability))return true;
+        return false;
+    }
+    private static boolean incomingProgram(LivingEntity actor,ItemStack stack,NexusAbility ability,net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> incoming,long now){
+        if(ability==null||!NexusAbilityTriggers.periodicActive(actor,ability.trigger()))return false;
+        var id=net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(incoming.value());
+        for(var effect:ability.effects())if(selfCure(effect)&&(effect.action().kind()==Kind.CLEAR_ALL_EFFECTS||effect.action().registryId().equals(id))){
+            var budget=BUDGETS.computeIfAbsent(actor,ignored->new Budget());budget.cooldowns.values().removeIf(until->until<=now);
+            return activate(ability.trigger(),actor,null,actor.position(),stack,ability,0,budget,now,true);
+        }
+        return false;
     }
     static void guarded(Runnable action){boolean old=ACTIVE.get();ACTIVE.set(true);try{action.run();}finally{if(old)ACTIVE.set(true);else ACTIVE.remove();}}
     private static void execute(Effect effect,LivingEntity actor,Entity direct,Vec3 point,ItemStack stack){
@@ -76,6 +139,9 @@ public final class NexusAbilityRuntime {
         budget.cooldowns.replaceAll((key,until)->Math.max(now,until-ticks));
     }
     private static void executeScaled(Effect effect,LivingEntity actor,Entity direct,Vec3 point,ItemStack stack){
+        // A self-cleanse has no remote spatial target. Saved positional modifiers
+        // must not prevent removing an old effect when that remote chunk is absent.
+        if(selfCure(effect)){NexusAbilityEffects.apply(effect.action(),actor,actor,actor.position(),stack);return;}
         if(effect.position().mode()==Position.AIM&&effect.position().range()>32){NexusAbilityJobs.aim(actor,effect.position().range(),at->deliver(effect,actor,direct,offset(effect.position(),actor,at),stack));return;}
         if(effect.position().mode()==Position.NEAREST&&effect.position().range()>32){NexusAbilityJobs.targets(actor,new TargetSpec(Target.NEAREST,Filter.LIVING),direct,actor.position(),effect.position().range(),entity->deliver(effect,actor,direct,offset(effect.position(),actor,entity.position()),stack),()->deliver(effect,actor,direct,offset(effect.position(),actor,actor.position()),stack));return;}
         Vec3 at=position(effect.position(),actor,direct,point);

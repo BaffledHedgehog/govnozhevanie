@@ -9,7 +9,7 @@
     "generated_modifiers": 9997,
     "native_loot_rolls": 9737,
     "native_nbt_codec_roundtrips": 20000,
-    "practical_above_budget_due_to_native_floors": 15343,
+    "practical_above_budget_due_to_native_floors": 15506,
     "relics": 20000,
     "with_generated_attribute": 9997,
     "without_generated_attribute": 10003
@@ -473,11 +473,12 @@
       "VELOCITY": 605
     },
     "practical_quality": {
-      "0to1": 5053,
-      "10to40": 2,
-      "1to2": 9009,
-      "2to5": 5831,
-      "5to10": 105
+      "0to1": 4853,
+      "10to40": 119,
+      "1to2": 8741,
+      "2to5": 5954,
+      "40plus": 108,
+      "5to10": 225
     },
     "sampled_budget": {
       "0to1": 13320,
@@ -713,6 +714,7 @@
   },
   "failures": [],
   "checks": [
+    "pinned saved depth8 crossbow: oldquality=1.593188426194495, practical=6.95730287575433; exact III native definition and ability retained; weaker/stronger monotonic, uncapped, unsupported log zero, stored book meaningful; melee books use8 and cannot multiply unrelated crossbow charge",
     "temporary bow attribute: ATTR_ADD0.10 for40 ticks works without a bag; native arrow health damage10 ->11; exact transient modifier removed",
     "practical appraisal: saved rune=11.176185108436936, native Speed339=44.07; low-budget calibration preserves chance/conditions and removes extreme power; owner-lightning risk and unbounded-strength counterexamples; original50/10/2 rarity weights retained",
     "relic policy: excludes lava/cobweb armor and compound restrictive conditions; duration x15 minimum10s, range minimum12 and active radius6; nonzero integer/saturation calibration floors; 4096 seeded production programs preserve semantics",
@@ -1122,6 +1124,6 @@
     }
   ],
   "coverage_limit": "Bulk checks validate data/compatibility and real native attribute application. Conditional effects may legitimately await targets/events; arbitrary sampled destructive actions are not executed. Separate nexus-rewards suite covers all200 active definitions and bounded native payload/delivery paths.",
-  "tested_mod_sha256": "a08c3264b9b9cc0ad37531b81e42a0256668c50946f1e0d3d6f2c1bafd6b70ab",
+  "tested_mod_sha256": "99824b764482a16369f0a6f2ace04d4af2ce9905b9e8b2a62da112ff72158030",
   "world_and_ledger_saved": true
 }

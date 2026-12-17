@@ -37,7 +37,16 @@ public final class NexusEnchantmentMetricChecks {
         var growing=definition("damage",entries(NexusJson.object("type","minecraft:add","value",NexusJson.object("type","minecraft:linear","base",1,"per_level_above_first",2))));
         equal(NexusEnchantmentUtility.score(growing,3),1.25,"level curves before combining");
         double rapid=score(tick(20)),slow=score(tick(200));require(rapid>slow,"periodic tick cadence ignored");
-        checks.add("native enchantment metrics: 23 reference/cap/operation/order/cadence/synergy cases");
+        var nativeDamage=List.of(new NexusEnchantmentUtility.Leveled(damage,1));
+        equal(NexusEnchantmentUtility.offense(nativeDamage,2,true,true),2,"native arrow coefficient2 practical baseline");
+        equal(NexusEnchantmentUtility.offense(nativeDamage,8,false,false),.5,"native melee8 practical baseline");
+        var charge=new NexusEnchantmentUtility.Leveled(definition("crossbow_charge_time",effect("multiply","factor",.5)),1);
+        var volley=List.of(nativeDamage.getFirst(),new NexusEnchantmentUtility.Leveled(arrows,1),charge);
+        equal(NexusEnchantmentUtility.offense(volley,2,true,true),11,"native offense damage/volley/charge product");
+        equal(NexusEnchantmentUtility.offense(volley,2,true,false),5,"crossbow charge cannot improve bow offense");
+        equal(NexusEnchantmentUtility.offense(volley,8,false,false),.5,"projectile-only effects cannot improve melee offense");
+        equal(NexusEnchantmentUtility.offense(List.of(nativeDamage.getFirst(),new NexusEnchantmentUtility.Leveled(set,1)),2,true,true),3,"practical later SET replaces rather than adds damage");
+        checks.add("native enchantment metrics: reference/cap/operation/order/cadence/synergy cases plus projectile/melee practical baselines, multiplicative offense, carrier mechanics and SET composition");
     }
     private static JsonObject tick(int period){return definition("tick",NexusJson.array(NexusJson.object("effect",NexusJson.object("type","minecraft:apply_mob_effect","to_apply",NexusJson.array("minecraft:speed"),"min_duration",2,"max_duration",2,"min_amplifier",0,"max_amplifier",0),"requirements",NexusJson.object("type","minecraft:entity_properties","predicate",NexusJson.object("minecraft:periodic_tick",period)))));}
     private static JsonObject attribute(String id,double amount,String operation){return definition("attributes",NexusJson.array(NexusJson.object("id","govnoshevanie2:test","attribute","minecraft:"+id,"amount",amount,"operation",operation)));}

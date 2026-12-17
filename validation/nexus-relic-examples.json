@@ -2408,7 +2408,7 @@
       "rolls_until_first_relic": 1,
       "drop_index": 4,
       "carrier": "minecraft:crossbow",
-      "quality": 1.593188426194495,
+      "quality": 6.95730287575433,
       "utility": 5.507730805897053,
       "count": 1,
       "max_stack_size": 64,
@@ -2491,7 +2491,7 @@
             {
               "translate": "item.govnoshevanie2.nexus_artifact.quality",
               "with": [
-                "1.593"
+                "6.957"
               ],
               "color": "aqua",
               "italic": false
@@ -2499,7 +2499,7 @@
           ],
           "minecraft:custom_data": {
             "gv2_nexus_artifact": {
-              "quality": 1.593188426194495,
+              "quality": 6.95730287575433,
               "version": 2,
               "ability_power_scale": 1.0,
               "sampled_budget": 1.6231153364565043,
@@ -2542,7 +2542,7 @@
         {
           "translate": "item.govnoshevanie2.nexus_artifact.quality",
           "with": [
-            "1.593"
+            "6.957"
           ],
           "color": "aqua",
           "italic": false
@@ -3275,6 +3275,6 @@
       ]
     }
   ],
-  "tested_mod_sha256": "a08c3264b9b9cc0ad37531b81e42a0256668c50946f1e0d3d6f2c1bafd6b70ab",
+  "tested_mod_sha256": "486b65f2bcb62c9274ac295e3fd835000a71edeb2a8e73db4597fd14e1e65af8",
   "world_and_ledger_saved": true
 }
