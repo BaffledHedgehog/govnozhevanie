@@ -76,11 +76,16 @@ public final class NexusEcology {
     }
     public static boolean canSpawn(ServerLevel level,Identifier id,Vec3 at) {
         var state=state(level);
-        if(state.loaded.size()>=NexusEcologyRules.MAX_WORLD_MOBS||state.counts.getOrDefault(id,0)>=NexusEntitySpawnRules.cap(id.toString(),NexusEntitySpawning.isMob(level,id)))return false;
-        int nearby=0;
+        boolean mob=NexusEntitySpawning.isMob(level,id);
+        if(state.loaded.size()>=NexusEcologyRules.MAX_WORLD_MOBS||state.counts.getOrDefault(id,0)>=NexusEntitySpawnRules.cap(id.toString(),mob))return false;
+        int nearby=0,living=0,localLiving=0;
         var area=AABB.ofSize(at,144,144,144);
-        for(var entry:state.loaded.values())if(!entry.entity().isRemoved()&&entry.entity().getBoundingBox().intersects(area)&&++nearby>=NexusEcologyRules.MAX_LOCAL_MOBS)return false;
-        return true;
+        for(var entry:state.loaded.values())if(!entry.entity().isRemoved()){
+            boolean local=entry.entity().getBoundingBox().intersects(area);
+            if(local&&++nearby>=NexusEcologyRules.MAX_LOCAL_MOBS)return false;
+            if(entry.entity() instanceof Mob){living++;if(local)localLiving++;}
+        }
+        return !mob||living<NexusEcologyRules.MAX_WORLD_LIVING_MOBS&&localLiving<NexusEcologyRules.MAX_LOCAL_LIVING_MOBS;
     }
     /** Preserve factory custom IDs; native jockeys otherwise count as their real native species. */
     static Identifier identity(Entity entity) {
@@ -92,6 +97,9 @@ public final class NexusEcology {
         var graph=NexusEntitySpawning.graph(root);if(graph.isEmpty())return false;
         var state=state(level);
         if(state.loaded.size()+graph.size()>NexusEcologyRules.MAX_WORLD_MOBS)return false;
+        long living=state.loaded.values().stream().filter(e->!e.entity().isRemoved()&&e.entity() instanceof Mob).count();
+        long pendingLiving=graph.stream().filter(e->e instanceof Mob).count();
+        if(pendingLiving>0&&living+pendingLiving>NexusEcologyRules.MAX_WORLD_LIVING_MOBS)return false;
         var pending=new HashMap<Identifier,Integer>();
         for(var entity:graph){
             if(entity.isRemoved()||state.loaded.containsKey(entity.getUUID()))return false;
@@ -100,10 +108,11 @@ public final class NexusEcology {
             if(state.counts.getOrDefault(id,0)+count>NexusEntitySpawnRules.cap(id.toString(),entity instanceof Mob))return false;
         }
         for(var entity:graph){
-            int nearby=0;var area=AABB.ofSize(entity.position(),144,144,144);
-            for(var existing:state.loaded.values())if(!existing.entity().isRemoved()&&existing.entity().getBoundingBox().intersects(area))nearby++;
-            for(var candidate:graph)if(candidate.getBoundingBox().intersects(area))nearby++;
+            int nearby=0,localLiving=0;var area=AABB.ofSize(entity.position(),144,144,144);
+            for(var existing:state.loaded.values())if(!existing.entity().isRemoved()&&existing.entity().getBoundingBox().intersects(area)){nearby++;if(existing.entity() instanceof Mob)localLiving++;}
+            for(var candidate:graph)if(candidate.getBoundingBox().intersects(area)){nearby++;if(candidate instanceof Mob)localLiving++;}
             if(nearby>NexusEcologyRules.MAX_LOCAL_MOBS)return false;
+            if(pendingLiving>0&&localLiving>NexusEcologyRules.MAX_LOCAL_LIVING_MOBS)return false;
         }
         return true;
     }
@@ -123,22 +132,37 @@ public final class NexusEcology {
             pool.add(NexusSpecialMobs.slotId(1));if(NexusSpecialMobs.slotAvailable(profile,2))pool.add(NexusSpecialMobs.slotId(2));state.pool=List.copyOf(pool);
         }
         if(state.pool.isEmpty())return;
+        spawnRound(level,profile,players,state.pool);
+    }
+    /** Same bounded director used by the native fixture; one mob lane and one nonmob lane. */
+    static int spawnRound(ServerLevel level,NexusProfile profile,List<ServerPlayer> players,List<Identifier> pool) {
+        if(players.isEmpty())return 0;
+        var mobs=pool.stream().filter(id->NexusEntitySpawning.isMob(level,id)).toList();
+        var objects=pool.stream().filter(id->!NexusEntitySpawning.isMob(level,id)).toList();
         int spawned=0,start=Math.floorMod(level.getServer().getTickCount()/NexusEcologyRules.TICK_INTERVAL,players.size());
         for(int p=0;p<players.size()&&spawned<NexusEcologyRules.MAX_SPAWNS_PER_INTERVAL;p++){
             var player=players.get((start+p)%players.size());var random=level.getRandom();
-            var id=state.pool.get(random.nextInt(state.pool.size()));boolean mob=NexusEntitySpawning.isMob(level,id);
-            if(random.nextDouble()>=NexusEntitySpawnRules.chance(id.toString(),mob))continue;
+            for(var lane:List.of(objects,mobs)) {
+            if(lane.isEmpty()||spawned>=NexusEcologyRules.MAX_SPAWNS_PER_INTERVAL)continue;
+            // Rarity is a relative selection weight, applied exactly once. A selected object
+            // receives real placement attempts instead of a second very small chance gate.
+            double total=0;for(var id:lane)total+=NexusEntitySpawnRules.chance(id.toString(),NexusEntitySpawning.isMob(level,id));
+            double pick=random.nextDouble()*total;var id=lane.getLast();
+            for(var candidate:lane){pick-=NexusEntitySpawnRules.chance(candidate.toString(),NexusEntitySpawning.isMob(level,candidate));if(pick<0){id=candidate;break;}}
+            boolean mob=NexusEntitySpawning.isMob(level,id);
             for(int attempt=0;attempt<NexusEcologyRules.POSITION_ATTEMPTS;attempt++){
                 double angle=random.nextDouble()*Math.PI*2,radius=(mob?24:0)+random.nextDouble()*(mob?12:36);
                 var at=new Vec3(player.getX()+Math.cos(angle)*radius,player.getY()+random.nextInt(-6,7),player.getZ()+Math.sin(angle)*radius);
                 if(!level.hasChunkAt(BlockPos.containing(at))||!canSpawn(level,id,at))continue;
                 if(mob&&players.stream().anyMatch(other->other.position().distanceToSqr(at)<24*24))continue;
                 var entity=NexusEntitySpawning.create(level,id,at,profile);
-                if(entity==null)break;
+                if(entity==null)continue;
                 if(!NexusEntitySpawning.addManaged(level,entity,id))continue;
                 spawned++;break;
             }
+            }
         }
+        return spawned;
     }
-    private static boolean eligible(ServerPlayer player){return player.isAlive()&&!player.isRemoved()&&!player.isSpectator()&&!player.isCreative();}
+    static boolean eligible(ServerPlayer player){return player.isAlive()&&!player.isRemoved()&&!player.isSpectator();}
 }

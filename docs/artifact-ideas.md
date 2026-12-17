@@ -1,6 +1,6 @@
 # Artifact stat proposals
 
-The current catalog has 134 stats. The additions below have runtime hooks; the validation report records the specific native paths exercised. Catalog coverage does not mean every item, mob AI or client movement combination was tested.
+The current catalog has 125 stats. The additions below have runtime hooks; the validation report records the specific native paths exercised. Catalog coverage does not mean every item, mob AI or client movement combination was tested.
 
 ## Accepted into the catalog
 
@@ -15,3 +15,7 @@ The elemental additions are melee and ranged bonuses for magic, void, fire, fall
 - Wall climbing and ledge grab were removed from the proposal and were never implemented.
 
 The earlier absorption-capacity, Silk Touch chance and Frost Walker stats no longer roll. Their legacy translation keys remain available.
+
+Item-specific artifact bonuses for Loyalty, Riptide, Channeling, Wind Burst,
+Density, Breach, Quick Charge, fishing luck and Lure no longer roll. Existing
+translation keys remain available. Relic and vanilla enchantments are unaffected.

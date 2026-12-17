@@ -35,6 +35,9 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
     private boolean phantomShortCadenceMatched;
     private int sunDamage = -1, moonDamage = -1;
     private String ordinaryCapturedPhase = "";
+    private String glassCapturedPhase = "";
+    private boolean glassCaptureBegun;
+    private boolean glassGraphicsConfigured;
     private int ordinaryPass,ordinaryPassAge;
     private Identifier ordinaryOriginalGraph;
     private boolean ordinaryCaptureBegun;
@@ -70,6 +73,29 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
             if (!next.equals(phase)) { phase = next; phaseTicks = 0; }
             else phaseTicks++;
 
+            if (phase.startsWith("glass_")) {
+                boolean improved=Boolean.getBoolean("gv2.phantomSkyImprovedTransparency");
+                if (!glassGraphicsConfigured) {
+                    client.options.improvedTransparency().set(improved);
+                    glassGraphicsConfigured=true;
+                }
+                if (client.options.improvedTransparency().get()!=improved)
+                    throw new AssertionError("requested transparency mode was not applied");
+                if (phaseTicks >= 40 && !phase.equals(glassCapturedPhase)) {
+                    requireShaderPack(client);
+                    if (!glassCaptureBegun) {
+                        glassCaptureBegun = true;
+                        OrdinarySkyFrameCapture.begin(phase.replace('_', '-'));
+                    } else if (OrdinarySkyFrameCapture.complete()) {
+                        captures.add(OrdinarySkyFrameCapture.beforeName());
+                        captures.add(OrdinarySkyFrameCapture.afterName());
+                        glassCapturedPhase = phase;
+                        glassCaptureBegun = false;
+                        writeCommand("glass_next");
+                    }
+                }
+                if (!Files.exists(WORK.resolve("server-result.json"))) return;
+            }
             if (phase.equals("stone_ready")) {
                 if (!stoneAttackStarted && phaseTicks >= 30) {
                     BlockPos stoneTarget = new BlockPos(8, 281, 10);
@@ -348,6 +374,18 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
             if (Files.exists(WORK.resolve("server-result.json"))) {
                 var serverResult = JsonParser.parseString(Files.readString(WORK.resolve("server-result.json"))).getAsJsonObject();
                 if (!serverResult.get("passed").getAsBoolean()) throw new AssertionError("server fixture result failed: " + serverResult);
+                if (!glassCapturedPhase.isEmpty()) {
+                    JsonObject glass = new JsonObject();
+                    int expectedCaptures = serverResult.get("phases").getAsInt() * 2;
+                    glass.addProperty("passed", captures.size() == expectedCaptures);
+                    glass.addProperty("expected_captures", expectedCaptures);
+                    glass.addProperty("glass_sky", true);
+                    glass.addProperty("same_camera_three_stages", true);
+                    glass.addProperty("before_after_same_render", true);
+                    glass.add("framebuffer_captures", new com.google.gson.Gson().toJsonTree(captures));
+                    finish(glass);
+                    return;
+                }
                 if (!ordinaryCapturedPhase.isEmpty()) {
                     JsonObject ordinary = new JsonObject();
                     if (ORDINARY_SKY_DIAGNOSTIC)

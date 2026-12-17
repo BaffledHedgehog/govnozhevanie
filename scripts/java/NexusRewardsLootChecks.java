@@ -107,8 +107,8 @@ final class NexusRewardsLootChecks {
                         continue;
                     }
                     require(NexusArtifacts.isArtifact(drop), "generated enchanted book lacks artifact marker");
-                    require(drop.getCount() == 1 && drop.getMaxStackSize() == 1,
-                            "artifact book must have count/max-stack one");
+                    require(drop.getCount() == 1 && drop.getMaxStackSize() == 64,
+                            "artifact book must have count/max-stack sixty-four");
                     if (!artifactStackLifecycleChecked) {
                         checkStackLifecycle(level, drop);
                         artifactStackLifecycleChecked = true;
@@ -139,27 +139,27 @@ final class NexusRewardsLootChecks {
         require(books >= 8 && resources >= 5000, "native rare/resource loot rolls were not observed: books=" + books);
         if (origin) {
             require(artifactStackLifecycleChecked, "no artifact book was available for stack lifecycle checks");
-            checks.add("actual Nexus: 128 vanilla zombie controls and 5000 own special-table rolls preserve original drops and unstackable artifact books across copy, split, template and save codec");
+            checks.add("actual Nexus: 128 vanilla zombie controls and 5000 own special-table rolls preserve original drops and stack64 relic books with one item per roll across copy, split, template and save codec");
         } else {
             checks.add("actual Overworld: 128 native zombie controls and 5000 foreign Nexus special-table rolls retain resources but cannot acquire origin enchantments");
         }
     }
 
     private static void checkStackLifecycle(ServerLevel level, ItemStack artifact) {
-        require(artifact.getMaxStackSize() == 1 && artifact.getCount() == 1,
-                "generated artifact was normalized to a stackable size");
+        require(artifact.getMaxStackSize() == 64 && artifact.getCount() == 1,
+                "generated relic must contain one item with max-stack sixty-four");
         ItemStack copy = artifact.copy();
-        require(copy.getMaxStackSize() == 1 && copy.getCount() == 1, "artifact copy lost max-stack one");
+        require(copy.getMaxStackSize() == 64 && copy.getCount() == 1, "artifact copy lost max-stack sixty-four");
         ItemStack split = copy.split(1);
-        require(split.getMaxStackSize() == 1 && split.getCount() == 1,
-                "artifact split lost max-stack one or its single count");
+        require(split.getMaxStackSize() == 64 && split.getCount() == 1,
+                "artifact split lost max-stack sixty-four or its single count");
         ItemStack fromTemplate = ItemStackTemplate.fromNonEmptyStack(artifact).create();
-        require(fromTemplate.getMaxStackSize() == 1 && fromTemplate.getCount() == 1,
-                "artifact ItemStackTemplate roundtrip lost max-stack one");
+        require(fromTemplate.getMaxStackSize() == 64 && fromTemplate.getCount() == 1,
+                "artifact ItemStackTemplate roundtrip lost max-stack sixty-four");
         var ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         ItemStack restored = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, artifact).getOrThrow()).getOrThrow();
-        require(restored.getMaxStackSize() == 1 && restored.getCount() == 1 && NexusArtifacts.isArtifact(restored),
-                "artifact save codec roundtrip lost single-stack metadata");
+        require(restored.getMaxStackSize() == 64 && restored.getCount() == 1 && NexusArtifacts.isArtifact(restored),
+                "relic save codec roundtrip lost stack64 metadata");
 
         ItemStack ordinaryBook = new ItemStack(Items.ENCHANTED_BOOK, 2);
         require(ordinaryBook.getMaxStackSize() == 64, "ordinary enchanted books lost vanilla stack size");

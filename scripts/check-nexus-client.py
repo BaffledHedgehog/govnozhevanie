@@ -9,6 +9,25 @@ if portal_diagnostic and (gallery or atlas_gallery):raise ValueError('portal dia
 visual_gallery=gallery or atlas_gallery
 WORLD='nexus-portal-diagnostic-world' if portal_diagnostic else 'nexus-atlas-visual-world' if atlas_gallery else 'nexus-terrain-visual-world' if gallery else 'nexus-visual-world'
 WORK=ROOT/('.tools/nexus-check/portal-diagnostic' if portal_diagnostic else '.tools/nexus-check/atlas-visual' if atlas_gallery else '.tools/nexus-check/terrain-visual' if gallery else '.tools/nexus-check/visual');WORK.mkdir(parents=True,exist_ok=True)
+report_prefix='nexus-portal-diagnostic-' if portal_diagnostic else 'nexus-atlas-client-' if atlas_gallery else 'nexus-terrain-client-' if gallery else 'nexus-client-'
+report_path=ROOT/'validation'/(report_prefix+('sodium' if '--sodium' in sys.argv else 'vanilla')+'.json')
+result={'passed':False,'tested_mod_sha256':None,'renderer':'sodium' if '--sodium' in sys.argv else 'vanilla',
+        'portal_diagnostic':portal_diagnostic,'world_and_ledger_saved':False,'error':'Verification has not completed'}
+def write_report():
+ report_path.parent.mkdir(parents=True,exist_ok=True)
+ temporary=report_path.with_name(report_path.name+'.tmp')
+ temporary.write_text(json.dumps(result,indent=2)+'\n',encoding='utf8');temporary.replace(report_path)
+def uncaught_failure(kind,error,traceback):
+ result.update(passed=False,error=kind.__name__+': '+str(error),world_and_ledger_saved=False)
+ try:write_report()
+ except Exception as reporting_error:print('Could not persist failed Nexus validation: '+str(reporting_error),file=sys.stderr)
+ sys.__excepthook__(kind,error,traceback)
+if '--compile-only' not in sys.argv:
+ sys.excepthook=uncaught_failure
+ # Invalidate an earlier PASS before fixture compilation or any process launch.
+ write_report()
+ result['tested_mod_sha256']=hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()
+ write_report()
 for name in ('phase.json','phase.tmp','command.txt','fail.txt','abort.txt','server-result.json','client-result.json'):(WORK/name).unlink(missing_ok=True)
 if portal_diagnostic:
  # Override only this fixture's generated pack. Start from the tested JAR, not
@@ -77,15 +96,17 @@ launch=launch.replace('args = [',"import sys\nsys.path.insert(0,str(project/'scr
 launch=launch.replace("'client-console.log'","'nexus-visual-client.log'").replace('subprocess.call(args, cwd=game, stdout=output, stderr=subprocess.STDOUT)','run_client(args, cwd=game, stdout=output, stderr=subprocess.STDOUT, timeout=360)')
 if portal_diagnostic:launch=launch.replace('timeout=360','timeout=90')
 launchpath=W/'launch_nexus_visual.py';launchpath.write_text(launch,encoding='utf8')
-main=S/'mods/govnoshevanie2-0.1.0.jar';old=main.read_bytes();server=None;log=W/'nexus-visual-server.log';tested=hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()
+main=S/'mods/govnoshevanie2-0.1.0.jar';old=main.read_bytes();server=None;client_runner=None;log=W/'nexus-visual-server.log';tested=hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()
+backup=W/'nexus-visual-original-mod.jar'
 disabled=['easyauth','lss','skinrestorer']
 for p in (S/'mods').glob('*.jar'):
  try:
   with zipfile.ZipFile(p) as z:mid=json.loads(z.read('fabric.mod.json'))['id']
   if 'fixture' in mid or 'probe' in mid:disabled.append(mid)
  except (KeyError,zipfile.BadZipFile):pass
-result={'passed':False,'tested_mod_sha256':tested,'renderer':'sodium' if '--sodium' in sys.argv else 'vanilla','portal_diagnostic':portal_diagnostic}
+result['tested_mod_sha256']=tested
 try:
+ backup.write_bytes(old)
  shutil.copyfile(ROOT/'build/libs/govnoshevanie2-0.1.0.jar',main)
  with log.open('w',encoding='utf8') as output:
   server=subprocess.Popen([str(J/'java.exe'),'-Xms256m','-Xmx2G','-XX:ActiveProcessorCount=2','-Dgv2.nexusWork='+str(WORK)]+(['-Dgv2.portalDiagnostic=true'] if portal_diagnostic else [])+['-Dfabric.addMods='+str(fixture),'-Dfabric.debug.disableModIds='+','.join(disabled),'-jar','fabric-server-launch.jar','--world',WORLD,'--port',str(port),'nogui'],cwd=S,stdin=subprocess.PIPE,stdout=output,stderr=subprocess.STDOUT,creationflags=0x4000)
@@ -99,6 +120,7 @@ try:
  client_runner=subprocess.Popen([sys.executable,str(launchpath),*renderer],cwd=W)
  deadline=time.monotonic()+370
  while client_runner.poll() is None:
+  if server.poll() is not None:raise RuntimeError('visual server exited during client verification: '+str(server.returncode))
   if time.monotonic()>deadline:raise TimeoutError('visual client deadline')
   current_log=log.read_text(encoding='utf8',errors='replace')
   if 'SEVERE: Nexus activation failed' in current_log:(WORK/'abort.txt').write_text('server rejected dimension compilation; inspect server log')
@@ -115,6 +137,7 @@ try:
   time.sleep(.1)
  client=json.loads((WORK/'client-result.json').read_text(encoding='utf8'));native=json.loads((WORK/'server-result.json').read_text(encoding='utf8'))
  result.update({'client':client,'server':native,'passed':client.get('passed') and native.get('passed')})
+ if result['passed']:result.pop('error',None)
  if portal_diagnostic:result['diagnostic']=json.loads((WORK/'portal-diagnostic-source.json').read_text(encoding='utf8'))
  for name in client.get('captures',[]):
   source=W/'game/screenshots'/name
@@ -127,14 +150,37 @@ try:
      result['passed']=False;result['render_error']='terrain capture contains no visible geometry: '+name
      raise AssertionError(result['render_error'])
  if not result['passed']:raise AssertionError(result)
+except BaseException as failure:
+ result.update(passed=False,error=type(failure).__name__+': '+str(failure),world_and_ledger_saved=False)
+ raise
 finally:
- if server is not None and server.poll() is None:server.communicate(b'stop\n',timeout=180)
- if server is not None and server.poll() is not None:
-  main.write_bytes(old)
-  result['world_and_ledger_saved']=server.returncode==0 and 'Successfully drained database queue' in log.read_text(encoding='utf8',errors='replace')
-  if 'Serialization errors:' in log.read_text(encoding='utf8',errors='replace'):
-   result['passed']=False;result['storage_error']='native player/entity serialization reported an error'
- report='nexus-portal-diagnostic-' if portal_diagnostic else 'nexus-atlas-client-' if atlas_gallery else 'nexus-terrain-client-' if gallery else 'nexus-client-'
- (ROOT/'validation'/(report+result['renderer']+'.json')).write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
+ try:
+  if client_runner is not None and client_runner.poll() is None:
+   try:
+    (WORK/'abort.txt').write_text('Nexus verification aborted; stop the private fixture client',encoding='utf8')
+    client_runner.wait(timeout=45)
+   except BaseException as client_cleanup:
+    result.update(passed=False,world_and_ledger_saved=False,
+                  client_cleanup_error=type(client_cleanup).__name__+': '+str(client_cleanup))
+    result.setdefault('error',result['client_cleanup_error'])
+  if server is not None and server.poll() is None:
+   try:server.communicate(b'stop\n',timeout=180)
+   except (subprocess.TimeoutExpired,BrokenPipeError,OSError) as stopping:
+    result.update(passed=False,error=result.get('error',type(stopping).__name__+': '+str(stopping)),
+                  shutdown_error=type(stopping).__name__+': '+str(stopping),world_and_ledger_saved=False,
+                  server_pid=server.pid,original_mod_backup=str(backup))
+  if server is None or server.poll() is not None:
+   main.write_bytes(old);backup.unlink(missing_ok=True);result['original_mod_restored']=True
+  if server is not None and server.poll() is not None:
+   saved_log=log.read_text(encoding='utf8',errors='replace')
+   result['clean_shutdown_observed']=server.returncode==0 and 'Successfully drained database queue' in saved_log
+   result['world_and_ledger_saved']=bool(result['passed'] and result['clean_shutdown_observed'])
+   if not result['clean_shutdown_observed']:result.update(passed=False,error=result.get('error','Server did not stop cleanly and drain Ledger'))
+   if 'Serialization errors:' in saved_log:
+    result.update(passed=False,world_and_ledger_saved=False,storage_error='native player/entity serialization reported an error')
+ except BaseException as cleanup:
+  result.update(passed=False,world_and_ledger_saved=False,cleanup_error=type(cleanup).__name__+': '+str(cleanup))
+  result.setdefault('error',result['cleanup_error'])
+ finally:write_report()
 if not result['passed']:raise AssertionError(result)
 print(json.dumps({'passed':result['passed'],'checks':len(result.get('server',{}).get('checks',[])),'renderer':result['renderer']}),flush=True)

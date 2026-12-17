@@ -3,6 +3,10 @@
   "package": "dev.govnoshevanie2.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "RelicTridentThrowMixin",
+    "RelicStackLimitMixin",
+    "RelicStackingMixin",
+    "ArtifactBagSelectionMixin",
     "NexusLongFirePersistenceMixin",
     "NexusCooldownOverflowMixin",
     "NexusFoodOverflowMixin",
@@ -416,6 +420,7 @@
     "ArtifactPassiveMixins$PhantomFortune",
     "ArtifactPassiveMixins$Mending",
     "ArtifactPassiveMixins$Armor",
+    "ArtifactCraftingPreviewMixin",
     "ArtifactRecipeBookMixins$Placement",
     "ArtifactRecipeBookMixins$Contents",
     "ArtifactRecipeBookMixins$Selection",

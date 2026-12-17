@@ -1,6 +1,10 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
 #include <govnoshevanie2:phantom_data.glsl>
+#include <govnoshevanie2:sky_compat.glsl>
+#ifdef GV2_SKY_COMPAT
+uniform sampler2D SkyOpaqueSampler;
+#endif
 
 uniform sampler2D SceneSampler;
 uniform sampler2D DepthSampler;
@@ -93,6 +97,12 @@ bool privateMarker(vec4 color, ivec2 pixel, ivec2 size, bool validRow) {
     if (validRow && outlineActive() && (inOutlineRow(pixel, size) || inOutlineDepthRow(pixel,size))) return true;
     if (environmentReady() && inEnvironmentRows(pixel, size)) return true;
     float depth = texelFetch(DepthSampler,pixel,0).r;
+    #ifdef GV2_SKY_COMPAT
+    vec4 opaqueSky = texelFetch(SkyOpaqueSampler,pixel,0);
+    int opaqueTag = redTag(opaqueSky);
+    if (color.a < 253.5/255.0 && alphaByte(opaqueSky) == 253
+            && opaqueTag >= CURRENT_SKY_RED && opaqueTag <= NIGHT_SKY_RED) return true;
+    #endif
     // The transparent glyph's blank border retains valid native sky samples,
     // even when zoom makes the glyph cover the entire screen row.
     if (bodyDepth(depth) && bodyContribution(depth) > 2.0/255.0) return true;
@@ -573,6 +583,22 @@ void main() {
         fragColor = vec4(nearbyWorldColor(pixel, depth, size, validRow), scene.a);
         return;
     }
+
+    #ifdef GV2_SKY_COMPAT
+    vec4 opaqueSky = texelFetch(SkyOpaqueSampler,pixel,0);
+    int opaqueTag = redTag(opaqueSky);
+    if (scene.a < 253.5/255.0 && alphaByte(opaqueSky) == 253
+            && opaqueTag >= CURRENT_SKY_RED && opaqueTag <= NIGHT_SKY_RED) {
+        vec3 sky = opaqueTag == END_SKY_RED ? nativeEndSkyCube(pixel,size)
+                : nativeSkyCube(opaqueTag == CURRENT_SKY_RED ? dayPhase >= 0.5 : opaqueTag == NIGHT_SKY_RED,
+                        pixel,size,dayPhase);
+        // The client saves opaque color and clears only its sky carriers before
+        // transparency. Native foreground RGB/coverage then compose over zero;
+        // the live native depth remains available to every other world effect.
+        fragColor = vec4(scene.rgb + (1.0-scene.a)*sky,1.0);
+        return;
+    }
+    #endif
 
     if (tag == END_SKY_RED && alphaByte(scene) == 253) {
         fragColor = vec4(nativeEndSkyCube(pixel,size),1.0);

@@ -11,6 +11,7 @@ import java.util.*;
 /** Crafted passive artifacts have their own marker, separate from historical relics. */
 public final class ArtifactItems {
     private static final String MARKER = "gv2_passive_artifact";
+    private static final int BALANCE_VERSION=2;
     private ArtifactItems() {}
     private static CompoundTag data(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER); }
     public static boolean isArtifact(ItemStack stack) {
@@ -73,6 +74,7 @@ public final class ArtifactItems {
     }
     public static Map<String,Double> bonuses(ItemStack stack) {
         if (!isArtifact(stack)) return Map.of();
+        rebalance(stack);
         var tag = plannedData(stack);
         int initial = Math.clamp(tag.getIntOr("substats", 2), 2, 4);
         int count = ArtifactProgression.substatCount(initial, level(stack));
@@ -94,6 +96,7 @@ public final class ArtifactItems {
         int count = 2 + random.nextInt(3);
         CompoundTag tag = new CompoundTag();
         tag.putInt("version", 1);
+        tag.putInt("balance_version",BALANCE_VERSION);
         tag.putLong("seed", seed);
         tag.putDouble("original", value);
         tag.putDouble("value", value);
@@ -108,6 +111,29 @@ public final class ArtifactItems {
         refresh(stack);
         return stack;
     }
+    /** Keep the deterministic roll sealed while the native result slot owns it. */
+    public static ItemStack craftingPreview(double value,long seed) {
+        ItemStack stack=create(value,seed);
+        hideCraftingPreview(stack);
+        return stack;
+    }
+    public static boolean isCraftingPreview(ItemStack stack) {
+        return isArtifact(stack)&&data(stack).getBooleanOr("crafting_preview",false);
+    }
+    public static void hideCraftingPreview(ItemStack stack) {
+        if(!isArtifact(stack))return;
+        CustomData.update(DataComponents.CUSTOM_DATA,stack,root->{
+            var tag=root.getCompoundOrEmpty(MARKER).copy();tag.putBoolean("crafting_preview",true);root.put(MARKER,tag);
+        });
+        refresh(stack);
+    }
+    public static void revealCrafted(ItemStack stack) {
+        if(!isCraftingPreview(stack))return;
+        CustomData.update(DataComponents.CUSTOM_DATA,stack,root->{
+            var tag=root.getCompoundOrEmpty(MARKER).copy();tag.remove("crafting_preview");root.put(MARKER,tag);
+        });
+        refresh(stack);
+    }
     public static ItemStack merge(ItemStack target, ItemStack donor) {
         if (!isArtifact(target) || !isArtifact(donor)) return ItemStack.EMPTY;
         double maximum = ArtifactProgression.maximum(original(target));
@@ -121,9 +147,22 @@ public final class ArtifactItems {
     }
     public static void refresh(ItemStack stack) {
         if (!isArtifact(stack)) return;
+        rebalance(stack);
         var tag = data(stack);
+        var tintRandom=new Random(tag.getLongOr("seed",0)^0x415254434F4C4F52L);
+        int color=(96+tintRandom.nextInt(160))<<16 | (96+tintRandom.nextInt(160))<<8 | 96+tintRandom.nextInt(160);
+        var model=stack.getOrDefault(DataComponents.CUSTOM_MODEL_DATA,net.minecraft.world.item.component.CustomModelData.EMPTY);
+        var colors=new ArrayList<>(model.colors());if(colors.isEmpty())colors.add(color);else colors.set(0,color);
+        stack.set(DataComponents.CUSTOM_MODEL_DATA,new net.minecraft.world.item.component.CustomModelData(model.floats(),model.flags(),model.strings(),colors));
         var lines = new ArrayList<Component>();
         lines.add(Content.description("artifact.value", number(value(stack)), number(ArtifactProgression.maximum(original(stack)))));
+        if(isCraftingPreview(stack)) {
+            stack.set(DataComponents.LORE,new ItemLore(lines));
+            stack.set(DataComponents.MAX_STACK_SIZE,12);
+            stack.remove(DataComponents.MAX_DAMAGE);
+            stack.remove(DataComponents.DAMAGE);
+            return;
+        }
         lines.add(Content.description("artifact.level", level(stack)));
         var bonuses = bonuses(stack);
         int count = substatCount(stack);
@@ -136,9 +175,23 @@ public final class ArtifactItems {
         }
         if (value(stack) < ArtifactProgression.maximum(original(stack)) && level(stack) < 20) lines.add(Content.description("artifact.progress", number(ArtifactProgression.threshold(original(stack), level(stack) + 1) - value(stack))));
         stack.set(DataComponents.LORE, new ItemLore(lines));
-        stack.set(DataComponents.MAX_STACK_SIZE, 1);
-        stack.set(DataComponents.MAX_DAMAGE, 1001);
-        stack.set(DataComponents.DAMAGE, 1000 - (int)Math.round(999 * ArtifactProgression.progress(original(stack), value(stack))));
+        stack.set(DataComponents.MAX_STACK_SIZE, 12);
+        stack.remove(DataComponents.MAX_DAMAGE);
+        stack.remove(DataComponents.DAMAGE);
+    }
+    /** Scale sealed rolls once, before any missing/retired rolls are planned at current strength. */
+    private static void rebalance(ItemStack stack) {
+        var saved=data(stack);
+        if(saved.getIntOr("balance_version",0)>=BALANCE_VERSION)return;
+        var balanced=saved.copy();
+        for(int i=0;i<=4;i++){
+            String id=saved.getStringOr("stat_"+i,"");double base=saved.getDoubleOr("base_"+i,-1);
+            if(ArtifactStats.find(id)==null||!Double.isFinite(base)||base<0)continue;
+            double scale=relative(saved,i)?5:ArtifactStats.flatScale(id);
+            balanced.putDouble("base_"+i,Math.min(Double.MAX_VALUE,base*scale));
+        }
+        balanced.putInt("balance_version",BALANCE_VERSION);
+        CustomData.update(DataComponents.CUSTOM_DATA,stack,root->root.put(MARKER,balanced));
     }
     private static boolean relative(CompoundTag tag,int index) {
         String id=tag.getStringOr("stat_"+index,"");

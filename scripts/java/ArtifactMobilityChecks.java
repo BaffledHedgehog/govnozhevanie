@@ -68,7 +68,7 @@ public final class ArtifactMobilityChecks {
         ItemStack stack = ArtifactItems.create(4, 2381);
         CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> {
             var tag = root.getCompoundOrEmpty("gv2_passive_artifact").copy();
-            tag.putInt("substats", 4);
+            tag.putInt("substats", 4);tag.putInt("balance_version",2);
             String[] ids = {"extra_jumps", "projectile_gravity_reduction", "projectile_drag_reduction", "max_health", "protection"};
             double[] values = {1, 1, 1, 0, 0};
             for (int i = 0; i < ids.length; i++) {

@@ -1,15 +1,43 @@
-# Optional Voxy client compatibility
+# Optional sky-block and Voxy client compatibility
 
-This client-only module adapts Voxy's distant terrain shader reads so the
-server resource pack can carry Nexus sky markers into the existing sky
-post-process. Vanilla and Sodium clients do not need this module. The main
-Govnoshevanie2 server mod does not depend on it, and clients do not need the
-server mod JAR installed.
+This client-only module adds transparent foreground support for day, night,
+current and End sky blocks on vanilla and Sodium renderers. It also adapts
+Voxy's distant terrain shader reads. Voxy is optional. The main server mod
+does not depend on this module, and clients do not install the server mod JAR.
+Without this module the resource pack retains its original sky rendering;
+its sky markers can still be altered by stained glass or other transparency.
+
+For native terrain, the module closes the opaque main render pass, copies its
+color once, and clears only the four existing sky color markers to zero
+RGB/alpha in a color-only fullscreen pass. It then resumes the same main
+color/depth attachments before transparency. The final sky pass reads the
+saved color to identify the sky type; native depth keeps its normal occlusion
+behavior. Foreground RGB and
+coverage compose natively, and the final pass adds sky color multiplied by
+remaining transmittance. This applies before both classic and improved
+transparency. The module supplies the extra sampler directly to the native
+post pipeline; clients without it use the original shader branch.
+
+The color copy uses one full-resolution texture (four bytes per pixel), reused
+between frames and released on resize/reload/renderer shutdown. World terrain
+shaders and native depth values retain their original behavior. No entities,
+block scans or additional chunk requests are involved. Real private-desktop
+clients checked all four sky kinds behind green stained glass: vanilla classic,
+Sodium classic and Sodium improved transparency. Each run captures the same
+camera with bare sky blocks, glass in front, and ordinary stone behind glass.
+The original unmodified-client negative control still reproduces the failure.
+The analysis subtracts the same-frame foreground and verifies one physically
+valid transmittance per pixel shared by RGB; glass decoration has variable
+alpha and therefore cannot be tested with one constant for the entire crop.
+
+Reports: [vanilla](../validation/phantom-sky-glass-all-compat-all-vanilla.json),
+[Sodium](../validation/phantom-sky-glass-sodium-all-compat-all-classic.json),
+[Sodium improved transparency](../validation/phantom-sky-glass-sodium-all-compat-all-improved.json).
 
 ## Supported client
 
 - Minecraft 26.3, Java 25, Fabric Loader 0.19.5 or newer.
-- Voxy 0.2.20-beta exactly. Its shader loader and patch anchors are private to
+- Optional Voxy 0.2.20-beta exactly. Its shader loader and patch anchors are private to
   that version; other Voxy versions are not claimed compatible.
 - Fabric API for Minecraft 26.3 (tested with `0.161.0+26.3`).
 - The default Voxy renderer with Sodium, also checked with enabled
@@ -30,7 +58,7 @@ shader anchors leave that pipeline on stock blend factors. Resource-pack reloads
 rebuild an active Voxy renderer when the adapter is present or has just been
 removed, so shader reads use the newly active pack.
 
-The bridge maps the server's day, night, End and current-sky texture markers to
+The Voxy bridge maps the server's day, night, End and current-sky texture markers to
 the existing scene sentinels. It preserves those sentinels through Voxy's SSAO
 and fog/fade stages, while ordinary pixels retain the native blend behavior.
 The SSAO path treats a full sentinel as non-occluding and preserves its color
@@ -67,8 +95,8 @@ the failing case. The tests preserve the biome list's indexed positions.
 
 Reports: [client captures](../validation/voxy-sky-client.json),
 [blend readback](../validation/voxy-blending.json). The tested artifact is
-`voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.0.jar`; install it only in
-the client `mods` folder of players using this Voxy version. The server must
+`voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.0.jar`; install it in
+the client `mods` folder. Voxy users must use the version above. The server must
 also use the updated resource pack containing the adapter include.
 
 Crash diagnosis and installed artifact: [crash report](../validation/voxy-client-crash.json).

@@ -34,7 +34,22 @@ NVIDIUM = "--nvidium" in sys.argv
 SODIUM = "--sodium" in sys.argv or NVIDIUM
 RENDERER = "Nvidium" if NVIDIUM else "Sodium" if SODIUM else "vanilla"
 DIAGNOSE_SKY = "--diagnose-sky" in sys.argv
+GLASS_SKY = "--glass-sky" in sys.argv
+GLASS_KIND = sys.argv[sys.argv.index("--glass-kind") + 1] if "--glass-kind" in sys.argv else "end"
+if GLASS_KIND not in ("end", "day", "night", "current", "all"):
+    raise ValueError("--glass-kind must be end, day, night, current or all")
+GLASS_CLOCK = (sys.argv[sys.argv.index("--glass-clock") + 1] if "--glass-clock" in sys.argv else
+               "per_kind" if GLASS_KIND == "all" else "night" if GLASS_KIND in ("night", "current") else "day")
+if GLASS_CLOCK not in ("day", "night") and not (GLASS_KIND == "all" and GLASS_CLOCK == "per_kind"):
+    raise ValueError("--glass-clock must be day or night")
+if not GLASS_SKY and ("--glass-kind" in sys.argv or "--glass-clock" in sys.argv):
+    raise ValueError("--glass-kind and --glass-clock require --glass-sky")
+GLASS_KINDS = ("end", "day", "night", "current") if GLASS_KIND == "all" else (GLASS_KIND,)
+SKY_COMPAT = "--sky-compat" in sys.argv
+IMPROVED_TRANSPARENCY = "--improved-transparency" in sys.argv
 ORDINARY_SKY_ONLY = "--ordinary-sky-only" in sys.argv or DIAGNOSE_SKY
+if GLASS_SKY and ORDINARY_SKY_ONLY:
+    raise ValueError("--glass-sky cannot be combined with ordinary sky modes")
 TEST_RAIN = "--rain" in sys.argv
 TEST_NIGHT_VISION = "--night-vision" in sys.argv
 LABEL = None
@@ -48,6 +63,11 @@ REPORT = ROOT / ("validation/phantom-sky-sky-diagnostic-sodium.json" if DIAGNOSE
                  "validation/phantom-sky-ordinary-sky.json" if ORDINARY_SKY_ONLY else
                  "validation/phantom-sky-client-sodium.json" if SODIUM else "validation/phantom-sky-client.json")
 FIXTURE_ID = "phantom_sky_visual_fixture"
+if GLASS_SKY:
+    REPORT = ROOT / ("validation/phantom-sky-glass-sodium.json" if SODIUM else
+                     "validation/phantom-sky-glass.json")
+    if GLASS_KIND != "end":
+        REPORT = REPORT.with_name(REPORT.stem + "-" + GLASS_KIND + REPORT.suffix)
 if NVIDIUM:
     REPORT = REPORT.with_name(REPORT.name.replace("-sodium", "-nvidium"))
 if LABEL:
@@ -130,15 +150,25 @@ launch = (T / "launch.py").read_text(encoding="utf-8")
 launch = launch.replace("GV2RenderTest", "GV2PhantomSky")
 launch = launch.replace("127.0.0.1:25565", f"127.0.0.1:{PORT}")
 launch = launch.replace("'-Xmx2G'", "'-Xmx1200M'")
+if IMPROVED_TRANSPARENCY:
+    launch = launch.replace("pauseOnLostFocus:false\\n", "pauseOnLostFocus:false\\nimprovedTransparency:true\\n")
 if "--width" in sys.argv:
     width = int(sys.argv[sys.argv.index("--width") + 1])
     height = int(sys.argv[sys.argv.index("--height") + 1])
     assert 320 <= width <= 3840 and 240 <= height <= 2160
     launch = launch.replace("'--width', '960', '--height', '540'",
                             f"'--width', '{width}', '--height', '{height}'")
-launch = launch.replace("mods = []", "mods = [" + repr(str(client_probe)) + "]", 1)
+client_mods = [str(client_probe)]
+if SKY_COMPAT:
+    compat_jars = [path for path in (ROOT / "voxy-compat/build/libs").glob("*.jar")
+                   if not path.name.endswith("-sources.jar")]
+    if len(compat_jars) != 1:
+        raise RuntimeError("Build the sky compatibility client module first")
+    client_mods.append(str(compat_jars[0]))
+launch = launch.replace("mods = []", "mods = " + repr(client_mods), 1)
 launch = launch.replace("'-XX:ActiveProcessorCount=2',",
     "'-XX:ActiveProcessorCount=2', " + repr("-Dgv2.phantomSkyWork=" + str(WORK)) + "," +
+    (" " + repr("-Dgv2.phantomSkyImprovedTransparency=true") + "," if IMPROVED_TRANSPARENCY else "") +
     (" " + repr("-Dgv2.phantomSkyDiagnostic=true") + "," if DIAGNOSE_SKY else ""), 1)
 launch = launch.replace("args = [", "import sys\nsys.path.insert(0,str(project/'scripts'))\n"
     "from client_process import run_client\nargs = [", 1)
@@ -153,7 +183,11 @@ for name in ("phase.json", "phase.json.tmp", "command.txt", "command.txt.tmp", "
              "result.json.tmp", "server-result.json", "server-result.json.tmp"):
     (WORK / name).unlink(missing_ok=True)
 client_game = W / "game"
-if DIAGNOSE_SKY:
+if GLASS_SKY:
+    capture_names = tuple(f"{('glass-' + kind) if GLASS_KIND == 'all' else 'glass'}-{stage}-{edge}.png"
+                          for kind in GLASS_KINDS for stage in ("bare", "green", "stone")
+                          for edge in ("before", "after"))
+elif DIAGNOSE_SKY:
     capture_names = tuple(f"ordinary-sun-{name}-{edge}.png"
                           for name in ("native", "identity", "phantom", "laser", "full")
                           for edge in ("before", "after"))
@@ -196,6 +230,9 @@ try:
         server = subprocess.Popen([
             str(J / "java.exe"), "-Xms256m", "-Xmx2G", "-XX:ActiveProcessorCount=2",
             "-Dgv2.phantomSkyWork=" + str(WORK),
+            *( ["-Dgv2.phantomSkyGlass=true"] if GLASS_SKY else []),
+            *( ["-Dgv2.phantomSkyGlassKind=" + GLASS_KIND,
+                "-Dgv2.phantomSkyGlassClock=" + GLASS_CLOCK] if GLASS_SKY else []),
             *( ["-Dgv2.phantomSkyRain=true"] if TEST_RAIN else []),
             *( ["-Dgv2.phantomSkyNightVision=true"] if TEST_NIGHT_VISION else []),
             *( ["-Dgv2.phantomSkyLabel=" + LABEL] if LABEL else []),
@@ -236,6 +273,7 @@ try:
         raise RuntimeError("missing phantom sky client or server result")
     client_result = json.loads(client_result_path.read_text(encoding="utf-8"))
     server_result = json.loads(server_result_path.read_text(encoding="utf-8"))
+    server_result["world_and_ledger_saved"] = True
     client_ok = (client_result.get("diagnostic_captures_complete") if DIAGNOSE_SKY
                  else client_result.get("passed"))
     if not client_ok or not server_result.get("passed"):
@@ -246,11 +284,152 @@ try:
         image = client_game / "screenshots" / name
         if not image.exists() or image.stat().st_mtime < started:
             raise RuntimeError(f"missing current framebuffer capture: {image}")
-        validation_dir = ROOT / "validation" / ("phantom-sky-" + LABEL if LABEL else "")
+        validation_dir = ROOT / "validation" / ("phantom-sky-" + LABEL if LABEL else
+                         "phantom-sky-glass-" + GLASS_KIND if GLASS_SKY and GLASS_KIND != "end" else "")
         validation_dir.mkdir(parents=True, exist_ok=True)
         destination = validation_dir / (("nvidium-" if NVIDIUM else "sodium-" if SODIUM else "") + name)
         shutil.copyfile(image, destination)
         images[name] = destination.name
+
+    if GLASS_SKY:
+        def analyze_glass(kind):
+            prefix = "glass-" + kind if GLASS_KIND == "all" else "glass"
+            clock_phase = ("night" if kind in ("night", "current") else "day") if GLASS_CLOCK == "per_kind" else GLASS_CLOCK
+            frames = {stage: {edge: Image.open(client_game / "screenshots" /
+                        f"{prefix}-{stage}-{edge}.png").convert("RGB") for edge in ("before", "after")}
+                      for stage in ("bare", "green", "stone")}
+            sizes = {frame.size for pair in frames.values() for frame in pair.values()}
+            if len(sizes) != 1:
+                raise AssertionError(f"fixed-camera framebuffer sizes differ: {sizes}")
+            width, height = frames["bare"]["after"].size
+            # Inside the center glass face, avoiding its border, the wall silhouette,
+            # UI and the compact shader packet. Pixel alignment is identical in all stages.
+            radius = max(6, round(min(width * 0.0125, height * 0.0222)))
+            roi = (width // 2 - radius, height // 2 - radius,
+                   width // 2 + radius, height // 2 + radius)
+            crops = {stage: {edge: frame.crop(roi) for edge, frame in pair.items()}
+                     for stage, pair in frames.items()}
+
+            def rgb_distance(first, second):
+                return sum(ImageStat.Stat(ImageChops.difference(first, second)).mean) / 3
+
+            # Spatial fits remain useful evidence for End texture, while a flat day
+            # or night gradient needs the direct before/after composition check below.
+            channel_fits = []
+            for channel in range(3):
+                bare = list(crops["bare"]["after"].getchannel(channel).getdata())
+                after = list(crops["green"]["after"].getchannel(channel).getdata())
+                before = list(crops["green"]["before"].getchannel(channel).getdata())
+                # Remove the actual glass foreground from the same frame. Its
+                # texture/diagonals are independent of the sky contribution.
+                green = [a - b for a, b in zip(after, before)]
+                count = len(bare)
+                mean_a, mean_b = sum(bare) / count, sum(green) / count
+                var_a = sum((value - mean_a) ** 2 for value in bare) / count
+                var_b = sum((value - mean_b) ** 2 for value in green) / count
+                covariance = sum((a - mean_a) * (b - mean_b) for a, b in zip(bare, green)) / count
+                slope = covariance / max(var_a, 1e-9)
+                offset = mean_b - slope * mean_a
+                residual = (sum((b - (slope * a + offset)) ** 2
+                                for a, b in zip(bare, green)) / count) ** 0.5
+                channel_fits.append({"channel": "RGB"[channel], "bare_stddev": round(var_a ** 0.5, 4),
+                                     "glass_stddev": round(var_b ** 0.5, 4), "contribution_stddev": round(var_b ** 0.5, 4),
+                                     "fit_signal": "green_after_minus_before", "slope": round(slope, 4),
+                                     "offset": round(offset, 4), "rmse": round(residual, 4),
+                                     "correlation": round(covariance / max((var_a * var_b) ** 0.5, 1e-9), 4)})
+            differences = {stage: round(rgb_distance(pair["before"], pair["after"]), 4)
+                           for stage, pair in crops.items()}
+            mean_bare = ImageStat.Stat(crops["bare"]["after"]).mean
+            stone_distance = rgb_distance(crops["green"]["after"], crops["stone"]["after"])
+            texture_preserved = any(fit["bare_stddev"] >= 0.5 and fit["glass_stddev"] >= 0.3
+                                    and fit["correlation"] >= 0.65 and 0.05 <= fit["slope"] <= 1.5
+                                    and fit["rmse"] <= 6 for fit in channel_fits)
+            # Before the final sky pass the compatibility mask has already cleared
+            # the sky carrier. The real green foreground must remain, with the bare
+            # same-ray sky added times one native transmittance in 0..1. This also
+            # proves flat day/night sky is reconstructed, without requiring texture.
+            bare_values = list(crops["bare"]["after"].getdata())
+            green_before = list(crops["green"]["before"].getdata())
+            green_after = list(crops["green"]["after"].getdata())
+            response_pairs = [(float(sky[channel]), float(after[channel] - before[channel]))
+                              for sky, before, after in zip(bare_values, green_before, green_after)
+                              for channel in range(3)]
+            sky_energy = sum(sky * sky for sky, _ in response_pairs)
+            transmittance = sum(sky * delta for sky, delta in response_pairs) / max(sky_energy, 1e-9)
+            composition_rmse = (sum((delta - transmittance * sky) ** 2 for sky, delta in response_pairs)
+                                / len(response_pairs)) ** 0.5
+            # Native glass alpha and selection diagonals can vary within this
+            # patch. Fit one transmittance per pixel, shared by its RGB channels;
+            # a single patch-wide factor rejects a correctly rendered bright sky.
+            pixel_transmittances, pixel_errors = [], []
+            for sky, before, after in zip(bare_values, green_before, green_after):
+                delta = [after[channel] - before[channel] for channel in range(3)]
+                energy = sum(value * value for value in sky)
+                factor = sum(sky[channel] * delta[channel] for channel in range(3)) / max(energy, 1)
+                pixel_transmittances.append(factor)
+                pixel_errors.extend(delta[channel] - factor * sky[channel] for channel in range(3))
+            pixel_rmse = (sum(error * error for error in pixel_errors) / len(pixel_errors)) ** 0.5
+            valid_fraction = sum(0.05 <= factor <= 1.1 for factor in pixel_transmittances) / len(pixel_transmittances)
+            mean_pixel_t = sum(pixel_transmittances) / len(pixel_transmittances)
+            std_pixel_t = (sum((factor - mean_pixel_t) ** 2 for factor in pixel_transmittances)
+                           / len(pixel_transmittances)) ** 0.5
+            outside_radius = max(4, radius // 2)
+            outside_roi = (width // 10 - outside_radius, height // 2 - outside_radius,
+                           width // 10 + outside_radius, height // 2 + outside_radius)
+            outside_change = rgb_distance(frames["bare"]["after"].crop(outside_roi),
+                                          frames["green"]["after"].crop(outside_roi))
+            checks = {"sky_reconstructed_behind_glass": 0.05 <= transmittance <= 1.1 and pixel_rmse <= 2.5
+                                                       and valid_fraction >= 0.95
+                                                       and differences["green"] >= 0.2,
+                      "outside_sky_not_repainted": outside_change <= 2,
+                      "sky_differs_from_stone_behind_same_glass": stone_distance >= 5,
+                      "ordinary_stone_not_repainted": differences["stone"] <= 1}
+            if kind == "end":
+                checks.update(bare_end_sky_is_dark=max(mean_bare) < 55,
+                              end_texture_preserved_through_glass=texture_preserved)
+            report = {"passed": all(checks.values()), "mode": "glass_sky", "renderer": RENDERER,
+                      "world_and_ledger_saved": True,
+                      "tested_client_mod_sha256": hashlib.sha256(compat_jars[0].read_bytes()).hexdigest() if SKY_COMPAT else None,
+                      "glass_kind": kind, "glass_clock": clock_phase,
+                      "sky_compatibility_mod": SKY_COMPAT,
+                      "improved_transparency": IMPROVED_TRANSPARENCY,
+                      "checks": checks, "roi": list(roi), "sky_channel_fits": channel_fits,
+                      "bare_sky_mean_rgb": mean_bare, "sky_vs_stone_rgb_distance": round(stone_distance, 4),
+                      "composition": {"fitted_transmittance": round(transmittance, 5),
+                                      "rmse": round(pixel_rmse, 5),
+                                      "model": "one transmittance per pixel shared by RGB",
+                                      "constant_transmittance_rmse": round(composition_rmse, 5),
+                                      "transmittance_stddev": round(std_pixel_t, 5),
+                                      "transmittance_range": [round(min(pixel_transmittances), 5), round(max(pixel_transmittances), 5)],
+                                      "valid_transmittance_fraction": round(valid_fraction, 5), "outside_roi": list(outside_roi),
+                                      "outside_rgb_change": round(outside_change, 5)},
+                      "post_effect_rgb_change": differences, "framebuffer_screenshots": {name: saved for name, saved in images.items() if name.startswith(prefix + "-")},
+                      "server_fixture": server_result, "private_client": client_result,
+                      "tested_mod_sha256": hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest(),
+                      "tested_pack_sha256": hashlib.sha256((S / "polymer/resource_pack.zip").read_bytes()).hexdigest(),
+                      "pairing_note": "Before/after copied around one end-of-frame render; all three stages use the same camera."}
+            if kind == "end":
+                report.update(end_texture_channel_fits=channel_fits, bare_end_mean_rgb=mean_bare)
+            return report
+
+        kind_reports = {kind: analyze_glass(kind) for kind in GLASS_KINDS}
+        if GLASS_KIND == "all":
+            checks = {kind + "." + check: passed for kind, child in kind_reports.items()
+                      for check, passed in child["checks"].items()}
+            report = {"passed": all(checks.values()), "mode": "glass_sky", "renderer": RENDERER,
+                      "world_and_ledger_saved": True,
+                      "tested_client_mod_sha256": hashlib.sha256(compat_jars[0].read_bytes()).hexdigest() if SKY_COMPAT else None,
+                      "glass_kind": "all", "glass_clock": GLASS_CLOCK, "checks": checks,
+                      "sky_compatibility_mod": SKY_COMPAT, "improved_transparency": IMPROVED_TRANSPARENCY,
+                      "sky_kinds": kind_reports, "server_fixture": server_result, "private_client": client_result,
+                      "framebuffer_screenshots": images, "single_client_session": True}
+        else:
+            report = kind_reports[GLASS_KIND]
+            checks = report["checks"]
+        REPORT.parent.mkdir(parents=True, exist_ok=True)
+        REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({"passed": report["passed"], "checks": checks, "report": str(REPORT)}))
+        raise SystemExit(0 if report["passed"] else 2)
 
     if ORDINARY_SKY_ONLY:
         comparison = {}

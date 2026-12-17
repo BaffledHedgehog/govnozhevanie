@@ -6,7 +6,7 @@ import java.util.Random;
 public final class ArtifactProgression {
     private ArtifactProgression() {}
     public static double initialValue(double summedQuality, long seed) {
-        double factor = .5 + new Random(seed ^ 0x26A93EF47B1D508CL).nextDouble();
+        double factor = 1 + .5 * new Random(seed ^ 0x26A93EF47B1D508CL).nextDouble();
         return Math.min(Double.MAX_VALUE, summedQuality * factor);
     }
     public static double displayedQuality(double quality) {

@@ -74,6 +74,9 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 runGroup("passives", this::passives);
                 runGroup("native_effects", this::nativeEffects);
                 runGroup("post_hit_immunity", this::immunity);
+                runGroup("balance_migration", this::balanceMigration);
+                runGroup("bag_migration_dirty", this::bagMigrationDirty);
+                runGroup("retired_stats", this::retiredStats);
                 runGroup("catalogue", this::catalogue);
                 runGroup("mobility", () -> ArtifactMobilityChecks.check(player, this::require));
                 runGroup("enchantment_strength", () -> ArtifactEnchantingChecks.check(player, this::require));
@@ -198,10 +201,11 @@ public final class PassiveArtifactProbe implements ModInitializer {
         require(holder.value() instanceof ArtifactRecipe, "native recipe manager matches nine mixed marked relics");
         require(holder.value().placementInfo().ingredients().stream().allMatch(ingredient -> ingredient.test(ingredients.get(0)) && !ingredient.test(new ItemStack(Items.DIAMOND_SWORD))), "recipe book ingredients enforce relic marker");
         var output = holder.value().assemble(input);
+        artifactPreview(output,"assembled crafting preview");
         long seed = output.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty("gv2_passive_artifact").getLongOr("seed", 0);
-        close(ArtifactItems.value(output), ArtifactProgression.initialValue(expected, seed), "initial value uses deterministic plus or minus fifty percent of summed displayed qualities");
-        require(ArtifactItems.value(output) >= expected * .5 && ArtifactItems.value(output) <= expected * 1.5, "initial value stays within requested random range");
-        require(output.getCount() == 1 && output.getMaxStackSize() == 1 && ArtifactItems.level(output) == 0, "fresh artifact is singleton level zero");
+        close(ArtifactItems.value(output), ArtifactProgression.initialValue(expected, seed), "initial value adds deterministic zero to fifty percent to summed displayed qualities");
+        require(ArtifactItems.value(output) >= expected && ArtifactItems.value(output) <= expected * 1.5, "initial value never falls below its ingredients' summed qualities");
+        require(output.getCount() == 1 && output.getMaxStackSize() == 12 && ArtifactItems.level(output) == 0, "fresh artifact stacks to twelve at level zero");
         require(ArtifactItems.bonuses(output).size() >= 3 && ArtifactItems.bonuses(output).size() <= 5, "one main plus two to four distinct substats");
         var reversed = new ArrayList<>(ingredients); Collections.reverse(reversed);
         require(ItemStack.isSameItemSameComponents(output, holder.value().assemble(CraftingInput.of(3, 3, reversed))), "preview and slot permutations cannot reroll artifact");
@@ -224,10 +228,68 @@ public final class PassiveArtifactProbe implements ModInitializer {
         require(book.getInputGridSlots().stream().allMatch(slot -> NexusArtifacts.isArtifact(slot.getItem())), "native book autofill selects nine marked relics including enchanted carriers");
         require(!player.getInventory().getItem(0).isEmpty(), "native book autofill leaves unmarked matching carrier untouched");
         require(ArtifactItems.isArtifact(book.getResultSlot().getItem()), "native autofill calculates dynamic output");
+        artifactPreview(book.getResultSlot().getItem(),"recipe book result");
         book.clicked(0, 0, ContainerInput.PICKUP, player);
         require(ArtifactItems.isArtifact(book.getCarried()) && book.getCarried().getCount() == 1
                 && book.getInputGridSlots().stream().allMatch(slot -> slot.getItem().isEmpty()), "native crafting pickup consumes nine relics and creates one artifact");
+        artifactRevealed(book.getCarried(),output,"native pickup");
         book.setCarried(ItemStack.EMPTY); player.getInventory().clearContent();
+        var shift=new CraftingMenu(98,player.getInventory());
+        for(int i=0;i<9;i++)shift.getInputGridSlots().get(i).set(ingredients.get(i).copy());
+        shift.finishPlacingRecipe(world,holder);
+        for(int i=0;i<36;i++)player.getInventory().setItem(i,new ItemStack(Items.STONE,64));
+        shift.clicked(0,0,ContainerInput.QUICK_MOVE,player);
+        artifactPreview(shift.getResultSlot().getItem(),"blocked shift craft result");
+        require(shift.getInputGridSlots().stream().allMatch(slot->NexusArtifacts.isArtifact(slot.getItem())),
+                "full inventory shift craft consumes no ingredients");
+        player.getInventory().setItem(35,ItemStack.EMPTY);
+        shift.clicked(0,0,ContainerInput.QUICK_MOVE,player);
+        artifactRevealed(player.getInventory().getItem(35),output,"native shift craft");
+        require(shift.getInputGridSlots().stream().allMatch(slot->slot.getItem().isEmpty())&&shift.getResultSlot().getItem().isEmpty(),
+                "shift craft consumes exactly nine relics without duplicate result");
+        shift.clicked(0,0,ContainerInput.QUICK_MOVE,player);
+        require(player.getInventory().getItem(35).getCount()==1,"repeated empty shift craft duplicates no artifact");
+        player.getInventory().clearContent();
+        crafterArtifact(ingredients,output);
+    }
+    void artifactPreview(ItemStack stack,String context) {
+        var lore=stack.getOrDefault(DataComponents.LORE,net.minecraft.world.item.component.ItemLore.EMPTY).lines();
+        require(ArtifactItems.isCraftingPreview(stack)&&lore.size()==1
+                        &&lore.getFirst().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr
+                        &&tr.getKey().equals("artifact.value")&&!stack.has(DataComponents.MAX_DAMAGE)&&!stack.has(DataComponents.DAMAGE),
+                context+" exposes only value/max without level, bonuses or progress bar");
+    }
+    void artifactRevealed(ItemStack stack,ItemStack preview,String context) {
+        require(ArtifactItems.isArtifact(stack)&&!ArtifactItems.isCraftingPreview(stack),context+" reveals valid artifact");
+        close(ArtifactItems.value(stack),ArtifactItems.value(preview),context+" preserves preview value");
+        close(ArtifactItems.original(stack),ArtifactItems.original(preview),context+" preserves original/max");
+        require(stack.getOrDefault(DataComponents.LORE,net.minecraft.world.item.component.ItemLore.EMPTY).lines().size()>=5
+                        &&stack.getMaxStackSize()==12&&!stack.has(DataComponents.MAX_DAMAGE)&&!stack.has(DataComponents.DAMAGE)
+                        &&ArtifactItems.bonuses(stack).equals(ArtifactItems.bonuses(preview)),
+                context+" reveals same sealed main/substats, level and progress");
+    }
+    void crafterArtifact(List<ItemStack> ingredients,ItemStack preview) {
+        var pos=new net.minecraft.core.BlockPos(12,world.getMaxY()-16,12);
+        var outputPos=pos.north();
+        var oldCrafter=world.getBlockState(pos);var oldOutput=world.getBlockState(outputPos);
+        require(oldCrafter.isAir()&&oldOutput.isAir(),"crafter artifact fixture positions are empty");
+        try {
+            world.setBlock(pos,net.minecraft.world.level.block.Blocks.CRAFTER.defaultBlockState(),2);
+            world.setBlock(outputPos,net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(),2);
+            var crafter=(net.minecraft.world.level.block.entity.CrafterBlockEntity)world.getBlockEntity(pos);
+            var chest=(net.minecraft.world.Container)world.getBlockEntity(outputPos);
+            for(int i=0;i<9;i++)crafter.setItem(i,ingredients.get(i).copy());
+            ((dev.govnoshevanie2.mixin.CrafterBlockInvoker)net.minecraft.world.level.block.Blocks.CRAFTER)
+                    .govnoshevanie2$dispenseFrom(world.getBlockState(pos),world,pos);
+            var outputs=new ArrayList<ItemStack>();
+            for(int i=0;i<chest.getContainerSize();i++)if(!chest.getItem(i).isEmpty())outputs.add(chest.getItem(i));
+            require(outputs.size()==1&&outputs.getFirst().getCount()==1&&crafter.isEmpty(),
+                    "native Crafter consumes nine relics and inserts one artifact");
+            artifactRevealed(outputs.getFirst(),preview,"native Crafter output");
+        } finally {
+            for(var fixturePos:List.of(pos,outputPos))if(world.getBlockEntity(fixturePos) instanceof net.minecraft.world.Container container)container.clearContent();
+            world.setBlock(pos,oldCrafter,2);world.setBlock(outputPos,oldOutput,2);
+        }
     }
     AnvilMenu anvil(ItemStack target, ItemStack donor) {
         var menu = new AnvilMenu(92, player.getInventory(), ContainerLevelAccess.NULL);
@@ -273,6 +335,13 @@ public final class PassiveArtifactProbe implements ModInitializer {
         close(ArtifactItems.value(rename.getSlot(2).getItem()), 25, "rename without donor never adds value");
         require(ArtifactItems.bonuses(rename.getSlot(2).getItem()).equals(ArtifactItems.bonuses(taken)), "rename preserves stats");
         require(anvil(base.copy(), new ItemStack(Items.PRISMARINE_SHARD)).getSlot(2).getItem().isEmpty(), "ordinary items cannot repair artifact progress bar");
+        var counted=anvil(base.copyWithCount(4),donor.copyWithCount(5));
+        require(counted.getSlot(2).getItem().getCount()==1,"counted artifact anvil produces one upgrade");
+        counted.clicked(2,0,ContainerInput.PICKUP,player);
+        require(counted.getCarried().getCount()==1&&ArtifactItems.value(counted.getCarried())==25,"counted artifact anvil extracts one upgraded artifact");
+        require(counted.getSlot(0).getItem().getCount()==3&&counted.getSlot(1).getItem().getCount()==4,"counted artifact anvil preserves all unused target/donor items");
+        require(ArtifactItems.value(counted.getSlot(0).getItem())==10&&ArtifactItems.value(counted.getSlot(1).getItem())==15,"counted artifact anvil leaves unused values unchanged");
+        counted.setCarried(ItemStack.EMPTY);
         var capped = ArtifactItems.merge(base, ArtifactItems.create(1000, 789));
         close(ArtifactItems.value(capped), 200, "upgrade capped at twenty times original value");
         require(ArtifactItems.level(capped) == 20 && ArtifactItems.merge(capped, donor).isEmpty(), "level twenty rejects further donor consumption");
@@ -334,47 +403,69 @@ public final class PassiveArtifactProbe implements ModInitializer {
             }
         }
     }
-    int total(ArtifactBagMenu menu, ArtifactBags.Storage storage) {
+    int total(net.minecraft.world.inventory.AbstractContainerMenu menu, ArtifactBags.Storage storage) {
         int total = ArtifactItems.isArtifact(menu.getCarried()) ? menu.getCarried().getCount() : 0;
         for (var item : storage.items()) if (ArtifactItems.isArtifact(item)) total += item.getCount();
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) { var item = player.getInventory().getItem(i); if (ArtifactItems.isArtifact(item)) total += item.getCount(); }
         return total;
     }
     void bags() {
-        var storage = ArtifactBags.storage(player); storage.inventory.clearContent(); player.getInventory().clearContent();
-        player.getInventory().setItem(0, new ItemStack(Content.ARTIFACT_BAG));
-        player.getInventory().setItem(1, new ItemStack(Content.ARTIFACT_BAG));
-        var menu = new ArtifactBagMenu(93, player, storage);
-        require(ArtifactBags.SIZE == 12 && menu.slots.stream().filter(slot -> slot.container == storage.inventory).count() == 12, "bag has exactly twelve storage slots");
-        var slot = menu.getSlot(1);
-        require(slot.mayPlace(ArtifactItems.create(1, 1)) && !slot.mayPlace(relic(Items.AMETHYST_SHARD, 1)) && !slot.mayPlace(new ItemStack(Content.ARTIFACT_BAG)) && !slot.mayPlace(new ItemStack(Items.STONE)), "bag accepts passive artifacts only, never relics or bags");
-        player.getInventory().setItem(9, ArtifactItems.create(3, 3));
-        menu.quickMoveStack(player, 18);
-        require(ArtifactItems.isArtifact(storage.inventory.getItem(0)) && player.getInventory().getItem(9).isEmpty(), "native shift move inserts artifact");
-        menu.clicked(1, 0, ContainerInput.PICKUP, player);
-        require(total(menu, storage) == 1, "pickup conserves artifact count");
-        menu.clicked(-999, 0, ContainerInput.QUICK_CRAFT, player);
-        menu.clicked(2, 1, ContainerInput.QUICK_CRAFT, player);
-        menu.clicked(3, 1, ContainerInput.QUICK_CRAFT, player);
-        menu.clicked(-999, 2, ContainerInput.QUICK_CRAFT, player);
-        require(total(menu, storage) == 1, "native drag cannot duplicate singleton artifact");
-        if (!menu.getCarried().isEmpty()) menu.clicked(2, 0, ContainerInput.PICKUP, player);
-        menu.clicked(2, 2, ContainerInput.SWAP, player);
-        require(total(menu, storage) == 1, "hotbar swap conserves artifact count");
-        var second = new ArtifactBagMenu(94, player, ArtifactBags.storage(player));
-        require(ArtifactBags.storage(player) == storage, "two bags from same owner share storage");
-        require(ArtifactBags.storage(other) != storage, "different players have isolated storage");
-        storage.inventory.setItem(10, ArtifactItems.create(9, 9));
-        require(ArtifactItems.value(second.getSlot(14).getItem()) == 9, "second open bag immediately sees owner storage edits");
-        int before = total(menu, storage);
-        int droppedBefore = drops.size();
-        menu.clicked(14, 0, ContainerInput.THROW, player);
-        require(drops.size() == droppedBefore + 1, "native throw returns exactly one real dropped ItemEntity");
-        require(total(menu, storage) + drops.subList(droppedBefore, drops.size()).stream().mapToInt(drop -> ArtifactItems.isArtifact(drop.getItem()) ? drop.getItem().getCount() : 0).sum() == before, "native throw moves one artifact to world without duplication");
-        player.getInventory().clearContent();
-        var carriedBefore = menu.getCarried().copy(); menu.clicked(1, 0, ContainerInput.PICKUP, player);
-        require(ItemStack.isSameItemSameComponents(carriedBefore, menu.getCarried()), "removing all bags invalidates open bag actions");
-        storage.inventory.clearContent();
+        var colors=new java.util.HashSet<Integer>();
+        for(int i=0;i<64;i++){
+            var item=ArtifactItems.craftingPreview(1,80000+i);var color=item.get(DataComponents.CUSTOM_MODEL_DATA).colors().getFirst();
+            ArtifactItems.revealCrafted(item);ArtifactItems.refresh(item);
+            require(item.get(DataComponents.CUSTOM_MODEL_DATA).colors().getFirst().equals(color),"seeded artifact tint survives reveal/refresh "+i);
+            var merged=ArtifactItems.merge(item,ArtifactItems.create(1,90000+i));
+            require(merged.get(DataComponents.CUSTOM_MODEL_DATA).colors().getFirst().equals(color),"artifact tint survives merge "+i);
+            require(ArtifactItems.create(1,80000+i).get(DataComponents.CUSTOM_MODEL_DATA).colors().getFirst().equals(color),"same seed recreates same artifact tint "+i);colors.add(color);
+        }
+        require(colors.size()>32,"artifact tints use broad RGB variation beyond dye palette");
+        var storage=ArtifactBags.storage(player);storage.inventory.clearContent();player.getInventory().clearContent();
+        player.closeContainer();var menu=player.inventoryMenu;player.containerMenu=menu;menu.setCarried(ItemStack.EMPTY);
+        player.getInventory().setItem(0,new ItemStack(Content.ARTIFACT_BAG));
+        player.getInventory().setItem(1,new ItemStack(Content.ARTIFACT_BAG));
+        require(Content.ARTIFACT_BAG instanceof net.minecraft.world.item.BundleItem,"artifact bag uses native bundle item");
+        menu.clicked(36,0,ContainerInput.PICKUP,player);
+        require(menu.getCarried().is(Content.ARTIFACT_BAG),"native pickup places bag on cursor");
+        for(int i=0;i<13;i++){
+            player.getInventory().setItem(9,ArtifactItems.create(1+i,500+i));
+            menu.clicked(9,0,ContainerInput.PICKUP,player);
+            require(total(menu,storage)==i+1,"native bundle insert conserves artifact count "+i);
+            if(i<12)require(player.getInventory().getItem(9).isEmpty(),"native primary click inserts artifact "+i);
+        }
+        require(ArtifactBags.contents(player).weight().getOrThrow().equals(org.apache.commons.lang3.math.Fraction.ONE),"twelve native 1/12 weights exactly fill bundle");
+        require(ArtifactItems.isArtifact(player.getInventory().getItem(9)),"thirteenth artifact remains outside full bundle");
+        menu.clicked(24,1,ContainerInput.PICKUP,player);
+        require(ArtifactItems.isArtifact(player.getInventory().getItem(24))&&total(menu,storage)==13,"cursor bundle secondary click extracts into empty slot without loss");
+        menu.clicked(36,0,ContainerInput.PICKUP,player);
+        require(menu.getCarried().isEmpty(),"native primary click puts bag in empty slot");
+        player.getInventory().setItem(22,new ItemStack(Items.DIRT));
+        menu.clicked(22,0,ContainerInput.PICKUP,player);menu.clicked(36,0,ContainerInput.PICKUP,player);
+        require(menu.getCarried().is(Items.DIRT)&&ArtifactBags.contents(player).itemCopies().mapToInt(ItemStack::getCount).sum()==11,"bag in slot rejects ordinary cursor item");
+        menu.clicked(22,0,ContainerInput.PICKUP,player);
+        menu.clicked(24,0,ContainerInput.PICKUP,player);menu.clicked(37,0,ContainerInput.PICKUP,player);
+        require(menu.getCarried().isEmpty()&&ArtifactBags.contents(player).itemCopies().mapToInt(ItemStack::getCount).sum()==12,"artifact on cursor inserts through second bag into shared storage");
+        ArtifactBags.select(player,37,5);
+        require(ArtifactBags.contents(player).getSelectedItemIndex()==5,"native scroll selection targets shared owner contents");
+        ArtifactBags.select(player,37,5);
+        require(ArtifactBags.contents(player).getSelectedItemIndex()==-1,"selecting same native row again clears shared scroll selection");
+        ArtifactBags.select(player,37,5);
+        require(ArtifactBags.contents(player).getSelectedItemIndex()==5,"native scroll can select row again after toggle clear");
+        menu.clicked(36,1,ContainerInput.PICKUP,player);
+        require(ArtifactItems.isArtifact(menu.getCarried())&&total(menu,storage)==13,"secondary click with empty cursor extracts from fixed bag");
+        menu.clicked(24,0,ContainerInput.PICKUP,player);
+        require(ArtifactBags.storage(player)==storage&&ArtifactBags.storage(other)!=storage,"physical bags share owner ledger while players stay isolated");
+        for(int i=0;i<2;i++)require(player.getInventory().getItem(i).getOrDefault(DataComponents.BUNDLE_CONTENTS,net.minecraft.world.item.component.BundleContents.EMPTY).isEmpty(),"physical bag never stores duplicate contents "+i);
+        storage.inventory.clearContent();menu.setCarried(ItemStack.EMPTY);
+        player.getInventory().setItem(40,new ItemStack(Content.ARTIFACT_BAG));
+        var identical=ArtifactItems.create(1,1234567);menu.setCarried(identical.copyWithCount(12));
+        menu.clicked(45,0,ContainerInput.PICKUP,player);
+        require(menu.getCarried().isEmpty()&&ArtifactBags.contents(player).itemCopies().mapToInt(ItemStack::getCount).sum()==12,"offhand alias accepts exactly twelve identical artifacts as native weight one");
+        menu.setCarried(identical.copy());menu.clicked(37,0,ContainerInput.PICKUP,player);
+        require(menu.getCarried().getCount()==1&&ArtifactBags.contents(player).itemCopies().mapToInt(ItemStack::getCount).sum()==12,"other bag cannot bypass count capacity when identical artifacts share one native row");
+        menu.setCarried(ItemStack.EMPTY);menu.clicked(45,1,ContainerInput.PICKUP,player);
+        require(menu.getCarried().getCount()==12&&ArtifactBags.contents(player).isEmpty(),"native extraction of merged row returns all twelve exactly once");
+        storage.inventory.clearContent();menu.setCarried(ItemStack.EMPTY);
     }
     ItemStack controlled() {
         return controlled(new String[]{"max_health", "protection", "regeneration"}, new double[]{4, .5, 1});
@@ -382,7 +473,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
     ItemStack controlled(String[] ids, double[] values) {
         var stack = ArtifactItems.create(4, 1);
         CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> {
-            var tag = root.getCompoundOrEmpty("gv2_passive_artifact").copy(); tag.putInt("substats", 2);
+            var tag = root.getCompoundOrEmpty("gv2_passive_artifact").copy(); tag.putInt("substats", 2); tag.putInt("balance_version",2);
             for (int i = 0; i < 3; i++) { tag.putString("stat_" + i, ids[i]); tag.putDouble("base_" + i, values[i]); tag.putBoolean("relative_"+i,false); }
             root.put("gv2_passive_artifact", tag);
         }); ArtifactItems.refresh(stack); return stack;
@@ -518,6 +609,137 @@ public final class PassiveArtifactProbe implements ModInitializer {
             ArtifactPassives.refresh(player, List.of(), false);
         }
     }
+    void balanceMigration() {
+        var ops=world.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        for(var stat:ArtifactStats.catalog())for(boolean relative:List.of(false,true)){
+            var current=ArtifactItems.create(6.2,0x42414C414E4345L+stat.id().hashCode());
+            var others=ArtifactStats.catalog().stream().filter(other->!other.id().equals(stat.id())).limit(2).toList();
+            CustomData.update(DataComponents.CUSTOM_DATA,current,root->{
+                var tag=root.getCompoundOrEmpty("gv2_passive_artifact").copy();tag.putInt("substats",2);tag.putDouble("value",31);
+                tag.putString("stat_0",stat.id());tag.putBoolean("relative_0",relative);tag.putDouble("base_0",stat.rolledBase(6.2,relative)*1.8);
+                for(int i=1;i<=2;i++){var other=others.get(i-1);tag.putString("stat_"+i,other.id());tag.putBoolean("relative_"+i,false);tag.putDouble("base_"+i,other.rolledBase(6.2,false)*.6);}
+                root.put("gv2_passive_artifact",tag);
+            });
+            ArtifactItems.refresh(current);
+            var expected=current.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty("gv2_passive_artifact");
+            var legacy=current.copy();
+            CustomData.update(DataComponents.CUSTOM_DATA,legacy,root->{
+                var tag=root.getCompoundOrEmpty("gv2_passive_artifact").copy();tag.remove("balance_version");
+                for(int i=0;i<=4;i++){
+                    double scale=tag.getBooleanOr("relative_"+i,false)?5:ArtifactStats.flatScale(tag.getStringOr("stat_"+i,""));
+                    tag.putDouble("base_"+i,tag.getDoubleOr("base_"+i,0)/scale);
+                }
+                root.put("gv2_passive_artifact",tag);
+            });
+            var decoded=ItemStack.CODEC.parse(ops,ItemStack.CODEC.encodeStart(ops,legacy).getOrThrow()).getOrThrow();
+            ArtifactItems.refresh(decoded);
+            var actual=decoded.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty("gv2_passive_artifact");
+            boolean sealed=actual.getIntOr("balance_version",0)==2;
+            for(int i=0;i<=4;i++)sealed&=actual.getStringOr("stat_"+i,"").equals(expected.getStringOr("stat_"+i,""))
+                    &&actual.getBooleanOr("relative_"+i,false)==expected.getBooleanOr("relative_"+i,false)
+                    &&Math.abs(actual.getDoubleOr("base_"+i,0)-expected.getDoubleOr("base_"+i,0))<1e-10;
+            require(sealed,"versioned balance migration preserves every sealed stat/mode and scales once: "+stat.id()+"/"+relative);
+            require(actual.getLongOr("seed",0)==expected.getLongOr("seed",0)&&ArtifactItems.original(decoded)==6.2&&ArtifactItems.value(decoded)==31
+                    &&ArtifactItems.level(decoded)==ArtifactItems.level(current)&&actual.getIntOr("substats",0)==2,"balance migration preserves seed/original/current value, level and initial substats: "+stat.id()+"/"+relative);
+            var once=decoded.copy();ArtifactItems.refresh(decoded);ArtifactItems.bonuses(decoded);
+            require(ItemStack.isSameItemSameComponents(once,decoded),"repeated balance refresh is idempotent: "+stat.id()+"/"+relative);
+        }
+        close(ArtifactStats.find("movement_speed").rolledBase(1,false),.002,"movement flat coefficient accounts for native 0.1 base after fivefold buff");
+        close(ArtifactStats.find("gravity_reduction").rolledBase(1,false),.00096,"gravity flat coefficient retains conservative native-unit scale");
+        close(ArtifactStats.find("max_health").rolledBase(1,true),.02,"all percent coefficients increase fivefold");
+    }
+    void bagMigrationDirty() {
+        var storage=ArtifactBags.storage(player);
+        var saved=storage.items().stream().map(ItemStack::copy).toList();
+        int selected=storage.selected;boolean dirty=storage.isDirty();
+        var legacy=ArtifactItems.create(9,0x4449525459424147L);
+        CustomData.update(DataComponents.CUSTOM_DATA,legacy,root->{
+            var tag=root.getCompoundOrEmpty("gv2_passive_artifact").copy();
+            tag.remove("balance_version");tag.putInt("substats",2);
+            for(int i=3;i<=4;i++){tag.remove("stat_"+i);tag.remove("base_"+i);tag.remove("relative_"+i);}
+            root.put("gv2_passive_artifact",tag);
+        });
+        try {
+            require(ArtifactItems.isArtifact(legacy),"saved legacy bag artifact accepts missing future sealed stats");
+            storage.inventory.clearContent();storage.inventory.setItem(0,legacy.copy());storage.projection=null;
+            storage.setDirty(false);long revision=storage.revision;
+            var contents=ArtifactBags.contents(player);
+            require(storage.isDirty()&&storage.revision==revision+1,"actual bag migration marks clean SavedData dirty exactly once");
+            var migrated=storage.inventory.getItem(0);
+            var tag=migrated.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty("gv2_passive_artifact");
+            require(tag.getIntOr("balance_version",0)==2&&ArtifactStats.find(tag.getStringOr("stat_4",""))!=null,
+                    "bag migration saves balance version and sealed future substats");
+            var ops=world.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            var encoded=ArtifactBags.Storage.CODEC.encodeStart(ops,storage).getOrThrow();
+            var decoded=ArtifactBags.Storage.CODEC.parse(ops,encoded).getOrThrow();
+            require(ItemStack.isSameItemSameComponents(migrated,decoded.inventory.getItem(0)),"native SavedData codec roundtrip retains migrated bag components");
+            storage.setDirty(false);revision=storage.revision;
+            require(ArtifactBags.contents(player)==contents&&!storage.isDirty()&&storage.revision==revision,
+                    "cached main-thread projection leaves clean SavedData and revision unchanged");
+            require(!storage.refreshArtifacts()&&!storage.isDirty()&&storage.revision==revision,
+                    "repeated migration scan is idempotent and never always-dirties storage");
+            storage.inventory.clearContent();storage.projection=null;ArtifactBags.contents(player);storage.setDirty(false);
+            var bag=new ItemStack(Content.ARTIFACT_BAG);
+            ArtifactBags.interact(player,bag,()->{
+                bag.set(DataComponents.BUNDLE_CONTENTS,new net.minecraft.world.item.component.BundleContents(
+                        List.of(ItemStackTemplate.fromStack(legacy))));return true;
+            });
+            var inserted=storage.inventory.getItem(0);
+            require(storage.isDirty()&&inserted.get(DataComponents.CUSTOM_DATA).copyTag()
+                    .getCompoundOrEmpty("gv2_passive_artifact").getIntOr("balance_version",0)==2,
+                    "native bag transaction migrates inserted legacy artifact before caching projection");
+            var projected=ArtifactBags.contents(player).itemCopies().findFirst().orElseThrow();
+            require(ItemStack.isSameItemSameComponents(inserted,projected)&&bag.get(DataComponents.BUNDLE_CONTENTS).isEmpty(),
+                    "inserted migration publishes matching immutable snapshot and strips physical bag contents");
+            metrics.put("bag_migration_dirty",Map.of("native_codec_roundtrip",true,"changed_only_dirty",true,
+                    "cached_reads_unchanged",true,"legacy_insert_snapshot_matches",true));
+        } finally {
+            storage.inventory.clearContent();for(int i=0;i<saved.size();i++)storage.inventory.setItem(i,saved.get(i));
+            storage.selected=selected;storage.projection=null;storage.setDirty(dirty);
+        }
+    }
+    void retiredStats() throws Exception {
+        var retired=Set.of("armor_breach","mace_density","quick_charge","fishing_luck","lure","loyalty","riptide_strength","channeling","wind_burst");
+        require(ArtifactStats.catalog().stream().noneMatch(stat->retired.contains(stat.id())),"all nine removed stats are absent from roll catalogue");
+        for(var id:retired)require(!ArtifactStats.active(id)&&!ArtifactStats.active(id+"%")&&ArtifactStats.find(id)!=null&&ArtifactStats.find(id+"%")!=null,"retired stat stays decodable but inactive in both modes: "+id);
+        for(int seed=0;seed<64;seed++){
+            var fresh=ArtifactItems.create(4,930000+seed);
+            var tag=fresh.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty("gv2_passive_artifact");
+            boolean clean=true;for(int index=0;index<=4;index++)clean&=!retired.contains(tag.getStringOr("stat_"+index,""));
+            require(clean,"fresh and sealed future rolls exclude all nine removed stats: "+seed);
+        }
+        var ops=world.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        for(var id:retired){
+            var legacy=ArtifactItems.create(4,940000+id.hashCode());
+            CustomData.update(DataComponents.CUSTOM_DATA,legacy,root->{
+                var tag=root.getCompoundOrEmpty("gv2_passive_artifact").copy();tag.putInt("substats",2);
+                tag.putString("stat_0",id);tag.putDouble("base_0",1000);tag.putBoolean("relative_0",false);
+                tag.putString("stat_1","max_health");tag.putDouble("base_1",0);tag.putBoolean("relative_1",false);
+                tag.putString("stat_2","protection");tag.putDouble("base_2",0);tag.putBoolean("relative_2",false);
+                root.put("gv2_passive_artifact",tag);
+            });
+            var decoded=ItemStack.CODEC.parse(ops,ItemStack.CODEC.encodeStart(ops,legacy).getOrThrow()).getOrThrow();
+            require(ArtifactItems.isArtifact(decoded)&&decoded.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty("gv2_passive_artifact").getStringOr("stat_0","").equals(id),"native item codec accepts legacy removed stat before migration: "+id);
+            var duplicate=decoded.copy();
+            var bonuses=ArtifactItems.bonuses(decoded);
+            require(bonuses.keySet().stream().noneMatch(key->retired.contains(ArtifactStats.canonical(key))),"legacy removed stat cannot survive in effective bonuses: "+id);
+            require(ArtifactItems.bonuses(duplicate).equals(bonuses),"legacy removed stat migrates deterministically: "+id);
+            try{
+                ArtifactPassives.refresh(player,List.of(decoded),true);
+                for(var removed:retired)require(ArtifactPassives.value(player,removed)==0&&ArtifactPassives.value(player,removed+"%")==0,"legacy removed stat never reaches applied effect API: "+id+"/"+removed);
+            }finally{ArtifactPassives.refresh(player,List.of(),false);}
+        }
+        for(var language:List.of("en_us","ru_ru")){
+            var missing=new HashSet<String>();for(var id:retired)missing.add("artifact.stat."+id);
+            try(var stream=PassiveArtifactProbe.class.getClassLoader().getResourceAsStream("assets/govnoshevanie2/lang/"+language+".json")){
+                require(stream!=null,"legacy stat translation resource remains packaged: "+language);
+                try(var reader=new java.io.BufferedReader(new java.io.InputStreamReader(stream,java.nio.charset.StandardCharsets.UTF_8))){
+                    for(String line;(line=reader.readLine())!=null&&!missing.isEmpty();){String current=line;missing.removeIf(key->current.contains("\""+key+"\""));}
+                }
+            }
+            require(missing.isEmpty(),"all nine removed stat translation keys remain in "+language+": "+missing);
+        }
+    }
     void catalogue() throws Exception {
         int attributes = 0;
         for (var stat : ArtifactStats.catalog()) {
@@ -555,7 +777,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
         var generated = registry.listElements().filter(holder -> holder.key().identifier().getPath().startsWith("nexus/")).toList();
         require(!generated.isEmpty(), "runtime sample includes generated enchantment pool");
         Item[] carriers = {Items.DIAMOND_SWORD, Items.IRON_CHESTPLATE, Items.BOW, Items.ENCHANTED_BOOK, Items.AMETHYST_SHARD, Items.POTION};
-        metrics.put("sampling_scope", "Deterministic heterogeneous six-carrier fixture, alternating generated enchantments; not actual server loot-type or chest/mob weights. Native recipe assembles groups of nine actual relics with deterministic plus or minus fifty percent value.");
+        metrics.put("sampling_scope", "Deterministic heterogeneous six-carrier fixture, alternating generated enchantments; not actual server loot-type or chest/mob weights. Native recipe assembles groups of nine actual relics with deterministic zero to fifty percent bonus value.");
         metrics.put("generated_enchantment_pool", generated.size());
         metrics.put("native_fixture_profile", profile.json());
         for (int depth : new int[]{1, 10}) {

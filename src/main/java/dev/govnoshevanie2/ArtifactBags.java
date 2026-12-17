@@ -9,7 +9,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -19,17 +21,32 @@ import java.util.*;
 public final class ArtifactBags {
     public static final int SIZE=12;
     private static final Map<MinecraftServer,Map<UUID,Session>> SESSIONS=new IdentityHashMap<>();
+    private static final java.util.concurrent.ConcurrentMap<UUID,BundleContents> VIEWS=new java.util.concurrent.ConcurrentHashMap<>();
     private ArtifactBags() {}
     static final class Storage extends SavedData {
         static final Codec<Storage> CODEC=ItemStack.OPTIONAL_CODEC.listOf(0,SIZE).fieldOf("items")
                 .xmap(Storage::new,Storage::items).codec();
         long revision;
+        int selected=-1;
+        BundleContents projection;
+        long projectionRevision=Long.MIN_VALUE;
         final SimpleContainer inventory=new SimpleContainer(SIZE) {
             @Override public void setChanged(){super.setChanged();revision++;Storage.this.setDirty();}
             @Override public boolean canPlaceItem(int slot,ItemStack stack){return ArtifactItems.isArtifact(stack)&&stack.getCount()==1;}
         };
         Storage(List<ItemStack> saved){for(int i=0;i<saved.size();i++)inventory.setItem(i,saved.get(i));}
         List<ItemStack> items(){var result=new ArrayList<ItemStack>(SIZE);for(int i=0;i<SIZE;i++)result.add(inventory.getItem(i));return result;}
+        /** Main-thread migration before snapshots/passive reads; dirty only actual component changes. */
+        boolean refreshArtifacts(){
+            boolean changed=false;
+            for(int i=0;i<SIZE;i++){
+                var item=inventory.getItem(i);if(item.isEmpty())continue;
+                var before=item.copy();ArtifactItems.refresh(item);
+                changed|=!ItemStack.isSameItemSameComponents(before,item);
+            }
+            if(changed)inventory.setChanged();
+            return changed;
+        }
     }
     private static final class Session {
         final Storage storage;ServerPlayer player;long revision=Long.MIN_VALUE;
@@ -46,10 +63,55 @@ public final class ArtifactBags {
         for(int i=0;i<inventory.getContainerSize();i++)if(inventory.getItem(i).is(Content.ARTIFACT_BAG))return true;
         return false;
     }
-    static void open(ServerPlayer player){
-        if(!carriesBag(player))return;
-        player.openMenu(new SimpleMenuProvider((id,inventory,ignored)->new ArtifactBagMenu(id,player,storage(player)),
-                Component.translatable("text.govnoshevanie2.artifact_bag.title")));
+    public static BundleContents contents(ServerPlayer player){
+        var storage=storage(player);
+        if(storage.projection!=null&&storage.projectionRevision==storage.revision)return storage.projection;
+        storage.refreshArtifacts();
+        var rows=new ArrayList<ItemStackTemplate>();
+        for(var item:storage.items())if(!item.isEmpty()){
+            rows.add(ItemStackTemplate.fromStack(item));
+        }
+        var editor=new BundleContents(rows).asMutable();
+        if(storage.selected>=0&&storage.selected<rows.size())editor.toggleSelectedItem(storage.selected);
+        storage.projection=editor.toImmutable();storage.projectionRevision=storage.revision;
+        return storage.projection;
+    }
+    /** Packet encoders may run off-thread; these snapshots never expose mutable storage. */
+    public static BundleContents view(UUID owner){return VIEWS.getOrDefault(owner,BundleContents.EMPTY);}
+    private static void publish(ServerPlayer player){VIEWS.put(player.getUUID(),contents(player));}
+    /** Hydrate only for the synchronous vanilla operation, then strip before inventory saves. */
+    public static <T> T interact(ServerPlayer player,ItemStack bag,java.util.function.Supplier<T> action){
+        var storage=storage(player);
+        var before=contents(player);
+        bag.set(DataComponents.BUNDLE_CONTENTS,before);
+        try{return action.get();}
+        finally{
+            var after=bag.getOrDefault(DataComponents.BUNDLE_CONTENTS,BundleContents.EMPTY);
+            bag.set(DataComponents.BUNDLE_CONTENTS,BundleContents.EMPTY);
+            // Vanilla equality deliberately ignores the transient scroll selection.
+            boolean changed=!before.equals(after);
+            if(changed||before.getSelectedItemIndex()!=after.getSelectedItemIndex()){
+                if(changed){
+                    var rows=after.itemCopies().toList();
+                    int count=rows.stream().mapToInt(ItemStack::getCount).sum();
+                    if(count>SIZE||rows.stream().anyMatch(row->!ArtifactItems.isArtifact(row)))throw new IllegalStateException("Invalid artifact bundle transaction");
+                    storage.inventory.clearContent();int slot=0;
+                    for(var row:rows)for(int n=0;n<row.getCount();n++)storage.inventory.setItem(slot++,row.copyWithCount(1));
+                }
+                // Insertion can migrate a legacy artifact too; discard its stale pre-migration snapshot.
+                boolean refreshed=changed&&storage.refreshArtifacts();
+                storage.selected=after.getSelectedItemIndex();
+                storage.projection=refreshed?null:after;storage.projectionRevision=storage.revision;
+                publish(player);
+                player.containerMenu.broadcastFullState();
+            }
+        }
+    }
+    public static void select(ServerPlayer player,int slot,int selected){
+        var menu=player.containerMenu;
+        if(slot<0||slot>=menu.slots.size()||player.isSpectator())return;
+        var bag=menu.getSlot(slot).getItem();
+        if(bag.is(Content.ARTIFACT_BAG))interact(player,bag,()->{net.minecraft.world.item.BundleItem.toggleSelectedItem(bag,selected);return true;});
     }
     private static void tick(MinecraftServer server){
         var sessions=SESSIONS.computeIfAbsent(server,ignored->new HashMap<>());
@@ -65,19 +127,24 @@ public final class ArtifactBags {
             var session=sessions.computeIfAbsent(player.getUUID(),ignored->new Session(storage(player)));
             if(session.player!=player||session.revision!=session.storage.revision){
                 if(session.player!=null&&session.player!=player)ArtifactPassives.refresh(session.player,List.of(),false);
+                contents(player);
                 ArtifactPassives.refresh(player,session.storage.items(),true);
                 session.player=player;session.revision=session.storage.revision;
+                publish(player);
+                player.containerMenu.broadcastFullState();
             }
         }
     }
     public static void initialize(){
         ServerTickEvents.END_SERVER_TICK.register(ArtifactBags::tick);
+        ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->publish(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{
+            VIEWS.remove(handler.player.getUUID());
             var sessions=SESSIONS.get(server);var previous=sessions==null?null:sessions.remove(handler.player.getUUID());
             if(previous!=null&&previous.player!=null&&previous.player!=handler.player)
                 ArtifactPassives.refresh(previous.player,List.of(),false);
             ArtifactPassives.refresh(handler.player,List.of(),false);
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(SESSIONS::remove);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server->{SESSIONS.remove(server);VIEWS.clear();});
     }
 }

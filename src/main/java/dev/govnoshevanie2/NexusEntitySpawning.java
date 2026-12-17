@@ -142,4 +142,25 @@ public final class NexusEntitySpawning {
         var id=ids.get(random.nextInt(ids.size()));
         ((dev.govnoshevanie2.NexusSpawnerAccess)spawner).gv2$configure(level,BlockPos.containing(at),id,profile.seed());
     }
+    /** Repair existing portal-room spawners from loaded structure data, without loading a start chunk. */
+    public static void protectStrongholdSpawner(ServerLevel level,BlockPos pos,NexusProfile profile,NexusSpawnerAccess spawner) {
+        if(!level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.SPAWNER))return;
+        var holder=level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                .get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE,profile.key("stronghold")));
+        if(holder.isEmpty())return;
+        var structure=holder.get().value();
+        var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);if(chunk==null)return;
+        var starts=new java.util.HashSet<Long>();starts.add(chunk.getPos().pack());
+        for(long reference:chunk.getReferencesForStructure(structure))starts.add(reference);
+        for(long packed:starts){
+            var startChunk=level.getChunkSource().getChunkNow(net.minecraft.world.level.ChunkPos.getX(packed),net.minecraft.world.level.ChunkPos.getZ(packed));
+            if(startChunk==null)continue;
+            var start=startChunk.getStartForStructure(structure);if(start==null||!start.isValid())continue;
+            for(var piece:start.getPieces())if(piece instanceof net.minecraft.world.level.levelgen.structure.structures.StrongholdPieces.PortalRoom
+                    &&((dev.govnoshevanie2.mixin.NexusPieceAccess)(Object)piece).nexus$pos(5,3,6).equals(pos)){
+                spawner.gv2$preserveSilverfish(level,pos);var block=level.getBlockEntity(pos);if(block!=null)block.setChanged();
+                var state=level.getBlockState(pos);level.sendBlockUpdated(pos,state,state,2);return;
+            }
+        }
+    }
 }

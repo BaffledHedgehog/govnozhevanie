@@ -1,3 +1,12 @@
+int nexus_portal_time_anchor(int clockWord, float seconds) {
+    int anchor = (clockWord >> 1) - 524288;
+    // Clock and item metadata travel independently. Recover the adjacent cycle
+    // near rollover even when its half-cycle hint arrives a little early/late.
+    if ((clockWord & 1) != 0 && seconds < 300.0) anchor += 64;
+    else if ((clockWord & 1) == 0 && seconds > 900.0) anchor -= 64;
+    return anchor;
+}
+
 vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float cameraYaw, float focalScale, int anchorQuarter, float seconds) {
     vec2 forwardOnPlane = cameraOrientation.xz;
     float planeForward = length(forwardOnPlane);
@@ -27,8 +36,7 @@ vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float c
     float zoomControl = 0.25 * continuousYaw - 1.37638192047
         + 0.35 * distanceControl + 0.02 * angleControl
         + 0.35 * log(clamp(focalScale,0.18,8.0))
-        + 0.60 * sin(seconds * 0.0523598776)
-        + 0.15 * sin(seconds * 0.1570796327);
+        + seconds * 0.020943951024;
     float zoomFraction = 0.5 + atan(zoomControl) / 3.14159265359;
     float logarithmicZoom = mix(log(MIN_ZOOM), log(MAX_ZOOM), zoomFraction);
     float zoom = exp(logarithmicZoom);

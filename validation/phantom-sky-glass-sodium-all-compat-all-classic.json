@@ -1,0 +1,744 @@
+{
+  "passed": true,
+  "mode": "glass_sky",
+  "renderer": "Sodium",
+  "world_and_ledger_saved": true,
+  "tested_client_mod_sha256": "19bde391c0910eb76dc1aeabd341102f55c6b9a0795cc29c0b249b29b8346947",
+  "glass_kind": "all",
+  "glass_clock": "per_kind",
+  "checks": {
+    "end.sky_reconstructed_behind_glass": true,
+    "end.outside_sky_not_repainted": true,
+    "end.sky_differs_from_stone_behind_same_glass": true,
+    "end.ordinary_stone_not_repainted": true,
+    "end.bare_end_sky_is_dark": true,
+    "end.end_texture_preserved_through_glass": true,
+    "day.sky_reconstructed_behind_glass": true,
+    "day.outside_sky_not_repainted": true,
+    "day.sky_differs_from_stone_behind_same_glass": true,
+    "day.ordinary_stone_not_repainted": true,
+    "night.sky_reconstructed_behind_glass": true,
+    "night.outside_sky_not_repainted": true,
+    "night.sky_differs_from_stone_behind_same_glass": true,
+    "night.ordinary_stone_not_repainted": true,
+    "current.sky_reconstructed_behind_glass": true,
+    "current.outside_sky_not_repainted": true,
+    "current.sky_differs_from_stone_behind_same_glass": true,
+    "current.ordinary_stone_not_repainted": true
+  },
+  "sky_compatibility_mod": true,
+  "improved_transparency": false,
+  "sky_kinds": {
+    "end": {
+      "passed": true,
+      "mode": "glass_sky",
+      "renderer": "Sodium",
+      "world_and_ledger_saved": true,
+      "tested_client_mod_sha256": "19bde391c0910eb76dc1aeabd341102f55c6b9a0795cc29c0b249b29b8346947",
+      "glass_kind": "end",
+      "glass_clock": "day",
+      "sky_compatibility_mod": true,
+      "improved_transparency": false,
+      "checks": {
+        "sky_reconstructed_behind_glass": true,
+        "outside_sky_not_repainted": true,
+        "sky_differs_from_stone_behind_same_glass": true,
+        "ordinary_stone_not_repainted": true,
+        "bare_end_sky_is_dark": true,
+        "end_texture_preserved_through_glass": true
+      },
+      "roi": [
+        468,
+        258,
+        492,
+        282
+      ],
+      "sky_channel_fits": [
+        {
+          "channel": "R",
+          "bare_stddev": 3.9038,
+          "glass_stddev": 2.3814,
+          "contribution_stddev": 2.3814,
+          "fit_signal": "green_after_minus_before",
+          "slope": 0.5903,
+          "offset": 0.1656,
+          "rmse": 0.6004,
+          "correlation": 0.9677
+        },
+        {
+          "channel": "G",
+          "bare_stddev": 3.8998,
+          "glass_stddev": 2.3232,
+          "contribution_stddev": 2.3232,
+          "fit_signal": "green_after_minus_before",
+          "slope": 0.5797,
+          "offset": 0.2641,
+          "rmse": 0.5347,
+          "correlation": 0.9732
+        },
+        {
+          "channel": "B",
+          "bare_stddev": 4.3401,
+          "glass_stddev": 2.6273,
+          "contribution_stddev": 2.6273,
+          "fit_signal": "green_after_minus_before",
+          "slope": 0.5798,
+          "offset": 0.2561,
+          "rmse": 0.755,
+          "correlation": 0.9578
+        }
+      ],
+      "bare_sky_mean_rgb": [
+        18.05902777777778,
+        13.756944444444445,
+        24.586805555555557
+      ],
+      "sky_vs_stone_rgb_distance": 48.2865,
+      "composition": {
+        "fitted_transmittance": 0.59393,
+        "rmse": 0.29397,
+        "model": "one transmittance per pixel shared by RGB",
+        "constant_transmittance_rmse": 0.64457,
+        "transmittance_stddev": 0.02841,
+        "transmittance_range": [
+          0.36702,
+          0.65517
+        ],
+        "valid_transmittance_fraction": 1.0,
+        "outside_roi": [
+          90,
+          264,
+          102,
+          276
+        ],
+        "outside_rgb_change": 0.0
+      },
+      "post_effect_rgb_change": {
+        "bare": 18.8009,
+        "green": 11.1927,
+        "stone": 0.0
+      },
+      "framebuffer_screenshots": {
+        "glass-end-bare-before.png": "sodium-glass-end-bare-before.png",
+        "glass-end-bare-after.png": "sodium-glass-end-bare-after.png",
+        "glass-end-green-before.png": "sodium-glass-end-green-before.png",
+        "glass-end-green-after.png": "sodium-glass-end-green-after.png",
+        "glass-end-stone-before.png": "sodium-glass-end-stone-before.png",
+        "glass-end-stone-after.png": "sodium-glass-end-stone-after.png"
+      },
+      "server_fixture": {
+        "glass_sky": true,
+        "glass_clock": "per_kind",
+        "passed": true,
+        "world_and_player_restored": true,
+        "phases": 12,
+        "glass_kind": "all",
+        "fixed_camera": [
+          7.5,
+          280.0,
+          8.0,
+          0.0,
+          0.0
+        ],
+        "world_and_ledger_saved": true
+      },
+      "private_client": {
+        "passed": true,
+        "expected_captures": 24,
+        "glass_sky": true,
+        "same_camera_three_stages": true,
+        "before_after_same_render": true,
+        "framebuffer_captures": [
+          "glass-end-bare-before.png",
+          "glass-end-bare-after.png",
+          "glass-end-green-before.png",
+          "glass-end-green-after.png",
+          "glass-end-stone-before.png",
+          "glass-end-stone-after.png",
+          "glass-day-bare-before.png",
+          "glass-day-bare-after.png",
+          "glass-day-green-before.png",
+          "glass-day-green-after.png",
+          "glass-day-stone-before.png",
+          "glass-day-stone-after.png",
+          "glass-night-bare-before.png",
+          "glass-night-bare-after.png",
+          "glass-night-green-before.png",
+          "glass-night-green-after.png",
+          "glass-night-stone-before.png",
+          "glass-night-stone-after.png",
+          "glass-current-bare-before.png",
+          "glass-current-bare-after.png",
+          "glass-current-green-before.png",
+          "glass-current-green-after.png",
+          "glass-current-stone-before.png",
+          "glass-current-stone-after.png"
+        ]
+      },
+      "tested_mod_sha256": "e159c659cb94b80a14f5a1a01941c65851ddf2726cdd17d4012f62c350e3f1d1",
+      "tested_pack_sha256": "a93fb96a89fc2939299427695a2043a3f8a0780c94b449216cee9c83926975cf",
+      "pairing_note": "Before/after copied around one end-of-frame render; all three stages use the same camera.",
+      "end_texture_channel_fits": [
+        {
+          "channel": "R",
+          "bare_stddev": 3.9038,
+          "glass_stddev": 2.3814,
+          "contribution_stddev": 2.3814,
+          "fit_signal": "green_after_minus_before",
+          "slope": 0.5903,
+          "offset": 0.1656,
+          "rmse": 0.6004,
+          "correlation": 0.9677
+        },
+        {
+          "channel": "G",
+          "bare_stddev": 3.8998,
+          "glass_stddev": 2.3232,
+          "contribution_stddev": 2.3232,
+          "fit_signal": "green_after_minus_before",
+          "slope": 0.5797,
+          "offset": 0.2641,
+          "rmse": 0.5347,
+          "correlation": 0.9732
+        },
+        {
+          "channel": "B",
+          "bare_stddev": 4.3401,
+          "glass_stddev": 2.6273,
+          "contribution_stddev": 2.6273,
+          "fit_signal": "green_after_minus_before",
+          "slope": 0.5798,
+          "offset": 0.2561,
+          "rmse": 0.755,
+          "correlation": 0.9578
+        }
+      ],
+      "bare_end_mean_rgb": [
+        18.05902777777778,
+        13.756944444444445,
+        24.586805555555557
+      ]
+    },
+    "day": {
+      "passed": true,
+      "mode": "glass_sky",
+      "renderer": "Sodium",
+      "world_and_ledger_saved": true,
+      "tested_client_mod_sha256": "19bde391c0910eb76dc1aeabd341102f55c6b9a0795cc29c0b249b29b8346947",
+      "glass_kind": "day",
+      "glass_clock": "day",
+      "sky_compatibility_mod": true,
+      "improved_transparency": false,
+      "checks": {
+        "sky_reconstructed_behind_glass": true,
+        "outside_sky_not_repainted": true,
+        "sky_differs_from_stone_behind_same_glass": true,
+        "ordinary_stone_not_repainted": true
+      },
+      "roi": [
+        468,
+        258,
+        492,
+        282
+      ],
+      "sky_channel_fits": [
+        {
+          "channel": "R",
+          "bare_stddev": 2.3809,
+          "glass_stddev": 4.7256,
+          "contribution_stddev": 4.7256,
+          "fit_signal": "green_after_minus_before",
+          "slope": 0.6472,
+          "offset": -8.8413,
+          "rmse": 4.4673,
+          "correlation": 0.3261
+        },
+        {
+          "channel": "G",
+          "bare_stddev": 1.4066,
+          "glass_stddev": 5.2947,
+          "contribution_stddev": 5.2947,
+          "fit_signal": "green_after_minus_before",
+          "slope": 0.6733,
+          "offset": -15.3542,
+          "rmse": 5.2093,
+          "correlation": 0.1789
+        },
+        {
+          "channel": "B",
+          "bare_stddev": 1.9263,
+          "glass_stddev": 6.6421,
+          "contribution_stddev": 6.6421,
+          "fit_signal": "green_after_minus_before",
+          "slope": 0.5084,
+          "offset": 22.4724,
+          "rmse": 6.5696,
+          "correlation": 0.1474
+        }
+      ],
+      "bare_sky_mean_rgb": [
+        175.56944444444446,
+        203.19270833333334,
+        254.46354166666666
+      ],
+      "sky_vs_stone_rgb_distance": 66.5509,
+      "composition": {
+        "fitted_transmittance": 0.59706,
+        "rmse": 0.13105,
+        "model": "one transmittance per pixel shared by RGB",
+        "constant_transmittance_rmse": 5.48755,
+        "transmittance_stddev": 0.02568,
+        "transmittance_range": [
+          0.39321,
+          0.60917
+        ],
+        "valid_transmittance_fraction": 1.0,
+        "outside_roi": [
+          90,
+          264,
+          102,
+          276
+        ],
+        "outside_rgb_change": 0.0
+      },
+      "post_effect_rgb_change": {
+        "bare": 211.0752,
+        "green": 126.0301,
+        "stone": 0.0
+      },
+      "framebuffer_screenshots": {
+        "glass-day-bare-before.png": "sodium-glass-day-bare-before.png",
+        "glass-day-bare-after.png": "sodium-glass-day-bare-after.png",
+        "glass-day-green-before.png": "sodium-glass-day-green-before.png",
+        "glass-day-green-after.png": "sodium-glass-day-green-after.png",
+        "glass-day-stone-before.png": "sodium-glass-day-stone-before.png",
+        "glass-day-stone-after.png": "sodium-glass-day-stone-after.png"
+      },
+      "server_fixture": {
+        "glass_sky": true,
+        "glass_clock": "per_kind",
+        "passed": true,
+        "world_and_player_restored": true,
+        "phases": 12,
+        "glass_kind": "all",
+        "fixed_camera": [
+          7.5,
+          280.0,
+          8.0,
+          0.0,
+          0.0
+        ],
+        "world_and_ledger_saved": true
+      },
+      "private_client": {
+        "passed": true,
+        "expected_captures": 24,
+        "glass_sky": true,
+        "same_camera_three_stages": true,
+        "before_after_same_render": true,
+        "framebuffer_captures": [
+          "glass-end-bare-before.png",
+          "glass-end-bare-after.png",
+          "glass-end-green-before.png",
+          "glass-end-green-after.png",
+          "glass-end-stone-before.png",
+          "glass-end-stone-after.png",
+          "glass-day-bare-before.png",
+          "glass-day-bare-after.png",
+          "glass-day-green-before.png",
+          "glass-day-green-after.png",
+          "glass-day-stone-before.png",
+          "glass-day-stone-after.png",
+          "glass-night-bare-before.png",
+          "glass-night-bare-after.png",
+          "glass-night-green-before.png",
+          "glass-night-green-after.png",
+          "glass-night-stone-before.png",
+          "glass-night-stone-after.png",
+          "glass-current-bare-before.png",
+          "glass-current-bare-after.png",
+          "glass-current-green-before.png",
+          "glass-current-green-after.png",
+          "glass-current-stone-before.png",
+          "glass-current-stone-after.png"
+        ]
+      },
+      "tested_mod_sha256": "e159c659cb94b80a14f5a1a01941c65851ddf2726cdd17d4012f62c350e3f1d1",
+      "tested_pack_sha256": "a93fb96a89fc2939299427695a2043a3f8a0780c94b449216cee9c83926975cf",
+      "pairing_note": "Before/after copied around one end-of-frame render; all three stages use the same camera."
+    },
+    "night": {
+      "passed": true,
+      "mode": "glass_sky",
+      "renderer": "Sodium",
+      "world_and_ledger_saved": true,
+      "tested_client_mod_sha256": "19bde391c0910eb76dc1aeabd341102f55c6b9a0795cc29c0b249b29b8346947",
+      "glass_kind": "night",
+      "glass_clock": "night",
+      "sky_compatibility_mod": true,
+      "improved_transparency": false,
+      "checks": {
+        "sky_reconstructed_behind_glass": true,
+        "outside_sky_not_repainted": true,
+        "sky_differs_from_stone_behind_same_glass": true,
+        "ordinary_stone_not_repainted": true
+      },
+      "roi": [
+        468,
+        258,
+        492,
+        282
+      ],
+      "sky_channel_fits": [
+        {
+          "channel": "R",
+          "bare_stddev": 1.7205,
+          "glass_stddev": 1.0267,
+          "contribution_stddev": 1.0267,
+          "fit_signal": "green_after_minus_before",
+          "slope": 0.5718,
+          "offset": 0.3705,
+          "rmse": 0.2941,
+          "correlation": 0.9581
+        },
+        {
+          "channel": "G",
+          "bare_stddev": 1.664,
+          "glass_stddev": 1.0208,
+          "contribution_stddev": 1.0208,
+          "fit_signal": "green_after_minus_before",
+          "slope": 0.591,
+          "offset": 0.0534,
+          "rmse": 0.2737,
+          "correlation": 0.9634
+        },
+        {
+          "channel": "B",
+          "bare_stddev": 1.851,
+          "glass_stddev": 1.14,
+          "contribution_stddev": 1.14,
+          "fit_signal": "green_after_minus_before",
+          "slope": 0.5471,
+          "offset": 1.1449,
+          "rmse": 0.5237,
+          "correlation": 0.8882
+        }
+      ],
+      "bare_sky_mean_rgb": [
+        8.300347222222221,
+        10.23263888888889,
+        16.364583333333332
+      ],
+      "sky_vs_stone_rgb_distance": 14.173,
+      "composition": {
+        "fitted_transmittance": 0.6111,
+        "rmse": 0.14856,
+        "model": "one transmittance per pixel shared by RGB",
+        "constant_transmittance_rmse": 0.40413,
+        "transmittance_stddev": 0.03115,
+        "transmittance_range": [
+          0.38095,
+          0.7
+        ],
+        "valid_transmittance_fraction": 1.0,
+        "outside_roi": [
+          90,
+          264,
+          102,
+          276
+        ],
+        "outside_rgb_change": 0.0
+      },
+      "post_effect_rgb_change": {
+        "bare": 11.6325,
+        "green": 7.1047,
+        "stone": 0.0
+      },
+      "framebuffer_screenshots": {
+        "glass-night-bare-before.png": "sodium-glass-night-bare-before.png",
+        "glass-night-bare-after.png": "sodium-glass-night-bare-after.png",
+        "glass-night-green-before.png": "sodium-glass-night-green-before.png",
+        "glass-night-green-after.png": "sodium-glass-night-green-after.png",
+        "glass-night-stone-before.png": "sodium-glass-night-stone-before.png",
+        "glass-night-stone-after.png": "sodium-glass-night-stone-after.png"
+      },
+      "server_fixture": {
+        "glass_sky": true,
+        "glass_clock": "per_kind",
+        "passed": true,
+        "world_and_player_restored": true,
+        "phases": 12,
+        "glass_kind": "all",
+        "fixed_camera": [
+          7.5,
+          280.0,
+          8.0,
+          0.0,
+          0.0
+        ],
+        "world_and_ledger_saved": true
+      },
+      "private_client": {
+        "passed": true,
+        "expected_captures": 24,
+        "glass_sky": true,
+        "same_camera_three_stages": true,
+        "before_after_same_render": true,
+        "framebuffer_captures": [
+          "glass-end-bare-before.png",
+          "glass-end-bare-after.png",
+          "glass-end-green-before.png",
+          "glass-end-green-after.png",
+          "glass-end-stone-before.png",
+          "glass-end-stone-after.png",
+          "glass-day-bare-before.png",
+          "glass-day-bare-after.png",
+          "glass-day-green-before.png",
+          "glass-day-green-after.png",
+          "glass-day-stone-before.png",
+          "glass-day-stone-after.png",
+          "glass-night-bare-before.png",
+          "glass-night-bare-after.png",
+          "glass-night-green-before.png",
+          "glass-night-green-after.png",
+          "glass-night-stone-before.png",
+          "glass-night-stone-after.png",
+          "glass-current-bare-before.png",
+          "glass-current-bare-after.png",
+          "glass-current-green-before.png",
+          "glass-current-green-after.png",
+          "glass-current-stone-before.png",
+          "glass-current-stone-after.png"
+        ]
+      },
+      "tested_mod_sha256": "e159c659cb94b80a14f5a1a01941c65851ddf2726cdd17d4012f62c350e3f1d1",
+      "tested_pack_sha256": "a93fb96a89fc2939299427695a2043a3f8a0780c94b449216cee9c83926975cf",
+      "pairing_note": "Before/after copied around one end-of-frame render; all three stages use the same camera."
+    },
+    "current": {
+      "passed": true,
+      "mode": "glass_sky",
+      "renderer": "Sodium",
+      "world_and_ledger_saved": true,
+      "tested_client_mod_sha256": "19bde391c0910eb76dc1aeabd341102f55c6b9a0795cc29c0b249b29b8346947",
+      "glass_kind": "current",
+      "glass_clock": "night",
+      "sky_compatibility_mod": true,
+      "improved_transparency": false,
+      "checks": {
+        "sky_reconstructed_behind_glass": true,
+        "outside_sky_not_repainted": true,
+        "sky_differs_from_stone_behind_same_glass": true,
+        "ordinary_stone_not_repainted": true
+      },
+      "roi": [
+        468,
+        258,
+        492,
+        282
+      ],
+      "sky_channel_fits": [
+        {
+          "channel": "R",
+          "bare_stddev": 1.7181,
+          "glass_stddev": 1.0237,
+          "contribution_stddev": 1.0237,
+          "fit_signal": "green_after_minus_before",
+          "slope": 0.5727,
+          "offset": 0.3613,
+          "rmse": 0.2827,
+          "correlation": 0.9611
+        },
+        {
+          "channel": "G",
+          "bare_stddev": 1.6658,
+          "glass_stddev": 1.0177,
+          "contribution_stddev": 1.0177,
+          "fit_signal": "green_after_minus_before",
+          "slope": 0.5894,
+          "offset": 0.0669,
+          "rmse": 0.2677,
+          "correlation": 0.9648
+        },
+        {
+          "channel": "B",
+          "bare_stddev": 1.8526,
+          "glass_stddev": 1.1372,
+          "contribution_stddev": 1.1372,
+          "fit_signal": "green_after_minus_before",
+          "slope": 0.5466,
+          "offset": 1.1513,
+          "rmse": 0.5177,
+          "correlation": 0.8904
+        }
+      ],
+      "bare_sky_mean_rgb": [
+        8.296875,
+        10.230902777777779,
+        16.36111111111111
+      ],
+      "sky_vs_stone_rgb_distance": 14.1765,
+      "composition": {
+        "fitted_transmittance": 0.61096,
+        "rmse": 0.14581,
+        "model": "one transmittance per pixel shared by RGB",
+        "constant_transmittance_rmse": 0.39769,
+        "transmittance_stddev": 0.03069,
+        "transmittance_range": [
+          0.38095,
+          0.64043
+        ],
+        "valid_transmittance_fraction": 1.0,
+        "outside_roi": [
+          90,
+          264,
+          102,
+          276
+        ],
+        "outside_rgb_change": 0.0
+      },
+      "post_effect_rgb_change": {
+        "bare": 11.6296,
+        "green": 7.1013,
+        "stone": 0.0
+      },
+      "framebuffer_screenshots": {
+        "glass-current-bare-before.png": "sodium-glass-current-bare-before.png",
+        "glass-current-bare-after.png": "sodium-glass-current-bare-after.png",
+        "glass-current-green-before.png": "sodium-glass-current-green-before.png",
+        "glass-current-green-after.png": "sodium-glass-current-green-after.png",
+        "glass-current-stone-before.png": "sodium-glass-current-stone-before.png",
+        "glass-current-stone-after.png": "sodium-glass-current-stone-after.png"
+      },
+      "server_fixture": {
+        "glass_sky": true,
+        "glass_clock": "per_kind",
+        "passed": true,
+        "world_and_player_restored": true,
+        "phases": 12,
+        "glass_kind": "all",
+        "fixed_camera": [
+          7.5,
+          280.0,
+          8.0,
+          0.0,
+          0.0
+        ],
+        "world_and_ledger_saved": true
+      },
+      "private_client": {
+        "passed": true,
+        "expected_captures": 24,
+        "glass_sky": true,
+        "same_camera_three_stages": true,
+        "before_after_same_render": true,
+        "framebuffer_captures": [
+          "glass-end-bare-before.png",
+          "glass-end-bare-after.png",
+          "glass-end-green-before.png",
+          "glass-end-green-after.png",
+          "glass-end-stone-before.png",
+          "glass-end-stone-after.png",
+          "glass-day-bare-before.png",
+          "glass-day-bare-after.png",
+          "glass-day-green-before.png",
+          "glass-day-green-after.png",
+          "glass-day-stone-before.png",
+          "glass-day-stone-after.png",
+          "glass-night-bare-before.png",
+          "glass-night-bare-after.png",
+          "glass-night-green-before.png",
+          "glass-night-green-after.png",
+          "glass-night-stone-before.png",
+          "glass-night-stone-after.png",
+          "glass-current-bare-before.png",
+          "glass-current-bare-after.png",
+          "glass-current-green-before.png",
+          "glass-current-green-after.png",
+          "glass-current-stone-before.png",
+          "glass-current-stone-after.png"
+        ]
+      },
+      "tested_mod_sha256": "e159c659cb94b80a14f5a1a01941c65851ddf2726cdd17d4012f62c350e3f1d1",
+      "tested_pack_sha256": "a93fb96a89fc2939299427695a2043a3f8a0780c94b449216cee9c83926975cf",
+      "pairing_note": "Before/after copied around one end-of-frame render; all three stages use the same camera."
+    }
+  },
+  "server_fixture": {
+    "glass_sky": true,
+    "glass_clock": "per_kind",
+    "passed": true,
+    "world_and_player_restored": true,
+    "phases": 12,
+    "glass_kind": "all",
+    "fixed_camera": [
+      7.5,
+      280.0,
+      8.0,
+      0.0,
+      0.0
+    ],
+    "world_and_ledger_saved": true
+  },
+  "private_client": {
+    "passed": true,
+    "expected_captures": 24,
+    "glass_sky": true,
+    "same_camera_three_stages": true,
+    "before_after_same_render": true,
+    "framebuffer_captures": [
+      "glass-end-bare-before.png",
+      "glass-end-bare-after.png",
+      "glass-end-green-before.png",
+      "glass-end-green-after.png",
+      "glass-end-stone-before.png",
+      "glass-end-stone-after.png",
+      "glass-day-bare-before.png",
+      "glass-day-bare-after.png",
+      "glass-day-green-before.png",
+      "glass-day-green-after.png",
+      "glass-day-stone-before.png",
+      "glass-day-stone-after.png",
+      "glass-night-bare-before.png",
+      "glass-night-bare-after.png",
+      "glass-night-green-before.png",
+      "glass-night-green-after.png",
+      "glass-night-stone-before.png",
+      "glass-night-stone-after.png",
+      "glass-current-bare-before.png",
+      "glass-current-bare-after.png",
+      "glass-current-green-before.png",
+      "glass-current-green-after.png",
+      "glass-current-stone-before.png",
+      "glass-current-stone-after.png"
+    ]
+  },
+  "framebuffer_screenshots": {
+    "glass-end-bare-before.png": "sodium-glass-end-bare-before.png",
+    "glass-end-bare-after.png": "sodium-glass-end-bare-after.png",
+    "glass-end-green-before.png": "sodium-glass-end-green-before.png",
+    "glass-end-green-after.png": "sodium-glass-end-green-after.png",
+    "glass-end-stone-before.png": "sodium-glass-end-stone-before.png",
+    "glass-end-stone-after.png": "sodium-glass-end-stone-after.png",
+    "glass-day-bare-before.png": "sodium-glass-day-bare-before.png",
+    "glass-day-bare-after.png": "sodium-glass-day-bare-after.png",
+    "glass-day-green-before.png": "sodium-glass-day-green-before.png",
+    "glass-day-green-after.png": "sodium-glass-day-green-after.png",
+    "glass-day-stone-before.png": "sodium-glass-day-stone-before.png",
+    "glass-day-stone-after.png": "sodium-glass-day-stone-after.png",
+    "glass-night-bare-before.png": "sodium-glass-night-bare-before.png",
+    "glass-night-bare-after.png": "sodium-glass-night-bare-after.png",
+    "glass-night-green-before.png": "sodium-glass-night-green-before.png",
+    "glass-night-green-after.png": "sodium-glass-night-green-after.png",
+    "glass-night-stone-before.png": "sodium-glass-night-stone-before.png",
+    "glass-night-stone-after.png": "sodium-glass-night-stone-after.png",
+    "glass-current-bare-before.png": "sodium-glass-current-bare-before.png",
+    "glass-current-bare-after.png": "sodium-glass-current-bare-after.png",
+    "glass-current-green-before.png": "sodium-glass-current-green-before.png",
+    "glass-current-green-after.png": "sodium-glass-current-green-after.png",
+    "glass-current-stone-before.png": "sodium-glass-current-stone-before.png",
+    "glass-current-stone-after.png": "sodium-glass-current-stone-after.png"
+  },
+  "single_client_session": true,
+  "analysis_note": "Reanalyzed existing PNGs with current analyze_glass; no server/client rerun, image changes or hash changes. Interior ROI excludes borders. Composition uses a separate transmittance per pixel shared by RGB, because native glass/selection alpha varies spatially; patch-wide-fit RMSE is retained as diagnostic."
+}

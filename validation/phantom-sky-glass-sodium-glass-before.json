@@ -1,0 +1,171 @@
+{
+  "passed": false,
+  "mode": "glass_sky",
+  "renderer": "Sodium",
+  "checks": {
+    "sky_reconstructed_behind_glass": false,
+    "outside_sky_not_repainted": true,
+    "sky_differs_from_stone_behind_same_glass": true,
+    "ordinary_stone_not_repainted": true,
+    "bare_end_sky_is_dark": true,
+    "end_texture_preserved_through_glass": false
+  },
+  "roi": [
+    468,
+    258,
+    492,
+    282
+  ],
+  "end_texture_channel_fits": [
+    {
+      "channel": "R",
+      "bare_stddev": 3.9038,
+      "glass_stddev": 0.0,
+      "contribution_stddev": 0.0,
+      "fit_signal": "green_after_minus_before",
+      "slope": 0.0,
+      "offset": 0.0,
+      "rmse": 0.0,
+      "correlation": 0.0
+    },
+    {
+      "channel": "G",
+      "bare_stddev": 3.8998,
+      "glass_stddev": 0.0,
+      "contribution_stddev": 0.0,
+      "fit_signal": "green_after_minus_before",
+      "slope": 0.0,
+      "offset": 0.0,
+      "rmse": 0.0,
+      "correlation": 0.0
+    },
+    {
+      "channel": "B",
+      "bare_stddev": 4.3401,
+      "glass_stddev": 0.0,
+      "contribution_stddev": 0.0,
+      "fit_signal": "green_after_minus_before",
+      "slope": 0.0,
+      "offset": 0.0,
+      "rmse": 0.0,
+      "correlation": 0.0
+    }
+  ],
+  "bare_end_mean_rgb": [
+    18.05902777777778,
+    13.756944444444445,
+    24.586805555555557
+  ],
+  "sky_vs_stone_rgb_distance": 51.9676,
+  "post_effect_rgb_change": {
+    "bare": 140.4086,
+    "green": 0.0,
+    "stone": 0.0
+  },
+  "framebuffer_screenshots": {
+    "glass-bare-before.png": "sodium-glass-bare-before.png",
+    "glass-bare-after.png": "sodium-glass-bare-after.png",
+    "glass-green-before.png": "sodium-glass-green-before.png",
+    "glass-green-after.png": "sodium-glass-green-after.png",
+    "glass-stone-before.png": "sodium-glass-stone-before.png",
+    "glass-stone-after.png": "sodium-glass-stone-after.png"
+  },
+  "server_fixture": {
+    "passed": true,
+    "phases": 3,
+    "world_and_player_restored": true,
+    "glass_sky": true,
+    "fixed_camera": [
+      7.5,
+      280.0,
+      8.0,
+      0.0,
+      0.0
+    ]
+  },
+  "private_client": {
+    "passed": true,
+    "glass_sky": true,
+    "same_camera_three_stages": true,
+    "before_after_same_render": true,
+    "framebuffer_captures": [
+      "glass-bare-before.png",
+      "glass-bare-after.png",
+      "glass-green-before.png",
+      "glass-green-after.png",
+      "glass-stone-before.png",
+      "glass-stone-after.png"
+    ]
+  },
+  "tested_mod_sha256": "aa5baaf9d2dcde383d577ed045f429dfb7fd70a360a4246507eb46e467676d7d",
+  "tested_pack_sha256": "1bea54d0e7fe935135c2524a8091791f8cf5f8f19c5a2f0c3652467441fc1da4",
+  "pairing_note": "Before/after copied around one end-of-frame render; all three stages use the same camera.",
+  "glass_kind": "end",
+  "glass_clock": "day",
+  "sky_compatibility_mod": false,
+  "improved_transparency": false,
+  "sky_channel_fits": [
+    {
+      "channel": "R",
+      "bare_stddev": 3.9038,
+      "glass_stddev": 0.0,
+      "contribution_stddev": 0.0,
+      "fit_signal": "green_after_minus_before",
+      "slope": 0.0,
+      "offset": 0.0,
+      "rmse": 0.0,
+      "correlation": 0.0
+    },
+    {
+      "channel": "G",
+      "bare_stddev": 3.8998,
+      "glass_stddev": 0.0,
+      "contribution_stddev": 0.0,
+      "fit_signal": "green_after_minus_before",
+      "slope": 0.0,
+      "offset": 0.0,
+      "rmse": 0.0,
+      "correlation": 0.0
+    },
+    {
+      "channel": "B",
+      "bare_stddev": 4.3401,
+      "glass_stddev": 0.0,
+      "contribution_stddev": 0.0,
+      "fit_signal": "green_after_minus_before",
+      "slope": 0.0,
+      "offset": 0.0,
+      "rmse": 0.0,
+      "correlation": 0.0
+    }
+  ],
+  "bare_sky_mean_rgb": [
+    18.05902777777778,
+    13.756944444444445,
+    24.586805555555557
+  ],
+  "composition": {
+    "fitted_transmittance": 0.0,
+    "rmse": 0.0,
+    "model": "one transmittance per pixel shared by RGB",
+    "constant_transmittance_rmse": 0.0,
+    "transmittance_stddev": 0.0,
+    "transmittance_range": [
+      0.0,
+      0.0
+    ],
+    "valid_transmittance_fraction": 0.0,
+    "outside_roi": [
+      90,
+      264,
+      102,
+      276
+    ],
+    "outside_rgb_change": 0.0
+  },
+  "analysis_note": "Reanalyzed existing PNGs with current analyze_glass; no server/client rerun, image changes or hash changes. Interior ROI excludes borders. Composition uses a separate transmittance per pixel shared by RGB, because native glass/selection alpha varies spatially; patch-wide-fit RMSE is retained as diagnostic.",
+  "expected_negative_control": true,
+  "negative_control_confirmed": true,
+  "world_and_ledger_saved": true,
+  "tested_client_mod_sha256": null
+}

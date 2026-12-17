@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "baseline": {
+    "passed": false,
+    "world_and_ledger_saved": false,
+    "crash_report": ".tools/scanner-beam-check/server/crash-reports/crash-2026-12-17_05.18.33-server.txt",
+    "thread": "c2me-worker-0",
+    "generation_stage": "minecraft:features",
+    "chunk": [
+      16,
+      -2
+    ],
+    "dimension": "govnoshevanie2:nexus/1/world",
+    "critical_stack": [
+      "SpawnerBlockEntity$1.setNextSpawnData(SpawnerBlockEntity.java:33)",
+      "BaseSpawner.gv2$preserveSilverfish(BaseSpawner.java:1047)",
+      "NexusPortalRooms.restore(NexusPortalRooms.java:27)"
+    ],
+    "cause": "Generation invoked the world-notifying native spawner setter, which called ServerLevel.getBlockState and synchronously requested the unfinished chunk. The server thread awaited generation through the fixture's getChunkFuture prewarm."
+  },
+  "fix": {
+    "generation": "Assign native spawner fields directly; remove block-entity setChanged from FEATURES.",
+    "loaded_repair": "Keep dirty marking and client notification on the loaded main-thread repair path.",
+    "guard": "Native fixture forbids the virtual notifying setter/events and invokes protection with null level."
+  },
+  "verification": {
+    "native_entity_checks": {
+      "report": "content-edge-nexus-entities.json",
+      "status": "PASS",
+      "checks": 37
+    },
+    "full_nexus_client": {
+      "report": "nexus-client-sodium.json",
+      "passed": true,
+      "captures": 80,
+      "world_and_ledger_saved": true,
+      "natural_stronghold_verified": true
+    },
+    "tested_mod_sha256": "f12ccabed4f9b2cdf1b934505cd487796e6318ec2d2cbcf7c46da77779d0ac29"
+  },
+  "harness": "Each runtime attempt invalidates an older PASS before compilation; exceptions and shutdown failures persist FAIL, error, tested SHA and unconfirmed saves. Live servers are never hard-killed or overwritten."
+}

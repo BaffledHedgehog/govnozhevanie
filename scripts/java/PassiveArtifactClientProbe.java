@@ -23,6 +23,7 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
     private final List<String> checks=new ArrayList<>(),captures=new ArrayList<>();
     private int age,ticks,step,firstMenu=-1;private String phase="";private boolean finished,pending,ready;
     private ItemStack anvilPreview;
+    private ItemStack relicLogWire,relicWeaponWire;
     public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(this::tick);}
     private void tick(Minecraft client){if(finished)return;try{
         if(++age>4800)throw new AssertionError("client timeout phase="+phase+" screen="+client.gui.screen());
@@ -37,15 +38,14 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
         if(phase.equals("done")){finish(client,"");return;}
         if(++ticks<20||pending)return;
         if(phase.equals("open")){
-            if(step==0){if(client.gui.screen()!=null)return;client.gameMode.useItem(client.player,InteractionHand.MAIN_HAND);step++;ticks=0;return;}
-            if(!(client.player.containerMenu instanceof ChestMenu menu))return;
-            require(menu.getRowCount()==2,"native GENERIC_9x2 menu decoded");firstMenu=menu.containerId;ack();return;
+            if(!(client.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen)){client.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player));ticks=0;return;}
+            require(client.player.containerMenu instanceof InventoryMenu,"native inventory is bundle GUI host");
+            require(client.player.containerMenu.getSlot(36).getItem().is(Items.BUNDLE),"artifact bag projects native bundle carrier");ack();return;
         }
         if(phase.equals("reopen")){
-            if(step==0){client.player.closeContainer();client.player.getInventory().setSelectedSlot(1);step++;ticks=0;return;}
-            if(step==1){client.gameMode.useItem(client.player,InteractionHand.MAIN_HAND);step++;ticks=0;return;}
-            if(!(client.player.containerMenu instanceof ChestMenu menu)||menu.containerId==firstMenu)return;
-            require(usableArtifacts(menu)==12,"second bag received the same twelve stacks");ack();return;
+            if(step==0){click(client,36,ContainerInput.PICKUP);step++;ticks=0;return;}
+            if(step==1){click(client,37,ContainerInput.PICKUP);step++;ticks=0;return;}
+            require(bundleCount(client.player.containerMenu.getCarried())==12,"second physical bundle receives same twelve owner artifacts");ack();return;
         }
         if(phase.equals("anvil_preview")){
             if(!(client.player.containerMenu instanceof AnvilMenu menu)||!menu.getSlot(2).hasItem())return;
@@ -76,50 +76,85 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
             require(artifact(menu.getCarried())&&menu.getCarried().getCount()==1&&menu.getSlot(2).getItem().isEmpty(),"repeated native output click cannot duplicate artifact");
             require(Math.abs(points(client)-(data.get("xp_before").getAsDouble()-data.get("xp_price").getAsLong()))<.01,"repeated output click charges no additional XP");ack();return;
         }
-        if(!(client.player.containerMenu instanceof ChestMenu menu)||!(client.gui.screen() instanceof ContainerScreen))return;
+        if(!(client.player.containerMenu instanceof InventoryMenu menu))return;
         switch(phase){
+            case "relic_insert" -> {
+                if(step==0){
+                    if(!(client.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen)){client.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player));ticks=0;return;}
+                    relicLogWire=menu.getSlot(9).getItem().copy();relicWeaponWire=menu.getSlot(10).getItem().copy();
+                    require(relicLogWire.is(Items.OAK_LOG)&&relicWeaponWire.is(Items.DIAMOND_SWORD)&&relicLogWire.getCount()==64&&relicWeaponWire.getCount()==64,"vanilla client receives both relic stacks of 64");
+                    require(relicLogWire.getMaxStackSize()==64&&relicWeaponWire.getMaxStackSize()==64&&!relicWeaponWire.has(DataComponents.MAX_DAMAGE),"vanilla client relic stack limits permit ordinary bundle weight 1/64");
+                    var wearLine=relicWeaponWire.get(DataComponents.LORE).lines().getLast().getString();
+                    require(wearLine.contains(String.valueOf(data.get("relic_max_damage").getAsInt()-data.get("relic_damage").getAsInt()))&&wearLine.contains(data.get("relic_max_damage").getAsString()),"damageable relic wire lore retains actual server durability");
+                }
+                int[] inputs={36,9,36,10,37};
+                if(step<inputs.length){click(client,inputs[step],ContainerInput.PICKUP);step++;ticks=0;return;}
+                require(bundleCount(menu.getSlot(36).getItem())==64&&bundleCount(menu.getSlot(37).getItem())==64,"native client cursor/slot bundle insertions reconcile to two full relic bundles");
+                require(menu.getSlot(9).getItem().isEmpty()&&menu.getSlot(10).getItem().isEmpty()&&menu.getCarried().isEmpty(),"native client consumes source relic stacks without ghost cursor");
+                for(int i=0;i<2;i++){
+                    var contents=menu.getSlot(36+i).getItem().get(DataComponents.BUNDLE_CONTENTS);
+                    require(contents.weight().getOrThrow().equals(org.apache.commons.lang3.math.Fraction.ONE),"native client computes exact full relic bundle weight "+i);
+                    var row=contents.items().getFirst().create();var expected=i==0?relicLogWire:relicWeaponWire;
+                    require(row.getCount()==64&&ItemStack.isSameItemSameComponents(row,expected),"native bundle nested relic projection preserves item/count/wear lore "+i);
+                }
+                ack();
+            }
+            case "relic_retrieve" -> {
+                int[] slots={37,10,36,9,36};int[] buttons={1,0,0,1,0};
+                if(step<slots.length){click(client,slots[step],buttons[step],ContainerInput.PICKUP);step++;ticks=0;return;}
+                require(bundleCount(menu.getSlot(36).getItem())==0&&bundleCount(menu.getSlot(37).getItem())==0&&menu.getCarried().isEmpty(),"native client cursor/slot bundle extraction empties both ordinary bundles");
+                var log=menu.getSlot(9).getItem();var weapon=menu.getSlot(10).getItem();
+                require(log.getCount()==64&&ItemStack.isSameItemSameComponents(log,relicLogWire),"native client extracts all 64 nondamageable relics unchanged");
+                require(weapon.getCount()==64&&ItemStack.isSameItemSameComponents(weapon,relicWeaponWire),"native client extracts all 64 damageable relics with unchanged durability lore");ack();
+            }
             case "fill" -> {
-                if(step<12){click(client,18+step,ContainerInput.QUICK_MOVE);step++;ticks=14;return;}
-                require(usableArtifacts(menu)==12,"twelve native quick moves reached the client");ack();
+                if(step==0){click(client,36,ContainerInput.PICKUP);step++;ticks=0;return;}
+                if(step<=12){click(client,8+step,ContainerInput.PICKUP);step++;ticks=0;return;}
+                require(bundleCount(menu.getCarried())==12,"native bundle primary clicks inserted twelve artifacts");
+                require(bundleCount(menu.getSlot(37).getItem())==12,"other bag projection updates while first is on cursor");ack();
             }
             case "full" -> {
-                int[] slots={30,31,32,0};
-                if(step<slots.length){click(client,slots[step],step==3?ContainerInput.PICKUP:ContainerInput.QUICK_MOVE);step++;ticks=8;return;}
-                require(usableArtifacts(menu)==12&&menu.getCarried().isEmpty(),"overflow/wrong items/separator reconciled without cursor duplication");ack();
+                if(step<3){click(client,21+step,ContainerInput.PICKUP);step++;ticks=0;return;}
+                require(bundleCount(menu.getCarried())==12&&menu.getSlot(21).hasItem()&&menu.getSlot(22).hasItem()&&menu.getSlot(23).hasItem(),"full bundle rejects overflow and ordinary items with native cursor reconciliation");ack();
             }
             case "retrieve" -> {
-                if(step==0){click(client,1,ContainerInput.PICKUP);step++;ticks=0;return;}
-                if(step==1){require(artifact(menu.getCarried()),"retrieved artifact decoded on native cursor");click(client,33,ContainerInput.PICKUP);step++;ticks=0;return;}
-                require(menu.getSlot(1).getItem().isEmpty()&&artifact(menu.getSlot(33).getItem()),"native retrieval reconciled in inventory");ack();
+                if(step++==0){click(client,24,1,ContainerInput.PICKUP);ticks=0;return;}
+                require(bundleCount(menu.getCarried())==11&&artifact(menu.getSlot(24).getItem()),"secondary click with cursor bundle extracts to empty slot");ack();
             }
             case "wrong_empty" -> {
-                int[] slots={31,32};if(step<2){click(client,slots[step++],ContainerInput.QUICK_MOVE);ticks=0;return;}
-                require(menu.getSlot(1).getItem().isEmpty()&&menu.getSlot(31).hasItem()&&menu.getSlot(32).hasItem(),"empty bag slot rejects dirt and an unmarked artifact");ack();
+                if(step<2){click(client,22+step,ContainerInput.PICKUP);step++;ticks=0;return;}
+                require(bundleCount(menu.getCarried())==11&&menu.getSlot(22).hasItem()&&menu.getSlot(23).hasItem(),"nonfull native bundle rejects dirt and unmarked artifact");ack();
             }
             case "insert" -> {
-                if(step++==0){click(client,33,ContainerInput.QUICK_MOVE);ticks=0;return;}
-                require(usableArtifacts(menu)==12&&menu.getSlot(33).getItem().isEmpty(),"reinsertion consumed its source stack");ack();
+                if(step++==0){click(client,24,ContainerInput.PICKUP);ticks=0;return;}
+                require(bundleCount(menu.getCarried())==12&&menu.getSlot(24).getItem().isEmpty(),"native bundle reinsertion consumes source exactly once");ack();
             }
             case "capture" -> {
-                var stack=menu.getSlot(1).getItem();require(artifact(stack),"custom artifact item model decoded over native protocol");
-                require(stack.getDamageValue()>0&&stack.getDamageValue()<stack.getMaxDamage(),"native durability components carry partial upgrade progress");
-                require(stack.isBarVisible()&&stack.getBarWidth()>0&&stack.getBarWidth()<13,"native client displays a partial progress bar");
-                require(stack.get(DataComponents.LORE)!=null&&stack.get(DataComponents.LORE).lines().size()>=5,"translated artifact value, level and bonuses received");
-                require(stack.get(DataComponents.LORE).lines().size()==8,"level-eight artifact displays all four substats in the native bag tooltip");
-                for(String model:List.of("nexus_artifact","artifact_bag"))require(client.getResourceManager().getResource(Identifier.fromNamespaceAndPath("govnoshevanie2","items/"+model+".json")).isPresent(),"downloaded item definition "+model);
-                for(var context:List.of(ItemDisplayContext.GUI,ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,ItemDisplayContext.GROUND)){
-                    var render=new ItemStackRenderState();client.getItemModelResolver().updateForLiving(render,stack,context,client.player);require(!render.isEmpty(),"artifact resolved render state in "+context);
+                if(step==0){click(client,37,ContainerInput.PICKUP);step++;ticks=0;return;}
+                if(step==1){click(client,36,1,ContainerInput.PICKUP);step++;ticks=0;return;}
+                if(step==2){require(artifact(menu.getCarried())&&bundleCount(menu.getSlot(37).getItem())==11,"empty cursor secondary click extracts from fixed shared bundle");click(client,37,ContainerInput.PICKUP);step++;ticks=0;return;}
+                require(menu.getCarried().isEmpty(),"artifact cursor primary click inserts into fixed shared bundle");
+                var bag=menu.getSlot(36).getItem();require(bag.is(Items.BUNDLE)&&bundleCount(bag)==12,"both physical copies render same native bundle popup");
+                var contents=bag.get(DataComponents.BUNDLE_CONTENTS);
+                require(contents.weight().getOrThrow().equals(org.apache.commons.lang3.math.Fraction.ONE),"client computes twelve 1/12 weights as full native bundle");
+                var colors=new java.util.HashSet<Integer>();
+                for(var row:contents.itemCopies().toList()){
+                    require(row.getMaxStackSize()==12&&!row.has(DataComponents.MAX_DAMAGE),"native artifact stack weight uses max stack twelve");
+                    colors.add(row.get(DataComponents.CUSTOM_MODEL_DATA).colors().getFirst());
+                    require(row.get(DataComponents.LORE)!=null&&row.get(DataComponents.LORE).lines().size()>=5,"native popup artifact preserves translated stats");
                 }
-                if(step==0){client.gui.setScreen(new HoverBagScreen(menu,client.player.getInventory()));step++;ticks=0;return;}
+                require(colors.size()>1,"native bundle projects distinct sealed artifact tints");
+                for(String model:List.of("nexus_artifact","artifact_bag"))require(client.getResourceManager().getResource(Identifier.fromNamespaceAndPath("govnoshevanie2","items/"+model+".json")).isPresent(),"downloaded item definition "+model);
+                if(step==3){client.gui.setScreen(new HoverBagScreen(client.player));step++;ticks=0;return;}
                 pending=true;String name="passive-artifact-sodium-bag-upgrade.png";
                 Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->client.execute(()->{try{captures.add(name);ack();}catch(Throwable failure){fail(client,failure);}}));
             }
         }
     }catch(Throwable failure){fail(client,failure);}}
-    /** Native chest renderer and tooltip; only its logical hover coordinates are fixed. No OS input. */
-    private static final class HoverBagScreen extends ContainerScreen {
-        HoverBagScreen(ChestMenu menu,net.minecraft.world.entity.player.Inventory inventory){super(menu,inventory,Component.translatable("text.govnoshevanie2.artifact_bag.title"));}
-        @Override public void extractRenderState(GuiGraphicsExtractor graphics,int mouseX,int mouseY,float partialTick){super.extractRenderState(graphics,leftPos+34,topPos+26,partialTick);}
+    /** Native bundle popup over a vanilla inventory; fixed logical hover uses no OS input. */
+    private static final class HoverBagScreen extends net.minecraft.client.gui.screens.inventory.InventoryScreen {
+        HoverBagScreen(net.minecraft.world.entity.player.Player player){super(player);}
+        @Override public void extractRenderState(GuiGraphicsExtractor graphics,int mouseX,int mouseY,float partialTick){super.extractRenderState(graphics,leftPos+16,topPos+150,partialTick);}
     }
     private static final class HoverAnvilScreen extends AnvilScreen {
         HoverAnvilScreen(AnvilMenu menu,net.minecraft.world.entity.player.Inventory inventory){super(menu,inventory,Component.translatable("container.repair"));}
@@ -138,9 +173,10 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
         return java.util.regex.Pattern.compile("^(?:[^:]*:\\s*)?"+expected+"(?:[.,]0+)?\\s*/").matcher(line.getString()).find();
     }
     private static boolean artifact(ItemStack stack){return !stack.isEmpty()&&Identifier.fromNamespaceAndPath("govnoshevanie2","nexus_artifact").equals(stack.get(DataComponents.ITEM_MODEL))&&stack.get(DataComponents.LORE)!=null;}
-    private static int usableArtifacts(ChestMenu menu){int n=0;for(int slot:USABLE)if(artifact(menu.getSlot(slot).getItem()))n++;return n;}
+    private static int bundleCount(ItemStack bag){var contents=bag.get(DataComponents.BUNDLE_CONTENTS);return contents==null?0:contents.itemCopies().mapToInt(ItemStack::getCount).sum();}
     private void require(boolean valid,String message){if(!valid)throw new AssertionError(message);if(!checks.contains(message))checks.add(message);}
-    private static void click(Minecraft client,int slot,ContainerInput input){client.gameMode.handleContainerInput(client.player.containerMenu.containerId,slot,0,input,client.player);}
+    private static void click(Minecraft client,int slot,ContainerInput input){click(client,slot,0,input);}
+    private static void click(Minecraft client,int slot,int button,ContainerInput input){client.gameMode.handleContainerInput(client.player.containerMenu.containerId,slot,button,input,client.player);}
     private void ack()throws Exception{Files.writeString(WORK.resolve("command.txt"),phase+"_done");pending=true;}
     private void fail(Minecraft client,Throwable failure){failure.printStackTrace();finish(client,failure.toString());}
     private void finish(Minecraft client,String error){finished=true;try{if(!error.isEmpty())Files.writeString(WORK.resolve("fail.txt"),error);Files.writeString(WORK.resolve("client-result.json"),new Gson().toJson(Map.of("passed",error.isEmpty(),"checks",checks,"captures",captures,"error",error,"phase",phase)));}catch(Exception failure){failure.printStackTrace();}client.stop();}

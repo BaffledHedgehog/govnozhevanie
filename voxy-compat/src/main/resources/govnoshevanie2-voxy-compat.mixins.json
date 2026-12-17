@@ -7,9 +7,14 @@
     "VoxyShaderResourceMixin",
     "VoxyLevelRendererAccess",
     "VoxyBlendStateMixin",
-    "VoxyBiomeTintMixin"
+    "VoxyBiomeTintMixin",
+    "SkyLevelRendererMixin",
+    "SkyPostPassMixin",
+    "SkyPipelineMixin",
+    "SkyShaderIncludeMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "plugin": "dev.govnoshevanie2.voxycompat.SkyCompatMixins"
 }

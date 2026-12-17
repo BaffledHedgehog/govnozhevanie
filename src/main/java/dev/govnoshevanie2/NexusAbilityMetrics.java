@@ -267,6 +267,11 @@ final class NexusAbilityMetrics {
         if(k==Kind.ACTIVE_ACTION)return NexusActiveActions.isActiveTrigger(trigger)&&NexusActiveActionCatalog.find(e.action().registryId())!=null;
         if(k.living()&&(f==Filter.PROJECTILE||f==Filter.ITEM||f==Filter.VEHICLE))return false;
         if((k==Kind.REPAIR||k==Kind.DAMAGE_ITEM)&&!stack.isDamageableItem())return false;
+        // These native actions explicitly require a recipient different from the actor.
+        if(e.target().mode()==Target.SELF&&(k==Kind.MOUNT||k==Kind.SWAP||k==Kind.LEASH||k==Kind.ANGER))return false;
+        // Item programs are authored for players; LOOK uses only a Mob's LookControl.
+        // Mob-authored programs pass an empty stack and can retain their own LOOK action.
+        if(e.target().mode()==Target.SELF&&k==Kind.LOOK&&!stack.isEmpty())return false;
         if(e.target().mode()==Target.SELF&&(k==Kind.PUSH||k==Kind.PULL||k==Kind.VORTEX))return false;
         if(e.target().mode()==Target.SELF&&trigger.equals("death")&&(k.living()||k==Kind.AIR||k==Kind.REPAIR))return false;
         if(e.target().mode()==Target.SELF&&(trigger.equals("tick_full_health")||trigger.equals("respawn"))&&k==Kind.HEAL)return false;

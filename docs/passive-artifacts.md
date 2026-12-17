@@ -4,9 +4,20 @@ Generated Nexus loot retains its existing IDs, components and abilities, but is
 now labelled **Relic**. Nine marked relics in a crafting table produce one new
 passive artifact. Its initial value is the sum of their displayed qualities
 (rounded to three decimals, just as on the relics), multiplied by a random
-factor between 0.5 and 1.5. That roll is fixed by the input set. Ordinary items with the same
+factor between 1 and 1.5. That roll is fixed by the input set and never reduces
+the ingredients' summed value. Ordinary items with the same
 names or item types do not qualify. Native recipe-book placement also filters
 for the relic marker. Input order and repeated previews cannot reroll the result.
+The crafting result preview shows only current and maximum value. Native player
+crafting and Crafter completion reveal the sealed stats without changing them.
+Each artifact receives a seed-derived tint that survives upgrades and saves.
+
+Relics stack to 64; fresh generated loot still contains only one copy per relic
+roll. Durable carriers retain server durability. Their client projection uses
+stackable components and a durability lore line; a thrown trident consumes and
+wears only its thrown copy. Native attribute rolls retain their 50% chance and
+use beneficial directions, native limits and attribute-specific precision.
+Fractional movement bonuses use percentages instead of tiny flat numbers.
 
 Relic quality grows linearly with Nexus depth: its distribution is scaled by
 `1 + (depth - 1) / 9`, with the first Nexus numbered one. The average and every
@@ -30,22 +41,25 @@ substat is multiplied by 1.02-1.10. Adding a stat uses that milestone instead of
 also upgrading another substat. Future names and base values are sealed in item
 data and persist across saves. Rolls are reproducible
 from the artifact seed, so splitting upgrades across several donors gives the
-same stats. The durability bar shows progress through this upgrade interval.
-It is a progress display, not repairable tool wear. A zero-quality recipe still
+same stats. Upgrade progress is shown in lore. Artifacts stack to twelve; native
+damage components are removed because Minecraft forbids stackable damageable
+items. A zero-quality recipe still
 produces a valid zero-value artifact with no bonuses and no upgrade capacity.
 
 ## Shared bag
 
 Recipe: shulker shell above and below a row of Ender Eye, Bundle, Artifact.
-Every physical bag opens its carrier's same twelve slots, just like a personal
+Every physical bag presents its carrier's same twelve artifacts, just like a personal
 Ender Chest. Storage is owned by player UUID in overworld saved data; neither
 the physical bag nor an item component contains copies of that inventory.
 Passing a bag to another player opens that player's own storage.
 
-Only valid singleton passive artifacts enter the twelve slots. Relics, ordinary
-items and nested bags are rejected. The native vanilla-client menu uses two
-chest rows with six usable cells in each row; the remaining cells are inert
-separators. Bag contents survive death, dimension changes and normal restarts.
+Only valid passive artifacts enter the native bundle interface. Their maximum
+stack size of twelve gives each artifact a native bundle weight of 1/12.
+Capacity counts items, including identical artifacts sharing one row. Relics,
+ordinary items and nested bags are rejected. Native insertion, extraction and
+selection operate on shared owner storage; immutable recipient snapshots supply
+the bundle tooltip. Bag contents survive death, dimension changes and restarts.
 Bonuses require a living, nonspectator owner carrying at least one bag. More
 bags do not multiply effects. Taking an artifact out or losing the last carried
 bag removes its bonuses on the next server tick.
@@ -63,17 +77,19 @@ to unmodified clients.
 Vein mining uses native permissions, drops and tool durability and does not load
 chunks. Its queued work checks at most 256 positions and breaks at most 32
 blocks per player per tick, within eight blocks of the original break. A new
-manual mining action replaces the previous pending action. Frost walking also
-uses a bounded local work budget. Neither adds a global per-tick block scan.
+manual mining action replaces the previous pending action. No global per-tick
+block scan is added.
 
 Runtime and native-client results, valuation samples and their limitations are
 recorded in `validation/passive-artifacts.json` and
 `validation/passive-artifact-client-sodium.json`.
 
-The full 134-stat catalogue, attribute IDs and initial coefficients are listed in
+The full 125-stat catalogue, attribute IDs and initial coefficients are listed in
 [`artifact-attributes.md`](artifact-attributes.md). Twenty-six stats modify
-native player attributes; 108 are additional server-only attributes.
+native player attributes; 99 are additional server-only attributes.
 Post-hit immunity extends the actual server damage cooldown rather than the
 red hurt animation, and stacks onto Machinegun's shorter base window.
 
 Artifact stat rolls now store their flat/relative mode separately. See artifact-attributes.md for units, coefficients and zero-base percentage behavior.
+
+Balance version 2 strengthens initial flat rolls by 2-10 times according to their native units and relative rolls by five. Existing sealed rolls migrate once without changing their seed, selected stats, modes, value or progression. The effective coefficient table is in `artifact-attributes.md`; zero-based relative ratings still require a flat source.

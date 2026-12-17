@@ -49,7 +49,7 @@ public final class ArtifactRecipe extends CustomRecipe {
         // Sorting prevents slot permutations or renaming from rerolling previews.
         long seed = ArtifactProgression.craftingSeed(signatures);
         double value = summedQuality.min(java.math.BigDecimal.valueOf(Double.MAX_VALUE)).doubleValue();
-        return ArtifactItems.create(ArtifactProgression.initialValue(value, seed), seed);
+        return ArtifactItems.craftingPreview(ArtifactProgression.initialValue(value, seed), seed);
     }
     @Override public NonNullList<ItemStack> getRemainingItems(CraftingInput input) { return NonNullList.withSize(input.size(), ItemStack.EMPTY); }
     @Override public List<RecipeDisplay> display() {

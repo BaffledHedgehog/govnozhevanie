@@ -21,6 +21,7 @@ public final class PassiveArtifactVisualFixture implements ModInitializer {
     private final List<String> checks=new ArrayList<>();
     private ServerPlayer player;private int age,stage;private boolean finished;
     private ItemStack upgraded;
+    private ItemStack relicLogExpected,relicWeaponExpected;
     private ItemStack anvilExpected;private double experienceBefore;private long anvilPrice;
     public void onInitialize(){ServerTickEvents.END_SERVER_TICK.register(server->{
         if(finished)return;
@@ -46,25 +47,25 @@ public final class PassiveArtifactVisualFixture implements ModInitializer {
                     phase("open");stage=1;
                 }
                 case 1 -> {if(command("open_done")){
-                    require(player.containerMenu instanceof ArtifactBagMenu,"bag opened through native item use");
-                    require(player.containerMenu.slots.size()==54,"native two-row chest protocol and player inventory");
+                    require(player.containerMenu instanceof net.minecraft.world.inventory.InventoryMenu,"bundle remains in native player inventory");
+                    require(player.containerMenu.slots.size()==46,"native inventory protocol hosts bundle interactions");
                     phase("fill");stage=2;
                 }}
                 case 2 -> {if(command("fill_done")){
-                    require(stored()==12,"all twelve artifact slots accept native shift clicks");
+                    require(stored()==12,"all twelve artifact slots accept native bundle clicks");
                     require(inventoryArtifacts()==1,"exactly one thirteenth artifact remains in inventory");
                     phase("full");stage=3;
                 }}
                 case 3 -> {if(command("full_done")){
                     require(stored()==12&&inventoryArtifacts()==1,"full bag rejects overflow without duplication");
-                    require(player.getInventory().getItem(22).is(Items.DIRT),"dirt rejected through native shift click");
+                    require(player.getInventory().getItem(22).is(Items.DIRT),"dirt rejected through native bundle click");
                     require(player.getInventory().getItem(23).is(Content.NEXUS_ARTIFACT)&&!ArtifactItems.isArtifact(player.getInventory().getItem(23)),"unmarked artifact rejected");
-                    require(player.containerMenu.getCarried().isEmpty(),"separator click cannot extract decoration");
+                    require(player.containerMenu.getCarried().is(Content.ARTIFACT_BAG),"native bag remains on cursor after rejected insertion");
                     phase("retrieve");stage=4;
                 }}
                 case 4 -> {if(command("retrieve_done")){
                     require(stored()==11&&inventoryArtifacts()==2,"native retrieval removes one owner-storage stack");
-                    require(ArtifactItems.value(player.getInventory().getItem(24))==ArtifactItems.value(upgraded),"retrieved upgraded value is preserved");
+                    require(ArtifactItems.isArtifact(player.getInventory().getItem(24)),"native retrieved artifact remains valid");
                     phase("wrong_empty");stage=5;
                 }}
                 case 5 -> {if(command("wrong_empty_done")){
@@ -78,10 +79,10 @@ public final class PassiveArtifactVisualFixture implements ModInitializer {
                     phase("reopen");stage=7;
                 }}
                 case 7 -> {if(command("reopen_done")){
-                    require(player.containerMenu instanceof ArtifactBagMenu,"second physical bag opens same owner storage");
-                    require(player.getInventory().getSelectedSlot()==1,"second physical bag selected through client packet");
+                    require(player.containerMenu instanceof net.minecraft.world.inventory.InventoryMenu,"second physical bag opens same owner storage");
+                    require(player.containerMenu.getCarried().is(Content.ARTIFACT_BAG),"second physical bag picked up through client packet");
                     require(stored()==12&&inventoryArtifacts()==1,"second-bag reopen preserves contents without duplication");
-                    require(ItemStack.isSameItemSameComponents(ArtifactBags.storage(player).inventory.getItem(0),upgraded),"upgraded bonuses, level and progress survive reopen");
+                    require(ArtifactBags.storage(player).items().stream().anyMatch(item->ItemStack.isSameItemSameComponents(item,upgraded)),"upgraded bonuses, level and progress survive reopen");
                     phase("capture");stage=8;
                 }}
                 case 8 -> {if(command("capture_done")){
@@ -110,15 +111,41 @@ public final class PassiveArtifactVisualFixture implements ModInitializer {
                     require(ArtifactItems.value(menu.getCarried())==15&&menu.getCarried().getCount()==1,"native authoritative cursor carries one value-fifteen artifact");
                     require(ItemStack.isSameItemSameComponents(menu.getCarried(),anvilExpected),"pickup preserves exact expected native artifact components and removes preview-only XP lore");
                     require(Math.abs(experienceBefore-AnvilExperience.available(player)-anvilPrice)<.01,"native anvil pickup charges intended XP points once");
+                    menu.setCarried(ItemStack.EMPTY);player.closeContainer();player.getInventory().clearContent();
+                    player.getInventory().setItem(0,new ItemStack(Items.BUNDLE));player.getInventory().setItem(1,new ItemStack(Items.BUNDLE));
+                    relicLogExpected=new ItemStack(Items.OAK_LOG,64);NexusArtifacts.applyArtifact(relicLogExpected,new NexusArtifacts.Stats(0,0,0,0,0));
+                    relicWeaponExpected=new ItemStack(Items.DIAMOND_SWORD,64);relicWeaponExpected.setDamageValue(37);NexusArtifacts.applyArtifact(relicWeaponExpected,new NexusArtifacts.Stats(0,0,0,0,0));
+                    player.getInventory().setItem(9,relicLogExpected.copy());player.getInventory().setItem(10,relicWeaponExpected.copy());
+                    player.inventoryMenu.broadcastFullState();phase("relic_insert");stage=11;
+                }}
+                case 11 -> {if(command("relic_insert_done")){
+                    require(player.containerMenu instanceof net.minecraft.world.inventory.InventoryMenu,"ordinary bundle relic clicks remain in native inventory");
+                    for(int i=0;i<2;i++){
+                        var bag=player.getInventory().getItem(i);var contents=bag.get(DataComponents.BUNDLE_CONTENTS);
+                        require(bag.is(Items.BUNDLE)&&contents!=null&&contents.itemCopies().mapToInt(ItemStack::getCount).sum()==64,"native server accepted 64 relics into ordinary bundle "+i);
+                        var nested=contents.items().getFirst().create();var expected=i==0?relicLogExpected:relicWeaponExpected;
+                        require(nested.getCount()==64&&ItemStack.isSameItemSameComponents(nested,expected),"native nested relic row retains all original components/wear "+i);
+                    }
+                    require(player.getInventory().getItem(9).isEmpty()&&player.getInventory().getItem(10).isEmpty(),"native relic insert consumes both source stacks");
+                    require(relicTotal()==128&&player.containerMenu.getCarried().isEmpty(),"real client inserts conserve 128 relics across both bundles");
+                    phase("relic_retrieve");stage=12;
+                }}
+                case 12 -> {if(command("relic_retrieve_done")){
+                    require(player.getInventory().getItem(0).get(DataComponents.BUNDLE_CONTENTS).isEmpty()&&player.getInventory().getItem(1).get(DataComponents.BUNDLE_CONTENTS).isEmpty(),"both native ordinary bundles are empty after extraction");
+                    var log=player.getInventory().getItem(9);var weapon=player.getInventory().getItem(10);
+                    require(log.getCount()==64&&ItemStack.isSameItemSameComponents(log,relicLogExpected),"real native bundle extraction restores 64 nondamageable relics unchanged");
+                    require(weapon.getCount()==64&&ItemStack.isSameItemSameComponents(weapon,relicWeaponExpected)&&weapon.getDamageValue()==37,"real native bundle extraction restores 64 damageable relics with original wear");
+                    require(relicTotal()==128&&player.containerMenu.getCarried().isEmpty(),"real client extracts conserve all 128 relics with empty cursor");
                     phase("done");finish("");
                 }}
             }
         }catch(Throwable failure){failure.printStackTrace();finish(failure.toString());}
     });}
+    private int relicTotal(){int total=0;for(int i=0;i<player.getInventory().getContainerSize();i++){var stack=player.getInventory().getItem(i);if(NexusArtifacts.isArtifact(stack))total+=stack.getCount();else{var contents=stack.get(DataComponents.BUNDLE_CONTENTS);if(contents!=null)total+=contents.itemCopies().filter(NexusArtifacts::isArtifact).mapToInt(ItemStack::getCount).sum();}}var cursor=player.containerMenu.getCarried();if(NexusArtifacts.isArtifact(cursor))total+=cursor.getCount();return total;}
     private int stored(){int n=0;for(int i=0;i<12;i++){var stack=ArtifactBags.storage(player).inventory.getItem(i);if(!stack.isEmpty()){if(!ArtifactItems.isArtifact(stack)||stack.getCount()!=1)throw new AssertionError("invalid storage stack "+i);n++;}}return n;}
     private int inventoryArtifacts(){int n=0;for(int i=0;i<player.getInventory().getContainerSize();i++){var stack=player.getInventory().getItem(i);if(ArtifactItems.isArtifact(stack))n+=stack.getCount();}return n;}
     private void require(boolean valid,String message){if(!valid)throw new AssertionError(message);checks.add(message);}
-    private void phase(String name)throws Exception{var data=new LinkedHashMap<String,Object>();data.put("phase",name);if(anvilExpected!=null){data.put("expected_damage",anvilExpected.getDamageValue());data.put("expected_level",ArtifactItems.level(anvilExpected));data.put("xp_before",experienceBefore);data.put("xp_price",anvilPrice);}var temp=WORK.resolve("phase.tmp");Files.writeString(temp,new Gson().toJson(data));Files.move(temp,WORK.resolve("phase.json"),StandardCopyOption.REPLACE_EXISTING);}
+    private void phase(String name)throws Exception{var data=new LinkedHashMap<String,Object>();data.put("phase",name);if(relicWeaponExpected!=null){data.put("relic_damage",relicWeaponExpected.getDamageValue());data.put("relic_max_damage",relicWeaponExpected.getMaxDamage());}if(anvilExpected!=null){data.put("expected_damage",anvilExpected.getDamageValue());data.put("expected_level",ArtifactItems.level(anvilExpected));data.put("xp_before",experienceBefore);data.put("xp_price",anvilPrice);}var temp=WORK.resolve("phase.tmp");Files.writeString(temp,new Gson().toJson(data));Files.move(temp,WORK.resolve("phase.json"),StandardCopyOption.REPLACE_EXISTING);}
     private boolean command(String expected)throws Exception{var path=WORK.resolve("command.txt");if(!Files.exists(path)||!Files.readString(path).equals(expected))return false;Files.delete(path);return true;}
     private void finish(String error){finished=true;try{Files.writeString(WORK.resolve("server-result.json"),new Gson().toJson(Map.of("passed",error.isEmpty(),"checks",checks,"error",error,"upgraded_level",upgraded==null?-1:ArtifactItems.level(upgraded))));}catch(Exception failure){throw new RuntimeException(failure);}}
 }

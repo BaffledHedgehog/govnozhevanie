@@ -11,9 +11,16 @@ turns and produced horizontal noise and whole-field jumps.
 
 The server communicates only coarse winding. Live camera orientation supplies the
 sub-turn, so ordinary delayed quarter-turn packets do not step the view. Distance
-and actual projection/FOV also affect zoom. Game time now changes zoom, rotation,
-pan and grayscale bands more visibly. Its periodic terms remain continuous over
-the native 1200-second uniform rollover.
+and actual projection/FOV also affect zoom. Game time continuously increases zoom
+instead of oscillating between zooming in and out. Rotation, pan and grayscale
+bands retain their continuous animation.
+
+The viewer color word combines winding with sixteen full clock turns per native
+1200-second shader cycle, relative to entering the dimension. A half-cycle hint
+lets the shader recover the correct cycle when clock and metadata packets arrive
+on opposite sides of rollover. The server refreshes viewer state once per second;
+the native shader clock supplies smooth frame-by-frame motion. GPU checks cover
+40 minutes of monotonic zoom and early/late metadata at rollover in both precisions.
 
 GPU checks cover both precisions, delayed anchors, small yaw/pitch deltas and both
 projected faces. A private Sodium diagnostic compares actual camera inputs with

@@ -70,6 +70,13 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
     private int shortHoldMiningTicks;
     private long shortReleaseAt = -1;
     private static final boolean ORDINARY_SKY_ONLY = Boolean.getBoolean("gv2.phantomSkyOrdinaryOnly");
+    private static final boolean GLASS_SKY = Boolean.getBoolean("gv2.phantomSkyGlass");
+    private static final String GLASS_KIND = System.getProperty("gv2.phantomSkyGlassKind", "end");
+    private static final String GLASS_CLOCK = System.getProperty("gv2.phantomSkyGlassClock",
+            GLASS_KIND.equals("all") ? "per_kind" : GLASS_KIND.equals("night") || GLASS_KIND.equals("current") ? "night" : "day");
+    private static final List<String> GLASS_KINDS = GLASS_KIND.equals("all")
+            ? List.of("end", "day", "night", "current") : List.of(GLASS_KIND);
+    private int glassSkyIndex;
     private static final boolean ORDINARY_SKY_SUN_ONLY = Boolean.getBoolean("gv2.phantomSkyOrdinarySunOnly");
     private static final boolean TEST_RAIN = Boolean.getBoolean("gv2.phantomSkyRain");
     private static final boolean TEST_NIGHT_VISION = Boolean.getBoolean("gv2.phantomSkyNightVision");
@@ -123,6 +130,11 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                 if (player == null) player = server.getPlayerList().getPlayerByName(PLAYER_NAME);
                 if (player == null || !player.connection.hasClientLoaded()) return;
                 setup();
+                if (GLASS_SKY) {
+                    stage = 12;
+                    setGlassSkyPhase();
+                    return;
+                }
                 if (ORDINARY_SKY_ONLY) {
                     stage = 10;
                     ordinarySkyIndex = 0;
@@ -139,6 +151,18 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                 player.teleportTo(world, 8.5, 280, 8.5, Set.of(), 0, 0, false);
                 setPhase("stone_ready");
                 stage = 11;
+                return;
+            }
+            if (stage == 12 && consumeCommand("glass_next")) {
+                if (++glassSkyIndex == 3 * GLASS_KINDS.size()) {
+                    done = true;
+                    cleanup();
+                    Files.writeString(WORK.resolve("server-result.json"), new GsonBuilder().setPrettyPrinting()
+                            .create().toJson(Map.of("passed", cleanupSucceeded, "glass_sky", true,
+                                    "glass_kind", GLASS_KIND, "glass_clock", GLASS_CLOCK,
+                                    "phases", glassSkyIndex, "world_and_player_restored", cleanupSucceeded,
+                                    "fixed_camera", List.of(7.5, 280.0, 8.0, 0.0, 0.0))));
+                } else setGlassSkyPhase();
                 return;
             }
             if (stage == 11 && consumeCommand("stone_done")) {
@@ -337,6 +361,22 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
             player.setNoGravity(true);
             return;
         }
+        if (GLASS_SKY) {
+            // Reserve both planes before editing; cleanup restores even a partial setup.
+            for (int x = 6; x <= 8; x++) for (int y = 280; y <= 282; y++)
+                for (int z = 12; z <= 13; z++) {
+                    BlockPos pos = new BlockPos(x, y, z);
+                    if (!world.getBlockState(pos).isAir() || world.getBlockEntity(pos) != null)
+                        throw new IllegalStateException("glass sky fixture position is occupied: " + pos);
+                    originalBlocks.put(pos, world.getBlockState(pos));
+                }
+            worldChanged = true;
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            player.setNoGravity(true);
+            player.teleportTo(world, 7.5, 280, 8.0, Set.of(), 0, 0, false);
+            player.setDeltaMovement(Vec3.ZERO);
+            return;
+        }
         var fixtureBlocks = new LinkedHashMap<BlockPos, BlockState>();
         for (int x = 5; x <= 11; x++) fixtureBlocks.put(new BlockPos(x, 278, 8), Blocks.STONE.defaultBlockState());
         fixtureBlocks.put(PLAYER_FLOOR, Blocks.STONE.defaultBlockState());
@@ -381,6 +421,30 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
         player.teleportTo(world, 8.5, 280, 8.5, Set.of(), 0, -90, false);
         player.setDeltaMovement(Vec3.ZERO);
         setPhase("ordinary_" + (ordinarySkyIndex == 0 ? "sun" : "moon_" + ordinarySkyIndex));
+    }
+
+    private void setGlassSkyPhase() throws Exception {
+        String kind = GLASS_KINDS.get(glassSkyIndex / 3);
+        String clockPhase = GLASS_CLOCK.equals("per_kind")
+                ? kind.equals("night") || kind.equals("current") ? "night" : "day" : GLASS_CLOCK;
+        int step = glassSkyIndex % 3;
+        setClock(testDay + (clockPhase.equals("night") ? 18_000 : 6_000));
+        Block sky = switch (kind) {
+            case "day" -> Content.DAY_SKY_BLOCK;
+            case "night" -> Content.NIGHT_SKY_BLOCK;
+            case "current" -> Content.SKY_BLOCK;
+            case "end" -> Content.END_SKY_BLOCK;
+            default -> throw new IllegalArgumentException("Unknown glass sky kind: " + kind);
+        };
+        for (int x = 6; x <= 8; x++) for (int y = 280; y <= 282; y++) {
+            put(new BlockPos(x, y, 13), (step == 2 ? Blocks.STONE : sky)
+                    .defaultBlockState());
+            put(new BlockPos(x, y, 12), (step == 0 ? Blocks.AIR : net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.Identifier.withDefaultNamespace("green_stained_glass")).orElseThrow().value())
+                    .defaultBlockState());
+        }
+        // Camera stays untouched between all three captures: the sky is sampled by world ray.
+        setPhase("glass_" + (GLASS_KIND.equals("all") ? kind + "_" : "")
+                + new String[]{"bare", "green", "stone"}[step]);
     }
 
     private void aimStraightUp() {

@@ -23,12 +23,14 @@ import java.util.Optional;
 @Mixin(BaseSpawner.class)
 public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
     @Unique private Entity gv2$pendingGraph;
+    @Unique private boolean gv2$vanillaSilverfish;
     @Shadow private SpawnData nextSpawnData;
     @Shadow private WeightedList<SpawnData> spawnPotentials;
     @Shadow private Entity displayEntity;
     @Shadow private int spawnCount;
     @Shadow protected abstract void setNextSpawnData(Level level,BlockPos pos,SpawnData data);
     @Override public void gv2$configure(ServerLevel level,BlockPos pos,Identifier type,long seed){
+        if(gv2$vanillaSilverfish)return;
         var nativeType=NexusEntitySpawning.type(level,type);if(nativeType==null)return;
         var entity=new CompoundTag();entity.putString("id",BuiltInRegistries.ENTITY_TYPE.getKey(nativeType).toString());
         entity.putString(NexusEntitySpawning.SPAWNER_TYPE,type.toString());entity.putLong(NexusEntitySpawning.SPAWNER_SEED,seed);
@@ -36,10 +38,34 @@ public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
         var data=new SpawnData(entity,Optional.of(new SpawnData.CustomSpawnRules(light,light)),Optional.empty());
         spawnPotentials=WeightedList.of(data);setNextSpawnData(level,pos,data);displayEntity=null;spawnCount=2;
     }
-    @Unique private boolean gv2$configured(){return nextSpawnData!=null&&nextSpawnData.getEntityToSpawn().contains(NexusEntitySpawning.SPAWNER_TYPE);}
+    @Override public boolean gv2$isVanillaSilverfish(){return gv2$vanillaSilverfish;}
+    @Override public void gv2$preserveSilverfish(Level level,BlockPos pos){
+        if(gv2$vanillaSilverfish)return;
+        gv2$vanillaSilverfish=true;
+        var entity=new CompoundTag();entity.putString("id","minecraft:silverfish");
+        var data=new SpawnData(entity,Optional.empty(),Optional.empty());
+        // FEATURES may run on a generation worker. SpawnerBlockEntity's virtual
+        // setter notifies ServerLevel and synchronously requests the unfinished
+        // chunk. Store native fields directly; loaded-world repair notifies separately.
+        spawnPotentials=WeightedList.of(data);nextSpawnData=data;displayEntity=null;
+        // Restore the native population size if an earlier patch randomized this room.
+        spawnCount=4;
+    }
+    @Inject(method="load",at=@At("TAIL"))
+    private void gv2$loadVanilla(Level level,BlockPos pos,ValueInput input,CallbackInfo ci){
+        gv2$vanillaSilverfish=false;
+        if(input.getBooleanOr("gv2_nexus_stronghold_silverfish",false))gv2$preserveSilverfish(level,pos);
+    }
+    @Inject(method="save",at=@At("TAIL"))
+    private void gv2$saveVanilla(net.minecraft.world.level.storage.ValueOutput output,CallbackInfo ci){
+        output.putBoolean("gv2_nexus_stronghold_silverfish",gv2$vanillaSilverfish);
+    }
+    @Unique private boolean gv2$configured(){return !gv2$vanillaSilverfish&&nextSpawnData!=null&&nextSpawnData.getEntityToSpawn().contains(NexusEntitySpawning.SPAWNER_TYPE);}
     @Inject(method="serverTick",at=@At("HEAD"))
     private void gv2$nexusPool(ServerLevel level,BlockPos pos,CallbackInfo ci){
         var profile=NexusWorlds.profile(level);
+        if(profile!=null&&!gv2$vanillaSilverfish)NexusEntitySpawning.protectStrongholdSpawner(level,pos,profile,(NexusSpawnerAccess)this);
+        if(gv2$vanillaSilverfish)return;
         if(profile!=null&&!gv2$configured()){
             NexusEntitySpawning.configureSpawner(level,(BaseSpawner)(Object)this,profile,Vec3.atCenterOf(pos));
             var block=level.getBlockEntity(pos);if(block!=null)block.setChanged();

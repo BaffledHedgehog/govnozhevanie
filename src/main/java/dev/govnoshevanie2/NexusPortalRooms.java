@@ -22,6 +22,12 @@ public final class NexusPortalRooms {
             if(piece instanceof StrongholdPieces.PortalRoom)restore(world,(NexusPieceAccess)(Object)piece,clip);
     }
     private static void restore(WorldGenLevel world,NexusPieceAccess room,BoundingBox clip){
+        var spawnerPos=room.nexus$pos(5,3,6).immutable();
+        if(clip.isInside(spawnerPos)&&world.getBlockEntity(spawnerPos) instanceof net.minecraft.world.level.block.entity.SpawnerBlockEntity spawner){
+            ((NexusSpawnerAccess)spawner.getSpawner()).gv2$preserveSilverfish(world.getLevel(),spawnerPos);
+            // Generation already owns this newly placed block entity and dirty chunk.
+            // setChanged would call ServerLevel neighbor/chunk access from FEATURES.
+        }
         var center=room.nexus$pos(5,3,10).immutable();
         for(int z=8;z<=12;z++)for(int x=3;x<=7;x++){
             var floor=room.nexus$pos(x,2,z);if(clip.isInside(floor))world.setBlock(floor,Blocks.STONE_BRICKS.defaultBlockState(),2);

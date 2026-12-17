@@ -10,7 +10,7 @@ public final class ArtifactProgressionRulesTest {
         close(ArtifactProgression.initialValue(0, 0), 0);
         for (long seed = 0; seed < 1000; seed++) {
             double value = ArtifactProgression.initialValue(19, seed);
-            require(value >= 9.5 && value <= 28.5);
+            require(value >= 19 && value <= 28.5);
             close(value, ArtifactProgression.initialValue(19, seed));
         }
         require(Double.isFinite(ArtifactProgression.initialValue(Double.MAX_VALUE, 0)));

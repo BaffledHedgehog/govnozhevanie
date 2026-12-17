@@ -12,6 +12,9 @@ import static dev.govnoshevanie2.NexusAbility.*;
 
 /** Independent typed action, registry, target, position, condition and numeric draws. */
 public final class NexusItemAbilityGenerator {
+    private static final Set<String> ACTIVE_DESCRIPTION_KEYS=NexusActiveActionCatalog.all().stream()
+            .map(NexusActiveActionCatalog.Definition::descriptionKey)
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
     private NexusItemAbilityGenerator() {}
     public static NexusAbility generate(ItemStack stack,RandomSource random,int depth,double quality){
         var names=NexusAbilityTriggers.candidates(stack);
@@ -96,7 +99,18 @@ public final class NexusItemAbilityGenerator {
         return switch(kind){
             case ACTIVE_ACTION->NexusActiveActionCatalog.all().get(r.nextInt(NexusActiveActionCatalog.all().size())).id();
             case MOB_EFFECT,CLEAR_EFFECT->{var list=BuiltInRegistries.MOB_EFFECT.keySet().stream().toList();yield list.get(r.nextInt(list.size()));}
-            case ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL->{var list=BuiltInRegistries.ATTRIBUTE.listElements().filter(holder->!ArtifactPassives.isBagAttribute(holder)).filter(holder->owner!=null?owner.getAttribute(holder)!=null:net.minecraft.world.entity.ai.attributes.DefaultAttributes.getSupplier(net.minecraft.world.entity.EntityTypes.PLAYER).hasAttribute(holder)).map(holder->holder.key().identifier()).toList();yield list.get(r.nextInt(list.size()));}
+            case ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL->{
+                var operation=kind==Kind.ATTR_ADD?net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE:
+                        kind==Kind.ATTRIBUTE?net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE:
+                                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
+                var defaults=net.minecraft.world.entity.ai.attributes.DefaultAttributes.getSupplier(net.minecraft.world.entity.EntityTypes.PLAYER);
+                var list=BuiltInRegistries.ATTRIBUTE.listElements().filter(holder->!ArtifactPassives.isBagAttribute(holder))
+                        .filter(holder->owner!=null?owner.getAttribute(holder)!=null:defaults.hasAttribute(holder))
+                        .filter(holder->kind==Kind.ATTR_ADD||(owner!=null?owner.getAttributeBaseValue(holder):defaults.getBaseValue(holder))>0)
+                        .filter(holder->NexusAbilityMetrics.attribute(holder.key().identifier(),1,operation)>0)
+                        .map(holder->holder.key().identifier()).toList();
+                yield list.get(r.nextInt(list.size()));
+            }
             case PROJECTILE->{var list=BuiltInRegistries.ENTITY_TYPE.keySet().stream().filter(NexusProjectileSpawns::supports).toList();yield list.isEmpty()?Identifier.withDefaultNamespace("arrow"):list.get(r.nextInt(list.size()));}
             case ENTITY->{var list=new ArrayList<>(BuiltInRegistries.ENTITY_TYPE.keySet().stream().filter(id->id.getNamespace().equals("minecraft")&&NexusEntitySpawnRules.allowed(id.toString())&&BuiltInRegistries.ENTITY_TYPE.getValue(id).canSerialize()).toList());MobSummons.catalog().stream().map(MobSummons.Definition::id).filter(id->NexusEntitySpawnRules.allowed(id.toString())).forEach(list::add);yield list.isEmpty()?Identifier.withDefaultNamespace("item"):list.get(r.nextInt(list.size()));}
             case ITEM->{var list=BuiltInRegistries.ITEM.keySet().stream().filter(id->id.getNamespace().equals("minecraft")&&!id.getPath().equals("air")).toList();yield list.get(r.nextInt(list.size()));}
@@ -113,7 +127,11 @@ public final class NexusItemAbilityGenerator {
     public static void refreshLore(ItemStack stack){
         var ability=stack.get(Content.NEXUS_ABILITY);if(ability==null)return;
         var lore=new ArrayList<>(stack.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines());
-        lore.removeIf(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().startsWith("item.govnoshevanie2.nexus_ability."));
+        // Active descriptions live outside nexus_ability. Remove every old generated
+        // row before rebuilding, including duplicates already stored on used relics.
+        // Rebuild per effect so distinct bonuses sharing a description stay visible.
+        lore.removeIf(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr
+                &&(tr.getKey().startsWith("item.govnoshevanie2.nexus_ability.")||ACTIVE_DESCRIPTION_KEYS.contains(tr.getKey())));
         int capacity=Math.max(0,254-lore.size());
         var lines=new ArrayList<net.minecraft.network.chat.Component>();
         var conditions=ability.conditions();

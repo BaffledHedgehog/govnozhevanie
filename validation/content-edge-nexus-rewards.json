@@ -1,4 +1,5 @@
 {
+  "status": "PASS",
   "checks": [
     "old compiled definitions repair only loot/entity/0..7, retain keys and native codec validity",
     "actual Overworld: 128 native zombie controls and 5000 foreign Nexus special-table rolls retain resources but cannot acquire origin enchantments",
@@ -6,6 +7,10 @@
     "native loot codec and roll preserve the base item and create localized count-one action artifacts",
     "use and attack callbacks run restored programs, preserve PASS priority, and enforce cooldowns",
     "legacy artifact refresh and native save roundtrip preserve names, enchantments, custom data, lore and stack count",
+    "echo shard relic lore: 40 legacy duplicate active rows repaired; 32 native use callbacks and refreshes stay identical; distinct bonuses and player lore preserved",
+    "self actions: native guards confirm MOUNT/SWAP/LEASH/ANGER/player LOOK are inert; saved-stack preparation removes them while preserving heal/chance/cooldown; non-self and mob LOOK survive; 4096 generated programs checked",
+    "native relic transfers: trident64 throws one with wear only on projectile; all four armor slots and elytra equip one and retain 63 unchanged held copies",
+    "relic stack64: logs/books/potions/tools/armor/elytra preserve count, quality, damage, native save/templates/bundle weight and reversible client projection; stacked weapons wear and break one at a time",
     "96 unpublished native-codec catalogues cover useful native component families and scaling formulas: 980 generated enchantments",
     "fresh native enchantments have independent names/effect compositions and all three provider codecs: 13 enchants, 13 component families",
     "ordinary loot respects each enchantment maximum; component/ability quality retains depth/tail growth; refresh preserves actual levels",
@@ -23,7 +28,7 @@
     "native enchantment metrics: 23 reference/cap/operation/order/cadence/synergy cases",
     "artifact components: native baselines, hunger/saturation ceilings, cooldown, usable attribute slots, potion polarity/overlap/uptime",
     "typed utility: recipient/order/uptime/native-cap/condition/tail/attribute-synergy counterexamples; 4096 positive generated programs, 75 action kinds",
-    "actual item population: 192 paired rolls across six carriers, mean quality Nexus1=0.7520078240491747, Nexus20=0.899843182377121",
+    "actual item population: 192 paired rolls across six carriers, mean quality Nexus1=0.7415693109650366, Nexus20=1.3487953956197885",
     "native metrics fixtures: player saturation works without adding hunger; status and fire cancellation match estimates",
     "abilities: 4096 compatible typed programs, weighted unbounded effect count, 48+ native families, codec round trips",
     "active catalogue: 200 unique payload/delivery actions, 80 support/120 offensive, native codec round trips and finite positive appraisal",
@@ -33,7 +38,6 @@
     "active deliveries: real casts use first-hit beam, directional cone, rear-reaching nova, two unique chain targets, delayed rune; solid wall blocks beam; queues fully drain"
   ],
   "error": "",
-  "status": "PASS",
-  "tested_mod_sha256": "6d30fb12394538049f5875802cb94dde2fc8c406c791ddebe99f653b7058133d",
+  "tested_mod_sha256": "038133a416b5c9b8eb407a574c16bb25c47d53bb2ad381e3d6ad8b85ffa301f8",
   "world_and_ledger_saved": true
 }

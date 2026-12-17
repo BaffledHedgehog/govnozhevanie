@@ -9,6 +9,9 @@ public final class NexusEcologyRules {
     public static final int TICK_INTERVAL = 200;
     public static final int MAX_WORLD_MOBS = 128;
     public static final int MAX_LOCAL_MOBS = 32;
+    // Leave room for physical objects/projectiles even after long-lived mobs fill their allowance.
+    public static final int MAX_WORLD_LIVING_MOBS = 96;
+    public static final int MAX_LOCAL_LIVING_MOBS = 24;
     public static final int MAX_SPAWNS_PER_INTERVAL = 2;
     public static final int POSITION_ATTEMPTS = 8;
 

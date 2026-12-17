@@ -1,0 +1,143 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "f12ccabed4f9b2cdf1b934505cd487796e6318ec2d2cbcf7c46da77779d0ac29",
+  "compat_jar_sha256": "19bde391c0910eb76dc1aeabd341102f55c6b9a0795cc29c0b249b29b8346947",
+  "full_offline_build": {
+    "command": "powershell -File scripts/build.ps1 -Offline",
+    "passed": true,
+    "generation_rules_included": true
+  },
+  "shaders": {
+    "compiled_programs": 77,
+    "portal_autozoom_gpu": "nexus-portal-autozoom-gpu.json",
+    "portal_basis_gpu": "nexus-portal-autozoom-basis.json"
+  },
+  "relics": {
+    "native_loot_samples": 20000,
+    "profiles": 20,
+    "depths": [
+      1,
+      10
+    ],
+    "loot_tables_per_profile": 8,
+    "generated_attributes": 9997,
+    "zero_or_invalid_modifiers": 0,
+    "exact_native_nbt_roundtrips": 20000,
+    "native_attribute_operation_pairs": 33,
+    "safe_generated_heal_programs_executed": 32,
+    "action_kinds_sampled": 75,
+    "active_actions_sampled": 200
+  },
+  "artifact_balance": {
+    "percent_multiplier": 5,
+    "flat_multipliers_by_stat": [
+      2,
+      10
+    ],
+    "craft_value_factor": [
+      1,
+      1.5
+    ],
+    "legacy_balance_version": 2,
+    "formula": "(base + flat) * (1 + percent)"
+  },
+  "native_artifact_checks": {
+    "write": 2248,
+    "verify": 2249
+  },
+  "real_artifact_client": {
+    "client_checks": 51,
+    "server_checks": 39
+  },
+  "real_sky_clients": [
+    "vanilla classic",
+    "Sodium classic",
+    "Sodium improved transparency",
+    "Voxy 0.2.20-beta native/LOD and pack reload"
+  ],
+  "negative_control_without_client_module": "expected failure reproduced",
+  "generation_deadlock_regression": "nexus-spawner-generation-regression.json",
+  "reports": [
+    {
+      "path": "nexus-relic-validation.json",
+      "passed": true,
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "038133a416b5c9b8eb407a574c16bb25c47d53bb2ad381e3d6ad8b85ffa301f8"
+    },
+    {
+      "path": "nexus-relic-examples.json",
+      "passed": true,
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "038133a416b5c9b8eb407a574c16bb25c47d53bb2ad381e3d6ad8b85ffa301f8"
+    },
+    {
+      "path": "passive-artifacts.json",
+      "passed": true,
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "038133a416b5c9b8eb407a574c16bb25c47d53bb2ad381e3d6ad8b85ffa301f8"
+    },
+    {
+      "path": "content-edge-nexus-rewards.json",
+      "passed": true,
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "038133a416b5c9b8eb407a574c16bb25c47d53bb2ad381e3d6ad8b85ffa301f8"
+    },
+    {
+      "path": "content-edge-nexus-entities.json",
+      "passed": true,
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "f12ccabed4f9b2cdf1b934505cd487796e6318ec2d2cbcf7c46da77779d0ac29"
+    },
+    {
+      "path": "passive-artifact-client-sodium.json",
+      "passed": true,
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "038133a416b5c9b8eb407a574c16bb25c47d53bb2ad381e3d6ad8b85ffa301f8"
+    },
+    {
+      "path": "nexus-client-sodium.json",
+      "passed": true,
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "f12ccabed4f9b2cdf1b934505cd487796e6318ec2d2cbcf7c46da77779d0ac29"
+    },
+    {
+      "path": "voxy-sky-client.json",
+      "passed": true,
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "038133a416b5c9b8eb407a574c16bb25c47d53bb2ad381e3d6ad8b85ffa301f8"
+    },
+    {
+      "path": "phantom-sky-glass-all-compat-all-vanilla.json",
+      "passed": true,
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "038133a416b5c9b8eb407a574c16bb25c47d53bb2ad381e3d6ad8b85ffa301f8"
+    },
+    {
+      "path": "phantom-sky-glass-sodium-all-compat-all-classic.json",
+      "passed": true,
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "e159c659cb94b80a14f5a1a01941c65851ddf2726cdd17d4012f62c350e3f1d1"
+    },
+    {
+      "path": "phantom-sky-glass-sodium-all-compat-all-improved.json",
+      "passed": true,
+      "world_and_ledger_saved": true,
+      "tested_mod_sha256": "038133a416b5c9b8eb407a574c16bb25c47d53bb2ad381e3d6ad8b85ffa301f8"
+    }
+  ],
+  "coverage_limits": [
+    "Bulk checks validate actual production loot, data compatibility and native attribute changes; arbitrary destructive sampled programs are not all executed.",
+    "Separate native rewards checks cover all 200 catalogue definitions and 40 payloads with bounded native state assertions.",
+    "Ten illustrative relic examples are not a loot-distribution estimate.",
+    "Earlier reports retain their original tested hashes; the final spawner-only correction was followed by the full offline build, native entity checks and complete Nexus client traversal."
+  ],
+  "rejected_render_prototypes": [
+    "Depth mantissa marker and OIT depth-bounds reconstruction did not retain original opaque terrain data; discarded after real client failures. The verified client module preserves opaque RGBA instead."
+  ],
+  "deployment": "local implementation and verification only; normal gameplay and remote servers not restarted",
+  "cleanup": {
+    "private_runtime_processes_remaining": 0,
+    "temporary_paths_removed": 173,
+    "preserved": "project sources, user texture, normal worlds, credentials, required tool/dependency caches, final server/client builds and compact validation evidence"
+  }
+}

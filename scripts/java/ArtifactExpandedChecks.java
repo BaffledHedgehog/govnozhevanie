@@ -15,7 +15,7 @@ public final class ArtifactExpandedChecks {
     private static ItemStack artifact(String[] ids,double[] values) {
         var stack=ArtifactItems.create(4,7782);
         CustomData.update(DataComponents.CUSTOM_DATA,stack,root->{
-            var tag=root.getCompoundOrEmpty("gv2_passive_artifact").copy();tag.putInt("substats",2);
+            var tag=root.getCompoundOrEmpty("gv2_passive_artifact").copy();tag.putInt("substats",2);tag.putInt("balance_version",2);
             for(int i=0;i<3;i++){tag.putString("stat_"+i,ids[i]);tag.putDouble("base_"+i,values[i]);tag.putBoolean("relative_"+i,false);}
             root.put("gv2_passive_artifact",tag);
         });ArtifactItems.refresh(stack);return stack;

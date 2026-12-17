@@ -600,6 +600,10 @@ def build_jobs(source_root: Path, jar: Path, resolver: IncludeResolver):
         jobs.append((f"terrain [{suffix}]", with_defines(terrain_vertex, defines),
                      with_defines(terrain_fragment, defines)))
 
+    oit_composite = read_minecraft_shader(source_root, jar, "shaders/core/oit_composite.fsh", resolver)
+    jobs.append(("sky transparency composite", screen_vertex,
+                 with_defines(oit_composite, shader_defines("OIT"))))
+
     post_shaders = sorted(assets.glob("*/shaders/post/*.fsh"))
     if not post_shaders:
         raise ShaderCheckError(f"no custom post-processing fragment shaders found under {assets}")
@@ -607,6 +611,9 @@ def build_jobs(source_root: Path, jar: Path, resolver: IncludeResolver):
         rel = path.relative_to(assets).as_posix()
         fragment = read_shader(path, rel, resolver)
         jobs.append((f"fullscreen [{rel}]", screen_vertex, fragment))
+        if rel == "govnoshevanie2/shaders/post/phantom_sky.fsh":
+            jobs.append(("fullscreen sky client compatibility", screen_vertex,
+                         with_defines(fragment, ("GV2_SKY_COMPAT",))))
     return jobs
 
 

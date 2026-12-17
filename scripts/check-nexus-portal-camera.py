@@ -29,9 +29,10 @@ def main():
     wrapper='''
     uniform vec3 Orientation;
     uniform float Yaw, Distance, Focal, Seconds;
-    uniform int Anchor;
+    uniform int Anchor, DecodeClock;
     out vec4 Result;
-    void main(){Result=nexus_portal(vec2(.5),Orientation,Distance,Yaw,Focal,Anchor,Seconds);}
+    void main(){Result=nexus_portal(vec2(.5),Orientation,Distance,Yaw,Focal,
+        DecodeClock!=0?nexus_portal_time_anchor(Anchor,Seconds):Anchor,Seconds);}
     '''
     context=checks.create_gl_context();compiler=checks.ShaderCompiler(context);gl=context.functions
     vao,framebuffer,texture=(C.c_uint() for _ in range(3))
@@ -53,8 +54,8 @@ def main():
                 '#version 330\n#extension GL_ARB_gpu_shader_fp64 : enable\n'+include+wrapper,keep=True)
             gl['glUseProgram'](program)
             locations={name:gl['glGetUniformLocation'](program,name.encode()) for name in
-                       ('Orientation','Yaw','Distance','Focal','Seconds','Anchor')}
-            def sample(yaw,pitch=45,distance=4,focal=1,seconds=0,anchor_shift=0):
+                       ('Orientation','Yaw','Distance','Focal','Seconds','Anchor','DecodeClock')}
+            def sample(yaw,pitch=45,distance=4,focal=1,seconds=0,anchor_shift=0,packed=None):
                 y,p=math.radians(yaw),math.radians(pitch)
                 # The actual item pass now extracts yaw from both horizontal
                 # axes, without dividing by pitch or switching angle formulas.
@@ -63,7 +64,8 @@ def main():
                 gl['glUniform3f'](locations['Orientation'],*orientation)
                 for key,value in [('Yaw',live_yaw),('Distance',distance),('Focal',focal),('Seconds',seconds)]:
                     gl['glUniform1f'](locations[key],value)
-                gl['glUniform1i'](locations['Anchor'],round(yaw/90)+anchor_shift)
+                gl['glUniform1i'](locations['Anchor'],round(yaw/90)+anchor_shift if packed is None else packed)
+                gl['glUniform1i'](locations['DecodeClock'],int(packed is not None))
                 gl['glDrawArrays'](checks.GL_TRIANGLES,0,3)
                 pixel=(C.c_float*4)();gl['glReadPixels'](0,0,1,1,checks.GL_RGBA,checks.GL_FLOAT,pixel)
                 result=list(pixel)
@@ -87,6 +89,17 @@ def main():
                         stale=sample(yaw,pitch=pitch,anchor_shift=shift)
                         anchor_equivalence.append(max(abs(a[i]-stale[i]) for i in (0,1,2)))
             time_zoom=[sample(0,seconds=t)[0] for t in (0,1,5,15,30)]
+            long_time_zoom=[]
+            for t in range(0,2401,10):
+                cycle=t//1200;seconds=t%1200
+                packed=((524288+cycle*64)<<1)|int(seconds>=600)
+                long_time_zoom.append(sample(0,seconds=seconds,packed=packed)[0])
+            clock_backwards=sum(b<=a for a,b in zip(long_time_zoom,long_time_zoom[1:]))
+            before=sample(0,seconds=1199.999,packed=(524288<<1)|1)
+            rollover=[]
+            for seconds,packed in ((1199.999,(524288+64)<<1),(.001,(524288<<1)|1),(.001,(524288+64)<<1)):
+                current=sample(0,seconds=seconds,packed=packed)
+                rollover.append(abs(current[0]-before[0]))
             reports[precision]={
                 'positive_steps':len(positive)-1,'plateau_steps':plateau,'backward_steps':backwards,
                 'max_anchor_boundary_delta':max(continuity),
@@ -98,9 +111,12 @@ def main():
                 'max_small_camera_delta':max(small_steps),
                 'max_delayed_anchor_delta':max(anchor_equivalence),
                 'time_log_zoom_first30_seconds':time_zoom,
+                'automatic_zoom_backwards_or_plateaus_over_40_minutes':clock_backwards,
+                'max_clock_rollover_log_zoom_delta_with_early_late_metadata':max(rollover),
                 'status':'PASS' if plateau==0 and backwards==0 and max(continuity)<.01
                     and max(small_steps)<.002 and max(anchor_equivalence)<.002
-                    and max(time_zoom)-min(time_zoom)>.25 else 'FAIL',
+                    and max(time_zoom)-min(time_zoom)>.25
+                    and clock_backwards==0 and max(rollover)<.002 else 'FAIL',
             }
             # A small real fractal raster catches deep-target/iteration blackouts.
             visible_source=source if precision=='native' else source.replace('#ifdef GL_ARB_gpu_shader_fp64','#if 0')

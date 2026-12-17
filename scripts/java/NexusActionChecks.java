@@ -62,6 +62,121 @@ final class NexusActionChecks {
         checkCallbacks(level, useAction, useProgram, attackAction, attackProgram,
                 missingAction, missingProgram, healProgram, glowProgram, checks);
         checkLegacyStack(server, checks);
+        checkAbilityLore(level, checks);
+        checkImpossibleSelfActions(level, checks);
+    }
+
+    private static void checkImpossibleSelfActions(net.minecraft.server.level.ServerLevel level,List<String> checks) {
+        var target=new NexusAbility.TargetSpec(NexusAbility.Target.SELF,NexusAbility.Filter.PLAYER);
+        var params=new NexusAbility.Parameters(1,40,1,1);
+        var heal=new NexusAbility.Effect(new NexusAbility.PositionSpec(NexusAbility.Position.SELF_FEET,0,0,0,8),target,
+                new NexusAbility.ActionSpec(NexusAbility.Kind.HEAL,Identifier.withDefaultNamespace("stone"),params));
+        var impossible=List.of(NexusAbility.Kind.MOUNT,NexusAbility.Kind.SWAP,NexusAbility.Kind.LEASH,NexusAbility.Kind.ANGER,NexusAbility.Kind.LOOK);
+        var conditions=new NexusAbility.Conditions(.37808184968218744,0,1,0,NexusAbility.Flag.ANY);
+        var actor=ProbeActors.create(level,new GameProfile(java.util.UUID.randomUUID(),"GV2SelfActions"));
+        var cow=EntityTypes.COW.create(level,EntitySpawnReason.COMMAND);
+        var zombie=EntityTypes.ZOMBIE.create(level,EntitySpawnReason.COMMAND);
+        require(cow!=null&&zombie!=null,"native self-action fixture actors");
+        try {
+            var at=net.minecraft.world.phys.Vec3.atCenterOf(level.getRespawnData().pos()).add(0,12,0);
+            actor.setPos(at);cow.setPos(at);zombie.setPos(at);
+            require(level.hasChunkAt(actor.blockPosition()),"self-action dispatch fixture chunk is not loaded");
+            for(var kind:impossible) {
+                var invalid=new NexusAbility.Effect(new NexusAbility.PositionSpec(NexusAbility.Position.BELOW,-.86155,-.04972,.17186,3.57813),target,
+                        new NexusAbility.ActionSpec(kind,Identifier.withDefaultNamespace("stone"),params));
+                var oldProgram=new NexusAbility("smelt",conditions,List.of(heal,invalid),3);
+                var oldStack=Items.CROSSBOW.getDefaultInstance();oldStack.set(Content.NEXUS_ABILITY,oldProgram);
+                var ops=level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+                var restored=ItemStack.CODEC.parse(ops,ItemStack.CODEC.encodeStart(ops,oldStack).getOrThrow()).getOrThrow();
+                var saved=restored.get(Content.NEXUS_ABILITY);
+                require(saved.equals(oldProgram),"saved pre-fix self-action program did not round trip: "+kind);
+                require(!NexusAbilityMetrics.possible(invalid,saved.trigger(),restored),"impossible self action still allowed: "+kind);
+                var prepared=NexusAbilityMetrics.prepare(saved,restored,false);
+                require(prepared.effects().equals(List.of(heal)),"self-action repair discarded or replaced independent heal: "+kind);
+                require(prepared.trigger().equals(saved.trigger())&&prepared.conditions().equals(conditions)
+                                &&prepared.cooldownTicks()==saved.cooldownTicks(),"self-action repair changed trigger/chance/conditions/cooldown");
+                var other=new NexusAbility.Effect(invalid.position(),new NexusAbility.TargetSpec(NexusAbility.Target.NEAREST,NexusAbility.Filter.ANY),invalid.action());
+                require(NexusAbilityMetrics.possible(other,saved.trigger(),restored),"non-self action was rejected: "+kind);
+                if(kind==NexusAbility.Kind.LOOK)require(NexusAbilityMetrics.possible(invalid,"tick",ItemStack.EMPTY),"mob-authored LOOK SELF was rejected");
+                // Verify the exact native guard, rather than only testing the preparation predicate.
+                var recipient=kind==NexusAbility.Kind.LEASH?cow:kind==NexusAbility.Kind.ANGER?zombie:actor;
+                var before=recipient.position();float yaw=recipient.getYRot();
+                NexusAbilityEffects.apply(invalid.action(),recipient,recipient,at,ItemStack.EMPTY);
+                require(recipient.position().equals(before)&&recipient.getYRot()==yaw&&recipient.getVehicle()==null,
+                        "native self-action counterexample changed position/riding: "+kind);
+                require(!cow.isLeashed()&&zombie.getTarget()==null,"native self-action counterexample created leash/anger");
+                if(kind==NexusAbility.Kind.MOUNT) {
+                    restored.set(Content.NEXUS_ABILITY,prepared);actor.setItemInHand(InteractionHand.MAIN_HAND,restored);actor.setHealth(10);
+                    for(int i=0;i<512&&actor.getHealth()==10;i++)NexusAbilityTriggers.operation("smelt",actor,ItemStack.EMPTY);
+                    require(actor.getHealth()==11,"prepared native smelt dispatch failed to preserve exact heal");
+                    NexusAbilityTriggers.operation("smelt",actor,ItemStack.EMPTY);
+                    require(actor.getHealth()==11,"prepared program lost its native cooldown");
+                }
+            }
+        } finally {actor.discard();cow.discard();zombie.discard();}
+        var carriers=List.of(Items.CROSSBOW,Items.ECHO_SHARD,Items.DIAMOND_SWORD,Items.APPLE);
+        for(int i=0;i<4096;i++) {
+            var stack=carriers.get(i%carriers.size()).getDefaultInstance();
+            var generated=NexusItemAbilityGenerator.generate(stack,net.minecraft.util.RandomSource.create(0x4d4f554e5453454cL+i),1,1);
+            require(generated.effects().stream().noneMatch(effect->impossible.contains(effect.action().kind())
+                    &&effect.target().mode()==NexusAbility.Target.SELF),"generator emitted impossible self action at seed index "+i);
+        }
+        checks.add("self actions: native guards confirm MOUNT/SWAP/LEASH/ANGER/player LOOK are inert; saved-stack preparation removes them while preserving heal/chance/cooldown; non-self and mob LOOK survive; 4096 generated programs checked");
+    }
+
+    private static void checkAbilityLore(net.minecraft.server.level.ServerLevel level,List<String> checks) {
+        var actor=ProbeActors.create(level,new GameProfile(java.util.UUID.randomUUID(),"GV2RelicLore"));
+        try {
+            actor.setPos(net.minecraft.world.phys.Vec3.atCenterOf(level.getRespawnData().pos()).add(0,12,0));
+            var arcane=NexusActiveActionCatalog.find(Govnoshevanie2.id("active/arcane_cone"));
+            var frost=NexusActiveActionCatalog.find(Govnoshevanie2.id("active/frost_cone"));
+            var effects=new java.util.ArrayList<NexusAbility.Effect>();
+            // Same description with different powers represents two legitimate bonuses.
+            for(int i=0;i<3;i++) {
+                var definition=i<2?arcane:frost;
+                var action=new NexusAbility.ActionSpec(NexusAbility.Kind.ACTIVE_ACTION,definition.id(),
+                        new NexusAbility.Parameters(4+i*2,40,.1,1));
+                effects.add(new NexusAbility.Effect(new NexusAbility.PositionSpec(NexusAbility.Position.AIM,0,0,0,.1),
+                        new NexusAbility.TargetSpec(NexusAbility.Target.POINT,NexusAbility.Filter.ANY),action));
+            }
+            var ability=new NexusAbility("use_air",NexusAbility.Conditions.ALWAYS,effects,20);
+            var stack=Items.ECHO_SHARD.getDefaultInstance();
+            stack.set(Content.NEXUS_ABILITY,ability);
+            var literal=net.minecraft.network.chat.Component.literal("kept player inscription");
+            var distinct=Content.description(arcane.nameKey());
+            var unknown=Content.description("item.govnoshevanie2.nexus_active.player_note.description");
+            stack.set(DataComponents.LORE,new ItemLore(List.of(literal,distinct,unknown,literal)));
+            NexusArtifacts.applyArtifact(stack,new NexusArtifacts.Stats(1,0,0,1,1));
+            var legacy=new java.util.ArrayList<>(stack.get(DataComponents.LORE).lines());
+            for(int i=0;i<40;i++)legacy.add(Content.description(arcane.descriptionKey()));
+            legacy.add(Content.description(NexusActiveActionCatalog.find(Govnoshevanie2.id("active/arcane_bolt")).descriptionKey()));
+            stack.set(DataComponents.LORE,new ItemLore(legacy));
+            NexusArtifacts.refreshLegacy(stack,level.getServer());
+            var expected=stack.get(DataComponents.LORE);
+            require(countLoreKey(stack,arcane.descriptionKey())==2&&countLoreKey(stack,frost.descriptionKey())==1,
+                    "old active description duplicates were not rebuilt per distinct bonus");
+            require(countLoreKey(stack,"item.govnoshevanie2.nexus_active.arcane_bolt.description")==0,
+                    "obsolete generated description survived refresh");
+            require(expected.lines().stream().filter(literal::equals).count()==2&&expected.lines().contains(distinct)
+                            &&expected.lines().contains(unknown),"refresh stripped unrelated literal/translated lore");
+            actor.setItemInHand(InteractionHand.MAIN_HAND,stack);
+            for(int i=0;i<32;i++) {
+                NexusItemAbilityGenerator.refreshLore(stack);
+                NexusArtifacts.refreshLegacy(stack,level.getServer());
+                NexusAbilityRuntime.refund(actor,20);
+                UseItemCallback.EVENT.invoker().interact(actor,level,InteractionHand.MAIN_HAND);
+                require(expected.equals(stack.get(DataComponents.LORE)),"right-click/refresh grew or reordered relic lore at iteration "+i);
+            }
+            require(stack.get(Content.NEXUS_ABILITY).equals(ability),"lore repair changed the relic's ability");
+            for(int i=0;i<256&&NexusAbilityJobs.pending(level)>0;i++)NexusAbilityJobs.tick(level);
+            require(NexusAbilityJobs.pending(level)==0,"relic lore callbacks left ability jobs");
+            checks.add("echo shard relic lore: 40 legacy duplicate active rows repaired; 32 native use callbacks and refreshes stay identical; distinct bonuses and player lore preserved");
+        } finally {actor.discard();}
+    }
+
+    private static long countLoreKey(ItemStack stack,String key) {
+        return stack.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines().stream().filter(line->
+                line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().equals(key)).count();
     }
 
     private static void checkNativeLoot(MinecraftServer server, net.minecraft.server.level.ServerLevel level,
@@ -81,7 +196,7 @@ final class NexusActionChecks {
         var drop = drops.getFirst();
         require(drop.is(Items.ECHO_SHARD), "artifact modifier changed its base item");
         require(NexusArtifacts.isArtifact(drop), "native action loot missed the artifact marker");
-        require(drop.getCount() == 1 && drop.getMaxStackSize() == 1, "action artifact is not single and unstackable");
+        require(drop.getCount() == 1 && drop.getMaxStackSize() == 64, "generated action relic is one item with a stack limit of sixty-four");
         require(drop.has(DataComponents.USE_COOLDOWN), "action artifact lacks native use cooldown component");
         var tag = drop.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         require(tag.getCompoundOrEmpty("gv2_nexus_item_action").getStringOr("id", "").equals(action.toString()),
@@ -164,7 +279,7 @@ final class NexusActionChecks {
                 "artifact migration removed unrelated lore");
         var ops = server.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         var restored = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, stack).getOrThrow()).getOrThrow();
-        require(restored.is(Items.ENCHANTED_BOOK) && restored.getCount() == 3 && restored.getMaxStackSize() == 1,
+        require(restored.is(Items.ENCHANTED_BOOK) && restored.getCount() == 3 && restored.getMaxStackSize() == 64,
                 "legacy artifact native save roundtrip changed item identity/count/max-stack");
         require(restored.get(DataComponents.CUSTOM_NAME).equals(stack.get(DataComponents.CUSTOM_NAME)),
                 "legacy artifact native save roundtrip changed item name");

@@ -28,10 +28,8 @@ public final class NexusItemComponentGenerator {
         }
         if(random.nextBoolean()){
             var attributes=stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY);
-            var applicable=BuiltInRegistries.ATTRIBUTE.listElements().filter(holder->!ArtifactPassives.isBagAttribute(holder)).filter(holder->DefaultAttributes.getSupplier(net.minecraft.world.entity.EntityTypes.PLAYER).hasAttribute(holder)).toList();
-            var attribute=applicable.get(random.nextInt(applicable.size()));
-            double amount=rarity(random,.03*(1+strength),4);
-            attributes=attributes.withModifierAdded(attribute,new AttributeModifier(Govnoshevanie2.id("artifact/"+Long.toUnsignedString(random.nextLong(),36)),amount,AttributeModifier.Operation.ADD_VALUE),group(stack));
+            var roll=NexusItemAttributeGenerator.roll(random,strength);
+            attributes=attributes.withModifierAdded(roll.attribute(),roll.modifier(),group(stack));
             stack.set(DataComponents.ATTRIBUTE_MODIFIERS,attributes);
         }
         var equippable=stack.get(DataComponents.EQUIPPABLE);
@@ -56,7 +54,7 @@ public final class NexusItemComponentGenerator {
     private static float floating(double value){return (float)Math.max(0,Math.min(Float.MAX_VALUE,value));}
     private static EquipmentSlotGroup group(ItemStack stack){
         var equipment=stack.get(DataComponents.EQUIPPABLE);if(equipment==null)return EquipmentSlotGroup.MAINHAND;
-        return switch(equipment.slot()){case HEAD->EquipmentSlotGroup.HEAD;case CHEST->EquipmentSlotGroup.CHEST;case LEGS->EquipmentSlotGroup.LEGS;case FEET->EquipmentSlotGroup.FEET;case OFFHAND->EquipmentSlotGroup.OFFHAND;case BODY->EquipmentSlotGroup.BODY;default->EquipmentSlotGroup.MAINHAND;};
+        return switch(equipment.slot()){case HEAD->EquipmentSlotGroup.HEAD;case CHEST->EquipmentSlotGroup.CHEST;case LEGS->EquipmentSlotGroup.LEGS;case FEET->EquipmentSlotGroup.FEET;case OFFHAND->EquipmentSlotGroup.OFFHAND;default->EquipmentSlotGroup.MAINHAND;};
     }
     public static double utility(ItemStack stack){
         return Math.max(0,signedUtility(stack));

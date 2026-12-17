@@ -28,7 +28,7 @@ public final class WorldDecaySpawnerMixin {
 
         @Inject(method="serverTick",at=@At("HEAD"))
         private void gv2$initialize(ServerLevel level,BlockPos pos,CallbackInfo ci){
-            if(gv2$checked || !WorldDecay.applies(level) || !level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.SPAWNER))return;
+            if(((NexusSpawnerAccess)this).gv2$isVanillaSilverfish() || gv2$checked || !WorldDecay.applies(level) || !level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.SPAWNER))return;
             gv2$checked=true;
             double chance=WorldDecayRules.spawnerProbability(WorldDecay.distance(level,pos.getX(),pos.getZ()));
             long hash=WorldDecayRules.mix(level.getSeed() ^ pos.asLong());
@@ -40,11 +40,11 @@ public final class WorldDecaySpawnerMixin {
             var state=level.getBlockState(pos);level.sendBlockUpdated(pos,state,state,2);
         }
         @WrapOperation(method="serverTick",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/Mob;checkSpawnObstruction(Lnet/minecraft/world/level/LevelReader;)Z"))
-        private boolean gv2$environment(Mob mob,LevelReader level,Operation<Boolean> original){return gv2$unrestricted || original.call(mob,level);}
+        private boolean gv2$environment(Mob mob,LevelReader level,Operation<Boolean> original){return !((NexusSpawnerAccess)this).gv2$isVanillaSilverfish()&&gv2$unrestricted || original.call(mob,level);}
         @Inject(method="load",at=@At("TAIL"))
         private void gv2$load(Level level,BlockPos pos,ValueInput input,CallbackInfo ci){
             gv2$checked=input.getBooleanOr("gv2_decay_checked",false);gv2$unrestricted=input.getBooleanOr("gv2_decay_unrestricted",false);
-            if(gv2$unrestricted&&level instanceof ServerLevel server&&nextSpawnData!=null&&!nextSpawnData.getEntityToSpawn().contains(NexusEntitySpawning.SPAWNER_TYPE)){
+            if(!((NexusSpawnerAccess)this).gv2$isVanillaSilverfish()&&gv2$unrestricted&&level instanceof ServerLevel server&&nextSpawnData!=null&&!nextSpawnData.getEntityToSpawn().contains(NexusEntitySpawning.SPAWNER_TYPE)){
                 long seed=WorldDecayRules.mix(server.getSeed()^pos.asLong());
                 NexusEntitySpawning.configureSpawner(server,(BaseSpawner)(Object)this,NexusEntitySpawning.profile(server,seed),net.minecraft.world.phys.Vec3.atCenterOf(pos));
             }

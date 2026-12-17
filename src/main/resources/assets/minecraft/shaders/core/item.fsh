@@ -104,8 +104,8 @@ void main() {
         // yaw independently of pitch. No division by sin(pitch), no grazing
         // branch and no switch between incompatible angle reconstructions.
         float cameraYaw = atan(axisV.x, axisU.x);
-        int anchorQuarter = laserParameters.r >= 32 && laserParameters.r <= 63
-            ? (((laserParameters.r-32)<<16) | (laserParameters.g<<8) | laserParameters.b) - 1048576 : 0;
+        int anchorQuarter = nexus_portal_time_anchor(laserParameters.r >= 32 && laserParameters.r <= 63
+            ? (((laserParameters.r-32)<<16) | (laserParameters.g<<8) | laserParameters.b) : 1048576, GameTime*1200.0);
         vec4 portalColor = nexus_portal(nexusPortalUv, cameraOrientation,
             length(center), cameraYaw, nexusFocalScale, anchorQuarter, GameTime*1200.0);
         portalColor = apply_fog(portalColor, sphericalVertexDistance, cylindricalVertexDistance,

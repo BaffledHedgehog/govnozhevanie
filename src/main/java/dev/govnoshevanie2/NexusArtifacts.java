@@ -20,6 +20,8 @@ import java.util.*;
 /** Actual usable bonuses determine quality; fresh loot samples an unbounded strength budget. */
 public final class NexusArtifacts {
     private static final String MARKER="gv2_nexus_artifact", ACTION="gv2_nexus_item_action";
+    private static final net.minecraft.nbt.CompoundTag RELIC_PATTERN=relicPattern();
+    private static net.minecraft.nbt.CompoundTag relicPattern(){var tag=new net.minecraft.nbt.CompoundTag();tag.put(MARKER,new net.minecraft.nbt.CompoundTag());return tag;}
     private static final Map<MinecraftServer,Map<Identifier,Definition>> DEFINITIONS=new IdentityHashMap<>();
     private record Replacement(String prefix,net.minecraft.world.item.Item item) {}
     private static final Map<MinecraftServer,Map<Replacement,List<net.minecraft.core.Holder<Enchantment>>>> REPLACEMENTS=new IdentityHashMap<>();
@@ -92,7 +94,28 @@ public final class NexusArtifacts {
         return null;
     }
     public static void clear(MinecraftServer server){DEFINITIONS.remove(server);REPLACEMENTS.remove(server);}
-    public static boolean isArtifact(ItemStack stack){return !stack.isEmpty()&&stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().contains(MARKER);}
+    /** Also accepts immutable native templates; stack-limit/weight queries allocate nothing. */
+    public static boolean isRelic(net.minecraft.world.item.ItemInstance stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).matchedBy(RELIC_PATTERN);}
+    public static boolean isArtifact(ItemStack stack){return !stack.isEmpty()&&isRelic(stack);}
+    public static void initialize(){
+        eu.pb4.polymer.core.api.item.PolymerItemUtils.CONTEXT_ITEM_CHECK.register((stack,context)->isRelic(stack));
+        // Native container transformation checks isServerItem recursively; it does not
+        // consult CONTEXT_ITEM_CHECK for children. Mark relic templates there as well.
+        eu.pb4.polymer.core.api.item.PolymerItemUtils.IS_SERVER_ITEM_EVENT.register((stack,context)->isRelic(stack));
+        eu.pb4.polymer.core.api.item.PolymerItemUtils.ITEM_MODIFICATION_EVENT.register((original,client,context)->{
+            if(isArtifact(original)){
+                client.remove(DataComponents.MAX_DAMAGE);client.remove(DataComponents.DAMAGE);
+                client.set(DataComponents.MAX_STACK_SIZE,64);
+                if(original.has(DataComponents.MAX_DAMAGE)){
+                    var lines=new ArrayList<>(client.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines());
+                    lines.removeIf(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().equals("item.govnoshevanie2.relic.durability"));
+                    lines.add(Content.description("item.govnoshevanie2.relic.durability",Math.max(0,original.getMaxDamage()-original.getDamageValue()),original.getMaxDamage()));
+                    client.set(DataComponents.LORE,new ItemLore(lines));
+                }
+            }
+            return client;
+        });
+    }
     public static double storedQuality(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("quality",0);}
     public static double actionScale(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("action_scale",1);}
     public static void refreshMarked(ItemStack stack){if(isArtifact(stack))writeQuality(stack,storedQuality(stack));}
@@ -211,7 +234,9 @@ public final class NexusArtifacts {
         NexusItemAbilityGenerator.refreshLore(stack);
         quality=finite(quality);final double value=quality;
         CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{var m=t.getCompoundOrEmpty(MARKER).copy();m.putInt("version",2);m.putDouble("quality",value);t.put(MARKER,m);});
-        stack.set(DataComponents.MAX_STACK_SIZE,1);
+        // Native codecs forbid MAX_DAMAGE alongside a raw limit above one.
+        // The ItemInstance hook supplies the effective limit for both stacks and templates.
+        stack.set(DataComponents.MAX_STACK_SIZE,stack.has(DataComponents.MAX_DAMAGE)?1:64);
         var lore=new ArrayList<>(stack.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines());
         lore.removeIf(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&(tr.getKey().equals("item.govnoshevanie2.nexus_artifact.mark")||tr.getKey().equals("item.govnoshevanie2.nexus_artifact.quality")));
         lore.add(Content.description("item.govnoshevanie2.nexus_artifact.mark"));

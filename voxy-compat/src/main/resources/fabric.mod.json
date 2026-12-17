@@ -2,18 +2,24 @@
   "schemaVersion": 1,
   "id": "govnoshevanie2-voxy-compat",
   "version": "${version}",
-  "name": "Govnoshevanie2 Voxy Compatibility",
-  "description": "Optional client bridge for Voxy LOD shader resource-pack overrides.",
+  "name": "Govnoshevanie2 Sky and Voxy Compatibility",
+  "description": "Optional client bridge for transparent sky blocks and Voxy LOD resource-pack shaders.",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.govnoshevanie2.voxycompat.VoxyCompatClient"]
+    "client": [
+      "dev.govnoshevanie2.voxycompat.VoxyCompatClient"
+    ]
   },
-  "mixins": ["govnoshevanie2-voxy-compat.mixins.json"],
+  "mixins": [
+    "govnoshevanie2-voxy-compat.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.19.5",
     "minecraft": "26.3",
     "java": ">=25",
-    "fabric-api": ">=0.91.1",
+    "fabric-api": ">=0.91.1"
+  },
+  "suggests": {
     "voxy": "=0.2.20-beta"
   }
 }

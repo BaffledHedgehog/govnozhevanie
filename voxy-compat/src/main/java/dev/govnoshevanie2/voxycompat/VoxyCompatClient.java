@@ -27,6 +27,9 @@ public final class VoxyCompatClient implements ClientModInitializer {
 
                     @Override
                     public void onResourceManagerReload(ResourceManager manager) {
+                        Minecraft.getInstance().execute(SkyOpaqueBridge::close);
+                        if (!net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("voxy")
+                                .map(mod -> mod.getMetadata().getVersion().getFriendlyString().equals("0.2.20-beta")).orElse(false)) return;
                         boolean adapterPresent = VoxyCompatResources.skyAdapterPresent();
                         boolean shouldRebuild = adapterPresent || adapterWasPresent;
                         adapterWasPresent = adapterPresent;

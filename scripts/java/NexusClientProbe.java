@@ -172,7 +172,7 @@ public final class NexusClientProbe implements ClientModInitializer {
             require(data!=null&&!data.colors().isEmpty(),"portal plane lacks viewer winding tint");
             int color=data.colors().getFirst();require((color>>16)>=32&&(color>>16)<64,"invalid portal winding tint");portalAnchors.add(color);
             if(PORTAL_DIAGNOSTIC){
-                int anchor=(((color>>16)-32)<<16|(color>>8&255)<<8|(color&255))-1048576;
+                int anchor=((((color>>16)-32)<<16|(color>>8&255)<<8|(color&255))>>1)-524288;
                 portalSamples.add(Map.of("client_tick",age,"game_time",client.level.getGameTime(),"monotonic_ns",System.nanoTime(),
                     "yaw",client.player.getYRot(),"pitch",client.player.getXRot(),"fov",client.options.fov().get(),"color",color,"anchor_quarter",anchor,"capture",portalShot));
             }

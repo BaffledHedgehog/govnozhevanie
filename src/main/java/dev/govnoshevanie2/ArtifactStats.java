@@ -6,10 +6,10 @@ import java.util.List;
 public final class ArtifactStats {
     public record Stat(String id, double base, boolean percent) {
         public String key() { return "artifact.stat." + id; }
-        public double baseAtValue(double value) { return base * Math.sqrt(Math.max(0, value)); }
+        public double baseAtValue(double value) { return rolledBase(value,false); }
         public double rolledBase(double value, boolean relative) {
             double units=id.equals("attack_speed")?4:id.equals("movement_speed")?.1:id.equals("gravity_reduction")?.08:1;
-            return (relative?.004:base*units)*Math.sqrt(Math.max(0,value));
+            return (relative?.02:base*units*flatScale(id))*Math.sqrt(Math.max(0,value));
         }
     }
     private static Stat flat(String id, double base) { return new Stat(id, base, false); }
@@ -35,13 +35,11 @@ public final class ArtifactStats {
         ratio("lifesteal", .001), flat("vein_blocks", .5), flat("fortune", .025), flat("looting", .025),
         ratio("unbreaking", .012), flat("mending", .025),
         ratio("experience_bonus", .008), flat("thorns", .025), flat("melee_fire", .15),
-        ratio("armor_breach", .008), flat("mace_density", .025), ratio("undead_damage", .012),
+        ratio("undead_damage", .012),
         ratio("arthropod_damage", .012), ratio("aquatic_damage", .012),
-        flat("piercing", .025), ratio("quick_charge", .008), flat("fishing_luck", .025),
-        flat("lure", .08), flat("loyalty", .025), ratio("riptide_strength", .008),
-        ratio("channeling", .003), ratio("infinity", .003),
+        flat("piercing", .025), ratio("infinity", .003),
         ratio("multishot", .003), ratio("enchantment_resistance", .008),
-        ratio("soul_speed", .008), flat("wind_burst", .025), flat("lunge", .025),
+        ratio("soul_speed", .008), flat("lunge", .025),
         flat("post_hit_immunity", .025), flat("jump_critical_bonus", .008), flat("evasion", .08),
         flat("enchantment_strength", .025), flat("potion_strength", .025),
         flat("pickup_radius", .15), flat("experience_pickup_radius", .15), flat("chest_loot", .025),
@@ -64,9 +62,22 @@ public final class ArtifactStats {
         flat("melee_piercing", .08), flat("ranged_piercing", .08), flat("melee_explosion", .08), flat("ranged_explosion", .08)
     );
     public static List<Stat> catalog() { return CATALOG; }
+    /** Version-two balance uses native units; healing and immunity stay more conservative. */
+    public static double flatScale(String id) { return switch(canonical(id)) {
+        case "max_health","regeneration","food_regeneration","saturation_regeneration","post_hit_immunity" -> 2;
+        case "gravity_reduction","fall_damage_reduction","burning_time_reduction","oxygen_bonus",
+                "flame_duration","melee_fire","firework_duration","kill_cooldown_refund","lifesteal" -> 3;
+        case "movement_speed","attack_knockback","safe_fall_distance","critical_chance" -> 5;
+        case "block_interaction_range","entity_interaction_range","knockback_resistance","explosion_knockback_resistance",
+                "movement_efficiency","water_movement_efficiency","sweeping_damage_ratio" -> 6;
+        case "jump_strength","step_height" -> 10;
+        default -> 4;
+    }; }
     public static String canonical(String id) { return id.endsWith("%")?id.substring(0,id.length()-1):id; }
     public static boolean relative(String id) { return id.endsWith("%"); }
-    private static final List<Stat> RETIRED=List.of(flat("max_absorption",.25),flat("frost_walker",.025),ratio("silk_touch",.003));
+    private static final List<Stat> RETIRED=List.of(flat("max_absorption",.25),flat("frost_walker",.025),ratio("silk_touch",.003),
+            ratio("armor_breach",.008),flat("mace_density",.025),ratio("quick_charge",.008),flat("fishing_luck",.025),
+            flat("lure",.08),flat("loyalty",.025),ratio("riptide_strength",.008),ratio("channeling",.003),flat("wind_burst",.025));
     public static boolean active(String id) { return CATALOG.stream().anyMatch(s->s.id().equals(canonical(id))); }
     public static Stat find(String id) { return CATALOG.stream().filter(s -> s.id().equals(canonical(id))).findFirst()
             .orElseGet(()->RETIRED.stream().filter(s->s.id().equals(canonical(id))).findFirst().orElse(null)); }
