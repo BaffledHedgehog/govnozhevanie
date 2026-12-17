@@ -17,6 +17,6 @@ public record NexusArtifactLootFunction(double baseUtility) implements LootItemF
         var profile=NexusWorlds.profile(context.getLevel());
         int depth=profile==null?1:profile.qualityDepth();
         double quality=NexusArtifactQuality.sample(context.getRandom()::nextDouble,depth);
-        return NexusArtifacts.rollLoot(stack,context.getLevel().getServer(),depth,context.getRandom().nextDouble(),baseUtility,quality);
+        return NexusStructureAbilities.in(context.getLevel(),()->NexusArtifacts.rollLoot(stack,context.getLevel().getServer(),depth,context.getRandom().nextDouble(),baseUtility,quality));
     }
 }

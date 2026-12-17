@@ -27,20 +27,25 @@ final class NexusArrival {
             if(chunk!=null&&safeFloor(chunk.getBlockState(saved.below()))&&clearSpace(chunk,saved)&&clearSpace(chunk,saved.above())
                     &&chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,saved.getX()&15,saved.getZ()&15)<=saved.getY())return CompletableFuture.completedFuture(saved);}
         var center=saved!=null?saved:new BlockPos(terrain.map(NexusTerrainRules.Spec::anchorX).orElse(8),0,terrain.map(NexusTerrainRules.Spec::anchorZ).orElse(8));
-        var search=new Search(level,center,profile.arrival(),legacyPad&&saved==null,terrain.isEmpty());ACTIVE.add(search);search.next();return search.result;
+        var search=new Search(level,center,profile.arrival(),legacyPad&&saved==null,terrain.isEmpty(),false);ACTIVE.add(search);search.next();return search.result;
     }
     /** Gateway returns use the exact parent portal's X/Z and recheck current terrain. */
     static CompletableFuture<BlockPos> findNear(ServerLevel level,BlockPos center){
-        var search=new Search(level,center,null,false,true);ACTIVE.add(search);search.next();return search.result;
+        var search=new Search(level,center,null,false,true,false);ACTIVE.add(search);search.next();return search.result;
+    }
+    /** Structure travel prefers a safe room at the locate altitude, then exposed ground. */
+    static CompletableFuture<BlockPos> findAt(ServerLevel level,BlockPos center){
+        var search=new Search(level,center,null,false,true,true);ACTIVE.add(search);search.next();return search.result;
     }
     private static final class Search {
         final ServerLevel level;final BlockPos oldPad;final boolean ignorePad,allowRepair;
         final CompletableFuture<BlockPos> result=new CompletableFuture<>();
         final List<ChunkPos> candidates=new ArrayList<>();final Set<Long> owned=new HashSet<>();
-        final int centerX,centerZ;int index;boolean repairing;int repairIndex,repairFloor;ChunkPos repairChunk;
-        Search(ServerLevel level,BlockPos center,BlockPos oldPad,boolean ignorePad,boolean allowRepair){
+        final int centerX,centerZ;final Integer preferredY;int index;boolean repairing;int repairIndex,repairFloor;ChunkPos repairChunk;
+        Search(ServerLevel level,BlockPos center,BlockPos oldPad,boolean ignorePad,boolean allowRepair,boolean preferAltitude){
             this.level=level;this.oldPad=oldPad;this.ignorePad=ignorePad;this.allowRepair=allowRepair;
             centerX=center.getX();centerZ=center.getZ();
+            preferredY=preferAltitude?center.getY():null;
             var origin=new ChunkPos(centerX>>4,centerZ>>4);candidates.add(origin);
             for(int radius=1;candidates.size()<MAX_CHUNKS;radius++)for(int z=-radius;z<=radius;z++)for(int x=-radius;x<=radius;x++)
                 if(Math.max(Math.abs(x),Math.abs(z))==radius&&candidates.size()<MAX_CHUNKS)candidates.add(new ChunkPos(origin.x()+x,origin.z()+z));
@@ -67,6 +72,7 @@ final class NexusArrival {
             }));
         }
         BlockPos surface(LevelChunk chunk){
+            if(preferredY!=null){var local=nearAltitude(chunk);if(local!=null)return local;}
             var c=chunk.getPos();BlockPos best=null;double score=Double.POSITIVE_INFINITY;
             var pos=new BlockPos.MutableBlockPos();
             for(int z=0;z<16;z++)for(int x=0;x<16;x++){
@@ -82,6 +88,17 @@ final class NexusArrival {
                     double distance=(wx-centerX)*(double)(wx-centerX)+(wz-centerZ)*(double)(wz-centerZ);
                     if(distance<score){score=distance;best=pos.above().immutable();}break;
                 }
+            }
+            return best;
+        }
+        BlockPos nearAltitude(LevelChunk chunk){
+            BlockPos best=null;double score=Double.POSITIVE_INFINITY;var at=new BlockPos.MutableBlockPos();
+            int low=Math.max(level.getMinY()+1,preferredY-16),high=Math.min(level.getMaxY()-2,preferredY+16);
+            for(int z=0;z<16;z++)for(int x=0;x<16;x++)for(int y=low;y<=high;y++){
+                at.set(chunk.getPos().getMinBlockX()+x,y,chunk.getPos().getMinBlockZ()+z);
+                double dx=at.getX()-(double)centerX,dz=at.getZ()-(double)centerZ,dy=y-(double)preferredY;
+                double distance=dx*dx+dy*dy+dz*dz;if(distance>=score)continue;
+                if(safeFloor(chunk.getBlockState(at.below()))&&clearSpace(chunk,at)&&clearSpace(chunk,at.above())){score=distance;best=at.immutable();}
             }
             return best;
         }

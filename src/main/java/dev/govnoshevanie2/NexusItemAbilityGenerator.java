@@ -31,7 +31,8 @@ public final class NexusItemAbilityGenerator {
         var effects=new ArrayList<Effect>();
         double budget=NexusArtifactQuality.utilityFromQuality(Math.max(0,quality));
         for(int i=0;i<count;i++){
-            var primitives=Arrays.stream(Kind.values()).filter(k->k!=Kind.ACTIVE_ACTION&&NexusRelicPolicy.allowsKind(stack,event,k)).toList();
+            var primitives=Arrays.stream(Kind.values()).filter(k->k!=Kind.ACTIVE_ACTION&&NexusRelicPolicy.allowsKind(stack,event,k)
+                    &&(!NexusStructureAbilities.structure(k)||effects.stream().noneMatch(e->NexusStructureAbilities.structure(e.action().kind())))).toList();
             int choice=r.nextInt(primitives.size()+(NexusActiveActions.isActiveTrigger(event)?NexusActiveActionCatalog.all().size():0));
             Kind kind=choice<primitives.size()?primitives.get(choice):Kind.ACTIVE_ACTION;
             if(i==0&&kind.cosmetic())kind=Kind.HEAL;
@@ -78,6 +79,7 @@ public final class NexusItemAbilityGenerator {
             if(kind.block())position=NexusRelicPolicy.contextualBlock(kind)?Position.AIM:r.nextInt(3)==0?Position.HIT_POINT:r.nextBoolean()?Position.AIM:Position.BELOW;
             if(kind==Kind.TELEPORT||kind==Kind.BLINK)position=r.nextBoolean()?Position.RANDOM_RING:Position.AIM;
             double power=(.05+budget/count)*(.5+NexusRarity.sample(r::nextDouble,1,4));
+            if(kind==Kind.APPROACH_STRUCTURE)power=Math.max(64,power*128);
             if(!Double.isFinite(power))power=Double.MAX_VALUE;
             if(kind==Kind.ATTRIBUTE||kind==Kind.ATTR_ADD||kind==Kind.ATTR_MULTIPLY_TOTAL){
                 power=Math.max(.10,power*.75);
@@ -127,6 +129,7 @@ public final class NexusItemAbilityGenerator {
     private static Identifier registry(Kind kind,RandomSource r,Mob owner){
         var fallback=Identifier.withDefaultNamespace("stone");
         return switch(kind){
+            case LOCATE_STRUCTURE,APPROACH_STRUCTURE,TELEPORT_STRUCTURE->NexusStructureAbilities.randomTag(r);
             case ACTIVE_ACTION->NexusActiveActionCatalog.all().get(r.nextInt(NexusActiveActionCatalog.all().size())).id();
             case MOB_EFFECT,CLEAR_EFFECT->{var list=BuiltInRegistries.MOB_EFFECT.keySet().stream().toList();yield list.get(r.nextInt(list.size()));}
             case ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL->{
@@ -174,6 +177,12 @@ public final class NexusItemAbilityGenerator {
         for(var effect:ability.effects()){
             if(shown>=3||lines.size()+1>capacity-(shown+1<ability.effects().size()?1:0))break;
             var action=effect.action();var params=action.parameters();
+            if(NexusStructureAbilities.structure(action.kind())){
+                lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_label",shortName(action)));
+                lines.add(Content.description("item.govnoshevanie2.nexus_ability.structure.tag","#"+action.registryId()));
+                if(action.kind()==Kind.APPROACH_STRUCTURE)lines.add(Content.description("item.govnoshevanie2.nexus_ability.structure.distance",number(params.power())));
+                shown++;continue;
+            }
             if(NexusRelicPolicy.smelting(action.kind())){
                 lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_value",shortName(action),"+"+number(params.power()*100)+"%"));
                 shown++;continue;

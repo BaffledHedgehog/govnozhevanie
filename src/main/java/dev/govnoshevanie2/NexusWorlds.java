@@ -143,6 +143,9 @@ public final class NexusWorlds {
     private void rebaseReloadableRegistries() {
         var batch = NexusRegistries.beginReloadRebase(server);
         batch.seal(Registries.ENCHANTMENT);
+        for(World world:worlds.values())if(!world.definitions.isEmpty())NexusStructureTags.bind(batch,world.profile,world.definitions);
+        // Exploration-map loot decodes structure tags through this provisional snapshot.
+        batch.seal(Registries.STRUCTURE);
         for (World world : worlds.values()) {
             for (JsonElement element : world.definitions) {
                 JsonObject definition = element.getAsJsonObject();
@@ -177,7 +180,15 @@ public final class NexusWorlds {
         }
         w.lastUsed=now;
         var holders=new ArrayList<Holder<net.minecraft.world.level.biome.Biome>>();
-        for(int i=0;i<p.biomeCount();i++)holders.add(access.lookupOrThrow(Registries.BIOME).getOrThrow(ResourceKey.create(Registries.BIOME,p.key("biome/"+i))));
+        // Native placement filters compare biome holder identity. Other profiles
+        // publish copied registries, while this world's saved structures retain
+        // their original direct biome holders. Match that palette when reopening.
+        var structurePalette=new HashMap<ResourceKey<net.minecraft.world.level.biome.Biome>,Holder<net.minecraft.world.level.biome.Biome>>();
+        access.lookupOrThrow(Registries.STRUCTURE).get(p.key("jigsaw")).ifPresent(structure->structure.value().biomes().forEach(biome->biome.unwrapKey().ifPresent(key->structurePalette.put(key,biome))));
+        for(int i=0;i<p.biomeCount();i++){
+            var key=ResourceKey.create(Registries.BIOME,p.key("biome/"+i));
+            holders.add(structurePalette.containsKey(key)?structurePalette.get(key):access.lookupOrThrow(Registries.BIOME).getOrThrow(key));
+        }
         var source=new NexusBiomeSource(holders,p.seed(),p.strongholdSpacing(),p.strongholdSeparation(),p.strongholdSalt(),p.portalBiome(),p.gatewaySpacing(),p.gatewaySalt(),NexusCompiler.savedTerrain(w.definitions),NexusCompiler.savedAtlas(w.definitions));
         var generator=new NoiseBasedChunkGenerator(source,access.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(ResourceKey.create(Registries.NOISE_SETTINGS,p.key("terrain"))));
         var stem=new LevelStem(access.lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE,p.key("type"))),generator);

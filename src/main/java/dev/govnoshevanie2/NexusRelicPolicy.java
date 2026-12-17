@@ -60,6 +60,7 @@ public final class NexusRelicPolicy {
         return true;
     }
     public static boolean allowsKind(ItemStack stack,String event,Kind kind){
+        if(NexusStructureAbilities.structure(kind))return !stack.isEmpty()&&event.startsWith("use_")&&NexusStructureAbilities.generationAvailable();
         if(event.equals("smelt"))return smelting(kind);
         if(smelting(kind))return false;
         if(stack.isEmpty())return true; // Mob-authored programs have a separate capability pool.
@@ -73,6 +74,7 @@ public final class NexusRelicPolicy {
         return true;
     }
     public static double minimumPower(ActionSpec action){
+        if(action.kind()==Kind.APPROACH_STRUCTURE)return 64;
         if(Set.of(Kind.PUSH,Kind.PULL,Kind.LAUNCH,Kind.DASH,Kind.VORTEX,Kind.VELOCITY_LOOK).contains(action.kind()))return .5;
         if(action.kind()==Kind.AIR)return 60;
         if(action.kind()==Kind.XP||action.kind()==Kind.FOOD||action.kind()==Kind.REPAIR||action.kind()==Kind.DAMAGE_ITEM)return 1;

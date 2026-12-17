@@ -1,5 +1,5 @@
 {
-  "status": "PASS",
+  "error": "",
   "checks": [
     "old compiled definitions repair only loot/entity/0..7, retain keys and native codec validity",
     "actual Overworld: 128 native zombie controls and 5000 foreign Nexus special-table rolls retain resources but cannot acquire origin enchantments",
@@ -31,16 +31,16 @@
     "native enchantment metrics: reference/cap/operation/order/cadence/synergy cases plus projectile/melee practical baselines, multiplicative offense, carrier mechanics and SET composition",
     "artifact components: native baselines, hunger/saturation ceilings, cooldown, usable attribute slots, potion polarity/overlap/uptime",
     "typed utility: recipient/order/uptime/native-cap/condition/tail/attribute-synergy counterexamples; 4096 positive generated programs, 78 action kinds",
-    "actual item population: 192 paired rolls across six carriers, mean quality Nexus1=1.1854267834020458, Nexus20=1.9158628499095292",
+    "actual item population: 192 paired rolls across six carriers, mean quality Nexus1=1.1411732490476145, Nexus20=1.8716093155550972",
     "native metrics fixtures: player saturation works without adding hunger; status and fire cancellation match estimates",
     "abilities: 4096 compatible typed programs, weighted unbounded effect count, 48+ native families, codec round trips",
     "active catalogue: 200 unique payload/delivery actions, 80 support/120 offensive, native codec round trips and finite positive appraisal",
-    "active generation: all200 definitions reached across32768 seeded carrier programs; 12949 composed actions retained",
+    "active generation: all200 definitions reached across32768 seeded carrier programs; 12935 composed actions retained",
     "active geometry: beam axis/width, rear cone rejection, radial rear reach and range boundaries",
     "active native payloads: all40 executed with state assertions; actual-damage lifesteal, beneficial/harmful cleanse distinction, fire/freeze consumption, attribute changes and in-place repair",
     "active deliveries: real casts use first-hit beam, directional cone, rear-reaching nova, two unique chain targets, delayed rune; solid wall blocks beam; queues fully drain"
   ],
-  "error": "",
-  "tested_mod_sha256": "0e6c91fc08475194f8f5beb23287b51045f77ead26d249b714c5795cb16a47c4",
+  "status": "PASS",
+  "tested_mod_sha256": "f44d1459e00393e9032b4c310aadb5869d3770dcf2cf2ed3539c522b24bfb7ad",
   "world_and_ledger_saved": true
 }

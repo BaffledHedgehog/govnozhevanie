@@ -1,0 +1,77 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "f44d1459e00393e9032b4c310aadb5869d3770dcf2cf2ed3539c522b24bfb7ad",
+  "phases": {
+    "prepare": {
+      "error": "",
+      "status": "PASS",
+      "checks": [
+        "Nexus structure tags cover 13 compiled structures; 1 native strongholds and vanilla stronghold are tagged; ordinal tags match definition order",
+        "Nexus structure tags cover 11 compiled structures; 1 native strongholds and vanilla stronghold are tagged; ordinal tags match definition order",
+        "native async locator resolves profile stronghold tag and sends coordinates without moving player",
+        "approach relic advances toward tagged structure and lands safely",
+        "direct relic lands at target X/Z with safe floor and clear body",
+        "missing tags reject immediately; removed item cancels late teleport; 8192 rolls reach all modes with current-world tags and native codec roundtrips",
+        "Nexus structure tags cover 13 compiled structures; 1 native strongholds and vanilla stronghold are tagged; ordinal tags match definition order",
+        "Nexus structure tags cover 11 compiled structures; 1 native strongholds and vanilla stronghold are tagged; ordinal tags match definition order",
+        "actual native resource reload preserves both profiles' tags, eye targeting and functional async relic search"
+      ],
+      "world_and_ledger_saved": true
+    },
+    "restart": {
+      "error": "",
+      "checks": [
+        "Nexus structure tags cover 13 compiled structures; 1 native strongholds and vanilla stronghold are tagged; ordinal tags match definition order",
+        "Nexus structure tags cover 11 compiled structures; 1 native strongholds and vanilla stronghold are tagged; ordinal tags match definition order",
+        "native async locator resolves profile stronghold tag and sends coordinates without moving player",
+        "approach relic advances toward tagged structure and lands safely",
+        "direct relic lands at target X/Z with safe floor and clear body",
+        "missing tags reject immediately; removed item cancels late teleport; 8192 rolls reach all modes with current-world tags and native codec roundtrips",
+        "Nexus structure tags cover 13 compiled structures; 1 native strongholds and vanilla stronghold are tagged; ordinal tags match definition order",
+        "Nexus structure tags cover 11 compiled structures; 1 native strongholds and vanilla stronghold are tagged; ordinal tags match definition order",
+        "actual native resource reload preserves both profiles' tags, eye targeting and functional async relic search"
+      ],
+      "status": "PASS",
+      "world_and_ledger_saved": true
+    }
+  },
+  "world_and_ledger_saved": true,
+  "restart_identity": "Both route profiles unchanged; tags rebuilt from saved definitions",
+  "full_offline_build": "PASS including generationRulesTest",
+  "additional_reports": [
+    {
+      "path": "content-edge-nexus-rewards.json",
+      "status": "PASS",
+      "checks": 38,
+      "world_and_ledger_saved": true
+    },
+    {
+      "path": "nexus-relic-validation.json",
+      "status": "PASS",
+      "checks": 8,
+      "world_and_ledger_saved": true
+    }
+  ],
+  "generated_structure_ability_samples": 16384,
+  "mass_relic_samples": 20000,
+  "coverage_limit": "Native async locator, ServerPlayer teleport API and real registry/resource reload with fixture player; no real client input/movement or anticheat verification claimed.",
+  "restart_fix": "Align reopened biome source with the saved structure palette holder identities; preserve biome IDs/order, profiles, terrain and seeds.",
+  "remote_deployed": false,
+  "removed_owned_temporary_paths": [
+    ".tools\\ronin-check\\nexus_structure_relic_fixture.jar",
+    ".tools\\ronin-check\\nexus_structure_relic_fixture.args",
+    ".tools\\ronin-check\\nexus_structure_relic_fixture-classes",
+    ".tools\\nexus-structure-relic-check",
+    ".tools\\scanner-beam-check\\server\\nexus-structure-relic-check-world",
+    ".tools\\ronin-check\\content_edge_nexus-rewards_probe.jar",
+    ".tools\\ronin-check\\content_edge_nexus-rewards_probe.args",
+    ".tools\\ronin-check\\content_edge_nexus-rewards_probe-classes",
+    ".tools\\ronin-check\\content-edge-nexus-rewards.json",
+    ".tools\\ronin-check\\content-edge-nexus-rewards-server.log",
+    ".tools\\ronin-check\\content_edge_relic-validation_probe.jar",
+    ".tools\\ronin-check\\content_edge_relic-validation_probe.args",
+    ".tools\\ronin-check\\content_edge_relic-validation_probe-classes",
+    ".tools\\ronin-check\\content-edge-relic-validation.json",
+    ".tools\\ronin-check\\content-edge-relic-validation-server.log"
+  ]
+}

@@ -1003,6 +1003,11 @@ players one branch level, to exposed safe ground near the exact parent portal;
 only a first-level Nexus returns to the Overworld. Far Overworld stronghold rings continue to the world
 boundary with constant density after 30,000 blocks.
 
+Nexus strongholds join `#minecraft:stronghold`; every generated structure has
+shared ordinal and profile-specific tags. Relics can locate structures by tag,
+travel toward them or travel directly to safe ground/rooms nearby. Searches use
+the existing asynchronous locator. See [structure tags](docs/nexus-structure-tags.md).
+
 New dimensions combine the original geometric fields with 100 fractal formula
 families and 200 source-inspired volume recipes. These recipes adapt geometric
 ideas using native density fields; they do not bundle the external generators.

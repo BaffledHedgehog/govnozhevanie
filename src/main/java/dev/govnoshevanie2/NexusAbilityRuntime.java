@@ -19,7 +19,7 @@ public final class NexusAbilityRuntime {
         final Map<NexusAbility,Long> cooldowns=new HashMap<>();
     }
     private NexusAbilityRuntime() {}
-    public static void initialize(){ServerLifecycleEvents.SERVER_STOPPED.register(s->BUDGETS.clear());NexusAbilityEffects.initialize();NexusAbilityJobs.initialize();NexusArtifactProjectiles.initialize();NexusActiveActions.initialize();}
+    public static void initialize(){ServerLifecycleEvents.SERVER_STOPPED.register(s->BUDGETS.clear());NexusAbilityEffects.initialize();NexusAbilityJobs.initialize();NexusArtifactProjectiles.initialize();NexusActiveActions.initialize();NexusStructureAbilities.initialize();}
     public static boolean hasAbilities(LivingEntity actor){
         if(!NexusMobAbilities.abilities(actor).isEmpty())return true;
         for(var slot:EquipmentSlot.values())if(actor.getItemBySlot(slot).has(Content.NEXUS_ABILITY))return true;
@@ -139,6 +139,7 @@ public final class NexusAbilityRuntime {
         budget.cooldowns.replaceAll((key,until)->Math.max(now,until-ticks));
     }
     private static void executeScaled(Effect effect,LivingEntity actor,Entity direct,Vec3 point,ItemStack stack){
+        if(NexusStructureAbilities.structure(effect.action().kind())){NexusStructureAbilities.cast(effect.action(),actor,stack);return;}
         // A self-cleanse has no remote spatial target. Saved positional modifiers
         // must not prevent removing an old effect when that remote chunk is absent.
         if(selfCure(effect)){NexusAbilityEffects.apply(effect.action(),actor,actor,actor.position(),stack);return;}

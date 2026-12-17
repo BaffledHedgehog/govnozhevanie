@@ -171,7 +171,7 @@ public final class NexusObjectSpawns {
         ItemStack stack = new ItemStack(items.get(random.nextInt(items.size())));
         if (stack.has(DataComponents.POTION_CONTENTS)) stack.set(DataComponents.POTION_CONTENTS,
                 NexusProjectileSpawns.generatedPotionContents(level,profile,Identifier.withDefaultNamespace("item"),random));
-        if (random.nextInt(4) == 0) stack = NexusArtifacts.rollLoot(stack,level.getServer(),profile.qualityDepth(),random.nextDouble(),1);
+        if (random.nextInt(4) == 0) {var input=stack;stack=NexusStructureAbilities.in(level,()->NexusArtifacts.rollLoot(input,level.getServer(),profile.qualityDepth(),random.nextDouble(),1));}
         return stack;
     }
 
@@ -184,7 +184,7 @@ public final class NexusObjectSpawns {
                     .filter(stack -> !stack.isEmpty() && (!requireArtifact || NexusArtifacts.isArtifact(stack))).toList();
             if (!drops.isEmpty()) return drops.get(random.nextInt(drops.size())).copyWithCount(1);
         }
-        return NexusArtifacts.rollLoot(new ItemStack(Items.AMETHYST_SHARD),level.getServer(),profile.qualityDepth(),random.nextDouble(),1);
+        return NexusStructureAbilities.in(level,()->NexusArtifacts.rollLoot(new ItemStack(Items.AMETHYST_SHARD),level.getServer(),profile.qualityDepth(),random.nextDouble(),1));
     }
 
     private static ItemFrame frame(ServerLevel level, Identifier type, Vec3 spawn, NexusProfile profile) {

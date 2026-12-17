@@ -37,6 +37,7 @@ final class NexusCompiler {
     static Result compile(MinecraftServer server,NexusProfile p,JsonArray saved) {
         var c=new NexusCompiler(server,p);
         if(saved==null)c.generate();else c.restore(saved);
+        NexusStructureTags.bind(c.batch,p,c.definitions);
         var access=c.batch.finish();
         for(var e:c.definitions){var j=e.getAsJsonObject();if(j.get("registry").getAsString().equals("govnoshevanie2:enchantment_program"))
             NexusPrograms.install(server,Identifier.parse(j.get("id").getAsString()),NexusPrograms.decode(j.get("value")));}

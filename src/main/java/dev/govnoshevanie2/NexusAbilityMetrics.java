@@ -203,6 +203,9 @@ final class NexusAbilityMetrics {
             case PUSH,PULL,LAUNCH,DASH,VORTEX,VELOCITY_LOOK->Math.log1p(power)/2;
             case STOP_MOTION,INVERT_MOTION->.5;
             case TELEPORT,BLINK,SWAP->Math.log1p(e.position().range())/2;
+            case LOCATE_STRUCTURE->2;
+            case APPROACH_STRUCTURE->2+Math.log1p(power)/2;
+            case TELEPORT_STRUCTURE->8;
             case PROJECTILE->projectile(a.registryId(),power)*p.count();
             case ENTITY->entity(a.registryId())*p.count();
             case ITEM->item(a.registryId())*p.count();
