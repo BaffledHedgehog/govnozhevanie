@@ -2473,5 +2473,12 @@
   "artifact.stat.melee_explosion": "Урон взрывом в ближнем бою",
   "artifact.stat.ranged_explosion": "Урон взрывом в дальнем бою",
   "artifact.stat.melee_fire_bonus": "Урон огнём в ближнем бою",
-  "artifact.stat.ranged_fire_bonus": "Урон огнём в дальнем бою"
+  "artifact.stat.ranged_fire_bonus": "Урон огнём в дальнем бою",
+  "artifact.stat.smelting_output": "Дополнительный выход переплавки",
+  "artifact.stat.smelting_experience": "Опыт от переплавки",
+  "artifact.stat.smelting_speed": "Скорость переплавки",
+  "item.govnoshevanie2.nexus_ability.effect.smelt_output": "Дополнительный выход переплавки",
+  "item.govnoshevanie2.nexus_ability.effect.smelt_experience": "Дополнительный опыт переплавки",
+  "item.govnoshevanie2.nexus_ability.effect.smelt_speed": "Ускорение переплавки",
+  "item.govnoshevanie2.nexus_ability.furnace_trigger": "В печи, которой вы пользуетесь:"
 }

@@ -26,13 +26,14 @@ public final class NexusItemAbilityGenerator {
     }
     private static NexusAbility generate(String event,ItemStack stack,RandomSource r,double quality,Mob owner){
         boolean mob=owner!=null;
+        if(!mob&&event.equals("smelt"))return smelting(r,quality);
         double roll=r.nextDouble();int count=roll<.8?1:roll<.95?2:(int)Math.min(Integer.MAX_VALUE,2L+NexusRarity.count(r::nextDouble,.35));
         var effects=new ArrayList<Effect>();
         double budget=NexusArtifactQuality.utilityFromQuality(Math.max(0,quality));
         for(int i=0;i<count;i++){
-            int primitives=Kind.values().length-1;
-            int choice=r.nextInt(primitives+(NexusActiveActions.isActiveTrigger(event)?NexusActiveActionCatalog.all().size():0));
-            Kind kind=choice<primitives?Kind.values()[choice]:Kind.ACTIVE_ACTION;
+            var primitives=Arrays.stream(Kind.values()).filter(k->k!=Kind.ACTIVE_ACTION&&NexusRelicPolicy.allowsKind(stack,event,k)).toList();
+            int choice=r.nextInt(primitives.size()+(NexusActiveActions.isActiveTrigger(event)?NexusActiveActionCatalog.all().size():0));
+            Kind kind=choice<primitives.size()?primitives.get(choice):Kind.ACTIVE_ACTION;
             if(i==0&&kind.cosmetic())kind=Kind.HEAL;
             if(event.equals("death")&&kind==Kind.HEAL)kind=Kind.EXPLOSION;
             if(mob&&(kind==Kind.REPAIR||kind==Kind.DAMAGE_ITEM||kind==Kind.FOOD||kind==Kind.SATURATION||kind==Kind.EXHAUSTION||kind==Kind.XP||kind==Kind.FEED_FULL))kind=Kind.ATTRIBUTE;
@@ -40,6 +41,10 @@ public final class NexusItemAbilityGenerator {
             if(event.equals("death")&&kind==Kind.HEAL)kind=Kind.EXPLOSION;
             if(event.equals("death")&&(kind==Kind.ATTRIBUTE||kind==Kind.ATTR_ADD||kind==Kind.ATTR_MULTIPLY_TOTAL))kind=Kind.ENTITY;
             Identifier id=registry(kind,r,owner);
+            if(!mob&&(stack.getItem() instanceof net.minecraft.world.item.BowItem||stack.getItem() instanceof net.minecraft.world.item.CrossbowItem)
+                    &&(kind==Kind.ATTRIBUTE||kind==Kind.ATTR_ADD||kind==Kind.ATTR_MULTIPLY_TOTAL)){
+                kind=Kind.ATTR_ADD;id=Govnoshevanie2.id("artifact_bow_power");
+            }
             boolean hostile=switch(kind){case DAMAGE,MAGIC_DAMAGE,FIRE,FREEZE,PUSH,PULL,LAUNCH,BLIND,WEAKEN,VORTEX,SWAP,SET_HEALTH,INVERT_MOTION,STOP_MOTION,ANGER,AGE,REMOVE_FIRE_RESISTANCE->true;default->false;};
             if(kind==Kind.MOB_EFFECT)hostile=!BuiltInRegistries.MOB_EFFECT.getValue(id).isBeneficial();
             if(kind==Kind.CLEAR_EFFECT)hostile=BuiltInRegistries.MOB_EFFECT.getValue(id).isBeneficial();
@@ -74,23 +79,47 @@ public final class NexusItemAbilityGenerator {
             if(kind==Kind.TELEPORT||kind==Kind.BLINK)position=r.nextBoolean()?Position.RANDOM_RING:Position.AIM;
             double power=(.05+budget/count)*(.5+NexusRarity.sample(r::nextDouble,1,4));
             if(!Double.isFinite(power))power=Double.MAX_VALUE;
-            if(kind==Kind.ATTRIBUTE||kind==Kind.ATTR_ADD||kind==Kind.ATTR_MULTIPLY_TOTAL)power*=.05;
+            if(kind==Kind.ATTRIBUTE||kind==Kind.ATTR_ADD||kind==Kind.ATTR_MULTIPLY_TOTAL){
+                power=Math.max(.10,power*.75);
+                if(kind==Kind.ATTR_ADD)power*=NexusRelicPolicy.temporaryAttributeUnit(id);
+            }
             if(kind==Kind.XP||kind==Kind.FOOD||kind==Kind.AIR||kind==Kind.REPAIR||kind==Kind.DAMAGE_ITEM)power=Math.max(1,power);
             if(kind==Kind.MOB_EFFECT||kind==Kind.CLEAR_EFFECT)power=Math.log1p(power)*(1+NexusRarity.sample(r::nextDouble,1,3));
             int duration=positiveInt(1+NexusRarity.sample(r::nextDouble,100*(1+Math.log1p(budget)/10),3));
+            if(kind==Kind.ATTRIBUTE||kind==Kind.ATTR_ADD||kind==Kind.ATTR_MULTIPLY_TOTAL)duration=Math.max(40,duration);
             double radius=1+NexusRarity.sample(r::nextDouble,3,3);
             int nativeCount=positiveInt(1+NexusRarity.sample(r::nextDouble,1,3));
             var params=new Parameters(Math.min(Double.MAX_VALUE,power),duration,radius,nativeCount);
+            double minimum=NexusRelicPolicy.minimumPower(new ActionSpec(kind,id,params));
+            if(params.power()<minimum)params=new Parameters(minimum,duration,radius,nativeCount);
             double range=1+NexusRarity.sample(r::nextDouble,8,3);
             if(kind==Kind.ACTIVE_ACTION){
                 var definition=NexusActiveActionCatalog.find(id);
                 position=definition.delivery()==NexusActiveActionCatalog.Delivery.NOVA?Position.SELF_FEET:Position.AIM;
                 effects.add(new Effect(new PositionSpec(position,0,0,0,range),new TargetSpec(Target.POINT,Filter.ANY),new ActionSpec(kind,id,params)));
-            }else effects.add(new Effect(new PositionSpec(position,offset(r),offset(r),offset(r),range),new TargetSpec(target,filter),new ActionSpec(kind,id,params)));
+            }else{
+                boolean danger=kind==Kind.LIGHTNING||kind==Kind.EXPLOSION||kind==Kind.FANGS;
+                if(danger){position=directEvent?Position.TARGET:Position.AIM;range=Math.max(8,range);}
+                boolean centered=danger||target==Target.SELF||target==Target.DIRECT;
+                effects.add(new Effect(new PositionSpec(position,centered?0:offset(r),centered?0:offset(r),centered?0:offset(r),range),new TargetSpec(target,filter),new ActionSpec(kind,id,params)));
+            }
         }
         Flag flag=r.nextInt(5)==0?Flag.values()[r.nextInt(Flag.values().length)]:Flag.ANY;if(mob&&flag==Flag.SNEAKING)flag=Flag.ANY;
         var conditions=new Conditions(1/(1+NexusRarity.sample(r::nextDouble,.3,3)),r.nextInt(8)==0?r.nextDouble()*.25:0,r.nextInt(5)==0?.25+r.nextDouble()*.75:1,0,flag);
         return NexusAbilityMetrics.prepare(new NexusAbility(event,conditions,effects,positiveInt(1+NexusRarity.sample(r::nextDouble,event.startsWith("tick")?80:30,3))),stack,mob);
+    }
+    private static NexusAbility smelting(RandomSource random,double quality){
+        var kinds=new ArrayList<>(List.of(Kind.SMELT_OUTPUT,Kind.SMELT_EXPERIENCE,Kind.SMELT_SPEED));
+        Collections.rotate(kinds,random.nextInt(kinds.size()));
+        int count=random.nextInt(5)==0?2:1;var effects=new ArrayList<Effect>();
+        for(int i=0;i<count;i++){
+            var kind=kinds.get(i);double coefficient=kind==Kind.SMELT_OUTPUT?.2:kind==Kind.SMELT_SPEED?.3:.6;
+            double power=.10+Math.max(0,quality)*coefficient*(.8+NexusRarity.sample(random::nextDouble,.4,4));
+            if(!Double.isFinite(power))power=Double.MAX_VALUE;
+            effects.add(new Effect(new PositionSpec(Position.SELF_FEET,0,0,0,0),new TargetSpec(Target.POINT,Filter.ANY),
+                    new ActionSpec(kind,Identifier.withDefaultNamespace("stone"),new Parameters(power,1,0,1))));
+        }
+        return new NexusAbility("smelt",Conditions.ALWAYS,effects,1);
     }
     private static int positiveInt(double value){return (int)Math.max(1,Math.min(Integer.MAX_VALUE,value));}
     private static double offset(RandomSource random){return random.nextBoolean()?0:(random.nextBoolean()?1:-1)*NexusRarity.sample(random::nextDouble,1,4);}
@@ -135,7 +164,8 @@ public final class NexusItemAbilityGenerator {
         int capacity=Math.max(0,254-lore.size());
         var lines=new ArrayList<net.minecraft.network.chat.Component>();
         var conditions=ability.conditions();
-        lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_trigger",label("event",ability.trigger()),number(ability.cooldownTicks()/20.0),number(conditions.chance()*100)));
+        if(ability.trigger().equals("smelt"))lines.add(Content.description("item.govnoshevanie2.nexus_ability.furnace_trigger"));
+        else lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_trigger",label("event",ability.trigger()),number(ability.cooldownTicks()/20.0),number(conditions.chance()*100)));
         if(conditions.flag()!=Flag.ANY||conditions.minHealth()>0||conditions.maxHealth()<1)
             lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_condition",label("flag",conditions.flag().name().toLowerCase(Locale.ROOT)),number(conditions.minHealth()*100),number(conditions.maxHealth()*100)));
         if(conditions.minAmount()>0)lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_threshold",number(conditions.minAmount())));
@@ -143,6 +173,10 @@ public final class NexusItemAbilityGenerator {
         for(var effect:ability.effects()){
             if(shown>=3||lines.size()+1>capacity-(shown+1<ability.effects().size()?1:0))break;
             var action=effect.action();var params=action.parameters();
+            if(NexusRelicPolicy.smelting(action.kind())){
+                lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_value",shortName(action),"+"+number(params.power()*100)+"%"));
+                shown++;continue;
+            }
             if(action.kind()==Kind.ACTIVE_ACTION){
                 lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_value",shortName(action),number(params.power())));
                 if(lines.size()<capacity)lines.add(Content.description(NexusActiveActionCatalog.find(action.registryId()).descriptionKey()));
@@ -152,7 +186,10 @@ public final class NexusItemAbilityGenerator {
             boolean plain=switch(action.kind()){case CLEAR_EFFECT,CLEAR_ALL_EFFECTS,EXTINGUISH,REMOVE_FIRE_RESISTANCE,STOP_MOTION,INVERT_MOTION,DISMOUNT,MOUNT,LEASH,UNLEASH,SHEAR,CROP_REPLANT,FERTILIZE,TRANSMUTE_BLOCK,BREAK_BLOCK,PLACE_BLOCK,GROW,HARVEST,DRAIN_LIQUID,FILL_LIQUID,WEBBREAK,THAW,FROSTPATH->true;default->false;};
             boolean count=action.kind()==Kind.ENTITY||action.kind()==Kind.ITEM||action.kind()==Kind.FANGS||action.kind()==Kind.PARTICLES;
             if(plain)lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_label",shortName(action)));
-            else if(timed)lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_effect",shortName(action),number(params.power()),number(params.duration()/20.0)));
+            else if(timed){
+                boolean percent=action.kind()==Kind.ATTRIBUTE||action.kind()==Kind.ATTR_MULTIPLY_TOTAL||action.registryId().equals(Govnoshevanie2.id("artifact_bow_power"));
+                lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_effect",shortName(action),percent?"+"+number(params.power()*100)+"%":number(params.power()),number(params.duration()/20.0)));
+            }
             else lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_value",shortName(action),count?Integer.toString(params.count()):number(params.power())));
             shown++;
         }

@@ -47,6 +47,8 @@ public final class NexusRelicValidationProbe implements ModInitializer {
                 require(fixtureLevel.hasChunkAt(spawn),"native execution fixture chunk is not loaded");
                 actor=ProbeActors.create(server.overworld(),new GameProfile(UUID.randomUUID(),"GV2RelicMass"));
                 actor.setPos((chunkX<<4)+8.5,spawn.getY()+12,(chunkZ<<4)+8.5);
+                NexusRelicAppraisalChecks.run(actor,checks);
+                NexusRelicPolicyChecks.run(checks);
                 var random=new SplittableRandom(SEED);
                 for(int depth=1;depth<=10;depth++)for(int variant=0;variant<PROFILES_PER_DEPTH;variant++) {
                     long id=980000L+depth*10L+variant;
@@ -101,9 +103,23 @@ public final class NexusRelicValidationProbe implements ModInitializer {
         hist("carrier",BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
         var ability=stack.get(Content.NEXUS_ABILITY);
         require(ability!=null&&NexusAbilityTriggers.compatible(ability.trigger(),stack),"incompatible/missing trigger");
+        require(NexusRelicPolicy.allowsTrigger(stack,ability.trigger())&&!ability.trigger().equals("death"),"forbidden item trigger");
+        if(ability.trigger().equals("smelt"))require(ability.conditions().equals(Conditions.ALWAYS),"smelting program has random/irrelevant conditions");
         hist("trigger",ability.trigger());
         require(Double.isFinite(NexusArtifacts.storedQuality(stack)),"nonfinite quality");
+        var provenance=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty("gv2_nexus_artifact");
+        double budget=provenance.getDoubleOr("sampled_budget",-1),practical=NexusArtifacts.storedQuality(stack);
+        hist("practical_quality",practical<1?"0to1":practical<2?"1to2":practical<5?"2to5":practical<10?"5to10":practical<40?"10to40":"40plus");
+        if(budget>=0) {
+            hist("sampled_budget",budget<1?"0to1":budget<2?"1to2":budget<5?"2to5":budget<10?"5to10":budget<40?"10to40":"40plus");
+            if(practical>budget+1e-5)count("practical_above_budget_due_to_native_floors");
+            if(provenance.getDoubleOr("ability_power_scale",1)<1)count("calibrated_ability_magnitudes");
+        }
         for(var effect:ability.effects()) {
+            require(NexusRelicPolicy.allowsKind(stack,ability.trigger(),effect.action().kind()),"forbidden item/action combination");
+            require(effect.action().parameters().power()+1e-9>=NexusRelicPolicy.minimumPower(effect.action()),"calibration violated meaningful power floor");
+            if(Set.of(Kind.ATTRIBUTE,Kind.ATTR_ADD,Kind.ATTR_MULTIPLY_TOTAL).contains(effect.action().kind()))
+                require(effect.action().parameters().duration()>=40,"temporary attribute duration below forty ticks");
             require(effect.target().mode()!=Target.SELF||!Set.of(Kind.MOUNT,Kind.SWAP,Kind.LEASH,Kind.ANGER,Kind.LOOK).contains(effect.action().kind()),
                     "native item program contains an unconditional self-action no-op");
             require(effect.compatible()&&NexusAbilityMetrics.possible(effect,ability.trigger(),stack),"incompatible effect target/position");

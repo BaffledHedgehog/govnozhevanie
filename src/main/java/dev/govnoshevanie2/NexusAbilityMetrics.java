@@ -21,6 +21,7 @@ final class NexusAbilityMetrics {
             case "movement_speed"->.1;case "flying_speed"->.4;case "jump_strength"->.42;
             case "gravity"->.08;case "block_interaction_range"->4.5;case "entity_interaction_range"->3;
             case "armor"->15;case "armor_toughness"->4;
+            case "artifact_bow_power"->0;
             case "submerged_mining_speed"->.2;case "sneaking_speed"->.3;
             case "oxygen_bonus","mining_efficiency","luck","knockback_resistance","max_absorption","water_movement_efficiency","movement_efficiency","sweeping_damage_ratio","explosion_knockback_resistance"->0;
             default->1;
@@ -32,6 +33,7 @@ final class NexusAbilityMetrics {
         double unit=switch(key){
             case "max_health","attack_damage","max_absorption"->4;
             case "attack_speed"->.4;case "movement_speed","flying_speed"->.02;
+            case "artifact_bow_power"->.1;
             case "jump_strength"->.1;case "armor"->3;case "armor_toughness"->2;
             case "knockback_resistance","explosion_knockback_resistance","water_movement_efficiency","movement_efficiency","sweeping_damage_ratio","sneaking_speed","submerged_mining_speed"->.2;
             case "block_interaction_range","entity_interaction_range","oxygen_bonus","mining_efficiency","mining_speed","block_break_speed","luck","safe_fall_distance","step_height"->1;
@@ -175,6 +177,8 @@ final class NexusAbilityMetrics {
         };
         return switch(a.kind()) {
             case ACTIVE_ACTION->NexusActiveActions.utility(a);
+            case SMELT_OUTPUT->power*4;
+            case SMELT_EXPERIENCE,SMELT_SPEED->power*2;
             case SOUND,PARTICLES,LOOK->0;
             case HEAL->trigger.equals("tick_full_health")&&e.target().mode()==Target.SELF?0:Math.min(20,power)/4;
             case DAMAGE,MAGIC_DAMAGE->power/4;
@@ -264,6 +268,7 @@ final class NexusAbilityMetrics {
     }
     static boolean possible(Effect e,String trigger,ItemStack stack){
         var k=e.action().kind();var f=e.target().filter();
+        if(!stack.isEmpty()&&!NexusRelicPolicy.allowsKind(stack,trigger,k))return false;
         if(k==Kind.ACTIVE_ACTION)return NexusActiveActions.isActiveTrigger(trigger)&&NexusActiveActionCatalog.find(e.action().registryId())!=null;
         if(k.living()&&(f==Filter.PROJECTILE||f==Filter.ITEM||f==Filter.VEHICLE))return false;
         if((k==Kind.REPAIR||k==Kind.DAMAGE_ITEM)&&!stack.isDamageableItem())return false;
@@ -364,7 +369,7 @@ final class NexusAbilityMetrics {
         var result=new NexusAbility(ability.trigger(),c,effects,ability.cooldownTicks());
         if(utility(result,stack)>0)return result;
         boolean attack=ability.trigger().equals("death")||ability.trigger().equals("tick_full_health");
-        double fallbackPower=ability.effects().isEmpty()?1:Math.max(1,ability.effects().getFirst().action().parameters().power());
+        double fallbackPower=ability.effects().isEmpty()?2:Math.max(2,ability.effects().getFirst().action().parameters().power());
         var fallbackKind=attack?Kind.DAMAGE:ability.trigger().equals("respawn")?Kind.XP:Kind.HEAL;
         var fallback=new Effect(new PositionSpec(attack?Position.TARGET:Position.SELF_FEET,0,0,0,8),new TargetSpec(attack?Target.NEAREST:Target.SELF,attack?(mob?Filter.PLAYER:Filter.HOSTILE):Filter.LIVING),new ActionSpec(fallbackKind,Identifier.withDefaultNamespace("stone"),new Parameters(fallbackPower,40,1,1)));
         // Replace a dead primary action, preserving independently rolled secondary effects.

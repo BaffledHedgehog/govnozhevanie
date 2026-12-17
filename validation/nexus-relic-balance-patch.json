@@ -1,0 +1,97 @@
+{
+  "status": "PASS",
+  "final_mod_sha256": "4be78d8d031e0db8d65ae0631939a20d639638f3cc04ebfaaab244bbf886d14b",
+  "full_offline_build": "PASS (including generationRulesTest)",
+  "reports": [
+    {
+      "path": "nexus-relic-validation.json",
+      "status": "PASS",
+      "tested_mod_sha256": "ed56693f430321e3abdede9f9eb1bdea1d9bfb7b8ccc9bce3642c5be00b7b8dd",
+      "world_and_ledger_saved": true,
+      "check_count": 7
+    },
+    {
+      "path": "nexus-relic-examples.json",
+      "status": "PASS",
+      "tested_mod_sha256": "a8705a858f58f0dc8625545cf30b155374fcca3272efa3aa6333b3368e30ee85",
+      "world_and_ledger_saved": true,
+      "check_count": 5
+    },
+    {
+      "path": "content-edge-artifact-smelting.json",
+      "status": "PASS",
+      "tested_mod_sha256": "4be78d8d031e0db8d65ae0631939a20d639638f3cc04ebfaaab244bbf886d14b",
+      "world_and_ledger_saved": true,
+      "check_count": 24
+    },
+    {
+      "path": "content-edge-nexus-rewards.json",
+      "status": "PASS",
+      "tested_mod_sha256": "4be78d8d031e0db8d65ae0631939a20d639638f3cc04ebfaaab244bbf886d14b",
+      "world_and_ledger_saved": true,
+      "check_count": 35
+    },
+    {
+      "path": "passive-artifacts.json",
+      "status": "PASS",
+      "tested_mod_sha256": "4be78d8d031e0db8d65ae0631939a20d639638f3cc04ebfaaab244bbf886d14b",
+      "world_and_ledger_saved": true,
+      "check_count": {
+        "write": 2281,
+        "verify": 2282
+      }
+    }
+  ],
+  "runtime_checks_serial": true,
+  "remote_deployed": false,
+  "limits": [
+    "Mass relic validation executes sampled safe healing programs and native attribute/arrow cases; it does not execute every arbitrary destructive conditional program.",
+    "Sampled rarity budget and practical displayed quality differ when useful ability minima or native enchantment/component floors exceed the budget.",
+    "Mass/example reports retain their tested hashes; subsequent changes were confined to furnace ScopedValue and successful menu binding and were covered by the final furnace/native reward/artifact suites.",
+    "No renderer changed in this patch; no new client rendering claim is made."
+  ],
+  "mass_counters": {
+    "calibrated_ability_magnitudes": 15963,
+    "fixture_chunks_loaded": 1,
+    "generated_modifiers": 9997,
+    "native_loot_rolls": 9737,
+    "native_nbt_codec_roundtrips": 20000,
+    "practical_above_budget_due_to_native_floors": 14414,
+    "relics": 20000,
+    "with_generated_attribute": 9997,
+    "without_generated_attribute": 10003
+  },
+  "native_attribute_operation_pairs": 33,
+  "safe_programs_executed": 32,
+  "cleanup": {
+    "removed_owned_paths": [
+      ".tools\\ronin-check\\content_edge_artifact-smelting_probe.jar",
+      ".tools\\ronin-check\\content_edge_artifact-smelting_probe.args",
+      ".tools\\ronin-check\\content_edge_artifact-smelting_probe-classes",
+      ".tools\\ronin-check\\content-edge-artifact-smelting.json",
+      ".tools\\ronin-check\\content-edge-artifact-smelting-server.log",
+      ".tools\\ronin-check\\content_edge_relic-validation_probe.jar",
+      ".tools\\ronin-check\\content_edge_relic-validation_probe.args",
+      ".tools\\ronin-check\\content_edge_relic-validation_probe-classes",
+      ".tools\\ronin-check\\content-edge-relic-validation.json",
+      ".tools\\ronin-check\\content-edge-relic-validation-server.log",
+      ".tools\\ronin-check\\content_edge_relic-examples_probe.jar",
+      ".tools\\ronin-check\\content_edge_relic-examples_probe.args",
+      ".tools\\ronin-check\\content_edge_relic-examples_probe-classes",
+      ".tools\\ronin-check\\content-edge-relic-examples.json",
+      ".tools\\ronin-check\\content-edge-relic-examples-server.log",
+      ".tools\\ronin-check\\content_edge_nexus-rewards_probe.jar",
+      ".tools\\ronin-check\\content_edge_nexus-rewards_probe.args",
+      ".tools\\ronin-check\\content_edge_nexus-rewards_probe-classes",
+      ".tools\\ronin-check\\content-edge-nexus-rewards.json",
+      ".tools\\ronin-check\\content-edge-nexus-rewards-server.log",
+      ".tools\\ronin-check\\passive_artifact_fixture.jar",
+      ".tools\\ronin-check\\passive_artifact_fixture.args",
+      ".tools\\ronin-check\\passive_artifact_fixture-classes",
+      ".tools\\passive-artifact-check",
+      ".tools\\scanner-beam-check\\server\\passive-artifact-check-world"
+    ],
+    "runtime_processes_stopped": true,
+    "preserved": "sources, compact validation, required tools/dependencies, normal worlds and existing unrelated changes"
+  }
+}

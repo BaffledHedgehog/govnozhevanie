@@ -128,12 +128,16 @@ public final class NexusArtifacts {
             var enchants=stack.get(type);if(enchants!=null)for(var holder:enchants.keySet())if(generated(holder.unwrapKey().map(k->k.identifier()).orElse(null)))generated=true;
         }
         if(generated||isArtifact(stack)){
-            if(server!=null)writeQuality(stack,NexusArtifactQuality.qualityFromUtility(utility(stack,server,0)));
+            if(server!=null)writeQuality(stack,NexusRelicAppraisal.quality(stack,nonAbilityUtility(stack,server)));
             else if(isArtifact(stack))refreshMarked(stack);
         }
     }
     private static boolean generated(Identifier id){return id!=null&&id.getNamespace().equals(Govnoshevanie2.ID)&&id.getPath().startsWith("nexus/")&&id.getPath().contains("/enchantment/");}
     static double utility(ItemStack stack,MinecraftServer server,int overrideLevel){
+        return utility(stack,server,overrideLevel,true);
+    }
+    static double nonAbilityUtility(ItemStack stack,MinecraftServer server){return utility(stack,server,0,false);}
+    private static double utility(ItemStack stack,MinecraftServer server,int overrideLevel,boolean includeAbility){
         double total=0;var cache=DEFINITIONS.computeIfAbsent(server,s->new HashMap<>());
         for(var type:List.of(DataComponents.ENCHANTMENTS,DataComponents.STORED_ENCHANTMENTS)){
             var enchants=stack.get(type);if(enchants==null)continue;
@@ -162,7 +166,7 @@ public final class NexusArtifacts {
             double base=found==null?stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("base_utility",0):forProgram(found,1).usefulness();
             total+=found==null?base*actionScale(stack):forProgram(found,1,actionScale(stack)).usefulness();
         }
-        total+=NexusAbilityMetrics.signedUtility(stack.get(Content.NEXUS_ABILITY),stack);
+        if(includeAbility)total+=NexusAbilityMetrics.signedUtility(stack.get(Content.NEXUS_ABILITY),stack);
         total+=NexusItemComponentGenerator.signedUtility(stack);
         return finite(total);
     }
@@ -226,7 +230,12 @@ public final class NexusArtifacts {
                 CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{var m=t.getCompoundOrEmpty(MARKER).copy();m.putDouble("action_scale",scale);m.putDouble("base_utility",Math.max(0,fallbackUtility));t.put(MARKER,m);});
             }
         }
-        writeQuality(stack,NexusArtifactQuality.qualityFromUtility(utility(stack,server,0)));
+        double other=nonAbilityUtility(stack,server);
+        var calibration=NexusRelicAppraisal.calibrate(stack,desired,other);
+        CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{var m=t.getCompoundOrEmpty(MARKER).copy();
+            m.putDouble("sampled_budget",desired);m.putDouble("ability_power_scale",calibration.scale());
+            m.putDouble("appraisal_floor",calibration.floorQuality());t.put(MARKER,m);});
+        writeQuality(stack,NexusRelicAppraisal.quality(stack,other));
         return stack;
     }
     public static ItemStack applyArtifact(ItemStack stack,Stats stats){if(!stack.isEmpty())writeQuality(stack,quality(stats));return stack;}

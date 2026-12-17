@@ -54,6 +54,8 @@ public final class NexusAbilityEffects {
         if(action.kind().block()&&!loadedArea(level,at,2))return;
         var pos=BlockPos.containing(at);var view=new LoadedCollisionView(level);var block=view.getBlockState(pos);
         switch(action.kind()){
+            // Furnace ratings are consumed by the native cooking/XP hooks, before result retrieval.
+            case SMELT_OUTPUT,SMELT_EXPERIENCE,SMELT_SPEED -> {}
             case ACTIVE_ACTION->NexusActiveActions.cast(action,actor,at,item);
             case HEAL->{if(living!=null)living.heal(power);}
             case DAMAGE,MAGIC_DAMAGE->{if(living!=null)living.hurtServer(level,action.kind()==Kind.MAGIC_DAMAGE?level.damageSources().indirectMagic(actor,actor):level.damageSources().mobAttack(actor),power);}

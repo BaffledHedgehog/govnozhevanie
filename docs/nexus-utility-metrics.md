@@ -1,9 +1,28 @@
-# Artifact utility reference model
+# Relic utility reference model
 
-Quality remains `log1p(max(0, net_utility)) / log(5)`, without a quality cap.
-The sampled rarity budget controls generation; the displayed number is computed
-from the resulting item. More sampled budget does not make an unusable modifier
-valuable. No migrations of intermediate test worlds are required for this patch.
+The historical `log1p(max(0, net_utility)) / log(5)` conversion still controls
+generation budgets and ordinary component/enchantment appraisal. Displayed relic
+quality now also considers practical burst damage, life steal and sustained
+high-level speed. Neither number has a quality cap. More sampled budget does not
+make an unusable modifier valuable. No migrations of intermediate test worlds
+are required for this patch.
+
+Practical appraisal preserves the old sample's two 19.387-damage life-steal
+attacks at about 11.18 quality and sustained Speed 339 at about 44.07, before
+other bonuses. The former now requires an appropriate combat trigger. Harmful
+owner effects reduce value; frequent lightning directly above the owner is a
+hazard rather than free positive utility. Numerical ability parameters are
+calibrated against the sampled budget, with explicit useful minimums. Discrete
+native enchantments and component floors can exceed a small sampled budget;
+mass reports record these residuals instead of claiming identical sampled and
+practical quality histograms.
+
+Generation no longer selects death triggers. Armor cannot acquire shearing or
+held-use programs, and ranged weapons/swords/spears cannot acquire mining or
+smelting programs. A furnace program exclusively grants extra output, bonus XP
+or cooking speed. Native cooking reads its held/equipped ratings before the
+recipe completes; taking the result does not trigger a second bonus. The same
+three ratings are available as artifact stats.
 
 The model appraises bonuses relative to the original item and selected vanilla
 potion variant. Native enchantments use the reference cases documented in
@@ -26,7 +45,7 @@ use a ten-second reference encounter, with these explicit weights:
 | Mount/leash/farm interactions | Small contextual utility; anger and making an entity younger are not assumed universal benefits. |
 | Sounds, particles, looking | Zero gameplay utility. |
 
-The action switch covers 74 primitive actions plus the dispatcher for
+The action switch covers 77 primitive actions plus the dispatcher for
 [200 composed active actions](nexus-active-actions.md). Unknown future kinds
 require a deliberate metric. This is a comparison model, not a simulator of every
 fight, economy, terrain or player's intent.

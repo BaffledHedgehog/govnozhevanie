@@ -84,12 +84,14 @@ Runtime and native-client results, valuation samples and their limitations are
 recorded in `validation/passive-artifacts.json` and
 `validation/passive-artifact-client-sodium.json`.
 
-The full 125-stat catalogue, attribute IDs and initial coefficients are listed in
+The full 128-stat catalogue, attribute IDs and initial coefficients are listed in
 [`artifact-attributes.md`](artifact-attributes.md). Twenty-six stats modify
-native player attributes; 99 are additional server-only attributes.
+native player attributes; 102 are additional server-only attributes.
 Post-hit immunity extends the actual server damage cooldown rather than the
 red hurt animation, and stacks onto Machinegun's shorter base window.
 
 Artifact stat rolls now store their flat/relative mode separately. See artifact-attributes.md for units, coefficients and zero-base percentage behavior.
 
 Balance version 2 strengthens initial flat rolls by 2-10 times according to their native units and relative rolls by five. Existing sealed rolls migrate once without changing their seed, selected stats, modes, value or progression. The effective coefficient table is in `artifact-attributes.md`; zero-based relative ratings still require a flat source.
+
+Smelting output, experience and speed are zero-based furnace ratings. The last player to open the furnace supplies active artifact and held/equipped relic bonuses while online. See `artifact-attributes.md` for native cooking, output-room and XP-claim behavior.

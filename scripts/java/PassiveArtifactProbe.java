@@ -802,7 +802,12 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 var ability=rolled.get(Content.NEXUS_ABILITY);
                 if(ability!=null)for(var effect:ability.effects()){
                     var id=effect.action().registryId();
-                    if(id!=null&&id.getNamespace().equals(Govnoshevanie2.ID)&&id.getPath().startsWith("artifact_"))
+                    boolean rangedPower=id!=null&&id.equals(Govnoshevanie2.id("artifact_bow_power"))
+                            &&effect.action().kind()==NexusAbility.Kind.ATTR_ADD
+                            &&(rolled.getItem() instanceof net.minecraft.world.item.BowItem||rolled.getItem() instanceof net.minecraft.world.item.CrossbowItem);
+                    // This explicitly supported temporary rating also works independently
+                    // of a bag; other artifact-only ratings remain outside the relic draw.
+                    if(id!=null&&id.getNamespace().equals(Govnoshevanie2.ID)&&id.getPath().startsWith("artifact_")&&!rangedPower)
                         throw new AssertionError("bag-only attribute generated in a standalone relic ability");
                 }
                 double quality = NexusArtifacts.storedQuality(rolled);

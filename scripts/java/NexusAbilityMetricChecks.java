@@ -42,7 +42,9 @@ final class NexusAbilityMetricChecks {
         require(value(ability("tick_ground",new Conditions(1,0,1,0,Flag.AIRBORNE),List.of(buff),20))==0,"impossible state intersection");
         require(value(ability("death",new Conditions(1,.1,1,0,Flag.ANY),List.of(damage),20))==0,"dead actor cannot meet a positive-health condition");
         var death=NexusAbilityMetrics.prepare(ability("death",new Conditions(1,.1,1,0,Flag.ANY),List.of(damage),20),new ItemStack(Items.STICK),false);
-        require(death.conditions().minHealth()==0&&value(death)>0,"new death condition remains impossible");
+        require(death.conditions().minHealth()==0&&value(death)==0
+                &&!NexusAbilityTriggers.candidates(new ItemStack(Items.STICK)).contains("death"),
+                "excluded death trigger still earns quality or enters the generation pool");
         require(value(ability("login",Conditions.ALWAYS,List.of(heal),20))<score(heal),"rare event rated as spam use");
         require(value(ability("use_air",Conditions.ALWAYS,List.of(effect(Kind.DAMAGE,Target.DIRECT,1e30,20)),20))>1e25,"numeric tail was capped by quality metric");
         equal(score(effect(Kind.DAMAGE,Target.DIRECT,Float.MAX_VALUE,20)),score(effect(Kind.DAMAGE,Target.DIRECT,1e100,20)),"native float overflow must not inflate damage quality");

@@ -25,6 +25,7 @@ public final class ArtifactStats {
         flat("luck", .08), flat("oxygen_bonus", .08), flat("movement_efficiency", .003),
         flat("water_movement_efficiency", .003), flat("submerged_mining_speed", .006),
         flat("sneaking_speed", .003), flat("sweeping_damage_ratio", .003),
+        flat("smelting_output", .025), flat("smelting_experience", .08), flat("smelting_speed", .04),
         flat("regeneration", .012), flat("food_regeneration", .012), flat("saturation_regeneration", .012),
         ratio("hunger_reduction", .008), ratio("protection", .004), ratio("void_protection", .012),
         ratio("electric_protection", .012), ratio("melee_protection", .008), ratio("projectile_protection", .008),

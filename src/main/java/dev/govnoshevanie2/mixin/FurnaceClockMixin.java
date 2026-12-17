@@ -116,7 +116,7 @@ public abstract class FurnaceClockMixin implements ElapsedMachine, MachineInvent
         if (missing <= 0) return;
 
         govnoshevanie2$catchingUp = true;
-        try { govnoshevanie2$processMissingTicks(level, furnace.getBlockPos(), furnace, missing); }
+        try { ((dev.govnoshevanie2.ArtifactSmelting.Access)furnace).gv2$refreshSmeltingSpeed(); dev.govnoshevanie2.ArtifactSmelting.withFurnace(furnace,()->govnoshevanie2$processMissingTicks(level, furnace.getBlockPos(), furnace, missing)); }
         finally { govnoshevanie2$catchingUp = false; }
     }
 

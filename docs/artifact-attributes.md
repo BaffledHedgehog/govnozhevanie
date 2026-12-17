@@ -1,6 +1,6 @@
 # Artifact attributes
 
-125 stat choices: 26 native attributes and 99 custom server-only attributes.
+128 stat choices: 26 native attributes and 102 custom server-only attributes.
 
 Each stat can roll a flat number or a relative percentage. Flat rolls and percentage rolls are stored separately and use native ADD_VALUE and ADD_MULTIPLIED_TOTAL modifiers. Relative bonuses sum before multiplying: `(base + sum(flat)) * (1 + sum(relative))`. A relative bonus to a zero-based rating needs a flat source of that rating. A fresh main stat therefore rolls flat when its natural base is zero.
 
@@ -15,6 +15,8 @@ Evasion is `sqrt(rating) / (19 + sqrt(rating))`, with a representational ceiling
 Enchantment strength adds virtual levels only to enchantments already present; fractional levels contribute without rewriting equipment. Potion strength multiplies effect strength, including the exponential scaling of instant healing/harming. Damage bonuses for each element are health points added to the same incoming attack, then reduced by that component's own defenses and immunities.
 
 Chest loot uses guaranteed whole bonus rolls plus one probabilistic fractional roll per native loot pool: 2.3 means two extra rolls and a 30% chance of a third. Reopening an already generated container never rolls its loot again. Plant growth uses existing random ticks near an eligible player within 16 blocks; it does not scan or force-load chunks.
+
+Smelting output, experience and speed apply to the last player to open that furnace, smoker or blast furnace while that player is online. Equipped/held smelting relics add their ratings to artifact attributes. Output adds whole bonus items plus saved fractional credit after a real native cook, limited by the output slot's free room; whole overflow is discarded. Experience credit comes from actual recipe XP and is saved until a native output pickup or furnace break. Each claim creates at most one native experience orb, using the native integer XP range; fractional credit remains saved. Speed divides the native recipe duration by `1 + rating`, with a one-tick minimum. Fuel and native recipes remain in use; the elapsed furnace clock uses the same bonuses.
 
 | Stat ID | Display name | Flat coefficient | Main flat at value 6.2 | Main relative at value 6.2 |
 |---|---|---:|---:|---:|
@@ -73,7 +75,7 @@ Chest loot uses guaranteed whole bonus rolls plus one probabilistic fractional r
 | `mending` | Прочность за свободный опыт | 0.1 | 0.4482 | 8.964% |
 | `experience_bonus` | Бонус опыта | 0.032 | 0.1434 | 8.964% |
 | `thorns` | Урон шипов | 0.1 | 0.4482 | 8.964% |
-| `melee_fire` | ???? ? ??????? ???: fire | 0.45 | 2.017 | 8.964% |
+| `melee_fire` | Секунды огня от ближних атак | 0.45 | 2.017 | 8.964% |
 | `undead_damage` | Урон по нежити | 0.048 | 0.2151 | 8.964% |
 | `arthropod_damage` | Урон по членистоногим | 0.048 | 0.2151 | 8.964% |
 | `aquatic_damage` | Урон по водным существам | 0.048 | 0.2151 | 8.964% |
@@ -143,3 +145,6 @@ Chest loot uses guaranteed whole bonus rolls plus one probabilistic fractional r
 | `ranged_piercing` | Пронзающий урон в дальнем бою | 0.32 | 1.434 | 8.964% |
 | `melee_explosion` | Урон взрывом в ближнем бою | 0.32 | 1.434 | 8.964% |
 | `ranged_explosion` | Урон взрывом в дальнем бою | 0.32 | 1.434 | 8.964% |
+| `smelting_output` | Дополнительный выход переплавки | 0.1 | 0.4482 | 8.964% |
+| `smelting_experience` | Опыт за переплавку | 0.32 | 1.434 | 8.964% |
+| `smelting_speed` | Скорость переплавки | 0.16 | 0.7171 | 8.964% |

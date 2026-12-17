@@ -33,7 +33,7 @@ public final class ArtifactPassives {
     public static Collection<Holder<Attribute>> customAttributes() {
         return CUSTOM.values();
     }
-    /** These ratings require bag state; don't emit them as independent Nexus relic bonuses. */
+    /** Bag ratings are not part of the generic native-attribute item draw. */
     public static boolean isBagAttribute(Holder<Attribute> attribute) {
         var key=attribute.unwrapKey();if(key.isEmpty())return false;
         var id=key.get().identifier();
@@ -95,9 +95,9 @@ public final class ArtifactPassives {
     }
     public static double value(LivingEntity entity, String id) {
         State state = entity instanceof ServerPlayer player ? ACTIVE.get(player) : null;
-        if (state == null) return 0;
         var attribute = CUSTOM.get(id);
         if (attribute != null && entity.getAttribute(attribute) != null) return finite(entity.getAttributeValue(attribute));
+        if (state == null) return 0;
         return state.values.getOrDefault(id, 0d)+state.values.getOrDefault(id+"%",0d);
     }
     public static void refresh(ServerPlayer player, List<ItemStack> artifacts, boolean bagPresent) {

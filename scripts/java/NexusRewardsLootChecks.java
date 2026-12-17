@@ -124,7 +124,7 @@ final class NexusRewardsLootChecks {
                     var enchantment = stored.keySet().iterator().next();
                     int levelForQuality = stored.getLevel(enchantment);
                     String enchantmentId = enchantment.unwrapKey().orElseThrow().identifier().toString();
-                    double expectedQuality = NexusArtifactQuality.qualityFromUtility(NexusArtifacts.utility(drop,server,0));
+                    double expectedQuality = NexusRelicAppraisal.quality(drop,NexusArtifacts.nonAbilityUtility(drop,server));
                     require(Math.abs(quality - expectedQuality)<1e-8, "artifact quality does not reflect generated enchantment benefits");
                     var lore = drop.getOrDefault(net.minecraft.core.component.DataComponents.LORE, ItemLore.EMPTY).lines();
                     require(lore.size() >= 4 && drop.has(Content.NEXUS_ABILITY), "artifact must include its trigger/effect, Artifact and quality lore");

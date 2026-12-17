@@ -2473,5 +2473,12 @@
   "artifact.stat.melee_explosion": "Melee explosion damage",
   "artifact.stat.ranged_explosion": "Ranged explosion damage",
   "artifact.stat.melee_fire_bonus": "Added fire damage: melee",
-  "artifact.stat.ranged_fire_bonus": "Added fire damage: ranged"
+  "artifact.stat.ranged_fire_bonus": "Added fire damage: ranged",
+  "artifact.stat.smelting_output": "Smelting bonus output",
+  "artifact.stat.smelting_experience": "Smelting experience",
+  "artifact.stat.smelting_speed": "Smelting speed",
+  "item.govnoshevanie2.nexus_ability.effect.smelt_output": "Bonus smelting output",
+  "item.govnoshevanie2.nexus_ability.effect.smelt_experience": "Bonus smelting experience",
+  "item.govnoshevanie2.nexus_ability.effect.smelt_speed": "Faster smelting",
+  "item.govnoshevanie2.nexus_ability.furnace_trigger": "In a furnace you have opened:"
 }

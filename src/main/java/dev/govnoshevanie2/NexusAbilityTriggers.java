@@ -43,7 +43,7 @@ public final class NexusAbilityTriggers {
     public static boolean carrierEvent(String event) { return CARRIERS.contains(event); }
 
     public static boolean compatible(String event, ItemStack stack) {
-        if (!NAMES.contains(event) || stack.isEmpty()) return false;
+        if (!NAMES.contains(event) || stack.isEmpty() || !NexusRelicPolicy.allowsTrigger(stack,event)) return false;
         Item item = stack.getItem();
         return switch (event) {
             case "consume" -> stack.has(DataComponents.CONSUMABLE);
@@ -75,7 +75,8 @@ public final class NexusAbilityTriggers {
         for (String event : NAMES) if (compatible(event, stack)) result.add(event);
         for (String event : List.of("consume", "eat", "drink", "bow_charge", "crossbow_charge", "crossbow_load", "trident_charge", "strip", "till", "flatten", "block_place", "durability_loss", "equip", "shield_block"))
             if (compatible(event, stack)) for (int i = 0; i < 12; i++) result.add(event);
-        if (stack.has(DataComponents.TOOL)) for (int i = 0; i < 18; i++) { result.add("block_break"); result.add("mine_start"); }
+        if (stack.has(DataComponents.TOOL)&&compatible("block_break",stack)) for (int i = 0; i < 18; i++) { result.add("block_break"); result.add("mine_start"); }
+        if (NexusRelicPolicy.weapon(stack)) for(int i=0;i<18;i++){if(compatible("hit_entity",stack))result.add("hit_entity");if(compatible("attack_entity",stack))result.add("attack_entity");}
         if (stack.has(DataComponents.EQUIPPABLE)) for (int i = 0; i < 15; i++) result.add("hurt");
         return List.copyOf(result);
     }
@@ -84,6 +85,7 @@ public final class NexusAbilityTriggers {
     public static List<String> mobCandidates(Mob mob){
         var names=new ArrayList<String>();
         for(String event:NAMES){
+            if(event.equals("death"))continue;
             boolean owner=event.equals("hit_entity")||event.startsWith("hit_entity_")||event.equals("hurt")||event.startsWith("hurt_")||event.equals("kill_entity")||event.equals("death")||event.equals("heal")||event.equals("land")||event.equals("jump")||event.equals("tick")||event.equals("tick_equipped")||event.equals("tick_held")||event.startsWith("tick_")||event.startsWith("mount_")||event.startsWith("swim_")||event.startsWith("submerged_")||event.startsWith("burning_")||event.startsWith("climb_");
             if(!owner||event.equals("tick_inventory")||event.contains("hunger")||event.contains("sneak")||event.contains("sprint")||event.contains("sleep")||event.contains("riptide"))continue;
             if(event.equals("tick_overworld")&&mob.level().dimension()!=Level.OVERWORLD||event.equals("tick_nether")&&mob.level().dimension()!=Level.NETHER||event.equals("tick_end")&&mob.level().dimension()!=Level.END)continue;

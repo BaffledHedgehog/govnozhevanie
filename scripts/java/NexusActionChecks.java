@@ -84,7 +84,9 @@ final class NexusActionChecks {
             for(var kind:impossible) {
                 var invalid=new NexusAbility.Effect(new NexusAbility.PositionSpec(NexusAbility.Position.BELOW,-.86155,-.04972,.17186,3.57813),target,
                         new NexusAbility.ActionSpec(kind,Identifier.withDefaultNamespace("stone"),params));
-                var oldProgram=new NexusAbility("smelt",conditions,List.of(heal,invalid),3);
+                // Smelting now permits furnace bonuses only; exercise independent-action
+                // preservation through an ordinary compatible item event instead.
+                var oldProgram=new NexusAbility("use_air",conditions,List.of(heal,invalid),3);
                 var oldStack=Items.CROSSBOW.getDefaultInstance();oldStack.set(Content.NEXUS_ABILITY,oldProgram);
                 var ops=level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
                 var restored=ItemStack.CODEC.parse(ops,ItemStack.CODEC.encodeStart(ops,oldStack).getOrThrow()).getOrThrow();
@@ -107,9 +109,9 @@ final class NexusActionChecks {
                 require(!cow.isLeashed()&&zombie.getTarget()==null,"native self-action counterexample created leash/anger");
                 if(kind==NexusAbility.Kind.MOUNT) {
                     restored.set(Content.NEXUS_ABILITY,prepared);actor.setItemInHand(InteractionHand.MAIN_HAND,restored);actor.setHealth(10);
-                    for(int i=0;i<512&&actor.getHealth()==10;i++)NexusAbilityTriggers.operation("smelt",actor,ItemStack.EMPTY);
-                    require(actor.getHealth()==11,"prepared native smelt dispatch failed to preserve exact heal");
-                    NexusAbilityTriggers.operation("smelt",actor,ItemStack.EMPTY);
+                    for(int i=0;i<512&&actor.getHealth()==10;i++)NexusAbilityTriggers.operation("use_air",actor,ItemStack.EMPTY);
+                    require(actor.getHealth()==11,"prepared native item dispatch failed to preserve exact heal");
+                    NexusAbilityTriggers.operation("use_air",actor,ItemStack.EMPTY);
                     require(actor.getHealth()==11,"prepared program lost its native cooldown");
                 }
             }

@@ -1,0 +1,33 @@
+{
+  "error": "",
+  "passed": true,
+  "checks": [
+    "furnace fixture uses an unoccupied saved location",
+    "furnace fixture never replaces an existing player identity",
+    "unowned native furnace retains ordinary cooking speed/output",
+    "opening native furnace menu binds online owner UUID",
+    "native cooking speed doubles and two inputs produce six outputs",
+    "bonus smelting XP accrues from actual recipe experience per consumed input",
+    "owner and unclaimed bonus XP survive native block entity save/load",
+    "native output-slot click extracts six items exactly once",
+    "native extraction pays whole bonus XP and retains only fractional credit",
+    "repeated empty XP extraction creates no duplicate bonus",
+    "bonus output near a full slot stays within native stack capacity",
+    "full native output blocks further input consumption without duplication",
+    "elapsed furnace catch-up reuses native speed/output hooks exactly once per real cook",
+    "inventory-only relic never contributes furnace bonuses",
+    "equipped smelt relic combines its three exact powers with artifact attributes",
+    "equipped relic speed/output powers alter actual native cooking",
+    "native mid-cook fixture has partial progress before changing equipped speed",
+    "equipping smelting speed preserves completion fraction apart from native ceiling and one tick",
+    "unequipping smelting speed preserves completion fraction apart from native ceiling and one tick",
+    "mid-cook speed changes do not finish recipes or consume input prematurely",
+    "recipe after mid-cook equip/unequip consumes input once and produces one native bonus batch",
+    "native furnace break claims earned whole bonus XP exactly once",
+    "repeated claim after native break never duplicates bonus XP",
+    "offline owner has no active artifact or relic smelting bonuses"
+  ],
+  "status": "PASS",
+  "tested_mod_sha256": "4be78d8d031e0db8d65ae0631939a20d639638f3cc04ebfaaab244bbf886d14b",
+  "world_and_ledger_saved": true
+}
