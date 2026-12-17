@@ -26,7 +26,7 @@ import java.util.function.Supplier;
 
 /** Ten illustrative native loot samples; no entities, dimensions, chunks or player inventories. */
 public final class NexusRelicExamplesProbe implements ModInitializer {
-    private static final long SEED=0x52454c49435f3130L;
+    private static final long SEED=Long.getLong("gv2.relicExamplesSeed",0x52454c49435f3130L);
     public record Context(ServerLevel level,NexusProfile profile) {}
     public static final ScopedValue<Context> CONTEXT=ScopedValue.newInstance();
     public static <T> T inSampleDimension(Level level,Supplier<T> action) {

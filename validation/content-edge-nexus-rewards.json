@@ -1,6 +1,4 @@
 {
-  "status": "PASS",
-  "error": "",
   "checks": [
     "old compiled definitions repair only loot/entity/0..7, retain keys and native codec validity",
     "actual Overworld: 128 native zombie controls and 5000 foreign Nexus special-table rolls retain resources but cannot acquire origin enchantments",
@@ -10,7 +8,7 @@
     "legacy artifact refresh and native save roundtrip preserve names, enchantments, custom data, lore and stack count",
     "echo shard relic lore: 40 legacy duplicate active rows repaired; 32 native use callbacks and refreshes stay identical; distinct bonuses and player lore preserved",
     "self actions: native guards confirm MOUNT/SWAP/LEASH/ANGER/player LOOK are inert; saved-stack preparation removes them while preserving heal/chance/cooldown; non-self and mob LOOK survive; 4096 generated programs checked",
-    "native relic usability: unbreakable/container guards; replaceable grass shears loot once for placement/transmutation/liquid; same-state no dupes; count2 spawns2 lightning bolts; calibrated air adds60 ticks; native Speed lasts495 ticks",
+    "native relic usability: unbreakable/container guards; replaceable grass shears loot once for placement/transmutation/liquid; same-state no dupes; count2 spawns2 lightning bolts; calibrated air adds60 ticks; calibrated launch adds0.5 upward velocity; native Speed lasts495 ticks",
     "native relic transfers: trident64 throws one with wear only on projectile; all four armor slots and elytra equip one and retain 63 unchanged held copies",
     "relic stack64: logs/books/potions/tools/armor/elytra preserve count, quality, damage, native save/templates/bundle weight and reversible client projection; stacked weapons wear and break one at a time",
     "96 unpublished native-codec catalogues cover useful native component families and scaling formulas: 980 generated enchantments",
@@ -39,6 +37,8 @@
     "active native payloads: all40 executed with state assertions; actual-damage lifesteal, beneficial/harmful cleanse distinction, fire/freeze consumption, attribute changes and in-place repair",
     "active deliveries: real casts use first-hit beam, directional cone, rear-reaching nova, two unique chain targets, delayed rune; solid wall blocks beam; queues fully drain"
   ],
-  "tested_mod_sha256": "2fdfa3206dadf89672997ddfc1c03f4de7fb8e1bbd76309303d3cccfcb68df63",
+  "error": "",
+  "status": "PASS",
+  "tested_mod_sha256": "a08c3264b9b9cc0ad37531b81e42a0256668c50946f1e0d3d6f2c1bafd6b70ab",
   "world_and_ledger_saved": true
 }

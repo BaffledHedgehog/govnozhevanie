@@ -1,8 +1,8 @@
 {
   "status": "PASS",
   "error": "",
-  "random_seed": 5928228362049761584,
-  "random_seed_hex": "52454c49435f3130",
+  "random_seed": 8629854587,
+  "random_seed_hex": "20261217b",
   "sampling_note": "One illustrative relic per depth, not a statistical distribution. First marked stack from a uniformly selected production chest table; no quality, carrier or effect filtering.",
   "context_note": "Scoped fixture supplies the requested profile/depth and native enchantment acquisition origin while rolling production loot in the existing server level. No Nexus world is created.",
   "json_numeric_normalization_note": "JSON has no NBT integer-width tags. Re-reading CUSTOM_DATA may normalize version:2 (IntTag) to version:2b (ByteTag). JSON re-encoded equality verifies semantic export stability; native NbtOps save round trips independently verify exact component and NBT-width preservation.",
@@ -19,91 +19,1741 @@
       "profile": {
         "version": 2,
         "id": 970001,
-        "seed": 9036964114783255058,
+        "seed": 6267607387235656183,
         "root": 970001,
         "depth": 0,
+        "min_y": -1792,
+        "height": 384,
+        "sea_level": -1493,
+        "geometry": "CAVERN",
+        "terrain": "PROCEDURAL",
+        "biomes": 97,
+        "stronghold_spacing": 56,
+        "stronghold_separation": 14,
+        "stronghold_salt": 950982561,
+        "portal_biome": 3,
+        "gateway_spacing": 77,
+        "gateway_salt": 152458387,
+        "initial_time": 188224,
+        "time_rate": 4.0780625,
+        "paused_time": false
+      },
+      "native_nbt_save_roundtrip_exact": true,
+      "json_semantic_roundtrip_stable": true,
+      "loot_table": "govnoshevanie2:nexus/ksgh/loot/2",
+      "loot_seed": -448355637209509518,
+      "rolls_until_first_relic": 1,
+      "drop_index": 3,
+      "carrier": "minecraft:enchanted_book",
+      "quality": 1.465819055094207,
+      "utility": 5.894769826646171,
+      "count": 1,
+      "max_stack_size": 64,
+      "item_stack": {
+        "id": "minecraft:enchanted_book",
+        "count": 1,
+        "components": {
+          "minecraft:stored_enchantments": {
+            "govnoshevanie2:nexus/ksgh/enchantment/0": 2
+          },
+          "minecraft:attribute_modifiers": [
+            {
+              "type": "minecraft:armor",
+              "id": "govnoshevanie2:artifact/o3n1gxxmuek2",
+              "amount": 0.4,
+              "operation": "add_value",
+              "slot": "mainhand"
+            }
+          ],
+          "govnoshevanie2:nexus_ability": {
+            "trigger": "hit_entity",
+            "conditions": {
+              "chance": 0.804370447184317,
+              "min_health": 0.12759056329711163
+            },
+            "effects": [
+              {
+                "position": {
+                  "mode": "hit_point",
+                  "z": 0.6653498746077701,
+                  "range": 12.0
+                },
+                "target": {
+                  "mode": "random",
+                  "filter": "player"
+                },
+                "action": {
+                  "kind": "launch",
+                  "parameters": {
+                    "power": 0.5,
+                    "duration": 23,
+                    "radius": 1.9681326749400971
+                  }
+                }
+              }
+            ],
+            "cooldown": 1
+          },
+          "minecraft:lore": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
+              "with": [
+                {
+                  "translate": "item.govnoshevanie2.nexus_ability.event.hit_entity"
+                },
+                "0.0500",
+                "80.4"
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.short_condition",
+              "with": [
+                {
+                  "translate": "item.govnoshevanie2.nexus_ability.flag.any"
+                },
+                "12.8",
+                "100"
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.short_value",
+              "with": [
+                {
+                  "translate": "item.govnoshevanie2.nexus_ability.effect.launch"
+                },
+                "0.500"
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_artifact.mark",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_artifact.quality",
+              "with": [
+                "1.466"
+              ],
+              "color": "aqua",
+              "italic": false
+            }
+          ],
+          "minecraft:custom_data": {
+            "gv2_nexus_artifact": {
+              "quality": 1.465819055094207,
+              "version": 2,
+              "ability_power_scale": 0.0,
+              "sampled_budget": 0.7803633335239926,
+              "appraisal_floor": 1.465819055094207
+            }
+          }
+        }
+      },
+      "display_name": {
+        "translate": "item.minecraft.enchanted_book"
+      },
+      "lore_components": [
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.event.hit_entity"
+            },
+            "0.0500",
+            "80.4"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_condition",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.flag.any"
+            },
+            "12.8",
+            "100"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_value",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.effect.launch"
+            },
+            "0.500"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_artifact.mark",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_artifact.quality",
+          "with": [
+            "1.466"
+          ],
+          "color": "aqua",
+          "italic": false
+        }
+      ],
+      "typed_ability": {
+        "trigger": "hit_entity",
+        "conditions": {
+          "chance": 0.804370447184317,
+          "min_health": 0.12759056329711163
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "hit_point",
+              "z": 0.6653498746077701,
+              "range": 12.0
+            },
+            "target": {
+              "mode": "random",
+              "filter": "player"
+            },
+            "action": {
+              "kind": "launch",
+              "parameters": {
+                "power": 0.5,
+                "duration": 23,
+                "radius": 1.9681326749400971
+              }
+            }
+          }
+        ],
+        "cooldown": 1
+      },
+      "active_action_catalog": [],
+      "enchantments": [
+        {
+          "id": "govnoshevanie2:nexus/ksgh/enchantment/0",
+          "level": 2,
+          "stored": true
+        }
+      ],
+      "generated_definitions": [
+        {
+          "registry": "minecraft:enchantment",
+          "id": "govnoshevanie2:nexus/ksgh/enchantment/0",
+          "value": {
+            "description": {
+              "translate": "enchantment.govnoshevanie2.nexus_generated.name",
+              "with": [
+                {
+                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.6"
+                },
+                {
+                  "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.2"
+                }
+              ]
+            },
+            "supported_items": "#minecraft:enchantable/mining",
+            "slots": [
+              "mainhand"
+            ],
+            "weight": 7,
+            "max_level": 2,
+            "min_cost": {
+              "base": 6,
+              "per_level_above_first": 3
+            },
+            "max_cost": {
+              "base": 43,
+              "per_level_above_first": 3
+            },
+            "anvil_cost": 8,
+            "effects": {
+              "minecraft:attributes": [
+                {
+                  "id": "govnoshevanie2:nexus/ksgh/enchantment/0/0",
+                  "attribute": "minecraft:block_break_speed",
+                  "amount": {
+                    "type": "minecraft:exponent",
+                    "base": {
+                      "type": "minecraft:linear",
+                      "base": 0.7363833467884212,
+                      "per_level_above_first": 0.6829978103406106
+                    },
+                    "power": 2
+                  },
+                  "operation": "add_multiplied_base"
+                },
+                {
+                  "id": "govnoshevanie2:nexus/ksgh/enchantment/0/2",
+                  "attribute": "minecraft:block_break_speed",
+                  "amount": {
+                    "type": "minecraft:exponent",
+                    "base": {
+                      "type": "minecraft:linear",
+                      "base": 0.6576518162453223,
+                      "per_level_above_first": 0.6125269830058572
+                    },
+                    "power": 2
+                  },
+                  "operation": "add_multiplied_base"
+                }
+              ],
+              "minecraft:item_damage": [
+                {
+                  "effect": {
+                    "type": "minecraft:remove_binomial",
+                    "chance": {
+                      "type": "minecraft:fraction",
+                      "numerator": {
+                        "type": "minecraft:linear",
+                        "base": 0.4277396189611738,
+                        "per_level_above_first": 0.4277396189611738
+                      },
+                      "denominator": {
+                        "type": "minecraft:linear",
+                        "base": 1.4277396189611737,
+                        "per_level_above_first": 0.4277396189611738
+                      }
+                    }
+                  }
+                }
+              ],
+              "minecraft:block_experience": [
+                {
+                  "effect": {
+                    "type": "minecraft:set",
+                    "value": {
+                      "type": "minecraft:linear",
+                      "base": 1.0,
+                      "per_level_above_first": 1.0
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "inherit_tags_from": "minecraft:efficiency",
+          "artifact_quality": 0.6450306984258517,
+          "artifact_utility": 1.8239506964951466,
+          "artifact_category": "tool",
+          "artifact_profile": "efficiency",
+          "artifact_generator": 3
+        }
+      ]
+    },
+    {
+      "depth": 2,
+      "profile": {
+        "version": 2,
+        "id": 970002,
+        "seed": -8902885041892496013,
+        "root": 970002,
+        "depth": 1,
         "min_y": -64,
         "height": 384,
         "sea_level": 235,
         "geometry": "OPEN",
         "terrain": "PROCEDURAL",
-        "biomes": 19,
-        "stronghold_spacing": 100,
-        "stronghold_separation": 25,
-        "stronghold_salt": 312903204,
-        "portal_biome": 18,
-        "gateway_spacing": 56,
-        "gateway_salt": 1904509725,
-        "initial_time": 43132,
+        "biomes": 15,
+        "stronghold_spacing": 41,
+        "stronghold_separation": 10,
+        "stronghold_salt": 1954454469,
+        "portal_biome": 1,
+        "gateway_spacing": 71,
+        "gateway_salt": 550135236,
+        "initial_time": 105835,
         "time_rate": 1.0,
         "paused_time": false
       },
       "native_nbt_save_roundtrip_exact": true,
       "json_semantic_roundtrip_stable": true,
-      "loot_table": "govnoshevanie2:nexus/ksgh/loot/4",
-      "loot_seed": -475462030293876427,
+      "loot_table": "govnoshevanie2:nexus/ksgi/loot/7",
+      "loot_seed": 5700545737218315755,
       "rolls_until_first_relic": 1,
-      "drop_index": 4,
-      "carrier": "minecraft:wooden_spear",
-      "quality": 0.8594503392684433,
-      "utility": 2.725244665893695,
+      "drop_index": 7,
+      "carrier": "minecraft:trident",
+      "quality": 1.7209575468022327,
+      "utility": 6.0148560035047245,
       "count": 1,
       "max_stack_size": 64,
       "item_stack": {
-        "id": "minecraft:wooden_spear",
+        "id": "minecraft:trident",
         "count": 1,
         "components": {
           "minecraft:enchantments": {
-            "govnoshevanie2:nexus/ksgh/enchantment/5": 4
+            "govnoshevanie2:nexus/ksgi/enchantment/0": 1
           },
+          "minecraft:max_damage": 679,
           "minecraft:attribute_modifiers": [
             {
               "type": "minecraft:attack_damage",
               "id": "minecraft:base_attack_damage",
-              "amount": 0.0,
+              "amount": 8.0,
               "operation": "add_value",
               "slot": "mainhand"
             },
             {
               "type": "minecraft:attack_speed",
               "id": "minecraft:base_attack_speed",
-              "amount": -2.4615384340286255,
+              "amount": -2.9000000953674316,
               "operation": "add_value",
               "slot": "mainhand"
             },
             {
-              "type": "minecraft:water_movement_efficiency",
-              "id": "govnoshevanie2:artifact/1x6ggk4fmaqdq",
-              "amount": 0.01,
+              "type": "minecraft:armor_toughness",
+              "id": "govnoshevanie2:artifact/2drxhfqw6yfss",
+              "amount": 0.1,
               "operation": "add_value",
               "slot": "mainhand"
             }
           ],
-          "minecraft:repairable": {
-            "items": [
-              "minecraft:oak_planks",
-              "minecraft:spruce_planks",
-              "minecraft:birch_planks",
-              "minecraft:jungle_planks",
-              "minecraft:acacia_planks",
-              "minecraft:dark_oak_planks",
-              "minecraft:pale_oak_planks",
-              "minecraft:crimson_planks",
-              "minecraft:warped_planks",
-              "minecraft:mangrove_planks",
-              "minecraft:bamboo_planks",
-              "minecraft:cherry_planks",
-              "minecraft:poplar_planks",
-              "minecraft:iron_ingot"
-            ]
+          "minecraft:tool": {
+            "rules": [],
+            "default_mining_speed": 1.0073804,
+            "damage_per_block": 2,
+            "can_destroy_blocks_in_creative": false
           },
-          "minecraft:use_cooldown": {
-            "seconds": 1.5236313
+          "minecraft:rarity": "common",
+          "minecraft:custom_name": {
+            "translate": "item.govnoshevanie2.nexus_ability.name",
+            "with": [
+              {
+                "translate": "item.minecraft.trident"
+              }
+            ],
+            "italic": false
           },
           "govnoshevanie2:nexus_ability": {
-            "trigger": "tick_moving",
+            "trigger": "heal",
             "conditions": {
-              "chance": 0.9753991653409027
+              "chance": 0.974462096875968
+            },
+            "effects": [
+              {
+                "position": {
+                  "mode": "below",
+                  "x": 0.27795357289931644,
+                  "range": 12.0
+                },
+                "target": {
+                  "mode": "all",
+                  "filter": "hostile"
+                },
+                "action": {
+                  "kind": "blind",
+                  "parameters": {
+                    "power": 0.0,
+                    "duration": 270,
+                    "radius": 1.3925851849128628
+                  }
+                }
+              }
+            ],
+            "cooldown": 3
+          },
+          "minecraft:lore": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
+              "with": [
+                {
+                  "translate": "item.govnoshevanie2.nexus_ability.event.heal"
+                },
+                "0.150",
+                "97.4"
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.short_effect",
+              "with": [
+                {
+                  "translate": "item.govnoshevanie2.nexus_ability.effect.blind"
+                },
+                "0.00",
+                "13.5"
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_artifact.mark",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_artifact.quality",
+              "with": [
+                "1.721"
+              ],
+              "color": "aqua",
+              "italic": false
+            }
+          ],
+          "minecraft:custom_data": {
+            "gv2_nexus_artifact": {
+              "quality": 1.7209575468022327,
+              "version": 2,
+              "ability_power_scale": 0.0,
+              "sampled_budget": 0.10083703000297799,
+              "appraisal_floor": 1.7209575468022327
+            }
+          }
+        }
+      },
+      "display_name": {
+        "translate": "item.govnoshevanie2.nexus_ability.name",
+        "with": [
+          {
+            "translate": "item.minecraft.trident"
+          }
+        ],
+        "italic": false
+      },
+      "custom_name": {
+        "translate": "item.govnoshevanie2.nexus_ability.name",
+        "with": [
+          {
+            "translate": "item.minecraft.trident"
+          }
+        ],
+        "italic": false
+      },
+      "lore_components": [
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.event.heal"
+            },
+            "0.150",
+            "97.4"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_effect",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.effect.blind"
+            },
+            "0.00",
+            "13.5"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_artifact.mark",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_artifact.quality",
+          "with": [
+            "1.721"
+          ],
+          "color": "aqua",
+          "italic": false
+        }
+      ],
+      "typed_ability": {
+        "trigger": "heal",
+        "conditions": {
+          "chance": 0.974462096875968
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "below",
+              "x": 0.27795357289931644,
+              "range": 12.0
+            },
+            "target": {
+              "mode": "all",
+              "filter": "hostile"
+            },
+            "action": {
+              "kind": "blind",
+              "parameters": {
+                "power": 0.0,
+                "duration": 270,
+                "radius": 1.3925851849128628
+              }
+            }
+          }
+        ],
+        "cooldown": 3
+      },
+      "active_action_catalog": [],
+      "enchantments": [
+        {
+          "id": "govnoshevanie2:nexus/ksgi/enchantment/0",
+          "level": 1,
+          "stored": false
+        }
+      ],
+      "generated_definitions": [
+        {
+          "registry": "minecraft:enchantment",
+          "id": "govnoshevanie2:nexus/ksgi/enchantment/0",
+          "value": {
+            "description": {
+              "translate": "enchantment.govnoshevanie2.nexus_generated.name",
+              "with": [
+                {
+                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.5"
+                },
+                {
+                  "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.2"
+                }
+              ]
+            },
+            "supported_items": "#minecraft:enchantable/trident",
+            "slots": [
+              "hand"
+            ],
+            "weight": 1,
+            "max_level": 3,
+            "min_cost": {
+              "base": 25,
+              "per_level_above_first": 6
+            },
+            "max_cost": {
+              "base": 55,
+              "per_level_above_first": 6
+            },
+            "anvil_cost": 5,
+            "effects": {
+              "minecraft:trident_spin_attack_strength": {
+                "type": "minecraft:add",
+                "value": {
+                  "type": "minecraft:clamped",
+                  "value": {
+                    "type": "minecraft:linear",
+                    "base": 1.832802784737339,
+                    "per_level_above_first": 1.3505844951986643
+                  },
+                  "min": 0,
+                  "max": 3.4028235e+38
+                }
+              }
+            },
+            "exclusive_set": [
+              "minecraft:channeling",
+              "minecraft:loyalty",
+              "minecraft:riptide",
+              "govnoshevanie2:nexus/ksgh/enchantment/3"
+            ]
+          },
+          "inherit_tags_from": "minecraft:riptide",
+          "artifact_quality": 0.40414678165319035,
+          "artifact_utility": 0.9164013923686695,
+          "artifact_category": "trident",
+          "artifact_profile": "riptide",
+          "artifact_generator": 3
+        }
+      ]
+    },
+    {
+      "depth": 3,
+      "profile": {
+        "version": 2,
+        "id": 970003,
+        "seed": -9100174936856324992,
+        "root": 970003,
+        "depth": 2,
+        "min_y": -64,
+        "height": 384,
+        "sea_level": 235,
+        "geometry": "OPEN",
+        "terrain": "PROCEDURAL",
+        "biomes": 43,
+        "stronghold_spacing": 99,
+        "stronghold_separation": 24,
+        "stronghold_salt": 1464512610,
+        "portal_biome": 24,
+        "gateway_spacing": 77,
+        "gateway_salt": 1615668730,
+        "initial_time": 137680,
+        "time_rate": 1.0,
+        "paused_time": false
+      },
+      "native_nbt_save_roundtrip_exact": true,
+      "json_semantic_roundtrip_stable": true,
+      "loot_table": "govnoshevanie2:nexus/ksgj/loot/3",
+      "loot_seed": 3978521146568138724,
+      "rolls_until_first_relic": 1,
+      "drop_index": 7,
+      "carrier": "minecraft:copper_boots",
+      "quality": 1.1343909170509838,
+      "utility": 2.994155738336424,
+      "count": 1,
+      "max_stack_size": 64,
+      "item_stack": {
+        "id": "minecraft:copper_boots",
+        "count": 1,
+        "components": {
+          "minecraft:enchantments": {
+            "govnoshevanie2:nexus/ksgj/enchantment/0": 1
+          },
+          "minecraft:equippable": {
+            "slot": "feet",
+            "equip_sound": "minecraft:item.armor.equip_copper",
+            "asset_id": "minecraft:copper",
+            "damage_on_hurt": false
+          },
+          "minecraft:rarity": "rare",
+          "govnoshevanie2:nexus_ability": {
+            "trigger": "tick_rain",
+            "conditions": {
+              "chance": 0.9962819778854812
+            },
+            "effects": [
+              {
+                "position": {
+                  "mode": "right",
+                  "range": 12.365375029556631
+                },
+                "target": {
+                  "mode": "self",
+                  "filter": "player"
+                },
+                "action": {
+                  "kind": "heal",
+                  "parameters": {
+                    "power": 2.0,
+                    "duration": 59,
+                    "radius": 1.1761278197894283,
+                    "count": 9
+                  }
+                }
+              }
+            ],
+            "cooldown": 44
+          },
+          "minecraft:lore": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
+              "with": [
+                {
+                  "translate": "item.govnoshevanie2.nexus_ability.event.tick_rain"
+                },
+                "2.20",
+                "99.6"
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.short_value",
+              "with": [
+                {
+                  "translate": "item.govnoshevanie2.nexus_ability.effect.heal"
+                },
+                "2.00"
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_artifact.mark",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_artifact.quality",
+              "with": [
+                "1.134"
+              ],
+              "color": "aqua",
+              "italic": false
+            }
+          ],
+          "minecraft:custom_data": {
+            "gv2_nexus_artifact": {
+              "quality": 1.1343909170509838,
+              "version": 2,
+              "ability_power_scale": 0.0,
+              "sampled_budget": 0.17279434298907212,
+              "appraisal_floor": 1.1343909170509838
+            }
+          }
+        }
+      },
+      "display_name": {
+        "translate": "item.minecraft.copper_boots"
+      },
+      "lore_components": [
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.event.tick_rain"
+            },
+            "2.20",
+            "99.6"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_value",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.effect.heal"
+            },
+            "2.00"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_artifact.mark",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_artifact.quality",
+          "with": [
+            "1.134"
+          ],
+          "color": "aqua",
+          "italic": false
+        }
+      ],
+      "typed_ability": {
+        "trigger": "tick_rain",
+        "conditions": {
+          "chance": 0.9962819778854812
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "right",
+              "range": 12.365375029556631
+            },
+            "target": {
+              "mode": "self",
+              "filter": "player"
+            },
+            "action": {
+              "kind": "heal",
+              "parameters": {
+                "power": 2.0,
+                "duration": 59,
+                "radius": 1.1761278197894283,
+                "count": 9
+              }
+            }
+          }
+        ],
+        "cooldown": 44
+      },
+      "active_action_catalog": [],
+      "enchantments": [
+        {
+          "id": "govnoshevanie2:nexus/ksgj/enchantment/0",
+          "level": 1,
+          "stored": false
+        }
+      ],
+      "generated_definitions": [
+        {
+          "registry": "minecraft:enchantment",
+          "id": "govnoshevanie2:nexus/ksgj/enchantment/0",
+          "value": {
+            "description": {
+              "translate": "enchantment.govnoshevanie2.nexus_generated.name",
+              "with": [
+                {
+                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.10"
+                },
+                {
+                  "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.2"
+                }
+              ]
+            },
+            "supported_items": "#minecraft:enchantable/foot_armor",
+            "slots": [
+              "feet"
+            ],
+            "weight": 7,
+            "max_level": 3,
+            "min_cost": {
+              "base": 14,
+              "per_level_above_first": 8
+            },
+            "max_cost": {
+              "base": 33,
+              "per_level_above_first": 8
+            },
+            "anvil_cost": 3,
+            "effects": {
+              "minecraft:damage_protection": [
+                {
+                  "effect": {
+                    "type": "minecraft:add",
+                    "value": {
+                      "type": "minecraft:fraction",
+                      "numerator": {
+                        "type": "minecraft:linear",
+                        "base": 2.6364781769428975,
+                        "per_level_above_first": 2.1519512136212113
+                      },
+                      "denominator": 2
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "inherit_tags_from": "minecraft:feather_falling",
+          "artifact_quality": 0.17698594449236907,
+          "artifact_utility": 0.3295597721178622,
+          "artifact_category": "armor",
+          "artifact_profile": "feather_falling",
+          "artifact_generator": 3
+        }
+      ]
+    },
+    {
+      "depth": 4,
+      "profile": {
+        "version": 2,
+        "id": 970004,
+        "seed": -5795419532250698016,
+        "root": 970004,
+        "depth": 3,
+        "min_y": -64,
+        "height": 384,
+        "sea_level": 235,
+        "geometry": "OPEN",
+        "terrain": "PROCEDURAL",
+        "biomes": 38,
+        "stronghold_spacing": 68,
+        "stronghold_separation": 17,
+        "stronghold_salt": 1625581207,
+        "portal_biome": 34,
+        "gateway_spacing": 64,
+        "gateway_salt": 1458271621,
+        "initial_time": 139434,
+        "time_rate": 1.0,
+        "paused_time": false
+      },
+      "native_nbt_save_roundtrip_exact": true,
+      "json_semantic_roundtrip_stable": true,
+      "loot_table": "govnoshevanie2:nexus/ksgk/loot/6",
+      "loot_seed": -1948704839766473251,
+      "rolls_until_first_relic": 1,
+      "drop_index": 10,
+      "carrier": "minecraft:quartz",
+      "quality": 2.745031800042465,
+      "utility": 35.41022854604761,
+      "count": 1,
+      "max_stack_size": 64,
+      "item_stack": {
+        "id": "minecraft:quartz",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "gv2_nexus_artifact": {
+              "version": 2,
+              "sampled_budget": 2.1726924915864116,
+              "ability_power_scale": 0.0,
+              "appraisal_floor": 2.745031800042465,
+              "quality": 2.745031800042465,
+              "base_utility": 2.1210753297805787,
+              "action_scale": 0.7222062281972281
+            },
+            "gv2_nexus_item_action": {
+              "trigger": "use",
+              "program": "govnoshevanie2:nexus/ksgk/program/item_action/2",
+              "id": "govnoshevanie2:nexus/ksgk/item_action/2"
+            }
+          },
+          "minecraft:use_cooldown": {
+            "seconds": 0.05455258
+          },
+          "minecraft:lore": [
+            {
+              "translate": "item.govnoshevanie2.nexus_action.use",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_action.cooldown",
+              "with": [
+                5.15
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_action.effect.blink",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_action.effect.self_buff",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_action.effect.rings",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
+              "with": [
+                {
+                  "translate": "item.govnoshevanie2.nexus_ability.event.hit_entity_fall"
+                },
+                "0.150",
+                "98.5"
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.short_value",
+              "with": [
+                {
+                  "translate": "item.govnoshevanie2.nexus_active.reflect_chain.name"
+                },
+                "0.00"
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_active.reflect_chain.description",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.short_value",
+              "with": [
+                {
+                  "translate": "item.govnoshevanie2.nexus_active.purge_nova.name"
+                },
+                "2.00"
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_active.purge_nova.description",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.short_effect",
+              "with": [
+                {
+                  "translate": "attribute.name.safe_fall_distance"
+                },
+                "+10.0%",
+                "30.0"
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_artifact.mark",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_artifact.quality",
+              "with": [
+                "2.745"
+              ],
+              "color": "aqua",
+              "italic": false
+            }
+          ],
+          "govnoshevanie2:nexus_ability": {
+            "trigger": "hit_entity_fall",
+            "conditions": {
+              "chance": 0.9846191025130581
+            },
+            "effects": [
+              {
+                "position": {
+                  "mode": "aim",
+                  "range": 12.0
+                },
+                "target": {
+                  "mode": "point",
+                  "filter": "any"
+                },
+                "action": {
+                  "kind": "active_action",
+                  "registry": "govnoshevanie2:active/reflect_chain",
+                  "parameters": {
+                    "power": 0.0,
+                    "duration": 1215,
+                    "radius": 8.40103290520753
+                  }
+                }
+              },
+              {
+                "position": {
+                  "mode": "self_feet",
+                  "range": 12.0
+                },
+                "target": {
+                  "mode": "point",
+                  "filter": "any"
+                },
+                "action": {
+                  "kind": "active_action",
+                  "registry": "govnoshevanie2:active/purge_nova",
+                  "parameters": {
+                    "power": 2.0,
+                    "duration": 2625,
+                    "radius": 30.04926487691249
+                  }
+                }
+              },
+              {
+                "position": {
+                  "mode": "self_feet",
+                  "range": 36.149826937655526
+                },
+                "target": {
+                  "mode": "self",
+                  "filter": "player"
+                },
+                "action": {
+                  "kind": "attribute",
+                  "registry": "minecraft:safe_fall_distance",
+                  "parameters": {
+                    "power": 0.1,
+                    "duration": 600,
+                    "radius": 1.5418659107919428
+                  }
+                }
+              }
+            ],
+            "cooldown": 3
+          }
+        }
+      },
+      "display_name": {
+        "translate": "item.minecraft.quartz"
+      },
+      "lore_components": [
+        {
+          "translate": "item.govnoshevanie2.nexus_action.use",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_action.cooldown",
+          "with": [
+            5.15
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_action.effect.blink",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_action.effect.self_buff",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_action.effect.rings",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.event.hit_entity_fall"
+            },
+            "0.150",
+            "98.5"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_value",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_active.reflect_chain.name"
+            },
+            "0.00"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_active.reflect_chain.description",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_value",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_active.purge_nova.name"
+            },
+            "2.00"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_active.purge_nova.description",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_effect",
+          "with": [
+            {
+              "translate": "attribute.name.safe_fall_distance"
+            },
+            "+10.0%",
+            "30.0"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_artifact.mark",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_artifact.quality",
+          "with": [
+            "2.745"
+          ],
+          "color": "aqua",
+          "italic": false
+        }
+      ],
+      "typed_ability": {
+        "trigger": "hit_entity_fall",
+        "conditions": {
+          "chance": 0.9846191025130581
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "aim",
+              "range": 12.0
+            },
+            "target": {
+              "mode": "point",
+              "filter": "any"
+            },
+            "action": {
+              "kind": "active_action",
+              "registry": "govnoshevanie2:active/reflect_chain",
+              "parameters": {
+                "power": 0.0,
+                "duration": 1215,
+                "radius": 8.40103290520753
+              }
+            }
+          },
+          {
+            "position": {
+              "mode": "self_feet",
+              "range": 12.0
+            },
+            "target": {
+              "mode": "point",
+              "filter": "any"
+            },
+            "action": {
+              "kind": "active_action",
+              "registry": "govnoshevanie2:active/purge_nova",
+              "parameters": {
+                "power": 2.0,
+                "duration": 2625,
+                "radius": 30.04926487691249
+              }
+            }
+          },
+          {
+            "position": {
+              "mode": "self_feet",
+              "range": 36.149826937655526
+            },
+            "target": {
+              "mode": "self",
+              "filter": "player"
+            },
+            "action": {
+              "kind": "attribute",
+              "registry": "minecraft:safe_fall_distance",
+              "parameters": {
+                "power": 0.1,
+                "duration": 600,
+                "radius": 1.5418659107919428
+              }
+            }
+          }
+        ],
+        "cooldown": 3
+      },
+      "active_action_catalog": [
+        {
+          "id": "govnoshevanie2:active/reflect_chain",
+          "payload": "REFLECT",
+          "delivery": "CHAIN",
+          "beneficial": true,
+          "name_key": "item.govnoshevanie2.nexus_active.reflect_chain.name",
+          "description_key": "item.govnoshevanie2.nexus_active.reflect_chain.description"
+        },
+        {
+          "id": "govnoshevanie2:active/purge_nova",
+          "payload": "PURGE",
+          "delivery": "NOVA",
+          "beneficial": false,
+          "name_key": "item.govnoshevanie2.nexus_active.purge_nova.name",
+          "description_key": "item.govnoshevanie2.nexus_active.purge_nova.description"
+        }
+      ],
+      "enchantments": [],
+      "generated_definitions": [
+        {
+          "registry": "govnoshevanie2:nexus_item_action",
+          "id": "govnoshevanie2:nexus/ksgk/item_action/2",
+          "value": {
+            "program": "govnoshevanie2:nexus/ksgk/program/item_action/2",
+            "trigger": "use",
+            "cooldown_ticks": 103
+          }
+        },
+        {
+          "registry": "govnoshevanie2:enchantment_program",
+          "id": "govnoshevanie2:nexus/ksgk/program/item_action/2",
+          "value": {
+            "chance": 1,
+            "operations": [
+              {
+                "kind": "blink",
+                "power": 2.4899255572869494,
+                "duration": 91
+              },
+              {
+                "kind": "self_buff",
+                "power": 5.933103757751656,
+                "duration": 85
+              },
+              {
+                "kind": "self_buff",
+                "power": 7.2805502188788624,
+                "duration": 112
+              },
+              {
+                "kind": "rings",
+                "power": 1.8714717388956479,
+                "duration": 40
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "depth": 5,
+      "profile": {
+        "version": 2,
+        "id": 970005,
+        "seed": -9171757100558672788,
+        "root": 970005,
+        "depth": 4,
+        "min_y": -64,
+        "height": 384,
+        "sea_level": 235,
+        "geometry": "OPEN",
+        "terrain": "PROCEDURAL",
+        "biomes": 97,
+        "stronghold_spacing": 43,
+        "stronghold_separation": 10,
+        "stronghold_salt": 570118491,
+        "portal_biome": 85,
+        "gateway_spacing": 66,
+        "gateway_salt": 1853727769,
+        "initial_time": 139115,
+        "time_rate": 1.0,
+        "paused_time": false
+      },
+      "native_nbt_save_roundtrip_exact": true,
+      "json_semantic_roundtrip_stable": true,
+      "loot_table": "govnoshevanie2:nexus/ksgl/loot/6",
+      "loot_seed": 5610490661602823803,
+      "rolls_until_first_relic": 1,
+      "drop_index": 3,
+      "carrier": "minecraft:enchanted_book",
+      "quality": 0.4763901946279031,
+      "utility": 0.9445947963392933,
+      "count": 1,
+      "max_stack_size": 64,
+      "item_stack": {
+        "id": "minecraft:enchanted_book",
+        "count": 1,
+        "components": {
+          "minecraft:stored_enchantments": {
+            "govnoshevanie2:nexus/ksgl/enchantment/4": 2
+          },
+          "minecraft:use_cooldown": {
+            "seconds": 0.08777591
+          },
+          "minecraft:custom_name": {
+            "translate": "item.govnoshevanie2.nexus_ability.name",
+            "with": [
+              {
+                "translate": "item.minecraft.enchanted_book"
+              }
+            ],
+            "italic": false
+          },
+          "govnoshevanie2:nexus_ability": {
+            "trigger": "hurt",
+            "conditions": {
+              "chance": 0.9332439293241424
+            },
+            "effects": [
+              {
+                "position": {
+                  "mode": "self_feet",
+                  "range": 16.33250798577391
+                },
+                "target": {
+                  "mode": "farthest",
+                  "filter": "player"
+                },
+                "action": {
+                  "kind": "heal",
+                  "parameters": {
+                    "power": 2.0,
+                    "duration": 72,
+                    "radius": 2.9015009765839275
+                  }
+                }
+              }
+            ],
+            "cooldown": 9
+          },
+          "minecraft:lore": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
+              "with": [
+                {
+                  "translate": "item.govnoshevanie2.nexus_ability.event.hurt"
+                },
+                "0.450",
+                "93.3"
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.short_value",
+              "with": [
+                {
+                  "translate": "item.govnoshevanie2.nexus_ability.effect.heal"
+                },
+                "2.00"
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_artifact.mark",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_artifact.quality",
+              "with": [
+                "0.476"
+              ],
+              "color": "aqua",
+              "italic": false
+            }
+          ],
+          "minecraft:custom_data": {
+            "gv2_nexus_artifact": {
+              "quality": 0.4763901946279031,
+              "version": 2,
+              "ability_power_scale": 0.0,
+              "sampled_budget": 0.41129462148544116,
+              "appraisal_floor": 0.4763901946279031
+            }
+          }
+        }
+      },
+      "display_name": {
+        "translate": "item.govnoshevanie2.nexus_ability.name",
+        "with": [
+          {
+            "translate": "item.minecraft.enchanted_book"
+          }
+        ],
+        "italic": false
+      },
+      "custom_name": {
+        "translate": "item.govnoshevanie2.nexus_ability.name",
+        "with": [
+          {
+            "translate": "item.minecraft.enchanted_book"
+          }
+        ],
+        "italic": false
+      },
+      "lore_components": [
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.event.hurt"
+            },
+            "0.450",
+            "93.3"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_value",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.effect.heal"
+            },
+            "2.00"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_artifact.mark",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_artifact.quality",
+          "with": [
+            "0.476"
+          ],
+          "color": "aqua",
+          "italic": false
+        }
+      ],
+      "typed_ability": {
+        "trigger": "hurt",
+        "conditions": {
+          "chance": 0.9332439293241424
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "self_feet",
+              "range": 16.33250798577391
+            },
+            "target": {
+              "mode": "farthest",
+              "filter": "player"
+            },
+            "action": {
+              "kind": "heal",
+              "parameters": {
+                "power": 2.0,
+                "duration": 72,
+                "radius": 2.9015009765839275
+              }
+            }
+          }
+        ],
+        "cooldown": 9
+      },
+      "active_action_catalog": [],
+      "enchantments": [
+        {
+          "id": "govnoshevanie2:nexus/ksgl/enchantment/4",
+          "level": 2,
+          "stored": true
+        }
+      ],
+      "generated_definitions": [
+        {
+          "registry": "minecraft:enchantment",
+          "id": "govnoshevanie2:nexus/ksgl/enchantment/4",
+          "value": {
+            "description": {
+              "translate": "enchantment.govnoshevanie2.nexus_generated.name",
+              "with": [
+                {
+                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.4"
+                },
+                {
+                  "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.10"
+                }
+              ]
+            },
+            "supported_items": "#minecraft:enchantable/foot_armor",
+            "slots": [
+              "feet"
+            ],
+            "weight": 4,
+            "max_level": 4,
+            "min_cost": {
+              "base": 11,
+              "per_level_above_first": 10
+            },
+            "max_cost": {
+              "base": 25,
+              "per_level_above_first": 10
+            },
+            "anvil_cost": 5,
+            "effects": {
+              "minecraft:damage_protection": [
+                {
+                  "effect": {
+                    "type": "minecraft:add",
+                    "value": {
+                      "type": "minecraft:lookup",
+                      "values": [
+                        1.1858112101287621,
+                        1.962939472404434,
+                        2.740067734680106
+                      ],
+                      "fallback": {
+                        "type": "minecraft:linear",
+                        "base": 1.1858112101287621,
+                        "per_level_above_first": 0.7771282622756719
+                      }
+                    }
+                  }
+                }
+              ],
+              "minecraft:post_attack": [
+                {
+                  "effect": {
+                    "type": "minecraft:damage_entity",
+                    "damage_type": "minecraft:thorns",
+                    "min_damage": {
+                      "type": "minecraft:lookup",
+                      "values": [
+                        0.9125851681054363,
+                        1.6622952758661025,
+                        2.4120053836267683
+                      ],
+                      "fallback": {
+                        "type": "minecraft:linear",
+                        "base": 0.9125851681054363,
+                        "per_level_above_first": 0.749710107760666
+                      }
+                    },
+                    "max_damage": {
+                      "type": "minecraft:lookup",
+                      "values": [
+                        0.9125851681054363,
+                        1.6622952758661025,
+                        2.4120053836267683
+                      ],
+                      "fallback": {
+                        "type": "minecraft:linear",
+                        "base": 0.9125851681054363,
+                        "per_level_above_first": 0.749710107760666
+                      }
+                    }
+                  },
+                  "enchanted": "victim",
+                  "affected": "attacker",
+                  "requirements": {
+                    "type": "minecraft:random_chance",
+                    "chance": 0.25
+                  }
+                }
+              ]
+            }
+          },
+          "inherit_tags_from": "minecraft:feather_falling",
+          "artifact_quality": 0.18806937383699662,
+          "artifact_utility": 0.3534893755387803,
+          "artifact_category": "armor",
+          "artifact_profile": "feather_falling",
+          "artifact_generator": 3
+        }
+      ]
+    },
+    {
+      "depth": 6,
+      "profile": {
+        "version": 2,
+        "id": 970006,
+        "seed": 8776234541489590692,
+        "root": 970006,
+        "depth": 5,
+        "min_y": -64,
+        "height": 384,
+        "sea_level": 235,
+        "geometry": "OPEN",
+        "terrain": "PROCEDURAL",
+        "biomes": 98,
+        "stronghold_spacing": 54,
+        "stronghold_separation": 13,
+        "stronghold_salt": 2060483060,
+        "portal_biome": 57,
+        "gateway_spacing": 85,
+        "gateway_salt": 673109619,
+        "initial_time": 169227,
+        "time_rate": 1.0,
+        "paused_time": false
+      },
+      "native_nbt_save_roundtrip_exact": true,
+      "json_semantic_roundtrip_stable": true,
+      "loot_table": "govnoshevanie2:nexus/ksgm/loot/7",
+      "loot_seed": 7441066257622093938,
+      "rolls_until_first_relic": 1,
+      "drop_index": 6,
+      "carrier": "minecraft:enchanted_book",
+      "quality": 1.7658598933172645,
+      "utility": 10.068739546262005,
+      "count": 1,
+      "max_stack_size": 64,
+      "item_stack": {
+        "id": "minecraft:enchanted_book",
+        "count": 1,
+        "components": {
+          "minecraft:stored_enchantments": {
+            "govnoshevanie2:nexus/ksgm/enchantment/0": 1
+          },
+          "minecraft:rarity": "uncommon",
+          "minecraft:use_cooldown": {
+            "seconds": 0.44725388
+          },
+          "govnoshevanie2:nexus_ability": {
+            "trigger": "kill_entity",
+            "conditions": {
+              "chance": 0.8543974583954695
             },
             "effects": [
               {
@@ -117,26 +1767,26 @@
                 },
                 "action": {
                   "kind": "attr_add",
-                  "registry": "minecraft:entity_interaction_range",
+                  "registry": "minecraft:armor_toughness",
                   "parameters": {
-                    "power": 0.1,
-                    "duration": 615,
-                    "radius": 1.0393736363041903
+                    "power": 18.84681621009902,
+                    "duration": 600,
+                    "radius": 1.1937066367853346
                   }
                 }
               }
             ],
-            "cooldown": 88
+            "cooldown": 11
           },
           "minecraft:lore": [
             {
               "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
               "with": [
                 {
-                  "translate": "item.govnoshevanie2.nexus_ability.event.tick_moving"
+                  "translate": "item.govnoshevanie2.nexus_ability.event.kill_entity"
                 },
-                "4.40",
-                "97.5"
+                "0.550",
+                "85.4"
               ],
               "color": "aqua",
               "italic": false
@@ -145,10 +1795,10 @@
               "translate": "item.govnoshevanie2.nexus_ability.short_effect",
               "with": [
                 {
-                  "translate": "attribute.name.entity_interaction_range"
+                  "translate": "attribute.name.armor_toughness"
                 },
-                "0.100",
-                "30.8"
+                "18.8",
+                "30.0"
               ],
               "color": "aqua",
               "italic": false
@@ -161,7 +1811,7 @@
             {
               "translate": "item.govnoshevanie2.nexus_artifact.quality",
               "with": [
-                "0.859"
+                "1.766"
               ],
               "color": "aqua",
               "italic": false
@@ -169,27 +1819,27 @@
           ],
           "minecraft:custom_data": {
             "gv2_nexus_artifact": {
-              "quality": 0.8594503392684433,
+              "quality": 1.7658598933172645,
               "version": 2,
-              "ability_power_scale": 0.0,
-              "sampled_budget": 0.4634056543341847,
-              "appraisal_floor": 0.8594503392684433
+              "ability_power_scale": 1.0,
+              "sampled_budget": 2.286861254573624,
+              "appraisal_floor": 0.0
             }
           }
         }
       },
       "display_name": {
-        "translate": "item.minecraft.wooden_spear"
+        "translate": "item.minecraft.enchanted_book"
       },
       "lore_components": [
         {
           "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
           "with": [
             {
-              "translate": "item.govnoshevanie2.nexus_ability.event.tick_moving"
+              "translate": "item.govnoshevanie2.nexus_ability.event.kill_entity"
             },
-            "4.40",
-            "97.5"
+            "0.550",
+            "85.4"
           ],
           "color": "aqua",
           "italic": false
@@ -198,10 +1848,10 @@
           "translate": "item.govnoshevanie2.nexus_ability.short_effect",
           "with": [
             {
-              "translate": "attribute.name.entity_interaction_range"
+              "translate": "attribute.name.armor_toughness"
             },
-            "0.100",
-            "30.8"
+            "18.8",
+            "30.0"
           ],
           "color": "aqua",
           "italic": false
@@ -214,16 +1864,16 @@
         {
           "translate": "item.govnoshevanie2.nexus_artifact.quality",
           "with": [
-            "0.859"
+            "1.766"
           ],
           "color": "aqua",
           "italic": false
         }
       ],
       "typed_ability": {
-        "trigger": "tick_moving",
+        "trigger": "kill_entity",
         "conditions": {
-          "chance": 0.9753991653409027
+          "chance": 0.8543974583954695
         },
         "effects": [
           {
@@ -237,58 +1887,72 @@
             },
             "action": {
               "kind": "attr_add",
-              "registry": "minecraft:entity_interaction_range",
+              "registry": "minecraft:armor_toughness",
               "parameters": {
-                "power": 0.1,
-                "duration": 615,
-                "radius": 1.0393736363041903
+                "power": 18.84681621009902,
+                "duration": 600,
+                "radius": 1.1937066367853346
               }
             }
           }
         ],
-        "cooldown": 88
+        "cooldown": 11
       },
       "active_action_catalog": [],
       "enchantments": [
         {
-          "id": "govnoshevanie2:nexus/ksgh/enchantment/5",
-          "level": 4,
-          "stored": false
+          "id": "govnoshevanie2:nexus/ksgm/enchantment/0",
+          "level": 1,
+          "stored": true
         }
       ],
       "generated_definitions": [
         {
           "registry": "minecraft:enchantment",
-          "id": "govnoshevanie2:nexus/ksgh/enchantment/5",
+          "id": "govnoshevanie2:nexus/ksgm/enchantment/0",
           "value": {
             "description": {
               "translate": "enchantment.govnoshevanie2.nexus_generated.name",
               "with": [
                 {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.10"
+                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.14"
                 },
                 {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.8"
+                  "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.3"
                 }
               ]
             },
-            "supported_items": "#minecraft:enchantable/sharp_weapon",
+            "supported_items": "#minecraft:enchantable/chest_armor",
             "slots": [
-              "mainhand"
+              "chest"
             ],
-            "weight": 4,
-            "max_level": 4,
+            "weight": 10,
+            "max_level": 15,
             "min_cost": {
-              "base": 8,
-              "per_level_above_first": 4
+              "base": 10,
+              "per_level_above_first": 14
             },
             "max_cost": {
-              "base": 36,
-              "per_level_above_first": 4
+              "base": 39,
+              "per_level_above_first": 14
             },
-            "anvil_cost": 3,
+            "anvil_cost": 5,
             "effects": {
-              "minecraft:damage": [
+              "minecraft:damage_protection": [
+                {
+                  "effect": {
+                    "type": "minecraft:add",
+                    "value": {
+                      "type": "minecraft:exponent",
+                      "base": {
+                        "type": "minecraft:linear",
+                        "base": 1.097967085832575,
+                        "per_level_above_first": 0.6772379499319535
+                      },
+                      "power": 2
+                    }
+                  }
+                },
                 {
                   "effect": {
                     "type": "minecraft:all_of",
@@ -296,17 +1960,14 @@
                       {
                         "type": "minecraft:add",
                         "value": {
-                          "type": "minecraft:lookup",
-                          "values": [
-                            1.015692588059656,
-                            1.580077441171728,
-                            2.1444622942838003
-                          ],
-                          "fallback": {
+                          "type": "minecraft:clamped",
+                          "value": {
                             "type": "minecraft:linear",
-                            "base": 1.015692588059656,
-                            "per_level_above_first": 0.564384853112072
-                          }
+                            "base": 1.0320236888574394,
+                            "per_level_above_first": 0.6576070633876369
+                          },
+                          "min": 0,
+                          "max": 3.4028235e+38
                         }
                       },
                       {
@@ -328,398 +1989,57 @@
                     "type": "minecraft:damage_entity",
                     "damage_type": "minecraft:thorns",
                     "min_damage": {
-                      "type": "minecraft:clamped",
-                      "value": {
+                      "type": "minecraft:fraction",
+                      "numerator": {
                         "type": "minecraft:linear",
-                        "base": 0.8066727817292662,
-                        "per_level_above_first": 0.5982585216898859
+                        "base": 1.0763982526338953,
+                        "per_level_above_first": 0.8632343370533974
                       },
-                      "min": 0,
-                      "max": 3.4028235e+38
+                      "denominator": 2
                     },
                     "max_damage": {
-                      "type": "minecraft:clamped",
-                      "value": {
+                      "type": "minecraft:fraction",
+                      "numerator": {
                         "type": "minecraft:linear",
-                        "base": 0.8066727817292662,
-                        "per_level_above_first": 0.5982585216898859
+                        "base": 1.0763982526338953,
+                        "per_level_above_first": 0.8632343370533974
                       },
-                      "min": 0,
-                      "max": 3.4028235e+38
+                      "denominator": 2
                     }
                   },
-                  "enchanted": "attacker",
-                  "affected": "victim",
+                  "enchanted": "victim",
+                  "affected": "attacker",
                   "requirements": {
                     "type": "minecraft:random_chance",
                     "chance": 0.25
                   }
                 }
               ],
-              "minecraft:mob_experience": [
+              "minecraft:item_damage": [
                 {
                   "effect": {
-                    "type": "minecraft:all_of",
-                    "effects": [
-                      {
-                        "type": "minecraft:add",
-                        "value": {
-                          "type": "minecraft:linear",
-                          "base": 1.0,
-                          "per_level_above_first": 1.0
-                        }
-                      },
-                      {
-                        "type": "minecraft:multiply",
-                        "factor": {
-                          "type": "minecraft:linear",
-                          "base": 1.05,
-                          "per_level_above_first": 0.05
-                        }
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          "inherit_tags_from": "minecraft:sharpness",
-          "artifact_quality": 0.3221732078607808,
-          "artifact_utility": 0.679536353223739,
-          "artifact_category": "weapon",
-          "artifact_profile": "sharpness",
-          "artifact_generator": 3
-        }
-      ]
-    },
-    {
-      "depth": 2,
-      "profile": {
-        "version": 2,
-        "id": 970002,
-        "seed": 1770176404319187184,
-        "root": 970002,
-        "depth": 1,
-        "min_y": -64,
-        "height": 384,
-        "sea_level": 235,
-        "geometry": "OPEN",
-        "terrain": "PROCEDURAL",
-        "biomes": 7,
-        "stronghold_spacing": 73,
-        "stronghold_separation": 18,
-        "stronghold_salt": 1904191240,
-        "portal_biome": 1,
-        "gateway_spacing": 96,
-        "gateway_salt": 1372295947,
-        "initial_time": 43909,
-        "time_rate": 1.0,
-        "paused_time": false
-      },
-      "native_nbt_save_roundtrip_exact": true,
-      "json_semantic_roundtrip_stable": true,
-      "loot_table": "govnoshevanie2:nexus/ksgi/loot/5",
-      "loot_seed": -6393687777205776874,
-      "rolls_until_first_relic": 1,
-      "drop_index": 13,
-      "carrier": "govnoshevanie2:dragon_chestplate",
-      "quality": 0.9641594919290812,
-      "utility": 2.422080731836868,
-      "count": 1,
-      "max_stack_size": 64,
-      "item_stack": {
-        "id": "govnoshevanie2:dragon_chestplate",
-        "count": 1,
-        "components": {
-          "minecraft:enchantments": {
-            "govnoshevanie2:nexus/ksgi/enchantment/5": 1
-          },
-          "minecraft:attribute_modifiers": [
-            {
-              "type": "minecraft:armor",
-              "id": "minecraft:armor.chestplate",
-              "amount": 6.0,
-              "operation": "add_value",
-              "slot": "chest"
-            },
-            {
-              "type": "minecraft:armor_toughness",
-              "id": "minecraft:armor.chestplate",
-              "amount": 0.0,
-              "operation": "add_value",
-              "slot": "chest"
-            },
-            {
-              "type": "minecraft:explosion_knockback_resistance",
-              "id": "govnoshevanie2:artifact/124cki961tgv6",
-              "amount": 0.02,
-              "operation": "add_value",
-              "slot": "chest"
-            }
-          ],
-          "minecraft:equippable": {
-            "slot": "chest",
-            "equip_sound": "minecraft:item.armor.equip_iron",
-            "asset_id": "govnoshevanie2:dragon",
-            "damage_on_hurt": false
-          },
-          "govnoshevanie2:nexus_ability": {
-            "trigger": "tick_lava",
-            "conditions": {
-              "chance": 0.9727516895935635
-            },
-            "effects": [
-              {
-                "position": {
-                  "mode": "self_feet",
-                  "range": 12.0
-                },
-                "target": {
-                  "mode": "self",
-                  "filter": "player"
-                },
-                "action": {
-                  "kind": "shield",
-                  "parameters": {
-                    "power": 0.0,
-                    "duration": 200,
-                    "radius": 1.7844520164766358
-                  }
-                }
-              }
-            ],
-            "cooldown": 8
-          },
-          "minecraft:lore": [
-            {
-              "translate": "item.govnoshevanie2.dragon_chestplate.description",
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.dragon_chestplate.description.2",
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.dragon_chestplate.description.3",
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_ability.event.tick_lava"
-                },
-                "0.400",
-                "97.3"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_effect",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_ability.effect.shield"
-                },
-                "0.00",
-                "10.0"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_artifact.mark",
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_artifact.quality",
-              "with": [
-                "0.964"
-              ],
-              "color": "aqua",
-              "italic": false
-            }
-          ],
-          "minecraft:custom_data": {
-            "gv2_nexus_artifact": {
-              "quality": 0.9641594919290812,
-              "version": 2,
-              "ability_power_scale": 0.0,
-              "sampled_budget": 0.9534630139324023,
-              "appraisal_floor": 0.9641594919290812
-            }
-          }
-        }
-      },
-      "display_name": {
-        "translate": "item.govnoshevanie2.dragon_chestplate"
-      },
-      "lore_components": [
-        {
-          "translate": "item.govnoshevanie2.dragon_chestplate.description",
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.dragon_chestplate.description.2",
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.dragon_chestplate.description.3",
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.event.tick_lava"
-            },
-            "0.400",
-            "97.3"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_effect",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.effect.shield"
-            },
-            "0.00",
-            "10.0"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_artifact.mark",
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_artifact.quality",
-          "with": [
-            "0.964"
-          ],
-          "color": "aqua",
-          "italic": false
-        }
-      ],
-      "typed_ability": {
-        "trigger": "tick_lava",
-        "conditions": {
-          "chance": 0.9727516895935635
-        },
-        "effects": [
-          {
-            "position": {
-              "mode": "self_feet",
-              "range": 12.0
-            },
-            "target": {
-              "mode": "self",
-              "filter": "player"
-            },
-            "action": {
-              "kind": "shield",
-              "parameters": {
-                "power": 0.0,
-                "duration": 200,
-                "radius": 1.7844520164766358
-              }
-            }
-          }
-        ],
-        "cooldown": 8
-      },
-      "active_action_catalog": [],
-      "enchantments": [
-        {
-          "id": "govnoshevanie2:nexus/ksgi/enchantment/5",
-          "level": 1,
-          "stored": false
-        }
-      ],
-      "generated_definitions": [
-        {
-          "registry": "minecraft:enchantment",
-          "id": "govnoshevanie2:nexus/ksgi/enchantment/5",
-          "value": {
-            "description": {
-              "translate": "enchantment.govnoshevanie2.nexus_generated.name",
-              "with": [
-                {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.15"
-                },
-                {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.14"
-                }
-              ]
-            },
-            "supported_items": "#minecraft:enchantable/chest_armor",
-            "slots": [
-              "chest"
-            ],
-            "weight": 8,
-            "max_level": 8,
-            "min_cost": {
-              "base": 20,
-              "per_level_above_first": 14
-            },
-            "max_cost": {
-              "base": 32,
-              "per_level_above_first": 14
-            },
-            "anvil_cost": 4,
-            "effects": {
-              "minecraft:damage_protection": [
-                {
-                  "effect": {
-                    "type": "minecraft:add",
-                    "value": {
+                    "type": "minecraft:remove_binomial",
+                    "chance": {
                       "type": "minecraft:fraction",
                       "numerator": {
                         "type": "minecraft:linear",
-                        "base": 3.0184368511959976,
-                        "per_level_above_first": 2.0273578736754794
+                        "base": 0.012363739842960728,
+                        "per_level_above_first": 0.012363739842960728
                       },
-                      "denominator": 2
-                    }
-                  }
-                }
-              ],
-              "minecraft:location_changed": [
-                {
-                  "effect": {
-                    "id": "govnoshevanie2:nexus/ksgi/enchantment/5/1",
-                    "attribute": "minecraft:movement_speed",
-                    "amount": {
-                      "type": "minecraft:clamped",
-                      "value": {
+                      "denominator": {
                         "type": "minecraft:linear",
-                        "base": 0.02895522508747351,
-                        "per_level_above_first": 0.025907145400624644
-                      },
-                      "min": 0,
-                      "max": 3.4028235e+38
-                    },
-                    "operation": "add_multiplied_base",
-                    "type": "minecraft:attribute"
+                        "base": 1.0123637398429608,
+                        "per_level_above_first": 0.012363739842960728
+                      }
+                    }
                   }
                 }
               ]
             }
           },
           "inherit_tags_from": "minecraft:protection",
-          "artifact_quality": 0.2610093238416631,
-          "artifact_utility": 0.5220807318368678,
+          "artifact_quality": 0.30942257195078626,
+          "artifact_utility": 0.6454212299232454,
           "artifact_category": "armor",
           "artifact_profile": "protection",
           "artifact_generator": 3
@@ -727,38 +2047,38 @@
       ]
     },
     {
-      "depth": 3,
+      "depth": 7,
       "profile": {
         "version": 2,
-        "id": 970003,
-        "seed": -4794328424683895824,
-        "root": 970003,
-        "depth": 2,
+        "id": 970007,
+        "seed": -1544705449365109739,
+        "root": 970007,
+        "depth": 6,
         "min_y": -64,
         "height": 384,
         "sea_level": 235,
         "geometry": "OPEN",
         "terrain": "PROCEDURAL",
-        "biomes": 27,
-        "stronghold_spacing": 71,
-        "stronghold_separation": 17,
-        "stronghold_salt": 1389771774,
-        "portal_biome": 5,
-        "gateway_spacing": 63,
-        "gateway_salt": 882050784,
-        "initial_time": 54963,
+        "biomes": 85,
+        "stronghold_spacing": 54,
+        "stronghold_separation": 13,
+        "stronghold_salt": 255704088,
+        "portal_biome": 75,
+        "gateway_spacing": 84,
+        "gateway_salt": 1785236906,
+        "initial_time": 41646,
         "time_rate": 1.0,
         "paused_time": false
       },
       "native_nbt_save_roundtrip_exact": true,
       "json_semantic_roundtrip_stable": true,
-      "loot_table": "govnoshevanie2:nexus/ksgj/loot/5",
-      "loot_seed": 1595052215780391901,
+      "loot_table": "govnoshevanie2:nexus/ksgn/loot/6",
+      "loot_seed": 7625397910828039253,
       "rolls_until_first_relic": 1,
-      "drop_index": 5,
+      "drop_index": 3,
       "carrier": "minecraft:enchanted_book",
-      "quality": 0.9419136502736754,
-      "utility": 2.357837097430277,
+      "quality": 2.274867287613767,
+      "utility": 15.263822242346794,
       "count": 1,
       "max_stack_size": 64,
       "item_stack": {
@@ -766,24 +2086,21 @@
         "count": 1,
         "components": {
           "minecraft:stored_enchantments": {
-            "govnoshevanie2:nexus/ksgj/enchantment/3": 1
+            "govnoshevanie2:nexus/ksgn/enchantment/3": 3
           },
           "minecraft:attribute_modifiers": [
             {
-              "type": "minecraft:armor_toughness",
-              "id": "govnoshevanie2:artifact/6ful24u8tuj6",
-              "amount": 0.1,
-              "operation": "add_value",
+              "type": "minecraft:attack_speed",
+              "id": "govnoshevanie2:artifact/cun17km0lg1o",
+              "amount": 0.8399999999999999,
+              "operation": "add_multiplied_base",
               "slot": "mainhand"
             }
           ],
-          "minecraft:use_cooldown": {
-            "seconds": 1.8837287
-          },
           "govnoshevanie2:nexus_ability": {
-            "trigger": "attack_entity_sprinting",
+            "trigger": "sneak_start",
             "conditions": {
-              "chance": 0.9193220245196357
+              "chance": 0.9976653044411821
             },
             "effects": [
               {
@@ -804,17 +2121,17 @@
                 }
               }
             ],
-            "cooldown": 42
+            "cooldown": 44
           },
           "minecraft:lore": [
             {
               "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
               "with": [
                 {
-                  "translate": "item.govnoshevanie2.nexus_ability.event.attack_entity_sprinting"
+                  "translate": "item.govnoshevanie2.nexus_ability.event.sneak_start"
                 },
-                "2.10",
-                "91.9"
+                "2.20",
+                "99.8"
               ],
               "color": "aqua",
               "italic": false
@@ -838,7 +2155,7 @@
             {
               "translate": "item.govnoshevanie2.nexus_artifact.quality",
               "with": [
-                "0.942"
+                "2.275"
               ],
               "color": "aqua",
               "italic": false
@@ -846,11 +2163,11 @@
           ],
           "minecraft:custom_data": {
             "gv2_nexus_artifact": {
-              "quality": 0.9419136502736754,
+              "quality": 2.274867287613767,
               "version": 2,
               "ability_power_scale": 0.0,
-              "sampled_budget": 0.6089657154846337,
-              "appraisal_floor": 0.9419136502736754
+              "sampled_budget": 2.154856917003906,
+              "appraisal_floor": 2.274867287613767
             }
           }
         }
@@ -863,10 +2180,10 @@
           "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
           "with": [
             {
-              "translate": "item.govnoshevanie2.nexus_ability.event.attack_entity_sprinting"
+              "translate": "item.govnoshevanie2.nexus_ability.event.sneak_start"
             },
-            "2.10",
-            "91.9"
+            "2.20",
+            "99.8"
           ],
           "color": "aqua",
           "italic": false
@@ -890,16 +2207,16 @@
         {
           "translate": "item.govnoshevanie2.nexus_artifact.quality",
           "with": [
-            "0.942"
+            "2.275"
           ],
           "color": "aqua",
           "italic": false
         }
       ],
       "typed_ability": {
-        "trigger": "attack_entity_sprinting",
+        "trigger": "sneak_start",
         "conditions": {
-          "chance": 0.9193220245196357
+          "chance": 0.9976653044411821
         },
         "effects": [
           {
@@ -920,49 +2237,59 @@
             }
           }
         ],
-        "cooldown": 42
+        "cooldown": 44
       },
       "active_action_catalog": [],
       "enchantments": [
         {
-          "id": "govnoshevanie2:nexus/ksgj/enchantment/3",
-          "level": 1,
+          "id": "govnoshevanie2:nexus/ksgn/enchantment/3",
+          "level": 3,
           "stored": true
         }
       ],
       "generated_definitions": [
         {
           "registry": "minecraft:enchantment",
-          "id": "govnoshevanie2:nexus/ksgj/enchantment/3",
+          "id": "govnoshevanie2:nexus/ksgn/enchantment/3",
           "value": {
             "description": {
               "translate": "enchantment.govnoshevanie2.nexus_generated.name",
               "with": [
                 {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.1"
+                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.3"
                 },
                 {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.10"
+                  "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.12"
                 }
               ]
             },
-            "supported_items": "#minecraft:enchantable/foot_armor",
+            "supported_items": "#minecraft:enchantable/trident",
             "slots": [
-              "feet"
+              "mainhand"
             ],
-            "weight": 10,
-            "max_level": 8,
+            "weight": 1,
+            "max_level": 3,
             "min_cost": {
-              "base": 18,
-              "per_level_above_first": 13
+              "base": 11,
+              "per_level_above_first": 1
             },
             "max_cost": {
-              "base": 49,
-              "per_level_above_first": 13
+              "base": 44,
+              "per_level_above_first": 1
             },
             "anvil_cost": 3,
             "effects": {
-              "minecraft:damage_protection": [
+              "minecraft:trident_return_acceleration": [
+                {
+                  "effect": {
+                    "type": "minecraft:set",
+                    "value": {
+                      "type": "minecraft:linear",
+                      "base": 1.0,
+                      "per_level_above_first": 1.0
+                    }
+                  }
+                },
                 {
                   "effect": {
                     "type": "minecraft:all_of",
@@ -970,13 +2297,9 @@
                       {
                         "type": "minecraft:add",
                         "value": {
-                          "type": "minecraft:fraction",
-                          "numerator": {
-                            "type": "minecraft:linear",
-                            "base": 2.579346869666018,
-                            "per_level_above_first": 1.5837294539828644
-                          },
-                          "denominator": 2
+                          "type": "minecraft:linear",
+                          "base": 1.0,
+                          "per_level_above_first": 1.0
                         }
                       },
                       {
@@ -992,1045 +2315,6 @@
                   }
                 }
               ],
-              "minecraft:tick": [
-                {
-                  "effect": {
-                    "type": "minecraft:apply_mob_effect",
-                    "to_apply": [
-                      "minecraft:speed"
-                    ],
-                    "min_duration": {
-                      "type": "minecraft:fraction",
-                      "numerator": {
-                        "type": "minecraft:levels_squared",
-                        "added": 0
-                      },
-                      "denominator": 0.5
-                    },
-                    "max_duration": {
-                      "type": "minecraft:fraction",
-                      "numerator": {
-                        "type": "minecraft:levels_squared",
-                        "added": 0
-                      },
-                      "denominator": 0.5
-                    },
-                    "min_amplifier": {
-                      "type": "minecraft:linear",
-                      "base": 0.0,
-                      "per_level_above_first": 1.0
-                    },
-                    "max_amplifier": {
-                      "type": "minecraft:linear",
-                      "base": 0.0,
-                      "per_level_above_first": 1.0
-                    }
-                  },
-                  "requirements": {
-                    "type": "minecraft:all_of",
-                    "terms": [
-                      {
-                        "type": "minecraft:random_chance",
-                        "chance": 0.35
-                      },
-                      {
-                        "type": "minecraft:entity_properties",
-                        "entity": "this",
-                        "predicate": {
-                          "minecraft:periodic_tick": 40
-                        }
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          "inherit_tags_from": "minecraft:feather_falling",
-          "artifact_quality": 0.32549489345898674,
-          "artifact_utility": 0.6885392766436649,
-          "artifact_category": "armor",
-          "artifact_profile": "feather_falling",
-          "artifact_generator": 3
-        }
-      ]
-    },
-    {
-      "depth": 4,
-      "profile": {
-        "version": 2,
-        "id": 970004,
-        "seed": 3462072178841808240,
-        "root": 970004,
-        "depth": 3,
-        "min_y": -64,
-        "height": 384,
-        "sea_level": 235,
-        "geometry": "OPEN",
-        "terrain": "PROCEDURAL",
-        "biomes": 4,
-        "stronghold_spacing": 104,
-        "stronghold_separation": 26,
-        "stronghold_salt": 1995587230,
-        "portal_biome": 2,
-        "gateway_spacing": 68,
-        "gateway_salt": 1343628927,
-        "initial_time": 7235,
-        "time_rate": 1.0,
-        "paused_time": false
-      },
-      "native_nbt_save_roundtrip_exact": true,
-      "json_semantic_roundtrip_stable": true,
-      "loot_table": "govnoshevanie2:nexus/ksgk/loot/7",
-      "loot_seed": 1840430606633085553,
-      "rolls_until_first_relic": 3,
-      "drop_index": 8,
-      "carrier": "minecraft:crossbow",
-      "quality": 2.330553544942224,
-      "utility": 12.090825696267638,
-      "count": 1,
-      "max_stack_size": 64,
-      "item_stack": {
-        "id": "minecraft:crossbow",
-        "count": 1,
-        "components": {
-          "minecraft:enchantments": {
-            "govnoshevanie2:nexus/ksgk/enchantment/9": 3
-          },
-          "minecraft:max_damage": 772,
-          "minecraft:attribute_modifiers": [
-            {
-              "type": "minecraft:fall_damage_multiplier",
-              "id": "govnoshevanie2:artifact/1b0m2s96x3c21",
-              "amount": -0.030000000000000027,
-              "operation": "add_multiplied_base",
-              "slot": "mainhand"
-            }
-          ],
-          "govnoshevanie2:nexus_ability": {
-            "trigger": "tick_still",
-            "conditions": {
-              "chance": 0.9118430607075774
-            },
-            "effects": [
-              {
-                "position": {
-                  "mode": "owner",
-                  "x": 0.003828295855625433,
-                  "z": 1.034465631442737,
-                  "range": 19.639995698658332
-                },
-                "target": {
-                  "mode": "nearest",
-                  "filter": "hostile"
-                },
-                "action": {
-                  "kind": "weaken",
-                  "parameters": {
-                    "power": 0.0,
-                    "duration": 200,
-                    "radius": 1.1960031584673196
-                  }
-                }
-              },
-              {
-                "position": {
-                  "mode": "self_eye",
-                  "range": 138.12991060332797
-                },
-                "target": {
-                  "mode": "self",
-                  "filter": "player"
-                },
-                "action": {
-                  "kind": "heal",
-                  "parameters": {
-                    "power": 2.0,
-                    "duration": 20,
-                    "radius": 2.3044195618776433
-                  }
-                }
-              }
-            ],
-            "cooldown": 30
-          },
-          "minecraft:lore": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_ability.event.tick_still"
-                },
-                "1.50",
-                "91.2"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_effect",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_ability.effect.weaken"
-                },
-                "0.00",
-                "10.0"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_value",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_ability.effect.heal"
-                },
-                "2.00"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_artifact.mark",
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_artifact.quality",
-              "with": [
-                "2.331"
-              ],
-              "color": "aqua",
-              "italic": false
-            }
-          ],
-          "minecraft:custom_data": {
-            "gv2_nexus_artifact": {
-              "quality": 2.330553544942224,
-              "version": 2,
-              "ability_power_scale": 0.0,
-              "sampled_budget": 0.39196681854634924,
-              "appraisal_floor": 2.330553544942224
-            }
-          }
-        }
-      },
-      "display_name": {
-        "translate": "item.minecraft.crossbow"
-      },
-      "lore_components": [
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.event.tick_still"
-            },
-            "1.50",
-            "91.2"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_effect",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.effect.weaken"
-            },
-            "0.00",
-            "10.0"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_value",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.effect.heal"
-            },
-            "2.00"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_artifact.mark",
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_artifact.quality",
-          "with": [
-            "2.331"
-          ],
-          "color": "aqua",
-          "italic": false
-        }
-      ],
-      "typed_ability": {
-        "trigger": "tick_still",
-        "conditions": {
-          "chance": 0.9118430607075774
-        },
-        "effects": [
-          {
-            "position": {
-              "mode": "owner",
-              "x": 0.003828295855625433,
-              "z": 1.034465631442737,
-              "range": 19.639995698658332
-            },
-            "target": {
-              "mode": "nearest",
-              "filter": "hostile"
-            },
-            "action": {
-              "kind": "weaken",
-              "parameters": {
-                "power": 0.0,
-                "duration": 200,
-                "radius": 1.1960031584673196
-              }
-            }
-          },
-          {
-            "position": {
-              "mode": "self_eye",
-              "range": 138.12991060332797
-            },
-            "target": {
-              "mode": "self",
-              "filter": "player"
-            },
-            "action": {
-              "kind": "heal",
-              "parameters": {
-                "power": 2.0,
-                "duration": 20,
-                "radius": 2.3044195618776433
-              }
-            }
-          }
-        ],
-        "cooldown": 30
-      },
-      "active_action_catalog": [],
-      "enchantments": [
-        {
-          "id": "govnoshevanie2:nexus/ksgk/enchantment/9",
-          "level": 3,
-          "stored": false
-        }
-      ],
-      "generated_definitions": [
-        {
-          "registry": "minecraft:enchantment",
-          "id": "govnoshevanie2:nexus/ksgk/enchantment/9",
-          "value": {
-            "description": {
-              "translate": "enchantment.govnoshevanie2.nexus_generated.name",
-              "with": [
-                {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.2"
-                },
-                {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.0"
-                }
-              ]
-            },
-            "supported_items": "#minecraft:enchantable/crossbow",
-            "slots": [
-              "hand"
-            ],
-            "weight": 7,
-            "max_level": 10,
-            "min_cost": {
-              "base": 23,
-              "per_level_above_first": 16
-            },
-            "max_cost": {
-              "base": 40,
-              "per_level_above_first": 16
-            },
-            "anvil_cost": 8,
-            "effects": {
-              "minecraft:damage": [
-                {
-                  "effect": {
-                    "type": "minecraft:add",
-                    "value": {
-                      "type": "minecraft:lookup",
-                      "values": [
-                        1.3247822637052957,
-                        2.638070285357783,
-                        3.9513583070102705
-                      ],
-                      "fallback": {
-                        "type": "minecraft:linear",
-                        "base": 1.3247822637052957,
-                        "per_level_above_first": 1.3132880216524874
-                      }
-                    }
-                  }
-                }
-              ],
-              "minecraft:projectile_count": [
-                {
-                  "effect": {
-                    "type": "minecraft:add",
-                    "value": {
-                      "type": "minecraft:linear",
-                      "base": 1.0,
-                      "per_level_above_first": 1.0
-                    }
-                  }
-                }
-              ],
-              "minecraft:crossbow_charge_time": {
-                "type": "minecraft:exponential",
-                "base": {
-                  "type": "minecraft:fraction",
-                  "numerator": 1,
-                  "denominator": {
-                    "type": "minecraft:linear",
-                    "base": 1.1208608947823184,
-                    "per_level_above_first": 0.12086089478231851
-                  }
-                },
-                "exponent": 1
-              },
-              "minecraft:projectile_spread": [
-                {
-                  "effect": {
-                    "type": "minecraft:exponential",
-                    "base": {
-                      "type": "minecraft:fraction",
-                      "numerator": 1,
-                      "denominator": {
-                        "type": "minecraft:linear",
-                        "base": 1.2039642583010841,
-                        "per_level_above_first": 0.20396425830108414
-                      }
-                    },
-                    "exponent": 1
-                  }
-                }
-              ]
-            }
-          },
-          "inherit_tags_from": "minecraft:piercing",
-          "artifact_quality": 0.6717323237347599,
-          "artifact_utility": 1.9479542901376927,
-          "artifact_category": "crossbow",
-          "artifact_profile": "piercing",
-          "artifact_generator": 3
-        }
-      ]
-    },
-    {
-      "depth": 5,
-      "profile": {
-        "version": 2,
-        "id": 970005,
-        "seed": -4842596125299175919,
-        "root": 970005,
-        "depth": 4,
-        "min_y": -64,
-        "height": 384,
-        "sea_level": 235,
-        "geometry": "OPEN",
-        "terrain": "PROCEDURAL",
-        "biomes": 11,
-        "stronghold_spacing": 107,
-        "stronghold_separation": 26,
-        "stronghold_salt": 869773049,
-        "portal_biome": 0,
-        "gateway_spacing": 94,
-        "gateway_salt": 322071498,
-        "initial_time": 21186,
-        "time_rate": 1.0,
-        "paused_time": false
-      },
-      "native_nbt_save_roundtrip_exact": true,
-      "json_semantic_roundtrip_stable": true,
-      "loot_table": "govnoshevanie2:nexus/ksgl/loot/5",
-      "loot_seed": -2284280355879990720,
-      "rolls_until_first_relic": 1,
-      "drop_index": 9,
-      "carrier": "minecraft:echo_shard",
-      "quality": 1.5343767475322148,
-      "utility": 4.983816374160746,
-      "count": 1,
-      "max_stack_size": 64,
-      "item_stack": {
-        "id": "minecraft:echo_shard",
-        "count": 1,
-        "components": {
-          "minecraft:custom_data": {
-            "gv2_nexus_artifact": {
-              "version": 2,
-              "sampled_budget": 1.4567075100136957,
-              "ability_power_scale": 0.0,
-              "appraisal_floor": 1.5343767475322148,
-              "quality": 1.5343767475322148,
-              "base_utility": 1.0728331804275513,
-              "action_scale": 2.8951111053340264
-            },
-            "gv2_nexus_item_action": {
-              "trigger": "use",
-              "program": "govnoshevanie2:nexus/ksgl/program/item_action/0",
-              "id": "govnoshevanie2:nexus/ksgl/item_action/0"
-            }
-          },
-          "minecraft:use_cooldown": {
-            "seconds": 0.015854426
-          },
-          "minecraft:lore": [
-            {
-              "translate": "item.govnoshevanie2.nexus_action.use",
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_action.cooldown",
-              "with": [
-                10.65
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_action.effect.blink",
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_ability.event.smithing"
-                },
-                "0.800",
-                "99.4"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_condition",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_ability.flag.any"
-                },
-                "0.00",
-                "74.5"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_value",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_ability.effect.heal"
-                },
-                "2.00"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_value",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_ability.effect.feed_full"
-                },
-                "0.00"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_artifact.mark",
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_artifact.quality",
-              "with": [
-                "1.534"
-              ],
-              "color": "aqua",
-              "italic": false
-            }
-          ],
-          "govnoshevanie2:nexus_ability": {
-            "trigger": "smithing",
-            "conditions": {
-              "chance": 0.9938264577314602,
-              "max_health": 0.744634518124123
-            },
-            "effects": [
-              {
-                "position": {
-                  "mode": "self_feet",
-                  "range": 12.0
-                },
-                "target": {
-                  "mode": "random",
-                  "filter": "mob"
-                },
-                "action": {
-                  "kind": "heal",
-                  "parameters": {
-                    "power": 2.0,
-                    "duration": 952,
-                    "radius": 1.6208452752659348
-                  }
-                }
-              },
-              {
-                "position": {
-                  "mode": "owner",
-                  "range": 21.025522418064487
-                },
-                "target": {
-                  "mode": "self",
-                  "filter": "player"
-                },
-                "action": {
-                  "kind": "feed_full",
-                  "parameters": {
-                    "power": 0.0,
-                    "duration": 73,
-                    "radius": 1.7368741533787762
-                  }
-                }
-              }
-            ],
-            "cooldown": 16
-          }
-        }
-      },
-      "display_name": {
-        "translate": "item.minecraft.echo_shard"
-      },
-      "lore_components": [
-        {
-          "translate": "item.govnoshevanie2.nexus_action.use",
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_action.cooldown",
-          "with": [
-            10.65
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_action.effect.blink",
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.event.smithing"
-            },
-            "0.800",
-            "99.4"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_condition",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.flag.any"
-            },
-            "0.00",
-            "74.5"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_value",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.effect.heal"
-            },
-            "2.00"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_value",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.effect.feed_full"
-            },
-            "0.00"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_artifact.mark",
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_artifact.quality",
-          "with": [
-            "1.534"
-          ],
-          "color": "aqua",
-          "italic": false
-        }
-      ],
-      "typed_ability": {
-        "trigger": "smithing",
-        "conditions": {
-          "chance": 0.9938264577314602,
-          "max_health": 0.744634518124123
-        },
-        "effects": [
-          {
-            "position": {
-              "mode": "self_feet",
-              "range": 12.0
-            },
-            "target": {
-              "mode": "random",
-              "filter": "mob"
-            },
-            "action": {
-              "kind": "heal",
-              "parameters": {
-                "power": 2.0,
-                "duration": 952,
-                "radius": 1.6208452752659348
-              }
-            }
-          },
-          {
-            "position": {
-              "mode": "owner",
-              "range": 21.025522418064487
-            },
-            "target": {
-              "mode": "self",
-              "filter": "player"
-            },
-            "action": {
-              "kind": "feed_full",
-              "parameters": {
-                "power": 0.0,
-                "duration": 73,
-                "radius": 1.7368741533787762
-              }
-            }
-          }
-        ],
-        "cooldown": 16
-      },
-      "active_action_catalog": [],
-      "enchantments": [],
-      "generated_definitions": [
-        {
-          "registry": "govnoshevanie2:nexus_item_action",
-          "id": "govnoshevanie2:nexus/ksgl/item_action/0",
-          "value": {
-            "program": "govnoshevanie2:nexus/ksgl/program/item_action/0",
-            "trigger": "use",
-            "cooldown_ticks": 213
-          }
-        },
-        {
-          "registry": "govnoshevanie2:enchantment_program",
-          "id": "govnoshevanie2:nexus/ksgl/program/item_action/0",
-          "value": {
-            "chance": 1,
-            "operations": [
-              {
-                "kind": "blink",
-                "power": 8.582665648677747,
-                "duration": 49
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "depth": 6,
-      "profile": {
-        "version": 2,
-        "id": 970006,
-        "seed": 7321200551465362412,
-        "root": 970006,
-        "depth": 5,
-        "min_y": -1824,
-        "height": 384,
-        "sea_level": -1525,
-        "geometry": "ISLANDS",
-        "terrain": "PROCEDURAL",
-        "biomes": 77,
-        "stronghold_spacing": 91,
-        "stronghold_separation": 22,
-        "stronghold_salt": 1494493382,
-        "portal_biome": 41,
-        "gateway_spacing": 74,
-        "gateway_salt": 890505774,
-        "initial_time": 167453,
-        "time_rate": 0.22712219,
-        "paused_time": false
-      },
-      "native_nbt_save_roundtrip_exact": true,
-      "json_semantic_roundtrip_stable": true,
-      "loot_table": "govnoshevanie2:nexus/ksgm/loot/4",
-      "loot_seed": 2579794782327531782,
-      "rolls_until_first_relic": 2,
-      "drop_index": 7,
-      "carrier": "minecraft:bow",
-      "quality": 2.1795333295692814,
-      "utility": 14.802343726492408,
-      "count": 1,
-      "max_stack_size": 64,
-      "item_stack": {
-        "id": "minecraft:bow",
-        "count": 1,
-        "components": {
-          "minecraft:enchantments": {
-            "govnoshevanie2:nexus/ksgm/enchantment/0": 1
-          },
-          "minecraft:use_cooldown": {
-            "seconds": 1.9157727
-          },
-          "govnoshevanie2:nexus_ability": {
-            "trigger": "hit_entity_armor_bypass",
-            "conditions": {
-              "chance": 0.9420225366064656
-            },
-            "effects": [
-              {
-                "position": {
-                  "mode": "aim",
-                  "range": 17.77303335461035
-                },
-                "target": {
-                  "mode": "point",
-                  "filter": "any"
-                },
-                "action": {
-                  "kind": "active_action",
-                  "registry": "govnoshevanie2:active/bulwark_cone",
-                  "parameters": {
-                    "power": 0.0,
-                    "duration": 585,
-                    "radius": 6.0
-                  }
-                }
-              }
-            ],
-            "cooldown": 11
-          },
-          "minecraft:lore": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_ability.event.hit_entity_armor_bypass"
-                },
-                "0.550",
-                "94.2"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_value",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_active.bulwark_cone.name"
-                },
-                "0.00"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_active.bulwark_cone.description",
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_artifact.mark",
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_artifact.quality",
-              "with": [
-                "2.18"
-              ],
-              "color": "aqua",
-              "italic": false
-            }
-          ],
-          "minecraft:custom_data": {
-            "gv2_nexus_artifact": {
-              "quality": 2.1795333295692814,
-              "version": 2,
-              "ability_power_scale": 0.0,
-              "sampled_budget": 0.23362237833840646,
-              "appraisal_floor": 2.1795333295692814
-            }
-          }
-        }
-      },
-      "display_name": {
-        "translate": "item.minecraft.bow"
-      },
-      "lore_components": [
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.event.hit_entity_armor_bypass"
-            },
-            "0.550",
-            "94.2"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_value",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_active.bulwark_cone.name"
-            },
-            "0.00"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_active.bulwark_cone.description",
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_artifact.mark",
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_artifact.quality",
-          "with": [
-            "2.18"
-          ],
-          "color": "aqua",
-          "italic": false
-        }
-      ],
-      "typed_ability": {
-        "trigger": "hit_entity_armor_bypass",
-        "conditions": {
-          "chance": 0.9420225366064656
-        },
-        "effects": [
-          {
-            "position": {
-              "mode": "aim",
-              "range": 17.77303335461035
-            },
-            "target": {
-              "mode": "point",
-              "filter": "any"
-            },
-            "action": {
-              "kind": "active_action",
-              "registry": "govnoshevanie2:active/bulwark_cone",
-              "parameters": {
-                "power": 0.0,
-                "duration": 585,
-                "radius": 6.0
-              }
-            }
-          }
-        ],
-        "cooldown": 11
-      },
-      "active_action_catalog": [
-        {
-          "id": "govnoshevanie2:active/bulwark_cone",
-          "payload": "BULWARK",
-          "delivery": "CONE",
-          "beneficial": true,
-          "name_key": "item.govnoshevanie2.nexus_active.bulwark_cone.name",
-          "description_key": "item.govnoshevanie2.nexus_active.bulwark_cone.description"
-        }
-      ],
-      "enchantments": [
-        {
-          "id": "govnoshevanie2:nexus/ksgm/enchantment/0",
-          "level": 1,
-          "stored": false
-        }
-      ],
-      "generated_definitions": [
-        {
-          "registry": "minecraft:enchantment",
-          "id": "govnoshevanie2:nexus/ksgm/enchantment/0",
-          "value": {
-            "description": {
-              "translate": "enchantment.govnoshevanie2.nexus_generated.name",
-              "with": [
-                {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.13"
-                },
-                {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.10"
-                }
-              ]
-            },
-            "supported_items": "#minecraft:enchantable/bow",
-            "slots": [
-              "hand"
-            ],
-            "weight": 4,
-            "max_level": 2,
-            "min_cost": {
-              "base": 1,
-              "per_level_above_first": 16
-            },
-            "max_cost": {
-              "base": 26,
-              "per_level_above_first": 16
-            },
-            "anvil_cost": 2,
-            "effects": {
-              "minecraft:damage": [
-                {
-                  "effect": {
-                    "type": "minecraft:add",
-                    "value": {
-                      "type": "minecraft:linear",
-                      "base": 0.9605795776127173,
-                      "per_level_above_first": 0.9325145429743933
-                    }
-                  }
-                }
-              ],
               "minecraft:repair_with_xp": [
                 {
                   "effect": {
@@ -2043,265 +2327,6 @@
                   }
                 }
               ],
-              "minecraft:item_damage": [
-                {
-                  "effect": {
-                    "type": "minecraft:remove_binomial",
-                    "chance": {
-                      "type": "minecraft:fraction",
-                      "numerator": {
-                        "type": "minecraft:linear",
-                        "base": 0.031729477481862514,
-                        "per_level_above_first": 0.031729477481862514
-                      },
-                      "denominator": {
-                        "type": "minecraft:linear",
-                        "base": 1.0317294774818626,
-                        "per_level_above_first": 0.031729477481862514
-                      }
-                    }
-                  }
-                }
-              ]
-            }
-          },
-          "inherit_tags_from": "minecraft:power",
-          "artifact_quality": 0.5179617240694631,
-          "artifact_utility": 1.3016522530168047,
-          "artifact_category": "bow",
-          "artifact_profile": "power",
-          "artifact_generator": 3
-        }
-      ]
-    },
-    {
-      "depth": 7,
-      "profile": {
-        "version": 2,
-        "id": 970007,
-        "seed": 656293874970234433,
-        "root": 970007,
-        "depth": 6,
-        "min_y": -160,
-        "height": 384,
-        "sea_level": 139,
-        "geometry": "ISLANDS",
-        "terrain": "PROCEDURAL",
-        "biomes": 68,
-        "stronghold_spacing": 108,
-        "stronghold_separation": 27,
-        "stronghold_salt": 1386630162,
-        "portal_biome": 36,
-        "gateway_spacing": 87,
-        "gateway_salt": 1743610621,
-        "initial_time": 74195,
-        "time_rate": 2.8656316,
-        "paused_time": true
-      },
-      "native_nbt_save_roundtrip_exact": true,
-      "json_semantic_roundtrip_stable": true,
-      "loot_table": "govnoshevanie2:nexus/ksgn/loot/0",
-      "loot_seed": 4832759311502817106,
-      "rolls_until_first_relic": 1,
-      "drop_index": 7,
-      "carrier": "minecraft:enchanted_book",
-      "quality": 0.344812583905736,
-      "utility": 0.6574354322110186,
-      "count": 1,
-      "max_stack_size": 64,
-      "item_stack": {
-        "id": "minecraft:enchanted_book",
-        "count": 1,
-        "components": {
-          "minecraft:stored_enchantments": {
-            "govnoshevanie2:nexus/ksgn/enchantment/2": 1
-          },
-          "govnoshevanie2:nexus_ability": {
-            "trigger": "tick_moving",
-            "conditions": {
-              "chance": 0.9170168890957495
-            },
-            "effects": [
-              {
-                "position": {
-                  "mode": "self_feet",
-                  "range": 12.0
-                },
-                "target": {
-                  "mode": "nearest",
-                  "filter": "animal"
-                },
-                "action": {
-                  "kind": "love",
-                  "parameters": {
-                    "power": 0.0,
-                    "duration": 200,
-                    "radius": 1.5976382332284453
-                  }
-                }
-              }
-            ],
-            "cooldown": 5
-          },
-          "minecraft:lore": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_ability.event.tick_moving"
-                },
-                "0.250",
-                "91.7"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_effect",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_ability.effect.love"
-                },
-                "0.00",
-                "10.0"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_artifact.mark",
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_artifact.quality",
-              "with": [
-                "0.345"
-              ],
-              "color": "aqua",
-              "italic": false
-            }
-          ],
-          "minecraft:custom_data": {
-            "gv2_nexus_artifact": {
-              "quality": 0.344812583905736,
-              "version": 2,
-              "ability_power_scale": 0.0,
-              "sampled_budget": 0.06454932976232448,
-              "appraisal_floor": 0.344812583905736
-            }
-          }
-        }
-      },
-      "display_name": {
-        "translate": "item.minecraft.enchanted_book"
-      },
-      "lore_components": [
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.event.tick_moving"
-            },
-            "0.250",
-            "91.7"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_effect",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.effect.love"
-            },
-            "0.00",
-            "10.0"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_artifact.mark",
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_artifact.quality",
-          "with": [
-            "0.345"
-          ],
-          "color": "aqua",
-          "italic": false
-        }
-      ],
-      "typed_ability": {
-        "trigger": "tick_moving",
-        "conditions": {
-          "chance": 0.9170168890957495
-        },
-        "effects": [
-          {
-            "position": {
-              "mode": "self_feet",
-              "range": 12.0
-            },
-            "target": {
-              "mode": "nearest",
-              "filter": "animal"
-            },
-            "action": {
-              "kind": "love",
-              "parameters": {
-                "power": 0.0,
-                "duration": 200,
-                "radius": 1.5976382332284453
-              }
-            }
-          }
-        ],
-        "cooldown": 5
-      },
-      "active_action_catalog": [],
-      "enchantments": [
-        {
-          "id": "govnoshevanie2:nexus/ksgn/enchantment/2",
-          "level": 1,
-          "stored": true
-        }
-      ],
-      "generated_definitions": [
-        {
-          "registry": "minecraft:enchantment",
-          "id": "govnoshevanie2:nexus/ksgn/enchantment/2",
-          "value": {
-            "description": {
-              "translate": "enchantment.govnoshevanie2.nexus_generated.name",
-              "with": [
-                {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.8"
-                },
-                {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.6"
-                }
-              ]
-            },
-            "supported_items": "#minecraft:enchantable/bow",
-            "slots": [
-              "hand"
-            ],
-            "weight": 4,
-            "max_level": 4,
-            "min_cost": {
-              "base": 16,
-              "per_level_above_first": 7
-            },
-            "max_cost": {
-              "base": 44,
-              "per_level_above_first": 7
-            },
-            "anvil_cost": 7,
-            "effects": {
               "minecraft:damage": [
                 {
                   "effect": {
@@ -2310,13 +2335,14 @@
                       {
                         "type": "minecraft:add",
                         "value": {
-                          "type": "minecraft:exponent",
-                          "base": {
+                          "type": "minecraft:clamped",
+                          "value": {
                             "type": "minecraft:linear",
-                            "base": 0.86307608864822,
-                            "per_level_above_first": 0.507838810670669
+                            "base": 0.5920391559781155,
+                            "per_level_above_first": 0.39694503197881714
                           },
-                          "power": 2
+                          "min": 0,
+                          "max": 3.4028235e+38
                         }
                       },
                       {
@@ -2330,36 +2356,23 @@
                     ]
                   }
                 }
-              ],
-              "minecraft:projectile_spawned": [
-                {
-                  "effect": {
-                    "type": "minecraft:apply_impulse",
-                    "coordinate_scale": [
-                      1,
-                      1,
-                      1
-                    ],
-                    "direction": [
-                      0,
-                      0,
-                      1
-                    ],
-                    "magnitude": {
-                      "type": "minecraft:linear",
-                      "base": 0.18689909432969676,
-                      "per_level_above_first": 0.12745158355058503
-                    }
-                  }
-                }
               ]
-            }
+            },
+            "exclusive_set": [
+              "minecraft:loyalty",
+              "minecraft:riptide",
+              "govnoshevanie2:nexus/ksgh/enchantment/3",
+              "govnoshevanie2:nexus/ksgi/enchantment/0",
+              "govnoshevanie2:nexus/ksgj/enchantment/7",
+              "govnoshevanie2:nexus/ksgl/enchantment/2",
+              "govnoshevanie2:nexus/ksgl/enchantment/6"
+            ]
           },
-          "inherit_tags_from": "minecraft:power",
-          "artifact_quality": 0.24461104997398242,
-          "artifact_utility": 0.4824354322137284,
-          "artifact_category": "bow",
-          "artifact_profile": "power",
+          "inherit_tags_from": "minecraft:loyalty",
+          "artifact_quality": 0.6297641835587511,
+          "artifact_utility": 1.7554102784442556,
+          "artifact_category": "trident",
+          "artifact_profile": "loyalty",
           "artifact_generator": 3
         }
       ]
@@ -2369,111 +2382,93 @@
       "profile": {
         "version": 2,
         "id": 970008,
-        "seed": -3650377709549618069,
+        "seed": 2619262689713244613,
         "root": 970008,
         "depth": 7,
-        "min_y": -64,
-        "height": 384,
-        "sea_level": 235,
-        "geometry": "OPEN",
+        "min_y": -880,
+        "height": 416,
+        "sea_level": -556,
+        "geometry": "ISLANDS",
         "terrain": "PROCEDURAL",
-        "biomes": 83,
-        "stronghold_spacing": 106,
-        "stronghold_separation": 26,
-        "stronghold_salt": 154092533,
-        "portal_biome": 0,
-        "gateway_spacing": 58,
-        "gateway_salt": 1121809493,
-        "initial_time": 96798,
-        "time_rate": 1.0,
+        "biomes": 40,
+        "stronghold_spacing": 87,
+        "stronghold_separation": 21,
+        "stronghold_salt": 1005111872,
+        "portal_biome": 22,
+        "gateway_spacing": 62,
+        "gateway_salt": 293186312,
+        "initial_time": 111553,
+        "time_rate": 0.25296155,
         "paused_time": false
       },
       "native_nbt_save_roundtrip_exact": true,
       "json_semantic_roundtrip_stable": true,
-      "loot_table": "govnoshevanie2:nexus/ksgo/loot/0",
-      "loot_seed": -6865218174558805851,
+      "loot_table": "govnoshevanie2:nexus/ksgo/loot/3",
+      "loot_seed": -1801591628996373108,
       "rolls_until_first_relic": 1,
-      "drop_index": 14,
-      "carrier": "minecraft:trident",
-      "quality": 1.9362257970395527,
-      "utility": 7.5028402585902665,
+      "drop_index": 4,
+      "carrier": "minecraft:crossbow",
+      "quality": 1.593188426194495,
+      "utility": 5.507730805897053,
       "count": 1,
       "max_stack_size": 64,
       "item_stack": {
-        "id": "minecraft:trident",
+        "id": "minecraft:crossbow",
         "count": 1,
         "components": {
           "minecraft:enchantments": {
-            "govnoshevanie2:nexus/ksgo/enchantment/4": 2
+            "govnoshevanie2:nexus/ksgo/enchantment/2": 3
           },
           "minecraft:attribute_modifiers": [
             {
-              "type": "minecraft:attack_damage",
-              "id": "minecraft:base_attack_damage",
-              "amount": 8.0,
+              "type": "minecraft:safe_fall_distance",
+              "id": "govnoshevanie2:artifact/2e4pew68i07ss",
+              "amount": 0.10000000000000009,
               "operation": "add_value",
-              "slot": "mainhand"
-            },
-            {
-              "type": "minecraft:attack_speed",
-              "id": "minecraft:base_attack_speed",
-              "amount": -2.9000000953674316,
-              "operation": "add_value",
-              "slot": "mainhand"
-            },
-            {
-              "type": "minecraft:jump_strength",
-              "id": "govnoshevanie2:artifact/hglx3cw5mxqu",
-              "amount": 0.030000000000000006,
-              "operation": "add_multiplied_base",
               "slot": "mainhand"
             }
           ],
-          "minecraft:tool": {
-            "rules": [],
-            "default_mining_speed": 6.190844,
-            "damage_per_block": 2,
-            "can_destroy_blocks_in_creative": false
+          "minecraft:use_cooldown": {
+            "seconds": 0.09777496
           },
           "govnoshevanie2:nexus_ability": {
-            "trigger": "sneak_start",
+            "trigger": "tick_rain",
             "conditions": {
-              "chance": 0.7745428745125127
+              "chance": 0.6816317472079547
             },
             "effects": [
               {
                 "position": {
-                  "mode": "aim",
-                  "y": -0.28265273397046004,
-                  "z": 0.010698706808094757,
-                  "range": 30.578738990864576
+                  "mode": "above",
+                  "x": 0.23017768466729344,
+                  "z": -0.16635456859414177,
+                  "range": 12.0
                 },
                 "target": {
-                  "mode": "block",
-                  "filter": "any"
+                  "mode": "farthest",
+                  "filter": "leashable"
                 },
                 "action": {
-                  "kind": "transmute_block",
-                  "registry": "minecraft:dark_oak_planks",
+                  "kind": "stop_motion",
                   "parameters": {
-                    "power": 30.26423677155721,
-                    "duration": 99,
-                    "radius": 5.291923597070807
+                    "power": 2.514690615425187,
+                    "duration": 18,
+                    "radius": 1.7471149275431588
                   }
                 }
               }
             ],
-            "cooldown": 13
+            "cooldown": 3
           },
           "minecraft:lore": [
             {
               "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
               "with": [
                 {
-                  "translate": "item.govnoshevanie2.nexus_ability.event.sneak_start"
+                  "translate": "item.govnoshevanie2.nexus_ability.event.tick_rain"
                 },
-                "0.650",
-                "77.5"
+                "0.150",
+                "68.2"
               ],
               "color": "aqua",
               "italic": false
@@ -2482,7 +2477,7 @@
               "translate": "item.govnoshevanie2.nexus_ability.short_label",
               "with": [
                 {
-                  "translate": "item.govnoshevanie2.nexus_ability.effect.transmute_block"
+                  "translate": "item.govnoshevanie2.nexus_ability.effect.stop_motion"
                 }
               ],
               "color": "aqua",
@@ -2496,7 +2491,7 @@
             {
               "translate": "item.govnoshevanie2.nexus_artifact.quality",
               "with": [
-                "1.936"
+                "1.593"
               ],
               "color": "aqua",
               "italic": false
@@ -2504,27 +2499,27 @@
           ],
           "minecraft:custom_data": {
             "gv2_nexus_artifact": {
-              "quality": 1.9362257970395527,
+              "quality": 1.593188426194495,
               "version": 2,
               "ability_power_scale": 1.0,
-              "sampled_budget": 2.834657280646735,
+              "sampled_budget": 1.6231153364565043,
               "appraisal_floor": 0.0
             }
           }
         }
       },
       "display_name": {
-        "translate": "item.minecraft.trident"
+        "translate": "item.minecraft.crossbow"
       },
       "lore_components": [
         {
           "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
           "with": [
             {
-              "translate": "item.govnoshevanie2.nexus_ability.event.sneak_start"
+              "translate": "item.govnoshevanie2.nexus_ability.event.tick_rain"
             },
-            "0.650",
-            "77.5"
+            "0.150",
+            "68.2"
           ],
           "color": "aqua",
           "italic": false
@@ -2533,7 +2528,7 @@
           "translate": "item.govnoshevanie2.nexus_ability.short_label",
           "with": [
             {
-              "translate": "item.govnoshevanie2.nexus_ability.effect.transmute_block"
+              "translate": "item.govnoshevanie2.nexus_ability.effect.stop_motion"
             }
           ],
           "color": "aqua",
@@ -2547,115 +2542,130 @@
         {
           "translate": "item.govnoshevanie2.nexus_artifact.quality",
           "with": [
-            "1.936"
+            "1.593"
           ],
           "color": "aqua",
           "italic": false
         }
       ],
       "typed_ability": {
-        "trigger": "sneak_start",
+        "trigger": "tick_rain",
         "conditions": {
-          "chance": 0.7745428745125127
+          "chance": 0.6816317472079547
         },
         "effects": [
           {
             "position": {
-              "mode": "aim",
-              "y": -0.28265273397046004,
-              "z": 0.010698706808094757,
-              "range": 30.578738990864576
+              "mode": "above",
+              "x": 0.23017768466729344,
+              "z": -0.16635456859414177,
+              "range": 12.0
             },
             "target": {
-              "mode": "block",
-              "filter": "any"
+              "mode": "farthest",
+              "filter": "leashable"
             },
             "action": {
-              "kind": "transmute_block",
-              "registry": "minecraft:dark_oak_planks",
+              "kind": "stop_motion",
               "parameters": {
-                "power": 30.26423677155721,
-                "duration": 99,
-                "radius": 5.291923597070807
+                "power": 2.514690615425187,
+                "duration": 18,
+                "radius": 1.7471149275431588
               }
             }
           }
         ],
-        "cooldown": 13
+        "cooldown": 3
       },
       "active_action_catalog": [],
       "enchantments": [
         {
-          "id": "govnoshevanie2:nexus/ksgo/enchantment/4",
-          "level": 2,
+          "id": "govnoshevanie2:nexus/ksgo/enchantment/2",
+          "level": 3,
           "stored": false
         }
       ],
       "generated_definitions": [
         {
           "registry": "minecraft:enchantment",
-          "id": "govnoshevanie2:nexus/ksgo/enchantment/4",
+          "id": "govnoshevanie2:nexus/ksgo/enchantment/2",
           "value": {
             "description": {
               "translate": "enchantment.govnoshevanie2.nexus_generated.name",
               "with": [
                 {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.7"
+                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.14"
                 },
                 {
                   "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.5"
                 }
               ]
             },
-            "supported_items": "#minecraft:enchantable/trident",
+            "supported_items": "#minecraft:enchantable/crossbow",
             "slots": [
               "hand"
             ],
-            "weight": 8,
-            "max_level": 2,
+            "weight": 3,
+            "max_level": 3,
             "min_cost": {
-              "base": 3,
-              "per_level_above_first": 16
+              "base": 25,
+              "per_level_above_first": 9
             },
             "max_cost": {
-              "base": 25,
-              "per_level_above_first": 16
+              "base": 52,
+              "per_level_above_first": 9
             },
-            "anvil_cost": 7,
+            "anvil_cost": 3,
             "effects": {
-              "minecraft:trident_spin_attack_strength": {
-                "type": "minecraft:add",
-                "value": {
-                  "type": "minecraft:exponent",
-                  "base": {
-                    "type": "minecraft:linear",
-                    "base": 1.3210442819003299,
-                    "per_level_above_first": 0.7796293582827822
-                  },
-                  "power": 2
+              "minecraft:damage": [
+                {
+                  "effect": {
+                    "type": "minecraft:add",
+                    "value": {
+                      "type": "minecraft:fraction",
+                      "numerator": {
+                        "type": "minecraft:linear",
+                        "base": 1.8232066252001857,
+                        "per_level_above_first": 1.7160621910313152
+                      },
+                      "denominator": 2
+                    }
+                  }
+                },
+                {
+                  "effect": {
+                    "type": "minecraft:all_of",
+                    "effects": [
+                      {
+                        "type": "minecraft:add",
+                        "value": {
+                          "type": "minecraft:fraction",
+                          "numerator": {
+                            "type": "minecraft:levels_squared",
+                            "added": 0
+                          },
+                          "denominator": 0.9770796539294622
+                        }
+                      },
+                      {
+                        "type": "minecraft:multiply",
+                        "factor": {
+                          "type": "minecraft:linear",
+                          "base": 1.05,
+                          "per_level_above_first": 0.05
+                        }
+                      }
+                    ]
+                  }
                 }
-              }
-            },
-            "exclusive_set": [
-              "minecraft:channeling",
-              "minecraft:loyalty",
-              "minecraft:riptide",
-              "govnoshevanie2:nexus/ksgh/enchantment/4",
-              "govnoshevanie2:nexus/ksgi/enchantment/7",
-              "govnoshevanie2:nexus/ksgj/enchantment/0",
-              "govnoshevanie2:nexus/ksgk/enchantment/0",
-              "govnoshevanie2:nexus/ksgk/enchantment/3",
-              "govnoshevanie2:nexus/ksgk/enchantment/4",
-              "govnoshevanie2:nexus/ksgk/enchantment/5",
-              "govnoshevanie2:nexus/ksgk/enchantment/7",
-              "govnoshevanie2:nexus/ksgm/enchantment/8"
-            ]
+              ]
+            }
           },
-          "inherit_tags_from": "minecraft:riptide",
-          "artifact_quality": 0.3897737333356242,
-          "artifact_utility": 0.872578997370779,
-          "artifact_category": "trident",
-          "artifact_profile": "riptide",
+          "inherit_tags_from": "minecraft:piercing",
+          "artifact_quality": 0.2951106777679624,
+          "artifact_utility": 0.6079535976601615,
+          "artifact_category": "crossbow",
+          "artifact_profile": "piercing",
           "artifact_generator": 3
         }
       ]
@@ -2665,119 +2675,113 @@
       "profile": {
         "version": 2,
         "id": 970009,
-        "seed": 3445534178369241762,
+        "seed": -5982403178027253212,
         "root": 970009,
         "depth": 8,
-        "min_y": -64,
+        "min_y": -1328,
         "height": 384,
-        "sea_level": 235,
-        "geometry": "OPEN",
+        "sea_level": -1029,
+        "geometry": "CAVERN",
         "terrain": "PROCEDURAL",
-        "biomes": 5,
-        "stronghold_spacing": 84,
-        "stronghold_separation": 21,
-        "stronghold_salt": 1192255461,
-        "portal_biome": 4,
-        "gateway_spacing": 90,
-        "gateway_salt": 786831423,
-        "initial_time": 69444,
-        "time_rate": 1.0,
+        "biomes": 29,
+        "stronghold_spacing": 45,
+        "stronghold_separation": 11,
+        "stronghold_salt": 709570652,
+        "portal_biome": 23,
+        "gateway_spacing": 93,
+        "gateway_salt": 39172562,
+        "initial_time": 186230,
+        "time_rate": 0.417314,
         "paused_time": false
       },
       "native_nbt_save_roundtrip_exact": true,
       "json_semantic_roundtrip_stable": true,
-      "loot_table": "govnoshevanie2:nexus/ksgp/loot/0",
-      "loot_seed": -8711276744908609808,
+      "loot_table": "govnoshevanie2:nexus/ksgp/loot/2",
+      "loot_seed": -3814479066281817327,
       "rolls_until_first_relic": 1,
-      "drop_index": 5,
-      "carrier": "minecraft:enchanted_book",
-      "quality": 4.682079955243453,
-      "utility": 119.92559766022731,
+      "drop_index": 13,
+      "carrier": "minecraft:amethyst_shard",
+      "quality": 1.7451359386982377,
+      "utility": 6.2381812166636035,
       "count": 1,
       "max_stack_size": 64,
       "item_stack": {
-        "id": "minecraft:enchanted_book",
+        "id": "minecraft:amethyst_shard",
         "count": 1,
         "components": {
-          "minecraft:stored_enchantments": {
-            "govnoshevanie2:nexus/ksgp/enchantment/9": 5
-          },
-          "minecraft:attribute_modifiers": [
-            {
-              "type": "minecraft:knockback_resistance",
-              "id": "govnoshevanie2:artifact/2c7kq6y0wr1dk",
-              "amount": 1.0,
-              "operation": "add_value",
-              "slot": "mainhand"
-            }
-          ],
-          "govnoshevanie2:nexus_ability": {
-            "trigger": "use_block",
-            "conditions": {
-              "chance": 0.8859453164198949,
-              "max_health": 0.7145312071232701
+          "minecraft:custom_data": {
+            "gv2_nexus_artifact": {
+              "version": 2,
+              "sampled_budget": 1.4540337528497709,
+              "ability_power_scale": 0.0,
+              "appraisal_floor": 1.7451359386982377,
+              "quality": 1.7451359386982377,
+              "base_utility": 1.5913602113723755,
+              "action_scale": 1.7213832780505691
             },
-            "effects": [
-              {
-                "position": {
-                  "mode": "aim",
-                  "range": 12.0
-                },
-                "target": {
-                  "mode": "point",
-                  "filter": "any"
-                },
-                "action": {
-                  "kind": "active_action",
-                  "registry": "govnoshevanie2:active/execution_cone",
-                  "parameters": {
-                    "power": 26.406899623813167,
-                    "duration": 200,
-                    "radius": 6.0
-                  }
-                }
-              }
-            ],
-            "cooldown": 2
+            "gv2_nexus_item_action": {
+              "trigger": "use",
+              "program": "govnoshevanie2:nexus/ksgp/program/item_action/2",
+              "id": "govnoshevanie2:nexus/ksgp/item_action/2"
+            }
+          },
+          "minecraft:use_cooldown": {
+            "seconds": 5.9,
+            "cooldown_group": "govnoshevanie2:nexus/ksgp/item_action/2"
           },
           "minecraft:lore": [
+            {
+              "translate": "item.govnoshevanie2.nexus_action.use",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_action.cooldown",
+              "with": [
+                5.9
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_action.effect.blink",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_action.effect.frostpath",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_action.effect.rings",
+              "color": "aqua",
+              "italic": false
+            },
             {
               "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
               "with": [
                 {
-                  "translate": "item.govnoshevanie2.nexus_ability.event.use_block"
+                  "translate": "item.govnoshevanie2.nexus_ability.event.tick_mounted"
                 },
-                "0.100",
-                "88.6"
+                "0.200",
+                "99.6"
               ],
               "color": "aqua",
               "italic": false
             },
             {
-              "translate": "item.govnoshevanie2.nexus_ability.short_condition",
+              "translate": "item.govnoshevanie2.nexus_ability.short_label",
               "with": [
                 {
-                  "translate": "item.govnoshevanie2.nexus_ability.flag.any"
-                },
-                "0.00",
-                "71.5"
+                  "translate": "item.govnoshevanie2.nexus_ability.short_clear",
+                  "with": [
+                    {
+                      "translate": "effect.minecraft.instant_damage"
+                    }
+                  ]
+                }
               ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_value",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_active.execution_cone.name"
-                },
-                "26.4"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_active.execution_cone.description",
               "color": "aqua",
               "italic": false
             },
@@ -2789,64 +2793,107 @@
             {
               "translate": "item.govnoshevanie2.nexus_artifact.quality",
               "with": [
-                "4.682"
+                "1.745"
               ],
               "color": "aqua",
               "italic": false
             }
           ],
-          "minecraft:custom_data": {
-            "gv2_nexus_artifact": {
-              "quality": 4.682079955243453,
-              "version": 2,
-              "ability_power_scale": 0.08269762992858887,
-              "sampled_budget": 4.682080726894993,
-              "appraisal_floor": 2.737937087424739
+          "minecraft:attribute_modifiers": [
+            {
+              "type": "minecraft:attack_damage",
+              "id": "govnoshevanie2:artifact/a0c3hsdpvdnm",
+              "amount": 0.5,
+              "operation": "add_value",
+              "slot": "mainhand"
             }
+          ],
+          "govnoshevanie2:nexus_ability": {
+            "trigger": "tick_mounted",
+            "conditions": {
+              "chance": 0.99587519959399
+            },
+            "effects": [
+              {
+                "position": {
+                  "mode": "velocity",
+                  "range": 12.0
+                },
+                "target": {
+                  "mode": "self",
+                  "filter": "player"
+                },
+                "action": {
+                  "kind": "clear_effect",
+                  "registry": "minecraft:instant_damage",
+                  "parameters": {
+                    "power": 0.0,
+                    "duration": 14,
+                    "radius": 1.3651767825583092
+                  }
+                }
+              }
+            ],
+            "cooldown": 4
           }
         }
       },
       "display_name": {
-        "translate": "item.minecraft.enchanted_book"
+        "translate": "item.minecraft.amethyst_shard"
       },
       "lore_components": [
+        {
+          "translate": "item.govnoshevanie2.nexus_action.use",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_action.cooldown",
+          "with": [
+            5.9
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_action.effect.blink",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_action.effect.frostpath",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_action.effect.rings",
+          "color": "aqua",
+          "italic": false
+        },
         {
           "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
           "with": [
             {
-              "translate": "item.govnoshevanie2.nexus_ability.event.use_block"
+              "translate": "item.govnoshevanie2.nexus_ability.event.tick_mounted"
             },
-            "0.100",
-            "88.6"
+            "0.200",
+            "99.6"
           ],
           "color": "aqua",
           "italic": false
         },
         {
-          "translate": "item.govnoshevanie2.nexus_ability.short_condition",
+          "translate": "item.govnoshevanie2.nexus_ability.short_label",
           "with": [
             {
-              "translate": "item.govnoshevanie2.nexus_ability.flag.any"
-            },
-            "0.00",
-            "71.5"
+              "translate": "item.govnoshevanie2.nexus_ability.short_clear",
+              "with": [
+                {
+                  "translate": "effect.minecraft.instant_damage"
+                }
+              ]
+            }
           ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_value",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_active.execution_cone.name"
-            },
-            "26.4"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_active.execution_cone.description",
           "color": "aqua",
           "italic": false
         },
@@ -2858,22 +2905,277 @@
         {
           "translate": "item.govnoshevanie2.nexus_artifact.quality",
           "with": [
-            "4.682"
+            "1.745"
           ],
           "color": "aqua",
           "italic": false
         }
       ],
       "typed_ability": {
-        "trigger": "use_block",
+        "trigger": "tick_mounted",
         "conditions": {
-          "chance": 0.8859453164198949,
-          "max_health": 0.7145312071232701
+          "chance": 0.99587519959399
         },
         "effects": [
           {
             "position": {
-              "mode": "aim",
+              "mode": "velocity",
+              "range": 12.0
+            },
+            "target": {
+              "mode": "self",
+              "filter": "player"
+            },
+            "action": {
+              "kind": "clear_effect",
+              "registry": "minecraft:instant_damage",
+              "parameters": {
+                "power": 0.0,
+                "duration": 14,
+                "radius": 1.3651767825583092
+              }
+            }
+          }
+        ],
+        "cooldown": 4
+      },
+      "active_action_catalog": [],
+      "enchantments": [],
+      "generated_definitions": [
+        {
+          "registry": "govnoshevanie2:nexus_item_action",
+          "id": "govnoshevanie2:nexus/ksgp/item_action/2",
+          "value": {
+            "program": "govnoshevanie2:nexus/ksgp/program/item_action/2",
+            "trigger": "use",
+            "cooldown_ticks": 118
+          }
+        },
+        {
+          "registry": "govnoshevanie2:enchantment_program",
+          "id": "govnoshevanie2:nexus/ksgp/program/item_action/2",
+          "value": {
+            "chance": 1,
+            "operations": [
+              {
+                "kind": "blink",
+                "power": 8.73088129860464,
+                "duration": 92
+              },
+              {
+                "kind": "frostpath",
+                "power": 2.5199025183642876,
+                "duration": 113
+              },
+              {
+                "kind": "rings",
+                "power": 1.2431745866234625,
+                "duration": 40
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "depth": 10,
+      "profile": {
+        "version": 2,
+        "id": 970010,
+        "seed": 98271272614304989,
+        "root": 970010,
+        "depth": 9,
+        "min_y": -64,
+        "height": 384,
+        "sea_level": 235,
+        "geometry": "OPEN",
+        "terrain": "PROCEDURAL",
+        "biomes": 13,
+        "stronghold_spacing": 64,
+        "stronghold_separation": 16,
+        "stronghold_salt": 398108208,
+        "portal_biome": 4,
+        "gateway_spacing": 78,
+        "gateway_salt": 2079148525,
+        "initial_time": 137161,
+        "time_rate": 1.0,
+        "paused_time": false
+      },
+      "native_nbt_save_roundtrip_exact": true,
+      "json_semantic_roundtrip_stable": true,
+      "loot_table": "govnoshevanie2:nexus/ksgq/loot/4",
+      "loot_seed": 6106630355286372,
+      "rolls_until_first_relic": 1,
+      "drop_index": 3,
+      "carrier": "govnoshevanie2:shoe_covers",
+      "quality": 0.3545190504637961,
+      "utility": 0.7316819368888269,
+      "count": 1,
+      "max_stack_size": 64,
+      "item_stack": {
+        "id": "govnoshevanie2:shoe_covers",
+        "count": 1,
+        "components": {
+          "minecraft:enchantments": {
+            "govnoshevanie2:nexus/ksgq/enchantment/15": 2
+          },
+          "minecraft:use_cooldown": {
+            "seconds": 0.050412767
+          },
+          "govnoshevanie2:nexus_ability": {
+            "trigger": "tick_mounted",
+            "conditions": {
+              "chance": 0.9367880175006518
+            },
+            "effects": [
+              {
+                "position": {
+                  "mode": "above",
+                  "x": -0.15257259282883523,
+                  "y": 0.5239553726803439,
+                  "z": 0.2277772808904282,
+                  "range": 12.0
+                },
+                "target": {
+                  "mode": "point",
+                  "filter": "any"
+                },
+                "action": {
+                  "kind": "rain",
+                  "parameters": {
+                    "power": 0.0,
+                    "duration": 23,
+                    "radius": 1.5689097477003686
+                  }
+                }
+              }
+            ],
+            "cooldown": 27
+          },
+          "minecraft:lore": [
+            {
+              "translate": "item.govnoshevanie2.shoe_covers.description",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.shoe_covers.description.2",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
+              "with": [
+                {
+                  "translate": "item.govnoshevanie2.nexus_ability.event.tick_mounted"
+                },
+                "1.35",
+                "93.7"
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.short_effect",
+              "with": [
+                {
+                  "translate": "item.govnoshevanie2.nexus_ability.effect.rain"
+                },
+                "0.00",
+                "1.15"
+              ],
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_artifact.mark",
+              "color": "aqua",
+              "italic": false
+            },
+            {
+              "translate": "item.govnoshevanie2.nexus_artifact.quality",
+              "with": [
+                "0.355"
+              ],
+              "color": "aqua",
+              "italic": false
+            }
+          ],
+          "minecraft:custom_data": {
+            "gv2_nexus_artifact": {
+              "quality": 0.3545190504637961,
+              "version": 2,
+              "ability_power_scale": 0.0,
+              "sampled_budget": 0.06304428797055195,
+              "appraisal_floor": 0.3545190504637961
+            }
+          }
+        }
+      },
+      "display_name": {
+        "translate": "item.govnoshevanie2.shoe_covers"
+      },
+      "lore_components": [
+        {
+          "translate": "item.govnoshevanie2.shoe_covers.description",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.shoe_covers.description.2",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.event.tick_mounted"
+            },
+            "1.35",
+            "93.7"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_ability.short_effect",
+          "with": [
+            {
+              "translate": "item.govnoshevanie2.nexus_ability.effect.rain"
+            },
+            "0.00",
+            "1.15"
+          ],
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_artifact.mark",
+          "color": "aqua",
+          "italic": false
+        },
+        {
+          "translate": "item.govnoshevanie2.nexus_artifact.quality",
+          "with": [
+            "0.355"
+          ],
+          "color": "aqua",
+          "italic": false
+        }
+      ],
+      "typed_ability": {
+        "trigger": "tick_mounted",
+        "conditions": {
+          "chance": 0.9367880175006518
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "above",
+              "x": -0.15257259282883523,
+              "y": 0.5239553726803439,
+              "z": 0.2277772808904282,
               "range": 12.0
             },
             "target": {
@@ -2881,68 +3183,58 @@
               "filter": "any"
             },
             "action": {
-              "kind": "active_action",
-              "registry": "govnoshevanie2:active/execution_cone",
+              "kind": "rain",
               "parameters": {
-                "power": 26.406899623813167,
-                "duration": 200,
-                "radius": 6.0
+                "power": 0.0,
+                "duration": 23,
+                "radius": 1.5689097477003686
               }
             }
           }
         ],
-        "cooldown": 2
+        "cooldown": 27
       },
-      "active_action_catalog": [
-        {
-          "id": "govnoshevanie2:active/execution_cone",
-          "payload": "EXECUTION",
-          "delivery": "CONE",
-          "beneficial": false,
-          "name_key": "item.govnoshevanie2.nexus_active.execution_cone.name",
-          "description_key": "item.govnoshevanie2.nexus_active.execution_cone.description"
-        }
-      ],
+      "active_action_catalog": [],
       "enchantments": [
         {
-          "id": "govnoshevanie2:nexus/ksgp/enchantment/9",
-          "level": 5,
-          "stored": true
+          "id": "govnoshevanie2:nexus/ksgq/enchantment/15",
+          "level": 2,
+          "stored": false
         }
       ],
       "generated_definitions": [
         {
           "registry": "minecraft:enchantment",
-          "id": "govnoshevanie2:nexus/ksgp/enchantment/9",
+          "id": "govnoshevanie2:nexus/ksgq/enchantment/15",
           "value": {
             "description": {
               "translate": "enchantment.govnoshevanie2.nexus_generated.name",
               "with": [
                 {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.13"
+                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.15"
                 },
                 {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.13"
+                  "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.1"
                 }
               ]
             },
-            "supported_items": "#minecraft:enchantable/bow",
+            "supported_items": "#minecraft:enchantable/foot_armor",
             "slots": [
-              "hand"
+              "feet"
             ],
             "weight": 5,
-            "max_level": 5,
+            "max_level": 4,
             "min_cost": {
-              "base": 6,
-              "per_level_above_first": 5
+              "base": 14,
+              "per_level_above_first": 10
             },
             "max_cost": {
-              "base": 29,
-              "per_level_above_first": 5
+              "base": 35,
+              "per_level_above_first": 10
             },
-            "anvil_cost": 8,
+            "anvil_cost": 7,
             "effects": {
-              "minecraft:damage": [
+              "minecraft:damage_protection": [
                 {
                   "effect": {
                     "type": "minecraft:all_of",
@@ -2953,8 +3245,8 @@
                           "type": "minecraft:fraction",
                           "numerator": {
                             "type": "minecraft:linear",
-                            "base": 3.1287225775241128,
-                            "per_level_above_first": 2.6180404986062427
+                            "base": 2.7458606579135494,
+                            "per_level_above_first": 2.170929124096316
                           },
                           "denominator": 2
                         }
@@ -2973,301 +3265,16 @@
               ]
             }
           },
-          "inherit_tags_from": "minecraft:power",
-          "artifact_quality": 0.25632340440947293,
-          "artifact_utility": 0.5106448383000397,
-          "artifact_category": "bow",
-          "artifact_profile": "power",
-          "artifact_generator": 3
-        }
-      ]
-    },
-    {
-      "depth": 10,
-      "profile": {
-        "version": 2,
-        "id": 970010,
-        "seed": 71198130679780169,
-        "root": 970010,
-        "depth": 9,
-        "min_y": -64,
-        "height": 384,
-        "sea_level": 235,
-        "geometry": "OPEN",
-        "terrain": "PROCEDURAL",
-        "biomes": 4,
-        "stronghold_spacing": 103,
-        "stronghold_separation": 25,
-        "stronghold_salt": 2011281916,
-        "portal_biome": 3,
-        "gateway_spacing": 67,
-        "gateway_salt": 435630854,
-        "initial_time": 38149,
-        "time_rate": 1.0,
-        "paused_time": false
-      },
-      "native_nbt_save_roundtrip_exact": true,
-      "json_semantic_roundtrip_stable": true,
-      "loot_table": "govnoshevanie2:nexus/ksgq/loot/1",
-      "loot_seed": -218146147382735428,
-      "rolls_until_first_relic": 1,
-      "drop_index": 2,
-      "carrier": "minecraft:trident",
-      "quality": 2.66451410215035,
-      "utility": 15.314830053436788,
-      "count": 1,
-      "max_stack_size": 64,
-      "item_stack": {
-        "id": "minecraft:trident",
-        "count": 1,
-        "components": {
-          "minecraft:enchantments": {
-            "govnoshevanie2:nexus/ksgq/enchantment/0": 1
-          },
-          "minecraft:max_damage": 984,
-          "govnoshevanie2:nexus_ability": {
-            "trigger": "hurt_armor_bypass",
-            "conditions": {
-              "chance": 0.9832766858962572
-            },
-            "effects": [
-              {
-                "position": {
-                  "mode": "target",
-                  "range": 12.0
-                },
-                "target": {
-                  "mode": "point",
-                  "filter": "any"
-                },
-                "action": {
-                  "kind": "explosion",
-                  "parameters": {
-                    "power": 2.6833068770347466,
-                    "duration": 21,
-                    "radius": 4.821368201104566
-                  }
-                }
-              }
-            ],
-            "cooldown": 10
-          },
-          "minecraft:lore": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_ability.event.hurt_armor_bypass"
-                },
-                "0.500",
-                "98.3"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.short_value",
-              "with": [
-                {
-                  "translate": "item.govnoshevanie2.nexus_ability.effect.explosion"
-                },
-                "2.68"
-              ],
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_artifact.mark",
-              "color": "aqua",
-              "italic": false
-            },
-            {
-              "translate": "item.govnoshevanie2.nexus_artifact.quality",
-              "with": [
-                "2.665"
-              ],
-              "color": "aqua",
-              "italic": false
-            }
-          ],
-          "minecraft:custom_data": {
-            "gv2_nexus_artifact": {
-              "quality": 2.66451410215035,
-              "version": 2,
-              "ability_power_scale": 0.19095855951309204,
-              "sampled_budget": 2.664514115649072,
-              "appraisal_floor": 1.2271841443208429
-            }
-          }
-        }
-      },
-      "display_name": {
-        "translate": "item.minecraft.trident"
-      },
-      "lore_components": [
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_trigger",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.event.hurt_armor_bypass"
-            },
-            "0.500",
-            "98.3"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_ability.short_value",
-          "with": [
-            {
-              "translate": "item.govnoshevanie2.nexus_ability.effect.explosion"
-            },
-            "2.68"
-          ],
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_artifact.mark",
-          "color": "aqua",
-          "italic": false
-        },
-        {
-          "translate": "item.govnoshevanie2.nexus_artifact.quality",
-          "with": [
-            "2.665"
-          ],
-          "color": "aqua",
-          "italic": false
-        }
-      ],
-      "typed_ability": {
-        "trigger": "hurt_armor_bypass",
-        "conditions": {
-          "chance": 0.9832766858962572
-        },
-        "effects": [
-          {
-            "position": {
-              "mode": "target",
-              "range": 12.0
-            },
-            "target": {
-              "mode": "point",
-              "filter": "any"
-            },
-            "action": {
-              "kind": "explosion",
-              "parameters": {
-                "power": 2.6833068770347466,
-                "duration": 21,
-                "radius": 4.821368201104566
-              }
-            }
-          }
-        ],
-        "cooldown": 10
-      },
-      "active_action_catalog": [],
-      "enchantments": [
-        {
-          "id": "govnoshevanie2:nexus/ksgq/enchantment/0",
-          "level": 1,
-          "stored": false
-        }
-      ],
-      "generated_definitions": [
-        {
-          "registry": "minecraft:enchantment",
-          "id": "govnoshevanie2:nexus/ksgq/enchantment/0",
-          "value": {
-            "description": {
-              "translate": "enchantment.govnoshevanie2.nexus_generated.name",
-              "with": [
-                {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.prefix.12"
-                },
-                {
-                  "translate": "enchantment.govnoshevanie2.nexus_generated.suffix.5"
-                }
-              ]
-            },
-            "supported_items": "#minecraft:enchantable/trident",
-            "slots": [
-              "hand"
-            ],
-            "weight": 6,
-            "max_level": 8,
-            "min_cost": {
-              "base": 13,
-              "per_level_above_first": 15
-            },
-            "max_cost": {
-              "base": 35,
-              "per_level_above_first": 15
-            },
-            "anvil_cost": 4,
-            "effects": {
-              "minecraft:trident_spin_attack_strength": {
-                "type": "minecraft:add",
-                "value": {
-                  "type": "minecraft:linear",
-                  "base": 0.5423446639867323,
-                  "per_level_above_first": 0.5203401694225058
-                }
-              },
-              "minecraft:repair_with_xp": [
-                {
-                  "effect": {
-                    "type": "minecraft:multiply",
-                    "factor": {
-                      "type": "minecraft:linear",
-                      "base": 2.0,
-                      "per_level_above_first": 1.0
-                    }
-                  }
-                },
-                {
-                  "effect": {
-                    "type": "minecraft:multiply",
-                    "factor": {
-                      "type": "minecraft:linear",
-                      "base": 2.0,
-                      "per_level_above_first": 1.0
-                    }
-                  }
-                }
-              ]
-            },
-            "exclusive_set": [
-              "minecraft:channeling",
-              "minecraft:loyalty",
-              "minecraft:riptide",
-              "govnoshevanie2:nexus/ksgh/enchantment/4",
-              "govnoshevanie2:nexus/ksgi/enchantment/7",
-              "govnoshevanie2:nexus/ksgj/enchantment/0",
-              "govnoshevanie2:nexus/ksgk/enchantment/0",
-              "govnoshevanie2:nexus/ksgk/enchantment/3",
-              "govnoshevanie2:nexus/ksgk/enchantment/4",
-              "govnoshevanie2:nexus/ksgk/enchantment/5",
-              "govnoshevanie2:nexus/ksgk/enchantment/7",
-              "govnoshevanie2:nexus/ksgm/enchantment/8",
-              "govnoshevanie2:nexus/ksgo/enchantment/4",
-              "govnoshevanie2:nexus/ksgp/enchantment/1",
-              "govnoshevanie2:nexus/ksgp/enchantment/6"
-            ]
-          },
-          "inherit_tags_from": "minecraft:riptide",
-          "artifact_quality": 0.9021089469556792,
-          "artifact_utility": 3.271172331993366,
-          "artifact_category": "trident",
-          "artifact_profile": "riptide",
+          "inherit_tags_from": "minecraft:feather_falling",
+          "artifact_quality": 0.19123106064304837,
+          "artifact_utility": 0.36039421135115335,
+          "artifact_category": "armor",
+          "artifact_profile": "feather_falling",
           "artifact_generator": 3
         }
       ]
     }
   ],
-  "tested_mod_sha256": "2fdfa3206dadf89672997ddfc1c03f4de7fb8e1bbd76309303d3cccfcb68df63",
+  "tested_mod_sha256": "a08c3264b9b9cc0ad37531b81e42a0256668c50946f1e0d3d6f2c1bafd6b70ab",
   "world_and_ledger_saved": true
 }

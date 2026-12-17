@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "seed_hex": "20261217b",
+  "tested_mod_sha256": "a08c3264b9b9cc0ad37531b81e42a0256668c50946f1e0d3d6f2c1bafd6b70ab",
+  "full_offline_build": "PASS including generationRulesTest",
+  "sampling": "New fixed seed, first marked native chest drop per depth1..10, no carrier/effect/quality filtering",
+  "motion_fix": "Calibration now preserves at least0.5 velocity for push/pull/launch/dash/vortex/look velocity; actual native upward movement verified.",
+  "reports": [
+    {
+      "path": "content-edge-nexus-rewards.json",
+      "checks": 36,
+      "world_and_ledger_saved": true
+    },
+    {
+      "path": "nexus-relic-validation.json",
+      "checks": 7,
+      "world_and_ledger_saved": true
+    },
+    {
+      "path": "nexus-relic-examples.json",
+      "checks": 5,
+      "world_and_ledger_saved": true
+    }
+  ],
+  "remote_deployed": false,
+  "removed_owned_temporary_paths": [
+    ".tools\\ronin-check\\content_edge_nexus-rewards_probe.jar",
+    ".tools\\ronin-check\\content_edge_nexus-rewards_probe.args",
+    ".tools\\ronin-check\\content_edge_nexus-rewards_probe-classes",
+    ".tools\\ronin-check\\content-edge-nexus-rewards.json",
+    ".tools\\ronin-check\\content-edge-nexus-rewards-server.log",
+    ".tools\\ronin-check\\content_edge_relic-validation_probe.jar",
+    ".tools\\ronin-check\\content_edge_relic-validation_probe.args",
+    ".tools\\ronin-check\\content_edge_relic-validation_probe-classes",
+    ".tools\\ronin-check\\content-edge-relic-validation.json",
+    ".tools\\ronin-check\\content-edge-relic-validation-server.log",
+    ".tools\\ronin-check\\content_edge_relic-examples_probe.jar",
+    ".tools\\ronin-check\\content_edge_relic-examples_probe.args",
+    ".tools\\ronin-check\\content_edge_relic-examples_probe-classes",
+    ".tools\\ronin-check\\content-edge-relic-examples.json",
+    ".tools\\ronin-check\\content-edge-relic-examples-server.log"
+  ]
+}

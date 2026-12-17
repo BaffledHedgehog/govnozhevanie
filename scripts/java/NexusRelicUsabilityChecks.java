@@ -60,13 +60,22 @@ final class NexusRelicUsabilityChecks {
             var finalAir=shard.get(Content.NEXUS_ABILITY).effects().getFirst().action();
             NexusAbilityEffects.apply(finalAir,actor,actor,actor.position(),shard);
             require(actor.getAirSupply()==60,"zero-budget calibrated air failed to add sixty native air ticks");
+            var launch=new ActionSpec(Kind.LAUNCH,Identifier.withDefaultNamespace("stone"),new Parameters(1,40,1,1));
+            shard.set(Content.NEXUS_ABILITY,new NexusAbility("use_air",Conditions.ALWAYS,List.of(new Effect(
+                    new PositionSpec(Position.TARGET,0,0,0,12),new TargetSpec(Target.DIRECT,Filter.LIVING),launch)),20));
+            NexusRelicAppraisal.calibrate(shard,0,0);
+            var finalLaunch=shard.get(Content.NEXUS_ABILITY).effects().getFirst().action();
+            actor.setDeltaMovement(Vec3.ZERO);
+            NexusAbilityEffects.apply(finalLaunch,actor,actor,actor.position(),shard);
+            require(finalLaunch.parameters().power()>=.5&&Math.abs(actor.getDeltaMovement().y-.5)<1e-8,
+                    "zero-budget launch did not preserve actual half-block-per-tick upward velocity");
             var speed=new ActionSpec(Kind.SPEED,Identifier.withDefaultNamespace("stone"),new Parameters(0,33,1,1));
             var expanded=new ActionSpec(speed.kind(),speed.registryId(),NexusRelicPolicy.usableParameters(speed));
             NexusAbilityEffects.apply(expanded,actor,actor,actor.position(),shard);
             require(actor.getEffect(net.minecraft.world.effect.MobEffects.SPEED)!=null
                     &&actor.getEffect(net.minecraft.world.effect.MobEffects.SPEED).getDuration()==495,
                     "fifteenfold duration did not reach actual native Speed effect");
-            checks.add("native relic usability: unbreakable/container guards; replaceable grass shears loot once for placement/transmutation/liquid; same-state no dupes; count2 spawns2 lightning bolts; calibrated air adds60 ticks; native Speed lasts495 ticks");
+            checks.add("native relic usability: unbreakable/container guards; replaceable grass shears loot once for placement/transmutation/liquid; same-state no dupes; count2 spawns2 lightning bolts; calibrated air adds60 ticks; calibrated launch adds0.5 upward velocity; native Speed lasts495 ticks");
         }finally{
             if(level.getBlockEntity(pos) instanceof net.minecraft.world.Container container)container.clearContent();
             level.setBlock(pos,old,3);actor.discard();

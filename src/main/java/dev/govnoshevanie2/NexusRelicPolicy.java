@@ -52,6 +52,7 @@ public final class NexusRelicPolicy {
         return true;
     }
     public static double minimumPower(ActionSpec action){
+        if(Set.of(Kind.PUSH,Kind.PULL,Kind.LAUNCH,Kind.DASH,Kind.VORTEX,Kind.VELOCITY_LOOK).contains(action.kind()))return .5;
         if(action.kind()==Kind.AIR)return 60;
         if(action.kind()==Kind.XP||action.kind()==Kind.FOOD||action.kind()==Kind.REPAIR||action.kind()==Kind.DAMAGE_ITEM)return 1;
         if(action.kind()==Kind.SATURATION)return .25;

@@ -133,6 +133,10 @@ try:
     else:
         with log.open('w',encoding='utf-8') as output:
             extra=['-Dgv2.bagWork='+str(W/'tracking-map-probe'),'-Dgv2.bagNoHalt=true'] if mode=='tracking-maps' else []
+            if mode=='relic-examples' and '--seed' in sys.argv:
+                seed=int(sys.argv[sys.argv.index('--seed')+1],0)
+                if not -(1<<63)<=seed<(1<<63):raise ValueError('example seed must fit a signed Java long')
+                extra.append('-Dgv2.relicExamplesSeed='+str(seed))
             if mode=='life-masker':extra.append('-Dgv2.probesNoHalt=true')
             if mode=='world-water':extra.append('-Dgv2.waterOnly=true')
             if mode=='experience':extra.extend(['-Dgv2.probesNoHalt=true','-Dgv2.orbMergeResult='+str(report)])

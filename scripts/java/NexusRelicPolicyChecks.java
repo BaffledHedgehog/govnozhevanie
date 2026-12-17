@@ -27,7 +27,7 @@ final class NexusRelicPolicyChecks {
                 require(!NexusRelicPolicy.allowsTrigger(stack,event),"weapon permits inappropriate event: "+event);
         }
         var stone=Identifier.withDefaultNamespace("stone");
-        for(var kind:List.of(Kind.HEAL,Kind.DAMAGE,Kind.MAGIC_DAMAGE,Kind.AIR,Kind.FOOD,Kind.XP,Kind.SATURATION,Kind.SMELT_OUTPUT,Kind.SMELT_EXPERIENCE,Kind.SMELT_SPEED)) {
+        for(var kind:List.of(Kind.HEAL,Kind.DAMAGE,Kind.MAGIC_DAMAGE,Kind.AIR,Kind.FOOD,Kind.XP,Kind.SATURATION,Kind.LAUNCH,Kind.PUSH,Kind.PULL,Kind.DASH,Kind.VORTEX,Kind.VELOCITY_LOOK,Kind.SMELT_OUTPUT,Kind.SMELT_EXPERIENCE,Kind.SMELT_SPEED)) {
             var stack=Items.ECHO_SHARD.getDefaultInstance();boolean smelt=NexusRelicPolicy.smelting(kind);
             var action=new ActionSpec(kind,stone,new Parameters(smelt?.2:4,40,1,1));
             stack.set(Content.NEXUS_ABILITY,new NexusAbility(smelt?"smelt":"use_air",Conditions.ALWAYS,
