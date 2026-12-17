@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "0e6c91fc08475194f8f5beb23287b51045f77ead26d249b714c5795cb16a47c4",
+  "full_offline_build": "PASS including generationRulesTest",
+  "regression_fixture": "scripts/resources/nexus-projectile-defense.json",
+  "original_target": "nearest animal",
+  "repaired_target": "bearer at own feet",
+  "preserved": {
+    "chance": 0.9626152522939367,
+    "cooldown_ticks": 21,
+    "power": 6.029079800856563,
+    "duration_ticks": 2070
+  },
+  "native_test": "Real ServerPlayer hurtServer with skeleton-owned arrow DamageSource/AFTER_DAMAGE; exact original protects nearby cow; repaired protects bearer and mitigates next arrow. Main/offhand, melee/inventory exclusions and lore refresh checked.",
+  "native_rewards_checks": 38,
+  "mass_relics": 20000,
+  "world_and_ledger_saved": true,
+  "removed_owned_temporary_paths": [
+    ".tools\\ronin-check\\content_edge_nexus-rewards_probe.jar",
+    ".tools\\ronin-check\\content_edge_nexus-rewards_probe.args",
+    ".tools\\ronin-check\\content_edge_nexus-rewards_probe-classes",
+    ".tools\\ronin-check\\content-edge-nexus-rewards.json",
+    ".tools\\ronin-check\\content-edge-nexus-rewards-server.log",
+    ".tools\\ronin-check\\content_edge_relic-validation_probe.jar",
+    ".tools\\ronin-check\\content_edge_relic-validation_probe.args",
+    ".tools\\ronin-check\\content_edge_relic-validation_probe-classes",
+    ".tools\\ronin-check\\content-edge-relic-validation.json",
+    ".tools\\ronin-check\\content-edge-relic-validation-server.log"
+  ],
+  "coverage_limit": "Server native combat path with vulnerable fixture player; no real client input or arrow-flight test claimed.",
+  "remote_deployed": false
+}

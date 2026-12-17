@@ -38,6 +38,16 @@ and only explicit inventory triggers operate from storage slots. Reentrancy is
 guarded per recipient so one actor's Nexus cast can still be stopped by another
 actor's protection. Existing effects retain periodic cleanup as well.
 
+Beneficial defensive item procs on taking damage or blocking protect the bearer:
+healing, shields, absorption, useful potions and cleansing no longer select a
+random animal or another nearby recipient. The same narrow repair runs on saved
+relic refresh, preserving power, duration, trigger, chance and cooldown. Hostile
+retaliation and manual support targeting remain unchanged; mob-authored programs
+keep their separate target policy. Lore explicitly names the bearer or the other
+target/filter and search radius instead of silently hiding recipients. The pinned
+saved diamond spear is checked through native skeleton-arrow damage before and
+after repair, including real Resistance mitigation.
+
 Generation no longer selects death triggers. Armor cannot acquire shearing or
 held-use programs, and ranged weapons/swords/spears cannot acquire mining or
 smelting programs. A furnace program exclusively grants extra output, bonus XP

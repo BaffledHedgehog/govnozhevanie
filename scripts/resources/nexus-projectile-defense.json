@@ -1,0 +1,30 @@
+{
+  "carrier": "minecraft:diamond_spear",
+  "ability": {
+    "cooldown": 21,
+    "effects": [
+      {
+        "position": {
+          "range": 29.33820386886092,
+          "mode": "self_feet"
+        },
+        "action": {
+          "parameters": {
+            "duration": 2070,
+            "power": 6.029079800856563,
+            "radius": 4.83179021231653
+          },
+          "kind": "shield"
+        },
+        "target": {
+          "filter": "animal",
+          "mode": "nearest"
+        }
+      }
+    ],
+    "trigger": "hurt_projectile",
+    "conditions": {
+      "chance": 0.9626152522939367
+    }
+  }
+}

@@ -330,6 +330,7 @@ final class NexusAbilityMetrics {
 
     /** New rolls cannot consist solely of dead actions or immediately cancel their own status. */
     static NexusAbility prepare(NexusAbility ability,ItemStack stack,boolean mob){
+        if(!mob)ability=NexusRelicPolicy.ownerProtection(ability);
         var c=ability.conditions();
         if(contradictory(ability.trigger(),c.flag()))c=new Conditions(c.chance(),c.minHealth(),c.maxHealth(),c.minAmount(),Flag.ANY);
         if(ability.trigger().equals("tick_full_health")||ability.trigger().equals("respawn"))c=new Conditions(c.chance(),c.minHealth(),1,c.minAmount(),c.flag());

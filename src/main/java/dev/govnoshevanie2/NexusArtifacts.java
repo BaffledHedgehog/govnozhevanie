@@ -128,6 +128,8 @@ public final class NexusArtifacts {
             var enchants=stack.get(type);if(enchants!=null)for(var holder:enchants.keySet())if(generated(holder.unwrapKey().map(k->k.identifier()).orElse(null)))generated=true;
         }
         if(generated||isArtifact(stack)){
+            var ability=stack.get(Content.NEXUS_ABILITY);var repaired=NexusRelicPolicy.ownerProtection(ability);
+            if(repaired!=ability)stack.set(Content.NEXUS_ABILITY,repaired);
             if(server!=null)writeQuality(stack,appraisedQuality(stack,server));
             else if(isArtifact(stack))refreshMarked(stack);
         }

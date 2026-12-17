@@ -20,6 +20,27 @@ public final class NexusRelicPolicy {
                 ||stack.is(ItemTags.SWORDS)||stack.is(ItemTags.SPEARS)||stack.is(ItemTags.AXES);
     }
     public static boolean smelting(Kind kind){return kind==Kind.SMELT_OUTPUT||kind==Kind.SMELT_EXPERIENCE||kind==Kind.SMELT_SPEED;}
+    /** A defensive item proc on taking damage protects its bearer, not a random animal. */
+    static NexusAbility ownerProtection(NexusAbility ability){
+        if(ability==null||!(ability.trigger().startsWith("hurt")||ability.trigger().equals("shield_block")))return ability;
+        java.util.ArrayList<Effect> repaired=null;
+        for(int i=0;i<ability.effects().size();i++){
+            var effect=ability.effects().get(i);var action=effect.action();
+            boolean protection=switch(action.kind()){
+                case HEAL,ABSORPTION,SLOW_FALL,SHIELD,TOTEM,SPEED,AIR,FOOD,SATURATION,FEED_FULL,EXTINGUISH,REPAIR,CLEAR_ALL_EFFECTS->true;
+                case MOB_EFFECT->net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(action.registryId()).map(h->h.value().isBeneficial()).orElse(false);
+                case CLEAR_EFFECT->net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(action.registryId()).map(h->!h.value().isBeneficial()).orElse(false);
+                default->false;
+            };
+            if(!protection)continue;
+            var position=new PositionSpec(Position.SELF_FEET,0,0,0,effect.position().range());
+            var target=new TargetSpec(Target.SELF,Filter.LIVING);
+            if(position.equals(effect.position())&&target.equals(effect.target()))continue;
+            if(repaired==null)repaired=new java.util.ArrayList<>(ability.effects());
+            repaired.set(i,new Effect(position,target,action));
+        }
+        return repaired==null?ability:new NexusAbility(ability.trigger(),ability.conditions(),repaired,ability.cooldownTicks());
+    }
     public static boolean combat(String event){return event.startsWith("attack_entity")||event.startsWith("hit_entity")
             ||event.startsWith("hurt")||event.startsWith("kill_entity")||event.startsWith("projectile_hit")
             ||Set.of("critical_hit","enchantment_hit","shield_block").contains(event);}

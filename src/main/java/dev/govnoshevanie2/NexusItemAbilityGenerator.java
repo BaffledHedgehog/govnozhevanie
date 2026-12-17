@@ -192,6 +192,15 @@ public final class NexusItemAbilityGenerator {
                 lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_effect",shortName(action),percent?"+"+number(params.power()*100)+"%":number(params.power()),number(params.duration()/20.0)));
             }
             else lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_value",shortName(action),count?Integer.toString(params.count()):number(params.power())));
+            if(!action.kind().block()&&!action.kind().point()){
+                var target=effect.target();
+                if(target.mode()==Target.SELF)lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_owner"));
+                else {
+                    lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_target",label("target",target.mode().name().toLowerCase(Locale.ROOT)),label("filter",target.filter().name().toLowerCase(Locale.ROOT))));
+                    if(java.util.Set.of(Target.NEAREST,Target.ALL,Target.FARTHEST,Target.RANDOM).contains(target.mode()))
+                        lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_range",number(effect.position().range())));
+                }
+            }
             shown++;
         }
         if(shown<ability.effects().size())lines.add(Content.description("item.govnoshevanie2.nexus_ability.more",ability.effects().size()-shown));
