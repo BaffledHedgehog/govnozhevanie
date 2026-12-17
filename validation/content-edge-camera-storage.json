@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "checks": [
+    "native chunk lookup exercised reentrant publication",
+    "newly published chunk remains queued for the next tick",
+    "next tick processes the deferred chunk",
+    "per-level pruning remains bounded to two chunks",
+    "reentrant unload/clear/replacement does not invalidate queue processing"
+  ],
+  "error": "",
+  "tested_mod_sha256": "aa5baaf9d2dcde383d577ed045f429dfb7fd70a360a4246507eb46e467676d7d",
+  "world_and_ledger_saved": true
+}

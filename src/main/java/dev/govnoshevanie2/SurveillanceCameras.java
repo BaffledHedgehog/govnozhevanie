@@ -139,17 +139,7 @@ public final class SurveillanceCameras {
         ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
             var pending = STORAGE_LOADS.get(level); if (pending != null) pending.remove(chunk.getPos().pack());
         });
-        ServerTickEvents.END_LEVEL_TICK.register(level -> {
-            var pending = STORAGE_LOADS.get(level); if (pending == null || pending.isEmpty()) return;
-            var entries = pending.entrySet().iterator(); int count = 0;
-            while (entries.hasNext() && count++ < 2) {
-                var entry = entries.next(); var chunk = entry.getValue();
-                if (level.getChunkSource().getChunkNow(chunk.getPos().x(), chunk.getPos().z()) != chunk) continue;
-                entries.remove();
-                for (var blockEntity : chunk.getBlockEntities().values())
-                    if (blockEntity instanceof Container container) pruneContainer(container, level.getServer());
-            }
-        });
+        ServerTickEvents.END_LEVEL_TICK.register(SurveillanceCameras::pruneLoadedStorage);
         ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
             if (LOADED.get(entity.getUUID()) == entity) {
                 if (bug(entity) != null) remember(entity);
@@ -203,6 +193,26 @@ public final class SurveillanceCameras {
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> RemoteSurveillanceView.stopAll());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> { LOADED.clear(); REMOVAL_RELEASES.clear(); TRANSFERS.clear(); MENUS.clear(); STORAGE_LOADS.clear(); PRUNED.clear(); });
+    }
+    static void pruneLoadedStorage(ServerLevel level) {
+        var pending = STORAGE_LOADS.get(level); if (pending == null || pending.isEmpty()) return;
+        // Even getChunkNow can publish C2ME chunk events and re-enter this queue.
+        // Finish the bounded dequeue before calling any world/container code.
+        var batch = new ArrayList<net.minecraft.world.level.chunk.LevelChunk>(2);
+        var entries = pending.entrySet().iterator();
+        while (entries.hasNext() && batch.size() < 2) {
+            batch.add(entries.next().getValue()); entries.remove();
+        }
+        for (var chunk : batch) {
+            var current = level.getChunkSource().getChunkNow(chunk.getPos().x(), chunk.getPos().z());
+            if (current != chunk) {
+                if (current == null && pending.size() < 64) pending.putIfAbsent(chunk.getPos().pack(), chunk);
+                continue;
+            }
+            // Inventory callbacks may also add/remove block entities in this chunk.
+            for (var blockEntity : List.copyOf(chunk.getBlockEntities().values()))
+                if (blockEntity instanceof Container container) pruneContainer(container, level.getServer());
+        }
     }
     private static InteractionResult pairUse(net.minecraft.world.entity.player.Player player, InteractionHand hand) {
         if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;

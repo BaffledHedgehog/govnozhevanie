@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "crash_report": "server/crash-reports/crash-2026-12-17_02.56.15-server.txt",
+  "cause": "Reentrant chunk publication modifies SurveillanceCameras.STORAGE_LOADS during iteration",
+  "fix": "Remove a bounded two-chunk batch before world callbacks; snapshot block entities before inventory callbacks",
+  "full_offline_build": {
+    "status": "PASS",
+    "exit_code": 0
+  },
+  "tested_mod_sha256": "aa5baaf9d2dcde383d577ed045f429dfb7fd70a360a4246507eb46e467676d7d",
+  "native_regressions": {
+    "camera-storage": {
+      "status": "PASS",
+      "checks": 5,
+      "world_and_ledger_saved": true
+    },
+    "tracking-revocation": {
+      "status": "PASS",
+      "checks": 14,
+      "world_and_ledger_saved": true
+    }
+  },
+  "world_and_ledger_saved": true,
+  "local_deployment": "server/mods/govnoshevanie2-0.1.0.jar",
+  "remote_deployment": false,
+  "normal_server_restarted": false
+}
