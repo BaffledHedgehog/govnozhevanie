@@ -12,6 +12,7 @@ import java.util.*;
 public interface NexusRuntimeProbeAccess {
     @Accessor("SERVERS") static Map<MinecraftServer,NexusWorlds> nexus$servers(){throw new AssertionError();}
     @Accessor("worlds") LinkedHashMap<Long,NexusWorlds.World> nexus$worlds();
+    @Accessor("entrances") Map<Long,?> nexus$entrances();
     @Invoker("open") NexusServerLevel nexus$open(NexusWorlds.World world);
     @Invoker("reserve") NexusWorlds.World nexus$reserve(ResourceKey<Level> dimension,BlockPos center);
 }

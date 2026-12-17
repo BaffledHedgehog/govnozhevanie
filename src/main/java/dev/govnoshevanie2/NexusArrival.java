@@ -26,18 +26,21 @@ final class NexusArrival {
         if(saved!=null){var chunk=level.getChunkSource().getChunkNow(saved.getX()>>4,saved.getZ()>>4);
             if(chunk!=null&&safeFloor(chunk.getBlockState(saved.below()))&&clearSpace(chunk,saved)&&clearSpace(chunk,saved.above())
                     &&chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,saved.getX()&15,saved.getZ()&15)<=saved.getY())return CompletableFuture.completedFuture(saved);}
-        var search=new Search(level,profile,terrain,saved,legacyPad);ACTIVE.add(search);search.next();return search.result;
+        var center=saved!=null?saved:new BlockPos(terrain.map(NexusTerrainRules.Spec::anchorX).orElse(8),0,terrain.map(NexusTerrainRules.Spec::anchorZ).orElse(8));
+        var search=new Search(level,center,profile.arrival(),legacyPad&&saved==null,terrain.isEmpty());ACTIVE.add(search);search.next();return search.result;
+    }
+    /** Gateway returns use the exact parent portal's X/Z and recheck current terrain. */
+    static CompletableFuture<BlockPos> findNear(ServerLevel level,BlockPos center){
+        var search=new Search(level,center,null,false,true);ACTIVE.add(search);search.next();return search.result;
     }
     private static final class Search {
-        final ServerLevel level;final NexusProfile profile;final BlockPos oldPad;final boolean ignorePad,legacyTerrain;
+        final ServerLevel level;final BlockPos oldPad;final boolean ignorePad,allowRepair;
         final CompletableFuture<BlockPos> result=new CompletableFuture<>();
         final List<ChunkPos> candidates=new ArrayList<>();final Set<Long> owned=new HashSet<>();
         final int centerX,centerZ;int index;boolean repairing;int repairIndex,repairFloor;ChunkPos repairChunk;
-        Search(ServerLevel level,NexusProfile profile,Optional<NexusTerrainRules.Spec> terrain,BlockPos saved,boolean legacyPad){
-            this.level=level;this.profile=profile;oldPad=profile.arrival();ignorePad=legacyPad&&saved==null;
-            legacyTerrain=terrain.isEmpty();
-            centerX=saved!=null?saved.getX():terrain.map(NexusTerrainRules.Spec::anchorX).orElse(8);
-            centerZ=saved!=null?saved.getZ():terrain.map(NexusTerrainRules.Spec::anchorZ).orElse(8);
+        Search(ServerLevel level,BlockPos center,BlockPos oldPad,boolean ignorePad,boolean allowRepair){
+            this.level=level;this.oldPad=oldPad;this.ignorePad=ignorePad;this.allowRepair=allowRepair;
+            centerX=center.getX();centerZ=center.getZ();
             var origin=new ChunkPos(centerX>>4,centerZ>>4);candidates.add(origin);
             for(int radius=1;candidates.size()<MAX_CHUNKS;radius++)for(int z=-radius;z<=radius;z++)for(int x=-radius;x<=radius;x++)
                 if(Math.max(Math.abs(x),Math.abs(z))==radius&&candidates.size()<MAX_CHUNKS)candidates.add(new ChunkPos(origin.x()+x,origin.z()+z));
@@ -45,7 +48,7 @@ final class NexusArrival {
         void next(){
             if(result.isDone())return;
             if(index>=candidates.size()){
-                if(!legacyTerrain){finish(null,new IllegalStateException("No safe generated Nexus surface in bounded search"));return;}
+                if(!allowRepair){finish(null,new IllegalStateException("No safe generated Nexus surface in bounded search"));return;}
                 repairChunk=candidates.get(0);load(repairChunk,true);return;
             }
             load(candidates.get(index++),false);
@@ -83,7 +86,7 @@ final class NexusArrival {
             return best;
         }
         void beginRepair(LevelChunk chunk){
-            // Legacy void/water worlds get a rounded terrain outcrop, never the old mid-air pad.
+            // Legacy arrivals and gateway returns in void/water get a rounded terrain outcrop.
             // Fill only empty/fluid cells; player blocks remain untouched. Entire footprint is local.
             int top=chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,8,8);
             repairFloor=Math.max(level.getMinY()+20,Math.min(level.getMaxY()-6,top+8));
@@ -118,6 +121,7 @@ final class NexusArrival {
     private static boolean clearSpace(net.minecraft.world.level.BlockGetter blocks,BlockPos pos){
         var state=blocks.getBlockState(pos);
         return state.getFluidState().isEmpty()&&!EntityTypes.PLAYER.isBlockDangerous(state)
+            &&!state.is(Blocks.END_PORTAL)&&!state.is(Blocks.END_GATEWAY)
             &&state.getCollisionShape(blocks,pos).isEmpty();
     }
 }

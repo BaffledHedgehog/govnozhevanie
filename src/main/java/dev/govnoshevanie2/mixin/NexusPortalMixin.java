@@ -29,7 +29,7 @@ public final class NexusPortalMixin {
     @Mixin(EndGatewayBlock.class) public static abstract class Return {
         @Inject(method="getPortalDestination",at=@At("HEAD"),cancellable=true)
         private void nexus$return(ServerLevel level,Entity entity,BlockPos pos,CallbackInfoReturnable<TeleportTransition> cir){
-            if(NexusProfile.isNexus(level.dimension()))cir.setReturnValue(NexusWorlds.returnToOverworld(level,entity));
+            if(NexusProfile.isNexus(level.dimension()))cir.setReturnValue(NexusWorlds.returnToParent(level,entity));
         }
     }
 }

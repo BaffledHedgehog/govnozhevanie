@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "0558658b9d2bf74bae7025e0c92647dcd0c17ae0974ee319704274263fb9470e",
+  "phases": {
+    "prepare": {
+      "error": "",
+      "checks": [
+        "six branch destinations: first returns to OW; siblings retain distinct portal coordinates; same coordinates in different parents remain distinct; third returns to second",
+        "native gateway hook returns ServerPlayer from second Nexus to safe exposed ground near its parent portal; no portal rebound, velocity/fall damage or inventory loss",
+        "next native gateway returns from first Nexus to safe OW ground near its own entrance; async chunk tickets released"
+      ],
+      "status": "PASS",
+      "world_and_ledger_saved": true
+    },
+    "restart": {
+      "error": "",
+      "checks": [
+        "six branch destinations: first returns to OW; siblings retain distinct portal coordinates; same coordinates in different parents remain distinct; third returns to second",
+        "native gateway hook returns ServerPlayer from second Nexus to safe exposed ground near its parent portal; no portal rebound, velocity/fall damage or inventory loss",
+        "next native gateway returns from first Nexus to safe OW ground near its own entrance; async chunk tickets released"
+      ],
+      "status": "PASS",
+      "world_and_ledger_saved": true
+    }
+  },
+  "world_and_ledger_saved": true,
+  "restart_identity": "All six routes and full profiles unchanged",
+  "full_offline_build": "PASS including generationRulesTest",
+  "updated_client_server_fixtures_compile": "PASS; no client runtime launched for this change",
+  "coverage_limit": "Native gateway destination hook and ServerPlayer teleport API with a Fabric fake actor; no real client input/collision or movement-anticheat claim. Branch indexes and actual first/second-level returns verified before and after restart.",
+  "remote_deployed": false,
+  "removed_owned_temporary_paths": [
+    ".tools\\ronin-check\\nexus_gateway_return_fixture.jar",
+    ".tools\\ronin-check\\nexus_gateway_return_fixture.args",
+    ".tools\\ronin-check\\nexus_gateway_return_fixture-classes",
+    ".tools\\ronin-check\\nexus_visual_fixture.jar",
+    ".tools\\ronin-check\\nexus_visual_fixture.args",
+    ".tools\\ronin-check\\nexus_visual_fixture-classes",
+    ".tools\\ronin-check\\nexus_visual_client.jar",
+    ".tools\\ronin-check\\nexus_visual_client.args",
+    ".tools\\ronin-check\\nexus_visual_client-classes",
+    ".tools\\nexus-gateway-check",
+    ".tools\\scanner-beam-check\\server\\nexus-gateway-check-world"
+  ]
+}

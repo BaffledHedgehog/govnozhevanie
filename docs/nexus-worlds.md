@@ -10,9 +10,21 @@ carvers, structures, loot and generated enchantments. Its strongholds contain
 partially keyed portal rooms leading to the next world. A distinct deterministic
 placement and a guaranteed candidate biome make these rooms findable in every
 terrain geometry. Ordinary Eyes of Ender locate them through the native locator.
-Activating another forward portal in the same world reaches its same successor.
+Each forward portal reserves its own successor at one greater depth; reusing
+that same portal keeps its saved destination.
 
-Rare native End gateways return to the Overworld. Their frame has the native
+Rare native End gateways return one level along that world's own branch. Only
+first-level worlds return to the Overworld. The saved source endpoint identifies
+the exact parent portal, including distinct siblings and portals at identical
+coordinates in different parents. The reverse index is rebuilt from saved routes
+on startup; no search through worlds or chunks is needed to choose the parent.
+The destination opens lazily if idle. Arrival searches exposed dry ground near
+the portal's X/Z asynchronously, with at most twelve candidate chunks, one at a
+time, and temporary tickets released on completion. It ignores the portal's old
+underground Y, excludes portal apertures, requires a solid safe floor and two
+clear body blocks, and clears falling velocity/distance. If the bounded search
+finds only water or void, the existing bounded terrain-outcrop repair supplies
+safe ground without replacing player blocks. Their frame retains the native
 12-block geometry, using daytime-sky blocks in place of bedrock.
 
 The engine runs in Java and compiles definitions through Minecraft 26.3 codecs.

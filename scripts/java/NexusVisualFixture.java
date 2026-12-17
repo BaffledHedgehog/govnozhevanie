@@ -25,7 +25,7 @@ public final class NexusVisualFixture implements ModInitializer {
     private static final boolean PORTAL_DIAGNOSTIC=Boolean.getBoolean("gv2.portalDiagnostic");
     private final List<String> checks=new ArrayList<>();
     private ServerPlayer player;private MinecraftServer server;private BlockPos center;private ServerLevel ringLevel;
-    private int stage,age,settle;private boolean finished,gatewayRequested;private int joins,syncJoin;private List<String> paletteExpected=List.of();private String firstDimension,secondDimension;
+    private int stage,age,settle;private boolean finished,gatewayRequested,parentReturned;private int joins,syncJoin;private List<String> paletteExpected=List.of();private String firstDimension,secondDimension;
     private CompletableFuture<?> gatewayFuture;private ChunkPos gatewayChunk;private BlockPos gateway;
     private CompletableFuture<?> roomFuture;private ChunkPos roomChunk;private final List<ChunkPos> roomTickets=new ArrayList<>();
     private int activationAge,activationJoins,roomSettle,previewStage;private boolean entering;
@@ -160,9 +160,17 @@ public final class NexusVisualFixture implements ModInitializer {
                     }
                 }
                 case 9 -> {
-                    if(level.dimension().equals(Level.OVERWORLD)){
-                        checks.add("native End Gateway returned the same player and inventory to the original Overworld");
+                    if(!parentReturned&&level.dimension().identifier().toString().equals(firstDimension)){
+                        if(!level.getBlockState(player.blockPosition().below()).isCollisionShapeFullBlock(level,player.blockPosition().below()))throw new AssertionError("gateway parent return has no floor");
+                        checks.add("second-Nexus native End Gateway returns one level to the first Nexus on solid ground");
                         var old=server.getLevel(net.minecraft.resources.ResourceKey.create(Registries.DIMENSION,net.minecraft.resources.Identifier.parse(secondDimension)));old.getChunkSource().updateChunkForced(gatewayChunk,false);
+                        parentReturned=true;gateway=player.blockPosition();
+                        // Continue through a first-level native gateway before the final OW capture.
+                        level.setBlock(gateway,Blocks.END_GATEWAY.defaultBlockState(),3);stage=8;
+                    }
+                    if(level.dimension().equals(Level.OVERWORLD)){
+                        if(!parentReturned)throw new AssertionError("gateway skipped the parent Nexus");
+                        checks.add("first-Nexus native End Gateway returned the same player and inventory to the original Overworld");
                         stage=10;phase("returned",-1,false);
                     }
                 }

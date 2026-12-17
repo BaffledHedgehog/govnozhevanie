@@ -999,7 +999,8 @@ Add `-WhatIf` to preview without deletion. Stop the local server, builds and che
 Nexus keys connect strongholds to persistent procedural dimensions. The Java
 generator uses current 26.3 registries and native codecs. Its custom terrain palette
 includes steel, four sky blocks, Serenotenous ore and unreachable shale. Rare sky-framed End gateways return
-players to the Overworld. Far Overworld stronghold rings continue to the world
+players one branch level, to exposed safe ground near the exact parent portal;
+only a first-level Nexus returns to the Overworld. Far Overworld stronghold rings continue to the world
 boundary with constant density after 30,000 blocks.
 
 New dimensions combine the original geometric fields with 100 fractal formula

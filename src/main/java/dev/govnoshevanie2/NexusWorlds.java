@@ -38,6 +38,7 @@ public final class NexusWorlds {
     private final JsonArray registryOnly=new JsonArray();
     private final LinkedHashMap<Long,World> loaded=new LinkedHashMap<>();
     private final Map<Endpoint,Long> routes=new LinkedHashMap<>();
+    private final Map<Long,Endpoint> entrances=new HashMap<>();
     private record RouteChunk(ResourceKey<Level> dimension,long chunk){}
     private final Map<RouteChunk,Set<Endpoint>> routeChunks=new HashMap<>();
     private final ArrayDeque<Endpoint> activations=new ArrayDeque<>();
@@ -137,7 +138,7 @@ public final class NexusWorlds {
             if(known==null)routes.remove(endpoint);else routes.put(endpoint,known);
             worlds.remove(id);usedSeeds.remove(seed);nextId=id;throw failure;
         }
-        indexRoute(endpoint);return world;
+        entrances.put(id,endpoint);indexRoute(endpoint);return world;
     }
     private void rebaseReloadableRegistries() {
         var batch = NexusRegistries.beginReloadRebase(server);
@@ -245,10 +246,30 @@ public final class NexusWorlds {
             if(error==null&&(!w.arrival||!position.equals(w.landing))){w.landing=position;w.arrival=true;save();}
         });return result;
     }
-    public static TeleportTransition returnToOverworld(ServerLevel source,net.minecraft.world.entity.Entity entity){
-        var s=SERVERS.get(source.getServer());if(s==null)return null;var w=s.byDimension(source.dimension());if(w==null)return null;
-        var ow=source.getServer().overworld();BlockPos pos=w.home.dimension.equals(Level.OVERWORLD)?w.home.center.offset(3,1,0):ow.getRespawnData().pos();
-        return new TeleportTransition(ow,Vec3.atBottomCenterOf(pos),Vec3.ZERO,entity.getYRot(),entity.getXRot(),TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET));
+    private Endpoint gatewayExit(World world){
+        var entrance=entrances.get(world.profile.id());
+        if(entrance==null)return world.profile.depth()==0?world.home:null;
+        if(NexusProfile.isNexus(entrance.dimension))return entrance;
+        return entrance.dimension.equals(Level.OVERWORLD)?entrance:new Endpoint(Level.OVERWORLD,server.overworld().getRespawnData().pos());
+    }
+    public static TeleportTransition returnToParent(ServerLevel source,net.minecraft.world.entity.Entity entity){
+        var state=SERVERS.get(source.getServer());if(state==null)return null;
+        var world=state.byDimension(source.dimension());if(world==null)return null;
+        var exit=state.gatewayExit(world);if(exit==null||!state.pendingEntities.add(entity.getUUID()))return null;
+        final ServerLevel target;
+        try{
+            target=source.getServer().getLevel(exit.dimension);
+            if(target==null)throw new IllegalStateException("Nexus gateway parent unavailable: "+exit.dimension.identifier());
+            NexusArrival.findNear(target,exit.center).whenComplete((position,error)->source.getServer().execute(()->{
+                state.pendingEntities.remove(entity.getUUID());
+                if(error!=null){LOG.warning("Nexus gateway arrival failed: "+error);return;}
+                if(entity.isRemoved()||!entity.isAlive()||entity.level()!=source)return;
+                entity.resetFallDistance();
+                entity.teleport(new TeleportTransition(target,Vec3.atBottomCenterOf(position),Vec3.ZERO,entity.getYRot(),entity.getXRot(),
+                        TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET)));
+            }));
+        }catch(RuntimeException failure){state.pendingEntities.remove(entity.getUUID());LOG.warning("Nexus gateway arrival failed: "+failure);}
+        return null;
     }
     private void unloadIdle(long now){
         var iterator=loaded.entrySet().iterator();
@@ -313,7 +334,7 @@ public final class NexusWorlds {
                 if(j.has("arrival_pos"))w.landing=BlockPos.of(j.get("arrival_pos").getAsLong());
                 if(j.has("clock"))w.clock=ClockState.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,j.get("clock")).getOrThrow();worlds.put(p.id(),w);
             }
-            for(var e:root.getAsJsonArray("routes")){var j=e.getAsJsonObject();var endpoint=Endpoint.read(j.getAsJsonObject("source"));routes.put(endpoint,j.get("target").getAsLong());indexRoute(endpoint);}
+            for(var e:root.getAsJsonArray("routes")){var j=e.getAsJsonObject();var endpoint=Endpoint.read(j.getAsJsonObject("source"));long target=j.get("target").getAsLong();routes.put(endpoint,target);entrances.putIfAbsent(target,endpoint);indexRoute(endpoint);}
             var levels=((dev.govnoshevanie2.mixin.MinecraftServerRegistriesAccessor)server).nexus$getLevels();
             for(var endpoint:routes.keySet()){var level=levels.get(endpoint.dimension);
                 if(level!=null&&level.getChunkSource().getChunkNow(endpoint.center.getX()>>4,endpoint.center.getZ()>>4)!=null)activate(level,endpoint.center);}
