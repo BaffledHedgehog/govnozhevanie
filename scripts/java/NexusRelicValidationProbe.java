@@ -118,8 +118,9 @@ public final class NexusRelicValidationProbe implements ModInitializer {
         for(var effect:ability.effects()) {
             require(NexusRelicPolicy.allowsKind(stack,ability.trigger(),effect.action().kind()),"forbidden item/action combination");
             require(effect.action().parameters().power()+1e-9>=NexusRelicPolicy.minimumPower(effect.action()),"calibration violated meaningful power floor");
-            if(Set.of(Kind.ATTRIBUTE,Kind.ATTR_ADD,Kind.ATTR_MULTIPLY_TOTAL).contains(effect.action().kind()))
-                require(effect.action().parameters().duration()>=40,"temporary attribute duration below forty ticks");
+            if(NexusRelicPolicy.timedBenefit(effect.action()))require(effect.action().parameters().duration()>=200,"calibration erased minimum ten-second effect duration");
+            require(effect.position().range()>=12||ability.trigger().equals("smelt"),"calibration erased minimum twelve-block range");
+            if(effect.action().kind()==Kind.ACTIVE_ACTION)require(effect.action().parameters().radius()>=6,"calibration erased minimum active radius6");
             require(effect.target().mode()!=Target.SELF||!Set.of(Kind.MOUNT,Kind.SWAP,Kind.LEASH,Kind.ANGER,Kind.LOOK).contains(effect.action().kind()),
                     "native item program contains an unconditional self-action no-op");
             require(effect.compatible()&&NexusAbilityMetrics.possible(effect,ability.trigger(),stack),"incompatible effect target/position");

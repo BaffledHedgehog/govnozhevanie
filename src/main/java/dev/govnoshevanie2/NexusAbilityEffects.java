@@ -87,16 +87,16 @@ public final class NexusAbilityEffects {
                 if(action.kind()==Kind.PROJECTILE){var look=actor.getLookAngle();if(spawned instanceof net.minecraft.world.entity.projectile.Projectile projectile){projectile.setOwner(actor);projectile.shoot(look.x,look.y,look.z,(float)Math.min(Float.MAX_VALUE,p.power()),0);}else spawned.setDeltaMovement(look.scale(p.power()));}
                 if(spawned instanceof net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball)NexusArtifactProjectiles.mark(spawned,actor,action);NexusEntitySpawning.addExplicit(level,spawned,action.registryId());});}
             case ITEM->{var type=BuiltInRegistries.ITEM.getValue(action.registryId());if(type!=null&&type!=Items.AIR){int[] remaining={p.count()};NexusAbilityJobs.submit(level,()->{if(remaining[0]<=0)return true;int amount=Math.min(remaining[0],type.getDefaultMaxStackSize());remaining[0]-=amount;var entity=new ItemEntity(level,at.x,at.y,at.z,new ItemStack(type,amount));NexusEntitySpawning.addExplicit(level,entity,Identifier.withDefaultNamespace("item"));return remaining[0]==0;});}}
-            case LIGHTNING->{var bolt=EntityTypes.LIGHTNING_BOLT.create(level,EntitySpawnReason.TRIGGERED);if(bolt!=null){bolt.snapTo(at);NexusEntitySpawning.addExplicit(level,bolt,Identifier.withDefaultNamespace("lightning_bolt"));}}
+            case LIGHTNING->repeat(level,p.count(),()->{var bolt=EntityTypes.LIGHTNING_BOLT.create(level,EntitySpawnReason.TRIGGERED);if(bolt!=null){bolt.snapTo(at);NexusEntitySpawning.addExplicit(level,bolt,Identifier.withDefaultNamespace("lightning_bolt"));}});
 
             case EXPLOSION->NexusAbilityJobs.explosion(actor,at,p.radius(),p.power());
             case BREAK_BLOCK->{if(!block.hasBlockEntity()&&block.getDestroySpeed(view,pos)>=0)level.destroyBlock(pos,true,actor);}
-            case PLACE_BLOCK->{var type=BuiltInRegistries.BLOCK.getValue(action.registryId());if(type!=null&&!type.defaultBlockState().hasBlockEntity()&&block.canBeReplaced())level.setBlock(pos,type.defaultBlockState(),3);}
+            case PLACE_BLOCK->{var type=BuiltInRegistries.BLOCK.getValue(action.registryId());if(type!=null&&block.canBeReplaced())replaceBlock(level,pos,type.defaultBlockState(),actor,item);}
             case FALLING_BLOCK->{if(!block.isAir()&&!block.hasBlockEntity()&&block.getDestroySpeed(view,pos)>=0&&loadedArea(level,at,2)){var falling=EntityTypes.FALLING_BLOCK.create(level,EntitySpawnReason.TRIGGERED);if(falling!=null){var data=new net.minecraft.nbt.CompoundTag();data.put("BlockState",net.minecraft.nbt.NbtUtils.writeBlockState(block));data.putInt("Time",1);falling.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,level.registryAccess(),data));falling.setPos(pos.getX()+.5,pos.getY(),pos.getZ()+.5);falling.setDeltaMovement(actor.getLookAngle().scale(p.power()));level.setBlock(pos,Blocks.AIR.defaultBlockState(),3);if(!NexusEntitySpawning.addExplicit(level,falling,Identifier.withDefaultNamespace("falling_block")))level.setBlock(pos,block,3);}}}
             case GROW->{if(block.getBlock() instanceof CropBlock crop)level.setBlock(pos,crop.getStateForAge(crop.getMaxAge()),3);}
             case HARVEST->{if(block.getBlock() instanceof CropBlock crop&&crop.isMaxAge(block))level.destroyBlock(pos,true,actor);}
             case DRAIN_LIQUID->{if(!block.getFluidState().isEmpty()&&!block.hasBlockEntity())level.setBlock(pos,Blocks.AIR.defaultBlockState(),3);}
-            case FILL_LIQUID->{if(block.canBeReplaced())level.setBlock(pos,action.registryId().getPath().equals("lava")?Blocks.LAVA.defaultBlockState():Blocks.WATER.defaultBlockState(),3);}
+            case FILL_LIQUID->{if(block.canBeReplaced())replaceBlock(level,pos,action.registryId().getPath().equals("lava")?Blocks.LAVA.defaultBlockState():Blocks.WATER.defaultBlockState(),actor,item);}
             case WEBBREAK->{if(block.is(Blocks.COBWEB))level.destroyBlock(pos,true,actor);}
             case THAW->{if(block.is(Blocks.ICE)||block.is(Blocks.FROSTED_ICE))level.setBlock(pos,Blocks.WATER.defaultBlockState(),3);}
             case FROSTPATH->{if(block.is(Blocks.WATER))level.setBlock(pos,Blocks.FROSTED_ICE.defaultBlockState(),3);}
@@ -124,9 +124,16 @@ public final class NexusAbilityEffects {
             case SHEAR->{if(victim instanceof Shearable shearable&&shearable.readyForShearing())shearable.shear(level,SoundSource.PLAYERS,item);}
             case CROP_REPLANT->{if(block.getBlock() instanceof CropBlock crop&&crop.isMaxAge(block)){level.destroyBlock(pos,true,actor);level.setBlock(pos,crop.getStateForAge(0),3);}}
             case FERTILIZE->{if(block.getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock growable&&growable.isValidBonemealTarget(level,pos,block,net.minecraft.world.level.block.BonemealSource.INTERACTION))growable.performBonemeal(level,level.getRandom(),pos,block,net.minecraft.world.level.block.BonemealSource.INTERACTION);}
-            case TRANSMUTE_BLOCK->{var type=BuiltInRegistries.BLOCK.getValue(action.registryId());if(type!=null&&!type.defaultBlockState().hasBlockEntity()&&!block.hasBlockEntity()&&block.getDestroySpeed(view,pos)>=0)level.setBlock(pos,type.defaultBlockState(),3);}
+            case TRANSMUTE_BLOCK->{var type=BuiltInRegistries.BLOCK.getValue(action.registryId());if(type!=null)replaceBlock(level,pos,type.defaultBlockState(),actor,item);}
 
         }
+    }
+    private static void replaceBlock(ServerLevel level,BlockPos pos,net.minecraft.world.level.block.state.BlockState replacement,LivingEntity actor,ItemStack tool){
+        var old=level.getBlockState(pos);
+        if(old.equals(replacement)||old.hasBlockEntity()||replacement.hasBlockEntity()||old.getDestroySpeed(level,pos)<0)return;
+        // Emit old-state loot only after a successful change. Never destroy first:
+        // failed placement must retain the old block and must not mint its drops.
+        if(level.setBlock(pos,replacement,3)&&!old.isAir())Block.dropResources(old,level,pos,null,actor,tool);
     }
     private static int integer(double value){return (int)Math.min(Integer.MAX_VALUE,value);}
     private static void repeat(ServerLevel level,int count,Runnable action){if(count<=4){for(int i=0;i<count;i++)action.run();return;}NexusAbilityJobs.submit(level,new java.util.function.BooleanSupplier(){int remaining=count;public boolean getAsBoolean(){if(remaining--<=0)return true;action.run();return remaining==0;}});}

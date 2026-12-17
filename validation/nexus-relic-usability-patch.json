@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "final_mod_sha256": "2fdfa3206dadf89672997ddfc1c03f4de7fb8e1bbd76309303d3cccfcb68df63",
+  "full_offline_build": "PASS including generationRulesTest",
+  "runtime_checks_serial": true,
+  "remote_deployed": false,
+  "reports": [
+    {
+      "path": "content-edge-nexus-rewards.json",
+      "checks": 36,
+      "tested_mod_sha256": "2fdfa3206dadf89672997ddfc1c03f4de7fb8e1bbd76309303d3cccfcb68df63",
+      "world_and_ledger_saved": true
+    },
+    {
+      "path": "nexus-relic-validation.json",
+      "checks": 7,
+      "tested_mod_sha256": "2fdfa3206dadf89672997ddfc1c03f4de7fb8e1bbd76309303d3cccfcb68df63",
+      "world_and_ledger_saved": true
+    },
+    {
+      "path": "nexus-relic-examples.json",
+      "checks": 5,
+      "tested_mod_sha256": "2fdfa3206dadf89672997ddfc1c03f4de7fb8e1bbd76309303d3cccfcb68df63",
+      "world_and_ledger_saved": true
+    }
+  ],
+  "generation_rules": {
+    "status_duration_multiplier": 15,
+    "status_minimum_ticks": 200,
+    "range_multiplier": 4,
+    "range_minimum_blocks": 12,
+    "active_radius_multiplier": 4,
+    "active_radius_minimum_blocks": 6,
+    "air_minimum_ticks": 60
+  },
+  "coverage": [
+    "Native grass/shears replacement loot exactly once for placement/transmutation/liquid; same-state no dupes; unbreakable and container contents preserved.",
+    "Actual count2 lightning creates2 bolts. Native calibrated air adds60 ticks; expanded native Speed lasts495 ticks.",
+    "20000 production chest relics plus4096 policy programs validate power/duration/range/trigger constraints and exact native NBT persistence."
+  ],
+  "limits": [
+    "Arbitrary destructive mass-sampled programs are not all executed.",
+    "Generation changes target new typed programs; block-replacement and lightning runtime fixes also cover existing programs.",
+    "No renderer changed in this patch."
+  ],
+  "cleanup": {
+    "removed_owned_paths": [
+      ".tools\\ronin-check\\content_edge_nexus-rewards_probe.jar",
+      ".tools\\ronin-check\\content_edge_nexus-rewards_probe.args",
+      ".tools\\ronin-check\\content_edge_nexus-rewards_probe-classes",
+      ".tools\\ronin-check\\content-edge-nexus-rewards.json",
+      ".tools\\ronin-check\\content-edge-nexus-rewards-server.log",
+      ".tools\\ronin-check\\content_edge_relic-validation_probe.jar",
+      ".tools\\ronin-check\\content_edge_relic-validation_probe.args",
+      ".tools\\ronin-check\\content_edge_relic-validation_probe-classes",
+      ".tools\\ronin-check\\content-edge-relic-validation.json",
+      ".tools\\ronin-check\\content-edge-relic-validation-server.log",
+      ".tools\\ronin-check\\content_edge_relic-examples_probe.jar",
+      ".tools\\ronin-check\\content_edge_relic-examples_probe.args",
+      ".tools\\ronin-check\\content_edge_relic-examples_probe-classes",
+      ".tools\\ronin-check\\content-edge-relic-examples.json",
+      ".tools\\ronin-check\\content-edge-relic-examples-server.log"
+    ],
+    "test_processes_stopped": true,
+    "normal_worlds_and_tools_preserved": true
+  }
+}

@@ -1,4 +1,5 @@
 {
+  "status": "PASS",
   "error": "",
   "checks": [
     "old compiled definitions repair only loot/entity/0..7, retain keys and native codec validity",
@@ -9,6 +10,7 @@
     "legacy artifact refresh and native save roundtrip preserve names, enchantments, custom data, lore and stack count",
     "echo shard relic lore: 40 legacy duplicate active rows repaired; 32 native use callbacks and refreshes stay identical; distinct bonuses and player lore preserved",
     "self actions: native guards confirm MOUNT/SWAP/LEASH/ANGER/player LOOK are inert; saved-stack preparation removes them while preserving heal/chance/cooldown; non-self and mob LOOK survive; 4096 generated programs checked",
+    "native relic usability: unbreakable/container guards; replaceable grass shears loot once for placement/transmutation/liquid; same-state no dupes; count2 spawns2 lightning bolts; calibrated air adds60 ticks; native Speed lasts495 ticks",
     "native relic transfers: trident64 throws one with wear only on projectile; all four armor slots and elytra equip one and retain 63 unchanged held copies",
     "relic stack64: logs/books/potions/tools/armor/elytra preserve count, quality, damage, native save/templates/bundle weight and reversible client projection; stacked weapons wear and break one at a time",
     "96 unpublished native-codec catalogues cover useful native component families and scaling formulas: 980 generated enchantments",
@@ -28,16 +30,15 @@
     "native enchantment metrics: 23 reference/cap/operation/order/cadence/synergy cases",
     "artifact components: native baselines, hunger/saturation ceilings, cooldown, usable attribute slots, potion polarity/overlap/uptime",
     "typed utility: recipient/order/uptime/native-cap/condition/tail/attribute-synergy counterexamples; 4096 positive generated programs, 78 action kinds",
-    "actual item population: 192 paired rolls across six carriers, mean quality Nexus1=0.9630299418175167, Nexus20=1.6399213418857759",
+    "actual item population: 192 paired rolls across six carriers, mean quality Nexus1=1.1819932478516582, Nexus20=1.9124293143591415",
     "native metrics fixtures: player saturation works without adding hunger; status and fire cancellation match estimates",
     "abilities: 4096 compatible typed programs, weighted unbounded effect count, 48+ native families, codec round trips",
     "active catalogue: 200 unique payload/delivery actions, 80 support/120 offensive, native codec round trips and finite positive appraisal",
-    "active generation: all200 definitions reached across32768 seeded carrier programs; 12679 composed actions retained",
+    "active generation: all200 definitions reached across32768 seeded carrier programs; 12949 composed actions retained",
     "active geometry: beam axis/width, rear cone rejection, radial rear reach and range boundaries",
     "active native payloads: all40 executed with state assertions; actual-damage lifesteal, beneficial/harmful cleanse distinction, fire/freeze consumption, attribute changes and in-place repair",
     "active deliveries: real casts use first-hit beam, directional cone, rear-reaching nova, two unique chain targets, delayed rune; solid wall blocks beam; queues fully drain"
   ],
-  "status": "PASS",
-  "tested_mod_sha256": "4be78d8d031e0db8d65ae0631939a20d639638f3cc04ebfaaab244bbf886d14b",
+  "tested_mod_sha256": "2fdfa3206dadf89672997ddfc1c03f4de7fb8e1bbd76309303d3cccfcb68df63",
   "world_and_ledger_saved": true
 }

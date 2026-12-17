@@ -64,6 +64,7 @@ final class NexusActionChecks {
         checkLegacyStack(server, checks);
         checkAbilityLore(level, checks);
         checkImpossibleSelfActions(level, checks);
+        NexusRelicUsabilityChecks.run(level,checks);
     }
 
     private static void checkImpossibleSelfActions(net.minecraft.server.level.ServerLevel level,List<String> checks) {

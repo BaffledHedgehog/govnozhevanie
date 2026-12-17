@@ -75,7 +75,7 @@ public final class NexusItemAbilityGenerator {
             if(kind.block()||kind.point())filter=Filter.ANY;
             if(target==Target.DIRECT)position=Position.TARGET;
             if(kind==Kind.PROJECTILE)position=Position.SELF_EYE;
-            if(kind.block())position=r.nextInt(3)==0?Position.HIT_POINT:r.nextBoolean()?Position.AIM:Position.BELOW;
+            if(kind.block())position=NexusRelicPolicy.contextualBlock(kind)?Position.AIM:r.nextInt(3)==0?Position.HIT_POINT:r.nextBoolean()?Position.AIM:Position.BELOW;
             if(kind==Kind.TELEPORT||kind==Kind.BLINK)position=r.nextBoolean()?Position.RANDOM_RING:Position.AIM;
             double power=(.05+budget/count)*(.5+NexusRarity.sample(r::nextDouble,1,4));
             if(!Double.isFinite(power))power=Double.MAX_VALUE;
@@ -89,23 +89,24 @@ public final class NexusItemAbilityGenerator {
             if(kind==Kind.ATTRIBUTE||kind==Kind.ATTR_ADD||kind==Kind.ATTR_MULTIPLY_TOTAL)duration=Math.max(40,duration);
             double radius=1+NexusRarity.sample(r::nextDouble,3,3);
             int nativeCount=positiveInt(1+NexusRarity.sample(r::nextDouble,1,3));
-            var params=new Parameters(Math.min(Double.MAX_VALUE,power),duration,radius,nativeCount);
-            double minimum=NexusRelicPolicy.minimumPower(new ActionSpec(kind,id,params));
-            if(params.power()<minimum)params=new Parameters(minimum,duration,radius,nativeCount);
-            double range=1+NexusRarity.sample(r::nextDouble,8,3);
+            var rawParams=new Parameters(Math.min(Double.MAX_VALUE,power),duration,radius,nativeCount);
+            var params=NexusRelicPolicy.usableParameters(new ActionSpec(kind,id,rawParams));
+            double range=Math.max(12,4*(1+NexusRarity.sample(r::nextDouble,8,3)));
             if(kind==Kind.ACTIVE_ACTION){
                 var definition=NexusActiveActionCatalog.find(id);
                 position=definition.delivery()==NexusActiveActionCatalog.Delivery.NOVA?Position.SELF_FEET:Position.AIM;
                 effects.add(new Effect(new PositionSpec(position,0,0,0,range),new TargetSpec(Target.POINT,Filter.ANY),new ActionSpec(kind,id,params)));
             }else{
+                if(target!=Target.DIRECT&&target!=Target.SELF&&!kind.block()&&!kind.point()&&!hostile)position=Position.SELF_FEET;
                 boolean danger=kind==Kind.LIGHTNING||kind==Kind.EXPLOSION||kind==Kind.FANGS;
                 if(danger){position=directEvent?Position.TARGET:Position.AIM;range=Math.max(8,range);}
-                boolean centered=danger||target==Target.SELF||target==Target.DIRECT;
+                boolean centered=danger||target==Target.SELF||target==Target.DIRECT||position==Position.SELF_FEET||NexusRelicPolicy.contextualBlock(kind);
                 effects.add(new Effect(new PositionSpec(position,centered?0:offset(r),centered?0:offset(r),centered?0:offset(r),range),new TargetSpec(target,filter),new ActionSpec(kind,id,params)));
             }
         }
         Flag flag=r.nextInt(5)==0?Flag.values()[r.nextInt(Flag.values().length)]:Flag.ANY;if(mob&&flag==Flag.SNEAKING)flag=Flag.ANY;
         var conditions=new Conditions(1/(1+NexusRarity.sample(r::nextDouble,.3,3)),r.nextInt(8)==0?r.nextDouble()*.25:0,r.nextInt(5)==0?.25+r.nextDouble()*.75:1,0,flag);
+        conditions=NexusRelicPolicy.usableConditions(event,conditions);
         return NexusAbilityMetrics.prepare(new NexusAbility(event,conditions,effects,positiveInt(1+NexusRarity.sample(r::nextDouble,event.startsWith("tick")?80:30,3))),stack,mob);
     }
     private static NexusAbility smelting(RandomSource random,double quality){
@@ -184,7 +185,7 @@ public final class NexusItemAbilityGenerator {
             }
             boolean timed=switch(action.kind()){case MOB_EFFECT,ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL,FIRE,FREEZE,SLOW_FALL,SHIELD,TOTEM,GLOW,BLIND,WEAKEN,SPEED,ABSORPTION,LOVE,RAIN,THUNDER->true;default->false;};
             boolean plain=switch(action.kind()){case CLEAR_EFFECT,CLEAR_ALL_EFFECTS,EXTINGUISH,REMOVE_FIRE_RESISTANCE,STOP_MOTION,INVERT_MOTION,DISMOUNT,MOUNT,LEASH,UNLEASH,SHEAR,CROP_REPLANT,FERTILIZE,TRANSMUTE_BLOCK,BREAK_BLOCK,PLACE_BLOCK,GROW,HARVEST,DRAIN_LIQUID,FILL_LIQUID,WEBBREAK,THAW,FROSTPATH->true;default->false;};
-            boolean count=action.kind()==Kind.ENTITY||action.kind()==Kind.ITEM||action.kind()==Kind.FANGS||action.kind()==Kind.PARTICLES;
+            boolean count=action.kind()==Kind.ENTITY||action.kind()==Kind.ITEM||action.kind()==Kind.FANGS||action.kind()==Kind.LIGHTNING||action.kind()==Kind.PARTICLES;
             if(plain)lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_label",shortName(action)));
             else if(timed){
                 boolean percent=action.kind()==Kind.ATTRIBUTE||action.kind()==Kind.ATTR_MULTIPLY_TOTAL||action.registryId().equals(Govnoshevanie2.id("artifact_bow_power"));

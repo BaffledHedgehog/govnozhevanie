@@ -42,6 +42,9 @@ public final class NexusRelicPolicy {
         if(event.equals("smelt"))return smelting(kind);
         if(smelting(kind))return false;
         if(stack.isEmpty())return true; // Mob-authored programs have a separate capability pool.
+        // A terrain-specific job needs an aimed interaction, not a simultaneous
+        // rare environment state and a matching block several blocks underground.
+        if(contextualBlock(kind)&&!blockInteraction(event))return false;
         if(armor(stack)&&(kind==Kind.SHEAR||kind==Kind.AGE||kind==Kind.LOVE||kind==Kind.LEASH||kind==Kind.UNLEASH))return false;
         if(weapon(stack)&&(kind==Kind.SHEAR||kind==Kind.AGE||kind==Kind.LOVE||kind==Kind.CROP_REPLANT||kind==Kind.FERTILIZE||kind==Kind.GROW))return false;
         // Destructive point effects need an aimed/manual or combat event, not hunger/weather timers.
@@ -49,6 +52,9 @@ public final class NexusRelicPolicy {
         return true;
     }
     public static double minimumPower(ActionSpec action){
+        if(action.kind()==Kind.AIR)return 60;
+        if(action.kind()==Kind.XP||action.kind()==Kind.FOOD||action.kind()==Kind.REPAIR||action.kind()==Kind.DAMAGE_ITEM)return 1;
+        if(action.kind()==Kind.SATURATION)return .25;
         if(action.registryId().equals(Govnoshevanie2.id("artifact_bow_power")))return .10;
         if(action.kind()==Kind.ATTR_ADD)return .10*temporaryAttributeUnit(action.registryId());
         if(action.kind()==Kind.DAMAGE||action.kind()==Kind.MAGIC_DAMAGE||action.kind()==Kind.HEAL)return 2;
@@ -63,6 +69,31 @@ public final class NexusRelicPolicy {
             };
         }
         return 0;
+    }
+    static boolean contextualBlock(Kind kind){return switch(kind){
+        case WEBBREAK,GROW,HARVEST,CROP_REPLANT,FERTILIZE,THAW,FROSTPATH,DRAIN_LIQUID,FILL_LIQUID->true;
+        default->false;
+    };}
+    private static boolean blockInteraction(String event){return event.startsWith("use_")||event.startsWith("mine_start")
+            ||event.startsWith("block_break")||Set.of("block_place","strip","till","flatten","brush","wax","scrape","unwax").contains(event);}
+    static Conditions usableConditions(String event,Conditions conditions){
+        boolean contextual=event.startsWith("tick_")||event.startsWith("hurt_")||event.startsWith("hit_entity_")
+                ||event.endsWith("_sneaking")||event.endsWith("_sprinting")||event.endsWith("_start")||event.endsWith("_stop");
+        if(contextual)return new Conditions(conditions.chance(),0,1,0,Flag.ANY);
+        if(conditions.flag()!=Flag.ANY)return new Conditions(conditions.chance(),0,1,0,conditions.flag());
+        return conditions;
+    }
+    static boolean timedBenefit(ActionSpec action){return switch(action.kind()){
+        case MOB_EFFECT,ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL,SLOW_FALL,SHIELD,TOTEM,BLIND,WEAKEN,SPEED,ABSORPTION,LOVE,FIRE,FREEZE->true;
+        case ACTIVE_ACTION->NexusActiveActionCatalog.find(action.registryId())!=null;
+        default->false;
+    };}
+    /** One generation-time expansion. Calibration never scales these durations/ranges back down. */
+    static Parameters usableParameters(ActionSpec action){
+        var p=action.parameters();int duration=p.duration();double radius=p.radius();
+        if(timedBenefit(action))duration=(int)Math.min(Integer.MAX_VALUE,Math.max(200,15L*duration));
+        if(action.kind()==Kind.ACTIVE_ACTION)radius=Math.max(6,Math.min(Double.MAX_VALUE,radius*4));
+        return new Parameters(Math.max(p.power(),minimumPower(action)),duration,radius,p.count());
     }
     static double temporaryAttributeUnit(net.minecraft.resources.Identifier id){return switch(id.getPath()){
         case "movement_speed"->.1;case "jump_strength"->.42;case "attack_speed","armor"->4;

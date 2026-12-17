@@ -206,7 +206,7 @@ final class NexusAbilityMetrics {
             case PROJECTILE->projectile(a.registryId(),power)*p.count();
             case ENTITY->entity(a.registryId())*p.count();
             case ITEM->item(a.registryId())*p.count();
-            case LIGHTNING->1.25;
+            case LIGHTNING->1.25*p.count();
             case EXPLOSION->power/4*(1+Math.log1p(p.radius()));
             case FANGS->1.5*p.count();
             case BREAK_BLOCK,FALLING_BLOCK,PLACE_BLOCK,TRANSMUTE_BLOCK->.5;
@@ -371,7 +371,7 @@ final class NexusAbilityMetrics {
         boolean attack=ability.trigger().equals("death")||ability.trigger().equals("tick_full_health");
         double fallbackPower=ability.effects().isEmpty()?2:Math.max(2,ability.effects().getFirst().action().parameters().power());
         var fallbackKind=attack?Kind.DAMAGE:ability.trigger().equals("respawn")?Kind.XP:Kind.HEAL;
-        var fallback=new Effect(new PositionSpec(attack?Position.TARGET:Position.SELF_FEET,0,0,0,8),new TargetSpec(attack?Target.NEAREST:Target.SELF,attack?(mob?Filter.PLAYER:Filter.HOSTILE):Filter.LIVING),new ActionSpec(fallbackKind,Identifier.withDefaultNamespace("stone"),new Parameters(fallbackPower,40,1,1)));
+        var fallback=new Effect(new PositionSpec(attack?Position.TARGET:Position.SELF_FEET,0,0,0,12),new TargetSpec(attack?Target.NEAREST:Target.SELF,attack?(mob?Filter.PLAYER:Filter.HOSTILE):Filter.LIVING),new ActionSpec(fallbackKind,Identifier.withDefaultNamespace("stone"),new Parameters(fallbackPower,40,1,1)));
         // Replace a dead primary action, preserving independently rolled secondary effects.
         if(effects.isEmpty())effects.add(fallback);else effects.set(0,fallback);
         result=new NexusAbility(ability.trigger(),c,effects,ability.cooldownTicks());

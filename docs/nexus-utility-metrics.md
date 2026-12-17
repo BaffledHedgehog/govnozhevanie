@@ -24,6 +24,25 @@ or cooking speed. Native cooking reads its held/equipped ratings before the
 recipe completes; taking the result does not trigger a second bonus. The same
 three ratings are available as artifact stats.
 
+New generated status durations are expanded fifteenfold with a ten-second
+minimum; composed actions also get at least a six-block radius. Search/aim
+ranges are expanded fourfold with a twelve-block minimum. These generation-time
+expansions run once, and budget calibration preserves their duration/range.
+Environment/subtype triggers do not additionally require health windows and
+another movement/environment flag. Other triggers can have a flag or a health
+window. Terrain-specific actions such as web clearing require an aimed manual
+interaction, rather than a timer in lava. Helpful recipient searches are centered
+on the user so a large offset does not move their entire search area underground.
+
+Calibration preserves useful numeric floors, including sixty air ticks and at
+least one XP/food/repair point; those actions cannot silently become zero.
+Lightning count creates the actual number of native bolts and also contributes
+to appraisal. Placement, transmutation and liquid replacement refuse unbreakable
+blocks and block entities; after a successful change they emit the old state's
+native loot using the relic as the tool. A failed or same-state replacement
+emits no loot. Converting a block to a falling entity retains its existing
+negative-hardness guard and rollback when spawning fails.
+
 The model appraises bonuses relative to the original item and selected vanilla
 potion variant. Native enchantments use the reference cases documented in
 [Native enchantment appraisal](nexus-enchantment-metrics.md). Generated abilities

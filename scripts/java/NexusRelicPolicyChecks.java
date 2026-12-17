@@ -11,13 +11,23 @@ final class NexusRelicPolicyChecks {
     static void run(List<String> checks) {
         var armor=Items.DIAMOND_CHESTPLATE.getDefaultInstance();
         require(!NexusRelicPolicy.allowsKind(armor,"hurt",Kind.SHEAR),"armor permits shearing");
+        require(!NexusRelicPolicy.allowsKind(armor,"tick_lava",Kind.WEBBREAK),"lava-only armor can still search for buried cobwebs");
+        var overconstrained=new Conditions(.94,0,.36,0,Flag.SNEAKING);
+        var usable=NexusRelicPolicy.usableConditions("hit_entity_armor_bypass",overconstrained);
+        require(usable.chance()==overconstrained.chance()&&usable.minHealth()==0&&usable.maxHealth()==1&&usable.flag()==Flag.ANY,
+                "damage subtype retained extra low-health/crouching restrictions");
+        var haste=new ActionSpec(Kind.ACTIVE_ACTION,Govnoshevanie2.id("active/haste_rune"),new Parameters(0,17,1.599,2));
+        var expanded=NexusRelicPolicy.usableParameters(haste);
+        require(expanded.duration()==255&&expanded.radius()>=6&&expanded.count()==2,"short rune duration/radius not expanded");
+        var speed=new ActionSpec(Kind.SPEED,Identifier.withDefaultNamespace("stone"),new Parameters(.1,33,1.8,1));
+        require(NexusRelicPolicy.usableParameters(speed).duration()==495,"short speed duration not multiplied fifteenfold");
         for(var item:List.of(Items.BOW,Items.CROSSBOW,Items.TRIDENT,Items.DIAMOND_SWORD)) {
             var stack=item.getDefaultInstance();
             for(var event:List.of("smelt","mine_start","block_break","death"))
                 require(!NexusRelicPolicy.allowsTrigger(stack,event),"weapon permits inappropriate event: "+event);
         }
         var stone=Identifier.withDefaultNamespace("stone");
-        for(var kind:List.of(Kind.HEAL,Kind.DAMAGE,Kind.MAGIC_DAMAGE,Kind.SMELT_OUTPUT,Kind.SMELT_EXPERIENCE,Kind.SMELT_SPEED)) {
+        for(var kind:List.of(Kind.HEAL,Kind.DAMAGE,Kind.MAGIC_DAMAGE,Kind.AIR,Kind.FOOD,Kind.XP,Kind.SATURATION,Kind.SMELT_OUTPUT,Kind.SMELT_EXPERIENCE,Kind.SMELT_SPEED)) {
             var stack=Items.ECHO_SHARD.getDefaultInstance();boolean smelt=NexusRelicPolicy.smelting(kind);
             var action=new ActionSpec(kind,stone,new Parameters(smelt?.2:4,40,1,1));
             stack.set(Content.NEXUS_ABILITY,new NexusAbility(smelt?"smelt":"use_air",Conditions.ALWAYS,
@@ -35,9 +45,12 @@ final class NexusRelicPolicyChecks {
             for(var effect:ability.effects()) {
                 require(NexusRelicPolicy.allowsKind(stack,ability.trigger(),effect.action().kind()),"generated forbidden action at seed index "+i);
                 require(effect.action().parameters().power()+1e-9>=NexusRelicPolicy.minimumPower(effect.action()),"generated power below policy floor");
+                if(NexusRelicPolicy.timedBenefit(effect.action()))require(effect.action().parameters().duration()>=200,"generated status lasts below ten seconds");
+                require(effect.position().range()>=12||ability.trigger().equals("smelt"),"generated range below twelve blocks");
+                if(effect.action().kind()==Kind.ACTIVE_ACTION)require(effect.action().parameters().radius()>=6,"active radius below six blocks");
             }
         }
-        checks.add("relic policy: armor/shearing, weapon mining/smelting/death exclusions, calibration floors including healing2 and smelting0.05, 4096 seeded production programs preserve kind/trigger semantics and unconditional thematic smelting");
+        checks.add("relic policy: excludes lava/cobweb armor and compound restrictive conditions; duration x15 minimum10s, range minimum12 and active radius6; nonzero integer/saturation calibration floors; 4096 seeded production programs preserve semantics");
     }
     private static void require(boolean valid,String message) {if(!valid)throw new AssertionError(message);}
 }
