@@ -1,37 +1,36 @@
 {
-  "checked_at": "2026-12-18T21:38:25.959452+03:00",
-  "source_commit": "7a2d8ef",
+  "checked_at": "2026-12-19T02:47:16.301072+03:00",
+  "source_commit": "8077617",
   "status": "PASS",
   "host": "d12.joinserver.xyz:25916",
-  "sha256": "a79a9073efdd5eb8e703b3817d1a55a2220cc3d6fd3973522049b24c56250451",
-  "previous_jar_backup_sha256": "f44d1459e00393e9032b4c310aadb5869d3770dcf2cf2ed3539c522b24bfb7ad",
+  "sha256": "874745786efac4e8f9d1f22880cae34abe15369f4ad3144d020edf3485c9eafa",
+  "previous_jar_backup_sha256": "a79a9073efdd5eb8e703b3817d1a55a2220cc3d6fd3973522049b24c56250451",
   "installed_sha256_verified": true,
   "clean_stop_and_world_ledger_save": true,
   "save_evidence": "deploy-mod.ps1 confirmed native stop and completed Ledger drain before replacement; hosting panel observed offline",
   "full_offline_build": "PASS including generationRulesTest",
-  "startup_ready": "[21:36:41] [Server thread/INFO]: Done (1.095s)! For help, type \"help\"",
+  "startup_ready": "[02:46:56] [Server thread/INFO]: Done (1.084s)! For help, type \"help\"",
   "startup_errors": [],
   "resource_pack": {
-    "bytes": 5086753,
-    "sha1": "06b05968668fd8085d2d049e99a1449bd0de5d9f",
+    "bytes": 5086843,
+    "sha1": "8b85e4ed40fc965788604d39ffb64d7c34c2fa51",
     "http_status": 200,
     "download_hash_matches": true,
-    "shader_files_match_jar": 49,
+    "shader_files_match_jar": 9,
     "translations_match_jar": true,
-    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+06b05968668fd8085d2d049e99a1449bd0de5d9f.zip"
+    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+8b85e4ed40fc965788604d39ffb64d7c34c2fa51.zip"
   },
+  "local_validation": [
+    "validation/december19-patch-summary.json",
+    "validation/conveyor-furnace-hopper-summary.json",
+    "validation/crafter-orientation-summary.json"
+  ],
+  "remote_gameplay_verification": false,
+  "scope": "Cumulative tested patch: pistons, moving lodestone compasses, distant terrain, meteor presentation and custom block sounds; conveyor furnace/hopper handoff; preserve player-selected crafter orientation.",
   "minecraft_status": {
     "version": "26.3",
     "protocol": 777,
     "online": 1,
     "max": 20
-  },
-  "local_validation": [
-    "validation/lss-async-summary.json",
-    "validation/content-edge-lss-async.json",
-    "validation/lss-async-client.json",
-    "validation/content-edge-nether-roof-portal.json"
-  ],
-  "remote_gameplay_verification": false,
-  "scope": "Roof rescue disabled; loaded LOD masking/encoding moved to detached worker. Remote startup/status/pack verified, no production TPS claim."
+  }
 }
