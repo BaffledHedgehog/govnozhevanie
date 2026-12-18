@@ -1,0 +1,84 @@
+{
+  "observed_at": "2026-12-18T17:10:32+03:00",
+  "duration_seconds": 31.308,
+  "server_execution_samples": 2340,
+  "lss_samples": 1492,
+  "lss_sample_fraction": 0.6376068376068376,
+  "lss_frames": [
+    {
+      "method": "dev.vox.lss.compat.ScopedCarrier$$Lambda.0x0000000042896000.call()Ljava/lang/Object;",
+      "samples": 1473
+    },
+    {
+      "method": "dev.vox.lss.compat.ScopedCarrier.callSerializing(Ljava/util/function/Supplier;)Ljava/lang/Object;",
+      "samples": 1473
+    },
+    {
+      "method": "dev.vox.lss.compat.AntiXrayCompat.callSerializing(Ljava/util/function/Supplier;)Ljava/lang/Object;",
+      "samples": 1473
+    },
+    {
+      "method": "dev.vox.lss.networking.server.SectionSerializer.writeNativeBody(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/LevelChunk;IILnet/minecraft/network/FriendlyByteBuf;Z)Z",
+      "samples": 1426
+    },
+    {
+      "method": "dev.vox.lss.networking.server.XrayMaskFilter.mask(Lnet/minecraft/world/level/chunk/LevelChunkSection;ILdev/vox/lss/networking/server/XrayMaskFilter$MaskSet;Ldev/vox/lss/common/XrayMaskPolicy$FallbackKind;Lnet/minecraft/world/level/chunk/PalettedContainerFactory;[I)Lnet/minecraft/world/level/chunk/LevelChunkSection;",
+      "samples": 1401
+    },
+    {
+      "method": "dev.vox.lss.networking.server.LSSServerNetworking$$Lambda.0x00000000420cf058.onEndTick(Lnet/minecraft/server/MinecraftServer;)V",
+      "samples": 1374
+    },
+    {
+      "method": "dev.vox.lss.networking.server.RequestProcessingService.tick()V",
+      "samples": 1374
+    },
+    {
+      "method": "dev.vox.lss.networking.server.LSSServerNetworking.lambda$init$8(Lnet/minecraft/server/MinecraftServer;)V",
+      "samples": 1374
+    },
+    {
+      "method": "dev.vox.lss.networking.server.RequestProcessingService.probeLoadedChunks(Ldev/vox/lss/networking/server/PlayerRequestState;Lnet/minecraft/server/level/ServerLevel;Lit/unimi/dsi/fastutil/longs/LongOpenHashSet;I)Lit/unimi/dsi/fastutil/longs/Long2ObjectMap;",
+      "samples": 1370
+    },
+    {
+      "method": "dev.vox.lss.networking.server.RequestProcessingService.processPlayerLifecycle(Ldev/vox/lss/config/LSSServerConfig;Ljava/util/List;)Ldev/vox/lss/networking/server/RequestProcessingService$LifecycleResult;",
+      "samples": 1370
+    },
+    {
+      "method": "dev.vox.lss.networking.server.RequestProcessingService$$Lambda.0x0000000042c95c60.serialize(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/LevelChunk;II)Ldev/vox/lss/common/processing/LoadedColumnData;",
+      "samples": 1357
+    },
+    {
+      "method": "dev.vox.lss.networking.server.RequestProcessingService.serializeProbeContained(Ldev/vox/lss/networking/server/RequestProcessingService$ProbeColumnSerializer;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/LevelChunk;IILdev/vox/lss/common/LogThrottle;)Ldev/vox/lss/common/processing/LoadedColumnData;",
+      "samples": 1357
+    },
+    {
+      "method": "dev.vox.lss.networking.server.SectionSerializer.serializeColumn(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/LevelChunk;II)Ldev/vox/lss/common/processing/LoadedColumnData;",
+      "samples": 1357
+    },
+    {
+      "method": "dev.vox.lss.networking.server.RequestProcessingService.serializeCapturedProbe(Ljava/util/function/Supplier;Ldev/vox/lss/networking/server/RequestProcessingService$ProbeColumnSerializer;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/LevelChunk;IILdev/vox/lss/common/LogThrottle;)Ldev/vox/lss/common/processing/LoadedColumnData;",
+      "samples": 1357
+    }
+  ],
+  "allocation_routes": [
+    {
+      "method": "[J <- net.minecraft.util.SimpleBitStorage.<init>(II[J)V <- net.minecraft.world.level.chunk.PalettedContainer.redirect$zzi000$antixray$addPresetValues(Lnet/minecraft/world/level/chunk/PalettedContainer;Lnet/minecraft/world/level/chunk/PalettedContainer$Data;IILjava/lang/Object;)Lnet/minecraft/world/level/chunk/PalettedContainer$Data;",
+      "estimatedBytes": 473842456
+    },
+    {
+      "method": "[B <- dev.vox.lss.common.wire.WireBytes$Writer.<init>(I)V <- dev.vox.lss.networking.server.NbtSectionSerializer.toV20([BLnet/minecraft/core/RegistryAccess;)[B",
+      "estimatedBytes": 411733200
+    },
+    {
+      "method": "[B <- java.util.Arrays.copyOf([BI)[B <- dev.vox.lss.common.wire.NativeToV20Translator.translate([BLjava/util/function/IntFunction;Ljava/util/function/IntFunction;)[B",
+      "estimatedBytes": 321925640
+    },
+    {
+      "method": "[B <- dev.vox.lss.networking.server.SectionSerializer.nativeColumnInner(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/LevelChunk;II)[B <- dev.vox.lss.compat.ScopedCarrier$$Lambda.0x0000000042896000.call()Ljava/lang/Object;",
+      "estimatedBytes": 280823336
+    }
+  ],
+  "scope": "Remote native JFR sample of active main thread; percentages are CPU stack sample shares, not wall-clock tick shares. Recording stopped; no config changes or restart. Start/stop heap-inspection Full GC excluded from attribution."
+}
