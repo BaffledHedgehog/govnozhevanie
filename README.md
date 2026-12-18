@@ -572,7 +572,9 @@ Polymer показывает его ванильному клиенту как �
 
 ## Player corpses and Nether roof
 
-Players above the Nether roof are returned below it to a safe floor, preferring the same column. If necessary, a nearby search continues across ticks, with temporary chunk tickets released after the rescue. A landing requires two literal air blocks above a sturdy, dry, non-hazardous floor.
+Nether roof entry is unrestricted. The former automatic return below bedrock is
+disabled: entering the roof never starts landing searches, acquires rescue chunk
+tickets or teleports a player. Portal-trip metadata is retained for existing routes.
 
 The dimensional vulnerability sensor costs 1,488 energy per successful Nether tick
 and points to the nearest seeded roof shaft at Y125 with a black core and a white bloom.
@@ -595,7 +597,7 @@ clears the column through the build limit. Server teleports clear movement histo
 survives save/load and repeated native Nether portal returns. Successful portal
 callbacks validate the saved endpoint pair before the next safety check, including
 legacy trips with no new earned-access marker. Descending below the roof ends the
-current trip; death clears earned access. Other roof entries retain the normal safe rescue.
+current trip; death clears earned access. Other roof entries are also allowed without rescue teleports.
 The private beam material requires its exact sprite and parameter signature, keeps
 the core black after screen blending, and leaves existing beam profiles unchanged.
 Sensor proxy entity IDs retain an immutable world anchor. Rebasing creates fully

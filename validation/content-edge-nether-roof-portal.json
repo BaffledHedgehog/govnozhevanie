@@ -39,9 +39,10 @@
     "RoofLegacy retains roof access after native return and callback ordering",
     "RoofLegacy is not rescued down after the return safety check",
     "unearned direct dimension teleport reaches the fixture roof",
-    "direct roof teleport without the native paired route stays unauthorized"
+    "direct roof teleport without the native paired route stays unauthorized",
+    "unearned roof entry stays in place after 64 safety checks; rescue teleport is disabled"
   ],
   "ticks": 1,
-  "tested_mod_sha256": "880533a733ff6e43652fad2093f0926e4e8a19cef0dccb9b7134b8847b99379e",
+  "tested_mod_sha256": "205c0b35807442535f5a94d88ec7ee5b60edb1bd4a22a75f406c2382e2d8f6e2",
   "world_and_ledger_saved": true
 }

@@ -212,6 +212,10 @@ public final class NetherRoofPortalProbe implements ModInitializer {
                 "unearned direct dimension teleport reaches the fixture roof");
         NetherRoofAccess.teleported(unauthorized);
         require(!NetherRoofAccess.allow(unauthorized), "direct roof teleport without the native paired route stays unauthorized");
+        Vec3 arrival = unauthorized.position();
+        for (int i = 0; i < 64; i++) NetherRoofSafety.check(unauthorized);
+        require(unauthorized.position().equals(arrival),
+                "unearned roof entry stays in place after 64 safety checks; rescue teleport is disabled");
     }
 
     private void frame(ServerLevel level, BlockPos origin) {

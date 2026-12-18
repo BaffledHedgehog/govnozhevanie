@@ -97,7 +97,6 @@ public final class Govnoshevanie2 implements ModInitializer {
         MinerLaser.initialize();
         PhantomTerrainSampler.initialize();
         NetherRoofAccess.initialize();
-        NetherRoofSafety.initialize();
         PlayerCorpses.initialize();
         NetherPortalLinks.initialize();
         TabStats.initialize();
