@@ -16,7 +16,9 @@ abstract class SkyPipelineMixin {
     @Inject(method="build",at=@At("HEAD"))
     private void gv2$skyLayout(CallbackInfoReturnable<RenderPipeline> ci){
         if(SkyOpaqueBridge.POST.equals(shaders.get(ShaderType.FRAGMENT)))
-            withBindGroupLayout(BindGroupLayout.builder().withUniform("SkyOpaqueSampler",UniformType.COMBINED_IMAGE_SAMPLER).build());
+            withBindGroupLayout(BindGroupLayout.builder()
+                    .withUniform("SkyOpaqueSampler",UniformType.COMBINED_IMAGE_SAMPLER)
+                    .withUniform("SkyCloudSettings",UniformType.UNIFORM_BUFFER).build());
         // Classic translucent pipelines in some renderers replace destination alpha.
         // Keep their RGB equation exactly; alpha must accumulate foreground coverage.
         for(int i=0;i<colorTargetStates.length;i++){

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import math
@@ -25,16 +26,35 @@ INSTANCE_MODS = Path("C:/Users/yarik_temp/AppData/Roaming/FreesmLauncher/instanc
 WORK = W / "voxy-sky-client"
 CLIENT_GAME = W / "voxy-sky-client-game"
 VOXY_JAR = INSTANCE_MODS / "voxy-0.2.20-beta.jar"
-COMPAT_JAR = ROOT / "voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.0.jar"
+COMPAT_JAR = ROOT / "voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.1.jar"
 MAIN = S / "mods/govnoshevanie2-0.1.0.jar"
-USE_NVIDIUM = "--nvidium" in sys.argv
-CAPTURE_PREFIX = "voxy-sky-nvidium-" if USE_NVIDIUM else "voxy-sky-"
-REPORT = ROOT / ("validation/voxy-sky-client-nvidium.json" if USE_NVIDIUM else "validation/voxy-sky-client.json")
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--nvidium",action="store_true")
+parser.add_argument("--clouds",action="store_true")
+parser.add_argument("--cloud-range",type=int,default=128,metavar="2..128")
+arguments = parser.parse_args()
+if not 2 <= arguments.cloud_range <= 128:
+    parser.error("--cloud-range must be between 2 and 128 chunks")
+USE_NVIDIUM = arguments.nvidium
+CLOUD_TEST = arguments.clouds
+CLOUD_RANGE = arguments.cloud_range
+RANGE_SUFFIX = f"-range{CLOUD_RANGE}" if CLOUD_RANGE != 128 else ""
+CAPTURE_PREFIX = "voxy-sky-" + ("nvidium-" if USE_NVIDIUM else "") + ("clouds-" if CLOUD_TEST else "") + (RANGE_SUFFIX[1:]+"-" if RANGE_SUFFIX else "")
+REPORT = ROOT / ("validation/voxy-sky-client" + ("-nvidium" if USE_NVIDIUM else "") + ("-clouds" if CLOUD_TEST else "") + RANGE_SUFFIX + ".json")
 CAPTURE_NAMES = tuple(f"{base}-{when}.png" for base in (
     "voxy-native-day", "voxy-native-night", "voxy-lod-day",
     "voxy-lod-day-after-reload", "voxy-lod-night") for when in ("before", "after"))
+if CLOUD_TEST:
+    CAPTURE_NAMES += tuple(f"{base}-{when}.png" for base in ("voxy-bare-day", "voxy-bare-night")
+                           for when in ("before", "after"))
+    CAPTURE_NAMES += tuple(name.replace("-before.png", "-clouds-off-before.png").replace("-after.png", "-clouds-off-after.png")
+                           for name in CAPTURE_NAMES)
+    CAPTURE_NAMES += tuple(name.replace("-before.png", "-" + stage + ".png")
+                           for name in CAPTURE_NAMES if name.endswith("-before.png")
+                           for stage in ("opaque", "mask", "scene-rgba"))
 PANEL_X = (-72, -24, 24, 72)
 PANEL_Z = 252
+TARGET_Y = 241.5 if CLOUD_TEST else 281.5
 REFERENCE_X = (-16, -5, 6, 15)
 REFERENCE_Z = (60, 62, 56, 51)
 PANEL_IDS = ("day", "night", "current", "end")
@@ -79,12 +99,15 @@ with zipfile.ZipFile(fabric_api) as bundle:
             target = client_api / Path(item).name
             if not target.exists():
                 target.write_bytes(bundle.read(item))
-client_classpath = (T / "classpath.txt").read_text(encoding="utf-8").strip() + ";" + ";".join(
+client_classpath = str(COMPAT_JAR) + ";" + (T / "classpath.txt").read_text(encoding="utf-8").strip() + ";" + ";".join(
     path.as_posix() for path in client_api.glob("*.jar"))
 client_probe = compile_probe("voxy_sky_client_probe",
     [ROOT / "scripts/java/VoxySkyClientProbe.java",
      ROOT / "scripts/java/probe/OrdinarySkyFrameCapture.java",
      ROOT / "scripts/java/probe/OrdinarySkyRenderCaptureMixin.java",
+     ROOT / "scripts/java/probe/RawSkyFrameCapture.java",
+     ROOT / "scripts/java/probe/SkyOpaqueFrameCaptureMixin.java",
+     ROOT / "scripts/java/probe/SkySceneAlphaCaptureMixin.java",
      ROOT / "scripts/java/probe/VoxySparseBiomeEvidence.java",
      ROOT / "scripts/java/probe/VoxySparseBiomeProbeMixin.java"],
     client_classpath, "dev.govnoshevanie2.VoxySkyClientProbe", "client", "voxy-sky-client.mixins.json")
@@ -106,7 +129,9 @@ launch = launch.replace("mods = []", "mods = " + repr(extra_mods), 1)
 launch = launch.replace("args = [", "import sys\nsys.path.insert(0,str(project/'scripts'))\n"
     "from client_process import run_client\nargs = [", 1)
 launch = launch.replace("'-XX:ActiveProcessorCount=2',", "'-XX:ActiveProcessorCount=2', "
-    + repr("-Dgv2.voxySkyWork=" + str(WORK)) + ",", 1)
+    + repr("-Dgv2.voxySkyWork=" + str(WORK)) + ","
+    + (repr("-Dgv2.voxySkyClouds=true") + "," if CLOUD_TEST else "")
+    + repr("-Dgv2.voxySkyCloudRange="+str(CLOUD_RANGE)) + ",", 1)
 launch = launch.replace("'client-console.log'", "'voxy-sky-client-console.log'")
 launch = launch.replace("subprocess.call(args, cwd=game, stdout=output, stderr=subprocess.STDOUT)",
     "run_client(args, cwd=game, stdout=output, stderr=subprocess.STDOUT, timeout=600)")
@@ -145,7 +170,8 @@ try:
             except (KeyError, OSError, zipfile.BadZipFile, json.JSONDecodeError):
                 pass
         server = subprocess.Popen([str(J / "java.exe"), "-Xms256m", "-Xmx2G", "-XX:ActiveProcessorCount=2",
-            "-Dgv2.voxySkyWork=" + str(WORK), "-Dfabric.addMods=" + str(fixture),
+            "-Dgv2.voxySkyWork=" + str(WORK), "-Dgv2.voxySkyClouds=" + str(CLOUD_TEST).lower(),
+            "-Dfabric.addMods=" + str(fixture),
             "-Dfabric.debug.disableModIds=" + ",".join(disabled), "-jar", "fabric-server-launch.jar",
             "--port", str(PORT), "nogui"], cwd=S, stdin=subprocess.PIPE, stdout=output,
             stderr=subprocess.STDOUT, creationflags=0x00004000)
@@ -160,6 +186,8 @@ try:
 
     renderer_args = [] if USE_NVIDIUM else ["--no-nvidium"]
     subprocess.run([sys.executable, str(launch_path), *renderer_args], cwd=W, timeout=620, check=True)
+    if "Failed to apply post effect" in client_log.read_text(encoding="utf-8", errors="replace"):
+        raise AssertionError("Client disabled a post effect; inspect the native renderer exception")
     for _ in range(300):
         if (WORK / "server-result.json").exists():
             break
@@ -237,6 +265,12 @@ try:
                      "night": "voxy-lod-night-before.png"}
     raw_near_names = {"day": "voxy-native-day-before.png", "night": "voxy-native-night-before.png"}
 
+    def assertion_frame(name):
+        # With physical clouds enabled, opposite-time panels correctly retain
+        # foreground clouds lit by the actual world. Use OFF for their common
+        # geometry, clock and resource-reload comparisons.
+        return name.replace("-after.png","-clouds-off-after.png") if CLOUD_TEST else name
+
     def rgba_pixel(name, pixel):
         return Image.open(CLIENT_GAME / "screenshots" / name).convert("RGBA").getpixel(pixel)
 
@@ -310,8 +344,10 @@ try:
         lod_reference[phase] = {}
         for i, marker in enumerate(PANEL_IDS):
             # Geometric centers of the block faces, projected at identical rays.
-            far_point = (PANEL_X[i] - 0.5, 281.5, PANEL_Z - 0.5)
-            near_point = (REFERENCE_X[i] - 0.5, 281.5, REFERENCE_Z[i] - 0.5)
+            far_point = (PANEL_X[i] - 0.5, TARGET_Y, PANEL_Z - 0.5)
+            near_y = (camera[near_name]["y"] + (TARGET_Y-camera[near_name]["y"])
+                      * (REFERENCE_Z[i]-1.0)/(PANEL_Z-1.0)) if CLOUD_TEST else TARGET_Y
+            near_point = (REFERENCE_X[i] - 0.5, near_y, REFERENCE_Z[i] - 0.5)
             far_screen = project(far_name, far_point)
             near_screen = project(near_name, near_point)
             screen_center_offsets[f"{phase}:{marker}"] = math.hypot(
@@ -328,17 +364,65 @@ try:
                 "native_mean_rgb": mean_rgb(crop_at(near_name, far_screen)),
                 "mean_rgb_delta": delta(crop_at(far_name, far_screen), crop_at(near_name, far_screen)),
             }
+            if CLOUD_TEST:
+                off_far=assertion_frame(far_name)
+                off_near=assertion_frame(near_name)
+                lod_reference[phase][marker]["clouds_off"]={
+                    "far_mean_rgb":mean_rgb(crop_at(off_far,far_screen)),
+                    "native_mean_rgb":mean_rgb(crop_at(off_near,far_screen)),
+                    "mean_rgb_delta":delta(crop_at(off_far,far_screen),crop_at(off_near,far_screen)),
+                }
     reload_delta = {marker: delta(
-        crop(far_names["day"], (PANEL_X[i] - 0.5, 281.5, PANEL_Z - 0.5)),
-        crop(far_names["day_reload"], (PANEL_X[i] - 0.5, 281.5, PANEL_Z - 0.5)))
+        crop(assertion_frame(far_names["day"]), (PANEL_X[i] - 0.5, TARGET_Y, PANEL_Z - 0.5)),
+        crop(assertion_frame(far_names["day_reload"]), (PANEL_X[i] - 0.5, TARGET_Y, PANEL_Z - 0.5)))
         for i, marker in enumerate(PANEL_IDS)}
 
-    near_current_delta = delta(crop(near_names["day"], (REFERENCE_X[2] - 0.5, 281.5, REFERENCE_Z[2] - 0.5)),
-                               crop(near_names["night"], (REFERENCE_X[2] - 0.5, 281.5, REFERENCE_Z[2] - 0.5)))
+    near_current_pixel = (project(far_names["day"], (PANEL_X[2]-.5,TARGET_Y,PANEL_Z-.5)) if CLOUD_TEST
+                          else project(near_names["day"],(REFERENCE_X[2]-.5,TARGET_Y,REFERENCE_Z[2]-.5)))
+    near_current_delta = delta(crop_at(assertion_frame(near_names["day"]),near_current_pixel),
+                               crop_at(assertion_frame(near_names["night"]),near_current_pixel))
+    cloud_reference = {}
+    if CLOUD_TEST:
+        # Dense interior samples follow identical world rays in the initial bare
+        # native sky and the later near/far panels. Their screen coordinates stay
+        # fixed while status is toggled, exposing an extra foreground cloud layer.
+        for phase, far_name in far_names.items():
+            native_phase = "night" if phase == "night" else "day"
+            for i, marker in enumerate(PANEL_IDS[:3]):
+                bare_phase = "day" if marker == "day" else "night" if marker == "night" else native_phase
+                bare_name = f"voxy-bare-{bare_phase}-after.png"
+                near_name = near_names[native_phase]
+                for setting in ("fancy", "off"):
+                    frame_names = [bare_name,near_name,far_name]
+                    if setting == "off":
+                        frame_names = [name.replace("-after.png","-clouds-off-after.png") for name in frame_names]
+                    samples = []
+                    for dx in (-6,0,6):
+                        for dy in (-6,0,6):
+                            # Stay inside the near panel too: its width at z~60
+                            # spans more than the chosen distant interior region.
+                            pixel = project(far_name,(PANEL_X[i]-.5+dx,TARGET_Y+dy,PANEL_Z-.5))
+                            bare,near,far = [crop_at(name,pixel,2) for name in frame_names]
+                            bare_off = crop_at(bare_name.replace("-after.png","-clouds-off-after.png"),pixel,2)
+                            bare_on = crop_at(bare_name,pixel,2)
+                            # Bare opposite-time skies cannot represent an
+                            # actual-world cloud in front of an opposite-time
+                            # panel. Keep those measurements as diagnostics.
+                            matches_native_time=marker=="current" or marker==native_phase
+                            samples.append({"pixel":pixel,"native_oracle_applies":setting=="off" or matches_native_time,
+                                            "bare_fancy_off_delta":delta(bare_on,bare_off),
+                                            "near_bare_delta":delta(near,bare),"far_bare_delta":delta(far,bare),
+                                            "near_far_delta":delta(near,far)})
+                    cloud_reference[f"{phase}:{marker}:{setting}"] = samples
     target_distances = [math.hypot(x, PANEL_Z) / 16 for x in PANEL_X]
+    assertion_marker_values = [values["clouds_off"] if CLOUD_TEST else values
+                               for phase in lod_reference.values() for values in phase.values()]
     assertions = {
+        "every_native_and_far_marker_has_visible_sky_color": all(
+            sum(values["far_mean_rgb"])>6 and sum(values["native_mean_rgb"])>6
+            for values in assertion_marker_values),
         "every_far_marker_matches_native_reference_day_and_night": all(
-            values["mean_rgb_delta"] < 4 for phase in lod_reference.values() for values in phase.values()),
+            values["mean_rgb_delta"] < 4 for values in assertion_marker_values),
         "native_and_lod_panel_centers_align_within_two_pixels": max(screen_center_offsets.values()) <= 2,
         "current_native_reference_changes_with_clock": near_current_delta > 5,
         "resource_pack_reload_preserves_all_far_marker_pixels": max(reload_delta.values()) < 4,
@@ -351,11 +435,34 @@ try:
             and len(client.get("lod_chunk_evidence", [])) == 3
             and all(row.get("all_panel_center_chunks_not_full") for row in client["lod_chunk_evidence"]),
     }
+    if CLOUD_TEST:
+        cloud_samples = [sample for rows in cloud_reference.values() for sample in rows]
+        native_oracle_samples = [row for row in cloud_samples if row["native_oracle_applies"]]
+        fancy_native_samples = [row for key,rows in cloud_reference.items() if key.endswith(":fancy")
+                                for row in rows if row["native_oracle_applies"]]
+        assertions.update({
+            "cloud_variant_uses_native_fancy_and_off_at_requested_range": all(
+                info["cloud_status"] == ("OFF" if "clouds-off" in name else "FANCY")
+                and info["cloud_range_chunks"] == CLOUD_RANGE for name,info in camera.items()),
+            "cloud_snapshots_share_the_same_frozen_native_clock": len({
+                info["game_time"] for info in camera.values()})==1,
+            "bare_native_reference_contains_visible_clouds_on_test_rays": any(
+                row["bare_fancy_off_delta"]>8 for row in fancy_native_samples),
+            "cloud_setting_fancy_and_off_match_native_bare_sky": all(
+                row["near_bare_delta"]<5 and row["far_bare_delta"]<5 for row in native_oracle_samples),
+            "foreground_cloud_composition_matches_near_and_lod": all(
+                row["near_far_delta"]<5 for row in fancy_native_samples),
+        })
     result = {
         "status": "PASS" if all(assertions.values()) else "FAIL",
         "tested_mod_sha256": tested_hash,
         "compat_jar_sha256": hashlib.sha256(COMPAT_JAR.read_bytes()).hexdigest(),
         "voxy_version": mod_metadata(VOXY_JAR).get("version"),
+        "cloud_regression_requested": CLOUD_TEST,
+        "cloud_range_chunks_requested":CLOUD_RANGE,
+        "marker_clock_and_reload_assertion_cloud_status":"OFF" if CLOUD_TEST else "unchanged",
+        "fancy_bare_sky_oracle_scope":"current, day during day, night during night; opposite-time measurements are diagnostic",
+        "cloud_native_reference_samples": cloud_reference,
         "nvidium_requested": USE_NVIDIUM,
         "nvidium_enabled": nvidium_enabled,
         "compat_version": mod_metadata(COMPAT_JAR).get("version"),
@@ -392,8 +499,7 @@ finally:
     if server is None or server.poll() is not None:
         MAIN.write_bytes(original_mod)
     if client_log.is_file():
-        shutil.copyfile(client_log, ROOT / ("validation/voxy-sky-client-nvidium-console.log"
-                                          if USE_NVIDIUM else "validation/voxy-sky-client-console.log"))
+        shutil.copyfile(client_log, REPORT.with_name(REPORT.stem+"-console.log"))
     for name in ("voxy_sky_visual_fixture-classes", "voxy_sky_visual_fixture.args",
                  "voxy_sky_visual_fixture.jar", "voxy_sky_client_probe-classes",
                  "voxy_sky_client_probe.args", "voxy_sky_client_probe.jar", "launch_voxy_sky_client.py"):

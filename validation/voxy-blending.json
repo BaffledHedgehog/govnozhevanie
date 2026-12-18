@@ -5,5 +5,9 @@
   "ordinary_cases": 30,
   "marker_cases": 24,
   "stock_marker_corruptions": 24,
+  "mask_exact_carriers_cleared": 4,
+  "mask_ordinary_rgba_preserved": 28,
+  "legacy_mask_celestial_collisions": 16,
+  "sky_mask_sha256": "532c257c9fc7fa9621c8950724f5e2fd9e7d094d7232284d8f5f993527ab6887",
   "sky_adapter_sha256": "ebefe417997f5ddc48b407d55602addd48a85e6786c478917172357729379c48"
 }

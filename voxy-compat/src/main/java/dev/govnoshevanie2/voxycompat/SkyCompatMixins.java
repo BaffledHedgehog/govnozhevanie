@@ -10,6 +10,8 @@ public final class SkyCompatMixins implements IMixinConfigPlugin {
     @Override public void onLoad(String name){}
     @Override public String getRefMapperConfig(){return null;}
     @Override public boolean shouldApplyMixin(String target,String mixin){
+        if(mixin.endsWith("NvidiumSkyPassMixin"))
+            return FabricLoader.getInstance().isModLoaded("nvidium")&&FabricLoader.getInstance().isModLoaded("sodium");
         if(!mixin.substring(mixin.lastIndexOf('.')+1).startsWith("Voxy"))return true;
         return FabricLoader.getInstance().getModContainer("voxy").map(mod->mod.getMetadata().getVersion().getFriendlyString().equals("0.2.20-beta")).orElse(false);
     }

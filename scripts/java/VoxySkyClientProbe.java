@@ -9,6 +9,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.CloudStatus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -29,6 +30,10 @@ import java.util.concurrent.CompletableFuture;
 /** Proves far sky-block surfaces render from Voxy LOD after their vanilla chunks unload. */
 public final class VoxySkyClientProbe implements ClientModInitializer {
     private static final Path WORK = Path.of(System.getProperty("gv2.voxySkyWork"));
+    private static final int CLOUD_RANGE = Integer.getInteger("gv2.voxySkyCloudRange",128);
+    private static final boolean CLOUDS = Boolean.getBoolean("gv2.voxySkyClouds");
+    private static final double TARGET_Y = CLOUDS ? 241.5 : 281.5;
+    private static final float VIEW_PITCH = CLOUDS ? -27.0f : 0.0f;
     private static final int[] PANEL_X = {-72, -24, 24, 72};
     private static final int PANEL_Z = 252;
     private static final int[] REFERENCE_X = {-16, -5, 6, 15};
@@ -40,7 +45,9 @@ public final class VoxySkyClientProbe implements ClientModInitializer {
     private Minecraft minecraft;
     private String phase = "";
     private int age, stage, settleTicks, phaseWait;
-    private boolean capturePending;
+    private boolean capturePending, capturingOff;
+    private int offSettle;
+    private String captureBase;
     private boolean completedReload;
     private CompletableFuture<Void> reload;
 
@@ -58,7 +65,10 @@ public final class VoxySkyClientProbe implements ClientModInitializer {
             if (next.equals("failed")) throw new AssertionError("server fixture failed");
             if (!next.equals(phase)) {
                 phase = next; stage = settleTicks = phaseWait = 0;
-                capturePending = false; reload = null;
+                capturePending = false; capturingOff=false; offSettle=0; reload = null;
+                if(CLOUD_RANGE<2||CLOUD_RANGE>128)throw new AssertionError("cloud range outside 2..128: "+CLOUD_RANGE);
+                client.options.cloudRange().set(CLOUD_RANGE);
+                if(CLOUDS)client.options.cloudStatus().set(CloudStatus.FANCY);
             }
             if (phase.equals("waiting")) return;
             if (!FabricLoader.getInstance().isModLoaded("voxy")
@@ -68,6 +78,7 @@ public final class VoxySkyClientProbe implements ClientModInitializer {
                 finish(client);
                 return;
             }
+            if (phase.equals("bare_day") || phase.equals("bare_night")) { bareReference(client); return; }
             if (phase.startsWith("visit_")) { visit(client); return; }
             if (phase.equals("native_day") || phase.equals("native_night")) { nativeReference(client); return; }
             if (phase.equals("references_cleared")) { referencesCleared(client); return; }
@@ -85,7 +96,7 @@ public final class VoxySkyClientProbe implements ClientModInitializer {
             throw new AssertionError("sparse biome bake regression missing: seeded=" + sparseSeeded
                     + " completed=" + sparseCompleted + " negativeNpes=" + sparseNegativeNpes);
         JsonObject result = new JsonObject();
-        result.addProperty("passed", visits.size() == 4 && cameras.size() == 10
+        result.addProperty("passed", visits.size() == 4 && cameras.size() == (CLOUDS?28:10)
                 && lodEvidence.size() == 3 && completedReload);
         result.addProperty("voxy_mod_expected", "voxy-0.2.20-beta");
         result.addProperty("compat_mod_expected", "govnoshevanie2-voxy-compat");
@@ -114,7 +125,7 @@ public final class VoxySkyClientProbe implements ClientModInitializer {
             if (phaseWait > 300) throw new AssertionError("visit chunk never reached FULL: " + cx + "," + cz);
             return;
         }
-        var panelPos = new BlockPos(PANEL_X[index], 281, PANEL_Z);
+        var panelPos = new BlockPos(PANEL_X[index], (int)TARGET_Y, PANEL_Z);
         String panelState = BuiltInRegistries.BLOCK.getKey(client.level.getBlockState(panelPos).getBlock()).toString();
         if (client.level.getBlockState(panelPos).isAir()) {
             if (++phaseWait > 300) throw new AssertionError("visited FULL chunk did not contain its marker panel: "
@@ -139,14 +150,14 @@ public final class VoxySkyClientProbe implements ClientModInitializer {
                 if (++phaseWait > 200) throw new AssertionError("native reference chunk is not FULL: " + cx + "," + cz);
                 return;
             }
-            var pos = new BlockPos(REFERENCE_X[i], 281, REFERENCE_Z[i]);
+            var pos = new BlockPos(REFERENCE_X[i], referenceY(i), REFERENCE_Z[i]);
             String actual = BuiltInRegistries.BLOCK.getKey(client.level.getBlockState(pos).getBlock()).toString();
             if (client.level.getBlockState(pos).isAir()) {
                 if (++phaseWait > 200) throw new AssertionError("native marker panel missing: " + pos + " = " + actual);
                 return;
             }
         }
-        setView(client, 0, 0);
+        setView(client, 0, VIEW_PITCH);
         for (int i = 0; i < REFERENCE_X.length; i++) assertReferenceRay(client, i);
         if (++settleTicks < 35) return;
         if (!capturePending) {
@@ -154,16 +165,16 @@ public final class VoxySkyClientProbe implements ClientModInitializer {
             capture(phase.equals("native_day") ? "voxy-native-day.png" : "voxy-native-night.png");
             return;
         }
-        if (!OrdinarySkyFrameCapture.complete()) return;
+        if (!captureComplete()) return;
         capturePending = false;
         stage = 2;
         command(phase.equals("native_day") ? "native_day_done" : "native_night_done");
     }
 
     private void referencesCleared(Minecraft client) throws Exception {
-        setView(client, 0, 0);
+        setView(client, 0, VIEW_PITCH);
         for (int i = 0; i < REFERENCE_X.length; i++)
-            for (int y = 279; y < 285; y++) for (int x = REFERENCE_X[i] - 3; x < REFERENCE_X[i] + 3; x++)
+            for (int y = referenceY(i)-2; y < referenceY(i)+4; y++) for (int x = REFERENCE_X[i] - 3; x < REFERENCE_X[i] + 3; x++)
                 if (!client.level.getBlockState(new BlockPos(x, y, REFERENCE_Z[i])).isAir()) {
                     if (++phaseWait > 200) throw new AssertionError("native reference panel was not removed at " + x + "," + y);
                     return;
@@ -172,7 +183,7 @@ public final class VoxySkyClientProbe implements ClientModInitializer {
     }
 
     private void assertReferenceRay(Minecraft client, int index) {
-        var target = new BlockPos(REFERENCE_X[index], 281, REFERENCE_Z[index]);
+        var target = new BlockPos(REFERENCE_X[index], referenceY(index), REFERENCE_Z[index]);
         Vec3 camera = client.gameRenderer.mainCamera().position();
         BlockHitResult hit = client.level.clip(new ClipContext(camera, Vec3.atCenterOf(target),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, client.player));
@@ -183,9 +194,9 @@ public final class VoxySkyClientProbe implements ClientModInitializer {
 
     private void distantLod(Minecraft client) throws Exception {
         if (stage >= 3) return;
-        setView(client, 0, 0);
+        setView(client, 0, VIEW_PITCH);
         for (int i = 0; i < REFERENCE_X.length; i++)
-            for (int y = 279; y < 285; y++) for (int x = REFERENCE_X[i] - 3; x < REFERENCE_X[i] + 3; x++)
+            for (int y = referenceY(i)-2; y < referenceY(i)+4; y++) for (int x = REFERENCE_X[i] - 3; x < REFERENCE_X[i] + 3; x++)
             if (!client.level.getBlockState(new BlockPos(x, y, REFERENCE_Z[i])).isAir())
                 throw new AssertionError("near reference panel could occlude LOD crop at " + x + "," + y);
         var unloaded = new ArrayList<String>();
@@ -203,7 +214,7 @@ public final class VoxySkyClientProbe implements ClientModInitializer {
             lodEvidence.add(Map.of("phase", phase, "all_panel_center_chunks_not_full", true,
                     "unloaded_chunks", List.copyOf(unloaded)));
         if (capturePending) {
-            if (OrdinarySkyFrameCapture.complete()) {
+            if (captureComplete()) {
                 capturePending = false; stage++;
                 if (phase.equals("lod_day") && stage == 1) {
                     reload = client.reloadResourcePacks(); settleTicks = 0; return;
@@ -232,17 +243,49 @@ public final class VoxySkyClientProbe implements ClientModInitializer {
         else capture("voxy-lod-night.png");
     }
 
+    private static int referenceY(int index) {
+        double eye=151.62;
+        return CLOUDS?(int)Math.round(eye+(TARGET_Y-eye)*(REFERENCE_Z[index]-1.0)/(PANEL_Z-1.0)-.5):281;
+    }
+    private void bareReference(Minecraft client) throws Exception {
+        if(stage>=2)return;
+        setView(client,0,VIEW_PITCH);
+        if(++settleTicks<80)return;
+        if(!capturePending){capturePending=true;capture("voxy-"+phase.replace('_','-')+".png");return;}
+        if(!captureComplete())return;
+        capturePending=false;stage=2;command(phase+"_done");
+    }
+    private boolean captureComplete() {
+        if(offSettle>0){
+            if(--offSettle==0)frameCapture(captureBase+"-clouds-off");
+            return false;
+        }
+        if(!OrdinarySkyFrameCapture.complete())return false;
+        if(CLOUDS&&!capturingOff){
+            minecraft.options.cloudStatus().set(CloudStatus.OFF);
+            capturingOff=true;offSettle=30;return false;
+        }
+        if(CLOUDS)minecraft.options.cloudStatus().set(CloudStatus.FANCY);
+        capturingOff=false;return true;
+    }
     private void setView(Minecraft client, float yaw, float pitch) {
         client.player.setYRot(yaw); client.player.yRotO = yaw;
         client.player.setXRot(pitch); client.player.xRotO = pitch;
     }
     private void capture(String name) {
+        captureBase=name.endsWith(".png")?name.substring(0,name.length()-4):name;
+        frameCapture(captureBase);
+    }
+    private void frameCapture(String name) {
         Vec3 pos = minecraft.gameRenderer.mainCamera().position();
         String base = name.endsWith(".png") ? name.substring(0, name.length() - 4) : name;
         Map<String, Object> metadata = Map.of("x", pos.x, "y", pos.y, "z", pos.z,
                 "yaw", minecraft.gameRenderer.mainCamera().yRot(),
                 "pitch", minecraft.gameRenderer.mainCamera().xRot(),
-                "fov", minecraft.gameRenderer.mainCamera().getFov());
+                "fov", minecraft.gameRenderer.mainCamera().getFov(),
+                "cloud_status",minecraft.options.cloudStatus().get().name(),
+                "cloud_range_chunks",minecraft.options.cloudRange().get(),
+                "game_time",minecraft.level.getGameTime());
         cameras.put(base + "-before.png", metadata);
         cameras.put(base + "-after.png", metadata);
         OrdinarySkyFrameCapture.begin(base);

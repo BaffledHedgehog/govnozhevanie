@@ -5,6 +5,15 @@
 #ifdef GV2_SKY_COMPAT
 uniform sampler2D SkyOpaqueSampler;
 #endif
+#ifdef GV2_SKY_NATIVE_CLOUDS
+layout(std140) uniform SkyCloudSettings {
+    vec4 SkyCloudCamera;
+    vec4 SkyCloudParameters;
+    vec4 SkyCloudColor;
+    vec4 SkyCloudClock;
+    vec4 SkyCloudFog;
+};
+#endif
 
 uniform sampler2D SceneSampler;
 uniform sampler2D DepthSampler;
@@ -35,6 +44,11 @@ float bodyContribution(float depth) {
 
 int redTag(vec4 color) { return int(round(color.r * 255.0)); }
 int alphaByte(vec4 color) { return int(round(color.a * 255.0)); }
+bool skyMarker(vec4 color) {
+    int tag = redTag(color);
+    return tag >= CURRENT_SKY_RED && tag <= NIGHT_SKY_RED && alphaByte(color) == 253
+            && all(equal(ivec2(round(color.gb * 255.0)), ivec2(0)));
+}
 
 int controlValue(int slot, vec4 state0, vec4 state1) {
     if (state1.a <= 0.5) return 0;
@@ -100,14 +114,12 @@ bool privateMarker(vec4 color, ivec2 pixel, ivec2 size, bool validRow) {
     #ifdef GV2_SKY_COMPAT
     vec4 opaqueSky = texelFetch(SkyOpaqueSampler,pixel,0);
     int opaqueTag = redTag(opaqueSky);
-    if (color.a < 253.5/255.0 && alphaByte(opaqueSky) == 253
-            && opaqueTag >= CURRENT_SKY_RED && opaqueTag <= NIGHT_SKY_RED) return true;
+    if (color.a < 253.5/255.0 && skyMarker(opaqueSky)) return true;
     #endif
     // The transparent glyph's blank border retains valid native sky samples,
     // even when zoom makes the glyph cover the entire screen row.
     if (bodyDepth(depth) && bodyContribution(depth) > 2.0/255.0) return true;
-    return (tag == DAY_SKY_RED || tag == NIGHT_SKY_RED || tag == END_SKY_RED || tag == CURRENT_SKY_RED)
-            && alphaByte(color) == 253;
+    return skyMarker(color);
 }
 
 vec3 fallbackSky(float dayPhase, float elevation) {
@@ -331,7 +343,22 @@ int cloudTimePhase(int textureWidth) {
     for (int i = 0; i < 6; ++i) phase = (phase * 256 + cloudByte(28 + i)) % period;
     return phase;
 }
-float nativeClouds(vec3 ray, int skyBase, out vec3 surfaceColor) {
+float nativeCloudTime(int textureWidth) {
+    #ifdef GV2_SKY_NATIVE_CLOUDS
+    int period = textureWidth * 400, value = 0;
+    // Byte steps keep the intermediate integer below 2^31 even after years
+    // of world time. The fractional tick is applied only after wrapping.
+    for (int i = 2; i >= 0; --i) {
+        int word = int(SkyCloudClock[i]);
+        value = (value * 256 + (word >> 8)) % period;
+        value = (value * 256 + (word & 255)) % period;
+    }
+    return float(value) + SkyCloudClock.w;
+    #else
+    return float(cloudTimePhase(textureWidth));
+    #endif
+}
+float nativeClouds(vec3 ray, int skyBase, float nativeForeground, out vec3 surfaceColor) {
     surfaceColor = vec3(0.0);
     int colorOffset = skyBase == 0 ? 0 : 8;
     vec3 color = vec3(cloudByte(colorOffset), cloudByte(colorOffset+1), cloudByte(colorOffset+2)) / 255.0;
@@ -342,29 +369,47 @@ float nativeClouds(vec3 ray, int skyBase, out vec3 surfaceColor) {
     float cloudHeight = float(heightRaw) / 16.0;
     int fogOffset = skyBase == 0 ? 6 : 14;
     float cloudFogEnd = float(cloudByte(fogOffset) * 256 + cloudByte(fogOffset+1));
+    float cloudRange = MAX_NATIVE_CLOUD_RANGE;
+    float thickness = 4.0;
+    vec3 camera = vec3(cloudSignedWord(16), cloudSignedWord(20), cloudSignedWord(24)) / 16.0;
+    #ifdef GV2_SKY_NATIVE_CLOUDS
+    if (SkyCloudParameters.z < 0.5) return 0.0;
+    cloudRange = SkyCloudParameters.y;
+    cloudFogEnd = min(cloudFogEnd, cloudRange);
+    thickness = SkyCloudParameters.z < 1.5 ? 0.0 : 4.0;
+    camera = SkyCloudCamera.xyz;
+    bool overworld = (int(round(texelFetch(PhantomStateSampler,ivec2(1,0),0).b*255.0)) & 8) == 0;
+    if (skyBase == 0 && overworld) {
+        color = SkyCloudColor.rgb;
+        opacity = SkyCloudColor.a;
+        cloudHeight = SkyCloudCamera.w;
+        cloudFogEnd = SkyCloudFog.x;
+    }
+    if (SkyCloudColor.a <= 0.0 || abs(SkyCloudCamera.w-cloudHeight) > 0.125)
+        nativeForeground = 0.0;
+    #endif
     ivec2 cloudSize = textureSize(CloudsSampler, 0);
     if (opacity <= 0.0 || cloudFogEnd <= 0.0 || cloudSize.x <= 0 || cloudSize.y <= 0) return 0.0;
 
-    float cameraY = float(cloudSignedWord(20)) / 16.0;
-    float slabTop = cloudHeight + 4.0;
+    float cameraY = camera.y;
+    float slabTop = cloudHeight + thickness;
     float rayStart, rayEnd;
     if (abs(ray.y) < 0.000001) {
         if (cameraY < cloudHeight || cameraY > slabTop) return 0.0;
         rayStart = 0.0;
-        rayEnd = min(MAX_NATIVE_CLOUD_RANGE, cloudFogEnd);
+        rayEnd = min(cloudRange, cloudFogEnd);
     } else {
         float low = (cloudHeight - cameraY) / ray.y;
         float high = (slabTop - cameraY) / ray.y;
         rayStart = max(min(low, high), 0.0);
-        rayEnd = min(max(low, high), min(MAX_NATIVE_CLOUD_RANGE, cloudFogEnd));
+        rayEnd = min(max(low, high), min(cloudRange, cloudFogEnd));
         if (rayEnd < rayStart) return 0.0;
     }
 
-    int cameraX = cloudSignedWord(16), cameraZ = cloudSignedWord(24);
-    int cellX = cloudCell(cameraX), cellZ = cloudCell(cameraZ);
-    float localX = float(cameraX - cellX * 192) / 16.0 + ray.x * rayStart
-            + float(cloudTimePhase(cloudSize.x)) * 0.03;
-    float localZ = float(cameraZ - cellZ * 192) / 16.0 + 3.9600000381469727 + ray.z * rayStart;
+    int cellX = int(floor(camera.x / 12.0)), cellZ = int(floor(camera.z / 12.0));
+    float localX = camera.x - float(cellX) * 12.0 + ray.x * rayStart
+            + nativeCloudTime(cloudSize.x) * 0.030000001;
+    float localZ = camera.z - float(cellZ) * 12.0 + 3.9600000381469727 + ray.z * rayStart;
     int jumpX = int(floor(localX / 12.0)), jumpZ = int(floor(localZ / 12.0));
     cellX += jumpX; cellZ += jumpZ;
     localX -= float(jumpX) * 12.0; localZ -= float(jumpZ) * 12.0;
@@ -377,11 +422,14 @@ float nativeClouds(vec3 ray, int skyBase, out vec3 surfaceColor) {
     float nextZ = abs(ray.z) < 0.000001 ? 1.0e30
             : rayStart + (ray.z > 0.0 ? (12.0-localZ)/ray.z : -localZ/ray.z);
     float distance = rayStart;
-    float faceShade = cameraY < cloudHeight ? 0.7 : cameraY > slabTop ? 1.0 : ray.y < 0.0 ? 0.7 : 1.0;
+    float faceShade = thickness == 0.0 ? 1.0 : cameraY < cloudHeight ? 0.7 : cameraY > slabTop ? 1.0 : ray.y < 0.0 ? 0.7 : 1.0;
     for (int step = 0; step < 244; ++step) {
         if (distance > rayEnd) break;
         ivec2 texel = ivec2(cloudModulo(cellX, cloudSize.x), cloudModulo(cellZ, cloudSize.y));
         if (texelFetch(CloudsSampler, texel, 0).a >= 10.0 / 255.0) {
+            // Native clouds in front of this sky surface have already been
+            // composited. Only reconstruct clouds hidden behind its depth.
+            if (distance <= nativeForeground + 0.125 && nativeForeground > 0.0) return 0.0;
             float fog = 1.0 - clamp(distance / cloudFogEnd, 0.0, 1.0);
             surfaceColor = color * faceShade;
             return opacity * fog;
@@ -431,7 +479,7 @@ float sunriseCoverage(vec3 ray,float angle,float opacity) {
     }
     return 0.0;
 }
-vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase, bool celestialBodies) {
+vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase, bool celestialBodies, float nativeForeground) {
     if (!environmentReady()) return fallbackSky(night?0.75:0.25,float(pixel.y)/float(size.y));
     int base = (night == (phase>=0.5)) ? 0 : 20;
     vec3 ray = cameraRay((vec2(pixel)+0.5)/vec2(size));
@@ -481,13 +529,32 @@ vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase, bool celest
         result+=sprite.rgb*sprite.a*rainBrightness;
     }
     vec3 cloudColor;
-    float cloudOpacity = nativeClouds(ray, base, cloudColor);
+    float cloudOpacity = nativeClouds(ray, base, nativeForeground, cloudColor);
     result = mix(result, cloudColor, cloudOpacity);
     return clamp(result,0.0,1.0);
 }
 
 vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase) {
-    return nativeSkyCube(night,pixel,size,phase,true);
+    return nativeSkyCube(night,pixel,size,phase,true,0.0);
+}
+vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase, bool celestialBodies) {
+    return nativeSkyCube(night,pixel,size,phase,celestialBodies,0.0);
+}
+
+float nativeForegroundDistance(ivec2 pixel, ivec2 size) {
+    #ifdef GV2_SKY_NATIVE_CLOUDS
+    float depth = texelFetch(DepthSampler,pixel,0).r;
+    if (depth <= 0.0 || bodyDepth(depth)) return 0.0;
+    #ifndef RENDERPEARL_DEPTH_IS_ZERO_TO_ONE
+    depth = depth * 2.0 - 1.0;
+    #endif
+    vec3 ray = cameraRay((vec2(pixel)+0.5)/vec2(size));
+    vec3 forward = normalize(cameraCorner(0)+cameraCorner(1)+cameraCorner(2)+cameraCorner(3));
+    float viewDistance = SkyCloudParameters.w / (depth + SkyCloudParameters.x);
+    return max(0.0,viewDistance / max(0.0001,dot(ray,forward)));
+    #else
+    return 0.0;
+    #endif
 }
 
 // Match SkyRenderer.buildEndSky: six rotated y=-100 quads, UV 0..16,
@@ -587,11 +654,10 @@ void main() {
     #ifdef GV2_SKY_COMPAT
     vec4 opaqueSky = texelFetch(SkyOpaqueSampler,pixel,0);
     int opaqueTag = redTag(opaqueSky);
-    if (scene.a < 253.5/255.0 && alphaByte(opaqueSky) == 253
-            && opaqueTag >= CURRENT_SKY_RED && opaqueTag <= NIGHT_SKY_RED) {
+    if (scene.a < 253.5/255.0 && skyMarker(opaqueSky)) {
         vec3 sky = opaqueTag == END_SKY_RED ? nativeEndSkyCube(pixel,size)
                 : nativeSkyCube(opaqueTag == CURRENT_SKY_RED ? dayPhase >= 0.5 : opaqueTag == NIGHT_SKY_RED,
-                        pixel,size,dayPhase);
+                        pixel,size,dayPhase,true,nativeForegroundDistance(pixel,size));
         // The client saves opaque color and clears only its sky carriers before
         // transparency. Native foreground RGB/coverage then compose over zero;
         // the live native depth remains available to every other world effect.
@@ -600,17 +666,17 @@ void main() {
     }
     #endif
 
-    if (tag == END_SKY_RED && alphaByte(scene) == 253) {
+    if (tag == END_SKY_RED && skyMarker(scene)) {
         fragColor = vec4(nativeEndSkyCube(pixel,size),1.0);
         return;
     }
 
-    if (tag == CURRENT_SKY_RED && alphaByte(scene) == 253) {
+    if (tag == CURRENT_SKY_RED && skyMarker(scene)) {
         fragColor = vec4(nativeSkyCube(dayPhase >= 0.5,pixel,size,dayPhase),1.0);
         return;
     }
 
-    if ((tag == DAY_SKY_RED || tag == NIGHT_SKY_RED) && alphaByte(scene) == 253) {
+    if ((tag == DAY_SKY_RED || tag == NIGHT_SKY_RED) && skyMarker(scene)) {
         fragColor = vec4(nativeSkyCube(tag == NIGHT_SKY_RED,pixel,size,dayPhase),1.0);
         return;
     }

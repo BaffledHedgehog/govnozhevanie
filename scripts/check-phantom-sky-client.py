@@ -31,7 +31,8 @@ else:
 assert 1 <= PORT <= 65535
 MAIN = S / "mods/govnoshevanie2-0.1.0.jar"
 NVIDIUM = "--nvidium" in sys.argv
-SODIUM = "--sodium" in sys.argv or NVIDIUM
+VOXY = "--voxy" in sys.argv
+SODIUM = "--sodium" in sys.argv or NVIDIUM or VOXY
 RENDERER = "Nvidium" if NVIDIUM else "Sodium" if SODIUM else "vanilla"
 DIAGNOSE_SKY = "--diagnose-sky" in sys.argv
 GLASS_SKY = "--glass-sky" in sys.argv
@@ -45,7 +46,7 @@ if GLASS_CLOCK not in ("day", "night") and not (GLASS_KIND == "all" and GLASS_CL
 if not GLASS_SKY and ("--glass-kind" in sys.argv or "--glass-clock" in sys.argv):
     raise ValueError("--glass-kind and --glass-clock require --glass-sky")
 GLASS_KINDS = ("end", "day", "night", "current") if GLASS_KIND == "all" else (GLASS_KIND,)
-SKY_COMPAT = "--sky-compat" in sys.argv
+SKY_COMPAT = "--sky-compat" in sys.argv or VOXY
 IMPROVED_TRANSPARENCY = "--improved-transparency" in sys.argv
 ORDINARY_SKY_ONLY = "--ordinary-sky-only" in sys.argv or DIAGNOSE_SKY
 if GLASS_SKY and ORDINARY_SKY_ONLY:
@@ -159,6 +160,18 @@ if "--width" in sys.argv:
     launch = launch.replace("'--width', '960', '--height', '540'",
                             f"'--width', '{width}', '--height', '{height}'")
 client_mods = [str(client_probe)]
+if VOXY:
+    instance = Path("C:/Users/yarik_temp/AppData/Roaming/FreesmLauncher/instances/26.3/minecraft")
+    voxy_jar = instance / "mods/voxy-0.2.20-beta.jar"
+    if not voxy_jar.exists():
+        raise FileNotFoundError(voxy_jar)
+    client_mods.append(str(voxy_jar))
+    config_dir = W / "game/config"
+    config_dir.mkdir(parents=True, exist_ok=True)
+    config = json.loads((instance / "config/voxy-config.json").read_text(encoding="utf-8"))
+    config.update(enabled=True, enable_rendering=True, ingest_enabled=True,
+                  section_render_distance=16.0, service_threads=1)
+    (config_dir / "voxy-config.json").write_text(json.dumps(config) + "\n", encoding="utf-8")
 if SKY_COMPAT:
     compat_jars = [path for path in (ROOT / "voxy-compat/build/libs").glob("*.jar")
                    if not path.name.endswith("-sources.jar")]
@@ -254,6 +267,11 @@ try:
 
     subprocess.run([sys.executable, str(launch_path), *([] if NVIDIUM else ["--no-nvidium" if SODIUM else "--vanilla-renderer"])],
                    cwd=W, timeout=260, check=True)
+    rendered_log = (W / "game/logs/latest.log").read_text(encoding="utf-8", errors="replace")
+    if "Failed to apply post effect" in rendered_log:
+        raise AssertionError("Client disabled a post effect; inspect the native renderer exception")
+    if NVIDIUM and "Enabling Nvidium" not in rendered_log:
+        raise AssertionError("Requested Nvidium renderer did not activate")
     for _ in range(300):
         if (WORK / "server-result.json").exists():
             break
@@ -387,7 +405,7 @@ try:
             if kind == "end":
                 checks.update(bare_end_sky_is_dark=max(mean_bare) < 55,
                               end_texture_preserved_through_glass=texture_preserved)
-            report = {"passed": all(checks.values()), "mode": "glass_sky", "renderer": RENDERER,
+            report = {"passed": all(checks.values()), "mode": "glass_sky", "renderer": RENDERER, "voxy": VOXY,
                       "world_and_ledger_saved": True,
                       "tested_client_mod_sha256": hashlib.sha256(compat_jars[0].read_bytes()).hexdigest() if SKY_COMPAT else None,
                       "glass_kind": kind, "glass_clock": clock_phase,
@@ -416,7 +434,7 @@ try:
         if GLASS_KIND == "all":
             checks = {kind + "." + check: passed for kind, child in kind_reports.items()
                       for check, passed in child["checks"].items()}
-            report = {"passed": all(checks.values()), "mode": "glass_sky", "renderer": RENDERER,
+            report = {"passed": all(checks.values()), "mode": "glass_sky", "renderer": RENDERER, "voxy": VOXY,
                       "world_and_ledger_saved": True,
                       "tested_client_mod_sha256": hashlib.sha256(compat_jars[0].read_bytes()).hexdigest() if SKY_COMPAT else None,
                       "glass_kind": "all", "glass_clock": GLASS_CLOCK, "checks": checks,
@@ -486,6 +504,12 @@ try:
                 packed_rgb = Image.open(packed).convert("RGB")
                 baseline_white = center_white_pixels(baseline_rgb)
                 pack_white = center_white_pixels(packed_rgb)
+                # Check the whole celestial quad and its halo, not just its bright
+                # center: the latter alone misses a dark ring around an intact body.
+                cx, cy = baseline_rgb.width // 2, baseline_rgb.height // 2
+                halo_roi = (cx-100, cy-100, cx+100, cy+100)
+                halo_exact = ImageChops.difference(baseline_rgb.crop(halo_roi),
+                                                  packed_rgb.crop(halo_roi)).getbbox() is None
                 comparison[phase] = {
                     "baseline_mean_luma": round(ImageStat.Stat(luma_a).mean[0], 3),
                     "pack_mean_luma": round(ImageStat.Stat(luma_b).mean[0], 3),
@@ -495,7 +519,10 @@ try:
                     "baseline_center_white_pixels": baseline_white,
                     "pack_center_white_pixels": pack_white,
                     "center_white_ratio": round(pack_white / max(1, baseline_white), 4),
+                    "celestial_and_halo_roi": halo_roi,
+                    "celestial_and_halo_rgb_exact": halo_exact,
                 }
+                visual_pass &= halo_exact
                 if phase == "sun":
                     comparison[phase]["sun_preserved"] = baseline_white >= 50 and pack_white >= baseline_white * 0.70
                     visual_pass &= comparison[phase]["sun_preserved"]
@@ -507,7 +534,7 @@ try:
                 "white_pixel_rule": "center 80x80, RGB min >=225, channel spread <=35; each graph >=70% of native"}
                if DIAGNOSE_SKY else {"ordinary_sun_preserved": visual_pass}),
             "mode": "ordinary_sky_diagnostic" if DIAGNOSE_SKY else "ordinary_sky_only",
-            "renderer": RENDERER,
+            "renderer": RENDERER, "voxy": VOXY,
             "scenario": {"label": LABEL, "rain": TEST_RAIN, "night_vision": TEST_NIGHT_VISION},
             "tested_mod_sha256": hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest(),
             "tested_pack_sha256": hashlib.sha256((S / "polymer/resource_pack.zip").read_bytes()).hexdigest(),
@@ -661,7 +688,7 @@ try:
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     report = {
         "passed": True,
-        "renderer": RENDERER,
+        "renderer": RENDERER, "voxy": VOXY,
         "scenario": {"label": LABEL, "rain": TEST_RAIN, "night_vision": TEST_NIGHT_VISION},
         "tested_mod_sha256": hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest(),
         "tested_pack_sha256": hashlib.sha256((S / "polymer/resource_pack.zip").read_bytes()).hexdigest(),

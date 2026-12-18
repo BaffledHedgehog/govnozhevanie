@@ -93,11 +93,10 @@ void main() {
     fragColor = color;
     #ifndef OIT_ACCUMULATE
     fragColor = laser_unmark_ordinary_color(fragColor);
-    vec2 faceUv = fract(uv / texelSize / 16.0);
-    if (daySkyMarker) fragColor = vec4(229.0 / 255.0, faceUv, 253.0 / 255.0);
-    else if (nightSkyMarker) fragColor = vec4(230.0 / 255.0, faceUv, 253.0 / 255.0);
-    else if (endSkyMarker) fragColor = vec4(228.0 / 255.0, faceUv, 253.0 / 255.0);
-    else if (currentSkyMarker) fragColor = vec4(227.0 / 255.0, faceUv, 253.0 / 255.0);
+    if (daySkyMarker) fragColor = vec4(229.0 / 255.0, 0.0, 0.0, 253.0 / 255.0);
+    else if (nightSkyMarker) fragColor = vec4(230.0 / 255.0, 0.0, 0.0, 253.0 / 255.0);
+    else if (endSkyMarker) fragColor = vec4(228.0 / 255.0, 0.0, 0.0, 253.0 / 255.0);
+    else if (currentSkyMarker) fragColor = vec4(227.0 / 255.0, 0.0, 0.0, 253.0 / 255.0);
     #endif
     #endif
 }

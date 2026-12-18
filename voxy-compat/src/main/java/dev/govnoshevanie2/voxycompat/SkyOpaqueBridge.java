@@ -15,7 +15,7 @@ import java.util.Optional;
 public final class SkyOpaqueBridge {
     public static final Identifier INCLUDE=Identifier.fromNamespaceAndPath("govnoshevanie2","shaders/include/sky_compat.glsl");
     public static final Identifier POST=Identifier.fromNamespaceAndPath("govnoshevanie2","post/phantom_sky");
-    public static final String ENABLED_INCLUDE="#define GV2_SKY_COMPAT\n";
+    public static final String ENABLED_INCLUDE="#define GV2_SKY_COMPAT\n#define GV2_SKY_NATIVE_CLOUDS\n";
     private static final RenderPipeline MASK=RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath("govnoshevanie2-voxy-compat","sky_carrier_mask"))
             .withVertexShader(Identifier.withDefaultNamespace("core/screenquad"))
@@ -38,7 +38,7 @@ public final class SkyOpaqueBridge {
         if(opaque==null||opaque.isClosed()||opaque.getWidth(0)!=width||opaque.getHeight(0)!=height||opaque.getFormat()!=source.getFormat()){
             close();
             var device=RenderSystem.getDevice();
-            opaque=device.createTexture("Govnoshevanie2 opaque sky color",GpuTexture.USAGE_COPY_DST|GpuTexture.USAGE_TEXTURE_BINDING,
+            opaque=device.createTexture("Govnoshevanie2 opaque sky color",GpuTexture.USAGE_COPY_DST|GpuTexture.USAGE_COPY_SRC|GpuTexture.USAGE_TEXTURE_BINDING,
                     source.getFormat(),width,height,1,1);
             view=device.createTextureView(opaque);
         }
@@ -56,5 +56,6 @@ public final class SkyOpaqueBridge {
     public static void close() {
         if(view!=null){view.close();view=null;}
         if(opaque!=null){opaque.close();opaque=null;}
+        SkyCloudSettings.close();
     }
 }

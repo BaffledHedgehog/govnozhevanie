@@ -11,7 +11,8 @@
     "SkyLevelRendererMixin",
     "SkyPostPassMixin",
     "SkyPipelineMixin",
-    "SkyShaderIncludeMixin"
+    "SkyShaderIncludeMixin",
+    "NvidiumSkyPassMixin"
   ],
   "injectors": {
     "defaultRequire": 1

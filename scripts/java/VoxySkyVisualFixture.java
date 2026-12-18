@@ -30,7 +30,11 @@ import java.util.Set;
 public final class VoxySkyVisualFixture implements ModInitializer {
     private static final String PLAYER_NAME = "GV2VoxySky";
     private static final Path WORK = Path.of(System.getProperty("gv2.voxySkyWork"));
-    private static final int PANEL_BOTTOM = 266, PANEL_TOP = 298, PANEL_Z = 252, PANEL_DEPTH = 8, PANEL_HALF = 16;
+    private static final boolean CLOUDS = Boolean.getBoolean("gv2.voxySkyClouds");
+    private static final double CAMERA_Y = CLOUDS ? 150.0 : 280.0;
+    private static final float CAMERA_PITCH = CLOUDS ? -27.0f : 0.0f;
+    private static final double TARGET_Y = CLOUDS ? 241.5 : 281.5;
+    private static final int PANEL_BOTTOM = CLOUDS ? 226 : 266, PANEL_TOP = CLOUDS ? 258 : 298, PANEL_Z = 252, PANEL_DEPTH = 8, PANEL_HALF = 16;
     private static final int[] PANEL_X = {-72, -24, 24, 72};
     private static final int[] REFERENCE_X = {-16, -5, 6, 15};
     private static final int[] REFERENCE_Z = {60, 62, 56, 51};
@@ -89,14 +93,22 @@ public final class VoxySkyVisualFixture implements ModInitializer {
             if (player == null) return;
             if (oldPosition == null) {
                 savePlayer();
-                installPanels();
-                visit(0);
+                if (CLOUDS) {
+                    player.teleportTo(world,.5,CAMERA_Y,.5,Set.of(),0,CAMERA_PITCH,false);
+                    publishPhase("bare_day",dayTime()); stage=-2;
+                } else { installPanels(); visit(0); }
                 return;
+            }
+            if (stage==-2 && command("bare_day_done")) {
+                publishPhase("bare_night",nightTime()); stage=-1; return;
+            }
+            if (stage==-1 && command("bare_night_done")) {
+                installPanels(); visit(0); return;
             }
             if (stage >= 1 && stage <= 4 && command("visit_" + (stage - 1) + "_done")) {
                 if (stage < 4) visit(stage);
                 else {
-                    player.teleportTo(world, .5, 280, .5, Set.of(), 180, 0, false);
+                    player.teleportTo(world, .5, CAMERA_Y, .5, Set.of(), 180, CAMERA_PITCH, false);
                     ((net.minecraft.world.level.storage.ServerLevelData) world.getLevelData())
                             .setGameTime(FIXTURE_GAME_TIME);
                     publishPhase("native_day", dayTime());
@@ -105,20 +117,20 @@ public final class VoxySkyVisualFixture implements ModInitializer {
                 return;
             }
             if (stage == 5 && command("native_day_done")) {
-                player.teleportTo(world, .5, 280, .5, Set.of(), 180, 0, false);
+                player.teleportTo(world, .5, CAMERA_Y, .5, Set.of(), 180, CAMERA_PITCH, false);
                 publishPhase("native_night", nightTime()); stage = 7; return;
             }
             if (stage == 7 && command("native_night_done")) {
                 clearNativeReferences();
-                player.teleportTo(world, .5, 280, .5, Set.of(), 0, 0, false);
+                player.teleportTo(world, .5, CAMERA_Y, .5, Set.of(), 0, CAMERA_PITCH, false);
                 publishPhase("references_cleared", dayTime()); stage = 8; return;
             }
             if (stage == 8 && command("references_cleared_done")) {
-                player.teleportTo(world, .5, 280, .5, Set.of(), 0, 0, false);
+                player.teleportTo(world, .5, CAMERA_Y, .5, Set.of(), 0, CAMERA_PITCH, false);
                 publishPhase("lod_day", dayTime()); stage = 9; return;
             }
             if (stage == 9 && command("lod_day_done")) {
-                player.teleportTo(world, .5, 280, .5, Set.of(), 0, 0, false);
+                player.teleportTo(world, .5, CAMERA_Y, .5, Set.of(), 0, CAMERA_PITCH, false);
                 publishPhase("lod_night", nightTime()); stage = 10; return;
             }
             if (stage == 10 && command("lod_night_done")) {
@@ -128,7 +140,7 @@ public final class VoxySkyVisualFixture implements ModInitializer {
                 Map.ofEntries(Map.entry("passed", cleanupOk), Map.entry("world_and_player_restored", cleanupOk),
                                 Map.entry("forced_chunks_restored", forcedBefore.keySet().stream()
                                         .allMatch(key -> forcedBefore.get(key) || !world.getForceLoadedChunks().contains(key))),
-                                Map.entry("panels", 4), Map.entry("panel_vertical_size", "32x32x8"),
+                                Map.entry("cloud_regression",CLOUDS), Map.entry("panels", 4), Map.entry("panel_vertical_size", "32x32x8"),
                                 Map.entry("panel_z", PANEL_Z), Map.entry("target_render_distance_chunks", 4),
                                 Map.entry("voxy_section_render_distance", 64),
                                 Map.entry("world_ticks_frozen_between_reference_and_lod", true),
@@ -162,7 +174,7 @@ public final class VoxySkyVisualFixture implements ModInitializer {
                     for (int x = cx - PANEL_HALF; x < cx + PANEL_HALF; x++) rememberAndSet(new BlockPos(x, y, z), state);
             int rx = REFERENCE_X[i];
             int rz = REFERENCE_Z[i];
-            for (int y = 279; y < 285; y++) for (int x = rx - 3; x < rx + 3; x++) {
+            for (int y = referenceY(i)-2; y < referenceY(i)+4; y++) for (int x = rx - 3; x < rx + 3; x++) {
                 var pos = new BlockPos(x, y, rz);
                 if (!world.getBlockState(pos).isAir())
                     throw new IllegalStateException("native reference fixture position is occupied: " + pos);
@@ -191,7 +203,7 @@ public final class VoxySkyVisualFixture implements ModInitializer {
     private void visit(int index) throws Exception {
         int x = PANEL_X[index], z = PANEL_Z;
         var chunk = new ChunkPos(x >> 4, z >> 4);
-        player.teleportTo(world, x + .5, 280, z - 32.5, Set.of(), 0, 0, false);
+        player.teleportTo(world, x + .5, CLOUDS ? 240 : 280, z - 32.5, Set.of(), 0, 0, false);
         phase("visit_" + index);
         stage = index + 1;
         chunksVisited.add(Map.of("index", index, "chunk_x", chunk.x(), "chunk_z", chunk.z(),
@@ -199,11 +211,16 @@ public final class VoxySkyVisualFixture implements ModInitializer {
     }
 
     private void clearNativeReferences() {
-        for (int i = 0; i < REFERENCE_X.length; i++) for (int y = 279; y < 285; y++)
+        for (int i = 0; i < REFERENCE_X.length; i++) for (int y = referenceY(i)-2; y < referenceY(i)+4; y++)
             for (int x = REFERENCE_X[i] - 3; x < REFERENCE_X[i] + 3; x++) {
                 var pos = new BlockPos(x, y, REFERENCE_Z[i]);
                 world.setBlock(pos, originals.get(pos), Block.UPDATE_CLIENTS);
             }
+    }
+
+    private static int referenceY(int index) {
+        double eye=CAMERA_Y+1.62;
+        return CLOUDS?(int)Math.round(eye+(TARGET_Y-eye)*(REFERENCE_Z[index]-1.0)/(PANEL_Z-1.0)-.5):281;
     }
 
     private long dayTime() { return (Math.floorDiv(oldTime, 24_000L) + 1) * 24_000L + 6_000L; }
@@ -211,6 +228,7 @@ public final class VoxySkyVisualFixture implements ModInitializer {
     private void publishPhase(String name, long time) throws Exception {
         server.tickRateManager().setFrozen(false);
         setTime(time);
+        if(CLOUDS) ((net.minecraft.world.level.storage.ServerLevelData)world.getLevelData()).setGameTime(FIXTURE_GAME_TIME);
         publishedPhase = name;
         // Let Polymer's virtual block holders publish the changed sky state
         // before taking fixed native and LOD references. Keep the capture phase

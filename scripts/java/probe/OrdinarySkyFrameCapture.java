@@ -72,6 +72,8 @@ public final class OrdinarySkyFrameCapture {
 
     public static synchronized boolean complete() { boolean ready = complete; complete = false; return ready; }
     public static synchronized String beforeName() { return name + "-before.png"; }
+    public static synchronized String bridgeCaptureName() { return active && !beforeQueued ? name : null; }
+    public static synchronized String sceneCaptureName() { return active && !afterQueued ? name : null; }
     public static synchronized String afterName() { return name + "-after.png"; }
 
     private static synchronized void completedOne() {

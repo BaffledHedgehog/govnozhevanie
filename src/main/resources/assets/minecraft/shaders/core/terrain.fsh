@@ -56,10 +56,11 @@ void main() {
     #else
     fragColor = calculateFinalColor(color);
     fragColor = laser_unmark_ordinary_color(fragColor);
-    vec2 faceUv = fract(texCoord0 * TextureSize / 16.0);
-    if (daySkyMarker) fragColor = vec4(229.0 / 255.0, faceUv, 253.0 / 255.0);
-    else if (nightSkyMarker) fragColor = vec4(230.0 / 255.0, faceUv, 253.0 / 255.0);
-    else if (endSkyMarker) fragColor = vec4(228.0 / 255.0, faceUv, 253.0 / 255.0);
-    else if (currentSkyMarker) fragColor = vec4(227.0 / 255.0, faceUv, 253.0 / 255.0);
+    // The sky uses the camera's world ray; face UVs are not part of its payload.
+    // An exact RGB signature cannot match pale celestial texture/halo pixels.
+    if (daySkyMarker) fragColor = vec4(229.0 / 255.0, 0.0, 0.0, 253.0 / 255.0);
+    else if (nightSkyMarker) fragColor = vec4(230.0 / 255.0, 0.0, 0.0, 253.0 / 255.0);
+    else if (endSkyMarker) fragColor = vec4(228.0 / 255.0, 0.0, 0.0, 253.0 / 255.0);
+    else if (currentSkyMarker) fragColor = vec4(227.0 / 255.0, 0.0, 0.0, 253.0 / 255.0);
     #endif
 }

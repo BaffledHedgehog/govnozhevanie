@@ -26,6 +26,20 @@ clients checked all four sky kinds behind green stained glass: vanilla classic,
 Sodium classic and Sodium improved transparency. Each run captures the same
 camera with bare sky blocks, glass in front, and ordinary stone behind glass.
 The original unmodified-client negative control still reproduces the failure.
+
+Version 0.1.1 uses exact sky signatures: type in red, zero green/blue and alpha
+253. Face UVs are no longer carried in those channels because the sky is evaluated
+from the camera ray. Pale sun/moon pixels with the same red/alpha values must
+remain ordinary scene pixels. The shipped mask is checked with real GPU readback
+against those colors and against the older, ambiguous mask.
+
+A fixed 80-byte client buffer supplies vanilla's extracted cloud camera, mode,
+range, fog distance, color, height and fractional world time. The resource-pack shader respects
+clouds OFF and the flat FAST mode, and wraps the split clock against the actual
+cloud texture width. Both native include-loading paths enable this shader branch.
+Scene depth separates clouds already drawn in front of a distant sky block from
+clouds reconstructed behind a nearby block, avoiding a second cloud layer.
+Update the client module and server resource pack together.
 The analysis subtracts the same-frame foreground and verifies one physically
 valid transmittance per pixel shared by RGB; glass decoration has variable
 alpha and therefore cannot be tested with one constant for the entire crop.
@@ -95,7 +109,7 @@ the failing case. The tests preserve the biome list's indexed positions.
 
 Reports: [client captures](../validation/voxy-sky-client.json),
 [blend readback](../validation/voxy-blending.json). The tested artifact is
-`voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.0.jar`; install it in
+`voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.1.jar`; install it in
 the client `mods` folder. Voxy users must use the version above. The server must
 also use the updated resource pack containing the adapter include.
 

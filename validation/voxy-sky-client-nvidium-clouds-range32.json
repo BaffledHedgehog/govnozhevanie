@@ -1,0 +1,5808 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "c89db88b87681ec2521032400980a45274af363afd0379b9cf64c1d80080bd14",
+  "compat_jar_sha256": "287d95100235020032a248a8cba88325b3d519f74f8eba082eaca58ddd33f7cb",
+  "voxy_version": "0.2.20-beta",
+  "cloud_regression_requested": true,
+  "cloud_range_chunks_requested": 32,
+  "marker_clock_and_reload_assertion_cloud_status": "OFF",
+  "fancy_bare_sky_oracle_scope": "current, day during day, night during night; opposite-time measurements are diagnostic",
+  "cloud_native_reference_samples": {
+    "day:day:fancy": [
+      {
+        "pixel": [
+          582,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          581,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          580,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          575,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          574,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          573,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          567,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          566,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          565,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      }
+    ],
+    "day:day:off": [
+      {
+        "pixel": [
+          582,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          581,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          580,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          575,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          574,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          573,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          567,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          566,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          565,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      }
+    ],
+    "day:night:fancy": [
+      {
+        "pixel": [
+          520,
+          321
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 5.6,
+        "near_bare_delta": 0.267,
+        "far_bare_delta": 85.067,
+        "near_far_delta": 84.8
+      },
+      {
+        "pixel": [
+          520,
+          313
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          519,
+          306
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          321
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 7.0,
+        "near_bare_delta": 0.333,
+        "far_bare_delta": 106.333,
+        "near_far_delta": 106.0
+      },
+      {
+        "pixel": [
+          512,
+          313
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          306
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          505,
+          321
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 7.0,
+        "near_bare_delta": 0.333,
+        "far_bare_delta": 106.333,
+        "near_far_delta": 106.0
+      },
+      {
+        "pixel": [
+          504,
+          313
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          504,
+          306
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      }
+    ],
+    "day:night:off": [
+      {
+        "pixel": [
+          520,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.6,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          520,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          519,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 7.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          505,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 7.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          504,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          504,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      }
+    ],
+    "day:current:fancy": [
+      {
+        "pixel": [
+          458,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 21.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.053,
+        "near_far_delta": 0.053
+      },
+      {
+        "pixel": [
+          458,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 17.6,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          458,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 13.333,
+        "near_bare_delta": 0.173,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.173
+      },
+      {
+        "pixel": [
+          450,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 21.0,
+        "near_bare_delta": 0.067,
+        "far_bare_delta": 0.067,
+        "near_far_delta": 0.133
+      },
+      {
+        "pixel": [
+          450,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 17.6,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          451,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 13.333,
+        "near_bare_delta": 0.267,
+        "far_bare_delta": 0.213,
+        "near_far_delta": 0.267
+      },
+      {
+        "pixel": [
+          442,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 21.0,
+        "near_bare_delta": 0.093,
+        "far_bare_delta": 0.067,
+        "near_far_delta": 0.16
+      },
+      {
+        "pixel": [
+          443,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 17.6,
+        "near_bare_delta": 0.053,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.053
+      },
+      {
+        "pixel": [
+          443,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 13.333,
+        "near_bare_delta": 0.267,
+        "far_bare_delta": 0.507,
+        "near_far_delta": 0.267
+      }
+    ],
+    "day:current:off": [
+      {
+        "pixel": [
+          458,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 21.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          458,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 17.6,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          458,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 13.333,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          450,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 21.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          450,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 17.6,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          451,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 13.333,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          442,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 21.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          443,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 17.6,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          443,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 13.333,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      }
+    ],
+    "day_reload:day:fancy": [
+      {
+        "pixel": [
+          582,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          581,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          580,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          575,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          574,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          573,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          567,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          566,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          565,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      }
+    ],
+    "day_reload:day:off": [
+      {
+        "pixel": [
+          582,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          581,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          580,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          575,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          574,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          573,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          567,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          566,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          565,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      }
+    ],
+    "day_reload:night:fancy": [
+      {
+        "pixel": [
+          520,
+          321
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 5.6,
+        "near_bare_delta": 0.267,
+        "far_bare_delta": 85.067,
+        "near_far_delta": 84.8
+      },
+      {
+        "pixel": [
+          520,
+          313
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          519,
+          306
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          321
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 7.0,
+        "near_bare_delta": 0.333,
+        "far_bare_delta": 106.333,
+        "near_far_delta": 106.0
+      },
+      {
+        "pixel": [
+          512,
+          313
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          306
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          505,
+          321
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 7.0,
+        "near_bare_delta": 0.333,
+        "far_bare_delta": 106.333,
+        "near_far_delta": 106.0
+      },
+      {
+        "pixel": [
+          504,
+          313
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          504,
+          306
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      }
+    ],
+    "day_reload:night:off": [
+      {
+        "pixel": [
+          520,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.6,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          520,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          519,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 7.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          505,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 7.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          504,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          504,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      }
+    ],
+    "day_reload:current:fancy": [
+      {
+        "pixel": [
+          458,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 21.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.053,
+        "near_far_delta": 0.053
+      },
+      {
+        "pixel": [
+          458,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 17.6,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          458,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 13.333,
+        "near_bare_delta": 0.173,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.173
+      },
+      {
+        "pixel": [
+          450,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 21.0,
+        "near_bare_delta": 0.067,
+        "far_bare_delta": 0.067,
+        "near_far_delta": 0.133
+      },
+      {
+        "pixel": [
+          450,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 17.6,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          451,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 13.333,
+        "near_bare_delta": 0.267,
+        "far_bare_delta": 0.213,
+        "near_far_delta": 0.267
+      },
+      {
+        "pixel": [
+          442,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 21.0,
+        "near_bare_delta": 0.093,
+        "far_bare_delta": 0.067,
+        "near_far_delta": 0.16
+      },
+      {
+        "pixel": [
+          443,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 17.6,
+        "near_bare_delta": 0.053,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.053
+      },
+      {
+        "pixel": [
+          443,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 13.333,
+        "near_bare_delta": 0.267,
+        "far_bare_delta": 0.507,
+        "near_far_delta": 0.267
+      }
+    ],
+    "day_reload:current:off": [
+      {
+        "pixel": [
+          458,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 21.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          458,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 17.6,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          458,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 13.333,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          450,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 21.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          450,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 17.6,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          451,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 13.333,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          442,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 21.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          443,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 17.6,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          443,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 13.333,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      }
+    ],
+    "night:day:fancy": [
+      {
+        "pixel": [
+          582,
+          321
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          581,
+          313
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          580,
+          306
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          575,
+          321
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          574,
+          313
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          573,
+          306
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          567,
+          321
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          566,
+          313
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          565,
+          306
+        ],
+        "native_oracle_applies": false,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      }
+    ],
+    "night:day:off": [
+      {
+        "pixel": [
+          582,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          581,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          580,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          575,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          574,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          573,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          567,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          566,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          565,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      }
+    ],
+    "night:night:fancy": [
+      {
+        "pixel": [
+          520,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.6,
+        "near_bare_delta": 0.267,
+        "far_bare_delta": 0.267,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          520,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          519,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 7.0,
+        "near_bare_delta": 0.333,
+        "far_bare_delta": 0.333,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          505,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 7.0,
+        "near_bare_delta": 0.333,
+        "far_bare_delta": 0.333,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          504,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          504,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      }
+    ],
+    "night:night:off": [
+      {
+        "pixel": [
+          520,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.6,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          520,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          519,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 7.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          512,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          505,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 7.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          504,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          504,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 0.0,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      }
+    ],
+    "night:current:fancy": [
+      {
+        "pixel": [
+          458,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.333,
+        "near_bare_delta": 0.4,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.4
+      },
+      {
+        "pixel": [
+          458,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 6.933,
+        "near_bare_delta": 0.067,
+        "far_bare_delta": 0.333,
+        "near_far_delta": 0.4
+      },
+      {
+        "pixel": [
+          458,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.867,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.267,
+        "near_far_delta": 0.267
+      },
+      {
+        "pixel": [
+          450,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.333,
+        "near_bare_delta": 0.427,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.427
+      },
+      {
+        "pixel": [
+          450,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 6.933,
+        "near_bare_delta": 0.067,
+        "far_bare_delta": 0.333,
+        "near_far_delta": 0.4
+      },
+      {
+        "pixel": [
+          451,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.76,
+        "near_bare_delta": 0.107,
+        "far_bare_delta": 0.267,
+        "near_far_delta": 0.16
+      },
+      {
+        "pixel": [
+          442,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.333,
+        "near_bare_delta": 0.467,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.467
+      },
+      {
+        "pixel": [
+          443,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 6.933,
+        "near_bare_delta": 0.067,
+        "far_bare_delta": 0.333,
+        "near_far_delta": 0.4
+      },
+      {
+        "pixel": [
+          443,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.613,
+        "near_bare_delta": 0.253,
+        "far_bare_delta": 0.267,
+        "near_far_delta": 0.013
+      }
+    ],
+    "night:current:off": [
+      {
+        "pixel": [
+          458,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.333,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          458,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 6.933,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          458,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.867,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          450,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.333,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          450,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 6.933,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          451,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.76,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          442,
+          321
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.333,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          443,
+          313
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 6.933,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      },
+      {
+        "pixel": [
+          443,
+          306
+        ],
+        "native_oracle_applies": true,
+        "bare_fancy_off_delta": 5.613,
+        "near_bare_delta": 0.0,
+        "far_bare_delta": 0.0,
+        "near_far_delta": 0.0
+      }
+    ]
+  },
+  "nvidium_requested": true,
+  "nvidium_enabled": true,
+  "compat_version": "0.1.1",
+  "voxy_lod_section_distance": 64.0,
+  "vanilla_client_render_distance": 4,
+  "target_distance_chunks": [
+    16.38,
+    15.82,
+    15.82,
+    16.38
+  ],
+  "client": {
+    "passed": true,
+    "voxy_mod_expected": "voxy-0.2.20-beta",
+    "compat_mod_expected": "govnoshevanie2-voxy-compat",
+    "voxy_loaded": true,
+    "compat_loaded": true,
+    "native_target_chunks_unloaded_for_lod_captures": true,
+    "resource_pack_reloaded": true,
+    "sparse_biome_holes_seeded": 2,
+    "sparse_biome_bakes_completed": 2,
+    "unsafe_null_biome_control_npes": 2,
+    "visits": [
+      {
+        "index": 0,
+        "chunk_full": true,
+        "panel": "day_sky_block",
+        "panel_state": "minecraft:bee_nest",
+        "chunk_z": 15,
+        "chunk_x": -5
+      },
+      {
+        "index": 1,
+        "chunk_full": true,
+        "panel": "night_sky_block",
+        "panel_state": "minecraft:bee_nest",
+        "chunk_z": 15,
+        "chunk_x": -2
+      },
+      {
+        "index": 2,
+        "chunk_full": true,
+        "panel": "sky_block",
+        "panel_state": "minecraft:bee_nest",
+        "chunk_z": 15,
+        "chunk_x": 1
+      },
+      {
+        "index": 3,
+        "chunk_full": true,
+        "panel": "end_sky_block",
+        "panel_state": "minecraft:beehive",
+        "chunk_z": 15,
+        "chunk_x": 4
+      }
+    ],
+    "lod_chunk_evidence": [
+      {
+        "unloaded_chunks": [
+          "0:-5,15",
+          "1:-2,15",
+          "2:1,15",
+          "3:4,15"
+        ],
+        "all_panel_center_chunks_not_full": true,
+        "phase": "lod_day"
+      },
+      {
+        "unloaded_chunks": [
+          "0:-5,15",
+          "1:-2,15",
+          "2:1,15",
+          "3:4,15"
+        ],
+        "all_panel_center_chunks_not_full": true,
+        "phase": "lod_day_after_reload"
+      },
+      {
+        "unloaded_chunks": [
+          "0:-5,15",
+          "1:-2,15",
+          "2:1,15",
+          "3:4,15"
+        ],
+        "all_panel_center_chunks_not_full": true,
+        "phase": "lod_night"
+      }
+    ],
+    "camera_metadata": {
+      "voxy-bare-day-before.png": {
+        "cloud_status": "FANCY",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-bare-day-after.png": {
+        "cloud_status": "FANCY",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-bare-day-clouds-off-before.png": {
+        "cloud_status": "OFF",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-bare-day-clouds-off-after.png": {
+        "cloud_status": "OFF",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-bare-night-before.png": {
+        "cloud_status": "FANCY",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-bare-night-after.png": {
+        "cloud_status": "FANCY",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-bare-night-clouds-off-before.png": {
+        "cloud_status": "OFF",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-bare-night-clouds-off-after.png": {
+        "cloud_status": "OFF",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-native-day-before.png": {
+        "cloud_status": "FANCY",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-native-day-after.png": {
+        "cloud_status": "FANCY",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-native-day-clouds-off-before.png": {
+        "cloud_status": "OFF",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-native-day-clouds-off-after.png": {
+        "cloud_status": "OFF",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-native-night-before.png": {
+        "cloud_status": "FANCY",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-native-night-after.png": {
+        "cloud_status": "FANCY",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-native-night-clouds-off-before.png": {
+        "cloud_status": "OFF",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-native-night-clouds-off-after.png": {
+        "cloud_status": "OFF",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-lod-day-before.png": {
+        "cloud_status": "FANCY",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-lod-day-after.png": {
+        "cloud_status": "FANCY",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-lod-day-clouds-off-before.png": {
+        "cloud_status": "OFF",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-lod-day-clouds-off-after.png": {
+        "cloud_status": "OFF",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-lod-day-after-reload-before.png": {
+        "cloud_status": "FANCY",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-lod-day-after-reload-after.png": {
+        "cloud_status": "FANCY",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-lod-day-after-reload-clouds-off-before.png": {
+        "cloud_status": "OFF",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-lod-day-after-reload-clouds-off-after.png": {
+        "cloud_status": "OFF",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-lod-night-before.png": {
+        "cloud_status": "FANCY",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-lod-night-after.png": {
+        "cloud_status": "FANCY",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-lod-night-clouds-off-before.png": {
+        "cloud_status": "OFF",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      },
+      "voxy-lod-night-clouds-off-after.png": {
+        "cloud_status": "OFF",
+        "pitch": -27.0,
+        "yaw": 0.0,
+        "z": 0.5,
+        "y": 151.61999988555908,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 32,
+        "game_time": 706535
+      }
+    },
+    "server_fixture": {
+      "panel_vertical_size": "32x32x8",
+      "world_ticks_frozen_between_reference_and_lod": true,
+      "forced_chunks_restored": true,
+      "voxy_section_render_distance": 64,
+      "server_tickrate_restored": true,
+      "panels": 4,
+      "passed": true,
+      "world_and_player_restored": true,
+      "native_sky_environment_at_freeze": {
+        "bare_day": {
+          "game_time": 706535,
+          "packet_83_bytes": [
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            7,
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            231,
+            194
+          ],
+          "clock_time": 1326000
+        },
+        "bare_night": {
+          "game_time": 706535,
+          "packet_83_bytes": [
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            231,
+            194
+          ],
+          "clock_time": 1338000
+        },
+        "native_day": {
+          "game_time": 706535,
+          "packet_83_bytes": [
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            7,
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            231,
+            194
+          ],
+          "clock_time": 1326000
+        },
+        "native_night": {
+          "game_time": 706535,
+          "packet_83_bytes": [
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            231,
+            194
+          ],
+          "clock_time": 1338000
+        },
+        "references_cleared": {
+          "game_time": 706535,
+          "packet_83_bytes": [
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            7,
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            231,
+            194
+          ],
+          "clock_time": 1326000
+        },
+        "lod_day": {
+          "game_time": 706535,
+          "packet_83_bytes": [
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            7,
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            231,
+            194
+          ],
+          "clock_time": 1326000
+        },
+        "lod_night": {
+          "game_time": 706535,
+          "packet_83_bytes": [
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            231,
+            194
+          ],
+          "clock_time": 1338000
+        }
+      },
+      "cloud_regression": true,
+      "target_render_distance_chunks": 4,
+      "panel_z": 252,
+      "visited_chunks": [
+        {
+          "chunk_z": 15,
+          "dimension": "minecraft:overworld",
+          "chunk_x": -5,
+          "index": 0
+        },
+        {
+          "chunk_z": 15,
+          "dimension": "minecraft:overworld",
+          "chunk_x": -2,
+          "index": 1
+        },
+        {
+          "chunk_z": 15,
+          "dimension": "minecraft:overworld",
+          "chunk_x": 1,
+          "index": 2
+        },
+        {
+          "chunk_z": 15,
+          "dimension": "minecraft:overworld",
+          "chunk_x": 4,
+          "index": 3
+        }
+      ],
+      "world_game_time_restored": true
+    }
+  },
+  "server": {
+    "panel_vertical_size": "32x32x8",
+    "world_ticks_frozen_between_reference_and_lod": true,
+    "forced_chunks_restored": true,
+    "voxy_section_render_distance": 64,
+    "server_tickrate_restored": true,
+    "panels": 4,
+    "passed": true,
+    "world_and_player_restored": true,
+    "native_sky_environment_at_freeze": {
+      "bare_day": {
+        "game_time": 706535,
+        "packet_83_bytes": [
+          123,
+          164,
+          255,
+          192,
+          216,
+          255,
+          255,
+          229,
+          51,
+          0,
+          0,
+          0,
+          128,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          7,
+          0,
+          0,
+          0,
+          11,
+          13,
+          22,
+          178,
+          51,
+          51,
+          0,
+          128,
+          0,
+          0,
+          0,
+          128,
+          0,
+          128,
+          2,
+          0,
+          7,
+          255,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          179,
+          255,
+          255,
+          255,
+          204,
+          12,
+          5,
+          8,
+          0,
+          25,
+          25,
+          38,
+          204,
+          12,
+          5,
+          8,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          9,
+          122,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          10,
+          199,
+          231,
+          194
+        ],
+        "clock_time": 1326000
+      },
+      "bare_night": {
+        "game_time": 706535,
+        "packet_83_bytes": [
+          0,
+          0,
+          0,
+          11,
+          13,
+          22,
+          178,
+          51,
+          51,
+          0,
+          128,
+          0,
+          0,
+          0,
+          128,
+          0,
+          128,
+          2,
+          0,
+          7,
+          123,
+          164,
+          255,
+          192,
+          216,
+          255,
+          255,
+          229,
+          51,
+          0,
+          0,
+          0,
+          128,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          255,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          179,
+          25,
+          25,
+          38,
+          204,
+          12,
+          5,
+          8,
+          0,
+          255,
+          255,
+          255,
+          204,
+          12,
+          5,
+          8,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          9,
+          122,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          10,
+          199,
+          231,
+          194
+        ],
+        "clock_time": 1338000
+      },
+      "native_day": {
+        "game_time": 706535,
+        "packet_83_bytes": [
+          123,
+          164,
+          255,
+          192,
+          216,
+          255,
+          255,
+          229,
+          51,
+          0,
+          0,
+          0,
+          128,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          7,
+          0,
+          0,
+          0,
+          11,
+          13,
+          22,
+          178,
+          51,
+          51,
+          0,
+          128,
+          0,
+          0,
+          0,
+          128,
+          0,
+          128,
+          2,
+          0,
+          7,
+          255,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          179,
+          255,
+          255,
+          255,
+          204,
+          12,
+          5,
+          8,
+          0,
+          25,
+          25,
+          38,
+          204,
+          12,
+          5,
+          8,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          9,
+          122,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          10,
+          199,
+          231,
+          194
+        ],
+        "clock_time": 1326000
+      },
+      "native_night": {
+        "game_time": 706535,
+        "packet_83_bytes": [
+          0,
+          0,
+          0,
+          11,
+          13,
+          22,
+          178,
+          51,
+          51,
+          0,
+          128,
+          0,
+          0,
+          0,
+          128,
+          0,
+          128,
+          2,
+          0,
+          7,
+          123,
+          164,
+          255,
+          192,
+          216,
+          255,
+          255,
+          229,
+          51,
+          0,
+          0,
+          0,
+          128,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          255,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          179,
+          25,
+          25,
+          38,
+          204,
+          12,
+          5,
+          8,
+          0,
+          255,
+          255,
+          255,
+          204,
+          12,
+          5,
+          8,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          9,
+          122,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          10,
+          199,
+          231,
+          194
+        ],
+        "clock_time": 1338000
+      },
+      "references_cleared": {
+        "game_time": 706535,
+        "packet_83_bytes": [
+          123,
+          164,
+          255,
+          192,
+          216,
+          255,
+          255,
+          229,
+          51,
+          0,
+          0,
+          0,
+          128,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          7,
+          0,
+          0,
+          0,
+          11,
+          13,
+          22,
+          178,
+          51,
+          51,
+          0,
+          128,
+          0,
+          0,
+          0,
+          128,
+          0,
+          128,
+          2,
+          0,
+          7,
+          255,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          179,
+          255,
+          255,
+          255,
+          204,
+          12,
+          5,
+          8,
+          0,
+          25,
+          25,
+          38,
+          204,
+          12,
+          5,
+          8,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          9,
+          122,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          10,
+          199,
+          231,
+          194
+        ],
+        "clock_time": 1326000
+      },
+      "lod_day": {
+        "game_time": 706535,
+        "packet_83_bytes": [
+          123,
+          164,
+          255,
+          192,
+          216,
+          255,
+          255,
+          229,
+          51,
+          0,
+          0,
+          0,
+          128,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          7,
+          0,
+          0,
+          0,
+          11,
+          13,
+          22,
+          178,
+          51,
+          51,
+          0,
+          128,
+          0,
+          0,
+          0,
+          128,
+          0,
+          128,
+          2,
+          0,
+          7,
+          255,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          179,
+          255,
+          255,
+          255,
+          204,
+          12,
+          5,
+          8,
+          0,
+          25,
+          25,
+          38,
+          204,
+          12,
+          5,
+          8,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          9,
+          122,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          10,
+          199,
+          231,
+          194
+        ],
+        "clock_time": 1326000
+      },
+      "lod_night": {
+        "game_time": 706535,
+        "packet_83_bytes": [
+          0,
+          0,
+          0,
+          11,
+          13,
+          22,
+          178,
+          51,
+          51,
+          0,
+          128,
+          0,
+          0,
+          0,
+          128,
+          0,
+          128,
+          2,
+          0,
+          7,
+          123,
+          164,
+          255,
+          192,
+          216,
+          255,
+          255,
+          229,
+          51,
+          0,
+          0,
+          0,
+          128,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          255,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          179,
+          25,
+          25,
+          38,
+          204,
+          12,
+          5,
+          8,
+          0,
+          255,
+          255,
+          255,
+          204,
+          12,
+          5,
+          8,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          9,
+          122,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          10,
+          199,
+          231,
+          194
+        ],
+        "clock_time": 1338000
+      }
+    },
+    "cloud_regression": true,
+    "target_render_distance_chunks": 4,
+    "panel_z": 252,
+    "visited_chunks": [
+      {
+        "chunk_z": 15,
+        "dimension": "minecraft:overworld",
+        "chunk_x": -5,
+        "index": 0
+      },
+      {
+        "chunk_z": 15,
+        "dimension": "minecraft:overworld",
+        "chunk_x": -2,
+        "index": 1
+      },
+      {
+        "chunk_z": 15,
+        "dimension": "minecraft:overworld",
+        "chunk_x": 1,
+        "index": 2
+      },
+      {
+        "chunk_z": 15,
+        "dimension": "minecraft:overworld",
+        "chunk_x": 4,
+        "index": 3
+      }
+    ],
+    "world_game_time_restored": true
+  },
+  "lod_native_reference_rgb": {
+    "day": {
+      "day": {
+        "sample_pixel": [
+          574,
+          313
+        ],
+        "far_mean_rgb": [
+          175.0,
+          203.0,
+          255.0
+        ],
+        "native_mean_rgb": [
+          175.0,
+          203.0,
+          255.0
+        ],
+        "mean_rgb_delta": 0.0,
+        "clouds_off": {
+          "far_mean_rgb": [
+            175.0,
+            203.0,
+            255.0
+          ],
+          "native_mean_rgb": [
+            175.0,
+            203.0,
+            255.0
+          ],
+          "mean_rgb_delta": 0.0
+        }
+      },
+      "night": {
+        "sample_pixel": [
+          512,
+          313
+        ],
+        "far_mean_rgb": [
+          33.556,
+          35.333,
+          40.667
+        ],
+        "native_mean_rgb": [
+          9.556,
+          11.333,
+          18.0
+        ],
+        "mean_rgb_delta": 23.556,
+        "clouds_off": {
+          "far_mean_rgb": [
+            8.0,
+            10.0,
+            16.0
+          ],
+          "native_mean_rgb": [
+            8.0,
+            10.0,
+            16.0
+          ],
+          "mean_rgb_delta": 0.0
+        }
+      },
+      "current": {
+        "sample_pixel": [
+          450,
+          313
+        ],
+        "far_mean_rgb": [
+          187.444,
+          198.444,
+          218.667
+        ],
+        "native_mean_rgb": [
+          187.63,
+          198.667,
+          218.889
+        ],
+        "mean_rgb_delta": 0.235,
+        "clouds_off": {
+          "far_mean_rgb": [
+            175.0,
+            203.0,
+            255.0
+          ],
+          "native_mean_rgb": [
+            175.0,
+            203.0,
+            255.0
+          ],
+          "mean_rgb_delta": 0.0
+        }
+      },
+      "end": {
+        "sample_pixel": [
+          389,
+          313
+        ],
+        "far_mean_rgb": [
+          114.519,
+          112.753,
+          117.086
+        ],
+        "native_mean_rgb": [
+          18.049,
+          13.593,
+          24.667
+        ],
+        "mean_rgb_delta": 96.016,
+        "clouds_off": {
+          "far_mean_rgb": [
+            18.049,
+            13.593,
+            24.667
+          ],
+          "native_mean_rgb": [
+            18.049,
+            13.593,
+            24.667
+          ],
+          "mean_rgb_delta": 0.0
+        }
+      }
+    },
+    "day_reload": {
+      "day": {
+        "sample_pixel": [
+          574,
+          313
+        ],
+        "far_mean_rgb": [
+          175.0,
+          203.0,
+          255.0
+        ],
+        "native_mean_rgb": [
+          175.0,
+          203.0,
+          255.0
+        ],
+        "mean_rgb_delta": 0.0,
+        "clouds_off": {
+          "far_mean_rgb": [
+            175.0,
+            203.0,
+            255.0
+          ],
+          "native_mean_rgb": [
+            175.0,
+            203.0,
+            255.0
+          ],
+          "mean_rgb_delta": 0.0
+        }
+      },
+      "night": {
+        "sample_pixel": [
+          512,
+          313
+        ],
+        "far_mean_rgb": [
+          33.556,
+          35.333,
+          40.667
+        ],
+        "native_mean_rgb": [
+          9.556,
+          11.333,
+          18.0
+        ],
+        "mean_rgb_delta": 23.556,
+        "clouds_off": {
+          "far_mean_rgb": [
+            8.0,
+            10.0,
+            16.0
+          ],
+          "native_mean_rgb": [
+            8.0,
+            10.0,
+            16.0
+          ],
+          "mean_rgb_delta": 0.0
+        }
+      },
+      "current": {
+        "sample_pixel": [
+          450,
+          313
+        ],
+        "far_mean_rgb": [
+          187.444,
+          198.444,
+          218.667
+        ],
+        "native_mean_rgb": [
+          187.63,
+          198.667,
+          218.889
+        ],
+        "mean_rgb_delta": 0.235,
+        "clouds_off": {
+          "far_mean_rgb": [
+            175.0,
+            203.0,
+            255.0
+          ],
+          "native_mean_rgb": [
+            175.0,
+            203.0,
+            255.0
+          ],
+          "mean_rgb_delta": 0.0
+        }
+      },
+      "end": {
+        "sample_pixel": [
+          389,
+          313
+        ],
+        "far_mean_rgb": [
+          114.519,
+          112.753,
+          117.086
+        ],
+        "native_mean_rgb": [
+          18.049,
+          13.593,
+          24.667
+        ],
+        "mean_rgb_delta": 96.016,
+        "clouds_off": {
+          "far_mean_rgb": [
+            18.049,
+            13.593,
+            24.667
+          ],
+          "native_mean_rgb": [
+            18.049,
+            13.593,
+            24.667
+          ],
+          "mean_rgb_delta": 0.0
+        }
+      }
+    },
+    "night": {
+      "day": {
+        "sample_pixel": [
+          574,
+          313
+        ],
+        "far_mean_rgb": [
+          175.0,
+          203.0,
+          255.0
+        ],
+        "native_mean_rgb": [
+          175.0,
+          203.0,
+          255.0
+        ],
+        "mean_rgb_delta": 0.0,
+        "clouds_off": {
+          "far_mean_rgb": [
+            175.0,
+            203.0,
+            255.0
+          ],
+          "native_mean_rgb": [
+            175.0,
+            203.0,
+            255.0
+          ],
+          "mean_rgb_delta": 0.0
+        }
+      },
+      "night": {
+        "sample_pixel": [
+          512,
+          313
+        ],
+        "far_mean_rgb": [
+          9.556,
+          11.333,
+          18.0
+        ],
+        "native_mean_rgb": [
+          9.556,
+          11.333,
+          18.0
+        ],
+        "mean_rgb_delta": 0.0,
+        "clouds_off": {
+          "far_mean_rgb": [
+            8.0,
+            10.0,
+            16.0
+          ],
+          "native_mean_rgb": [
+            8.0,
+            10.0,
+            16.0
+          ],
+          "mean_rgb_delta": 0.0
+        }
+      },
+      "current": {
+        "sample_pixel": [
+          450,
+          313
+        ],
+        "far_mean_rgb": [
+          14.333,
+          15.333,
+          23.556
+        ],
+        "native_mean_rgb": [
+          14.667,
+          15.333,
+          24.333
+        ],
+        "mean_rgb_delta": 0.37,
+        "clouds_off": {
+          "far_mean_rgb": [
+            8.0,
+            10.0,
+            16.0
+          ],
+          "native_mean_rgb": [
+            8.0,
+            10.0,
+            16.0
+          ],
+          "mean_rgb_delta": 0.0
+        }
+      },
+      "end": {
+        "sample_pixel": [
+          389,
+          313
+        ],
+        "far_mean_rgb": [
+          17.074,
+          15.284,
+          25.741
+        ],
+        "native_mean_rgb": [
+          18.049,
+          13.593,
+          24.667
+        ],
+        "mean_rgb_delta": 1.996,
+        "clouds_off": {
+          "far_mean_rgb": [
+            18.049,
+            13.593,
+            24.667
+          ],
+          "native_mean_rgb": [
+            18.049,
+            13.593,
+            24.667
+          ],
+          "mean_rgb_delta": 0.0
+        }
+      }
+    }
+  },
+  "pre_post_marker_pixels_rgba": {
+    "day:day": {
+      "far_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "native_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ]
+    },
+    "day:night": {
+      "far_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "native_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ]
+    },
+    "day:current": {
+      "far_before_rgba": [
+        124,
+        124,
+        124,
+        255
+      ],
+      "native_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ]
+    },
+    "day:end": {
+      "far_before_rgba": [
+        107,
+        107,
+        107,
+        255
+      ],
+      "native_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ]
+    },
+    "day_reload:day": {
+      "far_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "native_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ]
+    },
+    "day_reload:night": {
+      "far_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "native_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ]
+    },
+    "day_reload:current": {
+      "far_before_rgba": [
+        124,
+        124,
+        124,
+        255
+      ],
+      "native_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ]
+    },
+    "day_reload:end": {
+      "far_before_rgba": [
+        107,
+        107,
+        107,
+        255
+      ],
+      "native_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ]
+    },
+    "night:day": {
+      "far_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "native_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ]
+    },
+    "night:night": {
+      "far_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "native_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ]
+    },
+    "night:current": {
+      "far_before_rgba": [
+        12,
+        12,
+        18,
+        255
+      ],
+      "native_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ]
+    },
+    "night:end": {
+      "far_before_rgba": [
+        10,
+        10,
+        16,
+        255
+      ],
+      "native_before_rgba": [
+        0,
+        0,
+        0,
+        255
+      ]
+    }
+  },
+  "pre_post_controller_packets": {
+    "native_day": {
+      "clock_time": 1326000,
+      "game_time": 706535,
+      "expected_control_time_hi_lo": [
+        64,
+        0
+      ],
+      "expected_moon_phase": 7,
+      "copies": [
+        {
+          "offset": 0,
+          "control_marker_valid": true,
+          "environment_marker_valid": true,
+          "control_values": [
+            0,
+            0,
+            0,
+            0,
+            64,
+            0,
+            7
+          ],
+          "environment_bytes": [
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            7,
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            230,
+            194
+          ],
+          "environment_fields_match_server_snapshot": true,
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
+        },
+        {
+          "offset": 480,
+          "control_marker_valid": true,
+          "environment_marker_valid": true,
+          "control_values": [
+            0,
+            0,
+            0,
+            0,
+            64,
+            0,
+            7
+          ],
+          "environment_bytes": [
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            7,
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            230,
+            194
+          ],
+          "environment_fields_match_server_snapshot": true,
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
+        },
+        {
+          "offset": 844,
+          "control_marker_valid": true,
+          "environment_marker_valid": true,
+          "control_values": [
+            0,
+            0,
+            0,
+            0,
+            64,
+            0,
+            7
+          ],
+          "environment_bytes": [
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            7,
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            230,
+            194
+          ],
+          "environment_fields_match_server_snapshot": true,
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
+        }
+      ]
+    },
+    "native_night": {
+      "clock_time": 1338000,
+      "game_time": 706535,
+      "expected_control_time_hi_lo": [
+        192,
+        0
+      ],
+      "expected_moon_phase": 7,
+      "copies": [
+        {
+          "offset": 0,
+          "control_marker_valid": true,
+          "environment_marker_valid": true,
+          "control_values": [
+            0,
+            0,
+            0,
+            0,
+            192,
+            0,
+            7
+          ],
+          "environment_bytes": [
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            230,
+            194
+          ],
+          "environment_fields_match_server_snapshot": true,
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
+        },
+        {
+          "offset": 480,
+          "control_marker_valid": true,
+          "environment_marker_valid": true,
+          "control_values": [
+            0,
+            0,
+            0,
+            0,
+            192,
+            0,
+            7
+          ],
+          "environment_bytes": [
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            230,
+            194
+          ],
+          "environment_fields_match_server_snapshot": true,
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
+        },
+        {
+          "offset": 844,
+          "control_marker_valid": true,
+          "environment_marker_valid": true,
+          "control_values": [
+            0,
+            0,
+            0,
+            0,
+            192,
+            0,
+            7
+          ],
+          "environment_bytes": [
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            230,
+            194
+          ],
+          "environment_fields_match_server_snapshot": true,
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
+        }
+      ]
+    },
+    "lod_day": {
+      "clock_time": 1326000,
+      "game_time": 706535,
+      "expected_control_time_hi_lo": [
+        64,
+        0
+      ],
+      "expected_moon_phase": 7,
+      "copies": [
+        {
+          "offset": 0,
+          "control_marker_valid": true,
+          "environment_marker_valid": true,
+          "control_values": [
+            0,
+            0,
+            0,
+            0,
+            64,
+            0,
+            7
+          ],
+          "environment_bytes": [
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            7,
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            230,
+            194
+          ],
+          "environment_fields_match_server_snapshot": true,
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
+        },
+        {
+          "offset": 480,
+          "control_marker_valid": true,
+          "environment_marker_valid": true,
+          "control_values": [
+            0,
+            0,
+            0,
+            0,
+            64,
+            0,
+            7
+          ],
+          "environment_bytes": [
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            7,
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            230,
+            194
+          ],
+          "environment_fields_match_server_snapshot": true,
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
+        },
+        {
+          "offset": 844,
+          "control_marker_valid": true,
+          "environment_marker_valid": true,
+          "control_values": [
+            0,
+            0,
+            0,
+            0,
+            64,
+            0,
+            7
+          ],
+          "environment_bytes": [
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            7,
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            230,
+            194
+          ],
+          "environment_fields_match_server_snapshot": true,
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
+        }
+      ]
+    },
+    "lod_day_after_reload": {
+      "clock_time": 1326000,
+      "game_time": 706535,
+      "expected_control_time_hi_lo": [
+        64,
+        0
+      ],
+      "expected_moon_phase": 7,
+      "copies": [
+        {
+          "offset": 0,
+          "control_marker_valid": true,
+          "environment_marker_valid": true,
+          "control_values": [
+            0,
+            0,
+            0,
+            0,
+            64,
+            0,
+            7
+          ],
+          "environment_bytes": [
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            7,
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            230,
+            194
+          ],
+          "environment_fields_match_server_snapshot": true,
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
+        },
+        {
+          "offset": 480,
+          "control_marker_valid": true,
+          "environment_marker_valid": true,
+          "control_values": [
+            0,
+            0,
+            0,
+            0,
+            64,
+            0,
+            7
+          ],
+          "environment_bytes": [
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            7,
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            230,
+            194
+          ],
+          "environment_fields_match_server_snapshot": true,
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
+        },
+        {
+          "offset": 844,
+          "control_marker_valid": true,
+          "environment_marker_valid": true,
+          "control_values": [
+            0,
+            0,
+            0,
+            0,
+            64,
+            0,
+            7
+          ],
+          "environment_bytes": [
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            7,
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            230,
+            194
+          ],
+          "environment_fields_match_server_snapshot": true,
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
+        }
+      ]
+    },
+    "lod_night": {
+      "clock_time": 1338000,
+      "game_time": 706535,
+      "expected_control_time_hi_lo": [
+        192,
+        0
+      ],
+      "expected_moon_phase": 7,
+      "copies": [
+        {
+          "offset": 0,
+          "control_marker_valid": true,
+          "environment_marker_valid": true,
+          "control_values": [
+            0,
+            0,
+            0,
+            0,
+            192,
+            0,
+            7
+          ],
+          "environment_bytes": [
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            230,
+            194
+          ],
+          "environment_fields_match_server_snapshot": true,
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
+        },
+        {
+          "offset": 480,
+          "control_marker_valid": true,
+          "environment_marker_valid": true,
+          "control_values": [
+            0,
+            0,
+            0,
+            0,
+            192,
+            0,
+            7
+          ],
+          "environment_bytes": [
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            230,
+            194
+          ],
+          "environment_fields_match_server_snapshot": true,
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
+        },
+        {
+          "offset": 844,
+          "control_marker_valid": true,
+          "environment_marker_valid": true,
+          "control_values": [
+            0,
+            0,
+            0,
+            0,
+            192,
+            0,
+            7
+          ],
+          "environment_bytes": [
+            0,
+            0,
+            0,
+            11,
+            13,
+            22,
+            178,
+            51,
+            51,
+            0,
+            128,
+            0,
+            0,
+            0,
+            128,
+            0,
+            128,
+            2,
+            0,
+            7,
+            123,
+            164,
+            255,
+            192,
+            216,
+            255,
+            255,
+            229,
+            51,
+            0,
+            0,
+            0,
+            128,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            255,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            179,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            9,
+            122,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            10,
+            199,
+            230,
+            194
+          ],
+          "environment_fields_match_server_snapshot": true,
+          "cloud_tick_delay_ticks": 1,
+          "environment_matches_server_packet": true,
+          "control_time_and_moon_match_server": true
+        }
+      ]
+    }
+  },
+  "native_lod_screen_center_offsets_px": {
+    "day:day": 1.0,
+    "day:night": 0.0,
+    "day:current": 1.0,
+    "day:end": 1.0,
+    "day_reload:day": 1.0,
+    "day_reload:night": 0.0,
+    "day_reload:current": 1.0,
+    "day_reload:end": 1.0,
+    "night:day": 1.0,
+    "night:night": 0.0,
+    "night:current": 1.0,
+    "night:end": 1.0
+  },
+  "native_current_day_night_delta": 199.667,
+  "pack_reload_rgb_delta": {
+    "day": 0.0,
+    "night": 0.0,
+    "current": 0.0,
+    "end": 0.0
+  },
+  "assertions": {
+    "every_native_and_far_marker_has_visible_sky_color": true,
+    "every_far_marker_matches_native_reference_day_and_night": true,
+    "native_and_lod_panel_centers_align_within_two_pixels": true,
+    "current_native_reference_changes_with_clock": true,
+    "resource_pack_reload_preserves_all_far_marker_pixels": true,
+    "raw_client_environment_packets_match_server_snapshots": true,
+    "targets_are_outside_vanilla_and_inside_voxy_range": true,
+    "visited_targets_were_full_then_unloaded": true,
+    "cloud_variant_uses_native_fancy_and_off_at_requested_range": true,
+    "cloud_snapshots_share_the_same_frozen_native_clock": true,
+    "bare_native_reference_contains_visible_clouds_on_test_rays": true,
+    "cloud_setting_fancy_and_off_match_native_bare_sky": true,
+    "foreground_cloud_composition_matches_near_and_lod": true
+  },
+  "framebuffer_captures": {
+    "voxy-native-day-before.png": "voxy-sky-nvidium-clouds-range32-voxy-native-day-before.png",
+    "voxy-native-day-after.png": "voxy-sky-nvidium-clouds-range32-voxy-native-day-after.png",
+    "voxy-native-night-before.png": "voxy-sky-nvidium-clouds-range32-voxy-native-night-before.png",
+    "voxy-native-night-after.png": "voxy-sky-nvidium-clouds-range32-voxy-native-night-after.png",
+    "voxy-lod-day-before.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-before.png",
+    "voxy-lod-day-after.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-after.png",
+    "voxy-lod-day-after-reload-before.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-after-reload-before.png",
+    "voxy-lod-day-after-reload-after.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-after-reload-after.png",
+    "voxy-lod-night-before.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-night-before.png",
+    "voxy-lod-night-after.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-night-after.png",
+    "voxy-bare-day-before.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-day-before.png",
+    "voxy-bare-day-after.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-day-after.png",
+    "voxy-bare-night-before.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-night-before.png",
+    "voxy-bare-night-after.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-night-after.png",
+    "voxy-native-day-clouds-off-before.png": "voxy-sky-nvidium-clouds-range32-voxy-native-day-clouds-off-before.png",
+    "voxy-native-day-clouds-off-after.png": "voxy-sky-nvidium-clouds-range32-voxy-native-day-clouds-off-after.png",
+    "voxy-native-night-clouds-off-before.png": "voxy-sky-nvidium-clouds-range32-voxy-native-night-clouds-off-before.png",
+    "voxy-native-night-clouds-off-after.png": "voxy-sky-nvidium-clouds-range32-voxy-native-night-clouds-off-after.png",
+    "voxy-lod-day-clouds-off-before.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-clouds-off-before.png",
+    "voxy-lod-day-clouds-off-after.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-clouds-off-after.png",
+    "voxy-lod-day-after-reload-clouds-off-before.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-after-reload-clouds-off-before.png",
+    "voxy-lod-day-after-reload-clouds-off-after.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-after-reload-clouds-off-after.png",
+    "voxy-lod-night-clouds-off-before.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-night-clouds-off-before.png",
+    "voxy-lod-night-clouds-off-after.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-night-clouds-off-after.png",
+    "voxy-bare-day-clouds-off-before.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-day-clouds-off-before.png",
+    "voxy-bare-day-clouds-off-after.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-day-clouds-off-after.png",
+    "voxy-bare-night-clouds-off-before.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-night-clouds-off-before.png",
+    "voxy-bare-night-clouds-off-after.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-night-clouds-off-after.png",
+    "voxy-native-day-opaque.png": "voxy-sky-nvidium-clouds-range32-voxy-native-day-opaque.png",
+    "voxy-native-day-mask.png": "voxy-sky-nvidium-clouds-range32-voxy-native-day-mask.png",
+    "voxy-native-day-scene-rgba.png": "voxy-sky-nvidium-clouds-range32-voxy-native-day-scene-rgba.png",
+    "voxy-native-night-opaque.png": "voxy-sky-nvidium-clouds-range32-voxy-native-night-opaque.png",
+    "voxy-native-night-mask.png": "voxy-sky-nvidium-clouds-range32-voxy-native-night-mask.png",
+    "voxy-native-night-scene-rgba.png": "voxy-sky-nvidium-clouds-range32-voxy-native-night-scene-rgba.png",
+    "voxy-lod-day-opaque.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-opaque.png",
+    "voxy-lod-day-mask.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-mask.png",
+    "voxy-lod-day-scene-rgba.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-scene-rgba.png",
+    "voxy-lod-day-after-reload-opaque.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-after-reload-opaque.png",
+    "voxy-lod-day-after-reload-mask.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-after-reload-mask.png",
+    "voxy-lod-day-after-reload-scene-rgba.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-after-reload-scene-rgba.png",
+    "voxy-lod-night-opaque.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-night-opaque.png",
+    "voxy-lod-night-mask.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-night-mask.png",
+    "voxy-lod-night-scene-rgba.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-night-scene-rgba.png",
+    "voxy-bare-day-opaque.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-day-opaque.png",
+    "voxy-bare-day-mask.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-day-mask.png",
+    "voxy-bare-day-scene-rgba.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-day-scene-rgba.png",
+    "voxy-bare-night-opaque.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-night-opaque.png",
+    "voxy-bare-night-mask.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-night-mask.png",
+    "voxy-bare-night-scene-rgba.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-night-scene-rgba.png",
+    "voxy-native-day-clouds-off-opaque.png": "voxy-sky-nvidium-clouds-range32-voxy-native-day-clouds-off-opaque.png",
+    "voxy-native-day-clouds-off-mask.png": "voxy-sky-nvidium-clouds-range32-voxy-native-day-clouds-off-mask.png",
+    "voxy-native-day-clouds-off-scene-rgba.png": "voxy-sky-nvidium-clouds-range32-voxy-native-day-clouds-off-scene-rgba.png",
+    "voxy-native-night-clouds-off-opaque.png": "voxy-sky-nvidium-clouds-range32-voxy-native-night-clouds-off-opaque.png",
+    "voxy-native-night-clouds-off-mask.png": "voxy-sky-nvidium-clouds-range32-voxy-native-night-clouds-off-mask.png",
+    "voxy-native-night-clouds-off-scene-rgba.png": "voxy-sky-nvidium-clouds-range32-voxy-native-night-clouds-off-scene-rgba.png",
+    "voxy-lod-day-clouds-off-opaque.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-clouds-off-opaque.png",
+    "voxy-lod-day-clouds-off-mask.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-clouds-off-mask.png",
+    "voxy-lod-day-clouds-off-scene-rgba.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-clouds-off-scene-rgba.png",
+    "voxy-lod-day-after-reload-clouds-off-opaque.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-after-reload-clouds-off-opaque.png",
+    "voxy-lod-day-after-reload-clouds-off-mask.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-after-reload-clouds-off-mask.png",
+    "voxy-lod-day-after-reload-clouds-off-scene-rgba.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-day-after-reload-clouds-off-scene-rgba.png",
+    "voxy-lod-night-clouds-off-opaque.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-night-clouds-off-opaque.png",
+    "voxy-lod-night-clouds-off-mask.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-night-clouds-off-mask.png",
+    "voxy-lod-night-clouds-off-scene-rgba.png": "voxy-sky-nvidium-clouds-range32-voxy-lod-night-clouds-off-scene-rgba.png",
+    "voxy-bare-day-clouds-off-opaque.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-day-clouds-off-opaque.png",
+    "voxy-bare-day-clouds-off-mask.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-day-clouds-off-mask.png",
+    "voxy-bare-day-clouds-off-scene-rgba.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-day-clouds-off-scene-rgba.png",
+    "voxy-bare-night-clouds-off-opaque.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-night-clouds-off-opaque.png",
+    "voxy-bare-night-clouds-off-mask.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-night-clouds-off-mask.png",
+    "voxy-bare-night-clouds-off-scene-rgba.png": "voxy-sky-nvidium-clouds-range32-voxy-bare-night-clouds-off-scene-rgba.png"
+  },
+  "server_stopped_and_ledger_drained": true
+}

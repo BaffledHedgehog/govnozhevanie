@@ -17,6 +17,8 @@ public final class SkyMainPass implements RenderPass {
     private final RenderTarget main;
     private boolean captured,closed;
     public SkyMainPass(RenderPass pass,RenderTarget main){this.pass=pass;this.main=main;}
+    /** Terrain extensions may require RenderPearl's concrete frontend pass. */
+    public RenderPass terrainPass(){return pass;}
     public void finishOpaque() {
         if(captured||closed)return;
         captured=true;pass.close();
