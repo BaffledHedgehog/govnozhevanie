@@ -26,12 +26,38 @@ public final class AnvilPointClientProbe implements ClientModInitializer {
     long expectedPrice;
     boolean done,paidLabelWatchStarted;
     int paidLabelStableTicks;
+    int armorIndex,armorMenu;
+    final String[] armorNames={"helmet","chestplate","leggings","boots"};
+    net.minecraft.world.item.ItemStack armorPreview;
     @Override public void onInitializeClient() { ClientTickEvents.END_CLIENT_TICK.register(this::tick); }
     private void tick(Minecraft mc) {
         if(done)return;
-        if(++ticks>800){failures.add("timeout phase="+phase);finish(mc);return;}
+        if(++ticks>1600){failures.add("timeout phase="+phase+",armor="+armorIndex);finish(mc);return;}
         var server=mc.getCurrentServer();if(server!=null)server.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
         if(mc.player==null||mc.level==null||mc.gui.overlay()!=null)return;
+        if(phase==13){
+            if(++phaseTick<20)return;
+            try {
+                if(!(mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen)){
+                    mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));phaseTick=0;return;
+                }
+                int count=0;
+                for(int i=0;i<mc.player.getInventory().getContainerSize();i++){
+                    var stack=mc.player.getInventory().getItem(i);
+                    if(armorModel().equals(stack.get(DataComponents.ITEM_MODEL))){count+=stack.getCount();check(armorCheck("inventory_damage"),stack.getDamageValue()==0);}
+                }
+                check(armorCheck("inventory_exactly_one"),count==1);
+                check(armorCheck("inventory_resource"),mc.getResourceManager().getResource(
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath("govnoshevanie2","items/advanced_"+armorNames[armorIndex]+".json")).isPresent());
+                Screenshot.grab(mc.gameDirectory,"anvil-advanced-"+armorNames[armorIndex]+"-inventory.png",mc.gameRenderer.mainRenderTarget(),1,c->{});
+                if(++armorIndex==4){
+                    Files.writeString(mc.gameDirectory.toPath().resolve("anvil-armor-iron.flag"),"ready");
+                    phase=14;phaseTick=0;return;
+                }
+                requestArmor(mc);phase=10;phaseTick=0;
+            }catch(Throwable e){failures.add(e.toString());finish(mc);}
+            return;
+        }
         if(!(mc.player.containerMenu instanceof AnvilMenu menu))return;
         if(++phaseTick<10)return;
         try {
@@ -118,11 +144,46 @@ public final class AnvilPointClientProbe implements ClientModInitializer {
                 check("unaffordable_helmet_click_kept_preview_and_inputs",menu.getCarried().isEmpty()
                         &&menu.getSlot(2).hasItem()&&menu.getSlot(0).getItem().getCount()==1
                         &&menu.getSlot(1).getItem().getCount()==1);
+                requestArmor(mc);next();
+            } else if(phase==10 && menu.containerId!=armorMenu && menu.getSlot(0).hasItem() && menu.getSlot(1).hasItem()) {
+                armorMenu=menu.containerId;
+                var input=menu.getSlot(0).getItem();var material=menu.getSlot(1).getItem();
+                check(armorCheck("input_model"),armorModel().equals(input.get(DataComponents.ITEM_MODEL)));
+                check(armorCheck("repair_material"),material.is(Items.IRON_INGOT)&&input.get(DataComponents.REPAIRABLE).isValidRepairItem(material));
+                var predicted=new AnvilMenu(0,mc.player.getInventory(),net.minecraft.world.inventory.ContainerLevelAccess.NULL);
+                predicted.getSlot(0).set(input.copy());predicted.getSlot(1).set(material.copy());predicted.createResult();
+                check(armorCheck("vanilla_prediction"),predicted.getSlot(2).hasItem()&&predicted.getSlot(2).getItem().getDamageValue()==0);
+                check(armorCheck("visible_preview"),menu.getSlot(2).hasItem()&&menu.getSlot(2).getItem().getDamageValue()==0);
+                armorPreview=menu.getSlot(2).getItem().copy();
+                check(armorCheck("preview_model"),armorModel().equals(armorPreview.get(DataComponents.ITEM_MODEL)));
+                before=points(mc);expectedPrice=previewPrice(menu);
+                check(armorCheck("price"),expectedPrice>0);
+                Screenshot.grab(mc.gameDirectory,"anvil-advanced-"+armorNames[armorIndex]+"-preview.png",mc.gameRenderer.mainRenderTarget(),1,c->{});
+                mc.gameMode.handleContainerInput(menu.containerId,2,0,ContainerInput.PICKUP,mc.player);next();
+            } else if(phase==11 && phaseTick>=30) {
+                check(armorCheck("pickup"),armorModel().equals(menu.getCarried().get(DataComponents.ITEM_MODEL))&&menu.getCarried().getDamageValue()==0);
+                check(armorCheck("inputs_consumed"),!menu.getSlot(0).hasItem()&&!menu.getSlot(1).hasItem()&&!menu.getSlot(2).hasItem());
+                check(armorCheck("xp_once"),Math.abs(before-points(mc)-expectedPrice)<.01);
+                mc.gameMode.handleContainerInput(menu.containerId,3,0,ContainerInput.PICKUP,mc.player);next();
+            } else if(phase==12 && phaseTick>=20) {
+                check(armorCheck("cursor_cleared"),menu.getCarried().isEmpty());
+                mc.player.closeContainer();next();
+            } else if(phase==14 && menu.containerId!=armorMenu && menu.getSlot(0).hasItem() && menu.getSlot(1).hasItem() && phaseTick>=40) {
+                check("advanced_armor_real_iron_no_stable_ghost",!menu.getSlot(2).hasItem()&&menu.getCost()==0);
+                before=points(mc);
+                mc.gameMode.handleContainerInput(menu.containerId,2,0,ContainerInput.PICKUP,mc.player);next();
+            } else if(phase==15 && phaseTick>=30) {
+                check("advanced_armor_real_iron_no_pickup",menu.getCarried().isEmpty()&&!menu.getSlot(2).hasItem());
+                check("advanced_armor_real_iron_inputs_preserved",menu.getSlot(0).hasItem()&&menu.getSlot(1).getItem().getCount()==2);
+                check("advanced_armor_real_iron_no_xp_charge",Math.abs(points(mc)-before)<.01);
                 finish(mc);
             }
         } catch(Throwable e){failures.add(e.toString());finish(mc);}
     }
     private void next(){phase++;phaseTick=0;}
+    private String armorCheck(String suffix){return "advanced_"+armorNames[armorIndex]+"_"+suffix;}
+    private net.minecraft.resources.Identifier armorModel(){return net.minecraft.resources.Identifier.fromNamespaceAndPath("govnoshevanie2","advanced_"+armorNames[armorIndex]);}
+    private void requestArmor(Minecraft mc)throws Exception{Files.writeString(mc.gameDirectory.toPath().resolve("anvil-armor-"+armorIndex+".flag"),"ready");}
     private void check(String name,boolean pass){checks.put(name,pass);if(!pass)failures.add(name);}
     private static int swords(Minecraft mc,AnvilMenu menu){
         int n=menu.getCarried().is(Items.IRON_SWORD)?menu.getCarried().getCount():0;

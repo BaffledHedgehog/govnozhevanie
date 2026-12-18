@@ -92,6 +92,15 @@ abstract class AnvilExperienceMixin extends net.minecraft.world.inventory.ItemCo
     @Inject(method = "createResult", at = @At("RETURN"))
     private void gv2$finishResultCalculation(CallbackInfo ci) {
         gv2$resultCalculationDepth = Math.max(0, gv2$resultCalculationDepth - 1);
+        if (gv2$resultCalculationDepth == 0 && !getSlot(2).hasItem()
+                && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
+                && serverPlayer.containerMenu == this) {
+            // Invalid-material early returns bypass pointPrice's final resync.
+            // A vanilla carrier can predict a repair (steel and iron both use
+            // iron_ingot), even when our authoritative result stayed empty.
+            // Resend once per calculation, including unchanged empty results.
+            broadcastFullState();
+        }
     }
 
     @WrapOperation(method="createResult",at=@At(value="INVOKE",target="Lnet/minecraft/world/item/enchantment/EnchantmentHelper;setEnchantments(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/enchantment/ItemEnchantments;)V"))

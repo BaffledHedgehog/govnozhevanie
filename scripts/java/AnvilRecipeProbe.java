@@ -65,6 +65,7 @@ public final class AnvilRecipeProbe implements ModInitializer {
             if (Boolean.getBoolean("gv2.anvilWearOnly")) anvilWearChecks(level);
             else {
                 anvilChecks(level);
+                advancedArmorRepairs(level);
                 anvilWearChecks(level);
                 discoveryChecks(level);
             }
@@ -80,6 +81,55 @@ public final class AnvilRecipeProbe implements ModInitializer {
                 if (path.getParent() != null) Files.createDirectories(path.getParent());
                 Files.writeString(path, json + System.lineSeparator(), StandardCharsets.UTF_8);
             } catch (Exception failure) { failure.printStackTrace(); }
+        }
+    }
+
+    private static void advancedArmorRepairs(ServerLevel level) {
+        var actor = fake(level, "ArmorRepairProbe"); actor.initInventoryMenu(); setXp(actor, 100, 0);
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        var context = new net.fabricmc.fabric.api.networking.v1.context.PacketContext() {
+            @Override @SuppressWarnings("unchecked") public <T> T get(ReadKey<T> key) {
+                if (key == REGISTRY_ACCESS) return (T) level.registryAccess();
+                if (key == SERVER_INSTANCE) return (T) level.getServer();
+                if (key == GAME_PROFILE) return (T) actor.getGameProfile();
+                if (key == CONNECTION) return (T) connection;
+                return null;
+            }
+            @Override public <T> void set(Key<T> key, T value) { }
+        };
+        var steel = new ItemStack(Content.STEEL_INGOT, 2);
+        var clientSteel = eu.pb4.polymer.core.api.item.PolymerItemUtils.getPolymerItemStack(steel, context, level.registryAccess());
+        for (var entry : Content.ADVANCED_ARMOR.entrySet()) {
+            String id = "advanced_" + entry.getKey().name().toLowerCase(java.util.Locale.ROOT);
+            var armor = new ItemStack(entry.getValue()); armor.setDamageValue(armor.getMaxDamage() / 4 * 2);
+            armor.set(DataComponents.REPAIR_COST, 41);
+            var settings = new AdvancedArmor.Settings(32, 123, 456);
+            armor.set(Content.ADVANCED_ARMOR_SETTINGS, settings);
+            var nativeMenu = menu(actor); nativeMenu.getSlot(0).set(armor); nativeMenu.getSlot(1).set(steel.copy());
+            var expected = nativeMenu.getSlot(2).getItem();
+            check(id + "_server_steel_preview", !expected.isEmpty() && expected.getDamageValue() == 0
+                    && nativeMenu.getCost() > 39 && settings.equals(expected.get(Content.ADVANCED_ARMOR_SETTINGS)), "repair preserves settings and unlimited cost");
+            var clientArmor = eu.pb4.polymer.core.api.item.PolymerItemUtils.getPolymerItemStack(armor, context, level.registryAccess());
+            var genericArmor = eu.pb4.polymer.core.api.item.PolymerItemUtils.getPolymerItemStack(armor, null, level.registryAccess());
+            check(id + "_contextless_material_preview", genericArmor.get(DataComponents.REPAIRABLE).isValidRepairItem(clientSteel),
+                    "generic Polymer preview without a recipient still maps custom repair materials");
+            check(id + "_client_steel_material", clientArmor.get(DataComponents.REPAIRABLE).isValidRepairItem(clientSteel),
+                    "Polymer repair material must accept actual steel carrier");
+            check(id + "_client_durability_model", clientArmor.getMaxDamage() == armor.getMaxDamage()
+                    && clientArmor.get(DataComponents.ITEM_MODEL).equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(entry.getValue())), "inventory model and durability survive projection");
+            var predicted = menu(actor); predicted.getSlot(0).set(clientArmor); predicted.getSlot(1).set(clientSteel.copy());
+            check(id + "_projected_native_anvil", predicted.getSlot(2).hasItem()
+                    && predicted.getSlot(2).getItem().getDamageValue() == expected.getDamageValue(), "native anvil computes same damage from projected inputs");
+            double xpBefore = AnvilExperience.available(actor); long xpPrice = price(nativeMenu);
+            nativeMenu.clicked(2, 0, ContainerInput.PICKUP, actor);
+            check(id + "_server_pickup", nativeMenu.getCarried().is(entry.getValue())
+                    && nativeMenu.getCarried().getDamageValue() == 0
+                    && settings.equals(nativeMenu.getCarried().get(Content.ADVANCED_ARMOR_SETTINGS))
+                    && !nativeMenu.getSlot(0).hasItem() && !nativeMenu.getSlot(1).hasItem(), "native pickup preserves custom armor and settings, consuming exactly two steel");
+            check(id + "_server_xp_once", Math.abs(xpBefore - AnvilExperience.available(actor) - xpPrice) < .01,
+                    "unlimited high-cost repair charges exact absolute XP once");
+            var reject = menu(actor); reject.getSlot(0).set(armor.copy()); reject.getSlot(1).set(new ItemStack(Items.IRON_INGOT));
+            check(id + "_server_iron_rejected", !reject.getSlot(2).hasItem(), "client carrier does not authorize actual iron on server");
         }
     }
 

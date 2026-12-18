@@ -66,6 +66,8 @@ public final class NewContentFixture implements ModInitializer {
     private int aiTicks;
     private boolean paidAnvilPrepared;
     private boolean unaffordableAnvilPrepared;
+    private int armorRepairPrepared = -1;
+    private boolean armorIronPrepared;
     private static final BlockPos SCANNER = new BlockPos(8,80,12), HEART = SCANNER.east(), ROD = HEART.east();
 
     @Override public void onInitialize() {
@@ -110,6 +112,25 @@ public final class NewContentFixture implements ModInitializer {
         if (++viewerTicks == 20) prepareVisual();
         if (!visualPrepared) return;
         if (viewer.getGameProfile().name().equals("GV2AnvilTest")) {
+            if (!armorIronPrepared && Files.exists(WORK.resolve("game/anvil-armor-iron.flag"))) {
+                armorIronPrepared=true; clearAnvilTestInventory(); openAnvil();
+                var armor=new ItemStack(Content.ADVANCED_ARMOR.get(EquipmentSlot.HEAD));
+                armor.setDamageValue(armor.getMaxDamage()/4*2);
+                viewer.containerMenu.getSlot(0).set(armor);
+                viewer.containerMenu.getSlot(1).set(new ItemStack(Items.IRON_INGOT,2));
+            }
+            for (int i=0;i<4;i++) if (i>armorRepairPrepared && Files.exists(WORK.resolve("game/anvil-armor-"+i+".flag"))) {
+                armorRepairPrepared=i;
+                clearAnvilTestInventory(); viewer.experienceLevel=100; viewer.experienceProgress=0;
+                viewer.totalExperience=(int)AnvilExperience.available(viewer); viewer.giveExperiencePoints(0);
+                viewer.connection.send(new net.minecraft.network.protocol.game.ClientboundSetExperiencePacket(
+                        viewer.experienceProgress,viewer.totalExperience,viewer.experienceLevel));
+                var slots=new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
+                var armor=new ItemStack(Content.ADVANCED_ARMOR.get(slots[i])); armor.setDamageValue(armor.getMaxDamage()/4*2);
+                armor.set(Content.ADVANCED_ARMOR_SETTINGS,new AdvancedArmor.Settings(32,123,456));
+                openAnvil(); viewer.containerMenu.getSlot(0).set(armor);
+                viewer.containerMenu.getSlot(1).set(new ItemStack(Content.STEEL_INGOT,2));
+            }
             if (!paidAnvilPrepared && Files.exists(WORK.resolve("game/anvil-paid.flag"))) {
                 paidAnvilPrepared=true;
                 clearAnvilTestInventory(); viewer.experienceLevel=100; viewer.experienceProgress=.25F;

@@ -1,5 +1,7 @@
 {
   "status": "PASS",
+  "mode": "native_and_real_client",
+  "main_jar_sha256": "c89db88b87681ec2521032400980a45274af363afd0379b9cf64c1d80080bd14",
   "native_anvil": {
     "passed": true,
     "checks": [
@@ -122,6 +124,166 @@
         "name": "wire_cost_projection_still_charges_full_point_price",
         "passed": true,
         "detail": "price=4826810382,remaining=294762.9999605417,cursor=1 minecraft:iron_sword"
+      },
+      {
+        "name": "advanced_legs_server_steel_preview",
+        "passed": true,
+        "detail": "repair preserves settings and unlimited cost"
+      },
+      {
+        "name": "advanced_legs_contextless_material_preview",
+        "passed": true,
+        "detail": "generic Polymer preview without a recipient still maps custom repair materials"
+      },
+      {
+        "name": "advanced_legs_client_steel_material",
+        "passed": true,
+        "detail": "Polymer repair material must accept actual steel carrier"
+      },
+      {
+        "name": "advanced_legs_client_durability_model",
+        "passed": true,
+        "detail": "inventory model and durability survive projection"
+      },
+      {
+        "name": "advanced_legs_projected_native_anvil",
+        "passed": true,
+        "detail": "native anvil computes same damage from projected inputs"
+      },
+      {
+        "name": "advanced_legs_server_pickup",
+        "passed": true,
+        "detail": "native pickup preserves custom armor and settings, consuming exactly two steel"
+      },
+      {
+        "name": "advanced_legs_server_xp_once",
+        "passed": true,
+        "detail": "unlimited high-cost repair charges exact absolute XP once"
+      },
+      {
+        "name": "advanced_legs_server_iron_rejected",
+        "passed": true,
+        "detail": "client carrier does not authorize actual iron on server"
+      },
+      {
+        "name": "advanced_head_server_steel_preview",
+        "passed": true,
+        "detail": "repair preserves settings and unlimited cost"
+      },
+      {
+        "name": "advanced_head_contextless_material_preview",
+        "passed": true,
+        "detail": "generic Polymer preview without a recipient still maps custom repair materials"
+      },
+      {
+        "name": "advanced_head_client_steel_material",
+        "passed": true,
+        "detail": "Polymer repair material must accept actual steel carrier"
+      },
+      {
+        "name": "advanced_head_client_durability_model",
+        "passed": true,
+        "detail": "inventory model and durability survive projection"
+      },
+      {
+        "name": "advanced_head_projected_native_anvil",
+        "passed": true,
+        "detail": "native anvil computes same damage from projected inputs"
+      },
+      {
+        "name": "advanced_head_server_pickup",
+        "passed": true,
+        "detail": "native pickup preserves custom armor and settings, consuming exactly two steel"
+      },
+      {
+        "name": "advanced_head_server_xp_once",
+        "passed": true,
+        "detail": "unlimited high-cost repair charges exact absolute XP once"
+      },
+      {
+        "name": "advanced_head_server_iron_rejected",
+        "passed": true,
+        "detail": "client carrier does not authorize actual iron on server"
+      },
+      {
+        "name": "advanced_chest_server_steel_preview",
+        "passed": true,
+        "detail": "repair preserves settings and unlimited cost"
+      },
+      {
+        "name": "advanced_chest_contextless_material_preview",
+        "passed": true,
+        "detail": "generic Polymer preview without a recipient still maps custom repair materials"
+      },
+      {
+        "name": "advanced_chest_client_steel_material",
+        "passed": true,
+        "detail": "Polymer repair material must accept actual steel carrier"
+      },
+      {
+        "name": "advanced_chest_client_durability_model",
+        "passed": true,
+        "detail": "inventory model and durability survive projection"
+      },
+      {
+        "name": "advanced_chest_projected_native_anvil",
+        "passed": true,
+        "detail": "native anvil computes same damage from projected inputs"
+      },
+      {
+        "name": "advanced_chest_server_pickup",
+        "passed": true,
+        "detail": "native pickup preserves custom armor and settings, consuming exactly two steel"
+      },
+      {
+        "name": "advanced_chest_server_xp_once",
+        "passed": true,
+        "detail": "unlimited high-cost repair charges exact absolute XP once"
+      },
+      {
+        "name": "advanced_chest_server_iron_rejected",
+        "passed": true,
+        "detail": "client carrier does not authorize actual iron on server"
+      },
+      {
+        "name": "advanced_feet_server_steel_preview",
+        "passed": true,
+        "detail": "repair preserves settings and unlimited cost"
+      },
+      {
+        "name": "advanced_feet_contextless_material_preview",
+        "passed": true,
+        "detail": "generic Polymer preview without a recipient still maps custom repair materials"
+      },
+      {
+        "name": "advanced_feet_client_steel_material",
+        "passed": true,
+        "detail": "Polymer repair material must accept actual steel carrier"
+      },
+      {
+        "name": "advanced_feet_client_durability_model",
+        "passed": true,
+        "detail": "inventory model and durability survive projection"
+      },
+      {
+        "name": "advanced_feet_projected_native_anvil",
+        "passed": true,
+        "detail": "native anvil computes same damage from projected inputs"
+      },
+      {
+        "name": "advanced_feet_server_pickup",
+        "passed": true,
+        "detail": "native pickup preserves custom armor and settings, consuming exactly two steel"
+      },
+      {
+        "name": "advanced_feet_server_xp_once",
+        "passed": true,
+        "detail": "unlimited high-cost repair charges exact absolute XP once"
+      },
+      {
+        "name": "advanced_feet_server_iron_rejected",
+        "passed": true,
+        "detail": "client carrier does not authorize actual iron on server"
       },
       {
         "name": "anvil_wear_fixture_available",
@@ -252,10 +414,74 @@
     "client_result_slot_blocks_unaffordable_take": true,
     "unaffordable_helmet_click_did_not_subtract_xp": true,
     "unaffordable_helmet_click_kept_preview_and_inputs": true,
+    "advanced_helmet_input_model": true,
+    "advanced_helmet_repair_material": true,
+    "advanced_helmet_vanilla_prediction": true,
+    "advanced_helmet_visible_preview": true,
+    "advanced_helmet_preview_model": true,
+    "advanced_helmet_price": true,
+    "advanced_helmet_pickup": true,
+    "advanced_helmet_inputs_consumed": true,
+    "advanced_helmet_xp_once": true,
+    "advanced_helmet_cursor_cleared": true,
+    "advanced_helmet_inventory_damage": true,
+    "advanced_helmet_inventory_exactly_one": true,
+    "advanced_helmet_inventory_resource": true,
+    "advanced_chestplate_input_model": true,
+    "advanced_chestplate_repair_material": true,
+    "advanced_chestplate_vanilla_prediction": true,
+    "advanced_chestplate_visible_preview": true,
+    "advanced_chestplate_preview_model": true,
+    "advanced_chestplate_price": true,
+    "advanced_chestplate_pickup": true,
+    "advanced_chestplate_inputs_consumed": true,
+    "advanced_chestplate_xp_once": true,
+    "advanced_chestplate_cursor_cleared": true,
+    "advanced_chestplate_inventory_damage": true,
+    "advanced_chestplate_inventory_exactly_one": true,
+    "advanced_chestplate_inventory_resource": true,
+    "advanced_leggings_input_model": true,
+    "advanced_leggings_repair_material": true,
+    "advanced_leggings_vanilla_prediction": true,
+    "advanced_leggings_visible_preview": true,
+    "advanced_leggings_preview_model": true,
+    "advanced_leggings_price": true,
+    "advanced_leggings_pickup": true,
+    "advanced_leggings_inputs_consumed": true,
+    "advanced_leggings_xp_once": true,
+    "advanced_leggings_cursor_cleared": true,
+    "advanced_leggings_inventory_damage": true,
+    "advanced_leggings_inventory_exactly_one": true,
+    "advanced_leggings_inventory_resource": true,
+    "advanced_boots_input_model": true,
+    "advanced_boots_repair_material": true,
+    "advanced_boots_vanilla_prediction": true,
+    "advanced_boots_visible_preview": true,
+    "advanced_boots_preview_model": true,
+    "advanced_boots_price": true,
+    "advanced_boots_pickup": true,
+    "advanced_boots_inputs_consumed": true,
+    "advanced_boots_xp_once": true,
+    "advanced_boots_cursor_cleared": true,
+    "advanced_boots_inventory_damage": true,
+    "advanced_boots_inventory_exactly_one": true,
+    "advanced_boots_inventory_resource": true,
+    "advanced_armor_real_iron_no_stable_ghost": true,
+    "advanced_armor_real_iron_no_pickup": true,
+    "advanced_armor_real_iron_inputs_preserved": true,
+    "advanced_armor_real_iron_no_xp_charge": true,
     "status": "PASS",
     "failures": [],
-    "ticks": 358
+    "ticks": 837
   },
+  "real_client_reused_from_same_jar": true,
   "world_and_ledger_saved": true,
-  "tested_artifact_sha256": "544492779dfba5034f46603f8bc21ff65f478165534cc8adacb8a37604a8473f"
+  "native_probe_rerun": true,
+  "framebuffer_captures": [
+    "anvil-advanced-helmet-preview.png",
+    "anvil-advanced-chestplate-preview.png",
+    "anvil-advanced-leggings-preview.png",
+    "anvil-advanced-boots-preview.png",
+    "anvil-advanced-boots-inventory.png"
+  ]
 }

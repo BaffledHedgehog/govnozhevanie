@@ -1,0 +1,479 @@
+{
+  "status": "PASS",
+  "mode": "native_only",
+  "main_jar_sha256": "c89db88b87681ec2521032400980a45274af363afd0379b9cf64c1d80080bd14",
+  "native_anvil": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "rename_free_at_level_zero",
+        "passed": true,
+        "detail": "rename output/price"
+      },
+      {
+        "name": "free_rename_native_cost_zero_with_exact_tooltip",
+        "passed": true,
+        "detail": "native=0,tooltip=ItemLore[lines=[translation{key='text.govnoshevanie2.anvil.xp_cost', args=[0]}[style={color=aqua,!italic}]], styledLines=[translation{key='text.govnoshevanie2.anvil.xp_cost', args=[0]}[style={color=aqua,!italic}]]]"
+      },
+      {
+        "name": "rename_taken_without_xp",
+        "passed": true,
+        "detail": "rename pickup"
+      },
+      {
+        "name": "repeat_pickup_no_duplicate",
+        "passed": true,
+        "detail": "second pickup duplicated output"
+      },
+      {
+        "name": "unchanged_name_has_no_output",
+        "passed": true,
+        "detail": "same-name result slot nonempty"
+      },
+      {
+        "name": "combined_rename_free_contribution",
+        "passed": true,
+        "detail": "combined price=7"
+      },
+      {
+        "name": "native_level_ten_cost_160",
+        "passed": true,
+        "detail": "price=160"
+      },
+      {
+        "name": "159_points_rejected",
+        "passed": true,
+        "detail": "159-point player allowed"
+      },
+      {
+        "name": "160_points_charged_exactly",
+        "passed": true,
+        "detail": "post-payment level=0,progress=1.847744E-6,cursor=1 minecraft:iron_sword"
+      },
+      {
+        "name": "same_absolute_charge_at_high_level",
+        "passed": true,
+        "detail": "progress=0.28436658 expected=0.28436658"
+      },
+      {
+        "name": "over_40_result_and_native_cost",
+        "passed": true,
+        "detail": "price=31712, clientCost=101"
+      },
+      {
+        "name": "over_40_insufficient_rejected",
+        "passed": true,
+        "detail": "zero XP allowed"
+      },
+      {
+        "name": "over_40_rejected_take_keeps_inputs_and_xp",
+        "passed": true,
+        "detail": "cursor=0 minecraft:air,inputs=1 minecraft:iron_sword/1 minecraft:iron_ingot"
+      },
+      {
+        "name": "over_40_full_points_charged_and_inputs_consumed",
+        "passed": true,
+        "detail": "price=31712, remaining=4308007.998822808, left=0 minecraft:air, right=0 minecraft:air"
+      },
+      {
+        "name": "normal_take_does_not_persist_preview_lore",
+        "passed": true,
+        "detail": "cursor lore=ItemLore[lines=[], styledLines=[]],original=ItemLore[lines=[], styledLines=[]]"
+      },
+      {
+        "name": "price_stable_without_input_change",
+        "passed": true,
+        "detail": "price changed"
+      },
+      {
+        "name": "shift_preview_has_exact_price",
+        "passed": true,
+        "detail": "cost=42"
+      },
+      {
+        "name": "shift_take_no_lore_no_loss_or_duplicate",
+        "passed": true,
+        "detail": "swords=1,lore=false,inputs=0 minecraft:air/0 minecraft:air"
+      },
+      {
+        "name": "two_level_1000_helmets_compute_over_130_levels",
+        "passed": true,
+        "detail": "costLevels=1000,price=4339720,balance=57145.0"
+      },
+      {
+        "name": "level_130_unaffordable_helmets_reject_without_consumption",
+        "passed": true,
+        "detail": "cursor=0 minecraft:air,inputs=1 minecraft:netherite_helmet/1 minecraft:netherite_helmet,xp=57145.0"
+      },
+      {
+        "name": "wire_cost_over_short_unaffordable_projects_zero",
+        "passed": true,
+        "detail": "wire=0,price=4826810382,balance=57145.0"
+      },
+      {
+        "name": "wire_cost_over_short_unaffordable_take_is_rejected",
+        "passed": true,
+        "detail": "cursor=0 minecraft:air,inputs=1 minecraft:iron_sword/1 minecraft:iron_ingot"
+      },
+      {
+        "name": "wire_cost_over_short_affordable_projects_max_short",
+        "passed": true,
+        "detail": "wire=32767,nativePrice=4826810382"
+      },
+      {
+        "name": "wire_cost_projection_still_charges_full_point_price",
+        "passed": true,
+        "detail": "price=4826810382,remaining=294762.9999605417,cursor=1 minecraft:iron_sword"
+      },
+      {
+        "name": "advanced_legs_server_steel_preview",
+        "passed": true,
+        "detail": "repair preserves settings and unlimited cost"
+      },
+      {
+        "name": "advanced_legs_contextless_material_preview",
+        "passed": true,
+        "detail": "generic Polymer preview without a recipient still maps custom repair materials"
+      },
+      {
+        "name": "advanced_legs_client_steel_material",
+        "passed": true,
+        "detail": "Polymer repair material must accept actual steel carrier"
+      },
+      {
+        "name": "advanced_legs_client_durability_model",
+        "passed": true,
+        "detail": "inventory model and durability survive projection"
+      },
+      {
+        "name": "advanced_legs_projected_native_anvil",
+        "passed": true,
+        "detail": "native anvil computes same damage from projected inputs"
+      },
+      {
+        "name": "advanced_legs_server_pickup",
+        "passed": true,
+        "detail": "native pickup preserves custom armor and settings, consuming exactly two steel"
+      },
+      {
+        "name": "advanced_legs_server_xp_once",
+        "passed": true,
+        "detail": "unlimited high-cost repair charges exact absolute XP once"
+      },
+      {
+        "name": "advanced_legs_server_iron_rejected",
+        "passed": true,
+        "detail": "client carrier does not authorize actual iron on server"
+      },
+      {
+        "name": "advanced_head_server_steel_preview",
+        "passed": true,
+        "detail": "repair preserves settings and unlimited cost"
+      },
+      {
+        "name": "advanced_head_contextless_material_preview",
+        "passed": true,
+        "detail": "generic Polymer preview without a recipient still maps custom repair materials"
+      },
+      {
+        "name": "advanced_head_client_steel_material",
+        "passed": true,
+        "detail": "Polymer repair material must accept actual steel carrier"
+      },
+      {
+        "name": "advanced_head_client_durability_model",
+        "passed": true,
+        "detail": "inventory model and durability survive projection"
+      },
+      {
+        "name": "advanced_head_projected_native_anvil",
+        "passed": true,
+        "detail": "native anvil computes same damage from projected inputs"
+      },
+      {
+        "name": "advanced_head_server_pickup",
+        "passed": true,
+        "detail": "native pickup preserves custom armor and settings, consuming exactly two steel"
+      },
+      {
+        "name": "advanced_head_server_xp_once",
+        "passed": true,
+        "detail": "unlimited high-cost repair charges exact absolute XP once"
+      },
+      {
+        "name": "advanced_head_server_iron_rejected",
+        "passed": true,
+        "detail": "client carrier does not authorize actual iron on server"
+      },
+      {
+        "name": "advanced_chest_server_steel_preview",
+        "passed": true,
+        "detail": "repair preserves settings and unlimited cost"
+      },
+      {
+        "name": "advanced_chest_contextless_material_preview",
+        "passed": true,
+        "detail": "generic Polymer preview without a recipient still maps custom repair materials"
+      },
+      {
+        "name": "advanced_chest_client_steel_material",
+        "passed": true,
+        "detail": "Polymer repair material must accept actual steel carrier"
+      },
+      {
+        "name": "advanced_chest_client_durability_model",
+        "passed": true,
+        "detail": "inventory model and durability survive projection"
+      },
+      {
+        "name": "advanced_chest_projected_native_anvil",
+        "passed": true,
+        "detail": "native anvil computes same damage from projected inputs"
+      },
+      {
+        "name": "advanced_chest_server_pickup",
+        "passed": true,
+        "detail": "native pickup preserves custom armor and settings, consuming exactly two steel"
+      },
+      {
+        "name": "advanced_chest_server_xp_once",
+        "passed": true,
+        "detail": "unlimited high-cost repair charges exact absolute XP once"
+      },
+      {
+        "name": "advanced_chest_server_iron_rejected",
+        "passed": true,
+        "detail": "client carrier does not authorize actual iron on server"
+      },
+      {
+        "name": "advanced_feet_server_steel_preview",
+        "passed": true,
+        "detail": "repair preserves settings and unlimited cost"
+      },
+      {
+        "name": "advanced_feet_contextless_material_preview",
+        "passed": true,
+        "detail": "generic Polymer preview without a recipient still maps custom repair materials"
+      },
+      {
+        "name": "advanced_feet_client_steel_material",
+        "passed": true,
+        "detail": "Polymer repair material must accept actual steel carrier"
+      },
+      {
+        "name": "advanced_feet_client_durability_model",
+        "passed": true,
+        "detail": "inventory model and durability survive projection"
+      },
+      {
+        "name": "advanced_feet_projected_native_anvil",
+        "passed": true,
+        "detail": "native anvil computes same damage from projected inputs"
+      },
+      {
+        "name": "advanced_feet_server_pickup",
+        "passed": true,
+        "detail": "native pickup preserves custom armor and settings, consuming exactly two steel"
+      },
+      {
+        "name": "advanced_feet_server_xp_once",
+        "passed": true,
+        "detail": "unlimited high-cost repair charges exact absolute XP once"
+      },
+      {
+        "name": "advanced_feet_server_iron_rejected",
+        "passed": true,
+        "detail": "client carrier does not authorize actual iron on server"
+      },
+      {
+        "name": "anvil_wear_fixture_available",
+        "passed": true,
+        "detail": "no air block in bounded spawn column"
+      },
+      {
+        "name": "stacked_rename_output_keeps_count",
+        "passed": true,
+        "detail": "output=5 minecraft:paper"
+      },
+      {
+        "name": "pure_rename_does_not_damage_anvil",
+        "passed": true,
+        "detail": "state=Block{minecraft:anvil}[facing=north],count=5"
+      },
+      {
+        "name": "repair_keeps_vanilla_anvil_damage",
+        "passed": true,
+        "detail": "state=Block{minecraft:chipped_anvil}[facing=north]"
+      },
+      {
+        "name": "enchant_keeps_vanilla_anvil_damage",
+        "passed": true,
+        "detail": "state=Block{minecraft:chipped_anvil}[facing=north]"
+      },
+      {
+        "name": "any_one_cmy_ingredient_starts_locked",
+        "passed": true,
+        "detail": "recipe initially unlocked"
+      },
+      {
+        "name": "one_of_multiple_ingredients_unlocks",
+        "passed": true,
+        "detail": "one ingredient failed OR criterion"
+      },
+      {
+        "name": "unrelated_item_leaves_recipe_locked",
+        "passed": true,
+        "detail": "unrelated item unlocked recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_iron_block_from_raw_iron_block",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_green_dye_from_ukraine",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_gold_block_from_raw_gold_block",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_copper_block_from_raw_copper_block",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_brown_dye_from_red_and_green",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_black_dye_from_rgb",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_black_dye_from_coal",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_black_dye_from_cmy",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_black_dye_from_charcoal",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "legacy_hold_relearns_amethyst_shard_from_amethyst_block",
+        "passed": true,
+        "detail": "held ingredient did not complete and reward recipe"
+      },
+      {
+        "name": "book_gated_scanner_starts_locked",
+        "passed": true,
+        "detail": "scanner unlocked"
+      },
+      {
+        "name": "scanner_book_unlocks_only_scanner",
+        "passed": true,
+        "detail": "scanner book membership"
+      }
+    ]
+  },
+  "real_client": {
+    "rename_client_level_zero": true,
+    "no_native_level_cost": true,
+    "free_rename_authoritative_cursor": true,
+    "rename_consumed_no_experience": true,
+    "repeated_pickup_no_duplicate": true,
+    "points_before": 31155.5,
+    "true_native_cost_synchronized": true,
+    "preview_price_points": 3333,
+    "exact_point_price_in_preview_tooltip": true,
+    "high_cost_label_uses_resource_translation": true,
+    "native_anvil_screen_accepted_result_click": true,
+    "points_after": 27822.499905109406,
+    "high_cost_pickup_consumed_inputs": true,
+    "full_actual_cost_charged": true,
+    "result_taken_once": true,
+    "rename_points_unchanged_after_high_cost": true,
+    "helmet_cost_uses_true_native_levels": true,
+    "helmet_preview_has_result": true,
+    "helmet_preview_item": "1 minecraft:netherite_helmet",
+    "helmet_preview_price_points": 4339720,
+    "helmet_preview_contains_exact_price_line": true,
+    "helmet_preview_shows_exact_absolute_points": true,
+    "helmet_expensive_label_translation_applied": true,
+    "client_result_slot_blocks_unaffordable_take": true,
+    "unaffordable_helmet_click_did_not_subtract_xp": true,
+    "unaffordable_helmet_click_kept_preview_and_inputs": true,
+    "advanced_helmet_input_model": true,
+    "advanced_helmet_repair_material": true,
+    "advanced_helmet_vanilla_prediction": true,
+    "advanced_helmet_visible_preview": true,
+    "advanced_helmet_preview_model": true,
+    "advanced_helmet_price": true,
+    "advanced_helmet_pickup": true,
+    "advanced_helmet_inputs_consumed": true,
+    "advanced_helmet_xp_once": true,
+    "advanced_helmet_cursor_cleared": true,
+    "advanced_helmet_inventory_damage": true,
+    "advanced_helmet_inventory_exactly_one": true,
+    "advanced_helmet_inventory_resource": true,
+    "advanced_chestplate_input_model": true,
+    "advanced_chestplate_repair_material": true,
+    "advanced_chestplate_vanilla_prediction": true,
+    "advanced_chestplate_visible_preview": true,
+    "advanced_chestplate_preview_model": true,
+    "advanced_chestplate_price": true,
+    "advanced_chestplate_pickup": true,
+    "advanced_chestplate_inputs_consumed": true,
+    "advanced_chestplate_xp_once": true,
+    "advanced_chestplate_cursor_cleared": true,
+    "advanced_chestplate_inventory_damage": true,
+    "advanced_chestplate_inventory_exactly_one": true,
+    "advanced_chestplate_inventory_resource": true,
+    "advanced_leggings_input_model": true,
+    "advanced_leggings_repair_material": true,
+    "advanced_leggings_vanilla_prediction": true,
+    "advanced_leggings_visible_preview": true,
+    "advanced_leggings_preview_model": true,
+    "advanced_leggings_price": true,
+    "advanced_leggings_pickup": true,
+    "advanced_leggings_inputs_consumed": true,
+    "advanced_leggings_xp_once": true,
+    "advanced_leggings_cursor_cleared": true,
+    "advanced_leggings_inventory_damage": true,
+    "advanced_leggings_inventory_exactly_one": true,
+    "advanced_leggings_inventory_resource": true,
+    "advanced_boots_input_model": true,
+    "advanced_boots_repair_material": true,
+    "advanced_boots_vanilla_prediction": true,
+    "advanced_boots_visible_preview": true,
+    "advanced_boots_preview_model": true,
+    "advanced_boots_price": true,
+    "advanced_boots_pickup": true,
+    "advanced_boots_inputs_consumed": true,
+    "advanced_boots_xp_once": true,
+    "advanced_boots_cursor_cleared": true,
+    "advanced_boots_inventory_damage": true,
+    "advanced_boots_inventory_exactly_one": true,
+    "advanced_boots_inventory_resource": true,
+    "advanced_armor_real_iron_no_stable_ghost": true,
+    "advanced_armor_real_iron_no_pickup": true,
+    "advanced_armor_real_iron_inputs_preserved": true,
+    "advanced_armor_real_iron_no_xp_charge": true,
+    "status": "PASS",
+    "failures": [],
+    "ticks": 837
+  },
+  "real_client_reused_from_same_jar": true,
+  "world_and_ledger_saved": true
+}

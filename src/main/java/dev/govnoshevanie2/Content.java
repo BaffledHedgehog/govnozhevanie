@@ -342,6 +342,7 @@ public final class Content {
     public static final SoundEvent DIMLASER_STOP = sound("dimlaser_stop");
     private Content() {}
     public static void initialize() {
+        eu.pb4.polymer.core.api.item.PolymerItemUtils.ITEM_MODIFICATION_EVENT.register(Content::clientRepairPreview);
         ArtifactPassives.registerAttributes();
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(
                 EntityTypes.PLAYER, net.minecraft.world.entity.player.Player.createAttributes());
@@ -447,6 +448,29 @@ public final class Content {
     public static Item item(String name, Function<Item.Properties, Item> factory) {
         var id = Govnoshevanie2.id(name);
         return Registry.register(BuiltInRegistries.ITEM, id, factory.apply(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
+    }
+    /** Native anvil prediction needs the carriers of server-only repair materials.
+     * Polymer copies REPAIRABLE, but strips custom items from synchronized tags. */
+    private static net.minecraft.world.item.ItemStack clientRepairPreview(
+            net.minecraft.world.item.ItemStack original, net.minecraft.world.item.ItemStack client,
+            net.fabricmc.fabric.api.networking.v1.context.PacketContext context) {
+        if (!BuiltInRegistries.ITEM.getKey(original.getItem()).getNamespace().equals("govnoshevanie2")) return client;
+        var repairable = original.get(net.minecraft.core.component.DataComponents.REPAIRABLE);
+        if (repairable == null || repairable.items().stream().noneMatch(
+                holder -> holder.value() instanceof eu.pb4.polymer.core.api.item.PolymerItem)) return client;
+        var materials = repairable.items().stream().map(holder -> {
+            if (holder.value() instanceof eu.pb4.polymer.core.api.item.PolymerItem polymer) {
+                return eu.pb4.polymer.core.api.item.PolymerItemUtils.getItemSafely(polymer,
+                        new net.minecraft.world.item.ItemStack(holder.value()), context,
+                        context == null ? net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)
+                                : context.orElseThrow(net.fabricmc.fabric.api.networking.v1.context.PacketContext.REGISTRY_ACCESS))
+                        .item().builtInRegistryHolder();
+            }
+            return holder;
+        }).distinct().toList();
+        client.set(net.minecraft.core.component.DataComponents.REPAIRABLE,
+                new net.minecraft.world.item.enchantment.Repairable(net.minecraft.core.HolderSet.direct(materials)));
+        return client;
     }
     public static <T extends net.minecraft.world.item.crafting.Recipe<?>> net.minecraft.world.item.crafting.RecipeSerializer<T>
             recipeSerializer(String name, net.minecraft.world.item.crafting.RecipeSerializer<T> serializer) {
