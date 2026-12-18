@@ -1,22 +1,24 @@
 {
-  "checked_at": "2026-12-14T23:36:20.057084+03:00",
-  "source_commit": "a9045d0",
+  "checked_at": "2026-12-18T12:19:00.528798+03:00",
+  "source_commit": "36ef321",
   "status": "PASS",
   "host": "d12.joinserver.xyz:25916",
   "hosting_console": "https://mgr.hosting-minecraft.pro/server/ce4c2c09/",
-  "sha256": "a8ee767d15a3b2728037ceaa0a200131f7e0797c8752d7d0bd733e935b6ef31c",
+  "sha256": "f44d1459e00393e9032b4c310aadb5869d3770dcf2cf2ed3539c522b24bfb7ad",
+  "previous_jar_backup_sha256": "a8ee767d15a3b2728037ceaa0a200131f7e0797c8752d7d0bd733e935b6ef31c",
   "installed_sha256_verified": true,
   "clean_stop_and_world_ledger_save": true,
-  "full_offline_build": "PASS",
-  "startup_ready": "[23:34:54] [Server thread/INFO]: Done (0.897s)! For help, type \"help\"",
+  "full_offline_build": "PASS including generationRulesTest",
+  "startup_ready": "[12:16:53] [Server thread/INFO]: Done (0.977s)! For help, type \"help\"",
   "startup_errors": [],
   "resource_pack": {
-    "bytes": 5035288,
-    "sha1": "d332dbb1dee8731e89ff5cb94936537fef0f9054",
+    "bytes": 5086015,
+    "sha1": "70d6a4827c0fb012c9bb42b60b5cbd4b8d6727bb",
     "http_status": 200,
     "download_hash_matches": true,
-    "shader_files_match_jar": 46,
-    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+d332dbb1dee8731e89ff5cb94936537fef0f9054.zip"
+    "shader_files_match_jar": 48,
+    "translations_match_jar": true,
+    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+70d6a4827c0fb012c9bb42b60b5cbd4b8d6727bb.zip"
   },
   "minecraft_status": {
     "version": {
@@ -27,14 +29,24 @@
     "max": 20
   },
   "server_validation": [
-    "validation/content-edge-brains.json",
-    "validation/content-edge-brains-food.json",
-    "validation/brains-client-diamond.json",
-    "validation/brains-client-advanced.json",
-    "validation/sky-block-client-nvidium-map.json",
-    "validation/sky-block-client-nvidium-shield.json",
-    "validation/phantom-sky-client-nvidium-moon-hidden-clear.json",
-    "validation/phantom-sky-client-nvidium-moon-hidden-final.json"
+    "validation/nexus-structure-relics.json",
+    "validation/content-edge-nexus-rewards.json",
+    "validation/nexus-relic-validation.json",
+    "validation/nexus-projectile-defense.json",
+    "validation/nexus-gateway-returns.json"
   ],
-  "scope": "Remote artifact, completed clean saves, native startup, game status and pack download. Gameplay and framebuffer checks ran on isolated local server/client. No new sorter/frame content in this deployment."
+  "scope": "Verified remote artifact, clean world/Ledger stop, native ready startup, game status, resource-pack download and shader/translations matching. Native gameplay checks ran on isolated local fixtures; no remote client movement or framebuffer claim.",
+  "clean_stop_evidence": {
+    "command": "stop",
+    "hosting_panel_state_before_replace": "offline",
+    "ledger_saved": "[12:15:17] [Server thread/INFO]: Successfully drained database queue",
+    "world_save_confirmed": true
+  },
+  "optional_client_compatibility": {
+    "file": "voxy-compat\\build\\libs\\govnoshevanie2-voxy-compat-0.1.0.jar",
+    "sha256": "19bde391c0910eb76dc1aeabd341102f55c6b9a0795cc29c0b249b29b8346947",
+    "purpose": "Sky blocks behind translucent blocks; optional Voxy support",
+    "installed_on_server": false,
+    "tested_report": "validation/phantom-sky-glass-sodium-all-compat-all-classic.json"
+  }
 }
