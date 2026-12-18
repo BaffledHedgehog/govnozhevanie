@@ -136,7 +136,7 @@ public final class WorldDecay {
             if(level.getChunkSource().getChunkNow(chunkX,chunkZ)==null)continue;
             double x=chunkX*16.0+1+random.nextDouble()*14,z=chunkZ*16.0+1+random.nextDouble()*14;
             if(context.distance(x,z)<WorldDecayRules.METEOR_MIN_DISTANCE)continue;
-            double y=level.getMaxY()-8;
+            double y=1000;
             if(!level.getWorldBorder().isWithinBounds(BlockPos.containing(x,y,z)))continue;
             if(!level.noCollision(net.minecraft.world.entity.EntityTypes.FIREBALL.getSpawnAABB(x,y,z)))continue;
             if(random.nextInt(++candidates)==0)selected=new Vec3(x,y,z);
@@ -146,6 +146,7 @@ public final class WorldDecay {
 
     static LargeFireball spawnMeteor(ServerLevel level,Vec3 position){
         if(distance(level,position.x,position.z)<WorldDecayRules.METEOR_MIN_DISTANCE
+                || MeteorPresentation.activeCount()>=64
                 || !MeteorExplosions.hasCapacity(level)
                 || !level.getWorldBorder().isWithinBounds(BlockPos.containing(position))
                 || level.getChunkSource().getChunkNow(net.minecraft.util.Mth.floor(position.x)>>4,net.minecraft.util.Mth.floor(position.z)>>4)==null
@@ -156,15 +157,22 @@ public final class WorldDecay {
         fireball.setPos(position);
         fireball.setDeltaMovement(0,-1,0);
         if(!level.addFreshEntity(fireball))return null;
+        MeteorExplosions.addDisplay(level,fireball);
         meteorThunder(level,position);return fireball;
     }
 
     static void meteorThunder(ServerLevel level,Vec3 position){
         long seed=level.getRandom().nextLong();
         var sound=net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_THUNDER);
-        for(var player:level.players())if(player.position().distanceToSqr(position)<1_000_000)
+        for(var player:level.players()){
+            double dx=player.getX()-position.x,dz=player.getZ()-position.z;
+            if(dx*dx+dz*dz>1_000_000)continue;
+            // Thunder has a fixed client sound radius; a tall source must not become inaudible.
+            // Keep its direction while placing the audible origin beside the listener.
+            Vec3 audible=player.getEyePosition().add(position.subtract(player.getEyePosition()).normalize().scale(8));
             player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(sound,
-                    net.minecraft.sounds.SoundSource.WEATHER,position.x,position.y,position.z,10000,1,seed));
+                    net.minecraft.sounds.SoundSource.WEATHER,audible.x,audible.y,audible.z,10000,1,seed));
+        }
     }
 
     private static final class WaterJob {

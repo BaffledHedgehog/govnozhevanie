@@ -72,7 +72,7 @@ public final class LaserExchangers {
                 var entry=iterator.next();var player=entry.getKey();var pending=((AttachmentTarget)player).getAttached(PENDING);
                 if(player.isRemoved()||pending==null||!pending.dimension().equals(level.dimension())||player.level()!=level){entry.getValue().close();iterator.remove();continue;}
                 var chunk=level.getChunkSource().getChunkNow(pending.pos().getX()>>4,pending.pos().getZ()>>4);
-                if(chunk!=null&&!chunk.getBlockState(pending.pos()).is(Content.LASER_EXCHANGER)){
+                if(chunk!=null&&!PistonLinks.matches(level,pending.pos(),Content.LASER_EXCHANGER)){
                     ((AttachmentTarget)player).removeAttached(PENDING);PENDING_PLAYERS.remove(player);entry.getValue().close();iterator.remove();continue;
                 }
                 entry.getValue().update(level,player.getBoundingBox().getCenter(),Vec3.atCenterOf(pending.pos()),false);
@@ -84,7 +84,7 @@ public final class LaserExchangers {
         ServerLevelEvents.LOAD.register((server,level)->WORLDS.put(level,new Runtime(level)));
         ServerLevelEvents.UNLOAD.register((server,level)->{var runtime=WORLDS.remove(level);if(runtime!=null)runtime.close();});
         ServerTickEvents.END_LEVEL_TICK.register(level->{var runtime=WORLDS.get(level);if(runtime!=null)runtime.tick();});
-        ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->{var runtime=WORLDS.get(level);if(runtime==null)return;var endpoints=runtime.endpoints.get(chunk.getPos().pack());if(endpoints!=null)for(long packed:endpoints.toLongArray())if(!chunk.getBlockState(BlockPos.of(packed)).is(Content.LASER_EXCHANGER))removed(level,BlockPos.of(packed));});
+        ServerChunkEvents.CHUNK_LOAD.register((level,chunk,generated)->{var runtime=WORLDS.get(level);if(runtime==null)return;var endpoints=runtime.endpoints.get(chunk.getPos().pack());if(endpoints!=null)for(long packed:endpoints.toLongArray())if(!PistonLinks.matches(level,BlockPos.of(packed),Content.LASER_EXCHANGER))removed(level,BlockPos.of(packed));});
         PlayerBlockBreakEvents.BEFORE.register((world,player,pos,state,blockEntity)->{
             if(!(world instanceof ServerLevel level)||!(player instanceof ServerPlayer serverPlayer)
                     ||!state.is(Content.LASER_EXCHANGER)||!serverPlayer.isShiftKeyDown()){
@@ -179,7 +179,34 @@ public final class LaserExchangers {
         runtime.data.peers.put(a,b);runtime.data.peers.put(b,a);runtime.ticket(a,true);runtime.ticket(b,true);runtime.data.setDirty();
         var network=CopperNetworks.get(level);if(network!=null){network.remoteChanged(first);network.remoteChanged(second);}
     }
+    static void moved(ServerLevel level,Map<BlockPos,BlockPos> moves){
+        var runtime=WORLDS.get(level);if(runtime==null)return;
+        var pairs=new ArrayList<Link>();var seen=new HashSet<Long>();
+        for(var source:moves.keySet()){
+            long a=source.asLong(),b=runtime.data.peers.get(a);if(b==Long.MIN_VALUE||!seen.add(Math.min(a,b)))continue;
+            pairs.add(new Link(a,b,runtime.data.lossFraction.get(Math.min(a,b))));
+        }
+        for(var pair:pairs){
+            runtime.data.peers.remove(pair.first);runtime.data.peers.remove(pair.second);
+            runtime.data.lossFraction.remove(Math.min(pair.first,pair.second));
+            runtime.ticket(pair.first,false);runtime.ticket(pair.second,false);
+            var beam=runtime.beams.remove(Math.min(pair.first,pair.second));if(beam!=null)beam.close();
+        }
+        for(var pair:pairs){
+            BlockPos oldA=BlockPos.of(pair.first),oldB=BlockPos.of(pair.second);
+            BlockPos a=moves.getOrDefault(oldA,oldA),b=moves.getOrDefault(oldB,oldB);
+            runtime.data.peers.put(a.asLong(),b.asLong());runtime.data.peers.put(b.asLong(),a.asLong());
+            runtime.data.lossFraction.put(Math.min(a.asLong(),b.asLong()),pair.lossFraction);
+            runtime.ticket(a.asLong(),true);runtime.ticket(b.asLong(),true);
+            var network=CopperNetworks.get(level);if(network!=null){network.remoteChanged(oldA);network.remoteChanged(oldB);network.remoteChanged(a);network.remoteChanged(b);}
+        }
+        if(!pairs.isEmpty())runtime.data.setDirty();
+        for(var player:PENDING_PLAYERS){var pending=pending(player);if(pending!=null&&pending.dimension().equals(level.dimension())){
+            var destination=moves.get(pending.pos());if(destination!=null)((AttachmentTarget)player).setAttached(PENDING,GlobalPos.of(level.dimension(),destination));
+        }}
+    }
     static void removed(ServerLevel level,BlockPos pos){
+        if(PistonLinks.reserved(level,pos))return;
         var runtime=WORLDS.get(level);if(runtime==null)return;long a=pos.asLong(),b=runtime.data.peers.remove(a);if(b==Long.MIN_VALUE)return;
         runtime.data.peers.remove(b);runtime.data.lossFraction.remove(Math.min(a,b));runtime.ticket(a,false);runtime.ticket(b,false);runtime.data.setDirty();
         var beam=runtime.beams.remove(Math.min(a,b));if(beam!=null)beam.close();

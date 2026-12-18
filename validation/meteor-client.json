@@ -1,0 +1,176 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "d3ee834ce356c6297a6a1cf746d59e6a8adcc8eb96f7f776a1d46372bd65dc2a",
+  "client": {
+    "passed": true,
+    "audio": [
+      {
+        "case": "stone_custom_break",
+        "expected": "minecraft:block.stone.break",
+        "original": "minecraft:block.stone.break",
+        "observed": [
+          {
+            "asset": "minecraft:sounds/dig/stone2.ogg",
+            "volume": 1.0,
+            "event": "minecraft:block.stone.break",
+            "pitch": 0.8
+          }
+        ]
+      },
+      {
+        "case": "stone_custom_hit",
+        "expected": "minecraft:block.stone.hit",
+        "original": "minecraft:block.stone.hit",
+        "observed": [
+          {
+            "asset": "minecraft:sounds/step/stone6.ogg",
+            "volume": 0.25,
+            "event": "minecraft:block.stone.hit",
+            "pitch": 0.5
+          }
+        ]
+      },
+      {
+        "case": "metal_custom_break",
+        "expected": "minecraft:block.metal.break",
+        "original": "minecraft:block.metal.break",
+        "observed": [
+          {
+            "asset": "minecraft:sounds/dig/stone1.ogg",
+            "volume": 1.0,
+            "event": "minecraft:block.metal.break",
+            "pitch": 1.2
+          }
+        ]
+      },
+      {
+        "case": "metal_custom_hit",
+        "expected": "minecraft:block.metal.hit",
+        "original": "minecraft:block.metal.hit",
+        "observed": [
+          {
+            "asset": "minecraft:sounds/step/stone6.ogg",
+            "volume": 0.25,
+            "event": "minecraft:block.metal.hit",
+            "pitch": 0.75
+          }
+        ]
+      },
+      {
+        "case": "target_custom_break",
+        "expected": "minecraft:block.metal.break",
+        "original": "minecraft:block.metal.break",
+        "observed": [
+          {
+            "asset": "minecraft:sounds/dig/stone1.ogg",
+            "volume": 1.0,
+            "event": "minecraft:block.metal.break",
+            "pitch": 1.2
+          }
+        ]
+      },
+      {
+        "case": "target_custom_hit",
+        "expected": "minecraft:block.metal.hit",
+        "original": "minecraft:block.metal.hit",
+        "observed": [
+          {
+            "asset": "minecraft:sounds/step/stone3.ogg",
+            "volume": 0.25,
+            "event": "minecraft:block.metal.hit",
+            "pitch": 0.75
+          }
+        ]
+      },
+      {
+        "case": "vanilla_grass_break",
+        "expected": "polymer-sp:minecraft.block.grass.break",
+        "original": "minecraft:block.grass.break",
+        "observed": [
+          {
+            "asset": "minecraft:sounds/dig/grass1.ogg",
+            "volume": 1.0,
+            "event": "polymer-sp:minecraft.block.grass.break",
+            "pitch": 0.8
+          }
+        ]
+      },
+      {
+        "case": "vanilla_grass_hit",
+        "expected": "polymer-sp:minecraft.block.grass.hit",
+        "original": "minecraft:block.grass.hit",
+        "observed": [
+          {
+            "asset": "minecraft:sounds/step/grass5.ogg",
+            "volume": 0.25,
+            "event": "polymer-sp:minecraft.block.grass.hit",
+            "pitch": 0.5
+          }
+        ]
+      }
+    ],
+    "frames": [
+      {
+        "nbt": "{Air:300s,Fire:0s,Invulnerable:0b,Motion:[0.0d,0.0d,0.0d],OnGround:0b,PortalCooldown:0,Pos:[0.5d,1000.0000048875809d,128.5d],Rotation:[0.0f,0.0f],UUID:[I;2065299420,-956020103,-2093228765,1191667440],billboard:\"fixed\",block_state:\"minecraft:magma_block\",brightness:{block:15,sky:15},fall_distance:0.0d,glow_color_override:-1,height:0.0f,interpolation_duration:1,shadow_radius:0.0f,shadow_strength:0.0f,teleport_duration:1,transformation:{left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.375f,0.375f,0.375f],translation:[-0.1875f,-0.18750061f,-16.1875f]},view_range:3.4028235E38f,width:0.0f}",
+        "distance": 128.00000000000009,
+        "camera": {
+          "y": 1000.0000047683716,
+          "x": 0.5,
+          "pitch": 0.0,
+          "yaw": 179.5,
+          "fov": 32.999996,
+          "z": 128.5
+        },
+        "phase": "near",
+        "view_range": 3.4028235e+38,
+        "source_chunk_absent": true,
+        "screenshot": "meteor-near.png"
+      },
+      {
+        "nbt": "{Air:300s,Fire:0s,Invulnerable:0b,Motion:[0.0d,0.0d,0.0d],OnGround:0b,PortalCooldown:0,Pos:[0.5d,79.62000000476837d,1000.5d],Rotation:[0.0f,0.0f],UUID:[I;2065299420,-956020103,-2093228765,1191667440],billboard:\"fixed\",block_state:\"minecraft:magma_block\",brightness:{block:15,sky:15},fall_distance:0.0d,glow_color_override:-1,height:0.0f,interpolation_duration:1,shadow_radius:0.0f,shadow_strength:0.0f,teleport_duration:1,transformation:{left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.035318002f,0.035318002f,0.035318002f],translation:[-0.017659001f,10.817668f,-11.790326f]},view_range:3.4028235E38f,width:0.0f}",
+        "distance": 1359.0803304480048,
+        "camera": {
+          "y": 79.61999988555908,
+          "x": 0.5,
+          "pitch": -42.625847,
+          "yaw": 179.5,
+          "fov": 32.999996,
+          "z": 1000.5
+        },
+        "phase": "far",
+        "view_range": 3.4028235e+38,
+        "source_chunk_absent": true,
+        "screenshot": "meteor-far.png"
+      }
+    ],
+    "audio_passed": true
+  },
+  "server": {
+    "passed": true,
+    "player_and_forceload_restored": true,
+    "production_display_destroyed": true
+  },
+  "framebuffers": [
+    {
+      "phase": "near",
+      "magma_pixels": 709,
+      "crop": [
+        900,
+        480,
+        1020,
+        600
+      ]
+    },
+    {
+      "phase": "far",
+      "magma_pixels": 15,
+      "crop": [
+        936,
+        516,
+        984,
+        564
+      ]
+    }
+  ],
+  "world_and_ledger_saved": true
+}

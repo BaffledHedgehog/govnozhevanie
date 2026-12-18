@@ -24,6 +24,7 @@ import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -103,11 +105,13 @@ public final class WirelessRedstone {
     /** Shares the existing post-change hook, including explosions and command replacements. */
     public static void changed(LevelChunk chunk, BlockPos pos, BlockState old, BlockState state) {
         if (old == null || old.getBlock() == state.getBlock() || !(chunk.getLevel() instanceof ServerLevel level)) return;
-        if (!(old.getBlock() instanceof WirelessRedstoneBlock) && !(state.getBlock() instanceof WirelessRedstoneBlock)) return;
+        if (PistonLinks.reserved(level,pos)) return;
+        if (!(old.getBlock() instanceof WirelessRedstoneBlock) && !(state.getBlock() instanceof WirelessRedstoneBlock) && !old.is(Blocks.MOVING_PISTON)) return;
         Runtime runtime = SERVERS.get(level.getServer());
         if (runtime == null) return;
         GlobalPos key = GlobalPos.of(level.dimension(), pos.immutable());
         if (old.getBlock() instanceof WirelessRedstoneBlock previous) runtime.remove(key, previous.receiver(), level);
+        else if(old.is(Blocks.MOVING_PISTON) && !(state.getBlock() instanceof WirelessRedstoneBlock) && !state.is(Blocks.MOVING_PISTON))runtime.remove(key,runtime.data.receivers.contains(key),level);
         if (state.getBlock() instanceof WirelessRedstoneBlock terminal) {
             if (terminal.receiver()) {
                 runtime.data.receivers.add(key);
@@ -169,6 +173,37 @@ public final class WirelessRedstone {
         level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1, 1);
         level.gameEvent(player,net.minecraft.world.level.gameevent.GameEvent.BLOCK_CHANGE,pos);
         return InteractionResult.SUCCESS;
+    }
+
+    static void moved(ServerLevel level,Map<BlockPos,BlockPos> moves) {
+        Runtime runtime=SERVERS.get(level.getServer());if(runtime==null)return;
+        var mapping=new HashMap<GlobalPos,GlobalPos>();
+        moves.forEach((from,to)->mapping.put(GlobalPos.of(level.dimension(),from),GlobalPos.of(level.dimension(),to)));
+        var receivers=new HashSet<GlobalPos>();var senders=new HashSet<GlobalPos>();
+        for(var from:mapping.keySet()){
+            if(runtime.data.receivers.contains(from)){receivers.add(from);senders.addAll(runtime.links.getOrDefault(from,Set.of()));}
+            if(runtime.data.slots.containsKey(from))senders.add(from);
+        }
+        var slots=new ArrayList<Slot>();var inputs=new HashMap<GlobalPos,Integer>();var refresh=new HashSet<GlobalPos>();
+        for(var sender:senders){
+            Slot slot=runtime.data.slots.remove(sender);if(slot==null)continue;slots.add(slot);
+            Integer input=runtime.inputs.remove(sender);if(input!=null)inputs.put(sender,input);
+            runtime.unindex(sender);var oldTarget=target(slot.compass);refresh.add(oldTarget);
+            var linked=runtime.links.get(oldTarget);if(linked!=null&&linked.remove(sender)&&linked.isEmpty())runtime.links.remove(oldTarget);
+        }
+        for(var receiver:receivers){runtime.data.receivers.remove(receiver);runtime.unindex(receiver);}
+        for(var receiver:receivers){var to=mapping.get(receiver);runtime.data.receivers.add(to);runtime.index(to);refresh.add(to);}
+        for(var slot:slots){
+            var to=mapping.getOrDefault(slot.sender,slot.sender);ItemStack compass=slot.compass.copyWithCount(1);
+            var oldTarget=target(compass);var toTarget=receivers.contains(oldTarget)?mapping.get(oldTarget):oldTarget;
+            if(toTarget!=null&&!toTarget.equals(oldTarget))compass.set(DataComponents.LODESTONE_TRACKER,new LodestoneTracker(Optional.of(toTarget),false));
+            runtime.data.slots.put(to,new Slot(to,compass));runtime.index(to);
+            if(inputs.containsKey(slot.sender))runtime.inputs.put(to,inputs.get(slot.sender));
+            if(toTarget!=null){runtime.links.computeIfAbsent(toTarget,k->new HashSet<>()).add(to);refresh.add(toTarget);}
+            var world=level.getServer().getLevel(to.dimension());if(world!=null)world.scheduleTick(to.pos(),Content.REDSTONE_TRANSMITTER,2);
+        }
+        if(!receivers.isEmpty()||!slots.isEmpty())runtime.data.setDirty();
+        for(var receiver:refresh)runtime.refresh(receiver);
     }
 
     private static GlobalPos target(ItemStack compass) {
@@ -260,7 +295,7 @@ public final class WirelessRedstone {
                 }
                 BlockState state = chunk.getBlockState(endpoint.pos());
                 boolean receiver = data.receivers.contains(endpoint);
-                if (!state.is(receiver ? Content.REDSTONE_RECEIVER : Content.REDSTONE_TRANSMITTER)) {
+                if (!PistonLinks.matches(level,endpoint.pos(),receiver ? Content.REDSTONE_RECEIVER : Content.REDSTONE_TRANSMITTER)) {
                     remove(endpoint, receiver, level);
                 } else if (receiver) refresh(endpoint);
                 else sample(endpoint, level);

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "baseline_sha256": "d3ee834ce356c6297a6a1cf746d59e6a8adcc8eb96f7f776a1d46372bd65dc2a",
+  "final_sha256": "f7d37daca3106c452680e55ad1735487a26d5eaa40eb6ea2579f780ca4b6e890",
+  "unchanged_entries": 4712,
+  "changed_entries": [
+    "dev/govnoshevanie2/WorldDecayRules.class"
+  ],
+  "added_entries": [],
+  "scope": "Only terrain rules changed after native/client validation; final full build passed and native world-decay rerun separately."
+}

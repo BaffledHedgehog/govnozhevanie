@@ -13,14 +13,23 @@ and applies in every dimension. No deployment is implied by building this patch.
   random suitable point among already loaded chunks within the server view radius
   around that player. Every point must itself be at least 200,000 blocks away,
   inside the world border and free of collision. No roll is made per candidate
-  chunk. A native large fireball starts in the
-  highest sky section with downward velocity and explosion power 250. Full-width
+  chunk. A native large fireball starts at Y=1000 and descends at approximately
+  one block per tick (over forty seconds to sea level), with explosion power 250. Full-width
   integer serialization preserves that power through saving/loading; vanilla's
   signed-byte field would overflow. The projectile is persistently marked and
   never invokes the native power-250 detonation. Spawn plays
   `minecraft:entity.lightning_bolt.thunder` at volume 10000 only to listeners
-  strictly closer than 1000 blocks in the same dimension.
-  There is no extra forced chunk loading.
+  within 1000 horizontal blocks in the same dimension. Its audible origin is
+  placed eight blocks along each listener's direction to the meteor, avoiding
+  the vanilla sound's range limit for high-altitude sources.
+  A detached Polymer magma block display has the apparent size of a three-block cube and the maximum finite
+  `view_range`. All same-dimension players receive it independently of native
+  projectile tracking. Each viewer receives a locally ticking perspective proxy that keeps the direction
+  and apparent size of a three-block meteor while avoiding native fog/far clipping.
+  Distant terrain occlusion and third-person parallax differ from a true remote mesh.
+  Unloading or removing the projectile removes its displays.
+  Perspective, fog and subpixel size still apply. At most 64 airborne displays
+  can be spawned at once. There is no extra forced chunk loading.
 * Thunder: native thunderstorm checks, rain, rods and game rules are retained.
   The native 100,000 random bound becomes
   `max(1, floor(100000 / (1 + distance / 10000)))`.
@@ -97,19 +106,24 @@ Non-jigsaw structures do not have a puzzle depth and keep their native layout.
 
 Terrain uses the native density/aquifer pipeline, with additional seeded,
 C2-continuous world-coordinate value noise across the whole build height.
-Its dimensionless amplitude is `8 * (1 - exp(-distance / 400000))`.
+Its dimensionless amplitude is `8 * (1 - exp(-distance / 40000000))`, multiplied
+by a smooth gate that is zero through 20 million and reaches one at 22 million.
 The perturbation scales with the absolute native density, so a weak native sky
 density above Y=256 cannot form a stone shelf while the more negative band below
 it remains empty. Only the upper 32 blocks have a smooth sky taper; a bottom
 taper must not restore a solid vanilla floor. There is no Y=256 branch.
-Native carving ellipsoid radii grow by 2% per 15,000 blocks, up to 16 times.
-After 200,000 blocks, underground density gradually blends into a three-dimensional
-island field; radial blending completes at 400,000 blocks. Vertical blending
+Native carving ellipsoid radii grow by 2% per 1,500,000 blocks, up to 16 times.
+After 20,000,000 blocks, underground density gradually blends into a three-dimensional
+island field; radial blending completes at 40,000,000 blocks. Vertical blending
 covers 32 blocks below sea level + 8. Deep island voids are air rather than a
 continuous lava floor. The build-limit envelope remains; there is no restored horizontal
 vanilla floor or uniform negative cave-density offset producing an air slice.
-All growth is continuous between those distances. Biome and climate sampling is unchanged. Existing
-terrain is not regenerated or retroactively reshaped; water migration is separate.
+Before that transition, a smooth, height-bounded surface component increases terrain amplitude
+and sharpness. It affects at most 32 blocks below sea level, never the deep floor or high sky,
+and fades into volumetric noise between 20 and 22 million. An immutable seeded coordinate warp (at most 256 blocks) locally enlarges or
+shrinks Overworld biome patches; native generation and biome locators share the mapping.
+The Nether and custom preset palettes retain their biome sampling. All growth is continuous.
+Existing terrain is not regenerated or retroactively reshaped; other decay thresholds are unchanged.
 
 Ordinary feature ore deposits roll once per native feature attempt beyond
 50,000 blocks. TNT chance is `min(1, 0.01 + (distance - 50000) / 1000000)`, i.e.

@@ -29,7 +29,7 @@ import java.util.List;
 abstract class PistonBaseBlockMixin {
     @WrapMethod(method="moveBlocks")
     private boolean gv2$moveCargo(Level level,BlockPos pos,Direction direction,boolean extending,Operation<Boolean> original){
-        return PistonBlockEntities.operation(level,()->original.call(level,pos,direction,extending));
+        return dev.govnoshevanie2.PistonLinks.operation(level,direction,extending,()->PistonBlockEntities.operation(level,()->original.call(level,pos,direction,extending)));
     }
     @WrapOperation(method="moveBlocks",at=@At(value="INVOKE",target="Lnet/minecraft/world/level/Level;setBlockEntity(Lnet/minecraft/world/level/block/entity/BlockEntity;)V"))
     private void gv2$claimCargo(Level level,BlockEntity entity,Operation<Void> original){
@@ -117,6 +117,7 @@ abstract class PistonBaseBlockMixin {
             @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) Level level) {
         var sources = OreOrigins.capturePistonSources(resolver.getToPush());
         if (level instanceof ServerLevel server) dev.govnoshevanie2.PistonMotion.prepare(server, sources);
+        dev.govnoshevanie2.PistonLinks.capture(level,sources);
         PistonBlockEntities.capture(level,sources);
         return sources;
     }

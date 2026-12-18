@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "phases": [
+    {
+      "checks": [
+        "fixture starts with air at BlockPos{x=7, y=310, z=8}",
+        "fixture starts with air at BlockPos{x=8, y=310, z=8}",
+        "fixture starts with air at BlockPos{x=9, y=310, z=8}",
+        "fixture starts with air at BlockPos{x=11, y=310, z=8}",
+        "fixture starts with air at BlockPos{x=7, y=309, z=8}",
+        "second chest compass uses native binding identity",
+        "native piston moves lodestone before save",
+        "native moving lodestone exists",
+        "native lodestone settles before world save",
+        "stored legacy compass remains untouched at old coordinate before shutdown"
+      ],
+      "status": "PASS",
+      "phase": "prepare",
+      "pid": 16996,
+      "error": "",
+      "world_and_ledger_saved": true
+    },
+    {
+      "checks": [
+        "fresh JVM loads moved lodestone from saved chunk",
+        "fresh JVM loads chest from disk",
+        "disk-loaded legacy compass still has untouched old target and no identity",
+        "native-bound companion compass retains identity and old coordinates across restart",
+        "first native inventory tick resolves untouched legacy compass using persisted movement identity",
+        "first native inventory tick resolves persisted native binding",
+        "all fixture blocks and chest inventory restored to original air",
+        "original forceload state restored"
+      ],
+      "status": "PASS",
+      "phase": "verify",
+      "pid": 14904,
+      "error": "",
+      "world_and_ledger_saved": true
+    }
+  ],
+  "fixture_restored": true,
+  "tested_mod_sha256": "d3ee834ce356c6297a6a1cf746d59e6a8adcc8eb96f7f776a1d46372bd65dc2a"
+}

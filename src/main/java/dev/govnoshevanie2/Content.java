@@ -186,11 +186,11 @@ public final class Content {
     public static final Block MINER_CORE = block("miner_core", p -> new MinerCoreBlock(p.sound(SoundType.METAL)));
     public static final Block PHANTOM_MINER_CORE = block("phantom_miner_core", p -> new MinerCoreBlock(p.sound(SoundType.METAL), "phantom_miner_core"));
     public static final Block REDSTONE_RECEIVER = block("redstone_receiver", p -> new WirelessRedstoneBlock(
-            p.strength(3.5F).sound(SoundType.STONE).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE), true));
+            p.strength(3.5F).sound(SoundType.STONE), true));
     public static final Item REDSTONE_RECEIVER_ITEM = blockItem("redstone_receiver", REDSTONE_RECEIVER,
             "block.govnoshevanie2.redstone_receiver.description", "block.govnoshevanie2.redstone_receiver.description.2");
     public static final Block REDSTONE_TRANSMITTER = block("redstone_transmitter", p -> new WirelessRedstoneBlock(
-            p.strength(3.5F).sound(SoundType.STONE).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE), false));
+            p.strength(3.5F).sound(SoundType.STONE), false));
     public static final Item REDSTONE_TRANSMITTER_ITEM = blockItem("redstone_transmitter", REDSTONE_TRANSMITTER,
             "block.govnoshevanie2.redstone_transmitter.description", "block.govnoshevanie2.redstone_transmitter.description.2");
     public static final Block RAILWAY_CHARGER = block("railway_charger", p -> new RailwayChargerBlock(p.strength(3.5F).sound(SoundType.METAL)));
@@ -346,11 +346,17 @@ public final class Content {
         ArtifactPassives.registerAttributes();
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(
                 EntityTypes.PLAYER, net.minecraft.world.entity.player.Player.createAttributes());
-        // The vanilla client predicts NoteBlock (wood) sounds for our allocated model state.
-        // Move wood events to server-only aliases so local predictions are silent while real
-        // vanilla wood sounds remain available through the aliases and custom blocks can
-        // emit their actual server-side stone sound exactly once.
-        SoundPatcher.convertIntoServerSound(SoundType.WOOD);
+        // Every allocated carrier must silence its local prediction, including target/grass
+        // after the compact wood pool fills. Polymer emits the actual server sound instead;
+        // genuine vanilla blocks retain their sounds through its server-side aliases.
+        var carrierSounds = new java.util.HashSet<SoundType>();
+        carrierSounds.add(SoundType.WOOD); // Preserve aliases shipped with earlier packs.
+        for (Block block : BuiltInRegistries.BLOCK) {
+            if (!(block instanceof TexturedBlock textured)) continue;
+            for (var state : block.getStateDefinition().getPossibleStates())
+                carrierSounds.add(textured.getPolymerBlockState(state, null).getSoundType());
+        }
+        carrierSounds.forEach(SoundPatcher::convertIntoServerSound);
         // A piston may change placement validity after the client predicted its
         // click. Use the existing Polymer aliases for placement sounds so only
         // accepted server placements play, including for the placing player.

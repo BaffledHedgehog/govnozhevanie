@@ -1,0 +1,73 @@
+{
+  "status": "PASS",
+  "final_mod_sha256": "f7d37daca3106c452680e55ad1735487a26d5eaa40eb6ea2579f780ca4b6e890",
+  "full_offline_build": "PASS including generationRulesTest",
+  "native_checks": 879,
+  "checks": {
+    "content-edge-custom-block-sounds.json": {
+      "status": "PASS",
+      "checks": 431,
+      "tested_mod_sha256": "d3ee834ce356c6297a6a1cf746d59e6a8adcc8eb96f7f776a1d46372bd65dc2a",
+      "sha256": "79edab334f8ed2c42a10737ac996b830c962cc25225382c5f2178d8d86608916"
+    },
+    "content-edge-drowned-combat.json": {
+      "status": "PASS",
+      "checks": 122,
+      "tested_mod_sha256": "d3ee834ce356c6297a6a1cf746d59e6a8adcc8eb96f7f776a1d46372bd65dc2a",
+      "sha256": "6fe2a5980a1b831ecdd7e99749906bfe1a58bd65b672a73e91cc45e0c45aaca7"
+    },
+    "content-edge-meteor-flight.json": {
+      "status": "PASS",
+      "checks": 37,
+      "tested_mod_sha256": "d3ee834ce356c6297a6a1cf746d59e6a8adcc8eb96f7f776a1d46372bd65dc2a",
+      "sha256": "b6619b07bf7bfa681f65ac0a2cbe1edc3b9f54d17c97a4c25bb6fd44fa966db6"
+    },
+    "content-edge-piston-links.json": {
+      "status": "PASS",
+      "checks": 37,
+      "tested_mod_sha256": "d3ee834ce356c6297a6a1cf746d59e6a8adcc8eb96f7f776a1d46372bd65dc2a",
+      "sha256": "2db3d7f506a2576deda42650a957b06bdaf7f5e2fee8653ed2ef346ce022cf8a"
+    },
+    "content-edge-piston.json": {
+      "status": "PASS",
+      "checks": 31,
+      "tested_mod_sha256": "d3ee834ce356c6297a6a1cf746d59e6a8adcc8eb96f7f776a1d46372bd65dc2a",
+      "sha256": "fd928817b7105b31b5fc774869a43cc3e4ddfddd911e292bfc4f5287f4ef2c65"
+    },
+    "content-edge-meteor.json": {
+      "status": "PASS",
+      "checks": 26,
+      "tested_mod_sha256": "d3ee834ce356c6297a6a1cf746d59e6a8adcc8eb96f7f776a1d46372bd65dc2a",
+      "sha256": "ec2e1d3e721d23c68d8d3918fdbe61eb40d507cae8be54910bc68fa7ab449a97"
+    },
+    "content-edge-world-decay.json": {
+      "status": "PASS",
+      "checks": 177,
+      "tested_mod_sha256": "f7d37daca3106c452680e55ad1735487a26d5eaa40eb6ea2579f780ca4b6e890",
+      "sha256": "b5bdb23d2d70bc916eea70415471fb9a06bfc817a53dfff42f67bde1c9a0650c"
+    },
+    "piston-compass-restart.json": {
+      "status": "PASS",
+      "checks": 18,
+      "tested_mod_sha256": "d3ee834ce356c6297a6a1cf746d59e6a8adcc8eb96f7f776a1d46372bd65dc2a",
+      "sha256": "53bb2db6318345c2ff31001f5c05730eea510711b5afcadecf093590ce56a2ad"
+    },
+    "meteor-client.json": {
+      "status": "PASS",
+      "checks": 0,
+      "tested_mod_sha256": "d3ee834ce356c6297a6a1cf746d59e6a8adcc8eb96f7f776a1d46372bd65dc2a",
+      "sha256": "6447eeb2c017fb28eb5d100222aa65cc54d1de12615de4b578efc18d777d0542"
+    }
+  },
+  "archive_equivalence": "december19-archive-equivalence.json",
+  "native_terrain_profiles": "world-decay-profile-summary.json",
+  "real_client_audio_cases": 8,
+  "actual_framebuffers_viewed": [
+    "meteor-near.png",
+    "meteor-far.png"
+  ],
+  "meteor_limitations": "Vanilla perspective proxy preserves first-person apparent size/direction; distant terrain occlusion and third-person parallax differ from a true remote mesh. Subpixel objects still cannot be discerned.",
+  "drowned_scope": "Spear melee failure reproduced/fixed. Native daytime dry-target restriction retained. Reported daytime failure that cleared on relog not independently reproduced.",
+  "remote_deployed": false,
+  "all_test_jvms_stopped": true
+}

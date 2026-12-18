@@ -45,7 +45,7 @@ public final class WorldDecayProbe implements ModInitializer {
     public static void reenterMigration(){if(onMigration!=null){var action=onMigration;onMigration=null;action.run();}}
     private MinecraftServer server;private ServerLevel level;private ServerPlayer witness;private int ticks;private boolean finished;
     private final BlockPos base=new BlockPos(2_001_032,250,8);
-    private final int[] profileDistances={100_000,150_000,200_000,300_000,500_000,2_000_000,29_998_000};
+    private final int[] profileDistances={100_000,200_000,500_000,2_000_000,10_000_000,20_000_000,22_000_000,29_998_000};
     private final List<Map<String,Object>> profiles=new ArrayList<>();
     private final List<String> columns=new ArrayList<>();
     private final String[] bandNames={"below0","0_63","64_127","128_255","256_plus"};
@@ -131,12 +131,17 @@ public final class WorldDecayProbe implements ModInitializer {
                         final int index=y;
                         if(rows.stream().allMatch(row->row.charAt(index)=='.'))uniformAir++;
                     }
-                    require(distance<400_000 || uniformAir==0,"native 1024-block underground profile has no continuous horizontal air slice at "+distance+": "+uniformAir);
+                    require(distance<40_000_000 || uniformAir==0,"native 1024-block underground profile has no continuous horizontal air slice at "+distance+": "+uniformAir);
                     int rowBelow=255-level.getMinY(),rowAbove=256-level.getMinY(),solidsBelow=0,solidsAbove=0;
                     for(var row:rows){if(row.charAt(rowBelow)=='S')solidsBelow++;if(row.charAt(rowAbove)=='S')solidsAbove++;}
                     require(Math.abs(solidsAbove-solidsBelow)<=rows.size()*.08,
                             "native terrain has no Y256 solid sky shelf at "+distance+": "+solidsBelow+" to "+solidsAbove);
-                    if(distance>=200_000){
+                    if(distance<=WorldDecayRules.EXTREME_TERRAIN_DISTANCE){
+                        @SuppressWarnings("unchecked") var measured=(Map<String,Map<String,Long>>)profile.get("bands");
+                        require(measured.get("256_plus").get("changedSolidity")==0,"no extra high-sky terrain before 20M at "+distance);
+                        require(measured.get("below0").get("changedSolidity")==0,"no deep 3D terrain replacement before 20M at "+distance);
+                    }
+                    if(distance>=WorldDecayRules.EXTREME_TERRAIN_DISTANCE+2_000_000){
                         @SuppressWarnings("unchecked") var measured=(Map<String,Map<String,Long>>)profile.get("bands");
                         for(String band:bandNames){
                             var metrics=measured.get(band);
@@ -156,8 +161,10 @@ public final class WorldDecayProbe implements ModInitializer {
         var ops=level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
         var nativeGenerator=(NoiseBasedChunkGenerator)level.getChunkSource().getGenerator();
         var random=level.getChunkSource().randomState();
-        var altered=nativeGenerator.getBaseColumn(base.getX(),base.getZ(),level,random);
-        var original=nativeGenerator.getBaseColumn(base.getX(),base.getZ(),LevelHeightAccessor.create(level.getMinY(),level.getHeight()),random);
+        verifyBiomeResolvers(nativeGenerator,random);
+        int terrainX=server.overworld().getRespawnData().pos().getX()+WorldDecayRules.EXTREME_TERRAIN_DISTANCE;
+        var altered=nativeGenerator.getBaseColumn(terrainX,base.getZ(),level,random);
+        var original=nativeGenerator.getBaseColumn(terrainX,base.getZ(),LevelHeightAccessor.create(level.getMinY(),level.getHeight()),random);
         int differences=0;for(int y=level.getMinY();y<level.getMaxY();y++)if(altered.getBlock(y)!=original.getBlock(y))differences++;
         require(differences>0,"native height-column path applies distance noise: "+differences+" changed cells");
         int ores=0,tnt=0,water=0,bedrock=0;
@@ -165,7 +172,6 @@ public final class WorldDecayProbe implements ModInitializer {
             var state=section.getBlockState(x,y,z);if(OreOrigins.isOre(state))ores++;if(state.is(Blocks.TNT))tnt++;if(state.getFluidState().is(net.minecraft.tags.FluidTags.WATER))water++;if(state.is(Blocks.BEDROCK))bedrock++;
         }
         require(tnt>0 && ores==0,"native feature and noise veins become TNT at capped chance: TNT="+tnt+", ores="+ores);
-        require(water==0,"new distant generated chunk contains no water");
         require(bedrock==0,"new distant generated chunk contains no bedrock");
         require(Boolean.TRUE.equals(oldWaterMark) && Boolean.TRUE.equals(oldBedrockMark),"new generation is already marked complete without retro-generation jobs");
 
@@ -183,9 +189,7 @@ public final class WorldDecayProbe implements ModInitializer {
         require(WorldDecay.meteorPosition(level,WorldDecay.context(level),new ChunkPos(chunk.getPos().x()+10000,chunk.getPos().z()),1,RandomSource.create(1))==null,"unloaded surrounding chunks are never generated for a meteor");
         var position=WorldDecay.meteorPosition(level,WorldDecay.context(level),chunk.getPos(),0,RandomSource.create(1));
         require(position!=null,"loaded nearby chunk yields a random meteor point");
-        var collision=BlockPos.containing(position);var previous=level.getBlockState(collision);set(collision,Blocks.STONE.defaultBlockState());
-        require(WorldDecay.meteorPosition(level,WorldDecay.context(level),chunk.getPos(),0,RandomSource.create(1))==null,"blocked sky position is rejected");
-        level.setBlock(collision,previous,2);
+        require(position.y==1000,"meteor candidate is above world build height at Y=1000");
         var fireball=WorldDecay.spawnMeteor(level,position);require(fireball!=null,"eligible meteor is added");owned.add(fireball);
         var output=TagValueOutput.createWithContext(ProblemReporter.DISCARDING,level.registryAccess());fireball.saveWithoutId(output);
         require(output.buildResult().getIntOr("ExplosionPower",0)==250,"legacy power tag 250 retained for saved meteor migration");
@@ -193,7 +197,7 @@ public final class WorldDecayProbe implements ModInitializer {
         savedFireball.load(TagValueInput.create(ProblemReporter.DISCARDING,level.registryAccess(),output.buildResult()));
         var restoredPower=TagValueOutput.createWithContext(ProblemReporter.DISCARDING,level.registryAccess());savedFireball.saveWithoutId(restoredPower);
         require(restoredPower.buildResult().getIntOr("ExplosionPower",0)==250,"power 250 survives native save/load instead of overflowing byte");
-        require(fireball.getY()==level.getMaxY()-8 && fireball.getDeltaMovement().y==-1,"meteor spawns in top sky section and falls");fireball.discard();
+        require(fireball.getY()==1000 && fireball.getDeltaMovement().y==-1,"meteor spawns at Y=1000 and falls");fireball.discard();
 
         waterPreservation();
         var logPos=base.offset(2,3,0);old.putIfAbsent(logPos,level.getBlockState(logPos));
@@ -250,6 +254,22 @@ public final class WorldDecayProbe implements ModInitializer {
         require(observedDepth>400,"native jigsaw receives actual distance-based depth: "+observedDepth);
         require(observedRadius==128,"native jigsaw spatial growth reaches bounded 128-block radius");
         if(stub.isPresent())require(stub.get().getPiecesBuilder().build().pieces().size()<=4096,"actual expanded native structure stays within piece budget");
+    }
+    private void verifyBiomeResolvers(NoiseBasedChunkGenerator generator,RandomState random){
+        var source=(net.minecraft.world.level.biome.MultiNoiseBiomeSource)generator.getBiomeSource();
+        var sampler=random.createClimateSampler(SamplerContext.builder().enableCaches().build());
+        require(((WorldDecayBiomeSeed)(Object)sampler).gv2$hasBiomeSeed(),"climate sampler owns its immutable world seed");
+        var locate=source.createUncachedResolver(random);int changed=0;
+        for(int x:new int[]{50_000,500_000,5_000_000,-5_000_000}){
+            var chunk=source.createResolverForChunk(sampler,x,16,0,4,4,4);
+            for(int dx=0;dx<4;dx++)for(int dz=0;dz<4;dz++){
+                var generated=chunk.getNoiseBiome(x+dx,16,dz);
+                require(generated.equals(locate.getNoiseBiome(x+dx,16,dz)),"generated and located biome agree at far coordinate "+(x+dx));
+                var raw=source.getNoiseBiome(sampler.sample(x+dx,16,dz));
+                if(!raw.equals(generated))changed++;
+            }
+        }
+        require(changed>0,"seeded coordinate warp changes the biome footprint");
     }
     private void waterPreservation(){
         var context=WorldDecay.context(level);

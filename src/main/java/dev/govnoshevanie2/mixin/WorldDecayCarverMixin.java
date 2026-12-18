@@ -67,7 +67,7 @@ public final class WorldDecayCarverMixin {
         @WrapMethod(method="carveEllipsoid")
         private static void gv2$radius(ChunkPos target,double x,double y,double z,double horizontal,double vertical,CarverOutput output,WorldCarver.CarveSkipChecker skip,Operation<Void> original){
             var context=WorldDecayGeneration.CARVING.isBound()?WorldDecayGeneration.CARVING.get():null;
-            double gain=context!=null && context.enabled()?Math.min(16,1+.02*context.distance(x,z)/15_000):1;
+            double gain=context!=null && context.enabled()?WorldDecayRules.carverScale(context.distance(x,z)):1;
             original.call(target,x,y,z,horizontal*gain,vertical*gain,output,skip);
         }
     }

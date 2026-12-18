@@ -1,0 +1,27 @@
+{
+  "checks": [
+    "native night at 8",
+    "dry survival target allowed at night, minecraft:air x=8",
+    "native melee goal starts, minecraft:air x=8",
+    "native melee goal damages player, minecraft:air x=8",
+    "native daylight x=8",
+    "vanilla daylight rejects dry target x=8",
+    "daylight accepts player in water x=8",
+    "native night at 8",
+    "dry survival target allowed at night, minecraft:netherite_sword x=8",
+    "native melee goal starts, minecraft:netherite_sword x=8",
+    "native melee goal damages player, minecraft:netherite_sword x=8",
+    "native daylight x=8",
+    "vanilla daylight rejects dry target x=8",
+    "daylight accepts player in water x=8",
+    "native night at 8",
+    "dry survival target allowed at night, minecraft:netherite_spear x=8",
+    "native melee goal starts, minecraft:netherite_spear x=8"
+  ],
+  "status": "FAIL",
+  "error": "java.lang.AssertionError: native melee goal damages player, minecraft:netherite_spear x=8",
+  "tested_mod_sha256": "a79a9073efdd5eb8e703b3817d1a55a2220cc3d6fd3973522049b24c56250451",
+  "world_and_ledger_saved": true,
+  "expected_baseline_failure": true,
+  "scope": "Pre-fix native melee goal approaches inside the spear minimum range and cannot damage the player."
+}

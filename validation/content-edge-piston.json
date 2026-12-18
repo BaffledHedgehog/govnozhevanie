@@ -34,5 +34,6 @@
     "fixture chunk forceload state restored exactly"
   ],
   "failures": [],
+  "tested_mod_sha256": "d3ee834ce356c6297a6a1cf746d59e6a8adcc8eb96f7f776a1d46372bd65dc2a",
   "world_and_ledger_saved": true
 }

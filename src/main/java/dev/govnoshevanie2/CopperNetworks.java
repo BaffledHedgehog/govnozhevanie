@@ -362,7 +362,8 @@ public final class CopperNetworks {
                 if (saw != null) saw.close(level);
                 data.setDirty();
             }
-            if (old.is(Content.LASER_EXCHANGER) && !state.is(Content.LASER_EXCHANGER)) LaserExchangers.removed(level,pos);
+            if ((old.is(Content.LASER_EXCHANGER) || old.is(Blocks.MOVING_PISTON) && LaserExchangers.peer(level,pos.asLong())!=Long.MIN_VALUE)
+                    && !state.is(Content.LASER_EXCHANGER) && !state.is(Blocks.MOVING_PISTON)) LaserExchangers.removed(level,pos);
             int before = nodeFlags(old), after = nodeFlags(state);
             if ((old.is(Content.MINER_CORE) || old.is(Content.PHANTOM_MINER_CORE))
                     && !state.is(Content.MINER_CORE) && !state.is(Content.PHANTOM_MINER_CORE)) {

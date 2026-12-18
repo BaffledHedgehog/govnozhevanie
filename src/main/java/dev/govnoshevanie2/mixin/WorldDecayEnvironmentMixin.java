@@ -46,6 +46,8 @@ public final class WorldDecayEnvironmentMixin {
     public static abstract class MeteorFlight {
         @Inject(method="tick",at=@At("HEAD"),cancellable=true)
         private void gv2$waitingImpact(CallbackInfo ci){
+            if((Object)this instanceof net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball meteor)
+                MeteorExplosions.prepareFlight(meteor);
             if((Object)this instanceof net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball fireball
                     && MeteorExplosions.retryImpact(fireball))ci.cancel();
         }

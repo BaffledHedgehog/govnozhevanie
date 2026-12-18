@@ -74,7 +74,7 @@ public final class MeteorBlastProbe implements ModInitializer {
         for(int i=0;i<actors.size();i++){
             var packets=((ProbePackets)actors.get(i).connection).sent;
             var sounds=packets.stream().filter(packet->packet instanceof ClientboundSoundPacket).map(packet->(ClientboundSoundPacket)packet).toList();
-            require(sounds.size()==(i==0?1:0),"thunder recipient radius "+(999+i));
+            require(sounds.size()==(i<=1?1:0),"horizontal thunder recipient radius "+(999+i));
             if(i==0)require(sounds.getFirst().getVolume()==10000&&sounds.getFirst().getSound().value().location().toString().equals("minecraft:entity.lightning_bolt.thunder"),"real thunder event and volume 10000");
         }
         for(var actor:actors)level.players().remove(actor);

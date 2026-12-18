@@ -29,11 +29,19 @@ public final class MeteorExplosions {
     private static ThreadPoolExecutor planner;
     private MeteorExplosions() {}
     public static void initialize(){
+        MeteorPresentation.initialize();
         ServerTickEvents.END_LEVEL_TICK.register(MeteorExplosions::tick);
         ServerLevelEvents.UNLOAD.register((server,level)->{var jobs=JOBS.remove(level);if(jobs!=null)jobs.forEach(job->job.plan.cancel(false));});
         ServerLifecycleEvents.SERVER_STOPPED.register(server->{JOBS.values().forEach(jobs->jobs.forEach(job->job.plan.cancel(false)));JOBS.clear();if(planner!=null){planner.shutdownNow();planner=null;}});
     }
-    static void mark(LargeFireball fireball){((AttachmentTarget)fireball).setAttached(METEOR,true);}
+    static void mark(LargeFireball fireball){((AttachmentTarget)fireball).setAttached(METEOR,true);MeteorPresentation.hideNative(fireball);}
+    static void addDisplay(ServerLevel level,LargeFireball fireball){MeteorPresentation.add(level,fireball);}
+    /** Keep native collision handling but replace accelerating fireball flight with a steady descent. */
+    public static void prepareFlight(LargeFireball fireball){
+        if(!marked(fireball))return;
+        fireball.accelerationPower=0;
+        if(!((AttachmentTarget)fireball).hasAttached(PENDING_IMPACT))fireball.setDeltaMovement(0,-1,0);
+    }
     public static void markLegacy(LargeFireball fireball){mark(fireball);}
     public static boolean marked(LargeFireball fireball){return Boolean.TRUE.equals(((AttachmentTarget)fireball).getAttached(METEOR));}
     static boolean hasCapacity(ServerLevel level){int count=0;for(var jobs:JOBS.values())count+=jobs.size();return count<MAX_JOBS;}
