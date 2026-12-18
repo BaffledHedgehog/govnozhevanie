@@ -176,6 +176,7 @@
     "CrafterBlockInvoker",
     "KnowledgeBookMixin",
     "HopperEnhancerMixin",
+    "ConveyorHopperPickupMixin",
     "HopperEnhancerDropMixin",
     "UnloadingFramePlacementMixin",
     "UnloadingFrameTickMixin",

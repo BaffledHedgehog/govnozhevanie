@@ -1,6 +1,5 @@
 {
   "failures": [],
-  "status": "PASS",
   "checks": [
     "phase 0 east: a full front ingredient never starves the other factory slot",
     "phase 0: blocked input and factory contents conserved exactly",
@@ -37,6 +36,7 @@
     "south: queued iron arrives from the previous conveyor past a waiting coal stack",
     "south: neighboring conveyor handoff conserves all factory and queued contents"
   ],
-  "tested_mod_sha256": "fa946032a78ccf59ef657d6cd527e27a917daf6e82f23105584e3842dd659672",
+  "status": "PASS",
+  "tested_mod_sha256": "c843ae15e1ff0ebcc6144621324414c1e1ba89c894a7e383561484a7561a43b4",
   "world_and_ledger_saved": true
 }

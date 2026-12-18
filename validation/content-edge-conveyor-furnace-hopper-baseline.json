@@ -1,0 +1,30 @@
+{
+  "checks": [
+    "partial/full input conserves exact remainder: raised north enhanced=false stored=0 hopperFirst=true",
+    "hopper still extracts native furnace results: raised north enhanced=false stored=0 hopperFirst=true",
+    "partial/full input conserves exact remainder: raised north enhanced=false stored=0 hopperFirst=false",
+    "hopper still extracts native furnace results: raised north enhanced=false stored=0 hopperFirst=false",
+    "hopper still extracts native furnace results: raised north enhanced=false stored=62 hopperFirst=true",
+    "hopper still extracts native furnace results: raised north enhanced=false stored=62 hopperFirst=false",
+    "correct furnace slot receives available amount: raised north enhanced=false stored=64 hopperFirst=true",
+    "hopper still extracts native furnace results: raised north enhanced=false stored=64 hopperFirst=true"
+  ],
+  "error": "",
+  "status": "FAIL",
+  "tested_mod_sha256": "f7d37daca3106c452680e55ad1735487a26d5eaa40eb6ea2579f780ca4b6e890",
+  "world_and_ledger_saved": true,
+  "expected_baseline_failure": true,
+  "failure_count": 200,
+  "checks_passed": 190,
+  "representative_failures": [
+    "correct furnace slot receives available amount: raised north enhanced=false stored=0 hopperFirst=true",
+    "lower hopper never steals offered input: raised north enhanced=false stored=0 hopperFirst=true",
+    "correct furnace slot receives available amount: raised north enhanced=false stored=0 hopperFirst=false",
+    "lower hopper never steals offered input: raised north enhanced=false stored=0 hopperFirst=false",
+    "correct furnace slot receives available amount: raised north enhanced=false stored=62 hopperFirst=true",
+    "lower hopper never steals offered input: raised north enhanced=false stored=62 hopperFirst=true",
+    "partial/full input conserves exact remainder: raised north enhanced=false stored=62 hopperFirst=true",
+    "correct furnace slot receives available amount: raised north enhanced=false stored=62 hopperFirst=false"
+  ],
+  "scope": "Native hopper entity pickup before/after conveyor work; four directions, raised/level furnace, ordinary/enhanced hopper, empty/partial/full input."
+}

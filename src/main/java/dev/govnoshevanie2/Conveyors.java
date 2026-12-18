@@ -145,9 +145,9 @@ public final class Conveyors {
                 BlockPos output = pos.relative(direction);
                 int inserted = direction.getAxis().isVertical()
                         ? insertAtVerticalOutput(level, item, pos, direction, planned)
-                        : insertAtOutput(level, item, output, direction, planned, pos.getY());
+                        : insertAtOutput(level, item, output.above(), direction, planned, pos.getY());
                 if (inserted == -1 && direction.getAxis().isHorizontal())
-                    inserted = insertAtOutput(level, item, output.above(), direction, planned, pos.getY());
+                    inserted = insertAtOutput(level, item, output, direction, planned, pos.getY());
                 if (item.isRemoved()) {
                     marker.setAttached(MOVED, level.getGameTime());
                     worked = inserted >= 0;
@@ -452,6 +452,34 @@ public final class Conveyors {
         return residentBelt(item) != null;
     }
 
+    /** A hopper must not race the container physically receiving this belt's item. */
+    public static boolean mayHopperCollect(net.minecraft.world.Container collector, ItemEntity item) {
+        if (!(collector instanceof net.minecraft.world.level.block.entity.Hopper)
+                || !(item.level() instanceof ServerLevel level)) return true;
+        Long packed = residentBelt(item);
+        if (packed == null) return true;
+        BlockPos belt = BlockPos.of(packed);
+        if (!level.hasChunkAt(belt)) return true;
+        BlockState state = level.getBlockState(belt);
+        // Recent residency is deliberately retained for handoffs, but a removed belt owns nothing.
+        if (!isConveyor(state)) return true;
+        Direction direction;
+        if (state.is(Content.MECHANICAL_CONVEYOR)) direction = state.getValue(BlockStateProperties.FACING);
+        else if (state.is(Content.CONVEYOR_CROSSING)) direction = flowDirection(item);
+        else {
+            Route route = ((AttachmentTarget)item).getAttached(ROUTE);
+            direction = route != null && route.node().dimension().equals(level.dimension())
+                    && route.node().pos().equals(belt) ? route.output() : null;
+        }
+        if (direction == null || direction.getAxis().isVertical()) return true;
+        Vec3 planned = velocity(direction, belt, item.position(), item.getDeltaMovement());
+        BlockPos output = belt.relative(direction);
+        // The physical upper face takes priority over an imaginary top port on the block below.
+        var target = reachableOutput(level, item, output.above(), direction, planned, belt.getY());
+        if (target == null) target = reachableOutput(level, item, output, direction, planned, belt.getY());
+        return target == null || target == collector;
+    }
+
     /** Bounded live check used by other conveyor machines before accepting output. */
     public static boolean hasResidentItem(ServerLevel level,BlockPos pos){
         if(!level.hasChunkAt(pos)||!isConveyor(level.getBlockState(pos)))return false;
@@ -539,10 +567,8 @@ public final class Conveyors {
     }
     private static int insertAtOutput(ServerLevel level, ItemEntity item, BlockPos output, Direction direction,
                                       Vec3 plannedVelocity, int beltY) {
-        if (!level.hasChunkAt(output)) return -1;
-        var state = level.getBlockState(output);
-        var container = MachineInventory.containerAt(level, output);
-        if (container == null || !isTouchingOutput(item, output, state, direction, level, plannedVelocity, beltY)) return -1;
+        var container = reachableOutput(level, item, output, direction, plannedVelocity, beltY);
+        if (container == null) return -1;
         ItemStack stack = item.getItem().copy();
         Direction inputFace = direction.getAxis().isHorizontal() && output.getY() == beltY
                 ? Direction.UP : direction.getOpposite();
@@ -550,10 +576,18 @@ public final class Conveyors {
                 ? MachineInventory.insertCrafter(crafter, stack, level, inputFace)
                 : MachineInventory.insert(container, stack, inputFace);
         if (inserted == 0) return 0;
-        level.updateNeighbourForOutputSignal(output, state.getBlock());
+        level.updateNeighbourForOutputSignal(output, level.getBlockState(output).getBlock());
         if (stack.isEmpty()) item.discard();
         else item.setItem(stack);
         return inserted;
+    }
+
+    private static net.minecraft.world.Container reachableOutput(ServerLevel level, ItemEntity item, BlockPos output,
+                                                                  Direction direction, Vec3 plannedVelocity, int beltY) {
+        if (!level.hasChunkAt(output)) return null;
+        var container = MachineInventory.containerAt(level, output);
+        return container != null && isTouchingOutput(item, output, level.getBlockState(output), direction,
+                level, plannedVelocity, beltY) ? container : null;
     }
 
     /**

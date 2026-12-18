@@ -21,6 +21,6 @@
     "idle enhanced hopper collects a fresh 64-item entity in the first native world tick"
   ],
   "failures": [],
-  "tested_mod_sha256": "91b57d377aab1bee0a3f6b3ccf0e53e04e69ed28ab5cd0821f61a0fdfa1be075",
+  "tested_mod_sha256": "c843ae15e1ff0ebcc6144621324414c1e1ba89c894a7e383561484a7561a43b4",
   "world_and_ledger_saved": true
 }

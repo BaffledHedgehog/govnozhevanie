@@ -1,4 +1,6 @@
 {
+  "failures": [],
+  "status": "PASS",
   "checks": [
     "native sorter recipe places the frame above the conveyor",
     "sorter recipe rejects reversed vertical order",
@@ -29,8 +31,6 @@
     "sorter preserves vertical straight output",
     "vertical mismatch diverts to the connected horizontal conveyor"
   ],
-  "status": "PASS",
-  "failures": [],
-  "tested_mod_sha256": "59f6c478e5d159b4d2eb682b1b369096d97ae9602c8f892659fd06e6f67a472e",
+  "tested_mod_sha256": "c843ae15e1ff0ebcc6144621324414c1e1ba89c894a7e383561484a7561a43b4",
   "world_and_ledger_saved": true
 }

@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "c843ae15e1ff0ebcc6144621324414c1e1ba89c894a7e383561484a7561a43b4",
+  "full_offline_build": "PASS (includes generationRulesTest)",
+  "native_checks": {
+    "conveyor-furnace-hopper": 390,
+    "conveyor-factory": 34,
+    "hopper": 18,
+    "conveyor-sorter": 28
+  },
+  "native_check_count": 470,
+  "world_and_ledger_saved": true,
+  "baseline": "pre-fix native reproduction: 200 failures, recorded separately",
+  "coverage": [
+    "Two furnace heights, four directions, ordinary/enhanced hopper, both processing orders",
+    "Empty, partial and full furnace slots; exact input and remainder conservation",
+    "Native furnace-output extraction, direct hopper output, immediate belt/destination removal release",
+    "Steel factory queue, hopper intake and sorter regressions"
+  ],
+  "remote_deployed": false
+}
