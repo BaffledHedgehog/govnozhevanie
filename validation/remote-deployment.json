@@ -1,52 +1,37 @@
 {
-  "checked_at": "2026-12-18T12:19:00.528798+03:00",
-  "source_commit": "36ef321",
+  "checked_at": "2026-12-18T21:38:25.959452+03:00",
+  "source_commit": "7a2d8ef",
   "status": "PASS",
   "host": "d12.joinserver.xyz:25916",
-  "hosting_console": "https://mgr.hosting-minecraft.pro/server/ce4c2c09/",
-  "sha256": "f44d1459e00393e9032b4c310aadb5869d3770dcf2cf2ed3539c522b24bfb7ad",
-  "previous_jar_backup_sha256": "a8ee767d15a3b2728037ceaa0a200131f7e0797c8752d7d0bd733e935b6ef31c",
+  "sha256": "a79a9073efdd5eb8e703b3817d1a55a2220cc3d6fd3973522049b24c56250451",
+  "previous_jar_backup_sha256": "f44d1459e00393e9032b4c310aadb5869d3770dcf2cf2ed3539c522b24bfb7ad",
   "installed_sha256_verified": true,
   "clean_stop_and_world_ledger_save": true,
+  "save_evidence": "deploy-mod.ps1 confirmed native stop and completed Ledger drain before replacement; hosting panel observed offline",
   "full_offline_build": "PASS including generationRulesTest",
-  "startup_ready": "[12:16:53] [Server thread/INFO]: Done (0.977s)! For help, type \"help\"",
+  "startup_ready": "[21:36:41] [Server thread/INFO]: Done (1.095s)! For help, type \"help\"",
   "startup_errors": [],
   "resource_pack": {
-    "bytes": 5086015,
-    "sha1": "70d6a4827c0fb012c9bb42b60b5cbd4b8d6727bb",
+    "bytes": 5086753,
+    "sha1": "06b05968668fd8085d2d049e99a1449bd0de5d9f",
     "http_status": 200,
     "download_hash_matches": true,
-    "shader_files_match_jar": 48,
+    "shader_files_match_jar": 49,
     "translations_match_jar": true,
-    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+70d6a4827c0fb012c9bb42b60b5cbd4b8d6727bb.zip"
+    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+06b05968668fd8085d2d049e99a1449bd0de5d9f.zip"
   },
   "minecraft_status": {
-    "version": {
-      "name": "26.3",
-      "protocol": 777
-    },
-    "online": 0,
+    "version": "26.3",
+    "protocol": 777,
+    "online": 1,
     "max": 20
   },
-  "server_validation": [
-    "validation/nexus-structure-relics.json",
-    "validation/content-edge-nexus-rewards.json",
-    "validation/nexus-relic-validation.json",
-    "validation/nexus-projectile-defense.json",
-    "validation/nexus-gateway-returns.json"
+  "local_validation": [
+    "validation/lss-async-summary.json",
+    "validation/content-edge-lss-async.json",
+    "validation/lss-async-client.json",
+    "validation/content-edge-nether-roof-portal.json"
   ],
-  "scope": "Verified remote artifact, clean world/Ledger stop, native ready startup, game status, resource-pack download and shader/translations matching. Native gameplay checks ran on isolated local fixtures; no remote client movement or framebuffer claim.",
-  "clean_stop_evidence": {
-    "command": "stop",
-    "hosting_panel_state_before_replace": "offline",
-    "ledger_saved": "[12:15:17] [Server thread/INFO]: Successfully drained database queue",
-    "world_save_confirmed": true
-  },
-  "optional_client_compatibility": {
-    "file": "voxy-compat\\build\\libs\\govnoshevanie2-voxy-compat-0.1.0.jar",
-    "sha256": "19bde391c0910eb76dc1aeabd341102f55c6b9a0795cc29c0b249b29b8346947",
-    "purpose": "Sky blocks behind translucent blocks; optional Voxy support",
-    "installed_on_server": false,
-    "tested_report": "validation/phantom-sky-glass-sodium-all-compat-all-classic.json"
-  }
+  "remote_gameplay_verification": false,
+  "scope": "Roof rescue disabled; loaded LOD masking/encoding moved to detached worker. Remote startup/status/pack verified, no production TPS claim."
 }
