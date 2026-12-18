@@ -1,0 +1,194 @@
+{
+  "status": "PASS",
+  "variants": {
+    "stock": {
+      "client": {
+        "passed": true,
+        "evidence": {
+          "near": {
+            "z": 236.5,
+            "y": 161.61999988555908,
+            "x": 0.5,
+            "native_target_chunks_loaded": true,
+            "yaw": 0.0,
+            "pitch": 0.0,
+            "fov": 32.999996
+          },
+          "far": {
+            "z": 128.5,
+            "y": 161.61999988555908,
+            "x": 0.5,
+            "native_target_chunks_loaded": false,
+            "yaw": 0.0,
+            "pitch": 0.0,
+            "fov": 32.999996
+          }
+        }
+      },
+      "captures": {
+        "near_before": {
+          "capture": "legacy-fluid-stock-near-before.png",
+          "wall_crop": [
+            0,
+            130,
+            1920,
+            972
+          ],
+          "pixels": 1616640,
+          "bright_magenta": 0,
+          "distinct_wall_colors": 1948,
+          "max_red": 211,
+          "max_blue": 63
+        },
+        "near_after": {
+          "capture": "legacy-fluid-stock-near-after.png",
+          "wall_crop": [
+            0,
+            130,
+            1920,
+            972
+          ],
+          "pixels": 1616640,
+          "bright_magenta": 0,
+          "distinct_wall_colors": 1948,
+          "max_red": 211,
+          "max_blue": 63
+        },
+        "far_before": {
+          "capture": "legacy-fluid-stock-far-before.png",
+          "wall_crop": [
+            595,
+            477,
+            1311,
+            607
+          ],
+          "pixels": 93080,
+          "bright_magenta": 0,
+          "distinct_wall_colors": 359,
+          "max_red": 207,
+          "max_blue": 62
+        },
+        "far_after": {
+          "capture": "legacy-fluid-stock-far-after.png",
+          "wall_crop": [
+            595,
+            477,
+            1311,
+            607
+          ],
+          "pixels": 93080,
+          "bright_magenta": 0,
+          "distinct_wall_colors": 359,
+          "max_red": 207,
+          "max_blue": 62
+        }
+      },
+      "fresh_cache": true
+    },
+    "compat": {
+      "client": {
+        "evidence": {
+          "near": {
+            "x": 0.5,
+            "y": 161.61999988555908,
+            "z": 236.5,
+            "fov": 32.999996,
+            "pitch": 0.0,
+            "yaw": 0.0,
+            "native_target_chunks_loaded": true
+          },
+          "far": {
+            "x": 0.5,
+            "y": 161.61999988555908,
+            "z": 128.5,
+            "fov": 32.999996,
+            "pitch": 0.0,
+            "yaw": 0.0,
+            "native_target_chunks_loaded": false
+          }
+        },
+        "passed": true
+      },
+      "captures": {
+        "near_before": {
+          "capture": "legacy-fluid-compat-near-before.png",
+          "wall_crop": [
+            0,
+            130,
+            1920,
+            972
+          ],
+          "pixels": 1616640,
+          "bright_magenta": 0,
+          "distinct_wall_colors": 1957,
+          "max_red": 213,
+          "max_blue": 68
+        },
+        "near_after": {
+          "capture": "legacy-fluid-compat-near-after.png",
+          "wall_crop": [
+            0,
+            130,
+            1920,
+            972
+          ],
+          "pixels": 1616640,
+          "bright_magenta": 0,
+          "distinct_wall_colors": 1957,
+          "max_red": 213,
+          "max_blue": 68
+        },
+        "far_before": {
+          "capture": "legacy-fluid-compat-far-before.png",
+          "wall_crop": [
+            595,
+            477,
+            1311,
+            607
+          ],
+          "pixels": 93080,
+          "bright_magenta": 0,
+          "distinct_wall_colors": 367,
+          "max_red": 211,
+          "max_blue": 70
+        },
+        "far_after": {
+          "capture": "legacy-fluid-compat-far-after.png",
+          "wall_crop": [
+            595,
+            477,
+            1311,
+            607
+          ],
+          "pixels": 93080,
+          "bright_magenta": 0,
+          "distinct_wall_colors": 367,
+          "max_red": 211,
+          "max_blue": 70
+        }
+      },
+      "fresh_cache": true
+    }
+  },
+  "legacy_artifacts": true,
+  "test_only_fog_mode": "off",
+  "test_requested_fov_degrees": 30,
+  "tested_mod_sha256": "f44d1459e00393e9032b4c310aadb5869d3770dcf2cf2ed3539c522b24bfb7ad",
+  "voxy_sha256": "c1a18126cb4c0d9e48e6b8a5b0ce17b0053e34473356ab94e8a971b0686bb290",
+  "compat_sha256": "fc2472f68cad82b3ae38332e65aedbfaee7c31b2789c8491fa21dd1ddbd74cc4",
+  "scope": "Reproduction fixture. A passing capture without magenta does not establish that the reported live scene is fixed.",
+  "server": {
+    "dimension": "minecraft:the_nether",
+    "forced_chunks_restored": true,
+    "passed": true,
+    "levels": [
+      0,
+      1,
+      7
+    ],
+    "roof_permission_restored": true,
+    "blocks_restored": 3456
+  },
+  "clean_shutdown": true,
+  "reported_artifact_reproduced": false
+}

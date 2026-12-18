@@ -1,0 +1,55 @@
+{
+  "status": "UNRESOLVED",
+  "reported_artifact_reproduced": false,
+  "comparisons": {
+    "voxy-fluid-edge.json": {
+      "status": "PASS",
+      "compat_sha256": "287d95100235020032a248a8cba88325b3d519f74f8eba082eaca58ddd33f7cb",
+      "tested_mod_sha256": "c9157e0bacdd42e15639e21ab7a73249da7d0e640bb6648a776b2a2d919bb405",
+      "world_and_ledger_saved": true,
+      "magenta_pixels": {
+        "stock": {
+          "near_before": 0,
+          "near_after": 0,
+          "far_before": 0,
+          "far_after": 0
+        },
+        "compat": {
+          "near_before": 0,
+          "near_after": 0,
+          "far_before": 0,
+          "far_after": 0
+        }
+      }
+    },
+    "voxy-fluid-edge-legacy.json": {
+      "status": "PASS",
+      "compat_sha256": "fc2472f68cad82b3ae38332e65aedbfaee7c31b2789c8491fa21dd1ddbd74cc4",
+      "tested_mod_sha256": "f44d1459e00393e9032b4c310aadb5869d3770dcf2cf2ed3539c522b24bfb7ad",
+      "world_and_ledger_saved": true,
+      "magenta_pixels": {
+        "stock": {
+          "near_before": 0,
+          "near_after": 0,
+          "far_before": 0,
+          "far_after": 0
+        },
+        "compat": {
+          "near_before": 0,
+          "near_after": 0,
+          "far_before": 0,
+          "far_after": 0
+        }
+      }
+    }
+  },
+  "method": "Real clients on isolated desktop; actual framebuffer; fresh Voxy cache; native FULL chunks and then confirmed unloaded target chunks; Nether lava levels0/1/7 beside nylium/netherrack. Fog disabled only in private clients to expose the distant boundary.",
+  "limitations": [
+    "Synthetic scene; the exact reported live terrain and cache were not reproduced.",
+    "No magenta correction or color replacement added to production."
+  ],
+  "upstream_related_but_not_confirmed_cause": [
+    "https://github.com/MCRcortex/voxy/issues/715",
+    "https://github.com/MCRcortex/voxy/issues/559"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "note": "Diagnostic baselines only; final passing visual reports are retained separately.",
+  "reports": {
+    "phantom-sky-client-sodium-hidden-body-regression.json": {
+      "passed": true,
+      "tested_mod_sha256": "f44d1459e00393e9032b4c310aadb5869d3770dcf2cf2ed3539c522b24bfb7ad",
+      "scenario": {
+        "label": "hidden-body-regression",
+        "rain": false,
+        "night_vision": false
+      }
+    },
+    "phantom-sky-sky-diagnostic-sodium-voxy-body-diagnostic.json": {
+      "passed": true,
+      "tested_mod_sha256": "f44d1459e00393e9032b4c310aadb5869d3770dcf2cf2ed3539c522b24bfb7ad",
+      "scenario": {
+        "label": "voxy-body-diagnostic",
+        "rain": false,
+        "night_vision": false
+      }
+    }
+  }
+}
