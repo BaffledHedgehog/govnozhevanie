@@ -116,7 +116,7 @@ public final class CopperCrafterProbe implements ModInitializer {
                             require(crafter(AUTO).getItem(slot).getCount() == 1,
                                     "powered resume consumed a recipe sample");
                         require(redstoneBlockNorthOutputCount() == redstoneNorthBefore + 63,
-                                "powered resume did not route output opposite the last input face");
+                                "powered resume did not retain the player's north-facing output");
                         checks.add("restored oxidized link wakes powered conveyor; full grid crafts 63 and keeps samples");
                         put(AUTO.east().south(), Blocks.COPPER_BLOCK.weathering().oxidized().defaultBlockState());
                         stage = 4; clock = 0;
@@ -137,7 +137,7 @@ public final class CopperCrafterProbe implements ModInitializer {
                     require(redstoneBlockOutputCount() == redstoneBefore + 63,
                             "full-grid offered item did not trigger the waiting recipe batch");
                     require(redstoneBlockNorthOutputCount() == northBefore + 63,
-                            "blocked offered item changed the last conveyor output direction");
+                            "blocked offered item changed the player's output direction");
                     for (int slot = 0; slot < automatic.getContainerSize(); slot++)
                         require(automatic.getItem(slot).getCount() == 1, "offered-item recovery consumed the recipe sample");
                     checks.add("full-grid offered extra item triggers crafts without insertion or direction change");

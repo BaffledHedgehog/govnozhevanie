@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "874745786efac4e8f9d1f22880cae34abe15369f4ad3144d020edf3485c9eafa",
+  "full_offline_build": "PASS (includes generationRulesTest)",
+  "native_checks": {
+    "crafter-orientation": 649,
+    "crafter": 7,
+    "conveyor-furnace-hopper": 390
+  },
+  "native_check_count": 1046,
+  "world_and_ledger_saved": true,
+  "baseline": "Native pre-fix reproduction: 452 failed conditions in 72 orientation/input combinations; see baseline report.",
+  "coverage": [
+    "All 12 native orientations, including vertical roll, and all six input faces",
+    "Native batch output into front container, intact template and exact ingredient/output counts",
+    "Rejected inputs, resumption without new input, later player rotation, native animation ticks",
+    "Real powered conveyor wakeup after circuit reconnection; 63 crafts with retained samples",
+    "Existing furnace/hopper pickup and exact-remainder regression"
+  ],
+  "legacy_attachment": "Saved conveyor input face is retained only as automation activation marker.",
+  "remote_deployed": false
+}

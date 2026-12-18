@@ -1,0 +1,23 @@
+{
+  "status": "FAIL",
+  "error": "",
+  "checks": [
+    "native batch preserves recipe sample: DOWN_EAST input=down",
+    "rejected input stays intact: DOWN_EAST input=down",
+    "native batch preserves recipe sample: DOWN_EAST input=up",
+    "batch exits player's front only: DOWN_EAST input=up"
+  ],
+  "tested_mod_sha256": "c843ae15e1ff0ebcc6144621324414c1e1ba89c894a7e383561484a7561a43b4",
+  "world_and_ledger_saved": true,
+  "expected_baseline_failure": true,
+  "checks_passed": 197,
+  "failure_count": 452,
+  "representative_failures": [
+    "world and block entity retain orientation: successful input: DOWN_EAST input=down",
+    "batch exits player's front only: DOWN_EAST input=down",
+    "world and block entity retain orientation: rejected input: DOWN_EAST input=down",
+    "world and block entity retain orientation: resume without incoming item: DOWN_EAST input=down",
+    "resume preserves sample and player's output: DOWN_EAST input=down",
+    "world and block entity retain orientation: player rotation followed by resume: DOWN_EAST input=down"
+  ]
+}

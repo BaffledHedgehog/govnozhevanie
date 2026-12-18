@@ -1,6 +1,4 @@
 {
-  "status": "PASS",
-  "error": "",
   "checks": [
     "all copper families, oxidation/wax variants and six input faces: 744",
     "repeated five-tick copper pulses and circuit rebuild preserve the last ingredient",
@@ -10,5 +8,8 @@
     "full-grid offered extra item triggers crafts without insertion or direction change",
     "powered wakeup leaves enabled-empty crafter layouts untouched"
   ],
+  "error": "",
+  "status": "PASS",
+  "tested_mod_sha256": "874745786efac4e8f9d1f22880cae34abe15369f4ad3144d020edf3485c9eafa",
   "world_and_ledger_saved": true
 }

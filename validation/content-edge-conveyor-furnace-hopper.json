@@ -1,7 +1,7 @@
 {
-  "status": "PASS",
-  "failures": [],
   "error": "",
+  "failures": [],
+  "status": "PASS",
   "checks": [
     "correct furnace slot receives available amount: raised north enhanced=false stored=0 hopperFirst=true",
     "lower hopper never steals offered input: raised north enhanced=false stored=0 hopperFirst=true",
@@ -394,6 +394,6 @@
     "legitimate intake survives direct output, removed belt and removed furnace: enhanced=true control=1",
     "legitimate intake survives direct output, removed belt and removed furnace: enhanced=true control=2"
   ],
-  "tested_mod_sha256": "c843ae15e1ff0ebcc6144621324414c1e1ba89c894a7e383561484a7561a43b4",
+  "tested_mod_sha256": "874745786efac4e8f9d1f22880cae34abe15369f4ad3144d020edf3485c9eafa",
   "world_and_ledger_saved": true
 }

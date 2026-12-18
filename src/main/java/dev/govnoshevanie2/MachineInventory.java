@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.FrontAndTop;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
@@ -20,7 +19,6 @@ import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
 
 import java.util.function.Predicate;
@@ -76,17 +74,19 @@ public final class MachineInventory {
             crafter.setChanged();
         }
 
-        craftReadyCrafter(crafter, level, inputFace);
+        craftReadyCrafter(crafter, level);
         return inserted;
     }
 
     /** Resume only crafters that have already received conveyor input. */
     static void resumeCrafter(CrafterBlockEntity crafter, ServerLevel level) {
-        Integer faceId = ((AttachmentTarget) crafter).getAttached(CRAFTER_LAST_INPUT_FACE);
-        if (faceId != null) craftReadyCrafter(crafter, level, Direction.from3DDataValue(faceId));
+        // Keep the shipped attachment as the persistent conveyor-automation marker.
+        // Its old direction must never override the orientation selected by the player.
+        if (((AttachmentTarget) crafter).getAttached(CRAFTER_LAST_INPUT_FACE) != null)
+            craftReadyCrafter(crafter, level);
     }
 
-    private static void craftReadyCrafter(CrafterBlockEntity crafter, ServerLevel level, Direction fallbackInputFace) {
+    private static void craftReadyCrafter(CrafterBlockEntity crafter, ServerLevel level) {
         if (!(level.getBlockState(crafter.getBlockPos()).getBlock() instanceof CrafterBlock block)) return;
         if (!plannedCrafter(crafter)) return;
         int craftsAvailable = Integer.MAX_VALUE;
@@ -99,11 +99,7 @@ public final class MachineInventory {
         }
         if (!ready || craftsAvailable <= 0) return;
 
-        int faceId = ((AttachmentTarget) crafter).getAttachedOrElse(CRAFTER_LAST_INPUT_FACE, fallbackInputFace.get3DDataValue());
-        Direction output = Direction.from3DDataValue(faceId).getOpposite();
-        Direction top = output.getAxis().isVertical() ? Direction.NORTH : Direction.UP;
         BlockState state = level.getBlockState(crafter.getBlockPos());
-        BlockState routedState = state.setValue(BlockStateProperties.ORIENTATION, FrontAndTop.fromFrontAndTop(output, top));
         CrafterBlockInvoker invoker = (CrafterBlockInvoker) (Object) block;
         AttachmentTarget attachment = (AttachmentTarget) crafter;
         long tick = level.getGameTime();
@@ -116,7 +112,7 @@ public final class MachineInventory {
         int craftLimit = Math.min(craftsAvailable, Math.max(0, CRAFTER_CRAFTS_PER_TICK - budget.crafts));
         for (int crafted = 0; crafted < craftLimit; crafted++) {
             if (CrafterBlock.getPotentialResults(level, crafter.asCraftInput()).isEmpty()) break;
-            invoker.govnoshevanie2$dispenseFrom(routedState, level, crafter.getBlockPos());
+            invoker.govnoshevanie2$dispenseFrom(state, level, crafter.getBlockPos());
             budget.crafts++;
         }
     }
