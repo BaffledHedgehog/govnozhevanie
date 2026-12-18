@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "final_mod_sha256": "a79a9073efdd5eb8e703b3817d1a55a2220cc3d6fd3973522049b24c56250451",
+  "full_offline_build": "PASS including generationRulesTest",
+  "remote_deployed": false,
+  "native_client_wire_frame_viewed": true,
+  "archive_equivalence": "lss-final-archive-equivalence.json",
+  "checks": {
+    "content-edge-lss-async.json": {
+      "sha256": "1565a29a948778acf27b39277dd730c5fb664494401342106674a31ec1076397",
+      "status": "PASS",
+      "checks": 42,
+      "tested_mod_sha256": "a79a9073efdd5eb8e703b3817d1a55a2220cc3d6fd3973522049b24c56250451"
+    },
+    "lss-async-client.json": {
+      "sha256": "c4c1731dd3dbc86c2da2e3cc3e7a4b369f1606b1bcce7d3b41ec64e263141652",
+      "status": "PASS",
+      "checks": 0,
+      "tested_mod_sha256": "2e2cec416efa1b1c9ee0ad9efcbaa7629f0e7d604fd11038f8df1d6a5d16ca27"
+    },
+    "content-edge-nether-roof-portal.json": {
+      "sha256": "f741a3d8dfa9168f1c7be28a4fa57accdff5f08e1f75aa188afbdc51975d5505",
+      "status": "PASS",
+      "checks": 39,
+      "tested_mod_sha256": "2e2cec416efa1b1c9ee0ad9efcbaa7629f0e7d604fd11038f8df1d6a5d16ca27"
+    }
+  },
+  "native_failure_was_intentionally_injected": true,
+  "real_client_statistics": {
+    "completed": 74,
+    "consumed": 74,
+    "stale": 0,
+    "retainedBytes": 0,
+    "pending": 0,
+    "failed": false
+  },
+  "all_test_jvms_stopped": true
+}

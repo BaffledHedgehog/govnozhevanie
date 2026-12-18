@@ -1,0 +1,1 @@
+{"required":true,"package":"dev.govnoshevanie2.lssprobe.mixin","compatibilityLevel":"JAVA_25","mixins":["LssProbeServiceAccess","LssProbeQueueAccess"],"injectors":{"defaultRequire":1}}

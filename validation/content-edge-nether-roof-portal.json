@@ -43,6 +43,6 @@
     "unearned roof entry stays in place after 64 safety checks; rescue teleport is disabled"
   ],
   "ticks": 1,
-  "tested_mod_sha256": "205c0b35807442535f5a94d88ec7ee5b60edb1bd4a22a75f406c2382e2d8f6e2",
+  "tested_mod_sha256": "2e2cec416efa1b1c9ee0ad9efcbaa7629f0e7d604fd11038f8df1d6a5d16ca27",
   "world_and_ledger_saved": true
 }

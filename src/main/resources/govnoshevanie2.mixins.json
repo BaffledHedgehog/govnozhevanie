@@ -3,6 +3,11 @@
   "package": "dev.govnoshevanie2.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "LssProcessorAccess",
+    "LssProcessorLifecycleMixin",
+    "LssPlayerStateMixin",
+    "LssRequestProcessingMixin",
+    "LssIncomingRouterMixin",
     "NexusRelicEffectMixin",
     "NexusRelicInstantEffectMixin",
     "ArtifactSmeltingMixin",

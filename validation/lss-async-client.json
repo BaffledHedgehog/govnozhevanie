@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "2e2cec416efa1b1c9ee0ad9efcbaa7629f0e7d604fd11038f8df1d6a5d16ca27",
+  "client_ingestion_enabled": true,
+  "fresh_voxy_cache": true,
+  "wire_source_proof": "target chunks remain absent from native client throughout; no prior Voxy cache",
+  "client": {
+    "passed": true,
+    "phase": "ready",
+    "target_full_chunks": [],
+    "target_chunks_native_full_false": true,
+    "connected_ticks": 202,
+    "camera": {
+      "x": 0.5,
+      "y": 304.6199998855591,
+      "z": 128.5,
+      "fov": 32.999996,
+      "yaw": 0.0,
+      "pitch": 0.0
+    },
+    "framebuffer_capture": "lss-async-wire.png",
+    "server_fixture": {
+      "passed": true,
+      "blocks_restored": 2496,
+      "forced_chunks_restored": true,
+      "player_restored": true,
+      "statistics": {
+        "completed": 74,
+        "consumed": 74,
+        "stale": 0,
+        "retainedBytes": 0,
+        "pending": 0,
+        "failed": false
+      }
+    }
+  },
+  "server": {
+    "passed": true,
+    "blocks_restored": 2496,
+    "forced_chunks_restored": true,
+    "player_restored": true,
+    "statistics": {
+      "completed": 74,
+      "consumed": 74,
+      "stale": 0,
+      "retainedBytes": 0,
+      "pending": 0,
+      "failed": false
+    }
+  },
+  "wall_framebuffer": {
+    "crop": [
+      358,
+      208,
+      712,
+      304
+    ],
+    "red_pixels": 11328,
+    "white_pixels": 12096,
+    "pixels": 33984
+  },
+  "world_and_ledger_saved": true
+}

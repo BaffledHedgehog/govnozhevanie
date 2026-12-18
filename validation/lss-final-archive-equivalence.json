@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "runtime_tested_jar_sha256": "2e2cec416efa1b1c9ee0ad9efcbaa7629f0e7d604fd11038f8df1d6a5d16ca27",
+  "final_jar_sha256": "a79a9073efdd5eb8e703b3817d1a55a2220cc3d6fd3973522049b24c56250451",
+  "unchanged_entries": 4695,
+  "changed_entries": [],
+  "added_entries": [
+    "META-INF/LICENSE-LSS-bridge.txt"
+  ],
+  "note": "Only the upstream MIT notice was added after the passing native/client checks. All runtime code, shaders, data and language assets are byte-identical."
+}

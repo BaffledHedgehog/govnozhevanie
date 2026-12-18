@@ -19,6 +19,8 @@ Push-Location $root
 try {
     & python (Join-Path $root 'scripts\prepare-packetevents-compile-api.py')
     if ($LASTEXITCODE -ne 0) { throw "PacketEvents compile API preparation failed with exit code $LASTEXITCODE." }
+    & python (Join-Path $root 'scripts\prepare-lss-compile-api.py')
+    if ($LASTEXITCODE -ne 0) { throw "LSS compile API preparation failed with exit code $LASTEXITCODE." }
 }
 finally { Pop-Location }
 
