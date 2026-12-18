@@ -103,6 +103,11 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
         ProbeActors.create(nether, profile);
         actor = new VulnerableProbePlayer(nether, profile);
         new LoadedPackets(actor);
+        if (Boolean.getBoolean("gv2.roofLootOnly")) {
+            checkLootTables();
+            finish(null);
+            return;
+        }
         actor.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         actor.setNoGravity(true);
         actor.setInvulnerableTime(0);
@@ -215,7 +220,8 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
         require(true, "all sampled bedrock and Darkst loot stacks remain at or below 64");
 
         int rodMin = Integer.MAX_VALUE, rodMax = 0;
-        boolean rodLooting = false, towerLootingBounds = true;
+        boolean rodLooting = false, sourceLooting = false, towerLootingBounds = true;
+        int sourceLootingMin = Integer.MAX_VALUE, sourceLootingMax = 0;
         int eternalMin = Integer.MAX_VALUE, eternalMax = 0;
         for (int seed = 0; seed < 256; seed++) {
             var base = roll(towerTable, blaze, empty, seed + 1L);
@@ -225,8 +231,12 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
             requireLootStacks(base, "Hell Tower");
             var bonus = roll(towerTable, blaze, looting, seed + 1L);
             int looted = count(bonus, rods);
-            towerLootingBounds &= looted >= 40 && looted <= 63 && count(bonus, eternal) == 1;
+            int lootedSources = count(bonus, eternal);
+            sourceLootingMin = Math.min(sourceLootingMin, lootedSources);
+            sourceLootingMax = Math.max(sourceLootingMax, lootedSources);
+            towerLootingBounds &= looted >= 40 && looted <= 63 && lootedSources >= 1 && lootedSources <= 4;
             rodLooting |= looted > amount;
+            sourceLooting |= lootedSources > sources;
             requireLootStacks(bonus, "Hell Tower Looting III");
         }
         require(rodMin == 40 && rodMax == 60 && eternalMin == 1 && eternalMax == 1,
@@ -234,6 +244,8 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
                         + rodMin + "–" + rodMax + ", source " + eternalMin + "–" + eternalMax + ")");
         require(towerLootingBounds, "Hell Tower Looting III stays within Blaze Rod and source bounds");
         require(rodLooting, "Hell Tower Looting III increases Blaze Rod drops");
+        require(sourceLooting && sourceLootingMin == 1 && sourceLootingMax == 4,
+                "Hell Tower Looting III reaches 1-4 eternal sources across 256 native loot rolls");
         require(true, "all sampled Hell Tower loot stacks remain at or below 64");
     }
 
@@ -746,7 +758,7 @@ public final class NetherRoofExpansionProbe implements ModInitializer {
         }
         try {
             var result = new LinkedHashMap<String, Object>();
-            result.put("mode", "nether-roof-expansion");
+            result.put("mode", Boolean.getBoolean("gv2.roofLootOnly") ? "nether-roof-loot" : "nether-roof-expansion");
             result.put("status", failure == null ? "PASS" : "FAIL");
             result.put("checks", checks);
             if (failure != null) result.put("error", failure.toString());

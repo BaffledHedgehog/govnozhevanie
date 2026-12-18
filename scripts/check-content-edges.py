@@ -133,7 +133,8 @@ try:
                 'phases':{'prepare':phases[0],'startup_backfill':phases[1],'restart_idempotence':phases[2]},'world_and_ledger_saved':True}
         print(json.dumps({'mode':mode,'status':result['status'],'checks':len(result['checks'])}),flush=True)
         name='nexus-relic-validation.json' if mode=='relic-validation' else 'nexus-relic-examples.json' if mode=='relic-examples' else 'content-edge-'+mode+('-'+sys.argv[sys.argv.index('--phase')+1] if mode in ('linked-barrel-persistence','railway-charger') else '')+('-geometry' if mode=='railway-charger' and '--geometry' in sys.argv else '')+('-support' if mode=='railway-charger' and '--support' in sys.argv else '')+('-nether' if mode=='laser-magnet' and '--nether' in sys.argv else '')+('-baseline' if '--baseline' in sys.argv else '')+'.json'
-        (ROOT/'validation'/name).write_text(json.dumps(result,indent=2)+'\n')
+        target_name=name.replace('.json','-loot.json') if mode=='nether-roof-expansion' and '--loot-only' in sys.argv else name
+        (ROOT/'validation'/target_name).write_text(json.dumps(result,indent=2)+'\n')
         if result['status']!='PASS' and '--baseline' not in sys.argv:raise AssertionError(result)
     else:
         with log.open('w',encoding='utf-8') as output:
@@ -142,6 +143,7 @@ try:
                 seed=int(sys.argv[sys.argv.index('--seed')+1],0)
                 if not -(1<<63)<=seed<(1<<63):raise ValueError('example seed must fit a signed Java long')
                 extra.append('-Dgv2.relicExamplesSeed='+str(seed))
+            if mode=='nether-roof-expansion' and '--loot-only' in sys.argv:extra.append('-Dgv2.roofLootOnly=true')
             if mode=='life-masker':extra.append('-Dgv2.probesNoHalt=true')
             if mode=='world-water':extra.append('-Dgv2.waterOnly=true')
             if mode=='experience':extra.extend(['-Dgv2.probesNoHalt=true','-Dgv2.orbMergeResult='+str(report)])
@@ -165,7 +167,8 @@ try:
             assert server.returncode==0 and 'Successfully drained database queue' in log.read_text(encoding='utf-8',errors='replace')
             result['world_and_ledger_saved']=True
         name='nexus-relic-validation.json' if mode=='relic-validation' else 'nexus-relic-examples.json' if mode=='relic-examples' else 'content-edge-'+mode+('-'+sys.argv[sys.argv.index('--phase')+1] if mode in ('linked-barrel-persistence','railway-charger') else '')+('-geometry' if mode=='railway-charger' and '--geometry' in sys.argv else '')+('-support' if mode=='railway-charger' and '--support' in sys.argv else '')+('-nether' if mode=='laser-magnet' and '--nether' in sys.argv else '')+('-baseline' if '--baseline' in sys.argv else '')+'.json'
-        (ROOT/'validation'/name).write_text(json.dumps(result,indent=2)+'\n')
+        target_name=name.replace('.json','-loot.json') if mode=='nether-roof-expansion' and '--loot-only' in sys.argv else name
+        (ROOT/'validation'/target_name).write_text(json.dumps(result,indent=2)+'\n')
         if result['status']!='PASS' and '--baseline' not in sys.argv:raise AssertionError(result.get('failures',result.get('error')))
 finally:
     try:

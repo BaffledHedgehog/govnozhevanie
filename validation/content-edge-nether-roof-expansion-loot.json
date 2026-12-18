@@ -1,0 +1,19 @@
+{
+  "mode": "nether-roof-loot",
+  "status": "PASS",
+  "checks": [
+    "all new loot items use stack size 64",
+    "bedrock piglin native loot always drops one chocolate (1\u0432\u0402\u201c1)",
+    "Darkst base loot reaches obsidian 16\u0432\u0402\u201c32 and ghast tears 8\u0432\u0402\u201c16 (observed 16\u0432\u0402\u201c32, 8\u0432\u0402\u201c16)",
+    "Darkst Looting III stays within bounded obsidian/tear counts",
+    "Darkst Looting III increases both obsidian and ghast tears",
+    "all sampled bedrock and Darkst loot stacks remain at or below 64",
+    "Hell Tower native loot reaches 40\u0432\u0402\u201c60 Blaze Rods and one eternal source (observed 40\u0432\u0402\u201c60, source 1\u0432\u0402\u201c1)",
+    "Hell Tower Looting III stays within Blaze Rod and source bounds",
+    "Hell Tower Looting III increases Blaze Rod drops",
+    "Hell Tower Looting III reaches 1-4 eternal sources across 256 native loot rolls",
+    "all sampled Hell Tower loot stacks remain at or below 64"
+  ],
+  "tested_mod_sha256": "c9157e0bacdd42e15639e21ab7a73249da7d0e640bb6648a776b2a2d919bb405",
+  "world_and_ledger_saved": true
+}
