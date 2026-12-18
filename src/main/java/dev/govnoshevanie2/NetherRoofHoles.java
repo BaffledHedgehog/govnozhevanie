@@ -253,7 +253,7 @@ public final class NetherRoofHoles {
         }
     }
 
-    /** Checks stable candidate identity and the loaded open shaft without loading chunks. */
+    /** Checks the original bedrock passage; player buildings above it do not revoke access. */
     public static boolean isHole(ServerLevel level, int x, int z) {
         if (!level.dimension().equals(Level.NETHER)) return false;
         BlockPos expected = candidate(level, Math.floorDiv(x, NetherRoofHoleRules.CELL_BLOCKS),
@@ -261,7 +261,7 @@ public final class NetherRoofHoles {
         if (expected.getX() != x || expected.getZ() != z || !level.getWorldBorder().isWithinBounds(expected)) return false;
         LevelChunk chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
         if (chunk == null) return false;
-        for (int y = NetherRoofHoleRules.SHAFT_MIN_Y; y < level.getMaxY(); y++)
+        for (int y = NetherRoofHoleRules.SHAFT_MIN_Y; y <= NetherRoofHoleRules.SHAFT_MAX_Y; y++)
             if (!chunk.getBlockState(new BlockPos(x, y, z)).isAir()) return false;
         return true;
     }

@@ -103,6 +103,16 @@ public final class NetherRoofPortalProbe implements ModInitializer {
 
     private void prepareWorld() {
         require(NetherRoofHoles.isHole(nether, shaft.getX(), shaft.getZ()), "candidate shaft fixture is traversable");
+        BlockPos passage = new BlockPos(shaft.getX(), 125, shaft.getZ());
+        set(nether, passage, Blocks.NETHERRACK.defaultBlockState());
+        require(!NetherRoofHoles.isHole(nether, shaft.getX(), shaft.getZ()),
+                "a filled original bedrock passage remains invalid");
+        set(nether, passage, Blocks.AIR.defaultBlockState());
+        // Live report: X466/Z-863 was open through the roof, with netherrack at Y183.
+        set(nether, new BlockPos(shaft.getX(), 183, shaft.getZ()), Blocks.NETHERRACK.defaultBlockState());
+        set(nether, new BlockPos(shaft.getX(), nether.getMaxY()-1, shaft.getZ()), Blocks.STONE.defaultBlockState());
+        require(NetherRoofHoles.isHole(nether, shaft.getX(), shaft.getZ()),
+                "buildings at Y183 and the build limit above an open roof passage do not revoke access");
         require(frameAreaClear(nether, roofPortalPos), "roof portal fixture does not overlap existing blocks");
         require(frameAreaClear(overworld, overPortalPos), "Overworld portal fixture does not overlap existing blocks");
         frame(nether, roofPortalPos);

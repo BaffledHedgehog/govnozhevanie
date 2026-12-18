@@ -1,0 +1,140 @@
+{
+  "read_only": true,
+  "saved_snapshot_only": true,
+  "coordinate": [
+    466,
+    -862
+  ],
+  "chunk_present": true,
+  "column_non_air": [
+    {
+      "y": 124,
+      "block": "minecraft:bedrock"
+    },
+    {
+      "y": 125,
+      "block": "minecraft:bedrock"
+    },
+    {
+      "y": 126,
+      "block": "minecraft:bedrock"
+    },
+    {
+      "y": 127,
+      "block": "minecraft:bedrock"
+    },
+    {
+      "y": 128,
+      "block": "minecraft:bedrock"
+    },
+    {
+      "y": 129,
+      "block": "minecraft:bedrock"
+    }
+  ],
+  "neighbor_columns": {
+    "465,-862": [
+      {
+        "y": 124,
+        "block": "minecraft:bedrock"
+      },
+      {
+        "y": 125,
+        "block": "minecraft:netherrack"
+      },
+      {
+        "y": 126,
+        "block": "minecraft:bedrock"
+      },
+      {
+        "y": 127,
+        "block": "minecraft:bedrock"
+      },
+      {
+        "y": 128,
+        "block": "minecraft:bedrock"
+      },
+      {
+        "y": 129,
+        "block": "minecraft:bedrock"
+      }
+    ],
+    "467,-862": [
+      {
+        "y": 124,
+        "block": "minecraft:bedrock"
+      },
+      {
+        "y": 125,
+        "block": "minecraft:bedrock"
+      },
+      {
+        "y": 126,
+        "block": "minecraft:bedrock"
+      },
+      {
+        "y": 127,
+        "block": "minecraft:bedrock"
+      },
+      {
+        "y": 128,
+        "block": "minecraft:bedrock"
+      },
+      {
+        "y": 129,
+        "block": "minecraft:bedrock"
+      }
+    ],
+    "466,-863": [],
+    "466,-861": [
+      {
+        "y": 124,
+        "block": "minecraft:bedrock"
+      },
+      {
+        "y": 125,
+        "block": "minecraft:bedrock"
+      },
+      {
+        "y": 126,
+        "block": "minecraft:netherrack"
+      },
+      {
+        "y": 127,
+        "block": "minecraft:bedrock"
+      },
+      {
+        "y": 128,
+        "block": "minecraft:bedrock"
+      },
+      {
+        "y": 129,
+        "block": "minecraft:bedrock"
+      }
+    ]
+  },
+  "attachments": {
+    "govnoshevanie2:nether_roof_holes_v1": "Byte(1)",
+    "govnoshevanie2:nether_roof_terrain_v4": "Byte(1)"
+  },
+  "open_neighbor_coordinate": [
+    466,
+    -863
+  ],
+  "open_neighbor_non_air": [
+    {
+      "y": 121,
+      "block": "minecraft:netherrack"
+    },
+    {
+      "y": 183,
+      "block": "minecraft:netherrack"
+    }
+  ],
+  "base_deterministic_candidate": [
+    466,
+    -863
+  ],
+  "candidate_matches_open_neighbor": true,
+  "seed_sha256": "b12984f165ff901abc569347cf9d3a44132fbdc761daf034f5d06d0081007249"
+}

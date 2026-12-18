@@ -589,7 +589,9 @@ Lookup never loads target or intermediate chunks. This ordinary insulated full c
 has no block entity, display entity for its block model, or random tick.
 
 Physical traversal through a live shaft earns a player-specific roof trip, including
-fast flight. Server teleports clear movement history and cannot grant it. The trip
+fast flight. Access checks only the original Y123–127 bedrock passage; player buildings
+above that passage do not invalidate a legitimate crossing. Initial generation still
+clears the column through the build limit. Server teleports clear movement history and cannot grant it. The trip
 survives save/load and repeated native Nether portal returns. Successful portal
 callbacks validate the saved endpoint pair before the next safety check, including
 legacy trips with no new earned-access marker. Descending below the roof ends the

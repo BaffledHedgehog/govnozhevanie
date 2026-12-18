@@ -5,6 +5,8 @@
     "requested one deterministic Nether candidate chunk and its paired Overworld fixture chunk",
     "both fixture chunks reached server FULL availability",
     "candidate shaft fixture is traversable",
+    "a filled original bedrock passage remains invalid",
+    "buildings at Y183 and the build limit above an open roof passage do not revoke access",
     "roof portal fixture does not overlap existing blocks",
     "Overworld portal fixture does not overlap existing blocks",
     "paired portal frames canonicalize to native endpoints",
@@ -25,6 +27,7 @@
     "RoofModern is not rescued down after the return safety check",
     "RoofLegacy physically crosses the generated shaft",
     "legacy roof-start save has trip=1 and no new earned marker",
+    "reloaded legacy roof player still has only old access data",
     "RoofLegacy leaves the roof through the native portal resolves to minecraft:overworld",
     "RoofLegacy leaves the roof through the native portal completes the level transition",
     "RoofLegacy persists earned authorization through native outbound callback ordering",
@@ -39,6 +42,6 @@
     "direct roof teleport without the native paired route stays unauthorized"
   ],
   "ticks": 1,
-  "tested_mod_sha256": "419435e5fc561077b1559fbc71f3bf79481b350b7ff66dbd48e6ca4deb8d1a0f",
+  "tested_mod_sha256": "880533a733ff6e43652fad2093f0926e4e8a19cef0dccb9b7134b8847b99379e",
   "world_and_ledger_saved": true
 }
