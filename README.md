@@ -1121,3 +1121,8 @@ Saved zero numerical parts are omitted from compound descriptions; a wholly
 inactive effect is identified honestly. Zero-based native potion amplifiers are
 still shown as level I. Small positive values keep significant digits rather
 than rounding into zero.
+
+Passive artifact numbers use significant digits too: a real per-level increase
+such as 0.0042 to 0.004452 is no longer hidden behind the same 0.004 tooltip.
+The passive-artifact native fixture checks 6,400 displayed level transitions,
+anvil pickup, bag projection invalidation and the resulting player attribute.

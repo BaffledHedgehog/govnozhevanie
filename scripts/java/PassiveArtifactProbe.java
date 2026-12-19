@@ -70,6 +70,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 runGroup("crafting", this::crafting);
                 runGroup("upgrading", this::upgrading);
                 runGroup("upgrade_milestones", this::upgradeMilestones);
+                runGroup("upgrade_display_and_passives", this::upgradeDisplayAndPassives);
                 runGroup("bags", this::bags);
                 runGroup("passives", this::passives);
                 runGroup("native_effects", this::nativeEffects);
@@ -477,6 +478,63 @@ public final class PassiveArtifactProbe implements ModInitializer {
             for (int i = 0; i < 3; i++) { tag.putString("stat_" + i, ids[i]); tag.putDouble("base_" + i, values[i]); tag.putBoolean("relative_"+i,false); }
             root.put("gv2_passive_artifact", tag);
         }); ArtifactItems.refresh(stack); return stack;
+    }
+    String displayedMain(ItemStack artifact) {
+        return artifact.get(DataComponents.LORE).lines().stream()
+                .filter(row->row.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().equals("artifact.main"))
+                .map(row->((net.minecraft.network.chat.contents.TranslatableContents)row.getContents()).getArgs()[1].toString()).findFirst().orElseThrow();
+    }
+    void upgradeDisplayAndPassives() {
+        var storage=ArtifactBags.storage(player);
+        var saved=storage.items().stream().map(ItemStack::copy).toList();
+        ArtifactPassives.refresh(player,List.of(),false);
+        try {
+            storage.inventory.clearContent();
+            var base=controlled(new String[]{"movement_speed","protection","regeneration"},new double[]{.0042,.5,1});
+            double nativeBase=player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+            storage.inventory.setItem(0,base.copy());
+            var beforeView=ArtifactBags.contents(player);
+            ArtifactPassives.refresh(player,storage.items(),true);
+            double before=player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+            close(before,nativeBase+.0042,"small level-zero movement bonus really applies from bag storage");
+            var menu=anvil(base.copy(),ArtifactItems.create(ArtifactProgression.threshold(4,1)-4,8881));
+            require(ArtifactItems.level(menu.getSlot(2).getItem())==1,"native anvil reaches first level for small-stat fixture");
+            menu.clicked(2,0,ContainerInput.PICKUP,player);
+            var upgraded=menu.getCarried().copy();
+            require(ArtifactItems.level(upgraded)==1&&menu.getSlot(0).getItem().isEmpty()&&menu.getSlot(1).getItem().isEmpty(),"native anvil pickup preserves level and consumes inputs once");
+            double rawBefore=ArtifactItems.bonuses(base).get("movement_speed"),rawAfter=ArtifactItems.bonuses(upgraded).get("movement_speed");
+            String textBefore=displayedMain(base),textAfter=displayedMain(upgraded);
+            require(!textBefore.equals(textAfter),"small main-stat growth remains visible instead of rounding both levels to 0.004");
+            close(Double.parseDouble(textBefore),rawBefore,"level-zero tooltip reports small movement bonus");
+            require(Math.abs(Double.parseDouble(textAfter)-rawAfter)/rawAfter<.001,"level-one tooltip retains meaningful growth precision");
+            long revision=storage.revision;
+            storage.inventory.setItem(0,upgraded.copy());
+            var afterView=ArtifactBags.contents(player);
+            require(storage.revision>revision&&!beforeView.equals(afterView),"reinserting upgraded artifact invalidates the cached bag projection");
+            ArtifactPassives.refresh(player,storage.items(),true);
+            double after=player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+            close(after,nativeBase+rawAfter,"level-one movement bonus really applies after bag update");
+            require(after>before,"level-up changes the actual native attribute, not just lore");
+            var rows=new java.util.LinkedHashMap<String,Object>();rows.put("level_before",0);rows.put("level_after",1);rows.put("raw_before",rawBefore);rows.put("raw_after",rawAfter);
+            rows.put("display_before",textBefore);rows.put("display_after",textAfter);rows.put("native_before",before);rows.put("native_after",after);metrics.put("small_stat_upgrade",rows);
+            int visibleSteps=0;
+            for(double value:new double[]{.01,.1,1,6.2,100})for(long seed=0;seed<64;seed++){
+                var previous=ArtifactItems.create(value,seed);
+                for(int level=1;level<=20;level++){
+                    var next=ArtifactItems.merge(previous,ArtifactItems.create(ArtifactProgression.threshold(value,level)-ArtifactItems.value(previous),8123));
+                    if(ArtifactItems.level(next)!=level||displayedMain(previous).equals(displayedMain(next)))
+                        throw new AssertionError("Hidden main-stat growth: value="+value+", seed="+seed+", level="+level);
+                    visibleSteps++;
+                    previous=next;
+                }
+            }
+            require(visibleSteps==6400,"6400 positive main-stat upgrades remain visible across twenty levels");
+            metrics.put("visible_upgrade_steps",visibleSteps);
+            menu.setCarried(ItemStack.EMPTY);
+        } finally {
+            storage.inventory.clearContent();for(int i=0;i<saved.size();i++)storage.inventory.setItem(i,saved.get(i));
+            ArtifactPassives.refresh(player,List.of(),false);
+        }
     }
     void passives() {
         var artifact = controlled(); double initial = player.getAttributeValue(Attributes.MAX_HEALTH);

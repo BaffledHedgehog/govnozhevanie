@@ -199,8 +199,6 @@ public final class ArtifactItems {
         return tag.getBooleanOr("relative_"+index,legacy);
     }
     private static String number(double value) {
-        value = Math.min(Double.MAX_VALUE, value);
-        if (value >= 1_000_000 || value > 0 && value < .001) return String.format(Locale.ROOT, "%.3g", value);
-        return java.math.BigDecimal.valueOf(value).setScale(3, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+        return NexusRelicLore.n(Math.min(Double.MAX_VALUE,value));
     }
 }
