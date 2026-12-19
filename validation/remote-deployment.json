@@ -1,39 +1,40 @@
 {
-  "checked_at": "2026-12-19T04:08:39.747781+03:00",
-  "source_commit": "b16a2f0",
+  "checked_at": "2026-12-19T18:36:17.181527+03:00",
+  "source_commit": "612ade9",
   "status": "PASS",
   "host": "d12.joinserver.xyz:25916",
-  "sha256": "a49b1849f412ab9cb248fe3840abc4c6ac32c140e27015089ac62836ddeb5948",
-  "previous_jar_backup_sha256": "8d0cace2fb8e8f268b8f5d856fc7abe4f307b9480931b61a5740e7532e6ab82e",
+  "sha256": "2ab76163a8a47ace6cf675e27a4b63b766ade484d5a41c3d68a1421a0d916569",
+  "previous_jar_backup_sha256": "a49b1849f412ab9cb248fe3840abc4c6ac32c140e27015089ac62836ddeb5948",
   "installed_sha256_verified": true,
-  "clean_stop_and_world_ledger_save": false,
+  "clean_stop_and_world_ledger_save": true,
   "native_shutdown_save_completed": true,
   "forced_stop_used": false,
-  "save_evidence": "Previous running build hit LinkedBarrels CME; native crash shutdown completed world and Ledger saves before both verified replacements. Hosting panel observed offline. Fix included before starting new build.",
+  "save_evidence": "Native stop at18:30:10; Overworld, End, Nether and Nexus saves completed; Ledger queue drained at18:30:12; panel observed offline before replacement.",
   "full_offline_build": "PASS including generationRulesTest",
-  "startup_ready": "[04:06:52] [Server thread/INFO]: Done (1.092s)! For help, type \"help\"",
+  "startup_ready": "[18:32:11] [Server thread/INFO]: Done (1.343s)! For help, type \"help\"",
   "startup_errors": [],
-  "stable_seconds_after_ready_observed": 73.4,
   "resource_pack": {
-    "bytes": 5086843,
-    "sha1": "8b85e4ed40fc965788604d39ffb64d7c34c2fa51",
+    "bytes": 5095792,
+    "sha1": "fda80c370260db659c1f2acd1a1cd9f5deaf14cd",
     "http_status": 200,
     "download_hash_matches": true,
     "shader_files_match_jar": 49,
     "translations_match_jar": true,
-    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+8b85e4ed40fc965788604d39ffb64d7c34c2fa51.zip"
+    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+fda80c370260db659c1f2acd1a1cd9f5deaf14cd.zip"
   },
   "minecraft_status": {
     "version": "26.3",
     "protocol": 777,
-    "online": 1,
+    "online": 0,
     "max": 20
   },
   "local_validation": [
-    "validation/linked-barrel-refresh-summary.json",
-    "validation/content-edge-darkst-block-pull.json"
+    "validation/passive-artifacts.json",
+    "validation/content-edge-relic-lore.json",
+    "validation/nexus-relic-validation.json"
   ],
-  "incident": "validation/linked-barrel-refresh-crash.json",
   "remote_gameplay_verification": false,
-  "scope": "Darkst projectile block attraction plus bounded reentrant linked-barrel comparator refresh crash fix."
+  "scope": "Readable relic/enchantment lore; contextual utility triggers; respawn trigger removed; nonzero generation floors; artifact upgrade hint and visible stat growth; main growth averaging x5 at level20 and stronger additive substat rolls.",
+  "stable_seconds_since_initial_verification": 89.7,
+  "runtime_errors_after_startup": []
 }
