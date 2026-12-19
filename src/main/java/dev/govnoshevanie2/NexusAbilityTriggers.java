@@ -3,8 +3,6 @@ package dev.govnoshevanie2;
 import java.util.*;
 import net.fabricmc.fabric.api.event.player.*;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
@@ -22,10 +20,10 @@ public final class NexusAbilityTriggers {
     private static final Set<String> CARRIERS = new HashSet<>();
     private static final List<String> PERIODIC = List.of(("tick tick_inventory tick_held tick_equipped tick_day tick_night tick_rain tick_thunder tick_clear "
             +"tick_overworld tick_nether tick_end tick_water tick_underwater tick_lava tick_fire tick_ground tick_airborne tick_sprinting tick_sneaking "
-            +"tick_swimming tick_elytra tick_riptide tick_mounted tick_sleeping tick_climbing tick_powder_snow tick_full_health tick_low_health "
+            +"tick_swimming tick_elytra tick_riptide tick_mounted tick_sleeping tick_powder_snow tick_climbing tick_full_health tick_low_health "
             +"tick_moving tick_still tick_full_hunger tick_low_hunger").split(" "));
     static {
-        add("use_air use_block use_entity attack_entity mine_start block_break hit_entity kill_entity hurt shield_block death respawn login dimension_change jump land heal totem_save tick tick_inventory tick_held tick_equipped");
+        add("use_air use_block use_entity attack_entity mine_start block_break hit_entity kill_entity hurt shield_block death respawn dimension_change jump land heal totem_save tick tick_inventory tick_held tick_equipped");
         carriers("use_air use_block use_entity attack_entity mine_start block_break");
         for (String event : List.of("use_air", "use_block", "use_entity", "attack_entity", "mine_start", "block_break")) {
             add(event + "_sneaking " + event + "_sprinting");
@@ -38,6 +36,8 @@ public final class NexusAbilityTriggers {
             for (String kind : List.of("fire", "projectile", "explosion", "fall", "drowning", "freezing", "lightning", "magic", "melee", "player", "mob", "mace", "armor_bypass")) add(base + "_" + kind);
         for (String state : List.of("sprint", "sneak", "swim", "elytra", "riptide", "mount", "submerged", "burning", "sleep", "climb")) add(state + "_start " + state + "_stop");
         add("tick_day tick_night tick_rain tick_thunder tick_clear tick_overworld tick_nether tick_end tick_water tick_underwater tick_lava tick_fire tick_ground tick_airborne tick_sprinting tick_sneaking tick_swimming tick_elytra tick_riptide tick_mounted tick_sleeping tick_climbing tick_powder_snow tick_full_health tick_low_health tick_full_hunger tick_low_hunger tick_moving tick_still");
+        NAMES.remove("login");
+        CARRIERS.retainAll(NAMES);
     }
     private NexusAbilityTriggers() {}
     private static void add(String words) { NAMES.addAll(List.of(words.split(" "))); }
@@ -102,6 +102,7 @@ public final class NexusAbilityTriggers {
     }
 
     public static void initialize() {
+        NexusRespawnAbilities.initialize();
         UseItemCallback.EVENT.register((p, level, hand) -> {
             contextual("use_air", p, null, p.getEyePosition().add(p.getLookAngle().scale(5)), p.getItemInHand(hand));
             return InteractionResult.PASS;
@@ -129,8 +130,6 @@ public final class NexusAbilityTriggers {
             fire("death", victim, source.getEntity(), victim.position(), null);
             if (source.getEntity() instanceof LivingEntity killer) fire("kill_entity", killer, victim, victim.position(), null);
         });
-        ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> fire("respawn", player, null, player.position(), null));
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> fire("login", handler.player, null, handler.player.position(), null));
     }
     public static void fire(String event, LivingEntity actor, Entity target, Vec3 at, ItemStack item) {
         if (actor.level() instanceof ServerLevel && (!(actor instanceof Player p) || !p.isSpectator()))
@@ -167,7 +166,7 @@ public final class NexusAbilityTriggers {
 
     /** Called every 20 ticks by each living owner's native tick, only when abilities exist. */
     public static void timers(LivingEntity actor) {
-        for(var event:PERIODIC)if(periodicActive(actor,event))fire(event,actor,null,actor.position(),null);
+        for(var event:PERIODIC)if(NAMES.contains(event)&&periodicActive(actor,event))fire(event,actor,null,actor.position(),null);
     }
     /** Shared by timer dispatch and incoming-effect interception; conditions never drift. */
     public static boolean periodicActive(LivingEntity actor,String event){

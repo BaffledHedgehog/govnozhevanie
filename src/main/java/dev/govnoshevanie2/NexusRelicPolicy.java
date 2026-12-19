@@ -22,6 +22,13 @@ public final class NexusRelicPolicy {
     public static boolean smelting(Kind kind){return kind==Kind.SMELT_OUTPUT||kind==Kind.SMELT_EXPERIENCE||kind==Kind.SMELT_SPEED;}
     /** A defensive item proc on taking damage protects its bearer, not a random animal. */
     static NexusAbility ownerProtection(NexusAbility ability){
+        if(ability!=null){
+            String replacement=switch(ability.trigger()){
+                case "login"->"dimension_change";
+                default->ability.trigger();
+            };
+            if(!replacement.equals(ability.trigger()))ability=new NexusAbility(replacement,ability.conditions(),ability.effects(),ability.cooldownTicks());
+        }
         if(ability==null||!(ability.trigger().startsWith("hurt")||ability.trigger().equals("shield_block")))return ability;
         java.util.ArrayList<Effect> repaired=null;
         for(int i=0;i<ability.effects().size();i++){
@@ -47,13 +54,13 @@ public final class NexusRelicPolicy {
     public static boolean manual(String event){return event.startsWith("use_")||event.equals("release_use")
             ||event.equals("charge")||event.equals("bow_charge")||event.equals("crossbow_charge")||event.equals("trident_charge");}
     public static boolean allowsTrigger(ItemStack stack,String event){
-        if(event.equals("death"))return false;
+        if(Set.of("death","login").contains(event))return false;
         if(armor(stack)){
             if(event.startsWith("use_")||event.equals("tick_held")||event.startsWith("mine_start")||event.startsWith("block_break")
                     ||event.startsWith("projectile_")||event.startsWith("attack_entity")||event.startsWith("hit_entity"))return false;
         }
         if(weapon(stack)){
-            if(Set.of("smelt","craft","anvil","smithing","enchant","repair").contains(event))return false;
+            if(Set.of("smelt","craft").contains(event))return false;
             // Axes retain their actual block-mining role; ranged weapons, swords and spears do not.
             if(!stack.is(ItemTags.AXES)&&(event.startsWith("block_break")||event.startsWith("mine_start")))return false;
         }
@@ -64,6 +71,8 @@ public final class NexusRelicPolicy {
         if(event.equals("smelt"))return smelting(kind);
         if(smelting(kind))return false;
         if(stack.isEmpty())return true; // Mob-authored programs have a separate capability pool.
+        if(NexusContextualAbilities.EVENTS.contains(event))return NexusContextualAbilities.kinds(event,stack).contains(kind);
+        if(kind==Kind.CLEAR_FREEZE)return false;
         // A terrain-specific job needs an aimed interaction, not a simultaneous
         // rare environment state and a matching block several blocks underground.
         if(contextualBlock(kind)&&!blockInteraction(event))return false;
@@ -101,7 +110,7 @@ public final class NexusRelicPolicy {
     private static boolean blockInteraction(String event){return event.startsWith("use_")||event.startsWith("mine_start")
             ||event.startsWith("block_break")||Set.of("block_place","strip","till","flatten","brush","wax","scrape","unwax").contains(event);}
     static Conditions usableConditions(String event,Conditions conditions){
-        boolean contextual=event.startsWith("tick_")||event.startsWith("hurt_")||event.startsWith("hit_entity_")
+        boolean contextual=NexusContextualAbilities.EVENTS.contains(event)||event.startsWith("tick_")||event.startsWith("hurt_")||event.startsWith("hit_entity_")
                 ||event.endsWith("_sneaking")||event.endsWith("_sprinting")||event.endsWith("_start")||event.endsWith("_stop");
         if(contextual)return new Conditions(conditions.chance(),0,1,0,Flag.ANY);
         if(conditions.flag()!=Flag.ANY)return new Conditions(conditions.chance(),0,1,0,conditions.flag());

@@ -1,0 +1,166 @@
+package dev.govnoshevanie2;
+
+import com.google.gson.*;
+import com.mojang.serialization.JsonOps;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import eu.pb4.polymer.core.api.item.PolymerItemUtils;
+import java.nio.file.*;
+import java.util.*;
+import java.util.regex.*;
+import static dev.govnoshevanie2.NexusAbility.*;
+
+/** Localised transmitted tooltips, real published enchantments and production relic draws. */
+public final class NexusRelicLoreProbe implements ModInitializer {
+    private final List<String> checks=new ArrayList<>();
+    private final List<Object> examples=new ArrayList<>();
+    private Map<String,String> english,russian;
+    private int rendered,generated,enchants,longest;
+    private static final Set<String> REMOVED=Set.of("login");
+    public void onInitialize(){ServerLifecycleEvents.SERVER_STARTED.register(server->{String error="";
+        try{english=language("en_us");russian=language("ru_ru");run(server);}catch(Throwable failure){failure.printStackTrace();error=failure.toString();}
+        try{Files.writeString(Path.of(System.getProperty("gv2.edgeReport")),new GsonBuilder().setPrettyPrinting().create().toJson(Map.of(
+                "status",error.isEmpty()?"PASS":"FAIL","assertions",checks.size(),"checks",checks.stream().map(detail->{int colon=detail.indexOf(':');return colon<0?detail:detail.substring(0,colon);}).distinct().toList(),"error",error,"rendered_lines",rendered,"generated_relics",generated,"generated_enchantments",enchants,"longest_line",longest,"examples",examples))+"\n");}
+        catch(Exception failure){throw new RuntimeException(failure);}
+    });}
+    private void run(MinecraftServer server){
+        for(var event:REMOVED){check(!NexusAbilityTriggers.allNames().contains(event),"removed trigger absent: "+event);
+            check(!NexusAbilityTriggers.compatible(event,Items.DIAMOND_CHESTPLATE.getDefaultInstance())&&!NexusAbilityTriggers.compatible(event,Items.DIAMOND_PICKAXE.getDefaultInstance()),"removed trigger cannot activate: "+event);
+            var old=new NexusAbility(event,Conditions.ALWAYS,List.of(effect(Kind.HEAL,Identifier.withDefaultNamespace("stone"))),20);
+            var repaired=NexusRelicPolicy.ownerProtection(old);check(!REMOVED.contains(repaired.trigger())&&repaired.effects().equals(old.effects())&&repaired.cooldownTicks()==20,"legacy trigger upgrade retains effects: "+event);
+        }
+        contextual(server);
+        for(var kind:Kind.values()){
+            var stack=Items.STICK.getDefaultInstance();var ability=new NexusAbility("use_air",new Conditions(.375,.1,.9,2,Flag.SNEAKING),List.of(effect(kind,id(kind))),61);
+            var lines=NexusRelicLore.describe(stack,ability);validate(lines);check(lines.size()>=4,"full primitive description: "+kind);
+        }
+        for(var definition:NexusActiveActionCatalog.all()){
+            var action=new ActionSpec(Kind.ACTIVE_ACTION,definition.id(),new Parameters(6.03,83,12.5,3));
+            var rows=NexusActiveActionLore.describe(action);validate(rows);check(rows.size()>=3,"numeric compound description: "+definition.id());
+        }
+        var potion=effect(Kind.MOB_EFFECT,Identifier.withDefaultNamespace("resistance"));
+        var levelRows=NexusRelicLore.action(potion.action());check(render(levelRows.getFirst(),russian).contains("уровень 7"),"fractional stored potion power displays actual integer level seven");
+        var many=new ArrayList<Effect>();for(int i=1;i<=10;i++)many.add(new Effect(new PositionSpec(Position.SELF_FEET,0,0,0,15),new TargetSpec(Target.SELF,Filter.LIVING),new ActionSpec(Kind.HEAL,Identifier.withDefaultNamespace("stone"),new Parameters(i,100,3,1))));
+        var stack=Items.STICK.getDefaultInstance();stack.set(Content.NEXUS_ABILITY,new NexusAbility("tick_held",Conditions.ALWAYS,many,40));
+        NexusArtifacts.applyArtifact(stack,new NexusArtifacts.Stats(1,0,0,0,1));var copy=stack.copy();NexusArtifacts.refreshClientLore(stack,copy,server);
+        String text=plain(copy,russian);check(text.contains("Эффект 10:")&&text.contains("Восстанавливает 10 HP"),"all ten effects shown instead of first three");
+        var once=copy.get(DataComponents.LORE);NexusArtifacts.refreshClientLore(stack,copy,server);check(once.equals(copy.get(DataComponents.LORE)),"rebuilding transmitted lore is idempotent");
+        var samples=List.of(Items.STICK,Items.DIAMOND_SWORD,Items.DIAMOND_AXE,Items.DIAMOND_PICKAXE,Items.DIAMOND_CHESTPLATE,Items.DIAMOND_LEGGINGS,Items.BOW,Items.CROSSBOW,Items.TRIDENT,Items.SHIELD,Items.APPLE,Items.SHEARS,Items.SPYGLASS,Items.ENDER_PEARL,Items.BLAZE_ROD,Items.DIAMOND_HELMET);
+        for(int i=0;i<320;i++){
+            int depth=1+i%10;var relic=samples.get(i%samples.size()).getDefaultInstance();double unit=RandomSource.create(71891L*i+21).nextDouble();
+            NexusArtifacts.rollLoot(relic,server,depth,unit,0);
+            var ability=relic.get(Content.NEXUS_ABILITY);check(ability!=null&&!REMOVED.contains(ability.trigger()),"production relic trigger valid: depth="+depth+" sample="+i);
+            var client=relic.copy();NexusArtifacts.refreshClientLore(relic,client,server);validate(client.get(DataComponents.LORE).lines());
+            var previous=client.get(DataComponents.LORE);for(int repeat=0;repeat<3;repeat++)NexusArtifacts.refreshClientLore(relic,client,server);
+            check(previous.equals(client.get(DataComponents.LORE)),"production client lore never accumulates: "+i);
+            var ops=server.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+            var encoded=ItemStack.CODEC.encodeStart(ops,client).getOrThrow();check(ItemStack.isSameItemSameComponents(client,ItemStack.CODEC.parse(ops,encoded).getOrThrow()),"native item/lore save round trip: "+i);
+            generated++;if(examples.size()<6)examples.add(Map.of("depth",depth,"item",relic.getItem().toString(),"ru",client.get(DataComponents.LORE).lines().stream().map(line->render(line,russian)).toList()));
+        }
+        for(int profileIndex=0;profileIndex<8;profileIndex++){
+            var profile=NexusProfile.create(910000+profileIndex,879181L+profileIndex*7919L,910000+profileIndex,profileIndex);
+            var compiler=new NexusCompiler(server,profile);var ids=new ArrayList<String>();NexusEnchantmentGenerator.generate(compiler,profile,ids);compiler.sealEnchantments();
+            var definitions=compiler.definitionView();NexusArtifacts.registerDefinitions(server,definitions);
+            for(var d:definitions){var entry=d.getAsJsonObject();if(entry.get("registry").getAsString().equals("govnoshevanie2:enchantment_program"))NexusPrograms.install(server,Identifier.parse(entry.get("id").getAsString()),NexusPrograms.decode(entry.get("value")));}
+            var access=compiler.access();
+            for(var id:ids){
+                var holder=access.lookupOrThrow(Registries.ENCHANTMENT).get(Identifier.parse(id)).orElseThrow();
+                var book=Items.ENCHANTED_BOOK.getDefaultInstance();var levels=new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);levels.set(holder,Math.max(1,holder.value().getMaxLevel()));book.set(DataComponents.STORED_ENCHANTMENTS,levels.toImmutable());
+                NexusArtifacts.applyArtifact(book,new NexusArtifacts.Stats(1,0,0,0,1));
+                Map<PacketContext.ReadKey<?>,Object> contextValues=new IdentityHashMap<>();contextValues.put(PacketContext.SERVER_INSTANCE,server);contextValues.put(PacketContext.REGISTRY_ACCESS,access);
+                contextValues.put(PacketContext.CONNECTION,new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND));
+                PacketContext context=new PacketContext(){@SuppressWarnings("unchecked")public <T>T get(ReadKey<T> key){return (T)contextValues.get(key);}public <T>void set(Key<T> key,T value){contextValues.put(key,value);}};
+                var client=PolymerItemUtils.getPolymerItemStack(book,context,access);var lore=client.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines();validate(lore);
+                check(lore.stream().anyMatch(line->key(line).equals(NexusEnchantmentLore.PREFIX+"header")),"actual Polymer conversion adds enchantment descriptions: "+id);
+                check(lore.stream().noneMatch(line->key(line).equals(NexusEnchantmentLore.PREFIX+"unsupported")||key(line).equals(NexusEnchantmentLore.PREFIX+"program_unavailable")),"every fresh enchantment effect has a concrete description: "+id);
+                var ops=access.createSerializationContext(JsonOps.INSTANCE);ItemStack.CODEC.parse(ops,ItemStack.CODEC.encodeStart(ops,client).getOrThrow()).getOrThrow();enchants++;
+            }
+        }
+        check(enchants>=40,"bounded generation covers many native enchantment definitions");
+        JsonObject direct=JsonParser.parseString("{\"effects\":{\"minecraft:crossbow_charge_time\":{\"type\":\"minecraft:multiply\",\"factor\":0.75}}}").getAsJsonObject();
+        var rows=NexusEnchantmentLore.describe(direct,3,id->null);validate(rows);check(render(rows.getFirst(),russian).contains("×0.75"),"direct non-array enchantment components are described");
+        check(NexusRelicLore.n(.000000123).contains("1.23")&&!NexusRelicLore.n(.000000123).equals("0"),"tiny positive values remain visible");
+    }
+    private void contextual(MinecraftServer server){
+        for(var event:NexusContextualAbilities.EVENTS){
+            var carrier=(event.contains("riptide")?Items.TRIDENT:Items.DIAMOND_CHESTPLATE).getDefaultInstance();
+            check(NexusAbilityTriggers.compatible(event,carrier),"contextual trigger restored: "+event);
+            var seen=new HashSet<Kind>();
+            for(int i=0;i<128;i++){
+                var ability=NexusContextualAbilities.generate(event,carrier,RandomSource.create(i*7919L+17),i%10);
+                check(ability.trigger().equals(event)&&ability.conditions().equals(Conditions.ALWAYS),"no unrelated rare conditions: "+event+"/"+i);
+                for(var effect:ability.effects()){
+                    check(NexusContextualAbilities.kinds(event,carrier).contains(effect.action().kind())&&effect.target().mode()==Target.SELF
+                            &&effect.position().mode()==Position.SELF_FEET,"context-specific useful self benefit: "+event+"/"+i);
+                    seen.add(effect.action().kind());
+                }
+                if(i==0)validate(NexusRelicLore.describe(carrier,ability));
+            }
+            check(seen.containsAll(NexusContextualAbilities.kinds(event,carrier)),"all curated alternatives reachable: "+event);
+        }
+        var level=server.overworld();var spawn=level.getRespawnData().pos();level.getChunk(spawn.getX()>>4,spawn.getZ()>>4);
+        var player=ProbeActors.create(level,new com.mojang.authlib.GameProfile(UUID.randomUUID(),"GV2Context"));
+        player.setPos(spawn.getX()+.5,spawn.getY()+3,spawn.getZ()+.5);
+        try{
+            var relic=Items.DIAMOND_CHESTPLATE.getDefaultInstance();var self=new PositionSpec(Position.SELF_FEET,0,0,0,0);var target=new TargetSpec(Target.SELF,Filter.PLAYER);
+            var freeze=new NexusAbility("tick_powder_snow",Conditions.ALWAYS,List.of(new Effect(self,target,new ActionSpec(Kind.CLEAR_FREEZE,Identifier.withDefaultNamespace("stone"),new Parameters(1,1,0,1)))),20);
+            relic.set(Content.NEXUS_ABILITY,freeze);player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,relic);player.setTicksFrozen(130);player.isInPowderSnow=true;
+            NexusAbilityTriggers.timers(player);check(player.getTicksFrozen()==0,"powder snow timer really clears freezing before damage threshold");player.isInPowderSnow=false;
+            var respawn=new NexusAbility("respawn",Conditions.ALWAYS,List.of(new Effect(self,target,new ActionSpec(Kind.SHIELD,Identifier.withDefaultNamespace("stone"),new Parameters(0,200,0,1)))),20);
+            relic.set(Content.NEXUS_ABILITY,respawn);NexusRespawnAbilities.capture(player);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,ItemStack.EMPTY);
+            NexusRespawnAbilities.apply(player);check(!player.hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE),"canceled death does not activate snapshot");
+            NexusRespawnAbilities.confirm(player);
+            var output=net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING,level.registryAccess());player.saveWithoutId(output);
+            var saved=output.buildResult();
+            player.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,level.registryAccess(),saved));
+            NexusRespawnAbilities.apply(player);
+            check(player.hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE),"confirmed death snapshot protects without dropped item being present");
+            player.removeEffect(net.minecraft.world.effect.MobEffects.RESISTANCE);NexusRespawnAbilities.apply(player);
+            check(!player.hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE)&&player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty(),"snapshot consumed once without restoring or duplicating items");
+            var breaking=Items.DIAMOND_PICKAXE.getDefaultInstance();
+            breaking.set(Content.NEXUS_ABILITY,new NexusAbility("item_break",Conditions.ALWAYS,List.of(new Effect(self,target,new ActionSpec(Kind.SHIELD,Identifier.withDefaultNamespace("stone"),new Parameters(0,200,0,1)))),20));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,breaking);
+            breaking.hurtAndBreak(breaking.getMaxDamage(),player,net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+            check(breaking.isEmpty()&&player.hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE),"native tool break destroys item and really grants protection");
+            player.removeEffect(net.minecraft.world.effect.MobEffects.RESISTANCE);
+            for(var event:List.of("anvil","repair","smithing","enchant")){
+                var tool=Items.DIAMOND_PICKAXE.getDefaultInstance();
+                tool.set(Content.NEXUS_ABILITY,new NexusAbility(event,Conditions.ALWAYS,List.of(new Effect(self,target,new ActionSpec(Kind.XP,Identifier.withDefaultNamespace("stone"),new Parameters(7,1,0,1)))),20));
+                player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,tool);int before=player.totalExperience;
+                NexusAbilityTriggers.operation(event,player,Items.IRON_INGOT.getDefaultInstance());
+                check(player.totalExperience==before+7,"workstation event applies XP from held relic: "+event);
+                NexusAbilityTriggers.operation(event,player,tool);
+                check(player.totalExperience==before+7,"workstation gear/result callbacks share cooldown: "+event);
+            }
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+        }finally{player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,ItemStack.EMPTY);player.discard();}
+    }
+    private static Identifier id(Kind kind){return Identifier.withDefaultNamespace(switch(kind){case MOB_EFFECT,CLEAR_EFFECT->"resistance";case ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL->"attack_damage";case ENTITY->"zombie";case PROJECTILE->"arrow";case FILL_LIQUID->"water";case SOUND->"block.stone.break";default->"stone";});}
+    private static Effect effect(Kind kind,Identifier id){if(kind==Kind.ACTIVE_ACTION)id=NexusActiveActionCatalog.all().getFirst().id();
+        return new Effect(new PositionSpec(Position.LOCAL_OFFSET,.25,-1.5,2,16.5),new TargetSpec(kind.block()?Target.BLOCK:kind.point()?Target.POINT:Target.NEAREST,Filter.LIVING),new ActionSpec(kind,id,new Parameters(6.03,83,12.5,3)));}
+    private Map<String,String> language(String language)throws Exception{try(var input=getClass().getClassLoader().getResourceAsStream("assets/govnoshevanie2/lang/"+language+".json")){if(input==null)throw new AssertionError("missing language");var object=JsonParser.parseString(new String(input.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();var map=new HashMap<String,String>();object.entrySet().forEach(e->map.put(e.getKey(),e.getValue().getAsString()));return map;}}
+    private void validate(List<Component> rows){if(rows.size()>256)throw new AssertionError("native lore limit exceeded");for(var row:rows){for(var lang:List.of(english,russian)){String result=render(row,lang);if((key(row).startsWith(NexusRelicLore.PREFIX)||key(row).startsWith(NexusEnchantmentLore.PREFIX))&&result.contains("§")||result.contains("%s")||result.contains("%1$s"))throw new AssertionError("unexpanded lore "+result);longest=Math.max(longest,result.replaceAll("§[0-9A-FK-ORa-fk-or]","").length());}if(row.getStyle().isItalic())throw new AssertionError("italic lore");rendered++;}}
+    private String render(Component text,Map<String,String> lang){String result;
+        if(text.getContents()instanceof TranslatableContents tr){String k=tr.getKey();if(k.startsWith("item.govnoshevanie2.")&&!lang.containsKey(k))throw new AssertionError("missing translation "+k);
+            String pattern=lang.getOrDefault(k,net.minecraft.locale.Language.getInstance().getOrDefault(k));var args=tr.getArgs();var matcher=Pattern.compile("%%|%(?:(\\d+)\\$)?s").matcher(pattern);var out=new StringBuffer();int index=0;
+            while(matcher.find()){String replacement;if(matcher.group().equals("%%"))replacement="%";else{int i=matcher.group(1)==null?index++:Integer.parseInt(matcher.group(1))-1;if(i>=args.length)throw new AssertionError("missing arg "+k);replacement=args[i]instanceof Component c?render(c,lang):String.valueOf(args[i]);}matcher.appendReplacement(out,Matcher.quoteReplacement(replacement));}matcher.appendTail(out);result=out.toString();
+        }else{var plain=new StringBuilder();text.getContents().visit(piece->{plain.append(piece);return Optional.empty();});result=plain.toString();}
+        for(var sibling:text.getSiblings())result+=render(sibling,lang);return result;
+    }
+    private static String key(Component row){return row.getContents()instanceof TranslatableContents tr?tr.getKey():"";}
+    private String plain(ItemStack stack,Map<String,String> lang){return String.join("\n",stack.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines().stream().map(row->render(row,lang)).toList());}
+    private void check(boolean passed,String detail){if(!passed)throw new AssertionError(detail);checks.add(detail);}
+}

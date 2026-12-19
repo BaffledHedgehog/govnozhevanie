@@ -28,6 +28,7 @@ public final class NexusAbilityRuntime {
     }
     public static void fire(String event,LivingEntity actor,Entity target,Vec3 point,ItemStack active){fire(event,actor,target,point,active,0);}
     public static void fire(String event,LivingEntity actor,Entity target,Vec3 point,ItemStack active,double amount){
+        if(!NexusAbilityTriggers.allNames().contains(event))return;
         if(ACTIVE.get()||actor.isRemoved()||!(actor.level() instanceof ServerLevel level))return;
         if(active!=null&&!active.has(Content.NEXUS_ABILITY)&&NexusMobAbilities.abilities(actor).isEmpty())return;
         if(active==null&&!hasAbilities(actor))return;
@@ -53,6 +54,8 @@ public final class NexusAbilityRuntime {
         activate(event,actor,direct,point,stack,ability,amount,budget,now,false);
     }
     private static boolean activate(String event,LivingEntity actor,Entity direct,Vec3 point,ItemStack stack,NexusAbility ability,double amount,Budget budget,long now,boolean incoming){
+        var upgraded=NexusRelicPolicy.ownerProtection(ability);
+        if(upgraded!=ability){ability=upgraded;if(!stack.isEmpty())stack.set(Content.NEXUS_ABILITY,upgraded);}
         if(ability==null||!ability.trigger().equals(event)||budget.cooldowns.getOrDefault(ability,0L)>now)return false;
         if(!stack.isEmpty()&&!NexusAbilityTriggers.compatible(event,stack))return false;
         // An empty cleansing timer must not consume the next real protection proc.

@@ -27,6 +27,7 @@ public final class NexusItemAbilityGenerator {
     private static NexusAbility generate(String event,ItemStack stack,RandomSource r,double quality,Mob owner){
         boolean mob=owner!=null;
         if(!mob&&event.equals("smelt"))return smelting(r,quality);
+        if(!mob&&NexusContextualAbilities.EVENTS.contains(event))return NexusContextualAbilities.generate(event,stack,r,quality);
         double roll=r.nextDouble();int count=roll<.8?1:roll<.95?2:(int)Math.min(Integer.MAX_VALUE,2L+NexusRarity.count(r::nextDouble,.35));
         var effects=new ArrayList<Effect>();
         double budget=NexusArtifactQuality.utilityFromQuality(Math.max(0,quality));
@@ -157,77 +158,22 @@ public final class NexusItemAbilityGenerator {
         var ability=generate(stack,random,depth,quality);stack.set(Content.NEXUS_ABILITY,ability);
         refreshLore(stack);return ability;
     }
+    static boolean generatedLore(net.minecraft.network.chat.Component line){
+        if(!(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr))return false;
+        String key=tr.getKey();
+        return key.startsWith("item.govnoshevanie2.nexus_ability.") || key.startsWith(NexusRelicLore.PREFIX)
+                || key.startsWith("item.govnoshevanie2.nexus_active.") || ACTIVE_DESCRIPTION_KEYS.contains(key);
+    }
     public static void refreshLore(ItemStack stack){
         var ability=stack.get(Content.NEXUS_ABILITY);if(ability==null)return;
         var lore=new ArrayList<>(stack.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines());
-        // Active descriptions live outside nexus_ability. Remove every old generated
-        // row before rebuilding, including duplicates already stored on used relics.
-        // Rebuild per effect so distinct bonuses sharing a description stay visible.
-        lore.removeIf(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr
-                &&(tr.getKey().startsWith("item.govnoshevanie2.nexus_ability.")||ACTIVE_DESCRIPTION_KEYS.contains(tr.getKey())));
-        int capacity=Math.max(0,254-lore.size());
-        var lines=new ArrayList<net.minecraft.network.chat.Component>();
-        var conditions=ability.conditions();
-        if(ability.trigger().equals("smelt"))lines.add(Content.description("item.govnoshevanie2.nexus_ability.furnace_trigger"));
-        else lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_trigger",label("event",ability.trigger()),number(ability.cooldownTicks()/20.0),number(conditions.chance()*100)));
-        if(conditions.flag()!=Flag.ANY||conditions.minHealth()>0||conditions.maxHealth()<1)
-            lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_condition",label("flag",conditions.flag().name().toLowerCase(Locale.ROOT)),number(conditions.minHealth()*100),number(conditions.maxHealth()*100)));
-        if(conditions.minAmount()>0)lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_threshold",number(conditions.minAmount())));
-        int shown=0;
-        for(var effect:ability.effects()){
-            if(shown>=3||lines.size()+1>capacity-(shown+1<ability.effects().size()?1:0))break;
-            var action=effect.action();var params=action.parameters();
-            if(NexusStructureAbilities.structure(action.kind())){
-                lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_label",shortName(action)));
-                lines.add(Content.description("item.govnoshevanie2.nexus_ability.structure.tag","#"+action.registryId()));
-                if(action.kind()==Kind.APPROACH_STRUCTURE)lines.add(Content.description("item.govnoshevanie2.nexus_ability.structure.distance",number(params.power())));
-                shown++;continue;
-            }
-            if(NexusRelicPolicy.smelting(action.kind())){
-                lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_value",shortName(action),"+"+number(params.power()*100)+"%"));
-                shown++;continue;
-            }
-            if(action.kind()==Kind.ACTIVE_ACTION){
-                lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_value",shortName(action),number(params.power())));
-                if(lines.size()<capacity)lines.add(Content.description(NexusActiveActionCatalog.find(action.registryId()).descriptionKey()));
-                shown++;continue;
-            }
-            boolean timed=switch(action.kind()){case MOB_EFFECT,ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL,FIRE,FREEZE,SLOW_FALL,SHIELD,TOTEM,GLOW,BLIND,WEAKEN,SPEED,ABSORPTION,LOVE,RAIN,THUNDER->true;default->false;};
-            boolean plain=switch(action.kind()){case CLEAR_EFFECT,CLEAR_ALL_EFFECTS,EXTINGUISH,REMOVE_FIRE_RESISTANCE,STOP_MOTION,INVERT_MOTION,DISMOUNT,MOUNT,LEASH,UNLEASH,SHEAR,CROP_REPLANT,FERTILIZE,TRANSMUTE_BLOCK,BREAK_BLOCK,PLACE_BLOCK,GROW,HARVEST,DRAIN_LIQUID,FILL_LIQUID,WEBBREAK,THAW,FROSTPATH->true;default->false;};
-            boolean count=action.kind()==Kind.ENTITY||action.kind()==Kind.ITEM||action.kind()==Kind.FANGS||action.kind()==Kind.LIGHTNING||action.kind()==Kind.PARTICLES;
-            if(plain)lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_label",shortName(action)));
-            else if(timed){
-                boolean percent=action.kind()==Kind.ATTRIBUTE||action.kind()==Kind.ATTR_MULTIPLY_TOTAL||action.registryId().equals(Govnoshevanie2.id("artifact_bow_power"));
-                lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_effect",shortName(action),percent?"+"+number(params.power()*100)+"%":number(params.power()),number(params.duration()/20.0)));
-            }
-            else lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_value",shortName(action),count?Integer.toString(params.count()):number(params.power())));
-            if(!action.kind().block()&&!action.kind().point()){
-                var target=effect.target();
-                if(target.mode()==Target.SELF)lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_owner"));
-                else {
-                    lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_target",label("target",target.mode().name().toLowerCase(Locale.ROOT)),label("filter",target.filter().name().toLowerCase(Locale.ROOT))));
-                    if(java.util.Set.of(Target.NEAREST,Target.ALL,Target.FARTHEST,Target.RANDOM).contains(target.mode()))
-                        lines.add(Content.description("item.govnoshevanie2.nexus_ability.short_range",number(effect.position().range())));
-                }
-            }
-            shown++;
-        }
-        if(shown<ability.effects().size())lines.add(Content.description("item.govnoshevanie2.nexus_ability.more",ability.effects().size()-shown));
-        for(int i=0;i<Math.min(capacity,lines.size());i++)lore.add(lines.get(i));
-        var replacement=new ItemLore(lore);if(!replacement.equals(stack.get(DataComponents.LORE)))stack.set(DataComponents.LORE,replacement);
+        lore.removeIf(NexusItemAbilityGenerator::generatedLore);
+        var rows=NexusRelicLore.describe(stack,ability);
+        int room=Math.max(0,254-lore.size());
+        lore.addAll(rows.subList(0,Math.min(room,rows.size())));
+        var replacement=new ItemLore(lore);
+        if(!replacement.equals(stack.get(DataComponents.LORE)))stack.set(DataComponents.LORE,replacement);
     }
-    private static net.minecraft.network.chat.Component shortName(ActionSpec action){
-        var id=action.registryId();return switch(action.kind()){
-            case ACTIVE_ACTION->net.minecraft.network.chat.Component.translatable(NexusActiveActionCatalog.find(id).nameKey());
-            case MOB_EFFECT->BuiltInRegistries.MOB_EFFECT.get(id).map(h->h.value().getDisplayName()).orElseGet(()->label("effect","mob_effect"));
-            case CLEAR_EFFECT->net.minecraft.network.chat.Component.translatable("item.govnoshevanie2.nexus_ability.short_clear",BuiltInRegistries.MOB_EFFECT.get(id).map(h->h.value().getDisplayName()).orElseGet(()->label("effect","clear_effect")));
-            case ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL->BuiltInRegistries.ATTRIBUTE.get(id).<net.minecraft.network.chat.Component>map(h->net.minecraft.network.chat.Component.translatable(h.value().getDescriptionId())).orElseGet(()->label("effect","attribute"));
-            case ENTITY,PROJECTILE->BuiltInRegistries.ENTITY_TYPE.get(id).<net.minecraft.network.chat.Component>map(h->h.value().getDescription()).orElseGet(()->label("effect",action.kind().name().toLowerCase(Locale.ROOT)));
-            default->label("effect",action.kind().name().toLowerCase(Locale.ROOT));
-        };
-    }
-    private static net.minecraft.network.chat.Component label(String part,String name){return net.minecraft.network.chat.Component.translatable("item.govnoshevanie2.nexus_ability."+part+"."+name);}
-    private static String number(double value){return String.format(Locale.ROOT,"%.3g",value);}
     public static double attributeUtility(Identifier id,double amount){
         return Math.max(0,NexusAbilityMetrics.attribute(id,amount,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
     }

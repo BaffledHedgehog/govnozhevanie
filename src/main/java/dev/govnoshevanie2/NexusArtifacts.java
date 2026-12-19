@@ -22,7 +22,7 @@ public final class NexusArtifacts {
     private static final String MARKER="gv2_nexus_artifact", ACTION="gv2_nexus_item_action";
     private static final net.minecraft.nbt.CompoundTag RELIC_PATTERN=relicPattern();
     private static net.minecraft.nbt.CompoundTag relicPattern(){var tag=new net.minecraft.nbt.CompoundTag();tag.put(MARKER,new net.minecraft.nbt.CompoundTag());return tag;}
-    private static final Map<MinecraftServer,Map<Identifier,Definition>> DEFINITIONS=new IdentityHashMap<>();
+    private static final Map<MinecraftServer,Map<Identifier,Definition>> DEFINITIONS=Collections.synchronizedMap(new IdentityHashMap<>());
     private record Replacement(String prefix,net.minecraft.world.item.Item item) {}
     private static final Map<MinecraftServer,Map<Replacement,List<net.minecraft.core.Holder<Enchantment>>>> REPLACEMENTS=new IdentityHashMap<>();
     private record Definition(JsonObject value,NexusEnchantmentEffect program,int generation) {
@@ -66,7 +66,7 @@ public final class NexusArtifacts {
         return new Stats(benefits,visuals,0,Math.max(0,level),finite(utility*program.chance()));
     }
     public static void registerDefinitions(MinecraftServer server,JsonArray definitions){
-        DEFINITIONS.computeIfAbsent(server,s->new HashMap<>()).putAll(definitions(definitions));
+        DEFINITIONS.computeIfAbsent(server,s->new java.util.concurrent.ConcurrentHashMap<>()).putAll(definitions(definitions));
         REPLACEMENTS.remove(server);
     }
     private static Map<Identifier,Definition> definitions(JsonArray saved){
@@ -104,6 +104,7 @@ public final class NexusArtifacts {
         eu.pb4.polymer.core.api.item.PolymerItemUtils.IS_SERVER_ITEM_EVENT.register((stack,context)->isRelic(stack));
         eu.pb4.polymer.core.api.item.PolymerItemUtils.ITEM_MODIFICATION_EVENT.register((original,client,context)->{
             if(isArtifact(original)){
+                refreshClientLore(original,client,context==null?null:context.get(net.fabricmc.fabric.api.networking.v1.context.PacketContext.SERVER_INSTANCE));
                 client.remove(DataComponents.MAX_DAMAGE);client.remove(DataComponents.DAMAGE);
                 client.set(DataComponents.MAX_STACK_SIZE,64);
                 if(original.has(DataComponents.MAX_DAMAGE)){
@@ -115,6 +116,51 @@ public final class NexusArtifacts {
             }
             return client;
         });
+    }
+    /** Rebuild the transmitted copy too: saved relics need no reroll or inventory mutation. */
+    static void refreshClientLore(ItemStack original,ItemStack client,MinecraftServer server){
+        var lines=new ArrayList<>(client.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines());
+        lines.removeIf(line->{
+            if(NexusItemAbilityGenerator.generatedLore(line))return true;
+            return line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr
+                    &&(tr.getKey().startsWith(NexusEnchantmentLore.PREFIX)||tr.getKey().startsWith("item.govnoshevanie2.nexus_action."));
+        });
+        var generated=new ArrayList<Component>();
+        var ability=NexusRelicPolicy.ownerProtection(original.get(Content.NEXUS_ABILITY));
+        if(ability!=null)generated.addAll(NexusRelicLore.describe(original,ability));
+        if(server!=null){
+            var oldAction=original.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(ACTION);
+            if(!oldAction.isEmpty()){
+                var id=Identifier.tryParse(oldAction.getStringOr("program",""));
+                var program=id==null?null:NexusPrograms.get(server,id);
+                if(program!=null){
+                    generated.add(NexusRelicLore.row("legacy_trigger",Component.translatable(oldAction.getStringOr("trigger","use").equals("attack")
+                            ?"item.govnoshevanie2.nexus_action.attack":"item.govnoshevanie2.nexus_action.use")));
+                    var cooldown=original.get(DataComponents.USE_COOLDOWN);
+                    if(cooldown!=null)generated.add(NexusRelicLore.row("cooldown",NexusRelicLore.n(cooldown.seconds())));
+                    generated.addAll(NexusEnchantmentLore.program(program,1,actionScale(original)));
+                }
+            }
+            var cache=DEFINITIONS.get(server);
+            for(var component:List.of(DataComponents.ENCHANTMENTS,DataComponents.STORED_ENCHANTMENTS)){
+                var enchants=original.get(component);if(enchants==null)continue;
+                for(var entry:enchants.entrySet()){
+                    var holder=entry.getKey();var id=holder.unwrapKey().map(k->k.identifier()).orElse(null);
+                    if(!generated(id))continue;
+                    var definition=cache==null?null:cache.get(id);
+                    var value=definition==null?NexusJson.encode(Enchantment.DIRECT_CODEC,holder.value(),server.registryAccess()).getAsJsonObject():definition.value();
+                    if(component==DataComponents.STORED_ENCHANTMENTS)generated.add(Content.description(NexusEnchantmentLore.PREFIX+"stored"));
+                    else if(!holder.value().isSupportedItem(original))generated.add(Content.description(NexusEnchantmentLore.PREFIX+"unsupported_carrier"));
+                    generated.add(Content.description(NexusEnchantmentLore.PREFIX+"header",holder.value().description(),entry.getIntValue()));
+                    generated.addAll(NexusEnchantmentLore.describe(value,entry.getIntValue(),key->{var parsed=Identifier.tryParse(key);return parsed==null?null:NexusPrograms.get(server,parsed);}));
+                }
+            }
+        }
+        int room=Math.max(0,253-lines.size());
+        lines.addAll(generated.subList(0,Math.min(room,generated.size())));
+        if(generated.size()>room)lines.add(NexusRelicLore.row("overflow",generated.size()-room));
+        var replacement=new ItemLore(lines);
+        if(!replacement.equals(client.get(DataComponents.LORE)))client.set(DataComponents.LORE,replacement);
     }
     public static double storedQuality(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("quality",0);}
     public static double actionScale(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("action_scale",1);}
@@ -163,7 +209,7 @@ public final class NexusArtifacts {
         return appraisalInput(stack,server,overrideLevel,includeAbility,false).utility();
     }
     private static AppraisalInput appraisalInput(ItemStack stack,MinecraftServer server,int overrideLevel,boolean includeAbility,boolean practical){
-        double total=0,nativeOffense=0;var cache=DEFINITIONS.computeIfAbsent(server,s->new HashMap<>());
+        double total=0,nativeOffense=0;var cache=DEFINITIONS.computeIfAbsent(server,s->new java.util.concurrent.ConcurrentHashMap<>());
         for(var type:List.of(DataComponents.ENCHANTMENTS,DataComponents.STORED_ENCHANTMENTS)){
             var enchants=stack.get(type);if(enchants==null)continue;
             var nativeEffects=new ArrayList<NexusEnchantmentUtility.Leveled>();

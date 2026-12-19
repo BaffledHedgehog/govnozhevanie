@@ -1089,3 +1089,27 @@ non-colliding snow or plants over solid terrain no longer reject every column.
 
 See [Nexus worlds](docs/nexus-worlds.md) for storage, client synchronization and
 the isolated runtime/client validation scripts.
+
+## Relic descriptions and contextual abilities
+
+Relic tooltips describe every saved action: activation chance, cooldown, carrier,
+conditions, recipient, search range, point/offset, actual damage, effect level,
+duration and attribute operation. The 200 active combinations expose their
+delivery and payload numbers. Generated enchantments include their own effect
+descriptions, including stored-book applicability. Polymer rebuilds only the
+transmitted lore, so existing relics gain descriptions without rerolling; repeated
+updates replace previous generated rows instead of appending duplicates.
+
+Login is excluded from new trigger rolls. Rare utility triggers draw curated
+self-benefits: powder snow clears freezing, Riptide supplies air/protection or
+safe landing, sleep restores or grants waking buffs, broken/removed equipment
+grants temporary protection, and anvil/repair/smithing/enchanting grant XP or
+repair the damageable relic. These events cannot acquire unrelated attacks,
+random recipients or additional rare state requirements. Respawn remembers the
+programs of held/worn relics before confirmed death, persists them across a
+restart, and applies them once after respawn; it never restores the items.
+
+`scripts/check-content-edges.py relic-lore` checks production loot samples,
+all active descriptions, actual Polymer conversion of generated enchanted books,
+both languages, native freezing/XP execution, and persisted respawn snapshots.
+It does not replace a framebuffer/client readability check.

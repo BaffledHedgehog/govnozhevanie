@@ -5,6 +5,8 @@ import java.util.*;
 
 /** Estimates usefulness from serialized native enchantment effects at a requested level. */
 final class NexusEnchantmentUtility {
+    static double loreValue(JsonElement value,int level){return lbv(value,Math.max(1,level),0);}
+    static double loreChance(JsonElement value,int level){return chance(value,Math.max(1,level),0);}
     private static final int MAX_DEPTH=24;
     private NexusEnchantmentUtility() {}
 

@@ -190,6 +190,7 @@ final class NexusAbilityMetrics {
             case TOTEM->potion(Identifier.withDefaultNamespace("absorption"),power);
             case GLOW->.1;case BLIND->1;case WEAKEN->power+1;case SPEED->power+1;
             case FIRE->1;case FREEZE->p.duration()>140?.5:0;
+            case CLEAR_FREEZE->.5;
             case EXTINGUISH,CLEAR_ALL_EFFECTS,CLEAR_EFFECT->0;
             case REMOVE_FIRE_RESISTANCE->.5;
             case AIR->Math.min(300,power)/60;
