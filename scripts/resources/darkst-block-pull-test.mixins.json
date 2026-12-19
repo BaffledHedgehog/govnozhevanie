@@ -1,0 +1,1 @@
+{"required":true,"package":"dev.govnoshevanie2.pullprobe.mixin","compatibilityLevel":"JAVA_25","mixins":["BlockPullFailureMixin"],"injectors":{"defaultRequire":1}}

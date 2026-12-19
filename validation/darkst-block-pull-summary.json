@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "8d0cace2fb8e8f268b8f5d856fc7abe4f307b9480931b61a5740e7532e6ab82e",
+  "full_offline_build": "PASS including generationRulesTest",
+  "native_checks": 649,
+  "world_and_ledger_saved": true,
+  "mechanic": {
+    "step_cells_per_tick": 1,
+    "core_radius": 5,
+    "core_selection_chance": 1,
+    "influence_radius": 48,
+    "outer_per_cell_chance": "(5/distance)^6 * (48-distance)/43",
+    "destination": "air only",
+    "once_per_tick_across_overlapping_holes": true,
+    "loaded_chunks_only": true
+  },
+  "preservation": [
+    "full block state and block entity metadata",
+    "container stacks, counts and item components",
+    "source/destination failed-write rollback (barrel, single chest, shulker, hopper, linked barrel)",
+    "scheduled block ticks and natural ore provenance",
+    "neighbour supports and solid/plant/fluid destination contents"
+  ],
+  "safe_refusals": [
+    "unbreakable blocks and pure fluids",
+    "moving/extended pistons and multi-block halves",
+    "transfers invalidating native block support/shape",
+    "drill/circular-saw/cartographic-scanner position-indexed jobs"
+  ],
+  "sampling": {
+    "draws": 1000,
+    "selected_candidates": 1017337,
+    "ms_including_exact_probability_reference": 258.4327,
+    "radial_bands_match_exact_expected_counts": true,
+    "full_cube_cells_per_draw_avoided": 912673
+  },
+  "remote_deployed": false,
+  "limits": "Native server checks only; sampler timing is not a production TPS measurement."
+}

@@ -31,7 +31,7 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
-/** Skywars lens/disk and pull, without erosion or interactions with dropped items. */
+/** Skywars lens/disk, conservative block relocation and living-target pull. */
 public final class DarkstBlackHoles {
     private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE,
             Govnoshevanie2.id("darkst_black_hole"));
@@ -69,9 +69,11 @@ public final class DarkstBlackHoles {
     private static void tick(ServerLevel level) {
         var holes = HOLES.get(level);
         if (holes == null) return;
+        var movedBlocks = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
         for (var iterator = holes.iterator(); iterator.hasNext();) {
             Hole hole = iterator.next();
             if (!hole.tick()) iterator.remove();
+            else if (hole.collapse < 0) DarkstBlockPull.tick(level, hole.point, movedBlocks);
         }
         for (ServerPlayer viewer : level.players()) refresh(viewer, holes);
         for (var iterator = VIEWS.entrySet().iterator(); iterator.hasNext();) {

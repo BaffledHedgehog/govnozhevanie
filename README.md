@@ -655,6 +655,21 @@ stone-break grunt clips at native ambient intervals. Darkst cancels the native
 item-display half-turn inside each mesh, leaving rear tentacle offsets behind
 the face. Cube UVs match native Ghast vertices with upright faces. Black holes use
 ordinary mob-attack damage with armor, shields and the native hurt cooldown.
+Active Darkst black holes also pull breakable blocks one cardinal cell toward their
+current centre, into air only. Every eligible cell within the five-block damage
+radius is selected each tick; outside it the per-cell chance is
+`(5 / distance)^6 * (48 - distance) / 43`, reaching zero at 48 blocks. Geometric
+skips through immutable cube shells avoid a full 97-cube scan per projectile.
+One tick shares the moved-position set across all holes, so overlapping projectiles
+cannot repeatedly move the same block in that tick. Only already loaded chunks
+participate. The transaction preserves native block state, block-entity data,
+container contents, scheduled block ticks, ore provenance and existing piston link
+identities; failed writes restore the source. Future-world support checks refuse
+moves that would break the source or a neighbouring attachment. Multi-block halves,
+extended/moving pistons and machines with non-transferable position-indexed jobs
+(drills, circular saw, cartographic scanner) stay intact. Fluids and occupied
+destinations are never replaced. `validation/content-edge-darkst-block-pull.json`
+records native transfer/rollback, no-drop, radial-sampling and projectile checks.
 Each Hell Tower rod clears the loaded surface independently, including swept
 ribbon steps; a rising wave immediately lifts covered segments above the ground.
 Invermen use time-reversed recordings for all six Enderman sound events (17 clips).
