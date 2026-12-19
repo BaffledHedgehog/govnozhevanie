@@ -36,6 +36,7 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         catch(Exception failure){throw new RuntimeException(failure);}
     });}
     private void run(MinecraftServer server){
+        RelicDurabilityChecks.check(server,checks);
         artifactExplanations(server);
         for(var event:REMOVED){check(!NexusAbilityTriggers.allNames().contains(event),"removed trigger absent: "+event);
             check(!NexusAbilityTriggers.compatible(event,Items.DIAMOND_CHESTPLATE.getDefaultInstance())&&!NexusAbilityTriggers.compatible(event,Items.DIAMOND_PICKAXE.getDefaultInstance()),"removed trigger cannot activate: "+event);

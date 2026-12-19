@@ -1,18 +1,11 @@
 {
   "passed": true,
   "renderer": "sodium",
-  "tested_mod_sha256": "997b55bcc96aa4fa2463ee8db7e8b235ab87bdd1f6a97d4f3d01ecb1b43b5186",
+  "tested_mod_sha256": "1988a2aa8497b77bad588755e117f53fccae709da3d4698754573b37ab7a3f6b",
   "world_and_ledger_saved": true,
   "client": {
-    "error": "",
     "passed": true,
-    "captures": [
-      "passive-artifact-sodium-bag-upgrade.png",
-      "passive-artifact-sodium-anvil-preview.png",
-      "readable-tooltip_artifact-sodium.png",
-      "readable-tooltip_relic-sodium.png"
-    ],
-    "phase": "done",
+    "error": "",
     "checks": [
       "native inventory is bundle GUI host",
       "artifact bag projects native bundle carrier",
@@ -65,24 +58,35 @@
       "native client XP packet charges intended point price",
       "repeated native output click cannot duplicate artifact",
       "repeated output click charges no additional XP",
-      "vanilla client receives both relic stacks of 64",
-      "vanilla client relic stack limits permit ordinary bundle weight 1/64",
-      "damageable relic wire lore retains actual server durability",
-      "native client cursor/slot bundle insertions reconcile to two full relic bundles",
+      "vanilla client receives 64 material relics and one durable relic",
+      "vanilla client receives native durability with singleton equipment",
+      "native damage and max damage match authoritative wear",
+      "native damaged relic has a partial durability bar",
+      "durability is absent from custom relic lore",
+      "native clicks cannot merge matching durable relics",
+      "native bundles hold 64 materials or one durable relic",
       "native client consumes source relic stacks without ghost cursor",
       "native client computes exact full relic bundle weight 0",
-      "native bundle nested relic projection preserves item/count/wear lore 0",
+      "native bundle nested relic preserves item/count/native wear 0",
       "native client computes exact full relic bundle weight 1",
-      "native bundle nested relic projection preserves item/count/wear lore 1",
+      "native bundle nested relic preserves item/count/native wear 1",
       "native client cursor/slot bundle extraction empties both ordinary bundles",
       "native client extracts all 64 nondamageable relics unchanged",
-      "native client extracts all 64 damageable relics with unchanged durability lore",
+      "native client extracts singleton equipment with native wear",
       "real client decodes detailed tooltip tooltip_artifact",
       "real client decodes detailed tooltip tooltip_relic",
       "real client displays the relic trigger once, preserving native weapon attribute rows"
+    ],
+    "phase": "done",
+    "captures": [
+      "passive-artifact-sodium-bag-upgrade.png",
+      "passive-artifact-sodium-anvil-preview.png",
+      "readable-tooltip_artifact-sodium.png",
+      "readable-tooltip_relic-sodium.png"
     ]
   },
   "server": {
+    "upgraded_level": 8,
     "passed": true,
     "error": "",
     "checks": [
@@ -115,17 +119,16 @@
       "pickup preserves exact expected native artifact components and removes preview-only XP lore",
       "native anvil pickup charges intended XP points once",
       "ordinary bundle relic clicks remain in native inventory",
-      "native server accepted 64 relics into ordinary bundle 0",
+      "native server accepts correct material/equipment bundle capacity 0",
       "native nested relic row retains all original components/wear 0",
-      "native server accepted 64 relics into ordinary bundle 1",
+      "native server accepts correct material/equipment bundle capacity 1",
       "native nested relic row retains all original components/wear 1",
       "native relic insert consumes both source stacks",
-      "real client inserts conserve 128 relics across both bundles",
+      "real client inserts conserve 66 relics including unmerged equipment",
       "both native ordinary bundles are empty after extraction",
       "real native bundle extraction restores 64 nondamageable relics unchanged",
-      "real native bundle extraction restores 64 damageable relics with original wear",
-      "real client extracts conserve all 128 relics with empty cursor"
-    ],
-    "upgraded_level": 8
+      "native bundle extraction restores singleton equipment with wear",
+      "real client extracts conserve 66 relics with empty cursor"
+    ]
   }
 }

@@ -1145,3 +1145,13 @@ Only the transmitted copy is rebuilt, preserving sealed rolls and native anvil
 price hints. Relic descriptions put carrier conditions before the trigger and
 the recipient before the action. Compound enchantments announce their event
 once while retaining every child effect.
+
+Damageable relics use native singleton stacks and transmit their real
+`max_damage`/`damage` components; durability is not added to lore. Other relics
+retain stack size64. Legacy equipment piles remain readable in saved containers
+and bundles, with their previous bundle weight, but cannot be inserted into a new
+bundle as a pile. Login, menu opening and native inventory clicks unpack them
+into free main-inventory slots without drops or overwriting occupied slots.
+Any remainder stays in its source until space is available. Compatibility for
+old counts is limited to saved-data validation, bundle weight and the temporary
+client projection of an unsplit legacy pile; runtime equipment stack limits stay1.

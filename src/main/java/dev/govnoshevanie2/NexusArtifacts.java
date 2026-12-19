@@ -96,6 +96,24 @@ public final class NexusArtifacts {
     public static void clear(MinecraftServer server){DEFINITIONS.remove(server);REPLACEMENTS.remove(server);}
     /** Also accepts immutable native templates; stack-limit/weight queries allocate nothing. */
     public static boolean isRelic(net.minecraft.world.item.ItemInstance stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).matchedBy(RELIC_PATTERN);}
+    /** Old releases permitted these piles; new equipment never merges into one. */
+    public static boolean legacyOverstack(net.minecraft.world.item.ItemInstance stack){
+        return stack.count()>1&&stack.count()<=64&&stack.get(DataComponents.MAX_DAMAGE)!=null&&isRelic(stack);
+    }
+    /** Unpack only into free main-inventory slots; leave any excess safely in its source. */
+    public static void unpackLegacyPlayerStacks(ServerPlayer player,ItemStack cursor){
+        if(player.isSpectator())return;
+        var inventory=player.getInventory();
+        for(int i=0;i<inventory.getContainerSize();i++)unpackLegacy(inventory.getItem(i),inventory);
+        unpackLegacy(cursor,inventory);
+    }
+    private static void unpackLegacy(ItemStack source,net.minecraft.world.entity.player.Inventory inventory){
+        if(!legacyOverstack(source))return;
+        for(int i=0;i<net.minecraft.world.entity.player.Inventory.INVENTORY_SIZE&&source.getCount()>1;i++){
+            if(!inventory.getItem(i).isEmpty())continue;
+            inventory.setItem(i,source.copyWithCount(1));source.shrink(1);
+        }
+    }
     public static boolean isArtifact(ItemStack stack){return !stack.isEmpty()&&isRelic(stack);}
     public static void initialize(){
         eu.pb4.polymer.core.api.item.PolymerItemUtils.CONTEXT_ITEM_CHECK.register((stack,context)->isRelic(stack));
@@ -106,13 +124,18 @@ public final class NexusArtifacts {
             if(original.is(Content.NEXUS_ARTIFACT))NexusArtifactItem.refreshClientLore(original,client);
             if(isArtifact(original)){
                 refreshClientLore(original,client,context==null?null:context.get(net.fabricmc.fabric.api.networking.v1.context.PacketContext.SERVER_INSTANCE));
-                client.remove(DataComponents.MAX_DAMAGE);client.remove(DataComponents.DAMAGE);
-                client.set(DataComponents.MAX_STACK_SIZE,64);
-                if(original.has(DataComponents.MAX_DAMAGE)){
-                    var lines=new ArrayList<>(client.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines());
-                    lines.removeIf(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().equals("item.govnoshevanie2.relic.durability"));
-                    lines.add(Content.description("item.govnoshevanie2.relic.durability",Math.max(0,original.getMaxDamage()-original.getDamageValue()),original.getMaxDamage()));
-                    client.set(DataComponents.LORE,new ItemLore(lines));
+                if(legacyOverstack(original)){
+                    // A stored old pile must remain legal to unmodified clients until
+                    // free inventory slots permit unpacking. Never invent durability lore.
+                    client.remove(DataComponents.MAX_DAMAGE);client.remove(DataComponents.DAMAGE);
+                    client.set(DataComponents.MAX_STACK_SIZE,64);
+                }else if(original.has(DataComponents.MAX_DAMAGE)){
+                    client.set(DataComponents.MAX_STACK_SIZE,1);
+                    client.set(DataComponents.MAX_DAMAGE,original.getMaxDamage());
+                    client.set(DataComponents.DAMAGE,original.getDamageValue());
+                }else{
+                    client.remove(DataComponents.MAX_DAMAGE);client.remove(DataComponents.DAMAGE);
+                    client.set(DataComponents.MAX_STACK_SIZE,64);
                 }
             }
             return client;
@@ -163,13 +186,18 @@ public final class NexusArtifacts {
     private static boolean generatedClientLore(Component line) {
         if(NexusItemAbilityGenerator.generatedLore(line))return true;
         if(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr
-                &&(tr.getKey().startsWith(NexusEnchantmentLore.PREFIX)||tr.getKey().startsWith("item.govnoshevanie2.nexus_action.")))return true;
+                &&(tr.getKey().startsWith(NexusEnchantmentLore.PREFIX)||tr.getKey().startsWith("item.govnoshevanie2.nexus_action.")
+                ||tr.getKey().equals("item.govnoshevanie2.relic.durability")))return true;
         return line.getSiblings().stream().anyMatch(NexusArtifacts::generatedClientLore);
     }
     public static double storedQuality(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("quality",0);}
     public static double actionScale(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("action_scale",1);}
     public static void refreshMarked(ItemStack stack){if(isArtifact(stack))writeQuality(stack,storedQuality(stack));}
-    public static void refreshPlayerInventory(ServerPlayer player){if(!player.isSpectator())for(int i=0;i<player.getInventory().getContainerSize();i++)refreshLegacy(player.getInventory().getItem(i),player.level().getServer());}
+    public static void refreshPlayerInventory(ServerPlayer player){
+        if(player.isSpectator())return;
+        for(int i=0;i<player.getInventory().getContainerSize();i++)refreshLegacy(player.getInventory().getItem(i),player.level().getServer());
+        unpackLegacyPlayerStacks(player,ItemStack.EMPTY);
+    }
     public static void refreshLegacy(ItemStack stack){refreshLegacy(stack,null);}
     public static void refreshLegacy(ItemStack stack,MinecraftServer server){
         if(stack.isEmpty())return;
@@ -330,8 +358,7 @@ public final class NexusArtifacts {
         NexusItemAbilityGenerator.refreshLore(stack);
         quality=finite(quality);final double value=quality;
         CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{var m=t.getCompoundOrEmpty(MARKER).copy();m.putInt("version",2);m.putDouble("quality",value);t.put(MARKER,m);});
-        // Native codecs forbid MAX_DAMAGE alongside a raw limit above one.
-        // The ItemInstance hook supplies the effective limit for both stacks and templates.
+        // Native durability requires equipment to have a singleton stack limit.
         stack.set(DataComponents.MAX_STACK_SIZE,stack.has(DataComponents.MAX_DAMAGE)?1:64);
         var lore=new ArrayList<>(stack.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines());
         lore.removeIf(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&(tr.getKey().equals("item.govnoshevanie2.nexus_artifact.mark")||tr.getKey().equals("item.govnoshevanie2.nexus_artifact.quality")));

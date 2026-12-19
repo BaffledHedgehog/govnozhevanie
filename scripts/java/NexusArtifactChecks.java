@@ -47,7 +47,8 @@ final class NexusArtifactChecks {
             require(rolledLevel>=1,"loot produced a nonpositive enchantment level");
             if(rolledLevel<=holder.value().getMaxLevel())withinMaximum++;
             double q=NexusArtifacts.storedQuality(drop);
-            require(Double.isFinite(q)&&q>=0&&drop.getCount()==1&&drop.getMaxStackSize()==64,"invalid rolled artifact");
+            require(Double.isFinite(q)&&q>=0&&drop.getCount()==1
+                    &&drop.getMaxStackSize()==(drop.has(DataComponents.MAX_DAMAGE)?1:64),"invalid rolled artifact");
             if(low<0)low=q;high=q;
             var before=drop.get(DataComponents.ENCHANTMENTS);NexusArtifacts.refreshLegacy(drop,server);
             require(Math.abs(q-NexusArtifacts.storedQuality(drop))<1e-8&&before.equals(drop.get(DataComponents.ENCHANTMENTS)),"refresh changed quality/effects");
@@ -112,64 +113,7 @@ final class NexusArtifactChecks {
         checks.add("v2 item IDs/effects retained; v3 catalogue appended once; unopened loot/providers redirected and restart migration idempotent");
     }
     private static void relicStacking(MinecraftServer server,List<String> checks){
-        var level=server.overworld();
-        var ops=level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
-        for(var type:List.of(Items.OAK_LOG,Items.ENCHANTED_BOOK,Items.POTION,Items.DIAMOND_SWORD,Items.DIAMOND_CHESTPLATE,Items.ELYTRA)){
-            var stack=type.getDefaultInstance();
-            if(stack.has(DataComponents.MAX_DAMAGE))stack.setDamageValue(13);
-            NexusArtifacts.applyArtifact(stack,new NexusArtifacts.Stats(0,0,0,0,3));
-            stack.setCount(64);var lore=stack.get(DataComponents.LORE);
-            int damage=stack.getDamageValue(),maximum=stack.getMaxDamage();
-            var quality=NexusArtifacts.storedQuality(stack);
-            NexusArtifacts.refreshMarked(stack);NexusArtifacts.refreshLegacy(stack);
-            require(stack.getCount()==64&&stack.getMaxStackSize()==64&&stack.isStackable(),"relic refresh preserves full stack: "+type);
-            require(NexusArtifacts.storedQuality(stack)==quality&&stack.getDamageValue()==damage&&stack.getMaxDamage()==maximum,"relic refresh preserves quality/durability: "+type);
-            require(stack.get(DataComponents.LORE).equals(lore),"repeated relic refresh duplicates lore: "+type);
-            require(!stack.has(DataComponents.MAX_DAMAGE)||stack.get(DataComponents.MAX_STACK_SIZE)==1,"damageable server relic keeps valid raw components: "+type);
-            var restored=net.minecraft.world.item.ItemStack.CODEC.parse(ops,net.minecraft.world.item.ItemStack.CODEC.encodeStart(ops,stack).getOrThrow()).getOrThrow();
-            require(restored.getCount()==64&&net.minecraft.world.item.ItemStack.isSameItemSameComponents(stack,restored),"full relic stack survives native save codec: "+type);
-            var template=net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(stack);
-            require(template.getMaxStackSize()==64&&template.create().getCount()==64,"native relic template retains effective stack limit: "+type);
-            var mutable=net.minecraft.world.item.component.BundleContents.EMPTY.asMutable();var source=stack.copy();
-            require(mutable.tryInsert(source)==64&&source.isEmpty(),"ordinary native bundle accepts 64 relics: "+type);
-            var contents=mutable.toImmutable();require(contents.weight().getOrThrow().equals(org.apache.commons.lang3.math.Fraction.ONE),"64 relics have native bundle weight one: "+type);
-            var extra=stack.copyWithCount(1);require(mutable.tryInsert(extra)==0&&extra.getCount()==1,"ordinary native bundle rejects relic 65: "+type);
-            var extracted=mutable.removeOne();require(extracted.getCount()==64&&extracted.getDamageValue()==damage&&mutable.toImmutable().isEmpty(),"native bundle extraction preserves full relic row and wear: "+type);
-            var wire=eu.pb4.polymer.core.api.item.PolymerItemUtils.getPolymerItemStack(stack,net.fabricmc.fabric.api.networking.v1.context.PacketContext.get(),level.registryAccess());
-            require(wire.get(DataComponents.MAX_STACK_SIZE)==64&&!wire.has(DataComponents.MAX_DAMAGE)&&!wire.has(DataComponents.DAMAGE),"vanilla client relic projection has valid stack64 components: "+type);
-            var reversed=eu.pb4.polymer.core.api.item.PolymerItemUtils.getRealItemStack(wire,level.registryAccess());
-            require(reversed.getCount()==64&&net.minecraft.world.item.ItemStack.isSameItemSameComponents(stack,reversed),"client projection reverses full relic stack and native durability: "+type);
-            require(stack.getDamageValue()==damage&&stack.getMaxDamage()==maximum&&stack.get(DataComponents.LORE).equals(lore),"client relic projection never mutates authoritative wear/lore: "+type);
-            if(maximum>0){
-                long durabilityLines=wire.get(DataComponents.LORE).lines().stream().filter(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().equals("item.govnoshevanie2.relic.durability")).count();
-                require(durabilityLines==1,"native durability appears exactly once in projected relic lore: "+type);
-            }
-            var bag=Items.BUNDLE.getDefaultInstance();bag.set(DataComponents.BUNDLE_CONTENTS,contents);
-            require(eu.pb4.polymer.core.api.item.PolymerItemUtils.isServerItem(template,net.fabricmc.fabric.api.networking.v1.context.PacketContext.get()),"nested relic template signals Polymer recursive container transformation: "+type);
-            require(eu.pb4.polymer.core.api.item.PolymerItemUtils.isServerItem(bag,net.fabricmc.fabric.api.networking.v1.context.PacketContext.get()),"ordinary relic bundle signals Polymer recursive transformation: "+type);
-            // Polymer transforms nested templates lazily in STREAM_CODEC.encode,
-            // not when the outer stack's direct projection getter returns.
-            var bagWire=relicWireRoundtrip(level,bag);
-            var nested=bagWire.get(DataComponents.BUNDLE_CONTENTS).items().getFirst().create();
-            require(nested.getCount()==64&&nested.get(DataComponents.MAX_STACK_SIZE)==64&&!nested.has(DataComponents.MAX_DAMAGE)&&!nested.has(DataComponents.DAMAGE),"ordinary bundle wire projects nested relic limit and wear safely: "+type);
-            var nestedRestored=eu.pb4.polymer.core.api.item.PolymerItemUtils.getRealItemStack(nested,level.registryAccess());
-            require(nestedRestored.getCount()==64&&net.minecraft.world.item.ItemStack.isSameItemSameComponents(stack,nestedRestored),"actual ordinary bundle wire reverses native relic wear/components: "+type);
-        }
-        var actor=ProbeActors.create(level,new com.mojang.authlib.GameProfile(java.util.UUID.fromString("d6ae1d70-1327-4eef-8fb1-3a5fbadbe064"),"GV2RelicStack"));
-        var held=Items.OAK_LOG.getDefaultInstance();NexusArtifacts.applyArtifact(held,new NexusArtifacts.Stats(0,0,0,0,0));held.setCount(64);
-        actor.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,held);
-        for(int i=0;i<3;i++)net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(actor,level,net.minecraft.world.InteractionHand.MAIN_HAND);
-        require(held.getCount()==64&&held.getMaxStackSize()==64&&NexusArtifacts.isArtifact(held),"actual repeated right-click callback keeps all 64 relics");
-        require(held.get(DataComponents.LORE).lines().stream().filter(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().equals("item.govnoshevanie2.nexus_artifact.quality")).count()==1,"repeated right-click refresh leaves exactly one quality line");
-        actor.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);
-        relicEquipmentTransfers(level,actor,checks);
-        var sword=Items.DIAMOND_SWORD.getDefaultInstance();NexusArtifacts.applyArtifact(sword,new NexusArtifacts.Stats(0,0,0,0,0));sword.setCount(64);
-        sword.hurtAndBreak(7,level,null,ignored->{});
-        require(sword.getCount()==64&&sword.getDamageValue()==7,"stackable relic weapons still consume native durability");
-        var broken=new int[1];sword.hurtAndBreak(sword.getMaxDamage(),level,null,ignored->broken[0]++);
-        require(sword.getCount()==63&&sword.getDamageValue()==0&&broken[0]==1,"breaking stacked relic uses one weapon and leaves fresh unused copies");
-        require(Items.DIAMOND_SWORD.getDefaultInstance().getMaxStackSize()==1,"ordinary weapons retain native singleton limit");
-        checks.add("relic stack64: logs/books/potions/tools/armor/elytra preserve count, quality, damage, native save/templates/bundle weight and reversible client projection; stacked weapons wear and break one at a time");
+        RelicDurabilityChecks.check(server,checks);
     }
     private static net.minecraft.world.item.ItemStack relicWireRoundtrip(net.minecraft.server.level.ServerLevel level,net.minecraft.world.item.ItemStack original){
         var connection=new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);

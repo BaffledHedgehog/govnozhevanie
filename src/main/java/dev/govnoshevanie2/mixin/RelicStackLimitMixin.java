@@ -7,11 +7,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Retain codec-valid native durability while giving relic stacks/templates bundle weight 1/64. */
+/** Non-damageable relics keep their stack/bundle limit; equipment uses native singletons. */
 @Mixin(ItemInstance.class)
 public interface RelicStackLimitMixin {
     @Inject(method="getMaxStackSize",at=@At("HEAD"),cancellable=true)
     private void gv2$relicLimit(CallbackInfoReturnable<Integer> callback){
-        if(NexusArtifacts.isRelic((ItemInstance)(Object)this))callback.setReturnValue(64);
+        var item=(ItemInstance)(Object)this;
+        if(NexusArtifacts.isRelic(item)&&item.get(net.minecraft.core.component.DataComponents.MAX_DAMAGE)==null)callback.setReturnValue(64);
     }
 }

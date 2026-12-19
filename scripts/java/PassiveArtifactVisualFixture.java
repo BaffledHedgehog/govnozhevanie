@@ -114,31 +114,32 @@ public final class PassiveArtifactVisualFixture implements ModInitializer {
                     menu.setCarried(ItemStack.EMPTY);player.closeContainer();player.getInventory().clearContent();
                     player.getInventory().setItem(0,new ItemStack(Items.BUNDLE));player.getInventory().setItem(1,new ItemStack(Items.BUNDLE));
                     relicLogExpected=new ItemStack(Items.OAK_LOG,64);NexusArtifacts.applyArtifact(relicLogExpected,new NexusArtifacts.Stats(0,0,0,0,0));
-                    relicWeaponExpected=new ItemStack(Items.DIAMOND_SWORD,64);relicWeaponExpected.setDamageValue(37);NexusArtifacts.applyArtifact(relicWeaponExpected,new NexusArtifacts.Stats(0,0,0,0,0));
+                    relicWeaponExpected=new ItemStack(Items.DIAMOND_SWORD);relicWeaponExpected.setDamageValue(781);NexusArtifacts.applyArtifact(relicWeaponExpected,new NexusArtifacts.Stats(0,0,0,0,0));
                     player.getInventory().setItem(9,relicLogExpected.copy());player.getInventory().setItem(10,relicWeaponExpected.copy());
+                    player.getInventory().setItem(11,relicWeaponExpected.copy());
                     player.inventoryMenu.broadcastFullState();phase("relic_insert");stage=11;
                 }}
                 case 11 -> {if(command("relic_insert_done")){
                     require(player.containerMenu instanceof net.minecraft.world.inventory.InventoryMenu,"ordinary bundle relic clicks remain in native inventory");
                     for(int i=0;i<2;i++){
                         var bag=player.getInventory().getItem(i);var contents=bag.get(DataComponents.BUNDLE_CONTENTS);
-                        require(bag.is(Items.BUNDLE)&&contents!=null&&contents.itemCopies().mapToInt(ItemStack::getCount).sum()==64,"native server accepted 64 relics into ordinary bundle "+i);
+                        require(bag.is(Items.BUNDLE)&&contents!=null&&contents.itemCopies().mapToInt(ItemStack::getCount).sum()==(i==0?64:1),"native server accepts correct material/equipment bundle capacity "+i);
                         var nested=contents.items().getFirst().create();var expected=i==0?relicLogExpected:relicWeaponExpected;
-                        require(nested.getCount()==64&&ItemStack.isSameItemSameComponents(nested,expected),"native nested relic row retains all original components/wear "+i);
+                        require(nested.getCount()==expected.getCount()&&ItemStack.isSameItemSameComponents(nested,expected),"native nested relic row retains all original components/wear "+i);
                     }
                     require(player.getInventory().getItem(9).isEmpty()&&player.getInventory().getItem(10).isEmpty(),"native relic insert consumes both source stacks");
-                    require(relicTotal()==128&&player.containerMenu.getCarried().isEmpty(),"real client inserts conserve 128 relics across both bundles");
+                    require(relicTotal()==66&&player.getInventory().getItem(11).getCount()==1&&player.containerMenu.getCarried().isEmpty(),"real client inserts conserve 66 relics including unmerged equipment");
                     phase("relic_retrieve");stage=12;
                 }}
                 case 12 -> {if(command("relic_retrieve_done")){
                     require(player.getInventory().getItem(0).get(DataComponents.BUNDLE_CONTENTS).isEmpty()&&player.getInventory().getItem(1).get(DataComponents.BUNDLE_CONTENTS).isEmpty(),"both native ordinary bundles are empty after extraction");
                     var log=player.getInventory().getItem(9);var weapon=player.getInventory().getItem(10);
                     require(log.getCount()==64&&ItemStack.isSameItemSameComponents(log,relicLogExpected),"real native bundle extraction restores 64 nondamageable relics unchanged");
-                    require(weapon.getCount()==64&&ItemStack.isSameItemSameComponents(weapon,relicWeaponExpected)&&weapon.getDamageValue()==37,"real native bundle extraction restores 64 damageable relics with original wear");
-                    require(relicTotal()==128&&player.containerMenu.getCarried().isEmpty(),"real client extracts conserve all 128 relics with empty cursor");
+                    require(weapon.getCount()==1&&ItemStack.isSameItemSameComponents(weapon,relicWeaponExpected)&&weapon.getDamageValue()==781,"native bundle extraction restores singleton equipment with wear");
+                    require(relicTotal()==66&&player.containerMenu.getCarried().isEmpty(),"real client extracts conserve 66 relics with empty cursor");
                     player.getInventory().clearContent();
                     player.getInventory().setItem(9,ArtifactItems.create(6.2,89191));
-                    var relic=new ItemStack(Items.DIAMOND_SWORD);relic.setDamageValue(37);
+                    var relic=new ItemStack(Items.DIAMOND_SWORD);relic.setDamageValue(781);
                     relic.set(Content.NEXUS_ABILITY,new NexusAbility("hurt_projectile",NexusAbility.Conditions.ALWAYS,
                             List.of(new NexusAbility.Effect(new NexusAbility.PositionSpec(NexusAbility.Position.SELF_FEET,0,0,0,0),
                                     new NexusAbility.TargetSpec(NexusAbility.Target.SELF,NexusAbility.Filter.PLAYER),

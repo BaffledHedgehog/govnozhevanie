@@ -93,20 +93,22 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
                 if(step==0){
                     if(!(client.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen)){client.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player));ticks=0;return;}
                     relicLogWire=menu.getSlot(9).getItem().copy();relicWeaponWire=menu.getSlot(10).getItem().copy();
-                    require(relicLogWire.is(Items.OAK_LOG)&&relicWeaponWire.is(Items.DIAMOND_SWORD)&&relicLogWire.getCount()==64&&relicWeaponWire.getCount()==64,"vanilla client receives both relic stacks of 64");
-                    require(relicLogWire.getMaxStackSize()==64&&relicWeaponWire.getMaxStackSize()==64&&!relicWeaponWire.has(DataComponents.MAX_DAMAGE),"vanilla client relic stack limits permit ordinary bundle weight 1/64");
-                    var wearLine=relicWeaponWire.get(DataComponents.LORE).lines().getLast().getString();
-                    require(wearLine.contains(String.valueOf(data.get("relic_max_damage").getAsInt()-data.get("relic_damage").getAsInt()))&&wearLine.contains(data.get("relic_max_damage").getAsString()),"damageable relic wire lore retains actual server durability");
+                    require(relicLogWire.is(Items.OAK_LOG)&&relicWeaponWire.is(Items.DIAMOND_SWORD)&&relicLogWire.getCount()==64&&relicWeaponWire.getCount()==1,"vanilla client receives 64 material relics and one durable relic");
+                    require(relicLogWire.getMaxStackSize()==64&&relicWeaponWire.getMaxStackSize()==1&&relicWeaponWire.has(DataComponents.MAX_DAMAGE),"vanilla client receives native durability with singleton equipment");
+                    require(relicWeaponWire.getDamageValue()==data.get("relic_damage").getAsInt()&&relicWeaponWire.getMaxDamage()==data.get("relic_max_damage").getAsInt(),"native damage and max damage match authoritative wear");
+                    require(relicWeaponWire.isBarVisible()&&relicWeaponWire.getBarWidth()>0&&relicWeaponWire.getBarWidth()<13,"native damaged relic has a partial durability bar");
+                    require(relicWeaponWire.get(DataComponents.LORE).lines().stream().noneMatch(row->row.getString().startsWith("Прочность:")),"durability is absent from custom relic lore");
                 }
-                int[] inputs={36,9,36,10,37};
+                if(step==3)require(menu.getSlot(10).getItem().getCount()==1&&menu.getSlot(11).getItem().getCount()==1&&menu.getCarried().isEmpty(),"native clicks cannot merge matching durable relics");
+                int[] inputs={10,11,10,36,9,36,10,37};
                 if(step<inputs.length){click(client,inputs[step],ContainerInput.PICKUP);step++;ticks=0;return;}
-                require(bundleCount(menu.getSlot(36).getItem())==64&&bundleCount(menu.getSlot(37).getItem())==64,"native client cursor/slot bundle insertions reconcile to two full relic bundles");
+                require(bundleCount(menu.getSlot(36).getItem())==64&&bundleCount(menu.getSlot(37).getItem())==1,"native bundles hold 64 materials or one durable relic");
                 require(menu.getSlot(9).getItem().isEmpty()&&menu.getSlot(10).getItem().isEmpty()&&menu.getCarried().isEmpty(),"native client consumes source relic stacks without ghost cursor");
                 for(int i=0;i<2;i++){
                     var contents=menu.getSlot(36+i).getItem().get(DataComponents.BUNDLE_CONTENTS);
                     require(contents.weight().getOrThrow().equals(org.apache.commons.lang3.math.Fraction.ONE),"native client computes exact full relic bundle weight "+i);
                     var row=contents.items().getFirst().create();var expected=i==0?relicLogWire:relicWeaponWire;
-                    require(row.getCount()==64&&ItemStack.isSameItemSameComponents(row,expected),"native bundle nested relic projection preserves item/count/wear lore "+i);
+                    require(row.getCount()==expected.getCount()&&ItemStack.isSameItemSameComponents(row,expected),"native bundle nested relic preserves item/count/native wear "+i);
                 }
                 ack();
             }
@@ -116,7 +118,7 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
                 require(bundleCount(menu.getSlot(36).getItem())==0&&bundleCount(menu.getSlot(37).getItem())==0&&menu.getCarried().isEmpty(),"native client cursor/slot bundle extraction empties both ordinary bundles");
                 var log=menu.getSlot(9).getItem();var weapon=menu.getSlot(10).getItem();
                 require(log.getCount()==64&&ItemStack.isSameItemSameComponents(log,relicLogWire),"native client extracts all 64 nondamageable relics unchanged");
-                require(weapon.getCount()==64&&ItemStack.isSameItemSameComponents(weapon,relicWeaponWire),"native client extracts all 64 damageable relics with unchanged durability lore");ack();
+                require(weapon.getCount()==1&&ItemStack.isSameItemSameComponents(weapon,relicWeaponWire),"native client extracts singleton equipment with native wear");ack();
             }
             case "fill" -> {
                 if(step==0){click(client,36,ContainerInput.PICKUP);step++;ticks=0;return;}
