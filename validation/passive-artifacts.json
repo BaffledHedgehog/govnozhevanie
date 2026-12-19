@@ -1,18 +1,23 @@
 {
   "status": "PASS",
-  "tested_mod_sha256": "11d8af6e9ba92c8ccc5ce369da80ddc2cb87607f634272b08ed6b09f4d359730",
+  "tested_mod_sha256": "2ab76163a8a47ace6cf675e27a4b63b766ade484d5a41c3d68a1421a0d916569",
   "phases": {
     "write": {
       "status": "PASS",
       "checks": [
-        "small level-zero movement bonus really applies from bag storage (actual=0.10420000149011611, expected=0.10420000149011611)",
+        "native main stat gains sixteen to twenty-four percent of its original value each level",
+        "milestone adds one distinct substat instead of improving an existing one",
+        "full artifact improves exactly one substat on milestone",
+        "native substat milestone adds eighty to one hundred twenty percent of its original value",
+        "main-stat growth follows the intended linear fivefold curve",
+        "small level-zero movement bonus really applies from bag storage (actual=0.10120000149011613, expected=0.10120000149011613)",
         "native anvil reaches first level for small-stat fixture",
         "native anvil pickup preserves level and consumes inputs once",
-        "small main-stat growth remains visible instead of rounding both levels to 0.004",
-        "level-zero tooltip reports small movement bonus (actual=0.0042, expected=0.0042)",
+        "small main-stat growth remains visible instead of rounding both levels to 0.001",
+        "level-zero tooltip reports small movement bonus (actual=0.0012, expected=0.0012)",
         "level-one tooltip retains meaningful growth precision",
         "reinserting upgraded artifact invalidates the cached bag projection",
-        "level-one movement bonus really applies after bag update (actual=0.10445200149011612, expected=0.10445200149011612)",
+        "level-one movement bonus really applies after bag update (actual=0.10139200149011612, expected=0.10139200149011612)",
         "level-up changes the actual native attribute, not just lore",
         "6400 positive main-stat upgrades remain visible across twenty levels",
         "fixture chunk force-load state restored before report"
@@ -22,6 +27,7 @@
         "crafting": "PASS",
         "upgrading": "PASS",
         "upgrade_milestones": "PASS",
+        "upgrade_balance": "PASS",
         "upgrade_display_and_passives": "PASS",
         "bags": "PASS",
         "passives": "PASS",
@@ -73,7 +79,7 @@
           "sampled_quality_mean": 0.6200009392360951,
           "relic_rolls": 2304,
           "complete_artifacts": 256,
-          "average_initial_value": 13.145965694401003,
+          "average_initial_value": 13.141759015393443,
           "average_summed_displayed_quality": 10.6526328125,
           "summed_quality_median": 10.564999999999998,
           "summed_quality_p90": 13.242,
@@ -86,12 +92,12 @@
           "sampled_quality_mean": 1.2400018784721902,
           "relic_rolls": 2304,
           "complete_artifacts": 256,
-          "average_initial_value": 15.867366028277349,
+          "average_initial_value": 15.844527253062346,
           "average_summed_displayed_quality": 12.8635390625,
           "summed_quality_median": 12.475999999999999,
           "summed_quality_p90": 16.144000000000002,
           "summed_quality_p99": 24.029999999999998,
-          "median": 15.474193830620584,
+          "median": 15.390975798570398,
           "p90": 20.68610627753779,
           "p99": 25.97465245805762
         },
@@ -102,15 +108,55 @@
           "after": 992.9999131560326,
           "actual_charge": 7.000000447034836
         },
+        "upgrade_curve": [
+          {
+            "min_multiplier": 1.0,
+            "max_multiplier": 1.0,
+            "level": 0,
+            "mean_multiplier": 1.0
+          },
+          {
+            "min_multiplier": 1.6399999999999997,
+            "max_multiplier": 1.95,
+            "level": 4,
+            "mean_multiplier": 1.800012207031262
+          },
+          {
+            "min_multiplier": 2.32,
+            "max_multiplier": 2.8300000000000005,
+            "level": 8,
+            "mean_multiplier": 2.600173339843749
+          },
+          {
+            "min_multiplier": 3.07,
+            "max_multiplier": 3.7000000000000006,
+            "level": 12,
+            "mean_multiplier": 3.4001049804687478
+          },
+          {
+            "min_multiplier": 3.75,
+            "max_multiplier": 4.630000000000002,
+            "level": 16,
+            "mean_multiplier": 4.200261230468751
+          },
+          {
+            "min_multiplier": 4.580000000000001,
+            "max_multiplier": 5.420000000000001,
+            "level": 20,
+            "mean_multiplier": 5.00019775390624
+          }
+        ],
+        "main_growth_per_level": "16..24% of original bonus; mean20%",
+        "substat_growth_per_milestone": "80..120% of original bonus; one roll every4 levels after opening all4 substats",
         "small_stat_upgrade": {
           "level_before": 0,
           "level_after": 1,
-          "raw_before": 0.0042,
-          "raw_after": 0.004452,
-          "display_before": "0.0042",
-          "display_after": "0.004452",
-          "native_before": 0.10420000149011611,
-          "native_after": 0.10445200149011612
+          "raw_before": 0.0012,
+          "raw_after": 0.0013919999999999998,
+          "display_before": "0.0012",
+          "display_after": "0.001392",
+          "native_before": 0.10120000149011613,
+          "native_after": 0.10139200149011612
         },
         "visible_upgrade_steps": 6400,
         "native_fractional_fortune_mean": 1.4970703125,
@@ -124,7 +170,7 @@
       },
       "error": "",
       "phase": "write",
-      "check_count": 2291,
+      "check_count": 2309,
       "catalogue_assertion_count": 614,
       "world_and_ledger_saved": true,
       "checks_summarized": true
@@ -132,14 +178,19 @@
     "verify": {
       "status": "PASS",
       "checks": [
-        "small level-zero movement bonus really applies from bag storage (actual=0.10420000149011611, expected=0.10420000149011611)",
+        "native main stat gains sixteen to twenty-four percent of its original value each level",
+        "milestone adds one distinct substat instead of improving an existing one",
+        "full artifact improves exactly one substat on milestone",
+        "native substat milestone adds eighty to one hundred twenty percent of its original value",
+        "main-stat growth follows the intended linear fivefold curve",
+        "small level-zero movement bonus really applies from bag storage (actual=0.10120000149011613, expected=0.10120000149011613)",
         "native anvil reaches first level for small-stat fixture",
         "native anvil pickup preserves level and consumes inputs once",
-        "small main-stat growth remains visible instead of rounding both levels to 0.004",
-        "level-zero tooltip reports small movement bonus (actual=0.0042, expected=0.0042)",
+        "small main-stat growth remains visible instead of rounding both levels to 0.001",
+        "level-zero tooltip reports small movement bonus (actual=0.0012, expected=0.0012)",
         "level-one tooltip retains meaningful growth precision",
         "reinserting upgraded artifact invalidates the cached bag projection",
-        "level-one movement bonus really applies after bag update (actual=0.10445200149011612, expected=0.10445200149011612)",
+        "level-one movement bonus really applies after bag update (actual=0.10139200149011612, expected=0.10139200149011612)",
         "level-up changes the actual native attribute, not just lore",
         "6400 positive main-stat upgrades remain visible across twenty levels",
         "fixture chunk force-load state restored before report"
@@ -150,6 +201,7 @@
         "crafting": "PASS",
         "upgrading": "PASS",
         "upgrade_milestones": "PASS",
+        "upgrade_balance": "PASS",
         "upgrade_display_and_passives": "PASS",
         "bags": "PASS",
         "passives": "PASS",
@@ -201,7 +253,7 @@
           "sampled_quality_mean": 0.6200009392360951,
           "relic_rolls": 2304,
           "complete_artifacts": 256,
-          "average_initial_value": 13.145965694401003,
+          "average_initial_value": 13.148120879531952,
           "average_summed_displayed_quality": 10.6526328125,
           "summed_quality_median": 10.564999999999998,
           "summed_quality_p90": 13.242,
@@ -214,45 +266,85 @@
           "sampled_quality_mean": 1.2400018784721902,
           "relic_rolls": 2304,
           "complete_artifacts": 256,
-          "average_initial_value": 15.847031558045266,
+          "average_initial_value": 15.850754682458781,
           "average_summed_displayed_quality": 12.8635390625,
           "summed_quality_median": 12.475999999999999,
           "summed_quality_p90": 16.144000000000002,
           "summed_quality_p99": 24.029999999999998,
-          "median": 15.442935121725188,
+          "median": 15.474193830620584,
           "p90": 20.68610627753779,
           "p99": 25.97465245805762
         },
         "native_anvil_xp": {
-          "expected_charge": 7,
-          "float_tolerance": 0.0001,
-          "before": 999.9999136030674,
+          "actual_charge": 7.000000447034836,
           "after": 992.9999131560326,
-          "actual_charge": 7.000000447034836
+          "before": 999.9999136030674,
+          "float_tolerance": 0.0001,
+          "expected_charge": 7
         },
+        "upgrade_curve": [
+          {
+            "mean_multiplier": 1.0,
+            "level": 0,
+            "max_multiplier": 1.0,
+            "min_multiplier": 1.0
+          },
+          {
+            "mean_multiplier": 1.800012207031262,
+            "level": 4,
+            "max_multiplier": 1.95,
+            "min_multiplier": 1.6399999999999997
+          },
+          {
+            "mean_multiplier": 2.600173339843749,
+            "level": 8,
+            "max_multiplier": 2.8300000000000005,
+            "min_multiplier": 2.32
+          },
+          {
+            "mean_multiplier": 3.4001049804687478,
+            "level": 12,
+            "max_multiplier": 3.7000000000000006,
+            "min_multiplier": 3.07
+          },
+          {
+            "mean_multiplier": 4.200261230468751,
+            "level": 16,
+            "max_multiplier": 4.630000000000002,
+            "min_multiplier": 3.75
+          },
+          {
+            "mean_multiplier": 5.00019775390624,
+            "level": 20,
+            "max_multiplier": 5.420000000000001,
+            "min_multiplier": 4.580000000000001
+          }
+        ],
+        "main_growth_per_level": "16..24% of original bonus; mean20%",
+        "substat_growth_per_milestone": "80..120% of original bonus; one roll every4 levels after opening all4 substats",
         "small_stat_upgrade": {
           "level_before": 0,
           "level_after": 1,
-          "raw_before": 0.0042,
-          "raw_after": 0.004452,
-          "display_before": "0.0042",
-          "display_after": "0.004452",
-          "native_before": 0.10420000149011611,
-          "native_after": 0.10445200149011612
+          "raw_before": 0.0012,
+          "raw_after": 0.0013919999999999998,
+          "display_before": "0.0012",
+          "display_after": "0.001392",
+          "native_before": 0.10120000149011613,
+          "native_after": 0.10139200149011612
         },
         "visible_upgrade_steps": 6400,
         "native_fractional_fortune_mean": 1.4970703125,
         "bag_migration_dirty": {
-          "cached_reads_unchanged": true,
-          "changed_only_dirty": true,
+          "legacy_insert_snapshot_matches": true,
           "native_codec_roundtrip": true,
-          "legacy_insert_snapshot_matches": true
+          "changed_only_dirty": true,
+          "cached_reads_unchanged": true
         },
         "catalogue_attributes_queried_via_native_command": 128
       },
       "error": "",
       "phase": "verify",
-      "check_count": 2292,
+      "check_count": 2310,
       "catalogue_assertion_count": 614,
       "world_and_ledger_saved": true,
       "checks_summarized": true
@@ -260,6 +352,6 @@
   },
   "world_and_ledger_saved": true,
   "offline_build": "PASS: scripts/build.ps1 -Offline, including generationRulesTest",
-  "confirmed_issue": "Fixed decimal precision hid real per-level growth of small passive artifact bonuses.",
-  "coverage_limit": "Native anvil, item lore, bag snapshots, player attributes and clean restart tested; no client framebuffer check."
+  "confirmed_change": "Main bonus adds16..24% of original per level (mean x5 at20); substats add80..120% of original at milestones.",
+  "coverage_limit": "4096 seeded growth curves, 6400 visible level transitions, native anvil, bag snapshots, player attributes and clean restart; no client framebuffer check."
 }

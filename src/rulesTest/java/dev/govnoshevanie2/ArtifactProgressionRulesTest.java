@@ -41,15 +41,15 @@ public final class ArtifactProgressionRulesTest {
                 var previous = ArtifactProgression.multipliers(seed, level - 1, subs);
                 var next = ArtifactProgression.multipliers(seed, level, subs);
                 require(Arrays.equals(next, ArtifactProgression.multipliers(seed, level, subs)));
-                double mainIncrease = next[0] / previous[0] - 1;
-                require(mainIncrease >= .03 - 1e-10 && mainIncrease <= .07 + 1e-10);
+                double mainIncrease = next[0] - previous[0];
+                require(mainIncrease >= .16 - 1e-10 && mainIncrease <= .24 + 1e-10);
                 int beforeCount = ArtifactProgression.substatCount(subs, level - 1);
                 int nextCount = ArtifactProgression.substatCount(subs, level);
                 int changed = 0;
                 for (int i = 1; i <= 4; i++) if (next[i] != previous[i]) {
                     changed++;
-                    double increase = next[i] / previous[i] - 1;
-                    require(increase >= .02 - 1e-10 && increase <= .10 + 1e-10);
+                    double increase = next[i] - previous[i];
+                    require(increase >= .80 - 1e-10 && increase <= 1.20 + 1e-10);
                 }
                 if (level % 4 != 0) {
                     require(changed == 0 && beforeCount == nextCount);
@@ -67,6 +67,15 @@ public final class ArtifactProgressionRulesTest {
             close(ArtifactProgression.multipliers(rollSeed, level, 2)[0],
                     ArtifactProgression.multipliers(rollSeed, level, 4)[0]);
         }
+        double mean=0;
+        for(long rollSeed=0;rollSeed<4096;rollSeed++){
+            var factors=ArtifactProgression.multipliers(rollSeed,20,4);
+            require(factors[0]>=4.2-1e-10&&factors[0]<=5.8+1e-10);
+            double added=0;for(int i=1;i<5;i++)added+=factors[i]-1;
+            require(added>=4-1e-10&&added<=6+1e-10);
+            mean+=factors[0]/4096;
+        }
+        require(mean>4.95&&mean<5.05);
     }
     private static void close(double a, double b) { require(Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(b))); }
     private static void require(boolean value) { if (!value) throw new AssertionError(); }

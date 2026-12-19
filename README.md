@@ -1123,6 +1123,12 @@ still shown as level I. Small positive values keep significant digits rather
 than rounding into zero.
 
 Passive artifact numbers use significant digits too: a real per-level increase
-such as 0.0042 to 0.004452 is no longer hidden behind the same 0.004 tooltip.
+such as 0.0012 to 0.001392 is no longer hidden behind the same 0.001 tooltip.
 The passive-artifact native fixture checks 6,400 displayed level transitions,
 anvil pickup, bag projection invalidation and the resulting player attribute.
+
+Artifact upgrades add 16–24% of the original main bonus per level, averaging
+five times the starting bonus at level20. Every fourth level opens a missing
+substat (up to four), then adds 80–120% of one substat's original bonus. Rolls
+remain seed-stable, independent of donor grouping or preview retries. Existing
+levels and initial rolls are retained; their bonuses use the stronger curve.

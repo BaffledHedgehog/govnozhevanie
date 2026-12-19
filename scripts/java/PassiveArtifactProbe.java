@@ -70,6 +70,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 runGroup("crafting", this::crafting);
                 runGroup("upgrading", this::upgrading);
                 runGroup("upgrade_milestones", this::upgradeMilestones);
+                runGroup("upgrade_balance", this::upgradeBalance);
                 runGroup("upgrade_display_and_passives", this::upgradeDisplayAndPassives);
                 runGroup("bags", this::bags);
                 runGroup("passives", this::passives);
@@ -362,6 +363,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
             require(!base.isEmpty(), "fixture includes initial substat count " + initial);
             String main = base.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()
                     .getCompoundOrEmpty("gv2_passive_artifact").getStringOr("stat_0", "");
+            var initialBonuses=ArtifactItems.bonuses(base);
             var sequential = base.copy();
             for (int level = 1; level <= 20; level++) {
                 var before = ArtifactItems.bonuses(sequential);
@@ -370,15 +372,24 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 int expected = ArtifactProgression.substatCount(initial, level);
                 require(ArtifactItems.level(next) == level && after.size() == expected + 1,
                         "native artifact exposes correct count at level " + level + " from " + initial);
-                double mainGrowth = after.get(main) / before.get(main) - 1;
-                require(mainGrowth >= .03 - 1e-10 && mainGrowth <= .07 + 1e-10, "native main stat grows three to seven percent each level");
+                double mainGrowth = (after.get(main)-before.get(main))/initialBonuses.get(main);
+                require(mainGrowth >= .16 - 1e-10 && mainGrowth <= .24 + 1e-10, "native main stat gains sixteen to twenty-four percent of its original value each level");
                 int changed = 0;
                 for (String id : before.keySet()) if (!id.equals(main) && !Objects.equals(before.get(id), after.get(id))) changed++;
                 if (level % 4 != 0) require(changed == 0 && before.keySet().equals(after.keySet()), "substats unchanged between four-level milestones");
                 else if (before.size() < 5) {
                     require(changed == 0 && after.size() == before.size() + 1 && after.keySet().containsAll(before.keySet()),
                             "milestone adds one distinct substat instead of improving an existing one");
-                } else require(changed == 1 && after.size() == 5, "full artifact improves exactly one substat on milestone");
+                } else {
+                    require(changed == 1 && after.size() == 5, "full artifact improves exactly one substat on milestone");
+                    var tag=base.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty("gv2_passive_artifact");
+                    for(int i=1;i<=4;i++){
+                        String id=tag.getStringOr("stat_"+i,"")+(tag.getBooleanOr("relative_"+i,false)?"%":"");
+                        if(Objects.equals(before.get(id),after.get(id)))continue;
+                        double gain=(after.get(id)-before.get(id))/tag.getDoubleOr("base_"+i,0);
+                        require(gain>=.8-1e-10&&gain<=1.2+1e-10,"native substat milestone adds eighty to one hundred twenty percent of its original value");
+                    }
+                }
                 var direct = ArtifactItems.merge(base, ArtifactItems.create(ArtifactProgression.threshold(10, level) - 10, 9900));
                 close(ArtifactItems.value(next), ArtifactItems.value(direct), "direct and sequential feeds have the same value within floating-point precision");
                 require(ArtifactItems.bonuses(next).equals(ArtifactItems.bonuses(direct)), "jumping several levels produces exactly the same named bonuses as sequential upgrades");
@@ -479,6 +490,21 @@ public final class PassiveArtifactProbe implements ModInitializer {
             root.put("gv2_passive_artifact", tag);
         }); ArtifactItems.refresh(stack); return stack;
     }
+    void upgradeBalance(){
+        var curve=new java.util.ArrayList<Object>();
+        for(int level:new int[]{0,4,8,12,16,20}){
+            double sum=0,min=Double.POSITIVE_INFINITY,max=0;
+            for(long seed=0;seed<4096;seed++){
+                double factor=ArtifactProgression.multipliers(seed,level,4)[0];sum+=factor;min=Math.min(min,factor);max=Math.max(max,factor);
+            }
+            double mean=sum/4096;
+            require(Math.abs(mean-(1+level*.2))<.05,"main-stat growth follows the intended linear fivefold curve");
+            curve.add(Map.of("level",level,"mean_multiplier",mean,"min_multiplier",min,"max_multiplier",max));
+        }
+        metrics.put("upgrade_curve",curve);
+        metrics.put("main_growth_per_level","16..24% of original bonus; mean20%");
+        metrics.put("substat_growth_per_milestone","80..120% of original bonus; one roll every4 levels after opening all4 substats");
+    }
     String displayedMain(ItemStack artifact) {
         return artifact.get(DataComponents.LORE).lines().stream()
                 .filter(row->row.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().equals("artifact.main"))
@@ -490,13 +516,13 @@ public final class PassiveArtifactProbe implements ModInitializer {
         ArtifactPassives.refresh(player,List.of(),false);
         try {
             storage.inventory.clearContent();
-            var base=controlled(new String[]{"movement_speed","protection","regeneration"},new double[]{.0042,.5,1});
+            var base=controlled(new String[]{"movement_speed","protection","regeneration"},new double[]{.0012,.5,1});
             double nativeBase=player.getAttributeValue(Attributes.MOVEMENT_SPEED);
             storage.inventory.setItem(0,base.copy());
             var beforeView=ArtifactBags.contents(player);
             ArtifactPassives.refresh(player,storage.items(),true);
             double before=player.getAttributeValue(Attributes.MOVEMENT_SPEED);
-            close(before,nativeBase+.0042,"small level-zero movement bonus really applies from bag storage");
+            close(before,nativeBase+.0012,"small level-zero movement bonus really applies from bag storage");
             var menu=anvil(base.copy(),ArtifactItems.create(ArtifactProgression.threshold(4,1)-4,8881));
             require(ArtifactItems.level(menu.getSlot(2).getItem())==1,"native anvil reaches first level for small-stat fixture");
             menu.clicked(2,0,ContainerInput.PICKUP,player);
@@ -504,7 +530,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
             require(ArtifactItems.level(upgraded)==1&&menu.getSlot(0).getItem().isEmpty()&&menu.getSlot(1).getItem().isEmpty(),"native anvil pickup preserves level and consumes inputs once");
             double rawBefore=ArtifactItems.bonuses(base).get("movement_speed"),rawAfter=ArtifactItems.bonuses(upgraded).get("movement_speed");
             String textBefore=displayedMain(base),textAfter=displayedMain(upgraded);
-            require(!textBefore.equals(textAfter),"small main-stat growth remains visible instead of rounding both levels to 0.004");
+            require(!textBefore.equals(textAfter),"small main-stat growth remains visible instead of rounding both levels to 0.001");
             close(Double.parseDouble(textBefore),rawBefore,"level-zero tooltip reports small movement bonus");
             require(Math.abs(Double.parseDouble(textAfter)-rawAfter)/rawAfter<.001,"level-one tooltip retains meaningful growth precision");
             long revision=storage.revision;

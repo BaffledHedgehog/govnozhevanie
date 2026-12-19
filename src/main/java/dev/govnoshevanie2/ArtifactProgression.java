@@ -39,12 +39,13 @@ public final class ArtifactProgression {
         Random random = new Random(seed ^ 0x59C318AF72D460E1L);
         int count = Math.clamp(substats, 2, 4);
         for (int i = 0; i < Math.clamp(level, 0, 20); i++) {
-            result[0] *= 1 + (3 + random.nextInt(5)) / 100d;
+            // Growth rolls add fractions of the original stat: mean x5 at level20.
+            result[0] += (16 + random.nextInt(9)) / 100d;
             if ((i + 1) % 4 != 0) continue;
             int sub = 1 + random.nextInt(4);
-            double increase = 1 + (2 + random.nextInt(9)) / 100d;
+            double increase = (80 + random.nextInt(41)) / 100d;
             if (count < 4) count++;
-            else result[sub] *= increase;
+            else result[sub] += increase;
         }
         return result;
     }
