@@ -28,12 +28,15 @@ final class NexusRelicLore {
         var rows = new ArrayList<Component>();
         var c = ability.conditions(); String event = ability.trigger();
         if(event.equals("respawn")){rows.add(row("respawn_snapshot"));return rows;}
-        rows.add(event.equals("smelt")?row("smelting"):row("trigger", label("event",event)));
-        if(!event.equals("smelt"))rows.add(row("roll",n(c.chance()*100),n(ability.cooldownTicks()/20.0)));
         String scope = event.equals("smelt") ? "furnace" : event.equals("tick_inventory") ? "inventory"
                 : event.equals("tick_held") ? "held" : NexusContextualAbilities.workstation(event)?"operation"
                 : event.equals("unequip")?"unequip":NexusRelicPolicy.armor(stack)?"equipped":NexusAbilityTriggers.carrierEvent(event) ? "used" : "equipped";
         rows.add(row("scope." + scope));
+        rows.add(event.equals("smelt")?row("smelting"):row("trigger", label("event",event)));
+        if(!event.equals("smelt")) {
+            if(c.chance()<1)rows.add(row(ability.cooldownTicks()>0?"roll":"chance",n(c.chance()*100),n(ability.cooldownTicks()/20.0)));
+            else if(ability.cooldownTicks()>0)rows.add(row("cooldown",n(ability.cooldownTicks()/20.0)));
+        }
         if(event.startsWith("tick")) rows.add(row("periodic"));
         if(c.flag()!=Flag.ANY) rows.add(row("condition",label("flag",c.flag().name().toLowerCase(Locale.ROOT))));
         if(c.minHealth()>0 || c.maxHealth()<1) rows.add(row("health",n(c.minHealth()*100),n(c.maxHealth()*100)));
@@ -41,9 +44,11 @@ final class NexusRelicLore {
         int index=0;
         for(var effect:ability.effects()) {
             if(ability.effects().size()>1) rows.add(row("effect_number",++index));
-            rows.addAll(action(effect.action()));
             if(NexusStructureAbilities.structure(effect.action().kind())
-                    || NexusRelicPolicy.smelting(effect.action().kind())) continue;
+                    || NexusRelicPolicy.smelting(effect.action().kind())) {
+                rows.addAll(action(effect.action()));
+                continue;
+            }
             if(effect.target().mode()==Target.SELF) rows.add(row("target.self"));
             else if(effect.target().mode()==Target.BLOCK) rows.add(row("target.block"));
             else if(effect.target().mode()!=Target.POINT) {
@@ -54,9 +59,13 @@ final class NexusRelicLore {
             }
             if(effect.target().mode()!=Target.SELF) {
                 var p=effect.position();
-                rows.add(row("position."+p.mode().name().toLowerCase(Locale.ROOT),n(p.range())));
+                // A direct event target already names its location. Offsets and
+                // fallback range remain explicit; repeating "at target" adds no fact.
+                if(effect.target().mode()!=Target.DIRECT || p.mode()!=Position.TARGET)
+                    rows.add(row("position."+p.mode().name().toLowerCase(Locale.ROOT),n(p.range())));
                 if(p.x()!=0 || p.y()!=0 || p.z()!=0) rows.add(row("offset",n(p.x()),n(p.y()),n(p.z())));
             }
+            rows.addAll(action(effect.action()));
         }
         return rows;
     }

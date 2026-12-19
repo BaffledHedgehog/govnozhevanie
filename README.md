@@ -1132,3 +1132,16 @@ five times the starting bonus at level20. Every fourth level opens a missing
 substat (up to four), then adds 80–120% of one substat's original bonus. Rolls
 remain seed-stable, independent of donor grouping or preview retries. Existing
 levels and initial rolls are retained; their bonuses use the stronger curve.
+
+Passive artifact tooltips explain all 128 stats with their actual units or
+rating-to-effect conversion. Fractional counts state their real extra-roll
+chance; percentage modifiers on zero-base attributes explain the required flat
+bonus. Activation explicitly requires the owner's bag to be carried. Crafting
+previews still show only value and maximum value.
+
+Polymer's final item-modification event refreshes saved artifact tooltips; its
+base-stack hook runs before Polymer replaces lore and cannot retain these rows.
+Only the transmitted copy is rebuilt, preserving sealed rolls and native anvil
+price hints. Relic descriptions put carrier conditions before the trigger and
+the recipient before the action. Compound enchantments announce their event
+once while retaining every child effect.

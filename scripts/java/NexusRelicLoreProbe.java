@@ -36,6 +36,7 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         catch(Exception failure){throw new RuntimeException(failure);}
     });}
     private void run(MinecraftServer server){
+        artifactExplanations(server);
         for(var event:REMOVED){check(!NexusAbilityTriggers.allNames().contains(event),"removed trigger absent: "+event);
             check(!NexusAbilityTriggers.compatible(event,Items.DIAMOND_CHESTPLATE.getDefaultInstance())&&!NexusAbilityTriggers.compatible(event,Items.DIAMOND_PICKAXE.getDefaultInstance()),"removed trigger cannot activate: "+event);
             var old=new NexusAbility(event,Conditions.ALWAYS,List.of(effect(Kind.HEAL,Identifier.withDefaultNamespace("stone"))),20);
@@ -93,6 +94,42 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         JsonObject direct=JsonParser.parseString("{\"effects\":{\"minecraft:crossbow_charge_time\":{\"type\":\"minecraft:multiply\",\"factor\":0.75}}}").getAsJsonObject();
         var rows=NexusEnchantmentLore.describe(direct,3,id->null);validate(rows);check(render(rows.getFirst(),russian).contains("×0.75"),"direct non-array enchantment components are described");
         check(NexusRelicLore.n(.000000123).contains("1.23")&&!NexusRelicLore.n(.000000123).equals("0"),"tiny positive values remain visible");
+        var combined=JsonParser.parseString("{\"effects\":{\"minecraft:post_attack\":[{\"effect\":{\"type\":\"minecraft:all_of\",\"effects\":[{\"type\":\"minecraft:ignite\",\"duration\":2},{\"type\":\"minecraft:damage_entity\",\"min_damage\":3,\"max_damage\":4}]}}]}}").getAsJsonObject();
+        var compound=NexusEnchantmentLore.describe(combined,1,id->null);validate(compound);
+        check(compound.stream().filter(row->key(row).equals(NexusEnchantmentLore.PREFIX+"event")).count()==1&&compound.size()==3,"compound enchantment keeps both effects with a single event heading");
+    }
+    private void artifactExplanations(MinecraftServer server) {
+        for(var stat:ArtifactStats.catalog())for(double value:new double[]{.000001,.25,2.5}) {
+            var flat=ArtifactStatLore.describe(stat.id(),value,false);validate(flat);
+            check(flat.stream().anyMatch(row->key(row).equals(ArtifactStatLore.PREFIX+stat.id())),"every passive stat explains its real action and units: "+stat.id());
+            var relative=ArtifactStatLore.describe(stat.id(),value,true);validate(relative);
+            check(ArtifactPassives.relativeUsefulAlone(stat.id())||relative.stream().anyMatch(row->key(row).equals("artifact.relative_requires_flat")),"zero-base percentages explain prerequisite flat bonus: "+stat.id());
+        }
+        check(render(ArtifactStatLore.describe("critical_chance",.25,false).getFirst(),russian).contains("20%"),"critical rating translated to actual twenty percent chance");
+        check(render(ArtifactStatLore.describe("vein_blocks",.25,false).getFirst(),russian).contains("25%"),"fractional block count describes real chance instead of promising a rounded block");
+        check(render(ArtifactStatLore.describe("movement_speed",.01,false).getFirst(),russian).contains("10%"),"flat native movement units use player's base speed instead of being mislabeled one percent");
+        var old=ArtifactItems.create(6.2,89191);var saved=old.copy();
+        var lines=new ArrayList<>(old.get(DataComponents.LORE).lines());
+        lines.removeIf(row->key(row).startsWith(ArtifactStatLore.PREFIX)||key(row).startsWith("artifact.activation"));old.set(DataComponents.LORE,new ItemLore(lines));
+        var before=old.copy();var nativeClient=PolymerItemUtils.getPolymerItemStack(old,PacketContext.get(),server.registryAccess());
+        var projected=nativeClient.get(DataComponents.LORE).lines();validate(projected);
+        check(projected.stream().anyMatch(row->render(row,russian).equals(russian.get("artifact.activation"))),"saved artifact projection explains bag activation immediately");
+        check(projected.stream().anyMatch(row->key(row).startsWith(ArtifactStatLore.PREFIX)||key(row).equals("artifact.relative")),"saved artifact projection receives current effect explanations");
+        check(ItemStack.isSameItemSameComponents(old,before)&&ArtifactItems.bonuses(old).equals(ArtifactItems.bonuses(saved)),"tooltip refresh changes neither sealed bonuses nor authoritative saved lore");
+        var preview=ArtifactItems.craftingPreview(6.2,89191);
+        var previewWire=PolymerItemUtils.getPolymerItemStack(preview,PacketContext.get(),server.registryAccess());
+        check(previewWire.get(DataComponents.LORE).lines().size()==1&&key(previewWire.get(DataComponents.LORE).lines().getFirst()).equals("artifact.value"),"crafting projection still hides all sealed stat rolls and activation text");
+        var action=new NexusAbility("hurt_projectile",Conditions.ALWAYS,List.of(new Effect(new PositionSpec(Position.TARGET,0,0,0,12),new TargetSpec(Target.DIRECT,Filter.LIVING),new ActionSpec(Kind.HEAL,Identifier.withDefaultNamespace("stone"),new Parameters(6,200,0,1)))),20);
+        var ordered=NexusRelicLore.describe(Items.STICK.getDefaultInstance(),action);
+        check(key(ordered.getFirst()).startsWith(NexusRelicLore.PREFIX+"scope."),"relic first explains where to carry it");
+        int target=-1,effect=-1;for(int i=0;i<ordered.size();i++){if(key(ordered.get(i)).equals(NexusRelicLore.PREFIX+"target"))target=i;if(key(ordered.get(i)).equals(NexusRelicLore.PREFIX+"heal"))effect=i;}
+        check(target>=0&&effect>target,"relic tells recipient before describing the action");
+        var relic=Items.DIAMOND_SWORD.getDefaultInstance();relic.set(Content.NEXUS_ABILITY,action);
+        NexusArtifacts.applyArtifact(relic,new NexusArtifacts.Stats(0,0,0,0,1));
+        var relicWire=PolymerItemUtils.getPolymerItemStack(relic,PacketContext.get(),server.registryAccess());
+        String scope=render(ordered.getFirst(),russian);
+        check(relicWire.get(DataComponents.LORE).lines().stream().filter(row->render(row,russian).equals(scope)).count()==1,"actual Polymer wrappers do not duplicate relic activation/effect rows");
+        examples.add(Map.of("passive_artifact",projected.stream().map(row->render(row,russian)).toList()));
     }
     private void zeroBonuses(){
         var numeric=Set.of("damage","magic_damage","heal","absorption","launch","active.push","active.pull","active.down",
@@ -179,9 +216,9 @@ public final class NexusRelicLoreProbe implements ModInitializer {
     private static Effect effect(Kind kind,Identifier id){if(kind==Kind.ACTIVE_ACTION)id=NexusActiveActionCatalog.all().getFirst().id();
         return new Effect(new PositionSpec(Position.LOCAL_OFFSET,.25,-1.5,2,16.5),new TargetSpec(kind.block()?Target.BLOCK:kind.point()?Target.POINT:Target.NEAREST,Filter.LIVING),new ActionSpec(kind,id,new Parameters(6.03,83,12.5,3)));}
     private Map<String,String> language(String language)throws Exception{try(var input=getClass().getClassLoader().getResourceAsStream("assets/govnoshevanie2/lang/"+language+".json")){if(input==null)throw new AssertionError("missing language");var object=JsonParser.parseString(new String(input.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();var map=new HashMap<String,String>();object.entrySet().forEach(e->map.put(e.getKey(),e.getValue().getAsString()));return map;}}
-    private void validate(List<Component> rows){if(rows.size()>256)throw new AssertionError("native lore limit exceeded");for(var row:rows){for(var lang:List.of(english,russian)){String result=render(row,lang);if((key(row).startsWith(NexusRelicLore.PREFIX)||key(row).startsWith(NexusEnchantmentLore.PREFIX))&&result.contains("§")||result.contains("%s")||result.contains("%1$s"))throw new AssertionError("unexpanded lore "+result);longest=Math.max(longest,result.replaceAll("§[0-9A-FK-ORa-fk-or]","").length());}if(row.getStyle().isItalic())throw new AssertionError("italic lore");rendered++;}}
+    private void validate(List<Component> rows){if(rows.size()>256)throw new AssertionError("native lore limit exceeded");for(var row:rows){for(var lang:List.of(english,russian)){String result=render(row,lang);if((key(row).startsWith(NexusRelicLore.PREFIX)||key(row).startsWith(NexusEnchantmentLore.PREFIX))&&result.contains("§")||Pattern.compile("%(?:\\d+\\$)?s").matcher(result).find())throw new AssertionError("unexpanded lore "+result);longest=Math.max(longest,result.replaceAll("§[0-9A-FK-ORa-fk-or]","").length());}if(row.getStyle().isItalic())throw new AssertionError("italic lore");rendered++;}}
     private String render(Component text,Map<String,String> lang){String result;
-        if(text.getContents()instanceof TranslatableContents tr){String k=tr.getKey();if(k.startsWith("item.govnoshevanie2.")&&!lang.containsKey(k))throw new AssertionError("missing translation "+k);
+        if(text.getContents()instanceof TranslatableContents tr){String k=tr.getKey();if((k.startsWith("item.govnoshevanie2.")||k.startsWith("artifact."))&&!lang.containsKey(k))throw new AssertionError("missing translation "+k);
             String pattern=lang.getOrDefault(k,net.minecraft.locale.Language.getInstance().getOrDefault(k));var args=tr.getArgs();var matcher=Pattern.compile("%%|%(?:(\\d+)\\$)?s").matcher(pattern);var out=new StringBuffer();int index=0;
             while(matcher.find()){String replacement;if(matcher.group().equals("%%"))replacement="%";else{int i=matcher.group(1)==null?index++:Integer.parseInt(matcher.group(1))-1;if(i>=args.length)throw new AssertionError("missing arg "+k);replacement=args[i]instanceof Component c?render(c,lang):String.valueOf(args[i]);}matcher.appendReplacement(out,Matcher.quoteReplacement(replacement));}matcher.appendTail(out);result=out.toString();
         }else{var plain=new StringBuilder();text.getContents().visit(piece->{plain.append(piece);return Optional.empty();});result=plain.toString();}

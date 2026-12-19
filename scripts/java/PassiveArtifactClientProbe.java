@@ -53,7 +53,7 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
             require(stack.getDamageValue()==data.get("expected_damage").getAsInt(),"native anvil preview transmits updated progress components");
             require(loreNumberMatches(stack,0,"artifact.value",15),"native anvil preview value lore is fifteen");
             require(loreNumberMatches(stack,1,"artifact.level",data.get("expected_level").getAsLong()),"native anvil preview level matches server progression");
-            require(stack.get(DataComponents.LORE).lines().size()==9,"native anvil preview shows four substats plus progression and XP");
+            require(stack.get(DataComponents.LORE).lines().size()>=16,"native anvil preview includes readable bonus effects, bag activation, progression and XP");
             require(menu.getCost()==1&&client.player.experienceLevel>=1,"native anvil cost permits result pickup");
             if(step==0){anvilPreview=stack.copy();client.gui.setScreen(new HoverAnvilScreen(menu,client.player.getInventory()));step++;ticks=0;return;}
             pending=true;String name="passive-artifact-sodium-anvil-preview.png";
@@ -68,7 +68,9 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
                 require(menu.getSlot(0).getItem().isEmpty()&&menu.getSlot(1).getItem().isEmpty()&&menu.getSlot(2).getItem().isEmpty(),"native client sees anvil inputs and output consumed");
                 var lore=cursor.get(DataComponents.LORE).lines();var previewLore=anvilPreview.get(DataComponents.LORE).lines();
                 require(lore.size()+1==previewLore.size(),"native cursor omits preview-only XP tooltip line");
-                for(int i=0;i<lore.size();i++)require(lore.get(i).getString().equals(previewLore.get(i).getString()),"native cursor retains preview value, level and bonus lore "+i);
+                var persistentPreview=previewLore.stream().filter(row->!(row.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().equals("text.govnoshevanie2.anvil.xp_cost"))).toList();
+                require(persistentPreview.size()==lore.size(),"preview-only price is separate from persistent artifact explanations");
+                for(int i=0;i<lore.size();i++)require(lore.get(i).getString().equals(persistentPreview.get(i).getString()),"native cursor retains preview value, level and bonus lore "+i);
                 double expected=data.get("xp_before").getAsDouble()-data.get("xp_price").getAsLong();
                 require(Math.abs(points(client)-expected)<.01,"native client XP packet charges intended point price");
                 click(client,2,ContainerInput.PICKUP);step++;ticks=0;return;
@@ -78,6 +80,15 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
         }
         if(!(client.player.containerMenu instanceof InventoryMenu menu))return;
         switch(phase){
+            case "tooltip_artifact", "tooltip_relic" -> {
+                int column=phase.equals("tooltip_artifact")?0:1;
+                var displayed=menu.getSlot(9+column).getItem();
+                require(displayed.has(DataComponents.LORE)&&displayed.get(DataComponents.LORE).lines().size()>5,"real client decodes detailed tooltip "+phase);
+                if(column==1)require(displayed.get(DataComponents.LORE).lines().stream().filter(row->row.getString().contains("Получение урона от снаряда")).count()==1,"real client displays the relic trigger once, preserving native weapon attribute rows");
+                if(step==0){client.gui.setScreen(new HoverItemScreen(client.player,column));step++;ticks=0;return;}
+                pending=true;String name="readable-"+phase+"-sodium.png";
+                Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->client.execute(()->{try{captures.add(name);ack();}catch(Throwable failure){fail(client,failure);}}));return;
+            }
             case "relic_insert" -> {
                 if(step==0){
                     if(!(client.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen)){client.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player));ticks=0;return;}
@@ -155,6 +166,11 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
     private static final class HoverBagScreen extends net.minecraft.client.gui.screens.inventory.InventoryScreen {
         HoverBagScreen(net.minecraft.world.entity.player.Player player){super(player);}
         @Override public void extractRenderState(GuiGraphicsExtractor graphics,int mouseX,int mouseY,float partialTick){super.extractRenderState(graphics,leftPos+16,topPos+150,partialTick);}
+    }
+    private static final class HoverItemScreen extends net.minecraft.client.gui.screens.inventory.InventoryScreen {
+        private final int column;
+        HoverItemScreen(net.minecraft.world.entity.player.Player player,int column){super(player);this.column=column;}
+        @Override public void extractRenderState(GuiGraphicsExtractor graphics,int mouseX,int mouseY,float partialTick){super.extractRenderState(graphics,leftPos+16+column*18,topPos+90,partialTick);}
     }
     private static final class HoverAnvilScreen extends AnvilScreen {
         HoverAnvilScreen(AnvilMenu menu,net.minecraft.world.entity.player.Inventory inventory){super(menu,inventory,Component.translatable("container.repair"));}

@@ -164,14 +164,20 @@ public final class ArtifactItems {
             return;
         }
         lines.add(Content.description("artifact.level", level(stack)));
+        lines.add(Content.description("artifact.activation"));
+        lines.add(Content.description("artifact.activation.2"));
         var bonuses = bonuses(stack);
         int count = substatCount(stack);
         tag = data(stack);
         for (int i = 0; i <= count; i++) {
             String id = tag.getStringOr("stat_" + i, "");
             var stat = ArtifactStats.find(id);
-            if (stat != null) lines.add(Content.description(i == 0 ? "artifact.main" : "artifact.sub",
-                    Component.translatable("artifact.stat." + id), number(bonuses.getOrDefault(relative(tag,i)?id+"%":id, 0d) * (relative(tag,i) ? 100 : 1)) + (relative(tag,i) ? "%" : "")));
+            if (stat != null) {
+                double bonus = bonuses.getOrDefault(relative(tag,i)?id+"%":id, 0d);
+                lines.add(Content.description(i == 0 ? "artifact.main" : "artifact.sub",
+                        Component.translatable("artifact.stat." + id), number(bonus * (relative(tag,i) ? 100 : 1)) + (relative(tag,i) ? "%" : "")));
+                lines.addAll(ArtifactStatLore.describe(id, bonus, relative(tag,i)));
+            }
         }
         if (value(stack) < ArtifactProgression.maximum(original(stack)) && level(stack) < 20) lines.add(Content.description("artifact.progress", number(ArtifactProgression.threshold(original(stack), level(stack) + 1) - value(stack))));
         stack.set(DataComponents.LORE, new ItemLore(lines));

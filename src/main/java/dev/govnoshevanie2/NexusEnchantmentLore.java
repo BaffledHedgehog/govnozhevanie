@@ -40,7 +40,10 @@ final class NexusEnchantmentLore {
         switch(component) {
             case "attributes" -> attribute(rows,effect.getAsJsonObject(),level);
             case "damage_immunity" -> rows.add(row("immune"));
-            case "tick","post_attack","post_piercing_attack","projectile_spawned","hit_block","hit_entity","location_changed" -> entity(rows,effect,level,programs,component);
+            case "tick","post_attack","post_piercing_attack","projectile_spawned","hit_block","hit_entity","location_changed" -> {
+                rows.add(row("event",Component.translatable(PREFIX+"event."+component)));
+                entity(rows,effect,level,programs,component);
+            }
             case "item_damage","ammo_use" -> {
                 var o=effect.getAsJsonObject();rows.add(row(component,n(NexusEnchantmentUtility.loreValue(o.get("chance"),level)*100)));
             }
@@ -72,7 +75,6 @@ final class NexusEnchantmentLore {
         if(effect.isJsonArray()){for(var child:effect.getAsJsonArray())entity(rows,child,level,programs,event);return;}
         if(!effect.isJsonObject())return;var o=effect.getAsJsonObject();
         if(o.has("effect")){entry(rows,event,o,level,programs);return;}
-        rows.add(row("event",Component.translatable(PREFIX+"event."+event)));
         switch(str(o,"type","").replace("minecraft:","")) {
             case "all_of" -> {for(var child:o.getAsJsonArray("effects"))entity(rows,child,level,programs,event);}
             case "attribute" -> attribute(rows,o,level);

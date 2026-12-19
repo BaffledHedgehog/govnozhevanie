@@ -136,8 +136,20 @@ public final class PassiveArtifactVisualFixture implements ModInitializer {
                     require(log.getCount()==64&&ItemStack.isSameItemSameComponents(log,relicLogExpected),"real native bundle extraction restores 64 nondamageable relics unchanged");
                     require(weapon.getCount()==64&&ItemStack.isSameItemSameComponents(weapon,relicWeaponExpected)&&weapon.getDamageValue()==37,"real native bundle extraction restores 64 damageable relics with original wear");
                     require(relicTotal()==128&&player.containerMenu.getCarried().isEmpty(),"real client extracts conserve all 128 relics with empty cursor");
-                    phase("done");finish("");
+                    player.getInventory().clearContent();
+                    player.getInventory().setItem(9,ArtifactItems.create(6.2,89191));
+                    var relic=new ItemStack(Items.DIAMOND_SWORD);relic.setDamageValue(37);
+                    relic.set(Content.NEXUS_ABILITY,new NexusAbility("hurt_projectile",NexusAbility.Conditions.ALWAYS,
+                            List.of(new NexusAbility.Effect(new NexusAbility.PositionSpec(NexusAbility.Position.SELF_FEET,0,0,0,0),
+                                    new NexusAbility.TargetSpec(NexusAbility.Target.SELF,NexusAbility.Filter.PLAYER),
+                                    new NexusAbility.ActionSpec(NexusAbility.Kind.SHIELD,net.minecraft.resources.Identifier.withDefaultNamespace("stone"),
+                                            new NexusAbility.Parameters(0,200,0,1)))),40));
+                    NexusArtifacts.applyArtifact(relic,new NexusArtifacts.Stats(0,0,0,0,1));
+                    player.getInventory().setItem(10,relic);player.inventoryMenu.broadcastFullState();
+                    phase("tooltip_artifact");stage=13;
                 }}
+                case 13 -> {if(command("tooltip_artifact_done")){phase("tooltip_relic");stage=14;}}
+                case 14 -> {if(command("tooltip_relic_done")){phase("done");finish("");}}
             }
         }catch(Throwable failure){failure.printStackTrace();finish(failure.toString());}
     });}

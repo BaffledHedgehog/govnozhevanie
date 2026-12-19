@@ -1,9 +1,18 @@
 {
   "passed": true,
   "renderer": "sodium",
-  "tested_mod_sha256": "038133a416b5c9b8eb407a574c16bb25c47d53bb2ad381e3d6ad8b85ffa301f8",
+  "tested_mod_sha256": "997b55bcc96aa4fa2463ee8db7e8b235ab87bdd1f6a97d4f3d01ecb1b43b5186",
   "world_and_ledger_saved": true,
   "client": {
+    "error": "",
+    "passed": true,
+    "captures": [
+      "passive-artifact-sodium-bag-upgrade.png",
+      "passive-artifact-sodium-anvil-preview.png",
+      "readable-tooltip_artifact-sodium.png",
+      "readable-tooltip_relic-sodium.png"
+    ],
+    "phase": "done",
     "checks": [
       "native inventory is bundle GUI host",
       "artifact bag projects native bundle carrier",
@@ -27,12 +36,13 @@
       "native anvil preview transmits updated progress components",
       "native anvil preview value lore is fifteen",
       "native anvil preview level matches server progression",
-      "native anvil preview shows four substats plus progression and XP",
+      "native anvil preview includes readable bonus effects, bag activation, progression and XP",
       "native anvil cost permits result pickup",
       "native anvil result reconciles to one artifact on cursor",
       "native predicted pickup preserves preview progress",
       "native client sees anvil inputs and output consumed",
       "native cursor omits preview-only XP tooltip line",
+      "preview-only price is separate from persistent artifact explanations",
       "native cursor retains preview value, level and bonus lore 0",
       "native cursor retains preview value, level and bonus lore 1",
       "native cursor retains preview value, level and bonus lore 2",
@@ -41,6 +51,17 @@
       "native cursor retains preview value, level and bonus lore 5",
       "native cursor retains preview value, level and bonus lore 6",
       "native cursor retains preview value, level and bonus lore 7",
+      "native cursor retains preview value, level and bonus lore 8",
+      "native cursor retains preview value, level and bonus lore 9",
+      "native cursor retains preview value, level and bonus lore 10",
+      "native cursor retains preview value, level and bonus lore 11",
+      "native cursor retains preview value, level and bonus lore 12",
+      "native cursor retains preview value, level and bonus lore 13",
+      "native cursor retains preview value, level and bonus lore 14",
+      "native cursor retains preview value, level and bonus lore 15",
+      "native cursor retains preview value, level and bonus lore 16",
+      "native cursor retains preview value, level and bonus lore 17",
+      "native cursor retains preview value, level and bonus lore 18",
       "native client XP packet charges intended point price",
       "repeated native output click cannot duplicate artifact",
       "repeated output click charges no additional XP",
@@ -55,19 +76,15 @@
       "native bundle nested relic projection preserves item/count/wear lore 1",
       "native client cursor/slot bundle extraction empties both ordinary bundles",
       "native client extracts all 64 nondamageable relics unchanged",
-      "native client extracts all 64 damageable relics with unchanged durability lore"
-    ],
-    "phase": "done",
-    "captures": [
-      "passive-artifact-sodium-bag-upgrade.png",
-      "passive-artifact-sodium-anvil-preview.png"
-    ],
-    "passed": true,
-    "error": ""
+      "native client extracts all 64 damageable relics with unchanged durability lore",
+      "real client decodes detailed tooltip tooltip_artifact",
+      "real client decodes detailed tooltip tooltip_relic",
+      "real client displays the relic trigger once, preserving native weapon attribute rows"
+    ]
   },
   "server": {
     "passed": true,
-    "upgraded_level": 8,
+    "error": "",
     "checks": [
       "fixture contains an upgraded artifact with deterministic bonuses",
       "bundle remains in native player inventory",
@@ -109,6 +126,6 @@
       "real native bundle extraction restores 64 damageable relics with original wear",
       "real client extracts conserve all 128 relics with empty cursor"
     ],
-    "error": ""
+    "upgraded_level": 8
   }
 }

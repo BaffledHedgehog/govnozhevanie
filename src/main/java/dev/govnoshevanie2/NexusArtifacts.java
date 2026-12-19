@@ -103,6 +103,7 @@ public final class NexusArtifacts {
         // consult CONTEXT_ITEM_CHECK for children. Mark relic templates there as well.
         eu.pb4.polymer.core.api.item.PolymerItemUtils.IS_SERVER_ITEM_EVENT.register((stack,context)->isRelic(stack));
         eu.pb4.polymer.core.api.item.PolymerItemUtils.ITEM_MODIFICATION_EVENT.register((original,client,context)->{
+            if(original.is(Content.NEXUS_ARTIFACT))NexusArtifactItem.refreshClientLore(original,client);
             if(isArtifact(original)){
                 refreshClientLore(original,client,context==null?null:context.get(net.fabricmc.fabric.api.networking.v1.context.PacketContext.SERVER_INSTANCE));
                 client.remove(DataComponents.MAX_DAMAGE);client.remove(DataComponents.DAMAGE);
@@ -120,11 +121,7 @@ public final class NexusArtifacts {
     /** Rebuild the transmitted copy too: saved relics need no reroll or inventory mutation. */
     static void refreshClientLore(ItemStack original,ItemStack client,MinecraftServer server){
         var lines=new ArrayList<>(client.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines());
-        lines.removeIf(line->{
-            if(NexusItemAbilityGenerator.generatedLore(line))return true;
-            return line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr
-                    &&(tr.getKey().startsWith(NexusEnchantmentLore.PREFIX)||tr.getKey().startsWith("item.govnoshevanie2.nexus_action."));
-        });
+        lines.removeIf(NexusArtifacts::generatedClientLore);
         var generated=new ArrayList<Component>();
         var ability=NexusRelicPolicy.ownerProtection(original.get(Content.NEXUS_ABILITY));
         if(ability!=null)generated.addAll(NexusRelicLore.describe(original,ability));
@@ -161,6 +158,13 @@ public final class NexusArtifacts {
         if(generated.size()>room)lines.add(NexusRelicLore.row("overflow",generated.size()-room));
         var replacement=new ItemLore(lines);
         if(!replacement.equals(client.get(DataComponents.LORE)))client.set(DataComponents.LORE,replacement);
+    }
+    /** Polymer wraps source tooltip rows; the translation key can be in a sibling. */
+    private static boolean generatedClientLore(Component line) {
+        if(NexusItemAbilityGenerator.generatedLore(line))return true;
+        if(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr
+                &&(tr.getKey().startsWith(NexusEnchantmentLore.PREFIX)||tr.getKey().startsWith("item.govnoshevanie2.nexus_action.")))return true;
+        return line.getSiblings().stream().anyMatch(NexusArtifacts::generatedClientLore);
     }
     public static double storedQuality(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("quality",0);}
     public static double actionScale(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("action_scale",1);}
