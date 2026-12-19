@@ -1,36 +1,39 @@
 {
-  "checked_at": "2026-12-19T02:47:16.301072+03:00",
-  "source_commit": "8077617",
+  "checked_at": "2026-12-19T04:08:39.747781+03:00",
+  "source_commit": "b16a2f0",
   "status": "PASS",
   "host": "d12.joinserver.xyz:25916",
-  "sha256": "874745786efac4e8f9d1f22880cae34abe15369f4ad3144d020edf3485c9eafa",
-  "previous_jar_backup_sha256": "a79a9073efdd5eb8e703b3817d1a55a2220cc3d6fd3973522049b24c56250451",
+  "sha256": "a49b1849f412ab9cb248fe3840abc4c6ac32c140e27015089ac62836ddeb5948",
+  "previous_jar_backup_sha256": "8d0cace2fb8e8f268b8f5d856fc7abe4f307b9480931b61a5740e7532e6ab82e",
   "installed_sha256_verified": true,
-  "clean_stop_and_world_ledger_save": true,
-  "save_evidence": "deploy-mod.ps1 confirmed native stop and completed Ledger drain before replacement; hosting panel observed offline",
+  "clean_stop_and_world_ledger_save": false,
+  "native_shutdown_save_completed": true,
+  "forced_stop_used": false,
+  "save_evidence": "Previous running build hit LinkedBarrels CME; native crash shutdown completed world and Ledger saves before both verified replacements. Hosting panel observed offline. Fix included before starting new build.",
   "full_offline_build": "PASS including generationRulesTest",
-  "startup_ready": "[02:46:56] [Server thread/INFO]: Done (1.084s)! For help, type \"help\"",
+  "startup_ready": "[04:06:52] [Server thread/INFO]: Done (1.092s)! For help, type \"help\"",
   "startup_errors": [],
+  "stable_seconds_after_ready_observed": 73.4,
   "resource_pack": {
     "bytes": 5086843,
     "sha1": "8b85e4ed40fc965788604d39ffb64d7c34c2fa51",
     "http_status": 200,
     "download_hash_matches": true,
-    "shader_files_match_jar": 9,
+    "shader_files_match_jar": 49,
     "translations_match_jar": true,
     "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+8b85e4ed40fc965788604d39ffb64d7c34c2fa51.zip"
   },
-  "local_validation": [
-    "validation/december19-patch-summary.json",
-    "validation/conveyor-furnace-hopper-summary.json",
-    "validation/crafter-orientation-summary.json"
-  ],
-  "remote_gameplay_verification": false,
-  "scope": "Cumulative tested patch: pistons, moving lodestone compasses, distant terrain, meteor presentation and custom block sounds; conveyor furnace/hopper handoff; preserve player-selected crafter orientation.",
   "minecraft_status": {
     "version": "26.3",
     "protocol": 777,
     "online": 1,
     "max": 20
-  }
+  },
+  "local_validation": [
+    "validation/linked-barrel-refresh-summary.json",
+    "validation/content-edge-darkst-block-pull.json"
+  ],
+  "incident": "validation/linked-barrel-refresh-crash.json",
+  "remote_gameplay_verification": false,
+  "scope": "Darkst projectile block attraction plus bounded reentrant linked-barrel comparator refresh crash fix."
 }
