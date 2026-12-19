@@ -1,0 +1,21 @@
+{
+  "checks": [
+    "fixture connects real native endpoints",
+    "new endpoint publication during lookup is retained for next pass without CME",
+    "next pass drains newly published endpoint",
+    "current endpoint can requeue itself without iterator invalidation",
+    "self-requeued endpoint drains on the next pass",
+    "one pass consumes exactly the 16-entry budget",
+    "second pass preserves remaining work",
+    "third pass completes the bounded backlog",
+    "missing-chunk fixture starts unloaded",
+    "unloaded stale endpoint is discarded without requesting its chunk",
+    "later native BE publication queues comparator refresh again",
+    "reentrant refresh never copies or removes shared contents",
+    "native following tick retains one shared inventory"
+  ],
+  "error": "",
+  "status": "PASS",
+  "tested_mod_sha256": "a49b1849f412ab9cb248fe3840abc4c6ac32c140e27015089ac62836ddeb5948",
+  "world_and_ledger_saved": true
+}

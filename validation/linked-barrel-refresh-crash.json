@@ -1,0 +1,17 @@
+{
+  "status": "REPRODUCED_IN_PRODUCTION",
+  "crash_time": "2026-12-19 04:00:41",
+  "crash_report": "crash-reports/crash-2026-12-19_04.00.41-server.txt",
+  "running_jar_before_deployment_sha256": "874745786efac4e8f9d1f22880cae34abe15369f4ad3144d020edf3485c9eafa",
+  "exception": "java.util.ConcurrentModificationException",
+  "stack": [
+    "at java.base/java.util.LinkedHashMap$LinkedHashIterator.nextNode(LinkedHashMap.java:1024)",
+    "at java.base/java.util.LinkedHashMap$LinkedKeyIterator.next(LinkedHashMap.java:1047)",
+    "at knot//dev.govnoshevanie2.LinkedBarrels.lambda$initialize$4(LinkedBarrels.java:192)",
+    "at java.base/java.util.LinkedHashMap$LinkedHashIterator.nextNode(LinkedHashMap.java:1024)"
+  ],
+  "native_shutdown_saved_worlds": true,
+  "ledger_drained": true,
+  "forced_stop_used": false,
+  "fix": "Drain at most 16 pending comparator-refresh positions before lazy BE/comparator callbacks. Newly queued work remains for following tick."
+}

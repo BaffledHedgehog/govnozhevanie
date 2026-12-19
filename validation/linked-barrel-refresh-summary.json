@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "a49b1849f412ab9cb248fe3840abc4c6ac32c140e27015089ac62836ddeb5948",
+  "full_offline_build": "PASS including generationRulesTest",
+  "native_checks": {
+    "linked-barrel-refresh": 13,
+    "darkst-block-pull": 649
+  },
+  "total_native_checks": 662,
+  "world_and_ledger_saved": true,
+  "production_reproduction": "validation/linked-barrel-refresh-crash.json",
+  "fix": "Remove a bounded 16-position batch before invoking lazy publication/comparator callbacks. Preserve newly queued endpoints for the next pass.",
+  "scope": [
+    "native barrel-load events publishing a new endpoint or the current endpoint during lookup",
+    "35-entry backlog drains in 16/16/3 passes",
+    "unloaded endpoints do not trigger chunk loads and requeue on later publication",
+    "one authoritative shared inventory remains unchanged",
+    "full Darkst block-pull regression on the final combined JAR"
+  ],
+  "remote_gameplay_verification": false
+}

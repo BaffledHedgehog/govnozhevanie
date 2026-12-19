@@ -1,9 +1,5 @@
 {
   "sampler_candidates": 1017337,
-  "error": "",
-  "sampler_ms": 258.4327,
-  "status": "PASS",
-  "failures": [],
   "checks": [
     "one-cell native relocation Block{minecraft:stone} down",
     "scheduled tick transferred once Block{minecraft:stone} down",
@@ -655,6 +651,10 @@
     "actual Hole.tick attracts the core block through END_LEVEL_TICK",
     "no unexpected native break/container drops"
   ],
-  "tested_mod_sha256": "8d0cace2fb8e8f268b8f5d856fc7abe4f307b9480931b61a5740e7532e6ab82e",
+  "failures": [],
+  "status": "PASS",
+  "sampler_ms": 286.9043,
+  "error": "",
+  "tested_mod_sha256": "a49b1849f412ab9cb248fe3840abc4c6ac32c140e27015089ac62836ddeb5948",
   "world_and_ledger_saved": true
 }

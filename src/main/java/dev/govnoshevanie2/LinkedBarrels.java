@@ -185,18 +185,7 @@ public final class LinkedBarrels {
             }
         });
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
-            var refresh = OUTPUT_REFRESH.get(level);
-            if (refresh != null) {
-                var iterator = refresh.iterator(); int budget = 16;
-                while (iterator.hasNext() && budget-- > 0) {
-                    var pos = iterator.next(); var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-                    if (chunk == null) continue;
-                    iterator.remove();
-                    if (chunk.getBlockEntity(pos) instanceof LinkedBarrelBlockEntity)
-                        level.updateNeighbourForOutputSignal(pos, Content.LINKED_BARREL);
-                }
-                if (refresh.isEmpty()) OUTPUT_REFRESH.remove(level);
-            }
+            refreshOutputs(level);
             if (level.getGameTime() % 5 != 0) return;
             var runtime = BEAMS.computeIfAbsent(level, l -> new IdentityHashMap<>());
             var data = data(level);
@@ -254,5 +243,23 @@ public final class LinkedBarrels {
             while (previews.hasNext()) { var entry = previews.next(); if (entry.getKey().level() == level) { entry.getValue().close(); previews.remove(); } }
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> { BEAMS.clear(); BREAKS.clear(); OUTPUT_REFRESH.clear(); PENDING_BEAMS.values().forEach(WorldBeam::close); PENDING_BEAMS.clear(); });
+    }
+
+    /** Lazy BE publication/comparator callbacks may queue more work; drain before calling either. */
+    static void refreshOutputs(ServerLevel level) {
+        var refresh = OUTPUT_REFRESH.get(level);
+        if (refresh == null || refresh.isEmpty()) return;
+        var batch = new ArrayList<BlockPos>(Math.min(16, refresh.size()));
+        var iterator = refresh.iterator();
+        while (iterator.hasNext() && batch.size() < 16) {
+            batch.add(iterator.next()); iterator.remove();
+        }
+        if (refresh.isEmpty()) OUTPUT_REFRESH.remove(level);
+        for (var pos : batch) {
+            var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+            // An unloaded endpoint queues itself again when its BE is published.
+            if (chunk != null && chunk.getBlockEntity(pos) instanceof LinkedBarrelBlockEntity)
+                level.updateNeighbourForOutputSignal(pos, Content.LINKED_BARREL);
+        }
     }
 }

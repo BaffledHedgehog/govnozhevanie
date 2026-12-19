@@ -227,6 +227,11 @@ including its original six face rotations, texture repetition and brightness.
 последний конец выбрасывает содержимое один раз. Полные одиночные бочки
 соединяются только если их содержимое помещается вместе. Поршень переносит
 идентификатор конца, а не копию общего инвентаря. The green link shares the exchanger laser's physical width, core and bloom profile; only its color differs.
+Comparator refresh drains at most 16 queued endpoints before invoking lazy block-entity
+publication or neighbour callbacks. Reentrant load events remain queued for the next
+tick; stale unloaded endpoints are discarded and enqueue themselves on later load.
+`validation/content-edge-linked-barrel-refresh.json` covers callback reentry, the
+bounded backlog and unchanged shared contents after the production CME fix.
 
 Жучок устанавливается на любые сущности, включая предметы, снаряды и display.
 Для невыбираемых ванильным курсором сущностей используется ограниченный луч
