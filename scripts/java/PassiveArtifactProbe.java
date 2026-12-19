@@ -854,6 +854,8 @@ public final class PassiveArtifactProbe implements ModInitializer {
         metrics.put("catalogue_attributes_queried_via_native_command", attributes);
     }
     void qualityMetrics() {
+        int permanentAttributeRolls=0,temporaryAttributeRolls=0;
+        var observedPlayerAttributes=new TreeSet<String>();
         // Build native registry definitions without creating or loading a Nexus world.
         var profile = NexusProfile.create(9140, 0x4152544946414354L, 9140, 0);
         var compiled = NexusCompiler.compile(server, profile, null);
@@ -881,11 +883,18 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 sampledTotal += desired;
                 var rolled = NexusArtifacts.rollLoot(stack, server, depth, topology, 1, desired);
                 var modifiers=rolled.get(DataComponents.ATTRIBUTE_MODIFIERS);
-                if(modifiers!=null)for(var entry:modifiers.modifiers())
+                if(modifiers!=null)for(var entry:modifiers.modifiers()) {
                     if(ArtifactPassives.isBagAttribute(entry.attribute()))throw new AssertionError("bag-only attribute generated on a standalone relic");
+                    if(entry.attribute().equals(Attributes.FLYING_SPEED)||entry.attribute().equals(Attributes.MAX_ABSORPTION))
+                        throw new AssertionError("ineffective survival-player bonus generated on a relic: "+entry.attribute());
+                    if(entry.modifier().id().getNamespace().equals(Govnoshevanie2.ID)&&entry.modifier().id().getPath().startsWith("artifact/")) {
+                        permanentAttributeRolls++;observedPlayerAttributes.add(entry.attribute().unwrapKey().orElseThrow().identifier().toString());
+                    }
+                }
                 var ability=rolled.get(Content.NEXUS_ABILITY);
                 if(ability!=null)for(var effect:ability.effects()){
                     var id=effect.action().registryId();
+                    if(Set.of(NexusAbility.Kind.ATTRIBUTE,NexusAbility.Kind.ATTR_ADD,NexusAbility.Kind.ATTR_MULTIPLY_TOTAL).contains(effect.action().kind()))temporaryAttributeRolls++;
                     boolean rangedPower=id!=null&&id.equals(Govnoshevanie2.id("artifact_bow_power"))
                             &&effect.action().kind()==NexusAbility.Kind.ATTR_ADD
                             &&(rolled.getItem() instanceof net.minecraft.world.item.BowItem||rolled.getItem() instanceof net.minecraft.world.item.CrossbowItem);
@@ -893,6 +902,8 @@ public final class PassiveArtifactProbe implements ModInitializer {
                     // of a bag; other artifact-only ratings remain outside the relic draw.
                     if(id!=null&&id.getNamespace().equals(Govnoshevanie2.ID)&&id.getPath().startsWith("artifact_")&&!rangedPower)
                         throw new AssertionError("bag-only attribute generated in a standalone relic ability");
+                    if(id!=null&&id.getNamespace().equals("minecraft")&&Set.of("flying_speed","max_absorption").contains(id.getPath()))
+                        throw new AssertionError("ineffective survival-player bonus generated in a relic ability: "+id);
                 }
                 double quality = NexusArtifacts.storedQuality(rolled);
                 if (!Double.isFinite(quality) || quality < 0) throw new AssertionError("invalid rolled quality");
@@ -918,6 +929,10 @@ public final class PassiveArtifactProbe implements ModInitializer {
         double tenth=((Number)((Map<?,?>)metrics.get("depth_10")).get("sampled_quality_mean")).doubleValue();
         close(tenth, 2 * first, "tenth-Nexus sampled quality is twice first-Nexus quality with paired draws");
         require(true, "2304 actual production relic quality rolls at each depth exported as 256 artifact-value samples");
+        metrics.put("ineffective_player_attributes_excluded",List.of("minecraft:flying_speed","minecraft:max_absorption"));
+        metrics.put("checked_player_attribute_bonuses",Map.of("permanent",permanentAttributeRolls,"temporary",temporaryAttributeRolls));
+        metrics.put("observed_native_player_attribute_pool",observedPlayerAttributes);
+        require(permanentAttributeRolls>0&&temporaryAttributeRolls>0,"4608 actual production relics exercise both attribute paths and exclude flight-AI speed and absorption cap");
     }
     static double percentile(List<Double> values, double fraction) { return values.get(Math.min(values.size() - 1, (int)Math.ceil(values.size() * fraction) - 1)); }
 }

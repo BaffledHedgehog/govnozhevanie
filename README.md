@@ -1144,6 +1144,12 @@ chance; percentage modifiers on zero-base attributes explain the required flat
 bonus. Activation explicitly requires the owner's bag to be carried. Crafting
 previews still show only value and maximum value.
 
+Generic relic attributes and temporary player attribute abilities exclude
+`flying_speed` (flight AI, not survival-player movement) and `max_absorption`
+(only a cap, without granting yellow hearts). Mob ability generation keeps its
+own native attribute applicability; the passive artifact catalogue already
+excludes both stats. Existing translation keys remain available.
+
 Polymer's final item-modification event refreshes saved artifact tooltips; its
 base-stack hook runs before Polymer replaces lore and cannot retain these rows.
 Only the transmitted copy is rebuilt, preserving sealed rolls and native anvil

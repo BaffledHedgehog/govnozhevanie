@@ -140,6 +140,7 @@ public final class NexusItemAbilityGenerator {
                 var defaults=net.minecraft.world.entity.ai.attributes.DefaultAttributes.getSupplier(net.minecraft.world.entity.EntityTypes.PLAYER);
                 var list=BuiltInRegistries.ATTRIBUTE.listElements().filter(holder->!ArtifactPassives.isBagAttribute(holder))
                         .filter(holder->owner!=null?owner.getAttribute(holder)!=null:defaults.hasAttribute(holder))
+                        .filter(holder->owner!=null||NexusItemAttributeGenerator.usefulForPlayer(holder))
                         .filter(holder->kind==Kind.ATTR_ADD||(owner!=null?owner.getAttributeBaseValue(holder):defaults.getBaseValue(holder))>0)
                         .filter(holder->NexusAbilityMetrics.attribute(holder.key().identifier(),1,operation)>0)
                         .map(holder->holder.key().identifier()).toList();

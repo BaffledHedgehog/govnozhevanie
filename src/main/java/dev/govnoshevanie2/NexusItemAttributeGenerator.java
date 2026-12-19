@@ -13,7 +13,12 @@ public final class NexusItemAttributeGenerator {
     private static final List<Holder.Reference<Attribute>> CANDIDATES=BuiltInRegistries.ATTRIBUTE.listElements()
             .filter(holder->!ArtifactPassives.isBagAttribute(holder))
             .filter(holder->DefaultAttributes.getSupplier(EntityTypes.PLAYER).hasAttribute(holder))
+            .filter(NexusItemAttributeGenerator::usefulForPlayer)
             .filter(holder->direction(holder)!=0).toList();
+    /** Flight AI speed does not move survival players; an absorption cap grants no hearts. */
+    static boolean usefulForPlayer(Holder<Attribute> attribute) {
+        return !attribute.equals(Attributes.FLYING_SPEED) && !attribute.equals(Attributes.MAX_ABSORPTION);
+    }
     public record Roll(Holder<Attribute> attribute,AttributeModifier modifier) {}
     public static double base(Holder<Attribute> attribute) {
         return DefaultAttributes.getSupplier(EntityTypes.PLAYER).getBaseValue(attribute);
