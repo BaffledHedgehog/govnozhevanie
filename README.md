@@ -1077,7 +1077,12 @@ migrate without rewriting terrain, and old generated enchanted items refresh
 when their inventory/menu is used. First portal travel awards a Nexus milestone.
 
 The portal's monochrome Mandelbrot spirals zoom and rotate strongly with camera
-turning and also respond to distance and FOV. Dynamic registry reconfiguration
+turning and also respond to distance, FOV and time. The shared cache contains 64
+offline double-precision boundary fields; runtime drawing uses eight texel reads
+without escape iterations or double arithmetic. Fine patterns are filtered, and
+adjacent zoom levels blend smoothly. See `scripts/check-nexus-portal-performance.py`
+for the original-versus-cached completed GPU draw comparison.
+Dynamic registry reconfiguration
 refreshes Fabric's connection registry context before Grim inventory conversion.
 Grim's native ItemStack conversion also decodes enchantment IDs against the same
 immutable native registry snapshot used by its encoder; ordinary and generated

@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "date": "2026-12-19",
+  "tested_mod_sha256": "b0027475c8b14d2740ce2dd0907bb951fb30afd28b0ec922a392f5997e47b7fc",
+  "offline_build": {
+    "command": "powershell -NoProfile -File scripts/build.ps1 -Offline",
+    "status": "PASS",
+    "includes_generationRulesTest": true
+  },
+  "gpu_checks": {
+    "shader_variants": 68,
+    "actual_item_vertex_uv_and_cache_marker_poses": 2,
+    "camera_formula": "nexus-portal-camera.json",
+    "completed_draw_comparison": "nexus-portal-performance.json",
+    "scope": "Draw times measure the portal shader, not total Minecraft FPS. Spatial diagnostic output is not an alignment PASS assertion."
+  },
+  "native_sodium_client": {
+    "report": "nexus-client-sodium.json",
+    "framebuffer_captures": 80,
+    "server_checks": 19,
+    "configured_fps_limit": 30,
+    "overworld": { "samples": 80, "min_fps": 29, "median_fps": 30, "max_fps": 30 },
+    "nexus": { "samples": 82, "min_fps": 29, "median_fps": 30, "max_fps": 30 },
+    "tested": ["cardinal and intermediate camera angles", "repeated turns", "FOV 35/70/110", "distance and oblique views", "fixed-camera time animation", "two forward portals and both native return gateways"],
+    "world_and_ledger_saved": true,
+    "fixture_processes_stopped": true
+  },
+  "tradeoffs": {
+    "fine_detail": "Filtered numerical fields replace per-screen-pixel escape evaluation; fine detail is softer.",
+    "shared_data_texture": [3584, 3584],
+    "tested_item_atlas": [4096, 4096],
+    "additional_base_atlas_storage_mib_vs_2048_square": 48,
+    "cache_png_bytes": 6346927
+  },
+  "remote_deployed": false
+}

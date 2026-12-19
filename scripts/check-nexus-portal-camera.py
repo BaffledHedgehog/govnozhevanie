@@ -4,6 +4,7 @@
 Instruments a return before fractal work; imports check-shaders without running its main.
 This isolates the helper formula, not Minecraft's model/UV camera reconstruction.
 """
+from portal_cache_checks import include_source, bind_cache
 import argparse
 import ctypes as C
 import importlib.util
@@ -19,7 +20,7 @@ def main():
     args=parser.parse_args()
     spec=importlib.util.spec_from_file_location('shader_checks',ROOT/'scripts/check-shaders.py')
     checks=importlib.util.module_from_spec(spec);spec.loader.exec_module(checks)
-    source=(ROOT/'src/main/resources/assets/govnoshevanie2/shaders/include/nexus_portal.glsl').read_text(encoding='utf-8')
+    source=include_source(ROOT)
     marker='    vec2 screen = '
     if source.count(marker)!=1:raise RuntimeError('Portal instrumentation marker changed')
     instrumented=source.replace(marker,'    return vec4(log(zoom),continuousYaw,rotation,logarithmicZoom);\n'+marker)
@@ -30,11 +31,12 @@ def main():
     uniform vec3 Orientation;
     uniform float Yaw, Distance, Focal, Seconds;
     uniform int Anchor, DecodeClock;
-    out vec4 Result;
+    uniform sampler2D PortalCache;out vec4 Result;
     void main(){Result=nexus_portal(vec2(.5),Orientation,Distance,Yaw,Focal,
-        DecodeClock!=0?nexus_portal_time_anchor(Anchor,Seconds):Anchor,Seconds);}
+        DecodeClock!=0?nexus_portal_time_anchor(Anchor,Seconds):Anchor,Seconds,PortalCache,vec2(0));}
     '''
     context=checks.create_gl_context();compiler=checks.ShaderCompiler(context);gl=context.functions
+    cache=bind_cache(ROOT,gl,checks)
     vao,framebuffer,texture=(C.c_uint() for _ in range(3))
     reports={}
     try:
@@ -53,6 +55,7 @@ def main():
             program=compiler.check_program('portal camera '+precision,vertex,
                 '#version 330\n#extension GL_ARB_gpu_shader_fp64 : enable\n'+include+wrapper,keep=True)
             gl['glUseProgram'](program)
+            gl['glUniform1i'](gl['glGetUniformLocation'](program,b'PortalCache'),1)
             locations={name:gl['glGetUniformLocation'](program,name.encode()) for name in
                        ('Orientation','Yaw','Distance','Focal','Seconds','Anchor','DecodeClock')}
             def sample(yaw,pitch=45,distance=4,focal=1,seconds=0,anchor_shift=0,packed=None):
@@ -124,6 +127,7 @@ def main():
             visible_program=compiler.check_program('portal visible '+precision,vertex,
                 '#version 330\n#extension GL_ARB_gpu_shader_fp64 : enable\n'+visible_source+visible_wrapper,keep=True)
             gl['glUseProgram'](visible_program)
+            gl['glUniform1i'](gl['glGetUniformLocation'](visible_program,b'PortalCache'),1)
             locations={name:gl['glGetUniformLocation'](visible_program,name.encode()) for name in locations}
             gl['glTexImage2D'](checks.GL_TEXTURE_2D,0,0x8814,64,64,0,checks.GL_RGBA,checks.GL_FLOAT,None)
             gl['glViewport'](0,0,64,64)
@@ -136,31 +140,6 @@ def main():
                 images[str(yaw)]={'black_fraction':sum(v<.03 for v in luminance)/len(luminance),
                                   'mean':sum(luminance)/len(luminance),'range':[min(luminance),max(luminance)]}
             reports[precision]['visible_64x64']=images
-            diagnostics=visible_source.replace('    vec3 rgb;',
-                '    return vec4(escaped?1.:0.,iteration,float(iterationLimit),1.);\n    vec3 rgb;')
-            diagnostic_program=compiler.check_program('portal escape '+precision,vertex,
-                '#version 330\n#extension GL_ARB_gpu_shader_fp64 : enable\n'+diagnostics+visible_wrapper,keep=True)
-            gl['glUseProgram'](diagnostic_program)
-            locations={name:gl['glGetUniformLocation'](diagnostic_program,name.encode()) for name in locations}
-            for yaw in (0,90,180,360,720):
-                sample(yaw)
-                pixels=(C.c_float*(64*64*4))()
-                gl['glReadPixels'](0,0,64,64,checks.GL_RGBA,checks.GL_FLOAT,pixels)
-                images[str(yaw)]['escaped_fraction']=sum(pixels[i]>.5 for i in range(0,len(pixels),4))/(64*64)
-                images[str(yaw)]['iteration_limit']=pixels[2]
-            if precision=='native':
-                # Diagnose the dark intermediate scale without modifying production.
-                higher_budget=diagnostics.replace('96.0*log2(zoom/MIN_ZOOM)','192.0*log2(zoom/MIN_ZOOM)')
-                high_program=compiler.check_program('portal doubled iteration diagnostic',vertex,
-                    '#version 330\n#extension GL_ARB_gpu_shader_fp64 : enable\n'+higher_budget+visible_wrapper,keep=True)
-                gl['glUseProgram'](high_program)
-                locations={name:gl['glGetUniformLocation'](high_program,name.encode()) for name in locations}
-                sample(180)
-                pixels=(C.c_float*(64*64*4))()
-                gl['glReadPixels'](0,0,64,64,checks.GL_RGBA,checks.GL_FLOAT,pixels)
-                reports[precision]['doubled_budget_180']={
-                    'escaped_fraction':sum(pixels[i]>.5 for i in range(0,len(pixels),4))/(64*64),
-                    'iteration_limit':pixels[2]}
             gl['glTexImage2D'](checks.GL_TEXTURE_2D,0,0x8814,1,1,0,checks.GL_RGBA,checks.GL_FLOAT,None)
             gl['glViewport'](0,0,1,1)
         report={'scope':'actual include GPU camera formula; excludes client model reconstruction',
@@ -172,7 +151,7 @@ def main():
                           for key,row in reports.items()}))
         return 0 if all(row['status']=='PASS' for row in reports.values()) else 1
     finally:
-        gl['glDeleteTextures'](1,C.byref(texture));gl['glDeleteFramebuffers'](1,C.byref(framebuffer))
+        gl['glDeleteTextures'](1,C.byref(cache));gl['glDeleteTextures'](1,C.byref(texture));gl['glDeleteFramebuffers'](1,C.byref(framebuffer))
         gl['glDeleteVertexArrays'](1,C.byref(vao));compiler.close();context.close()
 
 if __name__=='__main__':raise SystemExit(main())

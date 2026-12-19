@@ -127,11 +127,17 @@ perform generation; decoration only writes within its owning chunk.
 Activating a ring only saves its destination profile and opens a static 3x3
 Mandelbrot material display. It does not publish registries or reset clients.
 Players already standing in the aperture must step out before using it.
-The shader shows only boundary zooms; camera angle and distance strongly control
-zoom, rotation and pan. GPUs with `ARB_gpu_shader_fp64` retain detail up to
-1e10 zoom using native double arithmetic; the float-only fallback caps zoom at
-1e4 to avoid quantization. Iterations are bounded and escape early. The alpha-only
-transparency pass handles coverage without evaluating the fractal again.
+The shader shows only boundary zooms; camera angle, distance, FOV and the running
+clock control zoom, rotation and pan. A single shared numerical texture holds
+64 double-precision Mandelbrot fields from zoom 240 to 1e12. Offline generation
+uses the original escape/orbit-trap formula; clients blend neighboring levels
+with eight texel reads, without escape loops or FP64. Circular phase vectors
+retain the live monochrome animation and interpolate smoothly across phase
+wraps. Small patterns are filtered rather than recomputed per screen pixel.
+The paletted data texture is 3584²; the tested item atlas remains 4096².
+`scripts/bake-nexus-portal.py` regenerates it, and
+`scripts/check-nexus-portal-performance.py` compares it with the original shader.
+The alpha-only transparency pass handles coverage without evaluating the field.
 The first actual entry compiles that saved profile and briefly runs the native
 configuration handshake for connected clients so vanilla clients learn the new
 biomes, dimension types and enchantments before any generated item can leave.

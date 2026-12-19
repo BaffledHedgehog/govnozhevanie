@@ -5,6 +5,7 @@ Uses a hidden WGL framebuffer, never a Minecraft window or operating-system inpu
 Writes reference/reconstructed rasters and measured spatial parameter variation.
 This isolates the shader; it cannot reproduce Sodium's vertex upload precision.
 """
+from portal_cache_checks import include_source, bind_cache
 import argparse
 import ctypes as C
 import importlib.util
@@ -54,7 +55,7 @@ def main():
     source = (ROOT/'src/main/resources/assets/minecraft/shaders/core/item.fsh').read_text(encoding='utf8')
     begin = source.index('        vec2 uvDx = dFdx(nexusPortalUv)')
     formula = source[begin:source.index('        int anchorQuarter =', begin)]
-    include = (ROOT/'src/main/resources/assets/govnoshevanie2/shaders/include/nexus_portal.glsl').read_text(encoding='utf8')
+    include = include_source(ROOT)
     vertex = '''#version 330
     uniform int Fullscreen;
     out vec2 nexusPortalUv;out vec3 nexusViewPosition;
@@ -70,17 +71,18 @@ def main():
     }'''
     wrapper = '''
     in vec2 nexusPortalUv;in vec3 nexusViewPosition;
-    uniform int Reconstruct,Mode,Anchor;out vec4 Result;
+    uniform int Reconstruct,Mode,Anchor;uniform sampler2D PortalCache;out vec4 Result;
     void main(){
     ''' + formula + '''
       if(Reconstruct==0){cameraYaw=0.;cameraOrientation=vec3(0.,.707106781187,.707106781187);center=vec3(0,-.5,-4);}
       if(Mode==1){Result=vec4(cameraYaw,length(center),cameraOrientation.xy);return;}
       if(Mode==2){Result=vec4(center,cameraOrientation.z);return;}
-      Result=nexus_portal(nexusPortalUv,cameraOrientation,length(center),cameraYaw,1.5/1.428148,Anchor,100.);
+      Result=nexus_portal(nexusPortalUv,cameraOrientation,length(center),cameraYaw,1.5/1.428148,Anchor,100.,PortalCache,vec2(0));
     }'''
     context = checks.create_gl_context()
     compiler = checks.ShaderCompiler(context)
     gl = context.functions
+    cache = bind_cache(ROOT,gl,checks)
     vao, framebuffer, texture = (C.c_uint() for _ in range(3))
     results = {}
     try:
@@ -109,6 +111,7 @@ def main():
             def draw(kind, reconstruct=1, mode=0, anchor=0, fullscreen=0):
                 program, locations = programs[kind]
                 gl['glUseProgram'](program)
+                gl['glUniform1i'](gl['glGetUniformLocation'](program,b'PortalCache'),1)
                 for k,v in [('Fullscreen',fullscreen),('Reconstruct',reconstruct),('Mode',mode),('Anchor',anchor)]:
                     gl['glUniform1i'](locations[k],v)
                 gl['glClearColor'](0,0,0,0);gl['glClear'](checks.GL_COLOR_BUFFER_BIT)
@@ -149,7 +152,7 @@ def main():
         print(json.dumps({key:dict(yaw_range=value['basis']['yaw']['range'],distance_range=value['basis']['distance']['range'],
                          log_zoom_range=value['fractal_parameters']['log_zoom']['range'],image_difference=value['constant_vs_reconstructed']) for key,value in results.items()}))
     finally:
-        gl['glDeleteTextures'](1,C.byref(texture));gl['glDeleteFramebuffers'](1,C.byref(framebuffer))
+        gl['glDeleteTextures'](1,C.byref(cache));gl['glDeleteTextures'](1,C.byref(texture));gl['glDeleteFramebuffers'](1,C.byref(framebuffer))
         gl['glDeleteVertexArrays'](1,C.byref(vao));compiler.close();context.close()
 
 

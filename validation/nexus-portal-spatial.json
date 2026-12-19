@@ -1,17 +1,17 @@
 {
   "scope": "Actual item.fsh derivative reconstruction over perspective plane; actual include; yaw=0 pitch=45 center=(0,-.5,-4) time=100; no Sodium vertex upload emulation",
   "renderer": "NVIDIA GeForce RTX 4080 SUPER/PCIe/SSE2",
-  "formula": "        vec2 uvDx = dFdx(nexusPortalUv), uvDy = dFdy(nexusPortalUv);\n        float determinant = uvDx.x * uvDy.y - uvDx.y * uvDy.x;\n        if (abs(determinant) < 1e-14) discard;\n        vec3 positionDx = dFdx(nexusViewPosition), positionDy = dFdy(nexusViewPosition);\n        vec3 edgeU = (positionDx * uvDy.y - positionDy * uvDx.y) / determinant;\n        vec3 edgeV = (positionDy * uvDx.x - positionDx * uvDy.x) / determinant;\n        vec3 center = nexusViewPosition + edgeU * (0.5 - nexusPortalUv.x)\n            + edgeV * (0.5 - nexusPortalUv.y);\n        vec3 axisU = normalize(edgeU), axisV = normalize(edgeV);\n        vec3 normal = normalize(cross(axisU, axisV));\n        vec3 cameraOrientation = -vec3(axisU.z, normal.z, axisV.z);\n        // The view-space X components of the two horizontal portal axes encode\n        // yaw independently of pitch. No division by sin(pitch), no grazing\n        // branch and no switch between incompatible angle reconstructions.\n        float cameraYaw = atan(-axisV.x, -axisU.x);\n",
+  "formula": "        vec2 uvDx = dFdx(nexusPortalUv), uvDy = dFdy(nexusPortalUv);\n        float determinant = uvDx.x * uvDy.y - uvDx.y * uvDy.x;\n        if (abs(determinant) < 1e-14) discard;\n        vec3 positionDx = dFdx(nexusViewPosition), positionDy = dFdy(nexusViewPosition);\n        vec3 edgeU = (positionDx * uvDy.y - positionDy * uvDx.y) / determinant;\n        vec3 edgeV = (positionDy * uvDx.x - positionDx * uvDy.x) / determinant;\n        vec3 center = nexusViewPosition + edgeU * (0.5 - nexusPortalUv.x)\n            + edgeV * (0.5 - nexusPortalUv.y);\n        vec3 axisU = normalize(edgeU), axisV = normalize(edgeV);\n        vec3 normal = normalize(cross(axisU, axisV));\n        // Native item displays apply a 180-degree Y rotation even in NONE\n        // context. Undo it before matching the server's camera winding.\n        vec3 cameraOrientation = vec3(axisU.z, -normal.z, axisV.z);\n        // The view-space X components of the two horizontal portal axes encode\n        // yaw independently of pitch. No division by sin(pitch), no grazing\n        // branch and no switch between incompatible angle reconstructions.\n        float cameraYaw = atan(axisV.x, axisU.x);\n",
   "results": {
     "native_anchor_0": {
       "pixels": 18472,
       "basis": {
         "yaw": {
-          "min": -3.7022480682935566e-05,
-          "max": 2.8195165214128792e-05,
-          "range": 6.521764589706436e-05,
-          "mean": -1.2915863428736016e-07,
-          "stddev": 6.332311939783424e-06
+          "min": -3.1415927410125732,
+          "max": 3.1415927410125732,
+          "range": 6.2831854820251465,
+          "mean": -0.09898275147273253,
+          "stddev": 3.140028344883927
         },
         "distance": {
           "min": 4.03110408782959,
@@ -21,10 +21,10 @@
           "stddev": 9.335606019641234e-06
         },
         "orientation_x": {
-          "min": 0.0,
-          "max": 1.7481050235801376e-05,
+          "min": -1.7481050235801376e-05,
+          "max": -0.0,
           "range": 1.7481050235801376e-05,
-          "mean": 4.206454441359074e-08,
+          "mean": -4.206454441359074e-08,
           "stddev": 6.087367718038529e-07
         },
         "orientation_y": {
@@ -58,52 +58,52 @@
           "stddev": 8.784171905634797e-06
         },
         "orientation_z": {
-          "min": 0.7070899605751038,
-          "max": 0.7071272134780884,
+          "min": -0.7071272134780884,
+          "max": -0.7070899605751038,
           "range": 3.725290298461914e-05,
-          "mean": 0.7071067418123851,
+          "mean": -0.7071067418123851,
           "stddev": 6.3220505605648924e-06
         }
       },
       "fractal_parameters": {
         "log_zoom": {
-          "min": 9.317127227783203,
-          "max": 9.317158699035645,
-          "range": 3.147125244140625e-05,
-          "mean": 9.317145249037166,
-          "stddev": 3.1589121864952944e-06
+          "min": 17.78338623046875,
+          "max": 23.964920043945312,
+          "range": 6.1815338134765625,
+          "mean": 20.883528453542745,
+          "stddev": 3.0907458403431205
         },
         "continuous_yaw": {
-          "min": -3.689048389787786e-05,
-          "max": 2.8089201805414632e-05,
-          "range": 6.497968570329249e-05,
-          "mean": -1.3224470996779884e-07,
-          "stddev": 6.2635176861312065e-06
+          "min": -3.141592502593994,
+          "max": 3.1415927410125732,
+          "range": 6.283185243606567,
+          "mean": 0.009523970139083432,
+          "stddev": 3.1415736718558223
         },
         "rotation": {
-          "min": 5.518718242645264,
-          "max": 5.518911838531494,
-          "range": 0.00019359588623046875,
-          "mean": 5.518830034835042,
-          "stddev": 1.934427363655211e-05
+          "min": -0.7643628120422363,
+          "max": 11.802022933959961,
+          "range": 12.566385746002197,
+          "mean": 5.537878446219648,
+          "stddev": 6.283149883506852
         },
         "iteration_limit": {
-          "min": 659.0,
-          "max": 659.0,
-          "range": 0.0,
-          "mean": 659.0,
-          "stddev": 0.0
+          "min": 1831.0,
+          "max": 2688.0,
+          "range": 857.0,
+          "mean": 2260.799047206583,
+          "stddev": 428.4980308897056
         }
       },
       "constant_vs_reconstructed": {
-        "mean_absolute": 0.017479067221412983,
-        "rms": 0.09953965078999566,
-        "max": 0.9994955062866211,
-        "fraction_difference_over_0_05": 0.04309224772628844
+        "mean_absolute": 0.34575178664163136,
+        "rms": 0.42343351733281975,
+        "max": 0.998039186000824,
+        "fraction_difference_over_0_05": 0.9091056734517107
       },
       "constant_full_neighbor_difference": {
-        "horizontal": 0.1033833321795671,
-        "vertical": 0.099914129320806
+        "horizontal": 0.08286711168018919,
+        "vertical": 0.06580921120795549
       },
       "images": [
         "validation\\nexus-portal-spatial\\native_anchor_0_derived.png",
@@ -115,11 +115,11 @@
       "pixels": 18472,
       "basis": {
         "yaw": {
-          "min": -3.7022480682935566e-05,
-          "max": 2.8195165214128792e-05,
-          "range": 6.521764589706436e-05,
-          "mean": -1.2915863428736016e-07,
-          "stddev": 6.332311939783424e-06
+          "min": -3.1415927410125732,
+          "max": 3.1415927410125732,
+          "range": 6.2831854820251465,
+          "mean": -0.09898275147273253,
+          "stddev": 3.140028344883927
         },
         "distance": {
           "min": 4.03110408782959,
@@ -129,10 +129,10 @@
           "stddev": 9.335606019641234e-06
         },
         "orientation_x": {
-          "min": 0.0,
-          "max": 1.7481050235801376e-05,
+          "min": -1.7481050235801376e-05,
+          "max": -0.0,
           "range": 1.7481050235801376e-05,
-          "mean": 4.206454441359074e-08,
+          "mean": -4.206454441359074e-08,
           "stddev": 6.087367718038529e-07
         },
         "orientation_y": {
@@ -166,52 +166,52 @@
           "stddev": 8.784171905634797e-06
         },
         "orientation_z": {
-          "min": 0.7070899605751038,
-          "max": 0.7071272134780884,
+          "min": -0.7071272134780884,
+          "max": -0.7070899605751038,
           "range": 3.725290298461914e-05,
-          "mean": 0.7071067418123851,
+          "mean": -0.7071067418123851,
           "stddev": 6.3220505605648924e-06
         }
       },
       "fractal_parameters": {
         "log_zoom": {
-          "min": 23.460899353027344,
-          "max": 23.4609375,
-          "range": 3.814697265625e-05,
-          "mean": 23.460920736354996,
-          "stddev": 4.151552076557945e-06
+          "min": 25.566781997680664,
+          "max": 26.208284378051758,
+          "range": 0.6415023803710938,
+          "mean": 25.888505583565284,
+          "stddev": 0.3207497085741139
         },
         "continuous_yaw": {
-          "min": 12.566333770751953,
-          "max": 12.566398620605469,
-          "range": 6.4849853515625e-05,
-          "mean": 12.566370833482821,
-          "stddev": 6.263434564815989e-06
+          "min": 9.42477798461914,
+          "max": 15.707963943481445,
+          "range": 6.283185958862305,
+          "mean": 12.575894938603579,
+          "stddev": 3.14157369677897
         },
         "rotation": {
-          "min": 30.651458740234375,
-          "max": 30.651653289794922,
-          "range": 0.000194549560546875,
-          "mean": 30.651571981728257,
-          "stddev": 1.937276701565426e-05
+          "min": 24.368377685546875,
+          "max": 36.93476486206055,
+          "range": 12.566387176513672,
+          "mean": 30.6706203970366,
+          "stddev": 6.283149940126059
         },
         "iteration_limit": {
-          "min": 2618.0,
-          "max": 2618.0,
-          "range": 0.0,
-          "mean": 2618.0,
-          "stddev": 0.0
+          "min": 2909.0,
+          "max": 2998.0,
+          "range": 89.0,
+          "mean": 2953.6349068860977,
+          "stddev": 44.4997955066322
         }
       },
       "constant_vs_reconstructed": {
-        "mean_absolute": 0.0468364872825693,
-        "rms": 0.16500099423126385,
-        "max": 0.9992495477199554,
-        "fraction_difference_over_0_05": 0.11233217843222174
+        "mean_absolute": 0.2894362187817299,
+        "rms": 0.36399225534325064,
+        "max": 0.9955663681030273,
+        "fraction_difference_over_0_05": 0.8604374187960155
       },
       "constant_full_neighbor_difference": {
-        "horizontal": 0.2117780133346826,
-        "vertical": 0.19863830221880813
+        "horizontal": 0.09380516168460543,
+        "vertical": 0.07400374472410619
       },
       "images": [
         "validation\\nexus-portal-spatial\\native_anchor_8_derived.png",
@@ -223,11 +223,11 @@
       "pixels": 18472,
       "basis": {
         "yaw": {
-          "min": -3.7022480682935566e-05,
-          "max": 2.8195165214128792e-05,
-          "range": 6.521764589706436e-05,
-          "mean": -1.2915863428736016e-07,
-          "stddev": 6.332311939783424e-06
+          "min": -3.1415927410125732,
+          "max": 3.1415927410125732,
+          "range": 6.2831854820251465,
+          "mean": -0.09898275147273253,
+          "stddev": 3.140028344883927
         },
         "distance": {
           "min": 4.03110408782959,
@@ -237,10 +237,10 @@
           "stddev": 9.335606019641234e-06
         },
         "orientation_x": {
-          "min": 0.0,
-          "max": 1.7481050235801376e-05,
+          "min": -1.7481050235801376e-05,
+          "max": -0.0,
           "range": 1.7481050235801376e-05,
-          "mean": 4.206454441359074e-08,
+          "mean": -4.206454441359074e-08,
           "stddev": 6.087367718038529e-07
         },
         "orientation_y": {
@@ -274,52 +274,52 @@
           "stddev": 8.784171905634797e-06
         },
         "orientation_z": {
-          "min": 0.7070899605751038,
-          "max": 0.7071272134780884,
+          "min": -0.7071272134780884,
+          "max": -0.7070899605751038,
           "range": 3.725290298461914e-05,
-          "mean": 0.7071067418123851,
+          "mean": -0.7071067418123851,
           "stddev": 6.3220505605648924e-06
         }
       },
       "fractal_parameters": {
         "log_zoom": {
-          "min": 5.972034454345703,
-          "max": 5.972038745880127,
-          "range": 4.291534423828125e-06,
-          "mean": 5.972036969589433,
-          "stddev": 5.337846303825502e-07
+          "min": 17.78338623046875,
+          "max": 23.964920043945312,
+          "range": 6.1815338134765625,
+          "mean": 20.883528453542745,
+          "stddev": 3.0907458403431205
         },
         "continuous_yaw": {
-          "min": -3.689048389787786e-05,
-          "max": 2.8089201805414632e-05,
-          "range": 6.497968570329249e-05,
-          "mean": -1.3224470996779884e-07,
-          "stddev": 6.2635176861312065e-06
+          "min": -3.141592502593994,
+          "max": 3.1415927410125732,
+          "range": 6.283185243606567,
+          "mean": 0.009523970139083432,
+          "stddev": 3.1415736718558223
         },
         "rotation": {
-          "min": 5.518718242645264,
-          "max": 5.518911838531494,
-          "range": 0.00019359588623046875,
-          "mean": 5.518830034835042,
-          "stddev": 1.934427363655211e-05
+          "min": -0.7643628120422363,
+          "max": 11.802022933959961,
+          "range": 12.566385746002197,
+          "mean": 5.537878446219648,
+          "stddev": 6.283149883506852
         },
         "iteration_limit": {
-          "min": 196.0,
-          "max": 196.0,
-          "range": 0.0,
-          "mean": 196.0,
-          "stddev": 0.0
+          "min": 1831.0,
+          "max": 2688.0,
+          "range": 857.0,
+          "mean": 2260.799047206583,
+          "stddev": 428.4980308897056
         }
       },
       "constant_vs_reconstructed": {
-        "mean_absolute": 0.006296181055846644,
-        "rms": 0.05200665407048904,
-        "max": 0.9982300400733948,
-        "fraction_difference_over_0_05": 0.020030316154179297
+        "mean_absolute": 0.34575178664163136,
+        "rms": 0.42343351733281975,
+        "max": 0.998039186000824,
+        "fraction_difference_over_0_05": 0.9091056734517107
       },
       "constant_full_neighbor_difference": {
-        "horizontal": 0.08388282307514958,
-        "vertical": 0.07835227200149686
+        "horizontal": 0.08286711168018919,
+        "vertical": 0.06580921120795549
       },
       "images": [
         "validation\\nexus-portal-spatial\\fp32_anchor_0_derived.png",
@@ -331,11 +331,11 @@
       "pixels": 18472,
       "basis": {
         "yaw": {
-          "min": -3.7022480682935566e-05,
-          "max": 2.8195165214128792e-05,
-          "range": 6.521764589706436e-05,
-          "mean": -1.2915863428736016e-07,
-          "stddev": 6.332311939783424e-06
+          "min": -3.1415927410125732,
+          "max": 3.1415927410125732,
+          "range": 6.2831854820251465,
+          "mean": -0.09898275147273253,
+          "stddev": 3.140028344883927
         },
         "distance": {
           "min": 4.03110408782959,
@@ -345,10 +345,10 @@
           "stddev": 9.335606019641234e-06
         },
         "orientation_x": {
-          "min": 0.0,
-          "max": 1.7481050235801376e-05,
+          "min": -1.7481050235801376e-05,
+          "max": -0.0,
           "range": 1.7481050235801376e-05,
-          "mean": 4.206454441359074e-08,
+          "mean": -4.206454441359074e-08,
           "stddev": 6.087367718038529e-07
         },
         "orientation_y": {
@@ -382,52 +382,52 @@
           "stddev": 8.784171905634797e-06
         },
         "orientation_z": {
-          "min": 0.7070899605751038,
-          "max": 0.7071272134780884,
+          "min": -0.7071272134780884,
+          "max": -0.7070899605751038,
           "range": 3.725290298461914e-05,
-          "mean": 0.7071067418123851,
+          "mean": -0.7071067418123851,
           "stddev": 6.3220505605648924e-06
         }
       },
       "fractal_parameters": {
         "log_zoom": {
-          "min": 7.783636569976807,
-          "max": 7.783641815185547,
-          "range": 5.245208740234375e-06,
-          "mean": 7.7836397052482384,
-          "stddev": 6.543551632758346e-07
+          "min": 25.566781997680664,
+          "max": 26.208284378051758,
+          "range": 0.6415023803710938,
+          "mean": 25.888505583565284,
+          "stddev": 0.3207497085741139
         },
         "continuous_yaw": {
-          "min": 12.566333770751953,
-          "max": 12.566398620605469,
-          "range": 6.4849853515625e-05,
-          "mean": 12.566370833482821,
-          "stddev": 6.263434564815989e-06
+          "min": 9.42477798461914,
+          "max": 15.707963943481445,
+          "range": 6.283185958862305,
+          "mean": 12.575894938603579,
+          "stddev": 3.14157369677897
         },
         "rotation": {
-          "min": 30.651458740234375,
-          "max": 30.651653289794922,
-          "range": 0.000194549560546875,
-          "mean": 30.651571981728257,
-          "stddev": 1.937276701565426e-05
+          "min": 24.368377685546875,
+          "max": 36.93476486206055,
+          "range": 12.566387176513672,
+          "mean": 30.6706203970366,
+          "stddev": 6.283149940126059
         },
         "iteration_limit": {
-          "min": 384.0,
-          "max": 384.0,
-          "range": 0.0,
-          "mean": 384.0,
-          "stddev": 0.0
+          "min": 2909.0,
+          "max": 2998.0,
+          "range": 89.0,
+          "mean": 2953.6349068860977,
+          "stddev": 44.4997955066322
         }
       },
       "constant_vs_reconstructed": {
-        "mean_absolute": 0.006702307678659068,
-        "rms": 0.06001342283764287,
-        "max": 0.9972569048404694,
-        "fraction_difference_over_0_05": 0.01694456474664357
+        "mean_absolute": 0.2894362187817299,
+        "rms": 0.36399225534325064,
+        "max": 0.9955663681030273,
+        "fraction_difference_over_0_05": 0.8604374187960155
       },
       "constant_full_neighbor_difference": {
-        "horizontal": 0.13765843465796435,
-        "vertical": 0.128875640550327
+        "horizontal": 0.09380516168460543,
+        "vertical": 0.07400374472410619
       },
       "images": [
         "validation\\nexus-portal-spatial\\fp32_anchor_8_derived.png",

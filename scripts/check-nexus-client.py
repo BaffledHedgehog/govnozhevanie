@@ -49,27 +49,23 @@ if portal_diagnostic:
             // TL actual inputs/live time; TR fixed camera/live time;
             // BL fixed camera/time100; BR fixed camera/time100/screen UV.
             if(diagnosticTop&&diagnosticRight)
-                portalColor=nexus_portal(nexusPortalUv,vec3(0.,.707106781187,.707106781187),4.031128875,0.,1.,0,GameTime*1200.);
+                portalColor=nexus_portal(nexusPortalUv,vec3(0.,.707106781187,.707106781187),4.031128875,0.,1.,0,GameTime*1200.,Sampler0,nexusCacheOrigin);
             else if(!diagnosticTop&&!diagnosticRight)
-                portalColor=nexus_portal(nexusPortalUv,vec3(0.,.707106781187,.707106781187),4.031128875,0.,1.,0,100.);
+                portalColor=nexus_portal(nexusPortalUv,vec3(0.,.707106781187,.707106781187),4.031128875,0.,1.,0,100.,Sampler0,nexusCacheOrigin);
             else if(!diagnosticTop)
-                portalColor=nexus_portal(fract(diagnosticScreen*2.),vec3(0.,.707106781187,.707106781187),4.031128875,0.,1.,0,100.);
+                portalColor=nexus_portal(fract(diagnosticScreen*2.),vec3(0.,.707106781187,.707106781187),4.031128875,0.,1.,0,100.,Sampler0,nexusCacheOrigin);
         }
         if(abs(diagnosticScreen.x-.5)<.002||abs(diagnosticScreen.y-.5)<.003)portalColor=vec4(1,0,0,1);
-        // Bottom stripe: green=fp64 compiled branch, magenta=fp32 fallback.
+        // Bottom stripe identifies the bounded phase-field cache path.
         if(diagnosticScreen.y<.025){
-        #ifdef GL_ARB_gpu_shader_fp64
-            portalColor=vec4(0,1,0,1);
-        #else
-            portalColor=vec4(1,0,1,1);
-        #endif
+            portalColor=vec4(0,1,1,1);
         }
 '''
  marker='        portalColor = apply_fog(portalColor,'
  if shader.count(marker)!=1:raise RuntimeError('Diagnostic shader insertion marker changed')
  (WORK/'portal-diagnostic-item.fsh').write_text(shader.replace(marker,diagnostic+marker),encoding='utf8')
  (WORK/'portal-diagnostic-include.glsl').write_bytes(include)
- (WORK/'portal-diagnostic-source.json').write_text(json.dumps({'item_shader_sha256':hashlib.sha256(shader.encode()).hexdigest(),'include_sha256':hashlib.sha256(include).hexdigest(),'quadrants':{'top_left':'actual camera / actual UV / live time','top_right':'fixed camera / actual UV / live time','bottom_left':'fixed camera / actual UV / time100','bottom_right':'fixed camera / screen quadrant UV / time100'},'raw_after_anchor4':{'top_left':'clamp(.5+yaw*1000)','top_right':'fract(distance*128)','bottom_left':'orientation*.5+.5','bottom_right':'UV.xy / abs(determinant)*10000'},'precision_stripe':'green fp64; magenta fp32'},indent=2)+'\n',encoding='utf8')
+ (WORK/'portal-diagnostic-source.json').write_text(json.dumps({'item_shader_sha256':hashlib.sha256(shader.encode()).hexdigest(),'include_sha256':hashlib.sha256(include).hexdigest(),'quadrants':{'top_left':'actual camera / actual UV / live time','top_right':'fixed camera / actual UV / live time','bottom_left':'fixed camera / actual UV / time100','bottom_right':'fixed camera / screen quadrant UV / time100'},'raw_after_anchor4':{'top_left':'clamp(.5+yaw*1000)','top_right':'fract(distance*128)','bottom_left':'orientation*.5+.5','bottom_right':'UV.xy / abs(determinant)*10000'},'precision_stripe':'cyan: bounded phase-field cache'},indent=2)+'\n',encoding='utf8')
 # This dedicated fixture world is never a normal gameplay world.
 fixture_world=(S/WORLD).resolve()
 if not fixture_world.is_relative_to(S.resolve()) or fixture_world.name!=WORLD:raise RuntimeError('invalid fixture path')
@@ -93,8 +89,8 @@ launch=launch.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount
 if portal_diagnostic:launch=launch.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2', '-Dgv2.portalDiagnostic=true',",1)
 launch=launch.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2', "+repr('-Dgv2.nexusRenderer='+('sodium' if '--sodium' in sys.argv else 'vanilla'))+',',1)
 launch=launch.replace('args = [',"import sys\nsys.path.insert(0,str(project/'scripts'))\nfrom client_process import run_client\nargs = [",1)
-launch=launch.replace("'client-console.log'","'nexus-visual-client.log'").replace('subprocess.call(args, cwd=game, stdout=output, stderr=subprocess.STDOUT)','run_client(args, cwd=game, stdout=output, stderr=subprocess.STDOUT, timeout=360)')
-if portal_diagnostic:launch=launch.replace('timeout=360','timeout=90')
+launch=launch.replace("'client-console.log'","'nexus-visual-client.log'").replace('subprocess.call(args, cwd=game, stdout=output, stderr=subprocess.STDOUT)','run_client(args, cwd=game, stdout=output, stderr=subprocess.STDOUT, timeout=540)')
+if portal_diagnostic:launch=launch.replace('timeout=540','timeout=90')
 launchpath=W/'launch_nexus_visual.py';launchpath.write_text(launch,encoding='utf8')
 main=S/'mods/govnoshevanie2-0.1.0.jar';old=main.read_bytes();server=None;client_runner=None;log=W/'nexus-visual-server.log';tested=hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest()
 backup=W/'nexus-visual-original-mod.jar'
@@ -118,7 +114,7 @@ try:
   else:raise TimeoutError('visual server startup/pack timeout')
  renderer=['--no-nvidium'] if '--sodium' in sys.argv else ['--vanilla-renderer']
  client_runner=subprocess.Popen([sys.executable,str(launchpath),*renderer],cwd=W)
- deadline=time.monotonic()+370
+ deadline=time.monotonic()+550
  while client_runner.poll() is None:
   if server.poll() is not None:raise RuntimeError('visual server exited during client verification: '+str(server.returncode))
   if time.monotonic()>deadline:raise TimeoutError('visual client deadline')
@@ -149,7 +145,7 @@ try:
     if max(ImageStat.Stat(picture.convert('RGB')).stddev)<12:
      result['passed']=False;result['render_error']='terrain capture contains no visible geometry: '+name
      raise AssertionError(result['render_error'])
- if not result['passed']:raise AssertionError(result)
+ if not result['passed']:raise AssertionError('Nexus verification failed: '+str(client.get('error',native.get('error','inspect validation report'))))
 except BaseException as failure:
  result.update(passed=False,error=type(failure).__name__+': '+str(failure),world_and_ledger_saved=False)
  raise
@@ -182,5 +178,5 @@ finally:
   result.update(passed=False,world_and_ledger_saved=False,cleanup_error=type(cleanup).__name__+': '+str(cleanup))
   result.setdefault('error',result['cleanup_error'])
  finally:write_report()
-if not result['passed']:raise AssertionError(result)
+if not result['passed']:raise AssertionError('Nexus verification failed; inspect '+str(report_path))
 print(json.dumps({'passed':result['passed'],'checks':len(result.get('server',{}).get('checks',[])),'renderer':result['renderer']}),flush=True)

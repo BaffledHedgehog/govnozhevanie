@@ -1284,8 +1284,11 @@ def check_nexus_portal_uv_readback(context, compiler: ShaderCompiler, source_roo
     fragment_source = """#version 330
     #extension GL_ARB_separate_shader_objects : require
     layout(location = 12) in vec2 nexusPortalUv;
+    layout(location = 14) flat in vec2 nexusCacheOrigin;
+    layout(location = 15) flat in int nexusPortalMaterial;
+    uniform int Mode;
     layout(location = 0) out vec4 fragColor;
-    void main() { fragColor = vec4(nexusPortalUv, 0.0, 1.0); }
+    void main() { fragColor = Mode==0?vec4(nexusPortalUv,0,1):vec4(abs(nexusCacheOrigin),float(nexusPortalMaterial),1); }
     """
     program = compiler.check_program("Nexus portal item UV readback", vertex_source, fragment_source, keep=True)
     vao, vbo, dynamic_buffer, projection_buffer, framebuffer, output_texture, atlas = (
@@ -1304,7 +1307,9 @@ def check_nexus_portal_uv_readback(context, compiler: ShaderCompiler, source_roo
     dynamic_data = (ctypes.c_float * 40)(
         *identity, *identity, 1, 1, 1, 1, 0, 0, 0, 0)
     projection_data = (ctypes.c_float * 16)(*identity)
-    uv_low, uv_high = 0.25 / 16.0, 15.75 / 16.0
+    model=json.loads((source_root/'assets/govnoshevanie2/models/item/nexus_portal_surface.json').read_text())
+    uv=model['elements'][0]['faces']['up']['uv']
+    uv_low, uv_high = uv[0]/16.0,uv[2]/16.0
     corners = ((0.0, 0.0, uv_low, uv_low), (1.0, 0.0, uv_high, uv_low),
                (1.0, 1.0, uv_high, uv_high), (0.0, 0.0, uv_low, uv_low),
                (1.0, 1.0, uv_high, uv_high), (0.0, 1.0, uv_low, uv_high))
@@ -1325,14 +1330,18 @@ def check_nexus_portal_uv_readback(context, compiler: ShaderCompiler, source_roo
                                       GL_TEXTURE_2D, output_texture.value, 0)
         if gl["glCheckFramebufferStatus"](GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
             raise UnsupportedGL("Nexus portal UV framebuffer is incomplete")
-        atlas_pixels = (ctypes.c_ubyte * (16 * 16 * 4))(*([255] * (16 * 16 * 4)))
+        from PIL import Image
+        atlas_image=Image.open(source_root/'assets/govnoshevanie2/textures/item/nexus_portal_surface.png').convert('RGBA')
+        atlas_pixels=(ctypes.c_ubyte*(atlas_image.width*atlas_image.height*4)).from_buffer_copy(atlas_image.tobytes())
         gl["glActiveTexture"](GL_TEXTURE0)
         gl["glBindTexture"](GL_TEXTURE_2D, atlas.value)
         gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
         gl["glTexParameteri"](GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
-        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, 16, 16, 0, GL_RGBA,
+        gl["glTexImage2D"](GL_TEXTURE_2D, 0, GL_RGBA8, atlas_image.width, atlas_image.height, 0, GL_RGBA,
                             GL_UNSIGNED_BYTE, atlas_pixels)
         gl["glUseProgram"](program)
+        gl['glVertexAttrib4f'](1,31/255,149/255,211/255,1)
+        mode=gl['glGetUniformLocation'](program,b'Mode')
         sampler = gl["glGetUniformLocation"](program, b"Sampler0")
         if sampler >= 0:
             gl["glUniform1i"](sampler, 0)
@@ -1358,6 +1367,7 @@ def check_nexus_portal_uv_readback(context, compiler: ShaderCompiler, source_roo
         gl["glViewport"](0, 0, 32, 32)
         gl["glDisable"](GL_DITHER)
         for name, axis_u, axis_v in poses:
+            gl['glUniform1i'](mode,0)
             normal = (axis_u[1] * axis_v[2] - axis_u[2] * axis_v[1],
                       axis_u[2] * axis_v[0] - axis_u[0] * axis_v[2],
                       axis_u[0] * axis_v[1] - axis_u[1] * axis_v[0])
@@ -1397,6 +1407,10 @@ def check_nexus_portal_uv_readback(context, compiler: ShaderCompiler, source_roo
                 raise ShaderCheckError(f"Nexus portal UV V axis collapsed for {name}: {bottom} -> {top}")
             if any(abs(value - 128) > 24 for value in center):
                 raise ShaderCheckError(f"Nexus portal UV center is not (0.5,0.5) for {name}: {center}")
+            gl['glUniform1i'](mode,1);gl['glDrawArrays'](GL_TRIANGLES,0,6)
+            marker=(ctypes.c_ubyte*4)();gl['glReadPixels'](16,16,1,1,GL_RGBA,GL_UNSIGNED_BYTE,marker)
+            if marker[2]<250 or marker[0]>1 or marker[1]>1:
+                raise ShaderCheckError(f'Nexus cache material/origin invalid for {name}: {list(marker)}')
         print("PASS: actual item.vsh preserves both Nexus portal UV axes across 2 batched item poses")
     finally:
         gl["glUseProgram"](0)

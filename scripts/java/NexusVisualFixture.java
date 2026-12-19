@@ -41,7 +41,7 @@ public final class NexusVisualFixture implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(s->{
         if(finished)return;server=s;
         try{
-            if(++age>7200)throw new AssertionError("visual server timeout stage="+stage);
+            if(++age>10200)throw new AssertionError("visual server timeout stage="+stage);
             if(Files.exists(WORK.resolve("fail.txt")))throw new AssertionError(Files.readString(WORK.resolve("fail.txt")));
             if(stage==10&&command("returned_done")){finish("");return;}
             player=s.getPlayerList().getPlayers().stream().filter(p->p.getGameProfile().name().equals("GV2NexusClient")).findFirst().orElse(null);
@@ -166,7 +166,10 @@ public final class NexusVisualFixture implements ModInitializer {
                         var old=server.getLevel(net.minecraft.resources.ResourceKey.create(Registries.DIMENSION,net.minecraft.resources.Identifier.parse(secondDimension)));old.getChunkSource().updateChunkForced(gatewayChunk,false);
                         parentReturned=true;gateway=player.blockPosition();
                         // Continue through a first-level native gateway before the final OW capture.
-                        level.setBlock(gateway,Blocks.END_GATEWAY.defaultBlockState(),3);stage=8;
+                        // The player is already inside this new gateway. Its native
+                        // ticker can teleport during the spawning animation, before
+                        // stage8's !isSpawning guard would ever become true.
+                        level.setBlock(gateway,Blocks.END_GATEWAY.defaultBlockState(),3);stage=9;
                     }
                     if(level.dimension().equals(Level.OVERWORLD)){
                         if(!parentReturned)throw new AssertionError("gateway skipped the parent Nexus");

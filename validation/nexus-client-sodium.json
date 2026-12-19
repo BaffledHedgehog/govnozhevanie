@@ -1,100 +1,10 @@
 {
   "passed": true,
-  "tested_mod_sha256": "f12ccabed4f9b2cdf1b934505cd487796e6318ec2d2cbcf7c46da77779d0ac29",
+  "tested_mod_sha256": "b0027475c8b14d2740ce2dd0907bb951fb30afd28b0ec922a392f5997e47b7fc",
   "renderer": "sodium",
   "portal_diagnostic": false,
   "world_and_ledger_saved": true,
   "client": {
-    "checks": [
-      "brain advancement title and description resolve without a player-name placeholder",
-      "source_preview rendered in minecraft:overworld",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Mandelbrot portal captured at cardinal yaws, three FOVs, continuous turns, 44.999/45.001-degree anchor crossing and two fixed-camera timed frames",
-      "portal_distance_preview rendered in minecraft:overworld",
-      "portal_oblique_preview rendered in minecraft:overworld",
-      "portal_grazing_preview rendered in minecraft:overworld",
-      "ordinary Eye of Ender used through real client gameplay API",
-      "natural Nexus stronghold portal client-rendered inserted-key displays=1",
-      "nexus1_preview rendered in govnoshevanie2:nexus/1/world",
-      "inventory decoded a generated Nexus enchantment after reconfiguration",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Nexus portal client-rendered inserted-key displays=12",
-      "active Mandelbrot portal captured at cardinal yaws, three FOVs, continuous turns, 44.999/45.001-degree anchor crossing and two fixed-camera timed frames",
-      "portal_distance_preview rendered in govnoshevanie2:nexus/1/world",
-      "portal_oblique_preview rendered in govnoshevanie2:nexus/1/world",
-      "portal_grazing_preview rendered in govnoshevanie2:nexus/1/world",
-      "gateway_preview rendered in govnoshevanie2:nexus/2/world",
-      "returned rendered in minecraft:overworld",
-      "all 64 old-section biomes decoded correctly after registry growth and two runtime worlds",
-      "an old global palette reduced to a single biome also survives registry-width growth"
-    ],
     "captures": [
       "nexus-sodium-source_preview.png",
       "nexus-sodium-portal-source-yaw-0-fov-35.png",
@@ -177,9 +87,1399 @@
       "nexus-sodium-gateway_preview.png",
       "nexus-sodium-returned.png"
     ],
-    "passed": true
+    "portal_performance": [
+      {
+        "yaw": 0.0,
+        "game_time": 909,
+        "nexus": false,
+        "fov": 35,
+        "frame_ns": 2893900,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 919,
+        "nexus": false,
+        "fov": 35,
+        "frame_ns": 2728700,
+        "fps": 30
+      },
+      {
+        "yaw": 90.0,
+        "game_time": 949,
+        "nexus": false,
+        "fov": 35,
+        "frame_ns": 2547900,
+        "fps": 30
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 979,
+        "nexus": false,
+        "fov": 35,
+        "frame_ns": 2898600,
+        "fps": 29
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 989,
+        "nexus": false,
+        "fov": 35,
+        "frame_ns": 2208200,
+        "fps": 30
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 1019,
+        "nexus": false,
+        "fov": 35,
+        "frame_ns": 3261800,
+        "fps": 30
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 1029,
+        "nexus": false,
+        "fov": 35,
+        "frame_ns": 2789500,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 1059,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 3006700,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 1069,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2319000,
+        "fps": 30
+      },
+      {
+        "yaw": 90.0,
+        "game_time": 1089,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2264100,
+        "fps": 30
+      },
+      {
+        "yaw": 90.0,
+        "game_time": 1099,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2047100,
+        "fps": 30
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 1129,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2778000,
+        "fps": 30
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 1139,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1801600,
+        "fps": 30
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 1169,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1901400,
+        "fps": 30
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 1179,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1828800,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 1199,
+        "nexus": false,
+        "fov": 110,
+        "frame_ns": 1987800,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 1209,
+        "nexus": false,
+        "fov": 110,
+        "frame_ns": 1830800,
+        "fps": 30
+      },
+      {
+        "yaw": 90.0,
+        "game_time": 1239,
+        "nexus": false,
+        "fov": 110,
+        "frame_ns": 2253900,
+        "fps": 30
+      },
+      {
+        "yaw": 90.0,
+        "game_time": 1249,
+        "nexus": false,
+        "fov": 110,
+        "frame_ns": 2035300,
+        "fps": 30
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 1279,
+        "nexus": false,
+        "fov": 110,
+        "frame_ns": 2123100,
+        "fps": 30
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 1289,
+        "nexus": false,
+        "fov": 110,
+        "frame_ns": 1931300,
+        "fps": 30
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 1309,
+        "nexus": false,
+        "fov": 110,
+        "frame_ns": 2026300,
+        "fps": 30
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 1319,
+        "nexus": false,
+        "fov": 110,
+        "frame_ns": 1939500,
+        "fps": 30
+      },
+      {
+        "yaw": 15.0,
+        "game_time": 1349,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2210200,
+        "fps": 30
+      },
+      {
+        "yaw": 15.0,
+        "game_time": 1359,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1882000,
+        "fps": 30
+      },
+      {
+        "yaw": 30.0,
+        "game_time": 1389,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1828600,
+        "fps": 30
+      },
+      {
+        "yaw": 45.0,
+        "game_time": 1420,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2005500,
+        "fps": 30
+      },
+      {
+        "yaw": 45.0,
+        "game_time": 1430,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1789100,
+        "fps": 30
+      },
+      {
+        "yaw": 60.0,
+        "game_time": 1460,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1877100,
+        "fps": 30
+      },
+      {
+        "yaw": 60.0,
+        "game_time": 1469,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2258000,
+        "fps": 29
+      },
+      {
+        "yaw": 75.0,
+        "game_time": 1499,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2188000,
+        "fps": 30
+      },
+      {
+        "yaw": 75.0,
+        "game_time": 1509,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1977700,
+        "fps": 30
+      },
+      {
+        "yaw": 1.5,
+        "game_time": 1529,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1985600,
+        "fps": 30
+      },
+      {
+        "yaw": 1.5,
+        "game_time": 1539,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1786000,
+        "fps": 30
+      },
+      {
+        "yaw": 3.0,
+        "game_time": 1569,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1909400,
+        "fps": 30
+      },
+      {
+        "yaw": 3.0,
+        "game_time": 1579,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1908600,
+        "fps": 30
+      },
+      {
+        "yaw": 4.5,
+        "game_time": 1609,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1952700,
+        "fps": 30
+      },
+      {
+        "yaw": 4.5,
+        "game_time": 1619,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1959900,
+        "fps": 30
+      },
+      {
+        "yaw": 6.0,
+        "game_time": 1639,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2096100,
+        "fps": 30
+      },
+      {
+        "yaw": 6.0,
+        "game_time": 1649,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2091400,
+        "fps": 30
+      },
+      {
+        "yaw": 7.5,
+        "game_time": 1679,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1890800,
+        "fps": 30
+      },
+      {
+        "yaw": 7.5,
+        "game_time": 1689,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1989000,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 1719,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2175000,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 1729,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1870500,
+        "fps": 30
+      },
+      {
+        "yaw": 90.0,
+        "game_time": 1759,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1878300,
+        "fps": 30
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 1789,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1977800,
+        "fps": 30
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 1799,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 3375800,
+        "fps": 30
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 1829,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1877700,
+        "fps": 30
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 1839,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1841200,
+        "fps": 30
+      },
+      {
+        "yaw": 360.0,
+        "game_time": 1869,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2086300,
+        "fps": 30
+      },
+      {
+        "yaw": 360.0,
+        "game_time": 1879,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1959200,
+        "fps": 30
+      },
+      {
+        "yaw": 450.0,
+        "game_time": 1900,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1898800,
+        "fps": 30
+      },
+      {
+        "yaw": 450.0,
+        "game_time": 1910,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1936200,
+        "fps": 30
+      },
+      {
+        "yaw": 540.0,
+        "game_time": 1940,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1863500,
+        "fps": 29
+      },
+      {
+        "yaw": 540.0,
+        "game_time": 1949,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1930500,
+        "fps": 30
+      },
+      {
+        "yaw": 630.0,
+        "game_time": 1979,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1907000,
+        "fps": 30
+      },
+      {
+        "yaw": 630.0,
+        "game_time": 1989,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2452000,
+        "fps": 30
+      },
+      {
+        "yaw": 720.0,
+        "game_time": 2009,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1944400,
+        "fps": 30
+      },
+      {
+        "yaw": 720.0,
+        "game_time": 2019,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1973700,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2049,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1896100,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2059,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2046400,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2069,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2412500,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2079,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1897800,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2089,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2047600,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2099,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1886500,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2109,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2071600,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2119,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1865100,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2129,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1875300,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2149,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1967700,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2159,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1911000,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2169,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1721300,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2179,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1916600,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2189,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2317200,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2199,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1838200,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2209,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1871100,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2219,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 1871000,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2229,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2205500,
+        "fps": 30
+      },
+      {
+        "yaw": 44.999,
+        "game_time": 2259,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2053800,
+        "fps": 30
+      },
+      {
+        "yaw": 45.001,
+        "game_time": 2289,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2145100,
+        "fps": 30
+      },
+      {
+        "yaw": 45.001,
+        "game_time": 2299,
+        "nexus": false,
+        "fov": 70,
+        "frame_ns": 2000200,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2789,
+        "nexus": true,
+        "fov": 35,
+        "frame_ns": 2589500,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2799,
+        "nexus": true,
+        "fov": 35,
+        "frame_ns": 2272600,
+        "fps": 30
+      },
+      {
+        "yaw": 90.0,
+        "game_time": 2830,
+        "nexus": true,
+        "fov": 35,
+        "frame_ns": 3263200,
+        "fps": 30
+      },
+      {
+        "yaw": 90.0,
+        "game_time": 2840,
+        "nexus": true,
+        "fov": 35,
+        "frame_ns": 2498900,
+        "fps": 30
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 2870,
+        "nexus": true,
+        "fov": 35,
+        "frame_ns": 2307600,
+        "fps": 30
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 2880,
+        "nexus": true,
+        "fov": 35,
+        "frame_ns": 2031700,
+        "fps": 30
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 2900,
+        "nexus": true,
+        "fov": 35,
+        "frame_ns": 2161200,
+        "fps": 29
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 2910,
+        "nexus": true,
+        "fov": 35,
+        "frame_ns": 2165900,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2939,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2963200,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 2949,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2633300,
+        "fps": 30
+      },
+      {
+        "yaw": 90.0,
+        "game_time": 2979,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2451000,
+        "fps": 30
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 3009,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 1937300,
+        "fps": 30
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 3019,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2181600,
+        "fps": 30
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 3049,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2026600,
+        "fps": 30
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 3059,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2373700,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 3079,
+        "nexus": true,
+        "fov": 110,
+        "frame_ns": 2401800,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 3089,
+        "nexus": true,
+        "fov": 110,
+        "frame_ns": 2495300,
+        "fps": 30
+      },
+      {
+        "yaw": 90.0,
+        "game_time": 3119,
+        "nexus": true,
+        "fov": 110,
+        "frame_ns": 2152400,
+        "fps": 30
+      },
+      {
+        "yaw": 90.0,
+        "game_time": 3129,
+        "nexus": true,
+        "fov": 110,
+        "frame_ns": 2099200,
+        "fps": 30
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 3159,
+        "nexus": true,
+        "fov": 110,
+        "frame_ns": 2331500,
+        "fps": 30
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 3169,
+        "nexus": true,
+        "fov": 110,
+        "frame_ns": 2059200,
+        "fps": 30
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 3189,
+        "nexus": true,
+        "fov": 110,
+        "frame_ns": 2034900,
+        "fps": 30
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 3199,
+        "nexus": true,
+        "fov": 110,
+        "frame_ns": 2111100,
+        "fps": 30
+      },
+      {
+        "yaw": 15.0,
+        "game_time": 3229,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2334900,
+        "fps": 30
+      },
+      {
+        "yaw": 15.0,
+        "game_time": 3239,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2215700,
+        "fps": 30
+      },
+      {
+        "yaw": 30.0,
+        "game_time": 3259,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2050700,
+        "fps": 30
+      },
+      {
+        "yaw": 30.0,
+        "game_time": 3269,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2114100,
+        "fps": 30
+      },
+      {
+        "yaw": 45.0,
+        "game_time": 3299,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2495900,
+        "fps": 30
+      },
+      {
+        "yaw": 45.0,
+        "game_time": 3309,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2181400,
+        "fps": 30
+      },
+      {
+        "yaw": 60.0,
+        "game_time": 3339,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2658900,
+        "fps": 30
+      },
+      {
+        "yaw": 60.0,
+        "game_time": 3349,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2155500,
+        "fps": 30
+      },
+      {
+        "yaw": 75.0,
+        "game_time": 3369,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2029800,
+        "fps": 30
+      },
+      {
+        "yaw": 75.0,
+        "game_time": 3379,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 1994800,
+        "fps": 30
+      },
+      {
+        "yaw": 1.5,
+        "game_time": 3409,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2315900,
+        "fps": 30
+      },
+      {
+        "yaw": 1.5,
+        "game_time": 3420,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2205400,
+        "fps": 30
+      },
+      {
+        "yaw": 3.0,
+        "game_time": 3440,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2796400,
+        "fps": 30
+      },
+      {
+        "yaw": 3.0,
+        "game_time": 3450,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2288400,
+        "fps": 30
+      },
+      {
+        "yaw": 4.5,
+        "game_time": 3479,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2278500,
+        "fps": 29
+      },
+      {
+        "yaw": 4.5,
+        "game_time": 3489,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2353900,
+        "fps": 30
+      },
+      {
+        "yaw": 6.0,
+        "game_time": 3519,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2035100,
+        "fps": 30
+      },
+      {
+        "yaw": 6.0,
+        "game_time": 3529,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2976700,
+        "fps": 30
+      },
+      {
+        "yaw": 7.5,
+        "game_time": 3549,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2053300,
+        "fps": 30
+      },
+      {
+        "yaw": 7.5,
+        "game_time": 3559,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2536400,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 3589,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 1874700,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 3599,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2506900,
+        "fps": 30
+      },
+      {
+        "yaw": 90.0,
+        "game_time": 3629,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2212200,
+        "fps": 30
+      },
+      {
+        "yaw": 90.0,
+        "game_time": 3639,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 1910800,
+        "fps": 30
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 3659,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2157300,
+        "fps": 30
+      },
+      {
+        "yaw": 180.0,
+        "game_time": 3669,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 1915100,
+        "fps": 30
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 3699,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 1908300,
+        "fps": 30
+      },
+      {
+        "yaw": 270.0,
+        "game_time": 3709,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2486100,
+        "fps": 30
+      },
+      {
+        "yaw": 360.0,
+        "game_time": 3729,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 1874400,
+        "fps": 30
+      },
+      {
+        "yaw": 360.0,
+        "game_time": 3739,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2063700,
+        "fps": 30
+      },
+      {
+        "yaw": 450.0,
+        "game_time": 3769,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2408400,
+        "fps": 30
+      },
+      {
+        "yaw": 450.0,
+        "game_time": 3779,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2019800,
+        "fps": 30
+      },
+      {
+        "yaw": 540.0,
+        "game_time": 3809,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2338000,
+        "fps": 30
+      },
+      {
+        "yaw": 540.0,
+        "game_time": 3819,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2179300,
+        "fps": 30
+      },
+      {
+        "yaw": 630.0,
+        "game_time": 3839,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2003000,
+        "fps": 30
+      },
+      {
+        "yaw": 630.0,
+        "game_time": 3849,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 1943300,
+        "fps": 30
+      },
+      {
+        "yaw": 720.0,
+        "game_time": 3879,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2430000,
+        "fps": 30
+      },
+      {
+        "yaw": 720.0,
+        "game_time": 3889,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2064600,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 3909,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2112100,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 3919,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2306100,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 3929,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2029400,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 3939,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 3108000,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 3949,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2447300,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 3959,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2177400,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 3969,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2135500,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 3979,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2158000,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 3989,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 1956700,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 4020,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 1969800,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 4030,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2236500,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 4040,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2264800,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 4049,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2476400,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 4060,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2308800,
+        "fps": 30
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 4070,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2034900,
+        "fps": 29
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 4080,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 1925400,
+        "fps": 29
+      },
+      {
+        "yaw": 0.0,
+        "game_time": 4089,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2591800,
+        "fps": 30
+      },
+      {
+        "yaw": 44.999,
+        "game_time": 4119,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2029700,
+        "fps": 30
+      },
+      {
+        "yaw": 44.999,
+        "game_time": 4129,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 1964200,
+        "fps": 30
+      },
+      {
+        "yaw": 45.001,
+        "game_time": 4149,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2058800,
+        "fps": 30
+      },
+      {
+        "yaw": 45.001,
+        "game_time": 4159,
+        "nexus": true,
+        "fov": 70,
+        "frame_ns": 2358800,
+        "fps": 30
+      }
+    ],
+    "passed": true,
+    "checks": [
+      "brain advancement title and description resolve without a player-name placeholder",
+      "source_preview rendered in minecraft:overworld",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Mandelbrot portal captured at cardinal yaws, three FOVs, continuous turns, 44.999/45.001-degree anchor crossing and two fixed-camera timed frames",
+      "portal_distance_preview rendered in minecraft:overworld",
+      "portal_oblique_preview rendered in minecraft:overworld",
+      "portal_grazing_preview rendered in minecraft:overworld",
+      "ordinary Eye of Ender used through real client gameplay API",
+      "natural Nexus stronghold portal client-rendered inserted-key displays=4",
+      "nexus1_preview rendered in govnoshevanie2:nexus/1/world",
+      "inventory decoded a generated Nexus enchantment after reconfiguration",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Nexus portal client-rendered inserted-key displays=12",
+      "active Mandelbrot portal captured at cardinal yaws, three FOVs, continuous turns, 44.999/45.001-degree anchor crossing and two fixed-camera timed frames",
+      "portal_distance_preview rendered in govnoshevanie2:nexus/1/world",
+      "portal_oblique_preview rendered in govnoshevanie2:nexus/1/world",
+      "portal_grazing_preview rendered in govnoshevanie2:nexus/1/world",
+      "gateway_preview rendered in govnoshevanie2:nexus/2/world",
+      "returned rendered in minecraft:overworld",
+      "all 64 old-section biomes decoded correctly after registry growth and two runtime worlds",
+      "an old global palette reduced to a single biome also survives registry-width growth"
+    ]
   },
   "server": {
+    "error": "",
+    "passed": true,
     "checks": [
       "native gateway placement uses Nexus sky/ordinary bedrock; legacy exact-frame repair preserves player edits and unrelated bedrock",
       "forced 64 distinct biomes into an old section, then crossed the next global registry bit-width boundary",
@@ -187,23 +1487,22 @@
       "activation opens its shader surface without teleport/reconfiguration while player remains in the aperture",
       "first runtime dimension entered after vanilla registry reconfiguration",
       "first Nexus entry advancement awarded after actual portal travel",
-      "player arrived on an exposed native terrain surface at 76, 259, -77",
+      "player arrived on an exposed native terrain surface at -74, 14, -71",
       "ordinary Eye of Ender located a Nexus stronghold and spawned through the native async item path",
-      "natural Nexus stronghold has 1 inserted keys with live Polymer item displays",
+      "natural Nexus stronghold has 4 inserted keys with live Polymer item displays",
       "activation opens its shader surface without teleport/reconfiguration while player remains in the aperture",
       "second forward portal entered a different persistent Nexus dimension",
-      "player arrived on an exposed native terrain surface at 84, 259, 60",
+      "player arrived on an exposed native terrain surface at -91, 295, 33",
       "natural rare End Gateway generated with all 12 daytime-sky frame blocks",
       "actual Nexus: 128 vanilla zombie controls and 5000 own special-table rolls preserve original drops and stack64 relic books with one item per roll across copy, split, template and save codec",
       "actual Nexus level permits own native acquisition; identical native random/fixed loot rejects it in actual Overworld",
       "real native EnchantmentMenu.getEnchantmentList: 16 seeds x powers 1..160 offer own Nexus enchants only in origin; vanilla offers retained in both levels",
       "native gateway placement uses Nexus sky/ordinary bedrock; legacy exact-frame repair preserves player edits and unrelated bedrock",
-      "native End Gateway returned the same player and inventory to the original Overworld"
+      "second-Nexus native End Gateway returns one level to the first Nexus on solid ground",
+      "first-Nexus native End Gateway returned the same player and inventory to the original Overworld"
     ],
     "first_dimension": "govnoshevanie2:nexus/1/world",
-    "second_dimension": "govnoshevanie2:nexus/2/world",
-    "error": "",
-    "passed": true
+    "second_dimension": "govnoshevanie2:nexus/2/world"
   },
   "original_mod_restored": true,
   "clean_shutdown_observed": true

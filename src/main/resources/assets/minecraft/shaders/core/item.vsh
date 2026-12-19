@@ -6,6 +6,7 @@
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:projection.glsl>
 #include <minecraft:sample_lightmap.glsl>
+#include <govnoshevanie2:nexus_portal_cache.glsl>
 
 layout(location = 0) in vec3 Position;
 layout(location = 1) in vec4 Color;
@@ -38,6 +39,8 @@ layout(location = 9) out vec2 squirtularityCoord;
 layout(location = 10) out vec3 nexusViewPosition;
 layout(location = 12) out vec2 nexusPortalUv;
 layout(location = 13) flat out float nexusFocalScale;
+layout(location = 14) flat out vec2 nexusCacheOrigin;
+layout(location = 15) flat out int nexusPortalMaterial;
 #ifdef GLINT
 layout(location = 6) out vec2 texCoordGlint;
 #endif
@@ -52,6 +55,16 @@ void main() {
     // the model's unit square and collapses a portal axis at oblique views.
     // The carrier's quarter-texel inset identifies its four corners in the atlas.
     nexusPortalUv = step(vec2(0.5), fract(UV0 * vec2(textureSize(Sampler0, 0))));
+    nexusPortalMaterial = 0;
+    nexusCacheOrigin = vec2(0.0);
+    ivec3 materialColor = ivec3(round(Color.rgb * 255.0));
+    if (all(equal(materialColor, ivec3(31,149,211))) || (materialColor.r >= 32 && materialColor.r <= 63)) {
+        ivec2 pixel = ivec2(floor(UV0 * vec2(textureSize(Sampler0, 0))));
+        if (all(equal(ivec4(round(texelFetch(Sampler0,pixel,0)*255.0)),ivec4(41,197,83,239)))) {
+            nexusPortalMaterial = 1;
+            nexusCacheOrigin = vec2(pixel) - nexusPortalUv * float(NEXUS_CACHE_TILE*NEXUS_CACHE_GRID-1);
+        }
+    }
 
     #ifndef OIT_ALPHA_ONLY
     sphericalVertexDistance = fog_spherical_distance(Position);

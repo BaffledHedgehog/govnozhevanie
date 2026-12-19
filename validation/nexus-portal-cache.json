@@ -1,0 +1,29 @@
+{
+  "format": "nexus-portal-cache-v2-phase-palette",
+  "output": "src\\main\\resources\\assets\\govnoshevanie2\\textures\\item\\nexus_portal_surface.png",
+  "sha256": "a751711034dca846732f1b2c685242033edc1d75377c10254154e4ca8ad6b613",
+  "dimensions": [
+    3584,
+    3584
+  ],
+  "tile_size": 448,
+  "grid": [
+    8,
+    8
+  ],
+  "levels": 64,
+  "zoom_min": 240.0,
+  "zoom_max": 1000000000000.0,
+  "center": [
+    -0.743643887037151,
+    0.13182590420533
+  ],
+  "iteration_cap": 4096,
+  "marker_corners_rgba": [
+    41,
+    197,
+    83,
+    239
+  ],
+  "renderer": "NVIDIA GeForce RTX 4080 SUPER/PCIe/SSE2"
+}

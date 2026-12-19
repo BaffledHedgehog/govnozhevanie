@@ -5,7 +5,6 @@
 #include <minecraft:fog.glsl>
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:oit.glsl>
-#extension GL_ARB_gpu_shader_fp64 : enable
 #include <govnoshevanie2:laser_material.glsl>
 #include <govnoshevanie2:squirtularity.glsl>
 #include <govnoshevanie2:nexus_portal.glsl>
@@ -32,6 +31,8 @@ layout(location = 9) in vec2 squirtularityCoord;
 layout(location = 10) in vec3 nexusViewPosition;
 layout(location = 12) in vec2 nexusPortalUv;
 layout(location = 13) flat in float nexusFocalScale;
+layout(location = 14) flat in vec2 nexusCacheOrigin;
+layout(location = 15) flat in int nexusPortalMaterial;
 #ifdef GLINT
 layout(location = 6) in vec2 texCoordGlint;
 #endif
@@ -78,9 +79,7 @@ void main() {
     // The tiny reference quads transport lens geometry through the outline pass only.
     if (all(equal(laserParameters, ivec3(252, 253, 255)))
             && all(equal(ivec4(round(color * 255.0)), ivec4(255, 0, 0, 26)))) discard;
-    bool nexusPortalSurface = (all(equal(laserParameters, ivec3(31, 149, 211)))
-            || (laserParameters.r >= 32 && laserParameters.r <= 63))
-        && all(equal(ivec4(round(color * 255.0)), ivec4(41, 197, 83, 239)));
+    bool nexusPortalSurface = nexusPortalMaterial != 0;
     if (nexusPortalSurface) {
         #ifdef OIT_ALPHA_ONLY
         executeAlphaOnlyPhase(gl_FragCoord.z, 1.0);
@@ -107,7 +106,7 @@ void main() {
         int anchorQuarter = nexus_portal_time_anchor(laserParameters.r >= 32 && laserParameters.r <= 63
             ? (((laserParameters.r-32)<<16) | (laserParameters.g<<8) | laserParameters.b) : 1048576, GameTime*1200.0);
         vec4 portalColor = nexus_portal(nexusPortalUv, cameraOrientation,
-            length(center), cameraYaw, nexusFocalScale, anchorQuarter, GameTime*1200.0);
+            length(center), cameraYaw, nexusFocalScale, anchorQuarter, GameTime*1200.0, Sampler0, nexusCacheOrigin);
         portalColor = apply_fog(portalColor, sphericalVertexDistance, cylindricalVertexDistance,
             FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
         #ifdef OIT_ACCUMULATE

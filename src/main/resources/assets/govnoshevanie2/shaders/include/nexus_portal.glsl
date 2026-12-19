@@ -1,3 +1,16 @@
+#include <govnoshevanie2:nexus_portal_cache.glsl>
+
+vec4 nexus_cache_field(sampler2D cache, ivec2 origin, int level, vec2 coordinate) {
+    ivec2 tile = origin + ivec2(level % NEXUS_CACHE_GRID, level / NEXUS_CACHE_GRID) * NEXUS_CACHE_TILE;
+    vec2 pixel = clamp(coordinate * float(NEXUS_CACHE_TILE) - 0.5, vec2(0.0), vec2(float(NEXUS_CACHE_TILE-1)));
+    ivec2 lo = ivec2(floor(pixel));
+    ivec2 hi = min(lo + 1, ivec2(NEXUS_CACHE_TILE-1));
+    vec2 weight = fract(pixel);
+    // Explicit bilinear filtering is independent of the client's atlas filter.
+    return mix(mix(texelFetch(cache,tile+lo,0),texelFetch(cache,tile+ivec2(hi.x,lo.y),0),weight.x),
+               mix(texelFetch(cache,tile+ivec2(lo.x,hi.y),0),texelFetch(cache,tile+hi,0),weight.x),weight.y);
+}
+
 int nexus_portal_time_anchor(int clockWord, float seconds) {
     int anchor = (clockWord >> 1) - 524288;
     // Clock and item metadata travel independently. Recover the adjacent cycle
@@ -7,7 +20,7 @@ int nexus_portal_time_anchor(int clockWord, float seconds) {
     return anchor;
 }
 
-vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float cameraYaw, float focalScale, int anchorQuarter, float seconds) {
+vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float cameraYaw, float focalScale, int anchorQuarter, float seconds, sampler2D cache, vec2 cacheOrigin) {
     vec2 forwardOnPlane = cameraOrientation.xz;
     float planeForward = length(forwardOnPlane);
     float yawBias = 0.5 + 0.5 * (cameraOrientation.x * cameraOrientation.x
@@ -16,14 +29,8 @@ vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float c
     float distanceControl = exp(-cameraDistance * 0.12);
 
     const float MIN_ZOOM = 240.0;
-#ifdef GL_ARB_gpu_shader_fp64
-    const float MAX_ZOOM = 1000000000000.0;
+    const float MAX_ZOOM = NEXUS_CACHE_MAX_ZOOM;
     const int MAX_ITERATIONS = 4096;
-#else
-    // Keep pixel offsets above float precision while still showing fine spirals.
-    const float MAX_ZOOM = 4096.0;
-    const int MAX_ITERATIONS = 384;
-#endif
     // The server anchor supplies only whole quarter turns. Recover the live
     // sub-turn from this frame, so networking cannot introduce zoom stair steps.
     float liveYaw = cameraYaw;
@@ -53,58 +60,19 @@ vec4 nexus_portal(vec2 uv, vec3 cameraOrientation, float cameraDistance, float c
     vec2 pan = (forwardOnPlane * panScale * vec2(1.6, 1.2)
         + 0.075*vec2(sin(seconds*0.1047197551),cos(seconds*0.1256637061))) / zoom;
 
-    float iteration = 0.0;
-    bool escaped = false;
-    float magnitude2 = 1.0001;
-    float orbitTrap = 1000.0;
-#ifdef GL_ARB_gpu_shader_fp64
-    // Keep the vetted Seahorse Valley target in double precision. Only the
-    // small view offsets vary with orientation, distance and FOV.
-    dvec2 c = dvec2(-0.743643887037151lf, 0.13182590420533lf)
-        + dvec2(rotated) + dvec2(pan);
-    dvec2 z = dvec2(0.0lf);
-    for (int i = 0; i < MAX_ITERATIONS; ++i) {
-        double radius2 = dot(z, z);
-        if (radius2 > 256.0lf) {
-            iteration = float(i);
-            escaped = true;
-            magnitude2 = float(radius2);
-            break;
-        }
-        if (i >= iterationLimit) break;
-        z = dvec2(z.x * z.x - z.y * z.y, 2.0lf * z.x * z.y) + c;
-        if (i > 8) orbitTrap = min(orbitTrap, float(abs(z.x + 0.13lf) + 0.5lf*abs(z.x*z.y)));
-        iteration = float(i + 1);
-    }
-#else
-    vec2 c = vec2(-0.7436439, 0.1318259) + rotated + pan;
-    vec2 z = vec2(0.0);
-    for (int i = 0; i < MAX_ITERATIONS; ++i) {
-        float radius2 = dot(z, z);
-        if (radius2 > 256.0) {
-            iteration = float(i);
-            escaped = true;
-            magnitude2 = radius2;
-            break;
-        }
-        if (i >= iterationLimit) break;
-        z = vec2(z.x * z.x - z.y * z.y, 2.0 * z.x * z.y) + c;
-        if (i > 8) orbitTrap = min(orbitTrap, abs(z.x + 0.13) + 0.5*abs(z.x*z.y));
-        iteration = float(i + 1);
-    }
-#endif
-
-    vec3 rgb;
-    if (!escaped) {
-        // Orbit-trap shading also resolves the interior's actual iterated
-        // geometry, instead of leaving most of a deep zoom a flat black patch.
-        float orbitBand = log2(max(orbitTrap, 0.0000001));
-        rgb = vec3(0.14 + 0.62 * (0.5 + 0.5*cos(3.0*orbitBand + seconds*0.3141592654)));
-    } else {
-        float smoothIteration = iteration + 1.0 - log2(max(1.0, log2(max(magnitude2, 1.0001))));
-        float band = smoothIteration * 0.009 + seconds/20.0;
-        rgb = vec3(0.5 + 0.5 * cos(6.2831853 * band));
-        rgb *= 0.2 + 0.8 * smoothstep(0.0, 8.0, iteration);
-    }
-    return vec4(rgb, 1.0);
+    // The true Mandelbrot field is baked once with double precision. Camera and
+    // time remain live; no escape iterations or FP64 run on the player's GPU.
+    float levelPosition = clamp((logarithmicZoom-log(NEXUS_CACHE_MIN_ZOOM))
+        / log(NEXUS_CACHE_MAX_ZOOM/NEXUS_CACHE_MIN_ZOOM),0.0,1.0)*float(NEXUS_CACHE_LEVELS-1);
+    int loLevel = int(floor(levelPosition)), hiLevel = min(loLevel+1,NEXUS_CACHE_LEVELS-1);
+    float stepLog = log(NEXUS_CACHE_MAX_ZOOM/NEXUS_CACHE_MIN_ZOOM)/float(NEXUS_CACHE_LEVELS-1);
+    vec2 offset = rotated + pan;
+    vec2 loUv = 0.5 + offset * exp(log(NEXUS_CACHE_MIN_ZOOM)+float(loLevel)*stepLog)/NEXUS_CACHE_EXTENT;
+    vec2 hiUv = 0.5 + offset * exp(log(NEXUS_CACHE_MIN_ZOOM)+float(hiLevel)*stepLog)/NEXUS_CACHE_EXTENT;
+    vec4 field = mix(nexus_cache_field(cache,ivec2(round(cacheOrigin)),loLevel,loUv),
+                     nexus_cache_field(cache,ivec2(round(cacheOrigin)),hiLevel,hiUv),fract(levelPosition));
+    float phase = seconds * 0.3141592654;
+    float shade = field.b + 0.5*field.a*dot(field.rg*2.0-1.0,vec2(cos(phase),-sin(phase)));
+    return vec4(vec3(clamp(shade,0.0,1.0)),1.0);
 }
+

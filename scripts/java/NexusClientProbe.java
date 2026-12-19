@@ -20,13 +20,16 @@ public final class NexusClientProbe implements ClientModInitializer {
     private final java.util.Set<Integer> portalAnchors=new java.util.HashSet<>();
     private final List<String> captures=new ArrayList<>();private final List<String> checks=new ArrayList<>();
     private final List<Map<String,Object>> portalSamples=new ArrayList<>();
+    private final List<Map<String,Object>> portalPerformance=new ArrayList<>();
     private boolean diagnosticDone;
     private int age,settle,lastClick=-1,aimIndex=-1,aimTicks,portalShot,originalFov=-1;private String phase="";private boolean eyeSent,capturePending,finished;
     public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(client->{
         if(diagnosticDone){if(Files.exists(WORK.resolve("server-result.json"))){finished=true;client.stop();}return;}
         if(finished)return;
         try{
-            if(++age>6600)throw new AssertionError("client timeout phase="+phase+" screen="+client.gui.screen());
+            // Seventy portal captures alone wait 2710 ticks; allow registry reloads,
+            // startup, native gateway cooldowns and both return transitions too.
+            if(++age>9600)throw new AssertionError("client timeout phase="+phase+" screen="+client.gui.screen());
             if(Files.exists(WORK.resolve("abort.txt")))throw new AssertionError(Files.readString(WORK.resolve("abort.txt")));
             if(client.gui.screen() instanceof net.minecraft.client.gui.screens.DisconnectedScreen)throw new AssertionError("vanilla client disconnected; inspect its log");
             // A new dimension can still be behind the native terrain-loading screen after
@@ -72,6 +75,8 @@ public final class NexusClientProbe implements ClientModInitializer {
                 if(originalFov<0)originalFov=client.options.fov().get();
                 client.options.fov().set(fov);
                 client.player.setYRot(angle);client.player.setXRot(83);
+                if(settle>15&&age%10==0)portalPerformance.add(Map.of("fps",client.getFps(),"frame_ns",client.getFrameTimeNs(),
+                        "yaw",angle,"fov",fov,"nexus",j.get("nexus").getAsBoolean(),"game_time",client.level.getGameTime()));
                 if(++settle<(portalShot==31||portalShot==32?100:35))return;capturePending=true;
                 requireInsertedKeys(client,j,12,"active Nexus portal");
                 requirePortalAnchor(client);
@@ -144,7 +149,7 @@ public final class NexusClientProbe implements ClientModInitializer {
                                 if(!actual.equals(expected.get(0).getAsString()))throw new AssertionError("old global palette compacted to one biome was not repacked");
                             }
                             checks.add("an old global palette reduced to a single biome also survives registry-width growth");
-                            finished=true;Files.writeString(WORK.resolve("client-result.json"),new Gson().toJson(Map.of("passed",true,"checks",checks,"captures",captures)));client.stop();
+                            finished=true;Files.writeString(WORK.resolve("client-result.json"),new Gson().toJson(Map.of("passed",true,"checks",checks,"captures",captures,"portal_performance",portalPerformance)));client.stop();
                         }
                     }catch(Throwable failure){fail(client,failure);}
                 }));
@@ -181,6 +186,6 @@ public final class NexusClientProbe implements ClientModInitializer {
         throw new AssertionError("portal material display missing on actual client");
     }
     private void fail(Minecraft client,Throwable failure){
-        finished=true;failure.printStackTrace();try{Files.writeString(WORK.resolve("fail.txt"),failure.toString());Files.writeString(WORK.resolve("client-result.json"),new Gson().toJson(Map.of("passed",false,"error",failure.toString(),"phase",phase,"checks",checks,"captures",captures)));}catch(Exception ignored){}client.stop();
+        finished=true;failure.printStackTrace();try{Files.writeString(WORK.resolve("fail.txt"),failure.toString());Files.writeString(WORK.resolve("client-result.json"),new Gson().toJson(Map.of("passed",false,"error",failure.toString(),"phase",phase,"checks",checks,"captures",captures,"portal_performance",portalPerformance)));}catch(Exception ignored){}client.stop();
     }
 }
