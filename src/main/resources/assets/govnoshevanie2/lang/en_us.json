@@ -2335,6 +2335,7 @@
   "item.govnoshevanie2.nexus_active.resupply_rune.description": "Repairs and restores supplies; delayed area pulse",
   "item.govnoshevanie2.nexus_ability.effect.active_action": "Active action",
   "item.govnoshevanie2.nexus_artifact": "Artifact",
+  "item.govnoshevanie2.nexus_artifact.description": "Upgrade with other artifacts in an anvil.",
   "item.govnoshevanie2.artifact_bag": "Artifact Bag",
   "item.govnoshevanie2.artifact_bag.description": "Holds 12 artifacts, shared by all your artifact bags.",
   "item.govnoshevanie2.artifact_bag.description.2": "Carry a bag to activate the artifacts stored inside.",

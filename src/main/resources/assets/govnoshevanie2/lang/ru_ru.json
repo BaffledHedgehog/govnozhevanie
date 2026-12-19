@@ -2335,6 +2335,7 @@
   "item.govnoshevanie2.nexus_active.resupply_rune.description": "Ремонтирует и пополняет запасы; отложенная волна",
   "item.govnoshevanie2.nexus_ability.effect.active_action": "Активное действие",
   "item.govnoshevanie2.nexus_artifact": "Артефакт",
+  "item.govnoshevanie2.nexus_artifact.description": "Улучшается другими артефактами в наковальне.",
   "item.govnoshevanie2.artifact_bag": "Сумка артефактов",
   "item.govnoshevanie2.artifact_bag.description": "Мешочек на 12 артефактов, общий для ваших сумок.",
   "item.govnoshevanie2.artifact_bag.description.2": "Бонусы работают, пока сумка находится в инвентаре.",
