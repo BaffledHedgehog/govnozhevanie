@@ -27,13 +27,13 @@ final class NexusRelicLore {
     static List<Component> describe(ItemStack stack, NexusAbility ability) {
         var rows = new ArrayList<Component>();
         var c = ability.conditions(); String event = ability.trigger();
+        if(event.equals("respawn")){rows.add(row("respawn_snapshot"));return rows;}
         rows.add(event.equals("smelt")?row("smelting"):row("trigger", label("event",event)));
         if(!event.equals("smelt"))rows.add(row("roll",n(c.chance()*100),n(ability.cooldownTicks()/20.0)));
         String scope = event.equals("smelt") ? "furnace" : event.equals("tick_inventory") ? "inventory"
                 : event.equals("tick_held") ? "held" : NexusContextualAbilities.workstation(event)?"operation"
                 : event.equals("unequip")?"unequip":NexusRelicPolicy.armor(stack)?"equipped":NexusAbilityTriggers.carrierEvent(event) ? "used" : "equipped";
         rows.add(row("scope." + scope));
-        if(event.equals("respawn"))rows.add(row("respawn_snapshot"));
         if(event.startsWith("tick")) rows.add(row("periodic"));
         if(c.flag()!=Flag.ANY) rows.add(row("condition",label("flag",c.flag().name().toLowerCase(Locale.ROOT))));
         if(c.minHealth()>0 || c.maxHealth()<1) rows.add(row("health",n(c.minHealth()*100),n(c.maxHealth()*100)));

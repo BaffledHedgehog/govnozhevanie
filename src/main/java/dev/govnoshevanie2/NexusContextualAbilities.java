@@ -10,7 +10,7 @@ import static dev.govnoshevanie2.NexusAbility.*;
 
 /** Rare utility events draw only benefits that make sense at that event. */
 final class NexusContextualAbilities {
-    static final Set<String> EVENTS=Set.of("respawn","item_break","unequip","tick_sleeping","tick_powder_snow",
+    static final Set<String> EVENTS=Set.of("item_break","unequip","tick_sleeping","tick_powder_snow",
             "sleep_start","sleep_stop","riptide_start","riptide_stop","tick_riptide","anvil","repair","smithing","enchant");
     private NexusContextualAbilities() {}
     static boolean workstation(String event){return Set.of("anvil","repair","smithing","enchant").contains(event);}
@@ -19,7 +19,6 @@ final class NexusContextualAbilities {
             case "tick_powder_snow"->List.of(Kind.CLEAR_FREEZE);
             case "riptide_start","tick_riptide"->List.of(Kind.AIR,Kind.SHIELD,Kind.SLOW_FALL);
             case "riptide_stop"->List.of(Kind.SLOW_FALL,Kind.AIR);
-            case "respawn"->List.of(Kind.SHIELD,Kind.SPEED,Kind.XP);
             case "item_break"->List.of(Kind.SHIELD,Kind.SPEED,Kind.MOB_EFFECT);
             case "unequip"->List.of(Kind.SLOW_FALL,Kind.SHIELD,Kind.EXTINGUISH);
             case "sleep_stop"->List.of(Kind.SPEED,Kind.SHIELD,Kind.MOB_EFFECT);

@@ -1100,16 +1100,16 @@ descriptions, including stored-book applicability. Polymer rebuilds only the
 transmitted lore, so existing relics gain descriptions without rerolling; repeated
 updates replace previous generated rows instead of appending duplicates.
 
-Login is excluded from new trigger rolls. Rare utility triggers draw curated
+Login and respawn are excluded from new trigger rolls. Rare utility triggers draw curated
 self-benefits: powder snow clears freezing, Riptide supplies air/protection or
 safe landing, sleep restores or grants waking buffs, broken/removed equipment
 grants temporary protection, and anvil/repair/smithing/enchanting grant XP or
 repair the damageable relic. These events cannot acquire unrelated attacks,
-random recipients or additional rare state requirements. Respawn remembers the
-programs of held/worn relics before confirmed death, persists them across a
-restart, and applies them once after respawn; it never restores the items.
+random recipients or additional rare state requirements. Saved respawn relics
+cannot activate and show a disabled-trigger tooltip. There is no respawn program
+snapshot or queued bonus application.
 
 `scripts/check-content-edges.py relic-lore` checks production loot samples,
 all active descriptions, actual Polymer conversion of generated enchanted books,
-both languages, native freezing/XP execution, and persisted respawn snapshots.
+both languages, native freezing/XP execution, and rejection of saved respawn programs.
 It does not replace a framebuffer/client readability check.

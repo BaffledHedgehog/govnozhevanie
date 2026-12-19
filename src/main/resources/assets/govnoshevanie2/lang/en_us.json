@@ -2712,7 +2712,7 @@
   "item.govnoshevanie2.nexus_enchant_lore.stored": "Applies after transfer to a compatible item.",
   "item.govnoshevanie2.nexus_enchant_lore.unsupported_carrier": "Inactive on this item; shown bonuses are transferable.",
   "item.govnoshevanie2.relic_lore.active.rune_arm": "Arms in %s s; checks for a target every 0.5 s.",
-  "item.govnoshevanie2.relic_lore.respawn_snapshot": "Must be held or worn before death; applies on respawn.",
+  "item.govnoshevanie2.relic_lore.respawn_snapshot": "The respawn trigger is disabled.",
   "item.govnoshevanie2.relic_lore.clear_freeze": "Removes accumulated freezing.",
   "item.govnoshevanie2.relic_lore.scope.operation": "Hold or wear this relic during the operation.",
   "item.govnoshevanie2.relic_lore.scope.unequip": "Remove this relic from its equipment slot."

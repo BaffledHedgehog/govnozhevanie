@@ -28,7 +28,7 @@ public final class NexusRelicLoreProbe implements ModInitializer {
     private final List<Object> examples=new ArrayList<>();
     private Map<String,String> english,russian;
     private int rendered,generated,enchants,longest;
-    private static final Set<String> REMOVED=Set.of("login");
+    private static final Set<String> REMOVED=Set.of("login","respawn");
     public void onInitialize(){ServerLifecycleEvents.SERVER_STARTED.register(server->{String error="";
         try{english=language("en_us");russian=language("ru_ru");run(server);}catch(Throwable failure){failure.printStackTrace();error=failure.toString();}
         try{Files.writeString(Path.of(System.getProperty("gv2.edgeReport")),new GsonBuilder().setPrettyPrinting().create().toJson(Map.of(
@@ -39,7 +39,7 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         for(var event:REMOVED){check(!NexusAbilityTriggers.allNames().contains(event),"removed trigger absent: "+event);
             check(!NexusAbilityTriggers.compatible(event,Items.DIAMOND_CHESTPLATE.getDefaultInstance())&&!NexusAbilityTriggers.compatible(event,Items.DIAMOND_PICKAXE.getDefaultInstance()),"removed trigger cannot activate: "+event);
             var old=new NexusAbility(event,Conditions.ALWAYS,List.of(effect(Kind.HEAL,Identifier.withDefaultNamespace("stone"))),20);
-            var repaired=NexusRelicPolicy.ownerProtection(old);check(!REMOVED.contains(repaired.trigger())&&repaired.effects().equals(old.effects())&&repaired.cooldownTicks()==20,"legacy trigger upgrade retains effects: "+event);
+            var repaired=NexusRelicPolicy.ownerProtection(old);check((event.equals("respawn")?repaired.trigger().equals(event):!REMOVED.contains(repaired.trigger()))&&repaired.effects().equals(old.effects())&&repaired.cooldownTicks()==20,"legacy program preserved with removed trigger policy: "+event);
         }
         contextual(server);
         for(var kind:Kind.values()){
@@ -119,17 +119,16 @@ public final class NexusRelicLoreProbe implements ModInitializer {
             relic.set(Content.NEXUS_ABILITY,freeze);player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,relic);player.setTicksFrozen(130);player.isInPowderSnow=true;
             NexusAbilityTriggers.timers(player);check(player.getTicksFrozen()==0,"powder snow timer really clears freezing before damage threshold");player.isInPowderSnow=false;
             var respawn=new NexusAbility("respawn",Conditions.ALWAYS,List.of(new Effect(self,target,new ActionSpec(Kind.SHIELD,Identifier.withDefaultNamespace("stone"),new Parameters(0,200,0,1)))),20);
-            relic.set(Content.NEXUS_ABILITY,respawn);NexusRespawnAbilities.capture(player);
-            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,ItemStack.EMPTY);
-            NexusRespawnAbilities.apply(player);check(!player.hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE),"canceled death does not activate snapshot");
-            NexusRespawnAbilities.confirm(player);
+            relic.set(Content.NEXUS_ABILITY,respawn);
             var output=net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING,level.registryAccess());player.saveWithoutId(output);
             var saved=output.buildResult();
             player.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,level.registryAccess(),saved));
-            NexusRespawnAbilities.apply(player);
-            check(player.hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE),"confirmed death snapshot protects without dropped item being present");
-            player.removeEffect(net.minecraft.world.effect.MobEffects.RESISTANCE);NexusRespawnAbilities.apply(player);
-            check(!player.hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE)&&player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty(),"snapshot consumed once without restoring or duplicating items");
+            NexusAbilityTriggers.fire("respawn",player,null,player.position(),null);
+            NexusAbilityRuntime.fire("respawn",player,null,player.position(),player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST));
+            check(!player.hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE),"saved respawn relic cannot activate through equipment or explicit dispatch");
+            var disabled=NexusRelicLore.describe(relic,respawn);validate(disabled);
+            check(disabled.size()==1&&render(disabled.getFirst(),russian).contains("отключён"),"saved respawn relic tooltip reports disabled trigger");
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,ItemStack.EMPTY);
             var breaking=Items.DIAMOND_PICKAXE.getDefaultInstance();
             breaking.set(Content.NEXUS_ABILITY,new NexusAbility("item_break",Conditions.ALWAYS,List.of(new Effect(self,target,new ActionSpec(Kind.SHIELD,Identifier.withDefaultNamespace("stone"),new Parameters(0,200,0,1)))),20));
             player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,breaking);

@@ -23,7 +23,7 @@ public final class NexusAbilityTriggers {
             +"tick_swimming tick_elytra tick_riptide tick_mounted tick_sleeping tick_powder_snow tick_climbing tick_full_health tick_low_health "
             +"tick_moving tick_still tick_full_hunger tick_low_hunger").split(" "));
     static {
-        add("use_air use_block use_entity attack_entity mine_start block_break hit_entity kill_entity hurt shield_block death respawn dimension_change jump land heal totem_save tick tick_inventory tick_held tick_equipped");
+        add("use_air use_block use_entity attack_entity mine_start block_break hit_entity kill_entity hurt shield_block death dimension_change jump land heal totem_save tick tick_inventory tick_held tick_equipped");
         carriers("use_air use_block use_entity attack_entity mine_start block_break");
         for (String event : List.of("use_air", "use_block", "use_entity", "attack_entity", "mine_start", "block_break")) {
             add(event + "_sneaking " + event + "_sprinting");
@@ -102,7 +102,6 @@ public final class NexusAbilityTriggers {
     }
 
     public static void initialize() {
-        NexusRespawnAbilities.initialize();
         UseItemCallback.EVENT.register((p, level, hand) -> {
             contextual("use_air", p, null, p.getEyePosition().add(p.getLookAngle().scale(5)), p.getItemInHand(hand));
             return InteractionResult.PASS;

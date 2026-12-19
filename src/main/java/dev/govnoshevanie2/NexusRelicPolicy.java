@@ -54,7 +54,7 @@ public final class NexusRelicPolicy {
     public static boolean manual(String event){return event.startsWith("use_")||event.equals("release_use")
             ||event.equals("charge")||event.equals("bow_charge")||event.equals("crossbow_charge")||event.equals("trident_charge");}
     public static boolean allowsTrigger(ItemStack stack,String event){
-        if(Set.of("death","login").contains(event))return false;
+        if(Set.of("death","login","respawn").contains(event))return false;
         if(armor(stack)){
             if(event.startsWith("use_")||event.equals("tick_held")||event.startsWith("mine_start")||event.startsWith("block_break")
                     ||event.startsWith("projectile_")||event.startsWith("attack_entity")||event.startsWith("hit_entity"))return false;

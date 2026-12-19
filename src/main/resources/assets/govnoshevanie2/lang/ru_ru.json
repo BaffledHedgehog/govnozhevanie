@@ -2712,7 +2712,7 @@
   "item.govnoshevanie2.nexus_enchant_lore.stored": "Работает после переноса чар на подходящий предмет.",
   "item.govnoshevanie2.nexus_enchant_lore.unsupported_carrier": "На этом предмете чары не действуют.",
   "item.govnoshevanie2.relic_lore.active.rune_arm": "Взвод через %s с; проверка цели раз в 0,5 с.",
-  "item.govnoshevanie2.relic_lore.respawn_snapshot": "Наденьте/возьмите до смерти: сработает при возрождении.",
+  "item.govnoshevanie2.relic_lore.respawn_snapshot": "Триггер возрождения отключён.",
   "item.govnoshevanie2.relic_lore.clear_freeze": "Снимает накопленное замерзание.",
   "item.govnoshevanie2.relic_lore.scope.operation": "Держите/наденьте реликвию при работе с блоком.",
   "item.govnoshevanie2.relic_lore.scope.unequip": "Снимите эту реликвию с её слота экипировки."
