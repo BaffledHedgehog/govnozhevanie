@@ -86,18 +86,19 @@ public final class NexusRelicPolicy {
         if(action.kind()==Kind.APPROACH_STRUCTURE)return 64;
         if(Set.of(Kind.PUSH,Kind.PULL,Kind.LAUNCH,Kind.DASH,Kind.VORTEX,Kind.VELOCITY_LOOK).contains(action.kind()))return .5;
         if(action.kind()==Kind.AIR)return 60;
-        if(action.kind()==Kind.XP||action.kind()==Kind.FOOD||action.kind()==Kind.REPAIR||action.kind()==Kind.DAMAGE_ITEM)return 1;
+        if(Set.of(Kind.XP,Kind.FOOD,Kind.REPAIR,Kind.DAMAGE_ITEM,Kind.ABSORPTION,Kind.PROJECTILE).contains(action.kind()))return 1;
         if(action.kind()==Kind.SATURATION)return .25;
         if(action.registryId().equals(Govnoshevanie2.id("artifact_bow_power")))return .10;
         if(action.kind()==Kind.ATTR_ADD)return .10*temporaryAttributeUnit(action.registryId());
-        if(action.kind()==Kind.DAMAGE||action.kind()==Kind.MAGIC_DAMAGE||action.kind()==Kind.HEAL)return 2;
+        if(action.kind()==Kind.DAMAGE||action.kind()==Kind.MAGIC_DAMAGE||action.kind()==Kind.HEAL||action.kind()==Kind.FANGS)return 2;
         if(action.kind()==Kind.ATTRIBUTE||action.kind()==Kind.ATTR_MULTIPLY_TOTAL)return .10;
         if(smelting(action.kind()))return .05;
         if(action.kind()==Kind.ACTIVE_ACTION){
             var definition=NexusActiveActionCatalog.find(action.registryId());
-            if(definition!=null&&!definition.beneficial())return switch(definition.payload()){
+            if(definition!=null)return switch(definition.payload()){
                 case IMPACT,ARCANE,EMBER,FROST,THUNDER,VENOM,WITHER,RUPTURE,EXECUTION,LIFE_SIPHON,HUNGER_SIPHON,
-                        ARMOR_REND,MOMENTUM,SKY_BREAKER,IMMOLATION,SHATTER,PURGE -> 2;
+                        ARMOR_REND,MOMENTUM,SKY_BREAKER,IMMOLATION,SHATTER,PURGE,BOUNTY,GRAVITY,REPULSION,UPLIFT,
+                        DOWNDRAFT,DISARM,MEND,REJUVENATE,BULWARK,CLEANSE,FEATHER,VITALITY,FORTIFY,FURY,REFLECT,RESUPPLY -> 2;
                 default -> 0;
             };
         }

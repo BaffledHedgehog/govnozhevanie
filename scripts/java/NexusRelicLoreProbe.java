@@ -42,6 +42,7 @@ public final class NexusRelicLoreProbe implements ModInitializer {
             var repaired=NexusRelicPolicy.ownerProtection(old);check((event.equals("respawn")?repaired.trigger().equals(event):!REMOVED.contains(repaired.trigger()))&&repaired.effects().equals(old.effects())&&repaired.cooldownTicks()==20,"legacy program preserved with removed trigger policy: "+event);
         }
         contextual(server);
+        zeroBonuses();
         for(var kind:Kind.values()){
             var stack=Items.STICK.getDefaultInstance();var ability=new NexusAbility("use_air",new Conditions(.375,.1,.9,2,Flag.SNEAKING),List.of(effect(kind,id(kind))),61);
             var lines=NexusRelicLore.describe(stack,ability);validate(lines);check(lines.size()>=4,"full primitive description: "+kind);
@@ -93,6 +94,32 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         var rows=NexusEnchantmentLore.describe(direct,3,id->null);validate(rows);check(render(rows.getFirst(),russian).contains("×0.75"),"direct non-array enchantment components are described");
         check(NexusRelicLore.n(.000000123).contains("1.23")&&!NexusRelicLore.n(.000000123).equals("0"),"tiny positive values remain visible");
     }
+    private void zeroBonuses(){
+        var numeric=Set.of("damage","magic_damage","heal","absorption","launch","active.push","active.pull","active.down",
+                "active.mod_flat","active.mod_percent","attribute.add","attribute.base","attribute.total","active.repair");
+        for(var definition:NexusActiveActionCatalog.all()){
+            var stack=Items.STICK.getDefaultInstance();
+            var action=new ActionSpec(Kind.ACTIVE_ACTION,definition.id(),new Parameters(8,200,12,1));
+            var effect=new Effect(new PositionSpec(Position.AIM,0,0,0,16),new TargetSpec(Target.POINT,Filter.ANY),action);
+            stack.set(Content.NEXUS_ABILITY,new NexusAbility("use_air",Conditions.ALWAYS,List.of(effect),20));
+            NexusRelicAppraisal.calibrate(stack,0,100);
+            var calibrated=stack.get(Content.NEXUS_ABILITY).effects().getFirst().action();
+            check(calibrated.parameters().power()>=NexusRelicPolicy.minimumPower(action),"lowest-budget active floor: "+definition.id());
+            for(double power:new double[]{0,calibrated.parameters().power()}){
+                var rows=NexusActiveActionLore.describe(new ActionSpec(Kind.ACTIVE_ACTION,definition.id(),new Parameters(power,200,12,1)));validate(rows);
+                for(var row:rows)if(row.getContents() instanceof TranslatableContents tr&&numeric.contains(tr.getKey().replace(NexusRelicLore.PREFIX,""))){
+                    int index=tr.getKey().endsWith("mod_flat")||tr.getKey().endsWith("mod_percent")?1:0;
+                    check(Double.parseDouble(tr.getArgs()[index].toString())!=0,"no zero bonus line for saved/calibrated active: "+definition.id());
+                }
+            }
+        }
+        for(var kind:List.of(Kind.HEAL,Kind.DAMAGE,Kind.MAGIC_DAMAGE,Kind.ABSORPTION,Kind.ATTRIBUTE,Kind.ATTR_ADD,Kind.ATTR_MULTIPLY_TOTAL,Kind.XP,Kind.REPAIR)){
+            var rows=NexusRelicLore.action(new ActionSpec(kind,id(kind),new Parameters(0,200,12,1)));validate(rows);
+            check(rows.size()==1&&key(rows.getFirst()).equals(NexusRelicLore.PREFIX+"inactive_effect"),"saved zero primitive honestly marked inactive: "+kind);
+        }
+        var levelOne=NexusRelicLore.action(new ActionSpec(Kind.MOB_EFFECT,Identifier.withDefaultNamespace("resistance"),new Parameters(0,200,12,1)));
+        check(key(levelOne.getFirst()).equals(NexusRelicLore.PREFIX+"potion")&&render(levelOne.getFirst(),russian).contains("уровень 1"),"zero-based amplifier retains real level-I bonus");
+    }
     private void contextual(MinecraftServer server){
         for(var event:NexusContextualAbilities.EVENTS){
             var carrier=(event.contains("riptide")?Items.TRIDENT:Items.DIAMOND_CHESTPLATE).getDefaultInstance();
@@ -102,6 +129,7 @@ public final class NexusRelicLoreProbe implements ModInitializer {
                 var ability=NexusContextualAbilities.generate(event,carrier,RandomSource.create(i*7919L+17),i%10);
                 check(ability.trigger().equals(event)&&ability.conditions().equals(Conditions.ALWAYS),"no unrelated rare conditions: "+event+"/"+i);
                 for(var effect:ability.effects()){
+                    check(effect.action().parameters().power()>=NexusRelicPolicy.minimumPower(effect.action()),"contextual bonus preserves useful power: "+event+"/"+i);
                     check(NexusContextualAbilities.kinds(event,carrier).contains(effect.action().kind())&&effect.target().mode()==Target.SELF
                             &&effect.position().mode()==Position.SELF_FEET,"context-specific useful self benefit: "+event+"/"+i);
                     seen.add(effect.action().kind());

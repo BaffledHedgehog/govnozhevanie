@@ -1113,3 +1113,11 @@ snapshot or queued bonus application.
 all active descriptions, actual Polymer conversion of generated enchanted books,
 both languages, native freezing/XP execution, and rejection of saved respawn programs.
 It does not replace a framebuffer/client readability check.
+
+Quality calibration preserves useful power floors for active damage, motion,
+healing, repair and attribute payloads, including beneficial combinations. It
+cannot buy a low displayed quality by turning a component into a zero bonus.
+Saved zero numerical parts are omitted from compound descriptions; a wholly
+inactive effect is identified honestly. Zero-based native potion amplifiers are
+still shown as level I. Small positive values keep significant digits rather
+than rounding into zero.

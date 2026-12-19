@@ -63,6 +63,7 @@ final class NexusRelicLore {
 
     static List<Component> action(ActionSpec action) {
         var lines=new ArrayList<Component>();var p=action.parameters();
+        if(zeroBonus(action))return List.of(row("inactive_effect"));
         String power=n(Math.min(Float.MAX_VALUE,p.power())),seconds=n(p.duration()/20.0);
         String count=Integer.toString(p.count()),level=n(Math.floor(Math.min(Integer.MAX_VALUE,p.power()))+1);
         var id=action.registryId();
@@ -126,6 +127,17 @@ final class NexusRelicLore {
                     DISMOUNT,MOUNT,LEASH,UNLEASH,ANGER,SHEAR,CROP_REPLANT,FERTILIZE -> lines.add(row(action.kind().name().toLowerCase(Locale.ROOT)));
         }
         return lines;
+    }
+    /** Zero-based potion amplifiers still mean level I; zero health setting can kill. */
+    static boolean zeroBonus(ActionSpec action){
+        double power=action.parameters().power();
+        return switch(action.kind()){
+            case HEAL,DAMAGE,MAGIC_DAMAGE,ABSORPTION,AIR,FOOD,SATURATION,EXHAUSTION,REPAIR,
+                    PUSH,PULL,LAUNCH,DASH,VORTEX,VELOCITY_LOOK,ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL,
+                    SMELT_OUTPUT,SMELT_EXPERIENCE,SMELT_SPEED->power==0;
+            case XP,DAMAGE_ITEM,AGE,TIME->power<1;
+            default->false;
+        };
     }
     private static Component effectName(Identifier id) {
         return BuiltInRegistries.MOB_EFFECT.get(id).<Component>map(h->h.value().getDisplayName()).orElse(Component.literal(id.toString()));

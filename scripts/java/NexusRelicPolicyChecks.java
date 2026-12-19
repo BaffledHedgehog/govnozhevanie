@@ -44,9 +44,9 @@ final class NexusRelicPolicyChecks {
             if(ability.trigger().equals("smelt"))require(ability.conditions().equals(Conditions.ALWAYS),"generated smelting conditions are not unconditional");
             for(var effect:ability.effects()) {
                 require(NexusRelicPolicy.allowsKind(stack,ability.trigger(),effect.action().kind()),"generated forbidden action at seed index "+i);
-                require(effect.action().parameters().power()+1e-9>=NexusRelicPolicy.minimumPower(effect.action()),"generated power below policy floor");
+                require(effect.action().parameters().power()+1e-9>=NexusRelicPolicy.minimumPower(effect.action()),"generated power below policy floor: "+ability.trigger()+"/"+effect.action().kind()+"/"+effect.action().parameters().power());
                 if(NexusRelicPolicy.timedBenefit(effect.action()))require(effect.action().parameters().duration()>=200,"generated status lasts below ten seconds");
-                require(effect.position().range()>=12||ability.trigger().equals("smelt"),"generated range below twelve blocks");
+                require(effect.position().range()>=12||ability.trigger().equals("smelt")||effect.target().mode()==Target.SELF,"generated search range below twelve blocks");
                 if(effect.action().kind()==Kind.ACTIVE_ACTION)require(effect.action().parameters().radius()>=6,"active radius below six blocks");
             }
         }

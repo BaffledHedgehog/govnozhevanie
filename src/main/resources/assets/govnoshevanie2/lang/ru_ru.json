@@ -2715,5 +2715,6 @@
   "item.govnoshevanie2.relic_lore.respawn_snapshot": "Триггер возрождения отключён.",
   "item.govnoshevanie2.relic_lore.clear_freeze": "Снимает накопленное замерзание.",
   "item.govnoshevanie2.relic_lore.scope.operation": "Держите/наденьте реликвию при работе с блоком.",
-  "item.govnoshevanie2.relic_lore.scope.unequip": "Снимите эту реликвию с её слота экипировки."
+  "item.govnoshevanie2.relic_lore.scope.unequip": "Снимите эту реликвию с её слота экипировки.",
+  "item.govnoshevanie2.relic_lore.inactive_effect": "Этот сохранённый эффект не даёт бонуса."
 }

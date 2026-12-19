@@ -2715,5 +2715,6 @@
   "item.govnoshevanie2.relic_lore.respawn_snapshot": "The respawn trigger is disabled.",
   "item.govnoshevanie2.relic_lore.clear_freeze": "Removes accumulated freezing.",
   "item.govnoshevanie2.relic_lore.scope.operation": "Hold or wear this relic during the operation.",
-  "item.govnoshevanie2.relic_lore.scope.unequip": "Remove this relic from its equipment slot."
+  "item.govnoshevanie2.relic_lore.scope.unequip": "Remove this relic from its equipment slot.",
+  "item.govnoshevanie2.relic_lore.inactive_effect": "This saved effect provides no bonus."
 }

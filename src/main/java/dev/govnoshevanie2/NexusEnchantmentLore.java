@@ -63,6 +63,7 @@ final class NexusEnchantmentLore {
         var id=Identifier.tryParse(str(o,"attribute","minecraft:movement_speed"));
         Component name=BuiltInRegistries.ATTRIBUTE.get(id).<Component>map(h->Component.translatable(h.value().getDescriptionId())).orElse(Component.literal(id.toString()));
         double amount=NexusEnchantmentUtility.loreValue(o.get("amount"),level);
+        if(amount==0){rows.add(NexusRelicLore.row("inactive_effect"));return;}
         String operation=str(o,"operation","add_value");
         rows.add(NexusRelicLore.row(operation.equals("add_multiplied_base")?"attribute.base":operation.equals("add_multiplied_total")?"attribute.total":"attribute.add",name,n(amount*(operation.equals("add_value")?1:100))));
     }

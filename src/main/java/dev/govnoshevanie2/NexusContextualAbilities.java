@@ -45,6 +45,7 @@ final class NexusContextualAbilities {
             if(kind==Kind.AIR)power=Math.max(60,power*20);
             if(kind==Kind.XP||kind==Kind.REPAIR||kind==Kind.FOOD)power=Math.max(1,power);
             int duration=(int)Math.clamp(200+NexusRarity.sample(random::nextDouble,600,4),200,Integer.MAX_VALUE);
+            power=Math.max(power,NexusRelicPolicy.minimumPower(new ActionSpec(kind,id,new Parameters(power,duration,0,1))));
             effects.add(new Effect(new PositionSpec(Position.SELF_FEET,0,0,0,0),new TargetSpec(Target.SELF,Filter.PLAYER),
                     new ActionSpec(kind,id,new Parameters(power,duration,0,1))));
         }
