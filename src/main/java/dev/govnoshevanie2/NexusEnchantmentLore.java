@@ -16,7 +16,11 @@ final class NexusEnchantmentLore {
     private static Component row(String key,Object... args){return Content.description(PREFIX+key,args);}
     static List<Component> describe(JsonObject definition,int level,Function<String,NexusEnchantmentEffect> programs) {
         var rows=new ArrayList<Component>();
-        if(definition.has("slots"))for(var slot:definition.getAsJsonArray("slots"))rows.add(row("slot",Component.translatable(PREFIX+"slot."+slot.getAsString())));
+        if(definition.has("slots")) {
+            var slots=Component.empty();int count=0;
+            for(var slot:definition.getAsJsonArray("slots")){if(count++>0)slots.append(", ");slots.append(Component.translatable(PREFIX+"slot."+slot.getAsString()));}
+            if(count>0)rows.add(row("slot",slots));
+        }
         if(!definition.has("effects"))return rows;
         for(var component:definition.getAsJsonObject("effects").entrySet()) {
             String name=component.getKey().replace("minecraft:","");
@@ -29,19 +33,21 @@ final class NexusEnchantmentLore {
     private static void entry(List<Component> rows,String component,JsonElement value,int level,Function<String,NexusEnchantmentEffect> programs) {
         if(!value.isJsonObject())return;
         var entry=value.getAsJsonObject();JsonElement effect=entry.has("effect")?entry.get("effect"):entry;
+        boolean event=java.util.Set.of("tick","post_attack","post_piercing_attack","projectile_spawned","hit_block","hit_entity","location_changed").contains(component);
+        if(event)rows.add(row("event",Component.translatable(PREFIX+"event."+component)));
         if(entry.has("requirements")) {
             double chance=NexusEnchantmentUtility.loreChance(entry.get("requirements"),level);
             if(chance<1)rows.add(row("chance",n(chance*100)));
             int period=period(entry.get("requirements"));if(period>0)rows.add(row("period",n(period/20.0)));
         }
-        if(entry.has("enchanted")||entry.has("affected"))rows.add(row("target",
-                Component.translatable(PREFIX+"entity."+str(entry,"enchanted","owner")),
-                Component.translatable(PREFIX+"entity."+str(entry,"affected","owner"))));
+        if(entry.has("enchanted")||entry.has("affected")) {
+            String enchanted=str(entry,"enchanted","owner"),affected=str(entry,"affected","owner");
+            rows.add(enchanted.equals(affected)?row("target.same"):row("target",Component.translatable(PREFIX+"entity."+enchanted),Component.translatable(PREFIX+"entity."+affected)));
+        }
         switch(component) {
             case "attributes" -> attribute(rows,effect.getAsJsonObject(),level);
             case "damage_immunity" -> rows.add(row("immune"));
             case "tick","post_attack","post_piercing_attack","projectile_spawned","hit_block","hit_entity","location_changed" -> {
-                rows.add(row("event",Component.translatable(PREFIX+"event."+component)));
                 entity(rows,effect,level,programs,component);
             }
             case "item_damage","ammo_use" -> {
@@ -78,7 +84,7 @@ final class NexusEnchantmentLore {
         switch(str(o,"type","").replace("minecraft:","")) {
             case "all_of" -> {for(var child:o.getAsJsonArray("effects"))entity(rows,child,level,programs,event);}
             case "attribute" -> attribute(rows,o,level);
-            case "damage_entity" -> rows.add(row("damage",n(v(o,"min_damage",level)),n(v(o,"max_damage",level))));
+            case "damage_entity" -> rows.add(row("damage.compact",range(v(o,"min_damage",level),v(o,"max_damage",level))));
             case "ignite" -> rows.add(NexusRelicLore.row("fire",n(v(o,"duration",level))));
             case "apply_impulse" -> {
                 rows.add(row("impulse",n(v(o,"magnitude",level))));
@@ -100,14 +106,13 @@ final class NexusEnchantmentLore {
     private static void potion(List<Component> rows,String id,JsonObject o,int level) {
         var parsed=Identifier.tryParse(id);Component name=parsed==null?Component.literal(id):BuiltInRegistries.MOB_EFFECT.get(parsed)
                 .<Component>map(h->h.value().getDisplayName()).orElse(Component.literal(id));
-        rows.add(row("potion",name,n(v(o,"min_amplifier",level)+1),n(v(o,"max_amplifier",level)+1)));
-        rows.add(row("duration",n(v(o,"min_duration",level)),n(v(o,"max_duration",level))));
+        rows.add(row("potion.compact",name,range(v(o,"min_amplifier",level)+1,v(o,"max_amplifier",level)+1),range(v(o,"min_duration",level),v(o,"max_duration",level))));
     }
     static List<Component> program(NexusEnchantmentEffect program,int level) {
         return program(program,level,1);
     }
     static List<Component> program(NexusEnchantmentEffect program,int level,double strength) {
-        var rows=new ArrayList<Component>();if(program.chance()<1)rows.add(row("chance",n(program.chance()*100)));
+        var rows=new ArrayList<Component>();if(program.chance()<1)rows.add(row("program.chance",n(program.chance()*100)));
         for(var op:program.operations()) {
             double power=Math.min(Float.MAX_VALUE,op.power()*(1+.1*Math.max(0,level-1))*strength);
             String p=n(power),time=n(Math.min(Integer.MAX_VALUE,op.duration()*strength)/20.0);String kind=op.kind();
@@ -133,6 +138,7 @@ final class NexusEnchantmentLore {
         return rows;
     }
     private static double v(JsonObject o,String key,int level){return NexusEnchantmentUtility.loreValue(o.get(key),level);}
+    private static String range(double low,double high){return low==high?n(low):n(low)+"–"+n(high);}
     private static String str(JsonObject o,String key,String fallback){return o.has(key)?o.get(key).getAsString():fallback;}
     private static int period(JsonElement e){
         if(e==null)return 0;if(e.isJsonArray()){for(var v:e.getAsJsonArray()){int p=period(v);if(p>0)return p;}}

@@ -17,7 +17,6 @@ final class NexusActiveActionLore {
         if(d==null)return rows;
         var p=action.parameters();double power=Math.min(Float.MAX_VALUE,p.power()),log=Math.log1p(power);
         double amp=Math.floor(Math.log1p(p.power())/Math.log(2));
-        rows.add(Content.description(d.nameKey()));
         rows.add(row(d.beneficial()?"active.friendly":"active.hostile"));
         switch(d.delivery()) {
             case BOLT -> rows.add(row("active.bolt",n(p.radius()),n(.15+.1*Math.log1p(p.radius()))));

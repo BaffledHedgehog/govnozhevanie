@@ -31,16 +31,18 @@ final class NexusRelicLore {
         String scope = event.equals("smelt") ? "furnace" : event.equals("tick_inventory") ? "inventory"
                 : event.equals("tick_held") ? "held" : NexusContextualAbilities.workstation(event)?"operation"
                 : event.equals("unequip")?"unequip":NexusRelicPolicy.armor(stack)?"equipped":NexusAbilityTriggers.carrierEvent(event) ? "used" : "equipped";
-        rows.add(row("scope." + scope));
-        rows.add(event.equals("smelt")?row("smelting"):row("trigger", label("event",event)));
+        if(!java.util.Set.of("tick_inventory","tick_held","tick_equipped").contains(event))rows.add(row("scope." + scope));
+        rows.add(event.equals("smelt")?row("smelting"):row(event.startsWith("tick")?"trigger.periodic":"trigger", label("event",event)));
         if(!event.equals("smelt")) {
             if(c.chance()<1)rows.add(row(ability.cooldownTicks()>0?"roll":"chance",n(c.chance()*100),n(ability.cooldownTicks()/20.0)));
             else if(ability.cooldownTicks()>0)rows.add(row("cooldown",n(ability.cooldownTicks()/20.0)));
         }
-        if(event.startsWith("tick")) rows.add(row("periodic"));
         if(c.flag()!=Flag.ANY) rows.add(row("condition",label("flag",c.flag().name().toLowerCase(Locale.ROOT))));
         if(c.minHealth()>0 || c.maxHealth()<1) rows.add(row("health",n(c.minHealth()*100),n(c.maxHealth()*100)));
         if(c.minAmount()>0) rows.add(row(event.startsWith("hurt")||event.startsWith("hit_entity")?"minimum_damage":"minimum_amount",n(c.minAmount())));
+        boolean shared=ability.effects().size()>1&&ability.effects().stream().allMatch(effect->effect.target().equals(ability.effects().getFirst().target())
+                &&effect.position().equals(ability.effects().getFirst().position())&&!NexusStructureAbilities.structure(effect.action().kind())&&!NexusRelicPolicy.smelting(effect.action().kind()));
+        if(shared)context(rows,ability.effects().stream().filter(effect->usesPosition(effect.action().kind())).findFirst().orElse(ability.effects().getFirst()),event);
         int index=0;
         for(var effect:ability.effects()) {
             if(ability.effects().size()>1) rows.add(row("effect_number",++index));
@@ -49,26 +51,52 @@ final class NexusRelicLore {
                 rows.addAll(action(effect.action()));
                 continue;
             }
-            if(effect.target().mode()==Target.SELF) rows.add(row("target.self"));
-            else if(effect.target().mode()==Target.BLOCK) rows.add(row("target.block"));
-            else if(effect.target().mode()!=Target.POINT) {
-                rows.add(row("target",label("target",effect.target().mode().name().toLowerCase(Locale.ROOT)),
-                        label("filter",effect.target().filter().name().toLowerCase(Locale.ROOT))));
-                if(java.util.Set.of(Target.NEAREST,Target.ALL,Target.FARTHEST,Target.RANDOM,Target.DIRECT).contains(effect.target().mode()))
-                    rows.add(row(effect.target().mode()==Target.DIRECT?"direct_fallback":"search_radius",n(effect.position().range())));
-            }
-            if(effect.target().mode()!=Target.SELF) {
-                var p=effect.position();
-                // A direct event target already names its location. Offsets and
-                // fallback range remain explicit; repeating "at target" adds no fact.
-                if(effect.target().mode()!=Target.DIRECT || p.mode()!=Position.TARGET)
-                    rows.add(row("position."+p.mode().name().toLowerCase(Locale.ROOT),n(p.range())));
-                if(p.x()!=0 || p.y()!=0 || p.z()!=0) rows.add(row("offset",n(p.x()),n(p.y()),n(p.z())));
-            }
+            if(!shared)context(rows,effect,event);
             rows.addAll(action(effect.action()));
         }
+        var rules=new java.util.HashSet<String>();
+        rows.removeIf(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr
+                &&java.util.Set.of(PREFIX+"attribute.rule",PREFIX+"attribute.refresh").contains(tr.getKey())&&!rules.add(tr.getKey()));
         return rows;
     }
+
+    private static void context(List<Component> rows,Effect effect,String event) {
+        var target=effect.target();var p=effect.position();
+        boolean search=java.util.Set.of(Target.NEAREST,Target.ALL,Target.FARTHEST,Target.RANDOM).contains(target.mode());
+        boolean localSearch=search&&(p.mode()==Position.SELF_FEET||p.mode()==Position.SELF_EYE)&&p.x()==0&&p.y()==0&&p.z()==0;
+        if(target.mode()==Target.SELF)rows.add(row("target.self"));
+        else if(java.util.Set.of(Target.OWNER,Target.VEHICLE,Target.PASSENGERS).contains(target.mode()))rows.add(row("target.fixed",label("target",target.mode().name().toLowerCase(Locale.ROOT))));
+        else if(search)rows.add(row(localSearch?"target.range.self":"target.range",label("target",target.mode().name().toLowerCase(Locale.ROOT)),
+                label("filter",target.filter().name().toLowerCase(Locale.ROOT)),n(p.range())));
+        else if(target.mode()!=Target.BLOCK&&target.mode()!=Target.POINT) {
+            Component name=label("target",target.mode().name().toLowerCase(Locale.ROOT));
+            if(target.mode()==Target.DIRECT) {
+                String direct=event.startsWith("hurt")||event.equals("shield_block")?"attacker":event.startsWith("kill")?"defeated":
+                        event.startsWith("use_entity")?"used_entity":event.startsWith("hit_entity")||event.startsWith("attack_entity")||event.equals("projectile_hit_entity")?"hit_entity":null;
+                if(direct!=null)name=Component.translatable(PREFIX+"target."+direct);
+            }
+            rows.add(row("target",name,label("filter",target.filter().name().toLowerCase(Locale.ROOT))));
+            if(target.mode()==Target.DIRECT)rows.add(row("direct_fallback",n(p.range())));
+        }
+        boolean destination=usesPosition(effect.action().kind());
+        if(!localSearch&&(target.mode()!=Target.SELF||destination)) {
+            if(target.mode()!=Target.DIRECT||p.mode()!=Position.TARGET)
+                rows.add(row("position."+p.mode().name().toLowerCase(Locale.ROOT),n(p.range())));
+            var axes=new ArrayList<Component>();
+            if(p.x()!=0)axes.add(row(p.x()>0?"offset.right":"offset.left",n(Math.abs(p.x()))));
+            if(p.y()!=0)axes.add(row(p.y()>0?"offset.up":"offset.down",n(Math.abs(p.y()))));
+            if(p.z()!=0)axes.add(row(p.z()>0?"offset.forward":"offset.back",n(Math.abs(p.z()))));
+            if(!axes.isEmpty()) {
+                var description=Component.empty();for(int i=0;i<axes.size();i++){if(i>0)description.append(", ");description.append(axes.get(i));}
+                rows.add(row("offset.axes",description));
+            }
+        }
+    }
+
+    private static boolean usesPosition(Kind kind){return kind.block()||switch(kind){
+        case TELEPORT,BLINK,PROJECTILE,ENTITY,ITEM,LIGHTNING,EXPLOSION,SOUND,PARTICLES,FANGS,ACTIVE_ACTION->true;
+        default->false;
+    };}
 
     static List<Component> action(ActionSpec action) {
         var lines=new ArrayList<Component>();var p=action.parameters();
@@ -88,10 +116,9 @@ final class NexusRelicLore {
             case CLEAR_EFFECT -> lines.add(row("clear",effectName(id)));
             case ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL -> {
                 Component name=BuiltInRegistries.ATTRIBUTE.get(id).<Component>map(h->Component.translatable(h.value().getDescriptionId())).orElse(Component.literal(id.toString()));
-                lines.add(row(action.kind()==Kind.ATTR_ADD?"attribute.add":action.kind()==Kind.ATTRIBUTE?"attribute.base":"attribute.total",
-                        name,n(p.power()*(action.kind()==Kind.ATTR_ADD?1:100))));
-                lines.add(row("duration",seconds));
-                lines.add(row("attribute.rule"));
+                lines.add(row(action.kind()==Kind.ATTR_ADD?"attribute.add.timed":action.kind()==Kind.ATTRIBUTE?"attribute.base.timed":"attribute.total.timed",
+                        name,n(p.power()*(action.kind()==Kind.ATTR_ADD?1:100)),seconds));
+                lines.add(row(action.kind()==Kind.ATTRIBUTE?"attribute.rule":"attribute.refresh"));
             }
             case HEAL,DAMAGE,MAGIC_DAMAGE,SET_HEALTH,ABSORPTION -> {
                 lines.add(row(action.kind().name().toLowerCase(Locale.ROOT),power));
@@ -120,7 +147,7 @@ final class NexusRelicLore {
             case LIGHTNING -> lines.add(row("lightning",count));
             case FANGS -> lines.add(row("fangs",count,power));
             case EXPLOSION -> lines.add(row("explosion",n(p.radius()),n(Math.min(Float.MAX_VALUE,Math.max(1,p.power()*2)))));
-            case FALLING_BLOCK -> lines.add(row("falling_block",n(p.power())));
+            case FALLING_BLOCK -> lines.add(p.power()==0?row("falling_block.still"):row("falling_block",n(p.power())));
             case PLACE_BLOCK,TRANSMUTE_BLOCK,FILL_LIQUID -> lines.add(row(action.kind().name().toLowerCase(Locale.ROOT),
                     BuiltInRegistries.BLOCK.getValue(id).getName()));
             case TIME -> lines.add(row("time",n(Math.floor(Math.min(Integer.MAX_VALUE,p.power())))));

@@ -45,6 +45,7 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         }
         contextual(server);
         zeroBonuses();
+        compactLayout();
         for(var kind:Kind.values()){
             var stack=Items.STICK.getDefaultInstance();var ability=new NexusAbility("use_air",new Conditions(.375,.1,.9,2,Flag.SNEAKING),List.of(effect(kind,id(kind))),61);
             var lines=NexusRelicLore.describe(stack,ability);validate(lines);check(lines.size()>=4,"full primitive description: "+kind);
@@ -54,11 +55,13 @@ public final class NexusRelicLoreProbe implements ModInitializer {
             var rows=NexusActiveActionLore.describe(action);validate(rows);check(rows.size()>=3,"numeric compound description: "+definition.id());
         }
         var potion=effect(Kind.MOB_EFFECT,Identifier.withDefaultNamespace("resistance"));
-        var levelRows=NexusRelicLore.action(potion.action());check(render(levelRows.getFirst(),russian).contains("уровень 7"),"fractional stored potion power displays actual integer level seven");
+        var levelRows=NexusRelicLore.action(potion.action());check(((TranslatableContents)levelRows.getFirst().getContents()).getArgs()[1].equals("7"),"fractional stored potion power displays actual integer level seven");
         var many=new ArrayList<Effect>();for(int i=1;i<=10;i++)many.add(new Effect(new PositionSpec(Position.SELF_FEET,0,0,0,15),new TargetSpec(Target.SELF,Filter.LIVING),new ActionSpec(Kind.HEAL,Identifier.withDefaultNamespace("stone"),new Parameters(i,100,3,1))));
         var stack=Items.STICK.getDefaultInstance();stack.set(Content.NEXUS_ABILITY,new NexusAbility("tick_held",Conditions.ALWAYS,many,40));
         NexusArtifacts.applyArtifact(stack,new NexusArtifacts.Stats(1,0,0,0,1));var copy=stack.copy();NexusArtifacts.refreshClientLore(stack,copy,server);
         String text=plain(copy,russian);check(text.contains("Эффект 10:")&&text.contains("Восстанавливает 10 HP"),"all ten effects shown instead of first three");
+        check(copy.get(DataComponents.LORE).lines().stream().filter(line->key(line).equals(NexusRelicLore.PREFIX+"target.self")).count()==1,"identical multi-effect target is explained once");
+        check(text.contains("Триггер:")&&text.contains("раз в секунду")&&!text.contains("Проверка раз в секунду"),"periodic trigger states frequency once without a separate service row");
         var once=copy.get(DataComponents.LORE);NexusArtifacts.refreshClientLore(stack,copy,server);check(once.equals(copy.get(DataComponents.LORE)),"rebuilding transmitted lore is idempotent");
         var samples=List.of(Items.STICK,Items.DIAMOND_SWORD,Items.DIAMOND_AXE,Items.DIAMOND_PICKAXE,Items.DIAMOND_CHESTPLATE,Items.DIAMOND_LEGGINGS,Items.BOW,Items.CROSSBOW,Items.TRIDENT,Items.SHIELD,Items.APPLE,Items.SHEARS,Items.SPYGLASS,Items.ENDER_PEARL,Items.BLAZE_ROD,Items.DIAMOND_HELMET);
         for(int i=0;i<320;i++){
@@ -70,7 +73,7 @@ public final class NexusRelicLoreProbe implements ModInitializer {
             check(previous.equals(client.get(DataComponents.LORE)),"production client lore never accumulates: "+i);
             var ops=server.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
             var encoded=ItemStack.CODEC.encodeStart(ops,client).getOrThrow();check(ItemStack.isSameItemSameComponents(client,ItemStack.CODEC.parse(ops,encoded).getOrThrow()),"native item/lore save round trip: "+i);
-            generated++;if(examples.size()<6)examples.add(Map.of("depth",depth,"item",relic.getItem().toString(),"ru",client.get(DataComponents.LORE).lines().stream().map(line->render(line,russian)).toList()));
+            generated++;if(examples.size()<11)examples.add(Map.of("depth",depth,"item",relic.getItem().toString(),"program",NexusAbility.CODEC.encodeStart(JsonOps.INSTANCE,ability).getOrThrow(),"ru",client.get(DataComponents.LORE).lines().stream().map(line->render(line,russian)).toList()));
         }
         for(int profileIndex=0;profileIndex<8;profileIndex++){
             var profile=NexusProfile.create(910000+profileIndex,879181L+profileIndex*7919L,910000+profileIndex,profileIndex);
@@ -86,6 +89,7 @@ public final class NexusRelicLoreProbe implements ModInitializer {
                 contextValues.put(PacketContext.CONNECTION,new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND));
                 PacketContext context=new PacketContext(){@SuppressWarnings("unchecked")public <T>T get(ReadKey<T> key){return (T)contextValues.get(key);}public <T>void set(Key<T> key,T value){contextValues.put(key,value);}};
                 var client=PolymerItemUtils.getPolymerItemStack(book,context,access);var lore=client.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines();validate(lore);
+                if(enchants<3)examples.add(Map.of("generated_enchantment",id,"ru",lore.stream().map(line->render(line,russian)).toList()));
                 check(lore.stream().anyMatch(line->key(line).equals(NexusEnchantmentLore.PREFIX+"header")),"actual Polymer conversion adds enchantment descriptions: "+id);
                 check(lore.stream().noneMatch(line->key(line).equals(NexusEnchantmentLore.PREFIX+"unsupported")||key(line).equals(NexusEnchantmentLore.PREFIX+"program_unavailable")),"every fresh enchantment effect has a concrete description: "+id);
                 var ops=access.createSerializationContext(JsonOps.INSTANCE);ItemStack.CODEC.parse(ops,ItemStack.CODEC.encodeStart(ops,client).getOrThrow()).getOrThrow();enchants++;
@@ -156,7 +160,7 @@ public final class NexusRelicLoreProbe implements ModInitializer {
             check(rows.size()==1&&key(rows.getFirst()).equals(NexusRelicLore.PREFIX+"inactive_effect"),"saved zero primitive honestly marked inactive: "+kind);
         }
         var levelOne=NexusRelicLore.action(new ActionSpec(Kind.MOB_EFFECT,Identifier.withDefaultNamespace("resistance"),new Parameters(0,200,12,1)));
-        check(key(levelOne.getFirst()).equals(NexusRelicLore.PREFIX+"potion")&&render(levelOne.getFirst(),russian).contains("уровень 1"),"zero-based amplifier retains real level-I bonus");
+        check(key(levelOne.getFirst()).equals(NexusRelicLore.PREFIX+"potion")&&((TranslatableContents)levelOne.getFirst().getContents()).getArgs()[1].equals("1"),"zero-based amplifier retains real level-I bonus");
     }
     private void contextual(MinecraftServer server){
         for(var event:NexusContextualAbilities.EVENTS){
@@ -214,6 +218,30 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         }finally{player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,ItemStack.EMPTY);player.discard();}
     }
     private static Identifier id(Kind kind){return Identifier.withDefaultNamespace(switch(kind){case MOB_EFFECT,CLEAR_EFFECT->"resistance";case ATTRIBUTE,ATTR_ADD,ATTR_MULTIPLY_TOTAL->"attack_damage";case ENTITY->"zombie";case PROJECTILE->"arrow";case FILL_LIQUID->"water";case SOUND->"block.stone.break";default->"stone";});}
+    private void compactLayout(){
+        var selfPoint=new Effect(new PositionSpec(Position.ABOVE,0,0,0,12),new TargetSpec(Target.SELF,Filter.PLAYER),new ActionSpec(Kind.LIGHTNING,id(Kind.LIGHTNING),new Parameters(1,1,0,1)));
+        var spatial=NexusRelicLore.describe(Items.STICK.getDefaultInstance(),new NexusAbility("attack_entity",Conditions.ALWAYS,List.of(selfPoint),20));validate(spatial);
+        check(spatial.stream().anyMatch(row->key(row).equals(NexusRelicLore.PREFIX+"position.above")),"spatial actions retain their actual position even with a self recipient");
+        var healFirst=new Effect(selfPoint.position(),selfPoint.target(),new ActionSpec(Kind.HEAL,id(Kind.HEAL),new Parameters(2,1,0,1)));
+        var mixed=NexusRelicLore.describe(Items.STICK.getDefaultInstance(),new NexusAbility("attack_entity",Conditions.ALWAYS,List.of(healFirst,selfPoint),20));validate(mixed);
+        check(mixed.stream().filter(row->key(row).equals(NexusRelicLore.PREFIX+"target.self")).count()==1&&mixed.stream().anyMatch(row->key(row).equals(NexusRelicLore.PREFIX+"position.above")),"shared context preserves the destination of later spatial effects without repeating the recipient");
+        var target=new TargetSpec(Target.NEAREST,Filter.HOSTILE);
+        var effect=new Effect(new PositionSpec(Position.SELF_FEET,0,0,0,18),target,new ActionSpec(Kind.DAMAGE,id(Kind.DAMAGE),new Parameters(6,200,0,1)));
+        var rows=NexusRelicLore.describe(Items.STICK.getDefaultInstance(),new NexusAbility("attack_entity",Conditions.ALWAYS,List.of(effect),20));validate(rows);
+        check(rows.stream().anyMatch(row->key(row).equals(NexusRelicLore.PREFIX+"target.range.self")),"local search folds selection, filter, radius and origin into one line");
+        check(rows.stream().noneMatch(row->key(row).equals(NexusRelicLore.PREFIX+"search_radius")||key(row).equals(NexusRelicLore.PREFIX+"position.self_feet")),"local search contains no duplicate position/radius lines");
+        var shifted=new Effect(new PositionSpec(Position.LOCAL_OFFSET,0,-1.5,0,12),new TargetSpec(Target.BLOCK,Filter.ANY),new ActionSpec(Kind.FALLING_BLOCK,id(Kind.FALLING_BLOCK),new Parameters(0,200,0,1)));
+        rows=NexusRelicLore.describe(Items.STICK.getDefaultInstance(),new NexusAbility("use_air",Conditions.ALWAYS,List.of(shifted),20));validate(rows);
+        String text=String.join("\n",rows.stream().map(row->render(row,russian)).toList());
+        check(text.contains("вниз 1.5")&&!text.contains("вправо 0")&&!text.contains("скорость 0"),"offsets use actual directions without zero axes or zero falling-block velocity");
+        check(rows.stream().noneMatch(row->key(row).equals(NexusRelicLore.PREFIX+"target.block")),"block action omits redundant technical target sentence");
+        for(var kind:List.of(Kind.ATTRIBUTE,Kind.ATTR_ADD,Kind.ATTR_MULTIPLY_TOTAL)){
+            var buff=new ActionSpec(kind,id(kind),new Parameters(.25,200,0,1));var detail=NexusRelicLore.action(buff);validate(detail);
+            check(detail.size()==2&&key(detail.getFirst()).endsWith(".timed"),"temporary attribute includes strength and duration together: "+kind);
+            check(key(detail.get(1)).endsWith(kind==Kind.ATTRIBUTE?"attribute.rule":"attribute.refresh"),"temporary attribute reports its real refresh behavior: "+kind);
+        }
+        check(russian.get(NexusRelicLore.PREFIX+"trigger").equals("Триггер: %s"),"explicit requested Russian trigger label");
+    }
     private static Effect effect(Kind kind,Identifier id){if(kind==Kind.ACTIVE_ACTION)id=NexusActiveActionCatalog.all().getFirst().id();
         return new Effect(new PositionSpec(Position.LOCAL_OFFSET,.25,-1.5,2,16.5),new TargetSpec(kind.block()?Target.BLOCK:kind.point()?Target.POINT:Target.NEAREST,Filter.LIVING),new ActionSpec(kind,id,new Parameters(6.03,83,12.5,3)));}
     private Map<String,String> language(String language)throws Exception{try(var input=getClass().getClassLoader().getResourceAsStream("assets/govnoshevanie2/lang/"+language+".json")){if(input==null)throw new AssertionError("missing language");var object=JsonParser.parseString(new String(input.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();var map=new HashMap<String,String>();object.entrySet().forEach(e->map.put(e.getKey(),e.getValue().getAsString()));return map;}}

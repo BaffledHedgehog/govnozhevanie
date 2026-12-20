@@ -150,7 +150,23 @@ public final class PassiveArtifactVisualFixture implements ModInitializer {
                     phase("tooltip_artifact");stage=13;
                 }}
                 case 13 -> {if(command("tooltip_artifact_done")){phase("tooltip_relic");stage=14;}}
-                case 14 -> {if(command("tooltip_relic_done")){phase("done");finish("");}}
+                case 14 -> {if(command("tooltip_relic_done")){
+                    var position=new NexusAbility.PositionSpec(NexusAbility.Position.SELF_FEET,0,0,0,12);
+                    var target=new NexusAbility.TargetSpec(NexusAbility.Target.NEAREST,NexusAbility.Filter.HOSTILE);
+                    var effects=List.of(new NexusAbility.Effect(position,target,new NexusAbility.ActionSpec(NexusAbility.Kind.DAMAGE,net.minecraft.resources.Identifier.withDefaultNamespace("stone"),new NexusAbility.Parameters(6,200,0,1))),
+                            new NexusAbility.Effect(position,target,new NexusAbility.ActionSpec(NexusAbility.Kind.MOB_EFFECT,net.minecraft.resources.Identifier.withDefaultNamespace("slowness"),new NexusAbility.Parameters(1,200,0,1))));
+                    var relic=new ItemStack(Items.DIAMOND_AXE);relic.set(Content.NEXUS_ABILITY,new NexusAbility("attack_entity",new NexusAbility.Conditions(.5,0,1,0,NexusAbility.Flag.ANY),effects,40));
+                    NexusArtifacts.applyArtifact(relic,new NexusArtifacts.Stats(0,0,0,0,1));player.getInventory().setItem(10,relic);player.inventoryMenu.broadcastFullState();
+                    phase("tooltip_relic_multi");stage=15;
+                }}
+                case 15 -> {if(command("tooltip_relic_multi_done")){
+                    var effect=new NexusAbility.Effect(new NexusAbility.PositionSpec(NexusAbility.Position.SELF_FEET,0,0,0,0),new NexusAbility.TargetSpec(NexusAbility.Target.SELF,NexusAbility.Filter.PLAYER),
+                            new NexusAbility.ActionSpec(NexusAbility.Kind.ATTR_ADD,net.minecraft.resources.Identifier.withDefaultNamespace("max_health"),new NexusAbility.Parameters(4,200,0,1)));
+                    var relic=new ItemStack(Items.STICK);relic.set(Content.NEXUS_ABILITY,new NexusAbility("tick_held",new NexusAbility.Conditions(.25,0,1,0,NexusAbility.Flag.ANY),List.of(effect),100));
+                    NexusArtifacts.applyArtifact(relic,new NexusArtifacts.Stats(0,0,0,0,1));player.getInventory().setItem(10,relic);player.inventoryMenu.broadcastFullState();
+                    phase("tooltip_relic_periodic");stage=16;
+                }}
+                case 16 -> {if(command("tooltip_relic_periodic_done")){phase("done");finish("");}}
             }
         }catch(Throwable failure){failure.printStackTrace();finish(failure.toString());}
     });}

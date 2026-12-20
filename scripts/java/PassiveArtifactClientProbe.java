@@ -21,6 +21,7 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
     private static final Path WORK=Path.of(System.getProperty("gv2.artifactWork"));
     private static final int[] USABLE={1,2,3,4,5,6,10,11,12,13,14,15};
     private final List<String> checks=new ArrayList<>(),captures=new ArrayList<>();
+    private final Map<String,List<String>> tooltipText=new LinkedHashMap<>();
     private int age,ticks,step,firstMenu=-1;private String phase="";private boolean finished,pending,ready;
     private ItemStack anvilPreview;
     private ItemStack relicLogWire,relicWeaponWire;
@@ -80,11 +81,14 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
         }
         if(!(client.player.containerMenu instanceof InventoryMenu menu))return;
         switch(phase){
-            case "tooltip_artifact", "tooltip_relic" -> {
+            case "tooltip_artifact", "tooltip_relic", "tooltip_relic_multi", "tooltip_relic_periodic" -> {
                 int column=phase.equals("tooltip_artifact")?0:1;
                 var displayed=menu.getSlot(9+column).getItem();
-                require(displayed.has(DataComponents.LORE)&&displayed.get(DataComponents.LORE).lines().size()>5,"real client decodes detailed tooltip "+phase);
-                if(column==1)require(displayed.get(DataComponents.LORE).lines().stream().filter(row->row.getString().contains("Получение урона от снаряда")).count()==1,"real client displays the relic trigger once, preserving native weapon attribute rows");
+                require(displayed.has(DataComponents.LORE)&&displayed.get(DataComponents.LORE).lines().size()>=5,"real client decodes detailed tooltip "+phase);
+                var text=displayed.get(DataComponents.LORE).lines().stream().map(Component::getString).toList();tooltipText.put(phase,text);
+                if(phase.equals("tooltip_relic"))require(text.stream().filter(row->row.contains("Триггер: Получение урона от снаряда")).count()==1,"real client displays the relic trigger once, preserving native weapon attribute rows");
+                if(phase.equals("tooltip_relic_multi"))require(text.stream().filter(row->row.contains("Враждебные мобы")&&row.contains("12")).count()==1&&text.stream().anyMatch(row->row.contains("Замедление 2")&&row.contains("10 с")),"real client retains shared target once and actual potion level/duration");
+                if(phase.equals("tooltip_relic_periodic"))require(text.stream().anyMatch(row->row.startsWith("Триггер:")&&row.contains("раз в секунду"))&&text.stream().anyMatch(row->row.contains("+4")&&row.contains("10 с"))&&text.stream().noneMatch(row->row.contains("Проверка раз в секунду")),"real client sees concise periodic trigger and timed attribute strength");
                 if(step==0){client.gui.setScreen(new HoverItemScreen(client.player,column));step++;ticks=0;return;}
                 pending=true;String name="readable-"+phase+"-sodium.png";
                 Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->client.execute(()->{try{captures.add(name);ack();}catch(Throwable failure){fail(client,failure);}}));return;
@@ -197,5 +201,5 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
     private static void click(Minecraft client,int slot,int button,ContainerInput input){client.gameMode.handleContainerInput(client.player.containerMenu.containerId,slot,button,input,client.player);}
     private void ack()throws Exception{Files.writeString(WORK.resolve("command.txt"),phase+"_done");pending=true;}
     private void fail(Minecraft client,Throwable failure){failure.printStackTrace();finish(client,failure.toString());}
-    private void finish(Minecraft client,String error){finished=true;try{if(!error.isEmpty())Files.writeString(WORK.resolve("fail.txt"),error);Files.writeString(WORK.resolve("client-result.json"),new Gson().toJson(Map.of("passed",error.isEmpty(),"checks",checks,"captures",captures,"error",error,"phase",phase)));}catch(Exception failure){failure.printStackTrace();}client.stop();}
+    private void finish(Minecraft client,String error){finished=true;try{if(!error.isEmpty())Files.writeString(WORK.resolve("fail.txt"),error);Files.writeString(WORK.resolve("client-result.json"),new Gson().toJson(Map.of("passed",error.isEmpty(),"checks",checks,"captures",captures,"error",error,"phase",phase,"tooltips",tooltipText)));}catch(Exception failure){failure.printStackTrace();}client.stop();}
 }
