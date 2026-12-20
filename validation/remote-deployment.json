@@ -1,27 +1,41 @@
 {
-  "checked_at": "2026-12-19T22:34:26.338126+03:00",
-  "source_commit": "ab064d6",
+  "checked_at": "2026-12-20T22:59:12.451449+03:00",
+  "source_commit": "7fbbcbe",
   "status": "PASS",
   "host": "d12.joinserver.xyz:25916",
-  "sha256": "b0027475c8b14d2740ce2dd0907bb951fb30afd28b0ec922a392f5997e47b7fc",
-  "previous_jar_backup_sha256": "2ab76163a8a47ace6cf675e27a4b63b766ade484d5a41c3d68a1421a0d916569",
+  "sha256": "da5f5d1915f1abe195c80cb828ad56dbdafe1849a2b124ccedc634ce6eea1adb",
+  "previous_jar_backup_sha256": "b0027475c8b14d2740ce2dd0907bb951fb30afd28b0ec922a392f5997e47b7fc",
   "installed_sha256_verified": true,
   "clean_stop_and_world_ledger_save": true,
   "native_shutdown_save_completed": true,
   "forced_stop_used": false,
-  "save_evidence": "Native stop at22:29:55; Overworld, End and Nether saves completed; Ledger queue drained at22:29:55; panel observed offline before replacement.",
+  "save_evidence": [
+    "Stopping server",
+    "[22:54:31] [Server thread/INFO]: Saving players",
+    "[22:54:31] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld",
+    "[22:54:31] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end",
+    "[22:54:31] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether",
+    "[22:54:31] [Server thread/INFO]: Successfully drained database queue"
+  ],
   "full_offline_build": "PASS including generationRulesTest",
-  "startup_ready": "[22:31:54] [Server thread/INFO]: Done (1.206s)! For help, type \"help\"",
+  "local_validation": [
+    "validation/content-edge-corpse-registry.json",
+    "validation/content-edge-relic-lore.json",
+    "validation/passive-artifact-client-sodium.json"
+  ],
+  "remote_gameplay_verification": false,
+  "scope": "Current local patch: relic descriptions, effective artifact stats and same-type extra block mining, live registry context for corpse item storage.",
+  "startup_ready": "[22:57:07] [Server thread/INFO]: Done (0.964s)! For help, type \"help\"",
   "startup_errors": [],
   "resource_pack": {
-    "bytes": 11450007,
-    "sha1": "17244656468d134f81331c5bc9c9d0e480b6ae9a",
+    "bytes": 11449915,
+    "sha1": "0cdd0afe254ea3762176e1d60ebff8b2f129d70d",
     "http_status": 200,
     "download_hash_matches": true,
     "shader_files_match_jar": 50,
     "portal_cache_matches_jar": true,
     "translations_match_jar": true,
-    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+17244656468d134f81331c5bc9c9d0e480b6ae9a.zip"
+    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+0cdd0afe254ea3762176e1d60ebff8b2f129d70d.zip"
   },
   "minecraft_status": {
     "version": "26.3",
@@ -29,13 +43,8 @@
     "online": 0,
     "max": 20
   },
-  "local_validation": [
-    "validation/nexus-portal-optimization.json",
-    "validation/nexus-client-sodium.json",
-    "validation/nexus-portal-performance.json",
-    "validation/content-edge-relic-lore.json",
-    "validation/passive-artifact-client-sodium.json"
-  ],
-  "remote_gameplay_verification": false,
-  "scope": "Nexus portal rendering optimization; readable artifact/relic descriptions; native durable relic components and safe legacy stack preservation."
+  "working_tree_resource_overrides": [
+    "assets/govnoshevanie2/lang/ru_ru.json",
+    "data/govnoshevanie2/recipe/hopper_enhancer.json"
+  ]
 }
