@@ -76,7 +76,9 @@ public final class ArtifactStats {
     }; }
     public static String canonical(String id) { return id.endsWith("%")?id.substring(0,id.length()-1):id; }
     public static boolean relative(String id) { return id.endsWith("%"); }
-    private static final List<Stat> RETIRED=List.of(flat("max_absorption",.25),flat("frost_walker",.025),ratio("silk_touch",.003),
+    /** Decode-only saved rolls; plannedData replaces these before bonuses or lore are produced. */
+    private static final List<Stat> RETIRED=List.of(flat("flying_speed",0),flat("vein_radius",0),flat("ranged_fire",0),
+            flat("max_absorption",.25),flat("frost_walker",.025),ratio("silk_touch",.003),
             ratio("armor_breach",.008),flat("mace_density",.025),ratio("quick_charge",.008),flat("fishing_luck",.025),
             flat("lure",.08),flat("loyalty",.025),ratio("riptide_strength",.008),ratio("channeling",.003),flat("wind_burst",.025));
     public static boolean active(String id) { return CATALOG.stream().anyMatch(s->s.id().equals(canonical(id))); }

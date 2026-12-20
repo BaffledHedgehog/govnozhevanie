@@ -1148,7 +1148,9 @@ Generic relic attributes and temporary player attribute abilities exclude
 `flying_speed` (flight AI, not survival-player movement) and `max_absorption`
 (only a cap, without granting yellow hearts). Mob ability generation keeps its
 own native attribute applicability; the passive artifact catalogue already
-excludes both stats. Existing translation keys remain available.
+excludes both stats and Frost Walker. The fifteen unused `artifact.stat.*`
+names are removed from both languages. Saved retired rolls remain decodable
+and migrate to active stats before their tooltips are rebuilt.
 
 Polymer's final item-modification event refreshes saved artifact tooltips; its
 base-stack hook runs before Polymer replaces lore and cannot retain these rows.

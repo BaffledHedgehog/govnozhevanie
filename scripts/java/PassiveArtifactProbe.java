@@ -783,14 +783,14 @@ public final class PassiveArtifactProbe implements ModInitializer {
         }
     }
     void retiredStats() throws Exception {
-        var retired=Set.of("armor_breach","mace_density","quick_charge","fishing_luck","lure","loyalty","riptide_strength","channeling","wind_burst");
-        require(ArtifactStats.catalog().stream().noneMatch(stat->retired.contains(stat.id())),"all nine removed stats are absent from roll catalogue");
+        var retired=Set.of("flying_speed","max_absorption","vein_radius","frost_walker","armor_breach","mace_density","quick_charge","fishing_luck","lure","loyalty","riptide_strength","channeling","silk_touch","wind_burst","ranged_fire");
+        require(ArtifactStats.catalog().stream().noneMatch(stat->retired.contains(stat.id())),"all fifteen removed stats, including Frost Walker, are absent from roll catalogue");
         for(var id:retired)require(!ArtifactStats.active(id)&&!ArtifactStats.active(id+"%")&&ArtifactStats.find(id)!=null&&ArtifactStats.find(id+"%")!=null,"retired stat stays decodable but inactive in both modes: "+id);
         for(int seed=0;seed<64;seed++){
             var fresh=ArtifactItems.create(4,930000+seed);
             var tag=fresh.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty("gv2_passive_artifact");
             boolean clean=true;for(int index=0;index<=4;index++)clean&=!retired.contains(tag.getStringOr("stat_"+index,""));
-            require(clean,"fresh and sealed future rolls exclude all nine removed stats: "+seed);
+            require(clean,"fresh and sealed future rolls exclude all fifteen removed stats: "+seed);
         }
         var ops=world.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         for(var id:retired){
@@ -808,20 +808,32 @@ public final class PassiveArtifactProbe implements ModInitializer {
             var bonuses=ArtifactItems.bonuses(decoded);
             require(bonuses.keySet().stream().noneMatch(key->retired.contains(ArtifactStats.canonical(key))),"legacy removed stat cannot survive in effective bonuses: "+id);
             require(ArtifactItems.bonuses(duplicate).equals(bonuses),"legacy removed stat migrates deterministically: "+id);
+            ArtifactItems.refresh(decoded);
+            int labels=0;
+            for(var row:decoded.get(DataComponents.LORE).lines())if(row.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr
+                    &&Set.of("artifact.main","artifact.sub").contains(tr.getKey())) {
+                labels++;
+                require(tr.getArgs()[0] instanceof net.minecraft.network.chat.Component label
+                        &&label.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents name
+                        &&name.getKey().startsWith("artifact.stat.")&&ArtifactStats.active(name.getKey().substring("artifact.stat.".length())),
+                        "legacy tooltip uses only active translated stat names: "+id);
+            }
+            require(labels>=3,"legacy artifact still displays its main and substats after removed-name cleanup: "+id);
             try{
                 ArtifactPassives.refresh(player,List.of(decoded),true);
                 for(var removed:retired)require(ArtifactPassives.value(player,removed)==0&&ArtifactPassives.value(player,removed+"%")==0,"legacy removed stat never reaches applied effect API: "+id+"/"+removed);
             }finally{ArtifactPassives.refresh(player,List.of(),false);}
         }
         for(var language:List.of("en_us","ru_ru")){
-            var missing=new HashSet<String>();for(var id:retired)missing.add("artifact.stat."+id);
+            var expected=new TreeSet<String>();for(var stat:ArtifactStats.catalog())expected.add(stat.key());
+            var actual=new TreeSet<String>();
             try(var stream=PassiveArtifactProbe.class.getClassLoader().getResourceAsStream("assets/govnoshevanie2/lang/"+language+".json")){
-                require(stream!=null,"legacy stat translation resource remains packaged: "+language);
+                require(stream!=null,"stat translation resource is packaged: "+language);
                 try(var reader=new java.io.BufferedReader(new java.io.InputStreamReader(stream,java.nio.charset.StandardCharsets.UTF_8))){
-                    for(String line;(line=reader.readLine())!=null&&!missing.isEmpty();){String current=line;missing.removeIf(key->current.contains("\""+key+"\""));}
+                    for(var key:com.google.gson.JsonParser.parseReader(reader).getAsJsonObject().keySet())if(key.startsWith("artifact.stat."))actual.add(key);
                 }
             }
-            require(missing.isEmpty(),"all nine removed stat translation keys remain in "+language+": "+missing);
+            require(actual.equals(expected),"stat translations contain exactly the active catalogue, without retired names: "+language);
         }
     }
     void catalogue() throws Exception {
