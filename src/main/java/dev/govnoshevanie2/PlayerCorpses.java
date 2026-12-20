@@ -49,7 +49,7 @@ public final class PlayerCorpses {
 
     public static void initialize() {
         ServerLifecycleEvents.SERVER_STARTING.register(server -> store = new CorpseStore(
-                server.getWorldPath(LevelResource.ROOT).resolve("govnoshevanie2/corpses"), server.registryAccess()));
+                server.getWorldPath(LevelResource.ROOT).resolve("govnoshevanie2/corpses"), server::registryAccess));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> { LOADED.clear(); METADATA.clear(); store = null; });
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (entity instanceof Mannequin mannequin && isCorpse(entity)) loaded(mannequin);

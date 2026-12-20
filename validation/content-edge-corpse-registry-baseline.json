@@ -1,0 +1,10 @@
+{
+  "status": "FAIL",
+  "error": "java.lang.AssertionError: native far-coordinate death persists a corpse after registry publication",
+  "checks": [
+    "real Nexus publication replaces registry access",
+    "cached old registry ops reproduces reported enchanted-item failure"
+  ],
+  "tested_mod_sha256": "1f571fd7b82313600457cb1b9709dddf6c32c6508f9a5d8b5dadba53a214e9ef",
+  "world_and_ledger_saved": true
+}

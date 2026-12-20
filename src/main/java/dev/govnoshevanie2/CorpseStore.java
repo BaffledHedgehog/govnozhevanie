@@ -24,6 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.Objects;
+import java.util.function.Supplier;
 
 /** Small durable file store for player corpses. Each corpse is an independent compressed NBT file. */
 public final class CorpseStore {
@@ -60,12 +62,20 @@ public final class CorpseStore {
                           long created, int experience, Optional<GlobalPos> safety) {}
 
     private final Path directory;
-    private final DynamicOps<Tag> ops;
+    private final Supplier<? extends HolderLookup.Provider> registries;
 
     public CorpseStore(Path directory, HolderLookup.Provider registries) {
-        this.directory = directory.toAbsolutePath().normalize();
-        this.ops = RegistryOps.create(NbtOps.INSTANCE, registries);
+        this(directory, () -> registries);
     }
+
+    public CorpseStore(Path directory, Supplier<? extends HolderLookup.Provider> registries) {
+        this.directory = directory.toAbsolutePath().normalize();
+        this.registries = Objects.requireNonNull(registries);
+    }
+
+    // Nexus publications replace registry views and retarget their holder owners.
+    // Keeping RegistryOps from server startup rejects even vanilla enchantments later.
+    private DynamicOps<Tag> ops() { return RegistryOps.create(NbtOps.INSTANCE, registries.get()); }
 
     public synchronized void create(Entry entry) throws IOException {
         Path target = path(entry.id());
@@ -196,12 +206,12 @@ public final class CorpseStore {
     }
 
     private <A> Tag encodeValue(com.mojang.serialization.Codec<A> codec, A value) throws IOException {
-        DataResult<Tag> result = codec.encodeStart(ops, value);
+        DataResult<Tag> result = codec.encodeStart(ops(), value);
         return result.result().orElseThrow(() -> new IOException("Could not encode corpse data: " + result.error().map(e -> e.message()).orElse("unknown error")));
     }
 
     private <A> A decodeValue(com.mojang.serialization.Codec<A> codec, Tag value) throws IOException {
-        DataResult<A> result = codec.parse(ops, value);
+        DataResult<A> result = codec.parse(ops(), value);
         return result.result().orElseThrow(() -> new IOException("Could not decode corpse data: " + result.error().map(e -> e.message()).orElse("unknown error")));
     }
 

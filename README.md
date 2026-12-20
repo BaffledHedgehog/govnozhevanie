@@ -702,6 +702,10 @@ only moves living unauthorized players; it does not relocate corpses or other en
 
 The player's last safe grounded position is a persistent attachment copied through respawn. Each corpse also retains that fallback independently of the owner. Void deaths and corpses falling below the world return to the saved safe floor, even across dimensions; an invalidated floor uses a nearby safe surface or the world spawn. The database is `<world>/govnoshevanie2/corpses/`: one compressed NBT record per uncollected corpse, written via atomic replacement. Inventories are not stored on mannequins. Claiming removes the record before releasing loot, so repeated interactions and stale entity saves cannot pay twice. A metadata index recreates missing mannequin handles when their chunks load, without permanently loading corpse chunks.
 
+Corpse reads and writes resolve the current server registry access. This keeps
+vanilla and generated enchantments serializable after Nexus registry publications,
+including enchantments on visual equipment and inside nested containers.
+
 Operators can use `/corpse list [player]`, `/corpse locate <UUID>` and `/corpse bring <UUID>`. Owner names work while offline; `bring` can recover a corpse from an unloaded chunk. `/summon gv2:player_corpse` creates an empty protected mannequin through the shared summon helper.
 
 ## Story journals and mechanism instructions

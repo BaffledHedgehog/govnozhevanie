@@ -1,0 +1,34 @@
+{
+  "read_only": true,
+  "observed_epoch": 1797794518.2338526,
+  "log_excerpt": [
+    "[21:59:10] [Server thread/INFO]: System chat: BaffledHedgehog was speared by Phaseleon Zombie",
+    "[21:59:10] [Server thread/ERROR]: Cannot persist corpse 4c0ea021-f332-46cb-b8ed-19681de29ee8; releasing captured death drops",
+    "java.io.IOException: Could not encode corpse data: Element Reference{ResourceKey[minecraft:enchantment / minecraft:blast_protection]=Enchantment Blast Protection} is not valid in current registry set; Element Reference{ResourceKey[minecraft:enchantment / minecraft:power]=Enchantment Power} is not valid in current registry set; Element Reference{ResourceKey[minecraft:enchantment / minecraft:efficiency]=Enchantment Efficiency} is not valid in current registry set; Element Reference{ResourceKey[minecraft:enchantment / minecraft:unbreaking]=Enchantment Unbreaking} is not valid in current registry set; Element Reference{ResourceKey[minecraft:enchantment / minecraft:fire_protection]=Enchantment Fire Protection} is not valid in current registry set; Element Reference{ResourceKey[minecraft:enchantment / minecraft:power]=Enchantment Power} is not valid in current registry set; Element Reference{ResourceKey[minecraft:enchantment / minecraft:sharpness]=Enchantment Sharpness} is not valid in current registry set; Element Reference{ResourceKey[minecraft:enchantment / minecraft:sharpness]=Enchantment Sharpness} is not valid in current registry set; Element Reference{ResourceKey[minecraft:enchantment / minecraft:efficiency]=Enchantment Efficiency} is not valid in current registry set; Element Reference{ResourceKey[minecraft:enchantment / minecraft:efficiency]=Enchantment Efficiency} is not valid in current registry set",
+    "[22:18:48] [Server thread/ERROR]: Cannot persist corpse 2cb4d8e0-214b-4df2-8a92-f078b1850b51; releasing captured death drops",
+    "java.io.IOException: Could not encode corpse data: Element Reference{ResourceKey[minecraft:enchantment / minecraft:power]=Enchantment Power} is not valid in current registry set; Element Reference{ResourceKey[minecraft:enchantment / minecraft:sharpness]=Enchantment Sharpness} is not valid in current registry set; Element Reference{ResourceKey[minecraft:enchantment / minecraft:sharpness]=Enchantment Sharpness} is not valid in current registry set"
+  ],
+  "unclaimed_file_count": 20,
+  "latest_existing_corpse": {
+    "id": "13cd6040-88b7-4a80-8937-b7d9ee328ab6",
+    "owner": "BaffledHedgehog",
+    "owner_uuid": "8135f2d9-1867-3de3-a531-d3c9256ccd64",
+    "created": 1795972837396,
+    "dimension": "minecraft:overworld",
+    "position": [
+      638.6999999880791,
+      -10.0,
+      -2342.699999988079
+    ],
+    "item_stacks": 0,
+    "experience": 0
+  },
+  "last_death": {
+    "pos": [
+      349966,
+      65,
+      -20348
+    ],
+    "dimension": "minecraft:overworld"
+  }
+}

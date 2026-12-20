@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "checks": [
+    "far corpse chunk has completed native entity loading",
+    "real Nexus publication replaces registry access",
+    "cached old registry ops reproduces reported enchanted-item failure",
+    "native far-coordinate death persists a corpse after registry publication",
+    "corpse remains at actual far-coordinate death position",
+    "regular and generated enchants, nested bundle/container and item damage round-trip exactly",
+    "enchanted visual helmet retains damage and enchantments",
+    "native death clears the authoritative player inventory",
+    "native death creates no duplicate fallback item drops",
+    "native corpse list includes the new death",
+    "same corpse store reads pending loot after a second publication",
+    "native interaction collects the persisted corpse after a second publication",
+    "repeated native corpse collection cannot pay twice",
+    "native item delivery contains all original items and exact nested components once"
+  ],
+  "error": "",
+  "tested_mod_sha256": "da5f5d1915f1abe195c80cb828ad56dbdafe1849a2b124ccedc634ce6eea1adb",
+  "world_and_ledger_saved": true
+}
