@@ -174,8 +174,9 @@ public final class ArtifactItems {
             var stat = ArtifactStats.find(id);
             if (stat != null) {
                 double bonus = bonuses.getOrDefault(relative(tag,i)?id+"%":id, 0d);
+                String sign=bonus==0?"":id.equals("harmful_duration_reduction")?"-":"+";
                 lines.add(Content.description(i == 0 ? "artifact.main" : "artifact.sub",
-                        Component.translatable("artifact.stat." + id), number(bonus * (relative(tag,i) ? 100 : 1)) + (relative(tag,i) ? "%" : "")));
+                        Component.translatable("artifact.stat." + id), sign+number(bonus * (relative(tag,i) ? 100 : 1)) + (relative(tag,i) ? "%" : "")));
                 lines.addAll(ArtifactStatLore.describe(id, bonus, relative(tag,i)));
             }
         }

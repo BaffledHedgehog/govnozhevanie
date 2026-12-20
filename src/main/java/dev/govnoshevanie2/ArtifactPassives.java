@@ -58,6 +58,9 @@ public final class ArtifactPassives {
         boolean mining;
         int cursor;
         VeinTask vein;
+        BlockPos breakingPos;
+        ItemStack breakingTool;
+        boolean breakingBareHand;
     }
     private static final List<BlockPos> VEIN_OFFSETS = veinOffsets();
     private static List<BlockPos> veinOffsets() {
@@ -72,9 +75,14 @@ public final class ArtifactPassives {
         final BlockState original;
         final net.minecraft.server.level.ServerLevel level;
         final ItemStack tool;
+        final boolean bareHand;
         int remaining,index;
-        VeinTask(ServerPlayer player,BlockPos center,BlockState original,int count) {
-            this.center=center.immutable();this.original=original;this.level=player.level();this.tool=player.getMainHandItem();this.remaining=count;
+        VeinTask(ServerPlayer player,BlockPos center,BlockState original,int count,ItemStack tool,boolean bareHand) {
+            this.center=center.immutable();this.original=original;this.level=player.level();this.tool=tool;this.bareHand=bareHand;this.remaining=count;
+        }
+        boolean sameTool(ServerPlayer player) {
+            var held=player.getMainHandItem();
+            return bareHand?held.isEmpty():held==tool&&!tool.isEmpty();
         }
     }
     private ArtifactPassives() {}
@@ -89,6 +97,14 @@ public final class ArtifactPassives {
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> { ACTIVE.remove(handler.player);ArtifactEnchanting.forget(handler.player);ArtifactAbilityPassives.forget(handler.player); });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> { for(var player:ACTIVE.keySet())ArtifactAbilityPassives.forget(player);ArtifactEnchanting.clear();ACTIVE.clear(); });
+        PlayerBlockBreakEvents.BEFORE.register((world, player, pos, block, entity) -> {
+            State state=player instanceof ServerPlayer serverPlayer?ACTIVE.get(serverPlayer):null;
+            if(state!=null&&!state.mining&&!player.isCreative()&&value(player,"vein_blocks")>0) {
+                state.breakingPos=pos.immutable();state.breakingTool=player.getMainHandItem();
+                state.breakingBareHand=state.breakingTool.isEmpty();
+            }
+            return true;
+        });
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, entity) -> {
             if (player instanceof ServerPlayer serverPlayer) vein(serverPlayer, pos, state);
         });
@@ -230,24 +246,29 @@ public final class ArtifactPassives {
     private static void vein(ServerPlayer player, BlockPos center, BlockState original) {
         State state = ACTIVE.get(player);
         if (state == null || state.mining || player.isCreative() || value(player,"vein_blocks") <= 0) return;
+        // Capture before native wear: a broken pick must not become a new bare-hand batch.
+        boolean captured=center.equals(state.breakingPos)&&state.breakingTool!=null;
+        var tool=captured?state.breakingTool:player.getMainHandItem();
+        boolean bareHand=captured?state.breakingBareHand:tool.isEmpty();
+        state.breakingPos=null;state.breakingTool=null;
         int count=fractional(player,value(player,"vein_blocks"));
-        if(count>0)state.vein=new VeinTask(player,center,original,count);
+        if(count>0)state.vein=new VeinTask(player,center,original,count,tool,bareHand);
     }
     private static void mineQueued(ServerPlayer player,State state) {
         VeinTask task=state.vein;
         if(task==null)return;
-        if(player.level()!=task.level || player.getMainHandItem()!=task.tool || task.tool.isEmpty() || player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(task.center))>256) {state.vein=null;return;}
+        if(player.level()!=task.level || !task.sameTool(player) || player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(task.center))>256) {state.vein=null;return;}
         int broken=0;
         state.mining = true;
         try {
-            for (int i=0;i<256 && broken<32 && task.remaining>0 && task.index<VEIN_OFFSETS.size() && !task.tool.isEmpty();i++) {
+            for (int i=0;i<256 && broken<32 && task.remaining>0 && task.index<VEIN_OFFSETS.size() && task.sameTool(player);i++) {
                 BlockPos pos=task.center.offset(VEIN_OFFSETS.get(task.index++));
                 if (!player.level().hasChunkAt(pos)) continue;
                 var target=player.level().getBlockState(pos);
-                if (target.is(task.original.getBlock()) && player.hasCorrectToolForDrops(target) && player.gameMode.destroyBlock(pos)) {broken++;task.remaining--;}
+                if (target.is(task.original.getBlock()) && target.getDestroySpeed(player.level(),pos)>=0 && player.gameMode.destroyBlock(pos)) {broken++;task.remaining--;}
             }
         } finally { state.mining=false; }
-        if(task.remaining<=0 || task.index>=VEIN_OFFSETS.size() || task.tool.isEmpty())state.vein=null;
+        if(task.remaining<=0 || task.index>=VEIN_OFFSETS.size() || !task.sameTool(player))state.vein=null;
     }
     private static void freeze(ServerPlayer player,State state) {
         double strength=value(player,"frost_walker");

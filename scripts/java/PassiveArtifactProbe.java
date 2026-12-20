@@ -44,6 +44,9 @@ public final class PassiveArtifactProbe implements ModInitializer {
     ServerPlayer player, other;
     final List<ItemEntity> drops = new ArrayList<>();
     final List<ItemEntity> veinDrops = new ArrayList<>();
+    final List<ItemEntity> veinBlockDrops = new ArrayList<>();
+    final Map<Item,Integer> veinBlockExpected = new LinkedHashMap<>();
+    net.minecraft.world.phys.AABB veinBlockArea;
     final net.minecraft.world.phys.AABB veinDropArea = new net.minecraft.world.phys.AABB(7, 68, 7, 16, 73, 11);
     boolean veinFixtureCompleted;
     boolean veinFixtureStarted;
@@ -86,12 +89,14 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 runGroup("typed_damage", () -> ArtifactCombatChecks.check(player,other,this::require));
                 runGroup("expanded_paths", () -> ArtifactExpandedChecks.check(player,other,this::require));
                 runGroup("potions", () -> ArtifactSurvivalChecks.check(player,other,this::require));
+                runGroup("harmful_duration_display", this::harmfulDurationDisplay);
                 runGroup("native_chest_loot", () -> ArtifactExpandedChecks.chests(player,this::require));
                 runGroup("native_shields", () -> ArtifactExpandedChecks.shields(player,other,this::require));
                 runGroup("persistence_write", () -> {
                     ArtifactBags.storage(player).inventory.setItem(11, ArtifactItems.create(17, 888));
                     require(ArtifactBags.storage(player).isDirty(), "persistent storage dirty after edit");
                 });
+                runGroup("vein_any_blocks", this::veinAnyBlocks);
                 runGroup("vein_mining", this::veinMining);
             } catch (Throwable failure) { failure.printStackTrace(); error = failure.toString(); }
             pendingError = error; ticksUntilReport = 5;
@@ -112,6 +117,12 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 int rawIron = veinDrops.stream().mapToInt(entity -> entity.getItem().getCount()).sum();
                 if (veinFixtureCompleted) require(rawIron == 4, "native vein mining produces exactly four raw iron drops including original block (actual=" + rawIron + ")");
             });
+            if(veinBlockArea!=null)runGroup("native_general_mining_drops",()->{
+                veinBlockDrops.addAll(world.getEntitiesOfClass(ItemEntity.class,veinBlockArea,entity->true));
+                var actual=new LinkedHashMap<Item,Integer>();
+                for(var drop:veinBlockDrops)actual.merge(drop.getItem().getItem(),drop.getItem().getCount(),Integer::sum);
+                require(actual.equals(veinBlockExpected),"general mining keeps exactly the native block and chest-content drops: "+actual);
+            });
             finishReport(pendingError);
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> releaseFixtureChunk());
@@ -120,6 +131,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
         try {
             for (var drop : drops) drop.discard();
             for (var drop : veinDrops) drop.discard();
+            for (var drop : veinBlockDrops) drop.discard();
             if (player != null) { ArtifactPassives.refresh(player, List.of(), false); player.discard(); }
             if (other != null) { ArtifactPassives.refresh(other, List.of(), false); other.discard(); }
         } finally {
@@ -653,6 +665,94 @@ public final class PassiveArtifactProbe implements ModInitializer {
         arrow.shoot(1, 0, 0, 1, 0); arrow.hit(player);
         require(player.getHealth() < 20 && player.damageCooldownTime == 24, "tagged native Machinegun arrow keeps fourteen-tick base plus ten artifact ticks");
         arrow.discard(); ArtifactPassives.refresh(player, List.of(), false);
+    }
+    void harmfulDurationDisplay() throws Exception {
+        var flat=controlled(new String[]{"harmful_duration_reduction","max_health","protection"},new double[]{1,0,0});
+        require(displayedMain(flat).equals("-1"),"harmful-duration main bonus displays a single negative sign");
+        var sub=controlled(new String[]{"max_health","harmful_duration_reduction","protection"},new double[]{1,.25,0});
+        require(displayedMain(sub).equals("+1"),"other positive bonuses retain their plus sign");
+        var subRow=sub.get(DataComponents.LORE).lines().stream().filter(row->row.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().equals("artifact.sub")).findFirst().orElseThrow();
+        require(((net.minecraft.network.chat.contents.TranslatableContents)subRow.getContents()).getArgs()[1].equals("-0.25"),"harmful-duration substat displays a negative number");
+        var relative=controlled(new String[]{"harmful_duration_reduction","max_health","protection"},new double[]{.25,0,0});
+        CustomData.update(DataComponents.CUSTOM_DATA,relative,root->root.getCompoundOrEmpty("gv2_passive_artifact").putBoolean("relative_0",true));
+        ArtifactItems.refresh(relative);
+        require(displayedMain(relative).equals("-25%"),"relative harmful-duration bonus also displays a negative sign");
+        for(var language:List.of("en_us","ru_ru"))try(var input=PassiveArtifactProbe.class.getClassLoader().getResourceAsStream("assets/govnoshevanie2/lang/"+language+".json");
+                var reader=new java.io.InputStreamReader(Objects.requireNonNull(input),java.nio.charset.StandardCharsets.UTF_8)) {
+            var translations=com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+            String row=String.format(Locale.ROOT,translations.get("artifact.main").getAsString(),translations.get("artifact.stat.harmful_duration_reduction").getAsString(),displayedMain(flat));
+            require(row.endsWith("-1")&&!row.contains("+-"),"translated harmful-duration row has one negative sign: "+language);
+        }
+        try {
+            ArtifactPassives.refresh(player,List.of(flat),true);
+            close(ArtifactPassives.value(player,"harmful_duration_reduction"),1,"negative display preserves positive gameplay rating");
+            require(ArtifactSurvival.harmfulDuration(player,200)==100,"negative-display bonus still halves harmful effect duration");
+            ArtifactPassives.refresh(player,List.of(flat,relative),true);
+            close(ArtifactPassives.value(player,"harmful_duration_reduction"),1.25,"negative relative display keeps positive modifier arithmetic");
+        }finally{ArtifactPassives.refresh(player,List.of(),false);}
+    }
+    private record VeinBlockCase(String label,net.minecraft.world.level.block.Block block,ItemStack held,int broken,boolean switchHand,Item drop) {}
+    void veinAnyBlocks() {
+        var center=new net.minecraft.core.BlockPos(4,world.getMaxY()-12,8);
+        var positions=List.of(center,center.offset(2,0,0),center.offset(4,0,0),center.offset(6,0,0));
+        var marker=center.offset(0,0,1);
+        var original=new LinkedHashMap<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState>();
+        for(var pos:positions)original.put(pos,world.getBlockState(pos));original.put(marker,world.getBlockState(marker));
+        for(var pos:original.keySet())require(world.getBlockEntity(pos)==null,"general mining fixture preserves existing block entities");
+        veinBlockArea=new net.minecraft.world.phys.AABB(center.getX()-3,center.getY()-4,center.getZ()-3,center.getX()+10,center.getY()+4,center.getZ()+4);
+        require(world.getEntitiesOfClass(ItemEntity.class,veinBlockArea,e->true).isEmpty(),"general mining drop area starts empty");
+        var oldPosition=player.position();var oldHand=player.getMainHandItem();
+        var shortPick=new ItemStack(Items.WOODEN_PICKAXE);shortPick.setDamageValue(shortPick.getMaxDamage()-1);
+        var shortAxe=new ItemStack(Items.WOODEN_AXE);shortAxe.setDamageValue(shortAxe.getMaxDamage()-2);
+        var cases=List.of(
+            new VeinBlockCase("dirt by hand",net.minecraft.world.level.block.Blocks.DIRT,ItemStack.EMPTY,4,false,Items.DIRT),
+            new VeinBlockCase("rotated logs",net.minecraft.world.level.block.Blocks.OAK_LOG,new ItemStack(Items.IRON_AXE),4,false,Items.OAK_LOG),
+            new VeinBlockCase("planks by hand",net.minecraft.world.level.block.Blocks.OAK_PLANKS,ItemStack.EMPTY,4,false,Items.OAK_PLANKS),
+            new VeinBlockCase("glass without Silk Touch",net.minecraft.world.level.block.Blocks.GLASS,ItemStack.EMPTY,4,false,null),
+            new VeinBlockCase("stone without a pickaxe",net.minecraft.world.level.block.Blocks.STONE,ItemStack.EMPTY,4,false,null),
+            new VeinBlockCase("chests with contents",net.minecraft.world.level.block.Blocks.CHEST,ItemStack.EMPTY,4,false,Items.CHEST),
+            new VeinBlockCase("tool breaks on original",net.minecraft.world.level.block.Blocks.STONE,shortPick,1,false,Items.COBBLESTONE),
+            new VeinBlockCase("tool breaks during batch",net.minecraft.world.level.block.Blocks.OAK_LOG,shortAxe,2,false,Items.OAK_LOG),
+            new VeinBlockCase("held tool changes",net.minecraft.world.level.block.Blocks.OAK_LOG,new ItemStack(Items.IRON_AXE),1,true,Items.OAK_LOG),
+            new VeinBlockCase("bare hand changes",net.minecraft.world.level.block.Blocks.DIRT,ItemStack.EMPTY,1,true,Items.DIRT),
+            // Direct native API call intentionally bypasses initial mining time here.
+            new VeinBlockCase("unbreakable neighbors",net.minecraft.world.level.block.Blocks.BEDROCK,ItemStack.EMPTY,1,false,null));
+        var chunkCounts=new LinkedHashMap<String,Object>();
+        try {
+            player.setPos(center.getX()+.5,center.getY(),center.getZ()+.5);
+            for(var test:cases) {
+                ArtifactPassives.refresh(player,List.of(),false);
+                ArtifactPassives.refresh(player,List.of(controlled(new String[]{"vein_blocks","max_health","protection"},new double[]{3,0,0})),true);
+                player.getInventory().setItem(player.getInventory().getSelectedSlot(),test.held());
+                for(int i=0;i<positions.size();i++) {
+                    var state=test.block().defaultBlockState();
+                    if(test.block()==net.minecraft.world.level.block.Blocks.OAK_LOG)state=state.setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS,net.minecraft.core.Direction.Axis.values()[i%3]);
+                    world.setBlock(positions.get(i),state,2);
+                    if(test.block()==net.minecraft.world.level.block.Blocks.CHEST)((net.minecraft.world.level.block.entity.ChestBlockEntity)world.getBlockEntity(positions.get(i))).setItem(0,new ItemStack(Items.EMERALD,7));
+                }
+                world.setBlock(marker,net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK.defaultBlockState(),2);
+                require(player.gameMode.destroyBlock(center),"native original break: "+test.label());
+                if(test.switchHand())player.getInventory().setItem(player.getInventory().getSelectedSlot(),new ItemStack(Items.STICK));
+                // Diagnostic only: C2ME's global count can catch up during startup,
+                // independently of this batch. The existing ore fixture separately
+                // checks stable loaded-chunk counts; the scan guards hasChunkAt.
+                int chunksBeforeWork=world.getChunkSource().getLoadedChunksCount();
+                for(int tick=0;tick<16;tick++)ArtifactPassives.tick(player);
+                int chunksAfterWork=world.getChunkSource().getLoadedChunksCount();
+                chunkCounts.put(test.label(),List.of(chunksBeforeWork,chunksAfterWork));
+                long broken=positions.stream().filter(pos->world.getBlockState(pos).isAir()).count();
+                require(broken==test.broken(),"same-type extra block count: "+test.label()+" actual="+broken);
+                require(world.getBlockState(marker).is(net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK),"different block type remains: "+test.label());
+                if(test.drop()!=null)veinBlockExpected.merge(test.drop(),test.broken(),Integer::sum);
+                if(test.block()==net.minecraft.world.level.block.Blocks.CHEST)veinBlockExpected.merge(Items.EMERALD,28,Integer::sum);
+                if(test.label().startsWith("tool breaks"))require(player.getMainHandItem().isEmpty(),"broken tool stops mining: "+test.label());
+            }
+            metrics.put("general_mining_chunk_counts",chunkCounts);
+        }finally{
+            for(var entry:original.entrySet())world.setBlock(entry.getKey(),entry.getValue(),2);
+            player.getInventory().setItem(player.getInventory().getSelectedSlot(),oldHand);player.setPos(oldPosition);
+            ArtifactPassives.refresh(player,List.of(),false);
+        }
     }
     void veinMining() {
         var artifact = controlled(new String[]{"vein_blocks", "max_health", "protection"}, new double[]{3, 0, 0});

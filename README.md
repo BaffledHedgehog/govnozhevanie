@@ -1152,6 +1152,18 @@ excludes both stats and Frost Walker. The fifteen unused `artifact.stat.*`
 names are removed from both languages. Saved retired rolls remain decodable
 and migrate to active stats before their tooltips are rebuilt.
 
+The extra-block mining bonus supports any matching block ID within eight blocks,
+including bare-hand mining and blocks with different facing/axis states. Native
+breaking decides drops, wear, permissions and container contents. An unsuitable
+tool can break blocks without loot, as usual. Unbreakable neighbors are skipped;
+tool changes or breakage cancel the batch, including breakage on the first block.
+Only loaded chunks are inspected. The native fixture checks ordinary blocks,
+glass, rotated logs, chest contents and tool transitions alongside ore mining.
+
+Harmful-effect-duration bonuses show a minus sign in both main and substat rows,
+including relative modifiers. Their stored rating and duration-reduction
+calculation remain positive; other beneficial ratings retain their plus sign.
+
 Polymer's final item-modification event refreshes saved artifact tooltips; its
 base-stack hook runs before Polymer replaces lore and cannot retain these rows.
 Only the transmitted copy is rebuilt, preserving sealed rolls and native anvil
