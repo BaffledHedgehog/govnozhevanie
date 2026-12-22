@@ -11,6 +11,7 @@ public final class NexusRelicAppraisal {
         return quality(stack,otherUtility,0);
     }
     static double quality(ItemStack stack,double otherUtility,double nativeOffense) {
+        nativeOffense=Math.max(nativeOffense,NexusItemComponentGenerator.practicalQuality(stack));
         double base=NexusArtifactQuality.qualityFromUtility(finite(otherUtility));
         var ability=stack.get(Content.NEXUS_ABILITY);
         if(ability==null||!NexusAbilityTriggers.compatible(ability.trigger(),stack))return Math.max(base,finite(nativeOffense));

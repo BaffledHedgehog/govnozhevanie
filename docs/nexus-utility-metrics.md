@@ -28,6 +28,15 @@ changing their enchantments or abilities. Stored books evaluate supported
 transfer carriers separately, so a sword bonus cannot multiply an unrelated
 crossbow charge bonus; unsupported applied enchantments contribute nothing.
 
+Native mining components now also provide a practical quality floor: each extra
+20 units of universal block-breaking speed contributes one quality point, while
+tool-specific mining efficiency uses 80 units. Extra durability adds half a
+point per doubling relative to the ordinary item. These contributions combine
+before taking the maximum with the other appraisal floors. Ordinary item stats
+and modifiers in unusable equipment slots add nothing. The native regression's
+diamond hoe with +800 universal mining speed and 2,000,000 durability therefore
+appraises at 45.1617 instead of being compressed to a single-digit rarity tier.
+
 Passive self-cleansing programs intercept native effect insertion/refresh,
 forced refresh and instantaneous potion entrypoints before attributes or damage
 apply. Their original periodic trigger is a state requirement: a mounted cleanse

@@ -73,10 +73,12 @@ if fixture_world.exists():shutil.rmtree(fixture_world)
 ns={'__file__':str(W/'run_scanner_map_render.py')}
 exec((W/'run_scanner_map_render.py').read_text(encoding='utf8').split('server_classpath =',1)[0],ns)
 cp=str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar')+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf8').splitlines()[3].strip(chr(34))
+cp=cp.replace('E:/servers_mew/govnozhevanie',ROOT.as_posix())
 fixture_class='NexusAtlasVisualFixture' if atlas_gallery else 'NexusTerrainVisualFixture' if gallery else 'NexusVisualFixture'
 client_class='NexusAtlasClientProbe' if atlas_gallery else 'NexusTerrainClientProbe' if gallery else 'NexusClientProbe'
 fixture=ns['compile_probe']('nexus_visual_fixture',[ROOT/'scripts/java'/(fixture_class+'.java')]+([ROOT/'scripts/java/NexusRuntimeProbeAccess.java'] if visual_gallery else [ROOT/'scripts/java/NexusGatewayChecks.java',ROOT/'scripts/java/NexusRewardsLootChecks.java',ROOT/'scripts/java/NexusEnchantmentDiscoveryChecks.java',ROOT/'scripts/java/NexusEnchantmentMenuProbeAccess.java']),cp,'dev.govnoshevanie2.'+fixture_class,'server','nexus-runtime-probe.mixins.json' if visual_gallery else 'nexus-discovery-probe.mixins.json')
 clientcp=(T/'classpath.txt').read_text(encoding='utf8').strip()+';'+';'.join(str(p) for p in (W/'scanner-map-client-api').glob('*.jar'))
+clientcp=clientcp.replace('E:/servers_mew/govnozhevanie',ROOT.as_posix())
 probe=ns['compile_probe']('nexus_visual_client',[ROOT/'scripts/java'/(client_class+'.java')],clientcp,client_class,'client')
 if '--compile-only' in sys.argv:
  print('Nexus client/server fixtures compiled',flush=True)

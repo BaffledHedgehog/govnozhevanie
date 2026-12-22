@@ -2,13 +2,10 @@
 
 vec4 nexus_cache_field(sampler2D cache, ivec2 origin, int level, vec2 coordinate) {
     ivec2 tile = origin + ivec2(level % NEXUS_CACHE_GRID, level / NEXUS_CACHE_GRID) * NEXUS_CACHE_TILE;
-    vec2 pixel = clamp(coordinate * float(NEXUS_CACHE_TILE) - 0.5, vec2(0.0), vec2(float(NEXUS_CACHE_TILE-1)));
-    ivec2 lo = ivec2(floor(pixel));
-    ivec2 hi = min(lo + 1, ivec2(NEXUS_CACHE_TILE-1));
-    vec2 weight = fract(pixel);
-    // Explicit bilinear filtering is independent of the client's atlas filter.
-    return mix(mix(texelFetch(cache,tile+lo,0),texelFetch(cache,tile+ivec2(hi.x,lo.y),0),weight.x),
-               mix(texelFetch(cache,tile+ivec2(lo.x,hi.y),0),texelFetch(cache,tile+hi,0),weight.x),weight.y);
+    // Keep the baked pixels sharp, independently of atlas filtering and mipmaps.
+    ivec2 pixel = ivec2(clamp(floor(coordinate * float(NEXUS_CACHE_TILE)),
+        vec2(0.0), vec2(float(NEXUS_CACHE_TILE-1))));
+    return texelFetch(cache,tile+pixel,0);
 }
 
 int nexus_portal_time_anchor(int clockWord, float seconds) {

@@ -136,6 +136,7 @@ public final class NexusEntitySpawning {
         return found==null?NexusProfile.create(seed,seed,seed,0):found;
     }
     public static void configureSpawner(ServerLevel level,BaseSpawner spawner,NexusProfile profile,Vec3 at) {
+        if(!NexusProfile.isNexus(level.dimension()))return;
         var ids=catalog(level);
         if(ids.isEmpty())return;
         var random=new SplittableRandom(profile.seed()^BlockPos.containing(at).asLong());

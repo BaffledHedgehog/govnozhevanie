@@ -131,9 +131,19 @@ final class NexusArrival {
         }
     }
     private static boolean safeFloor(BlockState state){
-        return state.getFluidState().isEmpty()&&state.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE,BlockPos.ZERO)
-                &&!EntityTypes.PLAYER.isBlockDangerous(state)&&!state.is(Blocks.MAGMA_BLOCK)&&!state.is(Blocks.POWDER_SNOW)
-                &&!state.is(Blocks.END_PORTAL)&&!state.is(Blocks.END_GATEWAY)&&!state.is(Blocks.END_PORTAL_FRAME)&&!state.is(Content.NEXUS_PORTAL_FRAME);
+        if(!state.getFluidState().isEmpty()||EntityTypes.PLAYER.isBlockDangerous(state)||state.is(Blocks.MAGMA_BLOCK)||state.is(Blocks.POWDER_SNOW)
+                ||state.is(Blocks.END_PORTAL)||state.is(Blocks.END_GATEWAY)||state.is(Blocks.END_PORTAL_FRAME)||state.is(Content.NEXUS_PORTAL_FRAME))return false;
+        var empty=net.minecraft.world.level.EmptyBlockGetter.INSTANCE;
+        if(state.isCollisionShapeFullBlock(empty,BlockPos.ZERO))return true;
+        var shape=state.getCollisionShape(empty,BlockPos.ZERO);
+        if(shape.isEmpty())return false;
+        double top=shape.max(net.minecraft.core.Direction.Axis.Y);
+        // Mud, farmland and bottom slabs safely support a player despite not being
+        // full cubes. Require a solid horizontal patch under the entire footprint;
+        // narrow fences and the empty half of stairs are not landing surfaces.
+        if(top<.5||top>1)return false;
+        var feet=net.minecraft.world.phys.shapes.Shapes.box(.2,top-1e-5,.2,.8,top,.8);
+        return !net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(feet,shape,net.minecraft.world.phys.shapes.BooleanOp.ONLY_FIRST);
     }
     private static boolean clearSpace(net.minecraft.world.level.BlockGetter blocks,BlockPos pos){
         var state=blocks.getBlockState(pos);

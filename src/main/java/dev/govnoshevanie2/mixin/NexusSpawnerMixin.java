@@ -30,7 +30,7 @@ public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
     @Shadow private int spawnCount;
     @Shadow protected abstract void setNextSpawnData(Level level,BlockPos pos,SpawnData data);
     @Override public void gv2$configure(ServerLevel level,BlockPos pos,Identifier type,long seed){
-        if(gv2$vanillaSilverfish)return;
+        if(gv2$vanillaSilverfish||!NexusProfile.isNexus(level.dimension()))return;
         var nativeType=NexusEntitySpawning.type(level,type);if(nativeType==null)return;
         var entity=new CompoundTag();entity.putString("id",BuiltInRegistries.ENTITY_TYPE.getKey(nativeType).toString());
         entity.putString(NexusEntitySpawning.SPAWNER_TYPE,type.toString());entity.putLong(NexusEntitySpawning.SPAWNER_SEED,seed);
@@ -61,8 +61,10 @@ public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
         output.putBoolean("gv2_nexus_stronghold_silverfish",gv2$vanillaSilverfish);
     }
     @Unique private boolean gv2$configured(){return !gv2$vanillaSilverfish&&nextSpawnData!=null&&nextSpawnData.getEntityToSpawn().contains(NexusEntitySpawning.SPAWNER_TYPE);}
+    @Unique private boolean gv2$configured(Level level){return NexusProfile.isNexus(level.dimension())&&gv2$configured();}
     @Inject(method="serverTick",at=@At("HEAD"))
     private void gv2$nexusPool(ServerLevel level,BlockPos pos,CallbackInfo ci){
+        if(!NexusProfile.isNexus(level.dimension()))return;
         var profile=NexusWorlds.profile(level);
         if(profile!=null&&!gv2$vanillaSilverfish)NexusEntitySpawning.protectStrongholdSpawner(level,pos,profile,(NexusSpawnerAccess)this);
         if(gv2$vanillaSilverfish)return;
@@ -73,7 +75,7 @@ public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
     }
     @WrapOperation(method="serverTick",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/EntityType;loadEntityRecursive(Lnet/minecraft/world/level/storage/ValueInput;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/world/entity/EntityProcessor;)Lnet/minecraft/world/entity/Entity;"))
     private Entity gv2$create(ValueInput input,Level level,EntitySpawnReason reason,EntityProcessor processor,Operation<Entity> original,@Local Vec3 at){
-        if(!gv2$configured()||!(level instanceof ServerLevel server))return original.call(input,level,reason,processor);
+        if(!gv2$configured(level)||!(level instanceof ServerLevel server))return original.call(input,level,reason,processor);
         gv2$discardPending(server);
         var data=nextSpawnData.getEntityToSpawn();var id=Identifier.tryParse(data.getStringOr(NexusEntitySpawning.SPAWNER_TYPE,""));
         if(id==null||!NexusEcology.canSpawn(server,id,at))return null;
@@ -89,10 +91,10 @@ public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
     @Inject(method="serverTick",at=@At("RETURN"))
     private void gv2$discardSkippedGraphs(ServerLevel level,BlockPos pos,CallbackInfo ci){gv2$discardPending(level);}
     @WrapOperation(method="serverTick",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/Mob;checkSpawnObstruction(Lnet/minecraft/world/level/LevelReader;)Z"))
-    private boolean gv2$environment(Mob mob,LevelReader level,Operation<Boolean> original){return gv2$configured()||original.call(mob,level);}
+    private boolean gv2$environment(Mob mob,LevelReader level,Operation<Boolean> original){return level instanceof Level world&&gv2$configured(world)||original.call(mob,level);}
     @WrapOperation(method="serverTick",at=@At(value="INVOKE",target="Lnet/minecraft/server/level/ServerLevel;tryAddFreshEntityWithPassengers(Lnet/minecraft/world/entity/Entity;)Z"))
     private boolean gv2$addGraph(ServerLevel level,Entity entity,Operation<Boolean> original){
-        if(!gv2$configured())return original.call(level,entity);
+        if(!gv2$configured(level))return original.call(level,entity);
         gv2$pendingGraph=null;
         var data=nextSpawnData.getEntityToSpawn();var id=Identifier.tryParse(data.getStringOr(NexusEntitySpawning.SPAWNER_TYPE,""));
         if(id==null){NexusEntitySpawning.discardGraph(entity);return false;}

@@ -19,7 +19,7 @@ import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
-/** Replays saved Nexus profile 12 arrival in an isolated native test world. */
+/** Replays a saved Nexus arrival and native far-portal entry in an isolated test world. */
 public final class NexusArrivalRegressionProbe implements ModInitializer {
     private MinecraftServer server;
     private NexusWorlds.World world;
@@ -33,6 +33,8 @@ public final class NexusArrivalRegressionProbe implements ModInitializer {
     private Path report;
     private int ticks;
     private boolean done;
+    private NexusPortalEntryChecks entryChecks;
+    private BlockPos landing;
 
     @Override public void onInitialize() {
         ServerTickEvents.END_SERVER_TICK.register(this::tick);
@@ -48,6 +50,12 @@ public final class NexusArrivalRegressionProbe implements ModInitializer {
                 write("RUNNING", "", null);
             }
             ticks++;
+            if(entryChecks!=null){
+                if(entryChecks.tick()){
+                    write("PASS","",landing);entryChecks.close();entryChecks=null;done=true;
+                }else if(ticks>1200)throw new AssertionError("far native portal entry timed out");
+                return;
+            }
             if (diagnosticLoads != null) {
                 if (!diagnosticLoads.isDone()) return;
                 diagnosticLoads.join();
@@ -61,6 +69,10 @@ public final class NexusArrivalRegressionProbe implements ModInitializer {
             if (arrival.isDone()) {
                 try {
                     BlockPos found = arrival.join();
+                    landing=found;
+                    if(Boolean.getBoolean("gv2.arrivalEntry")){
+                        entryChecks=new NexusPortalEntryChecks(level,profile.id());return;
+                    }
                     write("PASS", "", found);
                 } catch (CompletionException failure) {
                     Throwable cause = failure.getCause() == null ? failure : failure.getCause();
@@ -82,6 +94,7 @@ public final class NexusArrivalRegressionProbe implements ModInitializer {
         } catch (Throwable failure) {
             failure.printStackTrace();
             write("FAIL", failure.toString(), null);
+            if(entryChecks!=null){entryChecks.close();entryChecks=null;}
             done = true;
         }
     }
@@ -90,17 +103,28 @@ public final class NexusArrivalRegressionProbe implements ModInitializer {
         Path sourcePath = Path.of(System.getProperty("gv2.arrivalSource"));
         JsonObject saved = JsonParser.parseString(Files.readString(sourcePath)).getAsJsonObject();
         profile = NexusProfile.read(saved.getAsJsonObject("profile"));
-        if (profile.id() != 12 || profile.seed() != 22965963841633458L)
-            throw new IllegalStateException("arrival fixture is not saved Nexus profile 12");
         var definitions = saved.getAsJsonArray("definitions").deepCopy();
-        if (definitions.size() != 161) throw new IllegalStateException("saved profile 12 definition count changed: " + definitions.size());
 
         NexusWorlds manager = NexusRuntimeProbeAccess.nexus$servers().get(server);
         if (manager == null) throw new IllegalStateException("NexusWorlds manager is not initialized");
         NexusRuntimeProbeAccess access = (NexusRuntimeProbeAccess) (Object) manager;
         if (access.nexus$worlds().containsKey(profile.id()))
-            throw new IllegalStateException("fixture world id 12 already exists in isolated test server");
+            throw new IllegalStateException("fixture world already exists in isolated test server: "+profile.id());
 
+        if(saved.has("registry_context")) {
+            var batch=NexusRegistries.begin(server);
+            for(var entry:saved.getAsJsonArray("registry_context"))for(var value:entry.getAsJsonObject().getAsJsonArray("definitions")) {
+                var definition=value.getAsJsonObject();
+                if(!definition.get("registry").getAsString().equals("minecraft:enchantment"))continue;
+                var id=net.minecraft.resources.Identifier.parse(definition.get("id").getAsString());
+                var enchantment=NexusJson.decode(net.minecraft.world.item.enchantment.Enchantment.DIRECT_CODEC,
+                    definition.get("value"),batch.provisionalAccess());
+                batch.edit(net.minecraft.core.registries.Registries.ENCHANTMENT).register(
+                    net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT,id),
+                    enchantment,net.minecraft.core.RegistrationInfo.BUILT_IN);
+            }
+            batch.finish();
+        }
         var compiled = NexusCompiler.compile(server, profile, definitions);
         atlas = NexusCompiler.savedAtlas(compiled.definitions()).orElseThrow();
         world = new NexusWorlds.World(profile, compiled.definitions(),
@@ -119,12 +143,13 @@ public final class NexusArrivalRegressionProbe implements ModInitializer {
         try {
             var result = new JsonObject();
             result.addProperty("status", status);
-            result.addProperty("profile_id", 12);
-            result.addProperty("seed", 22965963841633458L);
-            result.addProperty("definition_count", 161);
+            result.addProperty("profile_id", profile==null?0:profile.id());
+            result.addProperty("seed", profile==null?0:profile.seed());
+            result.addProperty("definition_count", world==null?0:world.definitions.size());
             result.addProperty("ticks", ticks);
             result.addProperty("future_done", arrival != null && arrival.isDone());
             result.addProperty("error", error);
+            if(entryChecks!=null)result.add("checks",new Gson().toJsonTree(entryChecks.checks()));
             if (atlas != null) {
                 result.addProperty("atlas_version", atlas.version());
                 result.addProperty("atlas_anchor_x", atlas.anchor().anchorX());

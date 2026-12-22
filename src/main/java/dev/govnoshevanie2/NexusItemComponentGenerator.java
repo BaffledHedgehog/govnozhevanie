@@ -59,6 +59,33 @@ public final class NexusItemComponentGenerator {
     public static double utility(ItemStack stack){
         return Math.max(0,signedUtility(stack));
     }
+    /** Practical floor: logarithmic rarity alone hides extreme native mining bonuses. */
+    static double practicalQuality(ItemStack stack){
+        if(stack.isEmpty())return 0;
+        var base=stack.getItem().getDefaultInstance();
+        double mining=0,durability=0;
+        var tool=stack.get(DataComponents.TOOL);var original=base.get(DataComponents.TOOL);
+        if(tool!=null&&original!=null)
+            mining+=Math.max(0,tool.defaultMiningSpeed()-original.defaultMiningSpeed())/20;
+        var attrs=stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+        if(attrs!=null)for(var entry:attrs.modifiers()){
+            var modifier=entry.modifier();
+            if(!modifier.id().getNamespace().equals(Govnoshevanie2.ID)
+                    ||!modifier.id().getPath().startsWith("artifact/")||!usableSlot(stack,entry.slot()))continue;
+            String id=entry.attribute().unwrapKey().map(key->key.identifier().getPath()).orElse("");
+            double units=switch(id){
+                case "block_break_speed","mining_speed"->20;
+                // Efficiency applies only to blocks the held tool is suited for.
+                case "mining_efficiency"->80;
+                default->0;
+            };
+            if(units>0)mining+=Math.max(0,NexusAbilityMetrics.attribute(
+                    entry.attribute().unwrapKey().orElseThrow().identifier(),modifier.amount(),modifier.operation()))/units;
+        }
+        if(stack.isDamageableItem()&&base.isDamageableItem())
+            durability=.5*Math.log(Math.max(1,(double)stack.getMaxDamage()/base.getMaxDamage()))/Math.log(2);
+        return Math.min(Double.MAX_VALUE,mining+durability);
+    }
     static double signedUtility(ItemStack stack){
         if(stack.isEmpty())return 0;var base=stack.getItem().getDefaultInstance();double total=0;
         if(stack.isDamageableItem()&&base.isDamageableItem())total+=Math.max(0,(double)stack.getMaxDamage()/Math.max(1,base.getMaxDamage())-1);

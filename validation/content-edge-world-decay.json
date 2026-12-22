@@ -1,4 +1,6 @@
 {
+  "status": "PASS",
+  "error": "",
   "checks": [
     "native 1024-block underground profile has no continuous horizontal air slice at 100000: 0",
     "native terrain has no Y256 solid sky shelf at 100000: 0 to 0",
@@ -178,8 +180,6 @@
     "native jigsaw spatial growth reaches bounded 128-block radius",
     "actual expanded native structure stays within piece budget"
   ],
-  "error": "",
-  "status": "PASS",
-  "tested_mod_sha256": "f7d37daca3106c452680e55ad1735487a26d5eaa40eb6ea2579f780ca4b6e890",
+  "tested_mod_sha256": "c6fd493abaf1824bb6a1cf6c6d4002c16ab549ccab28c0eea848007b7f97b2a6",
   "world_and_ledger_saved": true
 }

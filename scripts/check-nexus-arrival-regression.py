@@ -1,4 +1,4 @@
-"""Replay saved Nexus profile 12 arrival in one isolated native fixture world."""
+"""Replay a saved Nexus arrival and far-portal entry in one isolated native fixture world."""
 from pathlib import Path
 import json, os, shutil, socket, subprocess, sys, time, zipfile
 
@@ -7,7 +7,7 @@ WORK = ROOT / ".tools/nexus-check/arrival-regression"
 SERVER = ROOT / ".tools/scanner-beam-check/server"
 JDK = ROOT / ".tools/jdk-25.0.5+8/bin"
 MOD = SERVER / "mods/govnoshevanie2-0.1.0.jar"
-SOURCE = WORK / "source.json"
+SOURCE = Path(sys.argv[1]).resolve() if len(sys.argv)>1 else WORK / "source.json"
 REPORT = WORK / "result.json"
 LOG = WORK / "server.log"
 THREADS = WORK / "thread-dump.txt"
@@ -16,20 +16,22 @@ FIXTURE_ID = "content_edge_nexus_arrival_regression_probe"
 if not SOURCE.is_file():
     raise SystemExit(f"missing bounded saved-profile input: {SOURCE}")
 saved = json.loads(SOURCE.read_text(encoding="utf-8"))
-if saved["profile"]["id"] != 12 or saved["profile"]["seed"] != 22965963841633458:
-    raise SystemExit("source fixture does not contain saved profile 12")
-if len(saved["definitions"]) != 161:
-    raise SystemExit("saved profile 12 definition count changed")
+profile_id = saved["profile"]["id"]
+def base36(value):
+    out = ""
+    while value: out = "0123456789abcdefghijklmnopqrstuvwxyz"[value % 36] + out; value //= 36
+    return out or "0"
 
 helper = ROOT / ".tools/ronin-check/run_scanner_map_render.py"
 namespace = {"__file__": str(helper)}
 exec(helper.read_text(encoding="utf-8").split("server_classpath =", 1)[0], namespace)
 server_classpath = (ROOT / ".tools/scanner-beam-check/factory-render-server.args").read_text(
     encoding="utf-8").splitlines()[3].strip('"')
+server_classpath = server_classpath.replace('E:/servers_mew/govnozhevanie', ROOT.as_posix())
 classpath = str(ROOT / "build/libs/govnoshevanie2-0.1.0.jar") + ";" + server_classpath
 fixture = namespace["compile_probe"](
     FIXTURE_ID,
-    [ROOT / "scripts/java/NexusArrivalRegressionProbe.java", ROOT / "scripts/java/NexusRuntimeProbeAccess.java"],
+    [ROOT / "scripts/java/NexusArrivalRegressionProbe.java", ROOT / "scripts/java/NexusRuntimeProbeAccess.java", ROOT / "scripts/java/NexusPortalEntryChecks.java", ROOT / "scripts/java/ProbeActors.java"],
     classpath,
     "dev.govnoshevanie2.NexusArrivalRegressionProbe",
     "server",
@@ -39,18 +41,17 @@ fixture = namespace["compile_probe"](
 WORK.mkdir(parents=True, exist_ok=True)
 WORLD = (SERVER / "world").resolve()
 DIMENSIONS = (WORLD / "dimensions/govnoshevanie2/nexus").resolve()
-FIXTURE_WORLD = (DIMENSIONS / "c").resolve()  # unsigned base36 ID 12
+FIXTURE_WORLD = (DIMENSIONS / base36(profile_id)).resolve()  # exact supplied fixture ID
 if not DIMENSIONS.is_relative_to(WORLD) or not FIXTURE_WORLD.is_relative_to(DIMENSIONS):
     raise RuntimeError("fixture world path escaped the isolated test server")
-if FIXTURE_WORLD.exists():
-    shutil.rmtree(FIXTURE_WORLD)
-
 CHAIN = WORLD / "gv2_nexus/chains.json"
 old_chain = CHAIN.read_bytes() if CHAIN.exists() else None
 if old_chain is not None:
     chain_json = json.loads(old_chain.decode("utf-8"))
-    if any(w.get("profile", {}).get("id") == 12 for w in chain_json.get("worlds", [])):
-        raise RuntimeError("isolated test server already contains world ID 12")
+    if any(w.get("profile", {}).get("id") == profile_id for w in chain_json.get("worlds", [])):
+        raise RuntimeError(f"isolated test server already contains world ID {profile_id}")
+if FIXTURE_WORLD.exists():
+    shutil.rmtree(FIXTURE_WORLD)
 old_mod = MOD.read_bytes()
 for path in (REPORT, LOG, THREADS):
     path.unlink(missing_ok=True)
@@ -75,7 +76,7 @@ try:
     with LOG.open("w", encoding="utf-8") as output:
         command = [
             str(JDK / "java.exe"), "-Xms256m", "-Xmx2G", "-XX:ActiveProcessorCount=2",
-            "-Dgv2.edgeReport=" + str(REPORT), "-Dgv2.arrivalSource=" + str(SOURCE),
+            "-Dgv2.arrivalEntry=true", "-Dgv2.edgeReport=" + str(REPORT), "-Dgv2.arrivalSource=" + str(SOURCE),
             "-Dfabric.addMods=" + str(fixture),
             "-Dfabric.debug.disableModIds=" + ",".join(disabled),
             "-jar", "fabric-server-launch.jar", "--port", str(port), "nogui",

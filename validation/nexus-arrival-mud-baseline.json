@@ -1,0 +1,237 @@
+{
+  "status": "FAIL",
+  "profile_id": 22,
+  "seed": 3297025080007831148,
+  "definition_count": 391,
+  "ticks": 8,
+  "future_done": true,
+  "error": "java.lang.IllegalStateException: No safe generated Nexus surface in bounded search",
+  "atlas_version": 3,
+  "atlas_anchor_x": -93,
+  "atlas_anchor_z": -34,
+  "atlas_anchor_y": 112,
+  "atlas_hill_density_at_anchor": 0.45519977400835054,
+  "vanilla_stone_full_collision": true,
+  "vanilla_sandstone_full_collision": true,
+  "vanilla_stone_collision_bounds": "AABB[0.0, 0.0, 0.0] -> [1.0, 1.0, 1.0]",
+  "candidate_diagnostics": [
+    {
+      "chunk_x": -6,
+      "chunk_z": -3,
+      "loaded": true,
+      "height_min": 309,
+      "height_max": 309,
+      "top_nonair_columns": 256,
+      "safe_landing_columns": 0,
+      "top_blocks": {
+        "minecraft:clay": 256
+      },
+      "first_surface_rejections": {
+        "not_full_collision": 256
+      },
+      "first_surface_rejection_blocks": {
+        "minecraft:mud|worldFull=false|worldBounds=AABB[0.0, 0.0, 0.0] -> [1.0, 0.875, 1.0]": 256
+      }
+    },
+    {
+      "chunk_x": -7,
+      "chunk_z": -4,
+      "loaded": true,
+      "height_min": 309,
+      "height_max": 309,
+      "top_nonair_columns": 256,
+      "safe_landing_columns": 0,
+      "top_blocks": {
+        "minecraft:clay": 256
+      },
+      "first_surface_rejections": {
+        "not_full_collision": 256
+      },
+      "first_surface_rejection_blocks": {
+        "minecraft:mud|worldFull=false|worldBounds=AABB[0.0, 0.0, 0.0] -> [1.0, 0.875, 1.0]": 256
+      }
+    },
+    {
+      "chunk_x": -6,
+      "chunk_z": -4,
+      "loaded": true,
+      "height_min": 309,
+      "height_max": 309,
+      "top_nonair_columns": 256,
+      "safe_landing_columns": 0,
+      "top_blocks": {
+        "minecraft:clay": 256
+      },
+      "first_surface_rejections": {
+        "not_full_collision": 256
+      },
+      "first_surface_rejection_blocks": {
+        "minecraft:mud|worldFull=false|worldBounds=AABB[0.0, 0.0, 0.0] -> [1.0, 0.875, 1.0]": 256
+      }
+    },
+    {
+      "chunk_x": -5,
+      "chunk_z": -4,
+      "loaded": true,
+      "height_min": 309,
+      "height_max": 309,
+      "top_nonair_columns": 256,
+      "safe_landing_columns": 0,
+      "top_blocks": {
+        "minecraft:clay": 256
+      },
+      "first_surface_rejections": {
+        "not_full_collision": 256
+      },
+      "first_surface_rejection_blocks": {
+        "minecraft:mud|worldFull=false|worldBounds=AABB[0.0, 0.0, 0.0] -> [1.0, 0.875, 1.0]": 256
+      }
+    },
+    {
+      "chunk_x": -7,
+      "chunk_z": -3,
+      "loaded": true,
+      "height_min": 309,
+      "height_max": 309,
+      "top_nonair_columns": 256,
+      "safe_landing_columns": 0,
+      "top_blocks": {
+        "minecraft:clay": 256
+      },
+      "first_surface_rejections": {
+        "not_full_collision": 256
+      },
+      "first_surface_rejection_blocks": {
+        "minecraft:mud|worldFull=false|worldBounds=AABB[0.0, 0.0, 0.0] -> [1.0, 0.875, 1.0]": 256
+      }
+    },
+    {
+      "chunk_x": -5,
+      "chunk_z": -3,
+      "loaded": true,
+      "height_min": 309,
+      "height_max": 309,
+      "top_nonair_columns": 256,
+      "safe_landing_columns": 0,
+      "top_blocks": {
+        "minecraft:clay": 256
+      },
+      "first_surface_rejections": {
+        "not_full_collision": 256
+      },
+      "first_surface_rejection_blocks": {
+        "minecraft:mud|worldFull=false|worldBounds=AABB[0.0, 0.0, 0.0] -> [1.0, 0.875, 1.0]": 256
+      }
+    },
+    {
+      "chunk_x": -7,
+      "chunk_z": -2,
+      "loaded": true,
+      "height_min": 309,
+      "height_max": 309,
+      "top_nonair_columns": 256,
+      "safe_landing_columns": 0,
+      "top_blocks": {
+        "minecraft:clay": 256
+      },
+      "first_surface_rejections": {
+        "not_full_collision": 256
+      },
+      "first_surface_rejection_blocks": {
+        "minecraft:mud|worldFull=false|worldBounds=AABB[0.0, 0.0, 0.0] -> [1.0, 0.875, 1.0]": 256
+      }
+    },
+    {
+      "chunk_x": -6,
+      "chunk_z": -2,
+      "loaded": true,
+      "height_min": 309,
+      "height_max": 309,
+      "top_nonair_columns": 256,
+      "safe_landing_columns": 0,
+      "top_blocks": {
+        "minecraft:clay": 256
+      },
+      "first_surface_rejections": {
+        "not_full_collision": 256
+      },
+      "first_surface_rejection_blocks": {
+        "minecraft:mud|worldFull=false|worldBounds=AABB[0.0, 0.0, 0.0] -> [1.0, 0.875, 1.0]": 256
+      }
+    },
+    {
+      "chunk_x": -5,
+      "chunk_z": -2,
+      "loaded": true,
+      "height_min": 309,
+      "height_max": 309,
+      "top_nonair_columns": 256,
+      "safe_landing_columns": 0,
+      "top_blocks": {
+        "minecraft:clay": 256
+      },
+      "first_surface_rejections": {
+        "not_full_collision": 256
+      },
+      "first_surface_rejection_blocks": {
+        "minecraft:mud|worldFull=false|worldBounds=AABB[0.0, 0.0, 0.0] -> [1.0, 0.875, 1.0]": 256
+      }
+    },
+    {
+      "chunk_x": -8,
+      "chunk_z": -5,
+      "loaded": true,
+      "height_min": 309,
+      "height_max": 309,
+      "top_nonair_columns": 256,
+      "safe_landing_columns": 0,
+      "top_blocks": {
+        "minecraft:clay": 256
+      },
+      "first_surface_rejections": {
+        "not_full_collision": 256
+      },
+      "first_surface_rejection_blocks": {
+        "minecraft:mud|worldFull=false|worldBounds=AABB[0.0, 0.0, 0.0] -> [1.0, 0.875, 1.0]": 256
+      }
+    },
+    {
+      "chunk_x": -7,
+      "chunk_z": -5,
+      "loaded": true,
+      "height_min": 309,
+      "height_max": 309,
+      "top_nonair_columns": 256,
+      "safe_landing_columns": 0,
+      "top_blocks": {
+        "minecraft:clay": 256
+      },
+      "first_surface_rejections": {
+        "not_full_collision": 256
+      },
+      "first_surface_rejection_blocks": {
+        "minecraft:mud|worldFull=false|worldBounds=AABB[0.0, 0.0, 0.0] -> [1.0, 0.875, 1.0]": 256
+      }
+    },
+    {
+      "chunk_x": -6,
+      "chunk_z": -5,
+      "loaded": true,
+      "height_min": 309,
+      "height_max": 309,
+      "top_nonair_columns": 256,
+      "safe_landing_columns": 0,
+      "top_blocks": {
+        "minecraft:clay": 256
+      },
+      "first_surface_rejections": {
+        "not_full_collision": 256
+      },
+      "first_surface_rejection_blocks": {
+        "minecraft:mud|worldFull=false|worldBounds=AABB[0.0, 0.0, 0.0] -> [1.0, 0.875, 1.0]": 256
+      }
+    }
+  ],
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "d618e51e523e83fcc0f89c052760c862d09d6c6324986aa524c54d3bba91f058"
+}

@@ -70,7 +70,8 @@ public final class TabStats {
     public static Component playerName(ServerPlayer player, Component original) {
         var dimension=player.level().dimension();
         ChatFormatting color=dimension.equals(Level.NETHER)?ChatFormatting.GOLD
-                :dimension.equals(Level.END)?ChatFormatting.LIGHT_PURPLE:ChatFormatting.WHITE;
+                :dimension.equals(Level.END)?ChatFormatting.LIGHT_PURPLE
+                :NexusProfile.isNexus(dimension)?ChatFormatting.GREEN:ChatFormatting.WHITE;
         return (original==null?Component.literal(player.getGameProfile().name()):original.copy()).withStyle(color);
     }
 

@@ -68,7 +68,7 @@ def main():
             result['comparison_512']={label:draw(label,512,512,720,600,picture=label+'-512.png') for label in programs}
             result['comparison_512']['speedup']=result['comparison_512']['reference']['median_ms']/result['comparison_512']['cache']['median_ms']
         result.update(status='PASS',cache_shader_sha256=hashlib.sha256(source.encode()).hexdigest(),texture_bytes=(resources/'textures/item/nexus_portal_surface.png').stat().st_size,
-                      texture_dimensions=list(data.size),runtime_escape_iterations=0,runtime_fp64_operations=0,texel_fetches_per_fragment=8)
+                      texture_dimensions=list(data.size),runtime_escape_iterations=0,runtime_fp64_operations=0,texel_fetches_per_fragment=2)
         if result['screen_filling_cache']['median_ms']>20:raise AssertionError('cached portal exceeds its 20ms GPU draw budget')
         (ROOT/'validation/nexus-portal-performance.json').write_text(json.dumps(result,indent=2)+'\n')
         print(json.dumps(result,indent=2))

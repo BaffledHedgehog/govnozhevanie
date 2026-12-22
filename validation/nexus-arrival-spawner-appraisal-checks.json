@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "c6fd493abaf1824bb6a1cf6c6d4002c16ab549ccab28c0eea848007b7f97b2a6",
+  "build": "Offline full build including generation/content/quality/progression rules passed",
+  "native_arrival": "Saved main-server profile22: old JAR fails on partial mud support; corrected JAR finds generated ground and native far-portal entry succeeds",
+  "native_spawners": "Overworld/Nether/End isolation, old Overworld Nexus-payload repair and repeat-load stability; Nexus managed pool and protected silverfish preserved",
+  "world_decay_checks": 177,
+  "client": "Actual Sodium framebuffer at FOV70 and35, native NexusPortalSurface/material; isolated diagnostic quadrants, not a full gameplay walkthrough",
+  "glsl": "68 linked variants with generated build resources; portal GPU draw performance passed",
+  "shader_sha256": "7f6a98137f7c000f293f1c44b28a98a09167224a22a7c8d20ebc2f87d2da69b1",
+  "world_and_ledger_saved": true,
+  "deployed": false
+}

@@ -28,26 +28,39 @@ public final class WorldDecaySpawnerMixin {
 
         @Inject(method="serverTick",at=@At("HEAD"))
         private void gv2$initialize(ServerLevel level,BlockPos pos,CallbackInfo ci){
-            if(((NexusSpawnerAccess)this).gv2$isVanillaSilverfish() || gv2$checked || !WorldDecay.applies(level) || !level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.SPAWNER))return;
+            if(((NexusSpawnerAccess)this).gv2$isVanillaSilverfish() || !WorldDecay.applies(level) || !level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.SPAWNER))return;
+            // Chunk NBT can load on a C2ME worker. Repair and notify only here,
+            // on the server thread, before the native spawning code runs.
+            if(gv2$unrestricted&&nextSpawnData!=null&&nextSpawnData.getEntityToSpawn().contains(NexusEntitySpawning.SPAWNER_TYPE)){
+                gv2$ordinaryMob(level,pos,WorldDecayRules.mix(level.getSeed()^pos.asLong()));
+                gv2$notify(level,pos);
+            }
+            if(gv2$checked)return;
             gv2$checked=true;
             double chance=WorldDecayRules.spawnerProbability(WorldDecay.distance(level,pos.getX(),pos.getZ()));
             long hash=WorldDecayRules.mix(level.getSeed() ^ pos.asLong());
             if((hash>>>11)*0x1.0p-53>=chance)return;
-            NexusEntitySpawning.configureSpawner(level,(BaseSpawner)(Object)this,
-                    NexusEntitySpawning.profile(level,hash),net.minecraft.world.phys.Vec3.atCenterOf(pos));
+            gv2$ordinaryMob(level,pos,hash);
             gv2$unrestricted=true;
-            var block=level.getBlockEntity(pos);if(block!=null)block.setChanged();
-            var state=level.getBlockState(pos);level.sendBlockUpdated(pos,state,state,2);
+            gv2$notify(level,pos);
         }
         @WrapOperation(method="serverTick",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/Mob;checkSpawnObstruction(Lnet/minecraft/world/level/LevelReader;)Z"))
         private boolean gv2$environment(Mob mob,LevelReader level,Operation<Boolean> original){return !((NexusSpawnerAccess)this).gv2$isVanillaSilverfish()&&gv2$unrestricted || original.call(mob,level);}
         @Inject(method="load",at=@At("TAIL"))
         private void gv2$load(Level level,BlockPos pos,ValueInput input,CallbackInfo ci){
             gv2$checked=input.getBooleanOr("gv2_decay_checked",false);gv2$unrestricted=input.getBooleanOr("gv2_decay_unrestricted",false);
-            if(!((NexusSpawnerAccess)this).gv2$isVanillaSilverfish()&&gv2$unrestricted&&level instanceof ServerLevel server&&nextSpawnData!=null&&!nextSpawnData.getEntityToSpawn().contains(NexusEntitySpawning.SPAWNER_TYPE)){
-                long seed=WorldDecayRules.mix(server.getSeed()^pos.asLong());
-                NexusEntitySpawning.configureSpawner(server,(BaseSpawner)(Object)this,NexusEntitySpawning.profile(server,seed),net.minecraft.world.phys.Vec3.atCenterOf(pos));
-            }
+        }
+        @Unique private void gv2$notify(ServerLevel level,BlockPos pos){
+            var block=level.getBlockEntity(pos);if(block!=null)block.setChanged();
+            var state=level.getBlockState(pos);level.sendBlockUpdated(pos,state,state,2);
+        }
+        @Unique private void gv2$ordinaryMob(ServerLevel level,BlockPos pos,long seed){
+            var types=WorldDecaySpawners.mobTypes(level);
+            var selected=types.get((int)Long.remainderUnsigned(WorldDecayRules.mix(seed),types.size()));
+            var entity=new CompoundTag();entity.putString("id",BuiltInRegistries.ENTITY_TYPE.getKey(selected).toString());
+            var light=new InclusiveRange<Integer>(0,15);
+            var data=new SpawnData(entity,Optional.of(new SpawnData.CustomSpawnRules(light,light)),Optional.empty());
+            spawnPotentials=WeightedList.of(data);setNextSpawnData(level,pos,data);displayEntity=null;
         }
         @Inject(method="save",at=@At("TAIL"))
         private void gv2$save(ValueOutput output,CallbackInfo ci){output.putBoolean("gv2_decay_checked",gv2$checked);output.putBoolean("gv2_decay_unrestricted",gv2$unrestricted);}

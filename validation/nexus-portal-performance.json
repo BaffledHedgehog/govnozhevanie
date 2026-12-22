@@ -10,9 +10,9 @@
         128
       ],
       "reference": {
-        "median_ms": 0.450699997600168,
-        "max_ms": 1.9634000054793432,
-        "min_ms": 0.4391999973449856,
+        "median_ms": 0.46529999235644937,
+        "max_ms": 0.47139999514911324,
+        "min_ms": 0.451600004453212,
         "mean_luminance": 0.6232802447150735,
         "black_fraction": 0.06787109375,
         "luminance_range": [
@@ -21,17 +21,17 @@
         ]
       },
       "cache": {
-        "median_ms": 0.030399998649954796,
-        "max_ms": 0.20979999681003392,
-        "min_ms": 0.02130000211764127,
-        "mean_luminance": 0.6248891793045344,
-        "black_fraction": 0.00714111328125,
+        "median_ms": 0.021500003640539944,
+        "max_ms": 0.03310000465717167,
+        "min_ms": 0.0185999961104244,
+        "mean_luminance": 0.6224752987132353,
+        "black_fraction": 0.0283203125,
         "luminance_range": [
           0.0,
           1.0
         ]
       },
-      "speedup": 14.825658474193325
+      "speedup": 21.641856445042162
     },
     {
       "yaw": 180,
@@ -41,9 +41,9 @@
         128
       ],
       "reference": {
-        "median_ms": 3.207400004612282,
-        "max_ms": 3.807699991739355,
-        "min_ms": 3.1679000094300136,
+        "median_ms": 1.6135000041685998,
+        "max_ms": 1.9702999998116866,
+        "min_ms": 1.6026999946916476,
         "mean_luminance": 0.48254801432291666,
         "black_fraction": 0.10308837890625,
         "luminance_range": [
@@ -52,17 +52,17 @@
         ]
       },
       "cache": {
-        "median_ms": 0.027600006433203816,
-        "max_ms": 0.07609999738633633,
-        "min_ms": 0.01960000372491777,
-        "mean_luminance": 0.482696413526348,
-        "black_fraction": 0.02545166015625,
+        "median_ms": 0.031199990189634264,
+        "max_ms": 0.32619999547023326,
+        "min_ms": 0.019800005247816443,
+        "mean_luminance": 0.48338216145833335,
+        "black_fraction": 0.05194091796875,
         "luminance_range": [
           0.0,
           1.0
         ]
       },
-      "speedup": 116.21011800756911
+      "speedup": 51.71475998427273
     },
     {
       "yaw": 720,
@@ -72,9 +72,9 @@
         128
       ],
       "reference": {
-        "median_ms": 3.158200008329004,
-        "max_ms": 4.8863999982131645,
-        "min_ms": 2.3195000103442,
+        "median_ms": 1.6864000062923878,
+        "max_ms": 2.0252999966032803,
+        "min_ms": 1.6778999997768551,
         "mean_luminance": 0.5140924191942402,
         "black_fraction": 0.09521484375,
         "luminance_range": [
@@ -83,25 +83,25 @@
         ]
       },
       "cache": {
-        "median_ms": 0.03399999695830047,
-        "max_ms": 2.807199998642318,
-        "min_ms": 0.021799991372972727,
-        "mean_luminance": 0.5163459329044118,
-        "black_fraction": 0.02264404296875,
+        "median_ms": 0.021299987565726042,
+        "max_ms": 0.03390001074876636,
+        "min_ms": 0.020400009816512465,
+        "mean_luminance": 0.516339231004902,
+        "black_fraction": 0.04827880859375,
         "luminance_range": [
           0.0,
           1.0
         ]
       },
-      "speedup": 92.88824384903329
+      "speedup": 79.17375543476776
     }
   ],
   "screen_filling_cache": {
-    "median_ms": 0.05819999933009967,
-    "max_ms": 0.2336999896215275,
-    "min_ms": 0.050000002374872565,
-    "mean_luminance": 0.5164249462902445,
-    "black_fraction": 0.02327739197530864,
+    "median_ms": 0.060399994254112244,
+    "max_ms": 0.07249999907799065,
+    "min_ms": 0.04389999958220869,
+    "mean_luminance": 0.5160479624334301,
+    "black_fraction": 0.04861304012345679,
     "luminance_range": [
       0.0,
       1.0
@@ -109,9 +109,9 @@
   },
   "comparison_512": {
     "reference": {
-      "median_ms": 22.84269999654498,
-      "max_ms": 23.699800003669225,
-      "min_ms": 22.750199990696274,
+      "median_ms": 22.73320000676904,
+      "max_ms": 22.952400002395734,
+      "min_ms": 19.644800006062724,
       "mean_luminance": 0.514254940257353,
       "black_fraction": 0.0921173095703125,
       "luminance_range": [
@@ -120,20 +120,20 @@
       ]
     },
     "cache": {
-      "median_ms": 0.03959999594371766,
-      "max_ms": 0.06059999577701092,
-      "min_ms": 0.024499997380189598,
-      "mean_luminance": 0.5164239920821845,
-      "black_fraction": 0.023273468017578125,
+      "median_ms": 0.02680000034160912,
+      "max_ms": 0.20700000459328294,
+      "min_ms": 0.021100000594742596,
+      "mean_luminance": 0.5159648521273744,
+      "black_fraction": 0.04853057861328125,
       "luminance_range": [
         0.0,
         1.0
       ]
     },
-    "speedup": 576.8359175847052
+    "speedup": 848.2537207835012
   },
   "status": "PASS",
-  "cache_shader_sha256": "8ad01b57d30b91bfa92af68ca1cec780d25e91dc667331e8b334c06f27481c69",
+  "cache_shader_sha256": "8f0b2c85f2726b080c67bb4ac85e7ddfbae23e7ec9f508d2a5399a9d4101778c",
   "texture_bytes": 6346927,
   "texture_dimensions": [
     3584,
@@ -141,5 +141,5 @@
   ],
   "runtime_escape_iterations": 0,
   "runtime_fp64_operations": 0,
-  "texel_fetches_per_fragment": 8
+  "texel_fetches_per_fragment": 2
 }
