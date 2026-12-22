@@ -1,4 +1,5 @@
 {
+  "status": "PASS",
   "error": "",
   "checks": [
     "life vision omits masked players in every inventory slot and all lost engineers",
@@ -8,11 +9,11 @@
     "one inline-icon dialog toggles full and partial transfer states, ignores ordinary gear, and rejects forged or stale clicks",
     "damage transfer selects hostile mobs and other players, never passive mobs",
     "native hurt transfers preserve attacker, cancel original hurt animation and do not proc without a living recipient",
+    "main-hand and off-hand vanilla totems take priority over both armor reincarnation charges",
     "actual equipment swaps and native anvil material repair retain per-item reincarnation state",
     "two native lethal hits: free totem then live spawn teleport; inventory/XP intact, no death/corpse path; persisted independent thirty-minute cooldowns",
     "one native actionbar combines dragon charge and zero reincarnation charges with a 30:00 timer"
   ],
-  "status": "PASS",
-  "tested_mod_sha256": "5bc801d8987255d0f9fd9d08ca911844169a918b06b4145f2f6d76805a36f700",
+  "tested_mod_sha256": "d618e51e523e83fcc0f89c052760c862d09d6c6324986aa524c54d3bba91f058",
   "world_and_ledger_saved": true
 }

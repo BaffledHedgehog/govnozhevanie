@@ -23,7 +23,9 @@ public final class PassiveArtifactVisualFixture implements ModInitializer {
     private ItemStack upgraded;
     private ItemStack relicLogExpected,relicWeaponExpected;
     private ItemStack anvilExpected;private double experienceBefore;private long anvilPrice;
-    public void onInitialize(){ServerTickEvents.END_SERVER_TICK.register(server->{
+    public void onInitialize(){
+        eu.pb4.polymer.core.api.item.PolymerItemUtils.CONTEXT_ITEM_CHECK.register((stack,context)->stack.typeHolder().value()==Items.ENCHANTED_BOOK&&stack.getOrDefault(DataComponents.MAX_STACK_SIZE,1)==64);
+        ServerTickEvents.END_SERVER_TICK.register(server->{
         if(finished)return;
         try{
             if(++age>5400)throw new AssertionError("artifact visual server timeout stage="+stage);
@@ -166,7 +168,15 @@ public final class PassiveArtifactVisualFixture implements ModInitializer {
                     NexusArtifacts.applyArtifact(relic,new NexusArtifacts.Stats(0,0,0,0,1));player.getInventory().setItem(10,relic);player.inventoryMenu.broadcastFullState();
                     phase("tooltip_relic_periodic");stage=16;
                 }}
-                case 16 -> {if(command("tooltip_relic_periodic_done")){phase("done");finish("");}}
+                case 16 -> {if(command("tooltip_relic_periodic_done")){
+                    var book=new ItemStack(Items.ENCHANTED_BOOK,6);book.set(DataComponents.MAX_STACK_SIZE,64);
+                    var enchants=new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+                    enchants.set(server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MENDING),1);
+                    book.set(DataComponents.STORED_ENCHANTMENTS,enchants.toImmutable());
+                    var publication=NexusRegistries.begin(server);publication.edit(net.minecraft.core.registries.Registries.ENCHANTMENT);publication.finish();
+                    player.getInventory().setItem(10,book);player.inventoryMenu.broadcastFullState();phase("tooltip_legacy_book");stage=17;
+                }}
+                case 17 -> {if(command("tooltip_legacy_book_done")){phase("done");finish("");}}
             }
         }catch(Throwable failure){failure.printStackTrace();finish(failure.toString());}
     });}

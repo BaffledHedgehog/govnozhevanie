@@ -965,6 +965,10 @@ Dragon flight reads the native input packet's sprint-key flag, rather than the p
 
 Boots hold two independent reincarnation cooldowns, each 36000 overworld game ticks (30 server minutes). They recharge while the owner is offline or the item is unloaded, provided server time advances. Two available charges give a free native totem protection; spending the last available charge also uses the native respawn route to teleport the living player to bed/anchor/world spawn, preserving inventory and XP without entering the death/corpse path. This transfer runs after the current server tick, so an explosion finishes its player-list iteration before the survivor changes dimensions. Additional lethal damage before that transfer does not consume another charge. Cooldowns persist in the item. HUD channels combine dragon charge and reincarnation count/nearest mm:ss timer with a separator.
 
+Native held totems take priority over armor reincarnation. A successful use in
+either hand consumes that totem and leaves both armor recharge deadlines unchanged.
+Armor protection runs only when native death protection has not saved the player.
+
 Damage-transfer switches contribute 3/8/7/2 percent by slot, up to 20 percent. A successful native hit on a nearby living recipient cancels the owner's hit, retains the original damage source/attacker and runs native melee post-attack enchantment effects on the recipient. Items, armor stands and corpse mannequins are excluded; recursive transfers are blocked. No recipient or a rejected recipient hit leaves the original damage intact.
 
 Resonant creepers use a 64-block native follow range and independent movement/casting logic. Their five-sphere waves start exactly 50 ticks apart, with a fixed five-tick interval between neighboring spheres; individual warnings still detonate after 40 ticks. Their six display parts rotate together for a native-style death tilt. Already emitted spheres remain owned by the world after the caster dies or changes target. Recipient scope projection also processes nested entity metadata bundles, preventing initial pairing data from clearing its private glow flag.
@@ -1100,6 +1104,10 @@ See [Nexus worlds](docs/nexus-worlds.md) for storage, client synchronization and
 the isolated runtime/client validation scripts.
 
 ## Relic descriptions and contextual abilities
+
+Enchantment tooltip ordering compares saved and current holders by registry key.
+Old books, existing villager offers and applied enchantments keep their visible
+enchantment lines after Nexus registry publications, without rewriting item data.
 
 Relic tooltips describe every saved action: activation chance, cooldown, carrier,
 conditions, recipient, search range, point/offset, actual damage, effect level,

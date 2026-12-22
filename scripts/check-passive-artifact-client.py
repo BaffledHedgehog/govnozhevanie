@@ -47,6 +47,7 @@ def compile_probe(name, source, classpath, entry, environment):
 
 
 server_cp = str(BUILT) + ';' + (ROOT / '.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf8').splitlines()[3].strip('"')
+server_cp=server_cp.replace('E:/servers_mew/govnozhevanie',ROOT.as_posix())
 fixture = compile_probe('passive_artifact_visual_fixture', ROOT / 'scripts/java/PassiveArtifactVisualFixture.java',
                         server_cp, 'dev.govnoshevanie2.PassiveArtifactVisualFixture', 'server')
 api_dir = WORK / 'api'
@@ -58,6 +59,7 @@ with zipfile.ZipFile(fabric_api) as bundle:
         if name.startswith(('META-INF/jars/fabric-api-base-', 'META-INF/jars/fabric-lifecycle-events-v1-')) and name.endswith('.jar'):
             (api_dir / Path(name).name).write_bytes(bundle.read(name))
 client_cp = (TEMPLATE / 'classpath.txt').read_text(encoding='utf8').strip() + ';' + ';'.join(str(p) for p in api_dir.glob('*.jar'))
+client_cp=client_cp.replace('E:/servers_mew/govnozhevanie',ROOT.as_posix())
 probe = compile_probe('passive_artifact_visual_client', ROOT / 'scripts/java/PassiveArtifactClientProbe.java',
                       client_cp, 'PassiveArtifactClientProbe', 'client')
 if '--compile-only' in sys.argv:

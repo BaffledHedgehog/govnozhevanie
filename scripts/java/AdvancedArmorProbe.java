@@ -199,6 +199,17 @@ public final class AdvancedArmorProbe implements ModInitializer {
     }
     private void checkReincarnation(ServerLevel world){
         var boots=player.getItemBySlot(EquipmentSlot.FEET);AdvancedArmor.toggle(boots,AdvancedArmor.Ability.REINCARNATION);
+        var untouched=AdvancedArmor.settings(boots);
+        for(var hand:net.minecraft.world.InteractionHand.values()){
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,ItemStack.EMPTY);
+            player.setItemInHand(hand,new ItemStack(Items.TOTEM_OF_UNDYING));
+            player.setHealth(player.getMaxHealth());player.setInvulnerableTime(0);player.damageCooldownTime=0;
+            player.hurtServer(world,world.damageSources().generic(),200);
+            require(player.isAlive()&&player.getHealth()==1&&player.getItemInHand(hand).isEmpty(),"native held totem saves player and is consumed: "+hand);
+            require(AdvancedArmor.settings(boots).equals(untouched),"held totem leaves both armor charge deadlines untouched: "+hand);
+        }
+        checks.add("main-hand and off-hand vanilla totems take priority over both armor reincarnation charges");
         player.getInventory().setItem(10,new ItemStack(Items.DIAMOND,13));player.giveExperiencePoints(321);long xp=(long)AnvilExperience.available(player);
         player.setHealth(player.getMaxHealth());player.setInvulnerableTime(0);player.damageCooldownTime=0;player.hurtServer(world,world.damageSources().generic(),200);
         long now=world.getServer().overworld().getGameTime();require(player.isAlive() && player.getHealth()==1 && AdvancedArmor.charges(AdvancedArmor.settings(boots),now)==1,"first free totem consumes one charge");

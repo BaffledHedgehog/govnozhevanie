@@ -81,14 +81,15 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
         }
         if(!(client.player.containerMenu instanceof InventoryMenu menu))return;
         switch(phase){
-            case "tooltip_artifact", "tooltip_relic", "tooltip_relic_multi", "tooltip_relic_periodic" -> {
+            case "tooltip_artifact", "tooltip_relic", "tooltip_relic_multi", "tooltip_relic_periodic", "tooltip_legacy_book" -> {
                 int column=phase.equals("tooltip_artifact")?0:1;
                 var displayed=menu.getSlot(9+column).getItem();
-                require(displayed.has(DataComponents.LORE)&&displayed.get(DataComponents.LORE).lines().size()>=5,"real client decodes detailed tooltip "+phase);
+                require(displayed.has(DataComponents.LORE)&&displayed.get(DataComponents.LORE).lines().size()>=(phase.equals("tooltip_legacy_book")?1:5),"real client decodes detailed tooltip "+phase);
                 var text=displayed.get(DataComponents.LORE).lines().stream().map(Component::getString).toList();tooltipText.put(phase,text);
                 if(phase.equals("tooltip_relic"))require(text.stream().filter(row->row.contains("Триггер: Получение урона от снаряда")).count()==1,"real client displays the relic trigger once, preserving native weapon attribute rows");
                 if(phase.equals("tooltip_relic_multi"))require(text.stream().filter(row->row.contains("Враждебные мобы")&&row.contains("12")).count()==1&&text.stream().anyMatch(row->row.contains("Замедление 2")&&row.contains("10 с")),"real client retains shared target once and actual potion level/duration");
                 if(phase.equals("tooltip_relic_periodic"))require(text.stream().anyMatch(row->row.startsWith("Триггер:")&&row.contains("раз в секунду"))&&text.stream().anyMatch(row->row.contains("+4")&&row.contains("10 с"))&&text.stream().noneMatch(row->row.contains("Проверка раз в секунду")),"real client sees concise periodic trigger and timed attribute strength");
+                if(phase.equals("tooltip_legacy_book"))require(displayed.is(Items.ENCHANTED_BOOK)&&displayed.getCount()==6&&text.stream().filter(row->row.contains("Починка")).count()==1,"real client sees Mending exactly once on the pre-publication six-book stack");
                 if(step==0){client.gui.setScreen(new HoverItemScreen(client.player,column));step++;ticks=0;return;}
                 pending=true;String name="readable-"+phase+"-sodium.png";
                 Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->client.execute(()->{try{captures.add(name);ack();}catch(Throwable failure){fail(client,failure);}}));return;

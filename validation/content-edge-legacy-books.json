@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "error": "",
+  "checks": [
+    "publication gives native tooltip order a different Mending holder",
+    "old saved book still has functional Mending I",
+    "old six-book stack displays Mending once in native tooltip",
+    "old applied enchantment displays once in native tooltip",
+    "pre-publication villager offer displays Mending once",
+    "native existing trade accepts its emerald price",
+    "buying the old offer yields a readable functional enchanted book",
+    "native anvil applies Mending from the old villager book",
+    "Polymer client projection contains exactly one Mending tooltip row",
+    "tooltip projection does not rewrite saved books, counts or components",
+    "same old book remains readable after another publication"
+  ],
+  "tested_mod_sha256": "d618e51e523e83fcc0f89c052760c862d09d6c6324986aa524c54d3bba91f058",
+  "world_and_ledger_saved": true
+}

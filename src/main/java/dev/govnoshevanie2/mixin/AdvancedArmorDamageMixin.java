@@ -14,8 +14,8 @@ abstract class AdvancedArmorDamageMixin {
     private void gv2$transfer(ServerLevel world,DamageSource source,float damage,CallbackInfoReturnable<Boolean> cir){
         if(AdvancedArmor.transfer(world,(LivingEntity)(Object)this,source,damage,lastHurt))cir.setReturnValue(false);
     }
-    @Inject(method="checkTotemDeathProtection",at=@At("HEAD"),cancellable=true)
+    @Inject(method="checkTotemDeathProtection",at=@At("RETURN"),cancellable=true)
     private void gv2$reincarnate(DamageSource source,CallbackInfoReturnable<Boolean> cir){
-        if((Object)this instanceof ServerPlayer player && AdvancedArmor.reincarnate(player))cir.setReturnValue(true);
+        if(!cir.getReturnValueZ() && (Object)this instanceof ServerPlayer player && AdvancedArmor.reincarnate(player))cir.setReturnValue(true);
     }
 }
