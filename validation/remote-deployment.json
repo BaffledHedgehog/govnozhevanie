@@ -1,13 +1,13 @@
 {
   "status": "PASS",
-  "deployed_at": "2026-12-22T17:43:42.483381+00:00",
-  "source_commit": "2cb4f9f2d5bd0e5f3505a84ae7c195745c3ae604",
-  "tested_mod_sha256": "e14bf7dbf43e2bc0442726f4af11c3bdd4e80fa7f11531b81e309e309bdcaf44",
+  "deployed_at": "2026-12-22T19:25:37.824249+00:00",
+  "source_commit": "a242769022afa50743d95030441178ae2fcb78d0",
+  "tested_mod_sha256": "19948408250eb0776d9c5b75d4b628df7d4f6a38f17009da351668ec08552539",
   "remote_hashes": {
-    "govnoshevanie2-0.1.0.jar": "e14bf7dbf43e2bc0442726f4af11c3bdd4e80fa7f11531b81e309e309bdcaf44"
+    "govnoshevanie2-0.1.0.jar": "19948408250eb0776d9c5b75d4b628df7d4f6a38f17009da351668ec08552539"
   },
   "previous_remote_hashes": {
-    "govnoshevanie2-0.1.0.jar": "d618e51e523e83fcc0f89c052760c862d09d6c6324986aa524c54d3bba91f058"
+    "govnoshevanie2-0.1.0.jar": "e14bf7dbf43e2bc0442726f4af11c3bdd4e80fa7f11531b81e309e309bdcaf44"
   },
   "backup": "backups/govnoshevanie2-mod/previous.jar",
   "clean_shutdown_before_upload": true,
@@ -16,8 +16,8 @@
   "startup_done": true,
   "startup_errors": [],
   "resource_pack_generated": true,
-  "resource_pack_bytes": 11451107,
-  "deployed_resource_pack_translation_checks": "new trigger and effect wrappers verified in the remotely generated ZIP; obsolete use instruction absent",
+  "resource_pack_bytes": 11451258,
+  "deployed_resource_pack_translation_checks": "all six updated drill output rows match the tested RU and EN translations in the remotely generated ZIP",
   "minecraft_status": {
     "status": "PASS",
     "version": {
@@ -27,16 +27,20 @@
     "online": 0,
     "max_players": 20
   },
-  "local_validation": "validation/relic-design-creaking-spawners.json",
+  "local_validation": [
+    "validation/content-edge-drill-copper-output.json",
+    "validation/content-edge-phantom-miner.json"
+  ],
+  "full_offline_build": true,
   "startup_log_evidence": [
-    "[20:42:23] [main/WARN]: Error loading class: ca/spottedleaf/starlight/common/integration/v0/ChunkSystemHooks (java.lang.ClassNotFoundException: ca/spottedleaf/starlight/common/integration/v0/ChunkSystemHooks)",
-    "[20:42:23] [main/WARN]: Error loading class: ca/spottedleaf/starlight/common/thread/SchedulingUtil (java.lang.ClassNotFoundException: ca/spottedleaf/starlight/common/thread/SchedulingUtil)",
-    "[20:42:38] [Server thread/INFO]: Starting minecraft server version 26.3",
-    "[20:42:40] [Server thread/INFO]: Done (1.260s)! For help, type \"help\"",
-    "[20:42:40] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld",
-    "[20:42:40] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether",
-    "[20:42:40] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end",
-    "[20:42:49] [IO-Worker-1/INFO]: System chat: [Polymer] Starting resource pack generation...",
-    "[20:42:51] [Server thread/INFO]: System chat: [Polymer] Resource pack created successfully! You can find it in game folder as polymer/resource_pack.zip"
+    "[22:24:58] [main/WARN]: Error loading class: ca/spottedleaf/starlight/common/integration/v0/ChunkSystemHooks (java.lang.ClassNotFoundException: ca/spottedleaf/starlight/common/integration/v0/ChunkSystemHooks)",
+    "[22:24:58] [main/WARN]: Error loading class: ca/spottedleaf/starlight/common/thread/SchedulingUtil (java.lang.ClassNotFoundException: ca/spottedleaf/starlight/common/thread/SchedulingUtil)",
+    "[22:25:13] [Server thread/INFO]: Starting minecraft server version 26.3",
+    "[22:25:14] [Server thread/INFO]: Done (1.295s)! For help, type \"help\"",
+    "[22:25:14] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld",
+    "[22:25:14] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether",
+    "[22:25:14] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end",
+    "[22:25:24] [IO-Worker-1/INFO]: System chat: [Polymer] Starting resource pack generation...",
+    "[22:25:26] [Server thread/INFO]: System chat: [Polymer] Resource pack created successfully! You can find it in game folder as polymer/resource_pack.zip"
   ]
 }
