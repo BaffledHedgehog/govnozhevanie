@@ -1,51 +1,42 @@
 {
-  "checked_at": "2026-12-22T18:14:59.161934+03:00",
-  "source_commit": "a6e53a7",
   "status": "PASS",
-  "host": "d12.joinserver.xyz:25916",
-  "sha256": "d618e51e523e83fcc0f89c052760c862d09d6c6324986aa524c54d3bba91f058",
-  "previous_jar_backup_sha256": "da5f5d1915f1abe195c80cb828ad56dbdafe1849a2b124ccedc634ce6eea1adb",
-  "installed_sha256_verified": true,
-  "clean_stop_and_world_ledger_save": true,
-  "native_shutdown_save_completed": true,
-  "forced_stop_used": false,
-  "save_evidence": [
-    "Stopping server",
-    "[18:11:53] [Server thread/INFO]: Saving players",
-    "[18:11:54] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld",
-    "[18:11:54] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether",
-    "[18:11:54] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end",
-    "[18:11:54] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/govnoshevanie2:nexus/x/world",
-    "[18:11:54] [Server thread/INFO]: Successfully drained database queue"
-  ],
-  "full_offline_build": "PASS including generationRulesTest",
-  "local_validation": [
-    "validation/content-edge-legacy-books.json",
-    "validation/content-edge-armor.json",
-    "validation/passive-artifact-client-sodium.json"
-  ],
-  "remote_gameplay_verification": false,
-  "scope": "Restore old enchantment tooltips including villager books; native held totems take priority over advanced armor charges.",
-  "working_tree_resource_overrides": [
-    "assets/govnoshevanie2/lang/ru_ru.json",
-    "data/govnoshevanie2/recipe/hopper_enhancer.json"
-  ],
-  "startup_ready": "[18:14:26] [Server thread/INFO]: Done (0.890s)! For help, type \"help\"",
-  "startup_errors": [],
-  "resource_pack": {
-    "bytes": 11449915,
-    "sha1": "0cdd0afe254ea3762176e1d60ebff8b2f129d70d",
-    "http_status": 200,
-    "download_hash_matches": true,
-    "shader_files_match_jar": 50,
-    "portal_cache_matches_jar": true,
-    "translations_match_jar": true,
-    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+0cdd0afe254ea3762176e1d60ebff8b2f129d70d.zip"
+  "deployed_at": "2026-12-22T17:43:42.483381+00:00",
+  "source_commit": "2cb4f9f2d5bd0e5f3505a84ae7c195745c3ae604",
+  "tested_mod_sha256": "e14bf7dbf43e2bc0442726f4af11c3bdd4e80fa7f11531b81e309e309bdcaf44",
+  "remote_hashes": {
+    "govnoshevanie2-0.1.0.jar": "e14bf7dbf43e2bc0442726f4af11c3bdd4e80fa7f11531b81e309e309bdcaf44"
   },
+  "previous_remote_hashes": {
+    "govnoshevanie2-0.1.0.jar": "d618e51e523e83fcc0f89c052760c862d09d6c6324986aa524c54d3bba91f058"
+  },
+  "backup": "backups/govnoshevanie2-mod/previous.jar",
+  "clean_shutdown_before_upload": true,
+  "shutdown_method": "native save-all flush, then stop; remote-deploy enforced completed world and Ledger saves before replacement",
+  "forced_stop": false,
+  "startup_done": true,
+  "startup_errors": [],
+  "resource_pack_generated": true,
+  "resource_pack_bytes": 11451107,
+  "deployed_resource_pack_translation_checks": "new trigger and effect wrappers verified in the remotely generated ZIP; obsolete use instruction absent",
   "minecraft_status": {
-    "version": "26.3",
-    "protocol": 777,
+    "status": "PASS",
+    "version": {
+      "name": "26.3",
+      "protocol": 777
+    },
     "online": 0,
-    "max": 20
-  }
+    "max_players": 20
+  },
+  "local_validation": "validation/relic-design-creaking-spawners.json",
+  "startup_log_evidence": [
+    "[20:42:23] [main/WARN]: Error loading class: ca/spottedleaf/starlight/common/integration/v0/ChunkSystemHooks (java.lang.ClassNotFoundException: ca/spottedleaf/starlight/common/integration/v0/ChunkSystemHooks)",
+    "[20:42:23] [main/WARN]: Error loading class: ca/spottedleaf/starlight/common/thread/SchedulingUtil (java.lang.ClassNotFoundException: ca/spottedleaf/starlight/common/thread/SchedulingUtil)",
+    "[20:42:38] [Server thread/INFO]: Starting minecraft server version 26.3",
+    "[20:42:40] [Server thread/INFO]: Done (1.260s)! For help, type \"help\"",
+    "[20:42:40] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld",
+    "[20:42:40] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether",
+    "[20:42:40] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end",
+    "[20:42:49] [IO-Worker-1/INFO]: System chat: [Polymer] Starting resource pack generation...",
+    "[20:42:51] [Server thread/INFO]: System chat: [Polymer] Resource pack created successfully! You can find it in game folder as polymer/resource_pack.zip"
+  ]
 }
