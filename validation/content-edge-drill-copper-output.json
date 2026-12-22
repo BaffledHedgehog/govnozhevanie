@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Actual MechanismMiner.work cycle: native stone break, copper output and empty nearby barrel",
+    "All 8 native copper chest variants accept output, including oxidized and waxed",
+    "Chest, trapped chest, barrel, hopper, furnace and shulker rejected without consuming offered items",
+    "Nearest-first partial distribution conserves3+7 items; full or absent copper chest drops exactly one native cobblestone and never fills barrel",
+    "Cached copper-to-barrel replacement rejects new items; distant unloaded endpoint remains unloaded",
+    "Native double copper chest routes40 items into free connected half",
+    "Living-drill face output: barrel rejected, copper accepts9, full copper drops9; no lost or duplicated items",
+    "Other machines and saw retain ordinary-container output"
+  ],
+  "error": "",
+  "tested_mod_sha256": "19948408250eb0776d9c5b75d4b628df7d4f6a38f17009da351668ec08552539",
+  "world_and_ledger_saved": true
+}

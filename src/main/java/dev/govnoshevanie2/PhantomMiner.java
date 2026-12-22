@@ -93,7 +93,7 @@ final class PhantomMiner {
                                  List<MechanismMiner.Port> containers) {
         Vec3 output = new Vec3(core.getX() + .5, core.getY() - .25, core.getZ() + .5);
         try (MiningDrops.Scope ignored = MiningDrops.openExternal(sample.level(), output, drop -> {
-            MechanismMiner.insertIntoNearest(level, containers, drop, target);
+            MechanismMiner.insertIntoNearest(level, containers, drop, target, true);
             if (!drop.isEmpty()) {
                 var entity = new ItemEntity(level, output.x, output.y, output.z, drop.copy());
                 entity.setDefaultPickUpDelay();

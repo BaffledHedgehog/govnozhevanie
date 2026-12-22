@@ -283,13 +283,16 @@ public final class Content {
     public static final java.util.Map<String, Item> VOLTMETERS = Voltmeters.registerItems();
     public static final Item MINER_CORE_ITEM = blockItem("miner_core", MINER_CORE,
             "block.govnoshevanie2.miner_core.description", "block.govnoshevanie2.miner_core.description.2",
-            "block.govnoshevanie2.miner_core.description.3", "block.govnoshevanie2.miner_core.description.4");
+            "block.govnoshevanie2.miner_core.description.3", "block.govnoshevanie2.miner_core.description.4",
+            "block.govnoshevanie2.miner_core.description.5");
     public static final Item PHANTOM_MINER_CORE_ITEM = blockItem("phantom_miner_core", PHANTOM_MINER_CORE,
             "block.govnoshevanie2.phantom_miner_core.description", "block.govnoshevanie2.phantom_miner_core.description.2",
-            "block.govnoshevanie2.phantom_miner_core.description.3", "block.govnoshevanie2.phantom_miner_core.description.4");
+            "block.govnoshevanie2.phantom_miner_core.description.3", "block.govnoshevanie2.phantom_miner_core.description.4",
+            "block.govnoshevanie2.phantom_miner_core.description.5");
     public static final Block LIVING_DRILL = block("living_drill", LivingDrillBlock::new);
     public static final Item LIVING_DRILL_ITEM = blockItem("living_drill", LIVING_DRILL,
-            "block.govnoshevanie2.living_drill.description");
+            "block.govnoshevanie2.living_drill.description", "block.govnoshevanie2.living_drill.description.2",
+            "block.govnoshevanie2.living_drill.description.3");
     public static final BlockEntityType<LivingDrillBlockEntity> LIVING_DRILL_ENTITY = blockEntity("living_drill",
             new BlockEntityType<>(LivingDrillBlockEntity::new, Set.of(LIVING_DRILL)));
     public static final SoundEvent PHASE_APPEAR = sound("entity.phaseleon_zombie.appear");

@@ -194,10 +194,20 @@ public final class MachineInventory {
         return loadedContainerPosition(level, pos) ? HopperBlockEntity.getContainerAt(level, pos) : null;
     }
 
+    /** Recheck the live block before insertion, including cached ports whose block was replaced. */
+    static Container copperChestAt(ServerLevel level,BlockPos pos) {
+        return level.hasChunkAt(pos)&&level.getBlockState(pos).is(net.minecraft.tags.BlockTags.COPPER_CHESTS)
+                ?containerAt(level,pos):null;
+    }
+
     /** Insert machine output into a loaded container in front, dropping any remainder at that face. */
     static void outputFromFace(ServerLevel level, BlockPos pos, Direction face, ItemStack stack) {
+        outputFromFace(level,pos,face,stack,false);
+    }
+
+    static void outputFromFace(ServerLevel level, BlockPos pos, Direction face, ItemStack stack, boolean copperChestsOnly) {
         if (stack.isEmpty()) return;
-        Container destination=containerAt(level,pos.relative(face));
+        Container destination=copperChestsOnly?copperChestAt(level,pos.relative(face)):containerAt(level,pos.relative(face));
         if(destination!=null&&destination!=level.getBlockEntity(pos))
             insert(destination,stack,face.getOpposite());
         if(!stack.isEmpty())Block.popResourceFromFace(level,pos,face,stack);

@@ -103,7 +103,7 @@ public final class MechanismMiner {
                 // A denied native break must not trap the cursor at full damage forever.
                 harvestOne(level, target, blockState, level.getBlockEntity(target), state,
                         new Vec3(core.getX() + .5, core.getY() - .25, core.getZ() + .5),
-                        orderedContainers, progress.tool);
+                        orderedContainers, progress.tool, true);
                 state.advance(totalPositions, gameTick);
             }
             return true;
@@ -113,10 +113,15 @@ public final class MechanismMiner {
 
     static boolean harvestOne(ServerLevel level, BlockPos pos, BlockState state, BlockEntity blockEntity,
                                       State machine, Vec3 output, List<Port> containers, ItemStack tool) {
+        return harvestOne(level,pos,state,blockEntity,machine,output,containers,tool,false);
+    }
+
+    static boolean harvestOne(ServerLevel level, BlockPos pos, BlockState state, BlockEntity blockEntity,
+                                      State machine, Vec3 output, List<Port> containers, ItemStack tool, boolean copperChestsOnly) {
         ItemStack miningTool = tool.copy();
         miningTool.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
         try (MiningDrops.Scope ignored = MiningDrops.open(level, output,
-                stack -> insertIntoNearest(level, containers, stack, pos))) {
+                stack -> insertIntoNearest(level, containers, stack, pos, copperChestsOnly))) {
             if (machine.ownerId != null && machine.ownerName != null) {
                 GameProfile profile = new GameProfile(machine.ownerId, machine.ownerName);
                 ServerPlayer miner = FakePlayer.get(level, profile);
@@ -144,10 +149,15 @@ public final class MechanismMiner {
     }
 
     static boolean insertIntoNearest(ServerLevel level, List<Port> ports, ItemStack stack, BlockPos breaking) {
+        return insertIntoNearest(level,ports,stack,breaking,false);
+    }
+
+    static boolean insertIntoNearest(ServerLevel level, List<Port> ports, ItemStack stack, BlockPos breaking, boolean copperChestsOnly) {
         for (Port port : ports) {
             if (port.pos().equals(breaking)) continue;
             if (!level.hasChunkAt(port.pos())) continue;
-            Container container = MachineInventory.containerAt(level, port.pos());
+            Container container = copperChestsOnly ? MachineInventory.copperChestAt(level, port.pos())
+                    : MachineInventory.containerAt(level, port.pos());
             if (container == null) continue;
             Direction face = port.faceFromContainerToCopper();
             MachineInventory.insert(container, stack, face);

@@ -27,6 +27,7 @@
     "scan position above the core is incorrect",
     "generated stone has no native mining drops",
     "native stone loot unexpectedly includes diamond blocks",
+    "phantom output fixture must not overwrite an inventory",
     "could not install source-world decoy block",
     "phantom mining changed the real diamond-block decoy",
     "phantom mining changed the generated terrain sample",
@@ -34,6 +35,7 @@
     "phantom miner advanced beyond the selected target",
     "native generated-block loot mismatch: expected {minecraft:cobblestone=1}, got {minecraft:cobblestone=1}",
     "source decoy diamond block was mined",
+    "phantom drill spills conserved native loot instead of inserting into ordinary barrel when copper chest is full",
     "state codec lost cursor after a mined block",
     "state codec lost mining progress",
     "second untouched-terrain cycle produced different loot",
@@ -47,6 +49,6 @@
   ],
   "mining_cycles": 2,
   "error": "",
-  "tested_mod_sha256": "3826d4afb169b44fde939d78e68a96d73142e36a5f4abc44a6976f086814f895",
+  "tested_mod_sha256": "19948408250eb0776d9c5b75d4b628df7d4f6a38f17009da351668ec08552539",
   "world_and_ledger_saved": true
 }

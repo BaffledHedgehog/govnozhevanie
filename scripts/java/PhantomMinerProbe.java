@@ -54,6 +54,9 @@ public final class PhantomMinerProbe implements ModInitializer {
     private ServerLevel noiseSource;
     private final BlockPos noisePos = new BlockPos(4096,64,-4096);
     private net.minecraft.world.level.chunk.LevelChunk originalNoiseChunk;
+    private final Map<BlockPos,BlockState> outputFixtures=new java.util.LinkedHashMap<>();
+    private List<MechanismMiner.Port> outputPorts=List.of();
+    private BlockPos outputBarrel;
 
     @Override public void onInitialize() {
         ServerTickEvents.END_SERVER_TICK.register(this::tick);
@@ -154,6 +157,18 @@ public final class PhantomMinerProbe implements ModInitializer {
         require(!expectedLoot.isEmpty(), "generated stone has no native mining drops");
         require(!expectedLoot.containsKey(Blocks.DIAMOND_BLOCK.asItem()), "native stone loot unexpectedly includes diamond blocks");
 
+        outputBarrel=new BlockPos(samplePos.getX()-6,source.getMaxY()-4,samplePos.getZ()-6);
+        var fullChest=outputBarrel.east(3);
+        for(var pos:List.of(outputBarrel,fullChest)){
+            require(source.getBlockEntity(pos)==null,"phantom output fixture must not overwrite an inventory");
+            outputFixtures.put(pos,source.getBlockState(pos));
+        }
+        source.setBlock(outputBarrel,Blocks.BARREL.defaultBlockState(),2);
+        source.setBlock(fullChest,Blocks.COPPER_CHEST.weathering().unaffected().defaultBlockState(),2);
+        var inventory=(net.minecraft.world.Container)source.getBlockEntity(fullChest);
+        for(int slot=0;slot<inventory.getContainerSize();slot++)inventory.setItem(slot,new ItemStack(net.minecraft.world.item.Items.COBBLESTONE,64));
+        outputPorts=List.of(new MechanismMiner.Port(outputBarrel,net.minecraft.core.Direction.NORTH),new MechanismMiner.Port(fullChest,net.minecraft.core.Direction.NORTH));
+
         source.setBlock(target, Blocks.DIAMOND_BLOCK.defaultBlockState(), 3);
         sourceMutated = true;
         require(sourceChunk.getBlockState(target).is(Blocks.DIAMOND_BLOCK), "could not install source-world decoy block");
@@ -162,7 +177,7 @@ public final class PhantomMinerProbe implements ModInitializer {
     }
 
     private void mineTick(MinecraftServer server) {
-        boolean worked = PhantomMiner.work(source, core, state, List.of());
+        boolean worked = PhantomMiner.work(source, core, state, outputPorts);
         require(sourceChunk.getBlockState(target).is(Blocks.DIAMOND_BLOCK),
                 "phantom mining changed the real diamond-block decoy");
         require(sample.chunk().getBlockState(target) == sample.state(),
@@ -177,6 +192,7 @@ public final class PhantomMinerProbe implements ModInitializer {
         var experience = outputExperience();
         require(loot.equals(expectedLoot), "native generated-block loot mismatch: expected " + expectedLoot + ", got " + loot);
         require(!loot.containsKey(Blocks.DIAMOND_BLOCK.asItem()), "source decoy diamond block was mined");
+        require(((net.minecraft.world.Container)source.getBlockEntity(outputBarrel)).isEmpty(),"phantom drill spills conserved native loot instead of inserting into ordinary barrel when copper chest is full");
 
         if (cycle == 1) {
             firstCycleLoot = loot;
@@ -304,6 +320,10 @@ public final class PhantomMinerProbe implements ModInitializer {
                 require(sourceChunk.getBlockState(target) == original, "failed to restore source-world block");
             }
             if (state != null) state.stopLaser();
+            outputFixtures.forEach((pos,previous)->{
+                if(source.getBlockEntity(pos) instanceof net.minecraft.world.Container inventory)inventory.clearContent();
+                source.setBlock(pos,previous,2);
+            });
             if (source != null && forceCaptured && !wasForced) source.setChunkForced(forcedX, forcedZ, false);
         } catch (Throwable cleanup) {
             failure = cleanup.toString(); cleanup.printStackTrace();
