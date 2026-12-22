@@ -83,28 +83,32 @@ public final class NexusEntitySpawning {
     }
     /** Discard descendants before the vehicle: native discard detaches its riding relationships. */
     public static void discardGraph(Entity root) {
+        NexusCreakings.rollback(root);
         for(var child:List.copyOf(root.getPassengers()))discardGraph(child);
         root.discard();
     }
     /** One shared final gate for ecology, native spawners and ability-created passenger trees. */
     public static boolean prepareManaged(ServerLevel level,Entity root,Identifier id) {
         if(!clear(level,root)||!NexusEcology.canSpawnGraph(level,root,id)){discardGraph(root);return false;}
+        if(!NexusCreakings.bindGraph(level,root)){discardGraph(root);return false;}
         NexusEcology.markGraph(level,root,id);return true;
     }
     public static boolean addManaged(ServerLevel level,Entity root,Identifier id) {
         if(!prepareManaged(level,root,id))return false;
-        if(level.tryAddFreshEntityWithPassengers(root))return true;
+        if(level.tryAddFreshEntityWithPassengers(root)){NexusCreakings.commit(root);return true;}
         discardGraph(root);return false;
     }
+    public static void commitGraph(Entity root){NexusCreakings.commit(root);}
     /** Explicit artifact requests are scheduled by their caller, outside natural-population caps. */
     public static boolean addExplicit(ServerLevel level,Entity root,Identifier id) {
         if(!clear(level,root)){discardGraph(root);return false;}
+        if(!NexusCreakings.bindGraph(level,root)){discardGraph(root);return false;}
         for(var member:graph(root)) {
             for(String tag:List.copyOf(member.entityTags()))
                 if(tag.startsWith("gv2_nexus_entity_")||tag.startsWith("gv2_nexus_expiry_"))member.removeTag(tag);
             member.addTag("gv2_nexus_artifact_spawn");
         }
-        if(level.tryAddFreshEntityWithPassengers(root))return true;
+        if(level.tryAddFreshEntityWithPassengers(root)){NexusCreakings.commit(root);return true;}
         discardGraph(root);return false;
     }
     private static boolean flies(Mob mob,Identifier id) {
@@ -140,8 +144,23 @@ public final class NexusEntitySpawning {
         var ids=catalog(level);
         if(ids.isEmpty())return;
         var random=new SplittableRandom(profile.seed()^BlockPos.containing(at).asLong());
-        var id=ids.get(random.nextInt(ids.size()));
+        int first=random.nextInt(ids.size());
+        var id=ids.get(first);
+        // A managed spawner cart already occupies the world's only cart slot.
+        // Selecting another cart for its own contents produces a permanently
+        // blocked spawner, rather than a useful nested generation.
+        if(((NexusSpawnerAccess)spawner).gv2$isMinecart()&&id.getPath().equals("spawner_minecart")){
+            id=ids.get((first+1+random.nextInt(ids.size()-1))%ids.size());
+        }
         ((dev.govnoshevanie2.NexusSpawnerAccess)spawner).gv2$configure(level,BlockPos.containing(at),id,profile.seed());
+    }
+    /** Native NBT also supplies a complete nested cart to the parent spawner's preview. */
+    public static CompoundTag spawnerMinecartData(ServerLevel level,BlockPos pos,long seed){
+        var spawner=new BaseSpawner(){public void broadcastEvent(net.minecraft.world.level.Level world,BlockPos at,int event){}};
+        ((NexusSpawnerAccess)spawner).gv2$setMinecart();
+        configureSpawner(level,spawner,profile(level,seed),Vec3.atCenterOf(pos));
+        var output=net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING,level.registryAccess());
+        spawner.save(output);return output.buildResult();
     }
     /** Repair existing portal-room spawners from loaded structure data, without loading a start chunk. */
     public static void protectStrongholdSpawner(ServerLevel level,BlockPos pos,NexusProfile profile,NexusSpawnerAccess spawner) {

@@ -24,6 +24,7 @@ import java.util.Optional;
 public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
     @Unique private Entity gv2$pendingGraph;
     @Unique private boolean gv2$vanillaSilverfish;
+    @Unique private boolean gv2$minecart;
     @Shadow private SpawnData nextSpawnData;
     @Shadow private WeightedList<SpawnData> spawnPotentials;
     @Shadow private Entity displayEntity;
@@ -33,12 +34,15 @@ public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
         if(gv2$vanillaSilverfish||!NexusProfile.isNexus(level.dimension()))return;
         var nativeType=NexusEntitySpawning.type(level,type);if(nativeType==null)return;
         var entity=new CompoundTag();entity.putString("id",BuiltInRegistries.ENTITY_TYPE.getKey(nativeType).toString());
+        if(nativeType==EntityTypes.SPAWNER_MINECART)entity.merge(NexusEntitySpawning.spawnerMinecartData(level,pos,seed));
         entity.putString(NexusEntitySpawning.SPAWNER_TYPE,type.toString());entity.putLong(NexusEntitySpawning.SPAWNER_SEED,seed);
         var light=new InclusiveRange<Integer>(0,15);
         var data=new SpawnData(entity,Optional.of(new SpawnData.CustomSpawnRules(light,light)),Optional.empty());
         spawnPotentials=WeightedList.of(data);setNextSpawnData(level,pos,data);displayEntity=null;spawnCount=2;
     }
     @Override public boolean gv2$isVanillaSilverfish(){return gv2$vanillaSilverfish;}
+    @Override public void gv2$setMinecart(){gv2$minecart=true;}
+    @Override public boolean gv2$isMinecart(){return gv2$minecart;}
     @Override public void gv2$preserveSilverfish(Level level,BlockPos pos){
         if(gv2$vanillaSilverfish)return;
         gv2$vanillaSilverfish=true;
@@ -66,9 +70,16 @@ public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
     private void gv2$nexusPool(ServerLevel level,BlockPos pos,CallbackInfo ci){
         if(!NexusProfile.isNexus(level.dimension()))return;
         var profile=NexusWorlds.profile(level);
-        if(profile!=null&&!gv2$vanillaSilverfish)NexusEntitySpawning.protectStrongholdSpawner(level,pos,profile,(NexusSpawnerAccess)this);
+        if(profile!=null&&!gv2$minecart&&!gv2$vanillaSilverfish)NexusEntitySpawning.protectStrongholdSpawner(level,pos,profile,(NexusSpawnerAccess)this);
         if(gv2$vanillaSilverfish)return;
-        if(profile!=null&&!gv2$configured()){
+        if(profile!=null&&gv2$configured()){
+            var data=nextSpawnData.getEntityToSpawn();
+            if(data.getStringOr(NexusEntitySpawning.SPAWNER_TYPE,"").equals("minecraft:spawner_minecart")&&!data.contains("SpawnData"))
+                gv2$configure(level,pos,Identifier.withDefaultNamespace("spawner_minecart"),data.getLongOr(NexusEntitySpawning.SPAWNER_SEED,profile.seed()));
+        }
+        boolean blockedSelf=gv2$minecart&&gv2$configured()&&nextSpawnData.getEntityToSpawn()
+                .getStringOr(NexusEntitySpawning.SPAWNER_TYPE,"").equals("minecraft:spawner_minecart");
+        if(profile!=null&&(!gv2$configured()||blockedSelf)){
             NexusEntitySpawning.configureSpawner(level,(BaseSpawner)(Object)this,profile,Vec3.atCenterOf(pos));
             var block=level.getBlockEntity(pos);if(block!=null)block.setChanged();
         }
@@ -100,7 +111,7 @@ public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
         if(id==null){NexusEntitySpawning.discardGraph(entity);return false;}
         // Recheck the whole pending graph at the actual native add point.
         if(!NexusEntitySpawning.prepareManaged(level,entity,id))return false;
-        if(original.call(level,entity))return true;
+        if(original.call(level,entity)){NexusEntitySpawning.commitGraph(entity);return true;}
         NexusEntitySpawning.discardGraph(entity);return false;
     }
 }

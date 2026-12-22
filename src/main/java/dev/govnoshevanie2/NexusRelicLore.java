@@ -13,8 +13,60 @@ import static dev.govnoshevanie2.NexusAbility.*;
 /** Player-facing facts derived from the exact saved program, without changing its execution. */
 final class NexusRelicLore {
     static final String PREFIX = "item.govnoshevanie2.relic_lore.";
+    static final int TRIGGER_COLOR=0xFFFF3A;
     private NexusRelicLore() {}
     static Component row(String key, Object... args) { return Content.description(PREFIX + key, args); }
+    static Component heading(Component text){return row("heading",tint(text,TRIGGER_COLOR)).copy().withColor(TRIGGER_COLOR);}
+    static Component detail(Component text){return row("detail",tint(text,0xAAAAAA)).copy().withStyle(net.minecraft.ChatFormatting.GRAY);}
+    static Component effect(Component text){return row("effect",tint(text,0x55FF55)).copy().withStyle(net.minecraft.ChatFormatting.GREEN);}
+    static Component gold(Component text){return tint(text,0xFFAA00);}
+    private static Component tint(Component text,int color){
+        net.minecraft.network.chat.MutableComponent result;
+        if(text.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr){
+            var args=tr.getArgs().clone();
+            for(int i=0;i<args.length;i++)if(args[i] instanceof Component child)args[i]=tint(child,color);
+            result=Component.translatableWithFallback(tr.getKey(),tr.getFallback(),args);
+        }else result=text.plainCopy();
+        result.setStyle(text.getStyle().withColor(color).withItalic(false));
+        for(var child:text.getSiblings())result.append(tint(child,color));
+        return result;
+    }
+    static String key(Component text){
+        if(!(text.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr))return "";
+        if(java.util.Set.of(PREFIX+"heading",PREFIX+"detail",PREFIX+"effect").contains(tr.getKey())
+                &&tr.getArgs().length>0&&tr.getArgs()[0] instanceof Component child)return key(child);
+        return tr.getKey();
+    }
+    private static boolean actionDetail(Component line){
+        String key=key(line).replace(PREFIX,"");
+        return java.util.Set.of("duration","attribute.rule","attribute.refresh","projectile_motion",
+                "active.friendly","active.hostile","active.bolt","active.cone","active.nova","active.chain",
+                "active.rune","active.rune_arm","active.repeat").contains(key);
+    }
+    static List<Component> actionRows(List<Component> raw){
+        var result=new ArrayList<Component>();
+        for(var line:raw)if(!actionDetail(line))result.add(effect(line));
+        for(var line:raw)if(actionDetail(line))result.add(detail(line));
+        return result;
+    }
+    static List<Component> enchantmentRows(List<Component> raw){
+        return enchantmentRows(raw,true);
+    }
+    static List<Component> enchantmentRows(List<Component> raw,boolean passive){
+        var result=new ArrayList<Component>();var details=new ArrayList<Component>();
+        boolean event=raw.stream().anyMatch(line->key(line).equals(NexusEnchantmentLore.PREFIX+"event"));
+        if(passive&&!event&&!raw.isEmpty())result.add(heading(row("enchantment_passive")));
+        boolean seen=false;
+        for(var line:raw){
+            String key=key(line);
+            if(key.equals(NexusEnchantmentLore.PREFIX+"event")){
+                if(seen){result.addAll(details);details.clear();}
+                seen=true;result.add(heading(line));
+            }else if(actionDetail(line)||java.util.Set.of("chance","period","program.chance","slot","target","target.same","owner","terrain","vector","unsupported","program_unavailable","stored","unsupported_carrier").contains(key.replace(NexusEnchantmentLore.PREFIX,"")))details.add(detail(line));
+            else result.add(effect(line));
+        }
+        result.addAll(details);return result;
+    }
     static String n(double value) {
         if(!Double.isFinite(value))return value>0?"∞":value<0?"−∞":"?";
         if (value == 0) return "0";
@@ -27,43 +79,50 @@ final class NexusRelicLore {
     static List<Component> describe(ItemStack stack, NexusAbility ability) {
         var rows = new ArrayList<Component>();
         var c = ability.conditions(); String event = ability.trigger();
-        if(event.equals("respawn")){rows.add(row("respawn_snapshot"));return rows;}
+        if(event.equals("respawn")){rows.add(detail(row("respawn_snapshot")));return rows;}
         String scope = event.equals("smelt") ? "furnace" : event.equals("tick_inventory") ? "inventory"
                 : event.equals("tick_held") ? "held" : NexusContextualAbilities.workstation(event)?"operation"
                 : event.equals("unequip")?"unequip":NexusRelicPolicy.armor(stack)?"equipped":NexusAbilityTriggers.carrierEvent(event) ? "used" : "equipped";
-        if(!java.util.Set.of("tick_inventory","tick_held","tick_equipped").contains(event))rows.add(row("scope." + scope));
-        rows.add(event.equals("smelt")?row("smelting"):row(event.startsWith("tick")?"trigger.periodic":"trigger", label("event",event)));
-        if(!event.equals("smelt")) {
-            if(c.chance()<1)rows.add(row(ability.cooldownTicks()>0?"roll":"chance",n(c.chance()*100),n(ability.cooldownTicks()/20.0)));
-            else if(ability.cooldownTicks()>0)rows.add(row("cooldown",n(ability.cooldownTicks()/20.0)));
-        }
-        if(c.flag()!=Flag.ANY) rows.add(row("condition",label("flag",c.flag().name().toLowerCase(Locale.ROOT))));
-        if(c.minHealth()>0 || c.maxHealth()<1) rows.add(row("health",n(c.minHealth()*100),n(c.maxHealth()*100)));
-        if(c.minAmount()>0) rows.add(row(event.startsWith("hurt")||event.startsWith("hit_entity")?"minimum_damage":"minimum_amount",n(c.minAmount())));
+        rows.add(heading(event.equals("smelt")?row("smelting"):row(event.startsWith("tick")?"trigger.periodic":"trigger",triggerLabel(event))));
         boolean shared=ability.effects().size()>1&&ability.effects().stream().allMatch(effect->effect.target().equals(ability.effects().getFirst().target())
                 &&effect.position().equals(ability.effects().getFirst().position())&&!NexusStructureAbilities.structure(effect.action().kind())&&!NexusRelicPolicy.smelting(effect.action().kind()));
-        if(shared)context(rows,ability.effects().stream().filter(effect->usesPosition(effect.action().kind())).findFirst().orElse(ability.effects().getFirst()),event);
-        int index=0;
         for(var effect:ability.effects()) {
-            if(ability.effects().size()>1) rows.add(row("effect_number",++index));
+            rows.addAll(actionRows(action(effect.action())));
             if(NexusStructureAbilities.structure(effect.action().kind())
                     || NexusRelicPolicy.smelting(effect.action().kind())) {
-                rows.addAll(action(effect.action()));
                 continue;
             }
-            if(!shared)context(rows,effect,event);
-            rows.addAll(action(effect.action()));
+            if(!shared){var context=new ArrayList<Component>();context(context,effect,event);context.forEach(line->rows.add(detail(line)));}
         }
+        if(shared){var context=new ArrayList<Component>();context(context,ability.effects().stream().filter(effect->usesPosition(effect.action().kind())).findFirst().orElse(ability.effects().getFirst()),event);context.forEach(line->rows.add(detail(line)));}
+        if(!event.equals("smelt")) {
+            if(c.chance()<1)rows.add(detail(row("chance",n(c.chance()*100))));
+            if(ability.cooldownTicks()>0)rows.add(detail(row("cooldown",n(ability.cooldownTicks()/20.0))));
+        }
+        if(c.flag()!=Flag.ANY)rows.add(detail(row("condition",label("flag",c.flag().name().toLowerCase(Locale.ROOT)))));
+        if(c.minHealth()>0 || c.maxHealth()<1)rows.add(detail(c.minHealth()<=0?row("health.maximum",n(c.maxHealth()*100)):
+                c.maxHealth()>=1?row("health.minimum",n(c.minHealth()*100)):row("health",n(c.minHealth()*100),n(c.maxHealth()*100))));
+        if(c.minAmount()>0&&(event.startsWith("hurt")||event.startsWith("hit_entity")))rows.add(detail(row("minimum_damage",n(c.minAmount()))));
+        else if(c.minAmount()>1)rows.add(detail(row("unreachable_amount",n(c.minAmount()))));
+        if(!scope.equals("used")&&!scope.equals("unequip")&&!java.util.Set.of("tick_inventory","tick_held","tick_equipped").contains(event))rows.add(detail(row("scope."+scope)));
         var rules=new java.util.HashSet<String>();
-        rows.removeIf(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr
-                &&java.util.Set.of(PREFIX+"attribute.rule",PREFIX+"attribute.refresh").contains(tr.getKey())&&!rules.add(tr.getKey()));
+        rows.removeIf(line->java.util.Set.of(PREFIX+"attribute.rule",PREFIX+"attribute.refresh").contains(key(line))&&!rules.add(key(line)));
         return rows;
+    }
+
+    private static Component triggerLabel(String event){
+        for(var state:List.of("sneaking","sprinting"))if(event.endsWith("_"+state))
+            return row("event."+state,triggerLabel(event.substring(0,event.length()-state.length()-1)));
+        if(java.util.Set.of("use_air","use_block","use_entity","attack_entity","mine_start","block_break","drop","pickup","consume","eat","drink","item_break","durability_loss","block_place","equip","unequip").contains(event))
+            return row("event."+event);
+        return label("event",event);
     }
 
     private static void context(List<Component> rows,Effect effect,String event) {
         var target=effect.target();var p=effect.position();
         boolean search=java.util.Set.of(Target.NEAREST,Target.ALL,Target.FARTHEST,Target.RANDOM).contains(target.mode());
         boolean localSearch=search&&(p.mode()==Position.SELF_FEET||p.mode()==Position.SELF_EYE)&&p.x()==0&&p.y()==0&&p.z()==0;
+        boolean fallbackOnly=false;
         if(target.mode()==Target.SELF)rows.add(row("target.self"));
         else if(java.util.Set.of(Target.OWNER,Target.VEHICLE,Target.PASSENGERS).contains(target.mode()))rows.add(row("target.fixed",label("target",target.mode().name().toLowerCase(Locale.ROOT))));
         else if(search)rows.add(row(localSearch?"target.range.self":"target.range",label("target",target.mode().name().toLowerCase(Locale.ROOT)),
@@ -71,17 +130,21 @@ final class NexusRelicLore {
         else if(target.mode()!=Target.BLOCK&&target.mode()!=Target.POINT) {
             Component name=label("target",target.mode().name().toLowerCase(Locale.ROOT));
             if(target.mode()==Target.DIRECT) {
-                String direct=event.startsWith("hurt")||event.equals("shield_block")?"attacker":event.startsWith("kill")?"defeated":
-                        event.startsWith("use_entity")?"used_entity":event.startsWith("hit_entity")||event.startsWith("attack_entity")||event.equals("projectile_hit_entity")?"hit_entity":null;
+                String direct=event.startsWith("hurt")||event.equals("shield_block")?"attacker":event.equals("projectile_launch")?"projectile":
+                        event.startsWith("use_entity")?"used_entity":event.startsWith("hit_entity")||event.startsWith("attack_entity")||event.equals("projectile_hit_entity")||event.equals("critical_hit")||event.equals("enchantment_hit")?"hit_entity":null;
                 if(direct!=null)name=Component.translatable(PREFIX+"target."+direct);
+                else fallbackOnly=true;
             }
-            rows.add(row("target",name,label("filter",target.filter().name().toLowerCase(Locale.ROOT))));
-            if(target.mode()==Target.DIRECT)rows.add(row("direct_fallback",n(p.range())));
+            if(fallbackOnly)rows.add(row("target.range",label("target","nearest"),label("filter",target.filter().name().toLowerCase(Locale.ROOT)),n(p.range())));
+            else{
+                rows.add(row("target",name,label("filter",target.filter().name().toLowerCase(Locale.ROOT))));
+                if(target.mode()==Target.DIRECT)rows.add(row("direct_fallback",n(p.range())));
+            }
         }
         boolean destination=usesPosition(effect.action().kind());
         if(!localSearch&&(target.mode()!=Target.SELF||destination)) {
-            if(target.mode()!=Target.DIRECT||p.mode()!=Position.TARGET)
-                rows.add(row("position."+p.mode().name().toLowerCase(Locale.ROOT),n(p.range())));
+            if(target.mode()!=Target.DIRECT||p.mode()!=Position.TARGET||fallbackOnly)
+                rows.add(position(p,event));
             var axes=new ArrayList<Component>();
             if(p.x()!=0)axes.add(row(p.x()>0?"offset.right":"offset.left",n(Math.abs(p.x()))));
             if(p.y()!=0)axes.add(row(p.y()>0?"offset.up":"offset.down",n(Math.abs(p.y()))));
@@ -91,6 +154,29 @@ final class NexusRelicLore {
                 rows.add(row("offset.axes",description));
             }
         }
+    }
+
+    private static Component position(PositionSpec p,String event){
+        if(p.mode()!=Position.HIT_POINT&&p.mode()!=Position.TARGET&&p.mode()!=Position.VECTOR_TO_TARGET)
+            return row("position."+p.mode().name().toLowerCase(Locale.ROOT),n(p.range()));
+        boolean hit=p.mode()==Position.HIT_POINT;
+        String where;
+        if(hit&&event.equals("shield_block"))where="self";
+        else if(event.startsWith("hurt")||event.equals("shield_block"))where="attacker";
+        else if(event.startsWith("kill"))where="defeated";
+        else if(event.startsWith("projectile_hit"))where=hit?"projectile_impact":"projectile_target";
+        else if(event.startsWith("hit_entity")||event.startsWith("attack_entity")||event.equals("critical_hit")||event.equals("enchantment_hit"))where="hit_entity";
+        else if(event.startsWith("use_entity"))where="used_entity";
+        else if(hit&&event.startsWith("use_block"))where="clicked_block";
+        else if(hit&&event.startsWith("mine_start"))where="mined_block";
+        else if(hit&&event.startsWith("block_break"))where="broken_block";
+        else if(hit&&event.equals("block_place"))where="placed_block";
+        else if(hit&&java.util.Set.of("strip","scrape","unwax","till","flatten","ignite","wax","shear").contains(event))where="block";
+        else if(hit&&event.equals("projectile_launch"))where="projectile_launch";
+        else if(hit&&event.startsWith("use_air"))where="use_air";
+        else where="self";
+        var location=row("anchor."+where);
+        return p.mode()==Position.VECTOR_TO_TARGET&&!where.equals("self")?row("position.toward."+where,n(p.range())):location;
     }
 
     private static boolean usesPosition(Kind kind){return kind.block()||switch(kind){

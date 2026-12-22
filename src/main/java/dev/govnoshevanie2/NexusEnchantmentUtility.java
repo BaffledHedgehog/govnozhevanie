@@ -12,6 +12,43 @@ final class NexusEnchantmentUtility {
 
     record Leveled(JsonObject definition,int level) {}
 
+    /** Protective HP stay meaningful at large levels instead of entering the logarithmic rarity budget. */
+    static double defense(List<Leveled> definitions,java.util.function.Function<String,NexusEnchantmentEffect> programs){
+        double result=0;
+        for(var definition:definitions){
+            if(!definition.definition().has("effects"))continue;
+            for(var component:definition.definition().getAsJsonObject("effects").entrySet()){
+                String key=component.getKey().replace("minecraft:","");
+                if(!Set.of("tick","location_changed","post_attack","post_piercing_attack","hit_entity","hit_block","projectile_spawned").contains(key))continue;
+                result=Math.max(result,defenseEffect(component.getValue(),definition.level(),1,20,true,programs,0));
+            }
+        }
+        return finitePositive(result);
+    }
+    private static double defenseEffect(JsonElement value,int level,double probability,double period,boolean owner,
+            java.util.function.Function<String,NexusEnchantmentEffect> programs,int depth){
+        if(value==null||depth>MAX_DEPTH)return 0;
+        if(value.isJsonArray()){double result=0;for(var child:value.getAsJsonArray())result=Math.max(result,defenseEffect(child,level,probability,period,owner,programs,depth+1));return result;}
+        if(!value.isJsonObject())return 0;
+        var object=value.getAsJsonObject();
+        if(object.has("effect")){
+            boolean self=!object.has("affected")||str(object,"affected").equals(str(object,"enchanted"));
+            double chance=probability*chance(object.get("requirements"),level,0);
+            return defenseEffect(object.get("effect"),level,chance,period/Math.max(1e-12,cadence(object.get("requirements"))),owner&&self,programs,depth+1);
+        }
+        String type=str(object,"type").replace("minecraft:","");
+        if(type.equals("all_of"))return defenseEffect(object.get("effects"),level,probability,period,owner,programs,depth+1);
+        if(type.equals("run_function"))return probability<=0?0:NexusRelicAppraisal.programDefense(programs.apply(str(object,"function")),level,1,period/probability);
+        if(!owner||probability<=0||!type.equals("apply_mob_effect")||!object.has("to_apply"))return 0;
+        var choices=object.get("to_apply");int count=choices.isJsonArray()?choices.getAsJsonArray().size():1;
+        boolean absorption=choices.isJsonArray()?java.util.stream.StreamSupport.stream(choices.getAsJsonArray().spliterator(),false)
+                .anyMatch(id->id.getAsString().equals("minecraft:absorption")):choices.getAsString().equals("minecraft:absorption");
+        if(!absorption||count==0)return 0;
+        double amplifier=(loreValue(object.get("min_amplifier"),level)+loreValue(object.get("max_amplifier"),level))/2;
+        double seconds=(loreValue(object.get("min_duration"),level)+loreValue(object.get("max_duration"),level))/2;
+        return NexusRelicAppraisal.absorptionQuality(4*(1+Math.min(Integer.MAX_VALUE,Math.max(0,amplifier))),seconds*20,period*count/probability);
+    }
+
     static double score(JsonObject definition,int level) {
         return definition==null||level<1?0:score(List.of(new Leveled(definition,level)));
     }

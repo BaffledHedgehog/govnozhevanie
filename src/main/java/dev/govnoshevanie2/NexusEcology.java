@@ -74,6 +74,8 @@ public final class NexusEcology {
         int ttl=NexusEntitySpawnRules.lifetime(id.toString(),entity instanceof Mob);
         if(ttl>0)entity.addTag(EXPIRY+(level.getGameTime()+ttl));
     }
+    /** Enroll a native successor created after this class's ENTITY_LOAD listener ran. */
+    static void enroll(ServerLevel level,Entity entity,Identifier id){mark(level,entity,id);loaded(entity,level);}
     public static boolean canSpawn(ServerLevel level,Identifier id,Vec3 at) {
         var state=state(level);
         boolean mob=NexusEntitySpawning.isMob(level,id);

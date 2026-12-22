@@ -56,6 +56,8 @@ final class NexusPortalEntryChecks {
         if(!loading.isDone())return false;loading.join();
         if(phase==0){
             quality();
+            creakings();
+            nestedSpawners();
             for(var level:List.of(source,source.getServer().getLevel(Level.NETHER),source.getServer().getLevel(Level.END),destination))
                 spawner(level,level==source?SOURCE.offset(4,4,0):new BlockPos(8,level.getMaxY()-4,8));
             for(var direction:Direction.Plane.HORIZONTAL)for(int side=-1;side<=1;side++)
@@ -147,6 +149,115 @@ final class NexusPortalEntryChecks {
         require(NexusArtifacts.appraisedQuality(inactive,source.getServer())<quality/2,"unwearable chest-only mining modifier does not inflate appraisal");
         require(NexusItemComponentGenerator.practicalQuality(new ItemStack(Items.DIAMOND_HOE))==0,"ordinary tool stats are not valued as relic bonuses");
         checks.add("native hoe appraisal: +800 all-block mining and 2000000 durability = "+quality+"; +1000 grows, uncapped tool speed component covered, inactive slot excluded, ordinary baseline zero");
+    }
+    private void creakings(){
+        int floor=destination.getMaxY()-10;
+        for(int z=1;z<=15;z++)for(int x=1;x<=15;x++)for(int y=floor;y<destination.getMaxY();y++)
+            set(destination,new BlockPos(x,y,z),y==floor?Blocks.STONE.defaultBlockState():Blocks.AIR.defaultBlockState());
+        var id=net.minecraft.resources.Identifier.withDefaultNamespace("creaking");
+        var at=new net.minecraft.world.phys.Vec3(8.5,floor+1,8.5);
+        var profile=NexusWorlds.profile(destination);
+        var rejected=(net.minecraft.world.entity.monster.creaking.Creaking)NexusEntitySpawning.create(destination,id,at,profile);
+        require(rejected!=null&&!rejected.isHeartBound(),"Creaking factory does not mutate terrain before spawn acceptance");
+        require(NexusEntitySpawning.prepareManaged(destination,rejected,id),"pending Creaking graph accepted");
+        var home=rejected.getHomePos();
+        require(home!=null&&destination.getBlockEntity(home) instanceof net.minecraft.world.level.block.entity.CreakingHeartBlockEntity,"pending Creaking gets a native heart");
+        NexusEntitySpawning.discardGraph(rejected);
+        for(var cell:List.of(home.below(),home,home.above()))require(destination.getBlockState(cell).isAir()&&destination.getBlockEntity(cell)==null,"rejected graph restores heart/log cells exactly");
+        var mob=(net.minecraft.world.entity.monster.creaking.Creaking)NexusEntitySpawning.create(destination,id,at,profile);
+        require(mob!=null&&NexusEntitySpawning.addManaged(destination,mob,id),"actual managed Creaking graph added");
+        try{
+            home=mob.getHomePos();
+            var heart=(net.minecraft.world.level.block.entity.CreakingHeartBlockEntity)destination.getBlockEntity(home);
+            require(mob.isHeartBound()&&heart!=null&&heart.isProtector(mob),"native mob and heart point to each other immediately");
+            require(net.minecraft.world.level.block.CreakingHeartBlock.hasRequiredLogs(destination.getBlockState(home),destination,home),"native heart has its required aligned logs");
+            float health=mob.getHealth();mob.hurtServer(destination,destination.damageSources().generic(),1000000);
+            require(mob.isAlive()&&mob.getHealth()==health,"bound Creaking rejects lethal normal damage");
+            for(int i=0;i<120;i++)net.minecraft.world.level.block.entity.CreakingHeartBlockEntity.serverTick(destination,home,destination.getBlockState(home),heart);
+            require(mob.isAlive()&&!mob.isTearingDown()&&heart.isProtector(mob),"native heart keeps its persistent protector through daytime updates");
+            var nbt=heart.saveWithoutMetadata(destination.registryAccess());
+            require(nbt.read("creaking",net.minecraft.core.UUIDUtil.CODEC).orElseThrow().equals(mob.getUUID()),"native heart save retains protector UUID");
+            destination.setBlock(home,Blocks.AIR.defaultBlockState(),3);
+            require(mob.isTearingDown()||!mob.isAlive()||mob.isRemoved(),"destroying the heart invokes native protector teardown");
+            checks.add("Nexus Creaking: deferred three-block native heart pair, rejected-graph rollback, immediate bidirectional binding, lethal-hit immunity,120 native daytime heart ticks, saved protector UUID and native heart-break teardown");
+        }finally{if(!mob.isRemoved())mob.discard();}
+    }
+    private CompoundTag spawnerData(BaseSpawner spawner){
+        var output=net.minecraft.world.level.storage.TagValueOutput.createWithContext(ProblemReporter.DISCARDING,destination.registryAccess());
+        spawner.save(output);return output.buildResult();
+    }
+    private void ready(BaseSpawner spawner,BlockPos at,net.minecraft.world.phys.Vec3 spawn){
+        var data=spawnerData(spawner);data.putShort("Delay",(short)0);data.putShort("SpawnCount",(short)1);
+        data.getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity").store("Pos",net.minecraft.world.phys.Vec3.CODEC,spawn);
+        spawner.load(destination,at,TagValueInput.create(ProblemReporter.DISCARDING,destination.registryAccess(),data));
+    }
+    private void nestedSpawners(){
+        var profile=NexusWorlds.profile(destination);
+        var at=new BlockPos(4,destination.getMaxY()-8,4);
+        var point=net.minecraft.world.phys.Vec3.atBottomCenterOf(at);
+        var parentPos=at.offset(-2,0,-2);
+        set(destination,parentPos,Blocks.SPAWNER.defaultBlockState());
+        var spectator=ProbeActors.create(destination,new GameProfile(UUID.randomUUID(),"GV2Nested"));
+        spectator.setGameMode(GameType.SURVIVAL);spectator.setPos(point.add(8,0,0));destination.addNewPlayer(spectator);
+        var area=net.minecraft.world.phys.AABB.ofSize(point,24,16,24);
+        var prior=destination.getEntities(null,area).stream().map(Entity::getUUID).collect(java.util.stream.Collectors.toSet());
+        try{
+            var parent=((SpawnerBlockEntity)destination.getBlockEntity(parentPos)).getSpawner();
+            var cartId=net.minecraft.resources.Identifier.withDefaultNamespace("spawner_minecart");
+            ((NexusSpawnerAccess)parent).gv2$configure(destination,parentPos,cartId,profile.seed());
+            var oldPreview=spawnerData(parent);
+            oldPreview.getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity").remove("SpawnData");
+            oldPreview.putShort("Delay",(short)20);
+            parent.load(destination,parentPos,TagValueInput.create(ProblemReporter.DISCARDING,destination.registryAccess(),oldPreview));
+            parent.serverTick(destination,parentPos);
+            var preview=(net.minecraft.world.entity.vehicle.minecart.MinecartSpawner)parent.getOrCreateDisplayEntity(destination,parentPos);
+            require(spawnerData(preview.getSpawner()).getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity").contains(NexusEntitySpawning.SPAWNER_TYPE),"parent preview must also contain a configured spawner, not an empty cart");
+            require(preview.getSpawner().getOrCreateDisplayEntity(destination,parentPos)!=null,"nested cart preview has its own native display entity");
+            ready(parent,parentPos,point);parent.serverTick(destination,parentPos);
+            var carts=destination.getEntities(null,area).stream().filter(e->!prior.contains(e.getUUID())&&e instanceof net.minecraft.world.entity.vehicle.minecart.MinecartSpawner).toList();
+            require(carts.size()==1,"native parent spawner produces one managed spawner minecart, got "+carts.size()+" / "+spawnerData(parent));
+            var cart=(net.minecraft.world.entity.vehicle.minecart.MinecartSpawner)carts.getFirst();
+            var payload=spawnerData(cart.getSpawner());
+            require(payload.getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity").contains(NexusEntitySpawning.SPAWNER_TYPE),"nested spawner cart gets its own generated payload: "+payload);
+            var selected=payload.getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity").getStringOr(NexusEntitySpawning.SPAWNER_TYPE,"");
+            require(!selected.equals("minecraft:spawner_minecart"),"cart does not choose itself while occupying the one-cart cap");
+            ready(parent,parentPos,point.add(0,0,2));parent.serverTick(destination,parentPos);
+            require(destination.getEntities(null,area).stream().filter(e->e instanceof net.minecraft.world.entity.vehicle.minecart.MinecartSpawner&&!prior.contains(e.getUUID())).count()==1,"repeated parent spawn respects cart cap");
+            var saved=net.minecraft.world.level.storage.TagValueOutput.createWithContext(ProblemReporter.DISCARDING,destination.registryAccess());
+            cart.saveWithoutId(saved);NexusEntitySpawning.discardGraph(cart);
+            cart=EntityTypes.SPAWNER_MINECART.create(destination,EntitySpawnReason.LOAD);
+            cart.load(TagValueInput.create(ProblemReporter.DISCARDING,destination.registryAccess(),saved.buildResult()));
+            require(spawnerData(cart.getSpawner()).getCompoundOrEmpty("SpawnData").equals(payload.getCompoundOrEmpty("SpawnData")),"nested cart pool survives native entity save/load");
+            require(NexusEntitySpawning.addManaged(destination,cart,cartId),"restored cart accepted after old instance removal");
+            cart.setNoGravity(true);
+            ready(cart.getSpawner(),cart.blockPosition(),point.add(0,0,4));cart.tick();
+            var selectedType=NexusEntitySpawning.type(destination,net.minecraft.resources.Identifier.parse(selected));
+            require(destination.getEntities(null,area).stream().anyMatch(e->e.getType()==selectedType&&!prior.contains(e.getUUID())),"nested cart native tick produces its originally generated type "+selected+": "+spawnerData(cart.getSpawner()));
+            for(var entity:destination.getEntities(null,area))if(entity!=cart&&!prior.contains(entity.getUUID()))NexusEntitySpawning.discardGraph(entity);
+            // An earlier build could save a cart whose contents were another cart.
+            // Restore that exact shape, then verify tick-time repair and real output.
+            ((NexusSpawnerAccess)cart.getSpawner()).gv2$configure(destination,cart.blockPosition(),cartId,profile.seed());
+            cart.tick();
+            var repaired=spawnerData(cart.getSpawner()).getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity");
+            require(!repaired.getStringOr(NexusEntitySpawning.SPAWNER_TYPE,"").equals(cartId.toString()),"loaded self-spawning cart repaired without lifting the entity cap");
+            ready(cart.getSpawner(),cart.blockPosition(),point.add(0,0,4));cart.tick();
+            require(destination.getEntities(null,area).stream().anyMatch(e->e.getType()==selectedType&&!prior.contains(e.getUUID())),"repaired cart actually spawns, not only repaired NBT");
+            var catalog=NexusEntitySpawning.catalog(destination);BlockPos selfSelecting=null;
+            for(int y=destination.getMaxY()-14;y<destination.getMaxY()-4&&selfSelecting==null;y++)for(int x=1;x<15&&selfSelecting==null;x++)for(int z=1;z<15;z++){
+                var test=new BlockPos(x,y,z);
+                if(catalog.get(new SplittableRandom(profile.seed()^test.asLong()).nextInt(catalog.size())).equals(cartId)){selfSelecting=test;break;}
+            }
+            require(selfSelecting!=null,"fixture includes a seed/position which previously selected a blocked self-cart");
+            var selfCart=EntityTypes.SPAWNER_MINECART.create(destination,EntitySpawnReason.LOAD);
+            try{
+                NexusEntitySpawning.configureSpawner(destination,selfCart.getSpawner(),profile,net.minecraft.world.phys.Vec3.atCenterOf(selfSelecting));
+                require(!spawnerData(selfCart.getSpawner()).getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity").getStringOr(NexusEntitySpawning.SPAWNER_TYPE,"").equals(cartId.toString()),"fresh nested cart excludes the provably blocked self selection");
+            }finally{selfCart.discard();}
+            checks.add("Nested native block spawner -> spawner cart -> "+selected+": populated recursive preview, real cart.tick output after native entity save/load, repaired self-cart with real output, repeated parent respects one-cart ecology cap");
+        }finally{
+            for(var entity:destination.getEntities(null,area))if(!prior.contains(entity.getUUID()))NexusEntitySpawning.discardGraph(entity);
+            destination.removePlayerImmediately(spectator,Entity.RemovalReason.DISCARDED);
+        }
     }
     private void set(ServerLevel level,BlockPos pos,BlockState state){
         var map=originals.computeIfAbsent(level,k->new LinkedHashMap<>());

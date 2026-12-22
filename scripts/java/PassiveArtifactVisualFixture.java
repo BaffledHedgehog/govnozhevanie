@@ -176,7 +176,16 @@ public final class PassiveArtifactVisualFixture implements ModInitializer {
                     var publication=NexusRegistries.begin(server);publication.edit(net.minecraft.core.registries.Registries.ENCHANTMENT);publication.finish();
                     player.getInventory().setItem(10,book);player.inventoryMenu.broadcastFullState();phase("tooltip_legacy_book");stage=17;
                 }}
-                case 17 -> {if(command("tooltip_legacy_book_done")){phase("done");finish("");}}
+                case 17 -> {if(command("tooltip_legacy_book_done")){
+                    var effect=new NexusAbility.Effect(new NexusAbility.PositionSpec(NexusAbility.Position.HIT_POINT,-.3437,0,-.04293,12),
+                            new NexusAbility.TargetSpec(NexusAbility.Target.BLOCK,NexusAbility.Filter.ANY),
+                            new NexusAbility.ActionSpec(NexusAbility.Kind.BREAK_BLOCK,net.minecraft.resources.Identifier.withDefaultNamespace("stone"),new NexusAbility.Parameters(1,1,0,1)));
+                    var relic=new ItemStack(Items.AMETHYST_SHARD);relic.set(Content.NEXUS_ABILITY,new NexusAbility("drop",
+                            new NexusAbility.Conditions(.9917,.1011,1,0,NexusAbility.Flag.ANY),List.of(effect),1));
+                    NexusArtifacts.applyArtifact(relic,new NexusArtifacts.Stats(0,0,0,0,NexusArtifactQuality.utilityFromQuality(7.899)));
+                    player.getInventory().setItem(10,relic);player.inventoryMenu.broadcastFullState();phase("tooltip_relic_redesign");stage=18;
+                }}
+                case 18 -> {if(command("tooltip_relic_redesign_done")){phase("done");finish("");}}
             }
         }catch(Throwable failure){failure.printStackTrace();finish(failure.toString());}
     });}

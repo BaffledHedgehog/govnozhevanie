@@ -11,6 +11,7 @@ import static dev.govnoshevanie2.NexusAbility.*;
 /** Pinned real sample programs from the pre-appraisal report, not rerolled substitutes. */
 final class NexusRelicAppraisalChecks {
     static void run(ServerPlayer actor,List<String> checks) {
+        absorption(actor,checks);
         savedCrossbow(actor,checks);
         temporaryBowPower(actor,checks);
         var rune=Items.TRIDENT.getDefaultInstance();
@@ -60,6 +61,39 @@ final class NexusRelicAppraisalChecks {
         require(Math.abs(NexusArtifactQuality.weight(0,1)-50)<1e-10&&Math.abs(NexusArtifactQuality.weight(1,1)-10)<1e-10
                 &&Math.abs(NexusArtifactQuality.weight(2,1)-2)<1e-10,"appraisal changed rarity weights50/10/2");
         checks.add("practical appraisal: saved rune="+runeQuality+", native Speed339="+speedQuality+"; low-budget calibration preserves chance/conditions and removes extreme power; owner-lightning risk and unbounded-strength counterexamples; original50/10/2 rarity weights retained");
+    }
+    private static void absorption(ServerPlayer actor,List<String> checks){
+        var item=Items.STICK.getDefaultInstance();
+        var effect=new Effect(new PositionSpec(Position.SELF_FEET,0,0,0,0),new TargetSpec(Target.SELF,Filter.PLAYER),
+                new ActionSpec(Kind.MOB_EFFECT,Identifier.withDefaultNamespace("absorption"),new Parameters(3929,720000,0,1)));
+        item.set(Content.NEXUS_ABILITY,new NexusAbility("use_air",Conditions.ALWAYS,List.of(effect),20));
+        double quality=NexusRelicAppraisal.quality(item,0);
+        require(quality>=15720,"ten-hour Absorption3930 cannot appraise as quality11: "+quality);
+        float oldAbsorption=actor.getAbsorptionAmount();
+        try{
+            NexusAbilityEffects.apply(effect.action(),actor,actor,actor.position(),item);
+            require(actor.getEffect(MobEffects.ABSORPTION)!=null&&actor.getEffect(MobEffects.ABSORPTION).getAmplifier()==3929
+                    &&actor.getEffect(MobEffects.ABSORPTION).getDuration()==720000,"native absorption level/duration match the saved program");
+            require(actor.getAbsorptionAmount()>=15720,"native actor really receives15720 protective HP: "+actor.getAbsorptionAmount());
+            var rare=new Conditions(.000001,0,1,0,Flag.ANY);
+            var rareItem=item.copy();rareItem.set(Content.NEXUS_ABILITY,new NexusAbility("use_air",rare,List.of(effect),20));
+            require(NexusRelicAppraisal.quality(rareItem,0)<quality/10,"extremely rare absorption has lower practical coverage");
+            var brief=item.copy();brief.set(Content.NEXUS_ABILITY,new NexusAbility("use_air",Conditions.ALWAYS,List.of(new Effect(effect.position(),effect.target(),
+                    new ActionSpec(Kind.TOTEM,effect.action().registryId(),new Parameters(3929,1,0,1)))),12000));
+            require(NexusRelicAppraisal.quality(brief,0)<quality/100,"one-tick shield with ten-minute cooldown is not valued as permanent");
+            var bigger=item.copy();bigger.set(Content.NEXUS_ABILITY,new NexusAbility("use_air",Conditions.ALWAYS,List.of(new Effect(effect.position(),effect.target(),
+                    new ActionSpec(Kind.TOTEM,effect.action().registryId(),new Parameters(7859,720000,0,1)))),20));
+            require(NexusRelicAppraisal.quality(bigger,0)>=quality*2,"defensive appraisal has no artificial quality cap");
+            var nativeEntry=com.google.gson.JsonParser.parseString("{\"effects\":{\"minecraft:tick\":[{\"effect\":{\"type\":\"minecraft:apply_mob_effect\",\"to_apply\":[\"minecraft:absorption\"],\"min_amplifier\":3929,\"max_amplifier\":3929,\"min_duration\":36000,\"max_duration\":36000}}]}}").getAsJsonObject();
+            var leveled=List.of(new NexusEnchantmentUtility.Leveled(nativeEntry,1));
+            require(NexusEnchantmentUtility.defense(leveled,id->null)>=15720,"native enchantment absorption receives the same protective HP floor");
+            var conditional=nativeEntry.deepCopy();var entry=conditional.getAsJsonObject("effects").getAsJsonArray("minecraft:tick").get(0).getAsJsonObject();
+            entry.addProperty("enchanted","attacker");entry.addProperty("affected","victim");
+            require(NexusEnchantmentUtility.defense(List.of(new NexusEnchantmentUtility.Leveled(conditional,1)),id->null)==0,"shielding the opponent is not appraised as owner immortality");
+            var program=new NexusEnchantmentEffect(List.of(new NexusEnchantmentEffect.Operation("totem",31432,720000)),1);
+            require(NexusRelicAppraisal.programDefense(program,1,1,20)>=15720,"legacy totem programs receive practical shield appraisal");
+            checks.add("Absorption3930/10h: native15720 protectiveHP, quality="+quality+"; brief/rare conditions discounted, higher strength uncapped, native enchantment/legacy paths covered, opponent shielding excluded");
+        }finally{actor.removeEffect(MobEffects.ABSORPTION);actor.setAbsorptionAmount(oldAbsorption);}
     }
     private static void savedCrossbow(ServerPlayer actor,List<String> checks) {
         final com.google.gson.JsonObject fixture;

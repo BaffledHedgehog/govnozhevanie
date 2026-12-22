@@ -37,6 +37,19 @@ and modifiers in unusable equipment slots add nothing. The native regression's
 diamond hoe with +800 universal mining speed and 2,000,000 durability therefore
 appraises at 45.1617 instead of being compressed to a single-digit rarity tier.
 
+Absorption has a separate protective-HP floor. Native Absorption level L grants
+4L temporary HP; the direct `ABSORPTION` action instead stores its exact HP amount.
+The floor is protective HP times estimated duration/renewal coverage, bounded
+only at full coverage. Chance, trigger opportunity, cooldown and ability-condition
+availability affect renewal time. Thus owner Absorption 3930 lasting ten hours,
+renewable once per second, contributes 15,720 quality rather than a logarithmic
+single-digit score. A one-tick shield on a ten-minute cooldown contributes far
+less. Saved item abilities, generated native enchantments and legacy `totem`
+programs share this rule. Native effects aimed at the opponent do not count as
+the owner's protective HP. Repeated overlapping shields use their strongest
+floor rather than adding the same protection repeatedly. Higher shield amounts
+have no artificial quality tier limit.
+
 Passive self-cleansing programs intercept native effect insertion/refresh,
 forced refresh and instantaneous potion entrypoints before attributes or damage
 apply. Their original periodic trigger is a state requirement: a mounted cleanse

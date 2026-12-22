@@ -81,14 +81,21 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
         }
         if(!(client.player.containerMenu instanceof InventoryMenu menu))return;
         switch(phase){
-            case "tooltip_artifact", "tooltip_relic", "tooltip_relic_multi", "tooltip_relic_periodic", "tooltip_legacy_book" -> {
+            case "tooltip_artifact", "tooltip_relic", "tooltip_relic_multi", "tooltip_relic_periodic", "tooltip_relic_redesign", "tooltip_legacy_book" -> {
                 int column=phase.equals("tooltip_artifact")?0:1;
                 var displayed=menu.getSlot(9+column).getItem();
                 require(displayed.has(DataComponents.LORE)&&displayed.get(DataComponents.LORE).lines().size()>=(phase.equals("tooltip_legacy_book")?1:5),"real client decodes detailed tooltip "+phase);
                 var text=displayed.get(DataComponents.LORE).lines().stream().map(Component::getString).toList();tooltipText.put(phase,text);
-                if(phase.equals("tooltip_relic"))require(text.stream().filter(row->row.contains("Триггер: Получение урона от снаряда")).count()==1,"real client displays the relic trigger once, preserving native weapon attribute rows");
+                if(phase.startsWith("tooltip_relic")){
+                    var lore=displayed.get(DataComponents.LORE).lines();
+                    require(displayed.getHoverName().getStyle().getColor()!=null&&displayed.getHoverName().getStyle().getColor().getValue()==0xFFAA00,"native client relic title is gold");
+                    require(lore.getFirst().getStyle().getColor()!=null&&lore.getFirst().getStyle().getColor().getValue()==0xAAAAAA,"native client relic label is gray");
+                    require(lore.stream().filter(row->row.getString().startsWith("  \u25cf ")).allMatch(row->row.getStyle().getColor()!=null&&row.getStyle().getColor().getValue()==0x55FF55),"native client effect bullets are green");
+                    require(text.stream().noneMatch(row->row.contains("\u0422\u0440\u0438\u0433\u0433\u0435\u0440:")||row.contains("\u0418\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439\u0442\u0435 \u0441\u0430\u043c\u0443")),"native client has no trigger label or uninformative use instruction");
+                }
+                if(phase.equals("tooltip_relic"))require(text.stream().filter(row->row.equals("Получение урона от снаряда:")).count()==1,"real client displays the relic trigger once, preserving native weapon attribute rows");
                 if(phase.equals("tooltip_relic_multi"))require(text.stream().filter(row->row.contains("Враждебные мобы")&&row.contains("12")).count()==1&&text.stream().anyMatch(row->row.contains("Замедление 2")&&row.contains("10 с")),"real client retains shared target once and actual potion level/duration");
-                if(phase.equals("tooltip_relic_periodic"))require(text.stream().anyMatch(row->row.startsWith("Триггер:")&&row.contains("раз в секунду"))&&text.stream().anyMatch(row->row.contains("+4")&&row.contains("10 с"))&&text.stream().noneMatch(row->row.contains("Проверка раз в секунду")),"real client sees concise periodic trigger and timed attribute strength");
+                if(phase.equals("tooltip_relic_periodic"))require(text.stream().anyMatch(row->!row.startsWith(" ")&&row.endsWith(":")&&row.contains("раз в секунду"))&&text.stream().anyMatch(row->row.contains("+4")&&row.contains("10 с"))&&text.stream().noneMatch(row->row.contains("Проверка раз в секунду")),"real client sees concise periodic trigger and timed attribute strength");
                 if(phase.equals("tooltip_legacy_book"))require(displayed.is(Items.ENCHANTED_BOOK)&&displayed.getCount()==6&&text.stream().filter(row->row.contains("Починка")).count()==1,"real client sees Mending exactly once on the pre-publication six-book stack");
                 if(step==0){client.gui.setScreen(new HoverItemScreen(client.player,column));step++;ticks=0;return;}
                 pending=true;String name="readable-"+phase+"-sodium.png";

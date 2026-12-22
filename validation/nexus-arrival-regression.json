@@ -8,6 +8,8 @@
   "error": "",
   "checks": [
     "native hoe appraisal: +800 all-block mining and 2000000 durability = 45.16165687367313; +1000 grows, uncapped tool speed component covered, inactive slot excluded, ordinary baseline zero",
+    "Nexus Creaking: deferred three-block native heart pair, rejected-graph rollback, immediate bidirectional binding, lethal-hit immunity,120 native daytime heart ticks, saved protector UUID and native heart-break teardown",
+    "Nested native block spawner -> spawner cart -> minecraft:camel: populated recursive preview, real cart.tick output after native entity save/load, repaired self-cart with real output, repeated parent respects one-cart ecology cap",
     "native spawner isolation/migration: minecraft:overworld",
     "native spawner isolation/migration: minecraft:the_nether",
     "native spawner isolation/migration: minecraft:the_end",
@@ -26,5 +28,5 @@
   "landing_y": 310,
   "landing_z": -34,
   "world_and_ledger_saved": true,
-  "tested_mod_sha256": "c6fd493abaf1824bb6a1cf6c6d4002c16ab549ccab28c0eea848007b7f97b2a6"
+  "tested_mod_sha256": "e14bf7dbf43e2bc0442726f4af11c3bdd4e80fa7f11531b81e309e309bdcaf44"
 }

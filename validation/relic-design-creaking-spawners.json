@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "date": "2026-12-22",
+  "tested_mod_sha256": "e14bf7dbf43e2bc0442726f4af11c3bdd4e80fa7f11531b81e309e309bdcaf44",
+  "build": "offline build and all Gradle checks passed",
+  "reports": [
+    "content-edge-relic-lore.json",
+    "nexus-relic-validation.json",
+    "content-edge-nexus-entities.json",
+    "nexus-arrival-regression.json",
+    "passive-artifact-client-sodium.json"
+  ],
+  "generated_relics": 20000,
+  "native_mob_variants": 105,
+  "native_nonmob_types": 57,
+  "real_client": "Sodium, private desktop; gold title, gray label, quality tiers, yellow trigger, green bullets and gray separate conditions",
+  "absorption": "Absorption3930 for10 hours grants15720 native protective HP and now has practical quality at least15720; rare/brief coverage, native enchantment and legacy paths verified",
+  "creaking": "deferred native heart, rollback on rejected graph, lethal-hit immunity,120 native heart ticks, saved UUID and heart-break teardown",
+  "nested_spawners": "native block spawner creates a configured cart; cart native tick produces generated camel after native save/load; populated nested preview; self-cart pool repairs itself; ecology cap retained",
+  "main_server_deployed": false,
+  "fixture_processes_closed": true
+}

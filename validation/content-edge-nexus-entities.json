@@ -5,7 +5,7 @@
   "status": "PASS",
   "checks": [
     "fixture: nine spawn-area chunks explicitly loaded; bounded high air patch and support platform captured for restoration",
-    "ecology: native Mob classification, all-entity catalog, exclusions, unadded factory, opt-in spawner NBT",
+    "ecology: native Mob classification, all-entity catalog, exclusions, unadded factory, spawner opt-in restricted to actual Nexus dimensions",
     "Actual catalog insertion: 105 mob/custom variants and 57 nonmobs added through production managed factory and observed in native level, then removed; pearl owner, shulker target and frame support supplied",
     "Natural director: 12 actual arrow insertions across 12 bounded survival/creative rounds beside 24 managed mobs; reserved object headroom, zero minimum player distance, no post-selection rarity gate",
     "Stronghold spawner: FEATURES-safe direct native fields with null-level/world-notification guards; silverfish-selected special-species profile, repaired/persisted vanilla four-spawn data; native serverTick produces 8-HP silverfish matching fresh native health/damage/speed/scale, no random abilities/tactics/effects/riders",
@@ -42,6 +42,6 @@
     "ecology TTL: actual marked item with persisted expiry removed after native world ticks",
     "crystals: explosion damage queues removed crystal; native world ticks propagate three-crystal chain without synchronous recursion"
   ],
-  "tested_mod_sha256": "f12ccabed4f9b2cdf1b934505cd487796e6318ec2d2cbcf7c46da77779d0ac29",
+  "tested_mod_sha256": "e14bf7dbf43e2bc0442726f4af11c3bdd4e80fa7f11531b81e309e309bdcaf44",
   "world_and_ledger_saved": true
 }

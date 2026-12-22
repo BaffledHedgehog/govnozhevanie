@@ -154,11 +154,11 @@ public final class NexusArtifacts {
                 var id=Identifier.tryParse(oldAction.getStringOr("program",""));
                 var program=id==null?null:NexusPrograms.get(server,id);
                 if(program!=null){
-                    generated.add(NexusRelicLore.row("legacy_trigger",Component.translatable(oldAction.getStringOr("trigger","use").equals("attack")
-                            ?"item.govnoshevanie2.nexus_action.attack":"item.govnoshevanie2.nexus_action.use")));
+                    generated.add(NexusRelicLore.heading(NexusRelicLore.row("legacy_trigger",Component.translatable(oldAction.getStringOr("trigger","use").equals("attack")
+                            ?"item.govnoshevanie2.nexus_action.attack":"item.govnoshevanie2.nexus_action.use"))));
                     var cooldown=original.get(DataComponents.USE_COOLDOWN);
-                    if(cooldown!=null)generated.add(NexusRelicLore.row("cooldown",NexusRelicLore.n(cooldown.seconds())));
-                    generated.addAll(NexusEnchantmentLore.program(program,1,actionScale(original)));
+                    generated.addAll(NexusRelicLore.enchantmentRows(NexusEnchantmentLore.program(program,1,actionScale(original)),false));
+                    if(cooldown!=null)generated.add(NexusRelicLore.detail(NexusRelicLore.row("cooldown",NexusRelicLore.n(cooldown.seconds()))));
                 }
             }
             var cache=DEFINITIONS.get(server);
@@ -169,16 +169,17 @@ public final class NexusArtifacts {
                     if(!generated(id))continue;
                     var definition=cache==null?null:cache.get(id);
                     var value=definition==null?NexusJson.encode(Enchantment.DIRECT_CODEC,holder.value(),server.registryAccess()).getAsJsonObject():definition.value();
-                    if(component==DataComponents.STORED_ENCHANTMENTS)generated.add(Content.description(NexusEnchantmentLore.PREFIX+"stored"));
-                    else if(!holder.value().isSupportedItem(original))generated.add(Content.description(NexusEnchantmentLore.PREFIX+"unsupported_carrier"));
-                    generated.add(Content.description(NexusEnchantmentLore.PREFIX+"header",holder.value().description(),entry.getIntValue()));
-                    generated.addAll(NexusEnchantmentLore.describe(value,entry.getIntValue(),key->{var parsed=Identifier.tryParse(key);return parsed==null?null:NexusPrograms.get(server,parsed);}));
+                    if(component==DataComponents.STORED_ENCHANTMENTS)generated.add(NexusRelicLore.detail(Content.description(NexusEnchantmentLore.PREFIX+"stored")));
+                    else if(!holder.value().isSupportedItem(original))generated.add(NexusRelicLore.detail(Content.description(NexusEnchantmentLore.PREFIX+"unsupported_carrier")));
+                    generated.add(NexusRelicLore.gold(Content.description(NexusEnchantmentLore.PREFIX+"header",holder.value().description(),entry.getIntValue())));
+                    generated.addAll(NexusRelicLore.enchantmentRows(NexusEnchantmentLore.describe(value,entry.getIntValue(),key->{var parsed=Identifier.tryParse(key);return parsed==null?null:NexusPrograms.get(server,parsed);})));
                 }
             }
         }
         int room=Math.max(0,253-lines.size());
         lines.addAll(generated.subList(0,Math.min(room,generated.size())));
-        if(generated.size()>room)lines.add(NexusRelicLore.row("overflow",generated.size()-room));
+        if(generated.size()>room)lines.add(NexusRelicLore.detail(NexusRelicLore.row("overflow",generated.size()-room)));
+        if(isArtifact(original)){header(lines,storedQuality(original));goldName(client);}
         var replacement=new ItemLore(lines);
         if(!replacement.equals(client.get(DataComponents.LORE)))client.set(DataComponents.LORE,replacement);
     }
@@ -266,6 +267,7 @@ public final class NexusArtifacts {
             // Stored books retain transferable offensive potential. Unsupported applied
             // enchantments were excluded above and cannot manufacture a quality floor.
             if(practical&&!nativeEffects.isEmpty()){
+                nativeOffense=Math.max(nativeOffense,NexusEnchantmentUtility.defense(nativeEffects,key->{var id=Identifier.tryParse(key);return id==null?null:NexusPrograms.get(server,id);}));
                 if(stored)nativeOffense=Math.max(nativeOffense,transferableOffense(transferable));
                 else {
                     boolean projectile=stack.getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem;
@@ -280,6 +282,10 @@ public final class NexusArtifacts {
             var found=program==null?null:NexusPrograms.get(server,program);
             double base=found==null?stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("base_utility",0):forProgram(found,1).usefulness();
             total+=found==null?base*actionScale(stack):forProgram(found,1,actionScale(stack)).usefulness();
+            if(practical&&found!=null){
+                var cooldown=stack.get(DataComponents.USE_COOLDOWN);
+                nativeOffense=Math.max(nativeOffense,NexusRelicAppraisal.programDefense(found,1,actionScale(stack),cooldown==null?20:Math.max(20,cooldown.seconds()*20)));
+            }
         }
         if(includeAbility)total+=NexusAbilityMetrics.signedUtility(stack.get(Content.NEXUS_ABILITY),stack);
         total+=NexusItemComponentGenerator.signedUtility(stack);
@@ -361,10 +367,29 @@ public final class NexusArtifacts {
         // Native durability requires equipment to have a singleton stack limit.
         stack.set(DataComponents.MAX_STACK_SIZE,stack.has(DataComponents.MAX_DAMAGE)?1:64);
         var lore=new ArrayList<>(stack.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines());
-        lore.removeIf(line->line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&(tr.getKey().equals("item.govnoshevanie2.nexus_artifact.mark")||tr.getKey().equals("item.govnoshevanie2.nexus_artifact.quality")));
-        lore.add(Content.description("item.govnoshevanie2.nexus_artifact.mark"));
-        lore.add(Content.description("item.govnoshevanie2.nexus_artifact.quality",BigDecimal.valueOf(quality).setScale(3,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()));
+        header(lore,quality);goldName(stack);
         stack.set(DataComponents.LORE,new ItemLore(lore));
+    }
+    static net.minecraft.ChatFormatting qualityColor(double quality){
+        return quality<1?net.minecraft.ChatFormatting.GRAY:quality<2?net.minecraft.ChatFormatting.WHITE:
+                quality<4?net.minecraft.ChatFormatting.GREEN:quality<8?net.minecraft.ChatFormatting.BLUE:
+                quality<16?net.minecraft.ChatFormatting.DARK_PURPLE:quality<=64?net.minecraft.ChatFormatting.GOLD:net.minecraft.ChatFormatting.RED;
+    }
+    private static boolean qualityRow(Component line){
+        if(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr
+                &&(tr.getKey().equals("item.govnoshevanie2.nexus_artifact.mark")||tr.getKey().equals("item.govnoshevanie2.nexus_artifact.quality")))return true;
+        return line.getSiblings().stream().anyMatch(NexusArtifacts::qualityRow);
+    }
+    private static void header(List<Component> lore,double quality){
+        lore.removeIf(NexusArtifacts::qualityRow);
+        var displayed=BigDecimal.valueOf(quality).setScale(3,RoundingMode.HALF_UP).stripTrailingZeros();
+        var number=Component.literal(displayed.toPlainString()).withStyle(qualityColor(displayed.doubleValue()));
+        lore.add(0,Content.description("item.govnoshevanie2.nexus_artifact.mark").copy().withStyle(net.minecraft.ChatFormatting.GRAY));
+        lore.add(1,Content.description("item.govnoshevanie2.nexus_artifact.quality",number).copy().withStyle(net.minecraft.ChatFormatting.GRAY));
+    }
+    private static void goldName(ItemStack stack){
+        var component=stack.has(DataComponents.CUSTOM_NAME)?DataComponents.CUSTOM_NAME:DataComponents.ITEM_NAME;
+        stack.set(component,NexusRelicLore.gold(stack.getHoverName()));
     }
     public static void appendLootFunctions(JsonArray functions,Stats stats){
         functions.add(NexusJson.object("type",Govnoshevanie2.id("nexus_artifact").toString(),"base_utility",Math.max(0,finite(stats.usefulness()))));

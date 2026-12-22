@@ -29,6 +29,12 @@ public final class NexusRelicAppraisal {
             if(!NexusAbilityMetrics.possible(effect,ability.trigger(),stack))continue;
             safe.add(effect);
             boolean self=effect.target().mode()==Target.SELF||effect.target().mode()==Target.OWNER;
+            if(self){
+                double hearts=action.kind()==Kind.ABSORPTION?p.power():
+                        action.kind()==Kind.TOTEM||action.kind()==Kind.MOB_EFFECT&&action.registryId().getPath().equals("absorption")
+                                ?4*(1+Math.min(Integer.MAX_VALUE,Math.floor(p.power()))):0;
+                if(hearts>0)peaks.merge("absorption",absorptionQuality(hearts,p.duration(),period),Math::max);
+            }
             if(self&&(action.kind()==Kind.SPEED||action.kind()==Kind.MOB_EFFECT&&action.registryId().getPath().equals("speed"))) {
                 double level=1+Math.min(Integer.MAX_VALUE,Math.floor(p.power()));
                 peaks.merge("speed",finite(.13*level*Math.min(1,p.duration()/period)),Math::max);
@@ -55,6 +61,20 @@ public final class NexusRelicAppraisal {
         return risk>0?Math.max(.1,result):result;
     }
     public record Calibration(double scale,double floorQuality) {}
+    /** One quality point per renewable protected HP; short/infrequent protection has lower coverage. */
+    static double absorptionQuality(double hp,double durationTicks,double periodTicks){
+        return finite(hp*Math.min(1,Math.max(0,durationTicks)/Math.max(1,periodTicks)));
+    }
+    static double programDefense(NexusEnchantmentEffect program,int level,double strength,double periodTicks){
+        if(program==null||program.chance()<=0)return 0;
+        double result=0;
+        for(var operation:program.operations())if(operation.kind().equals("totem")){
+            double power=Math.min(Float.MAX_VALUE,operation.power()*(1+.1*Math.max(0,level-1))*strength);
+            double hp=4*(1+Math.min(Integer.MAX_VALUE,Math.floor(power/8)));
+            result=Math.max(result,absorptionQuality(hp,Math.min(Integer.MAX_VALUE,operation.duration()*strength),periodTicks/program.chance()));
+        }
+        return result;
+    }
     /** Bounded parameter calibration: no reroll, new RNG draw or trigger/condition rewriting. */
     public static Calibration calibrate(ItemStack stack,double target,double otherUtility) {
         var original=stack.get(Content.NEXUS_ABILITY);

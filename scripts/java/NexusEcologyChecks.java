@@ -27,8 +27,8 @@ public final class NexusEcologyChecks {
         NexusEntitySpawning.configureSpawner(level,spawner,profile,at);
         var output=TagValueOutput.createWithContext(ProblemReporter.DISCARDING,level.registryAccess());spawner.save(output);
         var tag=output.buildResult();
-        require(tag.getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity").contains(NexusEntitySpawning.SPAWNER_TYPE),"spawner opt-in metadata not saved");
-        checks.add("ecology: native Mob classification, all-entity catalog, exclusions, unadded factory, opt-in spawner NBT");
+        require(tag.getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity").contains(NexusEntitySpawning.SPAWNER_TYPE)==NexusProfile.isNexus(level.dimension()),"spawner opt-in metadata must be restricted to actual Nexus dimensions");
+        checks.add("ecology: native Mob classification, all-entity catalog, exclusions, unadded factory, spawner opt-in restricted to actual Nexus dimensions");
         actualCatalog(level,profile,at,checks);
         reservedNaturalRound(level,profile,at,checks);
         vanillaSilverfish(level,profile,at,checks);

@@ -46,6 +46,7 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         contextual(server);
         zeroBonuses();
         compactLayout();
+        redesignedLayout(server);
         for(var kind:Kind.values()){
             var stack=Items.STICK.getDefaultInstance();var ability=new NexusAbility("use_air",new Conditions(.375,.1,.9,2,Flag.SNEAKING),List.of(effect(kind,id(kind))),61);
             var lines=NexusRelicLore.describe(stack,ability);validate(lines);check(lines.size()>=4,"full primitive description: "+kind);
@@ -59,9 +60,9 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         var many=new ArrayList<Effect>();for(int i=1;i<=10;i++)many.add(new Effect(new PositionSpec(Position.SELF_FEET,0,0,0,15),new TargetSpec(Target.SELF,Filter.LIVING),new ActionSpec(Kind.HEAL,Identifier.withDefaultNamespace("stone"),new Parameters(i,100,3,1))));
         var stack=Items.STICK.getDefaultInstance();stack.set(Content.NEXUS_ABILITY,new NexusAbility("tick_held",Conditions.ALWAYS,many,40));
         NexusArtifacts.applyArtifact(stack,new NexusArtifacts.Stats(1,0,0,0,1));var copy=stack.copy();NexusArtifacts.refreshClientLore(stack,copy,server);
-        String text=plain(copy,russian);check(text.contains("Эффект 10:")&&text.contains("Восстанавливает 10 HP"),"all ten effects shown instead of first three");
+        String text=plain(copy,russian);check(copy.get(DataComponents.LORE).lines().stream().filter(line->key(line).equals(NexusRelicLore.PREFIX+"heal")).count()==10,"all ten effects shown instead of first three");
         check(copy.get(DataComponents.LORE).lines().stream().filter(line->key(line).equals(NexusRelicLore.PREFIX+"target.self")).count()==1,"identical multi-effect target is explained once");
-        check(text.contains("Триггер:")&&text.contains("раз в секунду")&&!text.contains("Проверка раз в секунду"),"periodic trigger states frequency once without a separate service row");
+        check(copy.get(DataComponents.LORE).lines().stream().filter(line->key(line).equals(NexusRelicLore.PREFIX+"trigger.periodic")).count()==1,"periodic trigger states frequency once without a separate service row");
         var once=copy.get(DataComponents.LORE);NexusArtifacts.refreshClientLore(stack,copy,server);check(once.equals(copy.get(DataComponents.LORE)),"rebuilding transmitted lore is idempotent");
         var samples=List.of(Items.STICK,Items.DIAMOND_SWORD,Items.DIAMOND_AXE,Items.DIAMOND_PICKAXE,Items.DIAMOND_CHESTPLATE,Items.DIAMOND_LEGGINGS,Items.BOW,Items.CROSSBOW,Items.TRIDENT,Items.SHIELD,Items.APPLE,Items.SHEARS,Items.SPYGLASS,Items.ENDER_PEARL,Items.BLAZE_ROD,Items.DIAMOND_HELMET);
         for(int i=0;i<320;i++){
@@ -126,9 +127,9 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         check(previewWire.get(DataComponents.LORE).lines().size()==1&&key(previewWire.get(DataComponents.LORE).lines().getFirst()).equals("artifact.value"),"crafting projection still hides all sealed stat rolls and activation text");
         var action=new NexusAbility("hurt_projectile",Conditions.ALWAYS,List.of(new Effect(new PositionSpec(Position.TARGET,0,0,0,12),new TargetSpec(Target.DIRECT,Filter.LIVING),new ActionSpec(Kind.HEAL,Identifier.withDefaultNamespace("stone"),new Parameters(6,200,0,1)))),20);
         var ordered=NexusRelicLore.describe(Items.STICK.getDefaultInstance(),action);
-        check(key(ordered.getFirst()).startsWith(NexusRelicLore.PREFIX+"scope."),"relic first explains where to carry it");
+        check(key(ordered.getFirst()).equals(NexusRelicLore.PREFIX+"trigger"),"relic first shows its concrete activation action");
         int target=-1,effect=-1;for(int i=0;i<ordered.size();i++){if(key(ordered.get(i)).equals(NexusRelicLore.PREFIX+"target"))target=i;if(key(ordered.get(i)).equals(NexusRelicLore.PREFIX+"heal"))effect=i;}
-        check(target>=0&&effect>target,"relic tells recipient before describing the action");
+        check(target>effect&&effect>0,"relic groups trigger, effect, then recipient details");
         var relic=Items.DIAMOND_SWORD.getDefaultInstance();relic.set(Content.NEXUS_ABILITY,action);
         NexusArtifacts.applyArtifact(relic,new NexusArtifacts.Stats(0,0,0,0,1));
         var relicWire=PolymerItemUtils.getPolymerItemStack(relic,PacketContext.get(),server.registryAccess());
@@ -240,8 +241,48 @@ public final class NexusRelicLoreProbe implements ModInitializer {
             check(detail.size()==2&&key(detail.getFirst()).endsWith(".timed"),"temporary attribute includes strength and duration together: "+kind);
             check(key(detail.get(1)).endsWith(kind==Kind.ATTRIBUTE?"attribute.rule":"attribute.refresh"),"temporary attribute reports its real refresh behavior: "+kind);
         }
-        check(russian.get(NexusRelicLore.PREFIX+"trigger").equals("Триггер: %s"),"explicit requested Russian trigger label");
+        check(russian.get(NexusRelicLore.PREFIX+"trigger").equals("%s:"),"trigger heading has no redundant label");
     }
+    private void redesignedLayout(MinecraftServer server){
+        var action=new ActionSpec(Kind.BREAK_BLOCK,Identifier.withDefaultNamespace("stone"),new Parameters(1,1,0,1));
+        var effect=new Effect(new PositionSpec(Position.HIT_POINT,-.3437,0,-.04293,12),new TargetSpec(Target.BLOCK,Filter.ANY),action);
+        var ability=new NexusAbility("drop",new Conditions(.9917,.1011,1,0,Flag.ANY),List.of(effect),1);
+        var rows=NexusRelicLore.describe(Items.AMETHYST_SHARD.getDefaultInstance(),ability);validate(rows);
+        check(key(rows.getFirst()).equals(NexusRelicLore.PREFIX+"trigger")&&color(rows.getFirst())==0xFFFF3A,"trigger heading is first and exactlyFFFF3A");
+        check(key(rows.get(1)).equals(NexusRelicLore.PREFIX+"break_block")&&color(rows.get(1))==0x55FF55
+                &&render(rows.get(1),russian).startsWith("  \u25cf "),"green effect follows trigger with indented large bullet");
+        int chance=-1,cooldown=-1;
+        for(int i=2;i<rows.size();i++){
+            check(color(rows.get(i))==0xAAAAAA&&render(rows.get(i),russian).startsWith("  "),"all ability conditions and spatial details are indented gray");
+            if(key(rows.get(i)).equals(NexusRelicLore.PREFIX+"chance"))chance=i;
+            if(key(rows.get(i)).equals(NexusRelicLore.PREFIX+"cooldown"))cooldown=i;
+        }
+        check(chance>=0&&cooldown>chance,"chance and cooldown occupy separate ordered rows");
+        check(rows.stream().anyMatch(row->key(row).equals(NexusRelicLore.PREFIX+"health.minimum")),"open-ended health range uses concise minimum health requirement");
+        check(rows.stream().noneMatch(row->key(row).equals(NexusRelicLore.PREFIX+"scope.used"))
+                &&rows.stream().anyMatch(row->key(row).equals(NexusRelicLore.PREFIX+"anchor.self")),"drop explains origin at player feet without vague carrier/event phrasing");
+        for(var event:List.of("use_air","use_block","attack_entity","hurt_projectile","projectile_hit_block","kill_entity")){
+            var located=NexusRelicLore.describe(Items.STICK.getDefaultInstance(),new NexusAbility(event,Conditions.ALWAYS,List.of(effect),20));validate(located);
+            check(located.stream().anyMatch(row->key(row).startsWith(NexusRelicLore.PREFIX+"anchor.")),"saved hit-point origin names the real action context: "+event);
+        }
+        double[] values={0,.999,1,1.999,2,3.999,4,7.999,8,15.999,16,64,64.001};
+        int[] colors={0xAAAAAA,0xAAAAAA,0xFFFFFF,0xFFFFFF,0x55FF55,0x55FF55,0x5555FF,0x5555FF,0xAA00AA,0xAA00AA,0xFFAA00,0xFFAA00,0xFF5555};
+        for(int i=0;i<values.length;i++){
+            var relic=Items.AMETHYST_SHARD.getDefaultInstance();relic.set(Content.NEXUS_ABILITY,ability);
+            NexusArtifacts.applyArtifact(relic,new NexusArtifacts.Stats(0,0,0,0,NexusArtifactQuality.utilityFromQuality(values[i])));
+            var copy=relic.copy();NexusArtifacts.refreshClientLore(relic,copy,server);
+            var lore=copy.get(DataComponents.LORE).lines();validate(lore);
+            check(color(copy.getHoverName())==0xFFAA00,"relic name is gold at quality "+values[i]);
+            check(key(lore.getFirst()).equals("item.govnoshevanie2.nexus_artifact.mark")&&color(lore.getFirst())==0xAAAAAA,"gray relic label leads the tooltip");
+            var quality=(TranslatableContents)lore.get(1).getContents();
+            check(quality.getKey().equals("item.govnoshevanie2.nexus_artifact.quality")&&quality.getArgs()[0]instanceof Component number
+                    &&color(number)==colors[i],"quality number uses exact requested threshold color: "+values[i]);
+            var before=copy.get(DataComponents.LORE);NexusArtifacts.refreshClientLore(relic,copy,server);
+            check(before.equals(copy.get(DataComponents.LORE)),"formatted relic header/body remains idempotent at quality "+values[i]);
+        }
+        examples.add(Map.of("redesigned_relic",rows.stream().map(line->render(line,russian)).toList()));
+    }
+    private static int color(Component text){return text.getStyle().getColor()==null?-1:text.getStyle().getColor().getValue();}
     private static Effect effect(Kind kind,Identifier id){if(kind==Kind.ACTIVE_ACTION)id=NexusActiveActionCatalog.all().getFirst().id();
         return new Effect(new PositionSpec(Position.LOCAL_OFFSET,.25,-1.5,2,16.5),new TargetSpec(kind.block()?Target.BLOCK:kind.point()?Target.POINT:Target.NEAREST,Filter.LIVING),new ActionSpec(kind,id,new Parameters(6.03,83,12.5,3)));}
     private Map<String,String> language(String language)throws Exception{try(var input=getClass().getClassLoader().getResourceAsStream("assets/govnoshevanie2/lang/"+language+".json")){if(input==null)throw new AssertionError("missing language");var object=JsonParser.parseString(new String(input.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();var map=new HashMap<String,String>();object.entrySet().forEach(e->map.put(e.getKey(),e.getValue().getAsString()));return map;}}
@@ -253,7 +294,7 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         }else{var plain=new StringBuilder();text.getContents().visit(piece->{plain.append(piece);return Optional.empty();});result=plain.toString();}
         for(var sibling:text.getSiblings())result+=render(sibling,lang);return result;
     }
-    private static String key(Component row){return row.getContents()instanceof TranslatableContents tr?tr.getKey():"";}
+    private static String key(Component row){return NexusRelicLore.key(row);}
     private String plain(ItemStack stack,Map<String,String> lang){return String.join("\n",stack.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines().stream().map(row->render(row,lang)).toList());}
     private void check(boolean passed,String detail){if(!passed)throw new AssertionError(detail);checks.add(detail);}
 }
