@@ -1,0 +1,453 @@
+{
+  "status": "PASS",
+  "hotfix_sha256": "224ad1cdd60faf8e3734b951b2c8591e274a672deebc8f79acc23ce8d9ab7ebe",
+  "previous_jar_sha256": "19948408250eb0776d9c5b75d4b628df7d4f6a38f17009da351668ec08552539",
+  "world_and_ledger_saved": true,
+  "plan": {
+    "overworld": [
+      {
+        "first": [
+          600,
+          230,
+          -2422
+        ],
+        "second": [
+          160305,
+          -1,
+          -26065
+        ],
+        "evidence": {
+          "owner": "JustSh1sh_",
+          "placement_event_ids": [
+            1110298,
+            1373864
+          ],
+          "basis": "only surviving endpoints of this owner; chronological placement"
+        }
+      },
+      {
+        "first": [
+          -655,
+          176,
+          1929
+        ],
+        "second": [
+          -707,
+          -16,
+          1695
+        ],
+        "evidence": {
+          "owner": "_Swarog",
+          "placement_event_ids": [
+            3314893,
+            3317544
+          ],
+          "basis": "consecutive surviving placements after removing previous endpoints"
+        }
+      },
+      {
+        "first": [
+          -587,
+          63,
+          1421
+        ],
+        "second": [
+          -476,
+          72,
+          1771
+        ],
+        "evidence": {
+          "owner": "_Swarog",
+          "placement_event_ids": [
+            5856651,
+            5856654
+          ],
+          "basis": "consecutive break/re-place sequence of existing pair"
+        }
+      }
+    ],
+    "the_nether": [
+      {
+        "first": [
+          468,
+          188,
+          -867
+        ],
+        "second": [
+          -75,
+          34,
+          142
+        ],
+        "evidence": {
+          "owner": "_Swarog",
+          "placement_event_ids": [
+            3216974,
+            3218325
+          ],
+          "basis": "only surviving Nether endpoints; consecutive placements"
+        }
+      }
+    ],
+    "route": {
+      "old_first": [
+        605,
+        223,
+        -2455
+      ],
+      "old_second": [
+        4129,
+        65,
+        -1313
+      ],
+      "via_first": [
+        2535,
+        70,
+        -1314
+      ],
+      "via_second": [
+        2535,
+        71,
+        -1314
+      ],
+      "basis": "user explicitly requested restoring both 2535 exchangers into the chain"
+    }
+  },
+  "pair_counts": [
+    {
+      "dimension": "overworld",
+      "before_pairs": 4,
+      "after_pairs": 8
+    },
+    {
+      "dimension": "the_nether",
+      "before_pairs": 0,
+      "after_pairs": 1
+    }
+  ],
+  "history_source": "Ledger read-only indexed queries; 494 exchanger events; no full database download",
+  "original_link_files_preserved": true,
+  "other_jar_entries_unchanged": true,
+  "after_start": {
+    "saved_pairs": [
+      {
+        "dimension": "overworld",
+        "endpoints": [
+          [
+            601,
+            227,
+            -2452
+          ],
+          [
+            623,
+            101,
+            -2396
+          ]
+        ]
+      },
+      {
+        "dimension": "overworld",
+        "endpoints": [
+          [
+            4129,
+            66,
+            -1313
+          ],
+          [
+            5075,
+            109,
+            -1416
+          ]
+        ]
+      },
+      {
+        "dimension": "overworld",
+        "endpoints": [
+          [
+            5075,
+            110,
+            -1416
+          ],
+          [
+            6197,
+            63,
+            -1693
+          ]
+        ]
+      },
+      {
+        "dimension": "overworld",
+        "endpoints": [
+          [
+            605,
+            223,
+            -2455
+          ],
+          [
+            2535,
+            70,
+            -1314
+          ]
+        ]
+      },
+      {
+        "dimension": "overworld",
+        "endpoints": [
+          [
+            2535,
+            71,
+            -1314
+          ],
+          [
+            4129,
+            65,
+            -1313
+          ]
+        ]
+      },
+      {
+        "dimension": "overworld",
+        "endpoints": [
+          [
+            600,
+            230,
+            -2422
+          ],
+          [
+            160305,
+            -1,
+            -26065
+          ]
+        ]
+      },
+      {
+        "dimension": "overworld",
+        "endpoints": [
+          [
+            -707,
+            -16,
+            1695
+          ],
+          [
+            -655,
+            176,
+            1929
+          ]
+        ]
+      },
+      {
+        "dimension": "overworld",
+        "endpoints": [
+          [
+            -587,
+            63,
+            1421
+          ],
+          [
+            -476,
+            72,
+            1771
+          ]
+        ]
+      },
+      {
+        "dimension": "the_nether",
+        "endpoints": [
+          [
+            -75,
+            34,
+            142
+          ],
+          [
+            468,
+            188,
+            -867
+          ]
+        ]
+      }
+    ],
+    "endpoint_checks": [
+      {
+        "dimension": "overworld",
+        "pos": [
+          601,
+          227,
+          -2452
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "overworld",
+        "pos": [
+          623,
+          101,
+          -2396
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "overworld",
+        "pos": [
+          4129,
+          66,
+          -1313
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "overworld",
+        "pos": [
+          5075,
+          109,
+          -1416
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "overworld",
+        "pos": [
+          5075,
+          110,
+          -1416
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "overworld",
+        "pos": [
+          6197,
+          63,
+          -1693
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "overworld",
+        "pos": [
+          605,
+          223,
+          -2455
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "overworld",
+        "pos": [
+          2535,
+          70,
+          -1314
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "overworld",
+        "pos": [
+          2535,
+          71,
+          -1314
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "overworld",
+        "pos": [
+          4129,
+          65,
+          -1313
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "overworld",
+        "pos": [
+          600,
+          230,
+          -2422
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "overworld",
+        "pos": [
+          160305,
+          -1,
+          -26065
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "overworld",
+        "pos": [
+          -707,
+          -16,
+          1695
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "overworld",
+        "pos": [
+          -655,
+          176,
+          1929
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "overworld",
+        "pos": [
+          -587,
+          63,
+          1421
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "overworld",
+        "pos": [
+          -476,
+          72,
+          1771
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "the_nether",
+        "pos": [
+          -75,
+          34,
+          142
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      },
+      {
+        "dimension": "the_nether",
+        "pos": [
+          468,
+          188,
+          -867
+        ],
+        "reciprocal_backup_saved": true,
+        "block": "govnoshevanie2:laser_exchanger"
+      }
+    ],
+    "backups_verified": 18,
+    "chunks_read": 14
+  }
+}
