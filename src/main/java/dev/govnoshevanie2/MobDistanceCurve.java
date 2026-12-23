@@ -16,9 +16,26 @@ final class MobDistanceCurve {
     }
 
     static float armorChance(double distance) {
+        return (float)Math.clamp(distance/50_000.0,0,1);
+    }
+
+    static float armorMaterialProgress(double distance) {
         if (distance <= BARE_SKELETON_DISTANCE) return 0;
         return (float) Math.min(1, (distance - BARE_SKELETON_DISTANCE)
                 / (IRON_ANCHOR - BARE_SKELETON_DISTANCE));
+    }
+
+    static double armorDistance(double distance) { return distance * .5; }
+    static int armorSpreadTier(int tier,float roll) {
+        return Math.clamp(tier+(roll<.10f?-2:roll<.35f?-1:roll>.985f?1:0),0,6);
+    }
+    static int armorPieceTier(int tier,float roll) {
+        return Math.clamp(tier+(roll<.10f?-2:roll<.45f?-1:roll>.90f?1:0),0,6);
+    }
+    static boolean rareOverenchant(int roll) { return roll==10_000; }
+    static boolean allowOverenchant(double distance,int roll) {
+        double progress=Math.clamp(distance/100_000.0,0,1);
+        return roll>=10_000-10_000*progress*progress*progress;
     }
 
     static int enchantingTableLevel(double distance) {

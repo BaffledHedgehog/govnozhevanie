@@ -24,6 +24,8 @@ final class MobGearEnchantments {
 
     static int level(Holder<Enchantment> enchant, double distance, int roll) {
         int level = MobDistanceCurve.enchantLevel(distance, enchant.value().getMaxLevel(), roll);
+        if(MobDistanceCurve.rareOverenchant(roll))level=Math.max(level,enchant.value().getMaxLevel()+1);
+        if(!MobDistanceCurve.allowOverenchant(distance,roll))level=Math.min(level,enchant.value().getMaxLevel());
         if (enchant.is(net.minecraft.world.item.enchantment.Enchantments.QUICK_CHARGE)) level = Math.min(4, level);
         if (enchant.is(net.minecraft.world.item.enchantment.Enchantments.LOYALTY)) level = Math.min(3, level);
         return level;

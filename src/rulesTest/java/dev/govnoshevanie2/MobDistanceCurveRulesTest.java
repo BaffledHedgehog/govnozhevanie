@@ -6,9 +6,14 @@ public final class MobDistanceCurveRulesTest {
     public static void run() {
         require(MobDistanceCurve.horizontalDistance(0, 0) == 0, "origin distance");
         require(MobDistanceCurve.horizontalDistance(3, 4) == 5, "horizontal distance uses both axes");
-        require(MobDistanceCurve.armorChance(3_000) == 0, "no generated armor through 3000");
-        require(MobDistanceCurve.armorChance(6_500) == .5f, "armor approaches iron at 10k");
-        require(MobDistanceCurve.armorChance(10_000) == 1, "full armor at 10k");
+        require(MobDistanceCurve.armorDistance(20_000)==10_000&&MobDistanceCurve.armorMaterialProgress(MobDistanceCurve.armorDistance(13_000))==.5f,"armor material progression takes twice the distance");
+        require(MobDistanceCurve.armorSpreadTier(4,.05f)==2&&MobDistanceCurve.armorSpreadTier(4,.2f)==3&&MobDistanceCurve.armorSpreadTier(4,.5f)==4&&MobDistanceCurve.armorSpreadTier(4,.995f)==5,"wide mob-level armor distribution");
+        require(MobDistanceCurve.armorPieceTier(3,.05f)==1&&MobDistanceCurve.armorPieceTier(3,.2f)==2&&MobDistanceCurve.armorPieceTier(3,.6f)==3&&MobDistanceCurve.armorPieceTier(3,.95f)==4,"independent mixed-set piece tiers");
+        int rare=0;for(int roll=0;roll<=10_000;roll++)if(MobDistanceCurve.rareOverenchant(roll))rare++;
+        require(rare==1,"near-origin overenchant chance is exactly one in10001 mobs");
+        require(MobDistanceCurve.armorChance(0)==0&&MobDistanceCurve.armorChance(500)==.01f,"one percent armor chance per500 blocks");
+        require(MobDistanceCurve.armorChance(10_000)==.2f&&MobDistanceCurve.armorChance(25_000)==.5f&&MobDistanceCurve.armorChance(50_000)==1,"linear armor chance reaches100percent at50k");
+        require(!MobDistanceCurve.allowOverenchant(10_000,9000)&&MobDistanceCurve.allowOverenchant(0,10000)&&MobDistanceCurve.allowOverenchant(100_000,0),"very rare nearby overenchants grow towards distant worlds");
         require(MobDistanceCurve.enchantingTableLevel(3_000) == 0, "no enchanting power at 3k");
         require(MobDistanceCurve.enchantingTableLevel(6_500) == 15, "table power scales toward 30");
         require(MobDistanceCurve.enchantingTableLevel(10_000) == 30, "native level-30 enchanting at 10k");

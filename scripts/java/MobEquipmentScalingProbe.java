@@ -68,6 +68,7 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
         ServerLevel nether = server.getLevel(Level.NETHER);
         ServerLevel end = server.getLevel(Level.END);
         require(nether != null && end != null, "vanilla test dimensions are loaded");
+        checkArmorVariety(overworld);
         Skeleton near = null, far = null, endSkeleton = null;
         Zombie custom = null, netherZombie = null, iron = null, diamond = null, heavy = null;
         Skeleton reloaded = null;
@@ -80,21 +81,21 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
             require(hasGoal(near, MeleeAttackGoal.class) && !hasGoal(near, RangedBowAttackGoal.class),
                     "native skeleton goals switch from bow to melee after equipment changes");
 
-            far = selectedSkeleton(overworld, 10_000, false);
-            require(far.getItemBySlot(EquipmentSlot.HEAD).is(Items.IRON_HELMET)
-                            && far.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE)
-                            && far.getItemBySlot(EquipmentSlot.LEGS).is(Items.IRON_LEGGINGS)
-                            && far.getItemBySlot(EquipmentSlot.FEET).is(Items.IRON_BOOTS),
-                    "10k ordinary skeleton receives full visible iron armor");
+            far = selectedSkeleton(overworld, 50_000, false);
+            require(!far.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
+                            && !far.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
+                            && !far.getItemBySlot(EquipmentSlot.LEGS).isEmpty()
+                            && !far.getItemBySlot(EquipmentSlot.FEET).isEmpty(),
+                    "50k ordinary skeleton reaches full generated armor with varied materials");
             require(hasAnyArmorEnchantment(far),
-                    "10k armor uses native level-30 compatible enchanting");
-            require((far.getMainHandItem().isEmpty() || far.getMainHandItem().is(Items.IRON_SWORD))
+                    "50k armor uses native compatible enchanting");
+            require(hasNativeGoalForWeaponSlots(far)
                             && (hasGoal(far, RangedBowAttackGoal.class) != hasGoal(far, MeleeAttackGoal.class)),
                     "far skeleton keeps exactly its selected native ranged or melee weapon role");
 
             var before = copyEquipment(far);
             int levelRoll = MobEquipmentScaling.persistedLevelRoll(far);
-            require(MobEquipmentScaling.wasProcessed(far) && MobEquipmentScaling.persistedSpawnDistance(far) == 10_000.0,
+            require(MobEquipmentScaling.wasProcessed(far) && MobEquipmentScaling.persistedSpawnDistance(far) == 50_000.0,
                     "initial equipment decision stores its distance and level roll");
             var output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
                     ProblemReporter.DISCARDING, overworld.registryAccess());
@@ -119,29 +120,30 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
             MobEquipmentScaling.initializeAtTracking(endSkeleton);
             require(equipmentMatches(endBefore, endSkeleton), "End skeleton equipment remains unchanged");
 
-            netherZombie = createZombie(nether, 10_000);
+            netherZombie = createZombie(nether, 50_000);
             MobEquipmentScaling.captureSpawnDistance(netherZombie);
             MobEquipmentScaling.initializeAtTracking(netherZombie);
-            require(netherZombie.getItemBySlot(EquipmentSlot.HEAD).is(Items.IRON_HELMET),
+            require(!netherZombie.getItemBySlot(EquipmentSlot.HEAD).isEmpty(),
                     "Nether distance uses horizontal coordinates and scales equipment");
 
             custom = EntityTypes.ZOMBIE.create(overworld, EntitySpawnReason.COMMAND);
             require(custom != null, "custom variant fixture entity is created");
             custom.load(net.minecraft.world.level.storage.TagValueInput.create(ProblemReporter.DISCARDING,
                     overworld.registryAccess(), processedVariantMarker()));
-            custom.setPos(10_000, 80, 0);
+            custom.setPos(50_000, 80, 0);
             PhaseleonZombie.prepareTracking(custom);
             require(PhaseleonZombie.isPhase(custom), "forced Phaseleon attachment is selected");
-            var suppliedHelmet = new ItemStack(Items.IRON_HELMET);
+            var suppliedHelmet = new ItemStack(Items.NETHERITE_HELMET);
             suppliedHelmet.setDamageValue(7);
             suppliedHelmet.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("native fixture marker"));
             custom.setItemSlot(EquipmentSlot.HEAD, suppliedHelmet);
+            custom.getRandom().setSeed(0);
             MobEquipmentScaling.captureSpawnDistance(custom);
             MobEquipmentScaling.initializeAtTracking(custom);
-            require(custom.getItemBySlot(EquipmentSlot.HEAD).is(Items.IRON_HELMET)
-                            && custom.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE)
-                            && custom.getItemBySlot(EquipmentSlot.LEGS).is(Items.IRON_LEGGINGS)
-                            && custom.getItemBySlot(EquipmentSlot.FEET).is(Items.IRON_BOOTS),
+            require(custom.getItemBySlot(EquipmentSlot.HEAD).is(Items.NETHERITE_HELMET)
+                            && !custom.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
+                            && !custom.getItemBySlot(EquipmentSlot.LEGS).isEmpty()
+                            && !custom.getItemBySlot(EquipmentSlot.FEET).isEmpty(),
                     "legacy processed Phaseleon receives one migrated full armor set");
             require(custom.getItemBySlot(EquipmentSlot.HEAD).getDamageValue() == 7
                             && suppliedHelmet.get(DataComponents.CUSTOM_NAME).equals(
@@ -346,7 +348,7 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
         data.putBoolean("govnoshevanie2:distance_mob_equipment_processed", true);
         marker.put(AttachmentTarget.NBT_ATTACHMENT_KEY, data);
         mob.load(net.minecraft.world.level.storage.TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), marker));
-        mob.setPos(10_000, 80, 0);
+        mob.setPos(50_000, 80, 0);
         try {
             var legacyHead = new ItemStack(Items.STICK);
             legacyHead.set(DataComponents.ITEM_MODEL, Govnoshevanie2.id("crimson_skeleton_head"));
@@ -354,9 +356,11 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
             CrimsonWitherSkeleton.prepareTracking(mob);
             require(mob.getItemBySlot(EquipmentSlot.HEAD).isEmpty(), "legacy cosmetic must not occupy real helmet slot");
             MobEquipmentScaling.captureSpawnDistance(mob); MobEquipmentScaling.initializeAtTracking(mob);
-            require(mob.getItemBySlot(EquipmentSlot.HEAD).is(Items.IRON_HELMET)
-                    && mob.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE)
+            require(!mob.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
+                    && !mob.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
                     && mob.getMainHandItem().is(Items.NETHERITE_SWORD), "crimson armor/mandatory sword");
+            mob.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.IRON_HELMET));
+            mob.setItemSlot(EquipmentSlot.CHEST,new ItemStack(Items.IRON_CHESTPLATE));
             var presentation = eu.pb4.polymer.core.api.entity.PolymerEntity.get(mob);
             var visibleGear = presentation.getPolymerVisibleEquipment(java.util.List.of(
                     com.mojang.datafixers.util.Pair.of(EquipmentSlot.HEAD, mob.getItemBySlot(EquipmentSlot.HEAD)),
@@ -515,6 +519,27 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
         }
     }
 
+    private static void checkArmorVariety(ServerLevel level){
+        var families=new java.util.TreeSet<String>();int mixed=0,pieces=0,diamonds=0,armored=0;
+        var slots=new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
+        for(int i=0;i<512;i++){
+            var mob=createSkeleton(level,13816,(long)i*982451653L+1777);mob.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.BOW));
+            try{
+                MobEquipmentScaling.initializeAtTracking(mob);var own=new java.util.HashSet<String>();
+                for(var slot:slots){var stack=mob.getItemBySlot(slot);if(stack.isEmpty())continue;pieces++;var family=BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().split("_")[0];families.add(family);own.add(family);if(family.equals("diamond")||family.equals("netherite"))diamonds++;}
+                if(!own.isEmpty())armored++;if(own.size()>1)mixed++;
+            }finally{mob.discard();}
+        }
+        require(families.size()>=4&&mixed>20,"native armor sample has broad materials and mixed sets: "+families+", mixed="+mixed);
+        require(diamonds<pieces*.05,"13.8k armor does not rush to diamond: "+diamonds+"/"+pieces);
+        CHECKS.add("armor sample512 at13.8k: "+armored+" armored; materials="+families+"; mixed="+mixed+"; diamond/netherite pieces="+diamonds+"/"+pieces);
+        long seed=-1;for(long candidate=0;candidate<200000;candidate++)if(net.minecraft.util.RandomSource.create(candidate).nextInt(10001)==10000){seed=candidate;break;}
+        require(seed>=0,"deterministic near-origin rare-enchantment roll exists");
+        var rare=createZombie(level,0);rare.getRandom().setSeed(seed);rare.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_SWORD));
+        try{MobEquipmentScaling.initializeAtTracking(rare);var enchants=rare.getMainHandItem().get(DataComponents.ENCHANTMENTS);require(enchants!=null&&enchants.entrySet().stream().anyMatch(e->e.getIntValue()>e.getKey().value().getMaxLevel()),"actual near-origin gear can roll above its native enchantment maximum");}
+        finally{rare.discard();}
+    }
+
     private static Skeleton selectedSkeleton(ServerLevel level, double x, boolean near) {
         for (long seed = 0; seed < 128; seed++) {
             Skeleton skeleton = createSkeleton(level, x, seed);
@@ -523,7 +548,7 @@ public final class MobEquipmentScalingProbe implements ModInitializer {
             skeleton.getRandom().setSeed(seed);
             MobEquipmentScaling.initializeAtTracking(skeleton);
             boolean desiredRole = near ? skeleton.getMainHandItem().is(Items.WOODEN_SWORD)
-                    : skeleton.getMainHandItem().is(Items.IRON_SWORD);
+                    : !skeleton.getMainHandItem().isEmpty()&&hasGoal(skeleton,MeleeAttackGoal.class)&&!hasGoal(skeleton,RangedBowAttackGoal.class);
             if (desiredRole && (near || hasAnyArmorEnchantment(skeleton))) return skeleton;
             skeleton.discard();
         }

@@ -125,13 +125,12 @@ public final class MobEquipmentScaling {
             distance = MobDistanceCurve.horizontalDistance(mob.getX(), mob.getZ());
             attachments.setAttached(INITIAL_DISTANCE, distance);
         }
-        if (distance == 0) return;
         var random = mob.getRandom();
         int levelRoll = random.nextInt(10_001);
         attachments.setAttached(LEVEL_ROLL, levelRoll);
         attachments.setAttached(ENCHANTMENT_REBALANCE_V2, true);
         boolean assignedMelee = false;
-        if (mob instanceof AbstractSkeleton skeleton
+        if (distance>0 && mob instanceof AbstractSkeleton skeleton
                 && (skeleton.getMainHandItem().is(Items.BOW) || skeleton.getOffhandItem().is(Items.BOW))
                 && random.nextFloat() < .60f) {
             ItemStack current = skeleton.getMainHandItem();
@@ -144,11 +143,13 @@ public final class MobEquipmentScaling {
             if (skeleton.getOffhandItem().is(Items.BOW)) skeleton.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
             assignedMelee = true;
         }
+        double armorDistance=MobDistanceCurve.armorDistance(distance);
         float armorChance = MobDistanceCurve.armorChance(distance);
-        if (armorChance > 0) {
+        if (armorChance > 0 || MobDistanceCurve.rareOverenchant(levelRoll)) {
             int tier = equipmentTier(distance, random.nextFloat());
-            if (supportsVisibleArmor(mob)) equipArmor(mob, tier, armorChance, random.nextFloat());
-            if (!assignedMelee) upgradeMeleeWeapon(mob, tier, distance, random.nextFloat());
+            if (supportsVisibleArmor(mob)) equipArmor(mob,
+                    MobDistanceCurve.armorSpreadTier(equipmentTier(armorDistance,random.nextFloat()),random.nextFloat()),armorChance,random.nextFloat());
+            if (distance>MobDistanceCurve.BARE_SKELETON_DISTANCE&&!assignedMelee) upgradeMeleeWeapon(mob, tier, distance, random.nextFloat());
             enchantLoadout(mob, distance, levelRoll);
         }
         reassessVanillaSkeletonWeaponGoal(mob);
@@ -183,7 +184,7 @@ public final class MobEquipmentScaling {
     /** leather, chain, gold, copper and iron fill the approach to 10k; diamond/netherite follow. */
     private static int equipmentTier(double distance, float roll) {
         if (distance < MobDistanceCurve.IRON_ANCHOR) {
-            double progress = MobDistanceCurve.armorChance(distance);
+            double progress = MobDistanceCurve.armorMaterialProgress(distance);
             int base = (int) Math.floor(progress * 4.999);
             int jitter = roll < .15f ? -1 : roll > .85f ? 1 : 0;
             return Math.max(0, Math.min(4, base + jitter));
@@ -198,10 +199,11 @@ public final class MobEquipmentScaling {
 
     private static void equipArmor(Mob mob, int tier, float chance, float roll) {
         if (chance < 1 && roll >= chance) return;
-        equipArmorPiece(mob, EquipmentSlot.HEAD, helmet(tier));
-        equipArmorPiece(mob, EquipmentSlot.CHEST, chestplate(tier));
-        equipArmorPiece(mob, EquipmentSlot.LEGS, leggings(tier));
-        equipArmorPiece(mob, EquipmentSlot.FEET, boots(tier));
+        boolean mixed=mob.getRandom().nextFloat()<.40f;
+        equipArmorPiece(mob, EquipmentSlot.HEAD, helmet(mixed?MobDistanceCurve.armorPieceTier(tier,mob.getRandom().nextFloat()):tier));
+        equipArmorPiece(mob, EquipmentSlot.CHEST, chestplate(mixed?MobDistanceCurve.armorPieceTier(tier,mob.getRandom().nextFloat()):tier));
+        equipArmorPiece(mob, EquipmentSlot.LEGS, leggings(mixed?MobDistanceCurve.armorPieceTier(tier,mob.getRandom().nextFloat()):tier));
+        equipArmorPiece(mob, EquipmentSlot.FEET, boots(mixed?MobDistanceCurve.armorPieceTier(tier,mob.getRandom().nextFloat()):tier));
     }
 
     /** Reuses the native gear tiers, while allowing every wearable mod item in stand slots. */
@@ -280,7 +282,7 @@ public final class MobEquipmentScaling {
             case 3 -> Items.COPPER_BOOTS; case 5 -> Items.DIAMOND_BOOTS; case 6 -> Items.NETHERITE_BOOTS; default -> Items.IRON_BOOTS; };
     }
     private static void enchantLoadout(Mob mob, double distance, int levelRoll) {
-        int cost = MobDistanceCurve.enchantingTableLevel(distance);
+        int cost = MobDistanceCurve.rareOverenchant(levelRoll)?30:MobDistanceCurve.enchantingTableLevel(distance);
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (slot != EquipmentSlot.HEAD && slot != EquipmentSlot.CHEST && slot != EquipmentSlot.LEGS
                     && slot != EquipmentSlot.FEET && slot != EquipmentSlot.MAINHAND && slot != EquipmentSlot.OFFHAND) continue;
@@ -295,7 +297,7 @@ public final class MobEquipmentScaling {
             ItemStack enchanted = NexusEnchantmentDiscovery.in(mob.level(), () ->
                     EnchantmentHelper.enchantItem(mob.getRandom(), stack, selectionCost,
                             mob.registryAccess(), Optional.empty()));
-            if (distance > MobDistanceCurve.IRON_ANCHOR) raiseSelectedEnchantmentLevels(enchanted, distance, levelRoll);
+            if (distance > MobDistanceCurve.IRON_ANCHOR||MobDistanceCurve.rareOverenchant(levelRoll)) raiseSelectedEnchantmentLevels(enchanted, distance, levelRoll);
             if (!enchanted.isEmpty() && enchanted.has(DataComponents.ENCHANTMENTS))
                 MobGearEnchantments.mark(enchanted, distance);
             mob.setItemSlot(slot, enchanted);

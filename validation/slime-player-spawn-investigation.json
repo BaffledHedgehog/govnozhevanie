@@ -1,0 +1,78 @@
+{
+  "biome_quarts_compared": 1296,
+  "biome_quarts_changed": 0,
+  "biome_changes": [],
+  "saved_player_biome": "minecraft:forest",
+  "dry_surface_candidates": 658,
+  "surface_example": [
+    10860,
+    65,
+    -8638
+  ],
+  "moon_phases": {
+    "0": {
+      "trials": 2048,
+      "surface_chance": 0.5,
+      "raw_light": 4,
+      "native_allowed": 747
+    },
+    "1": {
+      "trials": 2048,
+      "surface_chance": 0.375,
+      "raw_light": 4,
+      "native_allowed": 747
+    },
+    "2": {
+      "trials": 2048,
+      "surface_chance": 0.25,
+      "raw_light": 4,
+      "native_allowed": 490
+    },
+    "3": {
+      "trials": 2048,
+      "surface_chance": 0.125,
+      "raw_light": 4,
+      "native_allowed": 439
+    },
+    "4": {
+      "trials": 2048,
+      "surface_chance": 0.0,
+      "raw_light": 4,
+      "native_allowed": 0
+    },
+    "5": {
+      "trials": 2048,
+      "surface_chance": 0.125,
+      "raw_light": 4,
+      "native_allowed": 439
+    },
+    "6": {
+      "trials": 2048,
+      "surface_chance": 0.25,
+      "raw_light": 4,
+      "native_allowed": 490
+    },
+    "7": {
+      "trials": 2048,
+      "surface_chance": 0.375,
+      "raw_light": 4,
+      "native_allowed": 747
+    }
+  },
+  "live_surface_monster_weights": {
+    "minecraft:spider": 100,
+    "minecraft:zombie": 95,
+    "minecraft:zombie_villager": 5,
+    "minecraft:skeleton": 70,
+    "minecraft:creeper": 100,
+    "minecraft:slime": 101,
+    "minecraft:enderman": 10,
+    "minecraft:witch": 5,
+    "minecraft:bogged": 30
+  },
+  "native_slimes_finalized_and_tracked_without_equipment": 32,
+  "status": "PASS",
+  "error": "",
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "19948408250eb0776d9c5b75d4b628df7d4f6a38f17009da351668ec08552539"
+}
