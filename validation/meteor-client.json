@@ -1,7 +1,9 @@
 {
   "status": "PASS",
-  "tested_mod_sha256": "6122ff5c082fc44ecfcc2fa8fab2ff52fdfaf239944c2f115329ff40248106e9",
+  "tested_mod_sha256": "cdc9fccb58e969b9c2947c958aa98e4d5a3b5872d64f7a60333adc3d30ed4d9f",
   "client": {
+    "passed": true,
+    "world_anchor_samples": 103,
     "audio": [
       {
         "case": "stone_custom_break",
@@ -9,10 +11,10 @@
         "original": "minecraft:block.stone.break",
         "observed": [
           {
-            "volume": 1.0,
-            "event": "minecraft:block.stone.break",
+            "asset": "minecraft:sounds/dig/stone1.ogg",
             "pitch": 0.8,
-            "asset": "minecraft:sounds/dig/stone4.ogg"
+            "event": "minecraft:block.stone.break",
+            "volume": 1.0
           }
         ]
       },
@@ -22,10 +24,10 @@
         "original": "minecraft:block.stone.hit",
         "observed": [
           {
-            "volume": 0.25,
-            "event": "minecraft:block.stone.hit",
+            "asset": "minecraft:sounds/step/stone5.ogg",
             "pitch": 0.5,
-            "asset": "minecraft:sounds/step/stone6.ogg"
+            "event": "minecraft:block.stone.hit",
+            "volume": 0.25
           }
         ]
       },
@@ -35,10 +37,10 @@
         "original": "minecraft:block.metal.break",
         "observed": [
           {
-            "volume": 1.0,
-            "event": "minecraft:block.metal.break",
+            "asset": "minecraft:sounds/dig/stone3.ogg",
             "pitch": 1.2,
-            "asset": "minecraft:sounds/dig/stone4.ogg"
+            "event": "minecraft:block.metal.break",
+            "volume": 1.0
           }
         ]
       },
@@ -48,10 +50,10 @@
         "original": "minecraft:block.metal.hit",
         "observed": [
           {
-            "volume": 0.25,
-            "event": "minecraft:block.metal.hit",
+            "asset": "minecraft:sounds/step/stone2.ogg",
             "pitch": 0.75,
-            "asset": "minecraft:sounds/step/stone4.ogg"
+            "event": "minecraft:block.metal.hit",
+            "volume": 0.25
           }
         ]
       },
@@ -61,10 +63,10 @@
         "original": "minecraft:block.metal.break",
         "observed": [
           {
-            "volume": 1.0,
-            "event": "minecraft:block.metal.break",
+            "asset": "minecraft:sounds/dig/stone1.ogg",
             "pitch": 1.2,
-            "asset": "minecraft:sounds/dig/stone1.ogg"
+            "event": "minecraft:block.metal.break",
+            "volume": 1.0
           }
         ]
       },
@@ -74,10 +76,10 @@
         "original": "minecraft:block.metal.hit",
         "observed": [
           {
-            "volume": 0.25,
-            "event": "minecraft:block.metal.hit",
+            "asset": "minecraft:sounds/step/stone2.ogg",
             "pitch": 0.75,
-            "asset": "minecraft:sounds/step/stone1.ogg"
+            "event": "minecraft:block.metal.hit",
+            "volume": 0.25
           }
         ]
       },
@@ -87,10 +89,10 @@
         "original": "minecraft:block.grass.break",
         "observed": [
           {
-            "volume": 1.0,
-            "event": "polymer-sp:minecraft.block.grass.break",
+            "asset": "minecraft:sounds/dig/grass3.ogg",
             "pitch": 0.8,
-            "asset": "minecraft:sounds/dig/grass1.ogg"
+            "event": "polymer-sp:minecraft.block.grass.break",
+            "volume": 1.0
           }
         ]
       },
@@ -100,66 +102,106 @@
         "original": "minecraft:block.grass.hit",
         "observed": [
           {
-            "volume": 0.25,
-            "event": "polymer-sp:minecraft.block.grass.hit",
+            "asset": "minecraft:sounds/step/grass4.ogg",
             "pitch": 0.5,
-            "asset": "minecraft:sounds/step/grass1.ogg"
+            "event": "polymer-sp:minecraft.block.grass.hit",
+            "volume": 0.25
           }
         ]
       }
     ],
+    "camera_motion_samples": 82,
+    "audio_passed": true,
     "frames": [
       {
-        "distance": 128.00000000005375,
-        "camera": {
-          "pitch": 0.0,
-          "yaw": 179.5,
-          "fov": 32.999996,
-          "z": 128.5,
-          "y": 4999.999882698059,
-          "x": 0.5
-        },
+        "nbt": "{Air:300s,Fire:0s,Invulnerable:0b,Motion:[0.0d,0.0d,0.0d],OnGround:0b,PortalCooldown:0,Pos:[0.5d,4999.9599609375d,0.5d],Rotation:[0.0f,0.0f],UUID:[I;727559812,2122204181,-1573780866,-658343665],billboard:\"fixed\",block_state:{id:\"minecraft:target\",properties:{power:\"13\"}},brightness:{block:14,sky:15},fall_distance:0.0d,glow_color_override:-1,height:0.0f,interpolation_duration:1,shadow_radius:0.0f,shadow_strength:0.0f,teleport_duration:1,transformation:{left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[30.0f,30.0f,30.0f],translation:[-15.0f,-15.0f,-15.0f]},view_range:3.4028235E38f,width:0.0f}",
         "phase": "near",
-        "view_range": 3.4028235e+38,
+        "camera_type": "FIRST_PERSON",
         "source_chunk_absent": false,
         "screenshot": "meteor-near.png",
-        "nbt": "{Air:300s,Fire:0s,Invulnerable:0b,Motion:[0.0d,0.0d,0.0d],OnGround:0b,PortalCooldown:0,Pos:[0.5d,5000.0d,0.5d],Rotation:[0.0f,0.0f],UUID:[I;1037651838,2067285009,-2095205535,831650023],billboard:\"fixed\",block_state:{id:\"minecraft:target\",properties:{power:\"13\"}},brightness:{block:14,sky:15},fall_distance:0.0d,glow_color_override:-1,height:0.0f,interpolation_duration:1,shadow_radius:0.0f,shadow_strength:0.0f,teleport_duration:1,transformation:{left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[30.0f,30.0f,30.0f],translation:[-15.0f,-15.0f,-15.0f]},view_range:3.4028235E38f,width:0.0f}"
+        "camera": {
+          "x": 0.5,
+          "y": 4999.999882698059,
+          "z": 128.5,
+          "fov": 32.999996,
+          "yaw": -180.0,
+          "pitch": 0.0
+        },
+        "distance": 128.00000000005375,
+        "display_world_position": {
+          "x": 0.5,
+          "y": 4999.9599609375,
+          "z": 0.5
+        },
+        "view_range": 3.4028235e+38
       },
       {
-        "distance": 4936.612132376432,
+        "nbt": "{Air:300s,Fire:0s,Invulnerable:0b,Motion:[0.0d,0.0d,0.0d],OnGround:0b,PortalCooldown:0,Pos:[0.5d,5000.0d,0.5d],Rotation:[0.0f,0.0f],UUID:[I;727559812,2122204181,-1573780866,-658343665],billboard:\"fixed\",block_state:{id:\"minecraft:target\",properties:{power:\"13\"}},brightness:{block:14,sky:15},fall_distance:0.0d,glow_color_override:-1,height:0.0f,interpolation_duration:1,shadow_radius:0.0f,shadow_strength:0.0f,teleport_duration:1,transformation:{left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[30.0f,30.0f,30.0f],translation:[-15.0f,-15.0f,-15.0f]},view_range:3.4028235E38f,width:0.0f}",
+        "phase": "strafe",
+        "camera_type": "THIRD_PERSON_BACK",
+        "source_chunk_absent": false,
+        "screenshot": "meteor-strafe.png",
         "camera": {
-          "pitch": -85.35239,
-          "yaw": 179.5,
+          "x": 65.30192166566849,
+          "y": 4999.999882698059,
+          "z": 132.41879081726074,
           "fov": 32.999996,
-          "z": 400.5,
-          "y": 79.61999988555908,
-          "x": 0.5
+          "yaw": 168.43495,
+          "pitch": 0.0
         },
+        "distance": 146.97570010809744,
+        "display_world_position": {
+          "x": 0.5,
+          "y": 5000.0,
+          "z": 0.5
+        },
+        "view_range": 3.4028235e+38
+      },
+      {
+        "nbt": "{Air:300s,Fire:0s,Invulnerable:0b,Motion:[0.0d,0.0d,0.0d],OnGround:0b,PortalCooldown:0,Pos:[0.5d,5000.0d,0.5d],Rotation:[0.0f,0.0f],UUID:[I;727559812,2122204181,-1573780866,-658343665],billboard:\"fixed\",block_state:{id:\"minecraft:target\",properties:{power:\"13\"}},brightness:{block:14,sky:15},fall_distance:0.0d,glow_color_override:-1,height:0.0f,interpolation_duration:1,shadow_radius:0.0f,shadow_strength:0.0f,teleport_duration:1,transformation:{left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[30.0f,30.0f,30.0f],translation:[-15.0f,-15.0f,-15.0f]},view_range:3.4028235E38f,width:0.0f}",
         "phase": "far",
-        "view_range": 3.4028235e+38,
+        "camera_type": "FIRST_PERSON",
         "source_chunk_absent": false,
         "screenshot": "meteor-far.png",
-        "nbt": "{Air:300s,Fire:0s,Invulnerable:0b,Motion:[0.0d,0.0d,0.0d],OnGround:0b,PortalCooldown:0,Pos:[0.5d,5000.0d,0.5d],Rotation:[0.0f,0.0f],UUID:[I;1037651838,2067285009,-2095205535,831650023],billboard:\"fixed\",block_state:{id:\"minecraft:target\",properties:{power:\"13\"}},brightness:{block:14,sky:15},fall_distance:0.0d,glow_color_override:-1,height:0.0f,interpolation_duration:1,shadow_radius:0.0f,shadow_strength:0.0f,teleport_duration:1,transformation:{left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[30.0f,30.0f,30.0f],translation:[-15.0f,-15.0f,-15.0f]},view_range:3.4028235E38f,width:0.0f}"
+        "camera": {
+          "x": 0.5,
+          "y": 79.61999988555908,
+          "z": 400.5,
+          "fov": 32.999996,
+          "yaw": 179.5,
+          "pitch": -85.35239
+        },
+        "distance": 4936.612132376432,
+        "display_world_position": {
+          "x": 0.5,
+          "y": 5000.0,
+          "z": 0.5
+        },
+        "view_range": 3.4028235e+38
       },
       {
-        "distance": 4936.612132376432,
-        "camera": {
-          "pitch": -85.23837,
-          "yaw": 179.5,
-          "fov": 32.999996,
-          "z": 400.5,
-          "y": 79.61999988555908,
-          "x": 0.5
-        },
+        "nbt": "{Air:300s,Fire:0s,Invulnerable:0b,Motion:[0.0d,0.0d,0.0d],OnGround:0b,PortalCooldown:0,Pos:[0.5d,4879.767822265625d,0.5d],Rotation:[0.0f,0.0f],UUID:[I;727559812,2122204181,-1573780866,-658343665],billboard:\"fixed\",block_state:{id:\"minecraft:target\",properties:{power:\"13\"}},brightness:{block:14,sky:15},fall_distance:0.0d,glow_color_override:-1,height:0.0f,interpolation_duration:1,shadow_radius:0.0f,shadow_strength:0.0f,teleport_duration:1,transformation:{left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[30.0f,30.0f,30.0f],translation:[-15.0f,-15.0f,-15.0f]},view_range:3.4028235E38f,width:0.0f}",
         "phase": "fall",
-        "view_range": 3.4028235e+38,
+        "camera_type": "FIRST_PERSON",
         "source_chunk_absent": false,
         "screenshot": "meteor-falling.png",
-        "nbt": "{Air:300s,Fire:0s,Invulnerable:0b,Motion:[0.0d,0.0d,0.0d],OnGround:0b,PortalCooldown:0,Pos:[0.5d,4879.767822265625d,0.5d],Rotation:[0.0f,0.0f],UUID:[I;1037651838,2067285009,-2095205535,831650023],billboard:\"fixed\",block_state:{id:\"minecraft:target\",properties:{power:\"13\"}},brightness:{block:14,sky:15},fall_distance:0.0d,glow_color_override:-1,height:0.0f,interpolation_duration:1,shadow_radius:0.0f,shadow_strength:0.0f,teleport_duration:1,transformation:{left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[30.0f,30.0f,30.0f],translation:[-15.0f,-15.0f,-15.0f]},view_range:3.4028235E38f,width:0.0f}"
+        "camera": {
+          "x": 0.5,
+          "y": 79.61999988555908,
+          "z": 400.5,
+          "fov": 32.999996,
+          "yaw": 179.5,
+          "pitch": -85.23995
+        },
+        "distance": 4936.612132376432,
+        "display_world_position": {
+          "x": 0.5,
+          "y": 4879.767822265625,
+          "z": 0.5
+        },
+        "view_range": 3.4028235e+38
       }
-    ],
-    "audio_passed": true,
-    "passed": true
+    ]
   },
   "server": {
     "passed": true,
@@ -169,31 +211,57 @@
   "framebuffers": [
     {
       "phase": "near",
-      "magma_pixels": 5400,
+      "magma_pixels": 5460,
+      "projected_center": [
+        959.9999999999998,
+        540.5685762188812
+      ],
       "crop": [
         900,
-        480,
+        481,
         1020,
+        601
+      ]
+    },
+    {
+      "phase": "strafe",
+      "magma_pixels": 5740,
+      "projected_center": [
+        485.26336643111404,
+        539.9984965233045
+      ],
+      "crop": [
+        425,
+        480,
+        545,
         600
       ]
     },
     {
       "phase": "far",
       "magma_pixels": 50,
+      "projected_center": [
+        961.289026745726,
+        539.9944990792256
+      ],
       "crop": [
-        936,
+        937,
         516,
-        984,
+        985,
         564
       ]
     },
     {
       "phase": "fall",
       "magma_pixels": 47,
+      "projected_center": [
+        961.3210938360406,
+        540.1038881177234
+      ],
       "crop": [
-        936,
+        937,
         516,
-        984,
+        985,
         564
       ]
     }

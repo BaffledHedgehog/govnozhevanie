@@ -1,5 +1,4 @@
 {
-  "actual_server_flight_ticks": 2517,
   "checks": [
     "thunder horizontal recipient 0",
     "thunder remains audible despite Y5000",
@@ -27,6 +26,8 @@
     "meteor event probability reduced exactly 100-fold",
     "twenty seconds of real server ticks retain long warning height",
     "wire display follows actual projectile world position during descent",
+    "moving and rotating viewer cannot change the meteor's world anchor",
+    "moving viewer cannot rescale or recenter the real thirty-block meteor",
     "projectile survives falling-block native 600-tick lifetime",
     "native save/load preserves marker, position and falling velocity",
     "Y5000 meteor reaches actual terrain after over two minutes of falling",
@@ -35,6 +36,7 @@
   ],
   "status": "PASS",
   "error": "",
-  "tested_mod_sha256": "6122ff5c082fc44ecfcc2fa8fab2ff52fdfaf239944c2f115329ff40248106e9",
+  "actual_server_flight_ticks": 2517,
+  "tested_mod_sha256": "cdc9fccb58e969b9c2947c958aa98e4d5a3b5872d64f7a60333adc3d30ed4d9f",
   "world_and_ledger_saved": true
 }

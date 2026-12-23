@@ -1,6 +1,6 @@
 """Real near/far meteor display framebuffer checks on an isolated desktop."""
 from pathlib import Path
-import hashlib,json,shutil,socket,subprocess,sys,time,zipfile
+import hashlib,json,math,shutil,socket,subprocess,sys,time,zipfile
 from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -80,12 +80,29 @@ try:
     pictures=[]
     for frame in client['frames']:
         image=Image.open(GAME/'screenshots'/frame['screenshot']).convert('RGB')
-        radius=60 if frame['phase']=='near' else 24
-        center=(image.width//2,image.height//2)
-        box=(center[0]-radius,center[1]-radius,center[0]+radius,center[1]+radius)
+        radius=60 if frame['phase'] in ('near','strafe') else 24
+        # Project the real world anchor using the native camera's extracted pose
+        # and final vertical FOV. The third-person framing deliberately places it
+        # beside the player, so the crosshair is not its expected screen position.
+        camera=frame['camera'];world=frame['display_world_position']
+        yaw=math.radians(camera['yaw']);pitch=math.radians(camera['pitch'])
+        forward=(-math.sin(yaw)*math.cos(pitch),-math.sin(pitch),math.cos(yaw)*math.cos(pitch))
+        right=(-math.cos(yaw),0.,-math.sin(yaw))
+        up=(-math.sin(yaw)*math.sin(pitch),math.cos(pitch),math.cos(yaw)*math.sin(pitch))
+        delta=tuple(world[axis]-camera[axis] for axis in ('x','y','z'))
+        dot=lambda a,b:sum(x*y for x,y in zip(a,b))
+        depth=dot(delta,forward)
+        assert depth>0,('meteor is behind camera',frame)
+        focal=math.tan(math.radians(camera['fov'])/2)
+        projected=(image.width*.5+dot(delta,right)*image.height/(2*depth*focal),
+                   image.height*.5-dot(delta,up)*image.height/(2*depth*focal))
+        assert all(math.isfinite(value) for value in projected),projected
+        center=tuple(round(value) for value in projected)
+        assert 0<=center[0]<image.width and 0<=center[1]<image.height,('meteor projection outside viewport',frame,projected)
+        box=(max(0,center[0]-radius),max(0,center[1]-radius),min(image.width,center[0]+radius),min(image.height,center[1]+radius))
         pixels=list(image.crop(box).get_flattened_data())
         magma=sum(r>65 and r>g*1.25 and g>b*1.15 for r,g,b in pixels)
-        pictures.append({'phase':frame['phase'],'magma_pixels':magma,'crop':box})
+        pictures.append({'phase':frame['phase'],'magma_pixels':magma,'projected_center':projected,'crop':box})
         shutil.copyfile(GAME/'screenshots'/frame['screenshot'],ROOT/'validation'/frame['screenshot'])
         assert magma>=3, pictures[-1]
     report['framebuffers']=pictures

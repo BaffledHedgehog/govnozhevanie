@@ -38,6 +38,13 @@ public final class MeteorFlightProbe implements ModInitializer {
                     if(flightTicks==400){
                         require(meteor.getY()>4200&&meteor.getY()<4400,"twenty seconds of real server ticks retain long warning height");
                         require(MeteorPresentation.get(meteor).view(actors.getFirst()).holder.getPos().distanceTo(meteor.position())<.00001,"wire display follows actual projectile world position during descent");
+                        var viewer=actors.getFirst();viewer.setPos(viewer.position().add(64,0,24));viewer.setYRot(viewer.getYRot()+73);viewer.setXRot(-35);
+                        var presentation=MeteorPresentation.get(meteor);presentation.tick();
+                        require(presentation.view(viewer).holder.getPos().distanceTo(meteor.position())<.00001,
+                                "moving and rotating viewer cannot change the meteor's world anchor");
+                        require(presentation.view(viewer).display.getScale().equals(new org.joml.Vector3f(30))
+                                &&presentation.view(viewer).display.getTranslation().equals(new org.joml.Vector3f(-15)),
+                                "moving viewer cannot rescale or recenter the real thirty-block meteor");
                     }
                     if(flightTicks==700)require(meteor.getY()>3500,"projectile survives falling-block native 600-tick lifetime");
                     if(flightTicks==1000){

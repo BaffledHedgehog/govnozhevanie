@@ -23,7 +23,7 @@ public final class MeteorVisualFixture implements ModInitializer {
     private Vec3 oldPosition;
     private GameType oldMode;
     private float oldYaw,oldPitch;
-    private boolean oldGravity,oldInvulnerable,forced,installed,cleaned;
+    private boolean oldGravity,oldInvulnerable,forced,installed,cleaned,strafed;
     private LargeFireball meteor;
     private int age,stage;
     private long oldTime;
@@ -60,7 +60,11 @@ public final class MeteorVisualFixture implements ModInitializer {
             var display=MeteorPresentation.get(meteor);if(display==null)throw new AssertionError("production presentation absent");display.tick();
             if(Files.exists(WORK.resolve("command.txt"))) {
                 String command=Files.readString(WORK.resolve("command.txt")).trim();
-                if(command.equals("far")&&stage==0) {
+                if(command.equals("strafe")&&stage==0&&!strafed) {
+                    strafed=true;
+                    player.teleportTo(level,64.5,5000-player.getEyeHeight(),128.5,Set.of(),153.43495f,0,false);
+                    publish("strafe");
+                } else if(command.equals("far")&&stage==0) {
                     stage=1;float pitch=(float)-Math.toDegrees(Math.atan2(5000-(78+player.getEyeHeight()),400));
                     player.teleportTo(level,.5,78,400.5,Set.of(),179.5f,pitch,false);publish("far");
                 } else if(command.equals("fall")&&stage==1) {
