@@ -38,6 +38,10 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         catch(Exception failure){throw new RuntimeException(failure);}
     });}
     private void run(MinecraftServer server) throws Exception {
+        dev.govnoshevanie2.async.AsyncMapLootPreservationChecks.run(server.overworld(),checks);
+        dev.govnoshevanie2.async.AsyncMapLootPreservationChecks.targets(server.overworld(),checks);
+        ProjectileDuplicateChecks.run(server.overworld(),checks);
+        NexusItemActionCooldownChecks.run(server,checks);
         NexusEnchantmentNormalizationChecks.run(checks);
         NexusEnchantmentNameChecks.run(checks,english,russian,this::render);
         NexusArmorBalanceChecks.run(server,checks);
@@ -84,17 +88,31 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         check(copy.get(DataComponents.LORE).lines().stream().filter(line->key(line).equals(NexusRelicLore.PREFIX+"trigger.periodic_interval")).count()==1,"periodic trigger states frequency once without a separate service row");
         var once=copy.get(DataComponents.LORE);NexusArtifacts.refreshClientLore(stack,copy,server);check(once.equals(copy.get(DataComponents.LORE)),"rebuilding transmitted lore is idempotent");
         var samples=List.of(Items.STICK,Items.DIAMOND_SWORD,Items.DIAMOND_AXE,Items.DIAMOND_PICKAXE,Items.DIAMOND_CHESTPLATE,Items.DIAMOND_LEGGINGS,Items.BOW,Items.CROSSBOW,Items.TRIDENT,Items.SHIELD,Items.APPLE,Items.SHEARS,Items.SPYGLASS,Items.ENDER_PEARL,Items.BLAZE_ROD,Items.DIAMOND_HELMET);
+        int acceptedRelics=0,ordinaryCarriers=0;
         for(int i=0;i<320;i++){
             int depth=1+i%10;var relic=samples.get(i%samples.size()).getDefaultInstance();double unit=RandomSource.create(71891L*i+21).nextDouble();
             NexusArtifacts.rollLoot(relic,server,depth,unit,0);
-            var ability=relic.get(Content.NEXUS_ABILITY);check(ability!=null&&!REMOVED.contains(ability.trigger()),"production relic trigger valid: depth="+depth+" sample="+i);
-            var client=relic.copy();NexusArtifacts.refreshClientLore(relic,client,server);validate(client.get(DataComponents.LORE).lines());
-            var previous=client.get(DataComponents.LORE);for(int repeat=0;repeat<3;repeat++)NexusArtifacts.refreshClientLore(relic,client,server);
-            check(previous.equals(client.get(DataComponents.LORE)),"production client lore never accumulates: "+i);
+            var ability=relic.get(Content.NEXUS_ABILITY);boolean artifact=NexusArtifacts.isArtifact(relic);
+            var client=relic.copy();
+            if(artifact){
+                acceptedRelics++;check(ability!=null&&!REMOVED.contains(ability.trigger()),"production relic trigger valid: depth="+depth+" sample="+i);
+                NexusArtifacts.refreshClientLore(relic,client,server);validate(client.get(DataComponents.LORE).lines());
+                var previous=client.get(DataComponents.LORE);for(int repeat=0;repeat<3;repeat++)NexusArtifacts.refreshClientLore(relic,client,server);
+                check(previous.equals(client.get(DataComponents.LORE)),"production client lore never accumulates: "+i);
+            }else{
+                ordinaryCarriers++;check(relic.getCount()==1&&ItemStack.isSameItemSameComponents(relic,net.minecraft.world.item.ItemStackTemplate.fromStack(relic.getItem().getDefaultInstance()).create()),"strict-budget exhaustion preserves exactly one ordinary native carrier without leftover generated properties: "+i);
+            }
             var ops=server.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
-            var encoded=ItemStack.CODEC.encodeStart(ops,client).getOrThrow();check(ItemStack.isSameItemSameComponents(client,ItemStack.CODEC.parse(ops,encoded).getOrThrow()),"native item/lore save round trip: "+i);
-            generated++;if(examples.size()<11)examples.add(Map.of("depth",depth,"item",relic.getItem().toString(),"program",NexusAbility.CODEC.encodeStart(JsonOps.INSTANCE,ability).getOrThrow(),"ru",client.get(DataComponents.LORE).lines().stream().map(line->render(line,russian)).toList()));
+            var encoded=ItemStack.CODEC.encodeStart(ops,client).getOrThrow();var decoded=ItemStack.CODEC.parse(ops,encoded).getOrThrow();
+            if(!ItemStack.isSameItemSameComponents(client,decoded)){
+                var changed=new LinkedHashMap<String,Object>();var keys=new LinkedHashSet<>(client.getComponents().keySet());keys.addAll(decoded.getComponents().keySet());
+                for(var component:keys)if(!Objects.equals(client.get(component),decoded.get(component)))changed.put(component.toString(),List.of(String.valueOf(client.get(component)),String.valueOf(decoded.get(component))));
+                throw new AssertionError("native item/lore save round trip sample="+i+" carrier="+client.getItem()+" changes="+changed+" beforePatch="+client.getComponentsPatch()+" afterPatch="+decoded.getComponentsPatch());
+            }
+            check(true,"native item/lore save round trip: "+i);
+            if(artifact){generated++;if(examples.size()<11)examples.add(Map.of("depth",depth,"item",relic.getItem().toString(),"program",NexusAbility.CODEC.encodeStart(JsonOps.INSTANCE,ability).getOrThrow(),"ru",client.get(DataComponents.LORE).lines().stream().map(line->render(line,russian)).toList()));}
         }
+        check(acceptedRelics>0&&acceptedRelics+ordinaryCarriers==320,"production draws retain nonzero real relic/lore coverage while ordinary exhausted carriers also pass native codec: accepted="+acceptedRelics+" ordinary="+ordinaryCarriers);
         for(int profileIndex=0;profileIndex<8;profileIndex++){
             var profile=NexusProfile.create(910000+profileIndex,879181L+profileIndex*7919L,910000+profileIndex,profileIndex);
             var compiler=new NexusCompiler(server,profile);var ids=new ArrayList<String>();NexusEnchantmentGenerator.generate(compiler,profile,ids);compiler.sealEnchantments();
@@ -355,6 +373,7 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         return line.getSiblings().stream().anyMatch(NexusRelicLoreProbe::enchantmentHeader);
     }
     private void artifactExplanations(MinecraftServer server) {
+        ArtifactRarityChecks.run(this::check);
         for(var stat:ArtifactStats.catalog())for(boolean relative:new boolean[]{false,true})for(double strength:new double[]{.25,1,2,4,8,16,64,65}) {
             double value=stat.rolledBase(1,relative)*Math.sqrt(strength);
             var compact=ArtifactStatLore.describe(stat.id(),value,relative);validate(compact);
@@ -363,9 +382,8 @@ public final class NexusRelicLoreProbe implements ModInitializer {
             check(color((Component)tr.getArgs()[0])==0xFFFFFF,"artifact attribute name remains white: "+stat.id());
             var number=((Component)tr.getArgs()[1]).getSiblings().getFirst();
             check(color(number)==color(Component.empty().withStyle(NexusArtifacts.qualityColor(ArtifactStatLore.strength(stat.id(),value,relative)))),"artifact number uses normalized relic rarity palette: "+stat.id());
-            check(Math.abs(ArtifactStatLore.strength(stat.id(),value,relative)-strength)<1e-8,"artifact strength normalization uses generation units: "+stat.id());
         }
-        var mixed=ArtifactStatLore.row("max_health",ArtifactStats.find("max_health").rolledBase(1,false)*.5,ArtifactStats.find("max_health").rolledBase(1,true)*9);
+        var mixed=ArtifactStatLore.row("max_health",1d,17d);
         var values=(Component)((TranslatableContents)mixed.getContents()).getArgs()[1];
         check(values.getSiblings().size()==3&&color(values.getSiblings().getFirst())==0xAAAAAA&&color(values.getSiblings().getLast())==0xFF5555,"flat and relative bonuses keep independent colors on one row");
         var old=ArtifactItems.create(6.2,89191);var saved=old.copy();

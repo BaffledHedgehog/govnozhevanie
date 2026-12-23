@@ -57,7 +57,7 @@ public record NexusEnchantmentEffect(List<Operation> operations,float chance) {
                 for(int attempt=0;attempt<16;attempt++){
                     var destination=origin.add((random.nextDouble()*power*2-power)*resistance,
                             (random.nextInt(9)-4)*resistance,(random.nextDouble()*power*2-power)*resistance);
-                    if(destination.distanceToSqr(origin)>1e-8&&NexusTeleports.grounded(level,living,destination))break;
+                    if(destination.distanceToSqr(origin)>1e-8&&NexusTeleports.request(level,living,destination))break;
                 }
             }}
             case "vortex","shove" -> {if(owner!=null&&resistance>0){var delta=owner.position().subtract(target.position()).normalize().scale(power*.12*resistance*(op.kind().equals("shove")?-1:1));target.push(delta.x,.15*resistance,delta.z);target.syncVelocity=true;}}

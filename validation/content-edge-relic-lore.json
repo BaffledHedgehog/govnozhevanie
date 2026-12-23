@@ -1,6 +1,498 @@
 {
-  "error": "",
+  "generated_relics": 271,
+  "rendered_lines": 9799,
+  "status": "PASS",
+  "generated_enchantments": 105,
+  "assertions": 18312,
+  "examples": [
+    {
+      "passive_artifact": [
+        "\u0426\u0435\u043d\u043d\u043e\u0441\u0442\u044c: 6.2 / 124",
+        "\u0423\u0440\u043e\u0432\u0435\u043d\u044c: 0 / 20",
+        "\u0420\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0438\u0437 \u0441\u0443\u043c\u043a\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u043e\u0432.",
+        "\u2605 \u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.1345",
+        "\u041c\u043e\u0440\u043e\u0437\u043e\u0441\u0442\u043e\u0439\u043a\u043e\u0441\u0442\u044c: +2.615%",
+        "\u0420\u0430\u0434\u0438\u0443\u0441 \u043f\u043e\u0434\u0431\u043e\u0440\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u043e\u0432: +2.683%",
+        "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0435\u0434\u044b: +0.05432",
+        "\u0411\u043e\u043d\u0443\u0441 \u043f\u043b\u0430\u043c\u0435\u043d\u043d\u043e\u0433\u043e \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e: +0.4025",
+        "\u0414\u043e \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0433\u043e \u0443\u0440\u043e\u0432\u043d\u044f: 5.89 \u0446\u0435\u043d\u043d\u043e\u0441\u0442\u0438",
+        "\u0423\u043b\u0443\u0447\u0448\u0430\u0435\u0442\u0441\u044f \u0434\u0440\u0443\u0433\u0438\u043c\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u0430\u043c\u0438 \u0432 \u043d\u0430\u043a\u043e\u0432\u0430\u043b\u044c\u043d\u0435."
+      ]
+    },
+    {
+      "redesigned_relic": [
+        "\u0412\u044b\u0431\u0440\u0430\u0441\u044b\u0432\u0430\u043d\u0438\u0435 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u0438:",
+        "  \u25cf \u041b\u043e\u043c\u0430\u0435\u0442 \u0440\u0430\u0437\u0440\u0443\u0448\u0430\u0435\u043c\u044b\u0439 \u0431\u043b\u043e\u043a \u0431\u0435\u0437 \u043a\u043e\u043d\u0442\u0435\u0439\u043d\u0435\u0440\u0430, \u0441 \u0434\u0440\u043e\u043f\u043e\u043c.",
+        "  \u0423 \u0432\u0430\u0448\u0438\u0445 \u043d\u043e\u0433.",
+        "  \u0428\u0430\u043d\u0441: 99.17%",
+        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.05 \u0441",
+        "  \u0422\u0440\u0435\u0431\u0443\u0435\u0442 \u043d\u0435 \u043c\u0435\u043d\u0435\u0435 10.11% \u043c\u0430\u043a\u0441. \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f"
+      ]
+    },
+    {
+      "ru": [
+        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.206",
+        "\u0417\u0430\u0447\u0430\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0439 \u0443\u0434\u0430\u0440:",
+        "  \u25cf \u0421\u043d\u0438\u043c\u0430\u0435\u0442 \u043f\u043e\u0432\u043e\u0434\u043e\u043a \u0441 \u0446\u0435\u043b\u0438.",
+        "  \u0421\u043b\u0443\u0447\u0430\u0439\u043d\u0430\u044f \u0446\u0435\u043b\u044c (\u0426\u0435\u043b\u0438 \u0434\u043b\u044f \u043f\u043e\u0432\u043e\u0434\u043a\u0430), \u0434\u043e 12 \u0431\u043b. \u043e\u0442 \u0432\u0430\u0441",
+        "  \u0428\u0430\u043d\u0441: 92.99%",
+        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.1 \u0441",
+        "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
+      ],
+      "program": {
+        "trigger": "enchantment_hit",
+        "conditions": {
+          "chance": 0.9299188269081744
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "self_feet",
+              "range": 12.0
+            },
+            "target": {
+              "mode": "random",
+              "filter": "leashable"
+            },
+            "action": {
+              "kind": "unleash",
+              "parameters": {
+                "power": 1.291590535493048,
+                "duration": 21,
+                "radius": 1.0258623140471903
+              }
+            }
+          }
+        ],
+        "cooldown": 2
+      },
+      "item": "minecraft:stick",
+      "depth": 1
+    },
+    {
+      "ru": [
+        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.842",
+        "\u0423\u0434\u0430\u0440 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u0435\u0439 \u043f\u043e \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443:",
+        "  \u25cf \u0412\u043e\u0441\u0441\u0442\u0430\u043d\u0430\u0432\u043b\u0438\u0432\u0430\u0435\u0442 \u0432\u043e\u0437\u0434\u0443\u0445 \u0438 \u0441\u043d\u0438\u043c\u0430\u0435\u0442 \u0437\u0430\u043c\u0435\u0440\u0437\u0430\u043d\u0438\u0435.",
+        "  \u25cf Water Breathing 1 \u043d\u0430 10 \u0441.",
+        "  \u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u043d\u0430 \u0432\u0430\u0441, \u0441\u043e\u044e\u0437\u043d\u0438\u043a\u043e\u0432 \u0438 \u043d\u0435\u0432\u0440\u0430\u0436\u0434\u0435\u0431\u043d\u044b\u0445 \u0441\u0443\u0449\u0435\u0441\u0442\u0432.",
+        "  \u0414\u043e 1 \u0440\u0430\u0437\u043d\u044b\u0445 \u0446\u0435\u043b\u0435\u0439; \u043a\u0430\u0436\u0434\u044b\u0439 \u043f\u0435\u0440\u0435\u0445\u043e\u0434 \u0434\u043e 34.16 \u0431\u043b.",
+        "  \u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 12 \u0431\u043b.",
+        "  \u0428\u0430\u043d\u0441: 99.64%",
+        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.05 \u0441",
+        "  \u0412\u044b \u043a\u0440\u0430\u0434\u0451\u0442\u0435\u0441\u044c"
+      ],
+      "program": {
+        "trigger": "attack_entity",
+        "conditions": {
+          "chance": 0.9963979624112403,
+          "flag": "sneaking"
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "aim",
+              "range": 12.0
+            },
+            "target": {
+              "mode": "point",
+              "filter": "any"
+            },
+            "action": {
+              "kind": "active_action",
+              "registry": "govnoshevanie2:active/renewal_chain",
+              "parameters": {
+                "power": 2.0209910623809835,
+                "duration": 200,
+                "radius": 34.15716694410085
+              }
+            }
+          }
+        ],
+        "cooldown": 1
+      },
+      "item": "minecraft:diamond_sword",
+      "depth": 2
+    },
+    {
+      "ru": [
+        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.048",
+        "\u0421\u043d\u044f\u0442\u0438\u0435 \u043a\u043e\u0440\u044b:",
+        "  \u25cf \u041d\u0430\u0437\u043d\u0430\u0447\u0430\u0435\u0442 \u0432\u0430\u0441 \u0446\u0435\u043b\u044c\u044e \u043c\u043e\u0431\u0430; \u043d\u0435\u0439\u0442\u0440\u0430\u043b\u044c\u043d\u044b\u0435 \u0437\u043b\u044f\u0442\u0441\u044f.",
+        "  \u0421\u043b\u0443\u0447\u0430\u0439\u043d\u0430\u044f \u0446\u0435\u043b\u044c (\u041d\u0435\u0439\u0442\u0440\u0430\u043b\u044c\u043d\u044b\u0435 \u043c\u043e\u0431\u044b), \u0440\u0430\u0434\u0438\u0443\u0441 29.81 \u0431\u043b.",
+        "  \u0423 \u0432\u0430\u0448\u0438\u0445 \u043d\u043e\u0433.",
+        "  \u25cf \u0422\u043e\u043b\u043a\u0430\u0435\u0442 \u043f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443: \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c +0.5 \u0431\u043b./\u0442\u0438\u043a.",
+        "  \u0426\u0435\u043b\u044c: \u0432\u044b",
+        "  \u0428\u0430\u043d\u0441: 98.58%",
+        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.15 \u0441",
+        "  \u0422\u0440\u0435\u0431\u0443\u0435\u0442 \u043d\u0435 \u0431\u043e\u043b\u0435\u0435 90.66% \u043c\u0430\u043a\u0441. \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f"
+      ],
+      "program": {
+        "trigger": "strip",
+        "conditions": {
+          "chance": 0.9858368323120839,
+          "max_health": 0.9065797983239313
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "target",
+              "range": 29.808884024144774
+            },
+            "target": {
+              "mode": "random",
+              "filter": "neutral"
+            },
+            "action": {
+              "kind": "anger",
+              "parameters": {
+                "power": 0.49772078253182034,
+                "duration": 21,
+                "radius": 2.4130640475095877
+              }
+            }
+          },
+          {
+            "position": {
+              "mode": "hit_point",
+              "range": 128.4807979017702
+            },
+            "target": {
+              "mode": "self",
+              "filter": "player"
+            },
+            "action": {
+              "kind": "dash",
+              "parameters": {
+                "power": 0.5,
+                "duration": 3,
+                "radius": 1.6649663453382946
+              }
+            }
+          }
+        ],
+        "cooldown": 3
+      },
+      "item": "minecraft:diamond_axe",
+      "depth": 3
+    },
+    {
+      "ru": [
+        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 2.003",
+        "\u041e\u043a\u043e\u043d\u0447\u0430\u043d\u0438\u0435 \u043f\u0440\u0438\u0441\u0435\u0434\u0430\u043d\u0438\u044f:",
+        "  \u25cf \u041b\u043e\u043c\u0430\u0435\u0442 \u0440\u0430\u0437\u0440\u0443\u0448\u0430\u0435\u043c\u044b\u0439 \u0431\u043b\u043e\u043a \u0431\u0435\u0437 \u043a\u043e\u043d\u0442\u0435\u0439\u043d\u0435\u0440\u0430, \u0441 \u0434\u0440\u043e\u043f\u043e\u043c.",
+        "  \u0412 15.52 \u0431\u043b. \u043f\u043e\u0434 \u0432\u0430\u043c\u0438.",
+        "  \u25cf \u041f\u0440\u0435\u0432\u0440\u0430\u0449\u0430\u0435\u0442 \u0431\u043b\u043e\u043a \u0432 \u043f\u0430\u0434\u0430\u044e\u0449\u0438\u0439; \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c 1.603.",
+        "  \u0412 35.46 \u0431\u043b. \u043f\u043e\u0434 \u0432\u0430\u043c\u0438.",
+        "  \u0428\u0430\u043d\u0441: 89.61%",
+        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.75 \u0441",
+        "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
+      ],
+      "program": {
+        "trigger": "sneak_stop",
+        "conditions": {
+          "chance": 0.8960640836450616
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "below",
+              "range": 15.519067844373305
+            },
+            "target": {
+              "mode": "block",
+              "filter": "any"
+            },
+            "action": {
+              "kind": "break_block",
+              "parameters": {
+                "power": 3.6101672360121295,
+                "duration": 19,
+                "radius": 2.3983579554144496
+              }
+            }
+          },
+          {
+            "position": {
+              "mode": "below",
+              "range": 35.46435610909643
+            },
+            "target": {
+              "mode": "block",
+              "filter": "any"
+            },
+            "action": {
+              "kind": "falling_block",
+              "parameters": {
+                "power": 1.602967459560528,
+                "duration": 6,
+                "radius": 1.1488570657882924
+              }
+            }
+          }
+        ],
+        "cooldown": 15
+      },
+      "item": "minecraft:diamond_leggings",
+      "depth": 6
+    },
+    {
+      "ru": [
+        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.649",
+        "\u041d\u0430\u043d\u0435\u0441\u0435\u043d\u0438\u0435 \u0443\u0440\u043e\u043d\u0430:",
+        "  \u25cf \u041f\u043e\u0434\u0431\u0440\u0430\u0441\u044b\u0432\u0430\u0435\u0442, \u043c\u0435\u043d\u044f\u044f \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0432\u0432\u0435\u0440\u0445 \u043d\u0430 3.726 \u0431\u043b./\u0442\u0438\u043a.",
+        "  \u0411\u043b\u0438\u0436\u0430\u0439\u0448\u0430\u044f \u0446\u0435\u043b\u044c (\u041d\u0435\u0439\u0442\u0440\u0430\u043b\u044c\u043d\u044b\u0435 \u043c\u043e\u0431\u044b), \u0440\u0430\u0434\u0438\u0443\u0441 12 \u0431\u043b.",
+        "  \u0412 12 \u0431\u043b. \u043e\u0442 \u0432\u0430\u0441 \u043a \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443, \u043f\u043e \u043a\u043e\u0442\u043e\u0440\u043e\u043c\u0443 \u0432\u044b \u043f\u043e\u043f\u0430\u043b\u0438.",
+        "  \u0421\u043c\u0435\u0449\u0435\u043d\u0438\u0435: \u043d\u0430\u0437\u0430\u0434 1.275 \u0431\u043b.",
+        "  \u0428\u0430\u043d\u0441: 98.39%",
+        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.05 \u0441",
+        "  \u0422\u0440\u0435\u0431\u0443\u0435\u0442 \u043d\u0435 \u0431\u043e\u043b\u0435\u0435 48.28% \u043c\u0430\u043a\u0441. \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f",
+        "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
+      ],
+      "program": {
+        "trigger": "hit_entity",
+        "conditions": {
+          "chance": 0.9838587642059818,
+          "max_health": 0.4827523562747479
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "vector_to_target",
+              "z": -1.2752004296522321,
+              "range": 12.0
+            },
+            "target": {
+              "mode": "nearest",
+              "filter": "neutral"
+            },
+            "action": {
+              "kind": "launch",
+              "parameters": {
+                "power": 3.726299950367808,
+                "duration": 34,
+                "radius": 8.904737497007236
+              }
+            }
+          }
+        ],
+        "cooldown": 1
+      },
+      "item": "minecraft:bow",
+      "depth": 7
+    },
+    {
+      "ru": [
+        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.156",
+        "\u0421\u043c\u0435\u043d\u0430 \u0438\u0437\u043c\u0435\u0440\u0435\u043d\u0438\u044f:",
+        "  \u25cf \u0422\u043e\u043b\u043a\u0430\u0435\u0442 \u043f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443: \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c +0.5 \u0431\u043b./\u0442\u0438\u043a.",
+        "  \u0426\u0435\u043b\u044c: \u0432\u044b",
+        "  \u0428\u0430\u043d\u0441: 98.7%",
+        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 1.05 \u0441",
+        "  \u0412\u044b \u0432 \u0432\u043e\u0437\u0434\u0443\u0445\u0435",
+        "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
+      ],
+      "program": {
+        "trigger": "dimension_change",
+        "conditions": {
+          "chance": 0.9870192882523781,
+          "flag": "airborne"
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "nearest",
+              "range": 12.0
+            },
+            "target": {
+              "mode": "self",
+              "filter": "player"
+            },
+            "action": {
+              "kind": "dash",
+              "parameters": {
+                "power": 0.5,
+                "duration": 52,
+                "radius": 1.281612465300427
+              }
+            }
+          }
+        ],
+        "cooldown": 21
+      },
+      "item": "minecraft:crossbow",
+      "depth": 8
+    },
+    {
+      "ru": [
+        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.123",
+        "\u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0430 \u0431\u0440\u043e\u0441\u043a\u0430 \u0442\u0440\u0435\u0437\u0443\u0431\u0446\u0430:",
+        "  \u25cf \u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 +0.25, \u043d\u0435 \u0432\u044b\u0448\u0435 \u0441\u044b\u0442\u043e\u0441\u0442\u0438.",
+        "  \u0421\u0430\u043c\u0430\u044f \u0434\u0430\u043b\u044c\u043d\u044f\u044f \u0446\u0435\u043b\u044c (\u0418\u0433\u0440\u043e\u043a\u0438), \u0434\u043e 13.25 \u0431\u043b. \u043e\u0442 \u0432\u0430\u0441",
+        "  \u0428\u0430\u043d\u0441: 82.39%",
+        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 1.5 \u0441"
+      ],
+      "program": {
+        "trigger": "trident_charge",
+        "conditions": {
+          "chance": 0.8239202715309663
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "self_feet",
+              "range": 13.254240950751582
+            },
+            "target": {
+              "mode": "farthest",
+              "filter": "player"
+            },
+            "action": {
+              "kind": "saturation",
+              "parameters": {
+                "power": 0.25,
+                "duration": 19,
+                "radius": 1.0773638686902203
+              }
+            }
+          }
+        ],
+        "cooldown": 30
+      },
+      "item": "minecraft:trident",
+      "depth": 9
+    },
+    {
+      "ru": [
+        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.184",
+        "\u0423\u0434\u0430\u0440 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u0435\u0439 \u043f\u043e \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443 \u0432 \u043f\u0440\u0438\u0441\u0435\u0434\u0435:",
+        "  \u25cf \u0421\u043d\u0438\u043c\u0430\u0435\u0442 \u043f\u043e\u0432\u043e\u0434\u043e\u043a \u0441 \u0446\u0435\u043b\u0438.",
+        "  \u0411\u043b\u0438\u0436\u0430\u0439\u0448\u0430\u044f \u0446\u0435\u043b\u044c (\u0426\u0435\u043b\u0438 \u0434\u043b\u044f \u043f\u043e\u0432\u043e\u0434\u043a\u0430), \u0434\u043e 12 \u0431\u043b. \u043e\u0442 \u0432\u0430\u0441",
+        "  \u0428\u0430\u043d\u0441: 87.2%",
+        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.5 \u0441"
+      ],
+      "program": {
+        "trigger": "attack_entity_sneaking",
+        "conditions": {
+          "chance": 0.872028350116493
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "self_feet",
+              "range": 12.0
+            },
+            "target": {
+              "mode": "nearest",
+              "filter": "leashable"
+            },
+            "action": {
+              "kind": "unleash",
+              "parameters": {
+                "power": 2.118553514815381,
+                "duration": 25,
+                "radius": 2.3963103769674348
+              }
+            }
+          }
+        ],
+        "cooldown": 10
+      },
+      "item": "minecraft:shield",
+      "depth": 10
+    },
+    {
+      "ru": [
+        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.336",
+        "\u041d\u0430\u0447\u0430\u043b\u043e \u043b\u043e\u043c\u0430\u043d\u0438\u044f \u0431\u043b\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u0435\u0439 \u0432 \u043f\u0440\u0438\u0441\u0435\u0434\u0435:",
+        "  \u25cf \u041c\u0433\u043d\u043e\u0432\u0435\u043d\u043d\u043e \u0432\u044b\u0440\u0430\u0449\u0438\u0432\u0430\u0435\u0442 \u043f\u043e\u0441\u0435\u0432.",
+        "  \u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 12 \u0431\u043b.",
+        "  \u0428\u0430\u043d\u0441: 97.25%",
+        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.1 \u0441"
+      ],
+      "program": {
+        "trigger": "mine_start_sneaking",
+        "conditions": {
+          "chance": 0.9724567046744744
+        },
+        "effects": [
+          {
+            "position": {
+              "mode": "aim",
+              "range": 12.0
+            },
+            "target": {
+              "mode": "block",
+              "filter": "any"
+            },
+            "action": {
+              "kind": "grow",
+              "parameters": {
+                "power": 1.0611825080527497,
+                "duration": 1,
+                "radius": 1.2375929840170876
+              }
+            }
+          }
+        ],
+        "cooldown": 2
+      },
+      "item": "minecraft:apple",
+      "depth": 1
+    },
+    {
+      "ru": [
+        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.732",
+        "\u0417\u0430\u0447\u0430\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u0421\u0432\u0435\u0442\u043b\u044b\u0439 \u0432\u0441\u043f\u043b\u0435\u0441\u043a \u0422\u0438\u043f\u0438\u0444\u0438\u0442\u0438\u043b\u0430:",
+        "  \u041f\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u044f \u044d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430:",
+        "    \u25cf \u0417\u0430\u0449\u0438\u0442\u0430 (\u0435\u0434\u0438\u043d\u0438\u0446\u0430 = 4% \u0441\u043d\u0438\u0436\u0435\u043d\u0438\u044f \u0443\u0440\u043e\u043d\u0430): +1.646",
+        "    \u25cf Speed: +6.588% \u043e\u0442 \u0431\u0430\u0437\u043e\u0432\u043e\u0433\u043e",
+        "    \u25cf Speed: +6.439% \u043e\u0442 \u0431\u0430\u0437\u043e\u0432\u043e\u0433\u043e",
+        "    \u0421\u043b\u043e\u0442: \u043d\u043e\u0433\u0438"
+      ],
+      "generated_enchantment": "govnoshevanie2:nexus/ji5s/enchantment/0"
+    },
+    {
+      "ru": [
+        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.237",
+        "\u0417\u0430\u0447\u0430\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u0417\u0432\u0451\u0437\u0434\u043d\u044b\u0439 \u043e\u0431\u0435\u0440\u0435\u0433 \u0414\u0430\u0440\u0438\u0445\u0430\u0437\u0435\u0442\u0430:",
+        "  \u041f\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u044f \u044d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430:",
+        "    \u25cf Block Break Speed: +0.2373",
+        "    \u0421\u043b\u043e\u0442: \u0433\u0440\u0443\u0434\u044c"
+      ],
+      "generated_enchantment": "govnoshevanie2:nexus/ji5s/enchantment/1"
+    },
+    {
+      "ru": [
+        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.631",
+        "\u0417\u0430\u0447\u0430\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u0420\u0430\u0437\u0431\u0438\u0442\u044b\u0439 \u0432\u0441\u043f\u043b\u0435\u0441\u043a \u0412\u0435\u0448\u0435\u0432\u0430\u0437\u0435\u043f\u0430:",
+        "  \u041f\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u044f \u044d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430:",
+        "    \u25cf Oxygen Bonus: +1.762",
+        "    \u0421\u043b\u043e\u0442: \u043b\u044e\u0431\u0430\u044f \u0440\u0443\u043a\u0430"
+      ],
+      "generated_enchantment": "govnoshevanie2:nexus/ji5s/enchantment/2"
+    }
+  ],
+  "longest_line": 106,
   "checks": [
+    "async maps",
+    "Projectile duplication",
+    "Projectile duplication persistence",
+    "Projectile duplication creation",
+    "Legacy item actions",
+    "Legacy item action cadence",
     "semantic enchant normalization",
     "readable enchantment names",
     "128 native-codec catalogues",
@@ -54,10 +546,272 @@
     "new relics",
     "legacy durable relics",
     "player lazy unpack",
+    "one addedHP does not become a high-rarity bonus",
+    "eight addedHP reaches a practical green tier",
+    "exceptional300HP can still reach the red tier",
+    "reported196percent attack speed has a blue practical tier, independent of39600 item value",
+    "reported1.651 additional shots are white rather than automatically red",
+    "reported protection5.731 has a purple practical tier",
+    "reported59percent movement modifier has a green practical tier",
+    "practical artifact color scale is monotonic for max_health / relative=false",
+    "practical artifact color scale is monotonic for max_health / relative=true",
+    "practical artifact color scale is monotonic for armor / relative=false",
+    "practical artifact color scale is monotonic for armor / relative=true",
+    "practical artifact color scale is monotonic for armor_toughness / relative=false",
+    "practical artifact color scale is monotonic for armor_toughness / relative=true",
+    "practical artifact color scale is monotonic for attack_damage / relative=false",
+    "practical artifact color scale is monotonic for attack_damage / relative=true",
+    "practical artifact color scale is monotonic for attack_speed / relative=false",
+    "practical artifact color scale is monotonic for attack_speed / relative=true",
+    "practical artifact color scale is monotonic for attack_knockback / relative=false",
+    "practical artifact color scale is monotonic for attack_knockback / relative=true",
+    "practical artifact color scale is monotonic for movement_speed / relative=false",
+    "practical artifact color scale is monotonic for movement_speed / relative=true",
+    "practical artifact color scale is monotonic for block_break_speed / relative=false",
+    "practical artifact color scale is monotonic for block_break_speed / relative=true",
+    "practical artifact color scale is monotonic for mining_efficiency / relative=false",
+    "practical artifact color scale is monotonic for mining_efficiency / relative=true",
+    "practical artifact color scale is monotonic for block_interaction_range / relative=false",
+    "practical artifact color scale is monotonic for block_interaction_range / relative=true",
+    "practical artifact color scale is monotonic for entity_interaction_range / relative=false",
+    "practical artifact color scale is monotonic for entity_interaction_range / relative=true",
+    "practical artifact color scale is monotonic for jump_strength / relative=false",
+    "practical artifact color scale is monotonic for jump_strength / relative=true",
+    "practical artifact color scale is monotonic for step_height / relative=false",
+    "practical artifact color scale is monotonic for step_height / relative=true",
+    "practical artifact color scale is monotonic for safe_fall_distance / relative=false",
+    "practical artifact color scale is monotonic for safe_fall_distance / relative=true",
+    "practical artifact color scale is monotonic for fall_damage_reduction / relative=false",
+    "practical artifact color scale is monotonic for fall_damage_reduction / relative=true",
+    "practical artifact color scale is monotonic for burning_time_reduction / relative=false",
+    "practical artifact color scale is monotonic for burning_time_reduction / relative=true",
+    "practical artifact color scale is monotonic for gravity_reduction / relative=false",
+    "practical artifact color scale is monotonic for gravity_reduction / relative=true",
+    "practical artifact color scale is monotonic for knockback_resistance / relative=false",
+    "practical artifact color scale is monotonic for knockback_resistance / relative=true",
+    "practical artifact color scale is monotonic for explosion_knockback_resistance / relative=false",
+    "practical artifact color scale is monotonic for explosion_knockback_resistance / relative=true",
+    "practical artifact color scale is monotonic for luck / relative=false",
+    "practical artifact color scale is monotonic for luck / relative=true",
+    "practical artifact color scale is monotonic for oxygen_bonus / relative=false",
+    "practical artifact color scale is monotonic for oxygen_bonus / relative=true",
+    "practical artifact color scale is monotonic for movement_efficiency / relative=false",
+    "practical artifact color scale is monotonic for movement_efficiency / relative=true",
+    "practical artifact color scale is monotonic for water_movement_efficiency / relative=false",
+    "practical artifact color scale is monotonic for water_movement_efficiency / relative=true",
+    "practical artifact color scale is monotonic for submerged_mining_speed / relative=false",
+    "practical artifact color scale is monotonic for submerged_mining_speed / relative=true",
+    "practical artifact color scale is monotonic for sneaking_speed / relative=false",
+    "practical artifact color scale is monotonic for sneaking_speed / relative=true",
+    "practical artifact color scale is monotonic for sweeping_damage_ratio / relative=false",
+    "practical artifact color scale is monotonic for sweeping_damage_ratio / relative=true",
+    "practical artifact color scale is monotonic for smelting_output / relative=false",
+    "practical artifact color scale is monotonic for smelting_output / relative=true",
+    "practical artifact color scale is monotonic for smelting_experience / relative=false",
+    "practical artifact color scale is monotonic for smelting_experience / relative=true",
+    "practical artifact color scale is monotonic for smelting_speed / relative=false",
+    "practical artifact color scale is monotonic for smelting_speed / relative=true",
+    "practical artifact color scale is monotonic for regeneration / relative=false",
+    "practical artifact color scale is monotonic for regeneration / relative=true",
+    "practical artifact color scale is monotonic for food_regeneration / relative=false",
+    "practical artifact color scale is monotonic for food_regeneration / relative=true",
+    "practical artifact color scale is monotonic for saturation_regeneration / relative=false",
+    "practical artifact color scale is monotonic for saturation_regeneration / relative=true",
+    "practical artifact color scale is monotonic for hunger_reduction / relative=false",
+    "practical artifact color scale is monotonic for hunger_reduction / relative=true",
+    "practical artifact color scale is monotonic for protection / relative=false",
+    "practical artifact color scale is monotonic for protection / relative=true",
+    "practical artifact color scale is monotonic for void_protection / relative=false",
+    "practical artifact color scale is monotonic for void_protection / relative=true",
+    "practical artifact color scale is monotonic for electric_protection / relative=false",
+    "practical artifact color scale is monotonic for electric_protection / relative=true",
+    "practical artifact color scale is monotonic for melee_protection / relative=false",
+    "practical artifact color scale is monotonic for melee_protection / relative=true",
+    "practical artifact color scale is monotonic for projectile_protection / relative=false",
+    "practical artifact color scale is monotonic for projectile_protection / relative=true",
+    "practical artifact color scale is monotonic for fire_protection / relative=false",
+    "practical artifact color scale is monotonic for fire_protection / relative=true",
+    "practical artifact color scale is monotonic for explosion_protection / relative=false",
+    "practical artifact color scale is monotonic for explosion_protection / relative=true",
+    "practical artifact color scale is monotonic for magic_protection / relative=false",
+    "practical artifact color scale is monotonic for magic_protection / relative=true",
+    "practical artifact color scale is monotonic for thrown_speed / relative=false",
+    "practical artifact color scale is monotonic for thrown_speed / relative=true",
+    "practical artifact color scale is monotonic for bow_power / relative=false",
+    "practical artifact color scale is monotonic for bow_power / relative=true",
+    "practical artifact color scale is monotonic for bow_punch / relative=false",
+    "practical artifact color scale is monotonic for bow_punch / relative=true",
+    "practical artifact color scale is monotonic for flame_duration / relative=false",
+    "practical artifact color scale is monotonic for flame_duration / relative=true",
+    "practical artifact color scale is monotonic for barehand_damage / relative=false",
+    "practical artifact color scale is monotonic for barehand_damage / relative=true",
+    "practical artifact color scale is monotonic for axe_damage / relative=false",
+    "practical artifact color scale is monotonic for axe_damage / relative=true",
+    "practical artifact color scale is monotonic for sword_damage / relative=false",
+    "practical artifact color scale is monotonic for sword_damage / relative=true",
+    "practical artifact color scale is monotonic for critical_chance / relative=false",
+    "practical artifact color scale is monotonic for critical_chance / relative=true",
+    "practical artifact color scale is monotonic for critical_bonus / relative=false",
+    "practical artifact color scale is monotonic for critical_bonus / relative=true",
+    "practical artifact color scale is monotonic for lifesteal / relative=false",
+    "practical artifact color scale is monotonic for lifesteal / relative=true",
+    "practical artifact color scale is monotonic for vein_blocks / relative=false",
+    "practical artifact color scale is monotonic for vein_blocks / relative=true",
+    "practical artifact color scale is monotonic for fortune / relative=false",
+    "practical artifact color scale is monotonic for fortune / relative=true",
+    "practical artifact color scale is monotonic for looting / relative=false",
+    "practical artifact color scale is monotonic for looting / relative=true",
+    "practical artifact color scale is monotonic for unbreaking / relative=false",
+    "practical artifact color scale is monotonic for unbreaking / relative=true",
+    "practical artifact color scale is monotonic for mending / relative=false",
+    "practical artifact color scale is monotonic for mending / relative=true",
+    "practical artifact color scale is monotonic for experience_bonus / relative=false",
+    "practical artifact color scale is monotonic for experience_bonus / relative=true",
+    "practical artifact color scale is monotonic for thorns / relative=false",
+    "practical artifact color scale is monotonic for thorns / relative=true",
+    "practical artifact color scale is monotonic for melee_fire / relative=false",
+    "practical artifact color scale is monotonic for melee_fire / relative=true",
+    "practical artifact color scale is monotonic for undead_damage / relative=false",
+    "practical artifact color scale is monotonic for undead_damage / relative=true",
+    "practical artifact color scale is monotonic for arthropod_damage / relative=false",
+    "practical artifact color scale is monotonic for arthropod_damage / relative=true",
+    "practical artifact color scale is monotonic for aquatic_damage / relative=false",
+    "practical artifact color scale is monotonic for aquatic_damage / relative=true",
+    "practical artifact color scale is monotonic for piercing / relative=false",
+    "practical artifact color scale is monotonic for piercing / relative=true",
+    "practical artifact color scale is monotonic for infinity / relative=false",
+    "practical artifact color scale is monotonic for infinity / relative=true",
+    "practical artifact color scale is monotonic for multishot / relative=false",
+    "practical artifact color scale is monotonic for multishot / relative=true",
+    "practical artifact color scale is monotonic for enchantment_resistance / relative=false",
+    "practical artifact color scale is monotonic for enchantment_resistance / relative=true",
+    "practical artifact color scale is monotonic for soul_speed / relative=false",
+    "practical artifact color scale is monotonic for soul_speed / relative=true",
+    "practical artifact color scale is monotonic for lunge / relative=false",
+    "practical artifact color scale is monotonic for lunge / relative=true",
+    "practical artifact color scale is monotonic for post_hit_immunity / relative=false",
+    "practical artifact color scale is monotonic for post_hit_immunity / relative=true",
+    "practical artifact color scale is monotonic for jump_critical_bonus / relative=false",
+    "practical artifact color scale is monotonic for jump_critical_bonus / relative=true",
+    "practical artifact color scale is monotonic for evasion / relative=false",
+    "practical artifact color scale is monotonic for evasion / relative=true",
+    "practical artifact color scale is monotonic for enchantment_strength / relative=false",
+    "practical artifact color scale is monotonic for enchantment_strength / relative=true",
+    "practical artifact color scale is monotonic for potion_strength / relative=false",
+    "practical artifact color scale is monotonic for potion_strength / relative=true",
+    "practical artifact color scale is monotonic for pickup_radius / relative=false",
+    "practical artifact color scale is monotonic for pickup_radius / relative=true",
+    "practical artifact color scale is monotonic for experience_pickup_radius / relative=false",
+    "practical artifact color scale is monotonic for experience_pickup_radius / relative=true",
+    "practical artifact color scale is monotonic for chest_loot / relative=false",
+    "practical artifact color scale is monotonic for chest_loot / relative=true",
+    "practical artifact color scale is monotonic for crop_growth / relative=false",
+    "practical artifact color scale is monotonic for crop_growth / relative=true",
+    "practical artifact color scale is monotonic for animal_breeding_recovery / relative=false",
+    "practical artifact color scale is monotonic for animal_breeding_recovery / relative=true",
+    "practical artifact color scale is monotonic for villager_restock / relative=false",
+    "practical artifact color scale is monotonic for villager_restock / relative=true",
+    "practical artifact color scale is monotonic for food_use_speed / relative=false",
+    "practical artifact color scale is monotonic for food_use_speed / relative=true",
+    "practical artifact color scale is monotonic for food_nutrition / relative=false",
+    "practical artifact color scale is monotonic for food_nutrition / relative=true",
+    "practical artifact color scale is monotonic for food_saturation / relative=false",
+    "practical artifact color scale is monotonic for food_saturation / relative=true",
+    "practical artifact color scale is monotonic for beneficial_duration / relative=false",
+    "practical artifact color scale is monotonic for beneficial_duration / relative=true",
+    "practical artifact color scale is monotonic for harmful_duration_reduction / relative=false",
+    "practical artifact color scale is monotonic for harmful_duration_reduction / relative=true",
+    "practical artifact color scale is monotonic for stun_resistance / relative=false",
+    "practical artifact color scale is monotonic for stun_resistance / relative=true",
+    "practical artifact color scale is monotonic for suffocation_protection / relative=false",
+    "practical artifact color scale is monotonic for suffocation_protection / relative=true",
+    "practical artifact color scale is monotonic for drowning_protection / relative=false",
+    "practical artifact color scale is monotonic for drowning_protection / relative=true",
+    "practical artifact color scale is monotonic for freezing_protection / relative=false",
+    "practical artifact color scale is monotonic for freezing_protection / relative=true",
+    "practical artifact color scale is monotonic for elytra_collision_protection / relative=false",
+    "practical artifact color scale is monotonic for elytra_collision_protection / relative=true",
+    "practical artifact color scale is monotonic for shield_raise_speed / relative=false",
+    "practical artifact color scale is monotonic for shield_raise_speed / relative=true",
+    "practical artifact color scale is monotonic for shield_angle / relative=false",
+    "practical artifact color scale is monotonic for shield_angle / relative=true",
+    "practical artifact color scale is monotonic for shield_disable_reduction / relative=false",
+    "practical artifact color scale is monotonic for shield_disable_reduction / relative=true",
+    "practical artifact color scale is monotonic for shield_reflect / relative=false",
+    "practical artifact color scale is monotonic for shield_reflect / relative=true",
+    "practical artifact color scale is monotonic for shield_knockback / relative=false",
+    "practical artifact color scale is monotonic for shield_knockback / relative=true",
+    "practical artifact color scale is monotonic for air_control / relative=false",
+    "practical artifact color scale is monotonic for air_control / relative=true",
+    "practical artifact color scale is monotonic for elytra_control / relative=false",
+    "practical artifact color scale is monotonic for elytra_control / relative=true",
+    "practical artifact color scale is monotonic for firework_duration / relative=false",
+    "practical artifact color scale is monotonic for firework_duration / relative=true",
+    "practical artifact color scale is monotonic for extra_jumps / relative=false",
+    "practical artifact color scale is monotonic for extra_jumps / relative=true",
+    "practical artifact color scale is monotonic for projectile_homing / relative=false",
+    "practical artifact color scale is monotonic for projectile_homing / relative=true",
+    "practical artifact color scale is monotonic for projectile_ricochets / relative=false",
+    "practical artifact color scale is monotonic for projectile_ricochets / relative=true",
+    "practical artifact color scale is monotonic for projectile_gravity_reduction / relative=false",
+    "practical artifact color scale is monotonic for projectile_gravity_reduction / relative=true",
+    "practical artifact color scale is monotonic for projectile_drag_reduction / relative=false",
+    "practical artifact color scale is monotonic for projectile_drag_reduction / relative=true",
+    "practical artifact color scale is monotonic for dash_distance / relative=false",
+    "practical artifact color scale is monotonic for dash_distance / relative=true",
+    "practical artifact color scale is monotonic for dash_momentum / relative=false",
+    "practical artifact color scale is monotonic for dash_momentum / relative=true",
+    "practical artifact color scale is monotonic for ability_recovery / relative=false",
+    "practical artifact color scale is monotonic for ability_recovery / relative=true",
+    "practical artifact color scale is monotonic for ability_radius / relative=false",
+    "practical artifact color scale is monotonic for ability_radius / relative=true",
+    "practical artifact color scale is monotonic for ability_charges / relative=false",
+    "practical artifact color scale is monotonic for ability_charges / relative=true",
+    "practical artifact color scale is monotonic for kill_cooldown_refund / relative=false",
+    "practical artifact color scale is monotonic for kill_cooldown_refund / relative=true",
+    "practical artifact color scale is monotonic for range_damage / relative=false",
+    "practical artifact color scale is monotonic for range_damage / relative=true",
+    "practical artifact color scale is monotonic for backstab_damage / relative=false",
+    "practical artifact color scale is monotonic for backstab_damage / relative=true",
+    "practical artifact color scale is monotonic for first_hit_damage / relative=false",
+    "practical artifact color scale is monotonic for first_hit_damage / relative=true",
+    "practical artifact color scale is monotonic for low_health_damage / relative=false",
+    "practical artifact color scale is monotonic for low_health_damage / relative=true",
+    "practical artifact color scale is monotonic for combo_damage / relative=false",
+    "practical artifact color scale is monotonic for combo_damage / relative=true",
+    "practical artifact color scale is monotonic for crowd_damage / relative=false",
+    "practical artifact color scale is monotonic for crowd_damage / relative=true",
+    "practical artifact color scale is monotonic for kill_absorption / relative=false",
+    "practical artifact color scale is monotonic for kill_absorption / relative=true",
+    "practical artifact color scale is monotonic for ability_charge_preservation / relative=false",
+    "practical artifact color scale is monotonic for ability_charge_preservation / relative=true",
+    "practical artifact color scale is monotonic for melee_magic / relative=false",
+    "practical artifact color scale is monotonic for melee_magic / relative=true",
+    "practical artifact color scale is monotonic for ranged_magic / relative=false",
+    "practical artifact color scale is monotonic for ranged_magic / relative=true",
+    "practical artifact color scale is monotonic for melee_void / relative=false",
+    "practical artifact color scale is monotonic for melee_void / relative=true",
+    "practical artifact color scale is monotonic for ranged_void / relative=false",
+    "practical artifact color scale is monotonic for ranged_void / relative=true",
+    "practical artifact color scale is monotonic for melee_fire_bonus / relative=false",
+    "practical artifact color scale is monotonic for melee_fire_bonus / relative=true",
+    "practical artifact color scale is monotonic for ranged_fire_bonus / relative=false",
+    "practical artifact color scale is monotonic for ranged_fire_bonus / relative=true",
+    "practical artifact color scale is monotonic for melee_fall / relative=false",
+    "practical artifact color scale is monotonic for melee_fall / relative=true",
+    "practical artifact color scale is monotonic for ranged_fall / relative=false",
+    "practical artifact color scale is monotonic for ranged_fall / relative=true",
+    "practical artifact color scale is monotonic for melee_piercing / relative=false",
+    "practical artifact color scale is monotonic for melee_piercing / relative=true",
+    "practical artifact color scale is monotonic for ranged_piercing / relative=false",
+    "practical artifact color scale is monotonic for ranged_piercing / relative=true",
+    "practical artifact color scale is monotonic for melee_explosion / relative=false",
+    "practical artifact color scale is monotonic for melee_explosion / relative=true",
+    "practical artifact color scale is monotonic for ranged_explosion / relative=false",
+    "practical artifact color scale is monotonic for ranged_explosion / relative=true",
     "one compact line per artifact stat",
     "artifact attribute name remains white",
     "artifact number uses normalized relic rarity palette",
-    "artifact strength normalization uses generation units",
     "flat and relative bonuses keep independent colors on one row",
     "saved artifact projection explains bag activation immediately",
     "saved artifact projection has exactly one row per attribute",
@@ -163,6 +917,8 @@
     "production relic trigger valid",
     "production client lore never accumulates",
     "native item/lore save round trip",
+    "strict-budget exhaustion preserves exactly one ordinary native carrier without leftover generated properties",
+    "production draws retain nonzero real relic/lore coverage while ordinary exhausted carriers also pass native codec",
     "fresh enchantment does not repeat the same component",
     "fresh passive attribute modifier is semantically distinct",
     "fresh generated enchantment names are distinct within one Nexus",
@@ -191,493 +947,7 @@
     "tiny positive values remain visible",
     "compound enchantment keeps both effects with a single event heading"
   ],
-  "longest_line": 106,
-  "examples": [
-    {
-      "passive_artifact": [
-        "\u0426\u0435\u043d\u043d\u043e\u0441\u0442\u044c: 6.2 / 124",
-        "\u0423\u0440\u043e\u0432\u0435\u043d\u044c: 0 / 20",
-        "\u0420\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0438\u0437 \u0441\u0443\u043c\u043a\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u043e\u0432.",
-        "\u2605 \u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.1345",
-        "\u041c\u043e\u0440\u043e\u0437\u043e\u0441\u0442\u043e\u0439\u043a\u043e\u0441\u0442\u044c: +2.615%",
-        "\u0420\u0430\u0434\u0438\u0443\u0441 \u043f\u043e\u0434\u0431\u043e\u0440\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u043e\u0432: +2.683%",
-        "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0435\u0434\u044b: +0.05432",
-        "\u0411\u043e\u043d\u0443\u0441 \u043f\u043b\u0430\u043c\u0435\u043d\u043d\u043e\u0433\u043e \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e: +0.4025",
-        "\u0414\u043e \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0433\u043e \u0443\u0440\u043e\u0432\u043d\u044f: 5.89 \u0446\u0435\u043d\u043d\u043e\u0441\u0442\u0438",
-        "\u0423\u043b\u0443\u0447\u0448\u0430\u0435\u0442\u0441\u044f \u0434\u0440\u0443\u0433\u0438\u043c\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u0430\u043c\u0438 \u0432 \u043d\u0430\u043a\u043e\u0432\u0430\u043b\u044c\u043d\u0435."
-      ]
-    },
-    {
-      "redesigned_relic": [
-        "\u0412\u044b\u0431\u0440\u0430\u0441\u044b\u0432\u0430\u043d\u0438\u0435 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u0438:",
-        "  \u25cf \u041b\u043e\u043c\u0430\u0435\u0442 \u0440\u0430\u0437\u0440\u0443\u0448\u0430\u0435\u043c\u044b\u0439 \u0431\u043b\u043e\u043a \u0431\u0435\u0437 \u043a\u043e\u043d\u0442\u0435\u0439\u043d\u0435\u0440\u0430, \u0441 \u0434\u0440\u043e\u043f\u043e\u043c.",
-        "  \u0423 \u0432\u0430\u0448\u0438\u0445 \u043d\u043e\u0433.",
-        "  \u0428\u0430\u043d\u0441: 99.17%",
-        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.05 \u0441",
-        "  \u0422\u0440\u0435\u0431\u0443\u0435\u0442 \u043d\u0435 \u043c\u0435\u043d\u0435\u0435 10.11% \u043c\u0430\u043a\u0441. \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f"
-      ]
-    },
-    {
-      "depth": 1,
-      "item": "minecraft:stick",
-      "program": {
-        "trigger": "enchantment_hit",
-        "conditions": {
-          "chance": 0.9299188269081744
-        },
-        "effects": [
-          {
-            "position": {
-              "mode": "self_feet",
-              "range": 12.0
-            },
-            "target": {
-              "mode": "random",
-              "filter": "leashable"
-            },
-            "action": {
-              "kind": "unleash",
-              "parameters": {
-                "power": 1.291590535493048,
-                "duration": 21,
-                "radius": 1.0258623140471903
-              }
-            }
-          }
-        ],
-        "cooldown": 2
-      },
-      "ru": [
-        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.206",
-        "\u0417\u0430\u0447\u0430\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0439 \u0443\u0434\u0430\u0440:",
-        "  \u25cf \u0421\u043d\u0438\u043c\u0430\u0435\u0442 \u043f\u043e\u0432\u043e\u0434\u043e\u043a \u0441 \u0446\u0435\u043b\u0438.",
-        "  \u0421\u043b\u0443\u0447\u0430\u0439\u043d\u0430\u044f \u0446\u0435\u043b\u044c (\u0426\u0435\u043b\u0438 \u0434\u043b\u044f \u043f\u043e\u0432\u043e\u0434\u043a\u0430), \u0434\u043e 12 \u0431\u043b. \u043e\u0442 \u0432\u0430\u0441",
-        "  \u0428\u0430\u043d\u0441: 92.99%",
-        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.1 \u0441",
-        "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
-      ]
-    },
-    {
-      "depth": 2,
-      "item": "minecraft:diamond_sword",
-      "program": {
-        "trigger": "tick_sleeping",
-        "effects": [
-          {
-            "position": {
-              "mode": "self_feet",
-              "range": 0.0
-            },
-            "target": {
-              "mode": "self",
-              "filter": "player"
-            },
-            "action": {
-              "kind": "saturation",
-              "parameters": {
-                "power": 0.25,
-                "duration": 390,
-                "radius": 0.0
-              }
-            }
-          }
-        ],
-        "cooldown": 53
-      },
-      "ru": [
-        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.554",
-        "\u0412\u043e \u0441\u043d\u0435, \u043d\u0435 \u0447\u0430\u0449\u0435 \u0440\u0430\u0437\u0430 \u0432 3 \u0441:",
-        "  \u25cf \u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 +0.25, \u043d\u0435 \u0432\u044b\u0448\u0435 \u0441\u044b\u0442\u043e\u0441\u0442\u0438.",
-        "  \u0426\u0435\u043b\u044c: \u0432\u044b",
-        "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
-      ]
-    },
-    {
-      "depth": 3,
-      "item": "minecraft:diamond_axe",
-      "program": {
-        "trigger": "block_break",
-        "conditions": {
-          "chance": 0.9721778897091506
-        },
-        "effects": [
-          {
-            "position": {
-              "mode": "aim",
-              "range": 12.0
-            },
-            "target": {
-              "mode": "point",
-              "filter": "any"
-            },
-            "action": {
-              "kind": "active_action",
-              "registry": "govnoshevanie2:active/armor_rend_chain",
-              "parameters": {
-                "power": 2.0,
-                "duration": 5205,
-                "radius": 10.24203680937652
-              }
-            }
-          }
-        ],
-        "cooldown": 62
-      },
-      "ru": [
-        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 5.682",
-        "\u0420\u0430\u0437\u0440\u0443\u0448\u0435\u043d\u0438\u0435 \u0431\u043b\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u0435\u0439:",
-        "  \u25cf \u0423\u0440\u043e\u043d \u0443\u0434\u0430\u0440\u043e\u043c: 1 HP.",
-        "  \u25cf Armor: -2 \u043d\u0430 260.3 \u0441",
-        "  \u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u043d\u0430 \u0434\u0440\u0443\u0433\u0438\u0445 \u0436\u0438\u0432\u044b\u0445 \u0441\u0443\u0449\u0435\u0441\u0442\u0432, \u043a\u0440\u043e\u043c\u0435 \u0441\u043e\u044e\u0437\u043d\u0438\u043a\u043e\u0432.",
-        "  \u0414\u043e 1 \u0440\u0430\u0437\u043d\u044b\u0445 \u0446\u0435\u043b\u0435\u0439; \u043a\u0430\u0436\u0434\u044b\u0439 \u043f\u0435\u0440\u0435\u0445\u043e\u0434 \u0434\u043e 10.24 \u0431\u043b.",
-        "  \u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 12 \u0431\u043b.",
-        "  \u0428\u0430\u043d\u0441: 97.22%",
-        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 3.1 \u0441"
-      ]
-    },
-    {
-      "depth": 4,
-      "item": "minecraft:diamond_pickaxe",
-      "program": {
-        "trigger": "hit_entity_armor_bypass",
-        "conditions": {
-          "chance": 0.8697608592125415
-        },
-        "effects": [
-          {
-            "position": {
-              "mode": "aim",
-              "range": 12.0
-            },
-            "target": {
-              "mode": "point",
-              "filter": "any"
-            },
-            "action": {
-              "kind": "active_action",
-              "registry": "govnoshevanie2:active/frost_chain",
-              "parameters": {
-                "power": 2.0,
-                "duration": 1245,
-                "radius": 8.779754667646774
-              }
-            }
-          }
-        ],
-        "cooldown": 9
-      },
-      "ru": [
-        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.979",
-        "\u041d\u0430\u043d\u0435\u0441\u0435\u043d\u0438\u0435 \u0443\u0440\u043e\u043d\u0430 \u0441\u043a\u0432\u043e\u0437\u044c \u0431\u0440\u043e\u043d\u044e:",
-        "  \u25cf \u0423\u0440\u043e\u043d \u0443\u0434\u0430\u0440\u043e\u043c: 1 HP.",
-        "  \u25cf \u0417\u0430\u043c\u0435\u0440\u0437\u0430\u043d\u0438\u0435: 1245 \u0442\u0438\u043a\u043e\u0432.",
-        "  \u25cf Slowness 2 \u043d\u0430 62.25 \u0441.",
-        "  \u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u043d\u0430 \u0434\u0440\u0443\u0433\u0438\u0445 \u0436\u0438\u0432\u044b\u0445 \u0441\u0443\u0449\u0435\u0441\u0442\u0432, \u043a\u0440\u043e\u043c\u0435 \u0441\u043e\u044e\u0437\u043d\u0438\u043a\u043e\u0432.",
-        "  \u0414\u043e 1 \u0440\u0430\u0437\u043d\u044b\u0445 \u0446\u0435\u043b\u0435\u0439; \u043a\u0430\u0436\u0434\u044b\u0439 \u043f\u0435\u0440\u0435\u0445\u043e\u0434 \u0434\u043e 8.78 \u0431\u043b.",
-        "  \u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 12 \u0431\u043b.",
-        "  \u0428\u0430\u043d\u0441: 86.98%",
-        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.45 \u0441",
-        "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
-      ]
-    },
-    {
-      "depth": 5,
-      "item": "minecraft:diamond_chestplate",
-      "program": {
-        "trigger": "equip",
-        "conditions": {
-          "chance": 0.84424041121774,
-          "max_health": 0.9888611052486274
-        },
-        "effects": [
-          {
-            "position": {
-              "mode": "self_feet",
-              "range": 26.98141005222648
-            },
-            "target": {
-              "mode": "farthest",
-              "filter": "player"
-            },
-            "action": {
-              "kind": "air",
-              "parameters": {
-                "power": 60.0,
-                "duration": 27,
-                "radius": 2.6450664399242774
-              }
-            }
-          }
-        ],
-        "cooldown": 7
-      },
-      "ru": [
-        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.046",
-        "\u042d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u0438:",
-        "  \u25cf \u0417\u0430\u043f\u0430\u0441 \u0432\u043e\u0437\u0434\u0443\u0445\u0430: +3 \u0441, \u0434\u043e \u043c\u0430\u043a\u0441\u0438\u043c\u0443\u043c\u0430.",
-        "  \u0421\u0430\u043c\u0430\u044f \u0434\u0430\u043b\u044c\u043d\u044f\u044f \u0446\u0435\u043b\u044c (\u0418\u0433\u0440\u043e\u043a\u0438), \u0434\u043e 26.98 \u0431\u043b. \u043e\u0442 \u0432\u0430\u0441",
-        "  \u0428\u0430\u043d\u0441: 84.42%",
-        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.35 \u0441",
-        "  \u0422\u0440\u0435\u0431\u0443\u0435\u0442 \u043d\u0435 \u0431\u043e\u043b\u0435\u0435 98.89% \u043c\u0430\u043a\u0441. \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f",
-        "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
-      ]
-    },
-    {
-      "depth": 6,
-      "item": "minecraft:diamond_leggings",
-      "program": {
-        "trigger": "tick_sleeping",
-        "effects": [
-          {
-            "position": {
-              "mode": "self_feet",
-              "range": 0.0
-            },
-            "target": {
-              "mode": "self",
-              "filter": "player"
-            },
-            "action": {
-              "kind": "heal",
-              "parameters": {
-                "power": 2.0,
-                "duration": 319,
-                "radius": 0.0
-              }
-            }
-          },
-          {
-            "position": {
-              "mode": "self_feet",
-              "range": 0.0
-            },
-            "target": {
-              "mode": "self",
-              "filter": "player"
-            },
-            "action": {
-              "kind": "food",
-              "parameters": {
-                "power": 1.0,
-                "duration": 277,
-                "radius": 0.0
-              }
-            }
-          }
-        ],
-        "cooldown": 133
-      },
-      "ru": [
-        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.556",
-        "\u0412\u043e \u0441\u043d\u0435, \u043d\u0435 \u0447\u0430\u0449\u0435 \u0440\u0430\u0437\u0430 \u0432 7 \u0441:",
-        "  \u25cf \u0412\u043e\u0441\u0441\u0442\u0430\u043d\u0430\u0432\u043b\u0438\u0432\u0430\u0435\u0442 2 HP.",
-        "  \u25cf \u0421\u044b\u0442\u043e\u0441\u0442\u044c +1; \u043d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 +1.",
-        "  \u0426\u0435\u043b\u044c: \u0432\u044b",
-        "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
-      ]
-    },
-    {
-      "depth": 7,
-      "item": "minecraft:bow",
-      "program": {
-        "trigger": "hit_entity",
-        "conditions": {
-          "chance": 0.9865294312050736
-        },
-        "effects": [
-          {
-            "position": {
-              "mode": "aim",
-              "range": 14.117512741940534
-            },
-            "target": {
-              "mode": "point",
-              "filter": "any"
-            },
-            "action": {
-              "kind": "active_action",
-              "registry": "govnoshevanie2:active/execution_bolt",
-              "parameters": {
-                "power": 2.0,
-                "duration": 330,
-                "radius": 21.90381018080725
-              }
-            }
-          },
-          {
-            "position": {
-              "mode": "aim",
-              "range": 43.333809945405086
-            },
-            "target": {
-              "mode": "point",
-              "filter": "any"
-            },
-            "action": {
-              "kind": "active_action",
-              "registry": "govnoshevanie2:active/stasis_cone",
-              "parameters": {
-                "power": 0.0,
-                "duration": 255,
-                "radius": 6.9625336196513805
-              }
-            }
-          }
-        ],
-        "cooldown": 2
-      },
-      "ru": [
-        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 5.334",
-        "\u041d\u0430\u043d\u0435\u0441\u0435\u043d\u0438\u0435 \u0443\u0440\u043e\u043d\u0430:",
-        "  \u25cf \u0423\u0440\u043e\u043d: 2 HP; 4 HP \u043f\u0440\u0438 \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u0435 \u0446\u0435\u043b\u0438 \u226425%.",
-        "  \u25cf Glowing 1 \u043d\u0430 16.5 \u0441.",
-        "  \u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u043d\u0430 \u0434\u0440\u0443\u0433\u0438\u0445 \u0436\u0438\u0432\u044b\u0445 \u0441\u0443\u0449\u0435\u0441\u0442\u0432, \u043a\u0440\u043e\u043c\u0435 \u0441\u043e\u044e\u0437\u043d\u0438\u043a\u043e\u0432.",
-        "  \u0414\u043b\u0438\u043d\u0430 \u043b\u0443\u0447\u0430: \u043e\u0442 21.9 \u0431\u043b.; \u043f\u043e\u043b\u0443\u0448\u0438\u0440\u0438\u043d\u0430 0.4631 \u0431\u043b.",
-        "  \u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 14.12 \u0431\u043b.",
-        "  \u25cf \u041e\u0441\u0442\u0430\u043d\u0430\u0432\u043b\u0438\u0432\u0430\u0435\u0442 \u0434\u0432\u0438\u0436\u0435\u043d\u0438\u0435 \u0446\u0435\u043b\u0438.",
-        "  \u25cf Slowness 1 \u043d\u0430 12.75 \u0441.",
-        "  \u25cf Weakness 1 \u043d\u0430 12.75 \u0441.",
-        "  \u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u043d\u0430 \u0434\u0440\u0443\u0433\u0438\u0445 \u0436\u0438\u0432\u044b\u0445 \u0441\u0443\u0449\u0435\u0441\u0442\u0432, \u043a\u0440\u043e\u043c\u0435 \u0441\u043e\u044e\u0437\u043d\u0438\u043a\u043e\u0432.",
-        "  \u041a\u043e\u043d\u0443\u0441 \u043f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443; \u0440\u0430\u0434\u0438\u0443\u0441 \u0432 \u043a\u043e\u043d\u0446\u0435 6.963 \u0431\u043b.",
-        "  \u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 43.33 \u0431\u043b.",
-        "  \u0428\u0430\u043d\u0441: 98.65%",
-        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.1 \u0441",
-        "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
-      ]
-    },
-    {
-      "depth": 8,
-      "item": "minecraft:crossbow",
-      "program": {
-        "trigger": "dimension_change",
-        "conditions": {
-          "chance": 0.9870192882523781,
-          "flag": "airborne"
-        },
-        "effects": [
-          {
-            "position": {
-              "mode": "nearest",
-              "range": 12.0
-            },
-            "target": {
-              "mode": "self",
-              "filter": "player"
-            },
-            "action": {
-              "kind": "dash",
-              "parameters": {
-                "power": 0.5,
-                "duration": 52,
-                "radius": 1.281612465300427
-              }
-            }
-          }
-        ],
-        "cooldown": 21
-      },
-      "ru": [
-        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.156",
-        "\u0421\u043c\u0435\u043d\u0430 \u0438\u0437\u043c\u0435\u0440\u0435\u043d\u0438\u044f:",
-        "  \u25cf \u0422\u043e\u043b\u043a\u0430\u0435\u0442 \u043f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443: \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c +0.5 \u0431\u043b./\u0442\u0438\u043a.",
-        "  \u0426\u0435\u043b\u044c: \u0432\u044b",
-        "  \u0428\u0430\u043d\u0441: 98.7%",
-        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 1.05 \u0441",
-        "  \u0412\u044b \u0432 \u0432\u043e\u0437\u0434\u0443\u0445\u0435",
-        "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
-      ]
-    },
-    {
-      "depth": 9,
-      "item": "minecraft:trident",
-      "program": {
-        "trigger": "sneak_start",
-        "conditions": {
-          "chance": 0.9593106911527266
-        },
-        "effects": [
-          {
-            "position": {
-              "mode": "below",
-              "range": 12.0
-            },
-            "target": {
-              "mode": "block",
-              "filter": "any"
-            },
-            "action": {
-              "kind": "transmute_block",
-              "registry": "minecraft:waxed_oxidized_copper_grate",
-              "parameters": {
-                "power": 0.0,
-                "duration": 36,
-                "radius": 1.6954040345109544
-              }
-            }
-          }
-        ],
-        "cooldown": 5
-      },
-      "ru": [
-        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.161",
-        "\u041d\u0430\u0447\u0430\u043b\u043e \u043f\u0440\u0438\u0441\u0435\u0434\u0430\u043d\u0438\u044f:",
-        "  \u25cf \u0417\u0430\u043c\u0435\u043d\u044f\u0435\u0442 \u0440\u0430\u0437\u0440\u0443\u0448\u0430\u0435\u043c\u044b\u0439 \u0431\u043b\u043e\u043a \u043d\u0430 Waxed Oxidized Copper Grate, \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u044f \u0434\u0440\u043e\u043f.",
-        "  \u0412 12 \u0431\u043b. \u043f\u043e\u0434 \u0432\u0430\u043c\u0438.",
-        "  \u0428\u0430\u043d\u0441: 95.93%",
-        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.25 \u0441",
-        "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
-      ]
-    },
-    {
-      "ru": [
-        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.732",
-        "\u0417\u0430\u0447\u0430\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u0421\u0432\u0435\u0442\u043b\u044b\u0439 \u0432\u0441\u043f\u043b\u0435\u0441\u043a \u0422\u0438\u043f\u0438\u0444\u0438\u0442\u0438\u043b\u0430:",
-        "  \u041f\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u044f \u044d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430:",
-        "    \u25cf \u0417\u0430\u0449\u0438\u0442\u0430 (\u0435\u0434\u0438\u043d\u0438\u0446\u0430 = 4% \u0441\u043d\u0438\u0436\u0435\u043d\u0438\u044f \u0443\u0440\u043e\u043d\u0430): +1.646",
-        "    \u25cf Speed: +6.588% \u043e\u0442 \u0431\u0430\u0437\u043e\u0432\u043e\u0433\u043e",
-        "    \u25cf Speed: +6.439% \u043e\u0442 \u0431\u0430\u0437\u043e\u0432\u043e\u0433\u043e",
-        "    \u0421\u043b\u043e\u0442: \u043d\u043e\u0433\u0438"
-      ],
-      "generated_enchantment": "govnoshevanie2:nexus/ji5s/enchantment/0"
-    },
-    {
-      "ru": [
-        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.237",
-        "\u0417\u0430\u0447\u0430\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u0417\u0432\u0451\u0437\u0434\u043d\u044b\u0439 \u043e\u0431\u0435\u0440\u0435\u0433 \u0414\u0430\u0440\u0438\u0445\u0430\u0437\u0435\u0442\u0430:",
-        "  \u041f\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u044f \u044d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430:",
-        "    \u25cf Block Break Speed: +0.2373",
-        "    \u0421\u043b\u043e\u0442: \u0433\u0440\u0443\u0434\u044c"
-      ],
-      "generated_enchantment": "govnoshevanie2:nexus/ji5s/enchantment/1"
-    },
-    {
-      "ru": [
-        "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.631",
-        "\u0417\u0430\u0447\u0430\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u0420\u0430\u0437\u0431\u0438\u0442\u044b\u0439 \u0432\u0441\u043f\u043b\u0435\u0441\u043a \u0412\u0435\u0448\u0435\u0432\u0430\u0437\u0435\u043f\u0430:",
-        "  \u041f\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u044f \u044d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430:",
-        "    \u25cf Oxygen Bonus: +1.762",
-        "    \u0421\u043b\u043e\u0442: \u043b\u044e\u0431\u0430\u044f \u0440\u0443\u043a\u0430"
-      ],
-      "generated_enchantment": "govnoshevanie2:nexus/ji5s/enchantment/2"
-    }
-  ],
-  "assertions": 18344,
-  "generated_enchantments": 105,
-  "status": "PASS",
-  "rendered_lines": 10555,
-  "generated_relics": 320,
-  "tested_mod_sha256": "496ab6494655dcd274074f76a4c13bdf12bb9bf9de11eb4fe6005c1736278332",
+  "error": "",
+  "tested_mod_sha256": "8e51f5c498f08b97b6424702896bf1ec4018feaf8c6e406c8c8d3341c6ffba13",
   "world_and_ledger_saved": true
 }

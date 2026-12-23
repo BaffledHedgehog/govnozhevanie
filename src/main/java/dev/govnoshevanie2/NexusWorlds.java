@@ -64,13 +64,14 @@ public final class NexusWorlds {
         Registry.register(net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE,Govnoshevanie2.id("nexus_cluster"),NexusClusterStructure.TYPE);
         Registry.register(net.minecraft.core.registries.BuiltInRegistries.BIOME_SOURCE,Govnoshevanie2.id("nexus"),NexusBiomeSource.CODEC);
         NexusArrival.initialize();
+        NexusClientRegistrySync.initialize();
         NexusMobLanding.initialize();
         NexusCreakings.initialize();
         NexusItemActions.initialize();
         ServerLifecycleEvents.SERVER_STARTED.register(server->{var state=new NexusWorlds(server);SERVERS.put(server,state);state.read();});
         ServerTickEvents.END_SERVER_TICK.register(server->{var s=SERVERS.get(server);if(s!=null){s.tick();NexusPortals.tick(server);}});
         ServerLifecycleEvents.SERVER_STOPPING.register(server->{var s=SERVERS.get(server);if(s!=null)s.save();});
-        ServerLifecycleEvents.SERVER_STOPPED.register(server->{SERVERS.remove(server);CLIENT_VERSIONS.clear();CONFIGURING.clear();NexusRegistries.clear(server);NexusPrograms.clear(server);NexusItemActions.clear(server);NexusPortals.clear();});
+        ServerLifecycleEvents.SERVER_STOPPED.register(server->{SERVERS.remove(server);CLIENT_VERSIONS.clear();CONFIGURING.clear();NexusClientRegistrySync.clear(server);NexusRegistries.clear(server);NexusPrograms.clear(server);NexusItemActions.clear(server);NexusPortals.clear();});
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
             if (!success) return;
             var state = SERVERS.get(server);
@@ -79,6 +80,7 @@ public final class NexusWorlds {
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->{
             var s=SERVERS.get(server);if(s==null)return;var player=handler.player;CONFIGURING.remove(player.getUUID());
             if(!CLIENT_VERSIONS.containsKey(player.getUUID()))CLIENT_VERSIONS.put(player.getUUID(),NexusRegistries.version(server));
+            NexusClientRegistrySync.joined(player);
             NexusAdvancements.awardFirstEntry(player);
             var p=s.pending.get(player.getUUID());if(p!=null)server.execute(()->s.finishTeleport(player,p));
         });
@@ -86,16 +88,23 @@ public final class NexusWorlds {
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{
             var id=handler.player.getUUID();
             if(!CONFIGURING.contains(id)){
-                CLIENT_VERSIONS.remove(id);var s=SERVERS.get(server);if(s!=null)s.pending.remove(id);
+                CLIENT_VERSIONS.remove(id);NexusClientRegistrySync.disconnected(server,id);var s=SERVERS.get(server);if(s!=null)s.pending.remove(id);
             }
         });
         NexusPortals.initialize();
     }
-    public static void configuration(MinecraftServer server,UUID player){CONFIGURING.add(player);CLIENT_VERSIONS.put(player,NexusRegistries.version(server));}
+    public static void configuration(MinecraftServer server,UUID player){configurationSnapshot(server,player,server.registryAccess());}
+    /** Pins the exact layers retained by native SynchronizeRegistriesTask, even if another world opens later. */
+    public static void configurationSnapshot(MinecraftServer server,UUID player,RegistryAccess access){CONFIGURING.add(player);CLIENT_VERSIONS.put(player,NexusRegistries.version(server));NexusClientRegistrySync.configuration(server,player,access);}
+    static void queuedConfiguration(UUID player){CONFIGURING.add(player);}
+    static void cancelQueuedConfiguration(MinecraftServer server,UUID player){
+        CONFIGURING.remove(player);CLIENT_VERSIONS.remove(player);
+        var state=SERVERS.get(server);if(state!=null)state.pending.remove(player);
+    }
     static boolean configuring(UUID player){return CONFIGURING.contains(player);}
-    public static void configurationDisconnected(MinecraftServer server,UUID player){CONFIGURING.remove(player);CLIENT_VERSIONS.remove(player);server.execute(()->{var state=SERVERS.get(server);if(state!=null)state.pending.remove(player);});}
+    public static void configurationDisconnected(MinecraftServer server,UUID player){CONFIGURING.remove(player);CLIENT_VERSIONS.remove(player);NexusClientRegistrySync.disconnected(server,player);server.execute(()->{var state=SERVERS.get(server);if(state!=null)state.pending.remove(player);});}
     private static void resynchronize(ServerPlayer player){
-        if(CONFIGURING.add(player.getUUID()))player.connection.switchToConfig();
+        NexusClientRegistrySync.request(player);
     }
     public static NexusProfile profile(ServerLevel level){return level instanceof NexusServerLevel nexus?nexus.nexusProfile():PhantomTerrainSampler.nexusProfile(level);}
     /** Catalogue keys for login/suggestions only; never opens or generates a level. */
@@ -177,9 +186,8 @@ public final class NexusWorlds {
         if(w.level!=null)return w.level;
         if(w.definitions.isEmpty()){
             var compiled=NexusCompiler.compile(server,w.profile,null);w.definitions.addAll(compiled.definitions());save();
-            // Generated enchantments may leave this world later. Synchronize all recipients
-            // before any player/entity can enter and acquire those registry references.
-            for(var player:List.copyOf(server.getPlayerList().getPlayers()))resynchronize(player);
+            // Only the entrant synchronizes now. Outgoing registry-dependent data is guarded
+            // per recipient; unrelated players keep their current connection/world state.
         }
         var access=server.registryAccess();var p=w.profile;
         for(var e:w.definitions){var definition=e.getAsJsonObject();if(definition.get("registry").getAsString().equals("govnoshevanie2:template"))
@@ -330,13 +338,25 @@ public final class NexusWorlds {
             if(w.clock!=null)j.add("clock",ClockState.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE,w.clock).getOrThrow());list.add(j);
         }
         root.add("worlds",list);var links=new JsonArray();routes.forEach((key,id)->links.add(object("source",key.json(),"target",id)));root.add("routes",links);
-        try{Files.createDirectories(file.getParent());var temp=file.resolveSibling("chains.json.tmp");Files.writeString(temp,new GsonBuilder().setPrettyPrinting().create().toJson(root));
+        try{Files.createDirectories(file.getParent());var temp=file.resolveSibling("chains.json.tmp");
+            // The catalogue can be tens of megabytes. Stream it instead of retaining a full
+            // StringBuilder, result String and UTF-8 byte array at the same time.
+            try(var writer=Files.newBufferedWriter(temp,java.nio.charset.StandardCharsets.UTF_8)){
+                new GsonBuilder().setPrettyPrinting().create().toJson(root,writer);
+            }
             try{Files.move(temp,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException e){Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING);}
-        }catch(IOException e){throw new IllegalStateException("Could not save Nexus chains",e);}
+        }catch(IOException|JsonIOException e){throw new IllegalStateException("Could not save Nexus chains",e);}
     }
     private void read(){
         if(!Files.exists(file))return;
-        try{var root=JsonParser.parseString(Files.readString(file)).getAsJsonObject();if(root.get("version").getAsInt()!=1)throw new IllegalStateException("Unknown Nexus save version");
+        try{
+            JsonObject root;
+            // A migration can atomically replace this file below. Close the input
+            // first; Windows does not permit replacing an open save file.
+            try(var reader=Files.newBufferedReader(file,java.nio.charset.StandardCharsets.UTF_8)){
+                root=JsonParser.parseReader(reader).getAsJsonObject();
+            }
+            if(root.get("version").getAsInt()!=1)throw new IllegalStateException("Unknown Nexus save version");
             nextId=root.get("next_id").getAsLong();boolean migrated=false;
             for(var e:root.getAsJsonArray("worlds")){
                 var j=e.getAsJsonObject();var p=NexusProfile.read(j.getAsJsonObject("profile"));

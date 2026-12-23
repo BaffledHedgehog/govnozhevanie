@@ -63,13 +63,14 @@ public final class ArtifactPassives {
         ItemStack breakingTool;
         boolean breakingBareHand;
     }
-    private static final List<BlockPos> VEIN_OFFSETS = veinOffsets();
-    private static List<BlockPos> veinOffsets() {
-        List<BlockPos> result=new ArrayList<>();
-        for(int x=-8;x<=8;x++)for(int y=-8;y<=8;y++)for(int z=-8;z<=8;z++)
-            if(x*x+y*y+z*z>0 && x*x+y*y+z*z<=64)result.add(new BlockPos(x,y,z));
-        result.sort(Comparator.comparingLong(p -> (long)p.getX()*p.getX()+(long)p.getY()*p.getY()+(long)p.getZ()*p.getZ()));
-        return List.copyOf(result);
+    private record VeinCell(int x0,int y0,int z0,int x1,int y1,int z1,long distance) {
+        static VeinCell of(BlockPos center,int x0,int y0,int z0,int x1,int y1,int z1){
+            long dx=Math.max(x0-center.getX(),Math.max(0,center.getX()-x1));
+            long dy=Math.max(y0-center.getY(),Math.max(0,center.getY()-y1));
+            long dz=Math.max(z0-center.getZ(),Math.max(0,center.getZ()-z1));
+            return new VeinCell(x0,y0,z0,x1,y1,z1,dx*dx+dy*dy+dz*dz);
+        }
+        boolean leaf(){return x0==x1&&y0==y1&&z0==z1;}
     }
     private static final class VeinTask {
         final BlockPos center;
@@ -77,14 +78,70 @@ public final class ArtifactPassives {
         final net.minecraft.server.level.ServerLevel level;
         final ItemStack tool;
         final boolean bareHand;
-        int remaining,index;
-        VeinTask(ServerPlayer player,BlockPos center,BlockState original,int count,ItemStack tool,boolean bareHand) {
+        final PriorityQueue<VeinCell> cells=new PriorityQueue<>(Comparator.comparingLong(VeinCell::distance)
+                .thenComparingInt(VeinCell::x0).thenComparingInt(VeinCell::y0).thenComparingInt(VeinCell::z0));
+        long remaining;
+        int ring,ringStep,section;
+        boolean ringLoaded,discovering=true;
+        net.minecraft.world.level.chunk.LevelChunk inspecting;
+        VeinTask(ServerPlayer player,BlockPos center,BlockState original,long count,ItemStack tool,boolean bareHand) {
             this.center=center.immutable();this.original=original;this.level=player.level();this.tool=tool;this.bareHand=bareHand;this.remaining=count;
         }
         boolean sameTool(ServerPlayer player) {
             var held=player.getMainHandItem();
             return bareHand?held.isEmpty():held==tool&&!tool.isEmpty();
         }
+        long undiscoveredDistance(){
+            if(!discovering)return Long.MAX_VALUE;
+            if(ring==0)return 0;
+            int cx=center.getX()>>4,cz=center.getZ()>>4;
+            long near=Math.min(Math.min(((long)cx+ring)*16-center.getX(),center.getX()-(((long)cx-ring)*16+15)),
+                    Math.min(((long)cz+ring)*16-center.getZ(),center.getZ()-(((long)cz-ring)*16+15)));
+            return near*near;
+        }
+        /** One chunk lookup OR one native section-palette check per unit of the shared scan budget. */
+        void discover(){
+            if(inspecting!=null){
+                if(level.getChunkSource().getChunkNow(inspecting.getPos().x(),inspecting.getPos().z())!=inspecting){inspecting=null;return;}
+                if(section<inspecting.getSections().length){
+                    int index=section++;var part=inspecting.getSections()[index];
+                    if(!part.hasOnlyAir()&&part.maybeHas(state->state.is(original.getBlock()))){
+                        int x=inspecting.getPos().getMinBlockX(),z=inspecting.getPos().getMinBlockZ();
+                        int y=level.getSectionYFromSectionIndex(index)<<4;
+                        cells.add(VeinCell.of(center,x,y,z,x+15,y+15,z+15));
+                    }
+                    return;
+                }
+                inspecting=null;
+            }
+            int size=ring==0?1:8*ring;
+            if(ringStep==size){
+                if(ring>0&&!ringLoaded){discovering=false;return;}
+                ring++;ringStep=0;ringLoaded=false;
+            }
+            int dx=0,dz=0;
+            if(ring>0){int side=2*ring,edge=ringStep/side,step=ringStep%side;
+                switch(edge){case 0->{dx=-ring+step;dz=-ring;}case 1->{dx=ring;dz=-ring+step;}
+                    case 2->{dx=ring-step;dz=ring;}default->{dx=-ring;dz=ring-step;}}
+            }
+            ringStep++;
+            inspecting=level.getChunkSource().getChunkNow((center.getX()>>4)+dx,(center.getZ()>>4)+dz);
+            if(inspecting!=null){ringLoaded=true;section=0;}
+        }
+        void split(VeinCell cell){
+            int dx=cell.x1-cell.x0,dy=cell.y1-cell.y0,dz=cell.z1-cell.z0;
+            if(dx>=dy&&dx>=dz){int middle=cell.x0+dx/2;
+                cells.add(VeinCell.of(center,cell.x0,cell.y0,cell.z0,middle,cell.y1,cell.z1));
+                cells.add(VeinCell.of(center,middle+1,cell.y0,cell.z0,cell.x1,cell.y1,cell.z1));
+            }else if(dy>=dz){int middle=cell.y0+dy/2;
+                cells.add(VeinCell.of(center,cell.x0,cell.y0,cell.z0,cell.x1,middle,cell.z1));
+                cells.add(VeinCell.of(center,cell.x0,middle+1,cell.z0,cell.x1,cell.y1,cell.z1));
+            }else{int middle=cell.z0+dz/2;
+                cells.add(VeinCell.of(center,cell.x0,cell.y0,cell.z0,cell.x1,cell.y1,middle));
+                cells.add(VeinCell.of(center,cell.x0,cell.y0,middle+1,cell.x1,cell.y1,cell.z1));
+            }
+        }
+        boolean finished(){return !discovering&&cells.isEmpty();}
     }
     private ArtifactPassives() {}
     public static void initialize() {
@@ -252,9 +309,16 @@ public final class ArtifactPassives {
         var tool=captured?state.breakingTool:player.getMainHandItem();
         boolean bareHand=captured?state.breakingBareHand:tool.isEmpty();
         state.breakingPos=null;state.breakingTool=null;
-        int count=fractional(player,value(player,"vein_blocks"));
+        if(original.getDestroySpeed(player.level(),center)<0)return;
+        long count=veinCount(value(player,"vein_blocks"),player.getRandom().nextDouble());
         if(count>0)state.vein=new VeinTask(player,center,original,count,tool,bareHand);
     }
+    static long veinCount(double value,double random){
+        if(!(value>0))return 0;
+        if(value>=Long.MAX_VALUE)return Long.MAX_VALUE;
+        long whole=(long)value;return whole+(random<value-whole?1:0);
+    }
+    static boolean veinPending(ServerPlayer player){var state=ACTIVE.get(player);return state!=null&&state.vein!=null;}
     private static void mineQueued(ServerPlayer player,State state) {
         VeinTask task=state.vein;
         if(task==null)return;
@@ -262,14 +326,17 @@ public final class ArtifactPassives {
         int broken=0;
         state.mining = true;
         try {
-            for (int i=0;i<256 && broken<32 && task.remaining>0 && task.index<VEIN_OFFSETS.size() && task.sameTool(player);i++) {
-                BlockPos pos=task.center.offset(VEIN_OFFSETS.get(task.index++));
-                if (!player.level().hasChunkAt(pos)) continue;
+            for (int i=0;i<256 && broken<32 && task.remaining>0 && !task.finished() && task.sameTool(player);i++) {
+                if(task.discovering&&(task.cells.isEmpty()||task.cells.peek().distance()>=task.undiscoveredDistance())){task.discover();continue;}
+                var cell=task.cells.poll();if(cell==null)break;
+                if(!cell.leaf()){task.split(cell);continue;}
+                BlockPos pos=new BlockPos(cell.x0(),cell.y0(),cell.z0());
+                if(pos.equals(task.center)||player.level().getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4)==null)continue;
                 var target=player.level().getBlockState(pos);
                 if (target.is(task.original.getBlock()) && target.getDestroySpeed(player.level(),pos)>=0 && player.gameMode.destroyBlock(pos)) {broken++;task.remaining--;}
             }
         } finally { state.mining=false; }
-        if(task.remaining<=0 || task.index>=VEIN_OFFSETS.size() || !task.sameTool(player))state.vein=null;
+        if(task.remaining<=0 || task.finished() || !task.sameTool(player))state.vein=null;
     }
     private static void freeze(ServerPlayer player,State state) {
         double strength=value(player,"frost_walker");

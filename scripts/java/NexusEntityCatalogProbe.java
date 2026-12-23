@@ -32,6 +32,20 @@ public final class NexusEntityCatalogProbe implements ModInitializer {
                     row.addProperty("can_summon", type.canSummon());
                     row.addProperty("width", type.getWidth());
                     row.addProperty("height", type.getHeight());
+                    var probe = type.create(server.overworld(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    row.addProperty("mob", probe instanceof net.minecraft.world.entity.Mob);
+                    if (probe instanceof net.minecraft.world.entity.Mob mob) {
+                        row.addProperty("native_class", mob.getClass().getName());
+                        row.addProperty("default_nbt", saved(mob).toString());
+                        mob.setPos(0.5, server.overworld().getSeaLevel() + 8, 0.5);
+                        mob.getRandom().setSeed(0x26_3_4e4254L + entries.size());
+                        mob.finalizeSpawn(server.overworld(), server.overworld().getCurrentDifficultyAt(mob.blockPosition()),
+                                net.minecraft.world.entity.EntitySpawnReason.COMMAND, null);
+                        row.addProperty("finalized_nbt", saved(mob).toString());
+                        JsonArray keys = new JsonArray();
+                        saved(mob).keySet().stream().sorted().forEach(keys::add);
+                        row.add("finalized_keys", keys);
+                    }
                     entries.add(row);
                 }
                 entries.sort(Comparator.comparing(row -> row.get("id").getAsString()));
@@ -52,5 +66,12 @@ public final class NexusEntityCatalogProbe implements ModInitializer {
             }
             server.halt(false);
         });
+    }
+
+    private static net.minecraft.nbt.CompoundTag saved(net.minecraft.world.entity.Mob mob) {
+        var output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
+                net.minecraft.util.ProblemReporter.DISCARDING, mob.registryAccess());
+        mob.saveWithoutId(output);
+        return output.buildResult();
     }
 }

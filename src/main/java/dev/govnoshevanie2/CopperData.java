@@ -71,7 +71,8 @@ final class CopperData extends SavedData {
     ).apply(i, CopperData::new));
     static final SavedDataType<CopperData> TYPE = new SavedDataType<>(Govnoshevanie2.id("copper_networks"), CopperData::new, CODEC, DataFixTypes.LEVEL);
 
-    final Long2ObjectOpenHashMap<Node> nodes = new Long2ObjectOpenHashMap<>();
+    Long2ObjectOpenHashMap<Node> nodes = new Long2ObjectOpenHashMap<>();
+    final LongOpenHashSet heartNodes = new LongOpenHashSet();
     final Long2ObjectOpenHashMap<Terminal> terminals = new Long2ObjectOpenHashMap<>();
     final ArrayList<Pulse> pulses = new ArrayList<>();
     final Long2ObjectOpenHashMap<MechanismMiner.State> miners = new Long2ObjectOpenHashMap<>();
@@ -81,12 +82,16 @@ final class CopperData extends SavedData {
 
     private CopperData() {}
     private CopperData(List<Node> nodes, List<Terminal> terminals, List<Pulse> pulses, List<Miner> miners, List<Long> tickets, List<Scanner> scanners, List<Saw> saws) {
-        for (var node : nodes) this.nodes.put(node.pos, node);
+        for (var node : nodes) if ((node.flags & CopperNetworks.HEART) != 0) heartNodes.add(node.pos);
+        // A conductor without a heart has no persistent electrical state. Old versions
+        // accidentally remembered isolated terrain changes; do not restore those as tickets.
+        if (!heartNodes.isEmpty()) for (var node : nodes) this.nodes.put(node.pos, node);
         for (var terminal : terminals) this.terminals.put(terminal.pos, terminal);
         this.pulses.addAll(pulses);
         for (var miner : miners) this.miners.put(miner.pos, miner.state);
         for (var scanner : scanners) this.scanners.put(scanner.pos, scanner.state);
         for (var saw : saws) this.saws.put(saw.pos, saw.state);
-        this.tickets.addAll(tickets);
+        if (!heartNodes.isEmpty()) this.tickets.addAll(tickets);
+        else if (!nodes.isEmpty() || !tickets.isEmpty()) setDirty();
     }
 }

@@ -39,6 +39,7 @@ def compile_probe() -> None:
     args_file = WORK / (PROBE_NAME + ".args")
     cp_args = (WORK / "factory-render-server.args").read_text(encoding="utf-8").splitlines()
     classpath = cp_args[3].strip('"')
+    classpath = classpath.replace("E:/servers_mew/govnozhevanie", ROOT.as_posix())
     PROBE_CLASSES.mkdir(parents=True, exist_ok=True)
     args_file.write_text(
         "-encoding\nUTF-8\n-cp\n\"" + classpath + "\"\n-d\n\"" +

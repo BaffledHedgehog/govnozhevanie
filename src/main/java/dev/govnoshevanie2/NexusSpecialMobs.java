@@ -212,7 +212,7 @@ public final class NexusSpecialMobs {
         int slot = id.equals(slotId(1)) ? 1 : id.equals(slotId(2)) ? 2 : 0;
         if (slot == 0 || !(entity instanceof Mob mob)) return;
         NexusProfile profile = NexusWorlds.profile(level);
-        long seed = profile == null ? 0x56554c544641554cL + slot : profile.seed();
+        long seed = NexusSpawnPools.seed(profile == null ? 0x56554c544641554cL + slot : profile.seed());
         NexusSpecialMobRules.Multipliers multipliers = multipliers(seed, slot);
         var health = mob.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {

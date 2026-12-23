@@ -43,7 +43,7 @@ Only the latter chunk-based families deliberately introduce chunk seams. Other
 fields use absolute coordinates and remain independent of chunk/worker order.
 
 New version-2 profiles use a saved biome atlas. The 80% Overworld-fork branch
-retains native biome ecology, colors and vegetation while selecting geometry
+retains native biome colors and vegetation while selecting geometry
 from the full pool, including grids, fractals and floating shapes. The other
 20% use wild palettes with the same geometry pool. Biome count is uniform from
 2 through 100. Every biome has its own saved landform parameters; wild biomes
@@ -124,6 +124,58 @@ storage. Definitions are restored before player login. Worlds open on demand,
 save and close when idle, and reopen with their own clock. Native chunk tasks
 perform generation; decoration only writes within its owning chunk.
 
+Each dimension also saves one spawn pool as a `govnoshevanie2:spawn_pool`
+definition. Normally it contains 20 to 50 entries drawn with replacement from
+the available native mobs, supported objects/projectiles and custom mob aliases.
+A five-percent branch includes the entire eligible catalogue. The first special
+slot and the available second slot are included in the world pool. Each entry
+has its own variant seed, so repeated IDs remain distinct entries rather than
+being merged into one species configuration.
+
+Every biome saves indexes into that same world pool: normally 3 to 12 entries,
+or the full world pool in a ten-percent branch. Both native-palette forks and
+wild biomes use these subsets. Native biome tables contain the subset's native
+Mob IDs in their native categories; repeated IDs add weight. MISC mobs, aliases,
+objects and projectiles use the bounded managed director. Its selection checks
+the actual spawn biome again after placement. Pool metadata is installed before
+the level opens; generation workers only read immutable definitions. Saved pools
+restore their IDs, entry order, variant seeds and biome indexes after restart.
+
+Managed entities keep their cohort seed in native entity tags. Procedural
+special-mob traits, abilities and equipment use a separate deterministic random
+stream without reseeding native AI. Ordinary native mobs retain their normal
+spawn initialization and drops; native table weights do not turn every vanilla
+mob into a procedural special mob. A dimension still has only one or two chosen
+special species, even when several pool entries vary those species. Native and
+ability-created passengers or impact successors follow their existing mechanics
+and bounded graph/population checks rather than becoming new biome pool entries.
+
+Duplicate entries share the existing cap for their ID. Managed scheduling keeps
+one living-mob lane and one object lane, loaded-chunk placement checks and graph
+limits. Boss rarity is decided once per selected lane or native spawner cycle,
+so placement retries do not erase it. Generated spawners select from their
+current biome subset and store the chosen seed. Moving spawner carts reselect
+when their saved entry no longer belongs to the current biome; a cart with no
+eligible contents stays idle. Stronghold silverfish spawners retain the native
+silverfish exception. Explicit artifact summons can still use the full catalogue.
+
+The procedural trait layer covers all 90 native Mob classes and 13 eligible
+custom aliases. Supported native components vary coats, colors, sound variants,
+fish patterns and similar family properties. Native setters handle meaningful
+age, size, genes and family flags. An explicit family whitelist handles fields
+without public setters through one complete native save/load snapshot. It
+preserves identity, passengers, existing inventories, brain state and technical
+timers; custom variants keep their overridden mechanics. The detailed field
+inventory and exclusions are in [mob NBT coverage](nexus-mob-nbt-coverage.md).
+
+Generated special-mob equipment comes from the registered items and current
+enchantment registry. Native species, slot and weapon checks select usable gear;
+existing variant weapons and occupied slots are preserved. Supported native
+enchantments, item components and mob-compatible ability programs supply the
+variation. Unsupported player-only actions are filtered or replaced with a
+usable mob action. Equipment drop probabilities remain explicit native slot
+values; this does not replace ordinary native species loot with special loot.
+
 Activating a ring only saves its destination profile and opens a static 3x3
 Mandelbrot material display. It does not publish registries or reset clients.
 Players already standing in the aperture must step out before using it.
@@ -138,11 +190,23 @@ The paletted data texture is 3584²; the tested item atlas remains 4096².
 `scripts/bake-nexus-portal.py` regenerates it, and
 `scripts/check-nexus-portal-performance.py` compares it with the original shader.
 The alpha-only transparency pass handles coverage without evaluating the field.
-The first actual entry compiles that saved profile and briefly runs the native
-configuration handshake for connected clients so vanilla clients learn the new
-biomes, dimension types and enchantments before any generated item can leave.
-Old chunk biome palettes are copied and repacked for the receiving registry width
-without changing live chunk data. Obsolete player inventory packets are suppressed
+The first actual entry compiles that saved profile and runs the native
+configuration handshake only for the entrant. Other players keep their current
+player, world and chunk cache. Each connection retains the exact registry snapshot
+captured by its native synchronization task. A stale receiver catches up only
+before it receives data needing newer registry entries, for example enchanted
+gear brought from that world. A native play-codec preflight covers registry holders
+in inventories, equipment, metadata, recipes, effects, damage and other packets;
+numeric tag payloads are checked explicitly. Unsafe packets never reach the wire.
+Native rejoin restores authoritative inventory/world state; chat is deferred during
+the handshake in a bounded queue. If publication raced configuration, the client
+retains the delivered version and performs a follow-up catch-up rather than being
+incorrectly marked current.
+Old chunk biome palettes are copied and repacked for each receiving registry width
+without changing live chunks or shared packet bytes. Repacking happens in the
+native stream-codec buffer getter, after AntiXray's original readiness queue;
+block/fluid counts and obfuscated block bytes are preserved exactly. Biome-only
+updates follow the same rule. Obsolete player inventory packets are suppressed
 during this handshake; the replacement player receives the full state on return.
 PacketEvents uses its per-user registry rebuild path so Grim receives the current
 dimension heights, enchantment IDs and biome mappings after reconfiguration.
@@ -199,6 +263,9 @@ Validation scripts run one isolated server at a time:
   checks the connection registry context and item conservation.
 - `check-nexus-persistence.py`: restart the dedicated visual fixture world,
   verify saved links/clocks, reload data, and migrate old End rings.
+- `check-nexus-spawn-pool-persistence.py`: two separate native JVMs prepare and
+  restore complete fork/nonfork definitions, comparing saved pools, installed
+  metadata and every biome's native spawn membership and duplicate weights.
 - `check-nexus-client.py --terrain-gallery --sodium`: real overhead and side
   framebuffer captures of a density-generated Bad Apple island world.
 - `check-nexus-client.py --atlas-gallery --sodium`: native adjacent-biome and

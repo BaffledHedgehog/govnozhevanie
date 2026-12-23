@@ -23,6 +23,8 @@ network:
   ping_backstop: true
   send_pacing: true
   yield_to_vanilla: true
+updates:
+  dirty_broadcast_interval_ticks: 20
 storage:
   disk:
     reader_threads: 1

@@ -65,6 +65,9 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 }
                 world.getChunk(0, 0);
                 player = actor(OWNER, "GV2ArtifactA"); other = actor(OTHER, "GV2ArtifactB");
+                if("quality".equals(System.getProperty("gv2.passiveArtifactPhase"))){
+                    runGroup("quality",this::qualityMetrics);pendingError="";ticksUntilReport=5;return;
+                }
                 if ("verify".equals(System.getProperty("gv2.passiveArtifactPhase", "write")))
                     runGroup("persistence_read", () -> require(ArtifactItems.isArtifact(ArtifactBags.storage(player).inventory.getItem(11))
                             && ArtifactItems.value(ArtifactBags.storage(player).inventory.getItem(11)) == 17,
@@ -100,6 +103,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 });
                 runGroup("vein_any_blocks", this::veinAnyBlocks);
                 runGroup("vein_mining", this::veinMining);
+                runGroup("vein_60000", () -> ArtifactUtilityChecks.chainMining(player,controlled(new String[]{"vein_blocks","max_health","protection"},new double[]{60000,0,0}),this::require,metrics));
             } catch (Throwable failure) { failure.printStackTrace(); error = failure.toString(); }
             pendingError = error; ticksUntilReport = 5;
         });
@@ -1018,13 +1022,13 @@ public final class PassiveArtifactProbe implements ModInitializer {
         var generated = registry.listElements().filter(holder -> holder.key().identifier().getPath().startsWith("nexus/")).toList();
         require(!generated.isEmpty(), "runtime sample includes generated enchantment pool");
         Item[] carriers = {Items.DIAMOND_SWORD, Items.IRON_CHESTPLATE, Items.BOW, Items.ENCHANTED_BOOK, Items.AMETHYST_SHARD, Items.POTION};
-        metrics.put("sampling_scope", "Deterministic heterogeneous six-carrier fixture, alternating generated enchantments; not actual server loot-type or chest/mob weights. Native recipe assembles groups of nine actual relics with deterministic zero to fifty percent bonus value.");
+        metrics.put("sampling_scope", "2304 paired creation attempts per depth from deterministic heterogeneous six-carrier fixture, alternating generated enchantments; not server loot-type/chest/mob weights. Ordinary exhaustion is counted separately; native recipe assembles only groups of nine actual marked relics, so crafted samples are conditional on accepted ingredients.");
         metrics.put("generated_enchantment_pool", generated.size());
         metrics.put("native_fixture_profile", profile.json());
         for (int depth : new int[]{1, 10}) {
             var random = new SplittableRandom(0xB145EEDL); var values = new ArrayList<Double>();
             var summedQualities = new ArrayList<Double>(); var group = new ArrayList<ItemStack>(); var recipe = new ArtifactRecipe();
-            int rolls = 2304; double pending = 0, sampledTotal = 0;
+            int rolls = 2304,accepted=0,fallback=0;boolean ordinaryRejected=false;double pending = 0, sampledTotal = 0;
             for (int i = 0; i < rolls; i++) {
                 var stack = new ItemStack(carriers[i % carriers.length]);
                 if (!generated.isEmpty() && i % 2 == 0) {
@@ -1037,6 +1041,17 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 double desired = NexusArtifactQuality.sample(rollRandom, depth);
                 sampledTotal += desired;
                 var rolled = NexusArtifacts.rollLoot(stack, server, depth, topology, 1, desired);
+                require(!rolled.isEmpty()&&rolled.getCount()==1,"quality sampling retains one native item per creation attempt");
+                if(!NexusArtifacts.isArtifact(rolled)){
+                    fallback++;
+                    require(!rolled.has(Content.NEXUS_ABILITY),"ordinary quality-sample exhaustion retains no generated ability");
+                    if(!ordinaryRejected){
+                        var ordinaryInput=CraftingInput.of(3,3,java.util.Collections.nCopies(9,rolled));
+                        require(!recipe.matches(ordinaryInput,world)&&recipe.assemble(ordinaryInput).isEmpty(),"nine ordinary exhausted carriers never become a fabricated zero-value artifact sample");ordinaryRejected=true;
+                    }
+                    continue;
+                }
+                accepted++;
                 var modifiers=rolled.get(DataComponents.ATTRIBUTE_MODIFIERS);
                 if(modifiers!=null)for(var entry:modifiers.modifiers()) {
                     if(ArtifactPassives.isBagAttribute(entry.attribute()))throw new AssertionError("bag-only attribute generated on a standalone relic");
@@ -1064,15 +1079,22 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 if (!Double.isFinite(quality) || quality < 0) throw new AssertionError("invalid rolled quality");
                 pending += ArtifactProgression.displayedQuality(quality);
                 group.add(rolled);
-                if (i % 9 == 8) {
+                if (group.size()==9) {
+                    var input=CraftingInput.of(3,3,List.copyOf(group));
+                    require(recipe.matches(input,world),"quality sample native recipe matches exactly nine marked accepted relics");
+                    var crafted=recipe.assemble(input);
+                    require(!crafted.isEmpty()&&crafted.getCount()==1&&ArtifactItems.isArtifact(crafted),"quality sample native assembly creates one valid nonempty artifact");
                     summedQualities.add(pending);
-                    values.add(ArtifactItems.value(recipe.assemble(CraftingInput.of(3, 3, group))));
+                    double craftedValue=ArtifactItems.value(crafted);
+                    require(Double.isFinite(craftedValue)&&craftedValue>=pending-1e-8,"quality sample artifact value covers actual nine ingredients' displayed qualities");
+                    values.add(craftedValue);
                     group.clear(); pending = 0;
                 }
             }
+            require(accepted>0&&accepted+fallback==rolls&&!values.isEmpty()&&values.size()==accepted/9&&group.size()==accepted%9,"quality sample coverage counts actual accepted relics, ordinary fallbacks and incomplete remainder separately");
             Collections.sort(values); Collections.sort(summedQualities); var summary = new LinkedHashMap<String,Object>();
             summary.put("sampled_quality_mean", sampledTotal / rolls);
-            summary.put("relic_rolls", rolls); summary.put("complete_artifacts", values.size());
+            summary.put("creation_attempts",rolls);summary.put("relic_rolls",accepted);summary.put("accepted_relics",accepted);summary.put("ordinary_fallbacks",fallback);summary.put("unassembled_relics",group.size());summary.put("complete_artifacts", values.size());
             summary.put("average_initial_value", values.stream().mapToDouble(Double::doubleValue).average().orElseThrow());
             summary.put("average_summed_displayed_quality", summedQualities.stream().mapToDouble(Double::doubleValue).average().orElseThrow());
             summary.put("summed_quality_median", percentile(summedQualities, .5));
@@ -1083,7 +1105,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
         double first=((Number)((Map<?,?>)metrics.get("depth_1")).get("sampled_quality_mean")).doubleValue();
         double tenth=((Number)((Map<?,?>)metrics.get("depth_10")).get("sampled_quality_mean")).doubleValue();
         close(tenth, 2 * first, "tenth-Nexus sampled quality is twice first-Nexus quality with paired draws");
-        require(true, "2304 actual production relic quality rolls at each depth exported as 256 artifact-value samples");
+        require(true, "2304 paired production creation attempts per depth; ordinary fallbacks excluded and only complete groups of nine marked relics exported as valid native artifact-value samples");
         metrics.put("ineffective_player_attributes_excluded",List.of("minecraft:flying_speed","minecraft:max_absorption"));
         metrics.put("checked_player_attribute_bonuses",Map.of("permanent",permanentAttributeRolls,"temporary",temporaryAttributeRolls));
         metrics.put("observed_native_player_attribute_pool",observedPlayerAttributes);

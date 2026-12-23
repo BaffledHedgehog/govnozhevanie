@@ -30,6 +30,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         NexusAbilityRuntime.initialize();
         NexusAbilityTriggers.initialize();
         NexusWorlds.initialize();
+        NexusTeleports.initialize();
         AdvancedArmor.initialize();
         ArmorConfigurator.initialize();
         FactoryRecipes.initialize();

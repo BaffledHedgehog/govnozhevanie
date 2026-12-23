@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Actual legacy USE blink5162: first chosen endpoint unloaded and >5000 blocks away, one pending request after128duplicate uses; resident-only grounded preflight unchanged; source deep underground requires surface resolution",
+    "Async native RTP arrived in 31 ticks at (-4124.214514647807, 80.0, -3017.051978318481), all collision/support/fluid/build-height checks pass; exact item/count retained; loading-only ticket leases released, no forced chunks",
+    "Removal while asyncFULL generation is pending cancels request/futures and releases its actual loading-only leases; same main-thread validation also covers death, dimension change and disconnected players"
+  ],
+  "seed": 1,
+  "error": "",
+  "ticks": 133,
+  "tested_mod_sha256": "41b0eb40ac92f85dfb09c2fcac2bd333308f48bb858f21949f75f7c511cbbd6b",
+  "world_and_ledger_saved": true
+}

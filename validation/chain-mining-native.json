@@ -1,0 +1,41 @@
+{
+    "status":  "PASS",
+    "source_report":  "validation/passive-artifacts.json",
+    "tested_mod_sha256":  "41b0eb40ac92f85dfb09c2fcac2bd333308f48bb858f21949f75f7c511cbbd6b",
+    "scope":  "Native chain-mining regression; quality sampling is separate",
+    "phases":  {
+                   "write":  {
+                                 "status":  "PASS",
+                                 "check_count":  5229,
+                                 "chain_60000":  {
+                                                     "extra_blocks":  60000,
+                                                     "private_tick_slices":  1876,
+                                                     "min_remaining_distance_squared":  590,
+                                                     "chunk_count":  22,
+                                                     "max_broken_distance_squared":  590,
+                                                     "max_blocks_per_slice":  32,
+                                                     "protected_denials":  1
+                                                 },
+                                 "native_any_blocks":  "PASS",
+                                 "native_ore_drops_and_wear":  "PASS",
+                                 "world_and_ledger_saved":  true
+                             },
+                   "verify":  {
+                                  "status":  "PASS",
+                                  "check_count":  5230,
+                                  "chain_60000":  {
+                                                      "extra_blocks":  60000,
+                                                      "protected_denials":  1,
+                                                      "max_blocks_per_slice":  32,
+                                                      "max_broken_distance_squared":  590,
+                                                      "chunk_count":  25,
+                                                      "min_remaining_distance_squared":  590,
+                                                      "private_tick_slices":  1876
+                                                  },
+                                  "native_any_blocks":  "PASS",
+                                  "native_ore_drops_and_wear":  "PASS",
+                                  "world_and_ledger_saved":  true
+                              }
+               },
+    "world_and_ledger_saved":  true
+}

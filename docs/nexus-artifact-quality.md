@@ -4,19 +4,19 @@
 
 Quality is a nonnegative fractional number, with no percentage or /100 scale.
 For the first Nexus the relative density is `50 * 5^(-q)` for `q >= 0`.
-Every subsequent Nexus shifts its peak by `1/19`:
+Mean sampled quality grows linearly with branch depth, reaching twice the
+first-world mean at depth ten:
 
 ```
-mu = max(0, nexus_number - 1) / 19
-weight(q) = 50 * 5^(-abs(q - mu))
+multiplier = 1 + max(0, depth - 1) / 9
+weight(q) = 50 * 5^(-q / multiplier)
 ```
 
 Thus the first-world weights at qualities 0,1,2,3 are 50,10,2,0.4.
-In Nexus 20 the peak is quality 1, with weight 50. The upper tail never ends;
+The upper tail never ends;
 a weak world can produce an exceptional artifact, and a deep world a weak one.
 This describes continuous relative weights, not percentages of exact values.
-Native loot and generated mobs sample a two-leg exponential mixture. The left
-leg is conditioned on remaining above zero; the right leg is unbounded. A zero
+Native loot and generated mobs sample an exponential distribution. A zero
 53-bit random word extends the logarithmic tail by `53 * log(2)` and draws
 another word, so the usual approximately 23-quality maximum of one uniform
 double is not a configured or fixed-word tail ceiling. The extension and left
@@ -46,13 +46,41 @@ their own utility estimators. This is a nominal gameplay rating, not a measured
 DPS result or an absolute ranking across every situation. Concrete reference
 values, recipient polarity, native caps, conditions and combination handling are
 documented in [Utility metrics](nexus-utility-metrics.md).
-The numeric rating is `log(1 + usable_utility) / log(5)`; rounding native levels
-and the minimum reachable bonus can make it differ from the requested budget.
+The historical utility term is `log(1 + usable_utility) / log(5)`. Final appraisal
+also includes practical damage, healing, protection and attribute costs; these
+must not be converted back into exponential bonus magnitudes without checking
+the complete result.
 The inventory shows three decimal places, while persistent metadata keeps the
 double value. Native integer levels and floating-point values retain their
 technical representation limits; there is no configured quality tier cap.
 
-Artifact items still drop singly and retain max stack size one. Old metadata
+New creation calibrates all generated mutable bonuses against the sampled
+quality using the complete final appraisal: typed abilities, legacy actions,
+generated attribute modifiers, durability, tools, food, potions and enchantment
+levels. Only the original carrier's intrinsic authored floor can exceed the
+sampled budget. An unaffordable minimum generated effect is rejected, rather
+than promoted to a new budget. Interpolation uses bounded log-space search;
+already found items are not visited or weakened. Ordinary generated mob gear
+uses the same budget check without becoming a relic.
+
+New relic creation also checks the completed item's final practical appraisal,
+including native enchantment floors and component bonuses. An initial candidate
+at quality 10,000 or above has one 10% admission chance. Accepted outliers retain
+their full strength, including qualities above 70,000. Rejected candidates receive
+at most three complete fresh rolls from the original carrier/enchantment/action
+template. The first result below 10,000 is used; retries do not grant additional
+chances to admit another outlier or select the weakest of several items.
+
+If all three retries remain outliers or exceed their budgets, the entry produces one ordinary
+native item of the same carrier, without the newly generated relic bonuses.
+It never removes the loot entry or changes an existing found item. For an
+all-outlier source this means 10% admitted relics and 90% ordinary fallbacks;
+the fallback frequency for mixed sources depends on their completed candidates.
+The gate does not change rarity-budget sampling, appraisal formulas, native loot
+entry counts, quality values or already found items during refresh.
+
+Relics are created singly; non-durable relics can stack to 64 and durable
+equipment retains the native singleton limit. Old metadata
 is refreshed on inventory/menu interactions without changing their item,
 enchantments, custom name, unrelated lore/data, or old stack counts.
 
@@ -87,10 +115,14 @@ bonuses; native client display and prediction can still clamp them. See
 ## Existing worlds
 
 Legacy enchantment IDs and their effects are preserved for found items.
-A first restore appends a native `v3/` catalogue and redirects unopened loot
+A first restore appends a native `v4/` catalogue and redirects unopened loot
 references. The resulting definitions are saved with the world; subsequent
 restores keep them. Special-mob loot prefers the new catalogue once present.
 This upgrade changes neither terrain nor previously opened inventories.
+New loot also replaces supported legacy generated enchantments when a newer
+compatible catalogue exists. Existing legacy action items retain their saved
+runtime cooldown; newly generated actions use their native item cooldown.
+Runtime, descriptions and appraisal resolve that cadence through one helper.
 
 ## Validation
 

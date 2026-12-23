@@ -1,0 +1,129 @@
+{
+  "status": "PASS",
+  "scope": "quality-only",
+  "tested_mod_sha256": "41b0eb40ac92f85dfb09c2fcac2bd333308f48bb858f21949f75f7c511cbbd6b",
+  "phases": {
+    "quality": {
+      "status": "PASS",
+      "checks": [
+        "runtime sample includes generated enchantment pool",
+        "quality sampling retains one native item per creation attempt",
+        "ordinary quality-sample exhaustion retains no generated ability",
+        "nine ordinary exhausted carriers never become a fabricated zero-value artifact sample",
+        "quality sample native recipe matches exactly nine marked accepted relics",
+        "quality sample native assembly creates one valid nonempty artifact",
+        "quality sample artifact value covers actual nine ingredients' displayed qualities",
+        "quality sample coverage counts actual accepted relics, ordinary fallbacks and incomplete remainder separately",
+        "tenth-Nexus sampled quality is twice first-Nexus quality with paired draws (actual=1.2400018784721902, expected=1.2400018784721902)",
+        "2304 paired production creation attempts per depth; ordinary fallbacks excluded and only complete groups of nine marked relics exported as valid native artifact-value samples",
+        "4608 actual production relics exercise both attribute paths and exclude flight-AI speed and absorption cap",
+        "fixture chunk force-load state restored before report"
+      ],
+      "groups": {
+        "quality": "PASS"
+      },
+      "failures": [],
+      "metrics": {
+        "sampling_scope": "2304 paired creation attempts per depth from deterministic heterogeneous six-carrier fixture, alternating generated enchantments; not server loot-type/chest/mob weights. Ordinary exhaustion is counted separately; native recipe assembles only groups of nine actual marked relics, so crafted samples are conditional on accepted ingredients.",
+        "generated_enchantment_pool": 6,
+        "native_fixture_profile": {
+          "version": 2,
+          "id": 9140,
+          "seed": 4706917234243617620,
+          "root": 9140,
+          "depth": 0,
+          "min_y": -64,
+          "height": 384,
+          "sea_level": 235,
+          "geometry": "OPEN",
+          "terrain": "PROCEDURAL",
+          "biomes": 59,
+          "stronghold_spacing": 56,
+          "stronghold_separation": 14,
+          "stronghold_salt": 379404502,
+          "portal_biome": 20,
+          "gateway_spacing": 56,
+          "gateway_salt": 1412425715,
+          "initial_time": 9656,
+          "time_rate": 1.0,
+          "paused_time": false
+        },
+        "depth_1": {
+          "sampled_quality_mean": 0.6200009392360951,
+          "creation_attempts": 2304,
+          "relic_rolls": 1626,
+          "accepted_relics": 1626,
+          "ordinary_fallbacks": 678,
+          "unassembled_relics": 6,
+          "complete_artifacts": 180,
+          "average_initial_value": 7.30606244268691,
+          "average_summed_displayed_quality": 5.9821333333333335,
+          "summed_quality_median": 5.825,
+          "summed_quality_p90": 8.870000000000001,
+          "summed_quality_p99": 11.540999999999999,
+          "median": 7.115359653169733,
+          "p90": 10.955040922121643,
+          "p99": 15.448339445285917
+        },
+        "depth_10": {
+          "sampled_quality_mean": 1.2400018784721902,
+          "creation_attempts": 2304,
+          "relic_rolls": 2006,
+          "accepted_relics": 2006,
+          "ordinary_fallbacks": 298,
+          "unassembled_relics": 8,
+          "complete_artifacts": 222,
+          "average_initial_value": 15.355421085899856,
+          "average_summed_displayed_quality": 12.289882882882882,
+          "summed_quality_median": 11.804,
+          "summed_quality_p90": 17.729,
+          "summed_quality_p99": 22.935000000000002,
+          "median": 14.567535379427135,
+          "p90": 22.51799125310388,
+          "p99": 31.043001280175176
+        },
+        "ineffective_player_attributes_excluded": [
+          "minecraft:flying_speed",
+          "minecraft:max_absorption"
+        ],
+        "checked_player_attribute_bonuses": {
+          "temporary": 221,
+          "permanent": 1839
+        },
+        "observed_native_player_attribute_pool": [
+          "minecraft:armor",
+          "minecraft:armor_toughness",
+          "minecraft:attack_damage",
+          "minecraft:attack_speed",
+          "minecraft:block_break_speed",
+          "minecraft:block_interaction_range",
+          "minecraft:burning_time",
+          "minecraft:entity_interaction_range",
+          "minecraft:explosion_knockback_resistance",
+          "minecraft:fall_damage_multiplier",
+          "minecraft:jump_strength",
+          "minecraft:knockback_resistance",
+          "minecraft:luck",
+          "minecraft:max_health",
+          "minecraft:mining_efficiency",
+          "minecraft:movement_efficiency",
+          "minecraft:movement_speed",
+          "minecraft:oxygen_bonus",
+          "minecraft:safe_fall_distance",
+          "minecraft:sneaking_speed",
+          "minecraft:step_height",
+          "minecraft:submerged_mining_speed",
+          "minecraft:sweeping_damage_ratio",
+          "minecraft:water_movement_efficiency"
+        ]
+      },
+      "error": "",
+      "phase": "quality",
+      "check_count": 6799,
+      "catalogue_assertion_count": 0,
+      "repeated_assertion_count": 6787,
+      "world_and_ledger_saved": true
+    }
+  },
+  "world_and_ledger_saved": true
+}

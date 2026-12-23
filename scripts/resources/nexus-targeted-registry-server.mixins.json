@@ -1,0 +1,1 @@
+{"required":true,"package":"dev.govnoshevanie2.probe","compatibilityLevel":"JAVA_25","mixins":["NexusRuntimeProbeAccess","NexusTargetedRegistryAccess"],"injectors":{"defaultRequire":1}}

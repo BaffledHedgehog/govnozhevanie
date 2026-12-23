@@ -78,7 +78,10 @@ public final class ArtifactEnchantmentMixins {
         @ModifyReturnValue(method="processProjectileCount",at=@At("RETURN"))
         private static int gv2$multishot(int result,ServerLevel level,ItemStack weapon,Entity entity,int base) {
             // One extra native pair per volley; native draw owns ammo and intangible pickup rules.
-            return proc(owner(entity),"multishot") && result<=Integer.MAX_VALUE-2?result+2:result;
+            boolean extra=proc(owner(entity),"multishot")&&result<=Integer.MAX_VALUE-2;
+            int count=extra?result+2:result;
+            ArtifactExtraProjectiles.count(count,extra);
+            return count;
         }
     }
     @Mixin(ProjectileWeaponItem.class)

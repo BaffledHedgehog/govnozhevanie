@@ -80,10 +80,13 @@ public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
             if(data.getStringOr(NexusEntitySpawning.SPAWNER_TYPE,"").equals("minecraft:spawner_minecart")&&!data.contains("SpawnData"))
                 gv2$configure(level,pos,Identifier.withDefaultNamespace("spawner_minecart"),data.getLongOr(NexusEntitySpawning.SPAWNER_SEED,profile.seed()));
         }
-        boolean blockedSelf=gv2$minecart&&gv2$configured()&&nextSpawnData.getEntityToSpawn()
-                .getStringOr(NexusEntitySpawning.SPAWNER_TYPE,"").equals("minecraft:spawner_minecart");
-        if(profile!=null&&(!gv2$configured()||blockedSelf)){
-            NexusEntitySpawning.configureSpawner(level,(BaseSpawner)(Object)this,profile,Vec3.atCenterOf(pos));
+        if(profile!=null&&!NexusEntitySpawning.spawnerEntryAllowed(level,(BaseSpawner)(Object)this,profile,pos,gv2$currentEntry())){
+            // A cart crossing a biome boundary must choose from its new biome's subset.
+            // If that subset contains only spawner carts, an unconfigured cart must stay idle
+            // instead of falling through to the native default pig factory.
+            if(!NexusEntitySpawning.configureSpawner(level,(BaseSpawner)(Object)this,profile,Vec3.atCenterOf(pos))){
+                gv2$discardPending(level);ci.cancel();return;
+            }
             var block=level.getBlockEntity(pos);if(block!=null)block.setChanged();
         }
         if(gv2$configured(level)&&spawnDelay==0&&isNearPlayer(level,pos)){
@@ -95,14 +98,27 @@ public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
             }
         }
     }
+    @Unique private NexusSpawnPoolRules.Entry gv2$currentEntry(){
+        if(!gv2$configured())return null;
+        var data=nextSpawnData.getEntityToSpawn();
+        var id=Identifier.tryParse(data.getStringOr(NexusEntitySpawning.SPAWNER_TYPE,""));
+        return id==null?null:new NexusSpawnPoolRules.Entry(id.toString(),data.getLongOr(NexusEntitySpawning.SPAWNER_SEED,0));
+    }
     @WrapOperation(method="serverTick",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/EntityType;loadEntityRecursive(Lnet/minecraft/world/level/storage/ValueInput;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/world/entity/EntityProcessor;)Lnet/minecraft/world/entity/Entity;"))
     private Entity gv2$create(ValueInput input,Level level,EntitySpawnReason reason,EntityProcessor processor,Operation<Entity> original,@Local Vec3 at){
         if(!gv2$configured(level)||!(level instanceof ServerLevel server))return original.call(input,level,reason,processor);
         gv2$discardPending(server);
         var data=nextSpawnData.getEntityToSpawn();var id=Identifier.tryParse(data.getStringOr(NexusEntitySpawning.SPAWNER_TYPE,""));
         if(id==null||!NexusEcology.canSpawn(server,id,at))return null;
-        var entity=NexusEntitySpawning.create(server,id,at,NexusEntitySpawning.profile(server,data.getLongOr(NexusEntitySpawning.SPAWNER_SEED,server.getSeed())));
+        long seed=data.getLongOr(NexusEntitySpawning.SPAWNER_SEED,server.getSeed());
+        var entry=new dev.govnoshevanie2.NexusSpawnPoolRules.Entry(id.toString(),seed);
+        var profile=NexusEntitySpawning.profile(server,seed);
+        if(!dev.govnoshevanie2.NexusSpawnPools.contains(server,profile,BlockPos.containing(at),entry))return null;
+        var entity=NexusEntitySpawning.create(server,entry,at,profile);
         if(entity==null)return null;
+        if(!dev.govnoshevanie2.NexusSpawnPools.contains(server,profile,entity.blockPosition(),entry)){
+            NexusEntitySpawning.discardGraph(entity);return null;
+        }
         if(!NexusEntitySpawning.prepareManaged(server,entity,id))return null;
         gv2$pendingGraph=entity;return entity;
     }

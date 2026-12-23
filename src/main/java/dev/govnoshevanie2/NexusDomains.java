@@ -64,17 +64,5 @@ final class NexusDomains {
     JsonArray carvers(int biome){
         var r=random(0x42494f43415256L+biome);var a=new JsonArray();for(var id:carvers)if(r.nextBoolean())a.add(id);return a;
     }
-    void ecology(JsonObject attrs,int biome){
-        var r=random(0x42494f4d4f4253L+biome);var groups=object();
-        for(var category:MobCategory.values()){
-            if(category==MobCategory.MISC)continue;
-            var types=BuiltInRegistries.ENTITY_TYPE.stream().filter(t->t.getCategory()==category&&t.canSummon()&&BuiltInRegistries.ENTITY_TYPE.getKey(t).getNamespace().equals("minecraft")).toList();
-            if(types.isEmpty()||r.nextDouble()<.15)continue;
-            var species=new JsonArray();for(int n=0;n<r.nextInt(1,Math.min(7,types.size()+1));n++){
-                var type=types.get(r.nextInt(types.size()));species.add(object("type",BuiltInRegistries.ENTITY_TYPE.getKey(type).toString(),"weight",r.nextInt(1,101),"count",r.nextInt(1,5)));
-            }
-            groups.add(category.getName(),species);
-        }
-        attrs.add("minecraft:gameplay/natural_mob_spawns",object("modifier","override","argument",object("spawn_costs",object(),"spawns_by_category",groups)));
-    }
+    void ecology(JsonObject attrs,int biome){c.spawnEcology(attrs,biome);}
 }

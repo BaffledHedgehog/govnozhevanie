@@ -39,6 +39,8 @@ public final class LssAsyncVisualFixture implements ModInitializer {
     private int age;
     private String phase="";
     private long oldTime;
+    private boolean repainted;
+    private long consumedBeforeRepaint,dirtyBeforeRepaint;
 
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(s -> { server=s; world=s.getLevel(Level.OVERWORLD); oldTime=world.getDefaultClockTime(); });
@@ -64,12 +66,25 @@ public final class LssAsyncVisualFixture implements ModInitializer {
             }
             var service=LSSServerNetworking.getRequestService();
             var stats=service==null?null:LssAsyncColumns.statistics(service.getOffThreadProcessor());
-            if(stats!=null && stats.completed()>=4 && stats.consumed()>=4 && !stats.failed()) publish("ready");
-            if(Files.exists(WORK.resolve("command.txt")) && Files.readString(WORK.resolve("command.txt")).trim().equals("complete"))
-                cleanup(stats!=null && stats.completed()>=4 && stats.consumed()>=4 && !stats.failed(), null);
+            if(!repainted && stats!=null && stats.completed()>=4 && stats.consumed()>=4 && !stats.failed()) publish("ready");
+            String command=Files.exists(WORK.resolve("command.txt"))?Files.readString(WORK.resolve("command.txt")).trim():"";
+            if(command.equals("repaint")&&!repainted&&stats!=null){
+                consumedBeforeRepaint=stats.consumed();dirtyBeforeRepaint=LssLiveUpdates.notifications();
+                repaint();repainted=true;publish("updating");
+            }
+            if(repainted&&stats!=null&&stats.consumed()>=consumedBeforeRepaint+3&&!stats.failed())publish("updated");
+            if(command.equals("complete"))cleanup(repainted&&phase.equals("updated")&&stats!=null&&!stats.failed(), null);
         } catch(Throwable failure) {
             try { Files.writeString(WORK.resolve("error.txt"),failure.toString()); } catch(Exception ignored) {}
             cleanup(false,failure.toString());
+        }
+    }
+
+    private void repaint(){
+        // Same coordinates and same client cache: this must update OLD LOD columns, not discover new chunks.
+        for(int x=-16;x<=31;x++)for(int y=300;y<=312;y++)for(int z=252;z<=255;z++){
+            var state=Blocks.CONCRETE.pick((((x+16)/8)&1)==0?net.minecraft.world.item.DyeColor.YELLOW:net.minecraft.world.item.DyeColor.BLUE).defaultBlockState();
+            world.setBlock(new BlockPos(x,y,z),state,Block.UPDATE_CLIENTS);
         }
     }
 
@@ -124,6 +139,9 @@ public final class LssAsyncVisualFixture implements ModInitializer {
         var result=new LinkedHashMap<String,Object>(); result.put("passed",passed&&restoreError==null);
         result.put("blocks_restored",originals.size()); result.put("forced_chunks_restored",restoreError==null);
         result.put("player_restored",oldPosition==null||restoreError==null); result.put("statistics",stats);
+        result.put("repainted_existing_columns",repainted);result.put("consumed_before_repaint",consumedBeforeRepaint);
+        result.put("live_dirty_notifications",LssLiveUpdates.notifications()-dirtyBeforeRepaint);
+        result.put("dirty_broadcast_interval_ticks",service==null?-1:service.settingsConfig().dirtyBroadcastIntervalTicks());
         if(error!=null) result.put("error",error); if(restoreError!=null) result.put("restore_error",restoreError.toString());
         try { Files.writeString(WORK.resolve("server-result.json"),new Gson().toJson(result)); }
         catch(Exception failure) { System.err.println("[lss-async-visual] result write failed: "+failure); }

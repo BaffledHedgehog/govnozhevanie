@@ -27,10 +27,8 @@ import java.util.Map;
 public final class NexusMobGenerator {
     private static final Identifier MODIFIER = Govnoshevanie2.id("nexus_mob_roll");
     private static final ThreadLocal<Boolean> PASSENGER = new ThreadLocal<>();
-    private static Map<EquipmentSlot, List<Item>> equipment;
     private static List<Identifier> passengerCatalog;
     private static final java.util.Set<String> GRAVITY_OPTIONAL = java.util.Set.of("vex", "allay", "bat", "phantom", "ghast", "blaze");
-    private static final EquipmentSlot[] SLOTS = EquipmentSlot.values();
 
     private NexusMobGenerator() {}
 
@@ -44,7 +42,7 @@ public final class NexusMobGenerator {
     }
 
     private static void generateSingle(Mob mob, NexusProfile profile) {
-        var random = mob.getRandom();
+        var random = NexusSpawnPools.random(mob);
         int depth = profile.qualityDepth();
         double quality = NexusArtifactQuality.sample(random::nextDouble, depth);
         var abilities = new ArrayList<NexusAbility>();
@@ -54,9 +52,9 @@ public final class NexusMobGenerator {
             abilities.add(NexusItemAbilityGenerator.generateForMob(mob, random, depth, quality));
         // Mark before generating riders, so nested factories cannot enhance this mob twice.
         NexusMobAbilities.attach(mob, abilities, quality);
-        NexusMobTraits.generate(mob);
+        NexusMobTraits.generate(mob,random);
         attributes(mob, random, quality);
-        equipment(mob, random);
+        NexusMobEquipment.generate(mob,profile,random,quality);
         properties(mob, random);
     }
 
@@ -83,44 +81,7 @@ public final class NexusMobGenerator {
                     AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 
-    /** Cache bounded registry-derived pools once; includes mod equipment without material whitelists. */
-    private static Map<EquipmentSlot, List<Item>> equipmentPools() {
-        if (equipment != null) return equipment;
-        var pools = new EnumMap<EquipmentSlot, List<Item>>(EquipmentSlot.class);
-        for (var slot : SLOTS) pools.put(slot, new ArrayList<>());
-        for (var item : BuiltInRegistries.ITEM) {
-            var components = item.components();
-            var wearable = components.get(DataComponents.EQUIPPABLE);
-            if (wearable != null && pools.containsKey(wearable.slot())) pools.get(wearable.slot()).add(item);
-            if (components.has(DataComponents.WEAPON) || components.has(DataComponents.TOOL)
-                    || item == Items.BOW || item == Items.CROSSBOW || item == Items.TRIDENT)
-                pools.get(EquipmentSlot.MAINHAND).add(item);
-        }
-        pools.get(EquipmentSlot.OFFHAND).add(Items.SHIELD);
-        for (var slot : SLOTS) pools.put(slot, List.copyOf(pools.get(slot)));
-        equipment = Map.copyOf(pools);
-        return equipment;
-    }
-
-    private static void equipment(Mob mob, RandomSource random) {
-        var pools = equipmentPools();
-        for (var slot : SLOTS) {
-            // Native/variant gear is authoritative; never erase hidden mechanic markers in it.
-            if (!mob.canUseSlot(slot) || !mob.getItemBySlot(slot).isEmpty() || random.nextDouble() > .38) continue;
-            var candidates = pools.get(slot);
-            if (candidates.isEmpty()) continue;
-            for (int attempt = 0; attempt < 8; attempt++) {
-                var item = candidates.get(random.nextInt(candidates.size()));
-                var wearable = item.components().get(DataComponents.EQUIPPABLE);
-                if (wearable != null && !wearable.canBeEquippedBy(mob.getType().builtInRegistryHolder())) continue;
-                mob.setItemSlot(slot, new ItemStack(item));
-                mob.setDropChance(slot, random.nextInt(8) == 0 ? .25f : random.nextFloat() * .085f);
-                break;
-            }
-        }
-    }
-
-    private static void properties(Mob mob, RandomSource random) {
+    static void properties(Mob mob, RandomSource random) {
         if (random.nextInt(8) == 0) mob.setCanPickUpLoot(true);
         if (random.nextInt(10) == 0) mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 12000, 0));
         if (random.nextInt(12) == 0) mob.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 12000, 0));
@@ -129,8 +90,6 @@ public final class NexusMobGenerator {
         // Ground navigation requires gravity. Only a native flyer can roll its absence.
         if (random.nextInt(8) == 0 && GRAVITY_OPTIONAL.contains(nativeId))
             mob.setNoGravity(true);
-        // A rare stationary decorative bat is harmless; combatants retain their native AI.
-        if (nativeId.equals("bat") && random.nextInt(100) == 0) mob.setNoAi(true);
         if (random.nextInt(30) == 0 && mob.fireImmune()) mob.setRemainingFireTicks(100 + random.nextInt(400));
     }
 
@@ -148,7 +107,7 @@ public final class NexusMobGenerator {
 
     private static void generatePassengers(Mob root, NexusProfile profile) {
         if (!(root.level() instanceof ServerLevel level)) return;
-        var random = root.getRandom();
+        var random = NexusSpawnPools.random(root);
         // 45% start, 55% continuation: about one rider per root, at most six levels/eight nodes.
         if (random.nextDouble() >= .45) return;
         if (passengerCatalog == null) passengerCatalog = NexusEntitySpawning.catalog(level).stream()

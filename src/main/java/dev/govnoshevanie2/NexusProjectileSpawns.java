@@ -52,7 +52,7 @@ public final class NexusProjectileSpawns {
     }
 
     static RandomSource settings(NexusProfile profile, Identifier type) {
-        long seed = profile.seed() ^ 0x7fdb8142456c912dL;
+        long seed = NexusSpawnPools.seed(profile.seed()) ^ 0x7fdb8142456c912dL;
         for (char c : type.toString().toCharArray()) seed = (seed ^ c) * 0x100000001b3L;
         return RandomSource.create(seed);
     }

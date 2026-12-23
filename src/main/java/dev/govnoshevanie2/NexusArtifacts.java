@@ -28,7 +28,8 @@ public final class NexusArtifacts {
     private static final Map<MinecraftServer,Map<QualityKey,Double>> QUALITY_CACHE=new IdentityHashMap<>();
     static void invalidateQuality(MinecraftServer server){synchronized(QUALITY_CACHE){QUALITY_CACHE.remove(server);}}
     private record Replacement(String prefix,net.minecraft.world.item.Item item) {}
-    private static final Map<MinecraftServer,Map<Replacement,List<net.minecraft.core.Holder<Enchantment>>>> REPLACEMENTS=new IdentityHashMap<>();
+    private record ReplacementCandidates(int generation,List<net.minecraft.core.Holder<Enchantment>> holders) {}
+    private static final Map<MinecraftServer,Map<Replacement,ReplacementCandidates>> REPLACEMENTS=new IdentityHashMap<>();
     private record Definition(JsonObject value,NexusEnchantmentEffect program,int generation) {
         double utility(int level) {
             double result=NexusEnchantmentUtility.score(value,level);
@@ -177,9 +178,8 @@ public final class NexusArtifacts {
                 if(program!=null){
                     generated.add(NexusRelicLore.heading(NexusRelicLore.row("legacy_trigger",Component.translatable(oldAction.getStringOr("trigger","use").equals("attack")
                             ?"item.govnoshevanie2.nexus_action.attack":"item.govnoshevanie2.nexus_action.use"))));
-                    var cooldown=original.get(DataComponents.USE_COOLDOWN);
                     generated.addAll(NexusRelicLore.enchantmentRows(NexusEnchantmentLore.itemProgram(program,1,actionScale(original),oldAction.getStringOr("trigger","use").equals("attack")),false));
-                    if(cooldown!=null)generated.add(NexusRelicLore.detail(NexusRelicLore.row("cooldown",NexusRelicLore.n(cooldown.seconds()))));
+                    generated.add(NexusRelicLore.detail(NexusRelicLore.row("cooldown",NexusRelicLore.n(NexusItemActions.cooldownTicks(original,server)/20.0))));
                 }
             }
             var cache=DEFINITIONS.get(server);
@@ -307,7 +307,7 @@ public final class NexusArtifacts {
             else if(isArtifact(stack))refreshMarked(stack);
         }
     }
-    private static boolean generated(Identifier id){return id!=null&&id.getNamespace().equals(Govnoshevanie2.ID)&&id.getPath().startsWith("nexus/")&&id.getPath().contains("/enchantment/");}
+    static boolean generated(Identifier id){return id!=null&&id.getNamespace().equals(Govnoshevanie2.ID)&&id.getPath().startsWith("nexus/")&&id.getPath().contains("/enchantment/");}
     static double utility(ItemStack stack,MinecraftServer server,int overrideLevel){
         return utility(stack,server,overrideLevel,true);
     }
@@ -378,29 +378,28 @@ public final class NexusArtifacts {
             double base=found==null?stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("base_utility",0):forProgram(found,1).usefulness();
             total+=found==null?base*actionScale(stack):forProgram(found,1,actionScale(stack)).usefulness();
             if(practical&&found!=null){
-                var cooldown=stack.get(DataComponents.USE_COOLDOWN);
-                nativeOffense=Math.max(nativeOffense,NexusRelicAppraisal.programDefense(found,1,actionScale(stack),cooldown==null?20:Math.max(20,cooldown.seconds()*20)));
+                nativeOffense=Math.max(nativeOffense,NexusRelicAppraisal.programDefense(found,1,actionScale(stack),NexusItemActions.cooldownTicks(stack,server)));
             }
         }
         if(includeAbility)total+=NexusAbilityMetrics.signedUtility(stack.get(Content.NEXUS_ABILITY),stack);
         total+=NexusItemComponentGenerator.signedUtility(stack);
         return new AppraisalInput(finite(total),finite(nativeOffense));
     }
-    private static net.minecraft.core.Holder<Enchantment> compatibleReplacement(ItemStack stack,MinecraftServer server,Identifier source,net.minecraft.util.RandomSource random){
-        String text=source.toString();int separator=text.indexOf("/enchantment/");
-        if(separator<0)return null;
-        var key=new Replacement(text.substring(0,separator+"/enchantment/".length()),stack.getItem());
-        var candidates=REPLACEMENTS.computeIfAbsent(server,ignored->new HashMap<>()).computeIfAbsent(key,ignored->{
+    private static ReplacementCandidates compatibleReplacements(ItemStack stack,MinecraftServer server,Identifier source){
+        String path=source.getPath();int separator=path.indexOf('/',"nexus/".length());
+        if(separator<0)return new ReplacementCandidates(0,List.of());
+        // v4/enchantment and historical enchantment IDs share the same world namespace.
+        var key=new Replacement(source.getNamespace()+":"+path.substring(0,separator+1),stack.getItem());
+        return REPLACEMENTS.computeIfAbsent(server,ignored->new HashMap<>()).computeIfAbsent(key,ignored->{
             var definitions=DEFINITIONS.getOrDefault(server,Map.of());int newest=0;
-            for(var entry:definitions.entrySet())if(entry.getKey().toString().startsWith(key.prefix()))newest=Math.max(newest,entry.getValue().generation());
+            for(var entry:definitions.entrySet())if(entry.getKey().toString().startsWith(key.prefix())&&generated(entry.getKey()))newest=Math.max(newest,entry.getValue().generation());
             var result=new ArrayList<net.minecraft.core.Holder<Enchantment>>();
             var registry=server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-            for(var entry:definitions.entrySet())if(entry.getKey().toString().startsWith(key.prefix())&&entry.getValue().generation()==newest)
-                registry.get(entry.getKey()).ifPresent(holder->{if(holder.value().isSupportedItem(stack))result.add(holder);});
+            for(var entry:definitions.entrySet())if(entry.getKey().toString().startsWith(key.prefix())&&generated(entry.getKey())&&entry.getValue().generation()==newest)
+                registry.get(entry.getKey()).ifPresent(holder->{if(stack.is(Items.ENCHANTED_BOOK)||holder.value().isSupportedItem(stack))result.add(holder);});
             result.sort(Comparator.comparing(holder->holder.unwrapKey().orElseThrow().identifier().toString()));
-            return List.copyOf(result);
+            return new ReplacementCandidates(newest,List.copyOf(result));
         });
-        return candidates.isEmpty()?null:candidates.get(random.nextInt(candidates.size()));
     }
     private static boolean rollEnchantmentLevels(ItemStack stack,MinecraftServer server,net.minecraft.util.RandomSource random){
         boolean any=false;
@@ -409,10 +408,13 @@ public final class NexusArtifacts {
             var changed=new ItemEnchantments.Mutable(enchants);
             for(var holder:enchants.keySet())if(generated(holder.unwrapKey().map(k->k.identifier()).orElse(null))){
                 boolean stored=type==DataComponents.STORED_ENCHANTMENTS&&stack.is(Items.ENCHANTED_BOOK);
-                if(!stored&&!holder.value().isSupportedItem(stack)){
+                var id=holder.unwrapKey().orElseThrow().identifier();var catalogue=compatibleReplacements(stack,server,id);
+                var definition=DEFINITIONS.getOrDefault(server,Map.of()).get(id);
+                boolean obsolete=definition!=null&&definition.generation()<catalogue.generation();
+                if(obsolete||!stored&&!holder.value().isSupportedItem(stack)){
                     changed.set(holder,0);
-                    var replacement=compatibleReplacement(stack,server,holder.unwrapKey().orElseThrow().identifier(),random);
-                    if(replacement!=null){changed.set(replacement,NexusLootEnchantmentLevels.sample(random::nextDouble,replacement.value().getMaxLevel()));any=true;}
+                    var candidates=catalogue.holders().stream().filter(candidate->changed.keySet().stream().allMatch(old->old.equals(candidate)||Enchantment.areCompatible(old,candidate))).toList();
+                    if(!candidates.isEmpty()){var replacement=candidates.get(random.nextInt(candidates.size()));changed.set(replacement,NexusLootEnchantmentLevels.sample(random::nextDouble,replacement.value().getMaxLevel()));any=true;}
                     continue;
                 }
                 changed.set(holder,NexusLootEnchantmentLevels.sample(random::nextDouble,holder.value().getMaxLevel()));any=true;
@@ -421,14 +423,65 @@ public final class NexusArtifacts {
         }
         return any;
     }
+    /** Fresh exhausted drops retain ordinary native contents; an empty enchanted book becomes a book. */
+    private static ItemStack ordinaryCarrier(ItemStack template){
+        if(!template.is(Items.ENCHANTED_BOOK))return template.getItem().getDefaultInstance();
+        var authored=new ItemEnchantments.Mutable(template.getOrDefault(DataComponents.STORED_ENCHANTMENTS,ItemEnchantments.EMPTY));
+        for(var holder:authored.keySet().stream().toList())if(generated(holder.unwrapKey().map(key->key.identifier()).orElse(null)))authored.set(holder,0);
+        var kept=authored.toImmutable();
+        if(kept.isEmpty())return Items.BOOK.getDefaultInstance();
+        var result=Items.ENCHANTED_BOOK.getDefaultInstance();result.set(DataComponents.STORED_ENCHANTMENTS,kept);return result;
+    }
     /** Runs after native loot enchantment/action functions, once per actual item creation. */
     static ItemStack rollLoot(ItemStack stack,MinecraftServer server,int depth,double unit,double fallbackUtility){
         if(stack.isEmpty())return stack;
         return rollLoot(stack,server,depth,unit,fallbackUtility,NexusArtifactQuality.sampleFromUnit(unit,depth));
     }
+    record BudgetResult(NexusRelicAppraisal.Calibration calibration,double intrinsicFloor,double actual,boolean within) {}
+    private static BudgetResult calibrateBudget(ItemStack stack,ItemStack intrinsic,MinecraftServer server,double desired){
+        double intrinsicFloor=appraisedQuality(intrinsic,server),ceiling=Math.max(desired,intrinsicFloor);
+        var snapshot=new NexusRelicBudget(stack,intrinsic);
+        var calibration=NexusRelicAppraisal.calibrate(stack,ceiling,item->appraisedQuality(item,server),snapshot::apply);
+        double actual=appraisedQuality(stack,server);
+        return new BudgetResult(calibration,intrinsicFloor,actual,actual<=ceiling+1e-6*Math.max(1,ceiling));
+    }
+    /** Shared creation-only normalizer for ordinary generated gear; it adds no artifact marker. */
+    static boolean calibrateGenerated(ItemStack stack,ItemStack originalTemplate,MinecraftServer server,double desired){
+        return calibrateBudget(stack,NexusRelicBudget.intrinsic(originalTemplate),server,desired).within();
+    }
     static ItemStack rollLoot(ItemStack stack,MinecraftServer server,int depth,double unit,double fallbackUtility,double desired){
         if(stack.isEmpty())return stack;
+        var admission=new SplittableRandom(Double.doubleToLongBits(unit)^0x4f55544c49455231L);
+        return rollLoot(stack,server,depth,unit,fallbackUtility,desired,admission::nextDouble);
+    }
+    /** One admission draw per original creation; the injectable draw supports native policy checks. */
+    static ItemStack rollLoot(ItemStack stack,MinecraftServer server,int depth,double unit,double fallbackUtility,double desired,
+            java.util.function.DoubleSupplier admission){
+        if(stack.isEmpty())return stack;
+        var template=stack.copyWithCount(1);
+        var retries=new SplittableRandom(Double.doubleToLongBits(unit)^0x4f55544c49455232L);
+        var selection=NexusRelicOutlierRules.select(new java.util.function.Supplier<ItemStack>(){
+            private int attempt;
+            public ItemStack get(){
+                double nextUnit=attempt==0?unit:retries.nextDouble();
+                double budget=attempt++==0?desired:NexusArtifactQuality.sample(retries,depth);
+                return rollCandidate(template.copy(),server,depth,nextUnit,fallbackUtility,budget);
+            }
+        },candidate->candidate.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getBooleanOr("budget_within",false),NexusArtifacts::storedQuality,admission);
+        var selected=selection.ordinaryFallback()?ordinaryCarrier(template):selection.value();
+        if(!selected.is(stack.getItem()))return selected.copyWithCount(1);
+        // Preserve the established in-place contract as well as returning the selected stack.
+        // Exhaustion gives an ordinary native carrier, never an empty loot entry or a capped relic.
+        // Overlaying a patch retains obsolete explicit values and removed prototype fields.
+        // Replace it exactly, including intentional removals and redundant native wire values.
+        ((dev.govnoshevanie2.mixin.ItemStackComponentsAccess)(Object)stack).gv2$components()
+                .restorePatch(selected.getComponentsPatch());
         stack.setCount(1);
+        return stack;
+    }
+    private static ItemStack rollCandidate(ItemStack stack,MinecraftServer server,int depth,double unit,double fallbackUtility,double desired){
+        stack.setCount(1);
+        var intrinsic=NexusRelicBudget.intrinsic(stack);
         double target=NexusArtifactQuality.utilityFromQuality(desired);
         // Independent generators share the sampled strength budget. Draw topology
         // from the same per-item seed across depths, so depth improves parameters.
@@ -446,10 +499,11 @@ public final class NexusArtifacts {
                 CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{var m=t.getCompoundOrEmpty(MARKER).copy();m.putDouble("action_scale",scale);m.putDouble("base_utility",Math.max(0,fallbackUtility));t.put(MARKER,m);});
             }
         }
-        double other=nonAbilityUtility(stack,server);
-        var calibration=NexusRelicAppraisal.calibrate(stack,desired,other);
+        CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{var m=t.getCompoundOrEmpty(MARKER).copy();m.putBoolean("action_cooldown_from_item",true);t.put(MARKER,m);});
+        var calibrated=calibrateBudget(stack,intrinsic,server,desired);var calibration=calibrated.calibration();
         CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{var m=t.getCompoundOrEmpty(MARKER).copy();
             m.putDouble("sampled_budget",desired);m.putDouble("ability_power_scale",calibration.scale());
+            m.putDouble("budget_scale",calibration.scale());m.putDouble("budget_intrinsic_floor",calibrated.intrinsicFloor());m.putBoolean("budget_within",calibrated.within());
             m.putDouble("appraisal_floor",calibration.floorQuality());t.put(MARKER,m);});
         writeQuality(stack,appraisedQuality(stack,server));
         return stack;

@@ -17,6 +17,12 @@ config = root / '.tools/scanner-beam-check/server/config/lss-server-config.yaml'
 original = config.read_bytes()
 private = re.sub(r'(?m)^([ \t]+backfill:\r?\n[ \t]+enabled:)[ \t]*true',
                  r'\1 false', original.decode('utf8'))
+if re.search(r'(?m)^updates:',private):
+    if re.search(r'(?m)^  dirty_broadcast_interval_ticks:',private):
+        private=re.sub(r'(?m)^  dirty_broadcast_interval_ticks:[^\r\n]*','  dirty_broadcast_interval_ticks: 20',private)
+    else:private=private.replace('updates:','updates:\n  dirty_broadcast_interval_ticks: 20',1)
+else:private+='\nupdates:\n  dirty_broadcast_interval_ticks: 20\n'
+
 try:
     config.write_text(private, encoding='utf8')
     exec(compile(source, str(runner), 'exec'), {'__file__': str(runner), '__name__': '__main__'})

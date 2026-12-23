@@ -37,6 +37,13 @@ public final class NexusEntitySpawning {
         var custom=MobSummons.definition(id);
         return custom==null?BuiltInRegistries.ENTITY_TYPE.getValue(id):custom.type(level);
     }
+    public static Entity create(ServerLevel level,NexusSpawnPoolRules.Entry entry,Vec3 at,NexusProfile profile) {
+        return NexusSpawnPools.in(entry,()->{
+            var entity=create(level,Identifier.parse(entry.id()),at,profile);
+            if(entity!=null)for(var member:graph(entity))NexusSpawnPools.mark(member,entry);
+            return entity;
+        });
+    }
     public static Entity create(ServerLevel level,Identifier id,Vec3 at,NexusProfile profile) {
         if(!NexusEntitySpawnRules.allowed(id.toString())||!level.hasChunkAt(BlockPos.containing(at)))return null;
         if(NexusProjectileSpawns.supports(id))return NexusProjectileSpawns.create(level,id,at,profile);
@@ -51,6 +58,7 @@ public final class NexusEntitySpawning {
             entity=type==null?null:type.create(level,EntitySpawnReason.SPAWNER);
         }
         if(entity==null)return null;
+        NexusSpawnPools.markCurrent(entity);
         entity.snapTo(at.x,at.y,at.z,level.getRandom().nextFloat()*360,0);
         if(entity instanceof Mob mob)mob.finalizeSpawn(level,level.getCurrentDifficultyAt(BlockPos.containing(at)),EntitySpawnReason.SPAWNER,null);
         if(custom!=null)NexusSpecialMobs.afterSummon(level,id,entity);
@@ -124,20 +132,29 @@ public final class NexusEntitySpawning {
         var found=NexusWorlds.profile(level);
         return found==null?NexusProfile.create(seed,seed,seed,0):found;
     }
-    public static void configureSpawner(ServerLevel level,BaseSpawner spawner,NexusProfile profile,Vec3 at) {
-        if(!NexusProfile.isNexus(level.dimension()))return;
-        var ids=catalog(level);
-        if(ids.isEmpty())return;
-        var random=new SplittableRandom(profile.seed()^BlockPos.containing(at).asLong());
-        int first=random.nextInt(ids.size());
-        var id=ids.get(first);
-        // A managed spawner cart already occupies the world's only cart slot.
-        // Selecting another cart for its own contents produces a permanently
-        // blocked spawner, rather than a useful nested generation.
-        if(((NexusSpawnerAccess)spawner).gv2$isMinecart()&&id.getPath().equals("spawner_minecart")){
-            id=ids.get((first+1+random.nextInt(ids.size()-1))%ids.size());
+    public static boolean configureSpawner(ServerLevel level,BaseSpawner spawner,NexusProfile profile,Vec3 at) {
+        if(!NexusProfile.isNexus(level.dimension()))return false;
+        var selected=selectSpawnerEntry(level,spawner,profile,at);
+        if(selected==null)return false;
+        ((NexusSpawnerAccess)spawner).gv2$configure(level,BlockPos.containing(at),Identifier.parse(selected.id()),selected.variantSeed());
+        return true;
+    }
+    static NexusSpawnPoolRules.Entry selectSpawnerEntry(ServerLevel level,BaseSpawner spawner,NexusProfile profile,Vec3 at) {
+        var pool=NexusSpawnPools.get(level.getServer(),profile);
+        if(pool==null){
+            if(!level.getServer().isSameThread())return null;
+            pool=NexusSpawnPools.ensure(level,profile);
         }
-        ((dev.govnoshevanie2.NexusSpawnerAccess)spawner).gv2$configure(level,BlockPos.containing(at),id,profile.seed());
+        if(!level.hasChunkAt(BlockPos.containing(at)))return null;
+        var entries=pool.biome(NexusSpawnPools.biomeIndex(level,profile,BlockPos.containing(at))).stream()
+                .filter(entry->!((NexusSpawnerAccess)spawner).gv2$isMinecart()||!entry.id().equals("minecraft:spawner_minecart")).toList();
+        if(entries.isEmpty())return null;
+        var random=new SplittableRandom(NexusSpawnPools.seed(profile.seed())^BlockPos.containing(at).asLong());
+        return entries.get(random.nextInt(entries.size()));
+    }
+    public static boolean spawnerEntryAllowed(ServerLevel level,BaseSpawner spawner,NexusProfile profile,BlockPos pos,NexusSpawnPoolRules.Entry entry){
+        return entry!=null&&(!((NexusSpawnerAccess)spawner).gv2$isMinecart()||!entry.id().equals("minecraft:spawner_minecart"))
+                &&NexusSpawnPools.contains(level,profile,pos,entry);
     }
     /** Native NBT also supplies a complete nested cart to the parent spawner's preview. */
     public static CompoundTag spawnerMinecartData(ServerLevel level,BlockPos pos,long seed){

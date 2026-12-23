@@ -89,6 +89,19 @@ public final class NexusRewardsProbe implements ModInitializer {
     private static void checkDefinitions(net.minecraft.server.MinecraftServer server, List<String> checks) {
         NexusProfile profile = NexusProfile.create(9127, 0x4e58524557415244L, 9127, 0);
         NexusCompiler.Result result = NexusCompiler.compile(server, profile, null);
+        NexusSpawnPoolChecks.compiled(server.overworld(),profile,result.definitions());
+        for(boolean fork:new boolean[]{false,true}){
+            long seed=0;while(NexusAtlasRules.overworldFork(seed)!=fork)seed++;
+            var generated=NexusProfile.create(91270+(fork?1:0),seed,91270,0);
+            var ecologyProfile=new NexusProfile(generated.id(),seed,generated.root(),0,-64,384,64,
+                    generated.geometry(),generated.terrain(),2,48,12,generated.strongholdSalt(),1,64,5,6000,1,false,2);
+            var ecology=NexusCompiler.compile(server,ecologyProfile,null);
+            NexusSpawnPoolChecks.compiled(server.overworld(),ecologyProfile,ecology.definitions());
+            var stored=NexusSpawnPools.saved(ecology.definitions());
+            require(stored.equals(NexusSpawnPools.Pool.read(stored.json())),
+                    "native compiled world/biome cohort metadata changes during persistence, fork="+fork);
+        }
+        checks.add("Actual compiler fork/nonfork biomes use the persisted world pool; its serialized metadata retains every cohort seed and biome subset");
         JsonArray definitions = result.definitions().deepCopy();
         var old = new HashMap<String, JsonObject>();
         for (var element : definitions) {

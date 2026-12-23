@@ -55,12 +55,25 @@ public final class NexusEntitiesProbe implements ModInitializer {
             if(phase==3){if(level.getGameTime()-chainTick>=8)finish(deferredFailure);return;}
             if(phase==0){
                 loads.forEach(CompletableFuture::join);prepareAir();
+                String subset=System.getProperty("gv2.nexusEntitySubset","");
+                if(!subset.isEmpty()){
+                    switch(subset){
+                        case "nbt"->NexusMobNbtChecks.run(level,origin.add(0,8,0),checks);
+                        case "equipment"->NexusMobEquipmentChecks.run(level,profile,origin.add(0,8,0),checks);
+                        case "pools"->NexusSpawnPoolChecks.run(level,profile,origin.add(0,8,0),checks);
+                        default->throw new IllegalArgumentException("Unknown native entity fixture subset");
+                    }
+                    finish(null);return;
+                }
                 NexusEcologyChecks.run(level,profile,origin.add(0,5,0),checks);
+                NexusSpawnPoolChecks.run(level,profile,origin.add(0,8,0),checks);
                 NexusObjectChecks.run(level,profile,origin.add(0,8,0),checks);
                 checks.add("projectiles: "+NexusProjectileProbeChecks.run(level,origin.add(0,12,0),profile));
                 NexusAbilityChecks.run(level,origin.add(0,8,0),checks);
                 NexusAbilityExecutionChecks.run(level,origin.add(0,10,0),checks);
                 NexusMobTraitsChecks.run(level,origin.add(0,8,0),checks);
+                NexusMobNbtChecks.run(level,origin.add(0,8,0),checks);
+                NexusMobEquipmentChecks.run(level,profile,origin.add(0,8,0),checks);
                 NativeAmplifierChecks.run(level,origin.add(0,8,0),checks);
                 NexusPotionProjectionChecks.run(level,checks);
                 NexusCaveFeatureChecks.run(level,checks);

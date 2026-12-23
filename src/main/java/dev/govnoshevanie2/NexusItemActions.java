@@ -70,16 +70,30 @@ public final class NexusItemActions {
 
     private static void trigger(ServerPlayer player, ServerLevel level, ItemStack stack, Trigger requested, Entity target, Vec3 at) {
         if (stack.isEmpty()) return;
-        var marker = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER);
-        if (marker.isEmpty()) return;
-        var idText = marker.getStringOr("id", "");
-        final Identifier actionId;
-        try { actionId = Identifier.parse(idText); } catch (RuntimeException ignored) { return; }
-        var bindings = SERVERS.get(level.getServer());
-        var binding = bindings == null ? null : bindings.get(actionId);
+        var binding = binding(stack, level.getServer());
         if (binding == null || binding.trigger() != requested || player.getCooldowns().isOnCooldown(stack)) return;
         if (NexusPrograms.applyAction(binding.program(), level, player, target, at,NexusArtifacts.actionScale(stack)))
-            player.getCooldowns().addCooldown(stack, binding.cooldownTicks());
+            player.getCooldowns().addCooldown(stack, cooldownTicks(stack, level.getServer()));
+    }
+
+    /** New rolls opt into item timing; existing saved actions retain their actual binding cadence. */
+    public static int cooldownTicks(ItemStack stack, MinecraftServer server) {
+        var component = stack.get(DataComponents.USE_COOLDOWN);
+        boolean itemTiming = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()
+                .getCompoundOrEmpty("gv2_nexus_artifact").getBooleanOr("action_cooldown_from_item", false);
+        if (itemTiming && component != null) return Math.max(1, component.ticks());
+        var binding = binding(stack, server);
+        return binding == null ? 20 : binding.cooldownTicks();
+    }
+
+    private static Binding binding(ItemStack stack, MinecraftServer server) {
+        var marker = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER);
+        if (marker.isEmpty()) return null;
+        var idText = marker.getStringOr("id", "");
+        final Identifier actionId;
+        try { actionId = Identifier.parse(idText); } catch (RuntimeException ignored) { return null; }
+        var bindings = SERVERS.get(server);
+        return bindings == null ? null : bindings.get(actionId);
     }
 
     /** Persist this entry beside the generated Nexus program definition. */

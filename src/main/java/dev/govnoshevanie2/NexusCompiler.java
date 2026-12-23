@@ -31,14 +31,20 @@ final class NexusCompiler {
     private final List<Block> solids=NexusPalette.solids().stream().map(net.minecraft.world.level.block.state.BlockState::getBlock).distinct().toList();
     private final List<Identifier> biomes=new ArrayList<>();
     private Block base;
+    private NexusSpawnPools.Pool spawnPool;
     NexusCompiler(MinecraftServer server,NexusProfile profile) {
         this.server=server;p=profile;r=new SplittableRandom(p.seed());batch=NexusRegistries.begin(server);
     }
     static Result compile(MinecraftServer server,NexusProfile p,JsonArray saved) {
         var c=new NexusCompiler(server,p);
+        c.spawnPool=saved==null?null:NexusSpawnPools.saved(saved);
+        if(c.spawnPool==null)c.spawnPool=NexusSpawnPools.create(server,p);
+        if(c.spawnPool.biomeIndexes().size()!=p.biomeCount())throw new IllegalArgumentException("Saved spawn pool biome count mismatch");
+        c.definitions.add(NexusSpawnPools.definition(p,c.spawnPool));
         if(saved==null)c.generate();else c.restore(saved);
         NexusStructureTags.bind(c.batch,p,c.definitions);
         var access=c.batch.finish();
+        NexusSpawnPools.install(server,p,c.spawnPool);
         for(var e:c.definitions){var j=e.getAsJsonObject();if(j.get("registry").getAsString().equals("govnoshevanie2:enchantment_program"))
             NexusPrograms.install(server,Identifier.parse(j.get("id").getAsString()),NexusPrograms.decode(j.get("value")));}
         NexusItemActions.restore(server,c.definitions);
@@ -46,6 +52,8 @@ final class NexusCompiler {
     }
     RegistryAccess access(){return batch.provisionalAccess();}
     JsonArray definitionView(){return definitions;}
+    NexusSpawnPools.Pool spawnPool(){return spawnPool;}
+    void spawnEcology(JsonObject attrs,int biome){NexusSpawnPools.ecology(attrs,spawnPool,biome,server.overworld());}
     static Optional<NexusTerrainRules.Spec> savedTerrain(JsonArray definitions){
         var atlas=savedAtlas(definitions);if(atlas.isPresent())return Optional.of(atlas.get().anchor());
         for(var e:definitions){var j=e.getAsJsonObject();if(j.get("registry").getAsString().equals(Registries.NOISE_SETTINGS.identifier().toString())){
@@ -166,9 +174,10 @@ final class NexusCompiler {
             var effects=j.has("effects")?j.getAsJsonObject("effects"):object();
             effects.addProperty("foliage_color",color(r));
             effects.addProperty("grass_color",color(r));j.add("effects",effects);
-            domains.ecology(attrs,i);
             j.add("attributes",attrs);
             }
+            var spawnAttrs=j.has("attributes")?j.getAsJsonObject("attributes"):object();
+            domains.ecology(spawnAttrs,i);j.add("attributes",spawnAttrs);
             j.add("carvers",domains.carvers(i));
             var features=new JsonArray();for(int step=0;step<11;step++)features.add(new JsonArray());
             int n=modern?Math.min(heavy(r,5,8,300),Math.max(6,600/p.biomeCount())):heavy(r,5,8,300);
@@ -412,9 +421,23 @@ final class NexusCompiler {
                 Map.entry("worldgen/feature",Feature.DIRECT_CODEC),Map.entry("worldgen/placed_feature",PlacedFeature.DIRECT_CODEC),Map.entry("worldgen/biome",Biome.DIRECT_CODEC),
                 Map.entry("worldgen/noise_settings",NoiseGeneratorSettings.DIRECT_CODEC),Map.entry("worldgen/structure",Structure.DIRECT_CODEC),Map.entry("worldgen/structure_set",StructureSet.DIRECT_CODEC),Map.entry("dimension_type",DimensionType.DIRECT_CODEC));
         for(var e:saved){var j=e.getAsJsonObject();if(j.get("registry").getAsString().equals(Registries.ENCHANTMENT.identifier().toString()))j=NexusEnchantmentBalance.restore(j);var registry=Identifier.parse(j.get("registry").getAsString());var codec=codecs.get(registry.getPath());
+            if(registry.toString().equals(NexusSpawnPools.REGISTRY))continue;
+            if(registry.equals(Registries.BIOME.identifier())){
+                j=j.deepCopy();var biomeJson=j.getAsJsonObject("value");
+                var attrs=biomeJson.has("attributes")?biomeJson.getAsJsonObject("attributes"):object();
+                String path=Identifier.parse(j.get("id").getAsString()).getPath();
+                spawnEcology(attrs,Integer.parseInt(path.substring(path.lastIndexOf('/')+1)));
+                biomeJson.add("attributes",attrs);
+            }
             if(registry.equals(Govnoshevanie2.id("nexus_item_action"))){actionDefinition(j);continue;}
             if(registry.equals(Govnoshevanie2.id("enchantment_program"))){program(Identifier.parse(j.get("id").getAsString()),j.getAsJsonObject("value"));continue;}
-            if(registry.equals(Govnoshevanie2.id("template"))){template(Identifier.parse(j.get("id").getAsString()),NexusTemplates.decode(j.get("value").getAsString()));continue;}
+            if(registry.equals(Govnoshevanie2.id("template"))){
+                // Validate with the same bounded native reader, but retain the
+                // shipped bytes. Compound-key iteration is not stable across JVMs;
+                // recompressing an unchanged template needlessly rewrites chains.
+                NexusTemplates.decode(j.get("value").getAsString());
+                definitions.add(j.deepCopy());continue;
+            }
             if(registry.equals(Registries.LOOT_TABLE.identifier())||registry.equals(Registries.ENCHANTMENT_PROVIDER.identifier())){
                 sealEnchantments();
                 if(freshProvidersPending){NexusEnchantmentGenerator.providers(this,p,freshEnchantments,"v4/");freshProvidersPending=false;}

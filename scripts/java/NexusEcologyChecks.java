@@ -47,7 +47,9 @@ public final class NexusEcologyChecks {
                 var entity=NexusEntitySpawning.create(level,id,at,profile);
                 require(entity!=null,"actual catalog factory: "+id);
                 try {
-                    require(NexusEntitySpawning.addManaged(level,entity,id),"actual native managed insertion: "+id);
+                    require(NexusEntitySpawning.addManaged(level,entity,id),"actual native managed insertion: "+id
+                            +" native="+net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType())
+                            +" bounds="+entity.getBoundingBox()+" graph="+NexusEntitySpawning.graph(entity).stream().map(e->e.getType().toString()).toList());
                     for(var member:NexusEntitySpawning.graph(entity))require(level.getEntity(member.getUUID())==member,"native tracking missing: "+id);
                     if(entity instanceof Mob)mobs++;else objects++;
                 } finally {NexusEntitySpawning.discardGraph(entity);}

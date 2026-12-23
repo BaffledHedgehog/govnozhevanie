@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "fixture: nine spawn-area chunks explicitly loaded; bounded high air patch and support platform captured for restoration",
+    "Spawn pools: persisted ticket/index JSON roundtrip; every biome subset/native table exact weights; malformed indexes; same-ID distinct object/projectile settings; nested/exception-safe contexts; native entity cohort save/load; duplicate cohorts share native cap"
+  ],
+  "status": "PASS",
+  "restored_blocks": 289,
+  "forced_chunks": 9,
+  "error": "",
+  "tested_mod_sha256": "608168ae63c46e45d4e56fe1373b9dc023036fc5e8e6b5352b295a0482fc0ba4",
+  "world_and_ledger_saved": true
+}

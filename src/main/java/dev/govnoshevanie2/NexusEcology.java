@@ -22,7 +22,6 @@ public final class NexusEcology {
         final Map<UUID,Entry> loaded=new HashMap<>();
         final Map<Identifier,Integer> counts=new HashMap<>();
         final PriorityQueue<Entry> expiry=new PriorityQueue<>(Comparator.comparingLong(Entry::expiry));
-        List<Identifier> pool;
     }
     private static final Map<ServerLevel,State> STATES=new IdentityHashMap<>();
     private NexusEcology() {}
@@ -30,7 +29,7 @@ public final class NexusEcology {
         ServerEntityEvents.ENTITY_LOAD.register(NexusEcology::loaded);
         ServerEntityEvents.ENTITY_UNLOAD.register(NexusEcology::unloaded);
         ServerTickEvents.END_LEVEL_TICK.register(NexusEcology::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server->STATES.keySet().removeIf(level->level.getServer()==server));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server->{STATES.keySet().removeIf(level->level.getServer()==server);NexusSpawnPools.clear(server);});
     }
     private static State state(ServerLevel level){return STATES.computeIfAbsent(level,k->new State());}
     private static Identifier type(Entity entity) {
@@ -128,13 +127,47 @@ public final class NexusEcology {
         if(profile==null||!level.getGameRules().get(GameRules.SPAWN_MOBS)||Math.floorMod(level.getServer().getTickCount()+profile.id(),NexusEcologyRules.TICK_INTERVAL)!=0)return;
         if(state.loaded.size()>=NexusEcologyRules.MAX_WORLD_MOBS)return;
         var players=level.players().stream().filter(NexusEcology::eligible).toList();if(players.isEmpty())return;
-        if(state.pool==null){
-            var candidates=NexusEntitySpawning.catalog(level).stream().map(Identifier::toString).toList();
-            var pool=new ArrayList<>(NexusEcologyRules.selectIds(profile.seed(),candidates).stream().map(Identifier::parse).toList());
-            pool.add(NexusSpecialMobs.slotId(1));if(NexusSpecialMobs.slotAvailable(profile,2))pool.add(NexusSpecialMobs.slotId(2));state.pool=List.copyOf(pool);
+        NexusSpawnPools.ensure(level,profile);
+        spawnPoolRound(level,profile,players);
+    }
+    /** Biome tickets are shared with the compiled native tables, including duplicate cohorts. */
+    static int spawnPoolRound(ServerLevel level,NexusProfile profile,List<ServerPlayer> players) {
+        if(players.isEmpty())return 0;
+        int spawned=0,start=Math.floorMod(level.getServer().getTickCount()/NexusEcologyRules.TICK_INTERVAL,players.size());
+        for(int p=0;p<players.size()&&spawned<NexusEcologyRules.MAX_SPAWNS_PER_INTERVAL;p++){
+            var player=players.get((start+p)%players.size());var random=level.getRandom();
+            for(boolean mob:List.of(false,true)){
+                if(spawned>=NexusEcologyRules.MAX_SPAWNS_PER_INTERVAL)break;
+                NexusSpawnPoolRules.Entry selected=null;Identifier id=null;
+                for(int attempt=0;attempt<NexusEcologyRules.POSITION_ATTEMPTS;attempt++){
+                    double angle=random.nextDouble()*Math.PI*2,radius=(mob?24:0)+random.nextDouble()*(mob?12:36);
+                    var at=new Vec3(player.getX()+Math.cos(angle)*radius,player.getY()+random.nextInt(-6,7),player.getZ()+Math.sin(angle)*radius);
+                    var pos=BlockPos.containing(at);if(!level.hasChunkAt(pos))continue;
+                    if(mob&&players.stream().anyMatch(other->other.position().distanceToSqr(at)<24*24))continue;
+                    var entries=NexusSpawnPools.at(level,profile,pos).stream()
+                            .filter(entry->NexusEntitySpawning.isMob(level,Identifier.parse(entry.id()))==mob).toList();
+                    if(entries.isEmpty())continue;
+                    if(selected==null){
+                        double total=0;for(var entry:entries)total+=NexusEntitySpawnRules.chance(entry.id(),mob);
+                        double pick=random.nextDouble()*total;selected=entries.getLast();
+                        for(var entry:entries){pick-=NexusEntitySpawnRules.chance(entry.id(),mob);if(pick<0){selected=entry;break;}}
+                        id=Identifier.parse(selected.id());
+                        // Exactly one rarity decision per lane, independent of placement retries.
+                        if(!NexusBossSpawns.allow(level,id,random))break;
+                    }
+                    if(!entries.contains(selected)||!canSpawn(level,id,at))continue;
+                    var entity=NexusEntitySpawning.create(level,selected,at,profile);
+                    if(entity==null)continue;
+                    // Settling can move the mob into another vertical biome. Check its actual position.
+                    if(!NexusSpawnPools.at(level,profile,entity.blockPosition()).contains(selected)){
+                        NexusEntitySpawning.discardGraph(entity);continue;
+                    }
+                    if(!NexusEntitySpawning.addManaged(level,entity,id))continue;
+                    spawned++;break;
+                }
+            }
         }
-        if(state.pool.isEmpty())return;
-        spawnRound(level,profile,players,state.pool);
+        return spawned;
     }
     /** Same bounded director used by the native fixture; one mob lane and one nonmob lane. */
     static int spawnRound(ServerLevel level,NexusProfile profile,List<ServerPlayer> players,List<Identifier> pool) {

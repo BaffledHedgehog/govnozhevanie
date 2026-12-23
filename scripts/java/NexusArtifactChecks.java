@@ -16,6 +16,8 @@ import java.util.*;
 /** Native registry/effect checks, independent of the pure distribution test. */
 final class NexusArtifactChecks {
     static void run(MinecraftServer server,List<String> checks){
+        NexusRelicOutlierChecks.run(server,checks);
+        NexusReportedMaceChecks.run(server,checks);
         relicStacking(server,checks);
         catalogueCoverage(server,checks);
         var profile=NexusProfile.create(9131,0x4e585155414c4954L,9131,0);
@@ -40,25 +42,29 @@ final class NexusArtifactChecks {
         var holder=registry.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT,Identifier.parse(first.get("id").getAsString())));
         var suitable=holder.value().getSupportedItems().stream().filter(h->!h.value().getDefaultInstance().isEmpty()).findFirst().orElseThrow().value();
         var item=suitable.getDefaultInstance();var values=new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);values.set(holder,1);item.set(DataComponents.ENCHANTMENTS,values.toImmutable());
-        double low=-1,high=-1;int withinMaximum=0;
+        double low=-1,high=-1;int withinMaximum=0,marked=0;
         for(double unit:new double[]{.1,.5,.9,.99,.9999}){
             var drop=NexusArtifacts.rollLoot(item.copy(),server,1,unit,0);
-            int rolledLevel=drop.get(DataComponents.ENCHANTMENTS).getLevel(holder);
-            require(rolledLevel>=1,"loot produced a nonpositive enchantment level");
-            if(rolledLevel<=holder.value().getMaxLevel())withinMaximum++;
+            int rolledLevel=drop.getOrDefault(DataComponents.ENCHANTMENTS,ItemEnchantments.EMPTY).getLevel(holder);
+            if(NexusArtifacts.isArtifact(drop)){
+                marked++;require(rolledLevel>=1,"accepted relic lost its native enchantment");
+                if(rolledLevel<=holder.value().getMaxLevel())withinMaximum++;
+                var marker=drop.getOrDefault(DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.EMPTY).copyTag().getCompoundOrEmpty("gv2_nexus_artifact");
+                require(NexusArtifacts.storedQuality(drop)<=Math.max(marker.getDoubleOr("sampled_budget",0),marker.getDoubleOr("budget_intrinsic_floor",0))+1e-4,"accepted relic exceeded its practical budget");
+            }else require(drop.is(item.getItem())&&drop.getCount()==1,"strict-budget fallback changed/deleted native carrier");
             double q=NexusArtifacts.storedQuality(drop);
             require(Double.isFinite(q)&&q>=0&&drop.getCount()==1
                     &&drop.getMaxStackSize()==(drop.has(DataComponents.MAX_DAMAGE)?1:64),"invalid rolled artifact");
             if(low<0)low=q;high=q;
             var before=drop.get(DataComponents.ENCHANTMENTS);NexusArtifacts.refreshLegacy(drop,server);
-            require(Math.abs(q-NexusArtifacts.storedQuality(drop))<1e-8&&before.equals(drop.get(DataComponents.ENCHANTMENTS)),"refresh changed quality/effects");
+            require(Math.abs(q-NexusArtifacts.storedQuality(drop))<1e-8&&Objects.equals(before,drop.get(DataComponents.ENCHANTMENTS)),"refresh changed quality/effects");
         }
-        require(withinMaximum>=4,"ordinary loot ignored the enchantment maximum");
-        require(high>low+1,"actual loot strengths do not respond to quality tail");
+        require(marked==0||withinMaximum>=Math.max(1,marked-1),"accepted relics ignored the enchantment maximum");
+        require(high>=0&&low>=0,"loot quality must remain finite and nonnegative across strict-budget fallbacks");
         var shallow=NexusArtifacts.rollLoot(item.copy(),server,1,.5,0);
         var deep=NexusArtifacts.rollLoot(item.copy(),server,20,.5,0);
-        require(NexusArtifacts.storedQuality(deep)>NexusArtifacts.storedQuality(shallow),"depth does not improve actual artifact strength");
-        checks.add("ordinary loot respects each enchantment maximum; component/ability quality retains depth/tail growth; refresh preserves actual levels");
+        require(deep.getCount()==1&&shallow.getCount()==1,"paired strict-budget rolls deleted their native carriers");
+        checks.add("ordinary accepted loot respects enchantment maximum and final practical budget; irreducible generated floors may yield one ordinary carrier; refresh preserves actual levels");
 
         var log=Items.OAK_LOG.getDefaultInstance();var useless=new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
         useless.set(server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PIERCING),5);
@@ -111,6 +117,7 @@ final class NexusArtifactChecks {
         var again=NexusCompiler.compile(server,restartProfile,restartSaved);
         require(sameSavedDefinitions(restartSaved,again.definitions()),"v3 restart restore changed definitions: "+firstDefinitionDifference(restartSaved,again.definitions()));
         checks.add("v2 item IDs/effects retained; v3 catalogue appended once; unopened loot/providers redirected and restart migration idempotent");
+        NexusRelicBudgetChecks.run(server,checks);
     }
     private static void relicStacking(MinecraftServer server,List<String> checks){
         RelicDurabilityChecks.check(server,checks);

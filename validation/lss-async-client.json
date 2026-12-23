@@ -1,37 +1,43 @@
 {
   "status": "PASS",
-  "tested_mod_sha256": "2e2cec416efa1b1c9ee0ad9efcbaa7629f0e7d604fd11038f8df1d6a5d16ca27",
+  "tested_mod_sha256": "cd3399f9c9dc6927f17beb0d272b7c8cd32f1a3a3521a5fe0b33a7ae9d8039de",
   "client_ingestion_enabled": true,
   "fresh_voxy_cache": true,
   "wire_source_proof": "target chunks remain absent from native client throughout; no prior Voxy cache",
   "client": {
     "passed": true,
-    "phase": "ready",
+    "phase": "updated",
     "target_full_chunks": [],
     "target_chunks_native_full_false": true,
-    "connected_ticks": 202,
+    "connected_ticks": 424,
     "camera": {
-      "x": 0.5,
       "y": 304.6199998855591,
-      "z": 128.5,
-      "fov": 32.999996,
+      "x": 0.5,
+      "pitch": 0.0,
       "yaw": 0.0,
-      "pitch": 0.0
+      "fov": 32.999996,
+      "z": 128.5
     },
     "framebuffer_capture": "lss-async-wire.png",
+    "updated_framebuffer_capture": "lss-async-wire-updated.png",
+    "same_cache_repaint_requested": true,
     "server_fixture": {
       "passed": true,
       "blocks_restored": 2496,
       "forced_chunks_restored": true,
       "player_restored": true,
       "statistics": {
-        "completed": 74,
-        "consumed": 74,
+        "completed": 78,
+        "consumed": 78,
         "stale": 0,
         "retainedBytes": 0,
         "pending": 0,
         "failed": false
-      }
+      },
+      "repainted_existing_columns": true,
+      "consumed_before_repaint": 74,
+      "live_dirty_notifications": 13,
+      "dirty_broadcast_interval_ticks": 20
     }
   },
   "server": {
@@ -40,13 +46,17 @@
     "forced_chunks_restored": true,
     "player_restored": true,
     "statistics": {
-      "completed": 74,
-      "consumed": 74,
+      "completed": 78,
+      "consumed": 78,
       "stale": 0,
       "retainedBytes": 0,
       "pending": 0,
       "failed": false
-    }
+    },
+    "repainted_existing_columns": true,
+    "consumed_before_repaint": 74,
+    "live_dirty_notifications": 13,
+    "dirty_broadcast_interval_ticks": 20
   },
   "wall_framebuffer": {
     "crop": [
@@ -57,6 +67,17 @@
     ],
     "red_pixels": 11328,
     "white_pixels": 12096,
+    "pixels": 33984
+  },
+  "updated_wall_framebuffer": {
+    "crop": [
+      358,
+      208,
+      712,
+      304
+    ],
+    "blue_pixels": 21888,
+    "yellow_pixels": 12096,
     "pixels": 33984
   },
   "world_and_ledger_saved": true

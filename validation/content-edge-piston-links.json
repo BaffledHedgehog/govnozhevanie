@@ -1,4 +1,5 @@
 {
+  "error": "",
   "checks": [
     "native piston extension succeeds",
     "native moving carrier exists",
@@ -27,19 +28,19 @@
     "stored legacy compass follows push/pull/push without a position cycle",
     "new lodestone at old coordinate cannot steal an existing connection",
     "broken target remains disconnected after replacement",
-    "one bound compass enters transmitter",
+    "bound compass remains reusable after transmitter link",
     "native piston extension succeeds",
     "native moving carrier exists",
     "transmitter motion does not drop its compass",
-    "moved transmitter returns exactly one retained compass",
+    "moved virtual transmitter never duplicates reusable compass on unlink",
     "native piston extension succeeds",
     "native moving carrier exists",
     "linked transmitter and receiver both move in one native chain",
     "receiver moves and settles as a receiver",
-    "simultaneous movement preserves slot and retargets its compass to moved receiver"
+    "atomic mixed endpoint move retargets the virtual compass snapshot",
+    "atomic mixed endpoint move does not duplicate reusable compass on unlink"
   ],
-  "error": "",
   "status": "PASS",
-  "tested_mod_sha256": "56a2a86e2a5ea4364d224b4c98a941c2953e2e70902ef1d1d9ddbb88f354a7d8",
+  "tested_mod_sha256": "8e51f5c498f08b97b6424702896bf1ec4018feaf8c6e406c8c8d3341c6ffba13",
   "world_and_ledger_saved": true
 }

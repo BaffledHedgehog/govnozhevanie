@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import dev.govnoshevanie2.Content;
+import dev.govnoshevanie2.NexusExplorationMaps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -78,6 +79,7 @@ public final class MapLogic {
 		ServerLevel level, ItemStack stack, HolderSet<Structure> destination, BlockPos from, int radius,
 		boolean skipKnown, byte zoom, Holder<MapDecorationType> decoration, Entity merchantOrNull
 	) {
+		destination = NexusExplorationMaps.destination(level, destination);
 		String id = PendingMaps.newId();
 		MapId mapId = level.getFreeMapId();
 		ItemLore loreBefore = stack.get(DataComponents.LORE);
@@ -144,6 +146,8 @@ public final class MapLogic {
 		if (found != null) {
 			// Map data lives under the map id, so every copy of this stack shows the same map.
 			level.setMapData(mapId, found.data());
+		} else {
+			nothingFound(stack, level, pendingTag(stack));
 		}
 		DONE.put(id, new Done(pos, decoration, loreBefore));
 		FAILURES.put(id, 0);
@@ -161,7 +165,7 @@ public final class MapLogic {
 
 	/**
 	 * Brings a stack up to date. Returns true while its search is still running. A finished stack gets its target
-	 * marker (or is removed if nothing was found, as vanilla discards such maps). A stack whose search is unknown
+	 * marker, or remains an ordinary map if nothing was found. Already-delivered loot is never removed. A stack whose search is unknown
 	 * starts it again when a level is given.
 	 */
 	public static boolean resolve(ItemStack stack, ServerLevel level, AbstractVillager merchant) {
@@ -179,7 +183,7 @@ public final class MapLogic {
 				// A trade result must stay a real item (an empty one cannot be sent or saved): disable the trade.
 				disableOffer(merchant, stack);
 			} else {
-				nothingFound(stack);
+				nothingFound(stack, level, tag);
 			}
 			return false;
 		}
@@ -209,6 +213,7 @@ public final class MapLogic {
 			.orElse(touchedIn);
 		if (level == null) return false;
 		HolderSet<Structure> destination = decodeDestination(level, tag.getString("dest").orElse("")).orElse(null);
+		if (destination != null) destination = NexusExplorationMaps.destination(level, destination);
 		Holder<MapDecorationType> decoration = tag.getString("decoration").map(Identifier::tryParse)
 			.flatMap(BuiltInRegistries.MAP_DECORATION_TYPE::get).map(h -> (Holder<MapDecorationType>) h).orElse(null);
 		MapId mapId = stack.get(DataComponents.MAP_ID);
@@ -249,9 +254,17 @@ public final class MapLogic {
 		return holders.isEmpty() ? Optional.empty() : Optional.of(HolderSet.direct(holders));
 	}
 
-	/** Vanilla 26.x discards an exploration map without a map id, so a map that found nothing goes away. */
-	static void nothingFound(ItemStack stack) {
-		stack.setCount(0);
+	/** A late search failure must not invalidate loot already placed in a chest or carried by a player. */
+	static void nothingFound(ItemStack stack, ServerLevel level, CompoundTag pending) {
+		MapId mapId = stack.get(DataComponents.MAP_ID);
+		if (level == null || mapId == null || level.getMapData(mapId) != null) return;
+		var dimension = pending == null ? level.dimension() : pending.getString("dimension").map(Identifier::tryParse)
+			.map(id -> ResourceKey.<net.minecraft.world.level.Level>create(Registries.DIMENSION, id)).orElse(level.dimension());
+		int x = pending == null ? 0 : pending.getInt("x").orElse(0);
+		int z = pending == null ? 0 : pending.getInt("z").orElse(0);
+		byte zoom = (byte) Math.clamp(pending == null ? 2 : pending.getByte("zoom").orElse((byte) 2), 0, 4);
+		// No biome preview or terrain access on the server thread. Normal map updates can fill it later.
+		level.setMapData(mapId, MapItemSavedData.createFresh(x, z, zoom, true, false, dimension));
 	}
 
 	static void clearPending(ItemStack stack, ItemLore loreBefore) {

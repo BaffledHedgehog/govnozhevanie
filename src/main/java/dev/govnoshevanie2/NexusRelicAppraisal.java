@@ -100,6 +100,21 @@ public final class NexusRelicAppraisal {
         return risk>0?Math.max(.1,result):result;
     }
     public record Calibration(double scale,double floorQuality) {}
+    /** Calibrate complete creation snapshots in log space, including extremely large rolled powers. */
+    static Calibration calibrate(ItemStack stack,double target,java.util.function.ToDoubleFunction<ItemStack> appraise,
+            java.util.function.DoubleConsumer applyScale){
+        applyScale.accept(0);double floor=appraise.applyAsDouble(stack);
+        if(floor>target)return new Calibration(0,floor);
+        applyScale.accept(1);
+        if(appraise.applyAsDouble(stack)<=target)return new Calibration(1,floor);
+        double low=-1074,high=0;
+        for(int i=0;i<24;i++){
+            double middle=(low+high)*.5;applyScale.accept(Math.pow(2,middle));
+            if(appraise.applyAsDouble(stack)<=target)low=middle;else high=middle;
+        }
+        double scale=Math.pow(2,low);applyScale.accept(scale);
+        return new Calibration(scale,floor);
+    }
     /** Restored HP during a five-second reference encounter, including failed proc attempts. */
     static double healingQuality(double hp,double periodTicks){return finite(Math.min(Float.MAX_VALUE,Math.max(0,hp))*100/Math.max(1,periodTicks));}
     static double regenerationQuality(double amplifier,double coverage){
@@ -158,6 +173,24 @@ public final class NexusRelicAppraisal {
             else power=a.kind()==Kind.LIGHTNING||!benefit?p.power():Math.max(minimum,p.power()*scale);
             effects.add(new Effect(effect.position(),effect.target(),new ActionSpec(a.kind(),a.registryId(),
                     new Parameters(power,p.duration(),p.radius(),p.count()))));
+        }
+        return new NexusAbility(ability.trigger(),ability.conditions(),effects,ability.cooldownTicks());
+    }
+    static NexusAbility scaledForBudget(NexusAbility ability,double scale,ItemStack stack){
+        var powers=scaled(ability,scale,stack);var effects=new ArrayList<Effect>();
+        for(int i=0;i<ability.effects().size();i++){
+            var before=ability.effects().get(i);var effect=powers.effects().get(i);var a=effect.action();var p=a.parameters();
+            boolean benefit=NexusAbilityMetrics.signedUtility(new NexusAbility(ability.trigger(),ability.conditions(),List.of(before),ability.cooldownTicks()),stack)>0;
+            if(!benefit){effects.add(before);continue;}
+            var original=before.action().parameters();
+            double power=p.power();
+            if(original.power()<0&&a.kind()!=Kind.SET_HEALTH)power=original.power()*scale;
+            int minimumDuration=NexusRelicPolicy.timedBenefit(a)?Math.min(200,original.duration()):1;
+            int duration=(int)Math.max(minimumDuration,Math.min(Integer.MAX_VALUE,minimumDuration+(original.duration()-minimumDuration)*scale));
+            double minimumRadius=a.kind()==Kind.ACTIVE_ACTION?Math.min(6,original.radius()):Math.min(1,original.radius());
+            double radius=minimumRadius+(original.radius()-minimumRadius)*scale;
+            int count=(int)Math.max(1,Math.min(Integer.MAX_VALUE,1+(original.count()-1d)*scale));
+            effects.add(new Effect(effect.position(),effect.target(),new ActionSpec(a.kind(),a.registryId(),new Parameters(power,duration,radius,count))));
         }
         return new NexusAbility(ability.trigger(),ability.conditions(),effects,ability.cooldownTicks());
     }

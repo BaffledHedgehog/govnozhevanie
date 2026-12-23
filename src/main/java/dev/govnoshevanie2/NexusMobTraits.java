@@ -39,31 +39,39 @@ public final class NexusMobTraits {
     }
 
     public static void generate(Mob mob) {
-        var random = mob.getRandom();
+        generate(mob, mob.getRandom());
+    }
+
+    /** A cohort may own this stream without resetting the mob's native AI random source. */
+    public static void generate(Mob mob, RandomSource random) {
         nativeVariants(mob, random);
         mob.setLeftHanded(random.nextInt(5) == 0);
         if (mob instanceof AgeableMob ageable && random.nextInt(5) == 0) ageable.setAge(-24000);
+        NexusMobNbt.generate(mob, random);
         if (mob instanceof net.minecraft.world.entity.monster.zombie.Zombie zombie) zombie.setCanBreakDoors(random.nextBoolean());
-        if (mob instanceof net.minecraft.world.entity.monster.cubemob.Slime slime) slime.setSize(1 + random.nextInt(4), true);
+        if (mob instanceof net.minecraft.world.entity.monster.cubemob.AbstractCubeMob cube) {
+            int maximum = cube instanceof net.minecraft.world.entity.monster.cubemob.SulfurCube
+                    ? net.minecraft.world.entity.monster.cubemob.SulfurCube.MAX_SIZE : 4;
+            cube.setSize(1 + random.nextInt(maximum), true);
+        }
         if (mob instanceof net.minecraft.world.entity.monster.Phantom phantom) phantom.setPhantomSize(random.nextInt(5));
-        if (mob instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse) horse.setTemper(random.nextInt(101));
         if (mob instanceof net.minecraft.world.entity.animal.panda.Panda panda) {
             var genes = net.minecraft.world.entity.animal.panda.Panda.Gene.values();
             panda.setMainGene(genes[random.nextInt(genes.length)]);
             panda.setHiddenGene(genes[random.nextInt(genes.length)]);
             panda.setAttributes();
         }
-        if (mob instanceof net.minecraft.world.entity.npc.villager.Villager villager && mob.level() instanceof ServerLevel level) {
+        if (mob instanceof net.minecraft.world.entity.npc.villager.VillagerDataHolder villager && mob.level() instanceof ServerLevel level) {
             var professions = level.registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION);
             var profession = professions.getRandom(random);
             var data = villager.getVillagerData().withLevel(1 + random.nextInt(5));
             if (profession.isPresent()) data = data.withProfession(profession.get());
             villager.setVillagerData(data);
-            villager.setVillagerXp(net.minecraft.world.entity.npc.villager.VillagerData.getMinXpPerLevel(data.level()));
+            int xp = net.minecraft.world.entity.npc.villager.VillagerData.getMinXpPerLevel(data.level());
+            if (mob instanceof net.minecraft.world.entity.npc.villager.Villager live) live.setVillagerXp(xp);
+            if (mob instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager zombie) zombie.setVillagerXp(xp);
         }
         if (mob instanceof net.minecraft.world.entity.raid.Raider raider) raider.setCanJoinRaid(random.nextBoolean());
-        if (mob instanceof net.minecraft.world.entity.boss.wither.WitherBoss wither && random.nextInt(4) == 0)
-            wither.setInvulnerableTicks(20 + random.nextInt(61));
         // Boss phase machines, invulnerability timers and summoning/battle UUIDs remain native.
         ((AttachmentTarget) mob).setAttached(ROLE, random.nextInt(3));
         restore(mob);
@@ -72,13 +80,21 @@ public final class NexusMobTraits {
     private static void nativeVariants(Mob mob, RandomSource random) {
         registryVariant(mob, DataComponents.CAT_VARIANT, Registries.CAT_VARIANT, random);
         registryVariant(mob, DataComponents.WOLF_VARIANT, Registries.WOLF_VARIANT, random);
+        registryVariant(mob, DataComponents.WOLF_SOUND_VARIANT, Registries.WOLF_SOUND_VARIANT, random);
+        registryVariant(mob, DataComponents.CAT_SOUND_VARIANT, Registries.CAT_SOUND_VARIANT, random);
         registryVariant(mob, DataComponents.FROG_VARIANT, Registries.FROG_VARIANT, random);
         registryVariant(mob, DataComponents.COW_VARIANT, Registries.COW_VARIANT, random);
         registryVariant(mob, DataComponents.PIG_VARIANT, Registries.PIG_VARIANT, random);
         registryVariant(mob, DataComponents.CHICKEN_VARIANT, Registries.CHICKEN_VARIANT, random);
+        registryVariant(mob, DataComponents.COW_SOUND_VARIANT, Registries.COW_SOUND_VARIANT, random);
+        registryVariant(mob, DataComponents.PIG_SOUND_VARIANT, Registries.PIG_SOUND_VARIANT, random);
+        registryVariant(mob, DataComponents.CHICKEN_SOUND_VARIANT, Registries.CHICKEN_SOUND_VARIANT, random);
+        registryVariant(mob, DataComponents.ZOMBIE_NAUTILUS_VARIANT, Registries.ZOMBIE_NAUTILUS_VARIANT, random);
         registryVariant(mob, DataComponents.VILLAGER_VARIANT, Registries.VILLAGER_TYPE, random);
         setSupported(mob, DataComponents.SHEEP_COLOR, DyeColor.values(), random);
-        setSupported(mob, DataComponents.SHULKER_COLOR, DyeColor.values(), random);
+        // Native uncolored shulkers expose a null getter but still accept this component.
+        if (mob instanceof net.minecraft.world.entity.monster.Shulker && random.nextInt(17) < 16)
+            mob.setComponent(DataComponents.SHULKER_COLOR, DyeColor.values()[random.nextInt(16)]);
         setSupported(mob, DataComponents.WOLF_COLLAR, DyeColor.values(), random);
         setSupported(mob, DataComponents.CAT_COLLAR, DyeColor.values(), random);
         setSupported(mob, DataComponents.TROPICAL_FISH_BASE_COLOR, DyeColor.values(), random);

@@ -14,7 +14,7 @@ public abstract class NexusSpawnMixin {
     @ModifyReturnValue(method="checkSpawnRules",at=@At("RETURN"))
     private static <T extends Entity> boolean nexus$surface(boolean original,EntityType<T> type,ServerLevelAccessor level,EntitySpawnReason reason,BlockPos pos,RandomSource random){
         if(reason==EntitySpawnReason.NATURAL&&NexusProfile.isNexus(level.getLevel().dimension()))
-            return NexusBossSpawns.allow(true,type,random);
+            return dev.govnoshevanie2.NexusSpawnPools.allowsNative(level.getLevel(),pos,type) && NexusBossSpawns.allow(true,type,random);
         return original;
     }
 }

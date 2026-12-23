@@ -1230,11 +1230,14 @@ excludes both stats and Frost Walker. The fifteen unused `artifact.stat.*`
 names are removed from both languages. Saved retired rolls remain decodable
 and migrate to active stats before their tooltips are rebuilt.
 
-The extra-block mining bonus supports any matching block ID within eight blocks,
+The extra-block mining bonus supports any matching block ID in resident terrain,
 including bare-hand mining and blocks with different facing/axis states. Native
 breaking decides drops, wear, permissions and container contents. An unsuitable
 tool can break blocks without loot, as usual. Unbreakable neighbors are skipped;
 tool changes or breakage cancel the batch, including breakage on the first block.
+Each stat unit grants one additional successful break, without the former
+eight-block radius limit. A lazy spherical search examines loaded sections;
+each tick spends at most 256 search steps and 32 successful native breaks.
 Only loaded chunks are inspected. The native fixture checks ordinary blocks,
 glass, rotated logs, chest contents and tool transitions alongside ore mining.
 
@@ -1258,3 +1261,36 @@ into free main-inventory slots without drops or overwriting occupied slots.
 Any remainder stays in its source until space is available. Compatibility for
 old counts is limited to saved-data validation, bundle weight and the temporary
 client projection of an unsplit legacy pile; runtime equipment stack limits stay1.
+
+## Nexus generation and persistence checks
+
+New relics and generated mob gear now check the complete practical bonus against
+their sampled strength budget. Calibration includes native item components,
+attributes, enchantment levels and both ability formats. Unaffordable generated
+minimums are retried; exhaustion retains an ordinary item, with plain books
+instead of empty enchanted books. Found relics retain their bonuses. See
+[quality rules](docs/nexus-artifact-quality.md) and
+[native generation results](validation/nexus-relic-budget.json).
+
+Spawn selection uses a persisted dimension pool and per-biome subsets, including
+distinct variants of repeated entity types. Meaningful native mob properties and
+equipment coverage are listed in [the mob audit](docs/nexus-mob-nbt-coverage.md).
+
+Registry publication preserves other players' play sessions. A recipient catches
+up when it actually needs new registry entries; its biome packets retain native
+block bytes and AntiXray readiness. LSS marks changed loaded chunks for native
+asynchronous LOD updates, including already cached chunks.
+
+Unconnected copper property updates no longer register terrain as a network.
+Oversized legacy caches proven to have no heart are read with native streaming
+NBT visitors, preserving device state while skipping conductor/ticket caches.
+Heart-connected saved topology is validated in bounded steps before restoration.
+
+Long relic teleports queue asynchronous destination loads instead of rejecting
+unloaded terrain. Each entity retains one chosen destination, with at most two
+active requests and nine loading-only chunk tickets per request. Landing checks
+resident collision, fluids and safe ground; completion, timeout, removal,
+disconnect and server shutdown release owned tickets. Short resident-only
+teleport preflight remains available without generating terrain. The native
+regression exercises an actual relic-use callback over 5000 blocks, repeated
+activation and cancellation while loading.

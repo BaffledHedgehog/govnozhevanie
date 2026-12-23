@@ -1,0 +1,244 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "556b709e561ed83ce314933c3861077ef7e8d706b6ce58a1c949f42b9d543aa4",
+  "world_and_ledger_saved": true,
+  "source_report": "validation/content-edge-nexus-rewards.json",
+  "source_report_sha256": "ee4c42b1d55699262e0e28a3a7562fb4877b8fed012300f0751d9a29cd7021b5",
+  "complete_rolls": 2400,
+  "accepted": 1983,
+  "ordinary_fallback": 417,
+  "per_depth": [
+    {
+      "depth": 1,
+      "rolls": 480,
+      "accepted": 278,
+      "ordinary_fallback": 202,
+      "mean_actual_quality": 0.49518436482085604,
+      "max_actual_quality": 4.181062062531331
+    },
+    {
+      "depth": 11,
+      "rolls": 480,
+      "accepted": 376,
+      "ordinary_fallback": 104,
+      "mean_actual_quality": 1.3722301633987588,
+      "max_actual_quality": 15.630512311586047
+    },
+    {
+      "depth": 15,
+      "rolls": 480,
+      "accepted": 404,
+      "ordinary_fallback": 76,
+      "mean_actual_quality": 1.8911824507283668,
+      "max_actual_quality": 9.936995147875734
+    },
+    {
+      "depth": 37,
+      "rolls": 480,
+      "accepted": 456,
+      "ordinary_fallback": 24,
+      "mean_actual_quality": 3.5827373996886465,
+      "max_actual_quality": 18.80644692648233
+    },
+    {
+      "depth": 60,
+      "rolls": 480,
+      "accepted": 469,
+      "ordinary_fallback": 11,
+      "mean_actual_quality": 5.07329247648947,
+      "max_actual_quality": 29.07106982403225
+    }
+  ],
+  "per_world_depth": [
+    {
+      "world": 9131,
+      "depth": 1,
+      "marked": 88,
+      "ordinary": 72,
+      "actualMean": 0.43709396320751104,
+      "actualMax": 3.906103395922078,
+      "acceptedBudgetMean": 1.0411879346008512,
+      "intrinsicMax": 0.0,
+      "generatedMinimumMax": 2.4985239026684933,
+      "rolls": 160
+    },
+    {
+      "world": 9131,
+      "depth": 11,
+      "marked": 126,
+      "ordinary": 34,
+      "actualMean": 1.5463942770756867,
+      "actualMax": 15.630512311586047,
+      "acceptedBudgetMean": 2.379037880940759,
+      "intrinsicMax": 0.0,
+      "generatedMinimumMax": 4.036056196689605,
+      "rolls": 160
+    },
+    {
+      "world": 9131,
+      "depth": 15,
+      "marked": 136,
+      "ordinary": 24,
+      "actualMean": 1.7305729791095985,
+      "actualMax": 9.936995147875734,
+      "acceptedBudgetMean": 2.54145012645786,
+      "intrinsicMax": 0.0,
+      "generatedMinimumMax": 8.335838365361745,
+      "rolls": 160
+    },
+    {
+      "world": 9131,
+      "depth": 37,
+      "marked": 151,
+      "ordinary": 9,
+      "actualMean": 3.768355451446485,
+      "actualMax": 15.04866465172637,
+      "acceptedBudgetMean": 4.524977593619721,
+      "intrinsicMax": 0.0,
+      "generatedMinimumMax": 8.82184346078451,
+      "rolls": 160
+    },
+    {
+      "world": 9131,
+      "depth": 60,
+      "marked": 158,
+      "ordinary": 2,
+      "actualMean": 5.2575585080518215,
+      "actualMax": 24.973336598499262,
+      "acceptedBudgetMean": 6.205718091515471,
+      "intrinsicMax": 0.0,
+      "generatedMinimumMax": 9.740954784038165,
+      "rolls": 160
+    },
+    {
+      "world": 9132,
+      "depth": 1,
+      "marked": 93,
+      "ordinary": 67,
+      "actualMean": 0.4881646246696952,
+      "actualMax": 2.1951005248200572,
+      "acceptedBudgetMean": 1.013595205460762,
+      "intrinsicMax": 0.0,
+      "generatedMinimumMax": 1.8380331919268482,
+      "rolls": 160
+    },
+    {
+      "world": 9132,
+      "depth": 11,
+      "marked": 128,
+      "ordinary": 32,
+      "actualMean": 1.36428361091741,
+      "actualMax": 6.524700560044687,
+      "acceptedBudgetMean": 2.004853930199105,
+      "intrinsicMax": 0.0,
+      "generatedMinimumMax": 4.358992790162228,
+      "rolls": 160
+    },
+    {
+      "world": 9132,
+      "depth": 15,
+      "marked": 134,
+      "ordinary": 26,
+      "actualMean": 2.076329633772291,
+      "actualMax": 9.732897237202284,
+      "acceptedBudgetMean": 2.680215539824521,
+      "intrinsicMax": 0.0,
+      "generatedMinimumMax": 8.039645692605074,
+      "rolls": 160
+    },
+    {
+      "world": 9132,
+      "depth": 37,
+      "marked": 154,
+      "ordinary": 6,
+      "actualMean": 3.433129236873826,
+      "actualMax": 17.606190758132048,
+      "acceptedBudgetMean": 4.308728890738633,
+      "intrinsicMax": 0.0,
+      "generatedMinimumMax": 12.199626948462594,
+      "rolls": 160
+    },
+    {
+      "world": 9132,
+      "depth": 60,
+      "marked": 158,
+      "ordinary": 2,
+      "actualMean": 5.006624228952466,
+      "actualMax": 21.10790965010012,
+      "acceptedBudgetMean": 5.689501853131949,
+      "intrinsicMax": 0.0,
+      "generatedMinimumMax": 7.368991387589344,
+      "rolls": 160
+    },
+    {
+      "world": 9133,
+      "depth": 1,
+      "marked": 97,
+      "ordinary": 63,
+      "actualMean": 0.560294506585362,
+      "actualMax": 4.181062062531331,
+      "acceptedBudgetMean": 1.1126143275552187,
+      "intrinsicMax": 0.0,
+      "generatedMinimumMax": 1.6947173210901936,
+      "rolls": 160
+    },
+    {
+      "world": 9133,
+      "depth": 11,
+      "marked": 122,
+      "ordinary": 38,
+      "actualMean": 1.2060126022031805,
+      "actualMax": 10.498658561364824,
+      "acceptedBudgetMean": 1.912078642467289,
+      "intrinsicMax": 0.0,
+      "generatedMinimumMax": 3.95139857951755,
+      "rolls": 160
+    },
+    {
+      "world": 9133,
+      "depth": 15,
+      "marked": 134,
+      "ordinary": 26,
+      "actualMean": 1.866644739303211,
+      "actualMax": 9.399115368653504,
+      "acceptedBudgetMean": 2.6215003125087137,
+      "intrinsicMax": 0.0,
+      "generatedMinimumMax": 4.749827504455021,
+      "rolls": 160
+    },
+    {
+      "world": 9133,
+      "depth": 37,
+      "marked": 151,
+      "ordinary": 9,
+      "actualMean": 3.546727510745628,
+      "actualMax": 18.80644692648233,
+      "acceptedBudgetMean": 4.4763434509460085,
+      "intrinsicMax": 0.0,
+      "generatedMinimumMax": 15.333333330339244,
+      "rolls": 160
+    },
+    {
+      "world": 9133,
+      "depth": 60,
+      "marked": 153,
+      "ordinary": 7,
+      "actualMean": 4.955694692464121,
+      "actualMax": 29.07106982403225,
+      "acceptedBudgetMean": 6.348474580441437,
+      "intrinsicMax": 0.0,
+      "generatedMinimumMax": 7.818849376489646,
+      "rolls": 160
+    }
+  ],
+  "checks": [
+    "Strict exhaustion books: generated-only content becomes one ordinary BOOK instead of a blank enchanted book; vanilla Mending survives on one clean ENCHANTED_BOOK, without generated artifact state",
+    "Mixed legacy ACTION + native generated enchantment with implicit action_scale1 is fully scalable and retains both topologies instead of false floor rejection",
+    "Pinned creation calibration: HEAL7.364370805 x action_scale111258.920 at native9ticks before=9103916.55592929, budget9.465568618 fits=true; direct artifact mining_efficiency+66412 before=66412.0 -> 9.99977798821852; native authored damage/speed preserved, existing source unchanged and large budgets uncapped",
+    "New creation replaces even supported legacy generated holders with latest same-world compatible v4 catalogue; authored vanilla Mending and existing found book stay unchanged",
+    "Generated mutable component families: native TOOL mining speed+rules, max durability, food+saturation, consumption time, equippable damageOnHurt quantum, potion amplifier+duration, beneficial negative relative attributes all share final practical budget and preserve carrier constraints",
+    "Strict final practical budget: 2400 complete native rolls, 3 persisted world catalogues x depths1/11/15/37/60, enchanted carriers=1200, legacy action carriers=600, accepted=1983, ordinary exhaustion=417; every accepted actual score <= sampled budget or independently measured original native/authored floor"
+  ],
+  "scope": "Final native rewards run includes all component-family, mixed implicit-action, book-fallback, legacy-holder and complete2400-roll strict-budget checks.",
+  "native_reward_checks": 66
+}

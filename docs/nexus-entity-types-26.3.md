@@ -5,7 +5,7 @@
 `can_summon` отражает флаг типа в реестре. Размеры указаны в блоках как ширина × высота.
 
 Ванильных типов: **161**. Типов пространства `govnoshevanie2`: **0**.
-Алиасов вызова вариантов мода: **14**.
+Алиасов вызова вариантов мода: **16**.
 
 Русские имена добавлены только при наличии локального `ru_ru` asset index версии 26.3. Индекс 26.3 не найден; названия не угадываются, поэтому оставлены registry ID и `descriptionId`.
 
@@ -30,8 +30,8 @@
 | `/summon gv2:player_corpse` | `minecraft:mannequin` |
 | `/summon gv2:phantom_dragon` | `minecraft:ender_dragon` |
 | `/summon gv2:dragon_endermite` | `minecraft:endermite` |
-| `/summon gv2:nexus_special_1` | Зависит от seed мира Нексуса; вне Нексуса - `minecraft:zombie` |
-| `/summon gv2:nexus_special_2` | Второй особый вид мира; вне Нексуса - `minecraft:skeleton` |
+| `/summon gv2:nexus_special_1` | `minecraft:zombie` (вне Нексуса; в Нексусе вид зависит от seed) |
+| `/summon gv2:nexus_special_2` | `minecraft:skeleton` (вне Нексуса; в Нексусе вид зависит от seed) |
 
 ## Ванильные сущности по MobCategory
 

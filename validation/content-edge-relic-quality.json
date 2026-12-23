@@ -1,0 +1,339 @@
+{
+  "mean": 98.42063835347298,
+  "median": 5.754036005003876,
+  "maximum": 1948.9648318502036,
+  "base_distribution_mean": 4.694530616672623,
+  "base_distribution_median": 3.25400066099897,
+  "status": "PASS",
+  "error": "",
+  "depth": 60,
+  "seed": 3616445709113504307,
+  "samples": [
+    {
+      "world_seed": -1860492206586773024,
+      "loot_seed": 1543973010001026151,
+      "table": 0,
+      "quality": 7.023862560198127,
+      "carrier": "minecraft:mace",
+      "sampled_budget": 15.828027138115806
+    },
+    {
+      "world_seed": -1860492206586773024,
+      "loot_seed": 1543973010001026152,
+      "table": 1,
+      "quality": 1948.9648318502036,
+      "carrier": "minecraft:wooden_axe",
+      "sampled_budget": 7.93579614041549
+    },
+    {
+      "world_seed": -1860492206586773024,
+      "loot_seed": 1543973010001026153,
+      "table": 2,
+      "quality": 12.87139465695803,
+      "carrier": "minecraft:copper_pickaxe",
+      "sampled_budget": 2.7979494606912074
+    },
+    {
+      "world_seed": -1860492206586773024,
+      "loot_seed": 1543973010001026154,
+      "table": 3,
+      "quality": 7.230183287180142,
+      "carrier": "minecraft:amethyst_shard",
+      "sampled_budget": 0.832972282825021
+    },
+    {
+      "world_seed": -1860492206586773024,
+      "loot_seed": 1543973010001026154,
+      "table": 3,
+      "quality": 176.1689619173146,
+      "carrier": "minecraft:echo_shard",
+      "sampled_budget": 4.61388148921244
+    },
+    {
+      "world_seed": -1860492206586773024,
+      "loot_seed": 1543973010001026155,
+      "table": 4,
+      "quality": 11.421933344710549,
+      "carrier": "govnoshevanie2:advanced_boots",
+      "sampled_budget": 11.636932333651187
+    },
+    {
+      "world_seed": -1860492206586773024,
+      "loot_seed": 1543973010001026155,
+      "table": 4,
+      "quality": 0.7782520566823069,
+      "carrier": "minecraft:netherite_boots",
+      "sampled_budget": 1.2436651047184861
+    },
+    {
+      "world_seed": -1860492206586773024,
+      "loot_seed": 1543973010001026155,
+      "table": 4,
+      "quality": 4.000259613455874,
+      "carrier": "govnoshevanie2:advanced_boots",
+      "sampled_budget": 2.342387509918525
+    },
+    {
+      "world_seed": -1860492206586773024,
+      "loot_seed": 1543973010001026156,
+      "table": 5,
+      "quality": 5.497172351459247,
+      "carrier": "minecraft:enchanted_book",
+      "sampled_budget": 15.393259012941716
+    },
+    {
+      "world_seed": -1860492206586773024,
+      "loot_seed": 1543973010001026157,
+      "table": 6,
+      "quality": 8.128010713110339,
+      "carrier": "minecraft:wooden_pickaxe",
+      "sampled_budget": 4.173589765309109
+    },
+    {
+      "world_seed": 7666542993639489696,
+      "loot_seed": -1251388858831229209,
+      "table": 0,
+      "quality": 1.9932931461510472,
+      "carrier": "minecraft:prismarine_shard",
+      "sampled_budget": 1.9932936619237542
+    },
+    {
+      "world_seed": 7666542993639489696,
+      "loot_seed": -1251388858831229208,
+      "table": 1,
+      "quality": 1.5977088389753815,
+      "carrier": "minecraft:enchanted_book",
+      "sampled_budget": 0.2109068437258774
+    },
+    {
+      "world_seed": 7666542993639489696,
+      "loot_seed": -1251388858831229208,
+      "table": 1,
+      "quality": 5.212901178138775,
+      "carrier": "minecraft:enchanted_book",
+      "sampled_budget": 0.3218065347170585
+    },
+    {
+      "world_seed": 7666542993639489696,
+      "loot_seed": -1251388858831229208,
+      "table": 1,
+      "quality": 0.7120105568262326,
+      "carrier": "minecraft:diamond_chestplate",
+      "sampled_budget": 1.806014953451287
+    },
+    {
+      "world_seed": 7666542993639489696,
+      "loot_seed": -1251388858831229208,
+      "table": 1,
+      "quality": 11.589725818217506,
+      "carrier": "minecraft:quartz",
+      "sampled_budget": 13.220602356264084
+    },
+    {
+      "world_seed": 7666542993639489696,
+      "loot_seed": -1251388858831229207,
+      "table": 2,
+      "quality": 2.471670221764663,
+      "carrier": "minecraft:quartz",
+      "sampled_budget": 1.1448533209609666
+    },
+    {
+      "world_seed": 7666542993639489696,
+      "loot_seed": -1251388858831229206,
+      "table": 3,
+      "quality": 3.008572646736698,
+      "carrier": "minecraft:enchanted_book",
+      "sampled_budget": 2.507671562707165
+    },
+    {
+      "world_seed": 7666542993639489696,
+      "loot_seed": -1251388858831229206,
+      "table": 3,
+      "quality": 2.3325846940491415,
+      "carrier": "minecraft:trident",
+      "sampled_budget": 1.678166385102995
+    },
+    {
+      "world_seed": 7666542993639489696,
+      "loot_seed": -1251388858831229206,
+      "table": 3,
+      "quality": 3.458296141290144,
+      "carrier": "minecraft:diamond_leggings",
+      "sampled_budget": 2.6900531532948797
+    },
+    {
+      "world_seed": 7666542993639489696,
+      "loot_seed": -1251388858831229205,
+      "table": 4,
+      "quality": 3.0830373777175613,
+      "carrier": "minecraft:amethyst_shard",
+      "sampled_budget": 3.0269813505884553
+    },
+    {
+      "world_seed": 7575022569058293397,
+      "loot_seed": -2172353556470947544,
+      "table": 0,
+      "quality": 13.428894002614188,
+      "carrier": "govnoshevanie2:steel_chestplate",
+      "sampled_budget": 10.484799760608734
+    },
+    {
+      "world_seed": 7575022569058293397,
+      "loot_seed": -2172353556470947544,
+      "table": 0,
+      "quality": 12.114924323943304,
+      "carrier": "minecraft:crossbow",
+      "sampled_budget": 16.191369795008182
+    },
+    {
+      "world_seed": 7575022569058293397,
+      "loot_seed": -2172353556470947543,
+      "table": 1,
+      "quality": 153.53058682396323,
+      "carrier": "minecraft:enchanted_book",
+      "sampled_budget": 0.431741150466455
+    },
+    {
+      "world_seed": 7575022569058293397,
+      "loot_seed": -2172353556470947542,
+      "table": 2,
+      "quality": 2.085985438466766,
+      "carrier": "govnoshevanie2:advanced_chestplate",
+      "sampled_budget": 0.4822038348047732
+    },
+    {
+      "world_seed": 7575022569058293397,
+      "loot_seed": -2172353556470947542,
+      "table": 2,
+      "quality": 2.1564140159669583,
+      "carrier": "minecraft:prismarine_shard",
+      "sampled_budget": 1.8142577339138986
+    },
+    {
+      "world_seed": 7575022569058293397,
+      "loot_seed": -2172353556470947541,
+      "table": 3,
+      "quality": 13.741812152699657,
+      "carrier": "minecraft:wooden_spear",
+      "sampled_budget": 10.168569146669558
+    },
+    {
+      "world_seed": 7575022569058293397,
+      "loot_seed": -2172353556470947540,
+      "table": 4,
+      "quality": 19.89058649719357,
+      "carrier": "minecraft:diamond_spear",
+      "sampled_budget": 6.342412966545297
+    },
+    {
+      "world_seed": 7575022569058293397,
+      "loot_seed": -2172353556470947540,
+      "table": 4,
+      "quality": 5.19066633582103,
+      "carrier": "minecraft:quartz",
+      "sampled_budget": 3.410985171217612
+    },
+    {
+      "world_seed": 7575022569058293397,
+      "loot_seed": -2172353556470947539,
+      "table": 5,
+      "quality": 2.352914492542481,
+      "carrier": "minecraft:enchanted_book",
+      "sampled_budget": 9.651793342935624
+    },
+    {
+      "world_seed": 7575022569058293397,
+      "loot_seed": -2172353556470947539,
+      "table": 5,
+      "quality": 8.314114847512535,
+      "carrier": "minecraft:quartz",
+      "sampled_budget": 0.05384018230786191
+    },
+    {
+      "world_seed": 6086314890681314665,
+      "loot_seed": 1604622250238473652,
+      "table": 1,
+      "quality": 15.383765639371783,
+      "carrier": "minecraft:prismarine_shard",
+      "sampled_budget": 0.6271204872841492
+    },
+    {
+      "world_seed": 6086314890681314665,
+      "loot_seed": 1604622250238473653,
+      "table": 2,
+      "quality": 1.67000826065997,
+      "carrier": "minecraft:warped_fungus_on_a_stick",
+      "sampled_budget": 0.5393107149471887
+    },
+    {
+      "world_seed": 6086314890681314665,
+      "loot_seed": 1604622250238473653,
+      "table": 2,
+      "quality": 2.6180062103863353,
+      "carrier": "minecraft:warped_fungus_on_a_stick",
+      "sampled_budget": 2.6180062674645788
+    },
+    {
+      "world_seed": 6086314890681314665,
+      "loot_seed": 1604622250238473653,
+      "table": 2,
+      "quality": 2.1203827664705637,
+      "carrier": "minecraft:prismarine_shard",
+      "sampled_budget": 1.7326282691399433
+    },
+    {
+      "world_seed": 6086314890681314665,
+      "loot_seed": 1604622250238473654,
+      "table": 3,
+      "quality": 7.942732959645265,
+      "carrier": "minecraft:copper_helmet",
+      "sampled_budget": 4.926062701349243
+    },
+    {
+      "world_seed": 6086314890681314665,
+      "loot_seed": 1604622250238473654,
+      "table": 3,
+      "quality": 3.9613508009820415,
+      "carrier": "minecraft:mace",
+      "sampled_budget": 2.2089213893011914
+    },
+    {
+      "world_seed": 6086314890681314665,
+      "loot_seed": 1604622250238473654,
+      "table": 3,
+      "quality": 6.496555549416863,
+      "carrier": "minecraft:copper_shovel",
+      "sampled_budget": 1.3113391810556572
+    },
+    {
+      "world_seed": 6086314890681314665,
+      "loot_seed": 1604622250238473654,
+      "table": 3,
+      "quality": 6.010899658548503,
+      "carrier": "minecraft:mace",
+      "sampled_budget": 1.6940769064863301
+    },
+    {
+      "world_seed": 6086314890681314665,
+      "loot_seed": 1604622250238473654,
+      "table": 3,
+      "quality": 1434.108790422627,
+      "carrier": "minecraft:quartz",
+      "sampled_budget": 4.232683198105523
+    },
+    {
+      "world_seed": 6086314890681314665,
+      "loot_seed": 1604622250238473655,
+      "table": 4,
+      "quality": 6.1614799689471615,
+      "carrier": "govnoshevanie2:steel_pickaxe",
+      "sampled_budget": 3.7147873947436745
+    }
+  ],
+  "checks": [
+    "40 final appraised native loot relics, four independent depth60 profiles, first ten marked drops each, all eight chest tables cycled",
+    "no filtering by carrier, ability, quality or sampled strength budget; no generated terrain or gameplay entities"
+  ],
+  "tested_mod_sha256": "608168ae63c46e45d4e56fe1373b9dc023036fc5e8e6b5352b295a0482fc0ba4",
+  "world_and_ledger_saved": true
+}

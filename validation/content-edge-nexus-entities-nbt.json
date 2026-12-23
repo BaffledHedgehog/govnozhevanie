@@ -1,0 +1,18 @@
+{
+  "error": "",
+  "forced_chunks": 9,
+  "restored_blocks": 289,
+  "status": "PASS",
+  "checks": [
+    "fixture: nine spawn-area chunks explicitly loaded; bounded high air patch and support platform captured for restoration",
+    "nbt_native_unmodified_pillager_reload_forces_loot_pickup",
+    "nbt_all_90_registered_native_mobs_exact_roundtrip_native_reload_policy_identity_equipment",
+    "nbt_unmodified_phantom_alias_reload_applies_existing_hover_to_holding_policy",
+    "nbt_all_13_custom_alias_markers_and_overridden_mechanic_exclusions",
+    "nbt_17_family_native_whitelists_apply_preserve_every_other_key_and_passenger_graph",
+    "nbt_llama_existing_chest_strength_rerolls_preserve_last_slot_items",
+    "nbt_17_family_semantic_state_variety_32_seeds_each"
+  ],
+  "tested_mod_sha256": "608168ae63c46e45d4e56fe1373b9dc023036fc5e8e6b5352b295a0482fc0ba4",
+  "world_and_ledger_saved": true
+}

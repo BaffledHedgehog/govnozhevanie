@@ -69,7 +69,7 @@ public final class NexusObjectSpawns {
     }
 
     static RandomSource settings(NexusProfile profile, Identifier type) {
-        return RandomSource.create(profile.seed() ^ ((long)type.toString().hashCode() * 0x9e3779b97f4a7c15L));
+        return RandomSource.create(NexusSpawnPools.seed(profile.seed()) ^ ((long)type.toString().hashCode() * 0x9e3779b97f4a7c15L));
     }
 
     /** Truncated geometric distribution: one native orb, rather than a loop awarding many orbs. */

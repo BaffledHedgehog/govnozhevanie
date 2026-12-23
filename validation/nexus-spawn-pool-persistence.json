@@ -1,0 +1,81 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "608168ae63c46e45d4e56fe1373b9dc023036fc5e8e6b5352b295a0482fc0ba4",
+  "phases": {
+    "prepare": {
+      "error": "",
+      "profiles": [
+        {
+          "entries": 46,
+          "id": 5786931235378054480,
+          "definitions": 147,
+          "seed": 21,
+          "biomes": 2,
+          "fork": false,
+          "duplicate_id_tickets": 3
+        },
+        {
+          "entries": 29,
+          "id": 5786931235378054481,
+          "definitions": 195,
+          "seed": 0,
+          "biomes": 2,
+          "fork": true,
+          "duplicate_id_tickets": 5
+        }
+      ],
+      "process_id": 17356,
+      "phase": "prepare",
+      "status": "PASS",
+      "checks": [
+        "prepare fork=false: native compile, persisted tickets/seeds/indexes, exact native biome membership and duplicate weights",
+        "prepare fork=true: native compile, persisted tickets/seeds/indexes, exact native biome membership and duplicate weights",
+        "Two complete profile/definition/pool snapshots written outside NexusWorlds manager; no fixture profiles registered for automatic startup reload"
+      ],
+      "world_and_ledger_saved": true,
+      "exit_code": 0,
+      "forced_termination": false
+    },
+    "verify": {
+      "checks": [
+        "verify fork=false: complete definitions restored once in fresh JVM; IDs, seeds, biome indexes, installed pool and all native biome weights identical",
+        "verify fork=true: complete definitions restored once in fresh JVM; IDs, seeds, biome indexes, installed pool and all native biome weights identical"
+      ],
+      "status": "PASS",
+      "phase": "verify",
+      "process_id": 32388,
+      "profiles": [
+        {
+          "fork": false,
+          "biomes": 2,
+          "seed": 21,
+          "definitions": 147,
+          "id": 5786931235378054480,
+          "entries": 46,
+          "duplicate_id_tickets": 3
+        },
+        {
+          "fork": true,
+          "biomes": 2,
+          "seed": 0,
+          "definitions": 195,
+          "id": 5786931235378054481,
+          "entries": 29,
+          "duplicate_id_tickets": 5
+        }
+      ],
+      "error": "",
+      "world_and_ledger_saved": true,
+      "exit_code": 0,
+      "forced_termination": false
+    }
+  },
+  "world_and_ledger_saved": true,
+  "fixture_world": "nexus-pool-persistence-world",
+  "work_directory": ".tools\\nexus-pool-persistence",
+  "error": "",
+  "fixture_sha256": "4c26f0c1096a18f791551252e834217a49410a2d4ecd1c72d16622fc59825e3f",
+  "saved_definitions_sha256": "f07c26656b5e392400a73ee86d7f76850727a011263679544a8746c32c7b3743",
+  "saved_definitions_bytes": 462047,
+  "main_mod_restored": true
+}

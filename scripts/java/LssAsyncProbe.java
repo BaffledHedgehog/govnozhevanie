@@ -137,6 +137,16 @@ public final class LssAsyncProbe implements ModInitializer {
                     "completion alone cannot bypass an older empty routing snapshot");
             require(!LssAsyncColumns.mustWait(processor,state,snapshot(rows),request),
                     "matching ready snapshot releases the native routing gate");
+            long liveMarks=LssLiveUpdates.notifications();
+            set(new BlockPos(8,96,8),Blocks.GOLD_BLOCK.defaultBlockState());
+            set(new BlockPos(9,96,8),Blocks.EMERALD_ORE.defaultBlockState());
+            set(new BlockPos(8,96,8),Blocks.STONE.defaultBlockState());
+            long marked=LssLiveUpdates.notifications()-liveMarks;
+            require(marked<=1,"multiple edits in one loaded column coalesce within the server tick");
+            require(service.getDirtyTracker().isPending("minecraft:overworld",position),
+                    "live edits of an already encoded column enter native dirty tracking without a disk save");
+            require(service.settingsConfig().dirtyBroadcastIntervalTicks()==20,"native effective LSS config broadcasts live edits every 20 ticks");
+            checks.add("Live edits: existing encoded column marked dirty without a disk save; same-tick changes coalesced; native broadcast interval 20 ticks");
             processor.invalidateTimestamps("minecraft:overworld",new long[]{position});
             require(LssAsyncColumns.mustWait(processor,state,snapshot(rows),request),
                     "overtaking invalidation blocks stale ready bytes");

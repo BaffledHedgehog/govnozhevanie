@@ -1,0 +1,42 @@
+{
+  "observed_utc": "2026-12-23T17:22:00Z",
+  "status": "OOM_CONFIRMED_RECOVERED",
+  "latest_world_tick_msk": "2026-12-23 20:13:50",
+  "latest_warning_lag_ms": 17263,
+  "new_crash_report": true,
+  "newest_existing_crash_report": "2026-12-23 20:18:31",
+  "container_cpu_percent": 198.47,
+  "container_cpu_limit_percent": 200,
+  "container_ram_gib": 5.06,
+  "container_ram_limit_gib": 5,
+  "watchdog_max_tick_ms": 6000000,
+  "remote_exec_available": false,
+  "server_restarted": false,
+  "remote_files_changed": false,
+  "conclusion": "The old process exhausted Java heap after a long overloaded interval, then saved worlds and Ledger and exited. A new process started successfully. No restart or deployment was performed by this agent; exact retained-object owners are not established by the OOM exception alone.",
+  "later_status_online": 1,
+  "later_log_tick_msk": "2026-12-23 20:36:09",
+  "later_startup_lines": [
+    "[20:19:15] [main/INFO]: Loading Minecraft 26.3 with Fabric Loader 0.20.1",
+    "[20:19:15] [main/INFO]: Mappings not present!"
+  ],
+  "later_done_lines": [
+    "[20:19:33] [Server thread/INFO]: Done (1.336s)! For help, type \"help\""
+  ],
+  "confirmed_failure_msk": "2026-12-23 20:18:31",
+  "exception": "java.lang.OutOfMemoryError: Java heap space",
+  "crash_report": "crash-2026-12-23_20.18.31-server.txt",
+  "worlds_and_ledger_saved": true,
+  "current_server_started_msk": "2026-12-23 20:19:33",
+  "queued_chunks_at_shutdown": 19009,
+  "copper_cache": {
+    "dimension": "govnoshevanie2:nexus/11/world",
+    "nodes": 4410749,
+    "heart_nodes": 0,
+    "raw_nbt_bytes": 314170401,
+    "compressed_bytes": 29879017,
+    "restore_centers": 587,
+    "restore_radius2_chunk_union": 1061,
+    "note": "Confirmed erroneous topology retention and restore work; not evidence that these nodes explain all 19009 pending save/unload chunks."
+  }
+}

@@ -97,6 +97,9 @@ final class NexusRewardsLootChecks {
         for (long seed = 0; seed < 5000; seed++) {
             for (ItemStack drop : table.getRandomItems(params, seed)) {
                 if(drop.isEmpty())continue;
+                if(drop.is(Items.BOOK)){
+                    books++;checkOrdinaryBook(level,drop);continue;
+                }
                 if (drop.is(Items.ENCHANTED_BOOK)) {
                     books++;
                     if (!origin) {
@@ -106,7 +109,9 @@ final class NexusRewardsLootChecks {
                                 "foreign generated table acquired its origin enchantment in the Overworld");
                         continue;
                     }
-                    require(NexusArtifacts.isArtifact(drop), "generated enchanted book lacks artifact marker");
+                    if(!NexusArtifacts.isArtifact(drop)){
+                        checkOrdinaryBook(level,drop);continue;
+                    }
                     require(drop.getCount() == 1 && drop.getMaxStackSize() == 64,
                             "artifact book must have count/max-stack sixty-four");
                     if (!artifactStackLifecycleChecked) {
@@ -143,6 +148,20 @@ final class NexusRewardsLootChecks {
         } else {
             checks.add("actual Overworld: 128 native zombie controls and 5000 foreign Nexus special-table rolls retain resources but cannot acquire origin enchantments");
         }
+    }
+
+    private static void checkOrdinaryBook(ServerLevel level,ItemStack drop){
+        require(drop.getCount()==1&&drop.getMaxStackSize()==64&&!NexusArtifacts.isArtifact(drop)&&!drop.has(Content.NEXUS_ABILITY),"exhausted rare book must retain one real ordinary book without generated ability/marker");
+        var expected=drop.getItem().getDefaultInstance();
+        if(drop.is(Items.ENCHANTED_BOOK)){
+            var stored=drop.getOrDefault(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS,net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+            require(!stored.isEmpty()&&stored.keySet().stream().noneMatch(holder->NexusArtifacts.generated(holder.unwrapKey().orElseThrow().identifier())),"ordinary enchanted book must retain authored enchantments; generated-only exhaustion must become plain BOOK instead of a false empty enchanted book");
+            expected.set(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS,stored);
+        }else require(drop.is(Items.BOOK),"ordinary book fallback changed carrier unexpectedly");
+        require(ItemStack.isSameItemSameComponents(drop,ItemStackTemplate.fromStack(expected).create()),"ordinary book fallback retains unexpected generated components");
+        var ops=level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        var restored=ItemStack.CODEC.parse(ops,ItemStack.CODEC.encodeStart(ops,drop).getOrThrow()).getOrThrow();
+        require(ItemStack.matches(drop,restored),"ordinary book fallback count/components must survive exact native NBT codec");
     }
 
     private static void checkStackLifecycle(ServerLevel level, ItemStack artifact) {

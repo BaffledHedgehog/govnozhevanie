@@ -21,6 +21,7 @@ helper={'__file__':str(W/'run_scanner_map_render.py')}
 exec((W/'run_scanner_map_render.py').read_text(encoding='utf8').split('server_classpath =',1)[0],helper)
 compile_probe=helper['compile_probe']
 cp=str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar')+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf8').splitlines()[3].strip('"')
+cp=cp.replace('E:/servers_mew/govnozhevanie',ROOT.as_posix())
 cp+=';'+str(ROOT/'.tools/compile-libs/lod-server-support-fabric-0.24.0+26.3.jar')+';'+str(ROOT/'.tools/compile-libs/lss-common-0.24.0.jar')
 fixture=compile_probe('lss_async_client_fixture',[ROOT/'scripts/java/LssAsyncVisualFixture.java'],cp,'dev.govnoshevanie2.LssAsyncVisualFixture','server')
 API.mkdir(parents=True,exist_ok=True)
@@ -45,7 +46,7 @@ config.update(enabled=True,enable_rendering=True,ingest_enabled=True,section_ren
 (GAME/'config/voxy-config.json').write_text(json.dumps(config),encoding='utf8')
 launch=(T/'launch.py').read_text(encoding='utf8').replace('GV2RenderTest','GV2LssAsync').replace('127.0.0.1:25565',f'127.0.0.1:{PORT}')
 launch=launch.replace("game = work / 'game'",'game = Path('+repr(str(GAME))+')').replace("'-Xmx2G'","'-Xmx1200M'")
-mods=[str(INSTANCE/'mods/voxy-0.2.20-beta.jar'),str(INSTANCE/'mods/lod-server-support-fabric-0.24.0+26.3.jar'),str(ROOT/'voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.1.jar'),str(probe)]
+mods=[str(INSTANCE/'mods/voxy-0.2.20-beta.jar'),str(INSTANCE/'mods/lod-server-support-fabric-0.24.0+26.3.jar'),str(ROOT/'voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.2.jar'),str(probe)]
 launch=launch.replace('mods = []','mods = '+repr(mods),1)
 launch=launch.replace('args = [',"import sys\nsys.path.insert(0,str(project/'scripts'))\nfrom client_process import run_client\nargs = [",1)
 launch=launch.replace("'-XX:ActiveProcessorCount=2',","'-XX:ActiveProcessorCount=2', "+repr('-Dgv2.lssClientWork='+str(WORK))+',',1)
@@ -58,6 +59,12 @@ private=old_config.decode('utf8')
 private=re.sub(r'(?m)^([ \t]+backfill:\r?\n[ \t]+enabled:)[ \t]*true',r'\1 false',private)
 private=re.sub(r'(?m)^([ \t]+default_chunks:)[^\r\n]*',r'\1 32',private)
 private=re.sub(r'(?m)^([ \t]+"minecraft:(?:overworld|the_nether|the_end)":)[^\r\n]*',r'\1 32',private)
+if re.search(r'(?m)^updates:',private):
+    if re.search(r'(?m)^  dirty_broadcast_interval_ticks:',private):
+        private=re.sub(r'(?m)^  dirty_broadcast_interval_ticks:[^\r\n]*','  dirty_broadcast_interval_ticks: 20',private)
+    else:private=private.replace('updates:','updates:\n  dirty_broadcast_interval_ticks: 20',1)
+else:private+='\nupdates:\n  dirty_broadcast_interval_ticks: 20\n'
+
 report={'status':'FAIL','tested_mod_sha256':hashlib.sha256((ROOT/'build/libs/govnoshevanie2-0.1.0.jar').read_bytes()).hexdigest(),'client_ingestion_enabled':True,'fresh_voxy_cache':True,'wire_source_proof':'target chunks remain absent from native client throughout; no prior Voxy cache'}
 server=None
 def wait_for(predicate,timeout,message):
@@ -98,6 +105,16 @@ try:
     report['wall_framebuffer']={'crop':box,'red_pixels':red,'white_pixels':white,'pixels':len(pixels)}
     shutil.copyfile(GAME/'screenshots/lss-async-wire.png',ROOT/'validation/lss-async-wire.png')
     assert red>len(pixels)*.08 and white>len(pixels)*.08,{'red':red,'white':white,'pixels':len(pixels)}
+    updated=Image.open(GAME/'screenshots/lss-async-wire-updated.png').convert('RGB')
+    changed=list(updated.crop(box).get_flattened_data())
+    blue=sum(b>45 and b>r*1.35 and b>g*1.15 for r,g,b in changed)
+    yellow=sum(r>65 and g>55 and b<min(r,g)*.65 for r,g,b in changed)
+    report['updated_wall_framebuffer']={'crop':box,'blue_pixels':blue,'yellow_pixels':yellow,'pixels':len(changed)}
+    shutil.copyfile(GAME/'screenshots/lss-async-wire-updated.png',ROOT/'validation/lss-async-wire-updated.png')
+    assert client['same_cache_repaint_requested'] and fixture_report['repainted_existing_columns'],report
+    assert fixture_report['dirty_broadcast_interval_ticks']==20,fixture_report
+    assert blue>len(changed)*.08 and yellow>len(changed)*.08,report['updated_wall_framebuffer']
+
     server.communicate(b'stop\n',timeout=120)
     assert server.returncode==0 and 'Successfully drained database queue' in log.read_text(encoding='utf8',errors='replace')
     report['world_and_ledger_saved']=True;report['status']='PASS'

@@ -71,7 +71,7 @@ public final class NexusAbilityEffects {
             case REPAIR->{if(item.isDamageableItem())item.setDamageValue((int)Math.max(0,item.getDamageValue()-p.power()));}
             case DAMAGE_ITEM->{if(item.isDamageableItem())item.setDamageValue((int)Math.min(item.getMaxDamage()-1,item.getDamageValue()+p.power()));}
             case PUSH,PULL,LAUNCH,DASH,VORTEX->{Vec3 direction=action.kind()==Kind.DASH?actor.getLookAngle():victim.position().subtract(actor.position()).normalize();if(action.kind()==Kind.PULL||action.kind()==Kind.VORTEX)direction=direction.scale(-1);if(action.kind()==Kind.LAUNCH)direction=new Vec3(0,1,0);victim.push(direction.x*power,direction.y*power,direction.z*power);victim.syncVelocity=true;}
-            case TELEPORT,BLINK->{if(living!=null)NexusTeleports.grounded(level,living,at);}
+            case TELEPORT,BLINK->{if(living!=null)NexusTeleports.request(level,living,at);}
             case SWAP->{if(living!=null&&living!=actor){Vec3 old=actor.position(),destination=living.position();
                 if(LoadedCollisionView.isClear(level,actor,actor.getBoundingBox().move(destination.subtract(old)))&&LoadedCollisionView.isClear(level,living,living.getBoundingBox().move(old.subtract(destination)))){
                     boolean first=actor.teleportTo(level,destination.x,destination.y,destination.z,Set.of(),actor.getYRot(),actor.getXRot(),true);

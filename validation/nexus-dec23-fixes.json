@@ -1,0 +1,99 @@
+{
+  "status": "PASS",
+  "scope": "Native component regressions across the recorded build snapshots, plus final-build two-client and fresh-JVM persistence checks. Individual reports identify the exact tested JAR; no server deployment performed.",
+  "final_artifact_sha256": "3174c211ddeb679257023ce4882a70f918aee4801daae09105ac173b5dd89f82",
+  "full_offline_build": "validation/nexus-combined-fixes-build.log",
+  "deployment": "local_only",
+  "reports": [
+    {
+      "report": "validation/content-edge-nexus-rtp.json",
+      "sha256": "3da110d8898250447a074903b7fa5735ed0e1bac973812abc66ab69462425e55",
+      "status": "PASS",
+      "tested_mod_sha256": "41b0eb40ac92f85dfb09c2fcac2bd333308f48bb858f21949f75f7c511cbbd6b"
+    },
+    {
+      "report": "validation/nexus-relic-budget.json",
+      "sha256": "32e2d882607bc6fc4c824fdba7be8e561eaa953d5fb232fbac8cf6c6e9f2bb0c",
+      "status": "PASS",
+      "tested_mod_sha256": "556b709e561ed83ce314933c3861077ef7e8d706b6ce58a1c949f42b9d543aa4"
+    },
+    {
+      "report": "validation/content-edge-nexus-rewards.json",
+      "sha256": "ee4c42b1d55699262e0e28a3a7562fb4877b8fed012300f0751d9a29cd7021b5",
+      "status": "PASS",
+      "tested_mod_sha256": "556b709e561ed83ce314933c3861077ef7e8d706b6ce58a1c949f42b9d543aa4"
+    },
+    {
+      "report": "validation/chain-mining-native.json",
+      "sha256": "d5966aab0cbd3255cb7f10cd9a84b50a2cb29a92e2633145a6c87a7b312361a8",
+      "status": "PASS",
+      "tested_mod_sha256": "41b0eb40ac92f85dfb09c2fcac2bd333308f48bb858f21949f75f7c511cbbd6b"
+    },
+    {
+      "report": "validation/passive-artifact-quality.json",
+      "sha256": "7a8515678450a6fbc80fcb3afe870f98471984130dc489314e1424f2c35e9ab0",
+      "status": "PASS",
+      "tested_mod_sha256": "41b0eb40ac92f85dfb09c2fcac2bd333308f48bb858f21949f75f7c511cbbd6b"
+    },
+    {
+      "report": "validation/content-edge-relic-lore.json",
+      "sha256": "4c26dca02a4896045829079adfdfae077bb8581e7c1088bda46b550dece25bf9",
+      "status": "PASS",
+      "tested_mod_sha256": "8e51f5c498f08b97b6424702896bf1ec4018feaf8c6e406c8c8d3341c6ffba13"
+    },
+    {
+      "report": "validation/content-edge-piston-links.json",
+      "sha256": "3e8a693168a1137b2c0995e8d1933ec15e3b932fc18c299723d6a29821528997",
+      "status": "PASS",
+      "tested_mod_sha256": "8e51f5c498f08b97b6424702896bf1ec4018feaf8c6e406c8c8d3341c6ffba13"
+    },
+    {
+      "report": "validation/content-edge-copper-topology.json",
+      "sha256": "205d16cfd92c7d69e7f1c270edc57ee84c781a7984d271159e2499093652d2dd",
+      "status": "PASS",
+      "tested_mod_sha256": "e4e73cdfe4c5453e4c34e6a7dcef9f73b046c7bc7bd6b93175eb64d51dc53097"
+    },
+    {
+      "report": "validation/content-edge-nexus-entities.json",
+      "sha256": "5938a7b65c593a49a2af262dc7ffedd1c6b8d01d828e619e3aa2e2fca79407a3",
+      "status": "PASS",
+      "tested_mod_sha256": "556b709e561ed83ce314933c3861077ef7e8d706b6ce58a1c949f42b9d543aa4"
+    },
+    {
+      "report": "validation/nexus-spawn-pool-persistence.json",
+      "sha256": "804f25d794833e502dfc2065dbf03838b2495830848b115a7cc4a20c9eb25506",
+      "status": "PASS",
+      "tested_mod_sha256": "608168ae63c46e45d4e56fe1373b9dc023036fc5e8e6b5352b295a0482fc0ba4"
+    },
+    {
+      "report": "validation/content-edge-lss-async.json",
+      "sha256": "02a1cd03174119ab18fea7e5e3fcd7ea843dc500a48e39d1d0d7eff0524dcf73",
+      "status": "PASS",
+      "tested_mod_sha256": "d6bbbd5370bbe71498aacafd0f8281b31e6ce1a6dc96fea1d314248e444b3934"
+    },
+    {
+      "report": "validation/lss-async-client.json",
+      "sha256": "c42c4cf778933acd8239483e011295d3ec014357176ff240d0f92d1b07d0a818",
+      "status": "PASS",
+      "tested_mod_sha256": "cd3399f9c9dc6927f17beb0d272b7c8cd32f1a3a3521a5fe0b33a7ae9d8039de"
+    },
+    {
+      "report": "validation/nexus-worlds-stream-persistence.json",
+      "sha256": "fde0d759fbc665bc11dd324a718db20214de588226b7fe72e033b332323a6e54",
+      "status": "PASS",
+      "tested_mod_sha256": "3174c211ddeb679257023ce4882a70f918aee4801daae09105ac173b5dd89f82"
+    },
+    {
+      "report": "validation/nexus-targeted-registry-two-clients.json",
+      "sha256": "8cf07d5d80c947452d76297fa8c82fcdda4bb7743a23f6f2a5c24a750e025d7c",
+      "status": "PASS",
+      "tested_mod_sha256": "3174c211ddeb679257023ce4882a70f918aee4801daae09105ac173b5dd89f82"
+    }
+  ],
+  "limits": [
+    "RTP verified by actual native relic-use callback and resulting server position; no claim of real-client RTP movement verification.",
+    "Quality matrices are controlled carrier/catalogue fixtures, not a population-weighted estimate of actual chest or mob loot.",
+    "New-roll calibration does not nerf already found relics.",
+    "Prior passive artifact sampling grouped ordinary fallbacks incorrectly; corrected independent quality report supersedes only that sampling group. Gameplay and 60000-break proofs are retained."
+  ]
+}

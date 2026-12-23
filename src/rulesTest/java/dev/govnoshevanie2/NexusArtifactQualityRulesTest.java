@@ -5,6 +5,7 @@ import java.util.function.DoubleSupplier;
 
 public final class NexusArtifactQualityRulesTest {
     public static void main(String[] args) {
+        NexusRelicOutlierRulesTest.run();
         close(NexusArtifactQuality.weight(0, 1), 50);
         close(NexusArtifactQuality.weight(1, 1), 10);
         close(NexusArtifactQuality.weight(2, 1), 2);

@@ -11,6 +11,10 @@
     "completed row survives repeated latest-wins publication",
     "completion alone cannot bypass an older empty routing snapshot",
     "matching ready snapshot releases the native routing gate",
+    "multiple edits in one loaded column coalesce within the server tick",
+    "live edits of an already encoded column enter native dirty tracking without a disk save",
+    "native effective LSS config broadcasts live edits every 20 ticks",
+    "Live edits: existing encoded column marked dirty without a disk save; same-tick changes coalesced; native broadcast interval 20 ticks",
     "overtaking invalidation blocks stale ready bytes",
     "stale copy is recaptured with new invalidation authority",
     "stale guard rejection was observed",
@@ -55,6 +59,6 @@
     "failed": true
   },
   "compatibility_failure_injected": true,
-  "tested_mod_sha256": "a79a9073efdd5eb8e703b3817d1a55a2220cc3d6fd3973522049b24c56250451",
+  "tested_mod_sha256": "d6bbbd5370bbe71498aacafd0f8281b31e6ce1a6dc96fea1d314248e444b3934",
   "world_and_ledger_saved": true
 }

@@ -1,0 +1,12 @@
+{
+  "forced_chunks": 9,
+  "error": "java.lang.AssertionError: generated equipped item retained an impossible effect: mob=entity.minecraft.rabbit item=minecraft:copper_leggings trigger=tick_powder_snow effect=Effect[position=PositionSpec[mode=SELF_FEET, x=0.0, y=0.0, z=0.0, range=12.0], target=TargetSpec[mode=SELF, filter=LIVING], action=ActionSpec[kind=HEAL, registryId=minecraft:stone, parameters=Parameters[power=2.0, duration=40, radius=1.0, count=1]]] conditions=Conditions[chance=0.9402248286434697, minHealth=0.0, maxHealth=1.0, minAmount=0.0, flag=ANY] cooldown=31 max_damage=266 damage=0 count=1 relic=true",
+  "checks": [
+    "fixture: nine spawn-area chunks explicitly loaded; bounded high air patch and support platform captured for restoration",
+    "Mob gear stack-limit regression: ordinary totem64, named component-generated nonrelic64 and relic64 all preserve exact native item-codec/template components; generated count remains one"
+  ],
+  "status": "FAIL",
+  "restored_blocks": 289,
+  "tested_mod_sha256": "d6bbbd5370bbe71498aacafd0f8281b31e6ce1a6dc96fea1d314248e444b3934",
+  "world_and_ledger_saved": true
+}

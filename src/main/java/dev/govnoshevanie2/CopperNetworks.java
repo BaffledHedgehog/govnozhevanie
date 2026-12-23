@@ -271,15 +271,17 @@ public final class CopperNetworks {
         Rebuild rebuild;
         long revision;
         boolean ticketsDirty, startupValidationPending = true;
+        CopperSavedTopology savedTopology;
 
         Network(ServerLevel level) {
-            this.level = level; data = level.getDataStorage().computeIfAbsent(CopperData.TYPE);
-            for (long pos : data.nodes.keySet()) { index(pos); seeds.add(pos); }
-            for (long pos : data.terminals.keySet()) index(pos);
-            desiredTickets.addAll(data.tickets);
-            restoreTickets.addAll(data.tickets);
-            for (long pos : data.nodes.keySet()) addStartupRestoreTicket(chunkKey(pos));
-            for (long pos : data.terminals.keySet()) addStartupRestoreTicket(chunkKey(pos));
+            this.level = level;
+            CopperSavedDataRecovery.prepare(level);
+            data = level.getDataStorage().computeIfAbsent(CopperData.TYPE);
+            savedTopology = new CopperSavedTopology(data, pos -> LaserExchangers.peer(level, pos), pos -> {
+                index(pos);
+                addStartupRestoreTicket(chunkKey(pos));
+            });
+            seeds.addAll(data.heartNodes);
             ticketsDirty = data.nodes.isEmpty();
         }
         private void addStartupRestoreTicket(long key) {
@@ -315,10 +317,15 @@ public final class CopperNetworks {
         private void putNode(long pos, int flags) {
             var state = stateAt(BlockPos.of(pos));
             var old = data.nodes.put(pos, new CopperData.Node(pos, flags, state));
+            if (savedTopology != null) savedTopology.changed(pos, data.nodes.get(pos));
+            if ((flags & HEART) != 0) {
+                data.heartNodes.add(pos);
+                if (savedTopology != null) savedTopology.seed(pos);
+            } else data.heartNodes.remove(pos);
             if (old == null) index(pos);
             if (old == null || old.flags() != flags || old.state() != state) data.setDirty();
         }
-        private void removeNode(long pos) { if (data.nodes.remove(pos) != null) { unindex(pos); data.setDirty(); } }
+        private void removeNode(long pos) { if (data.nodes.remove(pos) != null) { if (savedTopology != null) savedTopology.changed(pos, null); data.heartNodes.remove(pos); unindex(pos); data.setDirty(); } }
         private int terminal(BlockPos pos) {
             var chunk = chunk(pos);
             if (chunk == null) { var cached = data.terminals.get(pos.asLong()); return cached == null ? -1 : cached.flags(); }
@@ -342,7 +349,7 @@ public final class CopperNetworks {
             if (flags < 0) { if (data.terminals.remove(pos) != null) { unindex(pos); data.setDirty(); } return; }
             var state = stateAt(BlockPos.of(pos));
             var old = data.terminals.put(pos, new CopperData.Terminal(pos, flags, state));
-            if (old == null) index(pos);
+            index(pos);
             if (old == null || old.flags() != flags || old.state() != state) data.setDirty();
         }
         private void invalidate(Component component) {
@@ -385,6 +392,11 @@ public final class CopperNetworks {
                 data.setDirty();
             }
             if (before == after && after >= 0 && CopperContacts.sameTopology(old, state)) {
+                // Oxidation/property changes in unconnected copper terrain must not
+                // create a persistent network (and forced tickets on the next load).
+                boolean relevant = data.nodes.containsKey(pos.asLong()) || after == HEART;
+                for (var direction : Direction.values()) relevant |= members.containsKey(pos.relative(direction).asLong());
+                if (!relevant) return;
                 putNode(pos.asLong(), after);
                 if (state.getBlock() instanceof LightningRodBlock) updatePort(pos);
             } else if (before != after || after >= 0) {
@@ -596,6 +608,10 @@ public final class CopperNetworks {
         void tick() {
             paidSaws.clear();
             scanHearts();
+            if (savedTopology != null) {
+                if (!savedTopology.step(2048)) return;
+                savedTopology = null;
+            }
             boolean restoringSavedChunks = !restoreTickets.isEmpty() || !restoreTicketLoads.isEmpty();
             if (!restoringSavedChunks) {
                 if (rebuild != null && rebuild.revisionAtStart != revision) {
