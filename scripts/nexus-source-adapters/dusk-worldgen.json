@@ -1,0 +1,8 @@
+{
+  "source": "https://modrinth.com/datapack/dusk-worldgen-datapack",
+  "revision": "UkBVvBcp",
+  "pool_remap": {
+    "minecraft:village/swamp/villagers": "minceraft:village/swamp/villagers",
+    "minecraft:village/swamp/zombie/villagers": "minceraft:village/swamp/zombie/villagers"
+  }
+}
