@@ -63,5 +63,16 @@
     "magma_cube": 6,
     "wither_skeleton": 5
   },
-  "conclusion": "This snapshot does not isolate a player-specific login defect. It shows ordinary per-dimension ticking plus costly global lamp solves, generation and memory pressure; direct LSS processing is a small fraction."
+  "conclusion": "This snapshot does not isolate a player-specific login defect. It shows ordinary per-dimension ticking plus costly global lamp solves, generation and memory pressure; direct LSS processing is a small fraction.",
+  "interpretation": {
+    "user_requested_existing_recording_only": true,
+    "execution_sample_total": 10342,
+    "electric_light_sample_fraction": 0.2040224327982982,
+    "c2me_worker_sample_fraction": 0.13875459292206535,
+    "ordinary_gc_pause_fraction_approximate": 0.11436815355712703,
+    "light_hot_path": "LampLightField.isFaceOccluded -> solveField",
+    "source_inspection": "ElectricLamps queues a detached global light solve after relevant nearby chunk loads or light-property edits. This is asynchronous but competes for the same two-core CPU quota.",
+    "causal_limit": "The login transition was not recorded. Global sampled work cannot be attributed exclusively to JustSh1sh_. Native main-thread world shares and Java worker sample shares have different denominators.",
+    "priority": "Profile and reduce repeated extended-light solves first; then generation/allocation and the loaded entity workload. No server changes made."
+  }
 }
