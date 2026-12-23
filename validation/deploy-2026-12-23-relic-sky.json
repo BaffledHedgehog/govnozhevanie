@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "server_sha256": "b73af23477f246349727e00b8b61b87133ed09c02c47edce3bf6567d9a2d0ce5",
+  "source_commit": "d695bc3",
+  "clean_stop_completed": true,
+  "ledger_saved": true,
+  "backup": "backups/govnoshevanie2-mod/previous.jar",
+  "startup_done": "2026-12-23 16:18:14 MSK",
+  "minecraft_version": "26.3",
+  "protocol": 777,
+  "player_reconnected": true,
+  "polymer_pack": {
+    "url": "http://d12.joinserver.xyz:25916/eu.pb4.polymer.autohost/polymer/resources+00b36c601610cc721df3696f69e7ff7b04cf6de8.zip",
+    "http_status": 200,
+    "content_type": "application/zip",
+    "sha1": "00b36c601610cc721df3696f69e7ff7b04cf6de8",
+    "bytes": 11455915,
+    "exact_match": true,
+    "assets": {
+      "zip_entries": 1078,
+      "required_assets": 75,
+      "missing_assets": [],
+      "invalid_json": [],
+      "missing_references": []
+    }
+  }
+}
