@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import dev.govnoshevanie2.probe.OrdinarySkyFrameCapture;
 import dev.govnoshevanie2.probe.SkyBlockClientState;
 import dev.govnoshevanie2.probe.SkyCloudProbeState;
+import dev.govnoshevanie2.probe.SkyRainProbeState;
 import dev.govnoshevanie2.probe.mixin.SkyCloudRendererProbeMixin;
 
 import java.nio.file.Files;
@@ -30,6 +31,7 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
     private static final boolean SHIELD_TEST = Boolean.getBoolean("gv2.skyBlockShield");
     private static final boolean MAP_TEST = Boolean.getBoolean("gv2.skyBlockMap");
     private static final boolean CLOUDS_TEST = Boolean.getBoolean("gv2.skyBlockClouds");
+    private static final boolean RAIN_TEST = Boolean.getBoolean("gv2.skyBlockRain");
     private static final CloudStatus TEST_CLOUD_STATUS = CloudStatus.valueOf(
             System.getProperty("gv2.skyBlockCloudStatus", "FANCY").toUpperCase(java.util.Locale.ROOT));
     private static final boolean ANGULAR_TEST = SHIELD_TEST || MAP_TEST;
@@ -62,9 +64,9 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
         minecraft = client;
         if (finished) return;
         try {
-            if (CLOUDS_TEST && !cloudStatusSet) {
+            if ((CLOUDS_TEST || RAIN_TEST) && !cloudStatusSet) {
                 savedCloudStatus = client.options.cloudStatus().get();
-                client.options.cloudStatus().set(TEST_CLOUD_STATUS);
+                client.options.cloudStatus().set(RAIN_TEST ? CloudStatus.OFF : TEST_CLOUD_STATUS);
                 cloudStatusSet = true;
             }
             if (++age > 2400) throw new AssertionError("client timeout phase=" + phase);
@@ -72,7 +74,7 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
             if (client.gui.overlay() != null) return;
             // /tick freeze stops Display.tick as well as clouds. Refresh only our private
             // packet glyph render caches; the world, camera and cloud clock stay frozen.
-            if (CLOUDS_TEST && client.level.tickRateManager().isFrozen()
+            if ((CLOUDS_TEST || RAIN_TEST) && client.level.tickRateManager().isFrozen()
                     && !Files.exists(WORK.resolve("server-result.json")) && !refreshFrozenGlyphs(client)) return;
             // The first client ticks can precede extraction of the new camera
             // after login/teleport. Never record old spawn coordinates or FOV=0
@@ -98,6 +100,49 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                 savedGraph = net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT;
             }
             if (phase.equals("waiting")) return;
+            if (RAIN_TEST && phase.equals("rain_warmup")) {
+                if (++settleTicks == 60) writeCommand("rain_ready");
+                return;
+            }
+            if (RAIN_TEST && (phase.equals("rain_sky") || phase.equals("rain_white") || phase.equals("rain_black") || phase.equals("rain_gray"))) {
+                if (Files.exists(WORK.resolve("server-result.json"))) {
+                    var result = JsonParser.parseString(Files.readString(WORK.resolve("server-result.json"))).getAsJsonObject();
+                    if (!result.get("passed").getAsBoolean()) throw new AssertionError("rain fixture failed: " + result);
+                    restoreCloudStatus(client); client.stop(); finished = true; return;
+                }
+                if (capturePending) {
+                    if (OrdinarySkyFrameCapture.complete()) {
+                        captures.add(rainCaptureName(phase, stage));
+                        capturePending = false; stage++; settleTicks = 0;
+                        if (stage == 8) {
+                            if (phase.equals("rain_gray")) {
+                                var report = new JsonObject();
+                                report.addProperty("passed", captures.size() == 32);
+                                report.add("captures", new com.google.gson.Gson().toJsonTree(captures));
+                                report.add("camera_metadata", new com.google.gson.Gson().toJsonTree(cameraMetadata));
+                                report.add("native_rain_renderer_captures", new com.google.gson.Gson().toJsonTree(SkyRainProbeState.captures()));
+                                report.addProperty("frozen_private_glyph_refresh_ticks", refreshedGlyphTicks);
+                                report.add("rendered_glyph_clock_by_capture", new com.google.gson.Gson().toJsonTree(glyphClockCaptures));
+                                writeAtomically(WORK.resolve("result.json"), report.toString());
+                                writeCommand("finish");
+                            } else writeCommand(phase + "_done");
+                        }
+                    }
+                    return;
+                }
+                if (stage < 8) {
+                    SkyRainProbeState.sample = stage / 2;
+                    SkyRainProbeState.visible = (stage & 1) != 0;
+                    net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT = savedGraph;
+                    // Keep fog, light and native rainy sky identical in each pair.
+                    client.level.setRainLevel(1); client.level.setThunderLevel(0);
+                    setStaticView(client, savedYaw, savedPitch);
+                    if (++settleTicks >= (stage == 0 ? 40 : 4)) {
+                        begin(rainCaptureName(phase, stage)); capturePending = true;
+                    }
+                }
+                return;
+            }
             if (phase.equals("cloud_warmup") || phase.equals("cloud_phase_warmup")) {
                 if (++settleTicks == 40) writeCommand(phase.equals("cloud_warmup")
                         ? "cloud_warmup_done" : "cloud_phase_ready");
@@ -294,7 +339,7 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
         var position = camera.position();
         cameraMetadata.put(name, Map.of("x", position.x, "y", position.y, "z", position.z,
                 "yaw", camera.yRot(), "pitch", camera.xRot(), "fov", camera.getFov()));
-        if (CLOUDS_TEST) glyphClockCaptures.put(name, Map.of("expected", expectedGlyphClock, "rendered", renderedGlyphClock));
+        if (CLOUDS_TEST || RAIN_TEST) glyphClockCaptures.put(name, Map.of("expected", expectedGlyphClock, "rendered", renderedGlyphClock));
         OrdinarySkyFrameCapture.beginAfter(name, () -> {});
     }
 
@@ -376,6 +421,9 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                     + hit.getType() + " at " + hit.getBlockPos());
     }
     private static String angleCaptureName(int stage) { return String.format("night-angle-%02d", stage); }
+    private static String rainCaptureName(String phase, int stage) {
+        return phase + "-" + (stage / 2) + ((stage & 1) == 0 ? "-dry.png" : "-wet.png");
+    }
     private static String captureName(String stem, int stage) {
         return stem + (stage == 0 ? "-native.png" : stage == 1 ? "-pack.png" : "-orbit-" + (stage - 2) + ".png");
     }

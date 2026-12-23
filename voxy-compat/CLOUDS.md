@@ -20,3 +20,11 @@ the server resource pack alone cannot read a client's Sodium Extra setting.
 The private client fixture compares framebuffer clouds against native rendering,
 including the opposite time of day, and records the actual renderer arguments.
 It also verifies that ordinary terrain remains unchanged.
+
+The `--rain` check captures native weather over all four sky materials and
+white/black/gray controls at four fixed animation times. The independent gray
+control validates foreground/opacity recovery before sky pixels are compared.
+Vanilla rain is blue; requiring neutral gray rain would reject correct vanilla
+rendering. Full RGB and excess-red comparisons use the measured native color.
+Version 0.1.0 reproduces red rain before sky markers; 0.1.2 preserves native
+weather with less than 0.5/255 mean RGB error and no excess-red pixels.

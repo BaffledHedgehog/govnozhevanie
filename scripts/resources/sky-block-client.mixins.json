@@ -4,6 +4,6 @@
   "compatibilityLevel": "JAVA_25",
   "client": ["OrdinarySkyRenderCaptureMixin", "PhantomSkySoundCaptureMixin", "SkyBlockEndReferenceMixin",
     "SkyCloudRendererProbeMixin", "SkyCloudRendererProbeMixin$Extracted", "SkyCloudRendererProbeMixin$Frame",
-    "SkyCloudRendererProbeMixin$GlyphText"],
+    "SkyCloudRendererProbeMixin$GlyphText", "SkyRainRendererProbeMixin", "SkyRainRendererProbeMixin$Frame"],
   "injectors": {"defaultRequire": 1}
 }

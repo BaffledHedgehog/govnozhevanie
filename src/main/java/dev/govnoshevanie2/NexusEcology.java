@@ -152,6 +152,9 @@ public final class NexusEcology {
             double pick=random.nextDouble()*total;var id=lane.getLast();
             for(var candidate:lane){pick-=NexusEntitySpawnRules.chance(candidate.toString(),NexusEntitySpawning.isMob(level,candidate));if(pick<0){id=candidate;break;}}
             boolean mob=NexusEntitySpawning.isMob(level,id);
+            // Once per selected lane, before position retries. Lowering a relative
+            // weight alone would do nothing in a pool containing only this boss.
+            if(!NexusBossSpawns.allow(level,id,random))continue;
             for(int attempt=0;attempt<NexusEcologyRules.POSITION_ATTEMPTS;attempt++){
                 double angle=random.nextDouble()*Math.PI*2,radius=(mob?24:0)+random.nextDouble()*(mob?12:36);
                 var at=new Vec3(player.getX()+Math.cos(angle)*radius,player.getY()+random.nextInt(-6,7),player.getZ()+Math.sin(angle)*radius);

@@ -1,6 +1,7 @@
 package dev.govnoshevanie2.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.govnoshevanie2.NexusProfile;
+import dev.govnoshevanie2.NexusBossSpawns;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.*;
@@ -12,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class NexusSpawnMixin {
     @ModifyReturnValue(method="checkSpawnRules",at=@At("RETURN"))
     private static <T extends Entity> boolean nexus$surface(boolean original,EntityType<T> type,ServerLevelAccessor level,EntitySpawnReason reason,BlockPos pos,RandomSource random){
-        if(reason==EntitySpawnReason.NATURAL&&NexusProfile.isNexus(level.getLevel().dimension()))return true;
+        if(reason==EntitySpawnReason.NATURAL&&NexusProfile.isNexus(level.getLevel().dimension()))
+            return NexusBossSpawns.allow(true,type,random);
         return original;
     }
 }

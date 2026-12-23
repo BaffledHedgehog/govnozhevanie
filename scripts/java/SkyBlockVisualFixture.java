@@ -35,6 +35,7 @@ public final class SkyBlockVisualFixture implements ModInitializer {
     private static final String PLAYER_NAME = "GV2SkyBlocks";
     private static final Path WORK = Path.of(System.getProperty("gv2.skyBlockWork"));
     private static final boolean CLOUDS_TEST = Boolean.getBoolean("gv2.skyBlockClouds");
+    private static final boolean RAIN_TEST = Boolean.getBoolean("gv2.skyBlockRain");
     private static final long CLOUD_TEST_GAME_TIME = 706_515L;
     private static final int SCENE_Y_OFFSET = Integer.getInteger("gv2.skyBlockSceneYOffset", CLOUDS_TEST ? -100 : 0);
     // At the frozen cloud phase, x=4 and x=6 both cross native cloud faces;
@@ -68,6 +69,12 @@ public final class SkyBlockVisualFixture implements ModInitializer {
     private int age, stage;
     private final Map<String, Object> skyValidation = new LinkedHashMap<>();
     private final Map<String, Object> cloudPacketSnapshots = new LinkedHashMap<>();
+    private record BiomeSnapshot(net.minecraft.world.level.chunk.LevelChunk chunk, int section,
+            net.minecraft.world.level.chunk.PalettedContainer<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> values) {}
+    private final List<BiomeSnapshot> rainBiomes = new ArrayList<>();
+    private int oldClearWeather, oldRainTime, oldThunderTime;
+    private boolean oldRaining, oldThundering, rainPrepared;
+    private float oldRainLevel, oldThunderLevel;
 
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(this::started);
@@ -113,14 +120,17 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 if (player == null) player = server.getPlayerList().getPlayerByName(PLAYER_NAME);
                 if (player == null || !player.connection.hasClientLoaded()) return;
                 savePlayer();
-                if (CLOUDS_TEST) clearCloudBackdrop();
+                if (CLOUDS_TEST || RAIN_TEST) clearCloudBackdrop();
                 installScene();
                 player.teleportTo(world, 8.5, sceneY(280), 8.5, Set.of(), 0, 0, false);
                 player.setDeltaMovement(Vec3.ZERO);
                 player.setNoGravity(true);
                 setTime(baseTime + 6_000);
                 validateSkyPacketClockPair(baseTime + 6_000);
-                if (CLOUDS_TEST) {
+                if (RAIN_TEST) {
+                    prepareRain();
+                    phase("rain_warmup"); stage = 12;
+                } else if (CLOUDS_TEST) {
                     phase("cloud_warmup");
                     stage = 10;
                 } else {
@@ -128,6 +138,26 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                     stage = 1;
                 }
                 return;
+            }
+            if (stage == 12 && command("rain_ready")) {
+                cloudOriginalGameTime = world.getGameTime();
+                server.tickRateManager().setFrozen(true);
+                cloudFreezeGameTime = world.getGameTime();
+                skyValidation.put("rain_world_ticks_frozen", true);
+                skyValidation.put("rain_world_game_time", cloudFreezeGameTime);
+                phase("rain_sky"); stage = 13; return;
+            }
+            if (stage == 13 && command("rain_sky_done")) {
+                rainControlPanels(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("white_concrete")).defaultBlockState());
+                phase("rain_white"); stage = 14; return;
+            }
+            if (stage == 14 && command("rain_white_done")) {
+                rainControlPanels(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("black_concrete")).defaultBlockState());
+                phase("rain_black"); stage = 15; return;
+            }
+            if (stage == 15 && command("rain_black_done")) {
+                rainControlPanels(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("gray_concrete")).defaultBlockState());
+                phase("rain_gray"); stage = 7; return;
             }
             if (stage == 10) {
                 player.setNoGravity(true);
@@ -269,7 +299,7 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 return;
             }
             if (stage == 7 && command("finish")) {
-                if (CLOUDS_TEST && world.getGameTime() != cloudFreezeGameTime)
+                if ((CLOUDS_TEST || RAIN_TEST) && world.getGameTime() != cloudFreezeGameTime)
                     throw new IllegalStateException("world gameTime advanced during frozen cloud captures: start="
                             + cloudFreezeGameTime + " now=" + world.getGameTime());
                 var client = com.google.gson.JsonParser.parseString(Files.readString(WORK.resolve("result.json"))).getAsJsonObject();
@@ -306,6 +336,45 @@ public final class SkyBlockVisualFixture implements ModInitializer {
         } else {
             player.setGameMode(GameType.SPECTATOR);
         }
+    }
+
+    private void prepareRain() {
+        var weather = world.getWeatherData();
+        oldClearWeather = weather.getClearWeatherTime(); oldRainTime = weather.getRainTime();
+        oldThunderTime = weather.getThunderTime(); oldRaining = weather.isRaining(); oldThundering = weather.isThundering();
+        oldRainLevel = world.getRainLevel(1); oldThunderLevel = world.getThunderLevel(1); rainPrepared = true;
+        var warm = world.registryAccess().lookupOrThrow(Registries.BIOME)
+                .getOrThrow(net.minecraft.world.level.biome.Biomes.JUNGLE);
+        for (int cx = -1; cx <= 1; cx++) for (int cz = -1; cz <= 1; cz++) {
+            long key = new ChunkPos(cx, cz).pack();
+            if (!world.getForceLoadedChunks().contains(key)) {
+                newlyForced.add(new ForcedChunk(world, key)); world.setChunkForced(cx, cz, true);
+            }
+            var chunk = world.getChunk(cx, cz);
+            for (int section = 0; section < chunk.getSectionsCount(); section++)
+                rainBiomes.add(new BiomeSnapshot(chunk, section, chunk.getSections()[section].getBiomes().copy()));
+            chunk.fillBiomesFromNoise((x,y,z) -> warm); chunk.markUnsaved();
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(
+                    chunk, world.getLightEngine(), null, null));
+        }
+        weather.setClearWeatherTime(0); weather.setRainTime(12_000); weather.setThunderTime(12_000);
+        weather.setRaining(true); weather.setThundering(false);
+        world.setRainLevel(1); world.setThunderLevel(0);
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundGameEventPacket(
+                net.minecraft.network.protocol.game.ClientboundGameEventPacket.START_RAINING, 0));
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundGameEventPacket(
+                net.minecraft.network.protocol.game.ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, 1));
+        var precipitation = world.precipitationAt(player.blockPosition());
+        if (precipitation != net.minecraft.world.level.biome.Biome.Precipitation.RAIN)
+            throw new AssertionError("rain fixture must be warm rain, not " + precipitation);
+        skyValidation.put("rain_biome", "minecraft:jungle");
+        skyValidation.put("rain_precipitation", precipitation.toString());
+        skyValidation.put("rain_four_sky_panels", List.of("day", "night", "current", "end"));
+    }
+
+    private void rainControlPanels(BlockState state) {
+        for (int x : new int[]{6, 8, CURRENT_SKY_X, 12}) for (int y : new int[]{279, 283})
+            world.setBlock(new BlockPos(x, sceneY(y), 13), state, Block.UPDATE_CLIENTS);
     }
 
     private void clearSkyPanels() {
@@ -530,6 +599,19 @@ public final class SkyBlockVisualFixture implements ModInitializer {
             if (changed) for (var entry : originals.entrySet()) world.setBlock(entry.getKey(), entry.getValue(), Block.UPDATE_ALL);
             if (nether != null) for (var entry : netherOriginals.entrySet())
                 nether.setBlock(entry.getKey(), entry.getValue(), Block.UPDATE_ALL);
+            if (rainPrepared) {
+                for (var saved : rainBiomes) {
+                    var chunk = saved.chunk();
+                    int qx = chunk.getPos().x() * 4, qy = (world.getMinSectionY() + saved.section()) * 4, qz = chunk.getPos().z() * 4;
+                    chunk.getSections()[saved.section()].fillBiomesFromNoise(
+                            (x,y,z) -> saved.values().get(x & 3, y & 3, z & 3), qx, qy, qz);
+                    chunk.markUnsaved();
+                }
+                var weather = world.getWeatherData();
+                weather.setClearWeatherTime(oldClearWeather); weather.setRainTime(oldRainTime); weather.setThunderTime(oldThunderTime);
+                weather.setRaining(oldRaining); weather.setThundering(oldThundering);
+                world.setRainLevel(oldRainLevel); world.setThunderLevel(oldThunderLevel);
+            }
             if (cloudOriginalGameTime != Long.MIN_VALUE)
                 ((net.minecraft.world.level.storage.ServerLevelData) world.getLevelData()).setGameTime(cloudOriginalGameTime);
             setTime(oldTime);

@@ -29,6 +29,9 @@ public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
     @Shadow private WeightedList<SpawnData> spawnPotentials;
     @Shadow private Entity displayEntity;
     @Shadow private int spawnCount;
+    @Shadow private int spawnDelay;
+    @Shadow protected abstract boolean isNearPlayer(Level level,BlockPos pos);
+    @Shadow protected abstract void delay(Level level,BlockPos pos);
     @Shadow protected abstract void setNextSpawnData(Level level,BlockPos pos,SpawnData data);
     @Override public void gv2$configure(ServerLevel level,BlockPos pos,Identifier type,long seed){
         if(gv2$vanillaSilverfish||!NexusProfile.isNexus(level.dimension()))return;
@@ -66,7 +69,7 @@ public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
     }
     @Unique private boolean gv2$configured(){return !gv2$vanillaSilverfish&&nextSpawnData!=null&&nextSpawnData.getEntityToSpawn().contains(NexusEntitySpawning.SPAWNER_TYPE);}
     @Unique private boolean gv2$configured(Level level){return NexusProfile.isNexus(level.dimension())&&gv2$configured();}
-    @Inject(method="serverTick",at=@At("HEAD"))
+    @Inject(method="serverTick",at=@At("HEAD"),cancellable=true)
     private void gv2$nexusPool(ServerLevel level,BlockPos pos,CallbackInfo ci){
         if(!NexusProfile.isNexus(level.dimension()))return;
         var profile=NexusWorlds.profile(level);
@@ -82,6 +85,14 @@ public abstract class NexusSpawnerMixin implements NexusSpawnerAccess {
         if(profile!=null&&(!gv2$configured()||blockedSelf)){
             NexusEntitySpawning.configureSpawner(level,(BaseSpawner)(Object)this,profile,Vec3.atCenterOf(pos));
             var block=level.getBlockEntity(pos);if(block!=null)block.setChanged();
+        }
+        if(gv2$configured(level)&&spawnDelay==0&&isNearPlayer(level,pos)){
+            var id=Identifier.tryParse(nextSpawnData.getEntityToSpawn().getStringOr(NexusEntitySpawning.SPAWNER_TYPE,""));
+            if(id!=null&&!NexusBossSpawns.allow(level,id,level.getRandom())){
+                // Consume an ordinary native cycle. Returning a failed factory/add
+                // would leave delay at zero and retry every tick, defeating rarity.
+                gv2$discardPending(level);delay(level,pos);ci.cancel();
+            }
         }
     }
     @WrapOperation(method="serverTick",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/EntityType;loadEntityRecursive(Lnet/minecraft/world/level/storage/ValueInput;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/world/entity/EntityProcessor;)Lnet/minecraft/world/entity/Entity;"))

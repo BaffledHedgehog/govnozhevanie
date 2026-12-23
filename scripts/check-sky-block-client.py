@@ -60,16 +60,17 @@ SKY_PACKET_PIXELS = 116
 SHIELD_TEST = "--shield" in sys.argv
 MAP_TEST = "--map" in sys.argv
 CLOUDS_TEST = "--clouds" in sys.argv
-if sum((SHIELD_TEST, MAP_TEST, CLOUDS_TEST)) > 1:
-    raise ValueError("choose only one of --shield, --map or --clouds")
+RAIN_TEST = "--rain" in sys.argv
+if sum((SHIELD_TEST, MAP_TEST, CLOUDS_TEST, RAIN_TEST)) > 1:
+    raise ValueError("choose only one of --shield, --map, --clouds or --rain")
 ANGULAR_TEST = SHIELD_TEST or MAP_TEST
 if "--cloud-status" in sys.argv and not CLOUDS_TEST:
     raise ValueError("--cloud-status requires --clouds")
 # Keep the tested native cloud/camera gap while moving the whole reversible scene.
 SCENE_Y_OFFSET = int(argument("--scene-y-offset", round(CLOUD_HEIGHT_OVERRIDE) - 292
-                             if CLOUDS_TEST and CLOUD_HEIGHT_OVERRIDE is not None else -100 if CLOUDS_TEST else 0))
-if CLOUDS_TEST and not -280 <= SCENE_Y_OFFSET <= 35:
-    raise ValueError("cloud fixture must remain within the Overworld build height")
+                             if CLOUDS_TEST and CLOUD_HEIGHT_OVERRIDE is not None else -100 if CLOUDS_TEST or RAIN_TEST else 0))
+if (CLOUDS_TEST or RAIN_TEST) and not -280 <= SCENE_Y_OFFSET <= 35:
+    raise ValueError("weather fixture must remain within the Overworld build height")
 ANGLE_COUNT = 24
 W = ROOT / ".tools/ronin-check"
 S = ROOT / ".tools/scanner-beam-check/server"
@@ -129,6 +130,8 @@ client_probe = compile_probe(CLIENT_ID,
      ROOT / "scripts/java/probe/SkyBlockClientState.java",
      ROOT / "scripts/java/probe/SkyCloudProbeState.java",
      ROOT / "scripts/java/probe/SkyCloudRendererProbeMixin.java",
+     ROOT / "scripts/java/probe/SkyRainProbeState.java",
+     ROOT / "scripts/java/probe/SkyRainRendererProbeMixin.java",
      ROOT / "scripts/java/probe/SkyBlockEndReferenceMixin.java",
      ROOT / "scripts/java/probe/OrdinarySkyRenderCaptureMixin.java"],
     client_classpath, "SkyBlockClientProbe", "client", "sky-block-client.mixins.json")
@@ -172,6 +175,8 @@ if MAP_TEST:
 if CLOUDS_TEST:
     client_properties.append("-Dgv2.skyBlockClouds=true")
     client_properties.append("-Dgv2.skyBlockCloudStatus=" + CLOUD_STATUS)
+if RAIN_TEST:
+    client_properties.append("-Dgv2.skyBlockRain=true")
 launch = launch.replace("'-XX:ActiveProcessorCount=2',",
     "'-XX:ActiveProcessorCount=2', " + ", ".join(repr(value) for value in client_properties) + ",", 1)
 launch = launch.replace("args = [", "import sys\nsys.path.insert(0,str(project/'scripts'))\n"
@@ -183,7 +188,7 @@ launch_path = W / "launch_sky_block_visual.py"
 launch_path.write_text(launch, encoding="utf-8")
 
 renderer_key = "nvidium" if NVIDIUM else "sodium" if SODIUM else "vanilla"
-test_key = "shield" if SHIELD_TEST else "map" if MAP_TEST else "clouds" if CLOUDS_TEST else None
+test_key = "shield" if SHIELD_TEST else "map" if MAP_TEST else "clouds" if CLOUDS_TEST else "rain" if RAIN_TEST else None
 if test_key:
     renderer_key += "-" + test_key
     REPORT = ROOT / f"validation/sky-block-client-{renderer_key}.json"
@@ -226,6 +231,13 @@ if not CLOUDS_TEST:
 angle_capture_files = ([f"night-angle-{i:02d}-{edge}.png" for i in range(ANGLE_COUNT)
                         for edge in ("before", "after")] if ANGULAR_TEST else [])
 all_capture_files = capture_names + angle_capture_files
+if RAIN_TEST:
+    capture_names = [f"rain_{material}-{sample}-{weather}.png"
+                     for material in ("sky", "white", "black", "gray") for sample in range(4) for weather in ("dry", "wet")]
+    all_capture_files = capture_names
+    # All 32 captures feed the measurements; retain the first matched pair for
+    # each material as compact visual evidence without duplicating animation frames.
+    PRESERVED_FRAMES = {name for name in capture_names if "-0-" in name}
 for name in all_capture_files:
     (client_game / "screenshots" / name).unlink(missing_ok=True)
 
@@ -277,6 +289,7 @@ try:
             *(["-Dgv2.skyBlockShield=true"] if SHIELD_TEST else []),
             *(["-Dgv2.skyBlockMap=true"] if MAP_TEST else []),
             *(["-Dgv2.skyBlockClouds=true"] if CLOUDS_TEST else []),
+            *(["-Dgv2.skyBlockRain=true"] if RAIN_TEST else []),
             "-Dfabric.addMods=" + str(fixture),
             "-Dfabric.debug.disableModIds=" + ",".join(disabled),
             "-jar", "fabric-server-launch.jar", "--port", str(PORT), "nogui"],
@@ -449,6 +462,127 @@ try:
 
     def scene_point(x, y, z):
         return (x, y + SCENE_Y_OFFSET, z)
+
+    if RAIN_TEST:
+        # Vanilla rain.png is blue (approximately RGB 70/103/193), rather than
+        # grayscale. Use the measured white/black foreground as the color truth;
+        # the independent gray backing validates that native opacity/color model.
+        rain_color_note = ("Vanilla rain is blue, not grayscale. Native rain color and opacity are measured "
+                           "from matched white/black controls and independently validated against gray concrete; "
+                           "sky rain must preserve that measured full RGB foreground.")
+        with zipfile.ZipFile(Path.home() / ".gradle/caches/fabric-loom/26.3/minecraft-merged.jar") as native:
+            rain_texture_bytes = native.read("assets/minecraft/textures/environment/rain.png")
+        rain_texture = Image.open(io.BytesIO(rain_texture_bytes)).convert("RGBA")
+        rain_texels = [pixel for pixel in rain_texture.getdata() if pixel[3] >= 32]
+        rain_texture_reference = {"asset": "assets/minecraft/textures/environment/rain.png",
+            "sha256": hashlib.sha256(rain_texture_bytes).hexdigest(), "visible_texel_alpha_cutoff": 32,
+            "alpha_weighted_mean_rgb": [round(sum(pixel[c] * pixel[3] for pixel in rain_texels) /
+                sum(pixel[3] for pixel in rain_texels), 3) for c in range(3)]}
+        panels = {"day": 6.5, "night": 8.5, "current": 10.5, "end": 12.5}
+        weather_frames = client.get("native_rain_renderer_captures", {})
+        clocks = (706515, 706518, 706522, 706528)
+        native_arguments_valid = len(weather_frames) == 32
+        for material in ("sky", "white", "black", "gray"):
+            for sample in range(4):
+                for weather in ("dry", "wet"):
+                    state = weather_frames.get(f"rain_{material}-{sample}-{weather}.png", {})
+                    native_arguments_valid &= (state.get("rain_columns", 0) > 0 and state.get("snow_columns", -1) == 0
+                        and state.get("intensity", 0) >= .99 and state.get("animation_clock") == clocks[sample]
+                        and state.get("partial_tick") == 0 and state.get("geometry_visible") == (weather == "wet"))
+        game_times = {state.get("actual_game_time") for state in weather_frames.values()}
+        native_arguments_valid &= len(game_times) == 1
+        pose_values = list(camera_metadata.values())
+        same_camera = all(all(abs(value[key] - pose_values[0][key]) < .0001
+                             for key in ("x", "y", "z", "yaw", "pitch", "fov")) for value in pose_values)
+        samples = {}
+        for panel, x in panels.items():
+            for sample in range(4):
+                samples[panel, sample] = {
+                    (material, weather): list(world_crop(f"rain_{material}-{sample}-{weather}.png",
+                        scene_point(x, 283.5, 13.0), 30, 32).getdata())
+                    for material in ("sky", "white", "black", "gray") for weather in ("dry", "wet")}
+
+        def decode(value, space):
+            value /= 255
+            return value if space == "raw_rgb" else value / 12.92 if value <= .04045 else ((value + .055) / 1.055) ** 2.4
+
+        def encode(value, space):
+            value = max(0, min(1, value))
+            return value * 255 if space == "raw_rgb" else (12.92 * value if value <= .0031308 else 1.055 * value ** (1 / 2.4) - .055) * 255
+
+        def calibrated_pixels(data, space):
+            for index in range(len(data["white", "dry"])):
+                raw = {key: pixels[index] for key, pixels in data.items()}
+                if min(raw["white", "dry"][c] - raw["black", "dry"][c] for c in range(3)) < 70:
+                    continue
+                values = {key: [decode(v, space) for v in color] for key, color in raw.items()}
+                transmissions = [(values["white", "wet"][c] - values["black", "wet"][c]) /
+                    (values["white", "dry"][c] - values["black", "dry"][c]) for c in range(3)]
+                transmission = sorted(transmissions)[1]
+                opacity = 1 - transmission
+                if not .08 <= opacity <= .95 or max(transmissions) - min(transmissions) > .05:
+                    continue
+                foreground = [values["black", "wet"][c] - transmission * values["black", "dry"][c] for c in range(3)]
+                predicted = {material: [encode(transmission * values[material, "dry"][c] + foreground[c], space)
+                              for c in range(3)] for material in ("gray", "sky")}
+                native_color = [encode(v / opacity, space) for v in foreground]
+                yield raw, predicted, native_color
+
+        # Select the actual framebuffer blend space using an independent native gray
+        # material. Neither sky pixels nor the red-rain result influence this choice.
+        gray_models = {}
+        for space in ("raw_rgb", "linear_srgb"):
+            errors = [abs(raw["gray", "wet"][c] - predicted["gray"][c])
+                      for data in samples.values() for raw, predicted, _ in calibrated_pixels(data, space) for c in range(3)]
+            gray_models[space] = sum(errors) / len(errors) if errors else 1e9
+        blend_space = min(gray_models, key=gray_models.get)
+        panel_results = {}
+        def percentile(values, fraction):
+            return sorted(values)[min(len(values) - 1, int((len(values) - 1) * fraction))] if values else 1e9
+        for panel in panels:
+            errors, red_excesses, native_spreads = [], [], []
+            red_pixels = count = 0
+            for sample in range(4):
+                for raw, predicted, native_color in calibrated_pixels(samples[panel, sample], blend_space):
+                    residual = [raw["sky", "wet"][c] - predicted["sky"][c] for c in range(3)]
+                    errors.extend(abs(v) for v in residual)
+                    red_excess = residual[0] - max(residual[1:])
+                    red_excesses.append(red_excess)
+                    red_pixels += residual[0] > 10 and red_excess > 8
+                    native_spreads.append(max(native_color) - min(native_color))
+                    count += 1
+            mae = sum(errors) / len(errors) if errors else 1e9
+            spread = sum(native_spreads) / len(native_spreads) if native_spreads else 1e9
+            red_fraction = red_pixels / count if count else 1
+            red_p95 = percentile(red_excesses, .95)
+            panel_results[panel] = {"strong_native_rain_pixels": count,
+                "rain_foreground_mean_rgb_error": round(mae, 3), "native_rain_mean_channel_spread": round(spread, 3),
+                "red_excess_p95": round(red_p95, 3), "red_pixel_fraction": round(red_fraction, 5),
+                "passed": count >= 80 and mae < 3 and red_p95 < 6 and red_fraction <= .01}
+        animation_changes = []
+        for sample in range(1, 4):
+            animation_changes.append(sum(max(abs(a[c] - b[c]) for c in range(3)) >= 3
+                for panel in panels for a, b in zip(samples[panel, 0]["white", "wet"], samples[panel, sample]["white", "wet"])))
+        checks = {"native_rain_only_no_snow": bool(native_arguments_valid), "identical_camera_all_captures": same_camera,
+            "independent_gray_opacity_reference_matches": gray_models[blend_space] < 1.5,
+            "four_distinct_native_rain_animation_frames": all(count >= 20 for count in animation_changes),
+            "all_four_sky_types_preserve_native_rain": all(value["passed"] for value in panel_results.values())}
+        passed = all(checks.values())
+        report = {"passed": passed, "variant": renderer_key, "tested_server_jar": str(SOURCE_JAR),
+            "tested_artifact_sha256": TESTED_ARTIFACT_HASH, "tested_compat_jar": str(COMPAT_JAR) if COMPAT_JAR else None,
+            "tested_compat_sha256": TESTED_COMPAT_HASH, "tested_compat_version": compat_metadata.get("version"),
+            "cloned_client_mods": private_mod_copies and [{"name": source.name, "sha256": hashlib.sha256(source.read_bytes()).hexdigest()} for source, _ in private_mod_copies],
+            "scene_y_offset": SCENE_Y_OFFSET, "server_fixture": server_result,
+            "rain_blend_space": blend_space, "independent_gray_reference_mean_rgb_error": {key: round(value, 3) for key, value in gray_models.items()},
+            "native_rain_color_note": rain_color_note, "native_rain_texture_reference": rain_texture_reference,
+            "native_rain_animation_changed_pixels": animation_changes, "sky_panels": panel_results,
+            "capture_counts": {"measured": len(capture_names), "preserved": len(images)},
+            "framebuffer_captures": images, "checks": checks}
+        REPORT.parent.mkdir(parents=True, exist_ok=True)
+        REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({"passed": passed, "report": str(REPORT), "checks": checks, "sky_panels": panel_results}, indent=2))
+        test_succeeded = passed
+        raise SystemExit(0 if passed else 2)
 
     # Verify the rendered End panel against the native source image and
     # SkyRenderer's six rotated quads, independently from the post shader.

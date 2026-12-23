@@ -1,0 +1,993 @@
+{
+  "passed": false,
+  "variant": "nvidium-rain-compat-0-1-0-extra-baseline-rain",
+  "tested_server_jar": "D:\\servers_mew\\govnozhevanie\\build\\libs\\govnoshevanie2-0.1.0.jar",
+  "tested_artifact_sha256": "56a2a86e2a5ea4364d224b4c98a941c2953e2e70902ef1d1d9ddbb88f354a7d8",
+  "tested_compat_jar": "C:\\Users\\yarik_temp\\AppData\\Roaming\\FreesmLauncher\\instances\\26.3\\minecraft\\mods\\govnoshevanie2-voxy-compat-0.1.0.jar",
+  "tested_compat_sha256": "fc2472f68cad82b3ae38332e65aedbfaee7c31b2789c8491fa21dd1ddbd74cc4",
+  "tested_compat_version": "0.1.0",
+  "cloned_client_mods": [
+    {
+      "name": "govnoshevanie2-voxy-compat-0.1.0.jar",
+      "sha256": "fc2472f68cad82b3ae38332e65aedbfaee7c31b2789c8491fa21dd1ddbd74cc4"
+    },
+    {
+      "name": "sodium-extra-fabric-0.9.4+mc26.3.jar",
+      "sha256": "fb0a24fa4d46f3669b827e73b7f33be8b48821fdca3dea3d283022330bf6a874"
+    },
+    {
+      "name": "voxy-0.2.20-beta.jar",
+      "sha256": "c1a18126cb4c0d9e48e6b8a5b0ce17b0053e34473356ab94e8a971b0686bb290"
+    }
+  ],
+  "scene_y_offset": -100,
+  "server_fixture": {
+    "paired_fields": "sky/fog/sunrise RGB, sun/moon/star angles, star brightness, fog distance, moon phase",
+    "native_clock_pair_packet_verified": true,
+    "packet_did_not_mutate_clock": true,
+    "shield_angle_test": false,
+    "passed": true,
+    "client": {
+      "passed": true,
+      "captures": [
+        "rain_sky-0-dry.png",
+        "rain_sky-0-wet.png",
+        "rain_sky-1-dry.png",
+        "rain_sky-1-wet.png",
+        "rain_sky-2-dry.png",
+        "rain_sky-2-wet.png",
+        "rain_sky-3-dry.png",
+        "rain_sky-3-wet.png",
+        "rain_white-0-dry.png",
+        "rain_white-0-wet.png",
+        "rain_white-1-dry.png",
+        "rain_white-1-wet.png",
+        "rain_white-2-dry.png",
+        "rain_white-2-wet.png",
+        "rain_white-3-dry.png",
+        "rain_white-3-wet.png",
+        "rain_black-0-dry.png",
+        "rain_black-0-wet.png",
+        "rain_black-1-dry.png",
+        "rain_black-1-wet.png",
+        "rain_black-2-dry.png",
+        "rain_black-2-wet.png",
+        "rain_black-3-dry.png",
+        "rain_black-3-wet.png",
+        "rain_gray-0-dry.png",
+        "rain_gray-0-wet.png",
+        "rain_gray-1-dry.png",
+        "rain_gray-1-wet.png",
+        "rain_gray-2-dry.png",
+        "rain_gray-2-wet.png",
+        "rain_gray-3-dry.png",
+        "rain_gray-3-wet.png"
+      ],
+      "camera_metadata": {
+        "rain_sky-0-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_sky-0-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_sky-1-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_sky-1-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_sky-2-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_sky-2-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_sky-3-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_sky-3-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_white-0-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_white-0-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_white-1-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_white-1-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_white-2-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_white-2-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_white-3-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_white-3-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_black-0-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_black-0-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_black-1-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_black-1-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_black-2-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_black-2-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_black-3-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_black-3-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_gray-0-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_gray-0-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_gray-1-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_gray-1-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_gray-2-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_gray-2-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_gray-3-dry.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        },
+        "rain_gray-3-wet.png": {
+          "yaw": 0.0,
+          "fov": 76.99999,
+          "z": 8.5,
+          "y": 181.61999988555908,
+          "x": 8.5,
+          "pitch": 0.0
+        }
+      },
+      "native_rain_renderer_captures": {
+        "rain_sky-0-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706515,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_gray-2-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706522,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_gray-1-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706518,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_gray-0-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706515,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_gray-3-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706528,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_gray-2-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706522,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_gray-1-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706518,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_gray-0-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706515,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_black-3-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706528,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_black-2-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706522,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_black-1-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706518,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_black-0-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706515,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_black-3-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706528,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_black-2-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706522,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_black-1-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706518,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_black-0-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706515,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_white-3-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706528,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_white-2-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706522,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_white-1-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706518,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_white-0-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706515,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_white-3-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706528,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_white-2-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706522,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_white-1-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706518,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_white-0-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706515,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_sky-3-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706528,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_sky-2-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706522,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_sky-1-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706518,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_sky-0-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706515,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_gray-3-dry.png": {
+          "partial_tick": 0,
+          "animation_clock": 706528,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": false,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_sky-3-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706528,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_sky-2-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706522,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        },
+        "rain_sky-1-wet.png": {
+          "partial_tick": 0,
+          "animation_clock": 706518,
+          "snow_columns": 0,
+          "rain_columns": 441,
+          "geometry_visible": true,
+          "actual_game_time": 830251,
+          "intensity": 1.0
+        }
+      },
+      "frozen_private_glyph_refresh_ticks": 1017,
+      "rendered_glyph_clock_by_capture": {
+        "rain_sky-0-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_sky-0-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_sky-1-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_sky-1-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_sky-2-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_sky-2-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_sky-3-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_sky-3-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_white-0-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_white-0-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_white-1-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_white-1-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_white-2-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_white-2-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_white-3-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_white-3-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_black-0-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_black-0-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_black-1-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_black-1-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_black-2-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_black-2-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_black-3-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_black-3-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_gray-0-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_gray-0-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_gray-1-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_gray-1-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_gray-2-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_gray-2-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_gray-3-dry.png": {
+          "rendered": 16384,
+          "expected": 16384
+        },
+        "rain_gray-3-wet.png": {
+          "rendered": 16384,
+          "expected": 16384
+        }
+      }
+    },
+    "forced_chunks_restored": true,
+    "world_and_player_restored": true,
+    "native_packet_values": {
+      "clock": 1542000,
+      "opposite_clock": 1554000,
+      "packet_current": [
+        123,
+        164,
+        255,
+        192,
+        216,
+        255,
+        255,
+        229,
+        51,
+        0,
+        0,
+        0,
+        128,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        13,
+        22,
+        178,
+        51,
+        51,
+        0,
+        128,
+        0,
+        0,
+        0,
+        128,
+        0,
+        128,
+        2,
+        0,
+        0,
+        255,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        179,
+        255,
+        255,
+        255,
+        204,
+        12,
+        5,
+        8,
+        0,
+        25,
+        25,
+        38,
+        204,
+        12,
+        5,
+        8,
+        0,
+        0,
+        0,
+        0,
+        136,
+        0,
+        0,
+        11,
+        90,
+        0,
+        0,
+        0,
+        136,
+        0,
+        0,
+        0,
+        12,
+        170,
+        226,
+        194
+      ],
+      "packet_opposite": [
+        0,
+        0,
+        0,
+        11,
+        13,
+        22,
+        178,
+        51,
+        51,
+        0,
+        128,
+        0,
+        0,
+        0,
+        128,
+        0,
+        128,
+        2,
+        0,
+        0
+      ],
+      "native_current_at_plus_12000": [
+        0,
+        0,
+        0,
+        11,
+        13,
+        22,
+        178,
+        51,
+        51,
+        0,
+        128,
+        0,
+        0,
+        0,
+        128,
+        0,
+        128,
+        2,
+        0,
+        0
+      ],
+      "current_sky_rgb": [
+        123,
+        164,
+        255
+      ],
+      "opposite_sky_rgb": [
+        0,
+        0,
+        0
+      ],
+      "current_star_angle_u16": 0,
+      "opposite_star_angle_u16": 32768,
+      "current_star_brightness": 0,
+      "opposite_star_brightness": 128,
+      "current_moon_phase": 0,
+      "opposite_moon_phase": 0,
+      "client_server_view_distance": 3,
+      "packet_clock_unchanged": true,
+      "rain_biome": "minecraft:jungle",
+      "rain_precipitation": "RAIN",
+      "rain_four_sky_panels": [
+        "day",
+        "night",
+        "current",
+        "end"
+      ],
+      "rain_world_ticks_frozen": true,
+      "rain_world_game_time": 830251
+    },
+    "map_angle_test": false
+  },
+  "rain_blend_space": "raw_rgb",
+  "independent_gray_reference_mean_rgb_error": {
+    "raw_rgb": 0.333,
+    "linear_srgb": 1000000000.0
+  },
+  "native_rain_animation_changed_pixels": [
+    2636,
+    2832,
+    2588
+  ],
+  "sky_panels": {
+    "day": {
+      "strong_native_rain_pixels": 1534,
+      "rain_foreground_mean_rgb_error": 66.08,
+      "native_rain_mean_channel_spread": 120.351,
+      "red_excess_p95": 198.462,
+      "red_pixel_fraction": 0.97784,
+      "passed": false
+    },
+    "night": {
+      "strong_native_rain_pixels": 948,
+      "rain_foreground_mean_rgb_error": 48.307,
+      "native_rain_mean_channel_spread": 119.818,
+      "red_excess_p95": 201.127,
+      "red_pixel_fraction": 1.0,
+      "passed": false
+    },
+    "current": {
+      "strong_native_rain_pixels": 1883,
+      "rain_foreground_mean_rgb_error": 57.143,
+      "native_rain_mean_channel_spread": 120.204,
+      "red_excess_p95": 197.475,
+      "red_pixel_fraction": 0.97398,
+      "passed": false
+    },
+    "end": {
+      "strong_native_rain_pixels": 1483,
+      "rain_foreground_mean_rgb_error": 49.039,
+      "native_rain_mean_channel_spread": 120.423,
+      "red_excess_p95": 186.678,
+      "red_pixel_fraction": 1.0,
+      "passed": false
+    }
+  },
+  "framebuffer_captures": {
+    "rain_sky-0-dry.png": "sky-block-nvidium-rain-compat-0-1-0-extra-baseline-rain-rain_sky-0-dry.png",
+    "rain_sky-0-wet.png": "sky-block-nvidium-rain-compat-0-1-0-extra-baseline-rain-rain_sky-0-wet.png",
+    "rain_white-0-dry.png": "sky-block-nvidium-rain-compat-0-1-0-extra-baseline-rain-rain_white-0-dry.png",
+    "rain_white-0-wet.png": "sky-block-nvidium-rain-compat-0-1-0-extra-baseline-rain-rain_white-0-wet.png",
+    "rain_black-0-dry.png": "sky-block-nvidium-rain-compat-0-1-0-extra-baseline-rain-rain_black-0-dry.png",
+    "rain_black-0-wet.png": "sky-block-nvidium-rain-compat-0-1-0-extra-baseline-rain-rain_black-0-wet.png",
+    "rain_gray-0-dry.png": "sky-block-nvidium-rain-compat-0-1-0-extra-baseline-rain-rain_gray-0-dry.png",
+    "rain_gray-0-wet.png": "sky-block-nvidium-rain-compat-0-1-0-extra-baseline-rain-rain_gray-0-wet.png"
+  },
+  "checks": {
+    "native_rain_only_no_snow": true,
+    "identical_camera_all_captures": true,
+    "independent_gray_opacity_reference_matches": true,
+    "four_distinct_native_rain_animation_frames": true,
+    "all_four_sky_types_preserve_native_rain": false
+  },
+  "native_rain_color_note": "Vanilla rain is blue, not grayscale. Native rain color and opacity are measured from matched white/black controls and independently validated against gray concrete; sky rain must preserve that measured full RGB foreground.",
+  "native_rain_texture_reference": {
+    "asset": "assets/minecraft/textures/environment/rain.png",
+    "sha256": "9e41305a96bf5ca6c092abd490ec697488189a7bca7c9d9eda00c49ddc1da2c7",
+    "visible_texel_alpha_cutoff": 32,
+    "alpha_weighted_mean_rgb": [
+      70.21,
+      102.856,
+      193.096
+    ]
+  },
+  "verdict_reevaluation": {
+    "method": "existing captured pixel metrics; no rerender",
+    "previous_passed": false,
+    "removed_invalid_assumption": "native rain foreground channel spread < 8; native rain.png is blue",
+    "unchanged_criteria": "strong native rain pixels >= 80; full RGB mean error < 3; red excess p95 < 6; red pixel fraction <= 0.01; all native/control/animation checks"
+  },
+  "capture_counts": {
+    "measured": 32,
+    "preserved": 8
+  }
+}

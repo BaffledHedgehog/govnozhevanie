@@ -1,0 +1,22 @@
+{
+  "error": "",
+  "checks": [
+    "exactly one roll per selected boss attempt, 10000/100000 admissions: entity.minecraft.warden",
+    "seeded native RNG admits approximately 10%, got 10068: entity.minecraft.warden",
+    "ordinary dimensions do not consume boss rarity rolls: entity.minecraft.warden",
+    "exactly one roll per selected boss attempt, 10000/100000 admissions: entity.minecraft.ender_dragon",
+    "seeded native RNG admits approximately 10%, got 10068: entity.minecraft.ender_dragon",
+    "ordinary dimensions do not consume boss rarity rolls: entity.minecraft.ender_dragon",
+    "exactly one roll per selected boss attempt, 10000/100000 admissions: entity.minecraft.wither",
+    "seeded native RNG admits approximately 10%, got 10068: entity.minecraft.wither",
+    "ordinary dimensions do not consume boss rarity rolls: entity.minecraft.wither",
+    "all 158 nonboss native types bypass probability without consuming RNG",
+    "boss alias receives the same single gate: gv2:phantom_dragon",
+    "phantom-dragon variant shares the dragon rarity rule",
+    "registered boss aliases were exercised",
+    "level-aware entry point preserves native non-Nexus spawns"
+  ],
+  "status": "PASS",
+  "tested_mod_sha256": "c3d8a927fb2cbeb3a7a43a31af86b6350b48baa7692ad561b79f3eff8c6b342c",
+  "world_and_ledger_saved": true
+}
