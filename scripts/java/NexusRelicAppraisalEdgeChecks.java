@@ -29,11 +29,53 @@ public final class NexusRelicAppraisalEdgeChecks {
             healingAndDamage(level,actor,enemy,checks);
             equipmentHealing(actor,checks);
             attributePrices(level,actor,enemy,checks);
+            oxygenPrices(server,checks);
             compoundAttributePrices(level,actor,enemy,checks);
             levitation(level,enemy,checks);
             resistance(level,actor,checks);
             undeadHealing(level,actor,enemy,checks);
         }finally{actor.removeAllEffects();enemy.removeAllEffects();actor.discard();enemy.discard();}
+    }
+    private static void oxygenPrices(MinecraftServer server,List<String> checks){
+        var oxygen=Identifier.withDefaultNamespace("oxygen_bonus");
+        double expected=Math.log(43)/Math.log(5);
+        var stack=Content.ADVANCED_ARMOR.get(EquipmentSlot.LEGS).getDefaultInstance();
+        var original=stack.copy();
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS,stack.get(DataComponents.ATTRIBUTE_MODIFIERS).withModifierAdded(
+                Attributes.OXYGEN_BONUS,new AttributeModifier(Govnoshevanie2.id("artifact/oxygen_regression"),42,AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.LEGS));
+        require(close(NexusItemComponentGenerator.practicalQuality(stack),expected),"reported advanced leggings oxygen42 must not create a linear42 quality floor");
+        double itemQuality=NexusArtifacts.appraisedQuality(stack,server);
+        require(itemQuality>0&&itemQuality<4,"reported oxygen42 leggings remain useful without quality43: "+itemQuality);
+        require(original.getMaxDamage()==stack.getMaxDamage()&&stack.get(DataComponents.ATTRIBUTE_MODIFIERS).modifiers().size()==original.get(DataComponents.ATTRIBUTE_MODIFIERS).modifiers().size()+1,
+                "oxygen reappraisal preserves native advanced armor and its generated attribute");
+        var split=NexusJson.array(
+                NexusJson.object("id","test:first","attribute",oxygen.toString(),"operation","add_value","amount",21),
+                NexusJson.object("id","test:second","attribute",oxygen.toString(),"operation","add_value","amount",21));
+        require(close(NexusEnchantmentUtility.attributeScore(split),expected),"oxygen enchantment modifiers compose before diminishing appraisal");
+        require(close(NexusAbilityMetrics.practicalAttribute(oxygen,0,42),expected),"oxygen component/enchantment/temporary practical paths share the same scale");
+        double temporary=quality(Items.STICK.getDefaultInstance(),effect(Kind.ATTR_ADD,"oxygen_bonus",42,Target.SELF,Filter.LIVING));
+        require(temporary>0&&temporary<4,"temporary oxygen42 cannot recreate the linear42 quality floor: "+temporary);
+        require(close(NexusAbilityMetrics.practicalAttribute(oxygen,42,214),1),"a further fivefold dive-time multiplier contributes one quality point");
+        double previous=0;
+        for(double value:new double[]{1,3,42,1024,1e6,1e12,Double.MAX_VALUE}){
+            double score=NexusAbilityMetrics.practicalAttribute(oxygen,0,value);
+            require(Double.isFinite(score)&&score>previous,"oxygen utility remains strictly increasing without a quality cap: "+value);previous=score;
+        }
+        var actor=new OxygenProbe(server.overworld());
+        try{
+            for(double value:new double[]{0,3,42}){
+                actor.getAttribute(Attributes.OXYGEN_BONUS).setBaseValue(value);actor.getRandom().setSeed(42003);
+                int used=0,trials=43000;
+                for(int trial=0;trial<trials;trial++)used+=300-actor.drain(300);
+                double ratio=used*(1+value)/trials;
+                require(Math.abs(ratio-1)<.1,"actual native oxygen"+value+" air-loss probability must remain1/(1+bonus): "+ratio);
+            }
+        }finally{actor.discard();}
+        checks.add("Oxygen overvaluation regression: advanced leggings+42, composed native enchantment modifiers and temporary bonuses use diminishing unbounded quality (~2.337, not42); actual native air loss at0/3/42 verified without changing item stats");
+    }
+    private static final class OxygenProbe extends net.minecraft.world.entity.animal.cow.Cow {
+        OxygenProbe(ServerLevel level){super(EntityTypes.COW,level);}
+        int drain(int air){return decreaseAirSupply(air);}
     }
     private static void compoundAttributePrices(ServerLevel level,LivingEntity actor,LivingEntity enemy,List<String> checks){
         var item=Items.STICK.getDefaultInstance();

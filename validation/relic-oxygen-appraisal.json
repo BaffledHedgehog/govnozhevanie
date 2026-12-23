@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "496ab6494655dcd274074f76a4c13bdf12bb9bf9de11eb4fe6005c1736278332",
+  "full_offline_build": "PASS",
+  "native_report": "content-edge-relic-lore.json",
+  "native_checks": 189,
+  "world_and_ledger_saved": true,
+  "regression": {
+    "carrier": "advanced_leggings",
+    "oxygen_bonus": 42,
+    "previous_practical_floor": 42,
+    "corrected_practical_floor": 2.336965027750064,
+    "native_air_loss_probability": "1 / (1 + oxygen_bonus)",
+    "paths": [
+      "generated item attribute",
+      "composed native enchantment attributes",
+      "temporary ability attribute"
+    ],
+    "native_air_trials_per_value": 43000,
+    "tested_native_oxygen_values": [
+      0,
+      3,
+      42
+    ],
+    "unbounded_monotonic_quality": true
+  },
+  "scope": "Appraisal only; generation budget units, native air consumption and saved item bonuses are preserved."
+}

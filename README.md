@@ -1155,6 +1155,10 @@ immunity have explicit practical floors. Permanent and temporary attributes use
 native flat/base/total modifier composition; each additional melee HP contributes
 at least one quality point at full uptime. Compound attribute actions use the
 same runtime formulas, with repeated fixed-ID modifiers counted once.
+Oxygen bonuses use diminishing, unbounded utility: every fivefold increase in
+expected underwater breathing time contributes one quality point. The native
+air-loss probability remains `1 / (1 + oxygen_bonus)`. This avoids treating
+extended diving time as an equal amount of combat damage or protected HP.
 Saved zero numerical parts are omitted from compound descriptions; a wholly
 inactive effect is identified honestly. Zero-based native potion amplifiers are
 still shown as level I. Small positive values keep significant digits rather

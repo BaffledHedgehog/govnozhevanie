@@ -43,6 +43,11 @@ final class NexusAbilityMetrics {
             case "attack_speed"->delta/.4;case "attack_knockback"->delta/.5;
             case "movement_speed","flying_speed"->delta/.02;
             case "jump_strength","artifact_bow_power"->delta/.1;
+            // Native air use has probability 1/(1+oxygen_bonus). Longer dives
+            // are utility, not linear protected HP or attack damage; retain
+            // an unbounded rating with diminishing value for additional time.
+            case "oxygen_bonus"->NexusArtifactQuality.qualityFromUtility(Math.max(0,after))
+                    -NexusArtifactQuality.qualityFromUtility(Math.max(0,base));
             case "knockback_resistance","explosion_knockback_resistance"->(Math.clamp(after,0,1)-Math.clamp(base,0,1))*2;
             case "water_movement_efficiency","movement_efficiency","sweeping_damage_ratio","submerged_mining_speed","sneaking_speed"->(Math.clamp(after,0,1)-Math.clamp(base,0,1))/.2;
             case "fall_damage_multiplier","burning_time"->(Math.max(0,base)-Math.max(0,after))*2;
