@@ -63,7 +63,7 @@ public final class WirelessRedstoneBlock extends TexturedBlock {
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                         Player player, BlockHitResult hit) {
-        return level instanceof ServerLevel server && !receiver
+        return level instanceof ServerLevel server && !receiver && player.getMainHandItem().isEmpty()
                 ? WirelessRedstone.use(server, pos, false, player, ItemStack.EMPTY) : InteractionResult.PASS;
     }
 }

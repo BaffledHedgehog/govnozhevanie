@@ -79,9 +79,6 @@ public final class CopperNetworks {
         Direction face = towardSource.getOpposite();
         BlockPos receiver = pos.relative(face);
         BlockState receiverState = network.stateAt(receiver);
-        // Redstone wire reads neighboring conductors as full signal sources even though
-        // its thin outline does not overlap the conductor's face-contact mask.
-        if (receiverState != null && receiverState.is(Blocks.REDSTONE_WIRE)) return power;
         // Copper output terminates at an actual redstone input. Feeding arbitrary
         // full cubes lets vanilla strong-power forwarding relay it through lodestone,
         // stone, or a moving piston head into a piston (including quasi-connectivity).
@@ -96,8 +93,17 @@ public final class CopperNetworks {
         return component == null || component.dirty ? 0 : powerAt(component, pos.asLong());
     }
     static int comparatorOutput(ServerLevel level, BlockPos pos) {
-        if (!CopperContacts.isMechanicalConductor(level.getBlockState(pos))) return 0;
+        if (!CopperContacts.isConductor(level.getBlockState(pos))) return 0;
         return comparatorOutput(voltage(level, pos));
+    }
+    /** Native comparator context; -1 preserves ordinary behavior outside a heart circuit. */
+    public static int comparatorVoltage(ServerLevel level, BlockPos pos) {
+        var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null || !CopperContacts.isConductor(chunk.getBlockState(pos))) return -1;
+        var network = WORLDS.get(level);
+        var component = network == null ? null : network.members.get(pos.asLong());
+        if (component == null || component.hearts == 0) return -1;
+        return component.dirty ? 0 : comparatorOutput(powerAt(component, pos.asLong()));
     }
     static int comparatorOutput(int voltage) {
         return (int)Math.max(0, Math.min(15, Math.max(0L, (long)voltage) * 15L / 1000L));
@@ -301,6 +307,8 @@ public final class CopperNetworks {
             var port = data.terminals.get(other);
             boolean container = port != null ? (port.flags() & CONTAINER) != 0
                     : second.hasBlockEntity() && !second.is(Content.LIVING_DRILL) && !second.is(Blocks.MOVING_PISTON);
+            // Thin native inputs (including dust) expose a full receiving port, but
+            // the conductor still needs an actual contact face toward that port.
             boolean fullReceiver = container || !CopperContacts.isConductor(second);
             return CopperContacts.faceContact(first, direction, false, second, direction.getOpposite(), fullReceiver);
         }
@@ -402,12 +410,15 @@ public final class CopperNetworks {
             for (var component : touching) {
                 BlockState portState = stateAt(pos);
                 boolean analogComparator = portState != null && portState.is(Blocks.COMPARATOR);
-                boolean redstoneWire = portState != null && portState.is(Blocks.REDSTONE_WIRE);
-                boolean attached = component.nodes.contains(pos.asLong());
+                // Analog sampling does not transfer energy or require touching shapes.
+                // A horizontal chain can be read despite floating above the comparator.
+                boolean sampledNode = analogComparator && component.nodes.contains(
+                        pos.relative(portState.getValue(BlockStateProperties.HORIZONTAL_FACING)).asLong());
+                boolean attached = sampledNode || component.nodes.contains(pos.asLong());
                 for (var direction : Direction.values()) {
                     long wire = pos.relative(direction).asLong();
-                    if (component.nodes.contains(wire) && (redstoneWire
-                            || contact(wire, pos.asLong(), direction.getOpposite()))) attached = true;
+                    if (component.nodes.contains(wire)
+                            && contact(wire, pos.asLong(), direction.getOpposite())) attached = true;
                 }
                 int attachedFlags = attached ? flags : -1;
                 int previous = component.endpoints.containsKey(pos.asLong()) ? component.endpoints.get(pos.asLong()) : -1;
@@ -420,6 +431,10 @@ public final class CopperNetworks {
                 boolean storagePriorityChanged = previousState != null && previousState.state() != null
                         && portState != null && previousState.state().is(net.minecraft.tags.BlockTags.COPPER_CHESTS)
                         != portState.is(net.minecraft.tags.BlockTags.COPPER_CHESTS);
+                // A newly attached receiver may have been placed while its cell was
+                // still air and therefore observed no circuit output. Publish the
+                // attachment even when the circuit's voltage has not changed.
+                if (previous != attachedFlags || geometryChanged) notifications.add(pos.asLong());
                 if (previous == attachedFlags && !geometryChanged && !storagePriorityChanged) continue;
                 if ((previous & ROD) != 0 && previous >= 0 && (previous & POWERED) != 0) component.rods--;
                 if ((attachedFlags & ROD) != 0 && attachedFlags >= 0 && (attachedFlags & POWERED) != 0) component.rods++;
@@ -756,7 +771,8 @@ public final class CopperNetworks {
             if (comparator == null || !comparator.is(Blocks.COMPARATOR)) return 0;
             Direction input = comparator.getValue(BlockStateProperties.HORIZONTAL_FACING);
             BlockPos source = pos.relative(input);
-            return CopperContacts.isMechanicalConductor(stateAt(source))
+            BlockState sourceState = stateAt(source);
+            return sourceState != null && CopperContacts.isConductor(sourceState)
                     ? CopperNetworks.comparatorOutput(level, source) : 0;
         }
         boolean shock(Component component, int energy, long now) {
@@ -854,10 +870,12 @@ public final class CopperNetworks {
                             var neighborState=stateAt(neighbor);
                             boolean redstoneWire = neighborState != null && neighborState.is(Blocks.REDSTONE_WIRE);
                             boolean analogComparator = neighborState != null && neighborState.is(Blocks.COMPARATOR);
+                            boolean sampledNode = analogComparator && neighbor.relative(
+                                    neighborState.getValue(BlockStateProperties.HORIZONTAL_FACING)).asLong() == packed;
                             boolean receiver = redstoneWire
                                     || neighborState != null && CopperContacts.isRedstoneReceiver(neighborState);
                             if (terminal>=0 && (terminal!=0 || receiver || analogComparator)
-                                    && (redstoneWire || contact(packed,next,direction))) {
+                                    && (sampledNode || contact(packed,next,direction))) {
                                 current.endpoints.put(next,terminal);
                                 if (analogComparator) current.comparatorOutputs.put(next, -1);
                                 rememberTerminal(next,terminal);

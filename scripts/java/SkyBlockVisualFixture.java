@@ -36,7 +36,11 @@ public final class SkyBlockVisualFixture implements ModInitializer {
     private static final Path WORK = Path.of(System.getProperty("gv2.skyBlockWork"));
     private static final boolean CLOUDS_TEST = Boolean.getBoolean("gv2.skyBlockClouds");
     private static final long CLOUD_TEST_GAME_TIME = 706_515L;
-    private static int sceneY(int y) { return y + (CLOUDS_TEST ? -100 : 0); }
+    private static final int SCENE_Y_OFFSET = Integer.getInteger("gv2.skyBlockSceneYOffset", CLOUDS_TEST ? -100 : 0);
+    // At the frozen cloud phase, x=4 and x=6 both cross native cloud faces;
+    // x=8 additionally crosses their silhouette. The old x=10 ray hit clear sky.
+    private static final int CURRENT_SKY_X = CLOUDS_TEST ? 4 : 10;
+    private static int sceneY(int y) { return y + SCENE_Y_OFFSET; }
     private static final BlockPos PLAYER_FLOOR = new BlockPos(8, sceneY(278), 8);
     private static final boolean SHIELD_TEST = Boolean.getBoolean("gv2.skyBlockShield");
     private static final boolean MAP_TEST = Boolean.getBoolean("gv2.skyBlockMap");
@@ -63,6 +67,7 @@ public final class SkyBlockVisualFixture implements ModInitializer {
     private ItemStack oldMainHand = ItemStack.EMPTY, oldOffHand = ItemStack.EMPTY;
     private int age, stage;
     private final Map<String, Object> skyValidation = new LinkedHashMap<>();
+    private final Map<String, Object> cloudPacketSnapshots = new LinkedHashMap<>();
 
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(this::started);
@@ -196,10 +201,10 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 // Stable native reference frame at the same camera pose with the opposite clock.
                 world.setBlock(new BlockPos(6, sceneY(283), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 world.setBlock(new BlockPos(8, sceneY(283), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                world.setBlock(new BlockPos(10, sceneY(283), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                world.setBlock(new BlockPos(CURRENT_SKY_X, sceneY(283), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 world.setBlock(new BlockPos(6, sceneY(279), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 world.setBlock(new BlockPos(8, sceneY(279), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                world.setBlock(new BlockPos(10, sceneY(279), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                world.setBlock(new BlockPos(CURRENT_SKY_X, sceneY(279), 13), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 setTime(baseTime + 6_000);
                 phase("reference_day");
                 stage = 3;
@@ -305,19 +310,19 @@ public final class SkyBlockVisualFixture implements ModInitializer {
 
     private void clearSkyPanels() {
         for (BlockPos pos : List.of(new BlockPos(6,sceneY(283),13), new BlockPos(8,sceneY(283),13), new BlockPos(12,sceneY(283),13),
-                new BlockPos(10,sceneY(283),13), new BlockPos(6,sceneY(279),13), new BlockPos(8,sceneY(279),13),
-                new BlockPos(10,sceneY(279),13), new BlockPos(12,sceneY(279),13)))
+                new BlockPos(CURRENT_SKY_X,sceneY(283),13), new BlockPos(6,sceneY(279),13), new BlockPos(8,sceneY(279),13),
+                new BlockPos(CURRENT_SKY_X,sceneY(279),13), new BlockPos(12,sceneY(279),13)))
             world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
     private void restoreSkyPanels() {
         world.setBlock(new BlockPos(6,sceneY(283),13), Content.DAY_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
         world.setBlock(new BlockPos(8,sceneY(283),13), Content.NIGHT_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
-        world.setBlock(new BlockPos(10,sceneY(283),13), Content.SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+        world.setBlock(new BlockPos(CURRENT_SKY_X,sceneY(283),13), Content.SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
         world.setBlock(new BlockPos(12,sceneY(283),13), Content.END_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
         world.setBlock(new BlockPos(6,sceneY(279),13), Content.DAY_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
         world.setBlock(new BlockPos(8,sceneY(279),13), Content.NIGHT_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
-        world.setBlock(new BlockPos(10,sceneY(279),13), Content.SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+        world.setBlock(new BlockPos(CURRENT_SKY_X,sceneY(279),13), Content.SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
         world.setBlock(new BlockPos(12,sceneY(279),13), Content.END_SKY_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
@@ -355,11 +360,11 @@ public final class SkyBlockVisualFixture implements ModInitializer {
         }
         scene.put(new BlockPos(6, sceneY(283), 13), Content.DAY_SKY_BLOCK.defaultBlockState());
         scene.put(new BlockPos(8, sceneY(283), 13), Content.NIGHT_SKY_BLOCK.defaultBlockState());
-        scene.put(new BlockPos(10, sceneY(283), 13), Content.SKY_BLOCK.defaultBlockState());
+        scene.put(new BlockPos(CURRENT_SKY_X, sceneY(283), 13), Content.SKY_BLOCK.defaultBlockState());
         scene.put(new BlockPos(12, sceneY(283), 13), Content.END_SKY_BLOCK.defaultBlockState());
         scene.put(new BlockPos(6, sceneY(279), 13), Content.DAY_SKY_BLOCK.defaultBlockState());
         scene.put(new BlockPos(8, sceneY(279), 13), Content.NIGHT_SKY_BLOCK.defaultBlockState());
-        scene.put(new BlockPos(10, sceneY(279), 13), Content.SKY_BLOCK.defaultBlockState());
+        scene.put(new BlockPos(CURRENT_SKY_X, sceneY(279), 13), Content.SKY_BLOCK.defaultBlockState());
         scene.put(new BlockPos(12, sceneY(279), 13), Content.END_SKY_BLOCK.defaultBlockState());
         for (var entry : scene.entrySet()) {
             BlockPos pos = entry.getKey();
@@ -378,7 +383,7 @@ public final class SkyBlockVisualFixture implements ModInitializer {
         // Keep the loaded-chunk pass bounded and restore every changed state.
         for (int x = -32; x <= 32; x++) for (int z = 14; z <= 96; z++) {
             if (world.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) continue;
-            for (int y = 181; y <= 255; y++) {
+            for (int y = sceneY(281); y <= Math.min(world.getMaxY(), sceneY(355)); y++) {
                 BlockPos pos = new BlockPos(x, y, z);
                 BlockState state = world.getBlockState(pos);
                 if (state.isAir() || world.getBlockEntity(pos) != null) continue;
@@ -462,9 +467,42 @@ public final class SkyBlockVisualFixture implements ModInitializer {
         Files.deleteIfExists(path); return true;
     }
     private void phase(String value) throws Exception {
+        if (CLOUDS_TEST && value.startsWith("reference_")) {
+            for (int x : new int[]{6, 8, CURRENT_SKY_X, 12}) for (int y : new int[]{279, 283}) {
+                var pos = new BlockPos(x, sceneY(y), 13);
+                if (!world.getBlockState(pos).isAir())
+                    throw new AssertionError("native reference retains a sky panel: " + value + " at " + pos);
+            }
+            skyValidation.put(value + "_all_sky_panels_absent", true);
+        }
+        if (CLOUDS_TEST && player != null && oldPosition != null
+                && !value.equals("waiting") && !value.equals("failed")) {
+            int[] packet = PhantomSkyEnvironment.packet(player);
+            var eye = player.getEyePosition();
+            var color = world.environmentAttributes().getValue(EnvironmentAttributes.CLOUD_COLOR, eye);
+            cloudPacketSnapshots.put(value, Map.of(
+                    "clock", world.getDefaultClockTime(), "game_time", world.getGameTime(),
+                    "player_eye", List.of(eye.x, eye.y, eye.z),
+                    "bytes_48_to_63", java.util.Arrays.copyOfRange(packet, 48, 64),
+                    "current", decodedCloud(packet, 48), "opposite", decodedCloud(packet, 56),
+                    "native_current", Map.of("height", world.environmentAttributes().getValue(EnvironmentAttributes.CLOUD_HEIGHT, eye),
+                            "fog_end", world.environmentAttributes().getValue(EnvironmentAttributes.CLOUD_FOG_END_DISTANCE, eye),
+                            "rgb", List.of(color.x(), color.y(), color.z()), "opacity", color.w()),
+                    "sky_current_rgb", java.util.Arrays.copyOfRange(packet, 0, 3),
+                    "sky_opposite_rgb", java.util.Arrays.copyOfRange(packet, 20, 23)));
+            skyValidation.put("cloud_packets_by_phase", cloudPacketSnapshots);
+        }
         Path temp = WORK.resolve("phase.json.tmp");
-        Files.writeString(temp, new GsonBuilder().create().toJson(Map.of("phase", value)));
+        Files.writeString(temp, new GsonBuilder().create().toJson(Map.of("phase", value,
+                "clock", world.getDefaultClockTime())));
         Files.move(temp, WORK.resolve("phase.json"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    }
+    private static Map<String, Object> decodedCloud(int[] packet, int start) {
+        int height = (packet[start + 4] << 8) | packet[start + 5];
+        if (height >= 32768) height -= 65536;
+        return Map.of("rgb_u8", java.util.Arrays.copyOfRange(packet, start, start + 3),
+                "opacity_u8", packet[start + 3], "height", height / 16.0,
+                "fog_end", (packet[start + 6] << 8) | packet[start + 7]);
     }
     private void fail(String error) {
         if (done) return;

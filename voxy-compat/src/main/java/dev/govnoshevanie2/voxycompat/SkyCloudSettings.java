@@ -7,11 +7,13 @@ import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.client.renderer.state.OptionsRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.phys.Vec3;
 
 /** Fixed-size cloud snapshot shared with the phantom-sky post shader. */
 public final class SkyCloudSettings {
     private static MappableRingBuffer buffers;
     private static float cameraX,cameraY,cameraZ,height;
+    private static float extractedHeight,heightDelta;
     private static float projection22,projection32,range,status;
     private static int color;
     private static long gameTime;
@@ -26,6 +28,8 @@ public final class SkyCloudSettings {
         cameraY=(float)camera.y;
         cameraZ=(float)camera.z;
         height=level.cloudHeight;
+        extractedHeight=height;
+        heightDelta=0.0f;
         range=options.cloudRange*16.0f;
         status=options.cloudStatus==CloudStatus.FANCY?2.0f:options.cloudStatus==CloudStatus.FAST?1.0f:0.0f;
         color=level.cloudColor;
@@ -34,6 +38,21 @@ public final class SkyCloudSettings {
         projection22=level.cameraRenderState.projectionMatrix.m22();
         projection32=level.cameraRenderState.projectionMatrix.m32();
         cloudFogEnd=level.cameraRenderState.fogData.cloudEnd;
+    }
+
+    /** Called at the native renderer entry, after call-site wrappers such as Sodium Extra. */
+    public static void capturePrepared(int preparedColor,CloudStatus preparedStatus,float preparedHeight,
+                                       int preparedRange,Vec3 camera,long preparedGameTime,float preparedPartialTick) {
+        cameraX=(float)camera.x;
+        cameraY=(float)camera.y;
+        cameraZ=(float)camera.z;
+        height=preparedHeight;
+        heightDelta=preparedHeight-extractedHeight;
+        range=preparedRange*16.0f;
+        status=preparedStatus==CloudStatus.FANCY?2.0f:preparedStatus==CloudStatus.FAST?1.0f:0.0f;
+        color=preparedColor;
+        gameTime=preparedGameTime;
+        partialTick=preparedPartialTick;
     }
 
     public static void bind(RenderPass pass) {
@@ -52,7 +71,7 @@ public final class SkyCloudSettings {
             // clock drift; fractional ticks remain separate until after modulo.
             data.putFloat(48,gameTime&65535L).putFloat(52,(gameTime>>>16)&65535L)
                     .putFloat(56,(gameTime>>>32)&65535L).putFloat(60,partialTick);
-            data.putFloat(64,cloudFogEnd).putFloat(68,0.0f).putFloat(72,0.0f).putFloat(76,0.0f);
+            data.putFloat(64,cloudFogEnd).putFloat(68,heightDelta).putFloat(72,0.0f).putFloat(76,0.0f);
         }
         pass.setUniform("SkyCloudSettings",buffer);
     }

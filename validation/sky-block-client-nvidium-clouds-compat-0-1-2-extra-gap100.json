@@ -1,0 +1,2724 @@
+{
+  "passed": true,
+  "renderer": "Sodium + Nvidium",
+  "tested_artifact_sha256": "56a2a86e2a5ea4364d224b4c98a941c2953e2e70902ef1d1d9ddbb88f354a7d8",
+  "tested_server_jar": "D:\\servers_mew\\govnozhevanie\\build\\libs\\govnoshevanie2-0.1.0.jar",
+  "tested_compat_jar": "D:\\servers_mew\\govnozhevanie\\voxy-compat\\build\\libs\\govnoshevanie2-voxy-compat-0.1.2.jar",
+  "tested_compat_sha256": "978297ba6c8c199093b23d480e8c5a5e88c9d6833b2780fc1bc6e324ee4c10a3",
+  "tested_compat_version": "0.1.2",
+  "cloned_client_mods": [
+    {
+      "name": "govnoshevanie2-voxy-compat-0.1.2.jar",
+      "sha256": "978297ba6c8c199093b23d480e8c5a5e88c9d6833b2780fc1bc6e324ee4c10a3"
+    },
+    {
+      "name": "sodium-extra-fabric-0.9.4+mc26.3.jar",
+      "sha256": "fb0a24fa4d46f3669b827e73b7f33be8b48821fdca3dea3d283022330bf6a874"
+    },
+    {
+      "name": "voxy-0.2.20-beta.jar",
+      "sha256": "c1a18126cb4c0d9e48e6b8a5b0ce17b0053e34473356ab94e8a971b0686bb290"
+    }
+  ],
+  "sodium_extra_cloned_into_private_fixture": true,
+  "sodium_extra_cloud_override": {
+    "enabled": true,
+    "height": 319.0
+  },
+  "voxy": true,
+  "end_panels_native_panorama_comparison": {
+    "day-pack.png": {
+      "mean_rgb_delta": 0.104,
+      "expected_luma_range": 84,
+      "actual_luma_range": 84
+    },
+    "night-pack.png": {
+      "mean_rgb_delta": 0.104,
+      "expected_luma_range": 84,
+      "actual_luma_range": 84
+    }
+  },
+  "end_panels_native_rendered_backdrop_mean_rgb_delta": {
+    "day-pack.png": 1.964,
+    "night-pack.png": 1.964
+  },
+  "server_fixture": {
+    "map_angle_test": false,
+    "native_packet_values": {
+      "cloud_height_current_native": 192.33,
+      "cloud_height_current_packet": 192.3125,
+      "cloud_height_opposite_native": 192.33,
+      "cloud_height_opposite_packet": 192.3125,
+      "clock": 1542000,
+      "opposite_clock": 1554000,
+      "packet_current": [
+        123,
+        164,
+        255,
+        192,
+        216,
+        255,
+        255,
+        229,
+        51,
+        0,
+        0,
+        0,
+        128,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        13,
+        22,
+        178,
+        51,
+        51,
+        0,
+        128,
+        0,
+        0,
+        0,
+        128,
+        0,
+        128,
+        2,
+        0,
+        0,
+        255,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        179,
+        255,
+        255,
+        255,
+        204,
+        12,
+        5,
+        8,
+        0,
+        25,
+        25,
+        38,
+        204,
+        12,
+        5,
+        8,
+        0,
+        0,
+        0,
+        0,
+        136,
+        0,
+        0,
+        13,
+        218,
+        0,
+        0,
+        0,
+        136,
+        0,
+        0,
+        0,
+        12,
+        167,
+        126,
+        194
+      ],
+      "packet_opposite": [
+        0,
+        0,
+        0,
+        11,
+        13,
+        22,
+        178,
+        51,
+        51,
+        0,
+        128,
+        0,
+        0,
+        0,
+        128,
+        0,
+        128,
+        2,
+        0,
+        0
+      ],
+      "native_current_at_plus_12000": [
+        0,
+        0,
+        0,
+        11,
+        13,
+        22,
+        178,
+        51,
+        51,
+        0,
+        128,
+        0,
+        0,
+        0,
+        128,
+        0,
+        128,
+        2,
+        0,
+        0
+      ],
+      "current_sky_rgb": [
+        123,
+        164,
+        255
+      ],
+      "opposite_sky_rgb": [
+        0,
+        0,
+        0
+      ],
+      "current_star_angle_u16": 0,
+      "opposite_star_angle_u16": 32768,
+      "current_star_brightness": 0,
+      "opposite_star_brightness": 128,
+      "current_moon_phase": 0,
+      "opposite_moon_phase": 0,
+      "client_server_view_distance": 3,
+      "packet_clock_unchanged": true,
+      "cloud_packets_by_phase": {
+        "cloud_warmup": {
+          "sky_current_rgb": [
+            123,
+            164,
+            255
+          ],
+          "bytes_48_to_63": [
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0
+          ],
+          "player_eye": [
+            8.5,
+            221.62000000476837,
+            8.5
+          ],
+          "clock": 1542000,
+          "current": {
+            "rgb_u8": [
+              255,
+              255,
+              255
+            ],
+            "opacity_u8": 204,
+            "height": 192.3125,
+            "fog_end": 2048
+          },
+          "game_time": 829310,
+          "sky_opposite_rgb": [
+            0,
+            0,
+            0
+          ],
+          "opposite": {
+            "rgb_u8": [
+              25,
+              25,
+              38
+            ],
+            "opacity_u8": 204,
+            "height": 192.3125,
+            "fog_end": 2048
+          },
+          "native_current": {
+            "rgb": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "height": 192.33,
+            "fog_end": 2048.0,
+            "opacity": 0.8
+          }
+        },
+        "cloud_phase_warmup": {
+          "sky_current_rgb": [
+            123,
+            164,
+            255
+          ],
+          "bytes_48_to_63": [
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0
+          ],
+          "player_eye": [
+            8.5,
+            221.62000000476837,
+            8.5
+          ],
+          "clock": 1542000,
+          "current": {
+            "rgb_u8": [
+              255,
+              255,
+              255
+            ],
+            "opacity_u8": 204,
+            "height": 192.3125,
+            "fog_end": 2048
+          },
+          "game_time": 911315,
+          "sky_opposite_rgb": [
+            0,
+            0,
+            0
+          ],
+          "opposite": {
+            "rgb_u8": [
+              25,
+              25,
+              38
+            ],
+            "opacity_u8": 204,
+            "height": 192.3125,
+            "fog_end": 2048
+          },
+          "native_current": {
+            "rgb": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "height": 192.33,
+            "fog_end": 2048.0,
+            "opacity": 0.8
+          }
+        },
+        "reference_day": {
+          "sky_current_rgb": [
+            123,
+            164,
+            255
+          ],
+          "bytes_48_to_63": [
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0
+          ],
+          "player_eye": [
+            8.5,
+            221.62000000476837,
+            8.5
+          ],
+          "clock": 1542000,
+          "current": {
+            "rgb_u8": [
+              255,
+              255,
+              255
+            ],
+            "opacity_u8": 204,
+            "height": 192.3125,
+            "fog_end": 2048
+          },
+          "game_time": 911355,
+          "sky_opposite_rgb": [
+            0,
+            0,
+            0
+          ],
+          "opposite": {
+            "rgb_u8": [
+              25,
+              25,
+              38
+            ],
+            "opacity_u8": 204,
+            "height": 192.3125,
+            "fog_end": 2048
+          },
+          "native_current": {
+            "rgb": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "height": 192.33,
+            "fog_end": 2048.0,
+            "opacity": 0.8
+          }
+        },
+        "day_pair": {
+          "sky_current_rgb": [
+            123,
+            164,
+            255
+          ],
+          "bytes_48_to_63": [
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0,
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0
+          ],
+          "player_eye": [
+            8.5,
+            221.62000000476837,
+            8.5
+          ],
+          "clock": 1542000,
+          "current": {
+            "rgb_u8": [
+              255,
+              255,
+              255
+            ],
+            "opacity_u8": 204,
+            "height": 192.3125,
+            "fog_end": 2048
+          },
+          "game_time": 911355,
+          "sky_opposite_rgb": [
+            0,
+            0,
+            0
+          ],
+          "opposite": {
+            "rgb_u8": [
+              25,
+              25,
+              38
+            ],
+            "opacity_u8": 204,
+            "height": 192.3125,
+            "fog_end": 2048
+          },
+          "native_current": {
+            "rgb": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "height": 192.33,
+            "fog_end": 2048.0,
+            "opacity": 0.8
+          }
+        },
+        "reference_night": {
+          "sky_current_rgb": [
+            0,
+            0,
+            0
+          ],
+          "bytes_48_to_63": [
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0
+          ],
+          "player_eye": [
+            8.5,
+            221.62000000476837,
+            8.5
+          ],
+          "clock": 1554000,
+          "current": {
+            "rgb_u8": [
+              25,
+              25,
+              38
+            ],
+            "opacity_u8": 204,
+            "height": 192.3125,
+            "fog_end": 2048
+          },
+          "game_time": 911355,
+          "sky_opposite_rgb": [
+            123,
+            164,
+            255
+          ],
+          "opposite": {
+            "rgb_u8": [
+              255,
+              255,
+              255
+            ],
+            "opacity_u8": 204,
+            "height": 192.3125,
+            "fog_end": 2048
+          },
+          "native_current": {
+            "rgb": [
+              0.09803922,
+              0.09803922,
+              0.14901961
+            ],
+            "height": 192.33,
+            "fog_end": 2048.0,
+            "opacity": 0.8
+          }
+        },
+        "night_pair": {
+          "sky_current_rgb": [
+            0,
+            0,
+            0
+          ],
+          "bytes_48_to_63": [
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0
+          ],
+          "player_eye": [
+            8.5,
+            221.62000000476837,
+            8.5
+          ],
+          "clock": 1554000,
+          "current": {
+            "rgb_u8": [
+              25,
+              25,
+              38
+            ],
+            "opacity_u8": 204,
+            "height": 192.3125,
+            "fog_end": 2048
+          },
+          "game_time": 911355,
+          "sky_opposite_rgb": [
+            123,
+            164,
+            255
+          ],
+          "opposite": {
+            "rgb_u8": [
+              255,
+              255,
+              255
+            ],
+            "opacity_u8": 204,
+            "height": 192.3125,
+            "fog_end": 2048
+          },
+          "native_current": {
+            "rgb": [
+              0.09803922,
+              0.09803922,
+              0.14901961
+            ],
+            "height": 192.33,
+            "fog_end": 2048.0,
+            "opacity": 0.8
+          }
+        },
+        "reference_end": {
+          "sky_current_rgb": [
+            0,
+            0,
+            0
+          ],
+          "bytes_48_to_63": [
+            25,
+            25,
+            38,
+            204,
+            12,
+            5,
+            8,
+            0,
+            255,
+            255,
+            255,
+            204,
+            12,
+            5,
+            8,
+            0
+          ],
+          "player_eye": [
+            8.5,
+            221.62000000476837,
+            8.5
+          ],
+          "clock": 1554000,
+          "current": {
+            "rgb_u8": [
+              25,
+              25,
+              38
+            ],
+            "opacity_u8": 204,
+            "height": 192.3125,
+            "fog_end": 2048
+          },
+          "game_time": 911355,
+          "sky_opposite_rgb": [
+            123,
+            164,
+            255
+          ],
+          "opposite": {
+            "rgb_u8": [
+              255,
+              255,
+              255
+            ],
+            "opacity_u8": 204,
+            "height": 192.3125,
+            "fog_end": 2048
+          },
+          "native_current": {
+            "rgb": [
+              0.09803922,
+              0.09803922,
+              0.14901961
+            ],
+            "height": 192.33,
+            "fog_end": 2048.0,
+            "opacity": 0.8
+          }
+        }
+      },
+      "cloud_ticks_frozen": true,
+      "cloud_game_time_frozen": 911355,
+      "cloud_game_time_phase": 706515,
+      "reference_day_all_sky_panels_absent": true,
+      "reference_night_all_sky_panels_absent": true,
+      "reference_end_all_sky_panels_absent": true
+    },
+    "world_and_player_restored": true,
+    "forced_chunks_restored": true,
+    "client": {
+      "passed": true,
+      "native_end_reference_frame": true,
+      "moving_orbit_frames": 16,
+      "shield_angle_frames": 0,
+      "map_angle_frames": 0,
+      "offhand_shield_active": false,
+      "filled_map_mainhand": false,
+      "cloud_status_fancy": true,
+      "cloud_status_requested": "FANCY",
+      "cloud_status_matches_requested": true,
+      "native_cloud_renderer_captures": {
+        "sky-reference-day.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 127,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -855638017,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "night-orbit-4.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 354,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -870770394,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "day-orbit-0.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 210,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -855638017,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "night-native.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 301,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -870770394,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "night-orbit-6.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 372,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -870770394,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "day-pack.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 201,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -855638017,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "day-orbit-2.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 228,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -855638017,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "sky-reference-night.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 292,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -870770394,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "day-orbit-4.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 246,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -855638017,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "day-orbit-6.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 264,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -855638017,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "night-orbit-1.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 327,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -870770394,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "night-orbit-3.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 345,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -870770394,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "night-orbit-5.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 363,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -870770394,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "day-native.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 192,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -855638017,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "day-orbit-1.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 219,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -855638017,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "night-orbit-7.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 381,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -870770394,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "day-orbit-3.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 237,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -855638017,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "day-orbit-5.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 255,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -855638017,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "night-orbit-0.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 318,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -870770394,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "day-orbit-7.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 273,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -855638017,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "night-orbit-2.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 336,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -870770394,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "sky-reference-end.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 397,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -870770394,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        },
+        "night-pack.png": {
+          "extracted_camera_y": 221.61999988555908,
+          "native_height_above_camera": 97.70998668670654,
+          "extracted_partial_tick": 1.0,
+          "native_status": "FANCY",
+          "extracted_height": 192.33,
+          "native_prepare_calls": 310,
+          "native_camera_x": 8.5,
+          "native_camera_y": 221.61999988555908,
+          "native_camera_z": 8.5,
+          "native_height": 319.33,
+          "native_range_chunks": 128,
+          "native_color": -870770394,
+          "extracted_game_time": 911355,
+          "native_partial_tick": 1.0,
+          "native_game_time": 911355,
+          "extracted_status": "FANCY",
+          "native_prepare_called": true
+        }
+      },
+      "frozen_private_glyph_refresh_ticks": 561,
+      "rendered_glyph_clock_by_capture": {
+        "sky-reference-day.png": {
+          "expected": 16384,
+          "rendered": 16384
+        },
+        "day-native.png": {
+          "expected": 16384,
+          "rendered": 16384
+        },
+        "day-pack.png": {
+          "expected": 16384,
+          "rendered": 16384
+        },
+        "day-orbit-0.png": {
+          "expected": 16384,
+          "rendered": 16384
+        },
+        "day-orbit-1.png": {
+          "expected": 16384,
+          "rendered": 16384
+        },
+        "day-orbit-2.png": {
+          "expected": 16384,
+          "rendered": 16384
+        },
+        "day-orbit-3.png": {
+          "expected": 16384,
+          "rendered": 16384
+        },
+        "day-orbit-4.png": {
+          "expected": 16384,
+          "rendered": 16384
+        },
+        "day-orbit-5.png": {
+          "expected": 16384,
+          "rendered": 16384
+        },
+        "day-orbit-6.png": {
+          "expected": 16384,
+          "rendered": 16384
+        },
+        "day-orbit-7.png": {
+          "expected": 16384,
+          "rendered": 16384
+        },
+        "sky-reference-night.png": {
+          "expected": 49152,
+          "rendered": 49152
+        },
+        "night-native.png": {
+          "expected": 49152,
+          "rendered": 49152
+        },
+        "night-pack.png": {
+          "expected": 49152,
+          "rendered": 49152
+        },
+        "night-orbit-0.png": {
+          "expected": 49152,
+          "rendered": 49152
+        },
+        "night-orbit-1.png": {
+          "expected": 49152,
+          "rendered": 49152
+        },
+        "night-orbit-2.png": {
+          "expected": 49152,
+          "rendered": 49152
+        },
+        "night-orbit-3.png": {
+          "expected": 49152,
+          "rendered": 49152
+        },
+        "night-orbit-4.png": {
+          "expected": 49152,
+          "rendered": 49152
+        },
+        "night-orbit-5.png": {
+          "expected": 49152,
+          "rendered": 49152
+        },
+        "night-orbit-6.png": {
+          "expected": 49152,
+          "rendered": 49152
+        },
+        "night-orbit-7.png": {
+          "expected": 49152,
+          "rendered": 49152
+        },
+        "sky-reference-end.png": {
+          "expected": 49152,
+          "rendered": 49152
+        }
+      },
+      "ordinary_reference_pairs": 2,
+      "ordinary_reference_is_pack_vs_native": true,
+      "paired_clock_frames": true,
+      "same_camera_direction_reference_frames": true,
+      "framebuffer_capture": "Minecraft main render target after end-of-frame post effect",
+      "captures": [
+        "sky-reference-day.png",
+        "day-native.png",
+        "day-pack.png",
+        "sky-reference-night.png",
+        "night-native.png",
+        "night-pack.png",
+        "sky-reference-end.png"
+      ],
+      "camera_metadata": {
+        "sky-reference-day.png": {
+          "yaw": 0.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "day-native.png": {
+          "yaw": 0.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "day-pack.png": {
+          "yaw": 0.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "day-orbit-0.png": {
+          "yaw": -24.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "day-orbit-1.png": {
+          "yaw": -16.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "day-orbit-2.png": {
+          "yaw": -8.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "day-orbit-3.png": {
+          "yaw": 0.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "day-orbit-4.png": {
+          "yaw": 8.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "day-orbit-5.png": {
+          "yaw": 16.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "day-orbit-6.png": {
+          "yaw": 24.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "day-orbit-7.png": {
+          "yaw": 0.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "sky-reference-night.png": {
+          "yaw": 0.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "night-native.png": {
+          "yaw": 0.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "night-pack.png": {
+          "yaw": 0.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "night-orbit-0.png": {
+          "yaw": -24.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "night-orbit-1.png": {
+          "yaw": -16.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "night-orbit-2.png": {
+          "yaw": -8.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "night-orbit-3.png": {
+          "yaw": 0.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "night-orbit-4.png": {
+          "yaw": 8.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "night-orbit-5.png": {
+          "yaw": 16.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "night-orbit-6.png": {
+          "yaw": 24.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "night-orbit-7.png": {
+          "yaw": 0.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        },
+        "sky-reference-end.png": {
+          "yaw": 0.0,
+          "pitch": 0.0,
+          "x": 8.5,
+          "y": 221.61999988555908,
+          "z": 8.5,
+          "fov": 76.99999
+        }
+      },
+      "nether_fixture_checks": {},
+      "captured_frame_count": 23
+    },
+    "passed": true,
+    "shield_angle_test": false,
+    "packet_did_not_mutate_clock": true,
+    "native_clock_pair_packet_verified": true,
+    "paired_fields": "sky/fog/sunrise RGB, sun/moon/star angles, star brightness, fog distance, moon phase"
+  },
+  "private_client": {
+    "passed": true,
+    "native_end_reference_frame": true,
+    "moving_orbit_frames": 16,
+    "shield_angle_frames": 0,
+    "map_angle_frames": 0,
+    "offhand_shield_active": false,
+    "filled_map_mainhand": false,
+    "cloud_status_fancy": true,
+    "cloud_status_requested": "FANCY",
+    "cloud_status_matches_requested": true,
+    "native_cloud_renderer_captures": {
+      "sky-reference-day.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 127,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-4.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 354,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-0.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 210,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-native.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 301,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-6.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 372,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-pack.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 201,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-2.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 228,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "sky-reference-night.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 292,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-4.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 246,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-6.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 264,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-1.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 327,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-3.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 345,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-5.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 363,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-native.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 192,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-1.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 219,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-7.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 381,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-3.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 237,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-5.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 255,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-0.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 318,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-7.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 273,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-2.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 336,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "sky-reference-end.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 397,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-pack.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 310,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      }
+    },
+    "frozen_private_glyph_refresh_ticks": 561,
+    "rendered_glyph_clock_by_capture": {
+      "sky-reference-day.png": {
+        "expected": 16384,
+        "rendered": 16384
+      },
+      "day-native.png": {
+        "expected": 16384,
+        "rendered": 16384
+      },
+      "day-pack.png": {
+        "expected": 16384,
+        "rendered": 16384
+      },
+      "day-orbit-0.png": {
+        "expected": 16384,
+        "rendered": 16384
+      },
+      "day-orbit-1.png": {
+        "expected": 16384,
+        "rendered": 16384
+      },
+      "day-orbit-2.png": {
+        "expected": 16384,
+        "rendered": 16384
+      },
+      "day-orbit-3.png": {
+        "expected": 16384,
+        "rendered": 16384
+      },
+      "day-orbit-4.png": {
+        "expected": 16384,
+        "rendered": 16384
+      },
+      "day-orbit-5.png": {
+        "expected": 16384,
+        "rendered": 16384
+      },
+      "day-orbit-6.png": {
+        "expected": 16384,
+        "rendered": 16384
+      },
+      "day-orbit-7.png": {
+        "expected": 16384,
+        "rendered": 16384
+      },
+      "sky-reference-night.png": {
+        "expected": 49152,
+        "rendered": 49152
+      },
+      "night-native.png": {
+        "expected": 49152,
+        "rendered": 49152
+      },
+      "night-pack.png": {
+        "expected": 49152,
+        "rendered": 49152
+      },
+      "night-orbit-0.png": {
+        "expected": 49152,
+        "rendered": 49152
+      },
+      "night-orbit-1.png": {
+        "expected": 49152,
+        "rendered": 49152
+      },
+      "night-orbit-2.png": {
+        "expected": 49152,
+        "rendered": 49152
+      },
+      "night-orbit-3.png": {
+        "expected": 49152,
+        "rendered": 49152
+      },
+      "night-orbit-4.png": {
+        "expected": 49152,
+        "rendered": 49152
+      },
+      "night-orbit-5.png": {
+        "expected": 49152,
+        "rendered": 49152
+      },
+      "night-orbit-6.png": {
+        "expected": 49152,
+        "rendered": 49152
+      },
+      "night-orbit-7.png": {
+        "expected": 49152,
+        "rendered": 49152
+      },
+      "sky-reference-end.png": {
+        "expected": 49152,
+        "rendered": 49152
+      }
+    },
+    "ordinary_reference_pairs": 2,
+    "ordinary_reference_is_pack_vs_native": true,
+    "paired_clock_frames": true,
+    "same_camera_direction_reference_frames": true,
+    "framebuffer_capture": "Minecraft main render target after end-of-frame post effect",
+    "captures": [
+      "sky-reference-day.png",
+      "day-native.png",
+      "day-pack.png",
+      "sky-reference-night.png",
+      "night-native.png",
+      "night-pack.png",
+      "sky-reference-end.png"
+    ],
+    "camera_metadata": {
+      "sky-reference-day.png": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "day-native.png": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "day-pack.png": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "day-orbit-0.png": {
+        "yaw": -24.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "day-orbit-1.png": {
+        "yaw": -16.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "day-orbit-2.png": {
+        "yaw": -8.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "day-orbit-3.png": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "day-orbit-4.png": {
+        "yaw": 8.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "day-orbit-5.png": {
+        "yaw": 16.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "day-orbit-6.png": {
+        "yaw": 24.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "day-orbit-7.png": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "sky-reference-night.png": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "night-native.png": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "night-pack.png": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "night-orbit-0.png": {
+        "yaw": -24.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "night-orbit-1.png": {
+        "yaw": -16.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "night-orbit-2.png": {
+        "yaw": -8.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "night-orbit-3.png": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "night-orbit-4.png": {
+        "yaw": 8.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "night-orbit-5.png": {
+        "yaw": 16.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "night-orbit-6.png": {
+        "yaw": 24.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "night-orbit-7.png": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      },
+      "sky-reference-end.png": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "x": 8.5,
+        "y": 221.61999988555908,
+        "z": 8.5,
+        "fov": 76.99999
+      }
+    },
+    "nether_fixture_checks": {},
+    "captured_frame_count": 23
+  },
+  "panel_native_opposite_clock_mean_rgb_delta": {
+    "day_block_at_06000_vs_native_06000": 0.045,
+    "night_block_at_06000_vs_native_18000": 0.177,
+    "day_block_at_18000_vs_native_06000": 0.045,
+    "night_block_at_18000_vs_native_18000": 0.177
+  },
+  "current_sky_native_clock_mean_rgb_delta": {
+    "current_block_at_06000_vs_native_06000": 0.066,
+    "current_block_at_18000_vs_native_18000": 0.167
+  },
+  "ordinary_scene_reference_vs_pack_mean_rgb_delta": {
+    "day_reference_vs_pack_red_concrete_crop": 0.0,
+    "night_reference_vs_pack_red_concrete_crop": 0.0,
+    "day_reference_vs_pack_terrain_crop": 0.0,
+    "night_reference_vs_pack_terrain_crop": 0.0
+  },
+  "same_direction_orbit_return_panel_mean_rgb_delta": {
+    "day_pack_vs_same_direction_return_crop": 0.0,
+    "night_pack_vs_same_direction_return_crop": 0.0
+  },
+  "night_block_local_star_contrast_pixels": 25,
+  "native_opposite_sky_local_star_contrast_pixels": 19,
+  "night_block_star_signal_matches_native": null,
+  "cloud_mode": true,
+  "native_cloud_neutral_bright_pixels": 1365,
+  "native_cloud_boundary_pixels": 162,
+  "native_cloud_renderer_diagnostics": {
+    "requested_status": "FANCY",
+    "height_override": 319.0,
+    "scene_y_offset": -60,
+    "captured_frames": {
+      "sky-reference-day.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 127,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-4.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 354,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-0.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 210,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-native.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 301,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-6.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 372,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-pack.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 201,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-2.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 228,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "sky-reference-night.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 292,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-4.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 246,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-6.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 264,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-1.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 327,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-3.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 345,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-5.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 363,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-native.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 192,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-1.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 219,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-7.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 381,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-3.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 237,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-5.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 255,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-0.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 318,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "day-orbit-7.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 273,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -855638017,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-orbit-2.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 336,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "sky-reference-end.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 397,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      },
+      "night-pack.png": {
+        "extracted_camera_y": 221.61999988555908,
+        "native_height_above_camera": 97.70998668670654,
+        "extracted_partial_tick": 1.0,
+        "native_status": "FANCY",
+        "extracted_height": 192.33,
+        "native_prepare_calls": 310,
+        "native_camera_x": 8.5,
+        "native_camera_y": 221.61999988555908,
+        "native_camera_z": 8.5,
+        "native_height": 319.33,
+        "native_range_chunks": 128,
+        "native_color": -870770394,
+        "extracted_game_time": 911355,
+        "native_partial_tick": 1.0,
+        "native_game_time": 911355,
+        "extracted_status": "FANCY",
+        "native_prepare_called": true
+      }
+    },
+    "expected_native_height": 319.33,
+    "actual_native_arguments_match": true,
+    "native_camera_height_matches_framebuffer_camera": true,
+    "native_camera_below_clouds": true
+  },
+  "cloud_position_alignment": {
+    "day_panel_current_clock": {
+      "mean_rgb_delta": 0.045,
+      "reference_cloud_pixels": 1593,
+      "reference_edge_pixels": 156,
+      "cloud_mask_iou": 1.0,
+      "edge_recall_within_one_pixel": 1.0
+    },
+    "day_panel_opposite_clock": {
+      "mean_rgb_delta": 0.045,
+      "reference_cloud_pixels": 1593,
+      "reference_edge_pixels": 156,
+      "cloud_mask_iou": 1.0,
+      "edge_recall_within_one_pixel": 1.0
+    },
+    "current_panel_current_clock": {
+      "mean_rgb_delta": 0.066,
+      "reference_cloud_pixels": 1685,
+      "reference_edge_pixels": 177,
+      "cloud_mask_iou": 1.0,
+      "edge_recall_within_one_pixel": 1.0
+    }
+  },
+  "cloud_positions_match_native": true,
+  "cloud_comparison_rgb_mean_limit": 3,
+  "cloud_comparison_limit_note": "Cloud mode requires <3 mean RGB, <1 orbit difference, >=0.85 cloud-mask IoU and edge recall where native cloud edges exist. World gameTime is frozen; actual renderer arguments are captured independently.",
+  "native_cloud_layer_visible": true,
+  "nether_night_block_6000_vs_native_night_mean_rgb_delta": null,
+  "nether_night_block_18000_vs_native_night_mean_rgb_delta": null,
+  "nether_night_block_6000_vs_18000_mean_rgb_delta": null,
+  "current_sky_in_nether_tracks_overworld_clock_mean_rgb_delta": null,
+  "night_block_star_crop": "60x64 projected front-face interior; 3x3 local-median contrast at day clock",
+  "terrain_crop_world_position": {
+    "x": 10.5,
+    "y": 218.5,
+    "z": 15.0,
+    "description": "exposed back dirt row, clear of lower sky panels"
+  },
+  "preserved_captures_directory": "validation",
+  "captured_frame_count": 23,
+  "discarded_frame_count": 16,
+  "framebuffer_captures": {
+    "day-native.png": "sky-block-nvidium-clouds-compat-0-1-2-extra-gap100-day-native.png",
+    "day-pack.png": "sky-block-nvidium-clouds-compat-0-1-2-extra-gap100-day-pack.png",
+    "night-native.png": "sky-block-nvidium-clouds-compat-0-1-2-extra-gap100-night-native.png",
+    "night-pack.png": "sky-block-nvidium-clouds-compat-0-1-2-extra-gap100-night-pack.png",
+    "sky-reference-day.png": "sky-block-nvidium-clouds-compat-0-1-2-extra-gap100-sky-reference-day.png",
+    "sky-reference-night.png": "sky-block-nvidium-clouds-compat-0-1-2-extra-gap100-sky-reference-night.png",
+    "sky-reference-end.png": "sky-block-nvidium-clouds-compat-0-1-2-extra-gap100-sky-reference-end.png"
+  },
+  "angular_test_mode": "clouds",
+  "angular_angle_raw_packet_rows": [],
+  "angular_angle_packet_rows_all_valid": null,
+  "assertions": {
+    "day_night_blocks_match_native_sky_at_clock_plus_12000": true,
+    "ordinary_scene_crop_unchanged_by_pack_graph": true,
+    "return_direction_has_no_visible_flicker_or_tearing": true,
+    "opposite_clock_night_stars_visible": null,
+    "fancy_native_cloud_layer_visible": true,
+    "actual_native_cloud_arguments_match_requested_override": true,
+    "native_camera_height_matches_captured_frame": true,
+    "current_and_opposite_cloud_positions_match_native": true,
+    "nether_night_block_matches_night_at_both_overworld_times": null,
+    "nether_night_block_is_clock_stable": null,
+    "end_sky_panels_match_native_world_ray_panorama": true,
+    "angular_angle_packet_rows_valid": null
+  }
+}

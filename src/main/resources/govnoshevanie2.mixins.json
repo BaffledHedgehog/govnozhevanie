@@ -237,6 +237,7 @@
     "ObsceneBallEntityMixin",
     "CopperSignalMixin",
     "CopperBlockStateSignalMixin",
+    "CopperComparatorMixin",
     "GrimLodestonePistonReactionMixin",
     "GrimPistonStructureMixin",
     "AntiXrayPolymerStateIdMixin",

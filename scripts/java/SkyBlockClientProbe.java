@@ -14,6 +14,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import dev.govnoshevanie2.probe.OrdinarySkyFrameCapture;
 import dev.govnoshevanie2.probe.SkyBlockClientState;
+import dev.govnoshevanie2.probe.SkyCloudProbeState;
+import dev.govnoshevanie2.probe.mixin.SkyCloudRendererProbeMixin;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,6 +30,8 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
     private static final boolean SHIELD_TEST = Boolean.getBoolean("gv2.skyBlockShield");
     private static final boolean MAP_TEST = Boolean.getBoolean("gv2.skyBlockMap");
     private static final boolean CLOUDS_TEST = Boolean.getBoolean("gv2.skyBlockClouds");
+    private static final CloudStatus TEST_CLOUD_STATUS = CloudStatus.valueOf(
+            System.getProperty("gv2.skyBlockCloudStatus", "FANCY").toUpperCase(java.util.Locale.ROOT));
     private static final boolean ANGULAR_TEST = SHIELD_TEST || MAP_TEST;
     private static final int ANGLE_COUNT = 24;
     private static final List<String> captures = new ArrayList<>();
@@ -45,6 +49,9 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
     private Identifier savedGraph;
     private CloudStatus savedCloudStatus;
     private boolean cloudStatusSet;
+    private long refreshedGlyphTicks;
+    private int expectedGlyphClock = -1, renderedGlyphClock = -1;
+    private final Map<String, Object> glyphClockCaptures = new LinkedHashMap<>();
 
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
@@ -57,12 +64,16 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
         try {
             if (CLOUDS_TEST && !cloudStatusSet) {
                 savedCloudStatus = client.options.cloudStatus().get();
-                client.options.cloudStatus().set(CloudStatus.FANCY);
+                client.options.cloudStatus().set(TEST_CLOUD_STATUS);
                 cloudStatusSet = true;
             }
             if (++age > 2400) throw new AssertionError("client timeout phase=" + phase);
             if (client.player == null || client.level == null) return;
             if (client.gui.overlay() != null) return;
+            // /tick freeze stops Display.tick as well as clouds. Refresh only our private
+            // packet glyph render caches; the world, camera and cloud clock stay frozen.
+            if (CLOUDS_TEST && client.level.tickRateManager().isFrozen()
+                    && !Files.exists(WORK.resolve("server-result.json")) && !refreshFrozenGlyphs(client)) return;
             // The first client ticks can precede extraction of the new camera
             // after login/teleport. Never record old spawn coordinates or FOV=0
             // as metadata for a later framebuffer capture.
@@ -171,7 +182,7 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                         net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT = savedGraph;
                         JsonObject report = new JsonObject();
                         report.addProperty("passed", captures.size() == (CLOUDS_TEST ? 23 : 25) + (ANGULAR_TEST ? ANGLE_COUNT * 2 : 0)
-                                && (!CLOUDS_TEST || client.options.cloudStatus().get() == CloudStatus.FANCY));
+                                && (!CLOUDS_TEST || client.options.cloudStatus().get() == TEST_CLOUD_STATUS));
                         report.addProperty("native_end_reference_frame", captures.contains("sky-reference-end.png"));
                         report.addProperty("moving_orbit_frames", 16);
                         report.addProperty("shield_angle_frames", SHIELD_TEST ? ANGLE_COUNT : 0);
@@ -179,6 +190,11 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                         report.addProperty("offhand_shield_active", SHIELD_TEST);
                         report.addProperty("filled_map_mainhand", MAP_TEST);
                         report.addProperty("cloud_status_fancy", !CLOUDS_TEST || client.options.cloudStatus().get() == CloudStatus.FANCY);
+                        report.addProperty("cloud_status_requested", TEST_CLOUD_STATUS.name());
+                        report.addProperty("cloud_status_matches_requested", !CLOUDS_TEST || client.options.cloudStatus().get() == TEST_CLOUD_STATUS);
+                        report.add("native_cloud_renderer_captures", new com.google.gson.Gson().toJsonTree(SkyCloudProbeState.captures()));
+                        report.addProperty("frozen_private_glyph_refresh_ticks", refreshedGlyphTicks);
+                        report.add("rendered_glyph_clock_by_capture", new com.google.gson.Gson().toJsonTree(glyphClockCaptures));
                         report.addProperty("ordinary_reference_pairs", 2);
                         report.addProperty("ordinary_reference_is_pack_vs_native", true);
                         report.addProperty("paired_clock_frames", true);
@@ -278,7 +294,51 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
         var position = camera.position();
         cameraMetadata.put(name, Map.of("x", position.x, "y", position.y, "z", position.z,
                 "yaw", camera.yRot(), "pitch", camera.xRot(), "fov", camera.getFov()));
+        if (CLOUDS_TEST) glyphClockCaptures.put(name, Map.of("expected", expectedGlyphClock, "rendered", renderedGlyphClock));
         OrdinarySkyFrameCapture.beginAfter(name, () -> {});
+    }
+
+    private boolean refreshFrozenGlyphs(Minecraft client) throws Exception {
+        var clock = client.level.clockManager().getInstance(client.level.registryAccess()
+                .get(net.minecraft.world.clock.WorldClocks.OVERWORLD).orElseThrow());
+        var fixture = JsonParser.parseString(Files.readString(WORK.resolve("phase.json"))).getAsJsonObject();
+        long phaseClock = fixture.has("clock") ? fixture.get("clock").getAsLong() : clock.totalTicks();
+        expectedGlyphClock = (int)(Math.floorMod(phaseClock, 24_000L) * 4_096L / 24_000L) << 4;
+        renderedGlyphClock = -1;
+        int visited = 0;
+        for (var display : client.level.getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class,
+                client.player.getBoundingBox().inflate(4))) {
+            var raw = ((SkyCloudRendererProbeMixin.GlyphText)(Object)display).gv2$rawText();
+            if (!privateGlyph(raw)) continue;
+            if (++visited > 12) throw new AssertionError("unexpected number of private packet glyph displays");
+            display.tick();
+            refreshedGlyphTicks++;
+            var state = display.textRenderState();
+            if (state == null) continue;
+            int high = controlByte(state.text(), 4), low = controlByte(state.text(), 5);
+            if (high >= 0 && low >= 0) renderedGlyphClock = (high << 8) | low;
+        }
+        return renderedGlyphClock == expectedGlyphClock
+                && Math.floorMod(clock.totalTicks(), 24_000L) == Math.floorMod(phaseClock, 24_000L);
+    }
+
+    private static boolean privateGlyph(net.minecraft.network.chat.Component text) {
+        if (text.getStyle().getFont() instanceof net.minecraft.network.chat.FontDescription.Resource font
+                && font.id().equals(Identifier.fromNamespaceAndPath("govnoshevanie2", "phantom_control"))) return true;
+        return text.getSiblings().stream().anyMatch(SkyBlockClientProbe::privateGlyph);
+    }
+
+    private static int controlByte(net.minecraft.network.chat.Component text, int slot) {
+        var color = text.getStyle().getColor();
+        if (color != null && privateGlyph(text)) {
+            int rgb = color.getValue();
+            if ((rgb >> 16 & 255) == 231 && (rgb >> 8 & 255) == slot) return rgb & 255;
+        }
+        for (var child : text.getSiblings()) {
+            int value = controlByte(child, slot);
+            if (value >= 0) return value;
+        }
+        return -1;
     }
     private void beginPair(String name) {
         var camera = minecraft.gameRenderer.mainCamera();

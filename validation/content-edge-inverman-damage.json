@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "checks": [
+    "native Enderman fixture entities created",
+    "native Enderman base attack is7 before variant preparation",
+    "marked Enderman enters native tracking lifecycle",
+    "prepared Inverman has its intended80 health",
+    "prepareTracking preserves native Enderman attack attribute",
+    "native Enderman unarmored player damage PEACEFUL = 0.0 expected 0.0",
+    "Inverman matches native Enderman actual damage PEACEFUL = 0.0",
+    "native Enderman unarmored player damage EASY = 4.5 expected 4.5",
+    "Inverman matches native Enderman actual damage EASY = 4.5",
+    "native Enderman unarmored player damage NORMAL = 7.0 expected 7.0",
+    "Inverman matches native Enderman actual damage NORMAL = 7.0",
+    "native Enderman unarmored player damage HARD = 10.5 expected 10.5",
+    "Inverman matches native Enderman actual damage HARD = 10.5"
+  ],
+  "error": "",
+  "tested_mod_sha256": "270e38b406959d59a2d3acd880e319e2891e457a641e777bdfe1512a9689d7d3",
+  "world_and_ledger_saved": true
+}

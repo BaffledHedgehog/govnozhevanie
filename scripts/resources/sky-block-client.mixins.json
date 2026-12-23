@@ -2,6 +2,8 @@
   "required": true,
   "package": "dev.govnoshevanie2.probe.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["OrdinarySkyRenderCaptureMixin", "PhantomSkySoundCaptureMixin", "SkyBlockEndReferenceMixin"],
+  "client": ["OrdinarySkyRenderCaptureMixin", "PhantomSkySoundCaptureMixin", "SkyBlockEndReferenceMixin",
+    "SkyCloudRendererProbeMixin", "SkyCloudRendererProbeMixin$Extracted", "SkyCloudRendererProbeMixin$Frame",
+    "SkyCloudRendererProbeMixin$GlyphText"],
   "injectors": {"defaultRequire": 1}
 }

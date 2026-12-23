@@ -43,23 +43,23 @@ import java.util.Set;
 
 /** Persistent compass slots, indexed by target and chunk. Idle links have no ticking work. */
 public final class WirelessRedstone {
-    private record Slot(GlobalPos sender, ItemStack compass) {
+    record Slot(GlobalPos sender, ItemStack compass) {
         static final Codec<Slot> CODEC = RecordCodecBuilder.create(i -> i.group(
                 GlobalPos.CODEC.fieldOf("sender").forGetter(Slot::sender),
                 ItemStack.CODEC.fieldOf("compass").forGetter(Slot::compass)).apply(i, Slot::new));
     }
 
-    private static final class Data extends SavedData {
+    static final class Data extends SavedData {
         static final Codec<Data> CODEC = RecordCodecBuilder.create(i -> i.group(
                 GlobalPos.CODEC.listOf().fieldOf("receivers").forGetter(d -> List.copyOf(d.receivers)),
-                Slot.CODEC.listOf().fieldOf("slots").forGetter(d -> List.copyOf(d.slots.values()))).apply(i, Data::new));
+                Slot.CODEC.listOf().fieldOf("slots").forGetter(d -> d.slots.values().stream().flatMap(List::stream).toList())).apply(i, Data::new));
         static final SavedDataType<Data> TYPE = new SavedDataType<>(Govnoshevanie2.id("wireless_redstone"),
                 () -> new Data(List.of(), List.of()), CODEC, DataFixTypes.LEVEL);
         final Set<GlobalPos> receivers = new HashSet<>();
-        final Map<GlobalPos, Slot> slots = new HashMap<>();
+        final Map<GlobalPos, List<Slot>> slots = new HashMap<>();
         Data(List<GlobalPos> receivers, List<Slot> slots) {
             this.receivers.addAll(receivers);
-            for (Slot slot : slots) this.slots.put(slot.sender, new Slot(slot.sender, slot.compass.copyWithCount(1)));
+            for (Slot slot : slots) this.slots.computeIfAbsent(slot.sender, ignored -> new ArrayList<>()).add(new Slot(slot.sender, slot.compass.copyWithCount(1)));
         }
     }
 
@@ -149,9 +149,9 @@ public final class WirelessRedstone {
             level.gameEvent(player,net.minecraft.world.level.gameevent.GameEvent.ITEM_INTERACT_FINISH,pos);
             return InteractionResult.SUCCESS;
         }
-        Slot inserted = runtime.data.slots.get(key);
-        if (inserted != null) {
-            runtime.remove(key, false, level);
+        List<Slot> inserted = runtime.data.slots.get(key);
+        if (held.isEmpty() && inserted != null && !inserted.isEmpty()) {
+            runtime.removeOne(key, level);
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1, 1);
             level.gameEvent(player,net.minecraft.world.level.gameevent.GameEvent.BLOCK_CHANGE,pos);
             return InteractionResult.SUCCESS;
@@ -163,12 +163,18 @@ public final class WirelessRedstone {
                     Component.translatable("message.govnoshevanie2.wireless_redstone.bind_first"), true);
             return InteractionResult.SUCCESS;
         }
+        // Duplicate links retain the held compass and every installed slot.
+        if (inserted != null && inserted.stream().anyMatch(slot -> target.equals(target(slot.compass))))
+            return InteractionResult.SUCCESS;
         Slot slot = new Slot(key, held.copyWithCount(1));
         held.consume(1, player);
-        runtime.data.slots.put(key, slot);
+        runtime.data.slots.computeIfAbsent(key, ignored -> new ArrayList<>()).add(slot);
         runtime.links.computeIfAbsent(target, ignored -> new HashSet<>()).add(key);
         runtime.index(key);
         runtime.data.setDirty();
+        // A newly appended receiver needs the current input even if it has not changed.
+        runtime.sample(key, level);
+        runtime.refresh(target);
         level.scheduleTick(pos, Content.REDSTONE_TRANSMITTER, 1);
         level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1, 1);
         level.gameEvent(player,net.minecraft.world.level.gameevent.GameEvent.BLOCK_CHANGE,pos);
@@ -186,10 +192,12 @@ public final class WirelessRedstone {
         }
         var slots=new ArrayList<Slot>();var inputs=new HashMap<GlobalPos,Integer>();var refresh=new HashSet<GlobalPos>();
         for(var sender:senders){
-            Slot slot=runtime.data.slots.remove(sender);if(slot==null)continue;slots.add(slot);
+            var installed=runtime.data.slots.remove(sender);if(installed==null)continue;slots.addAll(installed);
             Integer input=runtime.inputs.remove(sender);if(input!=null)inputs.put(sender,input);
-            runtime.unindex(sender);var oldTarget=target(slot.compass);refresh.add(oldTarget);
-            var linked=runtime.links.get(oldTarget);if(linked!=null&&linked.remove(sender)&&linked.isEmpty())runtime.links.remove(oldTarget);
+            runtime.unindex(sender);
+            for(var slot:installed){var oldTarget=target(slot.compass);refresh.add(oldTarget);
+                var linked=runtime.links.get(oldTarget);if(linked!=null&&linked.remove(sender)&&linked.isEmpty())runtime.links.remove(oldTarget);
+            }
         }
         for(var receiver:receivers){runtime.data.receivers.remove(receiver);runtime.unindex(receiver);}
         for(var receiver:receivers){var to=mapping.get(receiver);runtime.data.receivers.add(to);runtime.index(to);refresh.add(to);}
@@ -197,7 +205,7 @@ public final class WirelessRedstone {
             var to=mapping.getOrDefault(slot.sender,slot.sender);ItemStack compass=slot.compass.copyWithCount(1);
             var oldTarget=target(compass);var toTarget=receivers.contains(oldTarget)?mapping.get(oldTarget):oldTarget;
             if(toTarget!=null&&!toTarget.equals(oldTarget))compass.set(DataComponents.LODESTONE_TRACKER,new LodestoneTracker(Optional.of(toTarget),false));
-            runtime.data.slots.put(to,new Slot(to,compass));runtime.index(to);
+            runtime.data.slots.computeIfAbsent(to,k->new ArrayList<>()).add(new Slot(to,compass));runtime.index(to);
             if(inputs.containsKey(slot.sender))runtime.inputs.put(to,inputs.get(slot.sender));
             if(toTarget!=null){runtime.links.computeIfAbsent(toTarget,k->new HashSet<>()).add(to);refresh.add(toTarget);}
             var world=level.getServer().getLevel(to.dimension());if(world!=null)world.scheduleTick(to.pos(),Content.REDSTONE_TRANSMITTER,2);
@@ -223,7 +231,7 @@ public final class WirelessRedstone {
             this.server = server;
             data = server.overworld().getDataStorage().computeIfAbsent(Data.TYPE);
             for (GlobalPos receiver : data.receivers) index(receiver);
-            for (Slot slot : data.slots.values()) {
+            for (var installed : data.slots.values()) for (Slot slot : installed) {
                 index(slot.sender);
                 GlobalPos receiver = target(slot.compass);
                 if (receiver != null) links.computeIfAbsent(receiver, ignored -> new HashSet<>()).add(slot.sender);
@@ -246,24 +254,37 @@ public final class WirelessRedstone {
                 if (data.receivers.remove(key)) { unindex(key); data.setDirty(); }
                 return;
             }
-            Slot slot = data.slots.remove(key);
-            if (slot == null) return;
+            List<Slot> installed = data.slots.remove(key);
+            if (installed == null) return;
             inputs.remove(key);
             unindex(key);
-            GlobalPos target = target(slot.compass);
-            Set<GlobalPos> sources = links.get(target);
-            if (sources != null && sources.remove(key) && sources.isEmpty()) links.remove(target);
+            var targets = new HashSet<GlobalPos>();
+            for(var slot:installed){
+                GlobalPos destination=target(slot.compass);targets.add(destination);
+                Set<GlobalPos> sources=links.get(destination);
+                if(sources!=null&&sources.remove(key)&&sources.isEmpty())links.remove(destination);
+                Block.popResource(level,key.pos(),slot.compass);
+            }
             data.setDirty();
-            refresh(target);
-            Block.popResource(level, key.pos(), slot.compass);
+            targets.forEach(this::refresh);
+        }
+
+        void removeOne(GlobalPos key,ServerLevel level){
+            var installed=data.slots.get(key);if(installed==null||installed.isEmpty())return;
+            var slot=installed.removeLast();var destination=target(slot.compass);
+            if(installed.isEmpty()){data.slots.remove(key);inputs.remove(key);unindex(key);}
+            if(installed.stream().noneMatch(other->java.util.Objects.equals(destination,target(other.compass)))){
+                var sources=links.get(destination);
+                if(sources!=null&&sources.remove(key)&&sources.isEmpty())links.remove(destination);
+            }
+            data.setDirty();refresh(destination);Block.popResource(level,key.pos(),slot.compass);
         }
 
         void sample(GlobalPos key, ServerLevel level) {
-            Slot slot = data.slots.get(key);
-            if (slot == null) return;
-            int power = level.getBestNeighborSignal(key.pos());
-            Integer previous = inputs.put(key, power);
-            if (previous == null || previous != power) refresh(target(slot.compass));
+            var installed=data.slots.get(key);if(installed==null)return;
+            int power=level.getBestNeighborSignal(key.pos());
+            Integer previous=inputs.put(key,power);
+            if(previous==null||previous!=power){var targets=new HashSet<GlobalPos>();for(var slot:installed)targets.add(target(slot.compass));targets.forEach(this::refresh);}
         }
 
         void refresh(GlobalPos receiver) {
@@ -288,9 +309,9 @@ public final class WirelessRedstone {
             ChunkPos coordinates = ChunkPos.unpack(key.position);
             LevelChunk chunk = level == null ? null : level.getChunkSource().getChunkNow(coordinates.x(), coordinates.z());
             for (GlobalPos endpoint : List.copyOf(indexed)) {
-                Slot slot = data.slots.get(endpoint);
+                var installed = data.slots.get(endpoint);
                 if (!loaded || chunk == null) {
-                    if (slot != null && inputs.remove(endpoint) != null) refresh(target(slot.compass));
+                    if (installed != null && inputs.remove(endpoint) != null) {var targets=new HashSet<GlobalPos>();for(var slot:installed)targets.add(target(slot.compass));targets.forEach(this::refresh);}
                     continue;
                 }
                 BlockState state = chunk.getBlockState(endpoint.pos());

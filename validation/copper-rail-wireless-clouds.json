@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "deployed": false,
+  "main_jar_sha256": "56a2a86e2a5ea4364d224b4c98a941c2953e2e70902ef1d1d9ddbb88f354a7d8",
+  "compat_version": "0.1.2",
+  "native_checks": {
+    "content-edge-copper-direction.json": {
+      "checks": 2213,
+      "tested_mod_sha256": "56a2a86e2a5ea4364d224b4c98a941c2953e2e70902ef1d1d9ddbb88f354a7d8"
+    },
+    "content-edge-copper-comparator.json": {
+      "checks": 512,
+      "tested_mod_sha256": "56a2a86e2a5ea4364d224b4c98a941c2953e2e70902ef1d1d9ddbb88f354a7d8"
+    },
+    "content-edge-wireless-multi.json": {
+      "checks": 52,
+      "tested_mod_sha256": "270e38b406959d59a2d3acd880e319e2891e457a641e777bdfe1512a9689d7d3"
+    },
+    "content-edge-inverman-damage.json": {
+      "checks": 13,
+      "tested_mod_sha256": "270e38b406959d59a2d3acd880e319e2891e457a641e777bdfe1512a9689d7d3"
+    },
+    "content-edge-railway-charger-prepare-plain-gap.json": {
+      "checks": 304,
+      "tested_mod_sha256": "270e38b406959d59a2d3acd880e319e2891e457a641e777bdfe1512a9689d7d3"
+    },
+    "content-edge-railway-charger-verify-plain-gap.json": {
+      "checks": 9,
+      "tested_mod_sha256": "270e38b406959d59a2d3acd880e319e2891e457a641e777bdfe1512a9689d7d3"
+    },
+    "content-edge-piston-links.json": {
+      "checks": 37,
+      "tested_mod_sha256": "56a2a86e2a5ea4364d224b4c98a941c2953e2e70902ef1d1d9ddbb88f354a7d8"
+    }
+  },
+  "client_checks": {
+    "sky-block-client-nvidium-clouds-compat-0-1-2-extra-fixed319.json": {
+      "captures": 23,
+      "panel_rgb_error": {
+        "day_block_at_06000_vs_native_06000": 0.631,
+        "night_block_at_06000_vs_native_18000": 0.18,
+        "day_block_at_18000_vs_native_06000": 0.631,
+        "night_block_at_18000_vs_native_18000": 0.18
+      },
+      "cloud_positions_match_native": true
+    },
+    "sky-block-client-nvidium-clouds-compat-0-1-2-extra-off-off319.json": {
+      "captures": 23,
+      "panel_rgb_error": {
+        "day_block_at_06000_vs_native_06000": 0.0,
+        "night_block_at_06000_vs_native_18000": 0.067,
+        "day_block_at_18000_vs_native_06000": 0.0,
+        "night_block_at_18000_vs_native_18000": 0.067
+      },
+      "cloud_positions_match_native": true
+    },
+    "sky-block-client-nvidium-clouds-compat-0-1-2-extra-gap100.json": {
+      "captures": 23,
+      "panel_rgb_error": {
+        "day_block_at_06000_vs_native_06000": 0.045,
+        "night_block_at_06000_vs_native_18000": 0.177,
+        "day_block_at_18000_vs_native_06000": 0.045,
+        "night_block_at_18000_vs_native_18000": 0.177
+      },
+      "cloud_positions_match_native": true
+    }
+  },
+  "validation_scope": "Native tests are serial server runs; cloud frames use Sodium, Nvidium, Voxy and Sodium Extra. Networking tests preceding the final copper notification change exercise unchanged railway, wireless and Inverman code."
+}

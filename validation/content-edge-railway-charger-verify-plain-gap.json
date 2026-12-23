@@ -1,0 +1,26 @@
+{
+  "diagnostic": {
+    "far_entry": "Entry[pos=1655864515625260, kind=2, charged=false]",
+    "missing_route_entries": 1,
+    "source_entry": "Entry[pos=281474980905260, kind=0, charged=true]",
+    "far_state": "Block{minecraft:powered_rail}[powered=false,shape=east_west,waterlogged=false]"
+  },
+  "unloaded_middle_is_saved_topology_fixture": true,
+  "status": "PASS",
+  "phase": "verify",
+  "saved_route_length": 5000,
+  "error": "",
+  "checks": [
+    "restart leaves charger chunk unloaded",
+    "restart leaves middle rail chunks unloaded",
+    "saved-chunk discovery excludes its ordinary rail gap: {far_entry=Entry[pos=1655864515625260, kind=2, charged=false], missing_route_entries=1, source_entry=Entry[pos=281474980905260, kind=0, charged=true], far_state=Block{minecraft:powered_rail}[powered=false,shape=east_west,waterlogged=false]}",
+    "saved ordinary rail gap blocks charger across unloaded chunks after restart",
+    "gap palette read does not load the saved middle chunk",
+    "new extension cannot inherit charge across a saved unloaded plain rail gap",
+    "restoring the distant powered rail recharges the 5000-rail route and extension with source still unloaded",
+    "restoring the distant gap does not load the charger chunk",
+    "source removal depowers real endpoint across 5000 indexed rails"
+  ],
+  "tested_mod_sha256": "270e38b406959d59a2d3acd880e319e2891e457a641e777bdfe1512a9689d7d3",
+  "world_and_ledger_saved": true
+}

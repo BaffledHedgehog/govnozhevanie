@@ -33,8 +33,9 @@ shapeless recipes convert either sorter into the other.
 `railway_charger` is a full cube emitting redstone strength 15 without electricity.
 Its immediately unlocked recipe is `232/212/222`: copper ingot (1), redstone
 block (2), powered rail (3). A charger touching powered rails permanently powers
-their connected line, following rail direction, slopes and ordinary curved rails
-without a distance limit. A solid redstone-conducting neighbor can relay the
+their connected line, following powered-rail direction and slopes without a
+distance limit. Ordinary, detector and activator rails interrupt this charge.
+A solid redstone-conducting neighbor can relay the
 charger's strong power to the track. Breaking a line or removing
 its last charger clears the disconnected section's special power; native redstone
 still works normally.

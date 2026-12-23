@@ -9,6 +9,7 @@
     "VoxyBlendStateMixin",
     "VoxyBiomeTintMixin",
     "SkyLevelRendererMixin",
+    "SkyCloudRendererMixin",
     "SkyPostPassMixin",
     "SkyPipelineMixin",
     "SkyShaderIncludeMixin",

@@ -1,6 +1,7 @@
 package dev.govnoshevanie2;
 
 import com.mojang.serialization.Codec;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.*;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
@@ -15,7 +16,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PoweredRailBlock;
-import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -45,18 +45,50 @@ public final class RailwayCharging {
     private RailwayCharging() {}
 
     record Entry(long pos, int kind, boolean charged) {
-        // 0 is a charger, 1..10 are rail shapes, 11 is a solid power relay touching a charger.
+        // 0 is a charger, 1..6 are powered-rail shapes, 11 is a solid power relay.
+        // Legacy data used 1..10 for every rail type; identity was not recorded.
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.LONG.fieldOf("pos").forGetter(Entry::pos),
                 Codec.intRange(0, 11).fieldOf("kind").forGetter(Entry::kind),
                 Codec.BOOL.fieldOf("charged").forGetter(Entry::charged)).apply(i, Entry::new));
     }
     static final class Data extends SavedData {
-        static final Codec<Data> CODEC = Entry.CODEC.listOf().xmap(Data::new, d -> List.copyOf(d.nodes.values()));
+        private static final Codec<Data> CURRENT = RecordCodecBuilder.<Data>create(i -> i.group(
+                Codec.intRange(2, 2).fieldOf("version").forGetter(d -> 2),
+                Entry.CODEC.listOf().fieldOf("nodes").forGetter(d -> List.copyOf(d.nodes.values())),
+                Codec.LONG.listOf().optionalFieldOf("pending_chunks", List.of())
+                        .forGetter(d -> d.pendingReindexChunks.longStream().boxed().toList()))
+                .apply(i, (version, entries, pending) -> new Data(entries, pending)));
+        static final Codec<Data> CODEC = Codec.either(CURRENT, Entry.CODEC.listOf()).xmap(
+                value -> value.map(data -> data, entries -> new Data(entries, true)), Either::left);
         static final SavedDataType<Data> TYPE = new SavedDataType<>(Govnoshevanie2.id("railway_charging"),
                 () -> new Data(List.of()), CODEC, DataFixTypes.LEVEL);
         final Long2ObjectOpenHashMap<Entry> nodes = new Long2ObjectOpenHashMap<>();
-        Data(List<Entry> entries) { for (var entry : entries) nodes.put(entry.pos, entry); }
+        final LongOpenHashSet pendingReindexChunks = new LongOpenHashSet();
+        private boolean legacy;
+        Data(List<Entry> entries) { this(entries, false); }
+        private Data(List<Entry> entries, List<Long> pending) {
+            this(entries, false);
+            pendingReindexChunks.addAll(pending);
+        }
+        private Data(List<Entry> entries, boolean legacy) {
+            this.legacy = legacy;
+            for (var entry : entries) nodes.put(entry.pos, entry);
+        }
+        /** Old shape-only records cannot prove that a node was a powered rail. */
+        LongOpenHashSet migratePoweredRails() {
+            if (!legacy) return new LongOpenHashSet(pendingReindexChunks);
+            for (var iterator = nodes.values().iterator(); iterator.hasNext();) {
+                var entry = iterator.next();
+                if (entry.kind > 0 && entry.kind < 11) {
+                    pendingReindexChunks.add(chunk(entry.pos));
+                    iterator.remove();
+                }
+            }
+            legacy = false;
+            setDirty();
+            return new LongOpenHashSet(pendingReindexChunks);
+        }
     }
 
     public static void initialize() {
@@ -108,7 +140,7 @@ public final class RailwayCharging {
     private static Network network(ServerLevel level) { return LEVELS.computeIfAbsent(level, Network::new); }
     private static int kind(BlockState state) {
         if (state.is(Content.RAILWAY_CHARGER)) return 0;
-        return state.getBlock() instanceof BaseRailBlock rail ? state.getValue(rail.getShapeProperty()).ordinal() + 1 : -1;
+        return state.is(Blocks.POWERED_RAIL) ? state.getValue(PoweredRailBlock.SHAPE).ordinal() + 1 : -1;
     }
 
     public static void changed(LevelChunk chunk, BlockPos pos, BlockState old, BlockState state) {
@@ -169,11 +201,15 @@ public final class RailwayCharging {
         Network(ServerLevel level) {
             this.level = level;
             data = level.getDataStorage().computeIfAbsent(Data.TYPE);
+            var legacyChunks = data.migratePoweredRails();
             for (var entry : data.nodes.values()) {
                 byChunk.computeIfAbsent(chunk(entry.pos), key -> new LongOpenHashSet()).add(entry.pos);
                 dirty.add(entry.pos); // Recover an interrupted edit once after a restart.
                 if (entry.kind == 0) candidates(entry.pos, 1);
             }
+            // Read only previously indexed chunks. Palette decoding stays on the
+            // bounded disk worker; no chunks are generated or loaded into the world.
+            for (long key : legacyChunks) requestChunk(key);
         }
         void queueLoadedChunk(long key) {
             // A live chunk palette supersedes any earlier disk snapshot, including
@@ -432,6 +468,7 @@ public final class RailwayCharging {
                 requestedChunks.remove(index.key);
                 discoveryAttempts.remove(index.key);
                 retryAt.remove(index.key);
+                if (data.pendingReindexChunks.remove(index.key)) data.setDirty();
                 indexCursor = 0;
                 releaseDiskRead(index.key);
             }
@@ -464,6 +501,7 @@ public final class RailwayCharging {
                 if (old != null && old.kind == 11) bridge(pos, chunk.getBlockState(BlockPos.of(pos)));
                 else put(pos, -1);
             }
+            if (data.pendingReindexChunks.remove(key)) data.setDirty();
             rememberEmptyChunk(key);
         }
         void neighbors(long packed, LongConsumer accept) {

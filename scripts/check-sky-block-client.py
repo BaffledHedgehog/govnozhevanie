@@ -18,6 +18,43 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageFilter, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
+def argument(name, default=None):
+    if name not in sys.argv:
+        return default
+    index = sys.argv.index(name) + 1
+    if index >= len(sys.argv):
+        raise ValueError(f"{name} requires a value")
+    return sys.argv[index]
+
+SOURCE_JAR = Path(argument("--jar", ROOT / "build/libs/govnoshevanie2-0.1.0.jar")).resolve()
+if not SOURCE_JAR.is_file():
+    raise FileNotFoundError(SOURCE_JAR)
+INSTANCE = Path("C:/Users/yarik_temp/AppData/Roaming/FreesmLauncher/instances/26.3/minecraft")
+SODIUM_EXTRA = "--sodium-extra" in sys.argv
+NVIDIUM = "--nvidium" in sys.argv
+COMPAT_JAR = Path(argument("--compat-jar")).resolve() if "--compat-jar" in sys.argv else None
+if "--sky-compat" in sys.argv and COMPAT_JAR is None:
+    candidates = [path for path in (ROOT / "voxy-compat/build/libs").glob("*.jar")
+                  if not path.name.endswith("-sources.jar")]
+    if len(candidates) != 1:
+        raise ValueError("choose the exact compatibility addon with --compat-jar")
+    COMPAT_JAR = candidates[0].resolve()
+compat_metadata = {}
+if COMPAT_JAR is not None:
+    with zipfile.ZipFile(COMPAT_JAR) as archive:
+        compat_metadata = json.loads(archive.read("fabric.mod.json"))
+VOXY = "--voxy" in sys.argv or "voxy" in compat_metadata.get("depends", {})
+SODIUM = "--sodium" in sys.argv or NVIDIUM or SODIUM_EXTRA or VOXY
+CLOUD_STATUS = argument("--cloud-status", "fancy").lower()
+if CLOUD_STATUS not in ("fancy", "fast", "off"):
+    raise ValueError("--cloud-status must be fancy, fast or off")
+extra_config = json.loads((INSTANCE / "config/sodium-extra-options.json").read_text(encoding="utf-8")) if SODIUM_EXTRA else {}
+extra_settings = extra_config.get("extra_settings", {})
+CLOUD_HEIGHT_OVERRIDE = (float(extra_settings["cloud_height"])
+                         if extra_settings.get("cloud_height_override") else None)
+LABEL = argument("--label")
+if LABEL is not None and (not LABEL or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for c in LABEL)):
+    raise ValueError("--label must contain only letters, numbers, hyphens or underscores")
 SKY_PACKET_BYTES = 83
 SKY_PACKET_PIXELS = 116
 SHIELD_TEST = "--shield" in sys.argv
@@ -26,7 +63,13 @@ CLOUDS_TEST = "--clouds" in sys.argv
 if sum((SHIELD_TEST, MAP_TEST, CLOUDS_TEST)) > 1:
     raise ValueError("choose only one of --shield, --map or --clouds")
 ANGULAR_TEST = SHIELD_TEST or MAP_TEST
-SCENE_Y_OFFSET = -100 if CLOUDS_TEST else 0
+if "--cloud-status" in sys.argv and not CLOUDS_TEST:
+    raise ValueError("--cloud-status requires --clouds")
+# Keep the tested native cloud/camera gap while moving the whole reversible scene.
+SCENE_Y_OFFSET = int(argument("--scene-y-offset", round(CLOUD_HEIGHT_OVERRIDE) - 292
+                             if CLOUDS_TEST and CLOUD_HEIGHT_OVERRIDE is not None else -100 if CLOUDS_TEST else 0))
+if CLOUDS_TEST and not -280 <= SCENE_Y_OFFSET <= 35:
+    raise ValueError("cloud fixture must remain within the Overworld build height")
 ANGLE_COUNT = 24
 W = ROOT / ".tools/ronin-check"
 S = ROOT / ".tools/scanner-beam-check/server"
@@ -50,10 +93,10 @@ GENERATED.append(W / "launch_sky_block_visual.py")
 
 
 def clear_generated(path: Path) -> None:
+    if not path.resolve().is_relative_to(W.resolve()) or path.resolve() == W.resolve():
+        raise AssertionError(f"generated cleanup escaped fixture directory: {path}")
     if path.is_dir():
-        for child in path.rglob("*"):
-            if child.is_file():
-                child.unlink(missing_ok=True)
+        shutil.rmtree(path)
     else:
         path.unlink(missing_ok=True)
 
@@ -66,29 +109,61 @@ prefix = (W / "run_scanner_map_render.py").read_text(encoding="utf-8").split("se
 exec(prefix, helper)
 compile_probe = helper["compile_probe"]
 
-server_classpath = (ROOT / "build/libs/govnoshevanie2-0.1.0.jar").as_posix() + ";" + \
+def relocate(text):
+    return text.replace("E:/servers_mew/govnozhevanie", ROOT.as_posix()).replace("E:\\servers_mew\\govnozhevanie", str(ROOT))
+
+server_classpath = SOURCE_JAR.as_posix() + ";" + \
     (ROOT / ".tools/scanner-beam-check/factory-render-server.args").read_text(
         encoding="utf-8").splitlines()[3].strip('"')
+server_classpath = relocate(server_classpath)
 fixture = compile_probe(FIXTURE_ID, [ROOT / "scripts/java/SkyBlockVisualFixture.java"], server_classpath,
                         "dev.govnoshevanie2.SkyBlockVisualFixture", "server")
 client_classpath = (T / "classpath.txt").read_text(encoding="utf-8").strip() + ";" + ";".join(
     path.as_posix() for path in (W / "scanner-map-client-api").glob("*.jar"))
+client_classpath = relocate(client_classpath)
 client_probe = compile_probe(CLIENT_ID,
     [ROOT / "scripts/java/SkyBlockClientProbe.java",
      ROOT / "scripts/java/PhantomSkySoundCaptureMixin.java",
      ROOT / "scripts/java/PhantomSkySoundEvents.java",
      ROOT / "scripts/java/probe/OrdinarySkyFrameCapture.java",
      ROOT / "scripts/java/probe/SkyBlockClientState.java",
+     ROOT / "scripts/java/probe/SkyCloudProbeState.java",
+     ROOT / "scripts/java/probe/SkyCloudRendererProbeMixin.java",
      ROOT / "scripts/java/probe/SkyBlockEndReferenceMixin.java",
      ROOT / "scripts/java/probe/OrdinarySkyRenderCaptureMixin.java"],
     client_classpath, "SkyBlockClientProbe", "client", "sky-block-client.mixins.json")
 
-launch = (T / "launch.py").read_text(encoding="utf-8")
+launch = relocate((T / "launch.py").read_text(encoding="utf-8"))
 launch = launch.replace("GV2RenderTest", "GV2SkyBlocks")
 launch = launch.replace("127.0.0.1:25565", f"127.0.0.1:{PORT}")
 launch = launch.replace("'-Xmx2G'", "'-Xmx1200M'")
 launch = launch.replace("fov:1.0", "fov:0.0")
-launch = launch.replace("mods = []", "mods = [" + repr(str(client_probe)) + "]", 1)
+private_mod_copies = []
+private_config_originals = {}
+client_mods = [str(client_probe)]
+private_mod_dir = W / "game/gv2-sky-regression-mods"
+def add_private_mod(source):
+    target = private_mod_dir / source.name
+    if not any(existing == target for _, existing in private_mod_copies):
+        private_mod_copies.append((source, target))
+        client_mods.append(str(target))
+        GENERATED.append(target)
+
+if COMPAT_JAR is not None:
+    add_private_mod(COMPAT_JAR)
+if SODIUM_EXTRA:
+    extra_jar = next((INSTANCE / "mods").glob("sodium-extra*.jar"))
+    add_private_mod(extra_jar)
+    with zipfile.ZipFile(extra_jar) as archive:
+        dependencies = json.loads(archive.read("fabric.mod.json")).get("depends", {})
+    for dependency, pattern in (("cloth-config", "cloth-config*.jar"), ("cloth_config", "cloth-config*.jar"),
+                                ("yet_another_config_lib_v3", "yet_another_config_lib_v3*.jar"),
+                                ("fabric-language-kotlin", "fabric-language-kotlin*.jar")):
+        if dependency in dependencies:
+            add_private_mod(next((INSTANCE / "mods").glob(pattern)))
+if VOXY:
+    add_private_mod(next((INSTANCE / "mods").glob("voxy-*.jar")))
+launch = launch.replace("mods = []", "mods = " + repr(client_mods), 1)
 client_properties = ["-Dgv2.skyBlockWork=" + str(WORK)]
 if SHIELD_TEST:
     client_properties.append("-Dgv2.skyBlockShield=true")
@@ -96,6 +171,7 @@ if MAP_TEST:
     client_properties.append("-Dgv2.skyBlockMap=true")
 if CLOUDS_TEST:
     client_properties.append("-Dgv2.skyBlockClouds=true")
+    client_properties.append("-Dgv2.skyBlockCloudStatus=" + CLOUD_STATUS)
 launch = launch.replace("'-XX:ActiveProcessorCount=2',",
     "'-XX:ActiveProcessorCount=2', " + ", ".join(repr(value) for value in client_properties) + ",", 1)
 launch = launch.replace("args = [", "import sys\nsys.path.insert(0,str(project/'scripts'))\n"
@@ -106,8 +182,6 @@ launch = launch.replace("subprocess.call(args, cwd=game, stdout=output, stderr=s
 launch_path = W / "launch_sky_block_visual.py"
 launch_path.write_text(launch, encoding="utf-8")
 
-NVIDIUM = "--nvidium" in sys.argv
-SODIUM = "--sodium" in sys.argv or NVIDIUM
 renderer_key = "nvidium" if NVIDIUM else "sodium" if SODIUM else "vanilla"
 test_key = "shield" if SHIELD_TEST else "map" if MAP_TEST else "clouds" if CLOUDS_TEST else None
 if test_key:
@@ -117,6 +191,17 @@ elif NVIDIUM:
     REPORT = ROOT / "validation/sky-block-client-nvidium.json"
 elif SODIUM:
     REPORT = ROOT / "validation/sky-block-client-sodium.json"
+if COMPAT_JAR is not None:
+    version = "".join(c if c.isalnum() or c in "-_" else "-" for c in compat_metadata.get("version", "unknown"))
+    renderer_key += "-compat-" + version
+if SODIUM_EXTRA:
+    renderer_key += "-extra"
+if CLOUDS_TEST and CLOUD_STATUS != "fancy":
+    renderer_key += "-" + CLOUD_STATUS
+if LABEL:
+    renderer_key += "-" + LABEL
+if COMPAT_JAR is not None or SODIUM_EXTRA or LABEL or (CLOUDS_TEST and CLOUD_STATUS != "fancy"):
+    REPORT = ROOT / f"validation/sky-block-client-{renderer_key}.json"
 PRESERVED_FRAMES = {"day-native.png", "day-pack.png", "night-native.png",
                     "sky-reference-day.png", "sky-reference-night.png", "sky-reference-end.png"}
 if CLOUDS_TEST:
@@ -150,7 +235,8 @@ with socket.socket() as check:
     except OSError as error:
         raise RuntimeError(f"port {PORT} is busy") from error
 
-TESTED_ARTIFACT_HASH = hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest()
+TESTED_ARTIFACT_HASH = hashlib.sha256(SOURCE_JAR.read_bytes()).hexdigest()
+TESTED_COMPAT_HASH = hashlib.sha256(COMPAT_JAR.read_bytes()).hexdigest() if COMPAT_JAR else None
 original_mod = MAIN.read_bytes()
 server_log = W / "sky-block-visual-server.log"
 started = time.time()
@@ -168,11 +254,26 @@ server = None
 test_succeeded = False
 FAILURE_REPORT = ROOT / "validation" / f"sky-block-client-{renderer_key}-failure.json"
 try:
-    shutil.copyfile(ROOT / "build/libs/govnoshevanie2-0.1.0.jar", MAIN)
+    private_mod_dir.mkdir(parents=True, exist_ok=True)
+    for mod_source, target in private_mod_copies:
+        shutil.copyfile(mod_source, target)
+    def private_config(name, content):
+        target = W / "game/config" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        private_config_originals[target] = target.read_bytes() if target.exists() else None
+        target.write_bytes(content)
+    if SODIUM_EXTRA:
+        private_config("sodium-extra-options.json", json.dumps(extra_config, indent=2).encode("utf-8"))
+    if VOXY:
+        config = json.loads((INSTANCE / "config/voxy-config.json").read_text(encoding="utf-8"))
+        config.update(enabled=True, enable_rendering=True, ingest_enabled=True, section_render_distance=16.0, service_threads=1)
+        private_config("voxy-config.json", json.dumps(config).encode("utf-8"))
+    shutil.copyfile(SOURCE_JAR, MAIN)
     with server_log.open("w", encoding="utf-8") as output:
         server = subprocess.Popen([
             str(J / "java.exe"), "-Xms256m", "-Xmx2G", "-XX:ActiveProcessorCount=2",
             "-Dgv2.skyBlockWork=" + str(WORK),
+            "-Dgv2.skyBlockSceneYOffset=" + str(SCENE_Y_OFFSET),
             *(["-Dgv2.skyBlockShield=true"] if SHIELD_TEST else []),
             *(["-Dgv2.skyBlockMap=true"] if MAP_TEST else []),
             *(["-Dgv2.skyBlockClouds=true"] if CLOUDS_TEST else []),
@@ -284,6 +385,35 @@ try:
     camera_metadata = client.get("camera_metadata")
     if not camera_metadata or len(camera_metadata) != len(capture_names) + (ANGLE_COUNT if ANGULAR_TEST else 0):
         raise AssertionError("client report lacks per-capture camera metadata")
+    native_cloud_frames = client.get("native_cloud_renderer_captures", {})
+    cloud_diagnostics = {"requested_status": CLOUD_STATUS.upper(), "height_override": CLOUD_HEIGHT_OVERRIDE,
+                         "scene_y_offset": SCENE_Y_OFFSET, "captured_frames": native_cloud_frames}
+    native_cloud_arguments_match = True
+    native_camera_height_matches = True
+    if CLOUDS_TEST:
+        diagnostic_names = ("day-native.png", "day-pack.png", "night-native.png", "night-pack.png",
+                            "sky-reference-day.png", "sky-reference-night.png")
+        if any(name not in native_cloud_frames for name in diagnostic_names):
+            raise AssertionError("native CloudRenderer diagnostics are missing capture frames")
+        expected_height = CLOUD_HEIGHT_OVERRIDE + 0.33 if CLOUD_HEIGHT_OVERRIDE is not None else None
+        for name in diagnostic_names:
+            native = native_cloud_frames[name]
+            if CLOUD_STATUS == "off":
+                native_cloud_arguments_match &= not native.get("native_prepare_called", False)
+                native_cloud_arguments_match &= native.get("extracted_status") == "OFF"
+                native_camera_height_matches &= abs(native["extracted_camera_y"] - camera_metadata[name]["y"]) < 0.05
+            else:
+                native_cloud_arguments_match &= native.get("native_prepare_called", False)
+                native_cloud_arguments_match &= native.get("native_status") == CLOUD_STATUS.upper()
+                if expected_height is not None:
+                    native_cloud_arguments_match &= abs(native.get("native_height", -1e9) - expected_height) < 0.08
+                native_camera_height_matches &= abs(native.get("native_camera_y", -1e9) - camera_metadata[name]["y"]) < 0.05
+                native_cloud_arguments_match &= native.get("native_game_time") == native.get("extracted_game_time")
+        cloud_diagnostics.update(expected_native_height=expected_height,
+                                 actual_native_arguments_match=native_cloud_arguments_match,
+                                 native_camera_height_matches_framebuffer_camera=native_camera_height_matches,
+                                 native_camera_below_clouds=all(native_cloud_frames[name].get("native_height_above_camera", 1) > 1
+                                                              for name in diagnostic_names))
 
     def project_world(capture_name, point):
         image = rgb(capture_name)
@@ -368,12 +498,13 @@ try:
 
     day_point = scene_point(6.5, 283.5, 13.0)
     night_point = scene_point(8.5, 283.5, 13.0)
-    current_sky_point = scene_point(10.5, 283.5, 13.0)
+    current_sky_point = scene_point(4.5 if CLOUDS_TEST else 10.5, 283.5, 13.0)
     # This point projects between the day/night lower panels without grazing
     # either panel edge; the dirt backing row is present at x=7,z=15.
     ordinary_point = scene_point(7.25, 278.5, 15.0)
-    # Keep the ray left of the lower day panel at x=6 while sampling the exposed back dirt row.
-    terrain_point = scene_point(4.5, 278.5, 15.0)
+    # Sample the exposed backing dirt row opposite the current-sky panels:
+    # cloud scenes place those at x=4, while legacy scenes place them at x=10.
+    terrain_point = scene_point(10.5 if CLOUDS_TEST else 4.5, 278.5, 15.0)
     # A 60x64 interior crop covers most of each visible panel front face.
     panel_crop = lambda name, point: world_crop(name, point, 30, 32)
     day_panel = panel_crop("day-pack.png", day_point)
@@ -437,8 +568,53 @@ try:
                               abs(gray.getpixel((x,y))-gray.getpixel((x,y-1)))) >= 7)
         cloud_pixels = sum(1 for red, green, blue in cloud_reference.getdata()
                            if min(red, green, blue) >= 150 and max(red, green, blue) - min(red, green, blue) <= 35)
-    cloud_layer_visible = not CLOUDS_TEST or (
-        client.get("cloud_status_fancy") is True and cloud_pixels >= 20 and cloud_edges >= 8)
+    cloud_layer_visible = not CLOUDS_TEST or CLOUD_STATUS == "off" or (
+        client.get("cloud_status_matches_requested") is True and cloud_pixels >= 20 and cloud_edges >= 8)
+
+    def cloud_alignment(actual, reference):
+        def masks(image):
+            gray = image.convert("L")
+            bright = Image.new("L", image.size)
+            bright.putdata([255 if min(pixel) >= 130 and max(pixel) - min(pixel) <= 45 else 0
+                            for pixel in image.getdata()])
+            edge = Image.new("L", image.size)
+            for y in range(1, gray.height):
+                for x in range(1, gray.width):
+                    value = gray.getpixel((x, y))
+                    if value >= 100 and max(abs(value-gray.getpixel((x-1, y))),
+                                            abs(value-gray.getpixel((x, y-1)))) >= 7:
+                        edge.putpixel((x, y), 255)
+            return bright, edge
+        actual_bright, actual_edge = masks(actual)
+        reference_bright, reference_edge = masks(reference)
+        ab, rb = list(actual_bright.getdata()), list(reference_bright.getdata())
+        union = sum(bool(a or b) for a, b in zip(ab, rb))
+        intersection = sum(bool(a and b) for a, b in zip(ab, rb))
+        reference_edges = list(reference_edge.getdata())
+        expanded = list(actual_edge.filter(ImageFilter.MaxFilter(3)).getdata())
+        edge_count = sum(bool(value) for value in reference_edges)
+        edge_hits = sum(bool(a and b) for a, b in zip(reference_edges, expanded))
+        return {"mean_rgb_delta": rgb_delta(actual, reference),
+                "reference_cloud_pixels": sum(bool(value) for value in rb),
+                "reference_edge_pixels": edge_count,
+                "cloud_mask_iou": round(intersection / union, 4) if union else 1.0,
+                "edge_recall_within_one_pixel": round(edge_hits / edge_count, 4) if edge_count else 1.0}
+
+    cloud_alignment_metrics = {}
+    cloud_positions_match = True
+    if CLOUDS_TEST and CLOUD_STATUS != "off":
+        for label, frame, point in (("day_panel_current_clock", "day-pack.png", day_point),
+                                    ("day_panel_opposite_clock", "night-pack.png", day_point),
+                                    ("current_panel_current_clock", "day-pack.png", current_sky_point)):
+            cloud_alignment_metrics[label] = cloud_alignment(panel_crop(frame, point),
+                                                              panel_crop("sky-reference-day.png", point))
+        for metric in cloud_alignment_metrics.values():
+            if metric["reference_edge_pixels"] >= 8:
+                cloud_positions_match &= metric["edge_recall_within_one_pixel"] >= 0.85
+            if metric["reference_cloud_pixels"] >= 20:
+                cloud_positions_match &= metric["cloud_mask_iou"] >= 0.85
+        cloud_positions_match &= cloud_alignment_metrics["day_panel_opposite_clock"]["reference_edge_pixels"] >= 8
+        cloud_positions_match &= cloud_alignment_metrics["current_panel_current_clock"]["reference_edge_pixels"] >= 8
     panel_match_limit = 3
     orbit_match_limit = 1
     if CLOUDS_TEST:
@@ -482,9 +658,19 @@ try:
                    and all(value < orbit_match_limit for value in orbit_stability.values())
                    and (CLOUDS_TEST or star_signal_matches) and end_panels_match
                    and cloud_layer_visible
+                   and native_cloud_arguments_match and native_camera_height_matches and cloud_positions_match
                    and (not ANGULAR_TEST or shield_row_valid),
         "renderer": "Sodium + Nvidium" if NVIDIUM else "Sodium" if SODIUM else "vanilla",
         "tested_artifact_sha256": TESTED_ARTIFACT_HASH,
+        "tested_server_jar": str(SOURCE_JAR),
+        "tested_compat_jar": str(COMPAT_JAR) if COMPAT_JAR else None,
+        "tested_compat_sha256": TESTED_COMPAT_HASH,
+        "tested_compat_version": compat_metadata.get("version"),
+        "cloned_client_mods": [{"name": source.name, "sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
+                               for source, _ in private_mod_copies],
+        "sodium_extra_cloned_into_private_fixture": SODIUM_EXTRA,
+        "sodium_extra_cloud_override": {"enabled": CLOUD_HEIGHT_OVERRIDE is not None, "height": CLOUD_HEIGHT_OVERRIDE},
+        "voxy": VOXY,
         "end_panels_native_panorama_comparison": end_panels,
         "end_panels_native_rendered_backdrop_mean_rgb_delta": end_native_frame_match,
         "server_fixture": server_result,
@@ -499,9 +685,12 @@ try:
         "cloud_mode": CLOUDS_TEST,
         "native_cloud_neutral_bright_pixels": cloud_pixels,
         "native_cloud_boundary_pixels": cloud_edges,
+        "native_cloud_renderer_diagnostics": cloud_diagnostics,
+        "cloud_position_alignment": cloud_alignment_metrics,
+        "cloud_positions_match_native": cloud_positions_match,
         "cloud_comparison_rgb_mean_limit": panel_match_limit,
-        "cloud_comparison_limit_note": ("Cloud mode allows <5 mean RGB and <5 orbit difference for cloud animation/compositing; "
-                                         "world gameTime is frozen. The star signal check is skipped because cloud edges/dithering trigger it."
+        "cloud_comparison_limit_note": ("Cloud mode requires <3 mean RGB, <1 orbit difference, >=0.85 cloud-mask IoU and edge recall "
+                                         "where native cloud edges exist. World gameTime is frozen; actual renderer arguments are captured independently."
                                          if CLOUDS_TEST else None),
         "native_cloud_layer_visible": cloud_layer_visible,
         "nether_night_block_6000_vs_native_night_mean_rgb_delta": nether_night_day_clock_match,
@@ -524,6 +713,9 @@ try:
             "return_direction_has_no_visible_flicker_or_tearing": max(orbit_stability.values()) < orbit_match_limit,
             "opposite_clock_night_stars_visible": None if CLOUDS_TEST else star_signal_matches,
             "fancy_native_cloud_layer_visible": cloud_layer_visible if CLOUDS_TEST else None,
+            "actual_native_cloud_arguments_match_requested_override": native_cloud_arguments_match if CLOUDS_TEST else None,
+            "native_camera_height_matches_captured_frame": native_camera_height_matches if CLOUDS_TEST else None,
+            "current_and_opposite_cloud_positions_match_native": cloud_positions_match if CLOUDS_TEST else None,
             "nether_night_block_matches_night_at_both_overworld_times":
                 None if CLOUDS_TEST else nether_night_day_clock_match < 5 and nether_night_night_clock_match < 5,
             "nether_night_block_is_clock_stable": None if CLOUDS_TEST else nether_night_clock_stability < 2,
@@ -559,9 +751,23 @@ finally:
                     return "\n".join(lines)[-char_count:]
                 except OSError:
                     return ""
+            failure_captures = {}
+            for name in PRESERVED_FRAMES:
+                capture = client_game / "screenshots" / name
+                if capture.is_file() and capture.stat().st_mtime >= started:
+                    destination = ROOT / "validation" / f"sky-block-{renderer_key}-{name}"
+                    if not destination.exists() or destination.stat().st_mtime < started:
+                        shutil.copyfile(capture, destination)
+                    failure_captures[name] = destination.name
             failure_payload = {
                 "passed": False,
                 "variant": renderer_key,
+                "tested_artifact_sha256": TESTED_ARTIFACT_HASH,
+                "tested_compat_sha256": TESTED_COMPAT_HASH,
+                "sodium_extra": SODIUM_EXTRA,
+                "scene_y_offset": SCENE_Y_OFFSET,
+                "requested_cloud_status": CLOUD_STATUS,
+                "framebuffer_captures": failure_captures,
                 "error": f"{type(failure).__name__}: {failure}" if failure is not None else "test ended before success",
                 "phase": read_json_or_none(WORK / "phase.json"),
                 "command": tail_or_empty(WORK / "command.txt", 1, 200),
@@ -579,6 +785,11 @@ finally:
     else:
         FAILURE_REPORT.unlink(missing_ok=True)
     MAIN.write_bytes(original_mod)
+    for path, original in private_config_originals.items():
+        if original is None:
+            path.unlink(missing_ok=True)
+        else:
+            path.write_bytes(original)
     for name in all_capture_files:
         generated_frame = (client_game / "screenshots" / name).resolve()
         if not generated_frame.is_relative_to(ROOT.resolve()):
@@ -586,6 +797,8 @@ finally:
         generated_frame.unlink(missing_ok=True)
     for path in GENERATED:
         clear_generated(path)
+    if private_mod_dir.is_dir() and not any(private_mod_dir.iterdir()):
+        private_mod_dir.rmdir()
     for name in ("phase.json", "phase.json.tmp", "command.txt", "command.txt.tmp", "result.json",
                  "result.json.tmp", "server-result.json", "server-result.json.tmp", "client-result.json"):
         (WORK / name).unlink(missing_ok=True)

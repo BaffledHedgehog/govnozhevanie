@@ -385,6 +385,12 @@ float nativeClouds(vec3 ray, int skyBase, float nativeForeground, out vec3 surfa
         cloudHeight = SkyCloudCamera.w;
         cloudFogEnd = SkyCloudFog.x;
     }
+    // A client height override (e.g. Sodium Extra) also applies when rendering
+    // the opposite time of day. Preserve genuine alternate environment heights
+    // when no override is active, and remove packet quantization for equal heights.
+    float extractedHeight = SkyCloudCamera.w - SkyCloudFog.y;
+    if (overworld && (abs(SkyCloudFog.y) > 0.125 || abs(cloudHeight-extractedHeight) <= 0.125))
+        cloudHeight = SkyCloudCamera.w;
     if (SkyCloudColor.a <= 0.0 || abs(SkyCloudCamera.w-cloudHeight) > 0.125)
         nativeForeground = 0.0;
     #endif
