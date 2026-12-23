@@ -1,44 +1,40 @@
 package dev.govnoshevanie2;
 
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 
-/** Explanations use the same rating conversions as execution, without rerolling stats. */
+/** One white-named stat row; rarity colors apply only to its normalized bonus values. */
 final class ArtifactStatLore {
-    static final String PREFIX = "artifact.effect.";
+    static final String PREFIX = "artifact.effect."; // Shipped legacy keys remain valid.
     private ArtifactStatLore() {}
-    private static final java.util.Set<String> SECOND = java.util.Set.of("enchantment_resistance","potion_strength");
 
-    static List<Component> describe(String id, double value, boolean relative) {
-        var rows = new ArrayList<Component>();
-        if (relative) {
-            boolean reduction = java.util.Set.of("fall_damage_reduction", "burning_time_reduction", "gravity_reduction").contains(id);
-            rows.add(Content.description(reduction ? "artifact.relative_reduction" : "artifact.relative", n(value * 100)));
-            if (!ArtifactPassives.relativeUsefulAlone(id)) rows.add(Content.description("artifact.relative_requires_flat"));
-            return rows;
-        }
-        double chance = ArtifactPassives.probability(value) * 100;
-        Object special = switch (id) {
-            case "evasion" -> n(Math.sqrt(value) / (19 + Math.sqrt(value)) * 100);
-            case "extra_jumps", "projectile_ricochets", "ability_charges", "vein_blocks", "fortune", "looting", "chest_loot", "piercing", "enchantment_strength" -> fractional(value);
-            case "movement_speed" -> n(value / .1 * 100);
-            case "critical_bonus" -> n(1.5 + value);
-            case "air_control" -> n(value * .008);
-            case "elytra_control", "projectile_homing" -> n(ArtifactPassives.probability(value * .008) * 100);
-            default -> n(value);
-        };
-        Object[] args = {n(value), n(value * 100), n(chance), n(1 + value), n(Math.floor(value)), n((value - Math.floor(value)) * 100), special};
-        rows.add(Content.description(PREFIX + id, args));
-        if (SECOND.contains(id)) rows.add(Content.description(PREFIX + id + ".2", args));
-        return rows;
+    /** Invert the generation scale: the same underlying roll strength has the same color for every stat. */
+    static double strength(String id,double value,boolean relative){
+        var stat=ArtifactStats.find(id);if(stat==null||!(value>0))return 0;
+        double unit=stat.rolledBase(1,relative);if(!(unit>0))return 0;
+        double ratio=value/unit;
+        return Math.min(Double.MAX_VALUE,ratio*ratio);
     }
-
-    /** A fractional count is a real additional roll, never a promised rounded item. */
-    private static Component fractional(double value) {
-        double whole = Math.floor(value), fraction = value - whole;
-        if (fraction == 0) return Component.literal(n(whole));
-        return Content.description(whole == 0 ? "artifact.count_chance" : "artifact.count_extra", n(whole), n(fraction * 100));
+    static Component bonus(String id,double value,boolean relative){
+        String sign=value==0?"":ArtifactStats.canonical(id).equals("harmful_duration_reduction")?"-":"+";
+        String number=NexusRelicLore.n(value*(relative?100:1));
+        String unit=relative?"%":ArtifactStats.canonical(id).equals("critical_bonus")?" HP":"";
+        return Component.literal(sign+number+unit)
+                .withStyle(NexusArtifacts.qualityColor(strength(id,value,relative))).withStyle(style->style.withItalic(false));
     }
-    private static String n(double value) { return NexusRelicLore.n(value); }
+    static Component row(String id,Double flat,Double relative){
+        return row(id,flat,relative,false);
+    }
+    static Component row(String id,Double flat,Double relative,boolean main){
+        var values=Component.empty();
+        if(flat!=null)values.append(bonus(id,flat,false));
+        if(relative!=null){if(flat!=null)values.append("; ");values.append(bonus(id,relative,true));}
+        var translated=Component.translatable("artifact.stat."+ArtifactStats.canonical(id)).withStyle(ChatFormatting.WHITE).withStyle(style->style.withItalic(false));
+        Component name=main?Component.literal("★ ").append(translated).withStyle(ChatFormatting.WHITE):translated;
+        return Content.description("artifact.stat_line",name,values).copy().withStyle(ChatFormatting.WHITE);
+    }
+    static List<Component> describe(String id,double value,boolean relative){
+        return List.of(row(id,relative?null:value,relative?value:null));
+    }
 }

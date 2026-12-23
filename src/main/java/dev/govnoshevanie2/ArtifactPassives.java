@@ -48,6 +48,7 @@ public final class ArtifactPassives {
         };
     }
     public static boolean relativeUsefulAlone(String id) {
+        if(id.equals("critical_bonus"))return true;
         return BuiltInRegistries.ATTRIBUTE.get(Identifier.withDefaultNamespace(nativeId(id)))
                 .map(holder->holder.value().getDefaultValue()>0).orElse(false);
     }
@@ -209,9 +210,9 @@ public final class ArtifactPassives {
             if(held.is(net.minecraft.world.item.Items.MACE))result+=Math.max(0,attacker.fallDistance-1.5)*value(attacker,"mace_density");
         }
         result=ArtifactAbilityPassives.outgoing(victim,source,result);
-        if(source.getEntity() instanceof ServerPlayer attacker && (melee || source.is(DamageTypeTags.IS_PROJECTILE))
+        if(source.getEntity() instanceof ServerPlayer attacker && (melee || source.is(DamageTypeTags.IS_PROJECTILE)||source.getDirectEntity() instanceof Projectile)
                 && attacker.getRandom().nextDouble()<probability(value(attacker,"critical_chance")))
-            result*=1.5+value(attacker,"critical_bonus");
+            result=ArtifactCombat.criticalDamage(result,attacker.getAttribute(CUSTOM.get("critical_bonus")));
         return ArtifactCombat.applies(victim,source)?number(result):protect(victim,source,number(result));
     }
     public static float protect(LivingEntity victim,DamageSource source,float result) {
@@ -223,7 +224,7 @@ public final class ArtifactPassives {
         if (source.is(DamageTypeTags.IS_FIRE)) protection += value(victim,"fire_protection");
         if (source.is(DamageTypeTags.IS_EXPLOSION)) protection += value(victim,"explosion_protection");
         if (source.is(DamageTypes.FELL_OUT_OF_WORLD)) protection += value(victim,"void_protection");
-        if (source.is(DamageTypes.LIGHTNING_BOLT) || source.typeHolder().unwrapKey().map(k -> k.identifier().getPath().contains("electric")).orElse(false)) protection += value(victim,"electric_protection");
+        if (ElectricDamage.isElectric(source)) protection += value(victim,"electric_protection");
         if (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC) || source.is(DamageTypes.WITHER)) protection += value(victim,"magic_protection");
         return number(result / (1 + protection));
     }

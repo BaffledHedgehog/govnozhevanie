@@ -20,7 +20,7 @@ final class NexusRelicLore {
     static Component detail(Component text){return row("detail",tint(text,0xAAAAAA)).copy().withStyle(net.minecraft.ChatFormatting.GRAY);}
     static Component effect(Component text){return row("effect",tint(text,0x55FF55)).copy().withStyle(net.minecraft.ChatFormatting.GREEN);}
     static Component gold(Component text){return tint(text,0xFFAA00);}
-    private static Component tint(Component text,int color){
+    static Component tint(Component text,int color){
         net.minecraft.network.chat.MutableComponent result;
         if(text.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr){
             var args=tr.getArgs().clone();
@@ -55,14 +55,15 @@ final class NexusRelicLore {
     static List<Component> enchantmentRows(List<Component> raw,boolean passive){
         var result=new ArrayList<Component>();var details=new ArrayList<Component>();
         boolean event=raw.stream().anyMatch(line->key(line).equals(NexusEnchantmentLore.PREFIX+"event"));
-        if(passive&&!event&&!raw.isEmpty())result.add(heading(row("enchantment_passive")));
+        boolean explicitPassive=raw.stream().anyMatch(line->key(line).equals(PREFIX+"enchantment_passive"));
+        if(passive&&!event&&!explicitPassive&&!raw.isEmpty())result.add(heading(row("enchantment_passive")));
         boolean seen=false;
         for(var line:raw){
             String key=key(line);
-            if(key.equals(NexusEnchantmentLore.PREFIX+"event")){
+            if(key.equals(NexusEnchantmentLore.PREFIX+"event")||key.equals(PREFIX+"enchantment_passive")){
                 if(seen){result.addAll(details);details.clear();}
                 seen=true;result.add(heading(line));
-            }else if(actionDetail(line)||java.util.Set.of("chance","period","program.chance","slot","target","target.same","owner","terrain","vector","unsupported","program_unavailable","stored","unsupported_carrier").contains(key.replace(NexusEnchantmentLore.PREFIX,"")))details.add(detail(line));
+            }else if(actionDetail(line)||java.util.Set.of("chance","period","program.chance","slot","target","target.same","owner","terrain","vector","unsupported","program_unavailable","stored","unsupported_carrier","item.use_extinguish_entity").contains(key.replace(NexusEnchantmentLore.PREFIX,"")))details.add(detail(line));
             else result.add(effect(line));
         }
         result.addAll(details);return result;
@@ -83,26 +84,31 @@ final class NexusRelicLore {
         String scope = event.equals("smelt") ? "furnace" : event.equals("tick_inventory") ? "inventory"
                 : event.equals("tick_held") ? "held" : NexusContextualAbilities.workstation(event)?"operation"
                 : event.equals("unequip")?"unequip":NexusRelicPolicy.armor(stack)?"equipped":NexusAbilityTriggers.carrierEvent(event) ? "used" : "equipped";
-        rows.add(heading(event.equals("smelt")?row("smelting"):row(event.startsWith("tick")?"trigger.periodic":"trigger",triggerLabel(event))));
+        boolean periodic=NexusAbilityTriggers.periodicEvent(event);
+        rows.add(heading(event.equals("smelt")?row("smelting"):periodic?
+                row("trigger.periodic_interval",triggerLabel(event),n(NexusAbilityTriggers.minimumTimerTicks(ability.cooldownTicks())/20.0)):
+                row("trigger",triggerLabel(event))));
         boolean shared=ability.effects().size()>1&&ability.effects().stream().allMatch(effect->effect.target().equals(ability.effects().getFirst().target())
                 &&effect.position().equals(ability.effects().getFirst().position())&&!NexusStructureAbilities.structure(effect.action().kind())&&!NexusRelicPolicy.smelting(effect.action().kind()));
+        var sharedContext=new ArrayList<Component>();
+        if(shared)context(sharedContext,ability.effects().stream().filter(effect->usesPosition(effect.action().kind())).findFirst().orElse(ability.effects().getFirst()),event);
         for(var projected:displayEffects(ability.effects())) {
             var effect=projected.effect();
-            var recipient=recipient(effect,event);
+            boolean separateContext=!NexusStructureAbilities.structure(effect.action().kind())&&!NexusRelicPolicy.smelting(effect.action().kind());
+            List<Component> effectContext=shared?sharedContext:new ArrayList<>();
+            if(!shared&&separateContext)context(effectContext,effect,event);
             var raw=action(effect.action());
-            for(var line:raw)if(!actionDetail(line))rows.add(effect(row("recipient",line,recipient)));
+            // The gray context owns the complete recipient/location. Keep an
+            // inline recipient only for actions without a separate context.
+            for(var line:raw)if(!actionDetail(line))rows.add(effect(effectContext.isEmpty()?row("recipient",line,recipient(effect,event)):line));
             for(var line:raw)if(actionDetail(line))rows.add(detail(line));
             if(projected.repeats()>1)rows.add(detail(row("repeated_action",projected.repeats())));
-            if(NexusStructureAbilities.structure(effect.action().kind())
-                    || NexusRelicPolicy.smelting(effect.action().kind())) {
-                continue;
-            }
-            if(!shared){var context=new ArrayList<Component>();context(context,effect,event);context.forEach(line->rows.add(detail(line)));}
+            if(!shared)effectContext.forEach(line->rows.add(detail(line)));
         }
-        if(shared){var context=new ArrayList<Component>();context(context,ability.effects().stream().filter(effect->usesPosition(effect.action().kind())).findFirst().orElse(ability.effects().getFirst()),event);context.forEach(line->rows.add(detail(line)));}
+        if(shared)sharedContext.forEach(line->rows.add(detail(line)));
         if(!event.equals("smelt")) {
             if(c.chance()<1)rows.add(detail(row("chance",n(c.chance()*100))));
-            if(ability.cooldownTicks()>0)rows.add(detail(row("cooldown",n(ability.cooldownTicks()/20.0))));
+            if(!periodic&&ability.cooldownTicks()>0)rows.add(detail(row("cooldown",n(ability.cooldownTicks()/20.0))));
         }
         if(c.flag()!=Flag.ANY)rows.add(detail(row("condition",label("flag",c.flag().name().toLowerCase(Locale.ROOT)))));
         if(c.minHealth()>0 || c.maxHealth()<1)rows.add(detail(c.minHealth()<=0?row("health.maximum",n(c.maxHealth()*100)):
@@ -178,7 +184,7 @@ final class NexusRelicLore {
             }
             if(fallbackOnly)rows.add(row("target.range",label("target","nearest"),label("filter",target.filter().name().toLowerCase(Locale.ROOT)),n(p.range())));
             else{
-                rows.add(row("target",name,label("filter",target.filter().name().toLowerCase(Locale.ROOT))));
+                rows.add(target.filter()==Filter.LIVING?name:row("target",name,label("filter",target.filter().name().toLowerCase(Locale.ROOT))));
                 if(target.mode()==Target.DIRECT)rows.add(row("direct_fallback",n(p.range())));
             }
         }

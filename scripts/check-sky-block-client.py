@@ -64,10 +64,13 @@ SKY_PACKET_BYTES = 83
 SKY_PACKET_PIXELS = 116
 SHIELD_TEST = "--shield" in sys.argv
 MAP_TEST = "--map" in sys.argv
-CLOUDS_TEST = "--clouds" in sys.argv or NEXUS_SKYBOX is not None
+CELESTIAL_TEST = "--celestial-alignment" in sys.argv
+CLOUDS_TEST = "--clouds" in sys.argv or (NEXUS_SKYBOX is not None and not CELESTIAL_TEST)
 RAIN_TEST = "--rain" in sys.argv
-if sum((SHIELD_TEST, MAP_TEST, CLOUDS_TEST, RAIN_TEST)) > 1:
-    raise ValueError("choose only one of --shield, --map, --clouds or --rain")
+if CELESTIAL_TEST and NEXUS_SKYBOX not in (None, "overworld"):
+    raise ValueError("celestial alignment requires an Overworld-style skybox")
+if sum((SHIELD_TEST, MAP_TEST, CLOUDS_TEST, RAIN_TEST, CELESTIAL_TEST)) > 1:
+    raise ValueError("choose one visual test mode")
 ANGULAR_TEST = SHIELD_TEST or MAP_TEST
 if "--cloud-status" in sys.argv and not CLOUDS_TEST:
     raise ValueError("--cloud-status requires --clouds")
@@ -182,6 +185,8 @@ if CLOUDS_TEST:
     client_properties.append("-Dgv2.skyBlockCloudStatus=" + CLOUD_STATUS)
 if RAIN_TEST:
     client_properties.append("-Dgv2.skyBlockRain=true")
+if CELESTIAL_TEST:
+    client_properties.append("-Dgv2.skyBlockCelestial=true")
 launch = launch.replace("'-XX:ActiveProcessorCount=2',",
     "'-XX:ActiveProcessorCount=2', " + ", ".join(repr(value) for value in client_properties) + ",", 1)
 launch = launch.replace("args = [", "import sys\nsys.path.insert(0,str(project/'scripts'))\n"
@@ -193,7 +198,7 @@ launch_path = W / "launch_sky_block_visual.py"
 launch_path.write_text(launch, encoding="utf-8")
 
 renderer_key = "nvidium" if NVIDIUM else "sodium" if SODIUM else "vanilla"
-test_key = "shield" if SHIELD_TEST else "map" if MAP_TEST else "clouds" if CLOUDS_TEST else "rain" if RAIN_TEST else None
+test_key = "celestial" if CELESTIAL_TEST else "shield" if SHIELD_TEST else "map" if MAP_TEST else "clouds" if CLOUDS_TEST else "rain" if RAIN_TEST else None
 if test_key:
     renderer_key += "-" + test_key
     REPORT = ROOT / f"validation/sky-block-client-{renderer_key}.json"
@@ -248,7 +253,7 @@ def cleanup_nexus_sky_fixture():
 cleanup_nexus_sky_fixture()
 WORK.mkdir(parents=True, exist_ok=True)
 for name in ("phase.json", "phase.json.tmp", "command.txt", "command.txt.tmp", "result.json",
-             "result.json.tmp", "server-result.json", "server-result.json.tmp", "client-result.json"):
+             "result.json.tmp", "server-result.json", "server-result.json.tmp", "client-result.json", "celestial-wait.json"):
     (WORK / name).unlink(missing_ok=True)
 client_game = W / "game"
 capture_names = [f"{stem}-{suffix}.png" for stem in ("day", "night")
@@ -266,6 +271,12 @@ if RAIN_TEST:
     # All 32 captures feed the measurements; retain the first matched pair for
     # each material as compact visual evidence without duplicating animation frames.
     PRESERVED_FRAMES = {name for name in capture_names if "-0-" in name}
+if CELESTIAL_TEST:
+    capture_names = [f"celestial_{index}_{material}-{edge}.png" for index in range(8)
+                     for material in ("native", "block") for edge in ("before", "after")]
+    all_capture_files = capture_names
+    PRESERVED_FRAMES = {name for name in capture_names if name.endswith("-after.png")}
+    PRESERVED_FRAMES.update(f"celestial_{index}_{material}-before.png" for index in (0, 4) for material in ("native", "block"))
 for name in all_capture_files:
     (client_game / "screenshots" / name).unlink(missing_ok=True)
 
@@ -319,6 +330,7 @@ try:
             *(["-Dgv2.skyBlockMap=true"] if MAP_TEST else []),
             *(["-Dgv2.skyBlockClouds=true"] if CLOUDS_TEST else []),
             *(["-Dgv2.skyBlockRain=true"] if RAIN_TEST else []),
+            *(["-Dgv2.skyBlockCelestial=true"] if CELESTIAL_TEST else []),
             "-Dfabric.addMods=" + str(fixture),
             "-Dfabric.debug.disableModIds=" + ",".join(disabled),
             "-jar", "fabric-server-launch.jar", "--port", str(PORT), "nogui"],
@@ -423,6 +435,78 @@ try:
             raise AssertionError(f"frame sizes differ: {a.size} vs {b.size}")
         diff = ImageChops.difference(a, b)
         return round(sum(ImageStat.Stat(diff).mean) / 3, 3)
+
+    if CELESTIAL_TEST:
+        def body_center(name):
+            image = rgb(name)
+            width, height = image.size
+            radius = round(height * .38)
+            left, top = width // 2 - radius, height // 2 - radius
+            region = image.crop((left, top, left + radius * 2, top + radius * 2))
+            pixels = list(region.getdata())
+            side = radius * 2
+            bright = bytearray(min(color) >= 95 and max(color) - min(color) <= 38 for color in pixels)
+            largest = None
+            for start in range(len(bright)):
+                if not bright[start]:
+                    continue
+                bright[start] = 0
+                todo = [start]
+                count = 0
+                x0 = y0 = side
+                x1 = y1 = 0
+                while todo:
+                    point = todo.pop()
+                    y, x = divmod(point, side)
+                    count += 1
+                    x0, x1, y0, y1 = min(x0, x), max(x1, x), min(y0, y), max(y1, y)
+                    for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                        if 0 <= nx < side and 0 <= ny < side:
+                            neighbor = ny * side + nx
+                            if bright[neighbor]:
+                                bright[neighbor] = 0
+                                todo.append(neighbor)
+                if largest is None or count > largest[0]:
+                    largest = count, x0, y0, x1, y1
+            if largest is None or largest[0] < 30:
+                raise AssertionError(f"no rendered celestial body in {name}: {largest}")
+            count, x0, y0, x1, y1 = largest
+            return {"center": [left + (x0 + x1) / 2, top + (y0 + y1) / 2],
+                    "bbox": [left + x0, top + y0, left + x1, top + y1], "pixels": count,
+                    "frame_center_distance": round(math.hypot((x0 + x1) / 2 - radius, (y0 + y1) / 2 - radius), 4)}
+
+        metadata = client.get("camera_metadata", {})
+        rows = []
+        for index in range(8):
+            native_name = f"celestial_{index}_native-after.png"
+            block_name = f"celestial_{index}_block-after.png"
+            native, counterpart = body_center(native_name), body_center(block_name)
+            ordinary_raw = body_center(f"celestial_{index}_native-before.png")
+            center_distance = math.dist(native["center"], counterpart["center"])
+            natural_distance = math.dist(native["center"], ordinary_raw["center"])
+            fov = 70 if index % 2 == 0 else 30
+            cameras = [metadata[f"celestial_{index}_{kind}"] for kind in ("native", "block")]
+            camera_match = all(abs(camera["fov"] - fov) < .15 for camera in cameras)
+            camera_match &= all(abs(cameras[0][key] - cameras[1][key]) < .001 for key in ("x", "y", "z", "yaw", "pitch"))
+            packet = row_validity(client_game / "screenshots" / f"celestial_{index}_block-before.png")
+            passed = center_distance <= 3 and natural_distance <= 1 and camera_match and packet["packet_valid"]
+            passed &= native["frame_center_distance"] <= 12 and counterpart["frame_center_distance"] <= 12
+            rows.append({"case": index, "clock": (2000, 10000, 14000, 22000)[index // 2],
+                         "native_body": "sun" if index < 4 else "moon", "opposite_body": "moon" if index < 4 else "sun",
+                         "fov": fov, "native": native, "opposite_block": counterpart,
+                         "center_distance_px": round(center_distance, 4), "ordinary_before_after_center_distance_px": round(natural_distance, 4),
+                         "same_camera_and_fov": camera_match, "raw_packet": packet, "passed": passed})
+        report = {"passed": all(row["passed"] for row in rows), "variant": renderer_key,
+                  "tested_artifact_sha256": TESTED_ARTIFACT_HASH, "tested_compat_sha256": TESTED_COMPAT_HASH,
+                  "celestial_alignment": rows, "framebuffer_captures": images,
+                  "server": server_result, "client": client,
+                  "measurement": "largest neutral bright celestial texture component bbox center; native/current vs opposite block, same camera; tolerance3px normal+zoom"}
+        REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        if not report["passed"]:
+            raise AssertionError({"celestial_alignment": rows})
+        test_succeeded = True
+        print(json.dumps({"passed": True, "report": str(REPORT), "cases": len(rows)}))
+        raise SystemExit(0)
 
     camera_metadata = client.get("camera_metadata")
     if not camera_metadata or len(camera_metadata) != len(capture_names) + (ANGLE_COUNT if ANGULAR_TEST else 0):
@@ -937,6 +1021,7 @@ finally:
                 "command": tail_or_empty(WORK / "command.txt", 1, 200),
                 "server_result": read_json_or_none(WORK / "server-result.json"),
                 "client_result": read_json_or_none(WORK / "client-result.json"),
+                "celestial_wait": read_json_or_none(WORK / "celestial-wait.json"),
                 "server_exit_code": server.returncode if server is not None else None,
                 "server_log_tail": tail_or_empty(server_log),
                 "client_log_tail": tail_or_empty(W / "sky-block-visual-client.log", 60),
@@ -960,6 +1045,7 @@ finally:
         if not generated_frame.is_relative_to(ROOT.resolve()):
             raise AssertionError(f"capture cleanup escaped workspace: {generated_frame}")
         generated_frame.unlink(missing_ok=True)
+    (WORK / "celestial-wait.json").unlink(missing_ok=True)
     for path in GENERATED:
         clear_generated(path)
     if private_mod_dir.is_dir() and not any(private_mod_dir.iterdir()):

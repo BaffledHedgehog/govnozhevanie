@@ -87,7 +87,15 @@ public final class PassiveArtifactVisualFixture implements ModInitializer {
                     require(ArtifactBags.storage(player).items().stream().anyMatch(item->ItemStack.isSameItemSameComponents(item,upgraded)),"upgraded bonuses, level and progress survive reopen");
                     phase("capture");stage=8;
                 }}
-                case 8 -> {if(command("capture_done")){
+                case 8 -> {if(command("capture_done")){phase("scroll");stage=21;}}
+                case 21 -> {
+                    // Rebuild context projections without changing inventory contents.
+                    var storage=ArtifactBags.storage(player);storage.projection=null;ArtifactBags.contents(player);
+                    if(command("scroll_done")){
+                    var selection=com.google.gson.JsonParser.parseString(Files.readString(WORK.resolve("scroll-selection.json"))).getAsJsonObject();
+                    require(selection.get("first").getAsInt()!=selection.get("second").getAsInt(),"two real client wheel events select distinct rows");
+                    require(ArtifactBags.contents(player).getSelectedItemIndex()==selection.get("second").getAsInt(),"native select-bundle packets persist the same owner row as the client");
+                    require(stored()==12&&inventoryArtifacts()==1&&player.containerMenu.getCarried().isEmpty(),"client scrolling cannot duplicate, remove or carry stored artifacts");
                     player.closeContainer();player.giveExperiencePoints(1000);
                     player.openMenu(new SimpleMenuProvider((id,inventory,p)->new AnvilMenu(id,inventory,ContainerLevelAccess.NULL),Component.translatable("container.repair")));
                     var menu=(AnvilMenu)player.containerMenu;
@@ -185,7 +193,15 @@ public final class PassiveArtifactVisualFixture implements ModInitializer {
                     NexusArtifacts.applyArtifact(relic,new NexusArtifacts.Stats(0,0,0,0,NexusArtifactQuality.utilityFromQuality(7.899)));
                     player.getInventory().setItem(10,relic);player.inventoryMenu.broadcastFullState();phase("tooltip_relic_redesign");stage=18;
                 }}
-                case 18 -> {if(command("tooltip_relic_redesign_done")){phase("done");finish("");}}
+                case 18 -> {if(command("tooltip_relic_redesign_done")){
+                    var zero=ArtifactItems.create(1,77000);
+                    var twenty=ArtifactItems.merge(zero,ArtifactItems.create(100,77001));
+                    require(ArtifactItems.level(zero)==0&&ArtifactItems.level(twenty)==20,"compact tooltip comparison uses the same sealed artifact at levels zero and twenty");
+                    player.getInventory().setItem(9,zero);player.getInventory().setItem(10,twenty);
+                    player.inventoryMenu.broadcastFullState();phase("tooltip_artifact_zero");stage=19;
+                }}
+                case 19 -> {if(command("tooltip_artifact_zero_done")){phase("tooltip_artifact_twenty");stage=20;}}
+                case 20 -> {if(command("tooltip_artifact_twenty_done")){phase("done");finish("");}}
             }
         }catch(Throwable failure){failure.printStackTrace();finish(failure.toString());}
     });}

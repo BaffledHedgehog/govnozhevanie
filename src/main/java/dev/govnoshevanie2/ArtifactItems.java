@@ -12,6 +12,7 @@ import java.util.*;
 public final class ArtifactItems {
     private static final String MARKER = "gv2_passive_artifact";
     private static final int BALANCE_VERSION=2;
+    private static final int CRITICAL_DAMAGE_VERSION=1;
     private ArtifactItems() {}
     private static CompoundTag data(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER); }
     public static boolean isArtifact(ItemStack stack) {
@@ -97,6 +98,7 @@ public final class ArtifactItems {
         CompoundTag tag = new CompoundTag();
         tag.putInt("version", 1);
         tag.putInt("balance_version",BALANCE_VERSION);
+        tag.putInt("critical_damage_version",CRITICAL_DAMAGE_VERSION);
         tag.putLong("seed", seed);
         tag.putDouble("original", value);
         tag.putDouble("value", value);
@@ -165,20 +167,12 @@ public final class ArtifactItems {
         }
         lines.add(Content.description("artifact.level", level(stack)));
         lines.add(Content.description("artifact.activation"));
-        lines.add(Content.description("artifact.activation.2"));
         var bonuses = bonuses(stack);
-        int count = substatCount(stack);
-        tag = data(stack);
-        for (int i = 0; i <= count; i++) {
-            String id = tag.getStringOr("stat_" + i, "");
-            var stat = ArtifactStats.find(id);
-            if (stat != null) {
-                double bonus = bonuses.getOrDefault(relative(tag,i)?id+"%":id, 0d);
-                String sign=bonus==0?"":id.equals("harmful_duration_reduction")?"-":"+";
-                lines.add(Content.description(i == 0 ? "artifact.main" : "artifact.sub",
-                        Component.translatable("artifact.stat." + id), sign+number(bonus * (relative(tag,i) ? 100 : 1)) + (relative(tag,i) ? "%" : "")));
-                lines.addAll(ArtifactStatLore.describe(id, bonus, relative(tag,i)));
-            }
+        var shown=new HashSet<String>();
+        String main=data(stack).getStringOr("stat_0","");
+        for(var id:bonuses.keySet()){
+            String stat=ArtifactStats.canonical(id);
+            if(shown.add(stat))lines.add(ArtifactStatLore.row(stat,bonuses.get(stat),bonuses.get(stat+"%"),stat.equals(main)));
         }
         if (value(stack) < ArtifactProgression.maximum(original(stack)) && level(stack) < 20) lines.add(Content.description("artifact.progress", number(ArtifactProgression.threshold(original(stack), level(stack) + 1) - value(stack))));
         stack.set(DataComponents.LORE, new ItemLore(lines));
@@ -189,15 +183,21 @@ public final class ArtifactItems {
     /** Scale sealed rolls once, before any missing/retired rolls are planned at current strength. */
     private static void rebalance(ItemStack stack) {
         var saved=data(stack);
-        if(saved.getIntOr("balance_version",0)>=BALANCE_VERSION)return;
+        boolean oldBalance=saved.getIntOr("balance_version",0)<BALANCE_VERSION;
+        boolean oldCritical=saved.getIntOr("critical_damage_version",0)<CRITICAL_DAMAGE_VERSION;
+        if(!oldBalance&&!oldCritical)return;
         var balanced=saved.copy();
         for(int i=0;i<=4;i++){
             String id=saved.getStringOr("stat_"+i,"");double base=saved.getDoubleOr("base_"+i,-1);
             if(ArtifactStats.find(id)==null||!Double.isFinite(base)||base<0)continue;
-            double scale=relative(saved,i)?5:ArtifactStats.flatScale(id);
+            double scale=oldBalance?(relative(saved,i)?5:ArtifactStats.flatScale(id)):1;
+            // Convert only the old flat critical-damage unit (a fraction of
+            // reference seven damage) into HP. Saved percentages keep their unit.
+            if(oldCritical&&ArtifactStats.canonical(id).equals("critical_bonus")&&!relative(saved,i))scale*=7;
             balanced.putDouble("base_"+i,Math.min(Double.MAX_VALUE,base*scale));
         }
         balanced.putInt("balance_version",BALANCE_VERSION);
+        balanced.putInt("critical_damage_version",CRITICAL_DAMAGE_VERSION);
         CustomData.update(DataComponents.CUSTOM_DATA,stack,root->root.put(MARKER,balanced));
     }
     private static boolean relative(CompoundTag tag,int index) {

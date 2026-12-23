@@ -34,6 +34,9 @@ public record NexusAbility(String trigger,Conditions conditions,List<Effect> eff
             enumeration(Flag.class).optionalFieldOf("flag",Flag.ANY).forGetter(Conditions::flag)).apply(i,Conditions::new));
     }
     public record PositionSpec(Position mode,double x,double y,double z,double range) {
+        public PositionSpec {
+            x=Math.abs(x)<1?0:x;y=Math.abs(y)<1?0:y;z=Math.abs(z)<1?0:z;
+        }
         public static final Codec<PositionSpec> CODEC=RecordCodecBuilder.create(i->i.group(enumeration(Position.class).fieldOf("mode").forGetter(PositionSpec::mode),
             Codec.doubleRange(-Double.MAX_VALUE,Double.MAX_VALUE).optionalFieldOf("x",0.0).forGetter(PositionSpec::x),Codec.doubleRange(-Double.MAX_VALUE,Double.MAX_VALUE).optionalFieldOf("y",0.0).forGetter(PositionSpec::y),Codec.doubleRange(-Double.MAX_VALUE,Double.MAX_VALUE).optionalFieldOf("z",0.0).forGetter(PositionSpec::z),Codec.doubleRange(0,Double.MAX_VALUE).optionalFieldOf("range",6.0).forGetter(PositionSpec::range)).apply(i,PositionSpec::new));
     }

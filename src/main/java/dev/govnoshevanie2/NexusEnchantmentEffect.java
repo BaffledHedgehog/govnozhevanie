@@ -28,13 +28,22 @@ public record NexusEnchantmentEffect(List<Operation> operations,float chance) {
     private static final ThreadLocal<Boolean> ACTIVE=ThreadLocal.withInitial(()->false);
     public void apply(ServerLevel level,int enchantmentLevel,EnchantedItemInUse item,Entity target,Vec3 at){
         if(ACTIVE.get()||target.isRemoved()||level.getRandom().nextFloat()>=chance)return;
-        ACTIVE.set(true);try{for(var op:operations)run(level,item.owner(),target,at,op,enchantmentLevel,1);}finally{ACTIVE.remove();}
+        ACTIVE.set(true);try{for(var op:operations)run(level,item.owner(),target,at,op,enchantmentLevel,1);NexusAbilityFeedback.play(level,item.owner(),feedbackPosition(item.owner(),target,at),hashCode());}finally{ACTIVE.remove();}
     }
     /** Applies a saved item action through the same bounded native operations as enchantments. */
     public void applyAction(ServerLevel level,LivingEntity owner,Entity target,Vec3 at){applyAction(level,owner,target,at,1);}
     public void applyAction(ServerLevel level,LivingEntity owner,Entity target,Vec3 at,double strength){
         if(ACTIVE.get()||target.isRemoved()||level.getRandom().nextFloat()>=chance)return;
-        ACTIVE.set(true);try{for(var op:operations)run(level,owner,target,at,op,1,strength);}finally{ACTIVE.remove();}
+        ACTIVE.set(true);try{for(var op:operations)run(level,owner,target,at,op,1,strength);NexusAbilityFeedback.play(level,owner,feedbackPosition(owner,target,at),hashCode());}finally{ACTIVE.remove();}
+    }
+    private Vec3 feedbackPosition(LivingEntity owner,Entity target,Vec3 at){
+        for(var op:operations)switch(op.kind()){
+            case "heal","second_wind","self_buff","march","totem","xp","xp_rain" -> {return owner==null?at:owner.position();}
+            case "blink","vortex","shove","poison","slow","weakness","flash","glow","awakening","fire","extinguish" -> {return target.position();}
+            case "lightning","thunder","fangs","fang_arc","fang_wall","harvest","webbreak","thaw","frostpath" -> {return at;}
+            default -> { }
+        }
+        return at;
     }
     private static void run(ServerLevel level,LivingEntity owner,Entity target,Vec3 at,Operation op,int enchantmentLevel,double strength){
         float power=(float)Math.min(Float.MAX_VALUE,Math.max(0,op.power()*(1+.1*(enchantmentLevel-1))*strength));
@@ -43,8 +52,14 @@ public record NexusEnchantmentEffect(List<Operation> operations,float chance) {
         int duration=(int)(ticks*resistance);
         var random=level.getRandom();
         switch(op.kind()){
-            case "blink" -> {if(target instanceof LivingEntity living){double x=target.getX()+random.nextDouble()*power*2-power,z=target.getZ()+random.nextDouble()*power*2-power;
-                if(resistance>0&&level.hasChunkAt(BlockPos.containing(x,target.getY(),z)))living.randomTeleport(target.getX()+(x-target.getX())*resistance,target.getY()+(random.nextInt(9)-4)*resistance,target.getZ()+(z-target.getZ())*resistance,true,state->state.canOcclude());}}
+            case "blink" -> {if(target instanceof LivingEntity living&&resistance>0){
+                Vec3 origin=target.position();
+                for(int attempt=0;attempt<16;attempt++){
+                    var destination=origin.add((random.nextDouble()*power*2-power)*resistance,
+                            (random.nextInt(9)-4)*resistance,(random.nextDouble()*power*2-power)*resistance);
+                    if(destination.distanceToSqr(origin)>1e-8&&NexusTeleports.grounded(level,living,destination))break;
+                }
+            }}
             case "vortex","shove" -> {if(owner!=null&&resistance>0){var delta=owner.position().subtract(target.position()).normalize().scale(power*.12*resistance*(op.kind().equals("shove")?-1:1));target.push(delta.x,.15*resistance,delta.z);target.syncVelocity=true;}}
             case "second_wind","heal" -> {if(owner!=null)owner.heal(power);}
             case "poison" -> effect(target,MobEffects.POISON,duration,(int)power/8);
@@ -78,10 +93,11 @@ public record NexusEnchantmentEffect(List<Operation> operations,float chance) {
     }
     private static void effect(Entity target,net.minecraft.core.Holder<MobEffect> effect,int ticks,int strength){if(ticks>0&&target instanceof LivingEntity living)living.addEffect(new MobEffectInstance(effect,ticks,strength));}
     private static void particles(ServerLevel level,Vec3 at,String kind,float power){
-        int count=(int)Math.min(Integer.MAX_VALUE,8d+power);
+        // Cosmetic magnitude never justifies an unbounded particle job.
+        int count=(int)Math.min(32,8d+power);
         var type=kind.equals("firework")?ParticleTypes.FIREWORK:kind.equals("shards")?ParticleTypes.END_ROD:ParticleTypes.ENCHANT;
         NexusAbilityJobs.submit(level,new java.util.function.BooleanSupplier(){int index;
-            public boolean getAsBoolean(){int i=index++;double angle=i*Math.PI*2/count,r=1+power*.08;
+            public boolean getAsBoolean(){int i=index++;double angle=i*Math.PI*2/count,r=Math.min(2.5,1+power*.08);
                 double y=kind.equals("downspiral")?i*.08:kind.equals("dome")?Math.sin(angle)*r:.2;
                 Vec3 p=NexusAbilityRuntime.bounded(at.add(Math.cos(angle)*r,y,Math.sin(angle)*r),level);
                 level.sendParticles(type,p.x,p.y,p.z,1,0,0,0,0);

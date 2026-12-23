@@ -12,6 +12,7 @@ ns={'__file__':str(W/'run_scanner_map_render.py')}
 exec((W/'run_scanner_map_render.py').read_text(encoding='utf8').split('server_classpath =',1)[0],ns)
 source=ROOT/'build/libs/govnoshevanie2-0.1.0.jar'
 cp=str(source)+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf8').splitlines()[3].strip(chr(34))
+cp=cp.replace('E:/servers_mew/govnozhevanie',ROOT.as_posix())
 fixture=ns['compile_probe']('passive_artifact_fixture',[ROOT/'scripts/java'/name for name in ('PassiveArtifactProbe.java','ProbeActors.java','ProbePackets.java','ArtifactMobilityChecks.java','ArtifactEnchantingChecks.java','ArtifactUtilityChecks.java','ArtifactCombatChecks.java','ArtifactExpandedChecks.java','ArtifactSurvivalChecks.java','ArtifactLevelAccess.java','ArtifactVisibilityAccess.java','ArtifactProjectileAccess.java')],cp,'dev.govnoshevanie2.PassiveArtifactProbe','server')
 disabled=['easyauth','lss','skinrestorer']
 with zipfile.ZipFile(fixture) as archive: fixture_files={name:archive.read(name) for name in archive.namelist()}
@@ -45,9 +46,11 @@ try:
             data=json.loads(report.read_text(encoding='utf8'))
             all_checks=data.get('checks',[])
             data['check_count']=len(all_checks)
-            data['checks']=[check for check in all_checks if not check.startswith((
+            filtered_checks=[check for check in all_checks if not check.startswith((
                 'catalog stat ', 'catalog modifier removed:', 'server-only attribute is hidden'))]
-            data['catalogue_assertion_count']=len(all_checks)-len(data['checks'])
+            data['catalogue_assertion_count']=len(all_checks)-len(filtered_checks)
+            data['checks']=list(dict.fromkeys(filtered_checks))
+            data['repeated_assertion_count']=len(filtered_checks)-len(data['checks'])
             result['phases'][phase]=data
             server.communicate(b'stop\n',timeout=180)
             saved=server.returncode==0 and 'Successfully drained database queue' in log.read_text(encoding='utf8',errors='replace')

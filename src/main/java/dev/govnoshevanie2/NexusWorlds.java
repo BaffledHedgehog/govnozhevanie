@@ -64,6 +64,7 @@ public final class NexusWorlds {
         Registry.register(net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE,Govnoshevanie2.id("nexus_cluster"),NexusClusterStructure.TYPE);
         Registry.register(net.minecraft.core.registries.BuiltInRegistries.BIOME_SOURCE,Govnoshevanie2.id("nexus"),NexusBiomeSource.CODEC);
         NexusArrival.initialize();
+        NexusMobLanding.initialize();
         NexusCreakings.initialize();
         NexusItemActions.initialize();
         ServerLifecycleEvents.SERVER_STARTED.register(server->{var state=new NexusWorlds(server);SERVERS.put(server,state);state.read();});

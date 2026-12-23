@@ -36,6 +36,8 @@ public final class NexusItemAbilityGenerator {
                     &&(!NexusStructureAbilities.structure(k)||effects.stream().noneMatch(e->NexusStructureAbilities.structure(e.action().kind())))).toList();
             int choice=r.nextInt(primitives.size()+(NexusActiveActions.isActiveTrigger(event)?NexusActiveActionCatalog.all().size():0));
             Kind kind=choice<primitives.size()?primitives.get(choice):Kind.ACTIVE_ACTION;
+            // Useful absolute-health ceilings are boss executions, not cheap small damage.
+            if(kind==Kind.SET_HEALTH&&quality<NexusAbilityMetrics.executionPower(20))kind=Kind.DAMAGE;
             if(i==0&&kind.cosmetic())kind=Kind.HEAL;
             if(event.equals("death")&&kind==Kind.HEAL)kind=Kind.EXPLOSION;
             if(mob&&(kind==Kind.REPAIR||kind==Kind.DAMAGE_ITEM||kind==Kind.FOOD||kind==Kind.SATURATION||kind==Kind.EXHAUSTION||kind==Kind.XP||kind==Kind.FEED_FULL))kind=Kind.ATTRIBUTE;
@@ -80,6 +82,7 @@ public final class NexusItemAbilityGenerator {
             if(kind.block())position=NexusRelicPolicy.contextualBlock(kind)?Position.AIM:r.nextInt(3)==0?Position.HIT_POINT:r.nextBoolean()?Position.AIM:Position.BELOW;
             if(kind==Kind.TELEPORT||kind==Kind.BLINK)position=r.nextBoolean()?Position.RANDOM_RING:Position.AIM;
             double power=(.05+budget/count)*(.5+NexusRarity.sample(r::nextDouble,1,4));
+            if(kind==Kind.SET_HEALTH)power=Math.max(0,10000/Math.max(1e-12,quality)-1);
             if(kind==Kind.APPROACH_STRUCTURE)power=Math.max(64,power*128);
             if(!Double.isFinite(power))power=Double.MAX_VALUE;
             if(kind==Kind.ATTRIBUTE||kind==Kind.ATTR_ADD||kind==Kind.ATTR_MULTIPLY_TOTAL){
@@ -178,7 +181,7 @@ public final class NexusItemAbilityGenerator {
         if(!(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr))return false;
         String key=tr.getKey();
         return key.startsWith("item.govnoshevanie2.nexus_ability.") || key.startsWith(NexusRelicLore.PREFIX)
-                || key.startsWith("item.govnoshevanie2.nexus_active.") || ACTIVE_DESCRIPTION_KEYS.contains(key);
+                || ACTIVE_DESCRIPTION_KEYS.contains(key);
     }
     public static void refreshLore(ItemStack stack){
         var ability=stack.get(Content.NEXUS_ABILITY);if(ability==null)return;

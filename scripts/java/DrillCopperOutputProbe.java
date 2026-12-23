@@ -110,8 +110,8 @@ public final class DrillCopperOutputProbe implements ModInitializer {
         put(front,Blocks.BARREL.defaultBlockState());MachineInventory.outputFromFace(level,core,Direction.EAST,new ItemStack(Items.RAW_GOLD,3));
         require(count(container(front),Items.RAW_GOLD)==3,"ordinary machine face output still supports barrels");
         var offered=new ItemStack(Items.OAK_LOG,4);
-        require(MechanismMiner.insertIntoNearest(level,List.of(new MechanismMiner.Port(ordinary,Direction.WEST)),offered,target)&&offered.isEmpty()&&count(container(ordinary),Items.OAK_LOG)==4,"saw's shared unrestricted output still supports barrels");
-        checks.add("Other machines and saw retain ordinary-container output");
+        require(!MechanismMiner.insertIntoNearest(level,List.of(new MechanismMiner.Port(ordinary,Direction.WEST)),offered,target)&&offered.getCount()==4&&count(container(ordinary),Items.OAK_LOG)==0,"shared miner/saw output rejects barrels without consuming offered items");
+        checks.add("Unrelated machine face output retains barrels; default miner/saw insertion remains copper-only");
     }
     private Container container(BlockPos pos){return (Container)level.getBlockEntity(pos);}
     private int count(Container container,Item item){int count=0;for(int slot=0;slot<container.getContainerSize();slot++)if(container.getItem(slot).is(item))count+=container.getItem(slot).getCount();return count;}

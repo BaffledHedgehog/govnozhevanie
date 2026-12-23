@@ -31,6 +31,7 @@ public final class ArtifactCombatChecks {
         double oldToughness = toughnessAttribute.getBaseValue();
         try {
             checkCurve(require);
+            criticalDamage(attacker,victim,require);
             victim.setAbsorptionAmount(0);
             victim.setHealth(victim.getMaxHealth());
             victim.damageCooldownTime = 0;
@@ -124,6 +125,83 @@ public final class ArtifactCombatChecks {
                         && Math.abs(twenty - (Math.sqrt(20) / 19 / (1 + Math.sqrt(20) / 19))) < 1.0e-12
                         && one < ten && ten < twenty && largest < 1,
                 "evasion curve matches rating checkpoints and remains below one");
+    }
+
+    private static void criticalDamage(ServerPlayer attacker,ServerPlayer victim,BiConsumer<Boolean,String> require){
+        var maximum=victim.getAttribute(Attributes.MAX_HEALTH);double oldMaximum=maximum.getBaseValue();
+        var armor=victim.getAttribute(Attributes.ARMOR);double oldArmor=armor.getBaseValue();
+        var toughness=victim.getAttribute(Attributes.ARMOR_TOUGHNESS);double oldToughness=toughness.getBaseValue();
+        try{
+            maximum.setBaseValue(100);armor.setBaseValue(0);toughness.setBaseValue(0);
+            ArtifactPassives.refresh(victim,List.of(),false);
+            var melee=victim.level().damageSources().playerAttack(attacker);
+            var arrow=victim.level().damageSources().arrow(null,attacker);
+            var chance=artifact("critical_chance",1e100,"max_health",0);
+            var flat=artifact("critical_bonus",3,"max_health",0);
+            var percent=percentageArtifact(.2);
+            for(var source:List.of(melee,arrow)){
+                ArtifactPassives.refresh(attacker,List.of(),false);
+                close(hit(victim,source,10),10,"ordinary unmodified attack",require);
+                ArtifactPassives.refresh(attacker,List.of(chance),true);
+                close(hit(victim,source,10),10,"chance critical with no damage bonuses equals normal attack",require);
+                ArtifactPassives.refresh(attacker,List.of(chance,flat),true);
+                close(hit(victim,source,10),13,"flat critical bonus adds three HP after the base multiplier",require);
+                ArtifactPassives.refresh(attacker,List.of(chance,percent),true);
+                close(hit(victim,source,10),12,"twenty percent critical bonus works without a flat bonus",require);
+                ArtifactPassives.refresh(attacker,List.of(chance,flat,percent),true);
+                close(hit(victim,source,10),15,"ten damage times1.2 plus three flatHP equals fifteen",require);
+                ArtifactPassives.refresh(attacker,List.of(chance,flat,percent,artifact("critical_bonus",2,"max_health",0),percentageArtifact(.1)),true);
+                close(hit(victim,source,10),18,"two flat and two percent artifact channels stack linearly:10 times1.3 plus5",require);
+                ArtifactPassives.refresh(attacker,List.of(chance),true);
+                var critical=attacker.getAttribute(net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.get(
+                        dev.govnoshevanie2.Govnoshevanie2.id("artifact_critical_bonus")).orElseThrow());
+                var basePercent=Govnoshevanie2.id("probe/critical/base_percent");var totalPercent=Govnoshevanie2.id("probe/critical/total_percent");
+                double oldCriticalBase=critical.getBaseValue();
+                try{
+                    critical.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(basePercent,.1,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                    critical.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(totalPercent,.2,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                    close(hit(victim,source,10),13,"native base/total percent sources add linearly to100percent even with zero flat",require);
+                    critical.setBaseValue(3);
+                    close(hit(victim,source,10),16,"native flat critical base is added after both native percentage sources",require);
+                }finally{critical.setBaseValue(oldCriticalBase);critical.removeModifier(basePercent);critical.removeModifier(totalPercent);}
+            }
+            ArtifactPassives.refresh(attacker,List.of(chance,flat,percent),true);
+            // Native Player.attack has already applied its independent jumping
+            // critical multiplier before the victim receives this incoming amount.
+            close(hit(victim,melee,15),21,"vanilla jump critical damage fifteen is multiplied by1.2 before adding flat threeHP",require);
+            ArtifactPassives.refresh(attacker,List.of(flat,percent),true);
+            close(hit(victim,melee,10),10,"critical damage bonuses never apply without a successful chance critical",require);
+            var oldFlat=artifact("critical_bonus",.5,"max_health",0);
+            CustomData.update(DataComponents.CUSTOM_DATA,oldFlat,root->{var tag=root.getCompoundOrEmpty("gv2_passive_artifact").copy();tag.remove("critical_damage_version");root.put("gv2_passive_artifact",tag);});
+            ArtifactItems.refresh(oldFlat);
+            require.accept(ArtifactItems.bonuses(oldFlat).getOrDefault("critical_bonus",0d)==3.5,
+                    "old sealed flat critical roll converts to seven-damage-reference HP once");
+            var once=oldFlat.copy();ArtifactItems.refresh(oldFlat);
+            require.accept(ItemStack.isSameItemSameComponents(once,oldFlat),"critical HP unit migration is idempotent");
+            var oldPercent=percentageArtifact(.2);
+            CustomData.update(DataComponents.CUSTOM_DATA,oldPercent,root->{var tag=root.getCompoundOrEmpty("gv2_passive_artifact").copy();tag.remove("critical_damage_version");root.put("gv2_passive_artifact",tag);});
+            ArtifactItems.refresh(oldPercent);
+            require.accept(ArtifactItems.bonuses(oldPercent).getOrDefault("critical_bonus%",0d)==.2,
+                    "critical unit migration preserves old percentage rolls");
+        }finally{
+            ArtifactPassives.refresh(attacker,List.of(),false);ArtifactPassives.refresh(victim,List.of(),false);
+            maximum.setBaseValue(oldMaximum);armor.setBaseValue(oldArmor);toughness.setBaseValue(oldToughness);
+            victim.setHealth(Math.min(victim.getHealth(),victim.getMaxHealth()));victim.damageCooldownTime=0;
+        }
+    }
+    private static ItemStack percentageArtifact(double amount){
+        var stack=artifact("critical_bonus",amount,"max_health",0);
+        CustomData.update(DataComponents.CUSTOM_DATA,stack,root->{var tag=root.getCompoundOrEmpty("gv2_passive_artifact").copy();tag.putBoolean("relative_0",true);root.put("gv2_passive_artifact",tag);});
+        ArtifactItems.refresh(stack);return stack;
+    }
+    private static float hit(ServerPlayer victim,DamageSource source,float amount){
+        victim.setHealth(victim.getMaxHealth());victim.setAbsorptionAmount(0);victim.damageCooldownTime=0;
+        float before=victim.getHealth();victim.hurtServer((ServerLevel)victim.level(),source,amount);return before-victim.getHealth();
+    }
+    private static void close(float actual,float expected,String message,BiConsumer<Boolean,String> require){
+        require.accept(Math.abs(actual-expected)<.001f,message+" (actual="+actual+", expected="+expected+")");
     }
 
     private static float hit(ServerPlayer attacker, ServerPlayer victim, DamageSource source) {

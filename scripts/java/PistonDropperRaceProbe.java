@@ -253,22 +253,21 @@ public final class PistonDropperRaceProbe implements ModInitializer {
             level.setBlock(FLOOR_POWER, Blocks.REDSTONE_BLOCK.defaultBlockState(), 2);
             boolean moved = level.getBlockState(PISTON_POS).triggerEvent(level, PISTON_POS, 0,
                     Direction.EAST.get3DDataValue());
-            require(moved && level.getBlockEntity(DEST_POS) instanceof PistonMovingBlockEntity,
-                    "shulker enters native moving phase before interruption");
-            require(level.destroyBlock(DEST_POS, true), "in-flight shulker destruction succeeds");
+            require(moved && level.getBlockState(DEST_POS).isAir()&&!(level.getBlockEntity(DROP_POS) instanceof net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity),
+                    "piston destroys shulker in its original cell without creating moving cargo");
             trackOwnedItems();
             List<ItemEntity> boxes = outputEntities(Items.SHULKER_BOX);
             require(boxes.size() == 1 && boxes.getFirst().getItem().getCount() == 1,
-                    "in-flight shulker drops exactly one box item");
+                    "piston-destroyed shulker drops exactly one box item");
             var contents = boxes.isEmpty() ? null : boxes.getFirst().getItem().get(DataComponents.CONTAINER);
             require(contents != null && contents.nonEmptyItemCopyStream()
                             .mapToInt(stack -> stack.is(Items.DIAMOND) ? stack.getCount() : 0).sum() == 64,
                     "shulker item contains all 64 diamonds with no loose duplicate");
             require(outputEntityCount(Items.DIAMOND) == 0,
-                    "in-flight shulker contents are not spilled as loose diamonds");
+                    "piston-destroyed shulker contents are not spilled as loose diamonds");
             require(level.getBlockState(DEST_POS).isAir() && level.getBlockEntity(DEST_POS) == null,
-                    "interrupted shulker leaves no invalid moving block entity");
-            checks.add("shulker interruption preserves native one-item container component");
+                    "destroyed shulker leaves no invalid moving block entity");
+            checks.add("native piston destruction preserves shulker one-item container component");
             cleanupCase(); shulkerBreakDone = true;
         }
 
@@ -290,12 +289,14 @@ public final class PistonDropperRaceProbe implements ModInitializer {
                 menuActor.setGameMode(creative?net.minecraft.world.level.GameType.CREATIVE:net.minecraft.world.level.GameType.SURVIVAL);
                 menuActor.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
                 menuActor.setPos(DROP_POS.getX()+.5,DROP_POS.getY(),DROP_POS.getZ()+.5);
-                level.setBlock(FLOOR_POWER,Blocks.REDSTONE_BLOCK.defaultBlockState(),2);
-                require(level.getBlockState(PISTON_POS).triggerEvent(level,PISTON_POS,0,Direction.EAST.get3DDataValue()),"player-break fixture enters native moving phase");
-                require(menuActor.gameMode.destroyBlock(DEST_POS),"native player game mode destroys the moving container");
+                if(!creative){
+                    level.setBlock(FLOOR_POWER,Blocks.REDSTONE_BLOCK.defaultBlockState(),2);
+                    require(level.getBlockState(PISTON_POS).triggerEvent(level,PISTON_POS,0,Direction.EAST.get3DDataValue()),"player-break fixture enters native moving phase");
+                }
+                require(menuActor.gameMode.destroyBlock(creative?DROP_POS:DEST_POS),"native player game mode destroys the expected container");
                 if(creative){var boxes=outputEntities(Items.SHULKER_BOX);
                     require(boxes.size()==1 && boxes.getFirst().getItem().get(DataComponents.CONTAINER).nonEmptyItemCopyStream().mapToInt(s->s.is(Items.DIAMOND)?s.getCount():0).sum()==64
-                            && outputEntityCount(Items.DIAMOND)==0,"creative player breaking an in-flight filled shulker receives one intact box");
+                            && outputEntityCount(Items.DIAMOND)==0,"creative player breaking a filled shulker keeps native one-box contents");
                 }else require(outputEntityCount(Items.DIAMOND)==64 && containerItemCount(Items.DIAMOND)==0,"survival player breaking an in-flight barrel releases contents exactly once");
                 cleanupCase();
             }

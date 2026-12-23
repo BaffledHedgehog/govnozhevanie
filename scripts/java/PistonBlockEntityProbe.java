@@ -47,7 +47,7 @@ public final class PistonBlockEntityProbe implements ModInitializer {
             Blocks.BLAST_FURNACE.defaultBlockState(), Blocks.SMOKER.defaultBlockState(),
             Blocks.HOPPER.defaultBlockState(), Blocks.DROPPER.defaultBlockState(),
             Blocks.DISPENSER.defaultBlockState(), Blocks.BREWING_STAND.defaultBlockState(),
-            Blocks.CRAFTER.defaultBlockState(), Blocks.SHULKER_BOX.defaultBlockState(),
+            Blocks.CRAFTER.defaultBlockState(),
             Blocks.LECTERN.defaultBlockState(), Blocks.OAK_SIGN.defaultBlockState(),
             Blocks.OAK_HANGING_SIGN.defaultBlockState(), Blocks.BANNER.white().defaultBlockState(),
             Blocks.PLAYER_HEAD.defaultBlockState(), Blocks.BEACON.defaultBlockState(),
@@ -118,7 +118,7 @@ public final class PistonBlockEntityProbe implements ModInitializer {
             runBedReactionCase(new BlockPos(BASE_X + 2, y, BASE_Z + 4));
             for (BlockState state : List.of(Blocks.BARREL.defaultBlockState(), Blocks.DISPENSER.defaultBlockState(),
                     Blocks.DROPPER.defaultBlockState(), Blocks.HOPPER.defaultBlockState(), Blocks.FURNACE.defaultBlockState(),
-                    Blocks.CRAFTER.defaultBlockState(), Blocks.SHULKER_BOX.defaultBlockState())) {
+                    Blocks.CRAFTER.defaultBlockState())) {
                 BlockPos pushSource = new BlockPos(BASE_X + 2, y, BASE_Z + 4);
                 runCargoCase(state, pushSource, false);
                 runCargoCase(state, pushSource, true);
@@ -126,6 +126,7 @@ public final class PistonBlockEntityProbe implements ModInitializer {
             runAdjacentPair(new BlockPos(BASE_X + 2, y, BASE_Z + 4));
             runAllAxes(new BlockPos(BASE_X + 3, level.getMaxY() - 14, BASE_Z + 4));
             runBlockedBarrel(new BlockPos(BASE_X + 6, y, BASE_Z + 2));
+            PistonShulkerChecks.run(level,new BlockPos(BASE_X + 2,y,BASE_Z + 4),this::require);
         }
 
         private void runBedReactionCase(BlockPos source) {

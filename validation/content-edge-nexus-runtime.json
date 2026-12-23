@@ -2,6 +2,8 @@
   "checks": [
     "OPEN: unique stronghold placement has a guaranteed portal biome",
     "OPEN: generator uses only its own structure sets",
+    "Mob landing: native NATURAL/SPAWNER/STRUCTURE finalize paths ground mobs in Nexus; commands and ordinary dimensions preserve native positions",
+    "Mob landing: managed factory/final gate, lower stair footprint, actual water preservation and surface entry, flyers, projectiles, native riding graph, loaded-only refusal, actual Nexus generated-entity integration",
     "OPEN: native decorated FULL chunk generated, solid blocks=0",
     "OPEN: own clock and native loot table available",
     "OPEN: native time command updates only the selected dimension's clock",
@@ -13,7 +15,9 @@
     "OPEN: phantom terrain sampler preserves the dimension's own seed, clock and untouched block",
     "CAVERN: unique stronghold placement has a guaranteed portal biome",
     "CAVERN: generator uses only its own structure sets",
-    "CAVERN: native decorated FULL chunk generated, solid blocks=1562",
+    "Mob landing: native NATURAL/SPAWNER/STRUCTURE finalize paths ground mobs in Nexus; commands and ordinary dimensions preserve native positions",
+    "Mob landing: managed factory/final gate, lower stair footprint, actual water preservation and surface entry, flyers, projectiles, native riding graph, loaded-only refusal, actual Nexus generated-entity integration",
+    "CAVERN: native decorated FULL chunk generated, solid blocks=1779",
     "CAVERN: own clock and native loot table available",
     "CAVERN: native time command updates only the selected dimension's clock",
     "CAVERN: old managers accept current clock references after registry publication",
@@ -24,7 +28,9 @@
     "CAVERN: phantom terrain sampler preserves the dimension's own seed, clock and untouched block",
     "ISLANDS: unique stronghold placement has a guaranteed portal biome",
     "ISLANDS: generator uses only its own structure sets",
-    "ISLANDS: native decorated FULL chunk generated, solid blocks=8732",
+    "Mob landing: native NATURAL/SPAWNER/STRUCTURE finalize paths ground mobs in Nexus; commands and ordinary dimensions preserve native positions",
+    "Mob landing: managed factory/final gate, lower stair footprint, actual water preservation and surface entry, flyers, projectiles, native riding graph, loaded-only refusal, actual Nexus generated-entity integration",
+    "ISLANDS: native decorated FULL chunk generated, solid blocks=8735",
     "ISLANDS: own clock and native loot table available",
     "ISLANDS: native time command updates only the selected dimension's clock",
     "ISLANDS: old managers accept current clock references after registry publication",
@@ -36,6 +42,6 @@
   ],
   "error": "",
   "status": "PASS",
-  "tested_mod_sha256": "dade81c332ea2ae99446f33a5085f866796a69c8251fa7d3a527f83d7f3b8d24",
+  "tested_mod_sha256": "1f3824aa9db6c83f152a081c970560f0e9f3c2806116e1ffe7c6178e40f0c9b3",
   "world_and_ledger_saved": true
 }

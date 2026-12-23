@@ -62,7 +62,8 @@ abstract class PistonBaseBlockMixin {
     private static void govnoshevanie2$allowLodestone(BlockState state, Level level, BlockPos pos,
                                                        Direction movementDirection, boolean destroyBlocks,
                                                        Direction pistonDirection, CallbackInfoReturnable<Boolean> cir) {
-        if (state.hasBlockEntity()) {
+        // Native shulker DESTROY handling runs before the normal block-entity ban.
+        if (state.hasBlockEntity() && !(state.getBlock() instanceof net.minecraft.world.level.block.ShulkerBoxBlock)) {
             cir.setReturnValue(PistonBlockEntities.canMove(state,level,pos,movementDirection));
             return;
         }

@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 /** Acquisition context only. Saved enchantments and their native effects stay globally usable. */
 public final class NexusEnchantmentDiscovery {
     private static final ScopedValue<Identifier> DIMENSION = ScopedValue.newInstance();
-    private static final ScopedValue<Boolean> UPGRADED = ScopedValue.newInstance();
+    private static final ScopedValue<Integer> UPGRADED = ScopedValue.newInstance();
     private NexusEnchantmentDiscovery() {}
 
     public static <T> T in(Level level, Supplier<T> action) {
@@ -33,10 +33,12 @@ public final class NexusEnchantmentDiscovery {
     }
 
     static <T> T inDimension(Identifier dimension, RegistryAccess registries, Supplier<T> action) {
-        boolean upgraded = dimension != null && registries != null && dimension.getPath().endsWith("/world")
-                && registries.lookupOrThrow(Registries.ENCHANTMENT).get(ResourceKey.create(Registries.ENCHANTMENT,
-                        Identifier.fromNamespaceAndPath(dimension.getNamespace(), dimension.getPath()
-                                .substring(0, dimension.getPath().length() - 6) + "/enchantment/v3/0"))).isPresent();
+        int upgraded=0;
+        if(dimension!=null&&registries!=null&&dimension.getPath().endsWith("/world")){
+            String base=dimension.getPath().substring(0,dimension.getPath().length()-6)+"/enchantment/v";
+            for(int version:new int[]{4,3})if(registries.lookupOrThrow(Registries.ENCHANTMENT).get(ResourceKey.create(Registries.ENCHANTMENT,
+                    Identifier.fromNamespaceAndPath(dimension.getNamespace(),base+version+"/0"))).isPresent()){upgraded=version;break;}
+        }
         return ScopedValue.where(DIMENSION, dimension == null
                 ? Identifier.withDefaultNamespace("overworld") : dimension).where(UPGRADED, upgraded).call(action::get);
     }
@@ -44,7 +46,7 @@ public final class NexusEnchantmentDiscovery {
     public static boolean allowed(Holder<Enchantment> enchantment) {
         return enchantment.unwrapKey().map(key -> allowed(key.identifier(),
                 DIMENSION.isBound() ? DIMENSION.get() : null) && currentGeneration(key.identifier(),
-                        UPGRADED.isBound() && UPGRADED.get())).orElse(true);
+                        UPGRADED.isBound() ? UPGRADED.get() : 0)).orElse(true);
     }
 
     static boolean allowed(Identifier enchantment, Identifier dimension) {
@@ -60,14 +62,14 @@ public final class NexusEnchantmentDiscovery {
     public static Stream<Holder<Enchantment>> filter(Stream<Holder<Enchantment>> pool) {
         // Capture the context now: a stream can be consumed after its caller returns.
         Identifier dimension = DIMENSION.isBound() ? DIMENSION.get() : null;
-        boolean upgraded = UPGRADED.isBound() && UPGRADED.get();
+        int upgraded = UPGRADED.isBound() ? UPGRADED.get() : 0;
         return pool.filter(holder -> holder.unwrapKey()
                 .map(key -> allowed(key.identifier(), dimension) && currentGeneration(key.identifier(), upgraded)).orElse(true));
     }
 
-    private static boolean currentGeneration(Identifier id, boolean upgraded) {
-        return !upgraded || !id.getNamespace().equals(Govnoshevanie2.ID)
+    private static boolean currentGeneration(Identifier id, int upgraded) {
+        return upgraded==0 || !id.getNamespace().equals(Govnoshevanie2.ID)
                 || !id.getPath().startsWith("nexus/") || !id.getPath().contains("/enchantment/")
-                || id.getPath().contains("/enchantment/v3/");
+                || id.getPath().contains("/enchantment/v"+upgraded+"/");
     }
 }

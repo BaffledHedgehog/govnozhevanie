@@ -1,16 +1,67 @@
 {
   "checks": [
     "semantic enchant normalization",
+    "readable enchantment names",
+    "128 native-codec catalogues",
+    "book has one separate bottom section for each of two actual generated enchantments",
+    "book enchantment sections follow its own relic ability and quality lore",
+    "removed transfer-advice sentence is absent from books",
+    "all rows at the book's bottom belong to its sequential explanatory sections",
+    "book enchantment header is aqua",
+    "book header uses the real native enchantment name; its native level remains in the normal list",
+    "indented book body preserves its trigger/effect/detail color",
+    "both actual enchantment levels appear exactly once",
+    "book explanation has an explicit two-space indent in ru_ru",
+    "book explanation has an explicit two-space indent in en_us",
+    "native stored-enchantment tooltip list remains intact above the extra book lore",
+    "book tooltip conversion never mutates its authoritative stack",
+    "book bottom sections remain idempotent on repeated lore refresh",
+    "non-book relics do not regain duplicate enchantment-name headers",
+    "Carrier compatibility",
+    "Native ranged/throwable carriers and 1 modded subclasses retain projectile callbacks; rods/rockets retain collisions without an impossible launch callback",
+    "Legacy codec repair",
+    "Production generator",
+    "Actual runtime",
+    "actual native Ronin/HellTower/engineer deaths in flat Nexus each drop one forced-seed rare relic; 5000-seed native pool remains rare; reentry/clone/vanilla/outside guards",
+    "Actual saved/native blink",
+    "Actual typed TELEPORT/BLINK land safely; walls, fluids, damaging support and unloaded chunks reject without movement, chunk loads or item changes",
+    "maximum-power legacy shards/downspiral/dome keep native patterns but finish in one job tick at32points/radius2.5 without changing quality",
+    "typed SOUND/PARTICLES and legacy cosmetic decoration leave utility/quality exactly unchanged and emit no cosmetic bonus lore",
+    "actual typed/manual/combat and native/legacy programs produce varied native FX once per cast; failed chance/cooldown none; particles5t/sound20t and distance/load guards",
+    "Appraisal edge",
+    "Compound attribute appraisal",
+    "Pinned quality3.422 boots",
+    "Absolute-health execution",
+    "Pinned legacy USE totem",
+    "Compound protection",
+    "Actual primitive DAMAGE/MAGIC_DAMAGE deals1000HP and million-HP versions keep200000burst quality, matching compound damage cadence; self damage is never a valuable offense",
+    "Reported inventory renewal8.202HP/98.87%/8tick cooldown",
+    "Actual electrical armor wear",
+    "unconditional location attribute is a passive bonus without a false movement-tick event",
+    "passive location projection preserves the published native definition",
+    "conditional location attribute retains its actual block-cell event and chance",
+    "mixed location actions are not mislabeled as permanent attributes",
+    "immunity lore explicitly describes incoming damage",
+    "native twenty-tick opportunity rounds timer cooldown correctly",
+    "one actual minimum interval in periodic heading",
+    "periodic timer never repeats a separate cooldown or old one-second heading",
+    "periodic chance remains separate from the minimum success interval",
+    "manual action retains its own cooldown instead of timer rounding",
+    "native enchantment tick combines its real cadence into one event heading",
+    "native tick heading keeps its exact native cadence and separate chance",
     "new relics",
     "legacy durable relics",
     "player lazy unpack",
-    "every passive stat explains its real action and units",
-    "zero-base percentages explain prerequisite flat bonus",
-    "critical rating translated to actual twenty percent chance",
-    "fractional block count describes real chance instead of promising a rounded block",
-    "flat native movement units use player's base speed instead of being mislabeled one percent",
+    "one compact line per artifact stat",
+    "artifact attribute name remains white",
+    "artifact number uses normalized relic rarity palette",
+    "artifact strength normalization uses generation units",
+    "flat and relative bonuses keep independent colors on one row",
     "saved artifact projection explains bag activation immediately",
-    "saved artifact projection receives current effect explanations",
+    "saved artifact projection has exactly one row per attribute",
+    "artifact projection removes all generic per-stat explanations and duplicate headers",
+    "native artifact upgrade raises sealed main bonus at level20",
+    "artifact upgrade recomputes main stat rarity hue",
     "tooltip refresh changes neither sealed bonuses nor authoritative saved lore",
     "crafting projection still hides all sealed stat rolls and activation text",
     "relic first shows its concrete activation action",
@@ -30,15 +81,26 @@
     "native tool break destroys item and really grants protection",
     "workstation event applies XP from held relic",
     "workstation gear/result callbacks share cooldown",
-    "extinguish action has plain fire wording and its own recipient",
-    "self recipient is on the action line",
+    "green extinguish action does not duplicate its separate recipient",
+    "self recipient remains explicit once in gray context",
     "recipient projection leaves the program intact",
-    "search fallback has filter and range on action line",
-    "right-click entity recipient on action line",
-    "direct action is conditional on an eligible available event entity",
+    "gray search context retains its filter and range",
+    "direct gray context identifies the actual event entity",
     "direct fallback is retained once for missing removed or mismatched event entity",
-    "hit target explicitly identified",
-    "damage reaction explicitly identifies attacker",
+    "nearest weather location retains exact range once in gray, including shared context",
+    "green weather action retains duration without repeating the gray nearest location",
+    "wet periodic effects retain their different undead/item farthest recipients separately",
+    "wet periodic green effects never duplicate their gray filter and range",
+    "farthest gray context preserves filter and range",
+    "saved sub-block offsets decode to zero without changing search range",
+    "offset boundaries preserve whole-block and larger values",
+    "actual runtime position uses the clamped offsets",
+    "zeroed offsets produce no displacement lore line",
+    "legacy air-use extinguish explicitly names the owner",
+    "legacy attack extinguish identifies the hit entity",
+    "actual legacy self-use only extinguishes the passed owner",
+    "actual legacy entity-use extinguishes that entity instead",
+    "direct living target no longer repeats an implicit living-creature qualifier",
     "lowest-budget active floor",
     "no zero bonus line for saved/calibrated active",
     "saved zero primitive honestly marked inactive",
@@ -59,9 +121,10 @@
     "open-ended health range uses concise minimum health requirement",
     "drop explains origin at player feet without vague carrier/event phrasing",
     "saved hit-point origin names the real action context",
+    "quality header uses exact requested threshold color before actual-bonus reappraisal",
     "relic name is gold at quality 0.0",
     "gray relic label leads the tooltip",
-    "quality number uses exact requested threshold color",
+    "wire quality color follows actual bonuses instead of stale stored quality",
     "formatted relic header/body remains idempotent at quality 0.0",
     "relic name is gold at quality 0.999",
     "formatted relic header/body remains idempotent at quality 0.999",
@@ -99,6 +162,7 @@
     "production client lore never accumulates",
     "native item/lore save round trip",
     "fresh enchantment does not repeat the same component",
+    "fresh passive attribute modifier is semantically distinct",
     "fresh generated enchantment names are distinct within one Nexus",
     "actual Polymer conversion does not duplicate native enchantment names or levels",
     "actual Polymer conversion retains a visible native enchantment list",
@@ -127,29 +191,21 @@
   ],
   "error": "",
   "generated_relics": 320,
-  "rendered_lines": 8960,
+  "rendered_lines": 10555,
   "status": "PASS",
   "generated_enchantments": 105,
-  "assertions": 10149,
+  "assertions": 18343,
   "examples": [
     {
       "passive_artifact": [
         "\u0426\u0435\u043d\u043d\u043e\u0441\u0442\u044c: 6.2 / 124",
         "\u0423\u0440\u043e\u0432\u0435\u043d\u044c: 0 / 20",
         "\u0420\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0438\u0437 \u0441\u0443\u043c\u043a\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u043e\u0432.",
-        "\u041d\u043e\u0441\u0438\u0442\u0435 \u0441\u0443\u043c\u043a\u0443 \u0432 \u0441\u0432\u043e\u0451\u043c \u0438\u043d\u0432\u0435\u043d\u0442\u0430\u0440\u0435.",
-        "\u041e\u0441\u043d\u043e\u0432\u043d\u043e\u0439: \u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f +0.1345",
-        "\u041f\u043e\u043b\u0443\u0447\u0430\u0439\u0442\u0435 \u043d\u0430 13.45% \u043c\u0435\u043d\u044c\u0448\u0435 \u0443\u0440\u043e\u043d\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f.",
-        "\u041c\u043e\u0440\u043e\u0437\u043e\u0441\u0442\u043e\u0439\u043a\u043e\u0441\u0442\u044c +2.615%",
-        "\u0423\u0432\u0435\u043b\u0438\u0447\u0438\u0432\u0430\u0435\u0442 \u044d\u0442\u0443 \u0445\u0430\u0440\u0430\u043a\u0442\u0435\u0440\u0438\u0441\u0442\u0438\u043a\u0443 \u043d\u0430 2.615%.",
-        "\u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442, \u0435\u0441\u043b\u0438 \u0435\u0441\u0442\u044c \u043e\u0431\u044b\u0447\u043d\u044b\u0439 \u0431\u043e\u043d\u0443\u0441 \u044d\u0442\u043e\u0439 \u0445\u0430\u0440\u0430\u043a\u0442\u0435\u0440\u0438\u0441\u0442\u0438\u043a\u0438.",
-        "\u0420\u0430\u0434\u0438\u0443\u0441 \u043f\u043e\u0434\u0431\u043e\u0440\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u043e\u0432 +2.683%",
-        "\u0423\u0432\u0435\u043b\u0438\u0447\u0438\u0432\u0430\u0435\u0442 \u044d\u0442\u0443 \u0445\u0430\u0440\u0430\u043a\u0442\u0435\u0440\u0438\u0441\u0442\u0438\u043a\u0443 \u043d\u0430 2.683%.",
-        "\u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442, \u0435\u0441\u043b\u0438 \u0435\u0441\u0442\u044c \u043e\u0431\u044b\u0447\u043d\u044b\u0439 \u0431\u043e\u043d\u0443\u0441 \u044d\u0442\u043e\u0439 \u0445\u0430\u0440\u0430\u043a\u0442\u0435\u0440\u0438\u0441\u0442\u0438\u043a\u0438.",
-        "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0435\u0434\u044b +0.05432",
-        "\u0415\u0434\u0430 \u0438 \u043d\u0430\u043f\u0438\u0442\u043a\u0438 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u044e\u0442\u0441\u044f \u0432 1.054 \u0440\u0430\u0437\u0430 \u0431\u044b\u0441\u0442\u0440\u0435\u0435.",
-        "\u0411\u043e\u043d\u0443\u0441 \u043f\u043b\u0430\u043c\u0435\u043d\u043d\u043e\u0433\u043e \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e +0.4025",
-        "\u0423\u0434\u0430\u0440 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e: +0.4025 \u0443\u0440\u043e\u043d\u0430 \u043e\u0433\u043d\u0451\u043c.",
+        "\u2605 \u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.1345",
+        "\u041c\u043e\u0440\u043e\u0437\u043e\u0441\u0442\u043e\u0439\u043a\u043e\u0441\u0442\u044c: +2.615%",
+        "\u0420\u0430\u0434\u0438\u0443\u0441 \u043f\u043e\u0434\u0431\u043e\u0440\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u043e\u0432: +2.683%",
+        "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0435\u0434\u044b: +0.05432",
+        "\u0411\u043e\u043d\u0443\u0441 \u043f\u043b\u0430\u043c\u0435\u043d\u043d\u043e\u0433\u043e \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e: +0.4025",
         "\u0414\u043e \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0433\u043e \u0443\u0440\u043e\u0432\u043d\u044f: 5.89 \u0446\u0435\u043d\u043d\u043e\u0441\u0442\u0438",
         "\u0423\u043b\u0443\u0447\u0448\u0430\u0435\u0442\u0441\u044f \u0434\u0440\u0443\u0433\u0438\u043c\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u0430\u043c\u0438 \u0432 \u043d\u0430\u043a\u043e\u0432\u0430\u043b\u044c\u043d\u0435."
       ]
@@ -157,9 +213,8 @@
     {
       "redesigned_relic": [
         "\u0412\u044b\u0431\u0440\u0430\u0441\u044b\u0432\u0430\u043d\u0438\u0435 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u0438:",
-        "  \u25cf \u041b\u043e\u043c\u0430\u0435\u0442 \u0440\u0430\u0437\u0440\u0443\u0448\u0430\u0435\u043c\u044b\u0439 \u0431\u043b\u043e\u043a \u0431\u0435\u0437 \u043a\u043e\u043d\u0442\u0435\u0439\u043d\u0435\u0440\u0430, \u0441 \u0434\u0440\u043e\u043f\u043e\u043c. (\u0423 \u0432\u0430\u0448\u0438\u0445 \u043d\u043e\u0433.)",
+        "  \u25cf \u041b\u043e\u043c\u0430\u0435\u0442 \u0440\u0430\u0437\u0440\u0443\u0448\u0430\u0435\u043c\u044b\u0439 \u0431\u043b\u043e\u043a \u0431\u0435\u0437 \u043a\u043e\u043d\u0442\u0435\u0439\u043d\u0435\u0440\u0430, \u0441 \u0434\u0440\u043e\u043f\u043e\u043c.",
         "  \u0423 \u0432\u0430\u0448\u0438\u0445 \u043d\u043e\u0433.",
-        "  \u0421\u043c\u0435\u0449\u0435\u043d\u0438\u0435: \u0432\u043b\u0435\u0432\u043e 0.3437, \u043d\u0430\u0437\u0430\u0434 0.04293 \u0431\u043b.",
         "  \u0428\u0430\u043d\u0441: 99.17%",
         "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.05 \u0441",
         "  \u0422\u0440\u0435\u0431\u0443\u0435\u0442 \u043d\u0435 \u043c\u0435\u043d\u0435\u0435 10.11% \u043c\u0430\u043a\u0441. \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f"
@@ -168,16 +223,16 @@
     {
       "ru": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.082",
-        "\u041d\u0430\u043d\u0435\u0441\u0435\u043d\u0438\u0435 \u0443\u0440\u043e\u043d\u0430 \u0441\u043a\u0432\u043e\u0437\u044c \u0431\u0440\u043e\u043d\u044e:",
-        "  \u25cf \u0412\u043e\u0441\u0441\u0442\u0430\u043d\u0430\u0432\u043b\u0438\u0432\u0430\u0435\u0442 2 HP. (\u0412\u044b)",
-        "  \u0426\u0435\u043b\u044c: \u0432\u044b",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.206",
+        "\u0417\u0430\u0447\u0430\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0439 \u0443\u0434\u0430\u0440:",
+        "  \u25cf \u0421\u043d\u0438\u043c\u0430\u0435\u0442 \u043f\u043e\u0432\u043e\u0434\u043e\u043a \u0441 \u0446\u0435\u043b\u0438.",
+        "  \u0421\u043b\u0443\u0447\u0430\u0439\u043d\u0430\u044f \u0446\u0435\u043b\u044c (\u0426\u0435\u043b\u0438 \u0434\u043b\u044f \u043f\u043e\u0432\u043e\u0434\u043a\u0430), \u0434\u043e 12 \u0431\u043b. \u043e\u0442 \u0432\u0430\u0441",
         "  \u0428\u0430\u043d\u0441: 92.99%",
         "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.1 \u0441",
         "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
       ],
       "program": {
-        "trigger": "hit_entity_armor_bypass",
+        "trigger": "enchantment_hit",
         "conditions": {
           "chance": 0.9299188269081744
         },
@@ -188,14 +243,15 @@
               "range": 12.0
             },
             "target": {
-              "mode": "self"
+              "mode": "random",
+              "filter": "leashable"
             },
             "action": {
-              "kind": "heal",
+              "kind": "unleash",
               "parameters": {
-                "power": 2.0,
-                "duration": 40,
-                "radius": 1.0
+                "power": 1.291590535493048,
+                "duration": 21,
+                "radius": 1.0258623140471903
               }
             }
           }
@@ -208,47 +264,35 @@
     {
       "ru": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.658",
-        "\u0423\u0431\u0438\u0439\u0441\u0442\u0432\u043e \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0430:",
-        "  \u25cf \u041f\u0440\u0435\u0432\u0440\u0430\u0449\u0430\u0435\u0442 \u0431\u043b\u043e\u043a \u0432 \u043f\u0430\u0434\u0430\u044e\u0449\u0438\u0439. (\u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 16.91 \u0431\u043b.)",
-        "  \u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 16.91 \u0431\u043b.",
-        "  \u0421\u043c\u0435\u0449\u0435\u043d\u0438\u0435: \u0432\u043b\u0435\u0432\u043e 0.1473, \u0432\u043d\u0438\u0437 0.4392, \u0432\u043f\u0435\u0440\u0451\u0434 0.04313 \u0431\u043b.",
-        "  \u0428\u0430\u043d\u0441: 88.95%",
-        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.7 \u0441",
-        "  \u0422\u0440\u0435\u0431\u0443\u0435\u0442 9.972\u201374.53% \u043c\u0430\u043a\u0441. \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.554",
+        "\u0412\u043e \u0441\u043d\u0435, \u043d\u0435 \u0447\u0430\u0449\u0435 \u0440\u0430\u0437\u0430 \u0432 3 \u0441:",
+        "  \u25cf \u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 +0.25, \u043d\u0435 \u0432\u044b\u0448\u0435 \u0441\u044b\u0442\u043e\u0441\u0442\u0438.",
+        "  \u0426\u0435\u043b\u044c: \u0432\u044b",
         "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
       ],
       "program": {
-        "trigger": "kill_entity",
-        "conditions": {
-          "chance": 0.8895255171918863,
-          "min_health": 0.09972210437403226,
-          "max_health": 0.7453304226089592
-        },
+        "trigger": "tick_sleeping",
         "effects": [
           {
             "position": {
-              "mode": "aim",
-              "x": -0.14726086593633012,
-              "y": -0.43916246816681465,
-              "z": 0.04312839876593813,
-              "range": 16.906611123805234
+              "mode": "self_feet",
+              "range": 0.0
             },
             "target": {
-              "mode": "block",
-              "filter": "any"
+              "mode": "self",
+              "filter": "player"
             },
             "action": {
-              "kind": "falling_block",
+              "kind": "saturation",
               "parameters": {
-                "power": 0.0,
-                "duration": 30,
-                "radius": 1.4126148927680338
+                "power": 0.25,
+                "duration": 390,
+                "radius": 0.0
               }
             }
           }
         ],
-        "cooldown": 14
+        "cooldown": 53
       },
       "item": "minecraft:diamond_sword",
       "depth": 2
@@ -256,10 +300,10 @@
     {
       "ru": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.775",
-        "\u041d\u0430\u0447\u0430\u043b\u043e \u043b\u043e\u043c\u0430\u043d\u0438\u044f \u0431\u043b\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u0435\u0439:",
-        "  \u25cf \u0423\u0440\u043e\u043d \u0443\u0434\u0430\u0440\u043e\u043c: 1 HP. (\u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 12 \u0431\u043b.)",
-        "  \u25cf Armor: -2 \u043d\u0430 260.3 \u0441 (\u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 12 \u0431\u043b.)",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 5.682",
+        "\u0420\u0430\u0437\u0440\u0443\u0448\u0435\u043d\u0438\u0435 \u0431\u043b\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u0435\u0439:",
+        "  \u25cf \u0423\u0440\u043e\u043d \u0443\u0434\u0430\u0440\u043e\u043c: 1 HP.",
+        "  \u25cf Armor: -2 \u043d\u0430 260.3 \u0441",
         "  \u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u043d\u0430 \u0434\u0440\u0443\u0433\u0438\u0445 \u0436\u0438\u0432\u044b\u0445 \u0441\u0443\u0449\u0435\u0441\u0442\u0432, \u043a\u0440\u043e\u043c\u0435 \u0441\u043e\u044e\u0437\u043d\u0438\u043a\u043e\u0432.",
         "  \u0414\u043e 1 \u0440\u0430\u0437\u043d\u044b\u0445 \u0446\u0435\u043b\u0435\u0439; \u043a\u0430\u0436\u0434\u044b\u0439 \u043f\u0435\u0440\u0435\u0445\u043e\u0434 \u0434\u043e 10.24 \u0431\u043b.",
         "  \u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 12 \u0431\u043b.",
@@ -267,7 +311,7 @@
         "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 3.1 \u0441"
       ],
       "program": {
-        "trigger": "mine_start",
+        "trigger": "block_break",
         "conditions": {
           "chance": 0.9721778897091506
         },
@@ -300,19 +344,22 @@
     {
       "ru": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.909",
-        "\u041f\u041a\u041c \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u0435\u0439 \u043f\u043e \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443:",
-        "  \u25cf \u0421\u043e\u0431\u0438\u0440\u0430\u0435\u0442 \u0437\u0440\u0435\u043b\u044b\u0439 \u043f\u043e\u0441\u0435\u0432 \u0441 \u0434\u0440\u043e\u043f\u043e\u043c. (\u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 12 \u0431\u043b.)",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.979",
+        "\u041d\u0430\u043d\u0435\u0441\u0435\u043d\u0438\u0435 \u0443\u0440\u043e\u043d\u0430 \u0441\u043a\u0432\u043e\u0437\u044c \u0431\u0440\u043e\u043d\u044e:",
+        "  \u25cf \u0423\u0440\u043e\u043d \u0443\u0434\u0430\u0440\u043e\u043c: 1 HP.",
+        "  \u25cf \u0417\u0430\u043c\u0435\u0440\u0437\u0430\u043d\u0438\u0435: 1245 \u0442\u0438\u043a\u043e\u0432.",
+        "  \u25cf Slowness 2 \u043d\u0430 62.25 \u0441.",
+        "  \u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u043d\u0430 \u0434\u0440\u0443\u0433\u0438\u0445 \u0436\u0438\u0432\u044b\u0445 \u0441\u0443\u0449\u0435\u0441\u0442\u0432, \u043a\u0440\u043e\u043c\u0435 \u0441\u043e\u044e\u0437\u043d\u0438\u043a\u043e\u0432.",
+        "  \u0414\u043e 1 \u0440\u0430\u0437\u043d\u044b\u0445 \u0446\u0435\u043b\u0435\u0439; \u043a\u0430\u0436\u0434\u044b\u0439 \u043f\u0435\u0440\u0435\u0445\u043e\u0434 \u0434\u043e 8.78 \u0431\u043b.",
         "  \u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 12 \u0431\u043b.",
-        "  \u0428\u0430\u043d\u0441: 97.45%",
-        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.5 \u0441",
-        "  \u0422\u0440\u0435\u0431\u0443\u0435\u0442 \u043d\u0435 \u0431\u043e\u043b\u0435\u0435 58.37% \u043c\u0430\u043a\u0441. \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f"
+        "  \u0428\u0430\u043d\u0441: 86.98%",
+        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.45 \u0441",
+        "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
       ],
       "program": {
-        "trigger": "use_entity",
+        "trigger": "hit_entity_armor_bypass",
         "conditions": {
-          "chance": 0.9744965687906763,
-          "max_health": 0.5836984121301462
+          "chance": 0.8697608592125415
         },
         "effects": [
           {
@@ -321,20 +368,21 @@
               "range": 12.0
             },
             "target": {
-              "mode": "block",
+              "mode": "point",
               "filter": "any"
             },
             "action": {
-              "kind": "harvest",
+              "kind": "active_action",
+              "registry": "govnoshevanie2:active/frost_chain",
               "parameters": {
-                "power": 0.0,
-                "duration": 24,
-                "radius": 1.4794644461045117
+                "power": 2.0,
+                "duration": 1245,
+                "radius": 8.779754667646774
               }
             }
           }
         ],
-        "cooldown": 10
+        "cooldown": 9
       },
       "item": "minecraft:diamond_pickaxe",
       "depth": 4
@@ -344,7 +392,7 @@
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
         "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.046",
         "\u042d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u0438:",
-        "  \u25cf \u0417\u0430\u043f\u0430\u0441 \u0432\u043e\u0437\u0434\u0443\u0445\u0430: +3 \u0441, \u0434\u043e \u043c\u0430\u043a\u0441\u0438\u043c\u0443\u043c\u0430. (\u0418\u0433\u0440\u043e\u043a\u0438: \u0441\u0430\u043c\u044b\u0439 \u0434\u0430\u043b\u044c\u043d\u0438\u0439 \u0432 26.98 \u0431\u043b.; \u0423 \u0432\u0430\u0448\u0438\u0445 \u043d\u043e\u0433.)",
+        "  \u25cf \u0417\u0430\u043f\u0430\u0441 \u0432\u043e\u0437\u0434\u0443\u0445\u0430: +3 \u0441, \u0434\u043e \u043c\u0430\u043a\u0441\u0438\u043c\u0443\u043c\u0430.",
         "  \u0421\u0430\u043c\u0430\u044f \u0434\u0430\u043b\u044c\u043d\u044f\u044f \u0446\u0435\u043b\u044c (\u0418\u0433\u0440\u043e\u043a\u0438), \u0434\u043e 26.98 \u0431\u043b. \u043e\u0442 \u0432\u0430\u0441",
         "  \u0428\u0430\u043d\u0441: 84.42%",
         "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.35 \u0441",
@@ -385,12 +433,11 @@
     {
       "ru": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.563",
-        "\u0412\u043e \u0441\u043d\u0435, \u0440\u0430\u0437 \u0432 \u0441\u0435\u043a\u0443\u043d\u0434\u0443:",
-        "  \u25cf \u0412\u043e\u0441\u0441\u0442\u0430\u043d\u0430\u0432\u043b\u0438\u0432\u0430\u0435\u0442 2 HP. (\u0412\u044b)",
-        "  \u25cf \u0421\u044b\u0442\u043e\u0441\u0442\u044c +1; \u043d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 +1. (\u0412\u044b)",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.556",
+        "\u0412\u043e \u0441\u043d\u0435, \u043d\u0435 \u0447\u0430\u0449\u0435 \u0440\u0430\u0437\u0430 \u0432 7 \u0441:",
+        "  \u25cf \u0412\u043e\u0441\u0441\u0442\u0430\u043d\u0430\u0432\u043b\u0438\u0432\u0430\u0435\u0442 2 HP.",
+        "  \u25cf \u0421\u044b\u0442\u043e\u0441\u0442\u044c +1; \u043d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 +1.",
         "  \u0426\u0435\u043b\u044c: \u0432\u044b",
-        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 6.65 \u0441",
         "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
       ],
       "program": {
@@ -441,16 +488,16 @@
     {
       "ru": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 2.593",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 5.334",
         "\u041d\u0430\u043d\u0435\u0441\u0435\u043d\u0438\u0435 \u0443\u0440\u043e\u043d\u0430:",
-        "  \u25cf \u0423\u0440\u043e\u043d: 2 HP; 4 HP \u043f\u0440\u0438 \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u0435 \u0446\u0435\u043b\u0438 \u226425%. (\u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 14.12 \u0431\u043b.)",
-        "  \u25cf Glowing 1 \u043d\u0430 16.5 \u0441. (\u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 14.12 \u0431\u043b.)",
+        "  \u25cf \u0423\u0440\u043e\u043d: 2 HP; 4 HP \u043f\u0440\u0438 \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u0435 \u0446\u0435\u043b\u0438 \u226425%.",
+        "  \u25cf Glowing 1 \u043d\u0430 16.5 \u0441.",
         "  \u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u043d\u0430 \u0434\u0440\u0443\u0433\u0438\u0445 \u0436\u0438\u0432\u044b\u0445 \u0441\u0443\u0449\u0435\u0441\u0442\u0432, \u043a\u0440\u043e\u043c\u0435 \u0441\u043e\u044e\u0437\u043d\u0438\u043a\u043e\u0432.",
         "  \u0414\u043b\u0438\u043d\u0430 \u043b\u0443\u0447\u0430: \u043e\u0442 21.9 \u0431\u043b.; \u043f\u043e\u043b\u0443\u0448\u0438\u0440\u0438\u043d\u0430 0.4631 \u0431\u043b.",
         "  \u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 14.12 \u0431\u043b.",
-        "  \u25cf \u041e\u0441\u0442\u0430\u043d\u0430\u0432\u043b\u0438\u0432\u0430\u0435\u0442 \u0434\u0432\u0438\u0436\u0435\u043d\u0438\u0435 \u0446\u0435\u043b\u0438. (\u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 43.33 \u0431\u043b.)",
-        "  \u25cf Slowness 1 \u043d\u0430 12.75 \u0441. (\u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 43.33 \u0431\u043b.)",
-        "  \u25cf Weakness 1 \u043d\u0430 12.75 \u0441. (\u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 43.33 \u0431\u043b.)",
+        "  \u25cf \u041e\u0441\u0442\u0430\u043d\u0430\u0432\u043b\u0438\u0432\u0430\u0435\u0442 \u0434\u0432\u0438\u0436\u0435\u043d\u0438\u0435 \u0446\u0435\u043b\u0438.",
+        "  \u25cf Slowness 1 \u043d\u0430 12.75 \u0441.",
+        "  \u25cf Weakness 1 \u043d\u0430 12.75 \u0441.",
         "  \u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u043d\u0430 \u0434\u0440\u0443\u0433\u0438\u0445 \u0436\u0438\u0432\u044b\u0445 \u0441\u0443\u0449\u0435\u0441\u0442\u0432, \u043a\u0440\u043e\u043c\u0435 \u0441\u043e\u044e\u0437\u043d\u0438\u043a\u043e\u0432.",
         "  \u041a\u043e\u043d\u0443\u0441 \u043f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443; \u0440\u0430\u0434\u0438\u0443\u0441 \u0432 \u043a\u043e\u043d\u0446\u0435 6.963 \u0431\u043b.",
         "  \u041f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443, \u0434\u043e 43.33 \u0431\u043b.",
@@ -511,9 +558,9 @@
     {
       "ru": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.153",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.156",
         "\u0421\u043c\u0435\u043d\u0430 \u0438\u0437\u043c\u0435\u0440\u0435\u043d\u0438\u044f:",
-        "  \u25cf \u0422\u043e\u043b\u043a\u0430\u0435\u0442 \u043f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443: \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c +0.5 \u0431\u043b./\u0442\u0438\u043a. (\u0412\u044b)",
+        "  \u25cf \u0422\u043e\u043b\u043a\u0430\u0435\u0442 \u043f\u043e \u0432\u0430\u0448\u0435\u043c\u0443 \u0432\u0437\u0433\u043b\u044f\u0434\u0443: \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c +0.5 \u0431\u043b./\u0442\u0438\u043a.",
         "  \u0426\u0435\u043b\u044c: \u0432\u044b",
         "  \u0428\u0430\u043d\u0441: 98.7%",
         "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 1.05 \u0441",
@@ -554,11 +601,10 @@
     {
       "ru": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.122",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.161",
         "\u041d\u0430\u0447\u0430\u043b\u043e \u043f\u0440\u0438\u0441\u0435\u0434\u0430\u043d\u0438\u044f:",
-        "  \u25cf \u0417\u0430\u043c\u0435\u043d\u044f\u0435\u0442 \u0440\u0430\u0437\u0440\u0443\u0448\u0430\u0435\u043c\u044b\u0439 \u0431\u043b\u043e\u043a \u043d\u0430 Waxed Oxidized Copper Grate, \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u044f \u0434\u0440\u043e\u043f. (\u0412 12 \u0431\u043b. \u043f\u043e\u0434 \u0432\u0430\u043c\u0438.)",
+        "  \u25cf \u0417\u0430\u043c\u0435\u043d\u044f\u0435\u0442 \u0440\u0430\u0437\u0440\u0443\u0448\u0430\u0435\u043c\u044b\u0439 \u0431\u043b\u043e\u043a \u043d\u0430 Waxed Oxidized Copper Grate, \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u044f \u0434\u0440\u043e\u043f.",
         "  \u0412 12 \u0431\u043b. \u043f\u043e\u0434 \u0432\u0430\u043c\u0438.",
-        "  \u0421\u043c\u0435\u0449\u0435\u043d\u0438\u0435: \u0432\u0432\u0435\u0440\u0445 0.05822 \u0431\u043b.",
         "  \u0428\u0430\u043d\u0441: 95.93%",
         "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.25 \u0441",
         "  \u0414\u0435\u0440\u0436\u0438\u0442\u0435 \u0432 \u0440\u0443\u043a\u0435 \u0438\u043b\u0438 \u043d\u0430\u0434\u0435\u043d\u044c\u0442\u0435."
@@ -572,7 +618,6 @@
           {
             "position": {
               "mode": "below",
-              "y": 0.05822457959993265,
               "range": 12.0
             },
             "target": {
@@ -598,45 +643,40 @@
     {
       "ru": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.431",
-        "  \u041f\u0435\u0440\u0435\u043d\u0435\u0441\u0438\u0442\u0435 \u0447\u0430\u0440\u044b \u043d\u0430 \u043f\u043e\u0434\u0445\u043e\u0434\u044f\u0449\u0438\u0439 \u043f\u0440\u0435\u0434\u043c\u0435\u0442.",
-        "  \u25cf \u0417\u0430\u0449\u0438\u0442\u0430 (\u0435\u0434\u0438\u043d\u0438\u0446\u0430 = 4% \u0441\u043d\u0438\u0436\u0435\u043d\u0438\u044f \u0443\u0440\u043e\u043d\u0430): +2.431",
-        "  \u25cf \u041f\u0440\u043e\u0447\u043d\u043e\u0441\u0442\u044c \u0437\u0430 \u0435\u0434\u0438\u043d\u0438\u0446\u0443 \u043e\u043f\u044b\u0442\u0430: \u00d73",
-        "\u043f\u0440\u0438 \u0441\u043c\u0435\u043d\u0435 \u043f\u043e\u0437\u0438\u0446\u0438\u0438:",
-        "  \u25cf Speed: +3.621% \u043e\u0442 \u0431\u0430\u0437\u043e\u0432\u043e\u0433\u043e",
-        "  \u0421\u043b\u043e\u0442: \u043d\u043e\u0433\u0438"
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.732",
+        "\u0417\u0430\u0447\u0430\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u0421\u0432\u0435\u0442\u043b\u044b\u0439 \u0432\u0441\u043f\u043b\u0435\u0441\u043a \u0422\u0438\u043f\u0438\u0444\u0438\u0442\u0438\u043b\u0430:",
+        "  \u041f\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u044f \u044d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430:",
+        "    \u25cf \u0417\u0430\u0449\u0438\u0442\u0430 (\u0435\u0434\u0438\u043d\u0438\u0446\u0430 = 4% \u0441\u043d\u0438\u0436\u0435\u043d\u0438\u044f \u0443\u0440\u043e\u043d\u0430): +1.646",
+        "    \u25cf Speed: +6.588% \u043e\u0442 \u0431\u0430\u0437\u043e\u0432\u043e\u0433\u043e",
+        "    \u25cf Speed: +6.439% \u043e\u0442 \u0431\u0430\u0437\u043e\u0432\u043e\u0433\u043e",
+        "    \u0421\u043b\u043e\u0442: \u043d\u043e\u0433\u0438"
       ],
       "generated_enchantment": "govnoshevanie2:nexus/ji5s/enchantment/0"
     },
     {
       "ru": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.431",
-        "  \u041f\u0435\u0440\u0435\u043d\u0435\u0441\u0438\u0442\u0435 \u0447\u0430\u0440\u044b \u043d\u0430 \u043f\u043e\u0434\u0445\u043e\u0434\u044f\u0449\u0438\u0439 \u043f\u0440\u0435\u0434\u043c\u0435\u0442.",
-        "\u041f\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u044f \u044d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430:",
-        "  \u25cf \u0423\u0440\u043e\u043d \u0430\u0442\u0430\u043a\u0438 (HP): \u00d71.5, \u0437\u0430\u0442\u0435\u043c +14.15",
-        "  \u0421\u043b\u043e\u0442: \u043b\u044e\u0431\u0430\u044f \u0440\u0443\u043a\u0430"
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.237",
+        "\u0417\u0430\u0447\u0430\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u0417\u0432\u0451\u0437\u0434\u043d\u044b\u0439 \u043e\u0431\u0435\u0440\u0435\u0433 \u0414\u0430\u0440\u0438\u0445\u0430\u0437\u0435\u0442\u0430:",
+        "  \u041f\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u044f \u044d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430:",
+        "    \u25cf Block Break Speed: +0.2373",
+        "    \u0421\u043b\u043e\u0442: \u0433\u0440\u0443\u0434\u044c"
       ],
       "generated_enchantment": "govnoshevanie2:nexus/ji5s/enchantment/1"
     },
     {
       "ru": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.431",
-        "  \u041f\u0435\u0440\u0435\u043d\u0435\u0441\u0438\u0442\u0435 \u0447\u0430\u0440\u044b \u043d\u0430 \u043f\u043e\u0434\u0445\u043e\u0434\u044f\u0449\u0438\u0439 \u043f\u0440\u0435\u0434\u043c\u0435\u0442.",
-        "  \u25cf \u0423\u0440\u043e\u043d \u0431\u0443\u043b\u0430\u0432\u044b \u0437\u0430 \u0431\u043b\u043e\u043a \u043f\u0430\u0434\u0435\u043d\u0438\u044f (HP): \u00d71.3, \u0437\u0430\u0442\u0435\u043c +7.256",
-        "\u043f\u043e\u0441\u043b\u0435 \u0430\u0442\u0430\u043a\u0438:",
-        "  \u25cf \u0423\u0440\u043e\u043d: 3.886 HP.",
-        "  \u25cf \u0428\u0430\u043d\u0441 \u0432\u044b\u043f\u0430\u0434\u0435\u043d\u0438\u044f \u044d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u043a\u0438: +0.1846",
-        "  \u0421\u043b\u043e\u0442: \u043e\u0441\u043d\u043e\u0432\u043d\u0430\u044f \u0440\u0443\u043a\u0430",
-        "  \u0428\u0430\u043d\u0441 \u043f\u0440\u0438 \u0442\u0440\u0438\u0433\u0433\u0435\u0440\u0435: 25%",
-        "  \u041d\u043e\u0441\u0438\u0442\u0435\u043b\u044c: \u0430\u0442\u0430\u043a\u0443\u044e\u0449\u0438\u0439; \u0446\u0435\u043b\u044c: \u0436\u0435\u0440\u0442\u0432\u0430",
-        "  \u041d\u043e\u0441\u0438\u0442\u0435\u043b\u044c: \u0430\u0442\u0430\u043a\u0443\u044e\u0449\u0438\u0439; \u0446\u0435\u043b\u044c: \u0432\u043b\u0430\u0434\u0435\u043b\u0435\u0446"
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.762",
+        "\u0417\u0430\u0447\u0430\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u0420\u0430\u0437\u0431\u0438\u0442\u044b\u0439 \u0432\u0441\u043f\u043b\u0435\u0441\u043a \u0412\u0435\u0448\u0435\u0432\u0430\u0437\u0435\u043f\u0430:",
+        "  \u041f\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u044f \u044d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430:",
+        "    \u25cf Oxygen Bonus: +1.762",
+        "    \u0421\u043b\u043e\u0442: \u043b\u044e\u0431\u0430\u044f \u0440\u0443\u043a\u0430"
       ],
       "generated_enchantment": "govnoshevanie2:nexus/ji5s/enchantment/2"
     }
   ],
-  "longest_line": 166,
-  "tested_mod_sha256": "2b65ea235b3bc2e11addb5e99e3dca742f863d960e36fc856e04cc8356a30948",
+  "longest_line": 106,
+  "tested_mod_sha256": "f41fd2e5cdd17c79f0087885d38976f9eaa4d9f5e8fd409365a554ed445b6b63",
   "world_and_ledger_saved": true
 }

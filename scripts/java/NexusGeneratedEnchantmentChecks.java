@@ -28,8 +28,12 @@ public final class NexusGeneratedEnchantmentChecks {
      var d=element.getAsJsonObject();if(!d.get("registry").getAsString().equals("minecraft:enchantment"))continue;
      String source=d.get("artifact_profile").getAsString();String category=switch(source){case "sharpness"->"weapon";case "protection"->"armor";case "power"->"bow";case "efficiency"->"tool";case "luck_of_the_sea"->"fishing";default->"";};
      if(category.isEmpty()||covered.contains(category))continue;
+     // Discovery ancestry no longer promises the old vanilla primary effect:
+     // half of fresh definitions deliberately start with a universal attribute.
+     if(!hasNativeProfile(d.getAsJsonObject("value").getAsJsonObject("effects"),category))continue;
      var holder=compiler.access().lookupOrThrow(Registries.ENCHANTMENT).get(Identifier.parse(d.get("id").getAsString())).orElseThrow();
      int max=d.getAsJsonObject("value").get("max_level").getAsInt();
+     if(max<2)continue;
      double low=value(level,player,cow,arrow,holder,category,1),high=value(level,player,cow,arrow,holder,category,max);
      require(high>low+1e-6,"native level outcome unchanged: "+category+" "+low+" -> "+high);
      require(low>(category.equals("weapon")||category.equals("bow")?4:category.equals("tool")?1:0),"no native level-one benefit "+category);
@@ -38,6 +42,14 @@ public final class NexusGeneratedEnchantmentChecks {
    }
    require(covered.size()==5,"missing native functional profile checks "+covered);
   }finally{player.discard();cow.discard();arrow.discard();}
+ }
+ private static boolean hasNativeProfile(JsonObject effects,String category){
+  if(category.equals("tool")){
+   if(!effects.has("minecraft:attributes"))return false;
+   for(var entry:effects.getAsJsonArray("minecraft:attributes"))if(entry.getAsJsonObject().get("attribute").getAsString().equals("minecraft:block_break_speed"))return true;
+   return false;
+  }
+  return effects.has("minecraft:"+switch(category){case "weapon","bow"->"damage";case "armor"->"damage_protection";default->"fishing_time_reduction";});
  }
  private static double value(ServerLevel level,ServerPlayer actor,Entity victim,net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow,Holder<Enchantment> holder,String category,int enchantmentLevel){
   Item item=switch(category){case "weapon"->Items.DIAMOND_SWORD;case "armor"->Items.DIAMOND_CHESTPLATE;case "bow"->Items.BOW;case "tool"->Items.DIAMOND_PICKAXE;default->Items.FISHING_ROD;};

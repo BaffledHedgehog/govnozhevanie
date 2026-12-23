@@ -22,7 +22,8 @@ final class NexusEnchantmentNormalizationChecks {
         for(double input:new double[]{0,1,7,100})near(input*affine.get("factor").getAsDouble()+affine.get("offset").getAsDouble(),(input+1)*1.05+1);
         var def=NexusJson.object("effects",NexusJson.object("minecraft:trident_return_acceleration",values));
         var rows=NexusEnchantmentLore.describe(def,1,id->null);
-        require(rows.size()==1&&rows.getFirst().getContents() instanceof TranslatableContents tr&&tr.getKey().equals(NexusEnchantmentLore.PREFIX+"affine"),"one mixed-stat description");
+        require(rows.size()==2&&NexusRelicLore.key(rows.getFirst()).equals(NexusRelicLore.PREFIX+"enchantment_passive")
+                &&rows.get(1).getContents() instanceof TranslatableContents tr&&tr.getKey().equals(NexusEnchantmentLore.PREFIX+"affine"),"one mixed-stat description under a passive heading");
         var conditional=entry(mul);conditional.add("requirements",NexusJson.object("type","minecraft:random_chance","chance",.5));
         var interleaved=NexusJson.array(entry(add),conditional,entry(add));
         require(NexusEnchantmentNormalization.project("trident_return_acceleration",interleaved,1).getAsJsonArray().size()==3,"do not move operations across conditions");
@@ -38,7 +39,14 @@ final class NexusEnchantmentNormalizationChecks {
         require(projected.size()==1&&attributes.equals(original),"passive same-attribute entries merge only in projection");
         var parts=projected.get(0).getAsJsonObject();near(parts.get("gv2_add").getAsDouble(),5);near(parts.get("gv2_total").getAsDouble(),.32);
         var attributeRows=NexusEnchantmentLore.describe(NexusJson.object("effects",NexusJson.object("minecraft:attributes",attributes)),1,id->null);
-        require(attributeRows.size()==1&&!attributeRows.getFirst().toString().contains("attribute.part.base"),"mixed attribute row omits absent zero operation");
+        require(attributeRows.size()==2&&!attributeRows.get(1).toString().contains("attribute.part.base"),"mixed attribute row omits absent zero operation");
+        var eventFirst=NexusJson.object("effects",NexusJson.object("minecraft:post_attack",NexusJson.array(entry(NexusJson.object("type","minecraft:damage_entity","damage_type","minecraft:thorns","min_damage",.5,"max_damage",.5))),"minecraft:attributes",attributes));
+        var eventBefore=eventFirst.deepCopy();
+        var grouped=NexusRelicLore.enchantmentRows(NexusEnchantmentLore.describe(eventFirst,1,id->null));
+        require(NexusRelicLore.key(grouped.get(0)).equals(NexusRelicLore.PREFIX+"enchantment_passive")
+                &&NexusRelicLore.key(grouped.get(2)).equals(NexusEnchantmentLore.PREFIX+"event")
+                &&NexusRelicLore.key(grouped.get(3)).equals(NexusEnchantmentLore.PREFIX+"damage.compact")
+                &&eventFirst.equals(eventBefore),"passive attack attributes cannot appear under post-attack event headings");
         var repeatedId=NexusEnchantmentNormalization.attributes(NexusJson.array(attribute("a",2,"add_value"),attribute("a",7,"add_value")),1);
         near(repeatedId.get(0).getAsJsonObject().get("amount").getAsDouble(),7);
         var nativeAttributes=new net.minecraft.world.entity.ai.attributes.AttributeMap(net.minecraft.world.entity.ai.attributes.DefaultAttributes.getSupplier(net.minecraft.world.entity.EntityTypes.PLAYER));

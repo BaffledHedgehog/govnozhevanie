@@ -158,8 +158,14 @@ final class NexusActionChecks {
             stack.set(DataComponents.LORE,new ItemLore(legacy));
             NexusArtifacts.refreshLegacy(stack,level.getServer());
             var expected=stack.get(DataComponents.LORE);
-            require(countLoreKey(stack,arcane.descriptionKey())==2&&countLoreKey(stack,frost.descriptionKey())==1,
-                    "old active description duplicates were not rebuilt per distinct bonus");
+            require(countLoreKey(stack,arcane.descriptionKey())==0&&countLoreKey(stack,frost.descriptionKey())==0
+                            &&countLoreKey(stack,NexusRelicLore.PREFIX+"magic_damage")==2
+                            &&countLoreKey(stack,NexusRelicLore.PREFIX+"damage")==1
+                            &&hasLoreValue(stack,NexusRelicLore.PREFIX+"magic_damage","4")
+                            &&hasLoreValue(stack,NexusRelicLore.PREFIX+"magic_damage","6")
+                            &&hasLoreValue(stack,NexusRelicLore.PREFIX+"damage","4")
+                            &&stack.get(Content.NEXUS_ABILITY).effects().equals(effects),
+                    "old active descriptions rebuild once per real numerical bonus without losing effects");
             require(countLoreKey(stack,"item.govnoshevanie2.nexus_active.arcane_bolt.description")==0,
                     "obsolete generated description survived refresh");
             require(expected.lines().stream().filter(literal::equals).count()==2&&expected.lines().contains(distinct)
@@ -181,7 +187,17 @@ final class NexusActionChecks {
 
     private static long countLoreKey(ItemStack stack,String key) {
         return stack.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines().stream().filter(line->
-                line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().equals(key)).count();
+                NexusRelicLore.key(line).equals(key)).count();
+    }
+    private static boolean hasLoreValue(ItemStack stack,String key,String value){
+        return stack.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines().stream().anyMatch(line->hasLoreValue(line,key,value));
+    }
+    private static boolean hasLoreValue(net.minecraft.network.chat.Component line,String key,String value){
+        if(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr){
+            if(tr.getKey().equals(key)&&tr.getArgs().length>0&&String.valueOf(tr.getArgs()[0]).equals(value))return true;
+            for(var argument:tr.getArgs())if(argument instanceof net.minecraft.network.chat.Component child&&hasLoreValue(child,key,value))return true;
+        }
+        return line.getSiblings().stream().anyMatch(child->hasLoreValue(child,key,value));
     }
 
     private static void checkNativeLoot(MinecraftServer server, net.minecraft.server.level.ServerLevel level,

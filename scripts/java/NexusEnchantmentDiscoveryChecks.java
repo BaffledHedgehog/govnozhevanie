@@ -185,7 +185,7 @@ final class NexusEnchantmentDiscoveryChecks {
         var obsolete = restoredRegistry.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT,
                 restoredOrigin.key("enchantment/0")));
         var fresh = restoredRegistry.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT,
-                restoredOrigin.key("enchantment/v3/0")));
+                restoredOrigin.key("enchantment/v4/0")));
         var restoredItem = Items.DIAMOND_SWORD.getDefaultInstance(); restoredItem.enchant(obsolete, 1);
         NexusEnchantmentDiscovery.inDimension(restoredOrigin.dimension().identifier(), migrated.access(), () -> {
             require(!NexusEnchantmentDiscovery.allowed(obsolete) && NexusEnchantmentDiscovery.allowed(fresh),
@@ -194,7 +194,7 @@ final class NexusEnchantmentDiscoveryChecks {
                     "migration disabled existing item");
             return null;
         });
-        checks.add("restored origin discovers v3 only while old saved holders/items remain usable");
+        checks.add("restored origin discovers v4 only while old saved holders/items remain usable");
     }
     private static void require(boolean value, String message) { if (!value) throw new AssertionError(message); }
 }

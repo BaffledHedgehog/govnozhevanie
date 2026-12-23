@@ -40,7 +40,7 @@ public final class ArtifactRecipe extends CustomRecipe {
         java.math.BigDecimal summedQuality = java.math.BigDecimal.ZERO;
         List<String> signatures = new ArrayList<>();
         for (var stack : input.items()) {
-            double quality = NexusArtifacts.storedQuality(stack);
+            double quality = NexusArtifacts.effectiveQuality(stack);
             if (!Double.isFinite(quality)) return ItemStack.EMPTY;
             summedQuality = summedQuality.add(java.math.BigDecimal.valueOf(Math.max(0, quality))
                     .setScale(3, java.math.RoundingMode.HALF_UP));

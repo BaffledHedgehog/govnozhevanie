@@ -12,9 +12,22 @@ final class NexusEnchantmentUtility {
 
     record Leveled(JsonObject definition,int level) {}
 
+    /** Permanent native bonuses retain their practical strength instead of being log-compressed. */
+    static double practical(List<Leveled> definitions,java.util.function.Function<String,NexusEnchantmentEffect> programs){
+        var all=components(definitions);
+        double result=defense(definitions,programs);
+        if(all.containsKey("attributes"))result=finitePositive(result+attributes(all.get("attributes"),1,0,true));
+        if(all.containsKey("repair_with_xp"))result=finitePositive(result+scoreComponent("repair_with_xp",all.get("repair_with_xp"),1,0));
+        return result;
+    }
+
     /** Protective HP stay meaningful at large levels instead of entering the logarithmic rarity budget. */
     static double defense(List<Leveled> definitions,java.util.function.Function<String,NexusEnchantmentEffect> programs){
-        double result=0;
+        var all=components(definitions);
+        double protection=all.containsKey("damage_protection")?Math.clamp(evaluateEffectEntries(all.get("damage_protection"),0,1,0),0,20)/25:0;
+        double immunity=all.containsKey("damage_immunity")?entriesChance(all.get("damage_immunity"),1,0):0;
+        double residual=(1-protection)*(1-immunity);
+        double result=residual<=0?Double.MAX_VALUE:finitePositive(20/residual-20);
         for(var definition:definitions){
             if(!definition.definition().has("effects"))continue;
             for(var component:definition.definition().getAsJsonObject("effects").entrySet()){
@@ -43,10 +56,21 @@ final class NexusEnchantmentUtility {
         var choices=object.get("to_apply");int count=choices.isJsonArray()?choices.getAsJsonArray().size():1;
         boolean absorption=choices.isJsonArray()?java.util.stream.StreamSupport.stream(choices.getAsJsonArray().spliterator(),false)
                 .anyMatch(id->id.getAsString().equals("minecraft:absorption")):choices.getAsString().equals("minecraft:absorption");
-        if(!absorption||count==0)return 0;
+        boolean resistance=choices.isJsonArray()?java.util.stream.StreamSupport.stream(choices.getAsJsonArray().spliterator(),false)
+                .anyMatch(id->id.getAsString().equals("minecraft:resistance")):choices.getAsString().equals("minecraft:resistance");
+        boolean regeneration=choices.isJsonArray()?java.util.stream.StreamSupport.stream(choices.getAsJsonArray().spliterator(),false)
+                .anyMatch(id->id.getAsString().equals("minecraft:regeneration")):choices.getAsString().equals("minecraft:regeneration");
+        if((!absorption&&!resistance&&!regeneration)||count==0)return 0;
         double amplifier=(loreValue(object.get("min_amplifier"),level)+loreValue(object.get("max_amplifier"),level))/2;
         double seconds=(loreValue(object.get("min_duration"),level)+loreValue(object.get("max_duration"),level))/2;
-        return NexusRelicAppraisal.absorptionQuality(4*(1+Math.min(Integer.MAX_VALUE,Math.max(0,amplifier))),seconds*20,period*count/probability);
+        double result=absorption?NexusRelicAppraisal.absorptionQuality(4*(1+Math.min(Integer.MAX_VALUE,Math.max(0,amplifier))),seconds*20,period*count/probability):0;
+        if(resistance||regeneration){
+            double window=Math.max(0,seconds*20/Math.max(1,period)),p=Math.clamp(probability/count,0,1);
+            double whole=Math.floor(window),fraction=window-whole;
+            double coverage=1-Math.pow(1-p,whole)*(1-fraction*p);
+            result=Math.max(result,resistance?NexusRelicAppraisal.resistanceQuality(amplifier,coverage):NexusRelicAppraisal.regenerationQuality(amplifier,coverage));
+        }
+        return result;
     }
 
     static double score(JsonObject definition,int level) {
@@ -75,7 +99,7 @@ final class NexusEnchantmentUtility {
         double damage=components.containsKey("damage")?evaluateEffectEntries(components.get("damage"),baseDamage,1,0)/baseDamage:1;
         double arrows=projectile&&components.containsKey("projectile_count")?Math.max(1,Math.floor(evaluateEffectEntries(components.get("projectile_count"),1,1,0))):1;
         double rate=crossbow&&components.containsKey("crossbow_charge_time")?1.25/Math.max(.05,evaluateEffectEntries(components.get("crossbow_charge_time"),1.25,1,0)):1;
-        return finitePositive(damage*arrows*rate-1);
+        return finitePositive((damage*arrows*rate-1)*(projectile?1:baseDamage));
     }
 
     private static Map<String,JsonArray> components(List<Leveled> definitions) {
@@ -242,11 +266,21 @@ final class NexusEnchantmentUtility {
         return total/choices.getAsJsonArray().size();
     }
 
+    static double attributeScore(JsonElement entries){return attributes(entries,1,0,true);}
     private static double attributes(JsonElement e,int l,int d){
+        return attributes(e,l,d,false);
+    }
+    private static double attributes(JsonElement e,int l,int d,boolean practical){
         if(!e.isJsonArray())return 0;
-        var amounts=new LinkedHashMap<String,double[]>();
+        var nativeModifiers=new LinkedHashMap<String,JsonObject>();int unnamed=0;
         for(var x:e.getAsJsonArray())if(x.isJsonObject()){
-            var o=x.getAsJsonObject();String attr=str(o,"attribute");
+            var o=x.getAsJsonObject();String attribute=str(o,"attribute");
+            // Native modifier IDs replace earlier entries on the same attribute/slot.
+            nativeModifiers.put(attribute+"/"+(o.has("id")?str(o,"id"):"#"+unnamed++),o);
+        }
+        var amounts=new LinkedHashMap<String,double[]>();
+        for(var o:nativeModifiers.values()){
+            String attr=str(o,"attribute");
             double a=lbv(o.get("amount"),l,d+1);var parts=amounts.computeIfAbsent(attr,k->new double[]{0,0,1});
             switch(str(o,"operation")){
                 case "add_multiplied_base"->parts[1]+=a;
@@ -257,16 +291,22 @@ final class NexusEnchantmentUtility {
         double sum=0;
         for(var entry:amounts.entrySet()){
             String attr=entry.getKey().substring(entry.getKey().indexOf(':')+1);var parts=entry.getValue();
-            double base=switch(attr){case "movement_speed"->.1;case "max_health"->20;case "attack_damage"->8;case "attack_speed"->4;case "armor"->15;case "armor_toughness"->4;case "knockback_resistance","explosion_knockback_resistance","attack_knockback","max_absorption","luck","sweeping_damage_ratio"->0;case "safe_fall_distance"->3;case "gravity"->.08;case "jump_strength"->.42;case "block_interaction_range"->4.5;case "entity_interaction_range"->3;default->1;};
+            double base=switch(attr){case "movement_speed"->.1;case "max_health"->20;case "attack_damage"->8;case "attack_speed"->4;case "armor"->15;case "armor_toughness"->4;case "knockback_resistance","explosion_knockback_resistance","attack_knockback","max_absorption","luck","sweeping_damage_ratio","oxygen_bonus","mining_efficiency","water_movement_efficiency","movement_efficiency"->0;case "submerged_mining_speed"->.2;case "sneaking_speed"->.3;case "step_height"->.6;case "safe_fall_distance"->3;case "gravity"->.08;case "jump_strength"->.42;case "block_interaction_range"->4.5;case "entity_interaction_range"->3;default->1;};
+            if(practical)base=NexusAbilityMetrics.practicalAttributeBase(net.minecraft.resources.Identifier.parse(entry.getKey()));
             double after=finite((base+parts[0])*(1+parts[1])*parts[2]);
             double delta=after-base;
+            if(practical){sum+=NexusAbilityMetrics.practicalAttribute(net.minecraft.resources.Identifier.parse(entry.getKey()),base,after);continue;}
             sum+=switch(attr){
                 case "movement_speed"->Math.max(0,delta)/.02;
                 case "max_health","attack_damage"->Math.max(0,delta)/4;
                 case "attack_speed"->Math.max(0,delta)/.4;
+                case "attack_knockback"->Math.max(0,delta)/.5;
+                case "max_absorption"->Math.max(0,delta)/4;
+                case "jump_strength"->Math.max(0,delta)/.1;
                 case "armor"->Math.max(0,Math.min(30,after)-base)/3;
                 case "armor_toughness"->Math.max(0,Math.min(20,after)-base)/4;
                 case "knockback_resistance","explosion_knockback_resistance"->clamp(after)*2;
+                case "water_movement_efficiency","movement_efficiency","sweeping_damage_ratio","submerged_mining_speed","sneaking_speed"->Math.max(0,Math.clamp(after,0,1)-base)/.2;
                 case "fall_damage_multiplier","burning_time"->Math.max(0,base-Math.max(0,after))*2;
                 case "gravity","scale","camera_distance","waypoint_transmit_range","waypoint_receive_range"->0;
                 default->Math.max(0,delta);

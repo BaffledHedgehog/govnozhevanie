@@ -36,6 +36,7 @@ public final class SkyBlockVisualFixture implements ModInitializer {
     private static final Path WORK = Path.of(System.getProperty("gv2.skyBlockWork"));
     private static final boolean CLOUDS_TEST = Boolean.getBoolean("gv2.skyBlockClouds");
     private static final boolean RAIN_TEST = Boolean.getBoolean("gv2.skyBlockRain");
+    private static final boolean CELESTIAL_TEST = Boolean.getBoolean("gv2.skyBlockCelestial");
     private static final String NEXUS_SKYBOX = System.getProperty("gv2.nexusSkybox", "");
     private static final long CLOUD_TEST_GAME_TIME = 706_515L;
     private static final int SCENE_Y_OFFSET = Integer.getInteger("gv2.skyBlockSceneYOffset", CLOUDS_TEST ? -100 : 0);
@@ -76,6 +77,11 @@ public final class SkyBlockVisualFixture implements ModInitializer {
     private int oldClearWeather, oldRainTime, oldThunderTime;
     private boolean oldRaining, oldThundering, rainPrepared;
     private float oldRainLevel, oldThunderLevel;
+    private int celestialCase;
+    private Boolean oldCelestialClockPaused;
+    private Vec3 celestialDirection;
+    private final List<BlockPos> celestialPanels = new ArrayList<>();
+    private static final int[] CELESTIAL_CLOCKS={2000,10000,14000,22000};
 
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(this::started);
@@ -128,7 +134,12 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 player.setNoGravity(true);
                 setTime(baseTime + 6_000);
                 validateSkyPacketClockPair(baseTime + 6_000);
-                if (RAIN_TEST) {
+                if (CELESTIAL_TEST) {
+                    var clock=world.dimensionType().defaultClock().orElseThrow();
+                    oldCelestialClockPaused=world.clockManager().getInstance(clock).isPaused();
+                    world.clockManager().setPaused(clock,true);
+                    prepareCelestialCase();stage=20;
+                } else if (RAIN_TEST) {
                     prepareRain();
                     phase("rain_warmup"); stage = 12;
                 } else if (CLOUDS_TEST) {
@@ -138,6 +149,16 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                     phase("day_pair");
                     stage = 1;
                 }
+                return;
+            }
+            if(stage==20&&command("celestial_native_done")){
+                installCelestialPanel();phase("celestial_"+celestialCase+"_block");stage=21;return;
+            }
+            if(stage==21&&command("celestial_block_done")){
+                for(var pos:celestialPanels)world.setBlock(pos,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+                celestialPanels.clear();
+                if(++celestialCase<8){prepareCelestialCase();stage=20;}
+                else {phase("celestial_complete");stage=7;}
                 return;
             }
             if (stage == 12 && command("rain_ready")) {
@@ -446,6 +467,32 @@ public final class SkyBlockVisualFixture implements ModInitializer {
         changed = true;
         scene.forEach((pos, state) -> world.setBlock(pos, state, Block.UPDATE_CLIENTS));
     }
+    private void prepareCelestialCase() throws Exception {
+        int clock=CELESTIAL_CLOCKS[celestialCase/2];setTime(baseTime+clock);
+        boolean day=clock<12000;
+        double angle=Math.toRadians(world.environmentAttributes().getValue(day?EnvironmentAttributes.SUN_ANGLE:EnvironmentAttributes.MOON_ANGLE,player.getEyePosition()));
+        celestialDirection=new Vec3(-Math.sin(angle),Math.cos(angle),0);
+        float yaw=(float)Math.toDegrees(Math.atan2(-celestialDirection.x,celestialDirection.z));
+        float pitch=(float)-Math.toDegrees(Math.asin(celestialDirection.y));
+        player.teleportTo(world,8.5,sceneY(280),8.5,Set.of(),yaw,pitch,false);
+        player.setNoGravity(true);player.setDeltaMovement(Vec3.ZERO);
+        refreshCloudPresentation();
+        skyValidation.put("celestial_case_"+celestialCase,Map.of("clock",clock,"body",day?"sun":"moon",
+                "counterpart",day?"moon":"sun","fov",celestialCase%2==0?70:30,"yaw",yaw,"pitch",pitch,
+                "direction",List.of(celestialDirection.x,celestialDirection.y,celestialDirection.z)));
+        phase("celestial_"+celestialCase+"_native");
+    }
+    private void installCelestialPanel(){
+        var center=BlockPos.containing(player.getEyePosition().add(celestialDirection.scale(5)));
+        var material=(CELESTIAL_CLOCKS[celestialCase/2]<12000?Content.NIGHT_SKY_BLOCK:Content.DAY_SKY_BLOCK).defaultBlockState();
+        for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++)for(int z=-2;z<=2;z++){
+            var pos=center.offset(x,y,z);
+            if(!world.hasChunkAt(pos)||!world.getBlockState(pos).isAir()||world.getBlockEntity(pos)!=null)
+                throw new AssertionError("celestial fixture is occupied/unloaded at "+pos);
+            originals.putIfAbsent(pos.immutable(),world.getBlockState(pos));celestialPanels.add(pos.immutable());
+        }
+        for(var pos:celestialPanels)world.setBlock(pos,material,Block.UPDATE_CLIENTS);
+    }
 
     private void clearCloudBackdrop() {
         // Native reference rays must reach the sky, not a prior fixture's roof.
@@ -562,8 +609,9 @@ public final class SkyBlockVisualFixture implements ModInitializer {
             skyValidation.put("cloud_packets_by_phase", cloudPacketSnapshots);
         }
         Path temp = WORK.resolve("phase.json.tmp");
-        Files.writeString(temp, new GsonBuilder().create().toJson(Map.of("phase", value,
-                "clock", world.getDefaultClockTime())));
+        var payload=new LinkedHashMap<String,Object>();payload.put("phase",value);payload.put("clock",world.getDefaultClockTime());
+        if(CELESTIAL_TEST){payload.put("case",celestialCase);payload.put("fov",celestialCase%2==0?70:30);payload.put("celestial_cases",skyValidation);}
+        Files.writeString(temp, new GsonBuilder().create().toJson(payload));
         Files.move(temp, WORK.resolve("phase.json"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
     }
     private static Map<String, Object> decodedCloud(int[] packet, int start) {
@@ -622,6 +670,7 @@ public final class SkyBlockVisualFixture implements ModInitializer {
             if (cloudOriginalGameTime != Long.MIN_VALUE)
                 setFixtureGameTime(cloudOriginalGameTime);
             setTime(oldTime);
+            if(oldCelestialClockPaused!=null)world.clockManager().setPaused(world.dimensionType().defaultClock().orElseThrow(),oldCelestialClockPaused);
             server.tickRateManager().setFrozen(oldServerTicksFrozen);
             cleanupOk = true;
         } catch (Throwable error) { System.err.println("GV2_SKY_BLOCK cleanup_failed=" + error); }

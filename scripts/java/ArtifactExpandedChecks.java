@@ -56,7 +56,7 @@ public final class ArtifactExpandedChecks {
             check.accept(player.getCooldowns().isOnCooldown(katana),"last active ability charge starts native cooldown");player.getCooldowns().removeCooldown(group);
             ArtifactPassives.refresh(player,List.of(artifact(new String[]{"critical_chance","critical_bonus","jump_critical_bonus"},new double[]{1e100,.5,3})),true);ArtifactPassives.refresh(other,List.of(),false);
             float critical=ArtifactPassives.damage(other,other.damageSources().playerAttack(player),4);
-            check.accept(Math.abs(critical-8)<.001,"chance critical uses its own damage bonus independently of jumping critical bonus");
+            check.accept(Math.abs(critical-4.5)<.001,"chance critical adds its flat half-HP bonus independently of jumping critical bonus");
         } finally {player.removeAllEffects();food.setFoodLevel(oldFood);food.setSaturation(oldSaturation);ArtifactPassives.refresh(player,List.of(),false);ArtifactPassives.refresh(other,List.of(),false);}
     }
     public static void chests(ServerPlayer player,BiConsumer<Boolean,String> check) {

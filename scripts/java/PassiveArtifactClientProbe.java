@@ -22,9 +22,11 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
     private static final int[] USABLE={1,2,3,4,5,6,10,11,12,13,14,15};
     private final List<String> checks=new ArrayList<>(),captures=new ArrayList<>();
     private final Map<String,List<String>> tooltipText=new LinkedHashMap<>();
+    private final Map<String,Map<String,Object>> artifactStyleSnapshots=new LinkedHashMap<>();
     private int age,ticks,step,firstMenu=-1;private String phase="";private boolean finished,pending,ready;
     private ItemStack anvilPreview;
     private ItemStack relicLogWire,relicWeaponWire;
+    private int firstScroll=-1,secondScroll=-1;
     public void onInitializeClient(){ClientTickEvents.END_CLIENT_TICK.register(this::tick);}
     private void tick(Minecraft client){if(finished)return;try{
         if(++age>4800)throw new AssertionError("client timeout phase="+phase+" screen="+client.gui.screen());
@@ -54,7 +56,10 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
             require(stack.getDamageValue()==data.get("expected_damage").getAsInt(),"native anvil preview transmits updated progress components");
             require(loreNumberMatches(stack,0,"artifact.value",15),"native anvil preview value lore is fifteen");
             require(loreNumberMatches(stack,1,"artifact.level",data.get("expected_level").getAsLong()),"native anvil preview level matches server progression");
-            require(stack.get(DataComponents.LORE).lines().size()>=16,"native anvil preview includes readable bonus effects, bag activation, progression and XP");
+            checkArtifactStyle(stack);
+            require(stack.get(DataComponents.LORE).lines().stream().filter(row->translation(row).equals("artifact.activation")).count()==1
+                    &&stack.get(DataComponents.LORE).lines().stream().filter(row->translation(row).equals("text.govnoshevanie2.anvil.xp_cost")).count()==1,
+                    "native anvil preview has one bag activation row and one XP price beside compact stat rows");
             require(menu.getCost()==1&&client.player.experienceLevel>=1,"native anvil cost permits result pickup");
             if(step==0){anvilPreview=stack.copy();client.gui.setScreen(new HoverAnvilScreen(menu,client.player.getInventory()));step++;ticks=0;return;}
             pending=true;String name="passive-artifact-sodium-anvil-preview.png";
@@ -81,11 +86,13 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
         }
         if(!(client.player.containerMenu instanceof InventoryMenu menu))return;
         switch(phase){
-            case "tooltip_artifact", "tooltip_relic", "tooltip_relic_multi", "tooltip_relic_periodic", "tooltip_relic_redesign", "tooltip_legacy_book" -> {
-                int column=phase.equals("tooltip_artifact")?0:1;
+            case "tooltip_artifact", "tooltip_artifact_zero", "tooltip_artifact_twenty", "tooltip_relic", "tooltip_relic_multi", "tooltip_relic_periodic", "tooltip_relic_redesign", "tooltip_legacy_book" -> {
+                int column=phase.equals("tooltip_artifact")||phase.equals("tooltip_artifact_zero")?0:1;
                 var displayed=menu.getSlot(9+column).getItem();
-                require(displayed.has(DataComponents.LORE)&&displayed.get(DataComponents.LORE).lines().size()>=(phase.equals("tooltip_legacy_book")?1:5),"real client decodes detailed tooltip "+phase);
-                var text=displayed.get(DataComponents.LORE).lines().stream().map(Component::getString).toList();tooltipText.put(phase,text);
+                var tooltipRows=phase.equals("tooltip_legacy_book")?net.minecraft.client.gui.screens.Screen.getTooltipFromItem(client,displayed):displayed.getOrDefault(DataComponents.LORE,net.minecraft.world.item.component.ItemLore.EMPTY).lines();
+                require(tooltipRows.size()>=(phase.equals("tooltip_legacy_book")?2:5),"real client decodes detailed tooltip "+phase);
+                var text=tooltipRows.stream().map(Component::getString).toList();tooltipText.put(phase,text);
+                if(phase.startsWith("tooltip_artifact"))checkArtifactStyle(displayed);
                 if(phase.startsWith("tooltip_relic")){
                     var lore=displayed.get(DataComponents.LORE).lines();
                     require(displayed.getHoverName().getStyle().getColor()!=null&&displayed.getHoverName().getStyle().getColor().getValue()==0xFFAA00,"native client relic title is gold");
@@ -95,7 +102,10 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
                 }
                 if(phase.equals("tooltip_relic"))require(text.stream().filter(row->row.equals("Получение урона от снаряда:")).count()==1,"real client displays the relic trigger once, preserving native weapon attribute rows");
                 if(phase.equals("tooltip_relic_multi"))require(text.stream().filter(row->row.contains("Враждебные мобы")&&row.contains("12")).count()==1&&text.stream().anyMatch(row->row.contains("Замедление 2")&&row.contains("10 с")),"real client retains shared target once and actual potion level/duration");
-                if(phase.equals("tooltip_relic_periodic"))require(text.stream().anyMatch(row->!row.startsWith(" ")&&row.endsWith(":")&&row.contains("раз в секунду"))&&text.stream().anyMatch(row->row.contains("+4")&&row.contains("10 с"))&&text.stream().noneMatch(row->row.contains("Проверка раз в секунду")),"real client sees concise periodic trigger and timed attribute strength");
+                if(phase.equals("tooltip_relic_periodic"))require(tooltipRows.stream().filter(row->hasTranslation(row,"item.govnoshevanie2.relic_lore.trigger.periodic_interval")).count()==1
+                        &&text.stream().anyMatch(row->!row.startsWith(" ")&&row.endsWith(":")&&row.contains("5 с"))
+                        &&text.stream().anyMatch(row->row.contains("+4")&&row.contains("10 с"))
+                        &&text.stream().noneMatch(row->row.contains("Проверка раз в секунду")||row.contains("Перезарядка:")),"real client sees one truthful timer interval without a conflicting cooldown and retains timed attribute strength");
                 if(phase.equals("tooltip_legacy_book"))require(displayed.is(Items.ENCHANTED_BOOK)&&displayed.getCount()==6&&text.stream().filter(row->row.contains("Починка")).count()==1,"real client sees Mending exactly once on the pre-publication six-book stack");
                 if(step==0){client.gui.setScreen(new HoverItemScreen(client.player,column));step++;ticks=0;return;}
                 pending=true;String name="readable-"+phase+"-sodium.png";
@@ -174,8 +184,88 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
                 pending=true;String name="passive-artifact-sodium-bag-upgrade.png";
                 Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->client.execute(()->{try{captures.add(name);ack();}catch(Throwable failure){fail(client,failure);}}));
             }
+            case "scroll" -> {
+                require(menu.getCarried().isEmpty()&&bundleCount(menu.getSlot(36).getItem())==12,"scroll fixture retains all twelve owner artifacts with empty cursor");
+                if(step==0){client.gui.setScreen(new HoverBagScreen(client.player));step++;ticks=0;return;}
+                var screen=(HoverBagScreen)client.gui.screen();
+                var bag=menu.getSlot(36).getItem();
+                if(step==1){
+                    require(screen.mouseScrolled(0,0,0,1),"actual native inventory mouseScrolled accepts hovered artifact bundle");
+                    firstScroll=BundleItem.getSelectedItemIndex(bag);require(firstScroll>=0,"first native wheel step selects a bundle row");
+                    step++;ticks=0;return;
+                }
+                if(step==2){
+                    require(BundleItem.getSelectedItemIndex(bag)==firstScroll,"native wheel selection survives twenty ticks and server packet echo");
+                    require(screen.mouseScrolled(0,0,0,1),"second actual native mouseScrolled accepts hovered artifact bundle");
+                    secondScroll=BundleItem.getSelectedItemIndex(bag);
+                    require(secondScroll>=0&&secondScroll!=firstScroll,"successive native wheel steps reach different rows instead of resetting to last");
+                    Files.writeString(WORK.resolve("scroll-selection.json"),new Gson().toJson(Map.of("first",firstScroll,"second",secondScroll)));
+                    step++;ticks=0;return;
+                }
+                require(BundleItem.getSelectedItemIndex(bag)==secondScroll,"second selection remains stable during native inventory refresh ticks");
+                if(ticks<40)return;
+                pending=true;String name="passive-artifact-sodium-bag-scroll.png";
+                Screenshot.grab(client.gameDirectory,name,client.gameRenderer.mainRenderTarget(),1,ignored->client.execute(()->{try{captures.add(name);ack();}catch(Throwable failure){fail(client,failure);}}));
+            }
         }
     }catch(Throwable failure){fail(client,failure);}}
+    private void checkArtifactStyle(ItemStack stack){
+        var stats=stack.get(DataComponents.LORE).lines().stream().filter(row->translation(row).equals("artifact.stat_line")).toList();
+        require(stats.size()>=3&&stats.size()<=5,"native client receives one compact row for each artifact stat");
+        var mainRows=new ArrayList<Component>();var rows=new ArrayList<Map<String,Object>>();
+        for(var row:stats){
+            var args=((net.minecraft.network.chat.contents.TranslatableContents)row.getContents()).getArgs();
+            require(args.length==2&&args[0] instanceof Component&&args[1] instanceof Component,"compact stat row has separate name and numeric components");
+            var name=(Component)args[0];var values=(Component)args[1];
+            var nameSpans=styledSpans(name);var valueSpans=styledSpans(values);
+            require(nameSpans.stream().allMatch(span->((Number)span.get("rgb")).intValue()==0xFFFFFF),"actual decoded artifact stat-name spans are white");
+            require(!name.getString().contains("artifact.stat."),"artifact stat name is translated on the real client");
+            var numeric=valueSpans.stream().filter(span->span.get("text").toString().chars().anyMatch(Character::isDigit)).toList();
+            require(!numeric.isEmpty()&&numeric.stream().allMatch(span->rarity(((Number)span.get("rgb")).intValue())>=0),"actual decoded stat numbers carry a valid rarity color");
+            if(name.getString().startsWith("\u2605 "))mainRows.add(row);
+            rows.add(Map.of("name",name.getString(),"name_spans",nameSpans,"numeric_spans",numeric,"displayed",row.getString()));
+        }
+        require(mainRows.size()==1,"exactly one compact artifact stat is marked as the main stat");
+        var mainArgs=((net.minecraft.network.chat.contents.TranslatableContents)mainRows.getFirst().getContents()).getArgs();
+        var mainName=(Component)mainArgs[0];var mainValue=(Component)mainArgs[1];
+        String stat=statKey(mainName);
+        require(!stat.isEmpty(),"native client retains the translated main-stat identity");
+        var mainNumbers=styledSpans(mainValue).stream().filter(span->span.get("text").toString().chars().anyMatch(Character::isDigit)).toList();
+        String displayedValue=mainNumbers.getFirst().get("text").toString();
+        double numericValue=Double.parseDouble(displayedValue.replace("%","").replace("+","").replace(" HP",""));
+        int color=((Number)mainNumbers.getFirst().get("rgb")).intValue();
+        artifactStyleSnapshots.put(phase,Map.of("stat",stat,"bonus",numericValue,"bonus_rgb",color,"rows",rows));
+        if(phase.equals("tooltip_artifact_twenty")){
+            var zero=artifactStyleSnapshots.get("tooltip_artifact_zero");require(zero!=null,"level-zero tooltip was observed before the level-twenty comparison");
+            require(stat.equals(zero.get("stat")),"upgrading preserves the sealed main stat on the actual client");
+            double ratio=numericValue/((Number)zero.get("bonus")).doubleValue();
+            require(ratio>4&&ratio<6,"actual displayed main bonus grows approximately fivefold from zero to twenty");
+            require(rarity(color)>rarity(((Number)zero.get("bonus_rgb")).intValue()),"actual displayed main-bonus rarity color improves at level twenty");
+        }
+    }
+    private static List<Map<String,Object>> styledSpans(Component text){
+        var result=new ArrayList<Map<String,Object>>();
+        text.visit((style,value)->{
+            if(!value.isBlank())result.add(Map.of("text",value,"rgb",style.getColor()==null?-1:style.getColor().getValue()));
+            return Optional.<Void>empty();
+        },net.minecraft.network.chat.Style.EMPTY);
+        return result;
+    }
+    private static String translation(Component text){return text.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t?t.getKey():"";}
+    private static boolean hasTranslation(Component text,String key){
+        if(translation(text).equals(key))return true;
+        if(text.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr)
+            for(var argument:tr.getArgs())if(argument instanceof Component child&&hasTranslation(child,key))return true;
+        return text.getSiblings().stream().anyMatch(child->hasTranslation(child,key));
+    }
+    private static String statKey(Component text){
+        var key=translation(text);if(key.startsWith("artifact.stat."))return key;
+        if(text.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t)
+            for(var arg:t.getArgs())if(arg instanceof Component child){var found=statKey(child);if(!found.isEmpty())return found;}
+        for(var child:text.getSiblings()){var found=statKey(child);if(!found.isEmpty())return found;}
+        return "";
+    }
+    private static int rarity(int rgb){return switch(rgb){case 0xAAAAAA->0;case 0xFFFFFF->1;case 0x55FF55->2;case 0x5555FF->3;case 0xAA00AA->4;case 0xFFAA00->5;case 0xFF5555->6;default->-1;};}
     /** Native bundle popup over a vanilla inventory; fixed logical hover uses no OS input. */
     private static final class HoverBagScreen extends net.minecraft.client.gui.screens.inventory.InventoryScreen {
         HoverBagScreen(net.minecraft.world.entity.player.Player player){super(player);}
@@ -209,5 +299,5 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
     private static void click(Minecraft client,int slot,int button,ContainerInput input){client.gameMode.handleContainerInput(client.player.containerMenu.containerId,slot,button,input,client.player);}
     private void ack()throws Exception{Files.writeString(WORK.resolve("command.txt"),phase+"_done");pending=true;}
     private void fail(Minecraft client,Throwable failure){failure.printStackTrace();finish(client,failure.toString());}
-    private void finish(Minecraft client,String error){finished=true;try{if(!error.isEmpty())Files.writeString(WORK.resolve("fail.txt"),error);Files.writeString(WORK.resolve("client-result.json"),new Gson().toJson(Map.of("passed",error.isEmpty(),"checks",checks,"captures",captures,"error",error,"phase",phase,"tooltips",tooltipText)));}catch(Exception failure){failure.printStackTrace();}client.stop();}
+    private void finish(Minecraft client,String error){finished=true;try{if(!error.isEmpty())Files.writeString(WORK.resolve("fail.txt"),error);Files.writeString(WORK.resolve("client-result.json"),new Gson().toJson(Map.of("passed",error.isEmpty(),"checks",checks,"captures",captures,"error",error,"phase",phase,"tooltips",tooltipText,"artifact_style_snapshots",artifactStyleSnapshots)));}catch(Exception failure){failure.printStackTrace();}client.stop();}
 }

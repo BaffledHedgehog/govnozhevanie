@@ -392,14 +392,14 @@ final class NexusCompiler {
         for(var v:new ArrayList<>(j.entrySet()))vary(v.getValue());
     }
     @SuppressWarnings({"rawtypes","unchecked"}) private void restore(JsonArray saved) {
-        // Keep shipped enchantment IDs/effects intact for existing items. Fresh
-        // catalogue IDs are appended once and only unopened loot is redirected.
+        // Keep shipped IDs and non-defense mechanics. Known v3 defenses are balanced
+        // once; a v4 universal catalogue is appended and unopened loot redirected.
         boolean upgrade=true;
-        for(var e:saved){var j=e.getAsJsonObject();if(j.has("artifact_generator")&&j.get("artifact_generator").getAsInt()>=3){upgrade=false;break;}}
+        for(var e:saved){var j=e.getAsJsonObject();if(j.has("artifact_generator")&&j.get("artifact_generator").getAsInt()>=4){upgrade=false;break;}}
         var freshEnchantments=new ArrayList<String>();
         var lootEnchantmentAliases=new LinkedHashMap<String,String>();
         if(upgrade) {
-            NexusEnchantmentGenerator.generate(this,p,freshEnchantments,"v3/");
+            NexusEnchantmentGenerator.generate(this,p,freshEnchantments,"v4/");
             int oldIndex=0;
             for(var e:saved){var j=e.getAsJsonObject();
                 if(j.get("registry").getAsString().equals(Registries.ENCHANTMENT.identifier().toString())&&
@@ -411,18 +411,23 @@ final class NexusCompiler {
         Map<String,Codec<?>> codecs=Map.ofEntries(Map.entry("world_clock",WorldClock.DIRECT_CODEC),Map.entry("worldgen/processor_list",net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType.DIRECT_CODEC),Map.entry("worldgen/template_pool",net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool.DIRECT_CODEC),Map.entry("worldgen/carver",net.minecraft.world.level.levelgen.carver.WorldCarver.DIRECT_CODEC),Map.entry("enchantment",net.minecraft.world.item.enchantment.Enchantment.DIRECT_CODEC),Map.entry("enchantment_provider",net.minecraft.world.item.enchantment.providers.EnchantmentProvider.DIRECT_CODEC),Map.entry("loot_table",net.minecraft.world.level.storage.loot.LootTable.DIRECT_CODEC),Map.entry("timeline",Timeline.DIRECT_CODEC),Map.entry("worldgen/noise",NormalNoise.DIRECT_CODEC),
                 Map.entry("worldgen/feature",Feature.DIRECT_CODEC),Map.entry("worldgen/placed_feature",PlacedFeature.DIRECT_CODEC),Map.entry("worldgen/biome",Biome.DIRECT_CODEC),
                 Map.entry("worldgen/noise_settings",NoiseGeneratorSettings.DIRECT_CODEC),Map.entry("worldgen/structure",Structure.DIRECT_CODEC),Map.entry("worldgen/structure_set",StructureSet.DIRECT_CODEC),Map.entry("dimension_type",DimensionType.DIRECT_CODEC));
-        for(var e:saved){var j=e.getAsJsonObject();var registry=Identifier.parse(j.get("registry").getAsString());var codec=codecs.get(registry.getPath());
+        for(var e:saved){var j=e.getAsJsonObject();if(j.get("registry").getAsString().equals(Registries.ENCHANTMENT.identifier().toString()))j=NexusEnchantmentBalance.restore(j);var registry=Identifier.parse(j.get("registry").getAsString());var codec=codecs.get(registry.getPath());
             if(registry.equals(Govnoshevanie2.id("nexus_item_action"))){actionDefinition(j);continue;}
             if(registry.equals(Govnoshevanie2.id("enchantment_program"))){program(Identifier.parse(j.get("id").getAsString()),j.getAsJsonObject("value"));continue;}
             if(registry.equals(Govnoshevanie2.id("template"))){template(Identifier.parse(j.get("id").getAsString()),NexusTemplates.decode(j.get("value").getAsString()));continue;}
             if(registry.equals(Registries.LOOT_TABLE.identifier())||registry.equals(Registries.ENCHANTMENT_PROVIDER.identifier())){
                 sealEnchantments();
-                if(freshProvidersPending){NexusEnchantmentGenerator.providers(this,p,freshEnchantments,"v3/");freshProvidersPending=false;}
+                if(freshProvidersPending){NexusEnchantmentGenerator.providers(this,p,freshEnchantments,"v4/");freshProvidersPending=false;}
             }
             if(registry.equals(Registries.ENCHANTMENT.identifier())&&j.has("inherit_tags_from")){
+                if(upgrade&&j.has("artifact_generator")&&j.get("artifact_generator").getAsInt()==3&&java.util.Set.of("minecraft:loyalty","minecraft:riptide").contains(j.get("inherit_tags_from").getAsString())){
+                    var exclusions=j.getAsJsonObject("value").has("exclusive_set")?j.getAsJsonObject("value").getAsJsonArray("exclusive_set").deepCopy():new JsonArray();
+                    for(var exclusion:enchantmentConflicts(Identifier.parse(j.get("inherit_tags_from").getAsString())))if(!exclusions.asList().contains(exclusion))exclusions.add(exclusion);
+                    j.getAsJsonObject("value").add("exclusive_set",exclusions);
+                }
                 enchantment(Identifier.parse(j.get("id").getAsString()),j.getAsJsonObject("value"),Identifier.parse(j.get("inherit_tags_from").getAsString()));
                 var restored=definitions.get(definitions.size()-1).getAsJsonObject();
-                for(String metadata:List.of("artifact_quality","artifact_utility","artifact_category","artifact_profile","artifact_generator"))if(j.has(metadata))restored.add(metadata,j.get(metadata).deepCopy());
+                for(String metadata:List.of("artifact_quality","artifact_utility","artifact_category","artifact_profile","artifact_generator","artifact_balance"))if(j.has(metadata))restored.add(metadata,j.get(metadata).deepCopy());
                 continue;
             }
             if(registry.equals(Registries.BIOME.identifier())&&j.has("inherit_tags_from")){
@@ -432,7 +437,7 @@ final class NexusCompiler {
             JsonElement value=j.get("value");
             if(upgrade&&(registry.equals(Registries.LOOT_TABLE.identifier())||registry.equals(Registries.ENCHANTMENT_PROVIDER.identifier())))value=redirectLootEnchantments(value,lootEnchantmentAliases);
             add((ResourceKey)ResourceKey.createRegistryKey(registry),(Codec)codec,Identifier.parse(j.get("id").getAsString()),value);}
-        if(freshProvidersPending){sealEnchantments();NexusEnchantmentGenerator.providers(this,p,freshEnchantments,"v3/");}
+        if(freshProvidersPending){sealEnchantments();NexusEnchantmentGenerator.providers(this,p,freshEnchantments,"v4/");}
         var h=batch.edit(Registries.STRUCTURE).get(p.key("stronghold")).orElseThrow();
         batch.addTag(Registries.STRUCTURE,net.minecraft.tags.StructureTags.EYE_OF_ENDER_LOCATED,List.of(h));
     }

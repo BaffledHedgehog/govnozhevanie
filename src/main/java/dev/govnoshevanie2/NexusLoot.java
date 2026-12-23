@@ -22,7 +22,7 @@ public final class NexusLoot {
     public static Optional<ResourceKey<LootTable>> entityTable(NexusProfile profile,BlockPos pos,Entity entity,
                                                                Optional<ResourceKey<LootTable>> original){
         if(profile==null||original.isEmpty()||!original.get().identifier().getNamespace().equals("minecraft")
-                ||!NexusSpecialMobs.isSpecial(entity))return original;
+                ||!NexusSpecialMobs.isSpecial(entity)||NexusCustomMobRelics.custom(entity))return original;
         return Optional.of(table(profile,pos,true));
     }
 }

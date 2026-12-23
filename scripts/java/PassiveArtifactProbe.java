@@ -209,7 +209,16 @@ public final class PassiveArtifactProbe implements ModInitializer {
     void crafting() {
         Item[] carriers = {Items.DIAMOND_SWORD, Items.ENCHANTED_BOOK, Items.POTION, Items.AMETHYST_SHARD, Items.BOW, Items.IRON_CHESTPLATE};
         var ingredients = new ArrayList<ItemStack>(); double expected = 0;
-        for (int i = 0; i < 9; i++) { double q = .123456 + i * .2; ingredients.add(relic(carriers[i % carriers.length], q)); expected += ArtifactProgression.displayedQuality(q); }
+        for (int i = 0; i < 9; i++) {
+            double q = .123456 + i * .2;
+            var ingredient=NexusArtifacts.rollLoot(new ItemStack(carriers[i % carriers.length]),server,1,(i+.5)/9,1,q);
+            // Deliberately stale saved quality must not replace the real bonuses'
+            // appraisal in either the shown value or the native recipe output.
+            CustomData.update(DataComponents.CUSTOM_DATA,ingredient,root->{var marker=root.getCompoundOrEmpty("gv2_nexus_artifact").copy();marker.putDouble("quality",.001);root.put("gv2_nexus_artifact",marker);});
+            ingredients.add(ingredient);
+            expected += ArtifactProgression.displayedQuality(NexusArtifacts.effectiveQuality(ingredient));
+        }
+        require(expected>0.009,"actual rolled ingredients have positive appraised value despite stale saved quality");
         var input = CraftingInput.of(3, 3, ingredients);
         var holder = server.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, world).orElseThrow();
         require(holder.value() instanceof ArtifactRecipe, "native recipe manager matches nine mixed marked relics");
@@ -469,12 +478,37 @@ public final class PassiveArtifactProbe implements ModInitializer {
         menu.clicked(22,0,ContainerInput.PICKUP,player);
         menu.clicked(24,0,ContainerInput.PICKUP,player);menu.clicked(37,0,ContainerInput.PICKUP,player);
         require(menu.getCarried().isEmpty()&&ArtifactBags.contents(player).itemCopies().mapToInt(ItemStack::getCount).sum()==12,"artifact on cursor inserts through second bag into shared storage");
+        storage.setDirty(false);long scrollRevision=storage.revision;
+        var scrollPackets=(ProbePackets)player.connection;scrollPackets.sent.clear();
         ArtifactBags.select(player,37,5);
         require(ArtifactBags.contents(player).getSelectedItemIndex()==5,"native scroll selection targets shared owner contents");
+        require(!storage.isDirty()&&storage.revision==scrollRevision,"scroll selection never dirties artifact contents or passive-generation revision");
+        require(scrollPackets.sent.stream().noneMatch(packet->packet instanceof net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket),"native scroll selection never echoes full inventory whose bundle codec drops selected index");
+        var wireConnection=new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        var context=new net.fabricmc.fabric.api.networking.v1.context.PacketContext(){
+            @Override @SuppressWarnings("unchecked") public <T> T get(ReadKey<T> key){
+                if(key==GAME_PROFILE)return (T)player.getGameProfile();
+                if(key==REGISTRY_ACCESS)return (T)world.registryAccess();
+                if(key==SERVER_INSTANCE)return (T)server;
+                if(key==CONNECTION)return (T)wireConnection;
+                return null;
+            }
+            @Override public <T> void set(Key<T> key,T value){}
+        };
+        for(int refresh=0;refresh<8;refresh++){
+            storage.projection=null;ArtifactBags.contents(player);
+            var wire=new ItemStack(Items.BUNDLE);
+            ((ArtifactBagItem)Content.ARTIFACT_BAG).modifyBasePolymerItemStack(wire,player.getInventory().getItem(refresh%2),context,world.registryAccess());
+            require(wire.get(DataComponents.BUNDLE_CONTENTS).getSelectedItemIndex()==5&&ArtifactBags.contents(player).getSelectedItemIndex()==5,"immutable owner projection retains scroll selection across repeated bag/context reads "+refresh);
+        }
+        require(!storage.isDirty()&&storage.revision==scrollRevision,"repeated selection projection rebuilds leave saved inventory and passive generation unchanged");
         ArtifactBags.select(player,37,5);
         require(ArtifactBags.contents(player).getSelectedItemIndex()==-1,"selecting same native row again clears shared scroll selection");
         ArtifactBags.select(player,37,5);
         require(ArtifactBags.contents(player).getSelectedItemIndex()==5,"native scroll can select row again after toggle clear");
+        ArtifactBags.select(player,37,11);var removed=storage.inventory.removeItemNoUpdate(11);storage.inventory.setChanged();
+        require(ArtifactBags.contents(player).getSelectedItemIndex()==-1&&storage.selected==-1,"removing selected last row clamps cached and owner selection without stale indices");
+        storage.inventory.setItem(11,removed);ArtifactBags.select(player,37,5);
         menu.clicked(36,1,ContainerInput.PICKUP,player);
         require(ArtifactItems.isArtifact(menu.getCarried())&&total(menu,storage)==13,"secondary click with empty cursor extracts from fixed bag");
         menu.clicked(24,0,ContainerInput.PICKUP,player);
@@ -517,10 +551,19 @@ public final class PassiveArtifactProbe implements ModInitializer {
         metrics.put("main_growth_per_level","16..24% of original bonus; mean20%");
         metrics.put("substat_growth_per_milestone","80..120% of original bonus; one roll every4 levels after opening all4 substats");
     }
+    private static String statName(net.minecraft.network.chat.Component text){
+        if(text.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr){
+            if(tr.getKey().startsWith("artifact.stat."))return tr.getKey();
+            for(var arg:tr.getArgs())if(arg instanceof net.minecraft.network.chat.Component child){String key=statName(child);if(!key.isEmpty())return key;}
+        }
+        for(var child:text.getSiblings()){String key=statName(child);if(!key.isEmpty())return key;}
+        return "";
+    }
     String displayedMain(ItemStack artifact) {
+        String id=artifact.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty("gv2_passive_artifact").getStringOr("stat_0","");
         return artifact.get(DataComponents.LORE).lines().stream()
-                .filter(row->row.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().equals("artifact.main"))
-                .map(row->((net.minecraft.network.chat.contents.TranslatableContents)row.getContents()).getArgs()[1].toString()).findFirst().orElseThrow();
+                .filter(row->row.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().equals("artifact.stat_line")&&statName(row).equals("artifact.stat."+id))
+                .map(row->((net.minecraft.network.chat.Component)((net.minecraft.network.chat.contents.TranslatableContents)row.getContents()).getArgs()[1]).getString()).findFirst().orElseThrow();
     }
     void upgradeDisplayAndPassives() {
         var storage=ArtifactBags.storage(player);
@@ -671,8 +714,8 @@ public final class PassiveArtifactProbe implements ModInitializer {
         require(displayedMain(flat).equals("-1"),"harmful-duration main bonus displays a single negative sign");
         var sub=controlled(new String[]{"max_health","harmful_duration_reduction","protection"},new double[]{1,.25,0});
         require(displayedMain(sub).equals("+1"),"other positive bonuses retain their plus sign");
-        var subRow=sub.get(DataComponents.LORE).lines().stream().filter(row->row.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().equals("artifact.sub")).findFirst().orElseThrow();
-        require(((net.minecraft.network.chat.contents.TranslatableContents)subRow.getContents()).getArgs()[1].equals("-0.25"),"harmful-duration substat displays a negative number");
+        var subRow=sub.get(DataComponents.LORE).lines().stream().filter(row->row.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().equals("artifact.stat_line")&&statName(row).equals("artifact.stat.harmful_duration_reduction")).findFirst().orElseThrow();
+        require(((net.minecraft.network.chat.Component)((net.minecraft.network.chat.contents.TranslatableContents)subRow.getContents()).getArgs()[1]).getString().equals("-0.25"),"harmful-duration substat displays a negative number");
         var relative=controlled(new String[]{"harmful_duration_reduction","max_health","protection"},new double[]{.25,0,0});
         CustomData.update(DataComponents.CUSTOM_DATA,relative,root->root.getCompoundOrEmpty("gv2_passive_artifact").putBoolean("relative_0",true));
         ArtifactItems.refresh(relative);
@@ -680,7 +723,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
         for(var language:List.of("en_us","ru_ru"))try(var input=PassiveArtifactProbe.class.getClassLoader().getResourceAsStream("assets/govnoshevanie2/lang/"+language+".json");
                 var reader=new java.io.InputStreamReader(Objects.requireNonNull(input),java.nio.charset.StandardCharsets.UTF_8)) {
             var translations=com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
-            String row=String.format(Locale.ROOT,translations.get("artifact.main").getAsString(),translations.get("artifact.stat.harmful_duration_reduction").getAsString(),displayedMain(flat));
+            String row=String.format(Locale.ROOT,translations.get("artifact.stat_line").getAsString(),translations.get("artifact.stat.harmful_duration_reduction").getAsString(),displayedMain(flat));
             require(row.endsWith("-1")&&!row.contains("+-"),"translated harmful-duration row has one negative sign: "+language);
         }
         try {
@@ -911,11 +954,9 @@ public final class PassiveArtifactProbe implements ModInitializer {
             ArtifactItems.refresh(decoded);
             int labels=0;
             for(var row:decoded.get(DataComponents.LORE).lines())if(row.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr
-                    &&Set.of("artifact.main","artifact.sub").contains(tr.getKey())) {
+                    &&tr.getKey().equals("artifact.stat_line")) {
                 labels++;
-                require(tr.getArgs()[0] instanceof net.minecraft.network.chat.Component label
-                        &&label.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents name
-                        &&name.getKey().startsWith("artifact.stat.")&&ArtifactStats.active(name.getKey().substring("artifact.stat.".length())),
+                require(!statName(row).isEmpty()&&ArtifactStats.active(statName(row).substring("artifact.stat.".length())),
                         "legacy tooltip uses only active translated stat names: "+id);
             }
             require(labels>=3,"legacy artifact still displays its main and substats after removed-name cleanup: "+id);
@@ -1017,7 +1058,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
                     if(id!=null&&id.getNamespace().equals("minecraft")&&Set.of("flying_speed","max_absorption").contains(id.getPath()))
                         throw new AssertionError("ineffective survival-player bonus generated in a relic ability: "+id);
                 }
-                double quality = NexusArtifacts.storedQuality(rolled);
+                double quality = NexusArtifacts.effectiveQuality(rolled);
                 if (!Double.isFinite(quality) || quality < 0) throw new AssertionError("invalid rolled quality");
                 pending += ArtifactProgression.displayedQuality(quality);
                 group.add(rolled);

@@ -13,6 +13,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.Container;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,7 +33,8 @@ import java.util.Map;
 /** Disposable native integration check for the circular saw and its copper supply. */
 public final class CircularSawNetworkProbe implements ModInitializer {
     private static final BlockPos HEART = new BlockPos(264, 150, 264);
-    private static final Path RESULT = Path.of(System.getProperty("gv2.beamWork"), "circular-saw-network.json");
+    private static final Path RESULT = System.getProperty("gv2.edgeReport")!=null?Path.of(System.getProperty("gv2.edgeReport"))
+            :Path.of(System.getProperty("gv2.beamWork"), "circular-saw-network.json");
 
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> server.execute(() -> new Session(server).start()));
@@ -45,7 +49,7 @@ public final class CircularSawNetworkProbe implements ModInitializer {
         private LongOpenHashSet oldTickets;
         private CopperNetworks.Network network;
         private boolean forcedBefore, written, done, treePlaced;
-        private int ticks, stableTicks;
+        private int ticks, stableTicks, renewedPulses;
 
         Session(MinecraftServer server) { this.server = server; this.level = server.overworld(); }
 
@@ -62,9 +66,20 @@ public final class CircularSawNetworkProbe implements ModInitializer {
         private void tick(MinecraftServer tickingServer) {
             if (done || tickingServer != server) return;
             try {
-                if (++ticks > 500) throw new IllegalStateException("timeout waiting for native network/tree work");
+                if (++ticks > 500){
+                    var component=network==null?null:network.members.get(HEART.asLong());
+                    throw new IllegalStateException("timeout waiting for native network/tree work; stable="+stableTicks+", tree="+treePlaced+", renewed_pulses="+renewedPulses
+                            +", component="+(component==null?"missing":"dirty="+component.dirty+", hearts="+component.hearts+", rods="+component.rods+", voltage="+component.voltage));
+                }
                 if (level.getChunkSource().getChunkNow(16, 16) == null) return;
                 if (!written) { prepare(); return; }
+                var rodPos=saw().east(2);var rodState=level.getBlockState(rodPos);
+                if(!rodState.getValue(BlockStateProperties.POWERED)){
+                    // A real rod pulse lasts eight ticks. The network stability
+                    // observation and tree job span multiple genuine pulses.
+                    ((net.minecraft.world.level.block.LightningRodBlock)rodState.getBlock()).onLightningStrike(rodState,level,rodPos);
+                    renewedPulses++;return;
+                }
                 var component = network.members.get(HEART.asLong());
                 if (component == null || component.dirty || component.hearts != 1 || component.rods != 1
                         || network.members.get(saw().asLong()) != component) return;
@@ -95,6 +110,7 @@ public final class CircularSawNetworkProbe implements ModInitializer {
                 require(count((net.minecraft.world.Container) level.getBlockEntity(chest()), Items.OAK_LOG) > 0,
                         "native saw drops were captured by connected copper chest");
                 checkSharedHarvestPriority();
+                checkSawCopperOnly();
                 finish();
             } catch (Throwable error) { fail(error.getClass().getSimpleName() + ": " + error.getMessage()); }
         }
@@ -163,6 +179,38 @@ public final class CircularSawNetworkProbe implements ModInitializer {
             int count = 0;
             for (int i = 0; i < container.getContainerSize(); i++) if (container.getItem(i).is(item)) count += container.getItem(i).getCount();
             return count;
+        }
+
+        private void checkSawCopperOnly(){
+            var ports=List.of(new MechanismMiner.Port(barrel(),Direction.NORTH),new MechanismMiner.Port(chest(),Direction.SOUTH));
+            var target=priorityTarget();var bounds=new AABB(target).inflate(2);
+            for(var ordinary:List.of(Blocks.CHEST,Blocks.BARREL,Blocks.HOPPER,Blocks.FURNACE,Blocks.SHULKER_BOX))for(int mode=0;mode<3;mode++){
+                for(var pos:List.of(barrel(),chest()))if(level.getBlockEntity(pos) instanceof Container old)old.clearContent();
+                level.setBlock(barrel(),ordinary.defaultBlockState(),2);
+                if(mode==2)level.setBlock(chest(),Blocks.AIR.defaultBlockState(),2);
+                else{
+                    level.setBlock(chest(),Blocks.COPPER_CHEST.weathering().unaffected().defaultBlockState(),2);
+                    var copper=(Container)level.getBlockEntity(chest());
+                    if(mode==1)for(int slot=0;slot<copper.getContainerSize();slot++)copper.setItem(slot,new ItemStack(Items.STONE,64));
+                }
+                level.setBlock(target,Blocks.OAK_LOG.defaultBlockState(),2);
+                var previous=new java.util.HashSet<java.util.UUID>();for(var item:level.getEntitiesOfClass(ItemEntity.class,bounds))previous.add(item.getUUID());
+                var saved=NexusJson.object("plan",NexusJson.array(target.asLong(),1,net.minecraft.world.level.block.Block.getId(Blocks.OAK_LOG.defaultBlockState())),
+                        "seed",target.asLong(),"work_ticks",0,"total_ticks",1);
+                var state=CircularSaw.State.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,saved).getOrThrow();
+                try{
+                    require(state.work(level,saw(),ports,50),"actual saw ready plan performs paid native work");
+                    require(!level.getBlockState(target).is(Blocks.OAK_LOG),"actual saw finish removed the native log");
+                    require(((Container)level.getBlockEntity(barrel())).isEmpty(),"actual saw never autofills ordinary "+ordinary+" with copper mode="+mode);
+                    var drops=level.getEntitiesOfClass(ItemEntity.class,bounds,item->!previous.contains(item.getUUID()));
+                    int loose=drops.stream().mapToInt(item->item.getItem().is(Items.OAK_LOG)?item.getItem().getCount():0).sum();
+                    int stored=mode==2?0:count((Container)level.getBlockEntity(chest()),Items.OAK_LOG);
+                    require(stored+loose==1&&stored==(mode==0?1:0)&&loose==(mode==0?0:1),
+                            "actual saw conserves one log: empty copper stores it, full/absent copper drops it without fallback");
+                    for(var item:drops)item.discard();
+                }finally{state.close(level);}
+            }
+            checks.add("Actual CircularSaw.State.work/finish: chest/barrel/hopper/furnace/shulker rejected across15 empty/full/absent-copper cases, exact native log conservation");
         }
 
         private void require(boolean passed, String label) {

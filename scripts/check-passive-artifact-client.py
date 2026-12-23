@@ -21,7 +21,7 @@ BUILT = ROOT / 'build/libs/govnoshevanie2-0.1.0.jar'
 WORK.mkdir(parents=True, exist_ok=True)
 (ROOT / 'validation').mkdir(exist_ok=True)
 for name in ('phase.json', 'phase.tmp', 'command.txt', 'fail.txt', 'abort.txt',
-             'client-ready', 'server-result.json', 'client-result.json'):
+             'client-ready', 'server-result.json', 'client-result.json', 'scroll-selection.json'):
     (WORK / name).unlink(missing_ok=True)
 
 
@@ -134,6 +134,28 @@ try:
         if Path(name).name != name:
             raise RuntimeError('invalid capture name')
         shutil.copyfile(WORK / 'game/screenshots' / name, ROOT / 'validation' / name)
+    # Pair actual native tooltip frames with the real client's decoded text spans.
+    # This catches a stale/missing capture as well as a server-only style assertion.
+    from PIL import Image
+    colors = {}
+    for phase in ('tooltip_artifact_zero', 'tooltip_artifact_twenty'):
+        frame = 'readable-' + phase + '-sodium.png'
+        if frame not in client.get('captures', []):
+            raise AssertionError('missing native artifact hover capture: ' + phase)
+        snapshot = client.get('artifact_style_snapshots', {}).get(phase)
+        if not snapshot:
+            raise AssertionError('missing real-client artifact color snapshot: ' + phase)
+        rgb = int(snapshot['bonus_rgb'])
+        bonus_color = ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)
+        with Image.open(ROOT / 'validation' / frame) as screenshot:
+            pixels = list(screenshot.convert('RGB').getdata())
+        white_pixels = sum(pixel == (255, 255, 255) for pixel in pixels)
+        bonus_pixels = sum(pixel == bonus_color for pixel in pixels)
+        if white_pixels < 10 or bonus_pixels < 3:
+            raise AssertionError('artifact tooltip colors absent from native framebuffer: ' + phase)
+        colors[phase] = {'white_pixels': white_pixels, 'main_bonus_rgb': rgb,
+                         'main_bonus_pixels': bonus_pixels}
+    result['artifact_color_pixels'] = colors
     if not result['passed']:
         raise AssertionError('artifact client/server checks failed')
 except BaseException as failure:

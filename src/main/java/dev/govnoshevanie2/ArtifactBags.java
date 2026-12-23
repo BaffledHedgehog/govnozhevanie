@@ -74,6 +74,7 @@ public final class ArtifactBags {
         var editor=new BundleContents(rows).asMutable();
         if(storage.selected>=0&&storage.selected<rows.size())editor.toggleSelectedItem(storage.selected);
         storage.projection=editor.toImmutable();storage.projectionRevision=storage.revision;
+        storage.selected=storage.projection.getSelectedItemIndex();
         return storage.projection;
     }
     /** Packet encoders may run off-thread; these snapshots never expose mutable storage. */
@@ -103,7 +104,12 @@ public final class ArtifactBags {
                 storage.selected=after.getSelectedItemIndex();
                 storage.projection=refreshed?null:after;storage.projectionRevision=storage.revision;
                 publish(player);
-                player.containerMenu.broadcastFullState();
+                // Native BundleContents.STREAM_CODEC omits selectedItem entirely.
+                // A selection-only full-state echo therefore replaces the client's
+                // locally selected bundle with index -1 after every wheel step.
+                // Keep selection in this owner's immutable snapshot; only item
+                // changes need inventory reconciliation or passive recalculation.
+                if(changed)player.containerMenu.broadcastFullState();
             }
         }
     }

@@ -57,6 +57,7 @@ public final class PhantomMinerProbe implements ModInitializer {
     private final Map<BlockPos,BlockState> outputFixtures=new java.util.LinkedHashMap<>();
     private List<MechanismMiner.Port> outputPorts=List.of();
     private BlockPos outputBarrel;
+    private BlockPos outputCopper,outputChest,outputHopper;
 
     @Override public void onInitialize() {
         ServerTickEvents.END_SERVER_TICK.register(this::tick);
@@ -94,7 +95,7 @@ public final class PhantomMinerProbe implements ModInitializer {
                         "noise sampling preserves the source dimension and generation context");
                 require(noiseSource.getChunkSource().getChunkNow(noisePos.getX() >> 4,noisePos.getZ() >> 4) == originalNoiseChunk,
                         "sampling untouched noise terrain does not load the real source chunk");
-                finish(server, "two mining cycles, native loot/XP, preset and noise generation, and zero terrain damage passed");
+                finish(server, "five mining cycles, exclusive copper routing/overflow, native loot/XP, preset and noise generation, and zero terrain damage passed");
             }
         } catch (Throwable failure) {
             this.failure = failure.toString(); failure.printStackTrace();
@@ -159,15 +160,19 @@ public final class PhantomMinerProbe implements ModInitializer {
 
         outputBarrel=new BlockPos(samplePos.getX()-6,source.getMaxY()-4,samplePos.getZ()-6);
         var fullChest=outputBarrel.east(3);
-        for(var pos:List.of(outputBarrel,fullChest)){
+        outputCopper=fullChest;outputChest=outputBarrel.south(3);outputHopper=outputBarrel.south(5);
+        for(var pos:List.of(outputBarrel,fullChest,outputChest,outputHopper)){
             require(source.getBlockEntity(pos)==null,"phantom output fixture must not overwrite an inventory");
             outputFixtures.put(pos,source.getBlockState(pos));
         }
         source.setBlock(outputBarrel,Blocks.BARREL.defaultBlockState(),2);
+        source.setBlock(outputChest,Blocks.CHEST.defaultBlockState(),2);
+        source.setBlock(outputHopper,Blocks.HOPPER.defaultBlockState().setValue(net.minecraft.world.level.block.HopperBlock.ENABLED,false),2);
         source.setBlock(fullChest,Blocks.COPPER_CHEST.weathering().unaffected().defaultBlockState(),2);
         var inventory=(net.minecraft.world.Container)source.getBlockEntity(fullChest);
         for(int slot=0;slot<inventory.getContainerSize();slot++)inventory.setItem(slot,new ItemStack(net.minecraft.world.item.Items.COBBLESTONE,64));
-        outputPorts=List.of(new MechanismMiner.Port(outputBarrel,net.minecraft.core.Direction.NORTH),new MechanismMiner.Port(fullChest,net.minecraft.core.Direction.NORTH));
+        outputPorts=List.of(new MechanismMiner.Port(outputBarrel,net.minecraft.core.Direction.NORTH),new MechanismMiner.Port(outputChest,net.minecraft.core.Direction.NORTH),
+                new MechanismMiner.Port(outputHopper,net.minecraft.core.Direction.NORTH),new MechanismMiner.Port(fullChest,net.minecraft.core.Direction.NORTH));
 
         source.setBlock(target, Blocks.DIAMOND_BLOCK.defaultBlockState(), 3);
         sourceMutated = true;
@@ -189,10 +194,18 @@ public final class PhantomMinerProbe implements ModInitializer {
         require(state.cursor() == targetCursor+1, "phantom miner advanced beyond the selected target");
         collectOwnOutputEntities();
         var loot = outputItems();
+        if(cycle==3){
+            require(loot.isEmpty(),"phantom native emission must fit in an empty copper chest without loose items");
+            var container=(net.minecraft.world.Container)source.getBlockEntity(outputCopper);
+            for(int slot=0;slot<container.getContainerSize();slot++){var stack=container.getItem(slot);if(!stack.isEmpty())loot.merge(stack.getItem(),stack.getCount(),Integer::sum);}
+        }
         var experience = outputExperience();
         require(loot.equals(expectedLoot), "native generated-block loot mismatch: expected " + expectedLoot + ", got " + loot);
         require(!loot.containsKey(Blocks.DIAMOND_BLOCK.asItem()), "source decoy diamond block was mined");
-        require(((net.minecraft.world.Container)source.getBlockEntity(outputBarrel)).isEmpty(),"phantom drill spills conserved native loot instead of inserting into ordinary barrel when copper chest is full");
+        for(var pos:List.of(outputBarrel,outputChest,outputHopper))require(((net.minecraft.world.Container)source.getBlockEntity(pos)).isEmpty(),
+                "actual phantom emission never inserts into ordinary chest/barrel/hopper, cycle="+cycle);
+        if(cycle>=4&&source.getBlockEntity(outputCopper) instanceof net.minecraft.world.Container container)
+            require(container.isEmpty(),"cached former copper endpoint cannot receive phantom loot after replacement by barrel");
 
         if (cycle == 1) {
             firstCycleLoot = loot;
@@ -204,8 +217,16 @@ public final class PhantomMinerProbe implements ModInitializer {
             return;
         }
 
-        require(loot.equals(firstCycleLoot), "second untouched-terrain cycle produced different loot");
-        require(experience == firstCycleExperience, "second untouched-terrain cycle produced different experience");
+        require(loot.equals(firstCycleLoot), "untouched-terrain cycle produced different loot: "+cycle);
+        require(experience == firstCycleExperience, "untouched-terrain cycle produced different experience: "+cycle);
+        if(cycle<5){
+            discardOwnOutputEntities();
+            if(source.getBlockEntity(outputCopper) instanceof net.minecraft.world.Container container)container.clearContent();
+            if(cycle==3)source.setBlock(outputCopper,Blocks.BARREL.defaultBlockState(),2);
+            if(cycle==4)source.setBlock(outputCopper,Blocks.AIR.defaultBlockState(),2);
+            cycle++;state=targetState();return;
+        }
+        checks.add("Actual PhantomMiner.work/emitLoot: full copper twice, empty copper, cached copper-to-barrel replacement and absent copper preserve exact native loot/XP while ordinary chest/barrel/hopper remain empty");
         noiseSource = server.getLevel(net.minecraft.world.level.Level.NETHER);
         require(noiseSource != null, "native Nether source dimension is available");
         originalNoiseChunk = noiseSource.getChunkSource().getChunkNow(noisePos.getX() >> 4,noisePos.getZ() >> 4);

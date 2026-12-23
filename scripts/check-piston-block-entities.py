@@ -5,10 +5,12 @@ ROOT=Path(__file__).resolve().parents[1];W=ROOT/'.tools/ronin-check';S=ROOT/'.to
 ns={'__file__':str(W/'run_scanner_map_render.py')}
 exec((W/'run_scanner_map_render.py').read_text(encoding='utf-8').split('server_classpath =',1)[0],ns)
 cp=str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar')+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip(chr(34))
+cp=cp.replace('E:/servers_mew/govnozhevanie',ROOT.as_posix())
 cp+=';'+str(next((S/'mods').glob('*carpet*.jar')))
 mode=sys.argv[1] if len(sys.argv)>1 else 'matrix'
 entry={'matrix':'PistonBlockEntityProbe','matrix-carpet':'PistonBlockEntityProbe','race':'PistonDropperRaceProbe','prepare':'PistonCargoRestartProbe','resume':'PistonCargoRestartProbe'}[mode]
 sources=[ROOT/'scripts/java'/(entry+'.java')]
+if mode in ('matrix','matrix-carpet'):sources.append(ROOT/'scripts/java/PistonShulkerChecks.java')
 if mode=='race':sources.extend(ROOT/'scripts/java'/name for name in ('ProbeActors.java','ProbePackets.java'))
 fixture=ns['compile_probe']('piston_be_'+mode+'_probe',sources,cp,'dev.govnoshevanie2.'+entry,'server')
 with socket.socket() as test:

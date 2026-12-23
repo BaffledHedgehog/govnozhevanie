@@ -45,6 +45,25 @@ public final class NexusAbilityTriggers {
     public static Set<String> allNames() { return Collections.unmodifiableSet(NAMES); }
     /** Events supporting dispatch to the actual carrier; recipe operations additionally notify equipped gear. */
     public static boolean carrierEvent(String event) { return CARRIERS.contains(event); }
+    /** These saved trigger names are dispatched on the native twenty-tick cadence. */
+    public static boolean periodicEvent(String event) { return PERIODIC.contains(event); }
+    public static long minimumTimerTicks(int cooldownTicks) { return Math.max(20L,((Math.max(0L,cooldownTicks)+19)/20)*20); }
+
+    public static boolean projectileEvent(String event){
+        return Set.of("projectile_launch","projectile_hit","projectile_hit_entity","projectile_hit_block").contains(event);
+    }
+    /** Capabilities of the item itself, rather than a projectile fired by another held item. */
+    public static boolean projectileCarrier(String event,ItemStack stack){
+        if(stack.isEmpty())return false;
+        var item=stack.getItem();
+        if(item instanceof ProjectileWeaponItem||item instanceof TridentItem||item instanceof EnderpearlItem)return true;
+        // Rods/rockets construct their projectile directly, without Projectile.shoot.
+        // Their native collision callback can fire hit events, but not our launch event.
+        if(item instanceof FishingRodItem||item instanceof FireworkRocketItem)return !event.equals("projectile_launch");
+        // Arrow ammunition and fire charges only become projectiles through another
+        // launcher/dispenser. The interface also covers modded throwable subclasses.
+        return item instanceof ProjectileItem&&!(item instanceof ArrowItem)&&!(item instanceof FireChargeItem);
+    }
 
     public static boolean compatible(String event, ItemStack stack) {
         if (!NAMES.contains(event) || stack.isEmpty() || !NexusRelicPolicy.allowsTrigger(stack,event)) return false;
@@ -70,6 +89,7 @@ public final class NexusAbilityTriggers {
             case "charge", "release_use" -> stack.getUseAnimation() != ItemUseAnimation.NONE;
             case "equip", "unequip" -> stack.has(DataComponents.EQUIPPABLE);
             case "shield_block" -> stack.has(DataComponents.BLOCKS_ATTACKS);
+            case "projectile_launch", "projectile_hit", "projectile_hit_entity", "projectile_hit_block" -> projectileCarrier(event,stack);
             default -> true;
         };
     }

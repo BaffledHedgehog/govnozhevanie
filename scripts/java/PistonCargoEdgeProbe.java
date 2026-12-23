@@ -38,7 +38,7 @@ public final class PistonCargoEdgeProbe implements ModInitializer {
     private static final BlockPos PISTON=new BlockPos(9,Y,Z), SOURCE=new BlockPos(10,Y,Z), DEST=new BlockPos(11,Y,Z);
     private static final BlockPos POWER=PISTON.below(), FEEDER=SOURCE.above(), OUTPUT=DEST.below();
     private static final Path RESULT=Path.of(System.getProperty("gv2.edgeReport","../.tools/piston-cargo-edge-result.json"));
-    private static final List<Block> CASES=List.of(Blocks.BARREL,Blocks.SHULKER_BOX);
+    private static final List<Block> CASES=List.of(Blocks.BARREL,Blocks.DROPPER);
 
     @Override public void onInitialize(){ServerLifecycleEvents.SERVER_STARTED.register(s->new Session(s).start());}
 
@@ -122,13 +122,13 @@ public final class PistonCargoEdgeProbe implements ModInitializer {
             pulling=true;age=0;
             level.setBlock(POWER,Blocks.AIR.defaultBlockState(),2);
             require(level.getBlockState(PISTON).triggerEvent(level,PISTON,1,Direction.EAST.get3DDataValue()),
-                    "sticky piston accepts native retraction after shulker hopper I/O");
+                    "sticky piston accepts native retraction after dropper hopper I/O");
         }
 
         void verifyStickyPull(){
-            require(level.getBlockState(SOURCE).is(Blocks.SHULKER_BOX)
+            require(level.getBlockState(SOURCE).is(Blocks.DROPPER)
                             && level.getBlockEntity(SOURCE) instanceof Container,
-                    "sticky piston pulls the hopper-accessed shulker back into the source cell");
+                    "sticky piston pulls the hopper-accessed dropper back into the source cell");
             require(level.getBlockState(DEST).isAir()&&level.getBlockEntity(DEST)==null,
                     "sticky pull leaves destination air with no block entity");
             require(count(Items.DIAMOND)==32&&count(Items.GOLD_INGOT)==16,

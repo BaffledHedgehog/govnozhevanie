@@ -32,6 +32,7 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
     private static final boolean MAP_TEST = Boolean.getBoolean("gv2.skyBlockMap");
     private static final boolean CLOUDS_TEST = Boolean.getBoolean("gv2.skyBlockClouds");
     private static final boolean RAIN_TEST = Boolean.getBoolean("gv2.skyBlockRain");
+    private static final boolean CELESTIAL_TEST = Boolean.getBoolean("gv2.skyBlockCelestial");
     private static final CloudStatus TEST_CLOUD_STATUS = CloudStatus.valueOf(
             System.getProperty("gv2.skyBlockCloudStatus", "FANCY").toUpperCase(java.util.Locale.ROOT));
     private static final boolean ANGULAR_TEST = SHIELD_TEST || MAP_TEST;
@@ -54,6 +55,11 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
     private long refreshedGlyphTicks;
     private int expectedGlyphClock = -1, renderedGlyphClock = -1;
     private final Map<String, Object> glyphClockCaptures = new LinkedHashMap<>();
+    private int savedCelestialFov=-1;
+    private boolean celestialReported;
+    private Double savedCelestialFovEffects;
+    private String celestialWaitPhase="";
+    private int celestialWaitTicks;
 
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
@@ -64,14 +70,18 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
         minecraft = client;
         if (finished) return;
         try {
-            if ((CLOUDS_TEST || RAIN_TEST) && !cloudStatusSet) {
+            if ((CLOUDS_TEST || RAIN_TEST || CELESTIAL_TEST) && !cloudStatusSet) {
                 savedCloudStatus = client.options.cloudStatus().get();
-                client.options.cloudStatus().set(RAIN_TEST ? CloudStatus.OFF : TEST_CLOUD_STATUS);
+                client.options.cloudStatus().set(RAIN_TEST || CELESTIAL_TEST ? CloudStatus.OFF : TEST_CLOUD_STATUS);
                 cloudStatusSet = true;
             }
             if (++age > 2400) throw new AssertionError("client timeout phase=" + phase);
             if (client.player == null || client.level == null) return;
             if (client.gui.overlay() != null) return;
+            if(CELESTIAL_TEST){
+                if(savedCelestialFovEffects==null){savedCelestialFovEffects=client.options.fovEffectScale().get();client.options.fovEffectScale().set(0d);}
+                celestialReadiness(client);
+            }
             // /tick freeze stops Display.tick as well as clouds. Refresh only our private
             // packet glyph render caches; the world, camera and cloud clock stay frozen.
             if ((CLOUDS_TEST || RAIN_TEST) && client.level.tickRateManager().isFrozen()
@@ -100,6 +110,7 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
                 savedGraph = net.minecraft.client.renderer.GameRenderer.END_OF_FRAME_POST_EFFECT;
             }
             if (phase.equals("waiting")) return;
+            if(CELESTIAL_TEST&&phase.startsWith("celestial_")){celestialTick(client);return;}
             if (RAIN_TEST && phase.equals("rain_warmup")) {
                 if (++settleTicks == 60) writeCommand("rain_ready");
                 return;
@@ -322,7 +333,62 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
         return phase.equals("reference_day") ? "sky-reference-day.png" : phase.equals("reference_night")
                 ? "sky-reference-night.png" : "sky-reference-end.png";
     }
+    private void celestialTick(Minecraft client) throws Exception {
+        if(phase.equals("celestial_complete")){
+            if(!celestialReported){
+                JsonObject result=new JsonObject();result.addProperty("passed",captures.size()==32&&cameraMetadata.size()==16);
+                result.addProperty("celestial_alignment",true);result.addProperty("native_and_opposite_pairs",8);
+                result.add("captures",new com.google.gson.Gson().toJsonTree(captures));
+                result.add("camera_metadata",new com.google.gson.Gson().toJsonTree(cameraMetadata));
+                writeAtomically(WORK.resolve("result.json"),result.toString());writeCommand("finish");celestialReported=true;
+            }
+            if(Files.exists(WORK.resolve("server-result.json"))){restoreCloudStatus(client);client.stop();finished=true;}
+            return;
+        }
+        if(capturePending){
+            if(OrdinarySkyFrameCapture.complete()){
+                captures.add(phase+"-before.png");captures.add(phase+"-after.png");capturePending=false;stage=2;
+                writeCommand(phase.endsWith("_native")?"celestial_native_done":"celestial_block_done");
+            }
+            return;
+        }
+        if(stage>=2)return;
+        var fixture=JsonParser.parseString(Files.readString(WORK.resolve("phase.json"))).getAsJsonObject();
+        var body=fixture.getAsJsonObject("celestial_cases").getAsJsonObject("celestial_case_"+fixture.get("case").getAsInt());
+        if(savedCelestialFov<0)savedCelestialFov=client.options.fov().get();
+        int fov=fixture.get("fov").getAsInt();client.options.fov().set(fov);
+        setStaticView(client,body.get("yaw").getAsFloat(),body.get("pitch").getAsFloat());
+        var clock=client.level.clockManager().getInstance(client.level.dimensionType().defaultClock().orElseThrow());
+        var camera=client.gameRenderer.mainCamera();
+        if(clock.totalTicks()!=fixture.get("clock").getAsLong()||Math.abs(camera.getFov()-fov)>.1
+                ||Math.abs(net.minecraft.util.Mth.wrapDegrees(camera.yRot()-body.get("yaw").getAsFloat()))>.1
+                ||Math.abs(camera.xRot()-body.get("pitch").getAsFloat())>.1){settleTicks=0;return;}
+        if(++settleTicks<12)return;
+        beginPair(phase);capturePending=true;
+    }
+    private void celestialReadiness(Minecraft client) throws Exception {
+        if(!Files.exists(WORK.resolve("phase.json")))return;
+        var fixture=JsonParser.parseString(Files.readString(WORK.resolve("phase.json"))).getAsJsonObject();
+        String current=fixture.get("phase").getAsString();
+        if(!current.startsWith("celestial_")||current.equals("celestial_complete"))return;
+        if(!current.equals(celestialWaitPhase)){celestialWaitPhase=current;celestialWaitTicks=0;}
+        celestialWaitTicks++;
+        if(celestialWaitTicks!=1&&celestialWaitTicks%40!=0&&celestialWaitTicks<=300)return;
+        var camera=client.gameRenderer.mainCamera();
+        var clock=client.level.clockManager().getInstance(client.level.dimensionType().defaultClock().orElseThrow());
+        var status=new LinkedHashMap<String,Object>();status.put("phase",current);status.put("wait_ticks",celestialWaitTicks);
+        status.put("clock",clock.totalTicks());status.put("clock_paused",clock.isPaused());status.put("requested_clock",fixture.get("clock").getAsLong());
+        status.put("rendered_fov",camera.getFov());status.put("option_fov",client.options.fov().get());status.put("fov_effect_scale",client.options.fovEffectScale().get());
+        status.put("rendered_yaw",camera.yRot());status.put("rendered_pitch",camera.xRot());status.put("player_yaw",client.player.getYRot());status.put("player_pitch",client.player.getXRot());
+        status.put("camera_eye_distance_squared",camera.position().distanceToSqr(client.player.getEyePosition()));
+        status.put("client_dimension",client.level.dimension().identifier().toString());
+        status.put("requested_pose",fixture.getAsJsonObject("celestial_cases").getAsJsonObject("celestial_case_"+fixture.get("case").getAsInt()));
+        String json=new com.google.gson.Gson().toJson(status);writeAtomically(WORK.resolve("celestial-wait.json"),json);
+        if(celestialWaitTicks>300)throw new AssertionError("celestial phase readiness timeout: "+json);
+    }
     private void restoreCloudStatus(Minecraft client) {
+        if(savedCelestialFovEffects!=null){client.options.fovEffectScale().set(savedCelestialFovEffects);savedCelestialFovEffects=null;}
+        if(savedCelestialFov>=0){client.options.fov().set(savedCelestialFov);savedCelestialFov=-1;}
         if (cloudStatusSet) {
             client.options.cloudStatus().set(savedCloudStatus);
             cloudStatusSet = false;

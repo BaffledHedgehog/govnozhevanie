@@ -19,7 +19,7 @@ public final class NexusAbilityRuntime {
         final Map<NexusAbility,Long> cooldowns=new HashMap<>();
     }
     private NexusAbilityRuntime() {}
-    public static void initialize(){ServerLifecycleEvents.SERVER_STOPPED.register(s->BUDGETS.clear());NexusAbilityEffects.initialize();NexusAbilityJobs.initialize();NexusArtifactProjectiles.initialize();NexusActiveActions.initialize();NexusStructureAbilities.initialize();}
+    public static void initialize(){NexusAbilityFeedback.initialize();ServerLifecycleEvents.SERVER_STOPPED.register(s->BUDGETS.clear());NexusAbilityEffects.initialize();NexusAbilityJobs.initialize();NexusArtifactProjectiles.initialize();NexusActiveActions.initialize();NexusStructureAbilities.initialize();}
     public static boolean hasAbilities(LivingEntity actor){
         if(!NexusMobAbilities.abilities(actor).isEmpty())return true;
         for(var slot:EquipmentSlot.values())if(actor.getItemBySlot(slot).has(Content.NEXUS_ABILITY))return true;
@@ -54,7 +54,7 @@ public final class NexusAbilityRuntime {
         activate(event,actor,direct,point,stack,ability,amount,budget,now,false);
     }
     private static boolean activate(String event,LivingEntity actor,Entity direct,Vec3 point,ItemStack stack,NexusAbility ability,double amount,Budget budget,long now,boolean incoming){
-        var upgraded=NexusRelicPolicy.ownerProtection(ability);
+        var upgraded=NexusRelicPolicy.ownerProtection(stack,ability);
         if(upgraded!=ability){ability=upgraded;if(!stack.isEmpty())stack.set(Content.NEXUS_ABILITY,upgraded);}
         if(ability==null||!ability.trigger().equals(event)||budget.cooldowns.getOrDefault(ability,0L)>now)return false;
         if(!stack.isEmpty()&&!NexusAbilityTriggers.compatible(event,stack))return false;
@@ -66,9 +66,10 @@ public final class NexusAbilityRuntime {
         if(!flag||actor.getRandom().nextDouble()>=c.chance())return false;
         int duration=actor instanceof ServerPlayer player?ArtifactAbilityPassives.spend(player,ability,ability.cooldownTicks()):ability.cooldownTicks();
         budget.cooldowns.put(ability,now+duration);
+        var feedback=NexusAbilityFeedback.cast((ServerLevel)actor.level(),actor,NexusAbilityFeedback.signature(ability));
         var iterator=ability.effects().iterator();
-        if(ability.effects().size()<=8)while(iterator.hasNext())execute(iterator.next(),actor,direct,point,stack);
-        else NexusAbilityJobs.submit((ServerLevel)actor.level(),()->{if(!iterator.hasNext())return true;execute(iterator.next(),actor,direct,point,stack);return !iterator.hasNext();});
+        if(ability.effects().size()<=8)while(iterator.hasNext())execute(iterator.next(),actor,direct,point,stack,feedback);
+        else NexusAbilityJobs.submit((ServerLevel)actor.level(),()->{if(!iterator.hasNext())return true;execute(iterator.next(),actor,direct,point,stack,feedback);return !iterator.hasNext();});
         return true;
     }
     private static boolean selfCure(Effect effect){return effect.target().mode()==Target.SELF
@@ -128,34 +129,37 @@ public final class NexusAbilityRuntime {
         return false;
     }
     static void guarded(Runnable action){boolean old=ACTIVE.get();ACTIVE.set(true);try{action.run();}finally{if(old)ACTIVE.set(true);else ACTIVE.remove();}}
-    private static void execute(Effect effect,LivingEntity actor,Entity direct,Vec3 point,ItemStack stack){
+    private static void execute(Effect effect,LivingEntity actor,Entity direct,Vec3 point,ItemStack stack,java.util.function.Consumer<Vec3> feedback){
         double scale=1+ArtifactPassives.value(actor,"ability_radius");
         if(scale>1) {
             var p=effect.position();
             effect=new Effect(new PositionSpec(p.mode(),p.x(),p.y(),p.z(),ArtifactPassives.finite(p.range()*scale)),effect.target(),effect.action());
         }
-        executeScaled(effect,actor,direct,point,stack);
+        executeScaled(effect,actor,direct,point,stack,feedback);
     }
     public static void refund(LivingEntity actor,long ticks) {
         var budget=BUDGETS.get(actor);if(budget==null||ticks<=0)return;
         long now=actor.level().getGameTime();
         budget.cooldowns.replaceAll((key,until)->Math.max(now,until-ticks));
     }
-    private static void executeScaled(Effect effect,LivingEntity actor,Entity direct,Vec3 point,ItemStack stack){
-        if(NexusStructureAbilities.structure(effect.action().kind())){NexusStructureAbilities.cast(effect.action(),actor,stack);return;}
+    private static void executeScaled(Effect effect,LivingEntity actor,Entity direct,Vec3 point,ItemStack stack,java.util.function.Consumer<Vec3> feedback){
+        if(NexusStructureAbilities.structure(effect.action().kind())){NexusStructureAbilities.cast(effect.action(),actor,stack);feedback.accept(actor.position());return;}
         // A self-cleanse has no remote spatial target. Saved positional modifiers
         // must not prevent removing an old effect when that remote chunk is absent.
-        if(selfCure(effect)){NexusAbilityEffects.apply(effect.action(),actor,actor,actor.position(),stack);return;}
-        if(effect.position().mode()==Position.AIM&&effect.position().range()>32){NexusAbilityJobs.aim(actor,effect.position().range(),at->deliver(effect,actor,direct,offset(effect.position(),actor,at),stack));return;}
-        if(effect.position().mode()==Position.NEAREST&&effect.position().range()>32){NexusAbilityJobs.targets(actor,new TargetSpec(Target.NEAREST,Filter.LIVING),direct,actor.position(),effect.position().range(),entity->deliver(effect,actor,direct,offset(effect.position(),actor,entity.position()),stack),()->deliver(effect,actor,direct,offset(effect.position(),actor,actor.position()),stack));return;}
+        if(selfCure(effect)){NexusAbilityEffects.apply(effect.action(),actor,actor,actor.position(),stack);feedback.accept(actor.position());return;}
+        if(effect.position().mode()==Position.AIM&&effect.position().range()>32){NexusAbilityJobs.aim(actor,effect.position().range(),at->deliver(effect,actor,direct,offset(effect.position(),actor,at),stack,feedback));return;}
+        if(effect.position().mode()==Position.NEAREST&&effect.position().range()>32){NexusAbilityJobs.targets(actor,new TargetSpec(Target.NEAREST,Filter.LIVING),direct,actor.position(),effect.position().range(),entity->deliver(effect,actor,direct,offset(effect.position(),actor,entity.position()),stack,feedback),()->deliver(effect,actor,direct,offset(effect.position(),actor,actor.position()),stack,feedback));return;}
         Vec3 at=position(effect.position(),actor,direct,point);
-        deliver(effect,actor,direct,at,stack);
+        deliver(effect,actor,direct,at,stack,feedback);
     }
-    private static void deliver(Effect effect,LivingEntity actor,Entity direct,Vec3 at,ItemStack stack){
-        if(effect.target().mode()==Target.BLOCK||effect.target().mode()==Target.POINT)NexusAbilityEffects.apply(effect.action(),actor,null,at,stack);
-        else if(effect.target().mode()==Target.ALL||effect.target().mode()==Target.FARTHEST||effect.target().mode()==Target.RANDOM||(effect.position().range()>32&&(effect.target().mode()==Target.NEAREST||(effect.target().mode()==Target.DIRECT&&(!validDirect(effect.target(),actor,direct))))))
-            NexusAbilityJobs.targets(actor,effect.target(),direct,at,effect.position().range(),victim->NexusAbilityEffects.apply(effect.action(),actor,victim,at,stack));
-        else for(var victim:targets(effect.target(),actor,direct,at,effect.position().range()))NexusAbilityEffects.apply(effect.action(),actor,victim,at,stack);
+    private static void deliver(Effect effect,LivingEntity actor,Entity direct,Vec3 at,ItemStack stack,java.util.function.Consumer<Vec3> feedback){
+        if(effect.target().mode()==Target.BLOCK||effect.target().mode()==Target.POINT){
+            NexusAbilityEffects.apply(effect.action(),actor,null,at,stack);feedback.accept(at);return;
+        }
+        java.util.function.Consumer<Entity> apply=victim->{NexusAbilityEffects.apply(effect.action(),actor,victim,at,stack);feedback.accept(victim.position());};
+        if(effect.target().mode()==Target.ALL||effect.target().mode()==Target.FARTHEST||effect.target().mode()==Target.RANDOM||(effect.position().range()>32&&(effect.target().mode()==Target.NEAREST||(effect.target().mode()==Target.DIRECT&&(!validDirect(effect.target(),actor,direct))))))
+            NexusAbilityJobs.targets(actor,effect.target(),direct,at,effect.position().range(),apply);
+        else for(var victim:targets(effect.target(),actor,direct,at,effect.position().range()))apply.accept(victim);
     }
 
     static Vec3 position(PositionSpec spec,LivingEntity actor,Entity direct,Vec3 hit){

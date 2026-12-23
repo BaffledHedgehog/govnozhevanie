@@ -1,10 +1,8 @@
 {
-  "error": "",
-  "forced_chunks": 9,
-  "restored_blocks": 289,
-  "status": "PASS",
   "checks": [
     "fixture: nine spawn-area chunks explicitly loaded; bounded high air patch and support platform captured for restoration",
+    "Mob landing: native NATURAL/SPAWNER/STRUCTURE finalize paths ground mobs in Nexus; commands and ordinary dimensions preserve native positions",
+    "Mob landing: managed factory/final gate, lower stair footprint, actual water preservation and surface entry, flyers, projectiles, native riding graph, loaded-only refusal",
     "ecology: native Mob classification, all-entity catalog, exclusions, unadded factory, spawner opt-in restricted to actual Nexus dimensions",
     "Actual catalog insertion: 105 mob/custom variants and 57 nonmobs added through production managed factory and observed in native level, then removed; pearl owner, shulker target and frame support supplied",
     "Natural director: 12 actual arrow insertions across 12 bounded survival/creative rounds beside 24 managed mobs; reserved object headroom, zero minimum player distance, no post-selection rarity gate",
@@ -42,6 +40,10 @@
     "ecology TTL: actual marked item with persisted expiry removed after native world ticks",
     "crystals: explosion damage queues removed crystal; native world ticks propagate three-crystal chain without synchronous recursion"
   ],
-  "tested_mod_sha256": "e14bf7dbf43e2bc0442726f4af11c3bdd4e80fa7f11531b81e309e309bdcaf44",
+  "status": "PASS",
+  "restored_blocks": 289,
+  "forced_chunks": 9,
+  "error": "",
+  "tested_mod_sha256": "1f3824aa9db6c83f152a081c970560f0e9f3c2806116e1ffe7c6178e40f0c9b3",
   "world_and_ledger_saved": true
 }

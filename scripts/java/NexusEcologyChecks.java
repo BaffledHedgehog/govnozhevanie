@@ -14,6 +14,7 @@ import java.util.List;
 /** Console-only checks invoked by the serial native fixture. */
 public final class NexusEcologyChecks {
     public static void run(ServerLevel level,NexusProfile profile,Vec3 at,List<String> checks) {
+        NexusMobLandingChecks.run(level,at,checks);
         var catalog=NexusEntitySpawning.catalog(level);
         for(String id:List.of("minecraft:villager","minecraft:iron_golem","minecraft:snow_golem","minecraft:arrow","minecraft:item","minecraft:oak_boat","minecraft:spawner_minecart","gv2:lost_engineer"))
             require(catalog.contains(Identifier.parse(id)),"catalog missing "+id);

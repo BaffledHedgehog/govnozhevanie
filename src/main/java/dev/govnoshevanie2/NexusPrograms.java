@@ -13,8 +13,8 @@ import java.util.*;
 public final class NexusPrograms {
     private static final Map<MinecraftServer,Map<Identifier,NexusEnchantmentEffect>> SERVERS=new IdentityHashMap<>();
     private NexusPrograms(){}
-    static void install(MinecraftServer server,Identifier id,NexusEnchantmentEffect program){SERVERS.computeIfAbsent(server,s->new HashMap<>()).put(id,program);}
-    static void clear(MinecraftServer server){SERVERS.remove(server);}
+    static void install(MinecraftServer server,Identifier id,NexusEnchantmentEffect program){SERVERS.computeIfAbsent(server,s->new HashMap<>()).put(id,program);NexusArtifacts.invalidateQuality(server);}
+    static void clear(MinecraftServer server){SERVERS.remove(server);NexusArtifacts.invalidateQuality(server);}
     static NexusEnchantmentEffect decode(JsonElement json){return NexusEnchantmentEffect.CODEC.codec().parse(JsonOps.INSTANCE,json).getOrThrow();}
     static NexusEnchantmentEffect get(MinecraftServer server,Identifier id){var programs=SERVERS.get(server);return programs==null?null:programs.get(id);}
     public static boolean apply(Identifier id,ServerLevel level,int enchantmentLevel,EnchantedItemInUse item,Entity target,Vec3 at){

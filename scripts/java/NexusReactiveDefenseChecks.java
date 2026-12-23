@@ -37,20 +37,20 @@ final class NexusReactiveDefenseChecks {
         try{
             var stack=new ItemStack(Items.DIAMOND_SPEAR);stack.set(Content.NEXUS_ABILITY,saved);
             NexusArtifacts.applyArtifact(stack,new NexusArtifacts.Stats(0,0,0,0,1));
-            require(loreCount(stack,"short_target")==1&&loreCount(stack,"short_range")==1,"search target/filter/range hidden in lore");
+            require(loreCount(stack,"target.range.self")==1,"search target/filter/range must share one explicit compact lore row");
             actor.setItemSlot(EquipmentSlot.MAINHAND,stack);
-            for(int i=0;i<16&&!animal.hasEffect(MobEffects.RESISTANCE);i++){
+            for(int i=0;i<16&&!actor.hasEffect(MobEffects.RESISTANCE);i++){
                 clock.setGameTime(oldTime+i*40);hit(level,actor,arrow,skeleton);
             }
-            require(!actor.hasEffect(MobEffects.RESISTANCE)&&animal.hasEffect(MobEffects.RESISTANCE),"pinned original spear no longer reproduces animal-target bug");
-            animal.removeAllEffects();clock.setGameTime(oldTime+1000);
+            require(actor.hasEffect(MobEffects.RESISTANCE)&&!animal.hasEffect(MobEffects.RESISTANCE),"pinned original spear must repair the defensive recipient before its first native projectile callback");
+            actor.removeAllEffects();animal.removeAllEffects();clock.setGameTime(oldTime+1000);
             NexusArtifacts.refreshLegacy(stack,level.getServer());
             var repaired=stack.get(Content.NEXUS_ABILITY);
             require(repaired.effects().getFirst().target().mode()==Target.SELF&&repaired.effects().getFirst().position().mode()==Position.SELF_FEET,"saved spear not repaired to bearer");
             require(repaired.effects().getFirst().action().equals(saved.effects().getFirst().action())&&repaired.conditions().equals(saved.conditions())&&repaired.cooldownTicks()==saved.cooldownTicks(),"repair changed chance/cooldown/power/duration");
             var lore=stack.get(DataComponents.LORE);
             for(int i=0;i<40;i++)NexusArtifacts.refreshLegacy(stack,level.getServer());
-            require(lore.equals(stack.get(DataComponents.LORE))&&loreCount(stack,"short_owner")==1&&loreCount(stack,"short_target")==0,"repaired owner lore duplicates or remains stale");
+            require(lore.equals(stack.get(DataComponents.LORE))&&loreCount(stack,"target.self")==1&&loreCount(stack,"target.range.self")==0,"repaired owner lore duplicates or remains stale");
             for(int i=0;i<16&&!actor.hasEffect(MobEffects.RESISTANCE);i++){
                 clock.setGameTime(oldTime+1000+i*40);hit(level,actor,arrow,skeleton);
             }
@@ -79,10 +79,10 @@ final class NexusReactiveDefenseChecks {
             require(NexusRelicPolicy.ownerProtection(attack)==attack,"hostile retaliation redirected at owner");
             var prepared=NexusAbilityMetrics.prepare(saved,stack,false);
             require(prepared.effects().getFirst().target().mode()==Target.SELF,"new item generation still assigns defense to animals");
-            checks.add("pinned saved spear: native skeleton-arrow damage reproduces resistance on nearby cow, then legacy repair grants bearer amplifier6 for2070 ticks at original96.2615% chance/cooldown21; real damage mitigation, offhand, wrong-damage/inventory guards, new preparation and idempotent explicit-target lore");
+            checks.add("pinned saved spear: native skeleton-arrow damage repairs the recipient before the first callback and grants bearer amplifier6 for2070 ticks at original96.2615% chance/cooldown21; real damage mitigation, offhand, wrong-damage/inventory guards, new preparation and idempotent explicit-target lore");
         }finally{actor.discard();animal.discard();skeleton.discard();arrow.discard();clock.setGameTime(oldTime);}
     }
-    private static long loreCount(ItemStack stack,String suffix){return stack.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines().stream().filter(c->c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr&&tr.getKey().equals("item.govnoshevanie2.nexus_ability."+suffix)).count();}
+    private static long loreCount(ItemStack stack,String suffix){return stack.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines().stream().filter(c->NexusRelicLore.key(c).equals(NexusRelicLore.PREFIX+suffix)).count();}
     private static void reset(VulnerableProbePlayer actor){actor.setHealth(actor.getMaxHealth());actor.setInvulnerableTime(0);actor.damageCooldownTime=0;}
     private static void hit(ServerLevel level,VulnerableProbePlayer actor,net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow,LivingEntity owner){
         reset(actor);require(actor.hurtServer(level,level.damageSources().arrow(arrow,owner),4),"native skeleton projectile damage was not accepted");

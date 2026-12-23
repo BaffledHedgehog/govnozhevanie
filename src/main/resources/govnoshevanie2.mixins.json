@@ -3,6 +3,10 @@
   "package": "dev.govnoshevanie2.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "ElectricArmorWearMixin",
+    "ElectricWolfArmorWearMixin",
+    "NexusMobLandingMixin$Finalize",
+    "NexusMobLandingMixin$WorldGeneration",
     "MinecartPassengerPacketMixin",
     "MovingLodestoneCompassMixin",
     "MovingLodestoneRemovalMixin",
@@ -403,6 +407,7 @@
     "NexusPieceAccess",
     "NexusLootMixin$Containers",
     "NexusLootMixin$Entities",
+    "NexusLootMixin$CustomDeath",
     "NexusTemplateAccess",
     "NexusClockInstanceAccess",
     "NexusClockMixin$Sync",

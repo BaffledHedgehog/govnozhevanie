@@ -535,7 +535,11 @@ vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase, bool celest
             ? ivec2(round(texelFetch(PhantomStateSampler,ivec2(0,0),0).rg*255.0)) : ivec2(0);
     for(int body=0;celestialBodies && body<2;++body) {
         if (hiddenBodies[body] != 0) continue;
-        float angle=body==0?sunAngle:moonAngle;
+        // The native daily orbit is eased: shifting its clock by half a day
+        // does not preserve the opposite body's screen position away from noon.
+        // Forced day/night swaps bodies at the current counterpart's direction;
+        // atmosphere, stars, weather and clouds retain their shifted-clock data.
+        float angle=base==20?skyAngle(body==0?12:10):(body==0?sunAngle:moonAngle);
         vec3 direction=vec3(-sin(angle),cos(angle),0),vertical=vec3(cos(angle),sin(angle),0);
         float facing=dot(ray,direction),radius=body==0?0.30:0.20;
         if(facing<=0.0) continue;

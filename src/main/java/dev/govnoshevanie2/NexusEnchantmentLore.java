@@ -12,6 +12,7 @@ import static dev.govnoshevanie2.NexusRelicLore.n;
 /** Localised descriptions of the published definition at the item's real enchantment level. */
 final class NexusEnchantmentLore {
     static final String PREFIX="item.govnoshevanie2.nexus_enchant_lore.";
+    private static final java.util.Set<String> EVENTS=java.util.Set.of("tick","post_attack","post_piercing_attack","projectile_spawned","hit_block","hit_entity","location_changed");
     private NexusEnchantmentLore() {}
     private static Component row(String key,Object... args){return Content.description(PREFIX+key,args);}
     static List<Component> describe(JsonObject definition,int level,Function<String,NexusEnchantmentEffect> programs) {
@@ -22,27 +23,58 @@ final class NexusEnchantmentLore {
             if(count>0)rows.add(row("slot",slots));
         }
         if(!definition.has("effects"))return rows;
+        var passive=new ArrayList<Component>();var triggered=new ArrayList<Component>();
         for(var component:definition.getAsJsonObject("effects").entrySet()) {
             String name=component.getKey().replace("minecraft:","");
+            var group=EVENTS.contains(name)?triggered:passive;
             if(name.equals("attributes")){
-                for(var entry:NexusEnchantmentNormalization.attributes(component.getValue(),level))attribute(rows,entry.getAsJsonObject(),level);
+                for(var entry:NexusEnchantmentNormalization.attributes(component.getValue(),level))attribute(group,entry.getAsJsonObject(),level);
+                continue;
+            }
+            // Native unconditional location attributes persist while equipped;
+            // crossing a block boundary merely refreshes their modifier.
+            if(name.equals("location_changed")){
+                var entries=component.getValue().isJsonArray()?component.getValue().getAsJsonArray():NexusJson.array(component.getValue());
+                for(var value:entries){
+                    if(passiveLocationAttribute(value,0)){
+                        var object=value.getAsJsonObject();
+                        entity(passive,object.has("effect")?object.get("effect"):object,level,programs,name);
+                    }else entry(triggered,name,value,level,programs);
+                }
                 continue;
             }
             var value=NexusEnchantmentNormalization.project(name,component.getValue(),level);
-            if(value.isJsonArray())for(var entry:value.getAsJsonArray())entry(rows,name,entry,level,programs);
-            else entry(rows,name,value,level,programs);
+            if(value.isJsonArray())for(var entry:value.getAsJsonArray())entry(group,name,entry,level,programs);
+            else entry(group,name,value,level,programs);
         }
+        if(!passive.isEmpty()){rows.add(NexusRelicLore.row("enchantment_passive"));rows.addAll(passive);}
+        rows.addAll(triggered);
         return rows;
+    }
+    private static boolean passiveLocationAttribute(JsonElement value,int depth){
+        if(value==null||!value.isJsonObject()||depth>24)return false;
+        var object=value.getAsJsonObject();
+        if(object.has("requirements")||object.has("enchanted")||object.has("affected"))return false;
+        if(object.has("effect"))return passiveLocationAttribute(object.get("effect"),depth+1);
+        String type=str(object,"type","").replace("minecraft:","");
+        if(type.equals("attribute"))return true;
+        if(!type.equals("all_of")||!object.has("effects")||!object.get("effects").isJsonArray()||object.getAsJsonArray("effects").isEmpty())return false;
+        for(var child:object.getAsJsonArray("effects"))if(!passiveLocationAttribute(child,depth+1))return false;
+        return true;
     }
     private static void entry(List<Component> rows,String component,JsonElement value,int level,Function<String,NexusEnchantmentEffect> programs) {
         if(!value.isJsonObject())return;
         var entry=value.getAsJsonObject();JsonElement effect=entry.has("effect")?entry.get("effect"):entry;
-        boolean event=java.util.Set.of("tick","post_attack","post_piercing_attack","projectile_spawned","hit_block","hit_entity","location_changed").contains(component);
-        if(event)rows.add(row("event",Component.translatable(PREFIX+"event."+component)));
+        boolean event=EVENTS.contains(component);
+        int period=period(entry.get("requirements"));boolean timer=component.equals("tick")&&period>0;
+        if(event){
+            Component label=Component.translatable(PREFIX+"event."+component);
+            rows.add(row("event",timer?row("periodic_interval",label,n(period/20.0)):label));
+        }
         if(entry.has("requirements")) {
             double chance=NexusEnchantmentUtility.loreChance(entry.get("requirements"),level);
             if(chance<1)rows.add(row("chance",n(chance*100)));
-            int period=period(entry.get("requirements"));if(period>0)rows.add(row("period",n(period/20.0)));
+            if(period>0&&!timer)rows.add(row("period",n(period/20.0)));
         }
         if(entry.has("enchanted")||entry.has("affected")) {
             String enchanted=str(entry,"enchanted","owner"),affected=str(entry,"affected","owner");
@@ -150,8 +182,30 @@ final class NexusEnchantmentLore {
                 case "fangs","fang_arc","fang_wall" -> rows.add(row("fangs",n(Math.floor(1+power/3))));
                 case "xp","xp_rain" -> rows.add(row("owner_xp",n(Math.floor(1+power))));
                 case "harvest","webbreak","thaw","frostpath" -> {rows.add(NexusRelicLore.row(kind));rows.add(row("terrain"));}
-                default -> rows.add(row("cosmetic"));
+                default -> { /* Cosmetic feedback is presentation, not an item bonus. */ }
             }
+        }
+        return rows;
+    }
+    /** Legacy item actions use the wearer on air/block use, or the clicked/hit entity. */
+    static List<Component> itemProgram(NexusEnchantmentEffect program,int level,double strength,boolean attack) {
+        var rows=new ArrayList<Component>();
+        if(program.chance()<1)rows.add(row("program.chance",n(program.chance()*100)));
+        var owner=Component.translatable(NexusRelicLore.PREFIX+"recipient.self");
+        var target=attack?Component.translatable(NexusRelicLore.PREFIX+"recipient.hit_entity"):row("item.use_recipient");
+        for(var op:program.operations()){
+            var raw=program(new NexusEnchantmentEffect(List.of(op),1),level,strength);
+            boolean ownerEffect=java.util.Set.of("heal","second_wind","xp","xp_rain","self_buff","march","totem").contains(op.kind());
+            boolean point=java.util.Set.of("harvest","webbreak","thaw","frostpath","fangs","fang_arc","fang_wall").contains(op.kind());
+            Component recipient=ownerEffect||(!attack&&op.kind().equals("extinguish"))?owner:
+                    point?row(attack?"item.attack_origin":"item.use_origin"):target;
+            for(var line:raw){
+                String key=NexusRelicLore.key(line);
+                if(key.equals(PREFIX+"owner"))continue;
+                if(key.equals(PREFIX+"terrain"))rows.add(line);
+                else rows.add(NexusRelicLore.row("recipient",line,recipient));
+            }
+            if(!attack&&op.kind().equals("extinguish"))rows.add(row("item.use_extinguish_entity"));
         }
         return rows;
     }

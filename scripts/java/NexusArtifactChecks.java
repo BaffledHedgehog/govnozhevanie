@@ -25,9 +25,9 @@ final class NexusArtifactChecks {
         for(var e:compiled.definitions()){
             var d=e.getAsJsonObject();String type=d.get("registry").getAsString();
             if(type.equals("minecraft:enchantment")){
-                generated++;require(d.get("artifact_generator").getAsInt()==3,"definition is not the corrected native catalogue");
+                generated++;require(d.get("artifact_generator").getAsInt()==4,"definition is not the corrected native catalogue");
                 var value=d.getAsJsonObject("value");components.addAll(value.getAsJsonObject("effects").keySet());
-                ownName|=value.getAsJsonObject("description").get("translate").getAsString().equals("enchantment.govnoshevanie2.nexus_generated.name");
+                ownName|=value.getAsJsonObject("description").get("translate").getAsString().equals(NexusEnchantmentNames.NAMED);
                 Enchantment.DIRECT_CODEC.parse(compiled.access().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE),value).getOrThrow();
             }
             if(type.equals("minecraft:enchantment_provider"))providers++;
@@ -96,7 +96,7 @@ final class NexusArtifactChecks {
         for(var e:migrated.definitions()){
             var d=e.getAsJsonObject();String id=d.get("id").getAsString();
             if(oldValues.containsKey(id)){require(d.get("value").equals(oldValues.get(id)),"old item effect changed in migration");retained++;}
-            if(d.has("artifact_generator")&&d.get("artifact_generator").getAsInt()==3)fresh++;
+            if(d.has("artifact_generator")&&d.get("artifact_generator").getAsInt()==4)fresh++;
             if(d.get("registry").getAsString().equals("minecraft:loot_table")||d.get("registry").getAsString().equals("minecraft:enchantment_provider"))
                 require(!containsReference(d.get("value"),oldValues.keySet()),"unopened loot/provider still references legacy catalogue");
         }
@@ -226,7 +226,7 @@ final class NexusArtifactChecks {
             NexusEnchantmentGenerator.providers(compiler,profile,ids);
             for(var e:compiler.definitionView()){
                 var d=e.getAsJsonObject();if(!d.get("registry").getAsString().equals("minecraft:enchantment"))continue;
-                require(d.get("artifact_generator").getAsInt()==3,"fresh generator revision");
+                require(d.get("artifact_generator").getAsInt()==4,"fresh generator revision");
                 var value=d.getAsJsonObject("value");require(value.get("max_level").getAsInt()>=2,"maximum must permit visible level progression");
                 double first=NexusArtifacts.forEnchantment(compiler.definitionView(),d.get("id").getAsString(),1).usefulness();
                 double last=NexusArtifacts.forEnchantment(compiler.definitionView(),d.get("id").getAsString(),value.get("max_level").getAsInt()).usefulness();

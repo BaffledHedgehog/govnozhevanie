@@ -59,6 +59,7 @@ public final class NexusRuntimeProbe implements ModInitializer {
     }
     private void checkChunk(MinecraftServer server){
         var level=current.level;var chunk=level.getChunkSource().getChunkNow(0,0);if(chunk==null)throw new AssertionError("FULL chunk missing");
+        NexusMobLandingChecks.run(level,new net.minecraft.world.phys.Vec3(8.5,level.getMaxY()-12,8.5),checks);
         long nonAir=0;for(var section:chunk.getSections())if(!section.hasOnlyAir())for(int y=0;y<16;y++)for(int z=0;z<16;z++)for(int x=0;x<16;x++)if(!section.getBlockState(x,y,z).isAir())nonAir++;
         checks.add(current.profile.geometry()+": native decorated FULL chunk generated, solid blocks="+nonAir);
         var clock=level.nexusClockState();if(clock.totalTicks()<6000)throw new AssertionError("own clock state missing");

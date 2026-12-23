@@ -1,35 +1,39 @@
 {
   "passed": true,
   "renderer": "sodium",
-  "tested_mod_sha256": "e14bf7dbf43e2bc0442726f4af11c3bdd4e80fa7f11531b81e309e309bdcaf44",
+  "tested_mod_sha256": "5586bfd95af5833823a0726478967d470bd7ea50274a29fd55ad9e58567e85f6",
   "world_and_ledger_saved": true,
   "client": {
-    "error": "",
+    "captures": [
+      "passive-artifact-sodium-bag-upgrade.png",
+      "passive-artifact-sodium-bag-scroll.png",
+      "passive-artifact-sodium-anvil-preview.png",
+      "readable-tooltip_artifact-sodium.png",
+      "readable-tooltip_relic-sodium.png",
+      "readable-tooltip_relic_multi-sodium.png",
+      "readable-tooltip_relic_periodic-sodium.png",
+      "readable-tooltip_legacy_book-sodium.png",
+      "readable-tooltip_relic_redesign-sodium.png",
+      "readable-tooltip_artifact_zero-sodium.png",
+      "readable-tooltip_artifact_twenty-sodium.png"
+    ],
     "phase": "done",
     "tooltips": {
       "tooltip_artifact": [
         "\u0426\u0435\u043d\u043d\u043e\u0441\u0442\u044c: 6.2 / 124",
         "\u0423\u0440\u043e\u0432\u0435\u043d\u044c: 0 / 20",
         "\u0420\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0438\u0437 \u0441\u0443\u043c\u043a\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u043e\u0432.",
-        "\u041d\u043e\u0441\u0438\u0442\u0435 \u0441\u0443\u043c\u043a\u0443 \u0432 \u0441\u0432\u043e\u0451\u043c \u0438\u043d\u0432\u0435\u043d\u0442\u0430\u0440\u0435.",
-        "\u041e\u0441\u043d\u043e\u0432\u043d\u043e\u0439: \u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f +0.1345",
-        "\u041f\u043e\u043b\u0443\u0447\u0430\u0439\u0442\u0435 \u043d\u0430 13.45% \u043c\u0435\u043d\u044c\u0448\u0435 \u0443\u0440\u043e\u043d\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f.",
-        "\u041c\u043e\u0440\u043e\u0437\u043e\u0441\u0442\u043e\u0439\u043a\u043e\u0441\u0442\u044c +2.615%",
-        "\u0423\u0432\u0435\u043b\u0438\u0447\u0438\u0432\u0430\u0435\u0442 \u044d\u0442\u0443 \u0445\u0430\u0440\u0430\u043a\u0442\u0435\u0440\u0438\u0441\u0442\u0438\u043a\u0443 \u043d\u0430 2.615%.",
-        "\u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442, \u0435\u0441\u043b\u0438 \u0435\u0441\u0442\u044c \u043e\u0431\u044b\u0447\u043d\u044b\u0439 \u0431\u043e\u043d\u0443\u0441 \u044d\u0442\u043e\u0439 \u0445\u0430\u0440\u0430\u043a\u0442\u0435\u0440\u0438\u0441\u0442\u0438\u043a\u0438.",
-        "\u0420\u0430\u0434\u0438\u0443\u0441 \u043f\u043e\u0434\u0431\u043e\u0440\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u043e\u0432 +2.683%",
-        "\u0423\u0432\u0435\u043b\u0438\u0447\u0438\u0432\u0430\u0435\u0442 \u044d\u0442\u0443 \u0445\u0430\u0440\u0430\u043a\u0442\u0435\u0440\u0438\u0441\u0442\u0438\u043a\u0443 \u043d\u0430 2.683%.",
-        "\u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442, \u0435\u0441\u043b\u0438 \u0435\u0441\u0442\u044c \u043e\u0431\u044b\u0447\u043d\u044b\u0439 \u0431\u043e\u043d\u0443\u0441 \u044d\u0442\u043e\u0439 \u0445\u0430\u0440\u0430\u043a\u0442\u0435\u0440\u0438\u0441\u0442\u0438\u043a\u0438.",
-        "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0435\u0434\u044b +0.05432",
-        "\u0415\u0434\u0430 \u0438 \u043d\u0430\u043f\u0438\u0442\u043a\u0438 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u044e\u0442\u0441\u044f \u0432 1.054 \u0440\u0430\u0437\u0430 \u0431\u044b\u0441\u0442\u0440\u0435\u0435.",
-        "\u0411\u043e\u043d\u0443\u0441 \u043f\u043b\u0430\u043c\u0435\u043d\u043d\u043e\u0433\u043e \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e +0.4025",
-        "\u0423\u0434\u0430\u0440 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e: +0.4025 \u0443\u0440\u043e\u043d\u0430 \u043e\u0433\u043d\u0451\u043c.",
+        "\u2605 \u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.1345",
+        "\u041c\u043e\u0440\u043e\u0437\u043e\u0441\u0442\u043e\u0439\u043a\u043e\u0441\u0442\u044c: +2.615%",
+        "\u0420\u0430\u0434\u0438\u0443\u0441 \u043f\u043e\u0434\u0431\u043e\u0440\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u043e\u0432: +2.683%",
+        "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0435\u0434\u044b: +0.05432",
+        "\u0411\u043e\u043d\u0443\u0441 \u043f\u043b\u0430\u043c\u0435\u043d\u043d\u043e\u0433\u043e \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e: +0.4025",
         "\u0414\u043e \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0433\u043e \u0443\u0440\u043e\u0432\u043d\u044f: 5.89 \u0446\u0435\u043d\u043d\u043e\u0441\u0442\u0438",
         "\u0423\u043b\u0443\u0447\u0448\u0430\u0435\u0442\u0441\u044f \u0434\u0440\u0443\u0433\u0438\u043c\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u0430\u043c\u0438 \u0432 \u043d\u0430\u043a\u043e\u0432\u0430\u043b\u044c\u043d\u0435."
       ],
       "tooltip_relic": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.431",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 5",
         "",
         "\u041a\u043e\u0433\u0434\u0430 \u0432 \u0432\u0435\u0434\u0443\u0449\u0435\u0439 \u0440\u0443\u043a\u0435:",
         " \u0423\u0440\u043e\u043d \u043f\u0440\u0438 \u0430\u0442\u0430\u043a\u0435: 7",
@@ -42,7 +46,7 @@
       ],
       "tooltip_relic_multi": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.431",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.226",
         "",
         "\u041a\u043e\u0433\u0434\u0430 \u0432 \u0432\u0435\u0434\u0443\u0449\u0435\u0439 \u0440\u0443\u043a\u0435:",
         " \u0423\u0440\u043e\u043d \u043f\u0440\u0438 \u0430\u0442\u0430\u043a\u0435: 9",
@@ -56,29 +60,51 @@
       ],
       "tooltip_relic_periodic": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.431",
-        "\u041f\u0440\u0435\u0434\u043c\u0435\u0442 \u0432 \u0440\u0443\u043a\u0435, \u0440\u0430\u0437 \u0432 \u0441\u0435\u043a\u0443\u043d\u0434\u0443:",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.911",
+        "\u041f\u0440\u0435\u0434\u043c\u0435\u0442 \u0432 \u0440\u0443\u043a\u0435, \u043d\u0435 \u0447\u0430\u0449\u0435 \u0440\u0430\u0437\u0430 \u0432 5 \u0441:",
         "  \u25cf \u041c\u0430\u043a\u0441\u0438\u043c\u0430\u043b\u044c\u043d\u043e\u0435 \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u0435: +4 \u043d\u0430 10 \u0441",
         "  \u041f\u043e\u0432\u0442\u043e\u0440 \u043e\u0431\u043d\u043e\u0432\u043b\u044f\u0435\u0442 \u0434\u043b\u0438\u0442\u0435\u043b\u044c\u043d\u043e\u0441\u0442\u044c, \u043d\u0435 \u0441\u043a\u043b\u0430\u0434\u044b\u0432\u0430\u044f \u0431\u043e\u043d\u0443\u0441.",
         "  \u0426\u0435\u043b\u044c: \u0432\u044b",
-        "  \u0428\u0430\u043d\u0441: 25%",
-        "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 5 \u0441"
+        "  \u0428\u0430\u043d\u0441: 25%"
       ],
       "tooltip_legacy_book": [
+        "\u0427\u0430\u0440\u043e\u0434\u0435\u0439\u0441\u043a\u0430\u044f \u043a\u043d\u0438\u0433\u0430",
         "\u041f\u043e\u0447\u0438\u043d\u043a\u0430"
       ],
       "tooltip_relic_redesign": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
-        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 7.899",
+        "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 1.054",
         "\u0412\u044b\u0431\u0440\u0430\u0441\u044b\u0432\u0430\u043d\u0438\u0435 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u0438:",
         "  \u25cf \u041b\u043e\u043c\u0430\u0435\u0442 \u0440\u0430\u0437\u0440\u0443\u0448\u0430\u0435\u043c\u044b\u0439 \u0431\u043b\u043e\u043a \u0431\u0435\u0437 \u043a\u043e\u043d\u0442\u0435\u0439\u043d\u0435\u0440\u0430, \u0441 \u0434\u0440\u043e\u043f\u043e\u043c.",
         "  \u0423 \u0432\u0430\u0448\u0438\u0445 \u043d\u043e\u0433.",
-        "  \u0421\u043c\u0435\u0449\u0435\u043d\u0438\u0435: \u0432\u043b\u0435\u0432\u043e 0.3437, \u043d\u0430\u0437\u0430\u0434 0.04293 \u0431\u043b.",
         "  \u0428\u0430\u043d\u0441: 99.17%",
         "  \u041f\u0435\u0440\u0435\u0437\u0430\u0440\u044f\u0434\u043a\u0430: 0.05 \u0441",
         "  \u0422\u0440\u0435\u0431\u0443\u0435\u0442 \u043d\u0435 \u043c\u0435\u043d\u0435\u0435 10.11% \u043c\u0430\u043a\u0441. \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f"
+      ],
+      "tooltip_artifact_zero": [
+        "\u0426\u0435\u043d\u043d\u043e\u0441\u0442\u044c: 1 / 20",
+        "\u0423\u0440\u043e\u0432\u0435\u043d\u044c: 0 / 20",
+        "\u0420\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0438\u0437 \u0441\u0443\u043c\u043a\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u043e\u0432.",
+        "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439: +0.0864",
+        "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.01941",
+        "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b: +0.02277",
+        "\u0414\u043e \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0433\u043e \u0443\u0440\u043e\u0432\u043d\u044f: 0.95 \u0446\u0435\u043d\u043d\u043e\u0441\u0442\u0438",
+        "\u0423\u043b\u0443\u0447\u0448\u0430\u0435\u0442\u0441\u044f \u0434\u0440\u0443\u0433\u0438\u043c\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u0430\u043c\u0438 \u0432 \u043d\u0430\u043a\u043e\u0432\u0430\u043b\u044c\u043d\u0435."
+      ],
+      "tooltip_artifact_twenty": [
+        "\u0426\u0435\u043d\u043d\u043e\u0441\u0442\u044c: 20 / 20",
+        "\u0423\u0440\u043e\u0432\u0435\u043d\u044c: 20 / 20",
+        "\u0420\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0438\u0437 \u0441\u0443\u043c\u043a\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u043e\u0432.",
+        "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439: +0.4285",
+        "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.03746",
+        "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b: +0.0494",
+        "\u0422\u0432\u0451\u0440\u0434\u043e\u0441\u0442\u044c \u0431\u0440\u043e\u043d\u0438: +1.33%",
+        "\u0421\u0438\u043b\u0430 \u0447\u0430\u0440: +3.019%",
+        "\u0423\u043b\u0443\u0447\u0448\u0430\u0435\u0442\u0441\u044f \u0434\u0440\u0443\u0433\u0438\u043c\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u0430\u043c\u0438 \u0432 \u043d\u0430\u043a\u043e\u0432\u0430\u043b\u044c\u043d\u0435."
       ]
     },
+    "error": "",
+    "passed": true,
     "checks": [
       "native inventory is bundle GUI host",
       "artifact bag projects native bundle carrier",
@@ -98,11 +124,25 @@
       "native bundle projects distinct sealed artifact tints",
       "downloaded item definition nexus_artifact",
       "downloaded item definition artifact_bag",
+      "scroll fixture retains all twelve owner artifacts with empty cursor",
+      "actual native inventory mouseScrolled accepts hovered artifact bundle",
+      "first native wheel step selects a bundle row",
+      "native wheel selection survives twenty ticks and server packet echo",
+      "second actual native mouseScrolled accepts hovered artifact bundle",
+      "successive native wheel steps reach different rows instead of resetting to last",
+      "second selection remains stable during native inventory refresh ticks",
       "native anvil result decodes custom artifact model",
       "native anvil preview transmits updated progress components",
       "native anvil preview value lore is fifteen",
       "native anvil preview level matches server progression",
-      "native anvil preview includes readable bonus effects, bag activation, progression and XP",
+      "native client receives one compact row for each artifact stat",
+      "compact stat row has separate name and numeric components",
+      "actual decoded artifact stat-name spans are white",
+      "artifact stat name is translated on the real client",
+      "actual decoded stat numbers carry a valid rarity color",
+      "exactly one compact artifact stat is marked as the main stat",
+      "native client retains the translated main-stat identity",
+      "native anvil preview has one bag activation row and one XP price beside compact stat rows",
       "native anvil cost permits result pickup",
       "native anvil result reconciles to one artifact on cursor",
       "native predicted pickup preserves preview progress",
@@ -119,15 +159,6 @@
       "native cursor retains preview value, level and bonus lore 7",
       "native cursor retains preview value, level and bonus lore 8",
       "native cursor retains preview value, level and bonus lore 9",
-      "native cursor retains preview value, level and bonus lore 10",
-      "native cursor retains preview value, level and bonus lore 11",
-      "native cursor retains preview value, level and bonus lore 12",
-      "native cursor retains preview value, level and bonus lore 13",
-      "native cursor retains preview value, level and bonus lore 14",
-      "native cursor retains preview value, level and bonus lore 15",
-      "native cursor retains preview value, level and bonus lore 16",
-      "native cursor retains preview value, level and bonus lore 17",
-      "native cursor retains preview value, level and bonus lore 18",
       "native client XP packet charges intended point price",
       "repeated native output click cannot duplicate artifact",
       "repeated output click charges no additional XP",
@@ -156,26 +187,355 @@
       "real client decodes detailed tooltip tooltip_relic_multi",
       "real client retains shared target once and actual potion level/duration",
       "real client decodes detailed tooltip tooltip_relic_periodic",
-      "real client sees concise periodic trigger and timed attribute strength",
+      "real client sees one truthful timer interval without a conflicting cooldown and retains timed attribute strength",
       "real client decodes detailed tooltip tooltip_legacy_book",
       "real client sees Mending exactly once on the pre-publication six-book stack",
-      "real client decodes detailed tooltip tooltip_relic_redesign"
+      "real client decodes detailed tooltip tooltip_relic_redesign",
+      "real client decodes detailed tooltip tooltip_artifact_zero",
+      "real client decodes detailed tooltip tooltip_artifact_twenty",
+      "level-zero tooltip was observed before the level-twenty comparison",
+      "upgrading preserves the sealed main stat on the actual client",
+      "actual displayed main bonus grows approximately fivefold from zero to twenty",
+      "actual displayed main-bonus rarity color improves at level twenty"
     ],
-    "passed": true,
-    "captures": [
-      "passive-artifact-sodium-bag-upgrade.png",
-      "passive-artifact-sodium-anvil-preview.png",
-      "readable-tooltip_artifact-sodium.png",
-      "readable-tooltip_relic-sodium.png",
-      "readable-tooltip_relic_multi-sodium.png",
-      "readable-tooltip_relic_periodic-sodium.png",
-      "readable-tooltip_legacy_book-sodium.png",
-      "readable-tooltip_relic_redesign-sodium.png"
-    ]
+    "artifact_style_snapshots": {
+      "anvil_preview": {
+        "bonus": 0.324,
+        "bonus_rgb": 16755200,
+        "stat": "artifact.stat.unbreaking",
+        "rows": [
+          {
+            "numeric_spans": [
+              {
+                "rgb": 16755200,
+                "text": "+0.324"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u2605 "
+              },
+              {
+                "rgb": 16777215,
+                "text": "\u041f\u0440\u043e\u0447\u043d\u043e\u0441\u0442\u044c"
+              }
+            ],
+            "name": "\u2605 \u041f\u0440\u043e\u0447\u043d\u043e\u0441\u0442\u044c",
+            "displayed": "\u2605 \u041f\u0440\u043e\u0447\u043d\u043e\u0441\u0442\u044c: +0.324"
+          },
+          {
+            "numeric_spans": [
+              {
+                "rgb": 11184810,
+                "text": "+1.257%"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u0443\u0434\u0443\u0448\u044c\u044f"
+              }
+            ],
+            "name": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u0443\u0434\u0443\u0448\u044c\u044f",
+            "displayed": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u0443\u0434\u0443\u0448\u044c\u044f: +1.257%"
+          },
+          {
+            "numeric_spans": [
+              {
+                "rgb": 11184810,
+                "text": "+0.01582"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u0411\u043e\u043d\u0443\u0441 \u043e\u043f\u044b\u0442\u0430"
+              }
+            ],
+            "name": "\u0411\u043e\u043d\u0443\u0441 \u043e\u043f\u044b\u0442\u0430",
+            "displayed": "\u0411\u043e\u043d\u0443\u0441 \u043e\u043f\u044b\u0442\u0430: +0.01582"
+          },
+          {
+            "numeric_spans": [
+              {
+                "rgb": 11184810,
+                "text": "+1.075%"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u0420\u0435\u0433\u0435\u043d\u0435\u0440\u0430\u0446\u0438\u044f"
+              }
+            ],
+            "name": "\u0420\u0435\u0433\u0435\u043d\u0435\u0440\u0430\u0446\u0438\u044f",
+            "displayed": "\u0420\u0435\u0433\u0435\u043d\u0435\u0440\u0430\u0446\u0438\u044f: +1.075%"
+          },
+          {
+            "numeric_spans": [
+              {
+                "rgb": 16777215,
+                "text": "+2.391%"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u0423\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u043f\u043e\u043b\u0451\u0442\u043e\u043c"
+              }
+            ],
+            "name": "\u0423\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u043f\u043e\u043b\u0451\u0442\u043e\u043c",
+            "displayed": "\u0423\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u043f\u043e\u043b\u0451\u0442\u043e\u043c: +2.391%"
+          }
+        ]
+      },
+      "tooltip_artifact": {
+        "bonus": 0.1345,
+        "bonus_rgb": 16755200,
+        "stat": "artifact.stat.fall_damage_reduction",
+        "rows": [
+          {
+            "numeric_spans": [
+              {
+                "rgb": 16755200,
+                "text": "+0.1345"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u2605 "
+              },
+              {
+                "rgb": 16777215,
+                "text": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f"
+              }
+            ],
+            "name": "\u2605 \u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f",
+            "displayed": "\u2605 \u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.1345"
+          },
+          {
+            "numeric_spans": [
+              {
+                "rgb": 16777215,
+                "text": "+2.615%"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u041c\u043e\u0440\u043e\u0437\u043e\u0441\u0442\u043e\u0439\u043a\u043e\u0441\u0442\u044c"
+              }
+            ],
+            "name": "\u041c\u043e\u0440\u043e\u0437\u043e\u0441\u0442\u043e\u0439\u043a\u043e\u0441\u0442\u044c",
+            "displayed": "\u041c\u043e\u0440\u043e\u0437\u043e\u0441\u0442\u043e\u0439\u043a\u043e\u0441\u0442\u044c: +2.615%"
+          },
+          {
+            "numeric_spans": [
+              {
+                "rgb": 16777215,
+                "text": "+2.683%"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u0420\u0430\u0434\u0438\u0443\u0441 \u043f\u043e\u0434\u0431\u043e\u0440\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u043e\u0432"
+              }
+            ],
+            "name": "\u0420\u0430\u0434\u0438\u0443\u0441 \u043f\u043e\u0434\u0431\u043e\u0440\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u043e\u0432",
+            "displayed": "\u0420\u0430\u0434\u0438\u0443\u0441 \u043f\u043e\u0434\u0431\u043e\u0440\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u043e\u0432: +2.683%"
+          },
+          {
+            "numeric_spans": [
+              {
+                "rgb": 5635925,
+                "text": "+0.05432"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0435\u0434\u044b"
+              }
+            ],
+            "name": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0435\u0434\u044b",
+            "displayed": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0435\u0434\u044b: +0.05432"
+          },
+          {
+            "numeric_spans": [
+              {
+                "rgb": 16777215,
+                "text": "+0.4025"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u0411\u043e\u043d\u0443\u0441 \u043f\u043b\u0430\u043c\u0435\u043d\u043d\u043e\u0433\u043e \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e"
+              }
+            ],
+            "name": "\u0411\u043e\u043d\u0443\u0441 \u043f\u043b\u0430\u043c\u0435\u043d\u043d\u043e\u0433\u043e \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e",
+            "displayed": "\u0411\u043e\u043d\u0443\u0441 \u043f\u043b\u0430\u043c\u0435\u043d\u043d\u043e\u0433\u043e \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e: +0.4025"
+          }
+        ]
+      },
+      "tooltip_artifact_zero": {
+        "bonus": 0.0864,
+        "bonus_rgb": 5635925,
+        "stat": "artifact.stat.aquatic_damage",
+        "rows": [
+          {
+            "numeric_spans": [
+              {
+                "rgb": 5635925,
+                "text": "+0.0864"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u2605 "
+              },
+              {
+                "rgb": 16777215,
+                "text": "\u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439"
+              }
+            ],
+            "name": "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439",
+            "displayed": "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439: +0.0864"
+          },
+          {
+            "numeric_spans": [
+              {
+                "rgb": 11184810,
+                "text": "+0.01941"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f"
+              }
+            ],
+            "name": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f",
+            "displayed": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.01941"
+          },
+          {
+            "numeric_spans": [
+              {
+                "rgb": 11184810,
+                "text": "+0.02277"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b"
+              }
+            ],
+            "name": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b",
+            "displayed": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b: +0.02277"
+          }
+        ]
+      },
+      "tooltip_artifact_twenty": {
+        "bonus": 0.4285,
+        "bonus_rgb": 16733525,
+        "stat": "artifact.stat.aquatic_damage",
+        "rows": [
+          {
+            "numeric_spans": [
+              {
+                "rgb": 16733525,
+                "text": "+0.4285"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u2605 "
+              },
+              {
+                "rgb": 16777215,
+                "text": "\u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439"
+              }
+            ],
+            "name": "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439",
+            "displayed": "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439: +0.4285"
+          },
+          {
+            "numeric_spans": [
+              {
+                "rgb": 16777215,
+                "text": "+0.03746"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f"
+              }
+            ],
+            "name": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f",
+            "displayed": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.03746"
+          },
+          {
+            "numeric_spans": [
+              {
+                "rgb": 5635925,
+                "text": "+0.0494"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b"
+              }
+            ],
+            "name": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b",
+            "displayed": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b: +0.0494"
+          },
+          {
+            "numeric_spans": [
+              {
+                "rgb": 11184810,
+                "text": "+1.33%"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u0422\u0432\u0451\u0440\u0434\u043e\u0441\u0442\u044c \u0431\u0440\u043e\u043d\u0438"
+              }
+            ],
+            "name": "\u0422\u0432\u0451\u0440\u0434\u043e\u0441\u0442\u044c \u0431\u0440\u043e\u043d\u0438",
+            "displayed": "\u0422\u0432\u0451\u0440\u0434\u043e\u0441\u0442\u044c \u0431\u0440\u043e\u043d\u0438: +1.33%"
+          },
+          {
+            "numeric_spans": [
+              {
+                "rgb": 5635925,
+                "text": "+3.019%"
+              }
+            ],
+            "name_spans": [
+              {
+                "rgb": 16777215,
+                "text": "\u0421\u0438\u043b\u0430 \u0447\u0430\u0440"
+              }
+            ],
+            "name": "\u0421\u0438\u043b\u0430 \u0447\u0430\u0440",
+            "displayed": "\u0421\u0438\u043b\u0430 \u0447\u0430\u0440: +3.019%"
+          }
+        ]
+      }
+    }
   },
   "server": {
     "passed": true,
-    "error": "",
+    "upgraded_level": 8,
     "checks": [
       "fixture contains an upgraded artifact with deterministic bonuses",
       "bundle remains in native player inventory",
@@ -196,6 +556,9 @@
       "second physical bag picked up through client packet",
       "second-bag reopen preserves contents without duplication",
       "upgraded bonuses, level and progress survive reopen",
+      "two real client wheel events select distinct rows",
+      "native select-bundle packets persist the same owner row as the client",
+      "client scrolling cannot duplicate, remove or carry stored artifacts",
       "anvil recipient starts with two substats",
       "native anvil upgrade reveals two new substats across milestones",
       "artifact merge uses the existing native one-level point price",
@@ -215,8 +578,21 @@
       "both native ordinary bundles are empty after extraction",
       "real native bundle extraction restores 64 nondamageable relics unchanged",
       "native bundle extraction restores singleton equipment with wear",
-      "real client extracts conserve 66 relics with empty cursor"
+      "real client extracts conserve 66 relics with empty cursor",
+      "compact tooltip comparison uses the same sealed artifact at levels zero and twenty"
     ],
-    "upgraded_level": 8
+    "error": ""
+  },
+  "artifact_color_pixels": {
+    "tooltip_artifact_zero": {
+      "white_pixels": 1989,
+      "main_bonus_rgb": 5635925,
+      "main_bonus_pixels": 95
+    },
+    "tooltip_artifact_twenty": {
+      "white_pixels": 2528,
+      "main_bonus_rgb": 16733525,
+      "main_bonus_pixels": 94
+    }
   }
 }

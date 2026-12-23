@@ -1,0 +1,74 @@
+{
+  "status": "PASS",
+  "final_mod_sha256": "f41fd2e5cdd17c79f0087885d38976f9eaa4d9f5e8fd409365a554ed445b6b63",
+  "full_offline_build": "PASS",
+  "native_reports": {
+    "content-edge-relic-lore.json": {
+      "status": "PASS",
+      "checks": 188,
+      "tested_mod_sha256": "f41fd2e5cdd17c79f0087885d38976f9eaa4d9f5e8fd409365a554ed445b6b63",
+      "world_and_ledger_saved": true
+    },
+    "content-edge-drill-copper-output.json": {
+      "status": "PASS",
+      "checks": 8,
+      "tested_mod_sha256": "6e2f7d1a75f6198f8180c457919ce5911548771815698940466554dc44eff82a",
+      "world_and_ledger_saved": true
+    },
+    "content-edge-phantom-miner.json": {
+      "status": "PASS",
+      "checks": 57,
+      "tested_mod_sha256": "6e2f7d1a75f6198f8180c457919ce5911548771815698940466554dc44eff82a",
+      "world_and_ledger_saved": true
+    },
+    "content-edge-saw-copper-output.json": {
+      "status": "PASS",
+      "checks": 38,
+      "tested_mod_sha256": "6e2f7d1a75f6198f8180c457919ce5911548771815698940466554dc44eff82a",
+      "world_and_ledger_saved": true
+    },
+    "piston-block-entities-matrix.json": {
+      "status": "PASS",
+      "checks": 1524,
+      "tested_mod_sha256": null,
+      "world_and_ledger_saved": true
+    },
+    "content-edge-nexus-rewards.json": {
+      "status": "PASS",
+      "checks": 39,
+      "tested_mod_sha256": "6e2f7d1a75f6198f8180c457919ce5911548771815698940466554dc44eff82a",
+      "world_and_ledger_saved": true
+    },
+    "content-edge-nexus-entities.json": {
+      "status": "PASS",
+      "checks": 39,
+      "tested_mod_sha256": "1f3824aa9db6c83f152a081c970560f0e9f3c2806116e1ffe7c6178e40f0c9b3",
+      "world_and_ledger_saved": true
+    },
+    "content-edge-nexus-runtime.json": {
+      "status": "PASS",
+      "checks": 39,
+      "tested_mod_sha256": "1f3824aa9db6c83f152a081c970560f0e9f3c2806116e1ffe7c6178e40f0c9b3",
+      "world_and_ledger_saved": true
+    },
+    "passive-artifacts.json": {
+      "status": "PASS",
+      "checks": 6293,
+      "tested_mod_sha256": "6e2f7d1a75f6198f8180c457919ce5911548771815698940466554dc44eff82a",
+      "world_and_ledger_saved": true
+    }
+  },
+  "client_reports": {
+    "passive-artifact-client-sodium.json": {
+      "status": "PASS",
+      "renderer": "Sodium",
+      "tested_mod_sha256": "5586bfd95af5833823a0726478967d470bd7ea50274a29fd55ad9e58567e85f6"
+    },
+    "sky-block-client-sodium-celestial-celestial-alignment.json": {
+      "status": "PASS",
+      "renderer": "Sodium",
+      "tested_mod_sha256": "5586bfd95af5833823a0726478967d470bd7ea50274a29fd55ad9e58567e85f6"
+    }
+  },
+  "validation_scope": "Native cases ran serially. The final change after the earlier passing reports only adds the wolf electrical-durability guard; the complete relic-lore suite, including actual player and wolf damage, passed on the final JAR. Client frames cover unchanged compact tooltips, bag scrolling and opposite-time celestial alignment."
+}

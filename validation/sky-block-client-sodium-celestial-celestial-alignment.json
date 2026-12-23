@@ -1,0 +1,1250 @@
+{
+  "passed": true,
+  "variant": "sodium-celestial-celestial-alignment",
+  "tested_artifact_sha256": "5586bfd95af5833823a0726478967d470bd7ea50274a29fd55ad9e58567e85f6",
+  "tested_compat_sha256": null,
+  "celestial_alignment": [
+    {
+      "case": 0,
+      "clock": 2000,
+      "native_body": "sun",
+      "opposite_body": "moon",
+      "fov": 70,
+      "native": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          451,
+          241,
+          508,
+          298
+        ],
+        "pixels": 3364,
+        "frame_center_distance": 0.7071
+      },
+      "opposite_block": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          461,
+          251,
+          498,
+          288
+        ],
+        "pixels": 1322,
+        "frame_center_distance": 0.7071
+      },
+      "center_distance_px": 0.0,
+      "ordinary_before_after_center_distance_px": 0.0,
+      "same_camera_and_fov": true,
+      "raw_packet": {
+        "selected_copy": 0,
+        "selected_section_copies": {
+          "control": 0,
+          "camera": 0,
+          "environment": 0
+        },
+        "copies": [
+          {
+            "copy": 0,
+            "start_x": 0,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 1,
+            "start_x": 480,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 2,
+            "start_x": 844,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          }
+        ],
+        "packet_valid": true
+      },
+      "passed": true
+    },
+    {
+      "case": 1,
+      "clock": 2000,
+      "native_body": "sun",
+      "opposite_body": "moon",
+      "fov": 30,
+      "native": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          404,
+          194,
+          555,
+          345
+        ],
+        "pixels": 23104,
+        "frame_center_distance": 0.7071
+      },
+      "opposite_block": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          430,
+          220,
+          529,
+          319
+        ],
+        "pixels": 9025,
+        "frame_center_distance": 0.7071
+      },
+      "center_distance_px": 0.0,
+      "ordinary_before_after_center_distance_px": 0.0,
+      "same_camera_and_fov": true,
+      "raw_packet": {
+        "selected_copy": 0,
+        "selected_section_copies": {
+          "control": 0,
+          "camera": 0,
+          "environment": 0
+        },
+        "copies": [
+          {
+            "copy": 0,
+            "start_x": 0,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 1,
+            "start_x": 480,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 2,
+            "start_x": 844,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          }
+        ],
+        "packet_valid": true
+      },
+      "passed": true
+    },
+    {
+      "case": 2,
+      "clock": 10000,
+      "native_body": "sun",
+      "opposite_body": "moon",
+      "fov": 70,
+      "native": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          451,
+          241,
+          508,
+          298
+        ],
+        "pixels": 3364,
+        "frame_center_distance": 0.7071
+      },
+      "opposite_block": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          461,
+          251,
+          498,
+          288
+        ],
+        "pixels": 1322,
+        "frame_center_distance": 0.7071
+      },
+      "center_distance_px": 0.0,
+      "ordinary_before_after_center_distance_px": 0.0,
+      "same_camera_and_fov": true,
+      "raw_packet": {
+        "selected_copy": 0,
+        "selected_section_copies": {
+          "control": 0,
+          "camera": 0,
+          "environment": 0
+        },
+        "copies": [
+          {
+            "copy": 0,
+            "start_x": 0,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 1,
+            "start_x": 480,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 2,
+            "start_x": 844,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          }
+        ],
+        "packet_valid": true
+      },
+      "passed": true
+    },
+    {
+      "case": 3,
+      "clock": 10000,
+      "native_body": "sun",
+      "opposite_body": "moon",
+      "fov": 30,
+      "native": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          404,
+          194,
+          555,
+          345
+        ],
+        "pixels": 23104,
+        "frame_center_distance": 0.7071
+      },
+      "opposite_block": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          430,
+          220,
+          529,
+          319
+        ],
+        "pixels": 9030,
+        "frame_center_distance": 0.7071
+      },
+      "center_distance_px": 0.0,
+      "ordinary_before_after_center_distance_px": 0.0,
+      "same_camera_and_fov": true,
+      "raw_packet": {
+        "selected_copy": 0,
+        "selected_section_copies": {
+          "control": 0,
+          "camera": 0,
+          "environment": 0
+        },
+        "copies": [
+          {
+            "copy": 0,
+            "start_x": 0,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 1,
+            "start_x": 480,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 2,
+            "start_x": 844,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          }
+        ],
+        "packet_valid": true
+      },
+      "passed": true
+    },
+    {
+      "case": 4,
+      "clock": 14000,
+      "native_body": "moon",
+      "opposite_body": "sun",
+      "fov": 70,
+      "native": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          461,
+          251,
+          498,
+          288
+        ],
+        "pixels": 1242,
+        "frame_center_distance": 0.7071
+      },
+      "opposite_block": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          451,
+          241,
+          508,
+          298
+        ],
+        "pixels": 3364,
+        "frame_center_distance": 0.7071
+      },
+      "center_distance_px": 0.0,
+      "ordinary_before_after_center_distance_px": 0.0,
+      "same_camera_and_fov": true,
+      "raw_packet": {
+        "selected_copy": 0,
+        "selected_section_copies": {
+          "control": 0,
+          "camera": 0,
+          "environment": 0
+        },
+        "copies": [
+          {
+            "copy": 0,
+            "start_x": 0,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 1,
+            "start_x": 480,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 2,
+            "start_x": 844,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          }
+        ],
+        "packet_valid": true
+      },
+      "passed": true
+    },
+    {
+      "case": 5,
+      "clock": 14000,
+      "native_body": "moon",
+      "opposite_body": "sun",
+      "fov": 30,
+      "native": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          430,
+          220,
+          529,
+          319
+        ],
+        "pixels": 8401,
+        "frame_center_distance": 0.7071
+      },
+      "opposite_block": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          404,
+          194,
+          555,
+          345
+        ],
+        "pixels": 23104,
+        "frame_center_distance": 0.7071
+      },
+      "center_distance_px": 0.0,
+      "ordinary_before_after_center_distance_px": 0.0,
+      "same_camera_and_fov": true,
+      "raw_packet": {
+        "selected_copy": 0,
+        "selected_section_copies": {
+          "control": 0,
+          "camera": 0,
+          "environment": 0
+        },
+        "copies": [
+          {
+            "copy": 0,
+            "start_x": 0,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 1,
+            "start_x": 480,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 2,
+            "start_x": 844,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          }
+        ],
+        "packet_valid": true
+      },
+      "passed": true
+    },
+    {
+      "case": 6,
+      "clock": 22000,
+      "native_body": "moon",
+      "opposite_body": "sun",
+      "fov": 70,
+      "native": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          461,
+          251,
+          498,
+          288
+        ],
+        "pixels": 1242,
+        "frame_center_distance": 0.7071
+      },
+      "opposite_block": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          451,
+          241,
+          508,
+          298
+        ],
+        "pixels": 3364,
+        "frame_center_distance": 0.7071
+      },
+      "center_distance_px": 0.0,
+      "ordinary_before_after_center_distance_px": 0.0,
+      "same_camera_and_fov": true,
+      "raw_packet": {
+        "selected_copy": 0,
+        "selected_section_copies": {
+          "control": 0,
+          "camera": 0,
+          "environment": 0
+        },
+        "copies": [
+          {
+            "copy": 0,
+            "start_x": 0,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 1,
+            "start_x": 480,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 2,
+            "start_x": 844,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          }
+        ],
+        "packet_valid": true
+      },
+      "passed": true
+    },
+    {
+      "case": 7,
+      "clock": 22000,
+      "native_body": "moon",
+      "opposite_body": "sun",
+      "fov": 30,
+      "native": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          430,
+          220,
+          529,
+          319
+        ],
+        "pixels": 8401,
+        "frame_center_distance": 0.7071
+      },
+      "opposite_block": {
+        "center": [
+          479.5,
+          269.5
+        ],
+        "bbox": [
+          404,
+          194,
+          555,
+          345
+        ],
+        "pixels": 23104,
+        "frame_center_distance": 0.7071
+      },
+      "center_distance_px": 0.0,
+      "ordinary_before_after_center_distance_px": 0.0,
+      "same_camera_and_fov": true,
+      "raw_packet": {
+        "selected_copy": 0,
+        "selected_section_copies": {
+          "control": 0,
+          "camera": 0,
+          "environment": 0
+        },
+        "copies": [
+          {
+            "copy": 0,
+            "start_x": 0,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 1,
+            "start_x": 480,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          },
+          {
+            "copy": 2,
+            "start_x": 844,
+            "control_valid": true,
+            "camera_header_valid": true,
+            "environment_valid": true,
+            "environment_bad_slots": [],
+            "sentinel": 194
+          }
+        ],
+        "packet_valid": true
+      },
+      "passed": true
+    }
+  ],
+  "framebuffer_captures": {
+    "celestial_0_native-before.png": "sky-block-sodium-celestial-celestial-alignment-celestial_0_native-before.png",
+    "celestial_0_native-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_0_native-after.png",
+    "celestial_0_block-before.png": "sky-block-sodium-celestial-celestial-alignment-celestial_0_block-before.png",
+    "celestial_0_block-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_0_block-after.png",
+    "celestial_1_native-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_1_native-after.png",
+    "celestial_1_block-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_1_block-after.png",
+    "celestial_2_native-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_2_native-after.png",
+    "celestial_2_block-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_2_block-after.png",
+    "celestial_3_native-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_3_native-after.png",
+    "celestial_3_block-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_3_block-after.png",
+    "celestial_4_native-before.png": "sky-block-sodium-celestial-celestial-alignment-celestial_4_native-before.png",
+    "celestial_4_native-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_4_native-after.png",
+    "celestial_4_block-before.png": "sky-block-sodium-celestial-celestial-alignment-celestial_4_block-before.png",
+    "celestial_4_block-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_4_block-after.png",
+    "celestial_5_native-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_5_native-after.png",
+    "celestial_5_block-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_5_block-after.png",
+    "celestial_6_native-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_6_native-after.png",
+    "celestial_6_block-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_6_block-after.png",
+    "celestial_7_native-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_7_native-after.png",
+    "celestial_7_block-after.png": "sky-block-sodium-celestial-celestial-alignment-celestial_7_block-after.png"
+  },
+  "server": {
+    "native_packet_values": {
+      "clock": 1542000,
+      "opposite_clock": 1554000,
+      "packet_current": [
+        123,
+        164,
+        255,
+        192,
+        216,
+        255,
+        255,
+        229,
+        51,
+        0,
+        0,
+        0,
+        128,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        13,
+        22,
+        178,
+        51,
+        51,
+        0,
+        128,
+        0,
+        0,
+        0,
+        128,
+        0,
+        128,
+        2,
+        0,
+        0,
+        255,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        179,
+        255,
+        255,
+        255,
+        204,
+        12,
+        5,
+        8,
+        0,
+        25,
+        25,
+        38,
+        204,
+        12,
+        5,
+        8,
+        0,
+        0,
+        0,
+        0,
+        136,
+        0,
+        0,
+        17,
+        154,
+        0,
+        0,
+        0,
+        136,
+        0,
+        0,
+        0,
+        12,
+        233,
+        168,
+        194
+      ],
+      "packet_opposite": [
+        0,
+        0,
+        0,
+        11,
+        13,
+        22,
+        178,
+        51,
+        51,
+        0,
+        128,
+        0,
+        0,
+        0,
+        128,
+        0,
+        128,
+        2,
+        0,
+        0
+      ],
+      "native_current_at_plus_12000": [
+        0,
+        0,
+        0,
+        11,
+        13,
+        22,
+        178,
+        51,
+        51,
+        0,
+        128,
+        0,
+        0,
+        0,
+        128,
+        0,
+        128,
+        2,
+        0,
+        0
+      ],
+      "current_sky_rgb": [
+        123,
+        164,
+        255
+      ],
+      "opposite_sky_rgb": [
+        0,
+        0,
+        0
+      ],
+      "current_star_angle_u16": 0,
+      "opposite_star_angle_u16": 32768,
+      "current_star_brightness": 0,
+      "opposite_star_brightness": 128,
+      "current_moon_phase": 0,
+      "opposite_moon_phase": 0,
+      "client_server_view_distance": 3,
+      "packet_clock_unchanged": true,
+      "celestial_case_0": {
+        "pitch": -41.913055,
+        "counterpart": "moon",
+        "fov": 70,
+        "direction": [
+          0.7441593545419912,
+          0.6680021370082936,
+          0.0
+        ],
+        "yaw": -90.0,
+        "clock": 2000,
+        "body": "sun"
+      },
+      "celestial_case_1": {
+        "pitch": -41.913055,
+        "counterpart": "moon",
+        "fov": 30,
+        "direction": [
+          0.7441593545419912,
+          0.6680021370082936,
+          0.0
+        ],
+        "yaw": -90.0,
+        "clock": 2000,
+        "body": "sun"
+      },
+      "celestial_case_2": {
+        "pitch": -41.913055,
+        "counterpart": "moon",
+        "fov": 70,
+        "direction": [
+          -0.7441593545419913,
+          0.6680021370082935,
+          0.0
+        ],
+        "yaw": 90.0,
+        "clock": 10000,
+        "body": "sun"
+      },
+      "celestial_case_3": {
+        "pitch": -41.913055,
+        "counterpart": "moon",
+        "fov": 30,
+        "direction": [
+          -0.7441593545419913,
+          0.6680021370082935,
+          0.0
+        ],
+        "yaw": 90.0,
+        "clock": 10000,
+        "body": "sun"
+      },
+      "celestial_case_4": {
+        "pitch": -20.038666,
+        "counterpart": "sun",
+        "fov": 70,
+        "direction": [
+          0.9394615962374615,
+          0.3426542122825297,
+          0.0
+        ],
+        "yaw": -90.0,
+        "clock": 14000,
+        "body": "moon"
+      },
+      "celestial_case_5": {
+        "pitch": -20.038666,
+        "counterpart": "sun",
+        "fov": 30,
+        "direction": [
+          0.9394615962374615,
+          0.3426542122825297,
+          0.0
+        ],
+        "yaw": -90.0,
+        "clock": 14000,
+        "body": "moon"
+      },
+      "celestial_case_6": {
+        "pitch": -20.038635,
+        "counterpart": "sun",
+        "fov": 70,
+        "direction": [
+          -0.9394617787460012,
+          0.34265371189496746,
+          0.0
+        ],
+        "yaw": 90.0,
+        "clock": 22000,
+        "body": "moon"
+      },
+      "celestial_case_7": {
+        "pitch": -20.038635,
+        "counterpart": "sun",
+        "fov": 30,
+        "direction": [
+          -0.9394617787460012,
+          0.34265371189496746,
+          0.0
+        ],
+        "yaw": 90.0,
+        "clock": 22000,
+        "body": "moon"
+      }
+    },
+    "world_and_player_restored": true,
+    "forced_chunks_restored": true,
+    "client": {
+      "passed": true,
+      "celestial_alignment": true,
+      "native_and_opposite_pairs": 8,
+      "captures": [
+        "celestial_0_native-before.png",
+        "celestial_0_native-after.png",
+        "celestial_0_block-before.png",
+        "celestial_0_block-after.png",
+        "celestial_1_native-before.png",
+        "celestial_1_native-after.png",
+        "celestial_1_block-before.png",
+        "celestial_1_block-after.png",
+        "celestial_2_native-before.png",
+        "celestial_2_native-after.png",
+        "celestial_2_block-before.png",
+        "celestial_2_block-after.png",
+        "celestial_3_native-before.png",
+        "celestial_3_native-after.png",
+        "celestial_3_block-before.png",
+        "celestial_3_block-after.png",
+        "celestial_4_native-before.png",
+        "celestial_4_native-after.png",
+        "celestial_4_block-before.png",
+        "celestial_4_block-after.png",
+        "celestial_5_native-before.png",
+        "celestial_5_native-after.png",
+        "celestial_5_block-before.png",
+        "celestial_5_block-after.png",
+        "celestial_6_native-before.png",
+        "celestial_6_native-after.png",
+        "celestial_6_block-before.png",
+        "celestial_6_block-after.png",
+        "celestial_7_native-before.png",
+        "celestial_7_native-after.png",
+        "celestial_7_block-before.png",
+        "celestial_7_block-after.png"
+      ],
+      "camera_metadata": {
+        "celestial_0_native": {
+          "pitch": -41.913055,
+          "yaw": -90.0,
+          "fov": 70.000015,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        },
+        "celestial_0_block": {
+          "pitch": -41.913055,
+          "yaw": -90.0,
+          "fov": 70.0,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        },
+        "celestial_1_native": {
+          "pitch": -41.913055,
+          "yaw": -90.0,
+          "fov": 30.0,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        },
+        "celestial_1_block": {
+          "pitch": -41.913055,
+          "yaw": -90.0,
+          "fov": 30.0,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        },
+        "celestial_2_native": {
+          "pitch": -41.913055,
+          "yaw": 90.0,
+          "fov": 70.0,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        },
+        "celestial_2_block": {
+          "pitch": -41.913055,
+          "yaw": 90.0,
+          "fov": 70.0,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        },
+        "celestial_3_native": {
+          "pitch": -41.913055,
+          "yaw": 90.0,
+          "fov": 30.0,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        },
+        "celestial_3_block": {
+          "pitch": -41.913055,
+          "yaw": 90.0,
+          "fov": 30.0,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        },
+        "celestial_4_native": {
+          "pitch": -20.038666,
+          "yaw": -90.0,
+          "fov": 70.0,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        },
+        "celestial_4_block": {
+          "pitch": -20.038666,
+          "yaw": -90.0,
+          "fov": 70.0,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        },
+        "celestial_5_native": {
+          "pitch": -20.038666,
+          "yaw": -90.0,
+          "fov": 30.0,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        },
+        "celestial_5_block": {
+          "pitch": -20.038666,
+          "yaw": -90.0,
+          "fov": 30.0,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        },
+        "celestial_6_native": {
+          "pitch": -20.038635,
+          "yaw": 90.0,
+          "fov": 70.0,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        },
+        "celestial_6_block": {
+          "pitch": -20.038635,
+          "yaw": 90.0,
+          "fov": 70.0,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        },
+        "celestial_7_native": {
+          "pitch": -20.038635,
+          "yaw": 90.0,
+          "fov": 30.0,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        },
+        "celestial_7_block": {
+          "pitch": -20.038635,
+          "yaw": 90.0,
+          "fov": 30.0,
+          "z": 8.5,
+          "y": 281.6199998855591,
+          "x": 8.5
+        }
+      }
+    },
+    "passed": true,
+    "shield_angle_test": false,
+    "packet_did_not_mutate_clock": true,
+    "native_clock_pair_packet_verified": true,
+    "paired_fields": "sky/fog/sunrise RGB, sun/moon/star angles, star brightness, fog distance, moon phase",
+    "map_angle_test": false
+  },
+  "client": {
+    "passed": true,
+    "celestial_alignment": true,
+    "native_and_opposite_pairs": 8,
+    "captures": [
+      "celestial_0_native-before.png",
+      "celestial_0_native-after.png",
+      "celestial_0_block-before.png",
+      "celestial_0_block-after.png",
+      "celestial_1_native-before.png",
+      "celestial_1_native-after.png",
+      "celestial_1_block-before.png",
+      "celestial_1_block-after.png",
+      "celestial_2_native-before.png",
+      "celestial_2_native-after.png",
+      "celestial_2_block-before.png",
+      "celestial_2_block-after.png",
+      "celestial_3_native-before.png",
+      "celestial_3_native-after.png",
+      "celestial_3_block-before.png",
+      "celestial_3_block-after.png",
+      "celestial_4_native-before.png",
+      "celestial_4_native-after.png",
+      "celestial_4_block-before.png",
+      "celestial_4_block-after.png",
+      "celestial_5_native-before.png",
+      "celestial_5_native-after.png",
+      "celestial_5_block-before.png",
+      "celestial_5_block-after.png",
+      "celestial_6_native-before.png",
+      "celestial_6_native-after.png",
+      "celestial_6_block-before.png",
+      "celestial_6_block-after.png",
+      "celestial_7_native-before.png",
+      "celestial_7_native-after.png",
+      "celestial_7_block-before.png",
+      "celestial_7_block-after.png"
+    ],
+    "camera_metadata": {
+      "celestial_0_native": {
+        "pitch": -41.913055,
+        "yaw": -90.0,
+        "fov": 70.000015,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      },
+      "celestial_0_block": {
+        "pitch": -41.913055,
+        "yaw": -90.0,
+        "fov": 70.0,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      },
+      "celestial_1_native": {
+        "pitch": -41.913055,
+        "yaw": -90.0,
+        "fov": 30.0,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      },
+      "celestial_1_block": {
+        "pitch": -41.913055,
+        "yaw": -90.0,
+        "fov": 30.0,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      },
+      "celestial_2_native": {
+        "pitch": -41.913055,
+        "yaw": 90.0,
+        "fov": 70.0,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      },
+      "celestial_2_block": {
+        "pitch": -41.913055,
+        "yaw": 90.0,
+        "fov": 70.0,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      },
+      "celestial_3_native": {
+        "pitch": -41.913055,
+        "yaw": 90.0,
+        "fov": 30.0,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      },
+      "celestial_3_block": {
+        "pitch": -41.913055,
+        "yaw": 90.0,
+        "fov": 30.0,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      },
+      "celestial_4_native": {
+        "pitch": -20.038666,
+        "yaw": -90.0,
+        "fov": 70.0,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      },
+      "celestial_4_block": {
+        "pitch": -20.038666,
+        "yaw": -90.0,
+        "fov": 70.0,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      },
+      "celestial_5_native": {
+        "pitch": -20.038666,
+        "yaw": -90.0,
+        "fov": 30.0,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      },
+      "celestial_5_block": {
+        "pitch": -20.038666,
+        "yaw": -90.0,
+        "fov": 30.0,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      },
+      "celestial_6_native": {
+        "pitch": -20.038635,
+        "yaw": 90.0,
+        "fov": 70.0,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      },
+      "celestial_6_block": {
+        "pitch": -20.038635,
+        "yaw": 90.0,
+        "fov": 70.0,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      },
+      "celestial_7_native": {
+        "pitch": -20.038635,
+        "yaw": 90.0,
+        "fov": 30.0,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      },
+      "celestial_7_block": {
+        "pitch": -20.038635,
+        "yaw": 90.0,
+        "fov": 30.0,
+        "z": 8.5,
+        "y": 281.6199998855591,
+        "x": 8.5
+      }
+    }
+  },
+  "measurement": "largest neutral bright celestial texture component bbox center; native/current vs opposite block, same camera; tolerance3px normal+zoom"
+}

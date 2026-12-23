@@ -113,7 +113,7 @@ public final class MechanismMiner {
 
     static boolean harvestOne(ServerLevel level, BlockPos pos, BlockState state, BlockEntity blockEntity,
                                       State machine, Vec3 output, List<Port> containers, ItemStack tool) {
-        return harvestOne(level,pos,state,blockEntity,machine,output,containers,tool,false);
+        return harvestOne(level,pos,state,blockEntity,machine,output,containers,tool,true);
     }
 
     static boolean harvestOne(ServerLevel level, BlockPos pos, BlockState state, BlockEntity blockEntity,
@@ -149,7 +149,7 @@ public final class MechanismMiner {
     }
 
     static boolean insertIntoNearest(ServerLevel level, List<Port> ports, ItemStack stack, BlockPos breaking) {
-        return insertIntoNearest(level,ports,stack,breaking,false);
+        return insertIntoNearest(level,ports,stack,breaking,true);
     }
 
     static boolean insertIntoNearest(ServerLevel level, List<Port> ports, ItemStack stack, BlockPos breaking, boolean copperChestsOnly) {

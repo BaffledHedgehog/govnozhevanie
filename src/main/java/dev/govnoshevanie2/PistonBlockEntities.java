@@ -33,6 +33,7 @@ public final class PistonBlockEntities {
 
     public static boolean single(BlockState state) {
         return state.hasBlockEntity() && !(state.getBlock() instanceof ChestBlock)
+                && !(state.getBlock() instanceof ShulkerBoxBlock)
                 && !(state.getBlock() instanceof BedBlock) && !state.is(Blocks.MOVING_PISTON)
                 && !state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF);
     }

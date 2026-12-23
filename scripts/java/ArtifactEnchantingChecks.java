@@ -83,6 +83,7 @@ public final class ArtifactEnchantingChecks {
                             && ItemStack.isSameItemSameComponents(armorBefore, helmet)
                             && ItemStack.isSameItemSameComponents(fortuneBefore, fortuneTool),
                     "virtual enchantment reads leave native item components unchanged");
+            multishot(player, require);
         } finally {
             player.setItemSlot(EquipmentSlot.MAINHAND, oldMain);
             player.setItemSlot(EquipmentSlot.HEAD, oldHead);
@@ -90,6 +91,60 @@ public final class ArtifactEnchantingChecks {
             ArtifactPassives.refresh(player, List.of(), false);
             ArtifactEnchanting.refresh(player);
         }
+    }
+
+    private static void multishot(ServerPlayer player, BiConsumer<Boolean,String> require) {
+        var registry = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var multishot = registry.getOrThrow(Enchantments.MULTISHOT);
+        ArtifactPassives.refresh(player, List.of(), false);
+        for (int level : new int[]{1, 2, 10, 1000}) {
+            ItemStack crossbow = enchanted(player, Items.CROSSBOW, Enchantments.MULTISHOT, level);
+            ItemStack before = crossbow.copy();
+            player.setItemSlot(EquipmentSlot.MAINHAND, crossbow);
+            ArtifactEnchanting.refresh(player);
+            float spread = EnchantmentHelper.processProjectileSpread(player.level(), crossbow, player, 0);
+            int count = EnchantmentHelper.processProjectileCount(player.level(), crossbow, player, 1);
+            require.accept(Math.abs(spread - 10) < 1e-6 && count == 2 * level + 1,
+                    "native Multishot " + level + " keeps the level-one 20-degree cone while increasing count to " + count);
+            require.accept(ItemStack.isSameItemSameComponents(before, crossbow),
+                    "native Multishot spread reads do not rewrite stored levels");
+        }
+
+        // A separate enchantment's spread remains fully effective; do not globally clamp the final cone.
+        var original = multishot.value();
+        var reduction = new net.minecraft.world.item.enchantment.Enchantment(
+                original.description(), original.definition(), original.exclusiveSet(),
+                net.minecraft.core.component.DataComponentMap.builder().set(
+                        net.minecraft.world.item.enchantment.EnchantmentEffectComponents.PROJECTILE_SPREAD,
+                        List.of(new net.minecraft.world.item.enchantment.ConditionalEffect<net.minecraft.world.item.enchantment.effects.EnchantmentValueEffect>(
+                                new net.minecraft.world.item.enchantment.effects.AddValue(
+                                        net.minecraft.world.item.enchantment.LevelBasedValue.perLevel(-3, -1)),
+                                java.util.Optional.empty()))).build());
+        ItemStack combined = enchanted(player, Items.CROSSBOW, Enchantments.MULTISHOT, 1000);
+        EnchantmentHelper.updateEnchantments(combined, mutable -> mutable.set(net.minecraft.core.Holder.direct(reduction), 4));
+        player.setItemSlot(EquipmentSlot.MAINHAND, combined);
+        ArtifactEnchanting.refresh(player);
+        require.accept(Math.abs(EnchantmentHelper.processProjectileSpread(player.level(), combined, player, 2) - 6) < 1e-6,
+                "other native projectile_spread effects and caller base compose with fixed Multishot contribution");
+
+        ItemStack fractional = enchanted(player, Items.CROSSBOW, Enchantments.MULTISHOT, 1);
+        player.setItemSlot(EquipmentSlot.MAINHAND, fractional);
+        ArtifactPassives.refresh(player, List.of(artifact("enchantment_strength", .5)), true);
+        ArtifactEnchanting.refresh(player);
+        player.getRandom().setSeed(819452L);
+        int extraPairs = 0;
+        for (int i = 0; i < 512; i++) {
+            int count = EnchantmentHelper.processProjectileCount(player.level(), fractional, player, 1);
+            if (count == 5) extraPairs++;
+            require.accept((count == 3 || count == 5)
+                            && Math.abs(EnchantmentHelper.processProjectileSpread(player.level(), fractional, player, 0) - 10) < 1e-6,
+                    "fractional enchantment strength adds arrows without widening the native cone");
+        }
+        require.accept(extraPairs > 190 && extraPairs < 322,
+                "fractional enchantment strength retains its half-level native Multishot count distribution (count=" + extraPairs + ")");
+        ArtifactPassives.refresh(player, List.of(), false);
+        require.accept(EnchantmentHelper.processProjectileSpread(player.level(), new ItemStack(Items.CROSSBOW), player, 2) == 2,
+                "unenchanted crossbow keeps the supplied spread unchanged");
     }
 
     private static ItemStack enchanted(ServerPlayer player, net.minecraft.world.item.Item item,

@@ -13,6 +13,17 @@ public final class ArtifactCombat {
     private static final ThreadLocal<Attack> ACTIVE = new ThreadLocal<>();
     private ArtifactCombat() {}
 
+    /** Chance-critical damage: percent bonuses add to the normal 100%; flat HP follows. */
+    public static double criticalDamage(double incoming,net.minecraft.world.entity.ai.attributes.AttributeInstance bonus){
+        if(bonus==null)return incoming;
+        double flat=bonus.getBaseValue(),percent=0;
+        for(var modifier:bonus.getModifiers()){
+            if(modifier.operation()==net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE)flat+=modifier.amount();
+            else percent+=modifier.amount();
+        }
+        return ArtifactPassives.finite(incoming*(1+percent)+flat);
+    }
+
     public static double evasionChance(double rating) {
         if (!(rating > 0)) return 0;
         double root = Math.sqrt(Double.isFinite(rating) ? rating : Double.MAX_VALUE);

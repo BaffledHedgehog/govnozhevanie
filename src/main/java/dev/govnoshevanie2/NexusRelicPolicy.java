@@ -20,6 +20,28 @@ public final class NexusRelicPolicy {
                 ||stack.is(ItemTags.SWORDS)||stack.is(ItemTags.SPEARS)||stack.is(ItemTags.AXES);
     }
     public static boolean smelting(Kind kind){return kind==Kind.SMELT_OUTPUT||kind==Kind.SMELT_EXPERIENCE||kind==Kind.SMELT_SPEED;}
+    /** Repair a saved impossible item trigger without rerolling its effects or numeric properties. */
+    static NexusAbility ownerProtection(ItemStack stack,NexusAbility ability){
+        if(ability!=null&&!stack.isEmpty()&&NexusAbilityTriggers.projectileEvent(ability.trigger())
+                &&!NexusAbilityTriggers.compatible(ability.trigger(),stack)){
+            String trigger;
+            if(armor(stack))trigger="hurt";
+            else if(stack.has(DataComponents.TOOL)){
+                boolean combat=ability.effects().stream().anyMatch(effect->{
+                    var action=effect.action();
+                    if(action.kind()==Kind.ACTIVE_ACTION){var definition=NexusActiveActionCatalog.find(action.registryId());return definition!=null&&!definition.beneficial();}
+                    return effect.target().mode()==Target.DIRECT&&!action.kind().block()
+                            ||Set.of(Kind.DAMAGE,Kind.MAGIC_DAMAGE,Kind.FIRE,Kind.FREEZE,Kind.BLIND,Kind.WEAKEN,Kind.ANGER,Kind.SET_HEALTH).contains(action.kind());
+                });
+                trigger=combat?"hit_entity":"block_break";
+            }else if(stack.has(DataComponents.CONSUMABLE))trigger="consume";
+            else if(stack.getItem() instanceof BlockItem)trigger="block_place";
+            else trigger="use_air";
+            if(!NexusAbilityTriggers.compatible(trigger,stack))trigger="use_air";
+            ability=new NexusAbility(trigger,ability.conditions(),ability.effects(),ability.cooldownTicks());
+        }
+        return ownerProtection(ability);
+    }
     /** A defensive item proc on taking damage protects its bearer, not a random animal. */
     static NexusAbility ownerProtection(NexusAbility ability){
         if(ability!=null){

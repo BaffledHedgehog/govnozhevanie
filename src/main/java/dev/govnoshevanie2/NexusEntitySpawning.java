@@ -54,7 +54,7 @@ public final class NexusEntitySpawning {
         entity.snapTo(at.x,at.y,at.z,level.getRandom().nextFloat()*360,0);
         if(entity instanceof Mob mob)mob.finalizeSpawn(level,level.getCurrentDifficultyAt(BlockPos.containing(at)),EntitySpawnReason.SPAWNER,null);
         if(custom!=null)NexusSpecialMobs.afterSummon(level,id,entity);
-        if(entity instanceof Mob mob&&!flies(mob,id))lowerToGround(level,mob);
+        if(entity.isRemoved()||!NexusMobLanding.settle(level,entity)){discardGraph(entity);return null;}
         // Mark before recursive rider factories, preserving requested custom IDs for their accounting.
         NexusEcology.mark(level,entity,id);
         int slot=id.equals(NexusSpecialMobs.slotId(1))?1:id.equals(NexusSpecialMobs.slotId(2))?2:0;
@@ -89,6 +89,10 @@ public final class NexusEntitySpawning {
     }
     /** One shared final gate for ecology, native spawners and ability-created passenger trees. */
     public static boolean prepareManaged(ServerLevel level,Entity root,Identifier id) {
+        // Generated attributes may have changed the root's size since finalizeSpawn.
+        // Its mounted riders are subsequently positioned by their native vehicles.
+        if(!NexusMobLanding.settle(level,root)){discardGraph(root);return false;}
+        positionPassengers(root);
         if(!clear(level,root)||!NexusEcology.canSpawnGraph(level,root,id)){discardGraph(root);return false;}
         if(!NexusCreakings.bindGraph(level,root)){discardGraph(root);return false;}
         NexusEcology.markGraph(level,root,id);return true;
@@ -110,25 +114,6 @@ public final class NexusEntitySpawning {
         }
         if(level.tryAddFreshEntityWithPassengers(root)){NexusCreakings.commit(root);return true;}
         discardGraph(root);return false;
-    }
-    private static boolean flies(Mob mob,Identifier id) {
-        String nativeId=BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath();
-        return mob.getMoveControl() instanceof net.minecraft.world.entity.ai.control.FlyingMoveControl||
-                Set.of("ghast","phantom","blaze","wither","ender_dragon","allay","bee","vex","happy_ghast","bat","parrot").contains(nativeId)||
-                id.getPath().equals("phantom_dragon");
-    }
-    private static void lowerToGround(ServerLevel level,Mob mob) {
-        int x=net.minecraft.util.Mth.floor(mob.getX()),z=net.minecraft.util.Mth.floor(mob.getZ());
-        var chunk=level.getChunkSource().getChunkNow(x>>4,z>>4);if(chunk==null)return;
-        var view=new LoadedCollisionView(level);
-        for(int y=Math.min(net.minecraft.util.Mth.floor(mob.getY()),level.getMaxY()-1);y>=level.getMinY();y--) {
-            var pos=new BlockPos(x,y,z);var shape=chunk.getBlockState(pos).getCollisionShape(view,pos);
-            if(shape.isEmpty())continue;
-            double floor=y+shape.max(net.minecraft.core.Direction.Axis.Y);
-            if(floor>mob.getY())continue;
-            var box=mob.getBoundingBox().move(0,floor-mob.getY(),0);
-            if(LoadedCollisionView.isClear(level,mob,box)){mob.setPos(mob.getX(),floor,mob.getZ());return;}
-        }
     }
     public static boolean clear(ServerLevel level,Entity entity){
         var graph=graph(entity);if(graph.isEmpty())return false;

@@ -33,7 +33,7 @@ final class NexusEnchantmentGenerator {
     }
     static void generate(NexusCompiler c,NexusProfile p,List<String> ids,String suffix) {
         var r=new SplittableRandom(p.seed()^0x454e4348414e54L);
-        var names=new java.util.HashSet<Integer>();
+        var names=new java.util.HashSet<Long>();
         int count=heavy(r,5,5,35);
         for(int i=0;i<count;i++) {
             var equipment=EQUIPMENT[r.nextInt(EQUIPMENT.length)];
@@ -43,24 +43,22 @@ final class NexusEnchantmentGenerator {
             double utility=r.nextDouble(.5,1.5);
             double quality=NexusArtifactQuality.qualityFromUtility(utility);
             var effects=object();
+            String primary=r.nextBoolean()?"universal":equipment.primary();
             // Structural work is bounded independently of numeric quality.
             var available=new ArrayList<>(NexusEnchantmentRules.secondary(equipment.category(),equipment.source()));
-            available.remove(equipment.primary());
+            available.remove(primary);
             int atoms=Math.min(r.nextInt(1,5),available.size()+1);
             double remaining=utility;
             for(int n=0;n<atoms;n++) {
                 double share=n==atoms-1?remaining:remaining*r.nextDouble(.35,.8);remaining-=share;
-                String component=n==0?equipment.primary():available.remove(r.nextInt(available.size()));
+                String component=n==0?primary:available.remove(r.nextInt(available.size()));
                 beneficial(c,effects,equipment,component,share,r,id,n,n==0);
             }
             String items=equipment.items();
             Object supported=items.isEmpty()?array("minecraft:stick","minecraft:blaze_rod","minecraft:carrot_on_a_stick","minecraft:warped_fungus_on_a_stick","minecraft:brush"):items;
             int base=r.nextInt(1,26),step=r.nextInt(1,17),levels=NexusEnchantmentRules.maximumLevel(r::nextDouble);
-            int name=r.nextInt(256);
-            while(!names.add(name))name=(name+1)%256;
-            var j=object("description",object("translate","enchantment.govnoshevanie2.nexus_generated.name","with",array(
-                    object("translate","enchantment.govnoshevanie2.nexus_generated.prefix."+(name/16)),
-                    object("translate","enchantment.govnoshevanie2.nexus_generated.suffix."+(name%16)))),
+            long name=NexusEnchantmentNames.draw(r,names);
+            var j=object("description",NexusEnchantmentNames.json(name),
                     "supported_items",supported,"slots",array(equipment.slot()),"weight",r.nextInt(1,11),"max_level",levels,
                     "min_cost",object("base",base,"per_level_above_first",step),
                     "max_cost",object("base",base+r.nextInt(10,41),"per_level_above_first",step),
@@ -73,7 +71,7 @@ final class NexusEnchantmentGenerator {
             var saved=c.definitionView().get(c.definitionView().size()-1).getAsJsonObject();
             double actual=NexusArtifacts.forEnchantment(c.definitionView(),id.toString(),1).usefulness();
             saved.addProperty("artifact_quality",NexusArtifactQuality.qualityFromUtility(actual));saved.addProperty("artifact_utility",actual);
-            saved.addProperty("artifact_category",equipment.category());saved.addProperty("artifact_profile",equipment.source());saved.addProperty("artifact_generator",3);
+            saved.addProperty("artifact_category",equipment.category());saved.addProperty("artifact_profile",equipment.source());saved.addProperty("artifact_generator",4);saved.addProperty("artifact_balance",1);
             ids.add(id.toString());
         }
     }
@@ -98,15 +96,33 @@ final class NexusEnchantmentGenerator {
 
     private static void beneficial(NexusCompiler c,JsonObject effects,Equipment equipment,String component,double budget,SplittableRandom r,Identifier id,int atom,boolean primary) {
         switch(component) {
+            case "universal" -> {
+                var candidates=new ArrayList<>(NexusEnchantmentRules.universalAttributes());
+                if(effects.has("minecraft:attributes"))for(var entry:effects.getAsJsonArray("minecraft:attributes"))candidates.remove(entry.getAsJsonObject().get("attribute").getAsString().replace("minecraft:",""));
+                String attribute=candidates.get(r.nextInt(candidates.size()));
+                double unit=switch(attribute){
+                    case "max_health","mining_efficiency","safe_fall_distance","oxygen_bonus"->1;
+                    case "armor","armor_toughness","attack_damage"->.4;
+                    case "attack_speed","step_height","block_interaction_range","entity_interaction_range","luck"->.1;
+                    case "movement_speed"->.004;
+                    case "jump_strength","knockback_resistance","explosion_knockback_resistance","movement_efficiency","water_movement_efficiency","submerged_mining_speed","sneaking_speed","attack_knockback"->.02;
+                    default->.05;
+                };
+                boolean reduction=attribute.equals("fall_damage_multiplier")||attribute.equals("burning_time");
+                append(effects,"attributes",object("id",id+"/"+atom,"attribute","minecraft:"+attribute,"amount",linear((reduction?-1:1)*unit*(.5+budget),(reduction?-1:1)*unit*(.5+budget)*r.nextDouble(.5,1)),"operation","add_value"));
+            }
             case "movement","mining","location_changed" -> {
                 String attribute=component.equals("mining")?"block_break_speed":"movement_speed";
+                if(!component.equals("location_changed")&&effects.has("minecraft:attributes")&&java.util.stream.StreamSupport.stream(effects.getAsJsonArray("minecraft:attributes").spliterator(),false).anyMatch(entry->entry.getAsJsonObject().get("attribute").getAsString().equals("minecraft:"+attribute))){
+                    beneficial(c,effects,equipment,"universal",budget,r,id,atom,primary);break;
+                }
                 var modifier=object("id",id+"/"+atom,"attribute","minecraft:"+attribute,
                         "amount",growing(r,component.equals("mining")?.4+budget*.3:.02+budget*.02),"operation","add_multiplied_base");
                 if(component.equals("location_changed")) {
                     modifier.addProperty("type","minecraft:attribute");append(effects,component,object("effect",modifier));
                 } else append(effects,"attributes",modifier);
             }
-            case "damage_immunity" -> append(effects,component,object("effect",object(),"requirements",object("type","minecraft:random_chance","chance",object("type","minecraft:enchantment_level","amount",object("type","minecraft:fraction","numerator",linear(budget,budget),"denominator",linear(5+budget,budget))))));
+            case "damage_immunity" -> append(effects,component,object("effect",object(),"requirements",object("type","minecraft:random_chance","chance",object("type","minecraft:enchantment_level","amount",object("type","minecraft:fraction","numerator",linear(budget,budget),"denominator",linear(200+budget,budget))))));
             case "post_attack","post_piercing_attack","projectile_spawned","tick","hit_block" -> entityEffect(c,effects,equipment,component,budget,r,id,atom);
             case "item_damage","ammo_use" -> append(effects,component,object("effect",object("type","minecraft:remove_binomial","chance",object("type","minecraft:fraction","numerator",linear(budget,budget),"denominator",linear(1+budget,budget)))));
             case "repair_with_xp" -> append(effects,component,object("effect",object("type","minecraft:multiply","factor",linear(2,1))));
@@ -124,10 +140,11 @@ final class NexusEnchantmentGenerator {
                 };
                 boolean integer=List.of("projectile_piercing","projectile_count","trident_return_acceleration","fishing_luck_bonus","block_experience","mob_experience").contains(component);
                 var value=integer?linear(1,1):growing(r,component.equals("damage_protection")?1+budget*.5:component.equals("damage")||component.equals("smash_damage_per_fallen_block")?.5+budget:budget*scale);
+                if(component.equals("damage_protection"))value=linear(.35+.35*budget,.35+.35*budget);
                 if(component.equals("knockback"))value=growing(r,.25+budget*.2);
                 if(component.equals("fishing_time_reduction"))value=growing(r,2+budget*2);
                 if(component.equals("equipment_drops"))value=object("type","minecraft:fraction","numerator",linear(.8,.8),"denominator",linear(21,1));
-                var entry=object("effect",integer&&r.nextBoolean()?object("type","minecraft:set","value",component.equals("projectile_count")?linear(2,1):value):positive(r,value));
+                var entry=object("effect",component.equals("damage_protection")?object("type","minecraft:add","value",value):integer&&r.nextBoolean()?object("type","minecraft:set","value",component.equals("projectile_count")?linear(2,1):value):positive(r,value));
                 if(component.equals("equipment_drops")){entry.addProperty("enchanted","attacker");}
                 append(effects,component,entry);
             }

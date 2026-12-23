@@ -39,12 +39,12 @@ public final class NexusEnchantmentMetricChecks {
         double rapid=score(tick(20)),slow=score(tick(200));require(rapid>slow,"periodic tick cadence ignored");
         var nativeDamage=List.of(new NexusEnchantmentUtility.Leveled(damage,1));
         equal(NexusEnchantmentUtility.offense(nativeDamage,2,true,true),2,"native arrow coefficient2 practical baseline");
-        equal(NexusEnchantmentUtility.offense(nativeDamage,8,false,false),.5,"native melee8 practical baseline");
+        equal(NexusEnchantmentUtility.offense(nativeDamage,8,false,false),4,"native melee practical floor uses four extra HP above baseline8");
         var charge=new NexusEnchantmentUtility.Leveled(definition("crossbow_charge_time",effect("multiply","factor",.5)),1);
         var volley=List.of(nativeDamage.getFirst(),new NexusEnchantmentUtility.Leveled(arrows,1),charge);
         equal(NexusEnchantmentUtility.offense(volley,2,true,true),11,"native offense damage/volley/charge product");
         equal(NexusEnchantmentUtility.offense(volley,2,true,false),5,"crossbow charge cannot improve bow offense");
-        equal(NexusEnchantmentUtility.offense(volley,8,false,false),.5,"projectile-only effects cannot improve melee offense");
+        equal(NexusEnchantmentUtility.offense(volley,8,false,false),4,"projectile-only effects cannot improve melee offense");
         equal(NexusEnchantmentUtility.offense(List.of(nativeDamage.getFirst(),new NexusEnchantmentUtility.Leveled(set,1)),2,true,true),3,"practical later SET replaces rather than adds damage");
         checks.add("native enchantment metrics: reference/cap/operation/order/cadence/synergy cases plus projectile/melee practical baselines, multiplicative offense, carrier mechanics and SET composition");
     }

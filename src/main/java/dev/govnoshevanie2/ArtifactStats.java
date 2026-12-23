@@ -32,7 +32,7 @@ public final class ArtifactStats {
         ratio("fire_protection", .008), ratio("explosion_protection", .008), ratio("magic_protection", .008),
         ratio("thrown_speed", .008), ratio("bow_power", .008), flat("bow_punch", .012),
         flat("flame_duration", .06), ratio("barehand_damage", .012), ratio("axe_damage", .008),
-        ratio("sword_damage", .008), ratio("critical_chance", .002), ratio("critical_bonus", .008),
+        ratio("sword_damage", .008), ratio("critical_chance", .002), flat("critical_bonus", .056),
         ratio("lifesteal", .001), flat("vein_blocks", .5), flat("fortune", .025), flat("looting", .025),
         ratio("unbreaking", .012), flat("mending", .025),
         ratio("experience_bonus", .008), flat("thorns", .025), flat("melee_fire", .15),

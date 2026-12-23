@@ -9,13 +9,14 @@ import static dev.govnoshevanie2.NexusAbility.*;
 
 /** Reference-scenario utility, not the sampled rarity budget. See docs/nexus-utility-metrics.md. */
 final class NexusAbilityMetrics {
+    private static final float[] ARMOR_REFERENCE_HITS={8,40,1000,1_000_000};
     private NexusAbilityMetrics() {}
     private record Scope(TargetSpec target, PositionSpec position) {}
     private record State(Scope scope, String channel) {}
     private record AttributeGroup(Scope scope,Identifier attribute) {}
     private record TimedAttribute(ActionSpec action,double uptime) {}
 
-    private static double attributeBase(Identifier id){
+    static double attributeBase(Identifier id){
         return switch(id.getPath()){
             case "max_health"->20;case "attack_damage"->8;case "attack_speed"->4;
             case "movement_speed"->.1;case "flying_speed"->.4;case "jump_strength"->.42;
@@ -26,6 +27,83 @@ final class NexusAbilityMetrics {
             case "oxygen_bonus","mining_efficiency","luck","knockback_resistance","max_absorption","water_movement_efficiency","movement_efficiency","sweeping_damage_ratio","explosion_knockback_resistance"->0;
             default->1;
         };
+    }
+    static double practicalAttributeBase(Identifier id){return switch(id.getPath()){
+        case "attack_knockback"->0;case "step_height"->.6;case "safe_fall_distance"->3;default->attributeBase(id);
+    };}
+
+    /** Practical native strength; kept separate from historical generation-budget units. */
+    static double practicalAttribute(Identifier id,double base,double after){
+        String key=id.getPath();double delta=after-base;
+        double result=switch(key){
+            case "attack_damage"->delta;
+            case "armor"->armorQuality(after,4)-armorQuality(base,4);
+            case "armor_toughness"->armorQuality(15,after)-armorQuality(15,base);
+            case "max_health","max_absorption"->delta/4;
+            case "attack_speed"->delta/.4;case "attack_knockback"->delta/.5;
+            case "movement_speed","flying_speed"->delta/.02;
+            case "jump_strength","artifact_bow_power"->delta/.1;
+            case "knockback_resistance","explosion_knockback_resistance"->(Math.clamp(after,0,1)-Math.clamp(base,0,1))*2;
+            case "water_movement_efficiency","movement_efficiency","sweeping_damage_ratio","submerged_mining_speed","sneaking_speed"->(Math.clamp(after,0,1)-Math.clamp(base,0,1))/.2;
+            case "fall_damage_multiplier","burning_time"->(Math.max(0,base)-Math.max(0,after))*2;
+            case "gravity","scale","camera_distance","waypoint_transmit_range","waypoint_receive_range"->0;
+            default->delta;
+        };
+        return finite(result);
+    }
+    /** Native modifier payloads use fixed IDs: repeated pulses refresh, never stack. */
+    static double activeAttributeQuality(NexusActiveActionCatalog.Definition definition,Parameters parameters){
+        var amounts=new HashMap<Identifier,double[]>();double power=Math.min(Float.MAX_VALUE,parameters.power());
+        int amplifier=(int)Math.min(Integer.MAX_VALUE,Math.floor(Math.log1p(parameters.power())/Math.log(2)));
+        var effects=switch(definition.payload()){
+            case THUNDER,WITHER,DISARM->List.of(net.minecraft.world.effect.MobEffects.WEAKNESS);
+            case FROST,GRAVITY,UPLIFT,RUPTURE->List.of(net.minecraft.world.effect.MobEffects.SLOWNESS);
+            case STASIS->List.of(net.minecraft.world.effect.MobEffects.SLOWNESS,net.minecraft.world.effect.MobEffects.WEAKNESS);
+            case HASTE->List.of(net.minecraft.world.effect.MobEffects.HASTE,net.minecraft.world.effect.MobEffects.SPEED);
+            case VEIL->List.of(net.minecraft.world.effect.MobEffects.SPEED);
+            default->List.<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>>of();
+        };
+        for(var effect:effects)effect.value().createModifiers(definition.payload()==NexusActiveActionCatalog.Payload.RUPTURE?0:amplifier,
+                (attribute,modifier)->combineAttribute(amounts,attribute.unwrapKey().orElseThrow().identifier(),modifier.amount(),modifier.operation()));
+        switch(definition.payload()){
+            case FURY->{combineAttribute(amounts,Identifier.withDefaultNamespace("attack_damage"),power,AttributeModifier.Operation.ADD_VALUE);
+                combineAttribute(amounts,Identifier.withDefaultNamespace("attack_speed"),power*.05,AttributeModifier.Operation.ADD_VALUE);}
+            case FORTIFY->{combineAttribute(amounts,Identifier.withDefaultNamespace("armor"),power,AttributeModifier.Operation.ADD_VALUE);
+                combineAttribute(amounts,Identifier.withDefaultNamespace("knockback_resistance"),power/(10+power),AttributeModifier.Operation.ADD_VALUE);}
+            case DISARM->combineAttribute(amounts,Identifier.withDefaultNamespace("attack_damage"),-power/(10+power),AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            case ARMOR_REND->combineAttribute(amounts,Identifier.withDefaultNamespace("armor"),-power,AttributeModifier.Operation.ADD_VALUE);
+            // VITALITY's existing protected-HP floor is stronger than max_health/4.
+            default->{}
+        }
+        double result=0;
+        for(var entry:amounts.entrySet()){
+            double base=practicalAttributeBase(entry.getKey());var parts=entry.getValue();
+            double after=Math.max(0,finite((base+parts[0])*(1+parts[1])*parts[2]));
+            result=finite(result+practicalAttribute(entry.getKey(),base,after));
+        }
+        return Math.max(0,definition.beneficial()?result:-result);
+    }
+    private static void combineAttribute(Map<Identifier,double[]> amounts,Identifier id,double amount,AttributeModifier.Operation operation){
+        var parts=amounts.computeIfAbsent(id,ignored->new double[]{0,0,1});
+        switch(operation){case ADD_VALUE->parts[0]+=amount;case ADD_MULTIPLIED_BASE->parts[1]+=amount;case ADD_MULTIPLIED_TOTAL->parts[2]*=1+amount;}
+    }
+    /** Mirrors native CombatRules, including clamp(min>max) after procedural range lifting. */
+    private static double armorQuality(double armor,double toughness){
+        // LivingEntity#getArmorValue is an int. Keep fractional appraisal smooth,
+        // but respect its representable ceiling rather than probing impossible armor.
+        float a=(float)Math.min(Integer.MAX_VALUE,Math.max(0,armor));
+        float t=(float)Math.min(Float.MAX_VALUE,Math.max(0,toughness));double result=0;
+        for(int i=0;i<=ARMOR_REFERENCE_HITS.length;i++){
+            // A fixed largest hit misses the clamp's lower-bound branch once armor
+            // grows past that reference. Include one native-representable scaled hit.
+            float hit=i<ARMOR_REFERENCE_HITS.length?ARMOR_REFERENCE_HITS[i]
+                    :(float)Math.min(Float.MAX_VALUE,(double)a*(2+t/4.0)*1.6);
+            float reduction=net.minecraft.util.Mth.clamp(a-hit/(2+t/4),a*.2f,20)/25;
+            double residual=1-reduction;
+            double value=residual<=0?10000:Math.min(10000,Math.max(0,20/residual-20));
+            result=Math.max(result,value);
+        }
+        return result;
     }
     static double attribute(Identifier id,double amount,AttributeModifier.Operation operation) {
         String key=id.getPath();double base=attributeBase(id);
@@ -58,15 +136,16 @@ final class NexusAbilityMetrics {
             case "regeneration"->20.0/Math.max(1,50/Math.pow(2,Math.min(31,amp)))*periodicPower/4;
             case "poison"->-20.0/Math.max(1,25/Math.pow(2,Math.min(31,amp)))*periodicPower/4;
             case "wither"->-20.0/Math.max(1,40/Math.pow(2,Math.min(31,amp)))*periodicPower/4;
-            case "instant_health"->Math.min(20,4*Math.pow(2,Math.min(31,level-1)))/4;
+            case "instant_health"->Math.min(Float.MAX_VALUE,Math.scalb(4.0,amp))/4;
             case "instant_damage"->-Math.min(Float.MAX_VALUE,Math.scalb(6.0,amp))/4;
-            case "resistance"->Math.min(5,level)*.8;
+            case "resistance"->NexusRelicAppraisal.resistanceQuality(amp,1);
             case "fire_resistance"->1.5;case "water_breathing","slow_falling","night_vision","invisibility","conduit_power","dolphins_grace"->.75;
             case "saturation"->Math.min(20,level)/4;
             case "slowness"->-Math.min(1,.15*level)*4;
             case "mining_fatigue"->-(1-Math.pow(.3,level))*3;
             case "weakness"->-level;case "hunger"->-.5*level;
-            case "blindness","darkness","nausea","levitation","unluck"->-1;
+            case "levitation"->-level;
+            case "blindness","darkness","nausea","unluck"->-1;
             // Cosmetic/encounter-creating statuses are not a free power bonus.
             case "glowing","bad_omen","raid_omen","trial_omen","hero_of_the_village","infested","oozing","weaving","wind_charged"->0;
             default->0;
@@ -88,10 +167,13 @@ final class NexusAbilityMetrics {
         double activations=200/(opportunity*(dead+1/chance));
         var states=new HashMap<State,Double>();
         var attributes=new HashMap<AttributeGroup,Map<ActionSpec,TimedAttribute>>();
-        double instant=0;
+        double instant=0,durabilityRoom=stack.isDamageableItem()?Math.max(0,stack.getMaxDamage()-1-stack.getDamageValue()):0;
         for(var effect:ability.effects()){
             if(!effect.compatible()||!possible(effect,ability.trigger(),stack))continue;
             var a=effect.action();var p=a.parameters();var scope=scope(effect);
+            // These operations always act on the carried item, irrespective of the selected entity.
+            if(a.kind()==Kind.REPAIR){instant=finite(instant+Math.min(stack.getMaxDamage(),p.power())/20*activations);continue;}
+            if(a.kind()==Kind.DAMAGE_ITEM){double spent=Math.min(durabilityRoom,p.power());durabilityRoom-=spent;instant=finite(instant-spent/20);continue;}
             if(a.kind()==Kind.ATTRIBUTE||a.kind()==Kind.ATTR_ADD||a.kind()==Kind.ATTR_MULTIPLY_TOTAL){
                 double duty=uptime(p.duration(),opportunity,dead,chance);
                 attributes.computeIfAbsent(new AttributeGroup(scope,a.registryId()),ignored->new HashMap<>()).putIfAbsent(a,new TimedAttribute(a,duty));
@@ -126,7 +208,7 @@ final class NexusAbilityMetrics {
             else states.merge(key,score,(old,next)->Math.abs(next)>Math.abs(old)?next:old);
         }
         for(double value:states.values())instant=finite(instant+value);
-        for(var group:attributes.entrySet())instant=finite(instant+attributeCombination(group.getKey(),group.getValue().values()));
+        for(var group:attributes.entrySet())instant=finite(instant+attributeCombination(group.getKey(),group.getValue().values(),false));
         return finite(instant);
     }
 
@@ -140,8 +222,26 @@ final class NexusAbilityMetrics {
         double expected=whole==0?0:-Math.expm1(whole*logMiss)/chance;
         return Math.clamp((dead+expected+fraction*missed)/(dead+1/chance),0,1);
     }
+    static double uptime(NexusAbility ability,int duration){
+        double chance=ability.conditions().chance()*availability(ability);if(chance<=0)return 0;
+        double opportunity=eventTicks(ability.trigger());
+        return uptime(duration,opportunity,Math.max(0,Math.ceil(ability.cooldownTicks()/opportunity)-1),chance);
+    }
 
-    private static double attributeCombination(AttributeGroup group,Collection<TimedAttribute> modifiers){
+    static double practicalTimedAttributes(NexusAbility ability,ItemStack stack){
+        var attributes=new HashMap<AttributeGroup,Map<ActionSpec,TimedAttribute>>();
+        for(var effect:ability.effects()){
+            var action=effect.action();
+            if(!(action.kind()==Kind.ATTRIBUTE||action.kind()==Kind.ATTR_ADD||action.kind()==Kind.ATTR_MULTIPLY_TOTAL)
+                    ||!effect.compatible()||!possible(effect,ability.trigger(),stack))continue;
+            attributes.computeIfAbsent(new AttributeGroup(scope(effect),action.registryId()),ignored->new HashMap<>())
+                    .putIfAbsent(action,new TimedAttribute(action,uptime(ability,action.parameters().duration())));
+        }
+        double result=0;
+        for(var group:attributes.entrySet())result=finite(result+attributeCombination(group.getKey(),group.getValue().values(),true));
+        return Math.max(0,result);
+    }
+    private static double attributeCombination(AttributeGroup group,Collection<TimedAttribute> modifiers,boolean practical){
         var ordered=new ArrayList<>(modifiers);ordered.sort(Comparator.comparingDouble(TimedAttribute::uptime));
         double add=0,multiplyBase=0,logTotal=0;
         for(var modifier:ordered){double amount=modifier.action().parameters().power();switch(modifier.action().kind()){
@@ -150,12 +250,12 @@ final class NexusAbilityMetrics {
             case ATTR_MULTIPLY_TOTAL->logTotal+=Math.log1p(amount);
             default->{}
         }}
-        double base=attributeBase(group.attribute()),previous=0,result=0;
+        double base=practical?practicalAttributeBase(group.attribute()):attributeBase(group.attribute()),previous=0,result=0;
         for(var modifier:ordered){
             double width=modifier.uptime()-previous;
             if(width>0){
                 double after=finite((base+add)*(1+multiplyBase)*Math.exp(Math.min(Math.log(Double.MAX_VALUE),logTotal)));
-                double value=attribute(group.attribute(),after-base,AttributeModifier.Operation.ADD_VALUE);
+                double value=practical?practicalAttribute(group.attribute(),base,after):attribute(group.attribute(),after-base,AttributeModifier.Operation.ADD_VALUE);
                 var target=group.scope().target();var synthetic=new Effect(new PositionSpec(Position.SELF_FEET,0,0,0,0),target,modifier.action());
                 result=finite(result+value*width*recipient(synthetic,true));previous=modifier.uptime();
             }
@@ -182,7 +282,8 @@ final class NexusAbilityMetrics {
             case SOUND,PARTICLES,LOOK->0;
             case HEAL->trigger.equals("tick_full_health")&&e.target().mode()==Target.SELF?0:Math.min(20,power)/4;
             case DAMAGE,MAGIC_DAMAGE->power/4;
-            case SET_HEALTH->(Math.min(20,power)-10)/4;
+            case SET_HEALTH->e.target().mode()==Target.SELF||e.target().mode()==Target.OWNER
+                    ?power==0?-10000:(Math.min(20,power)-10)/4:-executionPower(power);
             case ABSORPTION->power/4;
             case MOB_EFFECT->potionFor(e,a.registryId(),power);
             case SLOW_FALL->potion(Identifier.withDefaultNamespace("slow_falling"),power);
@@ -223,13 +324,31 @@ final class NexusAbilityMetrics {
         };
     }
 
-    private static double potionFor(Effect e,Identifier id,double amp){
+    static double potionFor(Effect e,Identifier id,double amp){
         double value=potion(id,amp);
+        boolean mixed=e.target().mode()==Target.DIRECT||e.target().filter()==Filter.LIVING||e.target().filter()==Filter.MOB||e.target().filter()==Filter.HOSTILE;
+        if(id.getPath().equals("instant_health")&&mixed&&e.target().mode()!=Target.SELF&&e.target().mode()!=Target.OWNER)
+            return -Math.min(Float.MAX_VALUE,Math.scalb(6.0,(int)Math.floor(Math.min(Integer.MAX_VALUE,Math.max(0,amp)))))/4;
         if(e.target().filter()==Filter.UNDEAD){
-            if(id.getPath().equals("instant_health")||id.getPath().equals("instant_damage"))return -value;
+            int level=(int)Math.floor(Math.min(Integer.MAX_VALUE,Math.max(0,amp)));
+            if(id.getPath().equals("instant_health"))return -Math.min(Float.MAX_VALUE,Math.scalb(6.0,level))/4;
+            if(id.getPath().equals("instant_damage"))return Math.min(Float.MAX_VALUE,Math.scalb(4.0,level))/4;
             if(id.getPath().equals("regeneration")||id.getPath().equals("poison"))return 0;
         }
         return value;
+    }
+    static double hostilePotionQuality(Effect e){
+        var a=e.action();if(a.kind()!=Kind.MOB_EFFECT)return 0;
+        if(e.target().mode()==Target.SELF||e.target().mode()==Target.OWNER)return 0;
+        if(!(e.target().mode()==Target.DIRECT||e.target().filter()==Filter.HOSTILE||e.target().filter()==Filter.UNDEAD||e.target().filter()==Filter.LIVING||e.target().filter()==Filter.MOB))return 0;
+        String effect=a.registryId().getPath();
+        double level=1+Math.floor(Math.min(Integer.MAX_VALUE,a.parameters().power()));
+        if(effect.equals("levitation"))return level;
+        boolean undead=e.target().filter()==Filter.UNDEAD;
+        boolean mixed=e.target().mode()==Target.DIRECT||e.target().filter()==Filter.LIVING||e.target().filter()==Filter.MOB||e.target().filter()==Filter.HOSTILE;
+        if(effect.equals("instant_damage")&&!undead||effect.equals("instant_health")&&(undead||mixed))
+            return Math.min(Float.MAX_VALUE,Math.scalb(6.0,(int)(level-1)))/5;
+        return 0;
     }
     private static double projectile(Identifier id,double speed){return switch(id.getPath()){
         case "arrow","spectral_arrow"->Math.ceil(Math.max(0,speed)*2)/4;
@@ -255,12 +374,27 @@ final class NexusAbilityMetrics {
         case DAMAGE,MAGIC_DAMAGE,FIRE,FREEZE,BLIND,WEAKEN,REMOVE_FIRE_RESISTANCE,PUSH,PULL,LAUNCH,VORTEX,SWAP,STOP_MOTION,INVERT_MOTION,ANGER,AGE->false;
         default->true;
     };}
+    /** A health ceiling can defeat arbitrarily healthy victims; zero is unconditional execution. */
+    static double executionPower(double health){return 10000/(1+Math.min(Float.MAX_VALUE,Math.max(0,health)));}
+    static double executionQuality(Effect effect){
+        if(effect.action().kind()!=Kind.SET_HEALTH||effect.target().mode()==Target.SELF||effect.target().mode()==Target.OWNER)return 0;
+        // Hostile/direct recipients are useful; do not reward applying harm to allies.
+        double polarity=-recipient(effect,true);
+        return polarity<=0?0:executionPower(effect.action().parameters().power())*polarity;
+    }
+    static double directDamageQuality(Effect effect){
+        if(effect.action().kind()!=Kind.DAMAGE&&effect.action().kind()!=Kind.MAGIC_DAMAGE)return 0;
+        if(effect.target().mode()==Target.SELF||effect.target().mode()==Target.OWNER)return 0;
+        return Math.max(0,recipient(effect,false))*Math.min(Float.MAX_VALUE,effect.action().parameters().power())/5;
+    }
     private static double recipient(Effect e,boolean benefit){
         if(e.action().kind().point()||e.action().kind().block())return 1;
         boolean self=e.target().mode()==Target.SELF||e.target().mode()==Target.OWNER;
         if(self)return benefit?1:-1;
         // Direct use/hit may target a player, including PVP; animal utility is farming context.
         boolean enemy=e.target().mode()==Target.DIRECT||e.target().filter()==Filter.HOSTILE||e.target().filter()==Filter.UNDEAD;
+        if(e.action().kind()==Kind.MOB_EFFECT&&e.action().registryId().getPath().equals("instant_health")
+                &&(e.target().filter()==Filter.LIVING||e.target().filter()==Filter.MOB))enemy=true;
         if(enemy)return benefit?-1:1;
         if(e.target().filter()==Filter.ANIMAL||e.target().filter()==Filter.TAMED)return benefit?.35:-.25;
         return benefit?.15:.5;

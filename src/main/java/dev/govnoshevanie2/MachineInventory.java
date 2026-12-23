@@ -196,8 +196,15 @@ public final class MachineInventory {
 
     /** Recheck the live block before insertion, including cached ports whose block was replaced. */
     static Container copperChestAt(ServerLevel level,BlockPos pos) {
-        return level.hasChunkAt(pos)&&level.getBlockState(pos).is(net.minecraft.tags.BlockTags.COPPER_CHESTS)
-                ?containerAt(level,pos):null;
+        if(!loadedContainerPosition(level,pos))return null;
+        var state=level.getBlockState(pos);
+        if(!(state.getBlock() instanceof net.minecraft.world.level.block.CopperChestBlock chest)
+                ||!state.is(net.minecraft.tags.BlockTags.COPPER_CHESTS))return null;
+        if(!(level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity entity)
+                ||!entity.getType().isValid(state))return null;
+        // Native hopper lookup can fall back to a passing container entity if its
+        // block-container lookup fails. Machine output must address the chest itself.
+        return ChestBlock.getContainer(chest,state,level,pos,true);
     }
 
     /** Insert machine output into a loaded container in front, dropping any remainder at that face. */

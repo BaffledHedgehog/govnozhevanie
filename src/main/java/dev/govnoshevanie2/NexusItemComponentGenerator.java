@@ -84,7 +84,15 @@ public final class NexusItemComponentGenerator {
         }
         if(stack.isDamageableItem()&&base.isDamageableItem())
             durability=.5*Math.log(Math.max(1,(double)stack.getMaxDamage()/base.getMaxDamage()))/Math.log(2);
-        return Math.min(Double.MAX_VALUE,mining+durability);
+        var generatedAttributes=new com.google.gson.JsonArray();
+        if(attrs!=null)for(var entry:attrs.modifiers()){
+            var modifier=entry.modifier();
+            if(!modifier.id().getNamespace().equals(Govnoshevanie2.ID)
+                    ||!modifier.id().getPath().startsWith("artifact/")||!usableSlot(stack,entry.slot()))continue;
+            generatedAttributes.add(NexusJson.object("id",modifier.id().toString(),"attribute",entry.attribute().unwrapKey().orElseThrow().identifier().toString(),
+                    "operation",switch(modifier.operation()){case ADD_VALUE->"add_value";case ADD_MULTIPLIED_BASE->"add_multiplied_base";case ADD_MULTIPLIED_TOTAL->"add_multiplied_total";},"amount",modifier.amount()));
+        }
+        return Math.min(Double.MAX_VALUE,Math.max(mining,NexusEnchantmentUtility.attributeScore(generatedAttributes))+durability);
     }
     static double signedUtility(ItemStack stack){
         if(stack.isEmpty())return 0;var base=stack.getItem().getDefaultInstance();double total=0;

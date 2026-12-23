@@ -219,7 +219,7 @@ public final class CircularSaw {
                 if (!isTreePart(state)) continue;
                 BlockEntity be = level.getBlockEntity(pos);
                 MechanismMiner.harvestOne(level, pos, state, be, owner, new Vec3(pos.getX() + .5, pos.getY() + .5,
-                        pos.getZ() + .5), ordered, MiningDamage.diamondTool(state));
+                        pos.getZ() + .5), ordered, MiningDamage.diamondTool(state), true);
             }
             replant(level);
             idle(level);

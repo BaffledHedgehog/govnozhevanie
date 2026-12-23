@@ -23,6 +23,10 @@ public final class NexusArtifacts {
     private static final net.minecraft.nbt.CompoundTag RELIC_PATTERN=relicPattern();
     private static net.minecraft.nbt.CompoundTag relicPattern(){var tag=new net.minecraft.nbt.CompoundTag();tag.put(MARKER,new net.minecraft.nbt.CompoundTag());return tag;}
     private static final Map<MinecraftServer,Map<Identifier,Definition>> DEFINITIONS=Collections.synchronizedMap(new IdentityHashMap<>());
+    private static volatile MinecraftServer recipeServer;
+    private record QualityKey(net.minecraft.world.item.Item item,net.minecraft.core.component.DataComponentPatch patch) {}
+    private static final Map<MinecraftServer,Map<QualityKey,Double>> QUALITY_CACHE=new IdentityHashMap<>();
+    static void invalidateQuality(MinecraftServer server){synchronized(QUALITY_CACHE){QUALITY_CACHE.remove(server);}}
     private record Replacement(String prefix,net.minecraft.world.item.Item item) {}
     private static final Map<MinecraftServer,Map<Replacement,List<net.minecraft.core.Holder<Enchantment>>>> REPLACEMENTS=new IdentityHashMap<>();
     private record Definition(JsonObject value,NexusEnchantmentEffect program,int generation) {
@@ -68,6 +72,7 @@ public final class NexusArtifacts {
     public static void registerDefinitions(MinecraftServer server,JsonArray definitions){
         DEFINITIONS.computeIfAbsent(server,s->new java.util.concurrent.ConcurrentHashMap<>()).putAll(definitions(definitions));
         REPLACEMENTS.remove(server);
+        synchronized(QUALITY_CACHE){QUALITY_CACHE.remove(server);}
     }
     private static Map<Identifier,Definition> definitions(JsonArray saved){
         var programs=new HashMap<String,NexusEnchantmentEffect>();
@@ -116,6 +121,11 @@ public final class NexusArtifacts {
     }
     public static boolean isArtifact(ItemStack stack){return !stack.isEmpty()&&isRelic(stack);}
     public static void initialize(){
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(server->recipeServer=server);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server->{
+            if(recipeServer==server)recipeServer=null;
+            synchronized(QUALITY_CACHE){QUALITY_CACHE.remove(server);}
+        });
         eu.pb4.polymer.core.api.item.PolymerItemUtils.CONTEXT_ITEM_CHECK.register((stack,context)->isRelic(stack));
         // Native container transformation checks isServerItem recursively; it does not
         // consult CONTEXT_ITEM_CHECK for children. Mark relic templates there as well.
@@ -156,7 +166,8 @@ public final class NexusArtifacts {
         var lines=new ArrayList<>(client.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines());
         lines.removeIf(line->generatedClientLore(line)||cachedNativeEnchantmentName(line,nativeNames));
         var generated=new ArrayList<Component>();
-        var ability=NexusRelicPolicy.ownerProtection(original.get(Content.NEXUS_ABILITY));
+        var bookSections=new ArrayList<Component>();
+        var ability=NexusRelicPolicy.ownerProtection(original,original.get(Content.NEXUS_ABILITY));
         if(ability!=null)generated.addAll(NexusRelicLore.describe(original,ability));
         if(server!=null){
             var oldAction=original.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(ACTION);
@@ -167,7 +178,7 @@ public final class NexusArtifacts {
                     generated.add(NexusRelicLore.heading(NexusRelicLore.row("legacy_trigger",Component.translatable(oldAction.getStringOr("trigger","use").equals("attack")
                             ?"item.govnoshevanie2.nexus_action.attack":"item.govnoshevanie2.nexus_action.use"))));
                     var cooldown=original.get(DataComponents.USE_COOLDOWN);
-                    generated.addAll(NexusRelicLore.enchantmentRows(NexusEnchantmentLore.program(program,1,actionScale(original)),false));
+                    generated.addAll(NexusRelicLore.enchantmentRows(NexusEnchantmentLore.itemProgram(program,1,actionScale(original),oldAction.getStringOr("trigger","use").equals("attack")),false));
                     if(cooldown!=null)generated.add(NexusRelicLore.detail(NexusRelicLore.row("cooldown",NexusRelicLore.n(cooldown.seconds()))));
                 }
             }
@@ -200,18 +211,25 @@ public final class NexusArtifacts {
                         client.set(DataComponents.TOOLTIP_DISPLAY,display.withHidden(component,false));
                     var definition=cache==null?null:cache.get(id);
                     var value=definition==null?NexusJson.encode(Enchantment.DIRECT_CODEC,holder.value(),server.registryAccess()).getAsJsonObject():definition.value();
-                    if(component==DataComponents.STORED_ENCHANTMENTS)generated.add(NexusRelicLore.detail(Content.description(NexusEnchantmentLore.PREFIX+"stored")));
-                    else if(!holder.value().isSupportedItem(original))generated.add(NexusRelicLore.detail(Content.description(NexusEnchantmentLore.PREFIX+"unsupported_carrier")));
+                    if(!original.is(Items.ENCHANTED_BOOK)&&component!=DataComponents.STORED_ENCHANTMENTS&&!holder.value().isSupportedItem(original))
+                        generated.add(NexusRelicLore.detail(Content.description(NexusEnchantmentLore.PREFIX+"unsupported_carrier")));
                     // The native enchantment component already renders its name and
                     // level. Lore adds only the generated effect's actual behavior.
-                    generated.addAll(NexusRelicLore.enchantmentRows(NexusEnchantmentLore.describe(value,entry.getIntValue(),key->{var parsed=Identifier.tryParse(key);return parsed==null?null:NexusPrograms.get(server,parsed);})));
+                    var explanation=NexusRelicLore.enchantmentRows(NexusEnchantmentLore.describe(value,entry.getIntValue(),key->{var parsed=Identifier.tryParse(key);return parsed==null?null:NexusPrograms.get(server,parsed);}));
+                    if(original.is(Items.ENCHANTED_BOOK)) {
+                        bookSections.add(Content.description(NexusEnchantmentLore.PREFIX+"book.header",
+                                NexusRelicLore.tint(holder.value().description(),0x55FFFF)));
+                        for(var line:explanation)bookSections.add(Content.description(NexusEnchantmentLore.PREFIX+"book.line",line)
+                                .copy().setStyle(line.getStyle().withItalic(false)));
+                    } else generated.addAll(explanation);
                 }
             }
         }
+        generated.addAll(bookSections);
         int room=Math.max(0,253-lines.size());
         lines.addAll(generated.subList(0,Math.min(room,generated.size())));
         if(generated.size()>room)lines.add(NexusRelicLore.detail(NexusRelicLore.row("overflow",generated.size()-room)));
-        if(isArtifact(original)){header(lines,storedQuality(original));goldName(client);}
+        if(isArtifact(original)){header(lines,effectiveQuality(original,server));goldName(client);}
         var replacement=new ItemLore(lines);
         if(!replacement.equals(client.get(DataComponents.LORE)))client.set(DataComponents.LORE,replacement);
     }
@@ -221,7 +239,7 @@ public final class NexusArtifacts {
     }
     private static boolean containsOwnedEnchantmentName(Component line,Set<String> names){
         if(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr
-                &&tr.getKey().equals("enchantment.govnoshevanie2.nexus_generated.name")){
+                &&java.util.Set.of("enchantment.govnoshevanie2.nexus_generated.name","enchantment.govnoshevanie2.nexus_generated.named").contains(tr.getKey())){
             // Cached native labels can retain their old level after an anvil
             // upgrade. Match the owned description, independently of that suffix.
             var name=line.copy();name.getSiblings().clear();
@@ -251,6 +269,23 @@ public final class NexusArtifacts {
         return line.getSiblings().stream().anyMatch(NexusArtifacts::generatedClientLore);
     }
     public static double storedQuality(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("quality",0);}
+    /** Recipes have no level argument in assemble; use only the live server's own thread. */
+    public static double effectiveQuality(ItemStack stack){
+        var server=recipeServer;
+        return effectiveQuality(stack,server!=null&&server.isSameThread()?server:null);
+    }
+    /** Immutable projection; bounded component snapshots invalidate automatically when bonuses change. */
+    public static double effectiveQuality(ItemStack stack,MinecraftServer server){
+        if(server==null)return storedQuality(stack);
+        var key=new QualityKey(stack.getItem(),stack.getComponentsPatch());
+        synchronized(QUALITY_CACHE){
+            var cache=QUALITY_CACHE.computeIfAbsent(server,ignored->new LinkedHashMap<QualityKey,Double>(128,.75f,true){
+                @Override protected boolean removeEldestEntry(Map.Entry<QualityKey,Double> eldest){return size()>512;}
+            });
+            var found=cache.get(key);if(found!=null)return found;
+            double quality=appraisedQuality(stack,server);cache.put(key,quality);return quality;
+        }
+    }
     public static double actionScale(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("action_scale",1);}
     public static void refreshMarked(ItemStack stack){if(isArtifact(stack))writeQuality(stack,storedQuality(stack));}
     public static void refreshPlayerInventory(ServerPlayer player){
@@ -266,7 +301,7 @@ public final class NexusArtifacts {
             var enchants=stack.get(type);if(enchants!=null)for(var holder:enchants.keySet())if(generated(holder.unwrapKey().map(k->k.identifier()).orElse(null)))generated=true;
         }
         if(generated||isArtifact(stack)){
-            var ability=stack.get(Content.NEXUS_ABILITY);var repaired=NexusRelicPolicy.ownerProtection(ability);
+            var ability=stack.get(Content.NEXUS_ABILITY);var repaired=NexusRelicPolicy.ownerProtection(stack,ability);
             if(repaired!=ability)stack.set(Content.NEXUS_ABILITY,repaired);
             if(server!=null)writeQuality(stack,appraisedQuality(stack,server));
             else if(isArtifact(stack))refreshMarked(stack);
@@ -303,6 +338,7 @@ public final class NexusArtifacts {
     private static AppraisalInput appraisalInput(ItemStack stack,MinecraftServer server,int overrideLevel,boolean includeAbility,boolean practical){
         double total=0,nativeOffense=0;var cache=DEFINITIONS.computeIfAbsent(server,s->new java.util.concurrent.ConcurrentHashMap<>());
         for(var type:List.of(DataComponents.ENCHANTMENTS,DataComponents.STORED_ENCHANTMENTS)){
+            if(practical&&type==DataComponents.STORED_ENCHANTMENTS&&!stack.is(Items.ENCHANTED_BOOK))continue;
             var enchants=stack.get(type);if(enchants==null)continue;
             var nativeEffects=new ArrayList<NexusEnchantmentUtility.Leveled>();
             boolean stored=type==DataComponents.STORED_ENCHANTMENTS&&stack.is(Items.ENCHANTED_BOOK);
@@ -326,7 +362,7 @@ public final class NexusArtifacts {
             // Stored books retain transferable offensive potential. Unsupported applied
             // enchantments were excluded above and cannot manufacture a quality floor.
             if(practical&&!nativeEffects.isEmpty()){
-                nativeOffense=Math.max(nativeOffense,NexusEnchantmentUtility.defense(nativeEffects,key->{var id=Identifier.tryParse(key);return id==null?null:NexusPrograms.get(server,id);}));
+                nativeOffense=Math.max(nativeOffense,NexusEnchantmentUtility.practical(nativeEffects,key->{var id=Identifier.tryParse(key);return id==null?null:NexusPrograms.get(server,id);}));
                 if(stored)nativeOffense=Math.max(nativeOffense,transferableOffense(transferable));
                 else {
                     boolean projectile=stack.getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem;

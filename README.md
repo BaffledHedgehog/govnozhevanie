@@ -730,6 +730,14 @@ Armorers, toolsmiths and weaponsmiths keep one random instruction offer for one 
 
 The mechanism heart, miner core and living drill all conduct copper power. The drill does not require energy. Pistons can move lodestone and up to 256 blocks, and refuse moves into unloaded destination chunks.
 
+Ordinary and phantom miner cores and circular saws automatically insert loot only
+into native copper chests on their circuit, nearest available chest first.
+Weathered, oxidized and waxed chest variants remain valid destinations. The living
+drill uses only the copper chest directly in front of it. Full or absent copper
+chests leave the remaining loot as ordinary dropped items; ordinary chests,
+barrels, furnaces, shulker boxes and container entities receive no direct machine
+output. Native hopper access and manual container use remain unchanged.
+
 The miner skips water, lava and bubble columns, and advances after a refused native break. Two water/lava cells immediately above its target reduce mining speed to one fifth. Its full-bright cyan laser with colored bloom connects block centers, has no shadow, and interpolates target changes over five ticks. Instruction maps describe generator output in aqua, non-italic lore: magnetite supplies 25 energy for five ticks per connection, and lightning supplies 1000 for each eight-tick rod pulse. Disconnecting lodestone supplies no energy; native piston completion supplies a single pulse per connected circuit, including when moving along several copper contacts.
 
 Productive miner-core work plays `sounds/drill_ambient.ogg` at pitch 1 every 30 ticks. The mono sample lasts 1.65 seconds and has complementary 150 ms start/end fades, so successive 1.5-second repeats overlap smoothly. Idle cores do not schedule more samples; the last sample finishes naturally. Each warning sphere plays `sounds/creaper_charge_sphere.ogg` once at its center when created.
@@ -1140,6 +1148,13 @@ It does not replace a framebuffer/client readability check.
 Quality calibration preserves useful power floors for active damage, motion,
 healing, repair and attribute payloads, including beneficial combinations. It
 cannot buy a low displayed quality by turning a component into a zero bonus.
+Saved relics and the nine-relic artifact recipe use the same live appraisal.
+Renewable healing counts actual restored HP per five-second reference encounter;
+absorption counts its protected HP and uptime. Execution, native armor and damage
+immunity have explicit practical floors. Permanent and temporary attributes use
+native flat/base/total modifier composition; each additional melee HP contributes
+at least one quality point at full uptime. Compound attribute actions use the
+same runtime formulas, with repeated fixed-ID modifiers counted once.
 Saved zero numerical parts are omitted from compound descriptions; a wholly
 inactive effect is identified honestly. Zero-based native potion amplifiers are
 still shown as level I. Small positive values keep significant digits rather
@@ -1156,11 +1171,42 @@ substat (up to four), then adds 80–120% of one substat's original bonus. Rolls
 remain seed-stable, independent of donor grouping or preview retries. Existing
 levels and initial rolls are retained; their bonuses use the stronger curve.
 
-Passive artifact tooltips explain all 128 stats with their actual units or
-rating-to-effect conversion. Fractional counts state their real extra-roll
-chance; percentage modifiers on zero-base attributes explain the required flat
-bonus. Activation explicitly requires the owner's bag to be carried. Crafting
-previews still show only value and maximum value.
+Passive artifact tooltips combine flat and percentage bonuses into one row per
+attribute. Names are white; each number uses the relic rarity palette against
+that attribute's generation scale, recalculated after upgrades. Explanatory
+paragraphs and repeated bag instructions are omitted. Crafting previews still
+show only value and maximum value.
+
+Chance criticals start at 100% of ordinary attack damage. Their percentage
+modifiers add linearly to that multiplier; flat critical bonuses add HP after
+the multiplication. Ten damage with +20% and +3 HP therefore becomes fifteen.
+Native jumping criticals remain separate. Existing flat rolls convert once from
+their former multiplier units using a seven-damage reference.
+
+Artifact bags retain native client wheel selection between unchanged owner
+projections. Selection alone neither rewrites contents nor sends a full menu
+reset. Periodic relic headings show their actual timer interval instead of a
+one-second heading followed by a contradictory cooldown. Action text and gray
+recipient/context rows do not repeat one another; enchantment books append an
+indented explanation for each stored enchantment.
+
+Electricity preserves native health mitigation without consuming equipment
+durability, including body armor. Other damage retains native armor wear.
+Shulker boxes use their native piston destruction and intact-container drops;
+other supported single-block inventories remain movable.
+
+Opposite-time day/night sky blocks place the opposite celestial body at the
+current body's direction rather than relying on a half-day time shift. Native
+celestial angles are nonlinear. A real Sodium client compares morning/evening
+sun and moon positions with normal and zoomed FOVs.
+
+Multishot retains its native level-one cone at every level: higher levels add
+arrows between the same endpoints. Independent spread effects remain effective.
+New Nexus ground mobs settle onto loaded collision surfaces after their final
+size is known, including native biome spawns and chunk-generation spawns.
+Flying mobs, mounted passengers, aquatic placement and nonliving entities keep
+their separate placement rules. Pending chunk publication uses a bounded queue,
+without generating or loading additional chunks.
 
 Generic relic attributes and temporary player attribute abilities exclude
 `flying_speed` (flight AI, not survival-player movement) and `max_absorption`
