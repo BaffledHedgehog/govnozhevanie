@@ -1,4 +1,5 @@
 {
+  "error": "",
   "status": "PASS",
   "checks": [
     "native piston extension succeeds",
@@ -39,7 +40,6 @@
     "receiver moves and settles as a receiver",
     "simultaneous movement preserves slot and retargets its compass to moved receiver"
   ],
-  "error": "",
-  "tested_mod_sha256": "d3ee834ce356c6297a6a1cf746d59e6a8adcc8eb96f7f776a1d46372bd65dc2a",
+  "tested_mod_sha256": "224ad1cdd60faf8e3734b951b2c8591e274a672deebc8f79acc23ce8d9ab7ebe",
   "world_and_ledger_saved": true
 }

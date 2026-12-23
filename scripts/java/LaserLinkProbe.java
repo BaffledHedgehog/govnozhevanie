@@ -29,6 +29,12 @@ public final class LaserLinkProbe implements ModInitializer {
     private static final BlockPos ROD = HEART.west();
     private static final BlockPos A = HEART.east();
     private static final BlockPos D = new BlockPos(20000, 100, 12000);
+    private static final BlockPos BACKUP_SOURCE=D.above(4), BACKUP_DEST=BACKUP_SOURCE.east(),
+            BACKUP_PEER=A.above(4), BACKUP_PISTON=BACKUP_SOURCE.west(), BACKUP_POWER=BACKUP_PISTON.north();
+    private static final BlockPos BACKUP_PEER_DEST=BACKUP_PEER.east(), BACKUP_PEER_PISTON=BACKUP_PEER.west(),
+            BACKUP_PEER_POWER=BACKUP_PEER_PISTON.north(), BACKUP_NORMAL_DEST=BACKUP_DEST.east(), BACKUP_NORMAL_PEER=A.above(5);
+    private static final List<BlockPos> BACKUP_FIXTURE=List.of(BACKUP_SOURCE,BACKUP_DEST,BACKUP_PEER,BACKUP_PISTON,BACKUP_POWER,
+            BACKUP_PEER_DEST,BACKUP_PEER_PISTON,BACKUP_PEER_POWER,BACKUP_NORMAL_DEST,BACKUP_NORMAL_PEER);
     private static final BlockPos POWER_HEART = new BlockPos(11998, 100, 12032);
     private static final BlockPos POWER_ROD = POWER_HEART.west();
     private static final List<BlockPos> POWER_WIRES = powerWires();
@@ -65,14 +71,20 @@ public final class LaserLinkProbe implements ModInitializer {
             server = s;
             level = s.overworld();
             int runPhase=Integer.getInteger("gv2.laserLinkPhase", 1);
-            restoreStage = runPhase == 2;
-            cleanupStage = runPhase == 3;
+            restoreStage = runPhase == 2 || runPhase == 4;
+            cleanupStage = runPhase == 3 || runPhase == 6;
             if (!restoreStage) {
                 for (BlockPos pos : FIXTURE) {
                     var chunk = ChunkPos.containing(pos);
                     previousForce.putIfAbsent(chunk.pack(), level.getForceLoadedChunks().contains(chunk.pack()));
                     level.setChunkForced(chunk.x(), chunk.z(), true);
                 }
+            }
+            if(runPhase==4){
+                var chunk=ChunkPos.containing(A);
+                previousForce.put(chunk.pack(),level.getForceLoadedChunks().contains(chunk.pack()));
+                level.setChunkForced(chunk.x(),chunk.z(),true);
+                checks.add("the primary link index was removed before startup; only the first endpoint was requested");
             }
             ServerTickEvents.END_SERVER_TICK.register(this::tick);
             ServerLifecycleEvents.SERVER_STOPPING.register(stopping -> {
@@ -101,7 +113,18 @@ public final class LaserLinkProbe implements ModInitializer {
         }
         if (++ticks > 480) { finish(false, "timed out in phase " + phase + ": " + timeoutDiagnostic()); return; }
         try {
-            if (cleanupStage) cleanupFixture();
+            if (cleanupStage) {
+                if(Integer.getInteger("gv2.laserLinkPhase",1)==6){
+                    if(ticks<20||!loaded(EXCHANGERS))return;
+                    require(level.getBlockState(A).is(Content.LASER_EXCHANGER)
+                            &&level.getBlockState(D).is(Content.LASER_EXCHANGER),
+                            "both destroyed endpoints were replaced by new unlinked exchangers before restart");
+                    require(LaserExchangers.peer(level,A.asLong())==Long.MIN_VALUE
+                            &&LaserExchangers.peer(level,D.asLong())==Long.MIN_VALUE,
+                            "old chunk backups do not resurrect deliberately destroyed and replaced links");
+                }
+                cleanupFixture();
+            }
             else if (!restoreStage) createStage();
             else restoreStage();
         } catch (Throwable failure) {
@@ -112,6 +135,7 @@ public final class LaserLinkProbe implements ModInitializer {
     private void createStage() throws Exception {
         if (phase == 0) {
             if (!loaded(FIXTURE)) return;
+            loadCallbackBeforePublication();
             for (BlockPos pos : FIXTURE) if (!level.getBlockState(pos).isAir()) {
                 finish(false, "fixture coordinate is occupied: " + pos);
                 return;
@@ -186,11 +210,83 @@ public final class LaserLinkProbe implements ModInitializer {
             }
             if (local.dirty || local.voltage != 0) return;
             shiftBreakReplace();
+            backupPistonBeforeRecovery();
+            phase=51;
+            return;
+        }
+        if(phase==51){
+            if(!peer(BACKUP_DEST,BACKUP_PEER_DEST))return;
+            require(peer(BACKUP_DEST,BACKUP_PEER_DEST),"independent native piston moves of both endpoints before backup recovery preserve the relocated reciprocal pair");
+            require(peer(BACKUP_NORMAL_DEST,BACKUP_NORMAL_PEER),"a train of linked and pending-backup exchangers preserves both pairs without erasing overlapping backups");
+            require(LaserExchangers.peer(level,BACKUP_SOURCE.asLong())==Long.MIN_VALUE,
+                    "the old piston position does not retain a recovered link");
+            for(var pos:BACKUP_FIXTURE)set(pos,Blocks.AIR.defaultBlockState());
             require(peer(A, D), "the link remains paired while saved with zero network voltage");
             checks.add("fixture_ready_for_clean_restart");
+            write(WORK.resolve("laser-create-checks.json"),new GsonBuilder().setPrettyPrinting().create().toJson(checks));
             write(WORK.resolve("laser-link-ready.json"), "READY");
             done = true;
         }
+    }
+
+    private void backupPistonBeforeRecovery(){
+        for(var pos:BACKUP_FIXTURE)require(level.getBlockState(pos).isAir()&&level.getBlockEntity(pos)==null,
+                "backup-piston fixture starts in empty sky at "+pos);
+        set(BACKUP_SOURCE,Content.LASER_EXCHANGER.defaultBlockState());
+        set(BACKUP_PEER,Content.LASER_EXCHANGER.defaultBlockState());
+        set(BACKUP_DEST,Content.LASER_EXCHANGER.defaultBlockState());
+        set(BACKUP_NORMAL_PEER,Content.LASER_EXCHANGER.defaultBlockState());
+        LaserExchangers.connect(level,BACKUP_DEST,BACKUP_NORMAL_PEER);
+        LaserExchangers.connect(level,BACKUP_SOURCE,BACKUP_PEER);
+        var source=(net.fabricmc.fabric.api.attachment.v1.AttachmentTarget)level.getChunkAt(BACKUP_SOURCE);
+        var target=(net.fabricmc.fabric.api.attachment.v1.AttachmentTarget)level.getChunkAt(BACKUP_PEER);
+        var savedSource=source.getAttached(LaserExchangers.BACKUPS);
+        var savedTarget=target.getAttached(LaserExchangers.BACKUPS);
+        LaserExchangers.removed(level,BACKUP_SOURCE);
+        source.setAttached(LaserExchangers.BACKUPS,savedSource);
+        target.setAttached(LaserExchangers.BACKUPS,savedTarget);
+        require(LaserExchangers.peer(level,BACKUP_SOURCE.asLong())==Long.MIN_VALUE,
+                "backup-piston fixture has reciprocal backups but no primary index entry");
+        set(BACKUP_PISTON,Blocks.STICKY_PISTON.defaultBlockState().setValue(
+                net.minecraft.world.level.block.piston.PistonBaseBlock.FACING,net.minecraft.core.Direction.EAST));
+        set(BACKUP_POWER,Blocks.REDSTONE_BLOCK.defaultBlockState());
+        require(level.getBlockState(BACKUP_PISTON).triggerEvent(level,BACKUP_PISTON,0,
+                net.minecraft.core.Direction.EAST.get3DDataValue()),"native piston pushes an endpoint awaiting backup recovery");
+        var moving=(net.minecraft.world.level.block.piston.PistonMovingBlockEntity)level.getBlockEntity(BACKUP_DEST);
+        require(moving!=null,"pending-backup endpoint has a native moving piston block entity");
+        moving.finalTick();
+        ((net.minecraft.world.level.block.piston.PistonMovingBlockEntity)level.getBlockEntity(BACKUP_NORMAL_DEST)).finalTick();
+        set(BACKUP_PEER_PISTON,Blocks.STICKY_PISTON.defaultBlockState().setValue(
+                net.minecraft.world.level.block.piston.PistonBaseBlock.FACING,net.minecraft.core.Direction.EAST));
+        set(BACKUP_PEER_POWER,Blocks.REDSTONE_BLOCK.defaultBlockState());
+        require(level.getBlockState(BACKUP_PEER_PISTON).triggerEvent(level,BACKUP_PEER_PISTON,0,
+                net.minecraft.core.Direction.EAST.get3DDataValue()),"a separate native piston moves the other pending endpoint before recovery");
+        ((net.minecraft.world.level.block.piston.PistonMovingBlockEntity)level.getBlockEntity(BACKUP_PEER_DEST)).finalTick();
+        LaserExchangers.loaded(level,level.getChunkAt(BACKUP_DEST));
+        LaserExchangers.loaded(level,level.getChunkAt(BACKUP_PEER_DEST));
+    }
+
+    private void loadCallbackBeforePublication() throws Exception {
+        var a=new BlockPos(28000,100,28000);var b=a.east();
+        var chunk=new net.minecraft.world.level.chunk.LevelChunk(level,ChunkPos.containing(a));
+        require(level.getChunkSource().getChunkNow(a.getX()>>4,a.getZ()>>4)==null,
+                "load callback fixture is not published in the level chunk lookup");
+        chunk.setBlockState(a,Content.LASER_EXCHANGER.defaultBlockState(),2);
+        chunk.setBlockState(b,Content.LASER_EXCHANGER.defaultBlockState(),2);
+        require(!PistonLinks.matches(level,a,Content.LASER_EXCHANGER),
+                "the previous lookup-based callback would incorrectly report this existing endpoint missing");
+        LaserExchangers.connect(level,a,b);
+        try {
+            LaserExchangers.loaded(level,chunk);
+            require(peer(a,b),"load callback validates its supplied chunk before lookup publication and preserves the pair");
+            chunk.setBlockState(a,Blocks.AIR.defaultBlockState(),2);
+            LaserExchangers.loaded(level,chunk);
+            require(LaserExchangers.peer(level,a.asLong())==Long.MIN_VALUE
+                    &&LaserExchangers.peer(level,b.asLong())==Long.MIN_VALUE,
+                    "load callback still removes a confirmed missing endpoint from both ends");
+        } finally { LaserExchangers.removed(level,a); }
+        write(WORK.resolve("laser-load-publication.json"),new GsonBuilder().setPrettyPrinting().create().toJson(
+                java.util.Map.of("status","PASS","checks",List.copyOf(checks))));
     }
 
     private void restoreStage() throws Exception {
@@ -207,6 +303,8 @@ public final class LaserLinkProbe implements ModInitializer {
                 return;
             }
             require(peer(A, D), "the long laser pair survives restart without any players online");
+            if(Integer.getInteger("gv2.laserLinkPhase",1)==4)
+                checks.add("reciprocal endpoint chunk backups restored the missing primary link index");
             phase = 1;
             return;
         }
@@ -242,6 +340,11 @@ public final class LaserLinkProbe implements ModInitializer {
             require(peer(A, D), "one heart reenergizes the restored remote link");
             checks.add("links_saved_zero_volts_and_recovered_after_restart");
             for (BlockPos pos : FIXTURE) set(pos, Blocks.AIR.defaultBlockState());
+            if(Integer.getInteger("gv2.laserLinkPhase",1)==4){
+                set(A,Content.LASER_EXCHANGER.defaultBlockState());
+                set(D,Content.LASER_EXCHANGER.defaultBlockState());
+            }
+            restoreForceFlags();
             finish(true, "PASS");
         }
     }

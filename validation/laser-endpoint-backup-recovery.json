@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "checks": [
+    "the primary link index was removed before startup; only the first endpoint was requested",
+    "the long laser pair survives restart without any players online",
+    "reciprocal endpoint chunk backups restored the missing primary link index",
+    "the restored zero-voltage link remains paired",
+    "ordinary powered circuit chunks preload and remain ticketed across restart without players",
+    "obsolete saved ticket chunk loads for validation and is pruned afterward",
+    "one heart reenergizes the restored remote link",
+    "links_saved_zero_volts_and_recovered_after_restart"
+  ],
+  "failures": [],
+  "destroyed_and_replaced_links": {
+    "status": "CLEANUP",
+    "checks": [
+      "both destroyed endpoints were replaced by new unlinked exchangers before restart",
+      "old chunk backups do not resurrect deliberately destroyed and replaced links",
+      "known_fixture_blocks_and_stale_ticket_cleaned"
+    ],
+    "failures": []
+  },
+  "tested_sha256": "224ad1cdd60faf8e3734b951b2c8591e274a672deebc8f79acc23ce8d9ab7ebe",
+  "primary_index_removed_before_restart": true,
+  "load_publication": {
+    "status": "PASS",
+    "checks": [
+      "load callback fixture is not published in the level chunk lookup",
+      "the previous lookup-based callback would incorrectly report this existing endpoint missing",
+      "load callback validates its supplied chunk before lookup publication and preserves the pair",
+      "load callback still removes a confirmed missing endpoint from both ends"
+    ]
+  },
+  "clean_world_and_ledger_saves": true,
+  "create_stage_verified_scenarios": [
+    "native piston train containing a linked exchanger and an exchanger awaiting backup recovery",
+    "separate native piston moves of both orphan endpoints before recovery",
+    "original zero-voltage link remains paired after the extra fixtures are destroyed"
+  ],
+  "isolated_artifact": {
+    "base_sha256": "19948408250eb0776d9c5b75d4b628df7d4f6a38f17009da351668ec08552539",
+    "hotfix_sha256": "224ad1cdd60faf8e3734b951b2c8591e274a672deebc8f79acc23ce8d9ab7ebe",
+    "changed_entries": [
+      "dev/govnoshevanie2/LaserExchangers$BreakCapture.class",
+      "dev/govnoshevanie2/LaserExchangers$Data.class",
+      "dev/govnoshevanie2/LaserExchangers$Link.class",
+      "dev/govnoshevanie2/LaserExchangers$Runtime.class",
+      "dev/govnoshevanie2/LaserExchangers$Source.class",
+      "dev/govnoshevanie2/LaserExchangers.class",
+      "dev/govnoshevanie2/PistonLinks.class"
+    ],
+    "other_entries_unchanged": true
+  }
+}
