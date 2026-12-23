@@ -30,6 +30,8 @@ public final class PhantomSkyPresentation {
     private PhantomSkyPresentation() {}
 
     public static void initialize() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents.UNLOAD.register((server,level)->
+                PhantomSkyEnvironment.clear(level));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             State state = PLAYERS.remove(handler.player);
             if (state != null) state.close();
@@ -125,15 +127,13 @@ public final class PhantomSkyPresentation {
             int kind = Math.max(0, Math.min(6, newMinedKind));
             int destroyStage = Math.max(0, Math.min(9, newStage));
             var eye = playerEye();
-            // The shader's current/opposite sky samples always come from the
-            // Overworld clock. Keep their selector aligned when a sky block is
-            // viewed in a dimension whose own clock does not advance.
-            ServerLevel skyClockLevel = level.dimension() == net.minecraft.world.level.Level.OVERWORLD
-                    ? level : level.getServer().overworld();
+            // Nexus uses its own clock and atmosphere. Other dimensions keep
+            // their existing Overworld-backed sky-block presentation.
+            ServerLevel skyClockLevel = PhantomSkyEnvironment.skyLevel(level);
             boolean solarNight=PhantomMining.solarNight(skyClockLevel);
             int encodedDayTime = (int) ((solarNight?18_000L:Math.floorMod(skyClockLevel.getDefaultClockTime(),24_000L)) * 4_096L / 24_000L) << 4;
             int encodedMoonPhase = level.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, eye).index()
-                    | (level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? 0 : 8);
+                    | (level == skyClockLevel ? 0 : 8);
             boolean showSun = newSunHidden || kind == 1;
             boolean showMoon = newMoonHidden || kind == 2;
             int encodedSunAngle = showSun

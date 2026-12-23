@@ -1,0 +1,19 @@
+{
+  "checks": [
+    "all existing loaded dimension keys remain in the catalogue",
+    "saved unloaded first and deep-branch Nexus IDs are included",
+    "registry-only archived worlds are excluded",
+    "loaded and saved keys merge without duplicates",
+    "catalogue construction does not mutate its input set",
+    "native command source exposes saved unloaded keys",
+    "native /execute in completion includes both unloaded saved worlds",
+    "native command completion excludes retired archive keys",
+    "native client login wire roundtrip retains the full dimension catalogue",
+    "listing and protocol serialization never open a saved Nexus",
+    "actual loaded-level map and global levelKeys remain unchanged"
+  ],
+  "error": "",
+  "status": "PASS",
+  "tested_mod_sha256": "c7ab59c9cc35380715481c49b5de8d466dace65e4b2210a5ff5c0a70683fc9e2",
+  "world_and_ledger_saved": true
+}

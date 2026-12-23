@@ -36,6 +36,7 @@ public final class SkyBlockVisualFixture implements ModInitializer {
     private static final Path WORK = Path.of(System.getProperty("gv2.skyBlockWork"));
     private static final boolean CLOUDS_TEST = Boolean.getBoolean("gv2.skyBlockClouds");
     private static final boolean RAIN_TEST = Boolean.getBoolean("gv2.skyBlockRain");
+    private static final String NEXUS_SKYBOX = System.getProperty("gv2.nexusSkybox", "");
     private static final long CLOUD_TEST_GAME_TIME = 706_515L;
     private static final int SCENE_Y_OFFSET = Integer.getInteger("gv2.skyBlockSceneYOffset", CLOUDS_TEST ? -100 : 0);
     // At the frozen cloud phase, x=4 and x=6 both cross native cloud faces;
@@ -89,7 +90,7 @@ public final class SkyBlockVisualFixture implements ModInitializer {
 
     private void started(MinecraftServer started) {
         server = started;
-        world = server.overworld();
+        world = NEXUS_SKYBOX.isEmpty()?server.overworld():NexusSkyFixture.open(server,NEXUS_SKYBOX,sceneY(292));
         oldServerTicksFrozen = server.tickRateManager().isFrozen();
         oldTime = world.getDefaultClockTime();
         baseTime = (Math.floorDiv(oldTime, 192_000L) + 2) * 192_000L;
@@ -164,9 +165,8 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 player.setDeltaMovement(Vec3.ZERO);
                 if (++cloudWarmupTicks >= 40 && command("cloud_warmup_done")) {
                     cloudOriginalGameTime = world.getGameTime();
-                    ((net.minecraft.world.level.storage.ServerLevelData) world.getLevelData())
-                            .setGameTime(cloudOriginalGameTime + Math.floorMod(
-                                    CLOUD_TEST_GAME_TIME - cloudOriginalGameTime, 102400L));
+                    setFixtureGameTime(cloudOriginalGameTime + Math.floorMod(
+                            CLOUD_TEST_GAME_TIME - cloudOriginalGameTime, 102400L));
                     setTime(world.getDefaultClockTime());
                     // Polymer holders flush once per tick. Allow normal world
                     // ticks to publish the new phase before freezing that clock.
@@ -464,7 +464,7 @@ public final class SkyBlockVisualFixture implements ModInitializer {
     }
     private void setTime(long value) {
         world.clockManager().setTotalTicks(world.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK)
-                .getOrThrow(WorldClocks.OVERWORLD), value);
+                .getOrThrow(world.dimensionType().defaultClock().orElseThrow().unwrapKey().orElseThrow()), value);
         player.connection.send(world.clockManager().createFullSyncPacket());
     }
     private void refreshCloudPresentation() {
@@ -582,6 +582,13 @@ public final class SkyBlockVisualFixture implements ModInitializer {
         catch (Exception ignored) {}
         cleanup();
     }
+    private void setFixtureGameTime(long value) {
+        ((net.minecraft.world.level.storage.ServerLevelData) world.getLevelData()).setGameTime(value);
+        // NexusServerLevel follows the Overworld's shared gameTime each tick.
+        // Move that source too, otherwise the chosen cloud phase lasts one tick.
+        if (world instanceof NexusServerLevel)
+            ((net.minecraft.world.level.storage.ServerLevelData) server.overworld().getLevelData()).setGameTime(value);
+    }
     private void cleanup() {
         if (cleaned || world == null) return;
         cleaned = true;
@@ -613,7 +620,7 @@ public final class SkyBlockVisualFixture implements ModInitializer {
                 world.setRainLevel(oldRainLevel); world.setThunderLevel(oldThunderLevel);
             }
             if (cloudOriginalGameTime != Long.MIN_VALUE)
-                ((net.minecraft.world.level.storage.ServerLevelData) world.getLevelData()).setGameTime(cloudOriginalGameTime);
+                setFixtureGameTime(cloudOriginalGameTime);
             setTime(oldTime);
             server.tickRateManager().setFrozen(oldServerTicksFrozen);
             cleanupOk = true;
@@ -621,6 +628,7 @@ public final class SkyBlockVisualFixture implements ModInitializer {
         finally {
             for (ForcedChunk forced : newlyForced) forced.level().setChunkForced(
                     ChunkPos.getX(forced.key()), ChunkPos.getZ(forced.key()), false);
+            if(!NEXUS_SKYBOX.isEmpty()&&world instanceof NexusServerLevel nexus)NexusSkyFixture.close(server,nexus);
             System.out.println("GV2_SKY_BLOCK cleaned");
         }
     }

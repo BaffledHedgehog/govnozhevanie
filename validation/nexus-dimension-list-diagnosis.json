@@ -1,0 +1,32 @@
+{
+  "status": "SAVED_WORLDS_INTACT",
+  "remote_changed": false,
+  "saved_worlds": 37,
+  "branches": [
+    {
+      "root": 1,
+      "worlds": 35,
+      "max_depth": 32
+    },
+    {
+      "root": 22,
+      "worlds": 1,
+      "max_depth": 0
+    },
+    {
+      "root": 37,
+      "worlds": 1,
+      "max_depth": 0
+    }
+  ],
+  "visible_world_id": "govnoshevanie2:nexus/11/world",
+  "visible_world_profile": {
+    "id": 37,
+    "root": 37,
+    "depth": 0,
+    "height": 384,
+    "generator_version": null,
+    "generatorVersion": null
+  },
+  "explanation": "Only loaded dimensions were included in native login/autocomplete. Saved empty worlds are closed and restored lazily. Different Overworld portals start separate root branches."
+}

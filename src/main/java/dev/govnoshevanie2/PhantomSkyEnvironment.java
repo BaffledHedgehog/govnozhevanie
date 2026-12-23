@@ -25,9 +25,10 @@ final class PhantomSkyEnvironment {
     private PhantomSkyEnvironment() {}
 
     static void clear() { VIEWS.clear(); }
+    static void clear(ServerLevel level) { VIEWS.remove(level); }
 
     static int[] packet(ServerPlayer player) {
-        ServerLevel level = player.level().getServer().overworld();
+        ServerLevel level = skyLevel(player.level());
         Views views = VIEWS.computeIfAbsent(level, Views::new);
         views.refresh();
         Vec3 eye = player.getEyePosition();
@@ -46,9 +47,20 @@ final class PhantomSkyEnvironment {
         bytes[41] = Math.clamp(Math.min(player.clientInformation().viewDistance(), level.getServer().getPlayerList().getViewDistance()), 2, 255);
         bytes[42] = unit(level.getThunderLevel(1));
         bytes[43] = player.getEyeY() < level.getSeaLevel() ? 1 : 0;
+        // Reserved byte: only Nexus opts into local atmosphere/skybox rendering.
+        // Vanilla Nether/End retain their previously shipped Overworld sky blocks.
+        if (NexusProfile.isNexus(level.dimension())) bytes[44] = 128 | switch(level.dimensionType().skybox()) {
+            case OVERWORLD -> 1;
+            case END -> 2;
+            case NONE -> 3;
+        };
         bytes[47] = 179;
         bytes[82] = 194;
         return bytes;
+    }
+
+    static ServerLevel skyLevel(ServerLevel viewed) {
+        return NexusProfile.isNexus(viewed.dimension()) ? viewed : viewed.getServer().overworld();
     }
 
     private static void sample(EnvironmentAttributeSystem environment, Vec3 eye, int[] bytes, int start) {
@@ -108,12 +120,14 @@ final class PhantomSkyEnvironment {
             constantCurrent = build(0, false); constantOpposite = build(12000, false);
         }
         EnvironmentAttributeSystem build(int extra, boolean biomes) {
+            Holder<WorldClock> defaultClock = level.dimensionType().defaultClock().orElse(null);
             Map<Holder<WorldClock>, ClockInstance> clocks = new HashMap<>();
             ClockManager shifted = holder -> clocks.computeIfAbsent(holder, key -> {
                 ClockInstance original = level.clockManager().getInstance(key);
+                boolean selected = defaultClock != null && defaultClock.unwrapKey().map(key::is).orElse(key == defaultClock);
                 return new ClockInstance() {
                     @Override public long totalTicks() {
-                        if (!key.is(WorldClocks.OVERWORLD)) return original.totalTicks();
+                        if (!selected) return original.totalTicks();
                         long now = original.totalTicks();
                         return now + extra + (PhantomMining.solarNight(level) ? 18000 - Math.floorMod(now, 24000) : 0);
                     }

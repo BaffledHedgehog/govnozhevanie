@@ -395,6 +395,8 @@
     "NexusReconfigurationMixin",
     "NexusCommonAccess",
     "NexusLazyLevelMixin",
+    "NexusLoginDimensionsMixin",
+    "NexusCommandDimensionsMixin",
     "NexusPortalRoomMixin",
     "WorldDecayStructuresMixin$ConcentricRingMembership",
     "NexusGenerationMixin",

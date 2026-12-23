@@ -33,6 +33,7 @@ const float MAX_NATIVE_CLOUD_RANGE = 2048.0; // CloudRenderer's maximum 128-chun
 bool bodyDepth(float depth) { return (floatBitsToUint(depth) & 0xfffe0000u) == 0x33d60000u; }
 vec4 atlasTexel(int row, vec2 uv);
 vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase, bool celestialBodies);
+vec3 nativeEndSkyCube(ivec2 pixel, ivec2 size);
 
 float bodyContribution(float depth) {
     uint payload = floatBitsToUint(depth);
@@ -378,8 +379,8 @@ float nativeClouds(vec3 ray, int skyBase, float nativeForeground, out vec3 surfa
     cloudFogEnd = min(cloudFogEnd, cloudRange);
     thickness = SkyCloudParameters.z < 1.5 ? 0.0 : 4.0;
     camera = SkyCloudCamera.xyz;
-    bool overworld = (int(round(texelFetch(PhantomStateSampler,ivec2(1,0),0).b*255.0)) & 8) == 0;
-    if (skyBase == 0 && overworld) {
+    bool localEnvironment = (int(round(texelFetch(PhantomStateSampler,ivec2(1,0),0).b*255.0)) & 8) == 0;
+    if (skyBase == 0 && localEnvironment) {
         color = SkyCloudColor.rgb;
         opacity = SkyCloudColor.a;
         cloudHeight = SkyCloudCamera.w;
@@ -389,7 +390,7 @@ float nativeClouds(vec3 ray, int skyBase, float nativeForeground, out vec3 surfa
     // the opposite time of day. Preserve genuine alternate environment heights
     // when no override is active, and remove packet quantization for equal heights.
     float extractedHeight = SkyCloudCamera.w - SkyCloudFog.y;
-    if (overworld && (abs(SkyCloudFog.y) > 0.125 || abs(cloudHeight-extractedHeight) <= 0.125))
+    if (localEnvironment && (abs(SkyCloudFog.y) > 0.125 || abs(cloudHeight-extractedHeight) <= 0.125))
         cloudHeight = SkyCloudCamera.w;
     if (SkyCloudColor.a <= 0.0 || abs(SkyCloudCamera.w-cloudHeight) > 0.125)
         nativeForeground = 0.0;
@@ -490,6 +491,16 @@ vec3 nativeSkyCube(bool night, ivec2 pixel, ivec2 size, float phase, bool celest
     int base = (night == (phase>=0.5)) ? 0 : 20;
     vec3 ray = cameraRay((vec2(pixel)+0.5)/vec2(size));
     vec3 sky = skyColor(base), fog = skyColor(base+3);
+    int atmosphere = skyByte(44);
+    if ((atmosphere & 128) != 0) {
+        int skybox = atmosphere & 3;
+        if (skybox == 2 || skybox == 3) {
+            vec3 localSky = skybox == 2 ? nativeEndSkyCube(pixel,size) : fog;
+            vec3 localCloudColor;
+            float localCloudOpacity = nativeClouds(ray,base,nativeForeground,localCloudColor);
+            return clamp(mix(localSky,localCloudColor,localCloudOpacity),0.0,1.0);
+        }
+    }
     vec3 sunrise = skyColor(base+6); float sunriseAlpha=float(skyByte(base+9))/255.0;
     float sunAngle=skyAngle(base+10),moonAngle=skyAngle(base+12),starAngle=skyAngle(base+14);
     float chunks=float(skyByte(41));

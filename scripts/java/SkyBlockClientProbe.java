@@ -344,8 +344,9 @@ public final class SkyBlockClientProbe implements ClientModInitializer {
     }
 
     private boolean refreshFrozenGlyphs(Minecraft client) throws Exception {
-        var clock = client.level.clockManager().getInstance(client.level.registryAccess()
+        var holder = client.level.dimensionType().defaultClock().orElseGet(() -> client.level.registryAccess()
                 .get(net.minecraft.world.clock.WorldClocks.OVERWORLD).orElseThrow());
+        var clock = client.level.clockManager().getInstance(holder);
         var fixture = JsonParser.parseString(Files.readString(WORK.resolve("phase.json"))).getAsJsonObject();
         long phaseClock = fixture.has("clock") ? fixture.get("clock").getAsLong() : clock.totalTicks();
         expectedGlyphClock = (int)(Math.floorMod(phaseClock, 24_000L) * 4_096L / 24_000L) << 4;

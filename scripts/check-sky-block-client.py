@@ -55,11 +55,16 @@ CLOUD_HEIGHT_OVERRIDE = (float(extra_settings["cloud_height"])
 LABEL = argument("--label")
 if LABEL is not None and (not LABEL or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for c in LABEL)):
     raise ValueError("--label must contain only letters, numbers, hyphens or underscores")
+NEXUS_SKYBOX = argument("--nexus-skybox")
+if NEXUS_SKYBOX is not None:
+    NEXUS_SKYBOX = NEXUS_SKYBOX.lower()
+    if NEXUS_SKYBOX not in ("overworld", "end", "none"):
+        raise ValueError("--nexus-skybox must be overworld, end or none")
 SKY_PACKET_BYTES = 83
 SKY_PACKET_PIXELS = 116
 SHIELD_TEST = "--shield" in sys.argv
 MAP_TEST = "--map" in sys.argv
-CLOUDS_TEST = "--clouds" in sys.argv
+CLOUDS_TEST = "--clouds" in sys.argv or NEXUS_SKYBOX is not None
 RAIN_TEST = "--rain" in sys.argv
 if sum((SHIELD_TEST, MAP_TEST, CLOUDS_TEST, RAIN_TEST)) > 1:
     raise ValueError("choose only one of --shield, --map, --clouds or --rain")
@@ -117,7 +122,7 @@ server_classpath = SOURCE_JAR.as_posix() + ";" + \
     (ROOT / ".tools/scanner-beam-check/factory-render-server.args").read_text(
         encoding="utf-8").splitlines()[3].strip('"')
 server_classpath = relocate(server_classpath)
-fixture = compile_probe(FIXTURE_ID, [ROOT / "scripts/java/SkyBlockVisualFixture.java"], server_classpath,
+fixture = compile_probe(FIXTURE_ID, [ROOT / "scripts/java/SkyBlockVisualFixture.java", ROOT / "scripts/java/NexusSkyFixture.java"], server_classpath,
                         "dev.govnoshevanie2.SkyBlockVisualFixture", "server")
 client_classpath = (T / "classpath.txt").read_text(encoding="utf-8").strip() + ";" + ";".join(
     path.as_posix() for path in (W / "scanner-map-client-api").glob("*.jar"))
@@ -203,9 +208,11 @@ if SODIUM_EXTRA:
     renderer_key += "-extra"
 if CLOUDS_TEST and CLOUD_STATUS != "fancy":
     renderer_key += "-" + CLOUD_STATUS
+if NEXUS_SKYBOX:
+    renderer_key += "-nexus-" + NEXUS_SKYBOX
 if LABEL:
     renderer_key += "-" + LABEL
-if COMPAT_JAR is not None or SODIUM_EXTRA or LABEL or (CLOUDS_TEST and CLOUD_STATUS != "fancy"):
+if COMPAT_JAR is not None or SODIUM_EXTRA or LABEL or NEXUS_SKYBOX or (CLOUDS_TEST and CLOUD_STATUS != "fancy"):
     REPORT = ROOT / f"validation/sky-block-client-{renderer_key}.json"
 PRESERVED_FRAMES = {"day-native.png", "day-pack.png", "night-native.png",
                     "sky-reference-day.png", "sky-reference-night.png", "sky-reference-end.png"}
@@ -218,6 +225,27 @@ if ANGULAR_TEST:
     PRESERVED_FRAMES.update(f"night-angle-{i:02d}-{edge}.png"
                             for i in (0, 4, 8, 12, 16, 20) for edge in ("before", "after"))
 
+def cleanup_nexus_sky_fixture():
+    if NEXUS_SKYBOX is None:
+        return
+    properties = dict(line.split("=", 1) for line in (S / "server.properties").read_text().splitlines()
+                      if "=" in line and not line.startswith("#"))
+    nexus_root = (S / properties.get("level-name", "world") / "dimensions/govnoshevanie2/nexus").resolve()
+    if not nexus_root.is_relative_to(S.resolve()):
+        raise AssertionError("Nexus sky fixture escaped isolated server")
+    def base36(value):
+        result = ""
+        while value:
+            result = "0123456789abcdefghijklmnopqrstuvwxyz"[value % 36] + result
+            value //= 36
+        return result or "0"
+    for value in range(770001,770004):
+        target = (nexus_root / base36(value)).resolve()
+        marker = target / ".gv2-sky-fixture"
+        if target.is_relative_to(nexus_root) and marker.is_file() and marker.read_text() == "native-nexus-sky-fixture":
+            shutil.rmtree(target)
+
+cleanup_nexus_sky_fixture()
 WORK.mkdir(parents=True, exist_ok=True)
 for name in ("phase.json", "phase.json.tmp", "command.txt", "command.txt.tmp", "result.json",
              "result.json.tmp", "server-result.json", "server-result.json.tmp", "client-result.json"):
@@ -286,6 +314,7 @@ try:
             str(J / "java.exe"), "-Xms256m", "-Xmx2G", "-XX:ActiveProcessorCount=2",
             "-Dgv2.skyBlockWork=" + str(WORK),
             "-Dgv2.skyBlockSceneYOffset=" + str(SCENE_Y_OFFSET),
+            *(["-Dgv2.nexusSkybox=" + NEXUS_SKYBOX] if NEXUS_SKYBOX else []),
             *(["-Dgv2.skyBlockShield=true"] if SHIELD_TEST else []),
             *(["-Dgv2.skyBlockMap=true"] if MAP_TEST else []),
             *(["-Dgv2.skyBlockClouds=true"] if CLOUDS_TEST else []),
@@ -794,6 +823,7 @@ try:
                    and cloud_layer_visible
                    and native_cloud_arguments_match and native_camera_height_matches and cloud_positions_match
                    and (not ANGULAR_TEST or shield_row_valid),
+        "nexus_skybox": NEXUS_SKYBOX,
         "renderer": "Sodium + Nvidium" if NVIDIUM else "Sodium" if SODIUM else "vanilla",
         "tested_artifact_sha256": TESTED_ARTIFACT_HASH,
         "tested_server_jar": str(SOURCE_JAR),
@@ -919,6 +949,7 @@ finally:
     else:
         FAILURE_REPORT.unlink(missing_ok=True)
     MAIN.write_bytes(original_mod)
+    cleanup_nexus_sky_fixture()
     for path, original in private_config_originals.items():
         if original is None:
             path.unlink(missing_ok=True)

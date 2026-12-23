@@ -97,6 +97,15 @@ public final class NexusWorlds {
         if(CONFIGURING.add(player.getUUID()))player.connection.switchToConfig();
     }
     public static NexusProfile profile(ServerLevel level){return level instanceof NexusServerLevel nexus?nexus.nexusProfile():PhantomTerrainSampler.nexusProfile(level);}
+    /** Catalogue keys for login/suggestions only; never opens or generates a level. */
+    public static Set<ResourceKey<Level>> dimensionKeys(MinecraftServer server, Set<ResourceKey<Level>> loadedKeys) {
+        var state=SERVERS.get(server);
+        if(state==null||state.worlds.isEmpty())return loadedKeys;
+        var keys=new LinkedHashSet<>(loadedKeys);
+        for(var world:state.worlds.values())keys.add(world.profile.dimension());
+        // registryOnly contains retired worlds kept solely to decode old items.
+        return Collections.unmodifiableSet(keys);
+    }
     public static ServerLevel restoreLevel(MinecraftServer server,ResourceKey<Level> key){
         if(!NexusProfile.isNexus(key))return null;var s=SERVERS.get(server);if(s==null)return null;
         var w=s.byDimension(key);return w==null?null:s.open(w);
