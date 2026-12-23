@@ -7,6 +7,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.SimpleMenuProvider;
@@ -194,14 +195,28 @@ public final class PassiveArtifactVisualFixture implements ModInitializer {
                     player.getInventory().setItem(10,relic);player.inventoryMenu.broadcastFullState();phase("tooltip_relic_redesign");stage=18;
                 }}
                 case 18 -> {if(command("tooltip_relic_redesign_done")){
-                    var zero=ArtifactItems.create(1,77000);
-                    var twenty=ArtifactItems.merge(zero,ArtifactItems.create(100,77001));
+                    var zero=ArtifactItems.create(64,77000);
+                    var twenty=ArtifactItems.merge(zero,ArtifactItems.create(1280,77001));
                     require(ArtifactItems.level(zero)==0&&ArtifactItems.level(twenty)==20,"compact tooltip comparison uses the same sealed artifact at levels zero and twenty");
                     player.getInventory().setItem(9,zero);player.getInventory().setItem(10,twenty);
                     player.inventoryMenu.broadcastFullState();phase("tooltip_artifact_zero");stage=19;
                 }}
                 case 19 -> {if(command("tooltip_artifact_zero_done")){phase("tooltip_artifact_twenty");stage=20;}}
-                case 20 -> {if(command("tooltip_artifact_twenty_done")){phase("done");finish("");}}
+                case 20 -> {if(command("tooltip_artifact_twenty_done")){
+                    var high=ArtifactItems.create(39600,77002);
+                    CustomData.update(DataComponents.CUSTOM_DATA,high,root->{
+                        var tag=root.getCompoundOrEmpty("gv2_passive_artifact").copy();
+                        tag.putInt("value_curve_version",0);tag.putInt("substats",4);
+                        String[] ids={"protection","attack_speed","multishot","arthropod_damage","movement_speed"};
+                        double[] bases={5.731,1.961,1.651,2.957,.5922};
+                        boolean[] relative={false,true,false,true,true};
+                        for(int i=0;i<5;i++){tag.putString("stat_"+i,ids[i]);tag.putDouble("base_"+i,bases[i]);tag.putBoolean("relative_"+i,relative[i]);}
+                        root.put("gv2_passive_artifact",tag);
+                    });
+                    ArtifactItems.refresh(high);player.getInventory().setItem(10,high);player.inventoryMenu.broadcastFullState();
+                    phase("tooltip_artifact_high");stage=22;
+                }}
+                case 22 -> {if(command("tooltip_artifact_high_done")){phase("done");finish("");}}
             }
         }catch(Throwable failure){failure.printStackTrace();finish(failure.toString());}
     });}

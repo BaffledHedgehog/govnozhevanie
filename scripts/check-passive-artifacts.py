@@ -13,7 +13,7 @@ exec((W/'run_scanner_map_render.py').read_text(encoding='utf8').split('server_cl
 source=ROOT/'build/libs/govnoshevanie2-0.1.0.jar'
 cp=str(source)+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf8').splitlines()[3].strip(chr(34))
 cp=cp.replace('E:/servers_mew/govnozhevanie',ROOT.as_posix())
-fixture=ns['compile_probe']('passive_artifact_fixture',[ROOT/'scripts/java'/name for name in ('PassiveArtifactProbe.java','ProbeActors.java','ProbePackets.java','ArtifactMobilityChecks.java','ArtifactEnchantingChecks.java','ArtifactUtilityChecks.java','ArtifactCombatChecks.java','ArtifactExpandedChecks.java','ArtifactSurvivalChecks.java','ArtifactLevelAccess.java','ArtifactVisibilityAccess.java','ArtifactProjectileAccess.java')],cp,'dev.govnoshevanie2.PassiveArtifactProbe','server')
+fixture=ns['compile_probe']('passive_artifact_fixture',[ROOT/'scripts/java'/name for name in ('PassiveArtifactProbe.java','ProbeActors.java','ProbePackets.java','ArtifactMobilityChecks.java','ArtifactEnchantingChecks.java','ArtifactUtilityChecks.java','ArtifactCombatChecks.java','ArtifactExpandedChecks.java','ArtifactSurvivalChecks.java','ArtifactLevelAccess.java','ArtifactVisibilityAccess.java','ArtifactProjectileAccess.java','ArtifactRarityChecks.java','ArtifactHighValueChecks.java')],cp,'dev.govnoshevanie2.PassiveArtifactProbe','server')
 disabled=['easyauth','lss','skinrestorer']
 with zipfile.ZipFile(fixture) as archive: fixture_files={name:archive.read(name) for name in archive.namelist()}
 metadata=json.loads(fixture_files['fabric.mod.json']);metadata['mixins']=['passive_artifact_fixture.mixins.json']

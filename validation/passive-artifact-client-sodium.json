@@ -1,23 +1,9 @@
 {
   "passed": true,
   "renderer": "sodium",
-  "tested_mod_sha256": "5586bfd95af5833823a0726478967d470bd7ea50274a29fd55ad9e58567e85f6",
+  "tested_mod_sha256": "4878e41657db725596d0aac9c0a0ef39f9e7a818d90831f037ac35a38b52878b",
   "world_and_ledger_saved": true,
   "client": {
-    "captures": [
-      "passive-artifact-sodium-bag-upgrade.png",
-      "passive-artifact-sodium-bag-scroll.png",
-      "passive-artifact-sodium-anvil-preview.png",
-      "readable-tooltip_artifact-sodium.png",
-      "readable-tooltip_relic-sodium.png",
-      "readable-tooltip_relic_multi-sodium.png",
-      "readable-tooltip_relic_periodic-sodium.png",
-      "readable-tooltip_legacy_book-sodium.png",
-      "readable-tooltip_relic_redesign-sodium.png",
-      "readable-tooltip_artifact_zero-sodium.png",
-      "readable-tooltip_artifact_twenty-sodium.png"
-    ],
-    "phase": "done",
     "tooltips": {
       "tooltip_artifact": [
         "\u0426\u0435\u043d\u043d\u043e\u0441\u0442\u044c: 6.2 / 124",
@@ -82,29 +68,480 @@
         "  \u0422\u0440\u0435\u0431\u0443\u0435\u0442 \u043d\u0435 \u043c\u0435\u043d\u0435\u0435 10.11% \u043c\u0430\u043a\u0441. \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f"
       ],
       "tooltip_artifact_zero": [
-        "\u0426\u0435\u043d\u043d\u043e\u0441\u0442\u044c: 1 / 20",
+        "\u0426\u0435\u043d\u043d\u043e\u0441\u0442\u044c: 64 / 1280",
         "\u0423\u0440\u043e\u0432\u0435\u043d\u044c: 0 / 20",
         "\u0420\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0438\u0437 \u0441\u0443\u043c\u043a\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u043e\u0432.",
-        "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439: +0.0864",
-        "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.01941",
-        "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b: +0.02277",
-        "\u0414\u043e \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0433\u043e \u0443\u0440\u043e\u0432\u043d\u044f: 0.95 \u0446\u0435\u043d\u043d\u043e\u0441\u0442\u0438",
+        "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439: +0.6912",
+        "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.1553",
+        "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b: +0.1821",
+        "\u0414\u043e \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0433\u043e \u0443\u0440\u043e\u0432\u043d\u044f: 60.8 \u0446\u0435\u043d\u043d\u043e\u0441\u0442\u0438",
         "\u0423\u043b\u0443\u0447\u0448\u0430\u0435\u0442\u0441\u044f \u0434\u0440\u0443\u0433\u0438\u043c\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u0430\u043c\u0438 \u0432 \u043d\u0430\u043a\u043e\u0432\u0430\u043b\u044c\u043d\u0435."
       ],
       "tooltip_artifact_twenty": [
-        "\u0426\u0435\u043d\u043d\u043e\u0441\u0442\u044c: 20 / 20",
+        "\u0426\u0435\u043d\u043d\u043e\u0441\u0442\u044c: 1280 / 1280",
         "\u0423\u0440\u043e\u0432\u0435\u043d\u044c: 20 / 20",
         "\u0420\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0438\u0437 \u0441\u0443\u043c\u043a\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u043e\u0432.",
-        "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439: +0.4285",
-        "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.03746",
-        "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b: +0.0494",
-        "\u0422\u0432\u0451\u0440\u0434\u043e\u0441\u0442\u044c \u0431\u0440\u043e\u043d\u0438: +1.33%",
-        "\u0421\u0438\u043b\u0430 \u0447\u0430\u0440: +3.019%",
+        "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439: +3.428",
+        "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.2997",
+        "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b: +0.3952",
+        "\u0422\u0432\u0451\u0440\u0434\u043e\u0441\u0442\u044c \u0431\u0440\u043e\u043d\u0438: +10.64%",
+        "\u0421\u0438\u043b\u0430 \u0447\u0430\u0440: +24.15%",
+        "\u0423\u043b\u0443\u0447\u0448\u0430\u0435\u0442\u0441\u044f \u0434\u0440\u0443\u0433\u0438\u043c\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u0430\u043c\u0438 \u0432 \u043d\u0430\u043a\u043e\u0432\u0430\u043b\u044c\u043d\u0435."
+      ],
+      "tooltip_artifact_high": [
+        "\u0426\u0435\u043d\u043d\u043e\u0441\u0442\u044c: 39600 / 792000",
+        "\u0423\u0440\u043e\u0432\u0435\u043d\u044c: 0 / 20",
+        "\u0420\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0438\u0437 \u0441\u0443\u043c\u043a\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u043e\u0432.",
+        "\u2605 \u0417\u0430\u0449\u0438\u0442\u0430: +15.03",
+        "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0430\u0442\u0430\u043a\u0438: +514.3%",
+        "\u0422\u0440\u043e\u0439\u043d\u043e\u0439 \u0432\u044b\u0441\u0442\u0440\u0435\u043b: +4.33",
+        "\u0411\u0438\u0447 \u0447\u043b\u0435\u043d\u0438\u0441\u0442\u043e\u043d\u043e\u0433\u0438\u0445: +775.5%",
+        "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c: +155.3%",
+        "\u0411\u043e\u043d\u0443\u0441 \u043f\u0440\u043e\u043a\u0430\u0447\u043a\u0438: \u00d724.87",
+        "\u0414\u043b\u044f \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0433\u043e \u0443\u0440\u043e\u0432\u043d\u044f: 1512 \u0446\u0435\u043d\u043d\u043e\u0441\u0442\u0438 \u0434\u043e\u043d\u043e\u0440\u0430",
         "\u0423\u043b\u0443\u0447\u0448\u0430\u0435\u0442\u0441\u044f \u0434\u0440\u0443\u0433\u0438\u043c\u0438 \u0430\u0440\u0442\u0435\u0444\u0430\u043a\u0442\u0430\u043c\u0438 \u0432 \u043d\u0430\u043a\u043e\u0432\u0430\u043b\u044c\u043d\u0435."
       ]
     },
-    "error": "",
-    "passed": true,
+    "phase": "done",
+    "captures": [
+      "passive-artifact-sodium-bag-upgrade.png",
+      "passive-artifact-sodium-bag-scroll.png",
+      "passive-artifact-sodium-anvil-preview.png",
+      "readable-tooltip_artifact-sodium.png",
+      "readable-tooltip_relic-sodium.png",
+      "readable-tooltip_relic_multi-sodium.png",
+      "readable-tooltip_relic_periodic-sodium.png",
+      "readable-tooltip_legacy_book-sodium.png",
+      "readable-tooltip_relic_redesign-sodium.png",
+      "readable-tooltip_artifact_zero-sodium.png",
+      "readable-tooltip_artifact_twenty-sodium.png",
+      "readable-tooltip_artifact_high-sodium.png"
+    ],
+    "artifact_style_snapshots": {
+      "anvil_preview": {
+        "bonus_rgb": 16777215,
+        "bonus": 0.324,
+        "rows": [
+          {
+            "name_spans": [
+              {
+                "text": "\u2605 ",
+                "rgb": 16777215
+              },
+              {
+                "text": "\u041f\u0440\u043e\u0447\u043d\u043e\u0441\u0442\u044c",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+0.324",
+                "rgb": 16777215
+              }
+            ],
+            "displayed": "\u2605 \u041f\u0440\u043e\u0447\u043d\u043e\u0441\u0442\u044c: +0.324",
+            "name": "\u2605 \u041f\u0440\u043e\u0447\u043d\u043e\u0441\u0442\u044c"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u0443\u0434\u0443\u0448\u044c\u044f",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+1.257%",
+                "rgb": 11184810
+              }
+            ],
+            "displayed": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u0443\u0434\u0443\u0448\u044c\u044f: +1.257%",
+            "name": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u0443\u0434\u0443\u0448\u044c\u044f"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u0411\u043e\u043d\u0443\u0441 \u043e\u043f\u044b\u0442\u0430",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+0.01582",
+                "rgb": 11184810
+              }
+            ],
+            "displayed": "\u0411\u043e\u043d\u0443\u0441 \u043e\u043f\u044b\u0442\u0430: +0.01582",
+            "name": "\u0411\u043e\u043d\u0443\u0441 \u043e\u043f\u044b\u0442\u0430"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u0420\u0435\u0433\u0435\u043d\u0435\u0440\u0430\u0446\u0438\u044f",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+1.075%",
+                "rgb": 11184810
+              }
+            ],
+            "displayed": "\u0420\u0435\u0433\u0435\u043d\u0435\u0440\u0430\u0446\u0438\u044f: +1.075%",
+            "name": "\u0420\u0435\u0433\u0435\u043d\u0435\u0440\u0430\u0446\u0438\u044f"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u0423\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u043f\u043e\u043b\u0451\u0442\u043e\u043c",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+2.391%",
+                "rgb": 11184810
+              }
+            ],
+            "displayed": "\u0423\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u043f\u043e\u043b\u0451\u0442\u043e\u043c: +2.391%",
+            "name": "\u0423\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u043f\u043e\u043b\u0451\u0442\u043e\u043c"
+          }
+        ],
+        "stat": "artifact.stat.unbreaking"
+      },
+      "tooltip_artifact": {
+        "bonus_rgb": 11184810,
+        "bonus": 0.1345,
+        "rows": [
+          {
+            "name_spans": [
+              {
+                "text": "\u2605 ",
+                "rgb": 16777215
+              },
+              {
+                "text": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+0.1345",
+                "rgb": 11184810
+              }
+            ],
+            "displayed": "\u2605 \u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.1345",
+            "name": "\u2605 \u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u041c\u043e\u0440\u043e\u0437\u043e\u0441\u0442\u043e\u0439\u043a\u043e\u0441\u0442\u044c",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+2.615%",
+                "rgb": 11184810
+              }
+            ],
+            "displayed": "\u041c\u043e\u0440\u043e\u0437\u043e\u0441\u0442\u043e\u0439\u043a\u043e\u0441\u0442\u044c: +2.615%",
+            "name": "\u041c\u043e\u0440\u043e\u0437\u043e\u0441\u0442\u043e\u0439\u043a\u043e\u0441\u0442\u044c"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u0420\u0430\u0434\u0438\u0443\u0441 \u043f\u043e\u0434\u0431\u043e\u0440\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u043e\u0432",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+2.683%",
+                "rgb": 11184810
+              }
+            ],
+            "displayed": "\u0420\u0430\u0434\u0438\u0443\u0441 \u043f\u043e\u0434\u0431\u043e\u0440\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u043e\u0432: +2.683%",
+            "name": "\u0420\u0430\u0434\u0438\u0443\u0441 \u043f\u043e\u0434\u0431\u043e\u0440\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u043e\u0432"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0435\u0434\u044b",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+0.05432",
+                "rgb": 11184810
+              }
+            ],
+            "displayed": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0435\u0434\u044b: +0.05432",
+            "name": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0435\u0434\u044b"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u0411\u043e\u043d\u0443\u0441 \u043f\u043b\u0430\u043c\u0435\u043d\u043d\u043e\u0433\u043e \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+0.4025",
+                "rgb": 11184810
+              }
+            ],
+            "displayed": "\u0411\u043e\u043d\u0443\u0441 \u043f\u043b\u0430\u043c\u0435\u043d\u043d\u043e\u0433\u043e \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e: +0.4025",
+            "name": "\u0411\u043e\u043d\u0443\u0441 \u043f\u043b\u0430\u043c\u0435\u043d\u043d\u043e\u0433\u043e \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e"
+          }
+        ],
+        "stat": "artifact.stat.fall_damage_reduction"
+      },
+      "tooltip_artifact_zero": {
+        "bonus_rgb": 5635925,
+        "bonus": 0.6912,
+        "rows": [
+          {
+            "name_spans": [
+              {
+                "text": "\u2605 ",
+                "rgb": 16777215
+              },
+              {
+                "text": "\u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+0.6912",
+                "rgb": 5635925
+              }
+            ],
+            "displayed": "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439: +0.6912",
+            "name": "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+0.1553",
+                "rgb": 11184810
+              }
+            ],
+            "displayed": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.1553",
+            "name": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+0.1821",
+                "rgb": 11184810
+              }
+            ],
+            "displayed": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b: +0.1821",
+            "name": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b"
+          }
+        ],
+        "stat": "artifact.stat.aquatic_damage"
+      },
+      "tooltip_artifact_twenty": {
+        "bonus_rgb": 11141290,
+        "bonus": 3.428,
+        "rows": [
+          {
+            "name_spans": [
+              {
+                "text": "\u2605 ",
+                "rgb": 16777215
+              },
+              {
+                "text": "\u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+3.428",
+                "rgb": 11141290
+              }
+            ],
+            "displayed": "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439: +3.428",
+            "name": "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+0.2997",
+                "rgb": 16777215
+              }
+            ],
+            "displayed": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.2997",
+            "name": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+0.3952",
+                "rgb": 11184810
+              }
+            ],
+            "displayed": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b: +0.3952",
+            "name": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u0422\u0432\u0451\u0440\u0434\u043e\u0441\u0442\u044c \u0431\u0440\u043e\u043d\u0438",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+10.64%",
+                "rgb": 11184810
+              }
+            ],
+            "displayed": "\u0422\u0432\u0451\u0440\u0434\u043e\u0441\u0442\u044c \u0431\u0440\u043e\u043d\u0438: +10.64%",
+            "name": "\u0422\u0432\u0451\u0440\u0434\u043e\u0441\u0442\u044c \u0431\u0440\u043e\u043d\u0438"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u0421\u0438\u043b\u0430 \u0447\u0430\u0440",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+24.15%",
+                "rgb": 11184810
+              }
+            ],
+            "displayed": "\u0421\u0438\u043b\u0430 \u0447\u0430\u0440: +24.15%",
+            "name": "\u0421\u0438\u043b\u0430 \u0447\u0430\u0440"
+          }
+        ],
+        "stat": "artifact.stat.aquatic_damage"
+      },
+      "tooltip_artifact_high": {
+        "bonus_rgb": 16755200,
+        "bonus": 15.03,
+        "rows": [
+          {
+            "name_spans": [
+              {
+                "text": "\u2605 ",
+                "rgb": 16777215
+              },
+              {
+                "text": "\u0417\u0430\u0449\u0438\u0442\u0430",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+15.03",
+                "rgb": 16755200
+              }
+            ],
+            "displayed": "\u2605 \u0417\u0430\u0449\u0438\u0442\u0430: +15.03",
+            "name": "\u2605 \u0417\u0430\u0449\u0438\u0442\u0430"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0430\u0442\u0430\u043a\u0438",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+514.3%",
+                "rgb": 16755200
+              }
+            ],
+            "displayed": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0430\u0442\u0430\u043a\u0438: +514.3%",
+            "name": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0430\u0442\u0430\u043a\u0438"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u0422\u0440\u043e\u0439\u043d\u043e\u0439 \u0432\u044b\u0441\u0442\u0440\u0435\u043b",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+4.33",
+                "rgb": 5592575
+              }
+            ],
+            "displayed": "\u0422\u0440\u043e\u0439\u043d\u043e\u0439 \u0432\u044b\u0441\u0442\u0440\u0435\u043b: +4.33",
+            "name": "\u0422\u0440\u043e\u0439\u043d\u043e\u0439 \u0432\u044b\u0441\u0442\u0440\u0435\u043b"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u0411\u0438\u0447 \u0447\u043b\u0435\u043d\u0438\u0441\u0442\u043e\u043d\u043e\u0433\u0438\u0445",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+775.5%",
+                "rgb": 16755200
+              }
+            ],
+            "displayed": "\u0411\u0438\u0447 \u0447\u043b\u0435\u043d\u0438\u0441\u0442\u043e\u043d\u043e\u0433\u0438\u0445: +775.5%",
+            "name": "\u0411\u0438\u0447 \u0447\u043b\u0435\u043d\u0438\u0441\u0442\u043e\u043d\u043e\u0433\u0438\u0445"
+          },
+          {
+            "name_spans": [
+              {
+                "text": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c",
+                "rgb": 16777215
+              }
+            ],
+            "numeric_spans": [
+              {
+                "text": "+155.3%",
+                "rgb": 5592575
+              }
+            ],
+            "displayed": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c: +155.3%",
+            "name": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c"
+          }
+        ],
+        "stat": "artifact.stat.protection"
+      }
+    },
     "checks": [
       "native inventory is bundle GUI host",
       "artifact bag projects native bundle carrier",
@@ -196,344 +633,18 @@
       "level-zero tooltip was observed before the level-twenty comparison",
       "upgrading preserves the sealed main stat on the actual client",
       "actual displayed main bonus grows approximately fivefold from zero to twenty",
-      "actual displayed main-bonus rarity color improves at level twenty"
+      "actual displayed main-bonus rarity color improves at level twenty",
+      "real client decodes detailed tooltip tooltip_artifact_high",
+      "actual high-value tooltip shows donor boost and reduced raw donor requirement",
+      "actual39600 artifact shows approximately25fold upgrade bonus and1512 donor cost",
+      "actual migrated high-value protection main bonus is strengthened from5.731 to about15",
+      "high initial value does not automatically make a moderate main stat red"
     ],
-    "artifact_style_snapshots": {
-      "anvil_preview": {
-        "bonus": 0.324,
-        "bonus_rgb": 16755200,
-        "stat": "artifact.stat.unbreaking",
-        "rows": [
-          {
-            "numeric_spans": [
-              {
-                "rgb": 16755200,
-                "text": "+0.324"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u2605 "
-              },
-              {
-                "rgb": 16777215,
-                "text": "\u041f\u0440\u043e\u0447\u043d\u043e\u0441\u0442\u044c"
-              }
-            ],
-            "name": "\u2605 \u041f\u0440\u043e\u0447\u043d\u043e\u0441\u0442\u044c",
-            "displayed": "\u2605 \u041f\u0440\u043e\u0447\u043d\u043e\u0441\u0442\u044c: +0.324"
-          },
-          {
-            "numeric_spans": [
-              {
-                "rgb": 11184810,
-                "text": "+1.257%"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u0443\u0434\u0443\u0448\u044c\u044f"
-              }
-            ],
-            "name": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u0443\u0434\u0443\u0448\u044c\u044f",
-            "displayed": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u0443\u0434\u0443\u0448\u044c\u044f: +1.257%"
-          },
-          {
-            "numeric_spans": [
-              {
-                "rgb": 11184810,
-                "text": "+0.01582"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u0411\u043e\u043d\u0443\u0441 \u043e\u043f\u044b\u0442\u0430"
-              }
-            ],
-            "name": "\u0411\u043e\u043d\u0443\u0441 \u043e\u043f\u044b\u0442\u0430",
-            "displayed": "\u0411\u043e\u043d\u0443\u0441 \u043e\u043f\u044b\u0442\u0430: +0.01582"
-          },
-          {
-            "numeric_spans": [
-              {
-                "rgb": 11184810,
-                "text": "+1.075%"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u0420\u0435\u0433\u0435\u043d\u0435\u0440\u0430\u0446\u0438\u044f"
-              }
-            ],
-            "name": "\u0420\u0435\u0433\u0435\u043d\u0435\u0440\u0430\u0446\u0438\u044f",
-            "displayed": "\u0420\u0435\u0433\u0435\u043d\u0435\u0440\u0430\u0446\u0438\u044f: +1.075%"
-          },
-          {
-            "numeric_spans": [
-              {
-                "rgb": 16777215,
-                "text": "+2.391%"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u0423\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u043f\u043e\u043b\u0451\u0442\u043e\u043c"
-              }
-            ],
-            "name": "\u0423\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u043f\u043e\u043b\u0451\u0442\u043e\u043c",
-            "displayed": "\u0423\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u043f\u043e\u043b\u0451\u0442\u043e\u043c: +2.391%"
-          }
-        ]
-      },
-      "tooltip_artifact": {
-        "bonus": 0.1345,
-        "bonus_rgb": 16755200,
-        "stat": "artifact.stat.fall_damage_reduction",
-        "rows": [
-          {
-            "numeric_spans": [
-              {
-                "rgb": 16755200,
-                "text": "+0.1345"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u2605 "
-              },
-              {
-                "rgb": 16777215,
-                "text": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f"
-              }
-            ],
-            "name": "\u2605 \u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f",
-            "displayed": "\u2605 \u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.1345"
-          },
-          {
-            "numeric_spans": [
-              {
-                "rgb": 16777215,
-                "text": "+2.615%"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u041c\u043e\u0440\u043e\u0437\u043e\u0441\u0442\u043e\u0439\u043a\u043e\u0441\u0442\u044c"
-              }
-            ],
-            "name": "\u041c\u043e\u0440\u043e\u0437\u043e\u0441\u0442\u043e\u0439\u043a\u043e\u0441\u0442\u044c",
-            "displayed": "\u041c\u043e\u0440\u043e\u0437\u043e\u0441\u0442\u043e\u0439\u043a\u043e\u0441\u0442\u044c: +2.615%"
-          },
-          {
-            "numeric_spans": [
-              {
-                "rgb": 16777215,
-                "text": "+2.683%"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u0420\u0430\u0434\u0438\u0443\u0441 \u043f\u043e\u0434\u0431\u043e\u0440\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u043e\u0432"
-              }
-            ],
-            "name": "\u0420\u0430\u0434\u0438\u0443\u0441 \u043f\u043e\u0434\u0431\u043e\u0440\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u043e\u0432",
-            "displayed": "\u0420\u0430\u0434\u0438\u0443\u0441 \u043f\u043e\u0434\u0431\u043e\u0440\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442\u043e\u0432: +2.683%"
-          },
-          {
-            "numeric_spans": [
-              {
-                "rgb": 5635925,
-                "text": "+0.05432"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0435\u0434\u044b"
-              }
-            ],
-            "name": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0435\u0434\u044b",
-            "displayed": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0435\u0434\u044b: +0.05432"
-          },
-          {
-            "numeric_spans": [
-              {
-                "rgb": 16777215,
-                "text": "+0.4025"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u0411\u043e\u043d\u0443\u0441 \u043f\u043b\u0430\u043c\u0435\u043d\u043d\u043e\u0433\u043e \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e"
-              }
-            ],
-            "name": "\u0411\u043e\u043d\u0443\u0441 \u043f\u043b\u0430\u043c\u0435\u043d\u043d\u043e\u0433\u043e \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e",
-            "displayed": "\u0411\u043e\u043d\u0443\u0441 \u043f\u043b\u0430\u043c\u0435\u043d\u043d\u043e\u0433\u043e \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e: +0.4025"
-          }
-        ]
-      },
-      "tooltip_artifact_zero": {
-        "bonus": 0.0864,
-        "bonus_rgb": 5635925,
-        "stat": "artifact.stat.aquatic_damage",
-        "rows": [
-          {
-            "numeric_spans": [
-              {
-                "rgb": 5635925,
-                "text": "+0.0864"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u2605 "
-              },
-              {
-                "rgb": 16777215,
-                "text": "\u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439"
-              }
-            ],
-            "name": "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439",
-            "displayed": "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439: +0.0864"
-          },
-          {
-            "numeric_spans": [
-              {
-                "rgb": 11184810,
-                "text": "+0.01941"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f"
-              }
-            ],
-            "name": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f",
-            "displayed": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.01941"
-          },
-          {
-            "numeric_spans": [
-              {
-                "rgb": 11184810,
-                "text": "+0.02277"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b"
-              }
-            ],
-            "name": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b",
-            "displayed": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b: +0.02277"
-          }
-        ]
-      },
-      "tooltip_artifact_twenty": {
-        "bonus": 0.4285,
-        "bonus_rgb": 16733525,
-        "stat": "artifact.stat.aquatic_damage",
-        "rows": [
-          {
-            "numeric_spans": [
-              {
-                "rgb": 16733525,
-                "text": "+0.4285"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u2605 "
-              },
-              {
-                "rgb": 16777215,
-                "text": "\u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439"
-              }
-            ],
-            "name": "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439",
-            "displayed": "\u2605 \u041e\u0445\u043e\u0442\u043d\u0438\u043a \u0437\u0430 \u0440\u044b\u0431\u043e\u0439: +0.4285"
-          },
-          {
-            "numeric_spans": [
-              {
-                "rgb": 16777215,
-                "text": "+0.03746"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f"
-              }
-            ],
-            "name": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f",
-            "displayed": "\u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043f\u0430\u0434\u0435\u043d\u0438\u044f: +0.03746"
-          },
-          {
-            "numeric_spans": [
-              {
-                "rgb": 5635925,
-                "text": "+0.0494"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b"
-              }
-            ],
-            "name": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b",
-            "displayed": "\u041d\u0430\u0441\u044b\u0449\u0435\u043d\u0438\u0435 \u0435\u0434\u044b: +0.0494"
-          },
-          {
-            "numeric_spans": [
-              {
-                "rgb": 11184810,
-                "text": "+1.33%"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u0422\u0432\u0451\u0440\u0434\u043e\u0441\u0442\u044c \u0431\u0440\u043e\u043d\u0438"
-              }
-            ],
-            "name": "\u0422\u0432\u0451\u0440\u0434\u043e\u0441\u0442\u044c \u0431\u0440\u043e\u043d\u0438",
-            "displayed": "\u0422\u0432\u0451\u0440\u0434\u043e\u0441\u0442\u044c \u0431\u0440\u043e\u043d\u0438: +1.33%"
-          },
-          {
-            "numeric_spans": [
-              {
-                "rgb": 5635925,
-                "text": "+3.019%"
-              }
-            ],
-            "name_spans": [
-              {
-                "rgb": 16777215,
-                "text": "\u0421\u0438\u043b\u0430 \u0447\u0430\u0440"
-              }
-            ],
-            "name": "\u0421\u0438\u043b\u0430 \u0447\u0430\u0440",
-            "displayed": "\u0421\u0438\u043b\u0430 \u0447\u0430\u0440: +3.019%"
-          }
-        ]
-      }
-    }
+    "passed": true,
+    "error": ""
   },
   "server": {
+    "error": "",
     "passed": true,
     "upgraded_level": 8,
     "checks": [
@@ -580,19 +691,18 @@
       "native bundle extraction restores singleton equipment with wear",
       "real client extracts conserve 66 relics with empty cursor",
       "compact tooltip comparison uses the same sealed artifact at levels zero and twenty"
-    ],
-    "error": ""
+    ]
   },
   "artifact_color_pixels": {
     "tooltip_artifact_zero": {
       "white_pixels": 1989,
       "main_bonus_rgb": 5635925,
-      "main_bonus_pixels": 95
+      "main_bonus_pixels": 87
     },
     "tooltip_artifact_twenty": {
-      "white_pixels": 2528,
-      "main_bonus_rgb": 16733525,
-      "main_bonus_pixels": 94
+      "white_pixels": 2511,
+      "main_bonus_rgb": 11141290,
+      "main_bonus_pixels": 72
     }
   }
 }

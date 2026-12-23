@@ -86,13 +86,25 @@ public final class PassiveArtifactClientProbe implements ClientModInitializer {
         }
         if(!(client.player.containerMenu instanceof InventoryMenu menu))return;
         switch(phase){
-            case "tooltip_artifact", "tooltip_artifact_zero", "tooltip_artifact_twenty", "tooltip_relic", "tooltip_relic_multi", "tooltip_relic_periodic", "tooltip_relic_redesign", "tooltip_legacy_book" -> {
+            case "tooltip_artifact", "tooltip_artifact_zero", "tooltip_artifact_twenty", "tooltip_artifact_high", "tooltip_relic", "tooltip_relic_multi", "tooltip_relic_periodic", "tooltip_relic_redesign", "tooltip_legacy_book" -> {
                 int column=phase.equals("tooltip_artifact")||phase.equals("tooltip_artifact_zero")?0:1;
                 var displayed=menu.getSlot(9+column).getItem();
                 var tooltipRows=phase.equals("tooltip_legacy_book")?net.minecraft.client.gui.screens.Screen.getTooltipFromItem(client,displayed):displayed.getOrDefault(DataComponents.LORE,net.minecraft.world.item.component.ItemLore.EMPTY).lines();
                 require(tooltipRows.size()>=(phase.equals("tooltip_legacy_book")?2:5),"real client decodes detailed tooltip "+phase);
                 var text=tooltipRows.stream().map(Component::getString).toList();tooltipText.put(phase,text);
                 if(phase.startsWith("tooltip_artifact"))checkArtifactStyle(displayed);
+                if(phase.equals("tooltip_artifact_high")){
+                    require(tooltipRows.stream().filter(row->translation(row).equals("artifact.upgrade_bonus")).count()==1
+                            &&tooltipRows.stream().filter(row->translation(row).equals("artifact.progress_boosted")).count()==1,
+                            "actual high-value tooltip shows donor boost and reduced raw donor requirement");
+                    require(text.stream().anyMatch(row->row.contains("24.87"))&&text.stream().anyMatch(row->row.contains("1512")),
+                            "actual39600 artifact shows approximately25fold upgrade bonus and1512 donor cost");
+                    var snapshot=artifactStyleSnapshots.get(phase);
+                    require(((Number)snapshot.get("bonus")).doubleValue()>14&&((Number)snapshot.get("bonus")).doubleValue()<16,
+                            "actual migrated high-value protection main bonus is strengthened from5.731 to about15");
+                    require(((Number)snapshot.get("bonus_rgb")).intValue()!=0xFF5555,
+                            "high initial value does not automatically make a moderate main stat red");
+                }
                 if(phase.startsWith("tooltip_relic")){
                     var lore=displayed.get(DataComponents.LORE).lines();
                     require(displayed.getHoverName().getStyle().getColor()!=null&&displayed.getHoverName().getStyle().getColor().getValue()==0xFFAA00,"native client relic title is gold");

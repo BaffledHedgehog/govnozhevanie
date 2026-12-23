@@ -9,7 +9,7 @@ public final class ArtifactStats {
         public double baseAtValue(double value) { return rolledBase(value,false); }
         public double rolledBase(double value, boolean relative) {
             double units=id.equals("attack_speed")?4:id.equals("movement_speed")?.1:id.equals("gravity_reduction")?.08:1;
-            return (relative?.02:base*units*flatScale(id))*Math.sqrt(Math.max(0,value));
+            return (relative?.02:base*units*flatScale(id))*Math.sqrt(Math.max(0,value))*highValueScale(value);
         }
     }
     private static Stat flat(String id, double base) { return new Stat(id, base, false); }
@@ -63,6 +63,8 @@ public final class ArtifactStats {
         flat("melee_piercing", .08), flat("ranged_piercing", .08), flat("melee_explosion", .08), flat("ranged_explosion", .08)
     );
     public static List<Stat> catalog() { return CATALOG; }
+    /** Keep ordinary artifacts unchanged; valuable rolls gain strength beyond square-root growth. */
+    public static double highValueScale(double original){return original<=64?1:Math.pow(original/64,.15);}
     /** Version-two balance uses native units; healing and immunity stay more conservative. */
     public static double flatScale(String id) { return switch(canonical(id)) {
         case "max_health","regeneration","food_regeneration","saturation_regeneration","post_hit_immunity" -> 2;

@@ -45,8 +45,9 @@ public final class WirelessRedstoneClientProbe implements ClientModInitializer {
                 player.getInventory().setSelectedSlot(bound);
                 click(client, new BlockPos(10, 201, 8)); stage++; wait = 0;
             } else if (stage == 2) {
-                require(total(client) == 2 && player.getMainHandItem().isEmpty(), "inserted compass became a phantom stack");
+                require(total(client) == 3 && player.getMainHandItem().getCount()==3, "transmitter binding consumed or split the reusable compass stack");
                 Screenshot.grab(client.gameDirectory, "wireless-redstone.png", client.gameRenderer.mainRenderTarget(), 1, ignored -> {});
+                player.getInventory().setSelectedSlot(1);
                 click(client, new BlockPos(10, 201, 8)); stage++; wait = 0;
             } else {
                 int dropped = 0;
@@ -56,7 +57,8 @@ public final class WirelessRedstoneClientProbe implements ClientModInitializer {
                 }
                 require(total(client) + dropped == 3, "ejection total mismatch: inventory=" + total(client) + ", dropped=" + dropped
                         + ", player=" + player.position());
-                finish(client, "PASS", "bound, inserted and ejected through native client interactions");
+                require(dropped==0,"unlink spawned a duplicate reusable compass");
+                finish(client, "PASS", "bound, linked and unlinked with the same reusable compass stack through native client interactions");
             }
         } catch (Throwable failure) { failure.printStackTrace(); finish(client, "FAIL", failure.toString()); }
     }

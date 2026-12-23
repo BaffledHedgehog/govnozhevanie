@@ -72,6 +72,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 runGroup("quality", this::qualityMetrics);
                 runGroup("crafting", this::crafting);
                 runGroup("upgrading", this::upgrading);
+                runGroup("high_value_progression", () -> ArtifactHighValueChecks.check(player,this::require));
                 runGroup("upgrade_milestones", this::upgradeMilestones);
                 runGroup("upgrade_balance", this::upgradeBalance);
                 runGroup("upgrade_display_and_passives", this::upgradeDisplayAndPassives);
@@ -90,6 +91,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
                 runGroup("expanded_paths", () -> ArtifactExpandedChecks.check(player,other,this::require));
                 runGroup("potions", () -> ArtifactSurvivalChecks.check(player,other,this::require));
                 runGroup("harmful_duration_display", this::harmfulDurationDisplay);
+                runGroup("practical_stat_colors", () -> ArtifactRarityChecks.run(this::require));
                 runGroup("native_chest_loot", () -> ArtifactExpandedChecks.chests(player,this::require));
                 runGroup("native_shields", () -> ArtifactExpandedChecks.shields(player,other,this::require));
                 runGroup("persistence_write", () -> {
@@ -602,7 +604,7 @@ public final class PassiveArtifactProbe implements ModInitializer {
             for(double value:new double[]{.01,.1,1,6.2,100})for(long seed=0;seed<64;seed++){
                 var previous=ArtifactItems.create(value,seed);
                 for(int level=1;level<=20;level++){
-                    var next=ArtifactItems.merge(previous,ArtifactItems.create(ArtifactProgression.threshold(value,level)-ArtifactItems.value(previous),8123));
+                    var next=ArtifactItems.merge(previous,ArtifactItems.create(ArtifactProgression.rawNeeded(value,ArtifactItems.value(previous),level),8123));
                     if(ArtifactItems.level(next)!=level||displayedMain(previous).equals(displayedMain(next)))
                         throw new AssertionError("Hidden main-stat growth: value="+value+", seed="+seed+", level="+level);
                     visibleSteps++;

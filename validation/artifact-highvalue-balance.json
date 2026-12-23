@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "tested_mod_sha256": "4878e41657db725596d0aac9c0a0ef39f9e7a818d90831f037ac35a38b52878b",
+  "full_offline_build": "PASS",
+  "artifact_native_phases": {
+    "write": {
+      "status": "PASS",
+      "checks": 5205
+    },
+    "verify": {
+      "status": "PASS",
+      "checks": 5206
+    }
+  },
+  "wireless_native_checks": 66,
+  "real_sodium_client": "PASS",
+  "high_value_example": {
+    "original": 39600,
+    "stat_multiplier": 2.6225711645856284,
+    "upgrade_credit_multiplier": 24.8746859276655,
+    "first_level_raw_donor_value": 1512.3809044020622
+  },
+  "render_frame": "readable-tooltip_artifact_high-sodium.png",
+  "donor_credit_conservation": true
+}

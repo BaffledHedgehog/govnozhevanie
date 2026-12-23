@@ -13,6 +13,7 @@ public final class ArtifactItems {
     private static final String MARKER = "gv2_passive_artifact";
     private static final int BALANCE_VERSION=2;
     private static final int CRITICAL_DAMAGE_VERSION=1;
+    private static final int VALUE_CURVE_VERSION=1;
     private ArtifactItems() {}
     private static CompoundTag data(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER); }
     public static boolean isArtifact(ItemStack stack) {
@@ -22,6 +23,8 @@ public final class ArtifactItems {
         if (tag.getIntOr("version", 0) != 1 || !Double.isFinite(original) || original < 0
                 || !Double.isFinite(value)
                 || value < original || value > ArtifactProgression.maximum(original)) return false;
+        double invested=tag.getDoubleOr("invested",value);
+        if(!Double.isFinite(invested)||invested<original||invested>value)return false;
         int count = tag.getIntOr("substats", 0);
         if (count < 2 || count > 4) return false;
         Set<String> seen = new HashSet<>();
@@ -34,6 +37,8 @@ public final class ArtifactItems {
     }
     public static double value(ItemStack stack) { return isArtifact(stack) ? data(stack).getDoubleOr("value", 0) : 0; }
     public static double original(ItemStack stack) { return data(stack).getDoubleOr("original", 0); }
+    /** Raw consumed value, excluding credited high-value upgrade bonuses. */
+    public static double invested(ItemStack stack){return isArtifact(stack)?data(stack).getDoubleOr("invested",value(stack)):0;}
     public static int level(ItemStack stack) { return ArtifactProgression.level(original(stack), value(stack)); }
     public static int substatCount(ItemStack stack) {
         return ArtifactProgression.substatCount(data(stack).getIntOr("substats", 2), level(stack));
@@ -99,9 +104,11 @@ public final class ArtifactItems {
         tag.putInt("version", 1);
         tag.putInt("balance_version",BALANCE_VERSION);
         tag.putInt("critical_damage_version",CRITICAL_DAMAGE_VERSION);
+        tag.putInt("value_curve_version",VALUE_CURVE_VERSION);
         tag.putLong("seed", seed);
         tag.putDouble("original", value);
         tag.putDouble("value", value);
+        tag.putDouble("invested",value);
         tag.putInt("substats", count); // Initial count; milestones reveal the sealed remaining stats.
         for (int i = 0; i <= 4; i++) {
             var stat = stats.get(i);
@@ -140,9 +147,14 @@ public final class ArtifactItems {
         if (!isArtifact(target) || !isArtifact(donor)) return ItemStack.EMPTY;
         double maximum = ArtifactProgression.maximum(original(target));
         if (value(target) >= maximum) return ItemStack.EMPTY;
+        double raw=invested(donor);
+        if(!(raw>0))return ItemStack.EMPTY;
         ItemStack result = target.copyWithCount(1);
         CompoundTag tag = data(target).copy();
-        tag.putDouble("value", Math.min(maximum, value(target) + value(donor)));
+        double next=Math.min(maximum,value(target)+Math.min(Double.MAX_VALUE,raw*ArtifactProgression.upgradeMultiplier(original(target))));
+        if(next<=value(target))return ItemStack.EMPTY;
+        tag.putDouble("value",next);
+        tag.putDouble("invested",Math.min(next,Math.min(Double.MAX_VALUE,invested(target)+raw)));
         CustomData.update(DataComponents.CUSTOM_DATA, result, root -> root.put(MARKER, tag));
         refresh(result);
         return result;
@@ -174,7 +186,11 @@ public final class ArtifactItems {
             String stat=ArtifactStats.canonical(id);
             if(shown.add(stat))lines.add(ArtifactStatLore.row(stat,bonuses.get(stat),bonuses.get(stat+"%"),stat.equals(main)));
         }
-        if (value(stack) < ArtifactProgression.maximum(original(stack)) && level(stack) < 20) lines.add(Content.description("artifact.progress", number(ArtifactProgression.threshold(original(stack), level(stack) + 1) - value(stack))));
+        double multiplier=ArtifactProgression.upgradeMultiplier(original(stack));
+        if(multiplier>1)lines.add(Content.description("artifact.upgrade_bonus",number(multiplier)));
+        if (value(stack) < ArtifactProgression.maximum(original(stack)) && level(stack) < 20)
+            lines.add(Content.description(multiplier>1?"artifact.progress_boosted":"artifact.progress",
+                    number(ArtifactProgression.rawNeeded(original(stack),value(stack),level(stack)+1))));
         stack.set(DataComponents.LORE, new ItemLore(lines));
         stack.set(DataComponents.MAX_STACK_SIZE, 12);
         stack.remove(DataComponents.MAX_DAMAGE);
@@ -185,7 +201,9 @@ public final class ArtifactItems {
         var saved=data(stack);
         boolean oldBalance=saved.getIntOr("balance_version",0)<BALANCE_VERSION;
         boolean oldCritical=saved.getIntOr("critical_damage_version",0)<CRITICAL_DAMAGE_VERSION;
-        if(!oldBalance&&!oldCritical)return;
+        boolean oldCurve=saved.getIntOr("value_curve_version",0)<VALUE_CURVE_VERSION;
+        boolean oldInvestment=!saved.contains("invested");
+        if(!oldBalance&&!oldCritical&&!oldCurve&&!oldInvestment)return;
         var balanced=saved.copy();
         for(int i=0;i<=4;i++){
             String id=saved.getStringOr("stat_"+i,"");double base=saved.getDoubleOr("base_"+i,-1);
@@ -194,10 +212,13 @@ public final class ArtifactItems {
             // Convert only the old flat critical-damage unit (a fraction of
             // reference seven damage) into HP. Saved percentages keep their unit.
             if(oldCritical&&ArtifactStats.canonical(id).equals("critical_bonus")&&!relative(saved,i))scale*=7;
+            if(oldCurve)scale*=ArtifactStats.highValueScale(saved.getDoubleOr("original",0));
             balanced.putDouble("base_"+i,Math.min(Double.MAX_VALUE,base*scale));
         }
         balanced.putInt("balance_version",BALANCE_VERSION);
         balanced.putInt("critical_damage_version",CRITICAL_DAMAGE_VERSION);
+        balanced.putInt("value_curve_version",VALUE_CURVE_VERSION);
+        if(oldInvestment)balanced.putDouble("invested",saved.getDoubleOr("value",0));
         CustomData.update(DataComponents.CUSTOM_DATA,stack,root->root.put(MARKER,balanced));
     }
     private static boolean relative(CompoundTag tag,int index) {

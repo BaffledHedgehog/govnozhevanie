@@ -465,9 +465,9 @@ log hash both before and after upload. Any restart invalidates that proof.
 
 ## Беспроводной редстоун
 
-`redstone_receiver` связывает один обычный компас по ПКМ. Вставьте этот компас в `redstone_transmitter`: входной редстоун-сигнал передатчика выдаётся приёмником без потери уровня, включая компаратор. Повторный ПКМ по передатчику извлекает компас; разрушение тоже возвращает его вместе с сохранёнными компонентами. Несколько передатчиков на одном приёмнике дают максимальный входной сигнал, как несколько обычных редстоун-источников.
+`redstone_receiver` отмечается компасом по ПКМ; ПКМ этим компасом по `redstone_transmitter` добавляет связь. Компас остаётся у игрока и подходит для следующих привязок. Входной сигнал передатчика выдаётся приёмником без потери уровня, включая компаратор. Несколько передатчиков на одном приёмнике дают максимальный сигнал; один передатчик может иметь несколько приёмников. Новые связи хранят снимок привязки и не создают предметов при удалении. Физические компасы из старых сохранённых связей возвращаются ровно один раз.
 
-Связи и единственный слот компаса сохраняются в `wireless_redstone.dat`. Чанки сами не загружаются: выгруженный передатчик временно даёт ноль, при загрузке вход пересчитывается. Ограничения расстояния нет, позиция компаса включает измерение. Нет block entity, дисплеев, случайных тиков или постоянного обхода терминалов; на изменения входа используется отложенный тик, а при загрузке чанка — индекс позиций. Терминалы неподвижны для поршней, чтобы сохранять слот и привязку к позиции. В рецептах по шесть редстоун-пыли, магнетит в центре и два компаратора для приёмника либо два повторителя для передатчика. Оба рецепта открываются при получении редстоун-пыли, без торговли инженера, и находятся в категории редстоуна.
+Связи сохраняются в `wireless_redstone.dat`. Чанки сами не загружаются: выгруженный передатчик временно даёт ноль, при загрузке вход пересчитывается. Ограничения расстояния нет, позиция компаса включает измерение. Нет block entity, дисплеев, случайных тиков или постоянного обхода терминалов; на изменения входа используется отложенный тик, а при загрузке чанка — индекс позиций. Поршни перемещают терминалы с сохранением привязок. В рецептах по шесть редстоун-пыли, магнетит в центре и два компаратора для приёмника либо два повторителя для передатчика. Оба рецепта открываются при получении редстоун-пыли, без торговли инженера, и находятся в категории редстоуна.
 
 ## Правила генерации руды
 
@@ -1175,9 +1175,19 @@ substat (up to four), then adds 80–120% of one substat's original bonus. Rolls
 remain seed-stable, independent of donor grouping or preview retries. Existing
 levels and initial rolls are retained; their bonuses use the stronger curve.
 
+Original values above64 receive an additional `(value / 64)^0.15` stat multiplier.
+Saved sealed rolls migrate once without changing their identities or level.
+Donor progress receives `sqrt(max(1, original / 64))` credit; the next-level tooltip
+shows the raw donor value needed. At39600 this means 2.623 times stronger bonuses,
+24.875 times the progress and about1512.38 raw donor value for the first level.
+Conserved invested value travels with donors separately from credited progress,
+so recipient swaps cannot multiply previously granted bonus credit. Native anvil
+pickup still charges its ordinary one-level-equivalent point price.
+
 Passive artifact tooltips combine flat and percentage bonuses into one row per
 attribute. Names are white; each number uses the relic rarity palette against
-that attribute's generation scale, recalculated after upgrades. Explanatory
+practical bonus units for that attribute, recalculated after upgrades. Item value
+and small generation coefficients no longer make ordinary bonuses red. Explanatory
 paragraphs and repeated bag instructions are omitted. Crafting previews still
 show only value and maximum value.
 

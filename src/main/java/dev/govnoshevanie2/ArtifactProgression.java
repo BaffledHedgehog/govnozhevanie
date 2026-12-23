@@ -23,6 +23,11 @@ public final class ArtifactProgression {
         return seed;
     }
     public static double maximum(double original) { return Math.min(Double.MAX_VALUE, original * 20); }
+    /** Credited progress per raw donor value; the target's original value never changes. */
+    public static double upgradeMultiplier(double original){return Math.sqrt(Math.max(1,original/64));}
+    public static double rawNeeded(double original,double value,int nextLevel){
+        return Math.max(0,threshold(original,nextLevel)-value)/upgradeMultiplier(original);
+    }
     public static int level(double original, double value) {
         if (!(original > 0) || !Double.isFinite(original)) return 0;
         double span = maximum(original) - original;

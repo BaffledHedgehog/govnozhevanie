@@ -63,7 +63,7 @@ public final class WirelessRedstoneClientFixture implements ModInitializer {
                 int drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
                         new AABB(7, 200, 7, 13, 204, 11)).stream().filter(e -> e.getItem().is(Items.COMPASS))
                         .mapToInt(e -> e.getItem().getCount()).sum();
-                ejected |= powered && signal == 0 && drops == 1 && compasses == 2;
+                ejected |= powered && signal == 0 && drops == 0 && compasses == 3;
                 if (++age > 1600) throw new AssertionError("wireless client fixture timeout");
             } catch (Throwable failure) {
                 failed = true; failure.printStackTrace();

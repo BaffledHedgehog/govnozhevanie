@@ -92,23 +92,15 @@ public final class WirelessRedstoneProbe implements ModInitializer {
             level.setBlock(COMPARATOR, Blocks.COMPARATOR.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), 3);
             actor.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COMPASS, 3));
             click(RX);
-            require(actor.getMainHandItem().getCount() == 2, "binding consumed a whole compass stack");
-            ItemStack bound = ItemStack.EMPTY;
-            for (int i = 0; i < actor.getInventory().getContainerSize(); i++) {
-                ItemStack candidate = actor.getInventory().getItem(i);
-                var tracker = candidate.get(DataComponents.LODESTONE_TRACKER);
-                if (tracker != null && tracker.target().orElseThrow().equals(GlobalPos.of(level.dimension(), RX))) {
-                    require(!tracker.tracked(), "receiver compass would lose its target during native inventory tick");
-                    require(tracker.tick(level).equals(tracker), "native compass tick discarded receiver target");
-                    bound = candidate.copy(); actor.getInventory().setItem(i, ItemStack.EMPTY); break;
-                }
-            }
-            require(!bound.isEmpty() && bound.getCount() == 1, "binding did not produce exactly one linked compass");
+            require(actor.getMainHandItem().getCount() == 3, "receiver binding consumed or split compass stack");
+            ItemStack bound = actor.getMainHandItem();var tracker=bound.get(DataComponents.LODESTONE_TRACKER);
+            require(tracker!=null&&tracker.target().orElseThrow().equals(GlobalPos.of(level.dimension(),RX))&&!tracker.tracked(),"receiver binding keeps native target on the reusable compass stack");
+            require(tracker.tick(level).equals(tracker),"native compass tick discarded receiver target");
             bound.set(DataComponents.CUSTOM_NAME, Component.literal("wireless fixture compass"));
             actor.setItemInHand(InteractionHand.MAIN_HAND, bound);
             click(TX);
-            require(actor.getMainHandItem().isEmpty(), "insertion did not consume one compass");
-            checks.add("stacked vanilla compass binding and insertion");
+            require(actor.getMainHandItem().getCount()==3, "transmitter binding consumed reusable compass");
+            checks.add("stacked vanilla compass binding and linking without consumption");
             stage = 1; stageAge = 0; expected = 0;
         } else if (stage == 1) {
             if (stageAge++ % 5 == 0) {
@@ -130,9 +122,9 @@ public final class WirelessRedstoneProbe implements ModInitializer {
                 require(power() == 12, "multiple senders did not merge by maximum");
                 int before = compasses();
                 actor.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); click(TX2); click(TX2);
-                require(compasses() == before + 1, "ejection duplicated or lost the compass");
+                require(compasses() == before, "unlink created a duplicate reusable compass");
                 require(power() == 7, "ejection did not clear the sender's signal");
-                checks.add("unbound rejection, strongest input and exactly-once ejection");
+                checks.add("unbound rejection, strongest input and nonduplicating unlink");
                 ServerChunkEvents.CHUNK_UNLOAD.invoker().onChunkUnload(level, level.getChunkAt(TX));
                 stage = 3; stageAge = 0;
             }
@@ -159,11 +151,11 @@ public final class WirelessRedstoneProbe implements ModInitializer {
         } else if (stage == 21 && ++stageAge > 5) {
             require(power() == 4, "reloaded sender no longer updates receiver");
             int before = compasses();
+            var stored=level.getServer().overworld().getDataStorage().computeIfAbsent(WirelessRedstone.Data.TYPE).slots.get(GlobalPos.of(level.dimension(),TX));
+            require(stored!=null&&stored.getFirst().compass().has(DataComponents.CUSTOM_NAME)&&!stored.getFirst().storedCompass(),"saved virtual target lost custom compass components or ownership flag");
             level.destroyBlock(TX, true, actor);
-            require(compasses() == before + 1, "destroying saved sender did not release exactly one compass");
+            require(compasses() == before, "destroying saved virtual link created a compass copy");
             require(power() == 0, "destroying saved sender left receiver powered");
-            boolean named = level.getEntitiesOfClass(ItemEntity.class, area()).stream().anyMatch(e -> e.getItem().has(DataComponents.CUSTOM_NAME));
-            require(named, "saved compass lost its custom components");
             checks.add("actual server save/restart, subsequent signal change, destruction and compass components");
             cleanup(); finish("PASS");
         }

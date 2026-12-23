@@ -65,19 +65,21 @@ public final class PistonLinksProbe implements ModInitializer {
    checks.addAll(PistonCompassProbe.run(level,player,compassSource));
    BlockPos receiver=new BlockPos(12,300,12);set(receiver,Content.REDSTONE_RECEIVER.defaultBlockState());
    prepare(Content.REDSTONE_TRANSMITTER);var compass=new ItemStack(Items.COMPASS);compass.set(DataComponents.LODESTONE_TRACKER,new LodestoneTracker(Optional.of(GlobalPos.of(level.dimension(),receiver)),false));
-   WirelessRedstone.use(level,source,false,player,compass);require(compass.isEmpty(),"one bound compass enters transmitter");
+   WirelessRedstone.use(level,source,false,player,compass);require(compass.getCount()==1,"bound compass remains reusable after transmitter link");
    int before=level.getEntitiesOfClass(ItemEntity.class,new AABB(piston).inflate(8)).size();var moving=push();
    require(level.getEntitiesOfClass(ItemEntity.class,new AABB(piston).inflate(8)).size()==before,"transmitter motion does not drop its compass");moving.finalTick();
    WirelessRedstone.use(level,destination,false,player,ItemStack.EMPTY);
    var drops=level.getEntitiesOfClass(ItemEntity.class,new AABB(destination).inflate(2),e->e.getItem().is(Items.COMPASS));
-   require(drops.size()==1&&drops.getFirst().getItem().getCount()==1,"moved transmitter returns exactly one retained compass");drops.forEach(ItemEntity::discard);reset();
+   require(drops.isEmpty()&&compass.getCount()==1,"moved virtual transmitter never duplicates reusable compass on unlink");reset();
    prepare(Content.REDSTONE_RECEIVER);set(destination,Content.REDSTONE_TRANSMITTER.defaultBlockState());
    compass=new ItemStack(Items.COMPASS);compass.set(DataComponents.LODESTONE_TRACKER,new LodestoneTracker(Optional.of(GlobalPos.of(level.dimension(),source)),false));WirelessRedstone.use(level,destination,false,player,compass);
    moving=push();var second=(PistonMovingBlockEntity)level.getBlockEntity(destination.east());require(second!=null,"linked transmitter and receiver both move in one native chain");
    moving.finalTick();second.finalTick();require(level.getBlockState(destination).is(Content.REDSTONE_RECEIVER),"receiver moves and settles as a receiver");
+   var linked=level.getServer().overworld().getDataStorage().computeIfAbsent(WirelessRedstone.Data.TYPE).slots.get(GlobalPos.of(level.dimension(),destination.east()));
+   require(linked!=null&&linked.getFirst().compass().get(DataComponents.LODESTONE_TRACKER).target().orElseThrow().equals(GlobalPos.of(level.dimension(),destination)),"atomic mixed endpoint move retargets the virtual compass snapshot");
    WirelessRedstone.use(level,destination.east(),false,player,ItemStack.EMPTY);
    drops=level.getEntitiesOfClass(ItemEntity.class,new AABB(destination.east()).inflate(2),e->e.getItem().is(Items.COMPASS));
-   require(drops.size()==1&&drops.getFirst().getItem().get(DataComponents.LODESTONE_TRACKER).target().orElseThrow().equals(GlobalPos.of(level.dimension(),destination)),"simultaneous movement preserves slot and retargets its compass to moved receiver");drops.forEach(ItemEntity::discard);set(destination.east(),Blocks.AIR.defaultBlockState());reset();
+   require(drops.isEmpty()&&compass.getCount()==1,"atomic mixed endpoint move does not duplicate reusable compass on unlink");set(destination.east(),Blocks.AIR.defaultBlockState());reset();
   }finally{player.getInventory().clearContent();player.discard();}
  }
 }

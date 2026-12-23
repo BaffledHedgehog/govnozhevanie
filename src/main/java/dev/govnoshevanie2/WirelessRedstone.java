@@ -43,10 +43,12 @@ import java.util.Set;
 
 /** Persistent compass slots, indexed by target and chunk. Idle links have no ticking work. */
 public final class WirelessRedstone {
-    record Slot(GlobalPos sender, ItemStack compass) {
+    record Slot(GlobalPos sender, ItemStack compass, boolean storedCompass) {
+        Slot(GlobalPos sender,ItemStack compass){this(sender,compass,true);}
         static final Codec<Slot> CODEC = RecordCodecBuilder.create(i -> i.group(
                 GlobalPos.CODEC.fieldOf("sender").forGetter(Slot::sender),
-                ItemStack.CODEC.fieldOf("compass").forGetter(Slot::compass)).apply(i, Slot::new));
+                ItemStack.CODEC.fieldOf("compass").forGetter(Slot::compass),
+                Codec.BOOL.optionalFieldOf("stored_compass",true).forGetter(Slot::storedCompass)).apply(i, Slot::new));
     }
 
     static final class Data extends SavedData {
@@ -59,7 +61,7 @@ public final class WirelessRedstone {
         final Map<GlobalPos, List<Slot>> slots = new HashMap<>();
         Data(List<GlobalPos> receivers, List<Slot> slots) {
             this.receivers.addAll(receivers);
-            for (Slot slot : slots) this.slots.computeIfAbsent(slot.sender, ignored -> new ArrayList<>()).add(new Slot(slot.sender, slot.compass.copyWithCount(1)));
+            for (Slot slot : slots) this.slots.computeIfAbsent(slot.sender, ignored -> new ArrayList<>()).add(new Slot(slot.sender, slot.compass.copyWithCount(1),slot.storedCompass));
         }
     }
 
@@ -137,14 +139,7 @@ public final class WirelessRedstone {
         if (receiver) {
             if (!held.is(Items.COMPASS)) return InteractionResult.PASS;
             var tracker = new LodestoneTracker(Optional.of(key), false);
-            // Native compass semantics: bind one compass, preserving the rest of a held stack.
-            if (!player.hasInfiniteMaterials() && held.getCount() == 1) held.set(DataComponents.LODESTONE_TRACKER, tracker);
-            else {
-                ItemStack bound = held.copyWithCount(1);
-                held.consume(1, player);
-                bound.set(DataComponents.LODESTONE_TRACKER, tracker);
-                player.getInventory().placeItemBackInInventory(bound, net.minecraft.util.Prediction.SERVER_ONLY);
-            }
+            held.set(DataComponents.LODESTONE_TRACKER, tracker);
             level.playSound(null, pos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.BLOCKS, 1, 1);
             level.gameEvent(player,net.minecraft.world.level.gameevent.GameEvent.ITEM_INTERACT_FINISH,pos);
             return InteractionResult.SUCCESS;
@@ -166,8 +161,9 @@ public final class WirelessRedstone {
         // Duplicate links retain the held compass and every installed slot.
         if (inserted != null && inserted.stream().anyMatch(slot -> target.equals(target(slot.compass))))
             return InteractionResult.SUCCESS;
-        Slot slot = new Slot(key, held.copyWithCount(1));
-        held.consume(1, player);
+        // A new connection remembers an immutable target snapshot, not an installed
+        // physical item. Keep the same compass reusable and never drop its copy.
+        Slot slot = new Slot(key, held.copyWithCount(1),false);
         runtime.data.slots.computeIfAbsent(key, ignored -> new ArrayList<>()).add(slot);
         runtime.links.computeIfAbsent(target, ignored -> new HashSet<>()).add(key);
         runtime.index(key);
@@ -205,7 +201,7 @@ public final class WirelessRedstone {
             var to=mapping.getOrDefault(slot.sender,slot.sender);ItemStack compass=slot.compass.copyWithCount(1);
             var oldTarget=target(compass);var toTarget=receivers.contains(oldTarget)?mapping.get(oldTarget):oldTarget;
             if(toTarget!=null&&!toTarget.equals(oldTarget))compass.set(DataComponents.LODESTONE_TRACKER,new LodestoneTracker(Optional.of(toTarget),false));
-            runtime.data.slots.computeIfAbsent(to,k->new ArrayList<>()).add(new Slot(to,compass));runtime.index(to);
+            runtime.data.slots.computeIfAbsent(to,k->new ArrayList<>()).add(new Slot(to,compass,slot.storedCompass));runtime.index(to);
             if(inputs.containsKey(slot.sender))runtime.inputs.put(to,inputs.get(slot.sender));
             if(toTarget!=null){runtime.links.computeIfAbsent(toTarget,k->new HashSet<>()).add(to);refresh.add(toTarget);}
             var world=level.getServer().getLevel(to.dimension());if(world!=null)world.scheduleTick(to.pos(),Content.REDSTONE_TRANSMITTER,2);
@@ -263,7 +259,7 @@ public final class WirelessRedstone {
                 GlobalPos destination=target(slot.compass);targets.add(destination);
                 Set<GlobalPos> sources=links.get(destination);
                 if(sources!=null&&sources.remove(key)&&sources.isEmpty())links.remove(destination);
-                Block.popResource(level,key.pos(),slot.compass);
+                if(slot.storedCompass)Block.popResource(level,key.pos(),slot.compass);
             }
             data.setDirty();
             targets.forEach(this::refresh);
@@ -277,7 +273,7 @@ public final class WirelessRedstone {
                 var sources=links.get(destination);
                 if(sources!=null&&sources.remove(key)&&sources.isEmpty())links.remove(destination);
             }
-            data.setDirty();refresh(destination);Block.popResource(level,key.pos(),slot.compass);
+            data.setDirty();refresh(destination);if(slot.storedCompass)Block.popResource(level,key.pos(),slot.compass);
         }
 
         void sample(GlobalPos key, ServerLevel level) {
