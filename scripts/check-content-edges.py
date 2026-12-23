@@ -25,6 +25,7 @@ if mode=='artifact-smelting':sources.append(ROOT/'scripts/java/ProbeActors.java'
 if mode=='relic-validation':sources.extend(ROOT/'scripts/java'/name for name in ('NexusRelicExamplesProbe.java','NexusRelicExamplesContext.java','NexusRelicValidationEquipmentAccess.java','NexusRelicAppraisalChecks.java','NexusRelicPolicyChecks.java','ProbeActors.java'))
 if mode=='relic-examples':sources.append(ROOT/'scripts/java/NexusRelicExamplesContext.java')
 if mode in ('relic-lore','nexus-rewards'):sources.append(ROOT/'scripts/java/RelicDurabilityChecks.java')
+if mode=='relic-lore':sources.append(ROOT/'scripts/java/NexusEnchantmentNormalizationChecks.java')
 if mode=='nexus-rewards':sources.extend(ROOT/'scripts/java'/name for name in ('NexusRelicEffectChecks.java','NexusReactiveDefenseChecks.java','VulnerableProbePlayer.java','ProbePackets.java'))
 if mode=='camera-storage':sources.extend(ROOT/'scripts/java'/name for name in ('SurveillanceStorageAccess.java','SurveillanceStoragePublication.java'))
 if mode=='nexus-entities':sources.extend(ROOT/'scripts/java'/name for name in ('NexusEcologyChecks.java','NexusObjectChecks.java','NexusProjectileProbeChecks.java','NexusAbilityChecks.java','NexusCaveFeatureChecks.java','NexusMobTraitsChecks.java','NexusAbilityExecutionChecks.java','NativeAmplifierChecks.java','NexusPotionProjectionChecks.java'))
@@ -212,7 +213,7 @@ finally:
                 scratch=(nexus_fixture/native_id).resolve()
                 if not scratch.is_relative_to(nexus_fixture) or not nexus_fixture.is_relative_to(S.resolve()):raise RuntimeError('invalid Nexus fixture cleanup path')
                 if scratch.exists():shutil.rmtree(scratch)
-        if mode in ('nexus-boss-rate','copper-direction','inverman-damage','wireless-multi','railway-charger','copper-comparator','recipe-craftability','meteor-impact','legacy-books','corpse-registry','ronin-continuation','nexus-entities','camera-storage','drowned-combat','meteor-flight','piston-links','custom-block-sounds','piston','meteor','world-decay','conveyor-furnace-hopper','crafter-orientation','darkst-block-pull','linked-barrel-refresh','relic-lore') and (server is None or server.poll() is not None):
+        if mode in ('nexus-sky-environment','nexus-dimension-catalog','nexus-boss-rate','copper-direction','inverman-damage','wireless-multi','railway-charger','copper-comparator','recipe-craftability','meteor-impact','legacy-books','corpse-registry','ronin-continuation','nexus-entities','camera-storage','drowned-combat','meteor-flight','piston-links','custom-block-sounds','piston','meteor','world-decay','conveyor-furnace-hopper','crafter-orientation','darkst-block-pull','linked-barrel-refresh','relic-lore') and (server is None or server.poll() is not None):
             for path in (fixture,W/('content_edge_'+mode+'_probe.args'),W/('content_edge_'+mode+'_probe-classes')):
                 if not path.resolve().is_relative_to(W.resolve()):raise RuntimeError('probe cleanup outside fixture directory')
                 if path.is_dir():shutil.rmtree(path)

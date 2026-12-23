@@ -1,6 +1,6 @@
 {
-  "error": "",
   "checks": [
+    "semantic enchant normalization",
     "new relics",
     "legacy durable relics",
     "player lazy unpack",
@@ -81,13 +81,15 @@
     "full primitive description",
     "numeric compound description",
     "fractional stored potion power displays actual integer level seven",
-    "all ten effects shown instead of first three",
+    "ten adjacent heals combine to55 without changing their saved execution",
+    "description projection preserves all saved heal operations",
     "identical multi-effect target is explained once",
     "periodic trigger states frequency once without a separate service row",
     "rebuilding transmitted lore is idempotent",
     "production relic trigger valid",
     "production client lore never accumulates",
     "native item/lore save round trip",
+    "fresh enchantment does not repeat the same component",
     "actual Polymer conversion does not duplicate native enchantment names or levels",
     "actual Polymer conversion retains a visible native enchantment list",
     "actual Polymer conversion retains every generated enchantment effect description",
@@ -570,20 +572,21 @@
       ]
     },
     {
+      "generated_enchantment": "govnoshevanie2:nexus/ji5s/enchantment/0",
       "ru": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
         "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.431",
         "\u0421\u0443\u043c\u0435\u0440\u0435\u0447\u043d\u044b\u0439 \u0437\u0430\u0440\u044f\u0434 II",
         "  \u041f\u0435\u0440\u0435\u043d\u0435\u0441\u0438\u0442\u0435 \u0447\u0430\u0440\u044b \u043d\u0430 \u043f\u043e\u0434\u0445\u043e\u0434\u044f\u0449\u0438\u0439 \u043f\u0440\u0435\u0434\u043c\u0435\u0442.",
-        "\u041f\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u044f \u044d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430:",
         "  \u25cf \u0417\u0430\u0449\u0438\u0442\u0430 (\u0435\u0434\u0438\u043d\u0438\u0446\u0430 = 4% \u0441\u043d\u0438\u0436\u0435\u043d\u0438\u044f \u0443\u0440\u043e\u043d\u0430): +2.431",
-        "  \u25cf Speed: +4.033% \u043e\u0442 \u0431\u0430\u0437\u043e\u0432\u043e\u0433\u043e",
-        "  \u25cf \u0428\u0430\u043d\u0441 \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0435\u0434\u0438\u043d\u0438\u0446\u0443 \u043f\u0440\u043e\u0447\u043d\u043e\u0441\u0442\u0438: 8.011%",
+        "  \u25cf \u041f\u0440\u043e\u0447\u043d\u043e\u0441\u0442\u044c \u0437\u0430 \u0435\u0434\u0438\u043d\u0438\u0446\u0443 \u043e\u043f\u044b\u0442\u0430: \u00d73",
+        "\u043f\u0440\u0438 \u0441\u043c\u0435\u043d\u0435 \u043f\u043e\u0437\u0438\u0446\u0438\u0438:",
+        "  \u25cf Speed: +3.621% \u043e\u0442 \u0431\u0430\u0437\u043e\u0432\u043e\u0433\u043e",
         "  \u0421\u043b\u043e\u0442: \u043d\u043e\u0433\u0438"
-      ],
-      "generated_enchantment": "govnoshevanie2:nexus/ji5s/enchantment/0"
+      ]
     },
     {
+      "generated_enchantment": "govnoshevanie2:nexus/ji5s/enchantment/1",
       "ru": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
         "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.431",
@@ -592,33 +595,32 @@
         "\u041f\u043e\u043a\u0430 \u0440\u0435\u043b\u0438\u043a\u0432\u0438\u044f \u044d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430:",
         "  \u25cf Speed: +47.18% \u043e\u0442 \u0431\u0430\u0437\u043e\u0432\u043e\u0433\u043e",
         "  \u0421\u043b\u043e\u0442: \u043b\u044e\u0431\u0430\u044f \u0440\u0443\u043a\u0430"
-      ],
-      "generated_enchantment": "govnoshevanie2:nexus/ji5s/enchantment/1"
+      ]
     },
     {
+      "generated_enchantment": "govnoshevanie2:nexus/ji5s/enchantment/2",
       "ru": [
         "\u0420\u0435\u043b\u0438\u043a\u0432\u0438\u044f",
         "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e: 0.431",
-        "\u0421\u0442\u0440\u0430\u043d\u0441\u0442\u0432\u0443\u044e\u0449\u0438\u0439 \u0437\u043e\u0432 IV",
+        "\u0420\u0443\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043a\u0440\u0443\u0433 VI",
         "  \u041f\u0435\u0440\u0435\u043d\u0435\u0441\u0438\u0442\u0435 \u0447\u0430\u0440\u044b \u043d\u0430 \u043f\u043e\u0434\u0445\u043e\u0434\u044f\u0449\u0438\u0439 \u043f\u0440\u0435\u0434\u043c\u0435\u0442.",
-        "  \u25cf \u0423\u0440\u043e\u043d \u0431\u0443\u043b\u0430\u0432\u044b \u0437\u0430 \u0431\u043b\u043e\u043a \u043f\u0430\u0434\u0435\u043d\u0438\u044f (HP): +3.733",
-        "  \u25cf \u0423\u0440\u043e\u043d \u0431\u0443\u043b\u0430\u0432\u044b \u0437\u0430 \u0431\u043b\u043e\u043a \u043f\u0430\u0434\u0435\u043d\u0438\u044f (HP): \u00d71.2",
+        "  \u25cf \u0423\u0440\u043e\u043d \u0431\u0443\u043b\u0430\u0432\u044b \u0437\u0430 \u0431\u043b\u043e\u043a \u043f\u0430\u0434\u0435\u043d\u0438\u044f (HP): \u00d71.3, \u0437\u0430\u0442\u0435\u043c +7.256",
         "\u043f\u043e\u0441\u043b\u0435 \u0430\u0442\u0430\u043a\u0438:",
-        "  \u25cf \u0423\u0440\u043e\u043d: 2.603 HP.",
-        "  \u25cf \u0421\u0438\u043b\u0430 \u043e\u0442\u0431\u0440\u0430\u0441\u044b\u0432\u0430\u043d\u0438\u044f: +0.9327",
-        "  \u25cf \u0421\u0438\u043b\u0430 \u043e\u0442\u0431\u0440\u0430\u0441\u044b\u0432\u0430\u043d\u0438\u044f: \u00d71.2",
+        "  \u25cf \u0423\u0440\u043e\u043d: 3.886 HP.",
+        "  \u25cf \u0428\u0430\u043d\u0441 \u0432\u044b\u043f\u0430\u0434\u0435\u043d\u0438\u044f \u044d\u043a\u0438\u043f\u0438\u0440\u043e\u0432\u043a\u0438: +0.1846",
         "  \u0421\u043b\u043e\u0442: \u043e\u0441\u043d\u043e\u0432\u043d\u0430\u044f \u0440\u0443\u043a\u0430",
         "  \u0428\u0430\u043d\u0441 \u043f\u0440\u0438 \u0442\u0440\u0438\u0433\u0433\u0435\u0440\u0435: 25%",
-        "  \u041d\u043e\u0441\u0438\u0442\u0435\u043b\u044c: \u0430\u0442\u0430\u043a\u0443\u044e\u0449\u0438\u0439; \u0446\u0435\u043b\u044c: \u0436\u0435\u0440\u0442\u0432\u0430"
-      ],
-      "generated_enchantment": "govnoshevanie2:nexus/ji5s/enchantment/2"
+        "  \u041d\u043e\u0441\u0438\u0442\u0435\u043b\u044c: \u0430\u0442\u0430\u043a\u0443\u044e\u0449\u0438\u0439; \u0446\u0435\u043b\u044c: \u0436\u0435\u0440\u0442\u0432\u0430",
+        "  \u041d\u043e\u0441\u0438\u0442\u0435\u043b\u044c: \u0430\u0442\u0430\u043a\u0443\u044e\u0449\u0438\u0439; \u0446\u0435\u043b\u044c: \u0432\u043b\u0430\u0434\u0435\u043b\u0435\u0446"
+      ]
     }
   ],
-  "assertions": 9414,
+  "assertions": 9676,
   "generated_enchantments": 105,
   "status": "PASS",
-  "rendered_lines": 9056,
+  "rendered_lines": 9006,
   "generated_relics": 320,
-  "tested_mod_sha256": "cdc9fccb58e969b9c2947c958aa98e4d5a3b5872d64f7a60333adc3d30ed4d9f",
+  "error": "",
+  "tested_mod_sha256": "b73af23477f246349727e00b8b61b87133ed09c02c47edce3bf6567d9a2d0ce5",
   "world_and_ledger_saved": true
 }

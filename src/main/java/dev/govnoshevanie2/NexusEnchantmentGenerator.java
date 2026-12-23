@@ -43,11 +43,14 @@ final class NexusEnchantmentGenerator {
             double quality=NexusArtifactQuality.qualityFromUtility(utility);
             var effects=object();
             // Structural work is bounded independently of numeric quality.
-            int atoms=r.nextInt(1,5);
+            var available=new ArrayList<>(NexusEnchantmentRules.secondary(equipment.category(),equipment.source()));
+            available.remove(equipment.primary());
+            int atoms=Math.min(r.nextInt(1,5),available.size()+1);
             double remaining=utility;
             for(int n=0;n<atoms;n++) {
                 double share=n==atoms-1?remaining:remaining*r.nextDouble(.35,.8);remaining-=share;
-                beneficial(c,effects,equipment,n==0?equipment.primary():secondary(r,equipment),share,r,id,n,n==0);
+                String component=n==0?equipment.primary():available.remove(r.nextInt(available.size()));
+                beneficial(c,effects,equipment,component,share,r,id,n,n==0);
             }
             String items=equipment.items();
             Object supported=items.isEmpty()?array("minecraft:stick","minecraft:blaze_rod","minecraft:carrot_on_a_stick","minecraft:warped_fungus_on_a_stick","minecraft:brush"):items;

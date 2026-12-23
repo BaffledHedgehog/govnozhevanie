@@ -110,7 +110,22 @@ public final class NexusItemAbilityGenerator {
         Flag flag=r.nextInt(5)==0?Flag.values()[r.nextInt(Flag.values().length)]:Flag.ANY;if(mob&&flag==Flag.SNEAKING)flag=Flag.ANY;
         var conditions=new Conditions(1/(1+NexusRarity.sample(r::nextDouble,.3,3)),r.nextInt(8)==0?r.nextDouble()*.25:0,r.nextInt(5)==0?.25+r.nextDouble()*.75:1,0,flag);
         conditions=NexusRelicPolicy.usableConditions(event,conditions);
-        return NexusAbilityMetrics.prepare(new NexusAbility(event,conditions,effects,positiveInt(1+NexusRarity.sample(r::nextDouble,event.startsWith("tick")?80:30,3))),stack,mob);
+        return NexusAbilityMetrics.prepare(new NexusAbility(event,conditions,uniqueGenerated(effects),positiveInt(1+NexusRarity.sample(r::nextDouble,event.startsWith("tick")?80:30,3))),stack,mob);
+    }
+    private record GeneratedIdentity(Kind kind,Identifier registry,PositionSpec position,TargetSpec target) {}
+    /** New rolls cannot repeat a semantic action merely by changing its numeric parameters. */
+    static List<Effect> uniqueGenerated(List<Effect> effects){
+        var seen=new HashSet<GeneratedIdentity>();var result=new ArrayList<Effect>();
+        for(var effect:effects){var action=effect.action();
+            var registry=switch(action.kind()){
+                case HEAL,DAMAGE,MAGIC_DAMAGE,FIRE,EXTINGUISH,FREEZE,AIR,FOOD,SATURATION,EXHAUSTION,XP,REPAIR,DAMAGE_ITEM,PUSH,PULL,LAUNCH,DASH,TELEPORT,SWAP,LOOK,LIGHTNING,EXPLOSION,BREAK_BLOCK,FALLING_BLOCK,GROW,HARVEST,DRAIN_LIQUID,RAIN,THUNDER,TIME,PARTICLES,SLOW_FALL,SHIELD,TOTEM,WEBBREAK,THAW,FROSTPATH,FANGS,BLINK,VORTEX,GLOW,BLIND,WEAKEN,SPEED,SET_HEALTH,ABSORPTION,FEED_FULL,REMOVE_FIRE_RESISTANCE,INVERT_MOTION,STOP_MOTION,VELOCITY_LOOK,DISMOUNT,MOUNT,LEASH,UNLEASH,ANGER,AGE,LOVE,SHEAR,CROP_REPLANT,FERTILIZE->Identifier.withDefaultNamespace("stone");
+                default->action.registryId();
+            };
+            boolean local=effect.target().mode()==Target.SELF&&!action.kind().point()&&!action.kind().block()&&action.kind()!=Kind.TELEPORT&&action.kind()!=Kind.BLINK;
+            var position=local?new PositionSpec(Position.SELF_FEET,0,0,0,0):effect.position();
+            if(seen.add(new GeneratedIdentity(action.kind(),registry,position,effect.target())))result.add(effect);
+        }
+        return result;
     }
     private static NexusAbility smelting(RandomSource random,double quality){
         var kinds=new ArrayList<>(List.of(Kind.SMELT_OUTPUT,Kind.SMELT_EXPERIENCE,Kind.SMELT_SPEED));

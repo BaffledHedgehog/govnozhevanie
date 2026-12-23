@@ -24,7 +24,11 @@ final class NexusEnchantmentLore {
         if(!definition.has("effects"))return rows;
         for(var component:definition.getAsJsonObject("effects").entrySet()) {
             String name=component.getKey().replace("minecraft:","");
-            var value=component.getValue();
+            if(name.equals("attributes")){
+                for(var entry:NexusEnchantmentNormalization.attributes(component.getValue(),level))attribute(rows,entry.getAsJsonObject(),level);
+                continue;
+            }
+            var value=NexusEnchantmentNormalization.project(name,component.getValue(),level);
             if(value.isJsonArray())for(var entry:value.getAsJsonArray())entry(rows,name,entry,level,programs);
             else entry(rows,name,value,level,programs);
         }
@@ -62,6 +66,10 @@ final class NexusEnchantmentLore {
         if(type.equals("all_of")){numeric(rows,component,o.get("effects"),level);return;}
         Component label=Component.translatable(PREFIX+"component."+component);
         switch(type) {
+            case "govnoshevanie2:affine_lore" -> {
+                double offset=o.get("offset").getAsDouble();
+                rows.add(row("affine",label,n(o.get("factor").getAsDouble()),(offset<0?"-":"+")+n(Math.abs(offset))));
+            }
             case "add","set" -> rows.add(row(type,label,n(NexusEnchantmentUtility.loreValue(o.get("value"),level))));
             case "multiply" -> rows.add(row("multiply",label,n(NexusEnchantmentUtility.loreValue(o.get("factor"),level))));
             case "exponential" -> rows.add(row("multiply",label,n(Math.pow(NexusEnchantmentUtility.loreValue(o.get("base"),level),NexusEnchantmentUtility.loreValue(o.get("exponent"),level)))));
@@ -71,6 +79,16 @@ final class NexusEnchantmentLore {
     private static void attribute(List<Component> rows,JsonObject o,int level) {
         var id=Identifier.tryParse(str(o,"attribute","minecraft:movement_speed"));
         Component name=BuiltInRegistries.ATTRIBUTE.get(id).<Component>map(h->Component.translatable(h.value().getDescriptionId())).orElse(Component.literal(id.toString()));
+        if(o.has("gv2_combined")){
+            var parts=Component.empty();int count=0;
+            for(var part:List.of("add","base","total")){
+                double value=o.get("gv2_"+part).getAsDouble();if(value==0)continue;
+                if(count++>0)parts.append("; ");
+                parts.append(NexusRelicLore.row("attribute.part."+part,(value>0?"+":"")+n(value*(part.equals("add")?1:100))));
+            }
+            rows.add(NexusRelicLore.row("attribute.combined",name,parts));
+            return;
+        }
         double amount=NexusEnchantmentUtility.loreValue(o.get("amount"),level);
         if(amount==0){rows.add(NexusRelicLore.row("inactive_effect"));return;}
         String operation=str(o,"operation","add_value");

@@ -86,8 +86,10 @@ final class NexusRelicLore {
         rows.add(heading(event.equals("smelt")?row("smelting"):row(event.startsWith("tick")?"trigger.periodic":"trigger",triggerLabel(event))));
         boolean shared=ability.effects().size()>1&&ability.effects().stream().allMatch(effect->effect.target().equals(ability.effects().getFirst().target())
                 &&effect.position().equals(ability.effects().getFirst().position())&&!NexusStructureAbilities.structure(effect.action().kind())&&!NexusRelicPolicy.smelting(effect.action().kind()));
-        for(var effect:ability.effects()) {
+        for(var projected:displayEffects(ability.effects())) {
+            var effect=projected.effect();
             rows.addAll(actionRows(action(effect.action())));
+            if(projected.repeats()>1)rows.add(detail(row("repeated_action",projected.repeats())));
             if(NexusStructureAbilities.structure(effect.action().kind())
                     || NexusRelicPolicy.smelting(effect.action().kind())) {
                 continue;
@@ -108,6 +110,26 @@ final class NexusRelicLore {
         var rules=new java.util.HashSet<String>();
         rows.removeIf(line->java.util.Set.of(PREFIX+"attribute.rule",PREFIX+"attribute.refresh").contains(key(line))&&!rules.add(key(line)));
         return rows;
+    }
+
+    private record DisplayEffect(Effect effect,int repeats) {}
+    /** Adjacent only: never move healing across damage or hide a different spatial context. */
+    private static List<DisplayEffect> displayEffects(List<Effect> effects){
+        var result=new ArrayList<DisplayEffect>();
+        for(var next:effects){
+            if(!result.isEmpty()){
+                var previous=result.getLast();var effect=previous.effect();
+                if(effect.target().equals(next.target())&&effect.position().equals(next.position())&&effect.action().kind()==Kind.HEAL&&next.action().kind()==Kind.HEAL){
+                    var p=effect.action().parameters();
+                    double sum=Math.min(Float.MAX_VALUE,Math.min(Float.MAX_VALUE,p.power())+Math.min(Float.MAX_VALUE,next.action().parameters().power()));
+                    var merged=new Effect(effect.position(),effect.target(),new ActionSpec(Kind.HEAL,effect.action().registryId(),new Parameters(sum,p.duration(),p.radius(),p.count())));
+                    result.set(result.size()-1,new DisplayEffect(merged,1));continue;
+                }
+                if(effect.equals(next)){result.set(result.size()-1,new DisplayEffect(effect,previous.repeats()+1));continue;}
+            }
+            result.add(new DisplayEffect(next,1));
+        }
+        return result;
     }
 
     private static Component triggerLabel(String event){

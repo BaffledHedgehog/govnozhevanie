@@ -38,6 +38,7 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         catch(Exception failure){throw new RuntimeException(failure);}
     });}
     private void run(MinecraftServer server){
+        NexusEnchantmentNormalizationChecks.run(checks);
         RelicDurabilityChecks.check(server,checks);
         artifactExplanations(server);
         for(var event:REMOVED){check(!NexusAbilityTriggers.allNames().contains(event),"removed trigger absent: "+event);
@@ -62,7 +63,8 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         var many=new ArrayList<Effect>();for(int i=1;i<=10;i++)many.add(new Effect(new PositionSpec(Position.SELF_FEET,0,0,0,15),new TargetSpec(Target.SELF,Filter.LIVING),new ActionSpec(Kind.HEAL,Identifier.withDefaultNamespace("stone"),new Parameters(i,100,3,1))));
         var stack=Items.STICK.getDefaultInstance();stack.set(Content.NEXUS_ABILITY,new NexusAbility("tick_held",Conditions.ALWAYS,many,40));
         NexusArtifacts.applyArtifact(stack,new NexusArtifacts.Stats(1,0,0,0,1));var copy=stack.copy();NexusArtifacts.refreshClientLore(stack,copy,server);
-        String text=plain(copy,russian);check(copy.get(DataComponents.LORE).lines().stream().filter(line->key(line).equals(NexusRelicLore.PREFIX+"heal")).count()==10,"all ten effects shown instead of first three");
+        String text=plain(copy,russian);check(copy.get(DataComponents.LORE).lines().stream().filter(line->key(line).equals(NexusRelicLore.PREFIX+"heal")).count()==1&&text.contains("55"),"ten adjacent heals combine to55 without changing their saved execution");
+        check(stack.get(Content.NEXUS_ABILITY).effects().equals(many),"description projection preserves all saved heal operations");
         check(copy.get(DataComponents.LORE).lines().stream().filter(line->key(line).equals(NexusRelicLore.PREFIX+"target.self")).count()==1,"identical multi-effect target is explained once");
         check(copy.get(DataComponents.LORE).lines().stream().filter(line->key(line).equals(NexusRelicLore.PREFIX+"trigger.periodic")).count()==1,"periodic trigger states frequency once without a separate service row");
         var once=copy.get(DataComponents.LORE);NexusArtifacts.refreshClientLore(stack,copy,server);check(once.equals(copy.get(DataComponents.LORE)),"rebuilding transmitted lore is idempotent");
@@ -82,6 +84,10 @@ public final class NexusRelicLoreProbe implements ModInitializer {
             var profile=NexusProfile.create(910000+profileIndex,879181L+profileIndex*7919L,910000+profileIndex,profileIndex);
             var compiler=new NexusCompiler(server,profile);var ids=new ArrayList<String>();NexusEnchantmentGenerator.generate(compiler,profile,ids);compiler.sealEnchantments();
             var definitions=compiler.definitionView();NexusArtifacts.registerDefinitions(server,definitions);
+            for(var saved:definitions){var entry=saved.getAsJsonObject();if(!entry.get("registry").getAsString().equals("minecraft:enchantment"))continue;
+                for(var component:entry.getAsJsonObject("value").getAsJsonObject("effects").entrySet())
+                    check(!component.getValue().isJsonArray()||component.getValue().getAsJsonArray().size()<=1,"fresh enchantment does not repeat the same component: "+component.getKey());
+            }
             for(var d:definitions){var entry=d.getAsJsonObject();if(entry.get("registry").getAsString().equals("govnoshevanie2:enchantment_program"))NexusPrograms.install(server,Identifier.parse(entry.get("id").getAsString()),NexusPrograms.decode(entry.get("value")));}
             var access=compiler.access();
             for(var id:ids){
