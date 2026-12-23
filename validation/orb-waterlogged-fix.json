@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "artifact": {
+    "base_sha256": "224ad1cdd60faf8e3734b951b2c8591e274a672deebc8f79acc23ce8d9ab7ebe",
+    "hotfix_sha256": "7a8a4780c4b83475d58303e5616341a340ee531edadf2ae76c80320fbf0556e5",
+    "changed_entries": [
+      "dev/govnoshevanie2/ObsceneBallItem.class",
+      "dev/govnoshevanie2/mixin/ObsceneBallEntityMixin.class"
+    ],
+    "other_entries_unchanged": true
+  },
+  "baseline": "content-edge-orb-waterlogged-baseline.json",
+  "waterlogged": "content-edge-orb-waterlogged.json",
+  "ordinary_water": "content-edge-orb-chamber.json",
+  "recycling": "content-edge-orb-recycle.json",
+  "native_launches": 288,
+  "baseline_embedded": 288,
+  "baseline_escaped": 10,
+  "baseline_source_destroyed": 1,
+  "fixed_embedded": 0,
+  "fixed_escaped": 0,
+  "fixed_source_destroyed": 0,
+  "deployed": false
+}

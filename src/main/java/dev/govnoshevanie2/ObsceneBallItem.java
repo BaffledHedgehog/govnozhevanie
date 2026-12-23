@@ -29,6 +29,37 @@ public final class ObsceneBallItem extends SimplePolymerItem {
         super(properties, Items.AMETHYST_SHARD, true);
     }
 
+    /** Native dispensers place items below the center, inside a waterlogged bottom slab. */
+    public static void prepareWaterloggedSpawn(ItemEntity ball) {
+        if(!(ball.level() instanceof ServerLevel level)||!(ball.getItem().getItem() instanceof ObsceneBallItem))return;
+        var cell=net.minecraft.core.BlockPos.containing(ball.position());
+        var chunk=level.getChunkSource().getChunkNow(cell.getX()>>4,cell.getZ()>>4);
+        if(chunk==null||!chunk.getFluidState(cell).is(net.minecraft.tags.FluidTags.WATER)
+                ||level.noCollision(ball,ball.getBoundingBox()))return;
+        double epsilon=1.0E-4,half=ball.getBbWidth()*.5,height=ball.getBbHeight();
+        double minX=cell.getX()+half+epsilon,maxX=cell.getX()+1-half-epsilon;
+        double minZ=cell.getZ()+half+epsilon,maxZ=cell.getZ()+1-half-epsilon;
+        double minY=cell.getY()+epsilon,maxY=cell.getY()+1-height-epsilon;
+        var heights=new java.util.ArrayList<Double>();
+        heights.add(ball.getY());heights.add(minY);heights.add(maxY);
+        for(var box:chunk.getBlockState(cell).getCollisionShape(level,cell,
+                net.minecraft.world.phys.shapes.CollisionContext.of(ball)).toAabbs()){
+            heights.add(cell.getY()+box.maxY+epsilon);
+            heights.add(cell.getY()+box.minY-height-epsilon);
+        }
+        double[] xs={net.minecraft.util.Mth.clamp(ball.getX(),minX,maxX),cell.getX()+.5,minX,maxX};
+        double[] zs={net.minecraft.util.Mth.clamp(ball.getZ(),minZ,maxZ),cell.getZ()+.5,minZ,maxZ};
+        Vec3 chosen=null;double nearest=Double.POSITIVE_INFINITY;
+        for(double x:xs)for(double z:zs)for(double y:heights){
+            if(y<minY||y>maxY)continue;
+            var candidate=new Vec3(x,y,z);double distance=candidate.distanceToSqr(ball.position());
+            if(distance>=nearest)continue;
+            var bounds=ball.getBoundingBox().move(candidate.subtract(ball.position()));
+            if(level.noCollision(ball,bounds)){chosen=candidate;nearest=distance;}
+        }
+        if(chosen!=null){ball.setPos(chosen);ball.noPhysics=false;}
+    }
+
     public static boolean shouldConvertExpiredOrb(ItemEntity entity) {
         return entity.level() instanceof ServerLevel
                 && entity.getAge() >= 5_999

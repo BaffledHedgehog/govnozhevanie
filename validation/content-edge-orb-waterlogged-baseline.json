@@ -1,0 +1,221 @@
+{
+  "status": "FAIL",
+  "checks": [
+    "native dispenser behavior and item ticks in a one-block water chamber",
+    "obsidian sides and ceiling with native hopper below",
+    "locked, open and full hopper controls"
+  ],
+  "modes": [
+    "redstone-locked",
+    "open",
+    "full inventory"
+  ],
+  "trials_per_mode": 96,
+  "max_item_ticks_per_trial": 80,
+  "hopper_losses": [
+    0,
+    0,
+    0
+  ],
+  "collected": [
+    0,
+    0,
+    0
+  ],
+  "explosions": [
+    7443,
+    7068,
+    7303
+  ],
+  "waterlogged_bottom_slab": true,
+  "source_losses": [
+    0,
+    1,
+    0
+  ],
+  "embedded_spawns": [
+    96,
+    96,
+    96
+  ],
+  "escaped_with_intact_hopper": [
+    1,
+    6,
+    3
+  ],
+  "failure_examples": [
+    {
+      "escaped_position": "(1588.0509169832376, 170.82853579372545, 1576.6026885058393)",
+      "velocity": "(0.22450056423146073, 0.18813332405539523, 0.012421482433086193)",
+      "launch": "(1576.2, 240.34375, 1576.5)",
+      "mode": 0,
+      "trial": 27,
+      "impacts": []
+    },
+    {
+      "escaped_position": "(1583.2043400659597, 216.26849632620974, 1562.887188694178)",
+      "velocity": "(0.2806884363386132, 0.24355039993366445, -0.0020000651003371076)",
+      "launch": "(1576.2, 240.34375, 1576.5)",
+      "mode": 1,
+      "trial": 112,
+      "impacts": [
+        {
+          "previous_fluid": "net.minecraft.world.level.material.EmptyFluid@770635f8",
+          "wet_now": false,
+          "before_move": "(1578.0680354222038, 241.0076675694851, 1576.4944213250758)",
+          "center": "(1578.4846177130396, 241.275, 1576.5)",
+          "step": 8,
+          "blocked": "(0.0, -1.0, 0.0)",
+          "center_block": "Block{minecraft:air}",
+          "position": "(1578.3346177130395, 241.0, 1576.4940295248173)",
+          "no_physics": false
+        }
+      ]
+    },
+    {
+      "escaped_position": "(1601.4401334159518, 188.41932561678772, 1571.7375585811492)",
+      "velocity": "(0.26105697174617337, 0.2492527398888484, -0.015706051351531632)",
+      "launch": "(1576.2, 240.34375, 1576.5)",
+      "mode": 1,
+      "trial": 132,
+      "impacts": [
+        {
+          "previous_fluid": "net.minecraft.world.level.material.EmptyFluid@770635f8",
+          "wet_now": false,
+          "before_move": "(1577.316256993327, 241.03828162136628, 1576.106365891453)",
+          "center": "(1577.5, 241.275, 1576.1420981928607)",
+          "step": 9,
+          "blocked": "(0.0, -1.0, 0.0)",
+          "center_block": "Block{minecraft:air}",
+          "position": "(1577.402651398953, 241.0, 1575.9920981928606)",
+          "no_physics": false
+        }
+      ]
+    },
+    {
+      "escaped_position": "(1601.4204674898458, 216.5323257175117, 1613.6544003037372)",
+      "velocity": "(0.31821547564437175, 0.15373182574560448, 0.013800215767031462)",
+      "launch": "(1576.2, 240.34375, 1576.5)",
+      "mode": 1,
+      "trial": 156,
+      "impacts": [
+        {
+          "previous_fluid": "net.minecraft.world.level.material.EmptyFluid@770635f8",
+          "wet_now": false,
+          "before_move": "(1578.9526577303625, 239.32549646137497, 1578.7765348768285)",
+          "center": "(1578.949675247728, 239.275, 1578.8070784671775)",
+          "step": 16,
+          "blocked": "(0.0, -1.0, 0.0)",
+          "center_block": "Block{minecraft:air}",
+          "position": "(1579.099675247728, 239.0, 1578.9570784671776)",
+          "no_physics": false
+        }
+      ]
+    },
+    {
+      "escaped_position": "(1561.194406067184, 184.07069088502726, 1608.8521340391246)",
+      "velocity": "(0.3203853406135118, 0.2259079470583012, -0.02336767315477462)",
+      "launch": "(1576.2, 240.34375, 1576.5)",
+      "mode": 1,
+      "trial": 163,
+      "impacts": [
+        {
+          "previous_fluid": "net.minecraft.world.level.material.EmptyFluid@770635f8",
+          "wet_now": false,
+          "before_move": "(1577.4150658216781, 241.00273847041962, 1576.4442591241416)",
+          "center": "(1577.5410431255305, 241.275, 1576.5)",
+          "step": 6,
+          "blocked": "(0.0, -1.0, 0.0)",
+          "center_block": "Block{minecraft:air}",
+          "position": "(1577.6910431255305, 241.0, 1576.4394927965566)",
+          "no_physics": false
+        }
+      ]
+    },
+    {
+      "mode": 1,
+      "tick": 8,
+      "trial": 165,
+      "impacts": [
+        {
+          "previous_fluid": "net.minecraft.world.level.material.EmptyFluid@770635f8",
+          "wet_now": false,
+          "before_move": "(1577.0288055462872, 241.0466291923413, 1575.4855426576703)",
+          "center": "(1577.3732769803203, 241.275, 1575.4274820053583)",
+          "step": 7,
+          "blocked": "(0.0, -1.0, 0.0)",
+          "center_block": "Block{minecraft:air}",
+          "position": "(1577.2232769803202, 241.0, 1575.2774820053583)",
+          "no_physics": false
+        },
+        {
+          "previous_fluid": "net.minecraft.world.level.material.EmptyFluid@770635f8",
+          "wet_now": false,
+          "before_move": "(1577.2232769803202, 241.0, 1575.2774820053583)",
+          "center": "(1577.275, 241.5144767354943, 1575.7730375154538)",
+          "step": 8,
+          "blocked": "(-1.0, 0.0, 0.0)",
+          "center_block": "Block{minecraft:air}",
+          "position": "(1577.125, 241.5394767354943, 1575.9230375154539)",
+          "no_physics": false
+        }
+      ],
+      "dispenser_survives": false,
+      "launch": "(1576.2, 240.34375, 1576.5)",
+      "velocity": "(0.19652093031138224, 0.14072083756425136, -0.042879502913091595)"
+    },
+    {
+      "escaped_position": "(1577.125, 241.5394767354943, 1575.9230375154539)",
+      "velocity": "(0.19652093031138224, 0.14072083756425136, -0.042879502913091595)",
+      "launch": "(1576.2, 240.34375, 1576.5)",
+      "mode": 1,
+      "trial": 165,
+      "impacts": [
+        {
+          "previous_fluid": "net.minecraft.world.level.material.EmptyFluid@770635f8",
+          "wet_now": false,
+          "before_move": "(1577.0288055462872, 241.0466291923413, 1575.4855426576703)",
+          "center": "(1577.3732769803203, 241.275, 1575.4274820053583)",
+          "step": 7,
+          "blocked": "(0.0, -1.0, 0.0)",
+          "center_block": "Block{minecraft:air}",
+          "position": "(1577.2232769803202, 241.0, 1575.2774820053583)",
+          "no_physics": false
+        },
+        {
+          "previous_fluid": "net.minecraft.world.level.material.EmptyFluid@770635f8",
+          "wet_now": false,
+          "before_move": "(1577.2232769803202, 241.0, 1575.2774820053583)",
+          "center": "(1577.275, 241.5144767354943, 1575.7730375154538)",
+          "step": 8,
+          "blocked": "(-1.0, 0.0, 0.0)",
+          "center_block": "Block{minecraft:air}",
+          "position": "(1577.125, 241.5394767354943, 1575.9230375154539)",
+          "no_physics": false
+        }
+      ]
+    },
+    {
+      "escaped_position": "(1575.694228953806, 185.53131830919224, 1617.3767329451796)",
+      "velocity": "(0.25845313471738895, 0.18331439308140554, 0.07024141350632543)",
+      "launch": "(1576.2, 240.34375, 1576.5)",
+      "mode": 1,
+      "trial": 166,
+      "impacts": [
+        {
+          "previous_fluid": "net.minecraft.world.level.material.EmptyFluid@770635f8",
+          "wet_now": false,
+          "before_move": "(1577.2698963755756, 241.002850849022, 1576.9573810176817)",
+          "center": "(1577.5, 241.275, 1577.0949945278082)",
+          "step": 7,
+          "blocked": "(0.0, -1.0, 0.0)",
+          "center_block": "Block{minecraft:air}",
+          "position": "(1577.4154874573487, 241.0, 1577.2449945278083)",
+          "no_physics": false
+        }
+      ]
+    }
+  ],
+  "tested_mod_sha256": "224ad1cdd60faf8e3734b951b2c8591e274a672deebc8f79acc23ce8d9ab7ebe",
+  "world_and_ledger_saved": true
+}

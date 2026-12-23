@@ -36,6 +36,7 @@ public final class OrbChamberProbe implements ModInitializer {
     private static final BlockPos WATER = new BlockPos(1576, 240, 1576), DISPENSER = WATER.west(), HOPPER = WATER.below();
     private static final AABB AREA = new AABB(1571, 235, 1571, 1582, 246, 1582);
     private static final int TRIALS = 96, STEPS = 80;
+    private static final boolean WATERLOGGED=Boolean.getBoolean("gv2.orbWaterlogged");
     private static OrbChamberProbe active;
     private final Map<BlockPos, BlockState> originals = new LinkedHashMap<>();
     private final HashSet<UUID> initialItems = new HashSet<>();
@@ -43,6 +44,7 @@ public final class OrbChamberProbe implements ModInitializer {
     private final List<Map<String,Object>> trace = new ArrayList<>();
     private final List<ItemEntity> trialItems = new ArrayList<>();
     private final int[] failures = new int[3], collected = new int[3], explosions = new int[3], escaped = new int[3];
+    private final int[] sourceLosses=new int[3],embeddedSpawns=new int[3];
     private ServerLevel level;
     private ItemEntity orb;
     private int age, trial, step;
@@ -81,7 +83,10 @@ public final class OrbChamberProbe implements ModInitializer {
     private void runTrial() {
         int mode = trial / TRIALS;
         trace.clear();
-        var source = Blocks.DISPENSER.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST);
+        if(WATERLOGGED)for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)
+            level.setBlock(WATER.offset(dx,-2,dz),Blocks.DEEPSLATE_BRICKS.defaultBlockState(),2);
+        level.getRandom().setSeed(0x71b0a11L+trial);
+        var source = (WATERLOGGED?Blocks.DROPPER:Blocks.DISPENSER).defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST);
         level.setBlock(DISPENSER, source, 2);
         for (var pos : List.of(WATER.east(), WATER.north(), WATER.south(), WATER.above()))
             level.setBlock(pos, Blocks.OBSIDIAN.defaultBlockState(), 2);
@@ -90,25 +95,34 @@ public final class OrbChamberProbe implements ModInitializer {
         if(level.getBlockState(HOPPER).getValue(BlockStateProperties.ENABLED)!=(mode!=0))throw new AssertionError("hopper control power does not match mode "+mode);
         var hopper = (Container)level.getBlockEntity(HOPPER);
         if (mode == 2) for (int slot = 0; slot < hopper.getContainerSize(); slot++) hopper.setItem(slot, new ItemStack(Items.DIAMOND,64));
-        level.setBlock(WATER, Blocks.WATER.defaultBlockState(), 2);
+        level.setBlock(WATER, WATERLOGGED?Blocks.DEEPSLATE_BRICK_SLAB.defaultBlockState()
+                .setValue(BlockStateProperties.WATERLOGGED,true)
+                .setValue(net.minecraft.world.level.block.SlabBlock.TYPE,net.minecraft.world.level.block.state.properties.SlabType.BOTTOM)
+                :Blocks.WATER.defaultBlockState(), 2);
         var sourceEntity = (DispenserBlockEntity)level.getBlockEntity(DISPENSER);
         new DefaultDispenseItemBehavior().dispense(new BlockSource(level,DISPENSER,source,sourceEntity), new ItemStack(Content.OBSCENE_BALL));
         if (orb == null) throw new AssertionError("native dispenser did not emit an orb");
         var launch = orb.position(); var velocity = orb.getDeltaMovement();
+        if(!level.noCollision(orb,orb.getBoundingBox()))embeddedSpawns[mode]++;
         for (step = 0; step < STEPS && orb.isAlive(); step++) {
             level.tickNonPassenger(orb);
-            if (!level.getBlockState(HOPPER).is(Blocks.HOPPER)) {
-                failures[mode]++;
+            if (!level.getBlockState(HOPPER).is(Blocks.HOPPER)||!level.getBlockState(DISPENSER).is(source.getBlock())) {
+                if(!level.getBlockState(HOPPER).is(Blocks.HOPPER))failures[mode]++;
+                if(!level.getBlockState(DISPENSER).is(source.getBlock()))sourceLosses[mode]++;
                 if (examples.size() < 8) examples.add(Map.of("mode",mode,"trial",trial,"tick",step,
                         "launch",launch.toString(),"velocity",velocity.toString(),"impacts",List.copyOf(trace),
-                        "dispenser_survives",level.getBlockState(DISPENSER).is(Blocks.DISPENSER)));
+                        "dispenser_survives",level.getBlockState(DISPENSER).is(source.getBlock())));
                 break;
             }
         }
         if (!orb.isAlive() && level.getBlockState(HOPPER).is(Blocks.HOPPER)) collected[mode]++;
         if (orb.isAlive() && level.getBlockState(HOPPER).is(Blocks.HOPPER)
                 && !new AABB(WATER.getX()-.01,HOPPER.getY()+.61,WATER.getZ()-.01,
-                WATER.getX()+1.01,WATER.getY()+1.01,WATER.getZ()+1.01).contains(orb.position())) escaped[mode]++;
+                WATER.getX()+1.01,WATER.getY()+1.01,WATER.getZ()+1.01).contains(orb.position())) {
+            escaped[mode]++;
+            if(examples.size()<8)examples.add(Map.of("mode",mode,"trial",trial,"escaped_position",orb.position().toString(),
+                    "launch",launch.toString(),"velocity",velocity.toString(),"impacts",List.copyOf(trace)));
+        }
         orb.discard(); orb = null;
         restore();
     }
@@ -131,7 +145,7 @@ public final class OrbChamberProbe implements ModInitializer {
                 "wet_now",ObsceneBallItem.wetAtImpact(probe.level,ball),
                 "previous_fluid",probe.level.getFluidState(previous).getType().toString(),
                 "center_block",probe.level.getBlockState(BlockPos.containing(ObsceneBallItem.explosionCenter(ball,beforeMove))).getBlock().toString(),
-                "blocked",blocked.toString()));
+                "blocked",blocked.toString(),"no_physics",ball.noPhysics));
     }
 
     private void restore() {
@@ -152,12 +166,15 @@ public final class OrbChamberProbe implements ModInitializer {
         active = null;
         try {
             int total = failures[0]+failures[1]+failures[2]+escaped[0]+escaped[1]+escaped[2];
+            for(int count:sourceLosses)total+=count;
+            for(int count:embeddedSpawns)total+=count;
             var report = new LinkedHashMap<String,Object>();
             report.put("status",failure == null && total == 0 ? "PASS" : "FAIL");
             report.put("checks",List.of("native dispenser behavior and item ticks in a one-block water chamber",
                     "obsidian sides and ceiling with native hopper below", "locked, open and full hopper controls"));
             report.put("modes",List.of("redstone-locked","open","full inventory"));report.put("trials_per_mode",TRIALS); report.put("max_item_ticks_per_trial",STEPS);
             report.put("hopper_losses",failures); report.put("collected",collected); report.put("explosions",explosions);
+            report.put("waterlogged_bottom_slab",WATERLOGGED);report.put("source_losses",sourceLosses);report.put("embedded_spawns",embeddedSpawns);
             report.put("escaped_with_intact_hopper",escaped);
             report.put("failure_examples",examples);
             if (failure != null) report.put("error",failure.toString());

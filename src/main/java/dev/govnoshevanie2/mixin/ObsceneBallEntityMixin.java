@@ -21,9 +21,16 @@ public abstract class ObsceneBallEntityMixin {
     @Unique private Vec3 govnoshevanie2$positionBeforeMove;
     @Unique private Vec3 govnoshevanie2$blockedAxes;
 
+    @Inject(method={"<init>(Lnet/minecraft/world/level/Level;DDDLnet/minecraft/world/item/ItemStack;)V",
+            "<init>(Lnet/minecraft/world/level/Level;DDDLnet/minecraft/world/item/ItemStack;DDD)V"},at=@At("RETURN"))
+    private void govnoshevanie2$placeInWaterloggedFreeSpace(CallbackInfo ci){
+        ObsceneBallItem.prepareWaterloggedSpawn((ItemEntity)(Object)this);
+    }
+
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void govnoshevanie2$clearMoveCapture(CallbackInfo ci) {
         ItemEntity entity = (ItemEntity)(Object)this;
+        if(entity.tickCount<=1)ObsceneBallItem.prepareWaterloggedSpawn(entity);
         govnoshevanie2$incomingVelocity = null;
         govnoshevanie2$positionBeforeMove = null;
         govnoshevanie2$blockedAxes = null;
