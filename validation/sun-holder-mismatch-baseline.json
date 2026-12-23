@@ -1,0 +1,11 @@
+{
+  "status": "EXPECTED_BUG_REPRODUCED",
+  "tested_mod_sha256": "224ad1cdd60faf8e3734b951b2c8591e274a672deebc8f79acc23ce8d9ab7ebe",
+  "clock_registry_republished": true,
+  "sun_broken_server_side": true,
+  "client_clock_after_break_mod24000": 1000,
+  "expected_clock": 18000,
+  "distinct_holder_rewrite_assertion_failed": true,
+  "framebuffer": "sun-holder-mismatch-before.png",
+  "harness_note": "extra wide capture initially exceeded fixed capture count; framebuffer and clock telemetry independently reproduce defect"
+}

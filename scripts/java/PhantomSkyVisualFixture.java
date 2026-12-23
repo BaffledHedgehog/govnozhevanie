@@ -57,6 +57,8 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
     private GameType oldGameMode;
     private float oldYaw, oldPitch;
     private long oldTime, testDay;
+    private float oldClockRate;
+    private boolean oldClockPaused;
     private boolean oldInvulnerable, oldNoGravity;
     private int oldClearWeatherTime, oldRainTime, oldThunderTime;
     private boolean oldRaining, oldThundering, environmentSaved;
@@ -83,6 +85,7 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
     private static final String SCENARIO_LABEL = System.getProperty("gv2.phantomSkyLabel", "default");
     private int ordinarySkyIndex;
     private boolean ordinarySunHidden, ordinaryMoonHidden;
+    private boolean registryRefreshed,clockKeysRewritten;
 
     @Override public void onInitialize() {
         eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils.addModAssets("phantom_sky_visual_fixture");
@@ -92,6 +95,11 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
             clock = world.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK)
                     .getOrThrow(WorldClocks.OVERWORLD);
             oldTime = world.getDefaultClockTime();
+            net.minecraft.world.clock.ClockInstance originalClock=world.clockManager().getInstance(clock);
+            oldClockRate=originalClock.rate();oldClockPaused=originalClock.isPaused();
+            if(Boolean.getBoolean("gv2.phantomMovingClock")){
+                world.clockManager().setRate(clock,1);world.clockManager().setPaused(clock,false);
+            }
             // First quarter exposes a UV reversal immediately; a nearly uniform
             // full Moon can hide it. Move beyond previous fixture hide timers.
             testDay = (Math.floorDiv(oldTime, 192_000L) + 2) * 192_000L + 6 * 24_000L;
@@ -190,13 +198,16 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                 return;
             }
             if (consumeCommand("sun")) {
-                setClock(testDay + 6_000);
+                if(Boolean.getBoolean("gv2.phantomRefreshClockRegistry")){
+                    PhantomClockRegistryProbe.refresh(server);registryRefreshed=true;
+                }
+                setClock(testDay + Integer.getInteger("gv2.phantomSunTime",6_000));
                 player.setGameMode(GameType.SURVIVAL);
                 player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
                         new ItemStack(Content.PHANTOM_PICKAXE));
-                aimStraightUp();
+                aimAtCelestial(false);
                 require(PhantomMining.target(player) == PhantomMining.Kind.SUN,
-                        "noon view selects the sun before mining");
+                        "the configured daylight view selects the sun before mining");
                 stageAge = 0;
                 setPhase("sun_short_click");
                 stage = 20;
@@ -244,6 +255,13 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                 if (!attackAcknowledged) return;
                 stageAge++;
                 if (player.getMainHandItem().getDamageValue() == 1 && PhantomMining.sunHidden(world)) {
+                    if(registryRefreshed){
+                        try{PhantomClockRegistryProbe.verifyRewritten(player);clockKeysRewritten=true;}
+                        catch(AssertionError mismatch){
+                            System.out.println("GV2_PHANTOM_SKY clock_snapshot_rewrite_failed="+mismatch.getMessage());
+                            if(Boolean.getBoolean("gv2.phantomExpectClockFixed"))throw mismatch;
+                        }
+                    }
                     sunCompleted = true;
                     setPhase("sun_complete");
                     stage = 3;
@@ -317,6 +335,8 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
                 report.put("moon_return_next_day", true);
                 report.put("forced_chunks_restored", chunksRestored);
                 report.put("world_and_player_restored", cleanupSucceeded);
+                report.put("clock_registry_republished",registryRefreshed);
+                report.put("clock_packet_keys_rewritten",clockKeysRewritten);
                 report.put("client", clientResult);
                 report.put("scenario", Map.of("label", SCENARIO_LABEL, "rain", TEST_RAIN,
                         "night_vision", TEST_NIGHT_VISION));
@@ -523,6 +543,9 @@ public final class PhantomSkyVisualFixture implements ModInitializer {
             if (worldChanged) for (var entry : originalBlocks.entrySet())
                 world.setBlock(entry.getKey(), entry.getValue(), Block.UPDATE_ALL);
             setClock(oldTime);
+            if(Boolean.getBoolean("gv2.phantomMovingClock")){
+                world.clockManager().setRate(clock,oldClockRate);world.clockManager().setPaused(clock,oldClockPaused);
+            }
             if (environmentSaved) {
                 var weather = world.getWeatherData();
                 weather.setClearWeatherTime(oldClearWeatherTime);

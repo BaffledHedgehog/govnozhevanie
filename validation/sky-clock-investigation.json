@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "purpose": "These configurations pass before clock registry publication; publication is required to reproduce the reported defect. The moving-clock-labelled attempt retained effective rate 0 and is not evidence of a rate-1 check.",
+  "cases": [
+    {
+      "source_report": "phantom-sky-client-sodium-clock-baseline.json",
+      "passed": true,
+      "renderer": "Sodium",
+      "voxy": false,
+      "registry_refreshed": false,
+      "after_sun_clock_mod24000": 18000,
+      "effective_rate_before": 0.0,
+      "tested_mod_sha256": "224ad1cdd60faf8e3734b951b2c8591e274a672deebc8f79acc23ce8d9ab7ebe"
+    },
+    {
+      "source_report": "phantom-sky-client-nvidium-user-stack-baseline.json",
+      "passed": true,
+      "renderer": "Nvidium",
+      "voxy": true,
+      "registry_refreshed": false,
+      "after_sun_clock_mod24000": 18000,
+      "effective_rate_before": 0.0,
+      "tested_mod_sha256": "224ad1cdd60faf8e3734b951b2c8591e274a672deebc8f79acc23ce8d9ab7ebe"
+    },
+    {
+      "source_report": "phantom-sky-client-nvidium-user-stack-moving-clock.json",
+      "passed": true,
+      "renderer": "Nvidium",
+      "voxy": true,
+      "registry_refreshed": false,
+      "after_sun_clock_mod24000": 18000,
+      "effective_rate_before": 0.0,
+      "tested_mod_sha256": "224ad1cdd60faf8e3734b951b2c8591e274a672deebc8f79acc23ce8d9ab7ebe"
+    }
+  ]
+}

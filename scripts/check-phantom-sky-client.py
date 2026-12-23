@@ -14,6 +14,9 @@ import zipfile
 from PIL import Image, ImageChops, ImageStat, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
+MOD_SOURCE = Path(sys.argv[sys.argv.index("--jar") + 1]).resolve() if "--jar" in sys.argv else ROOT / "build/libs/govnoshevanie2-0.1.0.jar"
+SUN_TIME = int(sys.argv[sys.argv.index("--sun-time") + 1]) if "--sun-time" in sys.argv else 6000
+if not 0 < SUN_TIME < 12000: raise ValueError("--sun-time must be in daylight")
 SKY_PACKET_BYTES = 83
 SKY_PACKET_PIXELS = 116
 W = ROOT / ".tools/ronin-check"
@@ -80,12 +83,13 @@ prefix = (W / "run_scanner_map_render.py").read_text(encoding="utf-8").split("se
 exec(prefix, helper)
 compile_probe = helper["compile_probe"]
 
-server_classpath = (ROOT / "build/libs/govnoshevanie2-0.1.0.jar").as_posix() + ";" + \
+server_classpath = MOD_SOURCE.as_posix() + ";" + \
     (ROOT / ".tools/scanner-beam-check/factory-render-server.args").read_text(
         encoding="utf-8").splitlines()[3].strip('"')
+server_classpath = server_classpath.replace("E:/servers_mew/govnozhevanie", ROOT.as_posix())
 fixture = compile_probe(FIXTURE_ID,
     [ROOT / "scripts/java/PhantomSkyVisualFixture.java", ROOT / "scripts/java/PhantomInputTrace.java",
-     ROOT / "scripts/java/PhantomInputTraceMixin.java", ROOT / "scripts/java/SolarSleepProbeAccess.java"], server_classpath,
+     ROOT / "scripts/java/PhantomInputTraceMixin.java", ROOT / "scripts/java/SolarSleepProbeAccess.java", ROOT / "scripts/java/PhantomClockRegistryProbe.java"], server_classpath,
     "dev.govnoshevanie2.PhantomSkyVisualFixture", "server", "phantom-input-trace-test.mixins.json")
 if "--diagnostic" in sys.argv or "--development" in sys.argv:
     with zipfile.ZipFile(fixture, "a") as diagnostic:
@@ -139,6 +143,7 @@ if DIAGNOSE_SKY:
 
 client_classpath = (T / "classpath.txt").read_text(encoding="utf-8").strip() + ";" + ";".join(
     path.as_posix() for path in (W / "scanner-map-client-api").glob("*.jar"))
+client_classpath = client_classpath.replace("E:/servers_mew/govnozhevanie", ROOT.as_posix())
 client_probe = compile_probe(CLIENT_ID,
     [ROOT / "scripts/java/PhantomSkyClientProbe.java",
      ROOT / "scripts/java/PhantomSkySoundCaptureMixin.java",
@@ -172,9 +177,15 @@ if VOXY:
     config.update(enabled=True, enable_rendering=True, ingest_enabled=True,
                   section_render_distance=16.0, service_threads=1)
     (config_dir / "voxy-config.json").write_text(json.dumps(config) + "\n", encoding="utf-8")
+if "--sodium-extra" in sys.argv:
+    instance = Path("C:/Users/yarik_temp/AppData/Roaming/FreesmLauncher/instances/26.3/minecraft")
+    extra_jar=next((instance/"mods").glob("sodium-extra*.jar"))
+    client_mods.append(str(extra_jar))
+    (W/"game/config").mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(instance/"config/sodium-extra-options.json",W/"game/config/sodium-extra-options.json")
 if SKY_COMPAT:
-    compat_jars = [path for path in (ROOT / "voxy-compat/build/libs").glob("*.jar")
-                   if not path.name.endswith("-sources.jar")]
+    compat_jars = ([Path(sys.argv[sys.argv.index("--compat-jar") + 1]).resolve()] if "--compat-jar" in sys.argv else
+                   [path for path in (ROOT / "voxy-compat/build/libs").glob("*.jar") if not path.name.endswith("-sources.jar")])
     if len(compat_jars) != 1:
         raise RuntimeError("Build the sky compatibility client module first")
     client_mods.append(str(compat_jars[0]))
@@ -182,7 +193,9 @@ launch = launch.replace("mods = []", "mods = " + repr(client_mods), 1)
 launch = launch.replace("'-XX:ActiveProcessorCount=2',",
     "'-XX:ActiveProcessorCount=2', " + repr("-Dgv2.phantomSkyWork=" + str(WORK)) + "," +
     (" " + repr("-Dgv2.phantomSkyImprovedTransparency=true") + "," if IMPROVED_TRANSPARENCY else "") +
-    (" " + repr("-Dgv2.phantomSkyDiagnostic=true") + "," if DIAGNOSE_SKY else ""), 1)
+    (" " + repr("-Dgv2.phantomSkyDiagnostic=true") + "," if DIAGNOSE_SKY else "") +
+    (" " + repr("-Dgv2.phantomSunAfterDelay=120") + "," if "--moving-clock" in sys.argv else "") +
+    (" " + repr("-Dgv2.phantomSunWideCapture=true") + "," if "--registry-refresh" in sys.argv else ""), 1)
 launch = launch.replace("args = [", "import sys\nsys.path.insert(0,str(project/'scripts'))\n"
     "from client_process import run_client\nargs = [", 1)
 launch = launch.replace("'client-console.log'", "'phantom-sky-visual-client.log'")
@@ -193,7 +206,7 @@ launch_path.write_text(launch, encoding="utf-8")
 
 WORK.mkdir(parents=True, exist_ok=True)
 for name in ("phase.json", "phase.json.tmp", "command.txt", "command.txt.tmp", "result.json",
-             "result.json.tmp", "server-result.json", "server-result.json.tmp"):
+             "result.json.tmp", "server-result.json", "server-result.json.tmp", "client-clock-captures.json"):
     (WORK / name).unlink(missing_ok=True)
 client_game = W / "game"
 if GLASS_SKY:
@@ -216,6 +229,7 @@ else:
         "phantom-sun-after.png", "phantom-sun-return-night.png", "phantom-moon-before.png",
         "phantom-moon-start.png", "phantom-moon-during.png", "phantom-moon-after.png", "phantom-moon-return-day.png",
     )
+if "--registry-refresh" in sys.argv: capture_names += ("phantom-sun-after-wide.png",)
 for name in capture_names:
     (client_game / "screenshots" / name).unlink(missing_ok=True)
 
@@ -238,11 +252,15 @@ for path in (S / "mods").glob("*.jar"):
 
 server = None
 try:
-    shutil.copyfile(ROOT / "build/libs/govnoshevanie2-0.1.0.jar", MAIN)
+    shutil.copyfile(MOD_SOURCE, MAIN)
     with server_log.open("w", encoding="utf-8") as output:
         server = subprocess.Popen([
             str(J / "java.exe"), "-Xms256m", "-Xmx2G", "-XX:ActiveProcessorCount=2",
             "-Dgv2.phantomSkyWork=" + str(WORK),
+            "-Dgv2.phantomSunTime=" + str(SUN_TIME),
+            *(["-Dgv2.phantomMovingClock=true"] if "--moving-clock" in sys.argv else []),
+            *(["-Dgv2.phantomRefreshClockRegistry=true"] if "--registry-refresh" in sys.argv else []),
+            *(["-Dgv2.phantomExpectClockFixed=true"] if "--expect-clock-fixed" in sys.argv else []),
             *( ["-Dgv2.phantomSkyGlass=true"] if GLASS_SKY else []),
             *( ["-Dgv2.phantomSkyGlassKind=" + GLASS_KIND,
                 "-Dgv2.phantomSkyGlassClock=" + GLASS_CLOCK] if GLASS_SKY else []),
@@ -423,7 +441,7 @@ try:
                                       "outside_rgb_change": round(outside_change, 5)},
                       "post_effect_rgb_change": differences, "framebuffer_screenshots": {name: saved for name, saved in images.items() if name.startswith(prefix + "-")},
                       "server_fixture": server_result, "private_client": client_result,
-                      "tested_mod_sha256": hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest(),
+                      "tested_mod_sha256": hashlib.sha256(MOD_SOURCE.read_bytes()).hexdigest(),
                       "tested_pack_sha256": hashlib.sha256((S / "polymer/resource_pack.zip").read_bytes()).hexdigest(),
                       "pairing_note": "Before/after copied around one end-of-frame render; all three stages use the same camera."}
             if kind == "end":
@@ -536,7 +554,7 @@ try:
             "mode": "ordinary_sky_diagnostic" if DIAGNOSE_SKY else "ordinary_sky_only",
             "renderer": RENDERER, "voxy": VOXY,
             "scenario": {"label": LABEL, "rain": TEST_RAIN, "night_vision": TEST_NIGHT_VISION},
-            "tested_mod_sha256": hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest(),
+            "tested_mod_sha256": hashlib.sha256(MOD_SOURCE.read_bytes()).hexdigest(),
             "tested_pack_sha256": hashlib.sha256((S / "polymer/resource_pack.zip").read_bytes()).hexdigest(),
             "server_fixture": server_result,
             "private_client": client_result,
@@ -690,7 +708,7 @@ try:
         "passed": True,
         "renderer": RENDERER, "voxy": VOXY,
         "scenario": {"label": LABEL, "rain": TEST_RAIN, "night_vision": TEST_NIGHT_VISION},
-        "tested_mod_sha256": hashlib.sha256((ROOT / "build/libs/govnoshevanie2-0.1.0.jar").read_bytes()).hexdigest(),
+        "tested_mod_sha256": hashlib.sha256(MOD_SOURCE.read_bytes()).hexdigest(),
         "tested_pack_sha256": hashlib.sha256((S / "polymer/resource_pack.zip").read_bytes()).hexdigest(),
         "world_and_player_restored": server_result.get("world_and_player_restored"),
         "server_fixture": server_result,

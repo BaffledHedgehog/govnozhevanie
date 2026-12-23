@@ -15,16 +15,19 @@ public final class PhantomSkyClock {
 
     public static ClientboundSetTimePacket forPlayer(ServerPlayer player, ClientboundSetTimePacket packet) {
         if (!PhantomMining.solarNight(player.level())) return packet;
-        var overworld = player.level().registryAccess().get(net.minecraft.world.clock.WorldClocks.OVERWORLD).orElse(null);
-        if (overworld == null) return packet;
         var clocks = packet.clockUpdates();
-        var state = clocks.get(overworld);
-        if (state == null) return packet;
+        // Nexus registry publication replaces holder references. Packets still
+        // use the clock manager's original keys, so match the persistent ID.
+        var entry=clocks.entrySet().stream()
+                .filter(candidate->candidate.getKey().is(net.minecraft.world.clock.WorldClocks.OVERWORLD))
+                .findFirst().orElse(null);
+        if(entry==null)return packet;
+        var state=entry.getValue();
 
         long clockDay = Math.floorDiv(state.totalTicks(), 24_000L);
         long fakeTicks = clockDay * 24_000L + 18_000L;
         var rewritten = new java.util.HashMap<>(clocks);
-        rewritten.put(overworld, new net.minecraft.world.clock.ClockNetworkState(
+        rewritten.put(entry.getKey(), new net.minecraft.world.clock.ClockNetworkState(
                 fakeTicks, 0, 0));
         return new ClientboundSetTimePacket(packet.gameTime(), rewritten);
     }

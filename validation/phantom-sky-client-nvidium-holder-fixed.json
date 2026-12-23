@@ -1,0 +1,350 @@
+{
+  "passed": true,
+  "renderer": "Nvidium",
+  "voxy": true,
+  "scenario": {
+    "label": "holder-fixed",
+    "rain": false,
+    "night_vision": false
+  },
+  "tested_mod_sha256": "542a69e54ff9690449d61658ee011912008127fddd777f4f661971e5a0617b59",
+  "tested_pack_sha256": "c3f3fee918ef80faa39c705bdd7ba43efa5bcf8da148f3826c0834e7031d9cc8",
+  "world_and_player_restored": true,
+  "server_fixture": {
+    "passed": true,
+    "native_sun_mining": true,
+    "native_moon_mining": true,
+    "sun_durability": 1,
+    "moon_durability": 2,
+    "sun_return_at_night": true,
+    "moon_return_next_day": true,
+    "forced_chunks_restored": true,
+    "world_and_player_restored": true,
+    "clock_registry_republished": true,
+    "clock_packet_keys_rewritten": true,
+    "client": {
+      "passed": true,
+      "native_attack_ticks_sun": 72,
+      "native_attack_ticks_moon": 70,
+      "sun_durability": 1,
+      "moon_durability": 2,
+      "proxy_seen_as_level_zero_light": true,
+      "ordinary_stone_hit_sounds_during_short_hold": 5,
+      "ordinary_stone_hit_sounds_by_hold_tick_8": 2,
+      "ordinary_stone_hit_sounds_by_hold_tick_16": 4,
+      "ordinary_stone_hit_sounds_after_release_grace": 5,
+      "ordinary_stone_hit_sounds_after_release": 5,
+      "phantom_short_hold_server_mining_ticks": 8,
+      "phantom_short_hold_sound_count": 3,
+      "phantom_short_hold_native_cadence_matched": true,
+      "native_short_click_tested": true,
+      "native_short_hold_release_tested": true,
+      "sky_resources_loaded": true,
+      "client_clock_captures": [
+        {
+          "capture": "phantom-sky-marker-safety.png",
+          "clock_ticks": 1308500,
+          "clock_rate": 0.0,
+          "yaw": 0.0,
+          "pitch": 0.0,
+          "sun_angle": 85.489334,
+          "moon_angle": 265.48932
+        },
+        {
+          "capture": "phantom-sun-before.png",
+          "clock_ticks": 1681000,
+          "clock_rate": 0.0,
+          "yaw": -90.0,
+          "pitch": -27.545715,
+          "sun_angle": 297.54572,
+          "moon_angle": 477.54572
+        },
+        {
+          "capture": "phantom-sun-after.png",
+          "clock_ticks": 1698000,
+          "clock_rate": 0.0,
+          "yaw": -90.0,
+          "pitch": -27.545715,
+          "sun_angle": 180.0,
+          "moon_angle": 360.0
+        },
+        {
+          "capture": "phantom-sun-after-wide.png",
+          "clock_ticks": 1698000,
+          "clock_rate": 0.0,
+          "yaw": -90.0,
+          "pitch": -45.0,
+          "sun_angle": 180.0,
+          "moon_angle": 360.0
+        },
+        {
+          "capture": "phantom-sun-return-night.png",
+          "clock_ticks": 1698000,
+          "clock_rate": 0.0,
+          "yaw": -90.0,
+          "pitch": -90.0,
+          "sun_angle": 180.0,
+          "moon_angle": 360.0
+        },
+        {
+          "capture": "phantom-moon-before.png",
+          "clock_ticks": 1698000,
+          "clock_rate": 0.0,
+          "yaw": -90.0,
+          "pitch": -90.0,
+          "sun_angle": 180.0,
+          "moon_angle": 360.0
+        },
+        {
+          "capture": "phantom-moon-start.png",
+          "clock_ticks": 1698000,
+          "clock_rate": 0.0,
+          "yaw": -90.0,
+          "pitch": -90.0,
+          "sun_angle": 180.0,
+          "moon_angle": 360.0
+        },
+        {
+          "capture": "phantom-moon-during.png",
+          "clock_ticks": 1698000,
+          "clock_rate": 0.0,
+          "yaw": -90.0,
+          "pitch": -90.0,
+          "sun_angle": 180.0,
+          "moon_angle": 360.0
+        },
+        {
+          "capture": "phantom-moon-after.png",
+          "clock_ticks": 1698000,
+          "clock_rate": 0.0,
+          "yaw": -90.0,
+          "pitch": -90.0,
+          "sun_angle": 180.0,
+          "moon_angle": 360.0
+        },
+        {
+          "capture": "phantom-moon-return-day.png",
+          "clock_ticks": 1710000,
+          "clock_rate": 0.0,
+          "yaw": -90.0,
+          "pitch": -90.0,
+          "sun_angle": 0.0,
+          "moon_angle": 180.0
+        }
+      ],
+      "framebuffer_captures": [
+        "phantom-sky-marker-safety.png",
+        "phantom-sun-before.png",
+        "phantom-sun-during.png",
+        "phantom-sun-after.png",
+        "phantom-sun-after-wide.png",
+        "phantom-sun-return-night.png",
+        "phantom-moon-before.png",
+        "phantom-moon-start.png",
+        "phantom-moon-during.png",
+        "phantom-moon-after.png",
+        "phantom-moon-return-day.png"
+      ]
+    },
+    "scenario": {
+      "rain": false,
+      "night_vision": false,
+      "label": "holder-fixed"
+    },
+    "world_and_ledger_saved": true
+  },
+  "vanilla_client": {
+    "passed": true,
+    "native_attack_ticks_sun": 72,
+    "native_attack_ticks_moon": 70,
+    "sun_durability": 1,
+    "moon_durability": 2,
+    "proxy_seen_as_level_zero_light": true,
+    "ordinary_stone_hit_sounds_during_short_hold": 5,
+    "ordinary_stone_hit_sounds_by_hold_tick_8": 2,
+    "ordinary_stone_hit_sounds_by_hold_tick_16": 4,
+    "ordinary_stone_hit_sounds_after_release_grace": 5,
+    "ordinary_stone_hit_sounds_after_release": 5,
+    "phantom_short_hold_server_mining_ticks": 8,
+    "phantom_short_hold_sound_count": 3,
+    "phantom_short_hold_native_cadence_matched": true,
+    "native_short_click_tested": true,
+    "native_short_hold_release_tested": true,
+    "sky_resources_loaded": true,
+    "client_clock_captures": [
+      {
+        "capture": "phantom-sky-marker-safety.png",
+        "clock_ticks": 1308500,
+        "clock_rate": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "sun_angle": 85.489334,
+        "moon_angle": 265.48932
+      },
+      {
+        "capture": "phantom-sun-before.png",
+        "clock_ticks": 1681000,
+        "clock_rate": 0.0,
+        "yaw": -90.0,
+        "pitch": -27.545715,
+        "sun_angle": 297.54572,
+        "moon_angle": 477.54572
+      },
+      {
+        "capture": "phantom-sun-after.png",
+        "clock_ticks": 1698000,
+        "clock_rate": 0.0,
+        "yaw": -90.0,
+        "pitch": -27.545715,
+        "sun_angle": 180.0,
+        "moon_angle": 360.0
+      },
+      {
+        "capture": "phantom-sun-after-wide.png",
+        "clock_ticks": 1698000,
+        "clock_rate": 0.0,
+        "yaw": -90.0,
+        "pitch": -45.0,
+        "sun_angle": 180.0,
+        "moon_angle": 360.0
+      },
+      {
+        "capture": "phantom-sun-return-night.png",
+        "clock_ticks": 1698000,
+        "clock_rate": 0.0,
+        "yaw": -90.0,
+        "pitch": -90.0,
+        "sun_angle": 180.0,
+        "moon_angle": 360.0
+      },
+      {
+        "capture": "phantom-moon-before.png",
+        "clock_ticks": 1698000,
+        "clock_rate": 0.0,
+        "yaw": -90.0,
+        "pitch": -90.0,
+        "sun_angle": 180.0,
+        "moon_angle": 360.0
+      },
+      {
+        "capture": "phantom-moon-start.png",
+        "clock_ticks": 1698000,
+        "clock_rate": 0.0,
+        "yaw": -90.0,
+        "pitch": -90.0,
+        "sun_angle": 180.0,
+        "moon_angle": 360.0
+      },
+      {
+        "capture": "phantom-moon-during.png",
+        "clock_ticks": 1698000,
+        "clock_rate": 0.0,
+        "yaw": -90.0,
+        "pitch": -90.0,
+        "sun_angle": 180.0,
+        "moon_angle": 360.0
+      },
+      {
+        "capture": "phantom-moon-after.png",
+        "clock_ticks": 1698000,
+        "clock_rate": 0.0,
+        "yaw": -90.0,
+        "pitch": -90.0,
+        "sun_angle": 180.0,
+        "moon_angle": 360.0
+      },
+      {
+        "capture": "phantom-moon-return-day.png",
+        "clock_ticks": 1710000,
+        "clock_rate": 0.0,
+        "yaw": -90.0,
+        "pitch": -90.0,
+        "sun_angle": 0.0,
+        "moon_angle": 180.0
+      }
+    ],
+    "framebuffer_captures": [
+      "phantom-sky-marker-safety.png",
+      "phantom-sun-before.png",
+      "phantom-sun-during.png",
+      "phantom-sun-after.png",
+      "phantom-sun-after-wide.png",
+      "phantom-sun-return-night.png",
+      "phantom-moon-before.png",
+      "phantom-moon-start.png",
+      "phantom-moon-during.png",
+      "phantom-moon-after.png",
+      "phantom-moon-return-day.png"
+    ]
+  },
+  "framebuffer_screenshots": {
+    "phantom-data-row-before.png": "nvidium-phantom-data-row-before.png",
+    "phantom-data-row-after.png": "nvidium-phantom-data-row-after.png",
+    "phantom-sky-marker-safety.png": "nvidium-phantom-sky-marker-safety.png",
+    "phantom-sun-before.png": "nvidium-phantom-sun-before.png",
+    "phantom-sun-during.png": "nvidium-phantom-sun-during.png",
+    "phantom-sun-mining-before.png": "nvidium-phantom-sun-mining-before.png",
+    "phantom-sun-mining-after.png": "nvidium-phantom-sun-mining-after.png",
+    "phantom-sun-after.png": "nvidium-phantom-sun-after.png",
+    "phantom-sun-return-night.png": "nvidium-phantom-sun-return-night.png",
+    "phantom-moon-before.png": "nvidium-phantom-moon-before.png",
+    "phantom-moon-start.png": "nvidium-phantom-moon-start.png",
+    "phantom-moon-during.png": "nvidium-phantom-moon-during.png",
+    "phantom-moon-after.png": "nvidium-phantom-moon-after.png",
+    "phantom-moon-return-day.png": "nvidium-phantom-moon-return-day.png",
+    "phantom-sun-after-wide.png": "nvidium-phantom-sun-after-wide.png"
+  },
+  "celestial_framebuffer_visibility": {
+    "sun": {
+      "before": 439,
+      "after": 0,
+      "threshold": 225
+    },
+    "moon": {
+      "before": 90,
+      "after": 2,
+      "threshold": 31
+    }
+  },
+  "weather_hidden_body_white_pixels": {},
+  "unrelated_scene_preservation": {
+    "checked_pixels": 492771,
+    "changed_pixels": 0
+  },
+  "sun_crack_white_pixels_before_during": [
+    455,
+    302
+  ],
+  "sun_private_outline_dark_pixels": 0,
+  "moon_mining_orientation_centroids": {
+    "before": [
+      9.469902091139852,
+      14.181191828840808
+    ],
+    "start": [
+      9.469902091139852,
+      14.181191828840808
+    ]
+  },
+  "moon_mining_orientation_shift_pixels": 0.0,
+  "moon_high_contrast_crack_pixels": 37,
+  "compact_shader_data": {
+    "framebuffer_size": [
+      960,
+      540
+    ],
+    "physical_rows": 1,
+    "reserved_pixels": 348,
+    "packet_copies": 3,
+    "copy_offsets": [
+      0,
+      480,
+      844
+    ],
+    "verified_control_pixels": 7,
+    "verified_environment_pixels": 83,
+    "outline_depth_pixels": 8,
+    "visible_data_pixels_after_post": 0
+  },
+  "framebuffer_directory": "validation/phantom-sky-holder-fixed"
+}

@@ -21,6 +21,7 @@ import java.util.List;
 public final class PhantomSkyClientProbe implements ClientModInitializer {
     private static final Path WORK = Path.of(System.getProperty("gv2.phantomSkyWork"));
     private static final List<String> captures = new ArrayList<>();
+    private final com.google.gson.JsonArray clockCaptures=new com.google.gson.JsonArray();
     private Minecraft minecraft;
     private String phase = "";
     private int age, phaseTicks, attackTicks, sunAttackTicks, moonAttackTicks, captureStage = -1;
@@ -43,6 +44,8 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
     private boolean ordinaryCaptureBegun;
     private boolean dataRowCaptureBegun;
     private boolean miningPairPending;
+    private boolean sunWidePending;
+    private int sunWideAge;
     private static final boolean ORDINARY_SKY_DIAGNOSTIC = Boolean.getBoolean("gv2.phantomSkyDiagnostic");
 
     @Override public void onInitializeClient() {
@@ -295,7 +298,7 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
                 }
                 return;
             }
-            if (phase.equals("sun_complete") && phaseTicks >= 2 && !capturing && captureStage < 2) {
+            if (phase.equals("sun_complete") && phaseTicks >= Integer.getInteger("gv2.phantomSunAfterDelay",2) && !capturing && captureStage < 2) {
                 client.options.keyAttack.setDown(false);
                 attackActive = false;
                 sunDamage = client.player.getMainHandItem().getDamageValue();
@@ -307,8 +310,14 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
                 if (sunAttackTicks < 60) throw new AssertionError("Sun mined faster than its original 60 ticks: " + sunAttackTicks);
                 capture("phantom-sun-after.png", () -> {
                     captureStage = 2;
-                    writeCommand("sun_after");
+                    if(Boolean.getBoolean("gv2.phantomSunWideCapture")){
+                        client.player.setXRot(-45);sunWidePending=true;sunWideAge=0;
+                    }else writeCommand("sun_after");
                 });
+                return;
+            }
+            if(phase.equals("sun_complete")&&sunWidePending&&!capturing&&++sunWideAge>=8){
+                capture("phantom-sun-after-wide.png",()->{sunWidePending=false;writeCommand("sun_after");});
                 return;
             }
             if (phase.equals("sun_return_night") && phaseTicks >= 35 && !capturing && captureStage < 3) {
@@ -425,7 +434,8 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
 
     private JsonObject successfulResult() {
         JsonObject result = new JsonObject();
-        result.addProperty("passed", sunDamage == 1 && moonDamage == 2 && proxySeen && captures.size() == 10
+        result.addProperty("passed", sunDamage == 1 && moonDamage == 2 && proxySeen
+                && captures.size() == (Boolean.getBoolean("gv2.phantomSunWideCapture")?11:10)
                 && stoneHitsBy8 >= 1 && stoneHitsBy16 > stoneHitsBy8
                 && stoneHitsAfterReleaseGrace <= stoneHitsBy16 + 1
                 && stoneHitsAfterRelease == stoneHitsAfterReleaseGrace && phantomShortCadenceMatched
@@ -446,6 +456,7 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
         result.addProperty("native_short_click_tested", shortClickSent);
         result.addProperty("native_short_hold_release_tested", shortHoldReleased);
         result.addProperty("sky_resources_loaded", true);
+        result.add("client_clock_captures",clockCaptures);
         result.add("framebuffer_captures", new com.google.gson.Gson().toJsonTree(captures));
         return result;
     }
@@ -497,6 +508,17 @@ public final class PhantomSkyClientProbe implements ClientModInitializer {
     }
 
     private void capture(String name, Runnable after) {
+        var holder=minecraft.level.registryAccess().get(net.minecraft.world.clock.WorldClocks.OVERWORLD).orElseThrow();
+        net.minecraft.world.clock.ClockInstance clock=minecraft.level.clockManager().getInstance(holder);
+        var frame=new JsonObject();frame.addProperty("capture",name);frame.addProperty("clock_ticks",clock.totalTicks());
+        frame.addProperty("clock_rate",clock.rate());frame.addProperty("yaw",minecraft.player.getYRot());frame.addProperty("pitch",minecraft.player.getXRot());
+        frame.addProperty("sun_angle",minecraft.level.environmentAttributes().getValue(
+                net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE,minecraft.player.getEyePosition()));
+        frame.addProperty("moon_angle",minecraft.level.environmentAttributes().getValue(
+                net.minecraft.world.attribute.EnvironmentAttributes.MOON_ANGLE,minecraft.player.getEyePosition()));
+        clockCaptures.add(frame);
+        try { Files.writeString(WORK.resolve("client-clock-captures.json"),clockCaptures.toString()); }
+        catch(Exception failure){throw new RuntimeException(failure);}
         capturing = true;
         OrdinarySkyFrameCapture.beginAfter(name, () -> {
                     capturing = false;
