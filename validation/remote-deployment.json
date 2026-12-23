@@ -1,66 +1,50 @@
 {
   "status": "PASS",
-  "deployed_at": "2026-12-23T09:58:57.306601+00:00",
-  "source_commit": "4d2afa34cd641c3f3ac75dedad4bd0f020354728",
-  "tested_mod_sha256": "542a69e54ff9690449d61658ee011912008127fddd777f4f661971e5a0617b59",
+  "deployed_at": "2026-12-23T19:34:24.539609+00:00",
+  "source_commit": "6c5070084c817c70f1fec986ba852c9ab914ec7a",
+  "tested_mod_sha256": "3174c211ddeb679257023ce4882a70f918aee4801daae09105ac173b5dd89f82",
   "remote_hashes": {
-    "govnoshevanie2-0.1.0.jar": "542a69e54ff9690449d61658ee011912008127fddd777f4f661971e5a0617b59"
-  },
-  "previous_remote_hashes": {
-    "govnoshevanie2-0.1.0.jar": "224ad1cdd60faf8e3734b951b2c8591e274a672deebc8f79acc23ce8d9ab7ebe"
+    "mods/govnoshevanie2-0.1.0.jar": "3174c211ddeb679257023ce4882a70f918aee4801daae09105ac173b5dd89f82",
+    "backups/govnoshevanie2-mod/previous.jar": "f41fd2e5cdd17c79f0087885d38976f9eaa4d9f5e8fd409365a554ed445b6b63"
   },
   "backup": "backups/govnoshevanie2-mod/previous.jar",
   "clean_shutdown_before_upload": true,
-  "shutdown_method": "native save-all flush, then stop; remote-deploy enforced completed world and Ledger saves before replacement",
+  "shutdown_method": "Native console stop, all worlds and Ledger saved; deployment script revalidated completed save before replacement.",
+  "shutdown_evidence": [
+    "[22:32:04] [Server thread/INFO]: Saving worlds",
+    "[22:32:04] [Server thread/INFO]: Successfully drained database queue"
+  ],
   "forced_stop": false,
   "startup_done": true,
+  "startup_done_line": "[22:33:27] [Server thread/INFO]: Done (1.301s)! For help, type \"help\"",
   "startup_errors": [],
   "resource_pack_generated": true,
-  "resource_pack_bytes": 11451258,
+  "resource_pack_bytes": 11457416,
+  "resource_pack_sha256": "ef016dd3fbdd4478b67fa7c801eb85c4320bb37585ee93f63c1b5187692ab183",
+  "resource_pack_http_exact_match": true,
+  "translations_match_sources": true,
   "minecraft_status": {
-    "status": "PASS",
-    "version": {
-      "name": "26.3",
-      "protocol": 777
+    "version": "26.3",
+    "protocol": 777,
+    "players": {
+      "max": 20,
+      "online": 0
     },
-    "online": 2,
-    "max_players": 20
+    "description": "§bГовножевание§f | §a26.3§f | §cС каждым днём всё дальше"
   },
-  "full_offline_build": true,
-  "build_mode": "isolated overlay on installed laser-recovery JAR; no asset or unrelated content changes",
-  "changed_classes_from_previous": [
-    "ObsceneBallItem",
-    "mixin/ObsceneBallEntityMixin",
-    "PhantomSkyClock"
-  ],
-  "scope": [
-    "waterlogged ball launch collision repair",
-    "phantom solar night clock identity repair"
-  ],
-  "retained_laser_pairs": 9,
-  "saved_endpoint_backups": 18,
-  "client_mod_update_required": false,
-  "local_validation": [
-    "validation/laser-endpoint-backup-recovery.json",
-    "validation/content-edge-piston-links.json",
-    "validation/orb-waterlogged-fix.json",
-    "validation/content-edge-orb-chamber.json",
-    "validation/content-edge-orb-recycle.json",
-    "validation/sun-clock-fix.json",
-    "validation/phantom-sky-client-nvidium-holder-fixed.json",
-    "validation/phantom-sky-client-nvidium-holder-fixed-weather.json"
-  ],
-  "validation_artifact_relationship": "Laser classes match tested224ad; orb classes match tested7a8a; exact final542a passed both real-client registry-refresh cases.",
-  "startup_log_evidence": [
-    "[12:54:49] [main/WARN]: Error loading class: ca/spottedleaf/starlight/common/integration/v0/ChunkSystemHooks (java.lang.ClassNotFoundException: ca/spottedleaf/starlight/common/integration/v0/ChunkSystemHooks)",
-    "[12:54:49] [main/WARN]: Error loading class: ca/spottedleaf/starlight/common/thread/SchedulingUtil (java.lang.ClassNotFoundException: ca/spottedleaf/starlight/common/thread/SchedulingUtil)",
-    "[12:55:03] [Server thread/INFO]: Starting minecraft server version 26.3",
-    "[12:55:05] [Server thread/INFO]: Done (1.297s)! For help, type \"help\"",
-    "[12:55:05] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld",
-    "[12:55:05] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end",
-    "[12:55:05] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether",
-    "[12:55:14] [IO-Worker-1/INFO]: System chat: [Polymer] Starting resource pack generation...",
-    "[12:55:19] [Server thread/INFO]: System chat: [Polymer] Resource pack created successfully! You can find it in game folder as polymer/resource_pack.zip"
-  ],
-  "private_test_clients_and_servers_closed": true
+  "lss_updates": {
+    "config": "config/lss-server-config.yaml",
+    "before_sha256": "d9989e522dc2ac6c6f9063cd4a4a50ed58a53ef50de98dbef78b8cd2b2a41b39",
+    "after_sha256": "52cbb18dc130dcc9ffb5297f3d25f0540b3015c174dd29198122e961a96f8d8d",
+    "dirty_broadcast_interval_ticks": 20,
+    "backup": "backups/govnoshevanie2-mod/previous-lss-server-config.yaml",
+    "clean_stop_confirmed": true
+  },
+  "local_validation": "validation/nexus-dec23-fixes.json",
+  "remote_gameplay_tested": false,
+  "post_startup_error_scan": {
+    "checked_at_utc": "2026-12-23T19:35:00.277769+00:00",
+    "native_error_lines": [],
+    "scope": "Live latest.log after pack generation; native /ERROR] and unexpected-exception markers checked separately."
+  }
 }

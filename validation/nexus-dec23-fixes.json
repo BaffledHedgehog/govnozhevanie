@@ -1,9 +1,9 @@
 {
   "status": "PASS",
-  "scope": "Native component regressions across the recorded build snapshots, plus final-build two-client and fresh-JVM persistence checks. Individual reports identify the exact tested JAR; no server deployment performed.",
+  "scope": "Native component regressions across the recorded build snapshots, plus final-build two-client and fresh-JVM persistence checks. Individual reports identify the exact tested JAR.",
   "final_artifact_sha256": "3174c211ddeb679257023ce4882a70f918aee4801daae09105ac173b5dd89f82",
   "full_offline_build": "validation/nexus-combined-fixes-build.log",
-  "deployment": "local_only",
+  "deployment": "verified_remote",
   "reports": [
     {
       "report": "validation/content-edge-nexus-rtp.json",
@@ -95,5 +95,6 @@
     "Quality matrices are controlled carrier/catalogue fixtures, not a population-weighted estimate of actual chest or mob loot.",
     "New-roll calibration does not nerf already found relics.",
     "Prior passive artifact sampling grouped ordinary fallbacks incorrectly; corrected independent quality report supersedes only that sampling group. Gameplay and 60000-break proofs are retained."
-  ]
+  ],
+  "deployment_report": "validation/remote-deployment.json"
 }
