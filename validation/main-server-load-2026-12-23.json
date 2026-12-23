@@ -1,0 +1,94 @@
+{
+  "observed_utc": "2026-12-23T12:00:07Z",
+  "duration_ms": 64708,
+  "recording_stopped": true,
+  "remote_config_changed": false,
+  "server_restarted": false,
+  "container": {
+    "cpu_percent": 199.51,
+    "cpu_limit_percent": 200,
+    "ram_gib": 5.06,
+    "ram_limit_gib": 5
+  },
+  "server_tick_ms": {
+    "minMs": 0.0,
+    "averageMs": 95.67777322222221,
+    "maxMs": 445.185728,
+    "p99": 427.13823584,
+    "p90": 124.5827568,
+    "p75": 106.644122,
+    "p50": 86.77798
+  },
+  "java_execution_samples": 5340,
+  "execution_samples_by_thread": {
+    "Server thread": 2455,
+    "gv2-electric-light": 1047,
+    "c2me-worker-0": 781,
+    "Netty Epoll IO #3": 399,
+    "Netty Epoll IO #1": 304,
+    "minecraft_overworld - Light": 155,
+    "Worker-Main-5": 62,
+    "VoiceChatPacketProcessingThread": 47,
+    "LSS-TimestampSave": 18,
+    "IO-Worker-55": 12,
+    "LSS Processing Thread": 11,
+    "C2ME Storage #2": 5,
+    "Grim-Async-2": 5,
+    "Grim-Async-3": 4,
+    "LSS Store Backfill": 4
+  },
+  "gc_pause_ms_excluding_heap_inspection": 6642.796,
+  "gc_pause_fraction_excluding_heap_inspection": 0.10265803237621314,
+  "excluded_profiler_heap_inspection_pause_ms": 6106.57,
+  "allocation_bytes_per_second": 360841230.58064514,
+  "top_allocation_threads": [
+    {
+      "thread": "Server thread",
+      "bytesPerSecond": 153550900.96
+    },
+    {
+      "thread": "minecraft_overworld - Light",
+      "bytesPerSecond": 76720912.8
+    },
+    {
+      "thread": "c2me-worker-0",
+      "bytesPerSecond": 45684504.48
+    },
+    {
+      "thread": "Netty Epoll IO #3",
+      "bytesPerSecond": 45028252.48
+    },
+    {
+      "thread": "Netty Epoll IO #1",
+      "bytesPerSecond": 28433368.16
+    },
+    {
+      "thread": "gv2-electric-light",
+      "bytesPerSecond": 22164514.72
+    },
+    {
+      "thread": "LSS Processing Thread",
+      "bytesPerSecond": 2173252.96
+    },
+    {
+      "thread": "gv2-lod-encode",
+      "bytesPerSecond": 1651161.92
+    }
+  ],
+  "loaded_work": {
+    "new_overworld_chunks_near": [
+      505300,
+      -29600
+    ],
+    "new_nexus_chunks_dimension": "govnoshevanie2:nexus/11/world",
+    "light_hot_path": "LampLightField.isFaceOccluded -> solveField",
+    "main_entity_tick_samples": 845,
+    "main_all_samples": 2455,
+    "main_redstone_neighbor_samples": 290
+  },
+  "limitations": [
+    "Execution sample fractions are sampled Java work, not exact wall-time percentages. Native wait samples excluded.",
+    "Initial slowdown preceded profiling. Heap-inspection GC caused by diagnostics is excluded from reported ordinary GC pause time.",
+    "LSS direct worker samples are low; indirect network/chunk pressure is not ruled out."
+  ]
+}
