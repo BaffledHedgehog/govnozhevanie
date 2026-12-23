@@ -167,11 +167,19 @@ public final class NexusArtifacts {
                 for(var entry:enchants.entrySet()){
                     var holder=entry.getKey();var id=holder.unwrapKey().map(k->k.identifier()).orElse(null);
                     if(!generated(id))continue;
+                    // Legacy/client projections may have hidden the native list in
+                    // favor of our old lore header. Restore only this list's flag.
+                    var display=client.get(DataComponents.TOOLTIP_DISPLAY);
+                    var nativeEnchants=client.get(component);
+                    if(display!=null&&display.hiddenComponents().contains(component)
+                            &&nativeEnchants!=null&&!nativeEnchants.isEmpty())
+                        client.set(DataComponents.TOOLTIP_DISPLAY,display.withHidden(component,false));
                     var definition=cache==null?null:cache.get(id);
                     var value=definition==null?NexusJson.encode(Enchantment.DIRECT_CODEC,holder.value(),server.registryAccess()).getAsJsonObject():definition.value();
                     if(component==DataComponents.STORED_ENCHANTMENTS)generated.add(NexusRelicLore.detail(Content.description(NexusEnchantmentLore.PREFIX+"stored")));
                     else if(!holder.value().isSupportedItem(original))generated.add(NexusRelicLore.detail(Content.description(NexusEnchantmentLore.PREFIX+"unsupported_carrier")));
-                    generated.add(NexusRelicLore.gold(Content.description(NexusEnchantmentLore.PREFIX+"header",holder.value().description(),entry.getIntValue())));
+                    // The native enchantment component already renders its name and
+                    // level. Lore adds only the generated effect's actual behavior.
                     generated.addAll(NexusRelicLore.enchantmentRows(NexusEnchantmentLore.describe(value,entry.getIntValue(),key->{var parsed=Identifier.tryParse(key);return parsed==null?null:NexusPrograms.get(server,parsed);})));
                 }
             }
@@ -186,9 +194,11 @@ public final class NexusArtifacts {
     /** Polymer wraps source tooltip rows; the translation key can be in a sibling. */
     private static boolean generatedClientLore(Component line) {
         if(NexusItemAbilityGenerator.generatedLore(line))return true;
-        if(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr
-                &&(tr.getKey().startsWith(NexusEnchantmentLore.PREFIX)||tr.getKey().startsWith("item.govnoshevanie2.nexus_action.")
-                ||tr.getKey().equals("item.govnoshevanie2.relic.durability")))return true;
+        if(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr){
+            if(tr.getKey().startsWith(NexusEnchantmentLore.PREFIX)||tr.getKey().startsWith("item.govnoshevanie2.nexus_action.")
+                    ||tr.getKey().equals("item.govnoshevanie2.relic.durability"))return true;
+            for(var argument:tr.getArgs())if(argument instanceof Component child&&generatedClientLore(child))return true;
+        }
         return line.getSiblings().stream().anyMatch(NexusArtifacts::generatedClientLore);
     }
     public static double storedQuality(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("quality",0);}

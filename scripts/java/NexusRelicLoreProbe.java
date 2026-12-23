@@ -15,7 +15,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.enchantment.Enchantment;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import java.nio.file.*;
 import java.util.*;
@@ -91,7 +93,15 @@ public final class NexusRelicLoreProbe implements ModInitializer {
                 PacketContext context=new PacketContext(){@SuppressWarnings("unchecked")public <T>T get(ReadKey<T> key){return (T)contextValues.get(key);}public <T>void set(Key<T> key,T value){contextValues.put(key,value);}};
                 var client=PolymerItemUtils.getPolymerItemStack(book,context,access);var lore=client.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines();validate(lore);
                 if(enchants<3)examples.add(Map.of("generated_enchantment",id,"ru",lore.stream().map(line->render(line,russian)).toList()));
-                check(lore.stream().anyMatch(line->key(line).equals(NexusEnchantmentLore.PREFIX+"header")),"actual Polymer conversion adds enchantment descriptions: "+id);
+                check(lore.stream().noneMatch(NexusRelicLoreProbe::enchantmentHeader),"actual Polymer conversion does not duplicate native enchantment names or levels: "+id);
+                check(client.getOrDefault(DataComponents.TOOLTIP_DISPLAY,TooltipDisplay.DEFAULT).shows(DataComponents.STORED_ENCHANTMENTS)
+                        &&!client.getOrDefault(DataComponents.STORED_ENCHANTMENTS,ItemEnchantments.EMPTY).isEmpty(),
+                        "actual Polymer conversion retains a visible native enchantment list: "+id);
+                var description=NexusRelicLore.enchantmentRows(NexusEnchantmentLore.describe(
+                        NexusJson.encode(Enchantment.DIRECT_CODEC,holder.value(),access).getAsJsonObject(),levels.getLevel(holder),
+                        program->{var parsed=Identifier.tryParse(program);return parsed==null?null:NexusPrograms.get(server,parsed);}));
+                check(!description.isEmpty()&&lore.containsAll(description),"actual Polymer conversion retains every generated enchantment effect description: "+id);
+                savedEnchantmentLore(server,book,holder.value().description(),levels.getLevel(holder),description,id);
                 check(lore.stream().noneMatch(line->key(line).equals(NexusEnchantmentLore.PREFIX+"unsupported")||key(line).equals(NexusEnchantmentLore.PREFIX+"program_unavailable")),"every fresh enchantment effect has a concrete description: "+id);
                 var ops=access.createSerializationContext(JsonOps.INSTANCE);ItemStack.CODEC.parse(ops,ItemStack.CODEC.encodeStart(ops,client).getOrThrow()).getOrThrow();enchants++;
             }
@@ -103,6 +113,41 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         var combined=JsonParser.parseString("{\"effects\":{\"minecraft:post_attack\":[{\"effect\":{\"type\":\"minecraft:all_of\",\"effects\":[{\"type\":\"minecraft:ignite\",\"duration\":2},{\"type\":\"minecraft:damage_entity\",\"min_damage\":3,\"max_damage\":4}]}}]}}").getAsJsonObject();
         var compound=NexusEnchantmentLore.describe(combined,1,id->null);validate(compound);
         check(compound.stream().filter(row->key(row).equals(NexusEnchantmentLore.PREFIX+"event")).count()==1&&compound.size()==3,"compound enchantment keeps both effects with a single event heading");
+    }
+    private void savedEnchantmentLore(MinecraftServer server,ItemStack fresh,Component name,int level,List<Component> descriptions,String id){
+        var saved=fresh.copy();var notes=Component.literal("Retain user notes");
+        var oldHeader=Content.description(NexusEnchantmentLore.PREFIX+"header",name,level);
+        var oldRows=new ArrayList<>(saved.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines());
+        oldRows.add(notes);oldRows.add(oldHeader);
+        oldRows.add(Component.empty().append(oldHeader));
+        oldRows.add(Component.translatable("chat.type.text",oldHeader,Component.literal("obsolete")));
+        saved.set(DataComponents.LORE,new ItemLore(oldRows));var before=saved.copy();var client=saved.copy();
+        NexusArtifacts.refreshClientLore(saved,client,server);
+        var lore=client.get(DataComponents.LORE).lines();
+        check(lore.stream().noneMatch(NexusRelicLoreProbe::enchantmentHeader),"old direct/sibling/argument enchantment headers are removed from transmitted lore: "+id);
+        check(lore.contains(notes)&&lore.containsAll(descriptions),"old relic retains user notes and generated effect descriptions: "+id);
+        check(Objects.equals(saved.get(DataComponents.ENCHANTMENTS),client.get(DataComponents.ENCHANTMENTS))
+                &&Objects.equals(saved.get(DataComponents.STORED_ENCHANTMENTS),client.get(DataComponents.STORED_ENCHANTMENTS))
+                &&Objects.equals(saved.get(DataComponents.TOOLTIP_DISPLAY),client.get(DataComponents.TOOLTIP_DISPLAY)),
+                "native enchantment components and tooltip visibility remain unchanged: "+id);
+        check(ItemStack.isSameItemSameComponents(saved,before),"saved relic and enchantment levels are never mutated by tooltip refresh: "+id);
+        var once=client.get(DataComponents.LORE);NexusArtifacts.refreshClientLore(saved,client,server);
+        check(once.equals(client.get(DataComponents.LORE)),"saved relic header cleanup remains idempotent: "+id);
+        var hidden=saved.copy();hidden.set(DataComponents.TOOLTIP_DISPLAY,TooltipDisplay.DEFAULT
+                .withHidden(DataComponents.STORED_ENCHANTMENTS,true).withHidden(DataComponents.ATTRIBUTE_MODIFIERS,true));
+        NexusArtifacts.refreshClientLore(saved,hidden,server);
+        var display=hidden.get(DataComponents.TOOLTIP_DISPLAY);
+        check(display.shows(DataComponents.STORED_ENCHANTMENTS)&&!display.shows(DataComponents.ATTRIBUTE_MODIFIERS)
+                &&!display.hideTooltip(),"legacy hidden native enchantment list is restored without unhiding unrelated tooltip components: "+id);
+        check(Objects.equals(saved.get(DataComponents.STORED_ENCHANTMENTS),hidden.get(DataComponents.STORED_ENCHANTMENTS)),
+                "unhiding the native enchantment list preserves its levels and holders: "+id);
+    }
+    private static boolean enchantmentHeader(Component line){
+        if(line.getContents() instanceof TranslatableContents tr){
+            if(tr.getKey().equals(NexusEnchantmentLore.PREFIX+"header"))return true;
+            for(var argument:tr.getArgs())if(argument instanceof Component child&&enchantmentHeader(child))return true;
+        }
+        return line.getSiblings().stream().anyMatch(NexusRelicLoreProbe::enchantmentHeader);
     }
     private void artifactExplanations(MinecraftServer server) {
         for(var stat:ArtifactStats.catalog())for(double value:new double[]{.000001,.25,2.5}) {
