@@ -2911,5 +2911,9 @@
   "item.govnoshevanie2.relic_lore.anchor.broken_block": "В центре сломанного вами блока.",
   "item.govnoshevanie2.relic_lore.anchor.placed_block": "В центре поставленного вами блока.",
   "item.govnoshevanie2.relic_lore.anchor.projectile_launch": "В точке выпуска вашего снаряда.",
-  "item.govnoshevanie2.relic_lore.target.projectile": "Выпущенный вами снаряд"
+  "item.govnoshevanie2.relic_lore.target.projectile": "Выпущенный вами снаряд",
+  "container.govnoshevanie2.meteor_loot": "Добыча метеорита",
+  "item.govnoshevanie2.meteor_loot_count": "%s %s",
+  "container.govnoshevanie2.meteor_previous": "Предыдущая страница (%s/%s)",
+  "container.govnoshevanie2.meteor_next": "Следующая страница (%s/%s)"
 }

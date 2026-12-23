@@ -23,6 +23,7 @@ import java.util.concurrent.*;
 public final class MeteorExplosions {
     private static final AttachmentType<Boolean> METEOR=AttachmentRegistry.createPersistent(Govnoshevanie2.id("meteor"),Codec.BOOL);
     private static final AttachmentType<Vec3> PENDING_IMPACT=AttachmentRegistry.createPersistent(Govnoshevanie2.id("meteor_impact"),Vec3.CODEC);
+    private static final AttachmentType<Long> LAST_FLIGHT=AttachmentRegistry.create(Govnoshevanie2.id("meteor_flight_tick"));
     private static final Map<ServerLevel,ArrayDeque<Job>> JOBS=new IdentityHashMap<>();
     private static final int MAX_JOBS=4,CHANGE_BUDGET=768,INSPECT_BUDGET=8192,WAVE_BUDGET=8192,TARGET_BUDGET=2048;
     private static final long TICK_BUDGET_NS=2_000_000;
@@ -30,21 +31,35 @@ public final class MeteorExplosions {
     private MeteorExplosions() {}
     public static void initialize(){
         MeteorPresentation.initialize();
+        MeteorLoot.initialize();
+        ServerLevelEvents.LOAD.register((server,level)->{
+            for(var vault:MeteorLoot.get(level).vaults)if(!vault.complete)resume(level,vault);
+        });
         ServerTickEvents.END_LEVEL_TICK.register(MeteorExplosions::tick);
-        ServerLevelEvents.UNLOAD.register((server,level)->{var jobs=JOBS.remove(level);if(jobs!=null)jobs.forEach(job->job.plan.cancel(false));});
-        ServerLifecycleEvents.SERVER_STOPPED.register(server->{JOBS.values().forEach(jobs->jobs.forEach(job->job.plan.cancel(false)));JOBS.clear();if(planner!=null){planner.shutdownNow();planner=null;}});
+        ServerLevelEvents.UNLOAD.register((server,level)->{var jobs=JOBS.remove(level);if(jobs!=null)jobs.forEach(Job::close);});
+        ServerLifecycleEvents.SERVER_STOPPED.register(server->{JOBS.values().forEach(jobs->jobs.forEach(Job::close));JOBS.clear();if(planner!=null){planner.shutdownNow();planner=null;}});
     }
     static void mark(LargeFireball fireball){((AttachmentTarget)fireball).setAttached(METEOR,true);MeteorPresentation.hideNative(fireball);}
     static void addDisplay(ServerLevel level,LargeFireball fireball){MeteorPresentation.add(level,fireball);}
-    /** Keep native collision handling but replace accelerating fireball flight with a steady descent. */
+    /** Falling-block order: gravity, native swept collision/movement, then drag. */
     public static void prepareFlight(LargeFireball fireball){
         if(!marked(fireball))return;
+        ((AttachmentTarget)fireball).setAttached(LAST_FLIGHT,fireball.level().getGameTime());
         fireball.accelerationPower=0;
-        if(!((AttachmentTarget)fireball).hasAttached(PENDING_IMPACT))fireball.setDeltaMovement(0,-1,0);
+        if(!((AttachmentTarget)fireball).hasAttached(PENDING_IMPACT))fireball.setDeltaMovement(fireball.getDeltaMovement().add(0,-.04,0));
+    }
+    public static void finishFlight(LargeFireball fireball){if(marked(fireball))fireball.setDeltaMovement(fireball.getDeltaMovement().scale(.98));}
+    static void tickFlight(ServerLevel level,LargeFireball fireball){
+        if(fireball.getY()<level.getMinY()-32){fireball.discard();return;}
+        // Loaded chunks outside the player's simulation distance do not tick entities.
+        // Only our bounded active list is visited; never tick twice in one world tick.
+        if(!Objects.equals(((AttachmentTarget)fireball).getAttached(LAST_FLIGHT),level.getGameTime())
+                &&level.getChunkSource().getChunkNow(fireball.chunkPosition().x(),fireball.chunkPosition().z())!=null)
+            level.tickNonPassenger(fireball);
     }
     public static void markLegacy(LargeFireball fireball){mark(fireball);}
     public static boolean marked(LargeFireball fireball){return Boolean.TRUE.equals(((AttachmentTarget)fireball).getAttached(METEOR));}
-    static boolean hasCapacity(ServerLevel level){int count=0;for(var jobs:JOBS.values())count+=jobs.size();return count<MAX_JOBS;}
+    static boolean hasCapacity(ServerLevel level){int count=MeteorChunks.coolingCount();for(var jobs:JOBS.values())count+=jobs.size();return count<MAX_JOBS;}
     /** Returns true even while saturated: a meteor must never fall back to a native power-250 explosion. */
     public static boolean impact(LargeFireball fireball,Vec3 at){
         if(!marked(fireball)||!(fireball.level() instanceof ServerLevel level))return false;
@@ -58,32 +73,44 @@ public final class MeteorExplosions {
     }
     static boolean enqueue(ServerLevel level,Vec3 at,long seed){
         if(!hasCapacity(level))return false;
+        var data=MeteorLoot.get(level);var vault=data.create(BlockPos.containing(at),seed);
+        if(resume(level,vault))return true;
+        data.vaults.remove(vault);data.setDirty();return false;
+    }
+    private static boolean resume(ServerLevel level,MeteorLoot.Vault vault){
         if(planner==null)planner=new ThreadPoolExecutor(1,1,15,TimeUnit.SECONDS,new ArrayBlockingQueue<>(MAX_JOBS),task->{var thread=new Thread(task,"gv2-meteor-plan");thread.setDaemon(true);thread.setPriority(Thread.MIN_PRIORITY);return thread;});
         planner.allowCoreThreadTimeOut(true);
         CompletableFuture<MeteorCraterPlan> plan;
-        try{plan=CompletableFuture.supplyAsync(()->MeteorCraterPlan.create(seed),planner);}
+        try{plan=CompletableFuture.supplyAsync(()->MeteorCraterPlan.create(vault.seed),planner);}
         catch(RejectedExecutionException busy){return false;}
-        JOBS.computeIfAbsent(level,ignored->new ArrayDeque<>()).add(new Job(BlockPos.containing(at),plan));
-        level.playSound(null,at.x,at.y,at.z,SoundEvents.GENERIC_EXPLODE,SoundSource.BLOCKS,8,.75f);
-        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,at.x,at.y,at.z,1,0,0,0,0);
-        level.gameEvent(GameEvent.EXPLODE,at,GameEvent.Context.of((net.minecraft.world.entity.Entity)null));
-        ExplosionAbsorption.capture(level,at,250);
+        JOBS.computeIfAbsent(level,ignored->new ArrayDeque<>()).add(new Job(level,vault,plan));
         return true;
     }
     static void tick(ServerLevel level){
         var jobs=JOBS.get(level);if(jobs==null||jobs.isEmpty())return;
         var job=jobs.peek();if(!job.plan.isDone())return;
+        if(!job.chunks.ready.isDone())return;
+        if(job.chunks.ready.isCompletedExceptionally())return;
         if(job.geometry==null){
             try{job.geometry=job.plan.join();}
             catch(CompletionException|CancellationException failure){
                 System.err.println("[Govnoshevanie2] Meteor geometry preparation failed: "+failure);
-                jobs.remove();if(jobs.isEmpty())JOBS.remove(level);return;
+                job.close();jobs.remove();if(jobs.isEmpty())JOBS.remove(level);return;
             }
+        }
+        if(!job.started){
+            job.started=true;var at=Vec3.atCenterOf(job.center);
+            level.playSound(null,at.x,at.y,at.z,SoundEvents.GENERIC_EXPLODE,SoundSource.BLOCKS,8,.75f);
+            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,at.x,at.y,at.z,1,0,0,0,0);
+            level.gameEvent(GameEvent.EXPLODE,at,GameEvent.Context.of((net.minecraft.world.entity.Entity)null));
+            ExplosionAbsorption.capture(level,at,250);
         }
         long deadline=System.nanoTime()+TICK_BUDGET_NS;
         if(!job.excavated)excavate(level,job,deadline);
+        else if(job.boundaryCursor<job.geometry.boundary.length)updateBoundary(level,job,deadline);
         else wave(level,job,deadline);
-        if(job.complete){jobs.remove();if(jobs.isEmpty())JOBS.remove(level);}
+        job.vault.column=job.column;job.vault.y=job.y;MeteorLoot.get(level).setDirty();
+        if(job.complete){job.plan.cancel(false);job.chunks.releaseAfterFluids();jobs.remove();if(jobs.isEmpty())JOBS.remove(level);}
     }
     private static void excavate(ServerLevel level,Job job,long deadline){
         int inspected=0,changed=0;
@@ -92,20 +119,70 @@ public final class MeteorExplosions {
             int column=job.column,x=job.center.getX()+column%MeteorCraterPlan.DIAMETER-MeteorCraterPlan.RADIUS,z=job.center.getZ()+column/MeteorCraterPlan.DIAMETER-MeteorCraterPlan.RADIUS;
             int bottom=Math.max(level.getMinY(),job.center.getY()+job.geometry.bottom[column]),top=Math.min(level.getMaxY()-1,job.center.getY()+job.geometry.top[column]);
             var chunk=level.getChunkSource().getChunkNow(x>>4,z>>4);
-            if(bottom>top||chunk==null){job.column++;job.y=Integer.MIN_VALUE;inspected++;continue;}
+            if(chunk==null)return; // All columns must be loaded; never permanently skip terrain.
+            if(bottom>top){job.column++;job.y=Integer.MIN_VALUE;inspected++;continue;}
             if(job.y==Integer.MIN_VALUE)job.y=top;
             var pos=new BlockPos(x,job.y--,z);inspected++;
             if(level.getWorldBorder().isWithinBounds(pos)){
                 var state=chunk.getBlockState(pos);
                 // Native blast-immune infrastructure remains protected; fluids and obsidian are not immune here.
                 if(!state.isAir()&&state.getDestroySpeed(level,pos)>=0){
+                    collect(level,job,pos,state);
                     level.setBlock(pos,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE|Block.UPDATE_SUPPRESS_DROPS);
                     changed++;job.changed++;
                 }
             }
             if(job.y<bottom){job.column++;job.y=Integer.MIN_VALUE;}
         }
-        if(job.column==job.geometry.bottom.length){job.excavated=true;job.wave=new Wave(job.center);}
+        if(job.column==job.geometry.bottom.length){if(!job.vault.installed)installCore(level,job);job.excavated=true;job.wave=new Wave(job.center);}
+    }
+    private static void updateBoundary(ServerLevel level,Job job,long deadline){
+        int processed=0,size=MeteorCraterPlan.SHELL_DIAMETER;
+        while(job.boundaryCursor<job.geometry.boundary.length&&processed++<512){
+            if((processed&31)==0&&System.nanoTime()>=deadline)return;
+            int cell=job.geometry.boundary[job.boundaryCursor++];
+            var pos=job.center.offset(cell%size-MeteorCraterPlan.RADIUS-1,
+                    cell/(size*size)-MeteorCraterPlan.DEPTH-2,(cell/size)%size-MeteorCraterPlan.RADIUS-1);
+            if(!level.isInsideBuildHeight(pos)||!level.getWorldBorder().isWithinBounds(pos))continue;
+            var state=level.getBlockState(pos);
+            level.updateNeighborsAt(pos,state.getBlock());
+            var fluid=state.getFluidState();if(!fluid.isEmpty())level.scheduleTick(pos,fluid.getType(),fluid.getType().getTickDelay(level));
+            state.updateNeighbourShapes(level,pos,Block.UPDATE_ALL);
+        }
+        if(job.boundaryCursor==job.geometry.boundary.length){job.vault.complete=true;MeteorLoot.get(level).setDirty();}
+    }
+    private static void collect(ServerLevel level,Job job,BlockPos pos,net.minecraft.world.level.block.state.BlockState state){
+        var entity=level.getBlockEntity(pos);
+        var drops=Block.getDrops(state,level,pos,entity,null,job.tool);
+        for(var stack:drops)job.vault.add(stack);
+        if(entity instanceof net.minecraft.world.Container inventory){
+            boolean packed=drops.stream().anyMatch(stack->{
+                var contents=stack.get(net.minecraft.core.component.DataComponents.CONTAINER);
+                return contents!=null&&contents.nonEmptyItemCopyStream().findAny().isPresent();
+            });
+            if(!packed)for(int slot=0;slot<inventory.getContainerSize();slot++)job.vault.add(inventory.getItem(slot));
+            inventory.clearContent();
+        }
+    }
+    private static void installCore(ServerLevel level,Job job){
+        int i=MeteorCraterPlan.RADIUS*MeteorCraterPlan.DIAMETER+MeteorCraterPlan.RADIUS;
+        int y=Math.clamp(job.center.getY()+job.geometry.bottom[i]-1,level.getMinY(),level.getMaxY()-6);
+        while(y>level.getMinY()&&level.getBlockState(new BlockPos(job.center.getX(),y,job.center.getZ())).getCollisionShape(level,new BlockPos(job.center.getX(),y,job.center.getZ())).isEmpty())y--;
+        int base=Math.min(level.getMaxY()-5,y+1);
+        // Keep the entire cube above any blast-immune floor in its footprint.
+        for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int dy=0;dy<5;dy++){
+            var pos=new BlockPos(job.center.getX()+dx,base+dy,job.center.getZ()+dz);
+            if(level.getBlockState(pos).getDestroySpeed(level,pos)<0)base=Math.min(level.getMaxY()-5,pos.getY()+1);
+        }
+        for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int dy=0;dy<5;dy++){
+            var pos=new BlockPos(job.center.getX()+dx,base+dy,job.center.getZ()+dz);var state=level.getBlockState(pos);
+            if(!state.isAir())collect(level,job,pos,state);
+            level.setBlock(pos,Blocks.MAGMA_BLOCK.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE|Block.UPDATE_SUPPRESS_DROPS);
+        }
+        var random=net.minecraft.util.RandomSource.create(job.vault.seed);
+        job.vault.core=new BlockPos(job.center.getX()+random.nextInt(3)-1,base+1+random.nextInt(3),job.center.getZ()+random.nextInt(3)-1);
+        level.setBlock(job.vault.core,Blocks.COMMAND_BLOCK.defaultBlockState(),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
+        job.vault.installed=true;MeteorLoot.get(level).setDirty();
     }
     private static void wave(ServerLevel level,Job job,long deadline){
         var wave=job.wave;
@@ -177,10 +254,17 @@ public final class MeteorExplosions {
         }
         return false;
     }
-    private static final class Job {
+    private static final class Job implements AutoCloseable {
         final BlockPos center;final CompletableFuture<MeteorCraterPlan> plan;
-        MeteorCraterPlan geometry;int column,y=Integer.MIN_VALUE,changed;boolean excavated,complete;Wave wave;
-        Job(BlockPos center,CompletableFuture<MeteorCraterPlan> plan){this.center=center;this.plan=plan;}
+        final MeteorLoot.Vault vault;final MeteorChunks.Lease chunks;final net.minecraft.world.item.ItemStack tool;
+        MeteorCraterPlan geometry;int column,y=Integer.MIN_VALUE,changed,boundaryCursor;boolean excavated,complete,started;Wave wave;
+        Job(ServerLevel level,MeteorLoot.Vault vault,CompletableFuture<MeteorCraterPlan> plan){
+            this.vault=vault;this.center=vault.impact;this.plan=plan;column=vault.column;y=vault.y;
+            chunks=MeteorChunks.acquire(level,net.minecraft.world.level.ChunkPos.containing(center),6);
+            tool=new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_PICKAXE);
+            tool.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH),1);
+        }
+        public void close(){plan.cancel(false);chunks.close();}
     }
     private static final class Wave {
         static final int RANGE=80,SIZE=RANGE*2+1;

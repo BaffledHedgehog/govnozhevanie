@@ -3,108 +3,98 @@ package dev.govnoshevanie2;
 import com.google.gson.GsonBuilder;
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.minecraft.network.protocol.game.ClientboundSoundPacket;
-import net.minecraft.server.level.ClientInformation;
-import net.minecraft.server.level.ServerPlayer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.*;
+import net.minecraft.server.level.*;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.*;
 import net.minecraft.world.phys.Vec3;
+import java.nio.file.*;
+import java.util.*;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-
-/** Native flight and wire metadata, without touching terrain or generating far chunks. */
+/** Real world scheduler, including a loaded chunk outside entity simulation. */
 public final class MeteorFlightProbe implements ModInitializer {
-    private final List<String> checks = new ArrayList<>();
-    private boolean wasForced, done;
-    private int age;
-    private void require(boolean value,String reason) { if(!value)throw new AssertionError(reason);checks.add(reason); }
-    @Override public void onInitialize() {
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            var level=server.overworld(); wasForced=level.getForceLoadedChunks().contains(net.minecraft.world.level.ChunkPos.pack(0,0));
-            level.setChunkForced(0,0,true);level.getChunk(0,0);
-        });
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if(done || ++age<40)return;done=true;
-            var level=server.overworld(); boolean forced=wasForced;
-            var actors=new ArrayList<ServerPlayer>(); LargeFireball fireball=null; String failure="";
-            var shaft=new java.util.LinkedHashMap<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState>();
-            try {
-                level.setChunkForced(0,0,true);level.getChunk(0,0);
-                for(int distance:new int[]{0,999,1000,1001,50000}) {
-                    var actor=new ServerPlayer(server,level,new GameProfile(UUID.randomUUID(),"Meteor"+distance),ClientInformation.createDefault());
-                    actor.setPos(distance,64,0);new ProbePackets(actor);level.players().add(actor);actors.add(actor);
-                }
-                WorldDecay.meteorThunder(level,new Vec3(0,1000,0));
-                for(int i=0;i<actors.size();i++) {
-                    var actor=actors.get(i);
-                    var sounds=((ProbePackets)actor.connection).sent.stream().filter(p->p instanceof ClientboundSoundPacket).map(p->(ClientboundSoundPacket)p).toList();
-                    require(sounds.size()==(i<=2?1:0),"spawn thunder uses horizontal radius; listener index "+i);
-                    if(i<=2) {
-                        var sound=sounds.getFirst();
-                        require(actor.getEyePosition().distanceTo(new Vec3(sound.getX(),sound.getY(),sound.getZ()))<8.3,"spawn thunder stays audible near each eligible listener");
+    final List<String> checks=new ArrayList<>();
+    final Map<BlockPos,net.minecraft.world.level.block.state.BlockState> original=new LinkedHashMap<>();
+    final List<ServerPlayer> actors=new ArrayList<>();
+    ServerLevel level;LargeFireball meteor;MeteorChunks.Lease lease;int age,flightTicks;boolean started,done,reloaded;
+    double expectedY=5000,velocity;
+    void require(boolean value,String reason){if(!value)throw new AssertionError(reason);checks.add(reason);}
+    public void onInitialize(){
+        ServerLifecycleEvents.SERVER_STARTED.register(server->{level=server.overworld();lease=MeteorChunks.acquire(level,new net.minecraft.world.level.ChunkPos(24,0),0);server.tickRateManager().requestGameToSprint(4000);});
+        ServerTickEvents.END_SERVER_TICK.register(server->{
+            if(done)return;
+            try{
+                if(++age>3800)throw new AssertionError("actual flight timed out");
+                if(!started){if(age<40||!lease.ready.isDone())return;setup();started=true;return;}
+                flightTicks++;velocity-=.04;expectedY+=velocity;velocity*=.98;
+                if(!meteor.isRemoved()){
+                    if(Math.abs(meteor.getY()-expectedY)>.00001||Math.abs(meteor.getDeltaMovement().y-velocity)>.00001)
+                        throw new AssertionError("scheduler flight mismatch at tick "+flightTicks+": "+meteor.getY()+" expected "+expectedY);
+                    if(flightTicks==400){
+                        require(meteor.getY()>4200&&meteor.getY()<4400,"twenty seconds of real server ticks retain long warning height");
+                        require(MeteorPresentation.get(meteor).view(actors.getFirst()).holder.getPos().distanceTo(meteor.position())<.00001,"wire display follows actual projectile world position during descent");
                     }
+                    if(flightTicks==700)require(meteor.getY()>3500,"projectile survives falling-block native 600-tick lifetime");
+                    if(flightTicks==1000){
+                        var tag=TagValueOutput.createWithContext(ProblemReporter.DISCARDING,level.registryAccess());meteor.saveWithoutId(tag);meteor.discard();
+                        meteor=new LargeFireball(EntityTypes.FIREBALL,level);meteor.load(TagValueInput.create(ProblemReporter.DISCARDING,level.registryAccess(),tag.buildResult()));
+                        require(MeteorExplosions.marked(meteor)&&level.addFreshEntity(meteor),"native save/load preserves marker, position and falling velocity");reloaded=true;
+                    }
+                    if(flightTicks%100==0)for(var actor:actors)((ProbePackets)actor.connection).sent.clear();
+                    return;
                 }
-                fireball=new LargeFireball(EntityTypes.FIREBALL,level);MeteorExplosions.mark(fireball);
-                fireball.setPos(.5,1000,.5);fireball.setDeltaMovement(0,-1,0);
-                require(level.addFreshEntity(fireball),"native meteor added above build height");
-                var presentation=MeteorPresentation.get(fireball);
-                require(presentation!=null,"load hook creates meteor presentation");
-                var view=presentation.view(actors.getFirst());
-                require(view.display.getBlockState().is(Blocks.MAGMA_BLOCK),"meteor proxy uses the magma block state");
-                require(view.display.getViewRange()==Float.MAX_VALUE,"display view_range is maximum finite NBT float");
-                require(presentation.viewerCount()==actors.size(),"all same-dimension viewers receive display, including 50000 blocks away");
-                for(var actor:actors) {
-                    var element=presentation.view(actor).display;
-                    var actual=fireball.position().subtract(actor.getEyePosition());
-                    double factor=Math.min(1,16/Math.max(16,actual.length()));
-                    double scale=element.getScale().x();
-                    require(Math.abs(scale/factor-3)<.00001,"projected meteor retains effective three-block world size for "+actor.getX());
-                    var translation=element.getTranslation();
-                    var projected=new Vec3(translation.x()+scale/2,translation.y()+scale/2,translation.z()+scale/2);
-                    require(projected.length()<=16.00001&&projected.normalize().distanceTo(actual.normalize())<.00001,
-                            "local meteor proxy stays inside far plane with correct viewing direction for "+actor.getX());
-                    require(Math.abs(scale/projected.length()-3/actual.length())<.00001,
-                            "meteor angular size matches actual distance for "+actor.getX());
-                }
-                require(eu.pb4.polymer.core.api.entity.PolymerEntity.get(fireball).getPolymerEntityType(null)==EntityTypes.INTERACTION,"native fireball visual is replaced by invisible shell");
-                for(int tick=0;tick<400;tick++)fireball.tick();
-                require(!fireball.isRemoved()&&fireball.getY()>590&&fireball.getY()<650,"after twenty seconds meteor remains high above normal terrain");
-                require(fireball.getDeltaMovement().y>=-1.001&&fireball.accelerationPower==0,"native acceleration cannot shorten meteor warning window");
-                for(int tick=400;tick<700;tick++)fireball.tick();
-                require(!fireball.isRemoved()&&fireball.getY()>320,"meteor survives more than 600 native flight ticks");
-                var saved=TagValueOutput.createWithContext(ProblemReporter.DISCARDING,level.registryAccess());fireball.saveWithoutId(saved);
-                fireball.discard();require(MeteorPresentation.get(fireball)==null,"entity unload destroys detached presentation");
-                fireball=new LargeFireball(EntityTypes.FIREBALL,level);fireball.load(TagValueInput.create(ProblemReporter.DISCARDING,level.registryAccess(),saved.buildResult()));
-                require(MeteorExplosions.marked(fireball)&&level.addFreshEntity(fireball),"saved meteor reloads with persistent marker");
-                require(MeteorPresentation.get(fireball)!=null,"reloaded meteor rebuilds detached presentation");
-                // Clear only the private fixture's one-block flight shaft, then restore it below.
-                for(int y=63;y<level.getMaxY();y++) {
-                    var pos=new net.minecraft.core.BlockPos(0,y,0);shaft.put(pos,level.getBlockState(pos));
-                    level.setBlock(pos,(y==63?Blocks.STONE:Blocks.AIR).defaultBlockState(),2|16);
-                }
-                int totalFlightTicks=700;
-                while(!fireball.isRemoved()&&totalFlightTicks<1100){fireball.tick();totalFlightTicks++;}
-                require(fireball.isRemoved()&&totalFlightTicks>=930&&totalFlightTicks<1100,"full native flight from Y1000 reaches Y64 after over forty seconds");
-                require(MeteorPresentation.get(fireball)==null,"native terrain impact removes visual without leaving display entities");
-            } catch(Throwable error) { error.printStackTrace();failure=error.toString(); }
-            finally {
-                if(fireball!=null)fireball.discard();
-                shaft.forEach((pos,state)->level.setBlock(pos,state,2|16));
-                for(var actor:actors){level.players().remove(actor);actor.discard();}
-                if(!forced)level.setChunkForced(0,0,false);
-                try { Files.writeString(Path.of(System.getProperty("gv2.edgeReport")),new GsonBuilder().setPrettyPrinting().create().toJson(Map.of("status",failure.isEmpty()?"PASS":"FAIL","checks",checks,"error",failure))); }
-                catch(Exception error){throw new RuntimeException(error);}
-            }
+                require(reloaded&&flightTicks>2500&&flightTicks<2700,"Y5000 meteor reaches actual terrain after over two minutes of falling");
+                require(MeteorPresentation.get(meteor)==null,"impact destroys all world-anchored displays");
+                require(lease.keys.size()==1,"flight owns only the chosen chunk, not a loaded 400-block disk");
+                finish(null);
+            }catch(Throwable failure){finish(failure);}
         });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server->{if(!done)finish(new AssertionError("early stop"));});
+    }
+    void setup(){
+        for(int distance:new int[]{0,999,1000,1001,50000}){
+            var actor=new ServerPlayer(level.getServer(),level,new GameProfile(UUID.randomUUID(),"Meteor"+distance),ClientInformation.createDefault());
+            actor.setPos(384+distance,64,0);new ProbePackets(actor);level.players().add(actor);actors.add(actor);
+        }
+        WorldDecay.meteorThunder(level,new Vec3(384,5000,0));
+        for(int i=0;i<actors.size();i++){
+            var sounds=((ProbePackets)actors.get(i).connection).sent.stream().filter(p->p instanceof ClientboundSoundPacket).map(p->(ClientboundSoundPacket)p).toList();
+            require(sounds.size()==(i<=2?1:0),"thunder horizontal recipient "+i);
+            if(i<=2)require(actors.get(i).getEyePosition().distanceTo(new Vec3(sounds.getFirst().getX(),sounds.getFirst().getY(),sounds.getFirst().getZ()))<8.3,"thunder remains audible despite Y5000");
+        }
+        for(int y=63;y<level.getMaxY();y++){
+            var p=new BlockPos(384,y,0);original.put(p,level.getBlockState(p));level.setBlock(p,(y==63?Blocks.STONE:Blocks.AIR).defaultBlockState(),2|16);
+        }
+        meteor=new LargeFireball(EntityTypes.FIREBALL,level);MeteorExplosions.mark(meteor);meteor.setPos(384.5,5000,.5);meteor.setDeltaMovement(Vec3.ZERO);
+        require(level.addFreshEntity(meteor),"native meteor added above world build height");
+        var presentation=MeteorPresentation.get(meteor);
+        require(presentation!=null&&presentation.viewerCount()==actors.size(),"all viewers receive display beyond native tracker distance");
+        for(var actor:actors){
+            var view=presentation.view(actor);require(view.display.getViewRange()==Float.MAX_VALUE&&view.display.getScale().x()==30,"real 30-block display with maximum visibility");
+            require(view.display.getTranslation().equals(new org.joml.Vector3f(-15)),"display is centered on actual world position, never camera-projected");
+        }
+        require(((ProbePackets)actors.getFirst().connection).sent.stream().anyMatch(p->p instanceof ClientboundLevelChunkWithLightPacket),"chosen meteor chunk is sent to nearby client");
+        require(!level.isPositionEntityTicking(meteor.blockPosition()),"fixture deliberately lies outside native entity-ticking chunks");
+        var context=new WorldDecay.Context(true,1,0,0,-64,320,63);var random=net.minecraft.util.RandomSource.create(123);
+        int outer=0;
+        for(int i=0;i<4096;i++){
+            var position=WorldDecay.meteorPosition(level,context,new Vec3(300000,64,0),random);
+            double radius=position.subtract(new Vec3(300000,5000,0)).length();
+            if(position.y!=5000||radius>400.0001)throw new AssertionError("invalid scatter");if(radius>320)outer++;
+        }
+        require(outer>1200,"uniform 400-block scatter includes points beyond common view distance");
+        require(Math.abs(WorldDecayRules.meteorProbability(300000)-.0000027)<1e-12,"meteor event probability reduced exactly 100-fold");
+    }
+    void finish(Throwable failure){
+        if(done)return;done=true;if(failure!=null)failure.printStackTrace();
+        if(meteor!=null)meteor.discard();original.forEach((p,state)->level.setBlock(p,state,2|16));
+        for(var actor:actors){level.players().remove(actor);actor.discard();}if(lease!=null)lease.close();
+        try{Files.writeString(Path.of(System.getProperty("gv2.edgeReport")),new GsonBuilder().setPrettyPrinting().create().toJson(Map.of("status",failure==null?"PASS":"FAIL","checks",checks,"error",failure==null?"":failure.toString(),"actual_server_flight_ticks",flightTicks)));}
+        catch(Exception error){throw new RuntimeException(error);}
     }
 }

@@ -16,13 +16,12 @@ import net.minecraft.util.Brightness;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
-import net.minecraft.world.level.block.Blocks;
 import org.joml.Vector3f;
 
 import java.util.IdentityHashMap;
 import java.util.List;
 
-/** Global-to-the-dimension viewers: native projectile tracking cannot reach Y=1000. */
+/** Global-to-the-dimension viewers: native projectile tracking cannot reach Y=5000. */
 final class MeteorPresentation implements AutoCloseable {
     private static final IdentityHashMap<LargeFireball, MeteorPresentation> ACTIVE = new IdentityHashMap<>();
     private static final PolymerEntity SHELL = new PolymerEntity() {
@@ -31,13 +30,20 @@ final class MeteorPresentation implements AutoCloseable {
     private final IdentityHashMap<ServerPlayer, View> views = new IdentityHashMap<>();
     private final LargeFireball fireball;
     private final ServerLevel level;
+    private final MeteorChunks.Lease lease;
+    private static net.minecraft.world.level.block.state.BlockState model;
 
     private MeteorPresentation(ServerLevel level, LargeFireball fireball) {
         this.fireball = fireball; this.level = level;
+        lease=MeteorChunks.acquire(level,fireball.chunkPosition(),0);
         tick();
     }
 
     static void initialize() {
+        MeteorChunks.initialize();
+        // Feed the server state through Polymer exactly once. Supplying an
+        // already reserved vanilla carrier here would sanitize it back to target=0.
+        model=Content.block("meteor_visual",p->new TexturedBlock(p,"meteor")).defaultBlockState();
         PolymerEntityUtils.registerPolymerEntityConstructor(EntityTypes.FIREBALL,
                 entity -> MeteorExplosions.marked(entity) ? SHELL : null);
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
@@ -49,11 +55,12 @@ final class MeteorPresentation implements AutoCloseable {
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             for (var entry : List.copyOf(ACTIVE.values())) if (entry.level == level) {
                 if (entry.fireball.isRemoved()) remove(entry.fireball);
-                else entry.tick();
+                else {MeteorExplosions.tickFlight(level,entry.fireball);if(!entry.fireball.isRemoved())entry.tick();}
             }
         });
         ServerLevelEvents.UNLOAD.register((server, level) -> {
             for (var entry : List.copyOf(ACTIVE.values())) if (entry.level == level) remove(entry.fireball);
+            MeteorChunks.clear(level);
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             for (var entry : List.copyOf(ACTIVE.values())) if (entry.level.getServer() == server) remove(entry.fireball);
@@ -75,39 +82,48 @@ final class MeteorPresentation implements AutoCloseable {
         while (iterator.hasNext()) {
             var entry = iterator.next();
             if (entry.getKey().level() != level || !level.players().contains(entry.getKey())) {
-                entry.getValue().holder.destroy(); iterator.remove();
+                entry.getValue().close(); iterator.remove();
             }
         }
         for (var player : level.players()) views.computeIfAbsent(player, View::new).tick();
     }
-    @Override public void close() { views.values().forEach(view -> view.holder.destroy()); views.clear(); }
+    @Override public void close() { views.values().forEach(View::close); views.clear();lease.close(); }
 
-    /** A perspective-preserving proxy bypasses the vanilla far plane and fog distance.
-     *  First-person direction and apparent size match a three-block cube; distant depth
-     *  and third-person parallax cannot both be preserved by a vanilla display proxy. */
+    /** Real world anchor; the marked magma material relaxes only the client's far plane. */
     final class View {
         final ElementHolder holder = new ElementHolder();
-        final BlockDisplayElement display = new BlockDisplayElement(Blocks.MAGMA_BLOCK.defaultBlockState());
+        final BlockDisplayElement display = new BlockDisplayElement(model);
         private final ServerPlayer viewer;
+        private boolean sentChunk;
         View(ServerPlayer viewer) {
             this.viewer = viewer;
-            display.setScale(new Vector3f(3)); display.setViewRange(Float.MAX_VALUE);
-            display.setDisplaySize(0, 0); display.setBrightness(Brightness.FULL_BRIGHT);
+            display.setScale(new Vector3f(30)); display.setViewRange(Float.MAX_VALUE);
+            display.setDisplaySize(0, 0); display.setBrightness(new Brightness(14,15));
             display.setShadowRadius(0); display.setShadowStrength(0);
             display.setTeleportDuration(1); display.setInterpolationDuration(1);
             holder.addElement(display);
-            new ManualAttachment(holder, level, viewer::getEyePosition);
-            updateTranslation(); holder.startWatching(viewer);
+            new ManualAttachment(holder, level, fireball::position);
+            display.setTranslation(new Vector3f(-15));holder.startWatching(viewer);
+            sendChunk();
         }
-        private void updateTranslation() {
-            var relative = fireball.position().subtract(viewer.getEyePosition());
-            double distance=relative.length();
-            float factor=(float)Math.min(1,16/Math.max(16,distance));
-            float half=1.5f*factor;
-            display.setScale(new Vector3f(3*factor));
-            display.setTranslation(new Vector3f((float)(relative.x*factor)-half,
-                    (float)(relative.y*factor)-half,(float)(relative.z*factor)-half));
+        private void sendChunk(){
+            var chunk=level.getChunkSource().getChunkNow(fireball.chunkPosition().x(),fireball.chunkPosition().z());
+            if(chunk==null||viewer.position().subtract(fireball.position()).horizontalDistanceSqr()>512*512)return;
+            CacheLeases.add(viewer);
+            sentChunk=true;
+            PacketContext.runWithContext((net.fabricmc.fabric.api.networking.v1.context.PacketContextProvider)viewer.connection,
+                    ()->viewer.connection.send(new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(chunk,level.getChunkSource().getLightEngine(),null,null)));
         }
-        void tick() { updateTranslation(); display.startInterpolationIfDirty(); holder.tick(); }
+        void tick() { if(!sentChunk)sendChunk();display.startInterpolationIfDirty(); holder.tick(); }
+        void close(){holder.destroy();if(sentChunk){CacheLeases.remove(viewer);sentChunk=false;}}
+    }
+    private static final class CacheLeases {
+        private static final IdentityHashMap<ServerPlayer,Integer> counts=new IdentityHashMap<>();
+        static void add(ServerPlayer player){if(counts.merge(player,1,Integer::sum)==1)player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket(32));}
+        static void remove(ServerPlayer player){
+            int n=counts.getOrDefault(player,0);if(n==0)return;
+            if(n>1)counts.put(player,n-1);
+            else{counts.remove(player);player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket(player.level().getServer().getPlayerList().getViewDistance()));}
+        }
     }
 }

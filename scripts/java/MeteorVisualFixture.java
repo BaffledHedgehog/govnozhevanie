@@ -51,26 +51,28 @@ public final class MeteorVisualFixture implements ModInitializer {
                 level.setChunkForced(0,0,true);level.getChunk(0,0);installed=true;
                 level.clockManager().setTotalTicks(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK).getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD),6000);
                 player.setGameMode(GameType.SPECTATOR);player.setNoGravity(true);player.setPermanentlyInvulnerable(true);
-                meteor=new LargeFireball(EntityTypes.FIREBALL,level);MeteorExplosions.mark(meteor);meteor.setPos(.5,1000,.5);level.addFreshEntity(meteor);MeteorExplosions.addDisplay(level,meteor);
-                player.teleportTo(level,.5,1000-player.getEyeHeight(),128.5,Set.of(),179.5f,0,false);
+                meteor=new LargeFireball(EntityTypes.FIREBALL,level);MeteorExplosions.mark(meteor);meteor.setPos(.5,5000,.5);level.addFreshEntity(meteor);MeteorExplosions.addDisplay(level,meteor);
+                player.teleportTo(level,.5,5000-player.getEyeHeight(),128.5,Set.of(),179.5f,0,false);
                 publish("near");
             }
             // Hold this production display still so framebuffer comparisons are deterministic.
-            meteor.setPos(.5,1000,.5);meteor.setDeltaMovement(Vec3.ZERO);
+            if(stage!=2){meteor.setPos(.5,5000,.5);meteor.setDeltaMovement(Vec3.ZERO);}
             var display=MeteorPresentation.get(meteor);if(display==null)throw new AssertionError("production presentation absent");display.tick();
             if(Files.exists(WORK.resolve("command.txt"))) {
                 String command=Files.readString(WORK.resolve("command.txt")).trim();
                 if(command.equals("far")&&stage==0) {
-                    stage=1;float pitch=(float)-Math.toDegrees(Math.atan2(1000-(78+player.getEyeHeight()),1000));
-                    player.teleportTo(level,.5,78,1000.5,Set.of(),179.5f,pitch,false);publish("far");
-                } else if(command.equals("sounds")&&stage==1) {
-                    stage=2;prepareAudio();audioCase=0;publishAudio();
-                } else if(stage==2 && command.equals("sound-ready:"+audioCase) && !audioEmitted) {
+                    stage=1;float pitch=(float)-Math.toDegrees(Math.atan2(5000-(78+player.getEyeHeight()),400));
+                    player.teleportTo(level,.5,78,400.5,Set.of(),179.5f,pitch,false);publish("far");
+                } else if(command.equals("fall")&&stage==1) {
+                    stage=2;publish("fall");
+                } else if(command.equals("sounds")&&stage==2) {
+                    stage=3;prepareAudio();audioCase=0;publishAudio();
+                } else if(stage==3 && command.equals("sound-ready:"+audioCase) && !audioEmitted) {
                     var test=audioCases.get(audioCase);level.setBlock(audioPos,test.state(),2);
                     level.levelEvent(null,test.event(),audioPos,net.minecraft.world.level.block.Block.getId(test.state()));audioEmitted=true;
-                } else if(stage==2 && command.equals("sound-next:"+audioCase) && audioEmitted) {
+                } else if(stage==3 && command.equals("sound-next:"+audioCase) && audioEmitted) {
                     audioCase++;audioEmitted=false;
-                    if(audioCase==audioCases.size()){stage=3;publish("sounds_done");}else publishAudio();
+                    if(audioCase==audioCases.size()){stage=4;publish("sounds_done");}else publishAudio();
                 } else if(command.equals("complete"))cleanup(true,null);
             }
         }catch(Throwable failure){failure.printStackTrace();cleanup(false,failure.toString());}

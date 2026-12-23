@@ -39,9 +39,21 @@ public final class MeteorCraterRulesTest {
                 require(Math.abs(plan.bottom[i]-plan.bottom[i+1])<=4&&Math.abs(plan.bottom[i]-plan.bottom[i+MeteorCraterPlan.DIAMETER])<=4,"coherent inner floor without isolated needles");
             }
             require(total>200_000&&total<500_000,"bounded crater work independent of coordinates");
+            var shell=new java.util.HashSet<Integer>();int width=MeteorCraterPlan.SHELL_DIAMETER;
+            for(int cell:plan.boundary){
+                require(shell.add(cell),"boundary visits each outside block once");
+                int x=cell%width-MeteorCraterPlan.RADIUS-1,z=(cell/width)%width-MeteorCraterPlan.RADIUS-1,y=cell/(width*width)-MeteorCraterPlan.DEPTH-2;
+                require(!contains(plan,x,y,z),"boundary excludes the excavated volume");
+                require(contains(plan,x-1,y,z)||contains(plan,x+1,y,z)||contains(plan,x,y-1,z)||contains(plan,x,y+1,z)||contains(plan,x,y,z-1)||contains(plan,x,y,z+1),"boundary is exactly one block outside the crater");
+            }
         }
         require(!Arrays.equals(MeteorCraterPlan.create(1).bottom,MeteorCraterPlan.create(2).bottom),"different impacts have different outlines and floors");
         System.out.println("MeteorCraterRulesTest PASS: deterministic irregular blast, directional reach, broken contours, coherent floor and bounded volume.");
+    }
+    private static boolean contains(MeteorCraterPlan plan,int x,int y,int z){
+        if(Math.abs(x)>MeteorCraterPlan.RADIUS||Math.abs(z)>MeteorCraterPlan.RADIUS)return false;
+        int i=(z+MeteorCraterPlan.RADIUS)*MeteorCraterPlan.DIAMETER+x+MeteorCraterPlan.RADIUS;
+        return y>=plan.bottom[i]&&y<=plan.top[i];
     }
     private static void require(boolean value,String reason){if(!value)throw new AssertionError(reason);}
 }

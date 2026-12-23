@@ -118,30 +118,36 @@ public final class WorldDecay {
 
     private static void tickMeteors(ServerLevel level) {
         var context=context(level);
-        int radius=level.getServer().getPlayerList().getViewDistance();
         for(var player:level.players()){
-            if(player.isSpectator()||!MeteorExplosions.hasCapacity(level))continue;
+            if(player.isSpectator()||!MeteorExplosions.hasCapacity(level)||MeteorPresentation.activeCount()+pendingMeteors>=64)continue;
             double distance=context.distance(player.getX(),player.getZ());
             if(level.getRandom().nextDouble()>=WorldDecayRules.meteorProbability(distance))continue;
-            var position=meteorPosition(level,context,player.chunkPosition(),radius,level.getRandom());
-            if(position!=null)spawnMeteor(level,position);
+            var position=meteorPosition(level,context,player.position(),level.getRandom());
+            if(position!=null)requestMeteor(level,position);
         }
     }
+    private static int pendingMeteors;
+    static void requestMeteor(ServerLevel level,Vec3 position){
+        if(pendingMeteors>=4||MeteorPresentation.activeCount()+pendingMeteors>=64)return;
+        pendingMeteors++;
+        var lease=MeteorChunks.acquire(level,ChunkPos.containing(BlockPos.containing(position)),0);
+        lease.ready.whenCompleteAsync((result,error)->{
+            try{if(error==null&&level.getServer().isRunning())spawnMeteor(level,position);}
+            finally{pendingMeteors--;lease.close();}
+        },level.getServer());
+    }
 
-    /** Reservoir sampling: one event roll per player, then choose among loaded, valid nearby chunks. */
-    static Vec3 meteorPosition(ServerLevel level,Context context,ChunkPos center,int radius,net.minecraft.util.RandomSource random){
-        Vec3 selected=null;int candidates=0;
-        for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++){
-            int chunkX=center.x()+dx,chunkZ=center.z()+dz;
-            if(level.getChunkSource().getChunkNow(chunkX,chunkZ)==null)continue;
-            double x=chunkX*16.0+1+random.nextDouble()*14,z=chunkZ*16.0+1+random.nextDouble()*14;
+    /** Uniform disk independent of view distance; chosen chunks are loaded asynchronously. */
+    static Vec3 meteorPosition(ServerLevel level,Context context,Vec3 center,net.minecraft.util.RandomSource random){
+        for(int attempt=0;attempt<16;attempt++){
+            double angle=random.nextDouble()*Math.PI*2,radius=Math.sqrt(random.nextDouble())*400;
+            double x=center.x+Math.cos(angle)*radius,z=center.z+Math.sin(angle)*radius;
             if(context.distance(x,z)<WorldDecayRules.METEOR_MIN_DISTANCE)continue;
-            double y=1000;
+            double y=5000;
             if(!level.getWorldBorder().isWithinBounds(BlockPos.containing(x,y,z)))continue;
-            if(!level.noCollision(net.minecraft.world.entity.EntityTypes.FIREBALL.getSpawnAABB(x,y,z)))continue;
-            if(random.nextInt(++candidates)==0)selected=new Vec3(x,y,z);
+            return new Vec3(x,y,z);
         }
-        return selected;
+        return null;
     }
 
     static LargeFireball spawnMeteor(ServerLevel level,Vec3 position){
@@ -155,7 +161,7 @@ public final class WorldDecay {
         ((dev.govnoshevanie2.mixin.WorldDecayEnvironmentMixin.MeteorPower)fireball).gv2$power(250);
         MeteorExplosions.mark(fireball);
         fireball.setPos(position);
-        fireball.setDeltaMovement(0,-1,0);
+        fireball.setDeltaMovement(Vec3.ZERO);
         if(!level.addFreshEntity(fireball))return null;
         MeteorExplosions.addDisplay(level,fireball);
         meteorThunder(level,position);return fireball;

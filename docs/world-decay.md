@@ -8,13 +8,13 @@ and applies in every dimension. No deployment is implied by building this patch.
 ## Runtime and old chunks
 
 * Meteors: one roll per non-spectator player per tick, using that player's distance.
-  From 200,000 blocks the chance is `min(1, (distance - 30000) / 1000000000)`:
-  ten times rarer than the initial implementation. A successful roll chooses a
-  random suitable point among already loaded chunks within the server view radius
-  around that player. Every point must itself be at least 200,000 blocks away,
+  From 200,000 blocks the chance is `min(1, (distance - 30000) / 1000000000) / 100`.
+  A successful roll chooses a uniform point in a 400-block disk around the player,
+  independently of view distance. Every point must itself be at least 200,000 blocks away,
   inside the world border and free of collision. No roll is made per candidate
-  chunk. A native large fireball starts at Y=1000 and descends at approximately
-  one block per tick (over forty seconds to sea level), with explosion power 250. Full-width
+  chunk. The chosen chunk is requested asynchronously and leased for the flight.
+  A native large fireball starts at Y=5000 with falling-block gravity 0.04 and drag 0.98
+  (about 126 seconds to sea level at 20 TPS), with explosion power 250. Full-width
   integer serialization preserves that power through saving/loading; vanilla's
   signed-byte field would overflow. The projectile is persistently marked and
   never invokes the native power-250 detonation. Spawn plays
@@ -22,14 +22,25 @@ and applies in every dimension. No deployment is implied by building this patch.
   within 1000 horizontal blocks in the same dimension. Its audible origin is
   placed eight blocks along each listener's direction to the meteor, avoiding
   the vanilla sound's range limit for high-altitude sources.
-  A detached Polymer magma block display has the apparent size of a three-block cube and the maximum finite
+  A detached Polymer magma block display is a real 30-block cube with the maximum finite
   `view_range`. All same-dimension players receive it independently of native
-  projectile tracking. Each viewer receives a locally ticking perspective proxy that keeps the direction
-  and apparent size of a three-block meteor while avoiding native fog/far clipping.
-  Distant terrain occlusion and third-person parallax differ from a true remote mesh.
+  projectile tracking. Its marked magma material bypasses fog and the far clipping plane,
+  retaining actual world position, perspective, terrain occlusion and third-person parallax.
+  Nearby clients also receive its source chunk and a temporary expanded chunk cache.
   Unloading or removing the projectile removes its displays.
   Perspective, fog and subpixel size still apply. At most 64 airborne displays
-  can be spawned at once. There is no extra forced chunk loading.
+  can be spawned at once. A bounded fallback ticks marked projectiles in loaded chunks
+  outside entity simulation, at most once per world tick. Flights into the void are removed.
+  The full blast footprint plus ticking margin (13x13 chunks) is loaded before any excavation. At most two
+  chunk requests run concurrently; crater edits and the outside one-block shell updates
+  are spread across ticks. Boundary updates begin only after excavation finishes;
+  temporary simulation tickets remain for ten seconds to start native fluid flow.
+  A 5x5x5 magma cube rests on the crater floor; a command block in its central 3x3x3
+  opens persistent loot storage in survival. Normal block drops use a silk-touch tool;
+  unpacked container contents are also preserved. Counts are stored separately from
+  native stacks, up to Integer.MAX_VALUE per entry; excess or additional types use
+  further entries/pages. Real withdrawals always return ordinary legal stacks.
+  Incomplete excavation checkpoints and collected loot survive a normal restart.
 * Thunder: native thunderstorm checks, rain, rods and game rules are retained.
   The native 100,000 random bound becomes
   `max(1, floor(100000 / (1 + distance / 10000)))`.
@@ -49,13 +60,13 @@ Expected meteor counts at 20 TPS, per player:
 | 40,000 | 0 |
 | 50,000 | 0 |
 | 100,000 | 0 |
-| 200,000 | 0.204 |
-| 300,000 | 0.324 |
-| 1,000,000 | 1.164 |
-| 5,000,000 | 5.964 |
-| 10,000,000 | 11.964 |
-| 20,000,000 | 23.964 |
-| 30,000,000 | 35.964 |
+| 200,000 | 0.00204 |
+| 300,000 | 0.00324 |
+| 1,000,000 | 0.01164 |
+| 5,000,000 | 0.05964 |
+| 10,000,000 | 0.11964 |
+| 20,000,000 | 0.23964 |
+| 30,000,000 | 0.35964 |
 
 These are averages, not a timer or fixed quota. Multiple players sum their rates;
 loading more chunks never increases an individual player's chance. An event with

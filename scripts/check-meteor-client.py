@@ -20,7 +20,7 @@ with socket.socket() as reservation:
 helper={'__file__':str(W/'run_scanner_map_render.py')}
 exec((W/'run_scanner_map_render.py').read_text(encoding='utf8').split('server_classpath =',1)[0],helper)
 compile_probe=helper['compile_probe']
-cp=str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar')+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf8').splitlines()[3].strip('"')
+cp=str(ROOT/'build/libs/govnoshevanie2-0.1.0.jar')+';'+(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf8').splitlines()[3].strip('"').replace('E:/servers_mew/','D:/servers_mew/')
 fixture=compile_probe('meteor_client_fixture',[ROOT/'scripts/java/MeteorVisualFixture.java'],cp,'dev.govnoshevanie2.MeteorVisualFixture','server')
 API.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(next((INSTANCE/'mods').glob('fabric-api-*.jar'))) as archive:

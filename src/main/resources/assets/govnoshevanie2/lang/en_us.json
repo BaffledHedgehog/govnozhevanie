@@ -2911,5 +2911,9 @@
   "item.govnoshevanie2.relic_lore.anchor.broken_block": "At the center of the block you broke.",
   "item.govnoshevanie2.relic_lore.anchor.placed_block": "At the center of the block you placed.",
   "item.govnoshevanie2.relic_lore.anchor.projectile_launch": "At your projectile's launch point.",
-  "item.govnoshevanie2.relic_lore.target.projectile": "Your launched projectile"
+  "item.govnoshevanie2.relic_lore.target.projectile": "Your launched projectile",
+  "container.govnoshevanie2.meteor_loot": "Meteor loot",
+  "item.govnoshevanie2.meteor_loot_count": "%s %s",
+  "container.govnoshevanie2.meteor_previous": "Previous page (%s/%s)",
+  "container.govnoshevanie2.meteor_next": "Next page (%s/%s)"
 }

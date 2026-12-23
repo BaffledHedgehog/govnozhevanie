@@ -11,52 +11,52 @@
   ],
   "moon_phases": {
     "0": {
-      "trials": 2048,
-      "surface_chance": 0.5,
       "raw_light": 4,
-      "native_allowed": 747
+      "native_allowed": 747,
+      "trials": 2048,
+      "surface_chance": 0.5
     },
     "1": {
-      "trials": 2048,
-      "surface_chance": 0.375,
       "raw_light": 4,
-      "native_allowed": 747
+      "native_allowed": 747,
+      "trials": 2048,
+      "surface_chance": 0.375
     },
     "2": {
-      "trials": 2048,
-      "surface_chance": 0.25,
       "raw_light": 4,
-      "native_allowed": 490
+      "native_allowed": 490,
+      "trials": 2048,
+      "surface_chance": 0.25
     },
     "3": {
-      "trials": 2048,
-      "surface_chance": 0.125,
       "raw_light": 4,
-      "native_allowed": 439
+      "native_allowed": 439,
+      "trials": 2048,
+      "surface_chance": 0.125
     },
     "4": {
-      "trials": 2048,
-      "surface_chance": 0.0,
       "raw_light": 4,
-      "native_allowed": 0
+      "native_allowed": 0,
+      "trials": 2048,
+      "surface_chance": 0.0
     },
     "5": {
-      "trials": 2048,
-      "surface_chance": 0.125,
       "raw_light": 4,
-      "native_allowed": 439
+      "native_allowed": 439,
+      "trials": 2048,
+      "surface_chance": 0.125
     },
     "6": {
-      "trials": 2048,
-      "surface_chance": 0.25,
       "raw_light": 4,
-      "native_allowed": 490
+      "native_allowed": 490,
+      "trials": 2048,
+      "surface_chance": 0.25
     },
     "7": {
-      "trials": 2048,
-      "surface_chance": 0.375,
       "raw_light": 4,
-      "native_allowed": 747
+      "native_allowed": 747,
+      "trials": 2048,
+      "surface_chance": 0.375
     }
   },
   "live_surface_monster_weights": {
@@ -71,8 +71,93 @@
     "minecraft:bogged": 30
   },
   "native_slimes_finalized_and_tracked_without_equipment": 32,
+  "automatic_natural_spawn_ticks": 2400,
+  "automatic_mob_types": {
+    "minecraft:bat": 387,
+    "minecraft:bogged": 33,
+    "minecraft:cat": 1,
+    "minecraft:chicken": 1,
+    "minecraft:cow": 9,
+    "minecraft:creeper": 487,
+    "minecraft:enderman": 16,
+    "minecraft:glow_squid": 99,
+    "minecraft:pig": 2,
+    "minecraft:sheep": 6,
+    "minecraft:skeleton": 471,
+    "minecraft:slime": 13,
+    "minecraft:spider": 168,
+    "minecraft:witch": 13,
+    "minecraft:zombie": 475,
+    "minecraft:zombie_villager": 3
+  },
+  "automatic_surface_swamp_slimes": 12,
+  "automatic_underground_slimes": 1,
+  "automatic_surface_slime_positions": [
+    [
+      10864,
+      69,
+      -8536
+    ],
+    [
+      10895,
+      66,
+      -8587
+    ],
+    [
+      10883,
+      64,
+      -8517
+    ],
+    [
+      10880,
+      67,
+      -8558
+    ],
+    [
+      10885,
+      64,
+      -8498
+    ],
+    [
+      10896,
+      63,
+      -8500
+    ],
+    [
+      10887,
+      63,
+      -8549
+    ],
+    [
+      10881,
+      67,
+      -8560
+    ],
+    [
+      10865,
+      63,
+      -8628
+    ],
+    [
+      10867,
+      64,
+      -8501
+    ],
+    [
+      10882,
+      63,
+      -8528
+    ],
+    [
+      10888,
+      63,
+      -8545
+    ]
+  ],
+  "spawnable_chunks": 289,
+  "maximum_native_monster_count": 73,
   "status": "PASS",
   "error": "",
   "world_and_ledger_saved": true,
-  "tested_mod_sha256": "19948408250eb0776d9c5b75d4b628df7d4f6a38f17009da351668ec08552539"
+  "tested_mod_sha256": "43793d9e0961161349ab3ab9695abf14fa784160de05bd38911f90bd4a8fe249"
 }

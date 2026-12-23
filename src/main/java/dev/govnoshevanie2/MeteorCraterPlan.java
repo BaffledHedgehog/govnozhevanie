@@ -4,6 +4,8 @@ package dev.govnoshevanie2;
 final class MeteorCraterPlan {
     static final int NOMINAL_RADIUS=64, RADIUS=76, DEPTH=28, HEIGHT=12, DIAMETER=RADIUS*2+1;
     final short[] bottom=new short[DIAMETER*DIAMETER],top=new short[DIAMETER*DIAMETER];
+    static final int SHELL_DIAMETER=DIAMETER+2;
+    int[] boundary;
     private MeteorCraterPlan() {}
     static MeteorCraterPlan create(long seed){
         var plan=new MeteorCraterPlan();
@@ -41,7 +43,22 @@ final class MeteorCraterPlan {
             plan.bottom[i]=(short)-Math.round(depth);
             plan.top[i]=(short)Math.round(Math.clamp(HEIGHT*profile+irregularity*.25*weight,0,HEIGHT));
         }
+        var shell=new java.util.HashSet<Integer>();
+        for(int z=-RADIUS;z<=RADIUS;z++)for(int x=-RADIUS;x<=RADIUS;x++){
+            int i=(z+RADIUS)*DIAMETER+x+RADIUS;
+            if(plan.bottom[i]>plan.top[i])continue;
+            plan.addShell(shell,x,plan.bottom[i]-1,z);plan.addShell(shell,x,plan.top[i]+1,z);
+            for(int y=plan.bottom[i];y<=plan.top[i];y++){
+                plan.addShell(shell,x-1,y,z);plan.addShell(shell,x+1,y,z);
+                plan.addShell(shell,x,y,z-1);plan.addShell(shell,x,y,z+1);
+            }
+        }
+        plan.boundary=shell.stream().mapToInt(Integer::intValue).toArray();
         return plan;
+    }
+    private void addShell(java.util.Set<Integer> shell,int x,int y,int z){
+        if(Math.abs(x)<=RADIUS&&Math.abs(z)<=RADIUS){int i=(z+RADIUS)*DIAMETER+x+RADIUS;if(y>=bottom[i]&&y<=top[i])return;}
+        shell.add(((y+DEPTH+2)*SHELL_DIAMETER+z+RADIUS+1)*SHELL_DIAMETER+x+RADIUS+1);
     }
     private static double noise(long seed,double x,double z,double scale){return WorldDecayRules.noise(seed,x/scale,0,z/scale);}
     private static double unit(long seed){return (WorldDecayRules.mix(seed)>>>11)*0x1.0p-53;}

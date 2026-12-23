@@ -44,12 +44,22 @@ public final class WorldDecayEnvironmentMixin {
     }
     @Mixin(net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile.class)
     public static abstract class MeteorFlight {
+        @WrapMethod(method="applyInertia")
+        private void gv2$fallingInertia(Operation<Void> original){
+            if(!((Object)this instanceof net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball meteor)
+                    ||!MeteorExplosions.marked(meteor))original.call();
+        }
         @Inject(method="tick",at=@At("HEAD"),cancellable=true)
         private void gv2$waitingImpact(CallbackInfo ci){
             if((Object)this instanceof net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball meteor)
                 MeteorExplosions.prepareFlight(meteor);
             if((Object)this instanceof net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball fireball
                     && MeteorExplosions.retryImpact(fireball))ci.cancel();
+        }
+        @Inject(method="tick",at=@At("RETURN"))
+        private void gv2$fallingDrag(CallbackInfo ci){
+            if((Object)this instanceof net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball meteor)
+                MeteorExplosions.finishFlight(meteor);
         }
     }
     @Mixin(ServerLevel.class)

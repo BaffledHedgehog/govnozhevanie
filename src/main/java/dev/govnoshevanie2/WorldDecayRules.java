@@ -11,7 +11,7 @@ public final class WorldDecayRules {
     }
 
     public static double meteorProbability(double distance) {
-        return distance >= METEOR_MIN_DISTANCE ? Math.min(1, (distance - 30_000) / 1_000_000_000) : 0;
+        return distance >= METEOR_MIN_DISTANCE ? Math.min(1, (distance - 30_000) / 1_000_000_000) / 100 : 0;
     }
 
     public static int lightningBound(double distance) {

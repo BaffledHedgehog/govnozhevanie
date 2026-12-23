@@ -57,6 +57,22 @@ void main() {
     nexusPortalUv = step(vec2(0.5), fract(UV0 * vec2(textureSize(Sampler0, 0))));
     nexusPortalMaterial = 0;
     nexusCacheOrigin = vec2(0.0);
+    // Two independent markers: legal display brightness 14/15 and the sprite's
+    // constant alpha. RGB remains exactly vanilla magma in every animation frame.
+    ivec2 meteorPixel=clamp(ivec2(floor(UV0*vec2(textureSize(Sampler0,0)))),ivec2(0),textureSize(Sampler0,0)-ivec2(1));
+    if (all(equal(UV2,ivec2(224,240))) && int(round(texelFetch(Sampler0,meteorPixel,0).a*255.0))==252) {
+        nexusPortalMaterial=2;
+        // Actual world perspective, including third-person parallax. Relax only
+        // the far depth plane for the marked meteor, preserving terrain occlusion.
+        if (gl_Position.w>0.0) {
+            // RenderPearl uses reversed depth: the far plane is zero, not one.
+            #ifdef RENDERPEARL_DEPTH_IS_ZERO_TO_ONE
+            gl_Position.z=max(gl_Position.z,gl_Position.w*0.0000001);
+            #else
+            gl_Position.z=max(gl_Position.z,gl_Position.w*(-0.9999998));
+            #endif
+        }
+    }
     ivec3 materialColor = ivec3(round(Color.rgb * 255.0));
     if (all(equal(materialColor, ivec3(31,149,211))) || (materialColor.r >= 32 && materialColor.r <= 63)) {
         ivec2 pixel = ivec2(floor(UV0 * vec2(textureSize(Sampler0, 0))));

@@ -73,13 +73,24 @@ float linkCoreIntegral(float coordinate) {
 }
 
 void main() {
+    if (nexusPortalMaterial==2) {
+        vec4 meteorColor=vec4(texture(Sampler0,texCoord0).rgb,1.0);
+        #ifdef OIT_ALPHA_ONLY
+        executeAlphaOnlyPhase(gl_FragCoord.z,1.0);
+        #elif defined(OIT_ACCUMULATE)
+        fragColor=sampleColorForAccumulation(meteorColor);
+        #else
+        fragColor=meteorColor;
+        #endif
+        return;
+    }
     vec4 color = texture(Sampler0, texCoord0);
     if (all(equal(laserParameters, ivec3(97, 137, 231)))
             && all(equal(ivec4(round(color * 255.0)), ivec4(11, 17, 137, 241)))) discard;
     // The tiny reference quads transport lens geometry through the outline pass only.
     if (all(equal(laserParameters, ivec3(252, 253, 255)))
             && all(equal(ivec4(round(color * 255.0)), ivec4(255, 0, 0, 26)))) discard;
-    bool nexusPortalSurface = nexusPortalMaterial != 0;
+    bool nexusPortalSurface = nexusPortalMaterial == 1;
     if (nexusPortalSurface) {
         #ifdef OIT_ALPHA_ONLY
         executeAlphaOnlyPhase(gl_FragCoord.z, 1.0);
