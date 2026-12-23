@@ -86,7 +86,7 @@ globalExecutorParallelism = 1
 
 [noTickViewDistance]
 	# ================================================================
-	# (Default: 3) No-tick view distance max concurrent chunk loads
+	# (Default: 3) No-tick view distance max concurrent chunk loads 
 	#  Lower this for a better latency and higher this for a faster loading
 	maxConcurrentChunkLoads = "default"
 	# ================================================================
