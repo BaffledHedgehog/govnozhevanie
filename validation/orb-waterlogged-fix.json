@@ -20,5 +20,6 @@
   "fixed_embedded": 0,
   "fixed_escaped": 0,
   "fixed_source_destroyed": 0,
-  "deployed": false
+  "deployed": true,
+  "deployed_mod_sha256": "542a69e54ff9690449d61658ee011912008127fddd777f4f661971e5a0617b59"
 }
