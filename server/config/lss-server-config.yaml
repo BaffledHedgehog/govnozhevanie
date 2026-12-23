@@ -38,4 +38,4 @@ storage:
       columns_per_second: 25
 privacy:
   xray:
-    mode: "auto"
+    mode: "off"

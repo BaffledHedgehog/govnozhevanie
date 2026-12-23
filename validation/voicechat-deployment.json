@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "voicechat_version": "2.6.28+26.3",
+  "voicechat_sha256": "845938b6b9d6c73ecd97252fce303e1b30a883cee0fd1634681cff5a21c146f2",
+  "voice_host": "d12.joinserver.xyz:25688",
+  "udp_port": 25688,
+  "main_mod_preserved_sha256": "19948408250eb0776d9c5b75d4b628df7d4f6a38f17009da351668ec08552539",
+  "lss_xray_mode": "off",
+  "cache_changed": false,
+  "world_and_ledger_saved_before_install": true,
+  "official_external_udp_ping": "Resolved host to 135.181.237.57\nSending pings to 135.181.237.57:25688:\nPinging... (1/3)\nGot a response in 38ms after 1 attempt(s)",
+  "new_startup_log_lines": [
+    "\t- antixray 1.4.17",
+    "\t- voicechat 2.6.28+26.3",
+    "\t   \\-- voicechat_api 2.6.27",
+    "[11:31:20] [main/WARN]: Error loading class: ca/spottedleaf/starlight/common/integration/v0/ChunkSystemHooks (java.lang.ClassNotFoundException: ca/spottedleaf/starlight/common/integration/v0/ChunkSystemHooks)",
+    "[11:31:20] [main/WARN]: Error loading class: ca/spottedleaf/starlight/common/thread/SchedulingUtil (java.lang.ClassNotFoundException: ca/spottedleaf/starlight/common/thread/SchedulingUtil)",
+    "[11:31:29] [main/INFO]: Successfully initialized antixray for fabric",
+    "[11:31:31] [main/INFO]: [voicechat] Compatibility version 20",
+    "[11:31:31] [main/INFO]: [voicechat] Loading plugins",
+    "[11:31:31] [main/INFO]: [voicechat] Loaded 1 plugin(s)",
+    "[11:31:31] [main/INFO]: [voicechat] Initializing plugins",
+    "[11:31:31] [main/INFO]: [voicechat] Initialized 1 plugin(s)",
+    "[11:31:31] [main/INFO]: [voicechat] Registering events for 'pingwheel'",
+    "[11:31:36] [Server thread/INFO]: Done (1.291s)! For help, type \"help\"",
+    "[11:31:45] [Server thread/WARN]: [voicechat] Running in offline mode - Voice chat encryption is not secure!",
+    "[11:31:45] [VoiceChatServerThread/INFO]: [voicechat] Using server-ip as bind address: 0.0.0.0",
+    "[11:31:45] [VoiceChatServerThread/INFO]: [voicechat] Voice host is 'd12.joinserver.xyz:25688'",
+    "[11:31:45] [VoiceChatServerThread/INFO]: [voicechat] Voice chat server started at 0.0.0.0:25688",
+    "[11:31:47] [Server thread/INFO]: AntiXray detected \u2014 serialization crash shim active (obfuscation context neutralized around LOD serialization)",
+    "[11:31:47] [Server thread/INFO]: System chat: [Polymer] Resource pack created successfully! You can find it in game folder as polymer/resource_pack.zip"
+  ],
+  "minecraft_status": {
+    "status": "PASS",
+    "version": {
+      "name": "26.3",
+      "protocol": 777
+    },
+    "online": 1,
+    "max_players": 20
+  },
+  "client_installed_version": "2.6.24+26.3",
+  "compatibility_protocol": 20,
+  "client_files_changed": false,
+  "microphone_accessed": false
+}

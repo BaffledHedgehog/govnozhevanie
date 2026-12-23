@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "version": "2.6.28+26.3",
+  "voicechat_sha256": "845938b6b9d6c73ecd97252fce303e1b30a883cee0fd1634681cff5a21c146f2",
+  "official_udp_ping": "Sending pings to 127.0.0.1:51314:\nPinging... (1/3)\nGot a response in 3ms after 1 attempt(s)",
+  "startup_lines": [
+    "[11:27:59] [main/INFO]: [voicechat] Compatibility version 20",
+    "[11:28:04] [VoiceChatServerThread/INFO]: [voicechat] Voice chat server started at 127.0.0.1:51314"
+  ],
+  "world_and_ledger_saved": true,
+  "tested_main_mod_sha256": "19948408250eb0776d9c5b75d4b628df7d4f6a38f17009da351668ec08552539"
+}
