@@ -143,8 +143,18 @@ public final class NexusArtifacts {
     }
     /** Rebuild the transmitted copy too: saved relics need no reroll or inventory mutation. */
     static void refreshClientLore(ItemStack original,ItemStack client,MinecraftServer server){
+        var enchantmentComponents=original.is(Items.ENCHANTED_BOOK)
+                ?List.of(DataComponents.STORED_ENCHANTMENTS,DataComponents.ENCHANTMENTS)
+                :List.of(DataComponents.ENCHANTMENTS,DataComponents.STORED_ENCHANTMENTS);
+        var nativeNames=new HashSet<String>();
+        for(var component:enchantmentComponents){
+            var enchantments=original.get(component);if(enchantments==null)continue;
+            for(var entry:enchantments.entrySet())if(generated(entry.getKey().unwrapKey().map(key->key.identifier()).orElse(null))){
+                nativeNames.add(entry.getKey().value().description().getString());
+            }
+        }
         var lines=new ArrayList<>(client.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines());
-        lines.removeIf(NexusArtifacts::generatedClientLore);
+        lines.removeIf(line->generatedClientLore(line)||cachedNativeEnchantmentName(line,nativeNames));
         var generated=new ArrayList<Component>();
         var ability=NexusRelicPolicy.ownerProtection(original.get(Content.NEXUS_ABILITY));
         if(ability!=null)generated.addAll(NexusRelicLore.describe(original,ability));
@@ -162,11 +172,25 @@ public final class NexusArtifacts {
                 }
             }
             var cache=DEFINITIONS.get(server);
-            for(var component:List.of(DataComponents.ENCHANTMENTS,DataComponents.STORED_ENCHANTMENTS)){
+            var displayedEnchantments=new HashSet<EnchantmentLine>();
+            for(var component:enchantmentComponents){
                 var enchants=original.get(component);if(enchants==null)continue;
                 for(var entry:enchants.entrySet()){
                     var holder=entry.getKey();var id=holder.unwrapKey().map(k->k.identifier()).orElse(null);
                     if(!generated(id))continue;
+                    if(!displayedEnchantments.add(new EnchantmentLine(id,entry.getIntValue()))){
+                        // A legacy stack can carry the same entry in both native
+                        // lists. Hide only that redundant entry in the wire copy.
+                        var nativeList=client.get(component);
+                        if(nativeList!=null){
+                            var filtered=new ItemEnchantments.Mutable(nativeList);
+                            for(var nativeEntry:nativeList.entrySet())if(nativeEntry.getIntValue()==entry.getIntValue()
+                                    &&nativeEntry.getKey().unwrapKey().map(key->key.identifier().equals(id)).orElse(false))
+                                filtered.set(nativeEntry.getKey(),0);
+                            client.set(component,filtered.toImmutable());
+                        }
+                        continue;
+                    }
                     // Legacy/client projections may have hidden the native list in
                     // favor of our old lore header. Restore only this list's flag.
                     var display=client.get(DataComponents.TOOLTIP_DISPLAY);
@@ -190,6 +214,31 @@ public final class NexusArtifacts {
         if(isArtifact(original)){header(lines,storedQuality(original));goldName(client);}
         var replacement=new ItemLore(lines);
         if(!replacement.equals(client.get(DataComponents.LORE)))client.set(DataComponents.LORE,replacement);
+    }
+    private record EnchantmentLine(Identifier id,int level) {}
+    private static boolean cachedNativeEnchantmentName(Component line,Set<String> names){
+        return ownedEnchantmentLabel(line)&&containsOwnedEnchantmentName(line,names);
+    }
+    private static boolean containsOwnedEnchantmentName(Component line,Set<String> names){
+        if(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr
+                &&tr.getKey().equals("enchantment.govnoshevanie2.nexus_generated.name")){
+            // Cached native labels can retain their old level after an anvil
+            // upgrade. Match the owned description, independently of that suffix.
+            var name=line.copy();name.getSiblings().clear();
+            return names.contains(name.getString());
+        }
+        return line.getSiblings().stream().anyMatch(child->containsOwnedEnchantmentName(child,names));
+    }
+    private static boolean ownedEnchantmentLabel(Component line){
+        if(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr){
+            String key=tr.getKey();
+            if(!key.startsWith("enchantment.govnoshevanie2.nexus_generated.")&&!key.startsWith("enchantment.level."))return false;
+            for(var arg:tr.getArgs())if(arg instanceof Component child&&!ownedEnchantmentLabel(child))return false;
+        }else{
+            var content=line.copy();content.getSiblings().clear();
+            if(!content.getString().isBlank())return false;
+        }
+        return line.getSiblings().stream().allMatch(NexusArtifacts::ownedEnchantmentLabel);
     }
     /** Polymer wraps source tooltip rows; the translation key can be in a sibling. */
     private static boolean generatedClientLore(Component line) {

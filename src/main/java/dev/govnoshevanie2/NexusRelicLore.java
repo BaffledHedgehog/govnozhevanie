@@ -33,7 +33,7 @@ final class NexusRelicLore {
     }
     static String key(Component text){
         if(!(text.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr))return "";
-        if(java.util.Set.of(PREFIX+"heading",PREFIX+"detail",PREFIX+"effect").contains(tr.getKey())
+        if(java.util.Set.of(PREFIX+"heading",PREFIX+"detail",PREFIX+"effect",PREFIX+"recipient").contains(tr.getKey())
                 &&tr.getArgs().length>0&&tr.getArgs()[0] instanceof Component child)return key(child);
         return tr.getKey();
     }
@@ -88,7 +88,10 @@ final class NexusRelicLore {
                 &&effect.position().equals(ability.effects().getFirst().position())&&!NexusStructureAbilities.structure(effect.action().kind())&&!NexusRelicPolicy.smelting(effect.action().kind()));
         for(var projected:displayEffects(ability.effects())) {
             var effect=projected.effect();
-            rows.addAll(actionRows(action(effect.action())));
+            var recipient=recipient(effect,event);
+            var raw=action(effect.action());
+            for(var line:raw)if(!actionDetail(line))rows.add(effect(row("recipient",line,recipient)));
+            for(var line:raw)if(actionDetail(line))rows.add(detail(line));
             if(projected.repeats()>1)rows.add(detail(row("repeated_action",projected.repeats())));
             if(NexusStructureAbilities.structure(effect.action().kind())
                     || NexusRelicPolicy.smelting(effect.action().kind())) {
@@ -113,6 +116,22 @@ final class NexusRelicLore {
     }
 
     private record DisplayEffect(Effect effect,int repeats) {}
+    private static Component recipient(Effect effect,String event){
+        var target=effect.target();var p=effect.position();
+        if(target.mode()==Target.SELF)return row("recipient.self");
+        if(target.mode()==Target.OWNER)return row("recipient.owner");
+        if(target.mode()==Target.VEHICLE)return row("recipient.vehicle");
+        if(target.mode()==Target.PASSENGERS)return row("recipient.passengers");
+        if(target.mode()==Target.BLOCK||target.mode()==Target.POINT)return position(p,event);
+        String selection=target.mode().name().toLowerCase(Locale.ROOT);
+        if(target.mode()==Target.DIRECT){
+            String direct=event.startsWith("hurt")||event.equals("shield_block")?"attacker":event.equals("projectile_launch")?"projectile":
+                    event.startsWith("use_entity")?"used_entity":event.startsWith("hit_entity")||event.startsWith("attack_entity")||event.equals("projectile_hit_entity")||event.equals("critical_hit")||event.equals("enchantment_hit")?"hit_entity":null;
+            if(direct!=null)return row("recipient.eligible",row("recipient."+direct));
+            selection="nearest";
+        }
+        return row("recipient.around",row("recipient."+selection,label("filter",target.filter().name().toLowerCase(Locale.ROOT)),n(p.range())),position(p,event));
+    }
     /** Adjacent only: never move healing across damage or hide a different spatial context. */
     private static List<DisplayEffect> displayEffects(List<Effect> effects){
         var result=new ArrayList<DisplayEffect>();

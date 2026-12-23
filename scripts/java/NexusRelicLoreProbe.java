@@ -47,6 +47,7 @@ public final class NexusRelicLoreProbe implements ModInitializer {
             var repaired=NexusRelicPolicy.ownerProtection(old);check((event.equals("respawn")?repaired.trigger().equals(event):!REMOVED.contains(repaired.trigger()))&&repaired.effects().equals(old.effects())&&repaired.cooldownTicks()==20,"legacy program preserved with removed trigger policy: "+event);
         }
         contextual(server);
+        explicitRecipients();
         zeroBonuses();
         compactLayout();
         redesignedLayout(server);
@@ -90,8 +91,10 @@ public final class NexusRelicLoreProbe implements ModInitializer {
             }
             for(var d:definitions){var entry=d.getAsJsonObject();if(entry.get("registry").getAsString().equals("govnoshevanie2:enchantment_program"))NexusPrograms.install(server,Identifier.parse(entry.get("id").getAsString()),NexusPrograms.decode(entry.get("value")));}
             var access=compiler.access();
+            var generatedNames=new HashSet<Component>();
             for(var id:ids){
                 var holder=access.lookupOrThrow(Registries.ENCHANTMENT).get(Identifier.parse(id)).orElseThrow();
+                check(generatedNames.add(holder.value().description()),"fresh generated enchantment names are distinct within one Nexus");
                 var book=Items.ENCHANTED_BOOK.getDefaultInstance();var levels=new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);levels.set(holder,Math.max(1,holder.value().getMaxLevel()));book.set(DataComponents.STORED_ENCHANTMENTS,levels.toImmutable());
                 NexusArtifacts.applyArtifact(book,new NexusArtifacts.Stats(1,0,0,0,1));
                 Map<PacketContext.ReadKey<?>,Object> contextValues=new IdentityHashMap<>();contextValues.put(PacketContext.SERVER_INSTANCE,server);contextValues.put(PacketContext.REGISTRY_ACCESS,access);
@@ -107,7 +110,8 @@ public final class NexusRelicLoreProbe implements ModInitializer {
                         NexusJson.encode(Enchantment.DIRECT_CODEC,holder.value(),access).getAsJsonObject(),levels.getLevel(holder),
                         program->{var parsed=Identifier.tryParse(program);return parsed==null?null:NexusPrograms.get(server,parsed);}));
                 check(!description.isEmpty()&&lore.containsAll(description),"actual Polymer conversion retains every generated enchantment effect description: "+id);
-                savedEnchantmentLore(server,book,holder.value().description(),levels.getLevel(holder),description,id);
+                savedEnchantmentLore(server,book,holder.value().description(),Enchantment.getFullname(holder,levels.getLevel(holder)),levels.getLevel(holder),description,id);
+                if(enchants==0)duplicateEnchantmentLists(server,book);
                 check(lore.stream().noneMatch(line->key(line).equals(NexusEnchantmentLore.PREFIX+"unsupported")||key(line).equals(NexusEnchantmentLore.PREFIX+"program_unavailable")),"every fresh enchantment effect has a concrete description: "+id);
                 var ops=access.createSerializationContext(JsonOps.INSTANCE);ItemStack.CODEC.parse(ops,ItemStack.CODEC.encodeStart(ops,client).getOrThrow()).getOrThrow();enchants++;
             }
@@ -120,16 +124,26 @@ public final class NexusRelicLoreProbe implements ModInitializer {
         var compound=NexusEnchantmentLore.describe(combined,1,id->null);validate(compound);
         check(compound.stream().filter(row->key(row).equals(NexusEnchantmentLore.PREFIX+"event")).count()==1&&compound.size()==3,"compound enchantment keeps both effects with a single event heading");
     }
-    private void savedEnchantmentLore(MinecraftServer server,ItemStack fresh,Component name,int level,List<Component> descriptions,String id){
+    private void savedEnchantmentLore(MinecraftServer server,ItemStack fresh,Component name,Component fullName,int level,List<Component> descriptions,String id){
         var saved=fresh.copy();var notes=Component.literal("Retain user notes");
         var oldHeader=Content.description(NexusEnchantmentLore.PREFIX+"header",name,level);
         var oldRows=new ArrayList<>(saved.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines());
         oldRows.add(notes);oldRows.add(oldHeader);
         oldRows.add(Component.empty().append(oldHeader));
         oldRows.add(Component.translatable("chat.type.text",oldHeader,Component.literal("obsolete")));
+        var literalNote=Component.literal(render(fullName,russian));
+        var vanillaNote=Component.translatable("enchantment.minecraft.unbreaking");
+        var customNote=Component.translatable("chat.type.text",name.copy(),Component.literal("Keep this custom note"));
+        var staleLevel=name.copy().append(" ").append(Component.translatable("enchantment.level."+(level>1?level-1:level+1)));
+        oldRows.add(fullName.copy());oldRows.add(name.copy());oldRows.add(Component.empty().append(fullName.copy()));
+        oldRows.add(staleLevel);
+        oldRows.add(literalNote);oldRows.add(vanillaNote);oldRows.add(customNote);
         saved.set(DataComponents.LORE,new ItemLore(oldRows));var before=saved.copy();var client=saved.copy();
         NexusArtifacts.refreshClientLore(saved,client,server);
         var lore=client.get(DataComponents.LORE).lines();
+        check(!lore.contains(fullName)&&!lore.contains(name)&&!lore.contains(Component.empty().append(fullName.copy())),"cached structured native generated names removed from lore: "+id);
+        check(!lore.contains(staleLevel),"cached native generated name with obsolete anvil level removed: "+id);
+        check(lore.contains(literalNote)&&lore.contains(vanillaNote)&&lore.contains(customNote),"literal and arbitrary user notes and vanilla names remain: "+id);
         check(lore.stream().noneMatch(NexusRelicLoreProbe::enchantmentHeader),"old direct/sibling/argument enchantment headers are removed from transmitted lore: "+id);
         check(lore.contains(notes)&&lore.containsAll(descriptions),"old relic retains user notes and generated effect descriptions: "+id);
         check(Objects.equals(saved.get(DataComponents.ENCHANTMENTS),client.get(DataComponents.ENCHANTMENTS))
@@ -147,6 +161,55 @@ public final class NexusRelicLoreProbe implements ModInitializer {
                 &&!display.hideTooltip(),"legacy hidden native enchantment list is restored without unhiding unrelated tooltip components: "+id);
         check(Objects.equals(saved.get(DataComponents.STORED_ENCHANTMENTS),hidden.get(DataComponents.STORED_ENCHANTMENTS)),
                 "unhiding the native enchantment list preserves its levels and holders: "+id);
+    }
+
+    private void explicitRecipients(){
+        var source=Items.STICK.getDefaultInstance();
+        var params=new Parameters(2,60,3,1);var action=new ActionSpec(Kind.EXTINGUISH,Identifier.withDefaultNamespace("stone"),params);
+        for(var mode:List.of(Target.SELF,Target.DIRECT,Target.NEAREST,Target.ALL))for(var event:List.of("use_air","use_entity","attack_entity","hurt")){
+            var effect=new Effect(new PositionSpec(Position.SELF_FEET,0,0,0,12),new TargetSpec(mode,Filter.PLAYER),action);
+            var ability=new NexusAbility(event,Conditions.ALWAYS,List.of(effect),20);
+            var rows=NexusRelicLore.describe(source,ability);validate(rows);
+            var line=rows.stream().filter(row->key(row).equals(NexusRelicLore.PREFIX+"extinguish")).findFirst().orElseThrow();
+            String rendered=render(line,russian);
+            check(rendered.contains("Тушение огня")&&!rendered.contains("цель"),"extinguish action has plain fire wording and its own recipient");
+            if(mode==Target.SELF)check(rendered.contains("Вы"),"self recipient is on the action line");
+            else if(mode==Target.DIRECT&&event.equals("use_entity"))check(rendered.contains("ПКМ"),"right-click entity recipient on action line");
+            else if(mode==Target.DIRECT&&event.equals("hurt"))check(rendered.contains("Нападающий"),"damage reaction explicitly identifies attacker");
+            else if(mode==Target.DIRECT&&event.equals("attack_entity"))check(rendered.contains("попали"),"hit target explicitly identified");
+            else check(rendered.contains("Игроки")&&rendered.contains("12"),"search fallback has filter and range on action line");
+            check(ability.effects().equals(List.of(effect)),"recipient projection leaves the program intact");
+            if(mode==Target.DIRECT&&!event.equals("use_air")){
+                check(rendered.contains("если подходит"),"direct action is conditional on an eligible available event entity");
+                check(rows.stream().filter(row->key(row).equals(NexusRelicLore.PREFIX+"direct_fallback")).count()==1,"direct fallback is retained once for missing removed or mismatched event entity");
+            }
+        }
+    }
+    private void duplicateEnchantmentLists(MinecraftServer server,ItemStack book){
+        var enchantments=book.get(DataComponents.STORED_ENCHANTMENTS);
+        var holder=enchantments.keySet().iterator().next();int level=enchantments.getLevel(holder);
+        var vanilla=server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING);
+        for(var item:List.of(Items.ENCHANTED_BOOK,Items.TRIDENT)){
+            var source=item.getDefaultInstance();
+            var primary=source.is(Items.ENCHANTED_BOOK)?DataComponents.STORED_ENCHANTMENTS:DataComponents.ENCHANTMENTS;
+            var secondary=source.is(Items.ENCHANTED_BOOK)?DataComponents.ENCHANTMENTS:DataComponents.STORED_ENCHANTMENTS;
+            source.set(primary,enchantments);var baseline=source.copy();NexusArtifacts.refreshClientLore(source,baseline,server);
+            var extras=new ItemEnchantments.Mutable(enchantments);extras.set(vanilla,3);source.set(secondary,extras.toImmutable());
+            var before=source.copy();var client=source.copy();NexusArtifacts.refreshClientLore(source,client,server);
+            check(Objects.equals(client.get(primary),enchantments),"native preferred enchantment list remains intact for "+item);
+            check(client.get(secondary).getLevel(holder)==0&&client.get(secondary).getLevel(vanilla)==3,
+                    "only identical generated ID/level is removed from the secondary client list for "+item);
+            check(Objects.equals(client.get(DataComponents.LORE),baseline.get(DataComponents.LORE)),
+                    "duplicate native-list entry does not repeat effect descriptions for "+item);
+            check(ItemStack.isSameItemSameComponents(source,before),"dual native-list projection never mutates authoritative item for "+item);
+            var lore=client.get(DataComponents.LORE);NexusArtifacts.refreshClientLore(source,client,server);
+            check(Objects.equals(lore,client.get(DataComponents.LORE)),"dual native-list projection remains idempotent for "+item);
+            int different=level>1?level-1:level+1;extras.set(holder,different);source.set(secondary,extras.toImmutable());
+            client=source.copy();NexusArtifacts.refreshClientLore(source,client,server);
+            check(client.get(secondary).getLevel(holder)==different,
+                    "different native enchantment levels are never silently discarded for "+item);
+        }
     }
     private static boolean enchantmentHeader(Component line){
         if(line.getContents() instanceof TranslatableContents tr){

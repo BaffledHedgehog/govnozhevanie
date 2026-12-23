@@ -33,6 +33,7 @@ final class NexusEnchantmentGenerator {
     }
     static void generate(NexusCompiler c,NexusProfile p,List<String> ids,String suffix) {
         var r=new SplittableRandom(p.seed()^0x454e4348414e54L);
+        var names=new java.util.HashSet<Integer>();
         int count=heavy(r,5,5,35);
         for(int i=0;i<count;i++) {
             var equipment=EQUIPMENT[r.nextInt(EQUIPMENT.length)];
@@ -55,9 +56,11 @@ final class NexusEnchantmentGenerator {
             String items=equipment.items();
             Object supported=items.isEmpty()?array("minecraft:stick","minecraft:blaze_rod","minecraft:carrot_on_a_stick","minecraft:warped_fungus_on_a_stick","minecraft:brush"):items;
             int base=r.nextInt(1,26),step=r.nextInt(1,17),levels=NexusEnchantmentRules.maximumLevel(r::nextDouble);
+            int name=r.nextInt(256);
+            while(!names.add(name))name=(name+1)%256;
             var j=object("description",object("translate","enchantment.govnoshevanie2.nexus_generated.name","with",array(
-                    object("translate","enchantment.govnoshevanie2.nexus_generated.prefix."+r.nextInt(16)),
-                    object("translate","enchantment.govnoshevanie2.nexus_generated.suffix."+r.nextInt(16)))),
+                    object("translate","enchantment.govnoshevanie2.nexus_generated.prefix."+(name/16)),
+                    object("translate","enchantment.govnoshevanie2.nexus_generated.suffix."+(name%16)))),
                     "supported_items",supported,"slots",array(equipment.slot()),"weight",r.nextInt(1,11),"max_level",levels,
                     "min_cost",object("base",base,"per_level_above_first",step),
                     "max_cost",object("base",base+r.nextInt(10,41),"per_level_above_first",step),

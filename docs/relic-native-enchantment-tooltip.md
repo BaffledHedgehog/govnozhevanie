@@ -33,3 +33,18 @@ activation count instead of repeated paragraphs.
 The normalization fixture compares 10,000 compositions against native value
 effects and checks replacement IDs, target/condition boundaries, source
 immutability, fresh enchantment definitions and localized Polymer item lore.
+
+Typed ability actions now include their recipient on the effect line, including
+self, event participants, search filter/range and point/block anchors. A direct
+participant is qualified by eligibility, and its nearest-target fallback stays
+in one contextual detail row. Thus a right-click-in-air effect cannot claim a
+clicked creature when the runtime actually searches for a nearby recipient.
+
+Old structured native enchantment labels cached in lore are removed when they
+match an actual generated enchantment on the item, including an obsolete level
+left by anvil use. Literal user notes, unrelated vanilla labels and arbitrary
+user text wrappers remain. Identical generated ID/level entries present in both
+native enchantment lists are shown once in the client copy, preferring stored
+enchantments on books and applied enchantments elsewhere; differing levels and
+the authoritative item remain unchanged. New per-world enchantment catalogues
+allocate distinct translated name pairs, avoiding name collisions inside a pool.
