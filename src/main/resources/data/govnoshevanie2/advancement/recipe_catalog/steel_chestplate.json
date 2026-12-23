@@ -28,11 +28,22 @@
           "govnoshevanie2:steel_chestplate"
         ]
       }
+    },
+    "inventory_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:steel_chestplate"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
-      "learned"
+      "learned",
+      "inventory_item"
     ]
   ]
 }

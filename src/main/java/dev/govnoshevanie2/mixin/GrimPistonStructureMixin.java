@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 abstract class GrimPistonStructureMixin {
     @ModifyConstant(method = "addBlockLine", constant = @Constant(intValue = 12), remap = false)
     private int govnoshevanie2$matchNativePistonPushLimit(int vanillaLimit) {
-        return 256;
+        return dev.govnoshevanie2.PistonBlockEntities.PUSH_LIMIT;
     }
 }

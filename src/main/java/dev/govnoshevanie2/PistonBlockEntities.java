@@ -17,6 +17,7 @@ import java.util.function.Supplier;
 
 /** Atomic main-thread handoff: source BE -> saved piston cargo -> fully loaded destination BE. */
 public final class PistonBlockEntities {
+    public static final int PUSH_LIMIT = 256;
     public static final String KEY = "govnoshevanie2_carried_block_entity";
     private static final ThreadLocal<Move> MOVE = new ThreadLocal<>();
     private static final ThreadLocal<Restore> RESTORE = new ThreadLocal<>();

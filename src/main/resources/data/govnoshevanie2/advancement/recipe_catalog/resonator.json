@@ -28,11 +28,22 @@
           "govnoshevanie2:resonator"
         ]
       }
+    },
+    "inventory_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:resonator"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
-      "learned"
+      "learned",
+      "inventory_item"
     ]
   ]
 }

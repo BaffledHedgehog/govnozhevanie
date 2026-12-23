@@ -28,11 +28,22 @@
           "govnoshevanie2:microprocessor_factory"
         ]
       }
+    },
+    "inventory_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:microprocessor_factory"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
-      "learned"
+      "learned",
+      "inventory_item"
     ]
   ]
 }

@@ -67,11 +67,22 @@
           "govnoshevanie2:yellow_pencil_dyed"
         ]
       }
+    },
+    "inventory_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:red_pencil"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
-      "learned"
+      "learned",
+      "inventory_item"
     ]
   ]
 }

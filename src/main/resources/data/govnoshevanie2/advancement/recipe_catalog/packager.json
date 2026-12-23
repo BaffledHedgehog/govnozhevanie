@@ -52,11 +52,22 @@
           "govnoshevanie2:packager"
         ]
       }
+    },
+    "inventory_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:packager"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
-      "learned"
+      "learned",
+      "inventory_item"
     ]
   ]
 }

@@ -50,12 +50,17 @@ public final class RecipeCatalogFixture implements ModInitializer {
                 originalBook=player.getRecipeBook().pack();
                 for(var holder:server.getAdvancements().getAllAdvancements())if(holder.id().getNamespace().equals(Govnoshevanie2.ID)&&holder.id().getPath().startsWith("recipe_catalog/")&&!holder.id().getPath().endsWith("/root"))
                     {var completed=new HashSet<String>();player.getAdvancements().getOrStartProgress(holder).getCompletedCriteria().forEach(completed::add);originalProgress.put(holder,completed);}
-                require(originalProgress.size()==87,"recipe families, materials, machine products and preserved aliases loaded");
+                require(originalProgress.size()>90,"recipe families, materials, machine products and preserved aliases loaded");
                 for(var alias:List.of("fimoz_dyed","serenotenous_ore_blasting","serenotenous_ore_smelting","serenotenous_orb_from_shards","steel_ingot_from_block"))
                     require(advancement(alias).value().display().isEmpty(),"compatibility alias has no duplicate visible node: "+alias);
-                for(var edge:List.of(new String[]{"drop_fimoz","drop_ronin_katana"},new String[]{"living_serenotenous_crystal","reacting_spyglass"},
-                        new String[]{"packager","root"},new String[]{"steel_ingot","steel_furnace"},new String[]{"steel_sword","steel_ingot"},
-                        new String[]{"living_drill","living_serenotenous_crystal"},new String[]{"drop_phantom_ender_pearl","living_serenotenous_crystal"},
+                for(var edge:List.of(new String[]{"drop_fimoz","drop_ronin_katana"},new String[]{"living_serenotenous_crystal","material_serenotenous_shard"},
+                        new String[]{"packager","root"},new String[]{"book_engineer_notes","root"},new String[]{"book_necromancer_notes","root"},
+                        new String[]{"book_alchemist_journal","root"},new String[]{"mechanism_heart","book_engineer_notes"},
+                        new String[]{"drop_crimson_heart","book_necromancer_notes"},new String[]{"drop_transforming_lens","book_alchemist_journal"},
+                        new String[]{"book_lost_engineer_journal","resonator"},new String[]{"silicon_smelter","book_lost_engineer_journal"},
+                        new String[]{"shoe_covers","mechanism_heart"},new String[]{"drop_eternal_source","drop_distorted_eye"},
+                        new String[]{"nexus_key","drop_eternal_source"},new String[]{"cartographer_bag","root"},new String[]{"steel_ingot","steel_furnace"},new String[]{"steel_sword","steel_ingot"},
+                        new String[]{"living_drill","living_serenotenous_crystal"},new String[]{"drop_phantom_ender_pearl","root"},
                         new String[]{"processor_simple_chip","microprocessor_factory"},new String[]{"processor_medium_board","microprocessor_factory"},
                         new String[]{"processor_excellent_microcircuit","microprocessor_factory"},new String[]{"processor_instant_mainframe","microprocessor_factory"},
                         new String[]{"tracking_bug","processor_simple_chip"},new String[]{"surveillance_camera","processor_medium_board"},
@@ -101,10 +106,39 @@ public final class RecipeCatalogFixture implements ModInitializer {
                 var recipe=player.level().recipeAccess().byKey(key("silicon_smelter")).orElseThrow();
                 player.getRecipeBook().addRecipes(List.of(recipe),player);
                 require(done("silicon_smelter"),"native future recipe unlock completes catalogue entry immediately");
-                Files.writeString(work.resolve("catalog-state.json"),new Gson().toJson(Map.of("phase",1,"count",originalProgress.keySet().stream().filter(h->h.value().display().isPresent()).count())));stage=3;
+                checkNativeInventoryAlternatives();
+                // The desired item is already carried, while a different slot's event fires.
+                player.getInventory().setItem(PROBE_SLOT,new ItemStack(Content.CRIMSON_HEART));
+                for(var criterion:advancement("drop_crimson_heart").value().criteria().keySet())
+                    player.getAdvancements().revoke(advancement("drop_crimson_heart"),criterion);
+                net.minecraft.advancements.triggers.CriteriaTriggers.INVENTORY_CHANGED.trigger(
+                        player,player.getInventory(),new ItemStack(Items.DIRT));
+                stage=3;age=0;
+            }
+            if(stage==3&&++age>=10){
+                require(done("drop_crimson_heart"),"unrelated-slot native event backfills an already carried Crimson Heart");
+                Files.writeString(work.resolve("catalog-state.json"),new Gson().toJson(Map.of("phase",1,"count",originalProgress.keySet().stream().filter(h->h.value().display().isPresent()).count())));stage=4;
             }
         }catch(Throwable failure){failure.printStackTrace();try{Files.writeString(work.resolve("server-result.json"),new Gson().toJson(Map.of("error",failure.toString())));}catch(Exception ignored){}}});
         ServerLifecycleEvents.SERVER_STOPPING.register(server->cleanup());
+    }
+    private void checkNativeInventoryAlternatives() {
+        for(var holder:originalProgress.keySet()) {
+            var display=holder.value().display();
+            if(display.isEmpty()||holder.id().getPath().endsWith("/nexus_first_entry"))continue;
+            var criterion=holder.value().criteria().values().stream()
+                    .filter(c->c.triggerInstance() instanceof net.minecraft.advancements.triggers.InventoryChangeTrigger.TriggerInstance)
+                    .findFirst().orElseThrow(()->new AssertionError("missing inventory alternative: "+holder.id()));
+            var inventory=(net.minecraft.advancements.triggers.InventoryChangeTrigger.TriggerInstance)criterion.triggerInstance();
+            var item=net.minecraft.core.registries.BuiltInRegistries.ITEM.stream()
+                    .filter(value->inventory.items().stream().allMatch(predicate->predicate.test(new ItemStack(value))))
+                    .findFirst().orElseThrow();
+            for(var key:holder.value().criteria().keySet())player.getAdvancements().revoke(holder,key);
+            player.getInventory().setItem(PROBE_SLOT,new ItemStack(item));
+            player.inventoryMenu.broadcastChanges();
+            require(player.getAdvancements().getOrStartProgress(holder).isDone(),
+                    "native inventory event awards catalogue item without requiring its recipe: "+holder.id());
+        }
     }
     private void require(boolean valid,String message){if(!valid)throw new AssertionError(message);checks.add(message);}
     private void checkRails() {

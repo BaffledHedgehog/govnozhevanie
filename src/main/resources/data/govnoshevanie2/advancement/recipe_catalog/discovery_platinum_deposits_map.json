@@ -1,0 +1,35 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/discovery_librarian_journal",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:platinum_deposits_map"
+    },
+    "title": {
+      "translate": "item.govnoshevanie2.platinum_deposits_map"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.find.platinum_deposits_map"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:platinum_deposits_map"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ]
+}

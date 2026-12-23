@@ -1,0 +1,35 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/reacting_spyglass",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:serenotenous_ore"
+    },
+    "title": {
+      "translate": "block.govnoshevanie2.serenotenous_ore"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.find.serenotenous_ore"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:serenotenous_ore"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ]
+}

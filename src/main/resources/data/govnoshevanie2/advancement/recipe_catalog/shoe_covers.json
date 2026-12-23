@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/root",
+  "parent": "govnoshevanie2:recipe_catalog/mechanism_heart",
   "display": {
     "icon": {
       "id": "govnoshevanie2:shoe_covers"
@@ -28,11 +28,22 @@
           "govnoshevanie2:shoe_covers"
         ]
       }
+    },
+    "inventory_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:shoe_covers"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
-      "learned"
+      "learned",
+      "inventory_item"
     ]
   ]
 }

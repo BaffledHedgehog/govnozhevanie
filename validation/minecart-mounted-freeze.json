@@ -1,0 +1,166 @@
+{
+  "brake_good_ticks": 24,
+  "backward_forward_ticks": 0,
+  "final_brake_speed": 0.0,
+  "final_brake_position_error": 0.0,
+  "high_speed": true,
+  "induced": true,
+  "observed_not_ticking": true,
+  "frozen_client_ticks": 4,
+  "recovered_good_ticks": 48,
+  "distance": 3115.320000000004,
+  "status": "PASS",
+  "reason": "COMPLETE",
+  "mounted_ticks": 186,
+  "ticks_at_least_1_8_blocks": 71,
+  "max_player_dx_per_tick": 79.88000000000011,
+  "position_corrections_during_ride": 0,
+  "walk_distance_after_dismount": 0.0,
+  "position_corrections_after_dismount": 0,
+  "native_dismount_position_packets": 0,
+  "cart_exit_position_error": "not_observed",
+  "cart_exit_entity_recreated": false,
+  "cart_exit_pending_steps": -1,
+  "cart_exit_current_steps": -1,
+  "correction_packets": [],
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "9ef72bb0b2dead4f44a9257840f79eaa3d4b8dbdfacd1f7ad78af2702e3c2ff7",
+  "ride_trace_summary": {
+    "samples": 186,
+    "first": [
+      {
+        "tick": 1,
+        "player_x": 245.44,
+        "delta_x": 39.94,
+        "vehicle_x": 245.44,
+        "vehicle_vx": 39.938961118232314,
+        "braking": false,
+        "server_cart_x": 245.44,
+        "server_error": 0.0,
+        "ticking": true
+      },
+      {
+        "tick": 2,
+        "player_x": 245.44,
+        "delta_x": 0.0,
+        "vehicle_x": 245.44,
+        "vehicle_vx": 39.938961118232314,
+        "braking": false,
+        "server_cart_x": 245.44,
+        "server_error": 0.0,
+        "ticking": true
+      },
+      {
+        "tick": 3,
+        "player_x": 245.44,
+        "delta_x": 0.0,
+        "vehicle_x": 245.44,
+        "vehicle_vx": 39.938961118232314,
+        "braking": false,
+        "server_cart_x": 285.38,
+        "server_error": 39.94,
+        "ticking": true
+      }
+    ],
+    "last": [
+      {
+        "tick": 184,
+        "player_x": 3320.820000000004,
+        "delta_x": 0.0,
+        "vehicle_x": 3320.820000000004,
+        "vehicle_vx": 0.0,
+        "braking": true,
+        "server_cart_x": 3320.820000000004,
+        "server_error": 0.0,
+        "ticking": true,
+        "server_vx": 0.0
+      },
+      {
+        "tick": 185,
+        "player_x": 3320.820000000004,
+        "delta_x": 0.0,
+        "vehicle_x": 3320.820000000004,
+        "vehicle_vx": 0.0,
+        "braking": true,
+        "server_cart_x": 3320.820000000004,
+        "server_error": 0.0,
+        "ticking": true,
+        "server_vx": 0.0
+      },
+      {
+        "tick": 186,
+        "player_x": 3320.820000000004,
+        "delta_x": 0.0,
+        "vehicle_x": 3320.820000000004,
+        "vehicle_vx": 0.0,
+        "braking": true,
+        "server_cart_x": 3320.820000000004,
+        "server_error": 0.0,
+        "ticking": true,
+        "server_vx": 0.0
+      }
+    ],
+    "min_delta_x": 0.0,
+    "max_delta_x": 79.88000000000011
+  },
+  "cart_trace_summary": {
+    "samples": 186,
+    "first": [
+      {
+        "stage": "ride",
+        "phase_tick": 0,
+        "cart_x": 245.44,
+        "cart_y": 100.1,
+        "cart_vx": 39.938961118232314,
+        "riding": true,
+        "cart_instance_replaced": true,
+        "lerp_steps": 0,
+        "current_lerp_steps": 0,
+        "lerp_weight": 0.0,
+        "old_lerp_position": "(245.44, 100.1, 200.5)"
+      },
+      {
+        "stage": "ride",
+        "phase_tick": 1,
+        "cart_x": 245.44,
+        "cart_y": 100.1,
+        "cart_vx": 39.938961118232314,
+        "riding": true,
+        "cart_instance_replaced": true,
+        "lerp_steps": 0,
+        "current_lerp_steps": 0,
+        "lerp_weight": 0.0,
+        "old_lerp_position": "(245.44, 100.1, 200.5)"
+      }
+    ],
+    "last": [
+      {
+        "stage": "ride",
+        "phase_tick": 184,
+        "cart_x": 3320.820000000004,
+        "cart_y": 100.1,
+        "cart_vx": 0.0,
+        "riding": true,
+        "cart_instance_replaced": true,
+        "lerp_steps": 0,
+        "current_lerp_steps": 0,
+        "lerp_weight": 0.0,
+        "old_lerp_position": "(3320.820000000004, 100.1, 200.5)"
+      },
+      {
+        "stage": "ride",
+        "phase_tick": 185,
+        "cart_x": 3320.820000000004,
+        "cart_y": 100.1,
+        "cart_vx": 0.0,
+        "riding": true,
+        "cart_instance_replaced": true,
+        "lerp_steps": 0,
+        "current_lerp_steps": 0,
+        "lerp_weight": 0.0,
+        "old_lerp_position": "(3320.820000000004, 100.1, 200.5)"
+      }
+    ],
+    "max_pending_steps": 0
+  }
+}

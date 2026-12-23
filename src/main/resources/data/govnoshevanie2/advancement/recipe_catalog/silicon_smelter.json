@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/steel_block_from_ingots",
+  "parent": "govnoshevanie2:recipe_catalog/book_lost_engineer_journal",
   "display": {
     "icon": {
       "id": "govnoshevanie2:silicon_smelter"
@@ -28,11 +28,22 @@
           "govnoshevanie2:silicon_smelter"
         ]
       }
+    },
+    "inventory_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:silicon_smelter"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
-      "learned"
+      "learned",
+      "inventory_item"
     ]
   ]
 }

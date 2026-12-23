@@ -23,7 +23,7 @@ MATERIAL_DISCOVERIES = {
 }
 
 PARENTS = {
-    "nexus_key": "drop_distorted_eye",
+    "nexus_key": "drop_eternal_source",
     "nexus_artifact": "nexus_first_entry",
     "artifact_bag": "nexus_artifact",
     "mechanical_conveyor": "mechanism_heart",
@@ -45,7 +45,7 @@ PARENTS = {
     "steel_block_from_ingots": "steel_ingot",
     "steel_ingot_from_block": "steel_block_from_ingots",
     "circular_saw": "steel_block_from_ingots",
-    "silicon_smelter": "steel_block_from_ingots",
+    "silicon_smelter": "book_lost_engineer_journal",
     "smart_mechanisms": "silicon_smelter",
     "microprocessor_factory": "smart_mechanisms",
     "processor_simple_chip": "microprocessor_factory",
@@ -73,11 +73,43 @@ PARENTS = {
     "obscene_ball": "drop_drilling_suspension",
     "phantom_pickaxe": "drop_phantom_ender_pearl",
     "drop_fimoz": "drop_ronin_katana",
-    "drop_phantom_ender_pearl": "living_serenotenous_crystal",
+    "drop_phantom_ender_pearl": "root",
     "living_serenotenous_crystal": "material_serenotenous_shard",
     **{"drop_" + item: "dimensional_vulnerability_sensor" for item in
        ("bedrock_chocolate", "distorted_eye", "squirtularity", "eternal_source")},
 }
+
+BOOK_DISCOVERIES = {
+    "engineer_notes": "root",
+    "necromancer_notes": "root",
+    "alchemist_journal": "root",
+    "lost_engineer_journal": "resonator",
+}
+EXTRA_DISCOVERIES = {
+    "dragon_chestplate": "root",
+    "entity_tracking_card": "tracking_bug",
+    "basic_microprocessor_development": "book_lost_engineer_journal",
+    "advanced_microprocessor_development": "discovery_basic_microprocessor_development",
+    "librarian_journal": "book_alchemist_journal",
+    "platinum_deposits_map": "discovery_librarian_journal",
+    "librarian_journal_ii": "discovery_platinum_deposits_map",
+    "magnetic_generator_instruction": "book_engineer_notes",
+    "storm_safety_instruction": "book_engineer_notes",
+    "explosion_generator_instruction": "discovery_magnetic_generator_instruction",
+    "serenotenous_ore": "reacting_spyglass",
+    "unreachable_shale": "reacting_spyglass",
+}
+PARENTS.update({
+    **{"book_" + item: parent for item, parent in BOOK_DISCOVERIES.items()},
+    **{"discovery_" + item: parent for item, parent in EXTRA_DISCOVERIES.items()},
+    "mechanism_heart": "book_engineer_notes",
+    "drop_crimson_heart": "book_necromancer_notes",
+    "drop_transforming_lens": "book_alchemist_journal",
+    "shoe_covers": "mechanism_heart",
+    "drop_eternal_source": "drop_distorted_eye",
+    "cartographer_bag": "root",
+})
+
 
 
 def catalog_groups(recipes):

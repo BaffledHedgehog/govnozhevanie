@@ -1,0 +1,35 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/tracking_bug",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:entity_tracking_card"
+    },
+    "title": {
+      "translate": "item.govnoshevanie2.entity_tracking_card"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.find.entity_tracking_card"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:entity_tracking_card"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ]
+}

@@ -32,7 +32,8 @@ import java.util.Set;
 /** Disposable straight minecart track for the real-client Grim regression probe. */
 public final class MinecartSpeedFixture implements ModInitializer {
     private static final Path WORK = Path.of(System.getProperty("gv2.minecartWork", "../.tools/minecart-speed-check"));
-    private static final int X0 = 200, RAIL_END = 320, X1 = 440, Z = 200, RAIL_Y = 100;
+    private static final boolean HIGH = Boolean.getBoolean("gv2.minecartHigh"), INDUCE = Boolean.getBoolean("gv2.minecartInduce");
+    private static final int X0 = 200, RAIL_END = HIGH ? 4296 : 320, X1 = HIGH ? 4328 : 440, Z = 200, RAIL_Y = 100;
     private static final BlockPos MINECART_POS = new BlockPos(X0 + 5, RAIL_Y, Z);
     private final Map<BlockPos, BlockState> originalBlocks = new LinkedHashMap<>();
     private final Map<ChunkPos, Boolean> forcedChunks = new LinkedHashMap<>();
@@ -51,7 +52,7 @@ public final class MinecartSpeedFixture implements ModInitializer {
     private boolean initialVelocityApplied;
     private boolean observedRiding;
     private boolean reportsWritten;
-    private int ticks;
+    private int ticks, ridingTicks;
     private double previousX;
 
     @Override public void onInitialize() {
@@ -65,6 +66,9 @@ public final class MinecartSpeedFixture implements ModInitializer {
             try {
                 Files.createDirectories(WORK);
                 Files.deleteIfExists(WORK.resolve("client-ready"));
+                Files.deleteIfExists(WORK.resolve("server-live.json"));
+                Files.deleteIfExists(WORK.resolve("freeze-induced"));
+                Files.deleteIfExists(WORK.resolve("client-brake"));
                 Files.deleteIfExists(WORK.resolve("server-ready"));
                 Files.deleteIfExists(WORK.resolve("client-finished"));
                 Files.deleteIfExists(WORK.resolve("server.csv"));
@@ -90,10 +94,21 @@ public final class MinecartSpeedFixture implements ModInitializer {
         }
         if (++ticks > 500 || Files.exists(WORK.resolve("client-finished"))) { finish(); return; }
         if (cart != null && cart.isAlive() && player.getVehicle() == cart) {
-            if (!initialVelocityApplied) {
-                cart.setDeltaMovement(new Vec3(2.2, 0.0, 0.0));
+            if (HIGH || !initialVelocityApplied) {
+                cart.setDeltaMovement(new Vec3(HIGH ? (Files.exists(WORK.resolve("client-brake")) ? 0 : 40) : 2.2, 0.0, 0.0));
                 initialVelocityApplied = true;
             }
+            ridingTicks++;
+            if (HIGH && INDUCE && ridingTicks == 20) {
+                int chunk = cart.chunkPosition().x();
+                for (int cx = chunk - 16; cx <= chunk + 2; cx++)
+                    player.connection.send(new net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket(new ChunkPos(cx, cart.chunkPosition().z())));
+                player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetChunkCacheCenterPacket(chunk + 32, cart.chunkPosition().z()));
+                try { Files.writeString(WORK.resolve("freeze-induced"), Integer.toString(ticks)); }
+                catch (Exception e) { throw new RuntimeException(e); }
+            }
+            try { Files.writeString(WORK.resolve("server-live.json"), "{\"tick\":"+ticks+",\"x\":"+cart.getX()+",\"vx\":"+cart.getDeltaMovement().x()+"}"); }
+            catch (Exception e) { throw new RuntimeException(e); }
             double dx = cart.getX() - previousX;
             previousX = cart.getX();
             rows.add(ticks + "," + dx + "," + cart.getX() + "," + player.getX());
@@ -119,7 +134,7 @@ public final class MinecartSpeedFixture implements ModInitializer {
         returnGameType = player.gameMode.getGameModeForPlayer();
         returnMayfly = player.getAbilities().mayfly; returnFlying = player.getAbilities().flying;
         returnMinecartMaxSpeed = level.getGameRules().get(GameRules.MAX_MINECART_SPEED);
-        level.getGameRules().set(GameRules.MAX_MINECART_SPEED, 50, server);
+        level.getGameRules().set(GameRules.MAX_MINECART_SPEED, HIGH ? 1000 : 50, server);
         changedMinecartMaxSpeed = true;
         for (int cx = X0 >> 4; cx <= X1 >> 4; cx++) {
             ChunkPos chunk = new ChunkPos(cx, Z >> 4);

@@ -1,0 +1,35 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/book_engineer_notes",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:storm_safety_instruction"
+    },
+    "title": {
+      "translate": "item.govnoshevanie2.storm_safety_instruction"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.find.storm_safety_instruction"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:storm_safety_instruction"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ]
+}

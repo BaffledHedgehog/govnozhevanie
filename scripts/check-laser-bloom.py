@@ -28,6 +28,7 @@ roof_mobs='--roof-mobs' in sys.argv or hell_tower
 link_perspective='--link-perspective' in sys.argv
 assert label.replace('-','').isalnum()
 cp=(ROOT/'.tools/scanner-beam-check/factory-render-server.args').read_text(encoding='utf-8').splitlines()[3].strip('"')
+cp=cp.replace('E:/servers_mew/govnozhevanie',ROOT.as_posix())
 
 def compile_probe(side,entry,source,classpath):
     classes=WORK/('regression-'+side+'-classes');classes.mkdir(exist_ok=True)
@@ -77,6 +78,7 @@ with zipfile.ZipFile(next(Path('C:/Users/yarik_temp/AppData/Roaming/FreesmLaunch
     for name in z.namelist():
         if name.startswith(('META-INF/jars/fabric-api-base-','META-INF/jars/fabric-lifecycle-events-v1-')) and name.endswith('.jar'):(api/Path(name).name).write_bytes(z.read(name))
 client_cp=(CLIENT/'classpath.txt').read_text().strip()+';'+';'.join(p.as_posix() for p in api.glob('*.jar'))
+client_cp=client_cp.replace('E:/servers_mew/govnozhevanie',ROOT.as_posix())
 client_entry=('dev.govnoshevanie2.' if resonator or trade or crimson or roof_mobs or block_resync or railway_item or recipe_catalog else '')+client_fixture
 if client_fixture=='LaserBloomRegressionClient':client_entry='dev.govnoshevanie2.beamprobe.'+client_fixture
 client_probe=compile_probe('client',client_entry,ROOT/'scripts/java'/(client_fixture+'.java'),client_cp)

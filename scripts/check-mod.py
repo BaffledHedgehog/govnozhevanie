@@ -12,7 +12,7 @@ import zipfile
 from io import BytesIO
 from PIL import Image
 import zlib
-from recipe_catalog_rules import DROPS, MATERIAL_DISCOVERIES, catalog_groups, parent_for
+from recipe_catalog_rules import BOOK_DISCOVERIES, EXTRA_DISCOVERIES, DROPS, MATERIAL_DISCOVERIES, catalog_groups, parent_for
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -154,7 +154,7 @@ def validate_recipe_catalog(archive: zipfile.ZipFile, names: set[str], errors: l
                "serenotenous_ore_smelting", "serenotenous_orb_from_shards"}
     milestones = {"nexus_first_entry": ("nexus_key", "entered_nexus")}
     expected = (set(groups) | {"drop_" + item for item in DROPS} | products |
-                {"material_" + item for item in MATERIAL_DISCOVERIES} | special | aliases | set(milestones) | {"root"})
+                {"material_" + item for item in MATERIAL_DISCOVERIES} | special | aliases | set(milestones) | {"root", "cartographer_bag"} | {"book_" + item for item in BOOK_DISCOVERIES} | {"discovery_" + item for item in EXTRA_DISCOVERIES})
     if catalog != expected:
         errors.append("Catalogue must cover recipe families, machine products, materials and drops exactly once")
         return
@@ -174,6 +174,18 @@ def validate_recipe_catalog(archive: zipfile.ZipFile, names: set[str], errors: l
                     or not display.get("description", {}).get("translate")):
                 errors.append("Invalid Nexus entry milestone: " + entry)
             continue
+        icon = data.get("display", {}).get("icon", {}).get("id", "")
+        if icon.startswith("govnoshevanie2:"):
+            inventory = {"trigger": "minecraft:inventory_changed",
+                         "conditions": {"items": [{"items": icon}]}}
+            criteria = data.get("criteria", {})
+            matching = {name for name, value in criteria.items() if value == inventory}
+            if not matching or any(not matching.intersection(group) for group in data.get("requirements", [])):
+                errors.append("Catalogue item lacks inventory-acquisition alternative: " + entry)
+        if entry == "cartographer_bag" or entry in {"book_" + item for item in BOOK_DISCOVERIES} | {"discovery_" + item for item in EXTRA_DISCOVERIES}:
+            if data.get("parent") != "govnoshevanie2:recipe_catalog/" + parent_for(entry):
+                errors.append("Invalid book or cartographer bag parent: " + entry)
+            continue
         if entry in aliases | products | special | {"material_" + item for item in MATERIAL_DISCOVERIES} | {"drop_fimoz"}:
             if entry in aliases and ("display" in data or data.get("criteria") != {"learned": {
                     "trigger": "minecraft:recipe_unlocked",
@@ -190,7 +202,12 @@ def validate_recipe_catalog(archive: zipfile.ZipFile, names: set[str], errors: l
             if entry == "obscene_ball":
                 criterion = {"trigger": "minecraft:tick"}
         display = data.get("display", {})
-        if (data.get("criteria") != {criterion_name: criterion} or data.get("requirements") != [[criterion_name]]
+        expected_criteria = {criterion_name: criterion}
+        expected_requirement = [criterion_name]
+        if "inventory_item" in data.get("criteria", {}):
+            expected_criteria["inventory_item"] = inventory
+            expected_requirement.append("inventory_item")
+        if (data.get("criteria") != expected_criteria or data.get("requirements") != [expected_requirement]
                 or data.get("rewards") or data.get("parent") != "govnoshevanie2:recipe_catalog/" + parent_for(entry)
                 or display.get("show_toast") is not False or display.get("announce_to_chat") is not False
                 or display.get("hidden") is not False or not display.get("title", {}).get("translate")

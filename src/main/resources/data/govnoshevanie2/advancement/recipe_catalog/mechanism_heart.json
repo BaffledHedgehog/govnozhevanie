@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/root",
+  "parent": "govnoshevanie2:recipe_catalog/book_engineer_notes",
   "display": {
     "icon": {
       "id": "govnoshevanie2:mechanism_heart"
@@ -23,11 +23,22 @@
           "govnoshevanie2:mechanism_heart"
         ]
       }
+    },
+    "inventory_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:mechanism_heart"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
-      "learned"
+      "learned",
+      "inventory_item"
     ]
   ]
 }

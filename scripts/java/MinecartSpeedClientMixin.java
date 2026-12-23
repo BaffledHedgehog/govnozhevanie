@@ -11,6 +11,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
 public abstract class MinecartSpeedClientMixin {
+    @Inject(method = "handleForgetLevelChunk", at = @At("TAIL"))
+    private void gv2$observeChunkUnload(net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket packet, CallbackInfo ci) {
+        if (Minecraft.getInstance().isSameThread()) MinecartSpeedClientProbe.observeChunkUnload();
+    }
+
     @Inject(method = "handleMovePlayer", at = @At("HEAD"))
     private void govnoshevanie2$recordMinecartCorrection(ClientboundPlayerPositionPacket packet, CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();

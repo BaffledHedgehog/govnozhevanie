@@ -40,6 +40,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         RottenVillagers.initialize();
         WirelessRedstone.initialize();
         RailwayCharging.initialize();
+        MinecartPassengerSync.initialize();
         WorldAttacks.initialize();
         EndCrystalChain.initialize();
         MobEquipmentScaling.initialize();
@@ -81,6 +82,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         DimensionalVulnerabilitySensors.initialize();
         PhantomMining.initialize();
         Brains.initialize();
+        PistonItemHints.initialize();
         BrainFood.initialize();
         Machinegun.initialize();
         PhantomSkyPresentation.initialize();
@@ -93,6 +95,7 @@ public final class Govnoshevanie2 implements ModInitializer {
         WorkSoundLoop.initialize();
         StoryRecipeMigration.initialize();
         RecipeCatalog.initialize();
+        RecipeBookCraftability.initialize();
         LivingDrillChunks.initialize();
         MinerLaser.initialize();
         PhantomTerrainSampler.initialize();

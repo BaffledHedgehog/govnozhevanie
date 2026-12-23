@@ -1,0 +1,153 @@
+{
+  "high_speed": true,
+  "induced": true,
+  "observed_not_ticking": true,
+  "frozen_client_ticks": 60,
+  "recovered_good_ticks": 0,
+  "distance": 0.0,
+  "status": "FAIL",
+  "reason": "COMPLETE",
+  "mounted_ticks": 80,
+  "ticks_at_least_1_8_blocks": 0,
+  "max_player_dx_per_tick": 0.0,
+  "position_corrections_during_ride": 0,
+  "walk_distance_after_dismount": 0.0,
+  "position_corrections_after_dismount": 0,
+  "native_dismount_position_packets": 0,
+  "cart_exit_position_error": "not_observed",
+  "cart_exit_entity_recreated": false,
+  "cart_exit_pending_steps": -1,
+  "cart_exit_current_steps": -1,
+  "correction_packets": [],
+  "world_and_ledger_saved": true,
+  "tested_mod_sha256": "542a69e54ff9690449d61658ee011912008127fddd777f4f661971e5a0617b59",
+  "ride_trace_summary": {
+    "samples": 80,
+    "first": [
+      {
+        "tick": 1,
+        "player_x": 205.5,
+        "delta_x": 0.0,
+        "vehicle_x": 205.5,
+        "vehicle_vx": 40.0,
+        "server_cart_x": 205.5,
+        "server_error": 0.0,
+        "ticking": true
+      },
+      {
+        "tick": 2,
+        "player_x": 205.5,
+        "delta_x": 0.0,
+        "vehicle_x": 205.5,
+        "vehicle_vx": 40.0,
+        "server_cart_x": 205.5,
+        "server_error": 0.0,
+        "ticking": true
+      },
+      {
+        "tick": 3,
+        "player_x": 205.5,
+        "delta_x": 0.0,
+        "vehicle_x": 205.5,
+        "vehicle_vx": 40.0,
+        "server_cart_x": 205.5,
+        "server_error": 0.0,
+        "ticking": true
+      }
+    ],
+    "last": [
+      {
+        "tick": 78,
+        "player_x": 205.5,
+        "delta_x": 0.0,
+        "vehicle_x": 205.5,
+        "vehicle_vx": 40.0,
+        "server_cart_x": 2801.600000000003,
+        "server_error": 2596.100000000003,
+        "ticking": false
+      },
+      {
+        "tick": 79,
+        "player_x": 205.5,
+        "delta_x": 0.0,
+        "vehicle_x": 205.5,
+        "vehicle_vx": 40.0,
+        "server_cart_x": 2841.540000000003,
+        "server_error": 2636.040000000003,
+        "ticking": false
+      },
+      {
+        "tick": 80,
+        "player_x": 205.5,
+        "delta_x": 0.0,
+        "vehicle_x": 205.5,
+        "vehicle_vx": 40.0,
+        "server_cart_x": 2881.480000000003,
+        "server_error": 2675.980000000003,
+        "ticking": false
+      }
+    ],
+    "min_delta_x": 0.0,
+    "max_delta_x": 0.0
+  },
+  "cart_trace_summary": {
+    "samples": 80,
+    "first": [
+      {
+        "stage": "ride",
+        "phase_tick": 0,
+        "cart_x": 205.5,
+        "cart_y": 100.1,
+        "cart_vx": 40.0,
+        "riding": true,
+        "cart_instance_replaced": false,
+        "lerp_steps": 0,
+        "current_lerp_steps": 4,
+        "lerp_weight": 4.0,
+        "old_lerp_position": "(205.5, 100.1, 200.5)"
+      },
+      {
+        "stage": "ride",
+        "phase_tick": 1,
+        "cart_x": 205.5,
+        "cart_y": 100.1,
+        "cart_vx": 40.0,
+        "riding": true,
+        "cart_instance_replaced": false,
+        "lerp_steps": 0,
+        "current_lerp_steps": 4,
+        "lerp_weight": 4.0,
+        "old_lerp_position": "(205.5, 100.1, 200.5)"
+      }
+    ],
+    "last": [
+      {
+        "stage": "ride",
+        "phase_tick": 78,
+        "cart_x": 205.5,
+        "cart_y": 100.1,
+        "cart_vx": 40.0,
+        "riding": true,
+        "cart_instance_replaced": false,
+        "lerp_steps": 2579,
+        "current_lerp_steps": 1,
+        "lerp_weight": 1.0,
+        "old_lerp_position": "(205.5, 100.1, 200.5)"
+      },
+      {
+        "stage": "ride",
+        "phase_tick": 79,
+        "cart_x": 205.5,
+        "cart_y": 100.1,
+        "cart_vx": 40.0,
+        "riding": true,
+        "cart_instance_replaced": false,
+        "lerp_steps": 2702,
+        "current_lerp_steps": 1,
+        "lerp_weight": 1.0,
+        "old_lerp_position": "(205.5, 100.1, 200.5)"
+      }
+    ],
+    "max_pending_steps": 2702
+  }
+}

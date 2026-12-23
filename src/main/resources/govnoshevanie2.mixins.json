@@ -3,6 +3,7 @@
   "package": "dev.govnoshevanie2.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "MinecartPassengerPacketMixin",
     "MovingLodestoneCompassMixin",
     "MovingLodestoneRemovalMixin",
     "LssProcessorAccess",
@@ -57,6 +58,9 @@
     "MinecartSpeedRuleLimitMixin",
     "TrackingBugEntityRemovalMixin",
     "RecipeCatalogVisibilityMixin",
+    "RecipeCatalogInventoryMixin",
+    "RecipeBookCraftabilityMixin$Menus",
+    "RecipeBookCraftabilityMixin$Packets",
     "AnvilResultTransferMixin",
     "PoweredRailChargingMixin",
     "BedrockZombifiedPiglinDamageMixin",

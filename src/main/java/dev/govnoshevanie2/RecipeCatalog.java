@@ -35,6 +35,7 @@ public final class RecipeCatalog {
     private static final class State {
         List<Entry> entries = List.of();
         final LinkedHashMap<UUID, Integer> pending = new LinkedHashMap<>();
+        final Set<UUID> rescan = new HashSet<>();
         void reload(MinecraftServer server) {
             entries = server.getAdvancements().getAllAdvancements().stream()
                     .filter(holder -> isCatalog(holder) && !holder.id().getPath().equals(PREFIX + "root"))
@@ -67,7 +68,10 @@ public final class RecipeCatalog {
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> queue(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            var state = SERVERS.get(server); if (state != null) state.pending.remove(handler.player.getUUID());
+            var state = SERVERS.get(server); if (state != null) {
+                state.pending.remove(handler.player.getUUID());
+                state.rescan.remove(handler.player.getUUID());
+            }
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             var state = SERVERS.get(server); if (state == null || state.pending.isEmpty()) return;
@@ -83,13 +87,17 @@ public final class RecipeCatalog {
                             && !player.getAdvancements().getOrStartProgress(entry.advancement).isDone())
                         player.getAdvancements().award(entry.advancement, entry.criterion);
                 }
-                if (index == state.entries.size()) iterator.remove(); else task.setValue(index);
+                if (index == state.entries.size()) {
+                    if (state.rescan.remove(task.getKey())) task.setValue(0);
+                    else iterator.remove();
+                } else task.setValue(index);
             }
         });
     }
     /** One bounded pass on login/reload, including recipes learned before this tab existed. */
-    static void queue(ServerPlayer player) {
+    public static void queue(ServerPlayer player) {
         var state = SERVERS.get(player.level().getServer());
-        if (state != null) state.pending.put(player.getUUID(), 0);
+        if (state != null && state.pending.putIfAbsent(player.getUUID(), 0) != null)
+            state.rescan.add(player.getUUID());
     }
 }

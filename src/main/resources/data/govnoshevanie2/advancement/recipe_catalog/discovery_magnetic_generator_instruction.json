@@ -1,0 +1,35 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/book_engineer_notes",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:magnetic_generator_instruction"
+    },
+    "title": {
+      "translate": "item.govnoshevanie2.magnetic_generator_instruction"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.find.magnetic_generator_instruction"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:magnetic_generator_instruction"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ]
+}

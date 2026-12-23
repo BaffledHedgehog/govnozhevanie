@@ -44,7 +44,7 @@ abstract class PistonStructureResolverMixin {
     @ModifyExpressionValue(method = "addBlockLine(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z",
             at = @At(value = "CONSTANT", args = "intValue=12"))
     private int govnoshevanie2$raisePushLimit(int limit) {
-        return 256;
+        return dev.govnoshevanie2.PistonBlockEntities.PUSH_LIMIT;
     }
 
     @Redirect(method = {

@@ -1,5 +1,5 @@
 {
-  "parent": "govnoshevanie2:recipe_catalog/drop_distorted_eye",
+  "parent": "govnoshevanie2:recipe_catalog/drop_eternal_source",
   "display": {
     "icon": {
       "id": "govnoshevanie2:nexus_key"
@@ -22,11 +22,22 @@
           "govnoshevanie2:nexus_key"
         ]
       }
+    },
+    "inventory_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:nexus_key"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
-      "learned"
+      "learned",
+      "inventory_item"
     ]
   ]
 }

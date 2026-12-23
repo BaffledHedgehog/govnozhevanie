@@ -1,0 +1,28 @@
+{
+  "status": "USER_CONFIRMED_COMPLETE",
+  "observed_at_utc": "2026-12-23T10:41:26.824360+00:00",
+  "remote_operations": "SFTP reads only; all connections closed; no server commands or remote writes",
+  "saved_pairs": 9,
+  "saved_endpoint_backups": 18,
+  "valid_exchanger_blocks": 18,
+  "reported_endpoint_pair": [
+    [
+      -655,
+      176,
+      1929
+    ],
+    [
+      -707,
+      -16,
+      1695
+    ]
+  ],
+  "copper_index_laser_nodes": 18,
+  "unpaired_copper_index_candidates": 0,
+  "ledger_laser_events": 494,
+  "ledger_read_bytes": 1511524,
+  "ledger_new_events_since_previous_audit": 0,
+  "current_boot_laser_removal_or_recovery_log_lines": 0,
+  "previous_restoration_report_unchanged": true,
+  "resolution": "User corrected the report and confirmed all links exist."
+}

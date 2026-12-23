@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "final_mod_sha256": "c52b54c71026fc2c7e8702d620cf5ea7c2d4f0ea9a67af9a925419617f85f810",
+  "offline_build": "PASS (including generationRulesTest)",
+  "recipe_craftability": "validation/content-edge-recipe-craftability.json",
+  "catalogue": "validation/recipe-catalog-client.json",
+  "catalogue_client_checks": 220,
+  "catalogue_server_checks": 272,
+  "new_discoveries": 17,
+  "visible_discoveries": 108,
+  "fast_minecart": "validation/minecart-mounted-freeze.json",
+  "ordinary_mount_dismount_walk": "validation/minecart-client-regression.json",
+  "movement_test_artifact_note": "Movement passed on 9ef72bb0; the following production change only fixes PistonItemHints iteration over native head-item aliases. The final artifact passed native tooltip and catalogue checks.",
+  "remote_changes": "None. Separate read-only laser audit was confirmed complete by the user."
+}

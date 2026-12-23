@@ -1,0 +1,35 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/discovery_magnetic_generator_instruction",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:explosion_generator_instruction"
+    },
+    "title": {
+      "translate": "item.govnoshevanie2.explosion_generator_instruction"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.find.explosion_generator_instruction"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:explosion_generator_instruction"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ]
+}

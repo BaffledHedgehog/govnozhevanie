@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "error": "",
+  "checks": [
+    "pearl overlay lore",
+    "exact custom recipe ingredients",
+    "serialized display govnoshevanie2:serenotenous_orb",
+    "serialized display govnoshevanie2:miner_core",
+    "serialized display govnoshevanie2:phantom_ender_pearl",
+    "recipe-book full wire craftability rejects carriers and tracks exact custom ingredients, counts and relic components",
+    "native wire piston limit 256 and movable-block hints compose with crafter/brain projection without changing saved stacks",
+    "initial native recipe-book packet marks missing custom ingredients unavailable",
+    "native recipe-book update was sent: both actual custom ingredients trigger a craftable update",
+    "both actual custom ingredients trigger a craftable update",
+    "native recipe-book update was sent: removing one custom ingredient clears craftability on the next change-driven update",
+    "removing one custom ingredient clears craftability on the next change-driven update",
+    "native recipe-book update was sent: native input-grid stacks participate without counting the crafting result",
+    "native input-grid stacks participate without counting the crafting result"
+  ],
+  "tested_mod_sha256": "c52b54c71026fc2c7e8702d620cf5ea7c2d4f0ea9a67af9a925419617f85f810",
+  "world_and_ledger_saved": true
+}

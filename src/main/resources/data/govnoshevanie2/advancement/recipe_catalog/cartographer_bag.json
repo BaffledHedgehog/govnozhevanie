@@ -1,0 +1,35 @@
+{
+  "parent": "govnoshevanie2:recipe_catalog/root",
+  "display": {
+    "icon": {
+      "id": "govnoshevanie2:cartographer_bag"
+    },
+    "title": {
+      "translate": "item.govnoshevanie2.cartographer_bag"
+    },
+    "description": {
+      "translate": "advancements.govnoshevanie2.recipe_catalog.find.cartographer_bag"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "govnoshevanie2:cartographer_bag"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ]
+}

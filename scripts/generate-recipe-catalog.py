@@ -6,7 +6,7 @@ import re
 import sys
 import zipfile
 from pathlib import Path
-from recipe_catalog_rules import DROPS, MATERIAL_DISCOVERIES, catalog_groups, parent_for
+from recipe_catalog_rules import BOOK_DISCOVERIES, EXTRA_DISCOVERIES, DROPS, MATERIAL_DISCOVERIES, catalog_groups, parent_for
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "src/main/resources/data/govnoshevanie2"
@@ -379,6 +379,33 @@ def generate():
                                        "conditions": {"recipes": [f"{NS}:fimoz_dyed"]}}},
             "requirements": [["learned"]],
         })
+    for item in [*BOOK_DISCOVERIES, *EXTRA_DISCOVERIES, "cartographer_bag"]:
+        entry = ("book_" + item if item in BOOK_DISCOVERIES else
+                 "discovery_" + item if item in EXTRA_DISCOVERIES else item)
+        result[OUT / f"{entry}.json"] = encoded({
+            "parent": f"{NS}:recipe_catalog/{parent_for(entry)}",
+            "display": {"icon": {"id": f"{NS}:{item}"},
+                        "title": {"translate": translation(f"{NS}:{item}", blocks, vanilla_language, custom_language)},
+                        "description": {"translate": f"advancements.{NS}.recipe_catalog.find.{item}"},
+                        "frame": "task", "show_toast": False, "announce_to_chat": False, "hidden": False},
+            "criteria": {"obtained": {"trigger": "minecraft:inventory_changed",
+                                      "conditions": {"items": [{"items": f"{NS}:{item}"}]}}},
+            "requirements": [["obtained"]],
+        })
+    # Possessing a catalogue item is an alternative to knowing its recipe.
+    # No recipe rewards: acquiring a trophy must not unlock an unrelated craft.
+    for path, raw in list(result.items()):
+        node = json.loads(raw)
+        icon = node.get("display", {}).get("icon", {}).get("id", "")
+        if path.stem == "nexus_first_entry" or not icon.startswith(f"{NS}:"):
+            continue
+        criterion = {"trigger": "minecraft:inventory_changed",
+                     "conditions": {"items": [{"items": icon}]}}
+        if criterion not in node["criteria"].values():
+            node["criteria"]["inventory_item"] = criterion
+            for group in node["requirements"]:
+                group.append("inventory_item")
+        result[path] = encoded(node)
     for path, raw in result.items():
         node = json.loads(raw)
         seen = {path.stem}
