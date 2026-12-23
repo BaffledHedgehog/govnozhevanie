@@ -1,0 +1,67 @@
+{
+  "scope": "Online workload while JustSh1sh_ was present; no controlled logout/login occurred inside the recording window.",
+  "recording_start_utc": "2026-12-23T12:15:10Z",
+  "recording_end_utc": "2026-12-23T12:17:08Z",
+  "recording_stopped": true,
+  "remote_config_changed": false,
+  "server_restarted": false,
+  "warning": "Native JFR report start timestamp includes earlier repository events; execution/GC samples below are filtered to the explicit recording window.",
+  "java_execution_samples_by_thread": {
+    "Server thread": 4640,
+    "gv2-electric-light": 2110,
+    "c2me-worker-0": 1435,
+    "Netty Epoll IO #1": 617,
+    "Netty Epoll IO #3": 463,
+    "Netty Epoll IO #2": 429,
+    "minecraft_overworld - Light": 218,
+    "VoiceChatPacketProcessingThread": 83,
+    "govnoshevanie2_nexus_11_world - Light": 81,
+    "Worker-Main-5": 71,
+    "IO-Worker-64": 45,
+    "LSS Disk Reader #1": 25,
+    "Grim-Async-1": 22,
+    "Grim-Async-3": 19,
+    "Grim-Async-2": 16,
+    "Grim-Async-4": 13,
+    "LSS Processing Thread": 11,
+    "C2ME Storage #32": 10,
+    "gv2-lod-encode": 9,
+    "LSS-TimestampSave": 8,
+    "Ledger Database": 6,
+    "C2ME Storage #8": 4,
+    "LSS Store Backfill": 4,
+    "C2ME Storage #16": 3
+  },
+  "non_inspection_gc_pause_ms": 13423.390183,
+  "native_perf": {
+    "seconds": 10.97,
+    "ticks": 88,
+    "tps": 8.03,
+    "main_thread_world_share_percent": {
+      "minecraft:overworld": 53.74,
+      "govnoshevanie2:nexus/11/world": 26.22,
+      "minecraft:the_nether": 15.25,
+      "minecraft:the_end": 1.3
+    }
+  },
+  "target_player": {
+    "name": "JustSh1sh_",
+    "dimension": "minecraft:the_nether",
+    "position": [
+      20019.89,
+      62,
+      -3253.87
+    ]
+  },
+  "target_area_entities": {
+    "radius": 192,
+    "total": 115,
+    "zombified_piglin": 56,
+    "strider": 24,
+    "piglin": 12,
+    "item": 10,
+    "magma_cube": 6,
+    "wither_skeleton": 5
+  },
+  "conclusion": "This snapshot does not isolate a player-specific login defect. It shows ordinary per-dimension ticking plus costly global lamp solves, generation and memory pressure; direct LSS processing is a small fraction."
+}
