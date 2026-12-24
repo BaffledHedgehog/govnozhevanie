@@ -1,4 +1,5 @@
 {
+  "status": "PASS",
   "checks": [
     "bag supplies native maximum health120 (actual=120.0, expected=120.0)",
     "native player NBT saves the actual110 HP (actual=110.0, expected=110.0)",
@@ -14,8 +15,7 @@
     "saved HP is bounded by the current final maximum (actual=50.0, expected=50.0)",
     "loading restoration never resurrects a dead player (actual=0.0, expected=0.0)"
   ],
-  "status": "PASS",
   "error": "",
-  "tested_mod_sha256": "27c1725481896a2124e5331d1d50a591a5fe0af40c82d075e53434868309bb9f",
+  "tested_mod_sha256": "6ec3d6301436110f7c65c9c7c9395bee3a3392a0a81f55875239aa65f3a51f97",
   "world_and_ledger_saved": true
 }

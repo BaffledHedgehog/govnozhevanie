@@ -1,25 +1,37 @@
 {
   "status": "DEPLOYED_WITH_PREEXISTING_STARTUP_ERROR",
-  "deployed_at": "2026-12-24T08:36:46.433525+00:00",
-  "source_commit": "1d909c6082ad8e7e7dcab7da68db49f9d1cf34cf",
-  "tested_mod_sha256": "de1c2340d8700533d9de01b9cef9fdccbe89097bd61d916add17d954801d6dad",
+  "deployed_at": "2026-12-24T09:34:16.294485+00:00",
+  "source_commit": "47aebdec71549be77aa6b60f3ce758d72e3bf4b3",
+  "tested_mod_sha256": "6ec3d6301436110f7c65c9c7c9395bee3a3392a0a81f55875239aa65f3a51f97",
   "remote_hashes": {
-    "mods/govnoshevanie2-0.1.0.jar": "de1c2340d8700533d9de01b9cef9fdccbe89097bd61d916add17d954801d6dad",
-    "backups/govnoshevanie2-mod/previous.jar": "3174c211ddeb679257023ce4882a70f918aee4801daae09105ac173b5dd89f82"
+    "mods/govnoshevanie2-0.1.0.jar": "6ec3d6301436110f7c65c9c7c9395bee3a3392a0a81f55875239aa65f3a51f97"
   },
-  "backup": "backups/govnoshevanie2-mod/previous.jar",
+  "remote_verification": {
+    "backups/govnoshevanie2-mod/previous.jar": {
+      "bytes": 15865842,
+      "sha256": "de1c2340d8700533d9de01b9cef9fdccbe89097bd61d916add17d954801d6dad"
+    },
+    "backups/govnoshevanie2-mod/pre-rebalance-items-v1.zip": {
+      "bytes": 204130,
+      "sha256": "3f4bec479b550056b1bd7c99f0d955f9f38770e91bade76a0dbf323d1504857d"
+    },
+    "config/govnoshevanie2/nexus-import/catalog.json": {
+      "bytes": 795743,
+      "sha256": "7549d25942ec292df8a23b4a101b016381dbf1a060821d01b563b9f6d049e41d"
+    },
+    "polymer/resource_pack.zip": {
+      "bytes": 11457416,
+      "sha256": "ef016dd3fbdd4478b67fa7c801eb85c4320bb37585ee93f63c1b5187692ab183",
+      "http_public_match": true
+    }
+  },
   "clean_shutdown_before_upload": true,
-  "shutdown_method": "Native console stop; upload staged first, replacement guarded by completed world/Ledger saves.",
-  "shutdown_evidence": [
-    "[11:32:59] [Server thread/INFO]: Stopping server",
-    "[11:32:59] [Server thread/INFO]: Saving worlds",
-    "[11:33:06] [Server thread/INFO]: Successfully drained database queue"
-  ],
+  "shutdown_method": "Native console stop, completed world and Ledger saves; staged upload replaced only after clean stop.",
   "forced_stop": false,
   "startup_done": true,
-  "startup_done_line": "[11:34:09] [Server thread/INFO]: Done (1.171s)! For help, type \"help\"",
+  "startup_done_line": "[12:31:29] [Server thread/INFO]: Done (1.424s)! For help, type \"help\"",
   "startup_errors": [
-    "[11:34:25] [Server thread/ERROR]: Error executing task on Chunk source main thread executor for minecraft:overworld"
+    "[12:31:44] [Server thread/ERROR]: Error executing task on Chunk source main thread executor for minecraft:overworld"
   ],
   "preexisting_startup_error": {
     "log": "2026-12-24-4.log.gz",
@@ -27,57 +39,113 @@
       "[10:29:40] [Server thread/ERROR]: Error executing task on Chunk source main thread executor for minecraft:overworld\njava.util.ConcurrentModificationException\n\tat java.base/java.util.ArrayList$Itr.checkForComodification(ArrayList.java:1096)\n\tat java.base/java.util.ArrayList$Itr.next(ArrayList.java:1050)"
     ]
   },
-  "resource_pack_generated": true,
-  "resource_pack_generation_line": "[11:34:24] [Server thread/INFO]: System chat: [Polymer] Resource pack created successfully! You can find it in game folder as polymer/resource_pack.zip",
-  "resource_pack_bytes": 11457416,
-  "resource_pack_sha256": "ef016dd3fbdd4478b67fa7c801eb85c4320bb37585ee93f63c1b5187692ab183",
-  "resource_pack_http_exact_match": true,
-  "translations_match_sources": true,
-  "minecraft_status": {
-    "status": "PASS",
-    "version": {
-      "name": "26.3",
-      "protocol": 777
-    },
-    "online": 1,
-    "max_players": 20
+  "remaining_startup_issue": "PersistentEntitySectionManager.updateChunkStatus ConcurrentModificationException, also recorded before this and the preceding deployment; server accepts native protocol777 connections.",
+  "saved_item_backup": {
+    "remote_path": "backups/govnoshevanie2-mod/pre-rebalance-items-v1.zip",
+    "sha256": "3f4bec479b550056b1bd7c99f0d955f9f38770e91bade76a0dbf323d1504857d",
+    "files": 25,
+    "bytes": 204130,
+    "clean_stop_verified": true
   },
-  "source_library": {
-    "schema": 1,
-    "native_data_version": 5023,
-    "catalog_sha256": "7549d25942ec292df8a23b4a101b016381dbf1a060821d01b563b9f6d049e41d",
-    "source_projects": 1000,
-    "feature_projects": 625,
-    "structure_projects": 524,
-    "features": 8034,
-    "structures": 3792,
-    "archive": "nexus-source-library.zip",
-    "bytes": 51099700,
-    "sha256": "b32985b243c2acc51351b850d50dc4c3bb2f327b86ae980b00d597729d8cc323",
-    "prefix": "config/govnoshevanie2/nexus-import",
-    "remote_stage": "backups/govnoshevanie2-mod/nexus-source-stage",
-    "remote_archive_sha256": "b32985b243c2acc51351b850d50dc4c3bb2f327b86ae980b00d597729d8cc323",
-    "staged_at_epoch": 1798100968.995437,
-    "remote_extracted_files": 1002,
-    "all_payload_sizes_match_zip": true,
-    "remote_sample_hashes_verified": [
-      "modrinth-l78ijgd6-7d108a8c",
-      "modrinth-d1zud0jc-a95f45ac",
-      "modrinth-djlobeoy-6db5f566",
-      "modrinth-196kgtcz-83118e7d",
-      "modrinth-1brles28-a76e207b",
-      "modrinth-1ctrjtuw-24e52632"
+  "rebalance": {
+    "artifact_original_threshold": 1000000,
+    "relic_actual_quality_threshold": 1000,
+    "normal_items_preserved": true,
+    "preserves": [
+      "carrier",
+      "count",
+      "artifact level",
+      "fractional upgrade progress",
+      "sealed stat choices and roll factors"
     ],
-    "activated_at_epoch": 1798101182.391526,
-    "active_path": "config/govnoshevanie2/nexus-import"
+    "activation": "Login, owner artifact bag reads and native inventory/container load/open paths; offline/unloaded items migrate on next access, with no world scan.",
+    "actual_owner_bag_test": [
+      {
+        "slot": 0,
+        "original_before": 850064639985.3052,
+        "original_after": 207.97892956682523,
+        "level": 0
+      },
+      {
+        "slot": 1,
+        "original_before": 45.4485773237064,
+        "original_after": 45.4485773237064,
+        "level": 20
+      },
+      {
+        "slot": 2,
+        "original_before": 5530809.652967363,
+        "original_after": 141.1949329151094,
+        "level": 0
+      },
+      {
+        "slot": 3,
+        "original_before": 83016.96061286014,
+        "original_after": 83016.96061286014,
+        "level": 0
+      },
+      {
+        "slot": 4,
+        "original_before": 943.5192512675936,
+        "original_after": 943.5192512675936,
+        "level": 0
+      },
+      {
+        "slot": 5,
+        "original_before": 289.6965426691519,
+        "original_after": 289.6965426691519,
+        "level": 20
+      },
+      {
+        "slot": 6,
+        "original_before": 33.268572358102865,
+        "original_after": 33.268572358102865,
+        "level": 20
+      }
+    ]
   },
-  "staging_files_removed": true,
-  "local_validation": [
-    "validation/content-edge-bedrock-void.json",
-    "validation/content-edge-bedrock-void-baseline.json",
-    "validation/nexus-import-native-world-cycle.json"
-  ],
-  "full_offline_build": true,
-  "enchantment_cap_changed": false,
-  "remote_gameplay_tested": false
+  "validation": {
+    "relic_migration": {
+      "report": "validation/content-edge-relic-migration.json",
+      "status": "PASS",
+      "checks": 118,
+      "tested_mod_sha256": "6ec3d6301436110f7c65c9c7c9395bee3a3392a0a81f55875239aa65f3a51f97"
+    },
+    "artifact_health": {
+      "report": "validation/content-edge-artifact-health.json",
+      "status": "PASS",
+      "checks": 13,
+      "tested_mod_sha256": "6ec3d6301436110f7c65c9c7c9395bee3a3392a0a81f55875239aa65f3a51f97"
+    },
+    "passives_and_60000_wave": {
+      "report": "validation/passive-artifacts.json",
+      "status": "PASS",
+      "tested_mod_sha256": "2a33fccdd8216efbd5cf2ea85292981dfd0f5faaf8cb5995353d5f0e3516d5a6",
+      "note": "Full native write/reload suite before the final legacy-only fingerprint and eligibility guard changes; final binary separately tested by saved-item and health probes."
+    },
+    "full_offline_build": {
+      "status": "PASS",
+      "exit_code": 0,
+      "result": "BUILD SUCCESSFUL in21s; generation/content/artifact/skin rules passed; exact deployed JAR unchanged"
+    }
+  },
+  "catalogue_preserved": true,
+  "resource_pack_public_http_match": true,
+  "minecraft_status": {
+    "name": "26.3",
+    "protocol": 777,
+    "status": "PASS"
+  },
+  "enchantment_cap_change": false,
+  "temporary_cleanup": {
+    "status": "BLOCKED_BY_AUTOMATIC_APPROVAL",
+    "reason": "blocked by policy",
+    "retained": [
+      ".tools/existing-rebalance-audit",
+      ".tools/current-load-jfr",
+      ".tools/passive-artifact-check",
+      "passive artifact fixture files/world"
+    ],
+    "test_servers_running": false
+  }
 }
